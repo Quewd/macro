@@ -95,7 +95,7 @@ const MACRO_TOOLS: Record<MacroToolName, Wording | null> = {
   ImportFromClickup: (whose) =>
     `import a ClickUp workspace into ${whose} workspace`,
   ImportFromHubspot: (whose) => `import a HubSpot CRM into ${whose} CRM`,
-  ImportFromGoogleDrive: (whose) => `import a Google Drive into ${whose} Macro`,
+  ImportFromGoogleDrive: (whose) => `import a Google Drive into ${whose} Quewd`,
   ImportFromAttio: (whose) => `import an Attio CRM into ${whose} CRM`,
   ImportFromNotion: (whose) =>
     `import a Notion workspace into ${whose} workspace`,
@@ -239,7 +239,7 @@ export function describeToolCall(
   const wording = isMacroTool(tool) ? MACRO_TOOLS[tool] : null;
   return wording
     ? wording(whose)
-    : `use ${whose} Macro workspace (${toolWords(tool)})`;
+    : `use ${whose} Quewd workspace (${toolWords(tool)})`;
 }
 
 /**

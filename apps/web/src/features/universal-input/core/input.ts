@@ -26,7 +26,7 @@ export const intentLabels: Record<Intent, string> = {
 };
 export const actionLabels: Record<Intent, string> = {
   ai: 'Ask AI',
-  search: 'Search Macro',
+  search: 'Search Quewd',
   email: 'Send email',
   note: 'Create note',
   task: 'Create task',

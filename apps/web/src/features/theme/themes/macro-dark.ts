@@ -1,14 +1,15 @@
 import type { ThemeV3 } from '../types/themeTypes';
 
-/** Neutral outer background and inset content surfaces with a muted blue accent. */
+/** Quewd dark: near-black surfaces with the Quewd cyan accent. The id stays
+ *  'Macro Dark' because saved preferences point at it; only the name is shown. */
 export const macroDarkTheme = {
   id: 'Macro Dark',
-  name: 'Macro Dark',
+  name: 'Quewd Dark',
   version: 3,
   mode: 'dark',
   colorTokens: {
-    'surface-0': '#0e0e0e',
-    'surface-1': '#121212',
+    'surface-0': '#0b0b0f',
+    'surface-1': '#101015',
     'surface-2':
       'color-mix(in oklch, var(--color-surface-0) 95%, var(--color-content-0))',
     'surface-3':
@@ -22,7 +23,7 @@ export const macroDarkTheme = {
     'content-4': 'oklch(0.55 0 21deg)',
     edge: 'var(--color-surface-4)',
     'edge-muted': 'var(--color-surface-2)',
-    accent: 'oklch(0.7 0.12 250deg)',
+    accent: '#19c2ff',
     red: 'oklch(0.75 0.2 25.331deg)',
     orange: 'oklch(0.75 0.2 47.604deg)',
     amber: 'oklch(0.75 0.2 70.08deg)',
@@ -32,8 +33,8 @@ export const macroDarkTheme = {
     teal: 'oklch(0.75 0.2 182.503deg)',
     cyan: 'oklch(0.75 0.2 215.221deg)',
     blue: 'oklch(0.75 0.2 259.815deg)',
-    violet: 'oklch(0.75 0.2 292.717deg)',
-    purple: 'oklch(0.75 0.2 303.9deg)',
+    violet: 'oklch(0.75 0.16 245deg)',
+    purple: 'oklch(0.72 0.15 255deg)',
     pink: 'oklch(0.75 0.2 354.308deg)',
     surface: 'var(--layer-surface)',
     inset: 'var(--layer-inset)',

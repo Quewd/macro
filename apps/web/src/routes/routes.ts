@@ -627,6 +627,12 @@ export const passwordsRoute = defineRoute({
   claim: () => ({ namespace: 'component', id: 'passwords' }),
 });
 
+export const exploreRoute = defineRoute({
+  id: 'view-explore',
+  path: 'explore',
+  claim: () => ({ namespace: 'component', id: 'explore' }),
+});
+
 export const activityRoute = defineRoute({
   info: OPEN_TO_AGENTS,
   id: 'view-activity',

@@ -10,8 +10,8 @@ import { SettingsPage, SettingsSection } from './primitives';
 export function Agent() {
   return (
     <SettingsPage
-      title="Macro MCP server"
-      description="Connect other agents and tools to your Macro workspace."
+      title="Quewd MCP server"
+      description="Connect other agents and tools to your Quewd workspace."
     >
       <SettingsSection title="Connect a client">
         <McpSetupCards class="max-w-none" />

@@ -185,7 +185,7 @@ export function AgentComposerAddMenu(props: {
         {
           id: 'connect',
           label: 'Add connections',
-          description: 'Connect more apps to Macro',
+          description: 'Connect more apps to Quewd',
           icon: <PlusIcon />,
           onSelect: () => openTarget({ kind: 'overview' }),
         },

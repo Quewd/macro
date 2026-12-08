@@ -891,8 +891,8 @@ export function createDriveRedesignHost(options: {
             };
             const instructionParts = [
               folder
-                ? 'The user opened this agent session from a folder in Macro Drive. Focus on finding, summarizing, answering questions about, or organizing items inside this folder.'
-                : 'The user opened this agent session from Macro Drive. Help them discuss, search, summarize, or organize the files and folders in the area they were viewing.',
+                ? 'The user opened this agent session from a folder in Quewd Drive. Focus on finding, summarizing, answering questions about, or organizing items inside this folder.'
+                : 'The user opened this agent session from Quewd Drive. Help them discuss, search, summarize, or organize the files and folders in the area they were viewing.',
               `Drive context: ${JSON.stringify(driveContext)}`,
             ];
 

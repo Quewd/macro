@@ -94,7 +94,7 @@ function buildActionItems(
     },
     {
       id: 'ask-macro',
-      label: 'Ask Macro',
+      label: 'Ask Quewd',
       icon: SparkleIcon,
       onClick: actions?.onChat,
     },

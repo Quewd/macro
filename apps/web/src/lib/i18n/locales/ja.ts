@@ -134,7 +134,7 @@ export default {
     agentHint: '専用のエージェントセッション',
     routineLabel: 'ルーティン',
     routineDescription:
-      'スケジュールやMacroのアクティビティに応じてモデルやエージェントを実行',
+      'スケジュールやQuewdのアクティビティに応じてモデルやエージェントを実行',
     routineHint: 'スケジュールとアクティビティのトリガー',
     databaseLabel: 'データベース',
     databaseDescription: 'データベースを作成',
@@ -340,7 +340,7 @@ export default {
     projectShortTagline: '関連するタスクを整理',
     reminderTagline: '指定した時間に自分に通知',
     reminderDetails:
-      'あとで見直したいことのリマインダーを設定できます。\n時間を選ぶと、Macroがお知らせします。',
+      'あとで見直したいことのリマインダーを設定できます。\n時間を選ぶと、Quewdがお知らせします。',
     reminderExample1: '折り返し電話',
     reminderExample2: '金曜日に確認',
     reminderExample3: 'ライセンスを更新',
@@ -419,7 +419,7 @@ export default {
       '作業にタグを付けて、プロジェクトをまたいで整理・絞り込みできます。',
     guideConversation: '既存のエージェントとの会話を始めます。',
     guideWorkAgent:
-      '指示とMacroワークスペースへのアクセス権を持つアシスタントを作成します。',
+      '指示とQuewdワークスペースへのアクセス権を持つアシスタントを作成します。',
     guideCodingAgent:
       '連携したコーディング環境で動作するエージェントを作成します。',
     guideRoutine: '定期的なスケジュールで実行するエージェントを設定します。',
@@ -664,16 +664,16 @@ export default {
     updateAvailable: 'アップデートがあります',
     updateNewVersionTitle: '新しいバージョンがあります',
     updateWebDescription:
-      'Macroの新しいバージョンの準備ができました。ページを再読み込みすると利用できます。',
+      'Quewdの新しいバージョンの準備ができました。ページを再読み込みすると利用できます。',
     updateWebFailedLoadDescription:
-      '新しいバージョンが公開されたため、Macroの一部を読み込めませんでした。ページを再読み込みすると利用できます。',
+      '新しいバージョンが公開されたため、Quewdの一部を読み込めませんでした。ページを再読み込みすると利用できます。',
     updateReload: '再読み込み',
     updateDesktopReadyTitle: 'デスクトップアプリのアップデートの準備完了',
     updateNativeDescription:
-      'Macroを再起動してインストールするか、このまま作業を続けて終了時にインストールします。',
+      'Quewdを再起動してインストールするか、このまま作業を続けて終了時にインストールします。',
     updateRestartAndUpdate: '再起動してアップデート',
     updateNativePreparingDescription:
-      'アップデートのインストールでMacroを再起動する前に、作業内容を保存しています。',
+      'アップデートのインストールでQuewdを再起動する前に、作業内容を保存しています。',
     updatePreparingRestart: '再起動の準備中…',
   },
   notificationsInbox: {
@@ -684,7 +684,7 @@ export default {
     promptNotNow: '後で',
     blocked: '通知を許可してから、もう一度お試しください。',
     blockedMac:
-      'システム設定 → 通知 → Macro を開き、「通知を許可」をオンにしてください。',
+      'システム設定 → 通知 → Quewd を開き、「通知を許可」をオンにしてください。',
   },
   settingsLanguage: {
     sectionTitle: '言語',
@@ -696,7 +696,7 @@ export default {
     yourLanguageDescription:
       '自分にのみ適用され、チームの言語より優先されます。',
     yourLanguageNoTeamDescription:
-      'Macroの表示に使用する言語です。「自動」ではブラウザの言語に従います。',
+      'Quewdの表示に使用する言語です。「自動」ではブラウザの言語に従います。',
     useTeamLanguage: 'チームの言語を使用（{{language}}）',
     automatic: '自動（{{language}}）',
     teamAutomatic: '自動（各メンバーのブラウザの言語）',
@@ -894,11 +894,11 @@ export default {
     personal: '個人',
   },
   bookingPage: {
-    backToMacro: 'Macroに戻る',
-    brandLabel: 'Macro 日程調整',
+    backToMacro: 'Quewdに戻る',
+    brandLabel: 'Quewd 日程調整',
     brandProduct: '日程調整',
     language: '言語',
-    schedulingByMacro: 'Macroによる日程調整',
+    schedulingByMacro: 'Quewdによる日程調整',
     pageLoading: '予約ページを読み込み中…',
     pageUnavailable: 'この予約ページは利用できません。',
     pageUnreachable: 'この予約ページを読み込めませんでした。',
@@ -907,7 +907,7 @@ export default {
     chooseMeeting: '会議を選択',
     noEvents: '現在予約できる予定はありません。',
     minutes: { other: '{{count}}分' },
-    macroCall: 'Macro通話',
+    macroCall: 'Quewd通話',
     videoMeeting: 'ビデオ会議',
     meeting: '会議',
     selectedTime: '選択した時間',
@@ -1063,7 +1063,7 @@ export default {
     copyAvailabilityCopyFailed: '空き時間をコピーできませんでした',
     watchTutorial: 'チュートリアルを見る',
     watchTutorialDescription:
-      'チュートリアルを見る：Macro Calendar の使い方、{{length}}',
+      'チュートリアルを見る：Quewd Calendar の使い方、{{length}}',
     dismissTutorial: '閉じる',
     upcomingEvents: '今後の予定',
     tomorrow: '明日',
@@ -1097,7 +1097,7 @@ export default {
     settingsMenuConnectAccountDetail: 'メールとカレンダーをまとめて利用',
     turnOffTitle: 'カレンダーをオフにする',
     turnOffDescription:
-      '{{email}} のカレンダーをオフにしますか？Macro はこれらの予定のコピーを削除し、カレンダーへのアクセス権を手放します。プロバイダー側のカレンダーはそのまま残り、メールの同期も続きますが、カレンダーを再びオンにするにはアクセスをもう一度許可する必要があります。',
+      '{{email}} のカレンダーをオフにしますか？Quewd はこれらの予定のコピーを削除し、カレンダーへのアクセス権を手放します。プロバイダー側のカレンダーはそのまま残り、メールの同期も続きますが、カレンダーを再びオンにするにはアクセスをもう一度許可する必要があります。',
     turnOffPending: 'カレンダーをオフにして、同期された予定を削除しています…',
     turnOffConfirm: 'オフにする',
     turnOffConfirming: 'オフにしています…',
@@ -1129,11 +1129,11 @@ export default {
     setupConnectAction: 'カレンダーを接続',
     setupPermissionTitle: 'カレンダーを有効にする',
     setupPermissionDescription:
-      'カレンダーへのアクセスを許可すると、Macro に予定が表示されます。',
+      'カレンダーへのアクセスを許可すると、Quewd に予定が表示されます。',
     setupPermissionAction: 'アクセスを許可',
     setupDisabledTitle: 'カレンダーはオフです',
     setupDisabledDescription:
-      'カレンダーへのアクセスをもう一度許可すると、Macro に予定が表示されます。',
+      'カレンダーへのアクセスをもう一度許可すると、Quewd に予定が表示されます。',
     setupDisabledAction: 'オンにする',
     setupReauthTitle: 'カレンダーを再接続',
     setupReauthDescription:
@@ -1142,10 +1142,10 @@ export default {
     setupStoppedTitle: 'カレンダーの同期が停止しました',
     setupStoppedTitleFor: '{{address}} のカレンダーの同期が停止しました',
     setupStoppedDescription:
-      '再接続すると、このカレンダーの予定が再び Macro に表示されます。',
+      '再接続すると、このカレンダーの予定が再び Quewd に表示されます。',
     syncingTitle: 'カレンダーを同期しています…',
     syncingDescription:
-      '予定を読み込んでいます。しばらく時間がかかる場合がありますが、その間も Macro は通常どおり使えます。',
+      '予定を読み込んでいます。しばらく時間がかかる場合がありますが、その間も Quewd は通常どおり使えます。',
     rangeUnavailable: 'この期間のカレンダーの予定は表示できません。',
     team: 'チーム',
     options: 'カレンダーのオプション',
@@ -1230,7 +1230,7 @@ export default {
     sharingSaveFailed: 'カレンダーの共有設定を更新できませんでした',
     teamSharing: 'チームでの共有',
     teamSharingDescription:
-      'Macro でチームメンバーに表示される内容です。Google Calendar や Outlook での共有設定は変わりません。',
+      'Quewd でチームメンバーに表示される内容です。Google Calendar や Outlook での共有設定は変わりません。',
     settingsPageDescription:
       '接続済みのアカウント、カレンダーの表示、色、予定ありとして扱うカレンダーを管理します。',
     settingsLoadingConnections: 'カレンダーの接続を読み込み中…',
@@ -1238,12 +1238,12 @@ export default {
       'カレンダーを接続できませんでした。もう一度お試しください。',
     connectedCalendars: '接続済みのカレンダー',
     connectedCalendarsDescription:
-      'アカウントを接続し、Macro に表示するカレンダーと、予定ありとして扱うカレンダーを選択します。',
+      'アカウントを接続し、Quewd に表示するカレンダーと、予定ありとして扱うカレンダーを選択します。',
     calendarAccounts: 'カレンダーのアカウント',
     calendarAccountsDescription:
       '仕事用と個人用のカレンダーをまとめて管理できます。',
     calendarAccountsGrantAccess:
-      '{{email}} へのアクセスを Macro に許可してください。',
+      '{{email}} へのアクセスを Quewd に許可してください。',
     connectingAccount: '接続中…',
     connectAccountButton: 'アカウントを接続',
     connectAccountAction: '接続',
@@ -1252,7 +1252,7 @@ export default {
     connectAccountCalendar: 'カレンダーを接続',
     disconnectAccount: '接続を解除',
     accountNeedsAccess:
-      '接続して、このカレンダーへのアクセスを Macro に許可してください。',
+      '接続して、このカレンダーへのアクセスを Quewd に許可してください。',
     accountCalendarsAfterSync:
       '同期が完了すると、ここにカレンダーが表示されます。',
     primaryCalendar: 'メイン',
@@ -1492,7 +1492,7 @@ export default {
       'Outlookでは既存の予定からTeamsを削除できません。削除するには予定を置き換えてください。ゲストには変更内容を反映した新しい招待が届き、再度返信が必要になります。',
     undoConferenceRemoval: '元に戻す',
     providerDeclinesWarning:
-      'このカレンダーが接続されている間、Macroはバックグラウンドで予定の重複を確認します。送信済みの返信は、この予定を変更しても取り消せません。',
+      'このカレンダーが接続されている間、Quewdはバックグラウンドで予定の重複を確認します。送信済みの返信は、この予定を変更しても取り消せません。',
     declineReply: '自動辞退の返信：「{{message}}」',
     discardTitle: '保存していない変更があります',
     discardBody: 'この予定を閉じると、変更は破棄されます。',
@@ -1507,7 +1507,7 @@ export default {
     composerTimeZone: 'タイムゾーン',
     composerUntitledTask: '無題のタスク',
     composerAvailability: '空き状況',
-    macroCall: 'Macro通話',
+    macroCall: 'Quewd通話',
     enterStartDate: '開始日を入力してください。',
     enterEndDate: '終了日を入力してください。',
     enterValidStartDate: '有効な開始日を入力してください。',
@@ -1526,7 +1526,7 @@ export default {
       'この時間はカレンダーに不在と表示されます。時間が重なる招待はそのまま残ります。',
     guestEditsRestricted: 'この予定を変更できるのは主催者のみです。',
     macroCallNeedsDuration:
-      'Macro通話を追加する前に、この予定の所要時間を設定してください。',
+      'Quewd通話を追加する前に、この予定の所要時間を設定してください。',
     callDetailsNotUpdated:
       '予定は保存されましたが、通話の詳細を更新できませんでした',
     callLinkNotAdded:
@@ -1676,7 +1676,7 @@ export default {
     detailsOutOfOffice: '不在',
     detailsSnapshot:
       '共有された予定の自分用コピーです。主催者が予定を変更しても更新されません。',
-    joinMacroCall: 'Macro通話に参加',
+    joinMacroCall: 'Quewd通話に参加',
     joinGoogleMeet: 'Google Meetに参加',
     joinMicrosoftTeams: 'Microsoft Teamsに参加',
     joinMeeting: '会議に参加',
@@ -1783,7 +1783,7 @@ export default {
     outlookInvitationGone: 'この招待はOutlookで利用できなくなりました。',
     loadingOutlookLink: 'Outlookのリンクを読み込み中…',
     sharedEventDetails: '共有された予定の詳細',
-    sharedReadOnly: 'Macroで共有 · 閲覧のみ',
+    sharedReadOnly: 'Quewdで共有 · 閲覧のみ',
     teamBusy: 'このチームメンバーの予定ありの時間に含まれます。',
     teamNotBusy:
       'このチームメンバーがアクセスできるカレンダーの予定です。予定ありの時間には含まれません。',
@@ -1864,12 +1864,12 @@ export default {
   calendarPrompt: {
     enableTitle: 'カレンダーを有効にする',
     enableContent:
-      'Macro でカレンダーを同期できるようになりました。{{email}} のカレンダーへのアクセスを許可すると、カレンダーがオンになります。',
+      'Quewd でカレンダーを同期できるようになりました。{{email}} のカレンダーへのアクセスを許可すると、カレンダーがオンになります。',
     enableAction: 'アクセスを許可',
     notNow: '後で',
     stoppedTitle: 'カレンダーの同期が停止しました',
     stoppedContent:
-      '{{email}} を再接続すると、予定が再び Macro に表示されます。',
+      '{{email}} を再接続すると、予定が再び Quewd に表示されます。',
     stoppedAction: '再接続',
     timeZoneTitle: 'タイムゾーンを更新しますか？',
     timeZoneContent:

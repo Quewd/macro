@@ -62,20 +62,20 @@ export const CURATED_AI: Record<
   github: {
     title: 'GitHub',
     outcome:
-      'Macro AI can answer questions about your repos, pull requests, and issues.',
+      'Quewd AI can answer questions about your repos, pull requests, and issues.',
   },
   linear: {
     title: 'Linear',
     outcome:
-      'Macro AI can create, read, and update Linear issues without leaving Macro.',
+      'Quewd AI can create, read, and update Linear issues without leaving Quewd.',
   },
   notion: {
     title: 'Notion',
-    outcome: 'Macro AI can search your pages and wikis.',
+    outcome: 'Quewd AI can search your pages and wikis.',
   },
   slack: {
     title: 'Slack',
-    outcome: 'Macro AI can search conversations and post updates for you.',
+    outcome: 'Quewd AI can search conversations and post updates for you.',
   },
 };
 

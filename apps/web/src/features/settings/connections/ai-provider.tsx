@@ -88,11 +88,11 @@ export function AiProviderPage(props: {
 
   const askDisconnect = () =>
     setDisconnect({
-      title: 'Disconnect from Macro',
+      title: 'Disconnect from Quewd',
       // GitHub's connection is the account link, which other features use.
       body:
         props.provider === 'github'
-          ? 'Disconnect GitHub? This unlinks your GitHub account from Macro, which pull request features also use.'
+          ? 'Disconnect GitHub? This unlinks your GitHub account from Quewd, which pull request features also use.'
           : `Disconnect ${copy.title}?`,
       onConfirm: () =>
         remove.mutate(
@@ -111,7 +111,7 @@ export function AiProviderPage(props: {
       onBack={view.closeProvider}
       backLabel="Integrations"
     >
-      <SettingsSection title="Macro AI">
+      <SettingsSection title="Quewd AI">
         <SettingsCard>
           <IntegrationRow
             icon={providerIcon(props.provider)}

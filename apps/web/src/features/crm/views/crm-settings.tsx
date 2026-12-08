@@ -541,7 +541,7 @@ export function StagesSection() {
         )}
         body={
           <>
-            New pipelines start with Macro's default stages again. Existing
+            New pipelines start with Quewd's default stages again. Existing
             pipelines keep their stages.
           </>
         }

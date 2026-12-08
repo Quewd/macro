@@ -135,7 +135,7 @@ export default {
     agentHint: 'Sessione agente dedicata',
     routineLabel: 'Routine',
     routineDescription:
-      'Esegui un modello o un agente in base a una pianificazione o ad attività in Macro',
+      'Esegui un modello o un agente in base a una pianificazione o ad attività in Quewd',
     routineHint: 'Pianificazioni e trigger di attività',
     databaseLabel: 'Database',
     databaseDescription: 'Crea database',
@@ -342,7 +342,7 @@ export default {
     projectShortTagline: 'Organizza attività correlate',
     reminderTagline: 'Un promemoria all’ora che scegli',
     reminderDetails:
-      'Imposta un promemoria per qualcosa da riprendere.\nScegli un orario e Macro te lo ricorderà.',
+      'Imposta un promemoria per qualcosa da riprendere.\nScegli un orario e Quewd te lo ricorderà.',
     reminderExample1: 'Richiamare',
     reminderExample2: 'Verifica venerdì',
     reminderExample3: 'Rinnova licenza',
@@ -423,7 +423,7 @@ export default {
       'Aggiungi tag al lavoro per organizzarlo e filtrarlo tra i progetti.',
     guideConversation: 'Avvia una conversazione con un agente esistente.',
     guideWorkAgent:
-      'Crea un assistente con istruzioni e accesso al tuo spazio di lavoro Macro.',
+      'Crea un assistente con istruzioni e accesso al tuo spazio di lavoro Quewd.',
     guideCodingAgent:
       'Crea un agente che lavora in un ambiente di programmazione collegato.',
     guideRoutine:
@@ -705,16 +705,16 @@ export default {
     updateAvailable: 'Aggiornamento disponibile',
     updateNewVersionTitle: 'Nuova versione disponibile',
     updateWebDescription:
-      'È pronta una nuova versione di Macro. Ricarica la pagina per usarla.',
+      'È pronta una nuova versione di Quewd. Ricarica la pagina per usarla.',
     updateWebFailedLoadDescription:
-      'Una parte di Macro non è stata caricata perché è disponibile una nuova versione. Ricarica la pagina per usarla.',
+      'Una parte di Quewd non è stata caricata perché è disponibile una nuova versione. Ricarica la pagina per usarla.',
     updateReload: 'Ricarica',
     updateDesktopReadyTitle: 'Aggiornamento dell’app desktop pronto',
     updateNativeDescription:
-      'Riavvia Macro per installarlo, oppure continua a lavorare e verrà installato alla chiusura.',
+      'Riavvia Quewd per installarlo, oppure continua a lavorare e verrà installato alla chiusura.',
     updateRestartAndUpdate: 'Riavvia e aggiorna',
     updateNativePreparingDescription:
-      'Salvataggio del lavoro prima del riavvio di Macro per installare l’aggiornamento.',
+      'Salvataggio del lavoro prima del riavvio di Quewd per installare l’aggiornamento.',
     updatePreparingRestart: 'Preparazione al riavvio…',
   },
   notificationsInbox: {
@@ -725,7 +725,7 @@ export default {
     promptNotNow: 'Non ora',
     blocked: 'Consenti le notifiche, poi riprova.',
     blockedMac:
-      'Apri Impostazioni di Sistema → Notifiche → Macro e attiva Consenti notifiche.',
+      'Apri Impostazioni di Sistema → Notifiche → Quewd e attiva Consenti notifiche.',
   },
   settingsLanguage: {
     sectionTitle: 'Lingua',
@@ -737,7 +737,7 @@ export default {
     yourLanguage: 'La tua lingua',
     yourLanguageDescription: 'Sostituisce la lingua del team solo per te.',
     yourLanguageNoTeamDescription:
-      'La lingua in cui vedi Macro. «Automatica» segue il tuo browser.',
+      'La lingua in cui vedi Quewd. «Automatica» segue il tuo browser.',
     useTeamLanguage: 'Usa la lingua del team ({{language}})',
     automatic: 'Automatica ({{language}})',
     teamAutomatic: 'Automatica (lingua del browser di ciascuno)',
@@ -939,11 +939,11 @@ export default {
     personal: 'Personale',
   },
   bookingPage: {
-    backToMacro: 'Torna a Macro',
-    brandLabel: 'Macro Pianificazione',
+    backToMacro: 'Torna a Quewd',
+    brandLabel: 'Quewd Pianificazione',
     brandProduct: 'Pianificazione',
     language: 'Lingua',
-    schedulingByMacro: 'Pianificazione con Macro',
+    schedulingByMacro: 'Pianificazione con Quewd',
     pageLoading: 'Caricamento della pagina di prenotazione…',
     pageUnavailable: 'Questa pagina di prenotazione non è disponibile.',
     pageUnreachable: 'Impossibile caricare questa pagina di prenotazione.',
@@ -956,7 +956,7 @@ export default {
       many: '{{count}} di minuti',
       other: '{{count}} minuti',
     },
-    macroCall: 'Chiamata Macro',
+    macroCall: 'Chiamata Quewd',
     videoMeeting: 'Videochiamata',
     meeting: 'Riunione',
     selectedTime: 'Orario selezionato',
@@ -1114,7 +1114,7 @@ export default {
     copyAvailabilityCopyFailed: 'Impossibile copiare la disponibilità',
     watchTutorial: 'Guarda il tutorial',
     watchTutorialDescription:
-      'Guarda il tutorial: scopri come usare Macro Calendar, {{length}}',
+      'Guarda il tutorial: scopri come usare Quewd Calendar, {{length}}',
     dismissTutorial: 'Ignora',
     upcomingEvents: 'Prossimi eventi',
     tomorrow: 'Domani',
@@ -1148,7 +1148,7 @@ export default {
     settingsMenuConnectAccountDetail: 'Email e calendario insieme',
     turnOffTitle: 'Disattiva calendario',
     turnOffDescription:
-      'Disattivare il calendario per {{email}}? Macro elimina la sua copia di questi eventi e rinuncia all’accesso al calendario. Il tuo calendario presso il provider resta invariato e l’email continua a sincronizzarsi, ma per riattivare il calendario dovrai concedere di nuovo l’accesso.',
+      'Disattivare il calendario per {{email}}? Quewd elimina la sua copia di questi eventi e rinuncia all’accesso al calendario. Il tuo calendario presso il provider resta invariato e l’email continua a sincronizzarsi, ma per riattivare il calendario dovrai concedere di nuovo l’accesso.',
     turnOffPending:
       'Disattivazione del calendario e rimozione degli eventi sincronizzati…',
     turnOffConfirm: 'Disattiva',
@@ -1180,11 +1180,11 @@ export default {
     setupConnectAction: 'Collega calendario',
     setupPermissionTitle: 'Attiva il calendario',
     setupPermissionDescription:
-      'Concedi l’accesso al calendario per mostrare i tuoi eventi in Macro.',
+      'Concedi l’accesso al calendario per mostrare i tuoi eventi in Quewd.',
     setupPermissionAction: 'Concedi l’accesso',
     setupDisabledTitle: 'Il calendario è disattivato',
     setupDisabledDescription:
-      'Concedi di nuovo l’accesso al calendario per mostrare i tuoi eventi in Macro.',
+      'Concedi di nuovo l’accesso al calendario per mostrare i tuoi eventi in Quewd.',
     setupDisabledAction: 'Attiva',
     setupReauthTitle: 'Ricollega il calendario',
     setupReauthDescription:
@@ -1193,10 +1193,10 @@ export default {
     setupStoppedTitle: 'Il calendario non si sincronizza più',
     setupStoppedTitleFor: 'Il calendario di {{address}} non si sincronizza più',
     setupStoppedDescription:
-      'Ricollegalo per mostrare di nuovo i suoi eventi in Macro.',
+      'Ricollegalo per mostrare di nuovo i suoi eventi in Quewd.',
     syncingTitle: 'Sincronizzazione del calendario…',
     syncingDescription:
-      'Importazione degli eventi in corso. Potrebbe volerci un po’. Nel frattempo puoi continuare a usare Macro come al solito.',
+      'Importazione degli eventi in corso. Potrebbe volerci un po’. Nel frattempo puoi continuare a usare Quewd come al solito.',
     rangeUnavailable:
       'Gli eventi del calendario non sono disponibili per questo intervallo di date.',
     team: 'Team',
@@ -1282,18 +1282,18 @@ export default {
     sharingSaveFailed: 'Impossibile aggiornare la condivisione del calendario',
     teamSharing: 'Condivisione con il team',
     teamSharingDescription:
-      'Cosa possono vedere i colleghi in Macro. La condivisione in Google Calendar o Outlook non cambia.',
+      'Cosa possono vedere i colleghi in Quewd. La condivisione in Google Calendar o Outlook non cambia.',
     settingsPageDescription:
       'Gestisci gli account collegati, la visibilità e i colori dei calendari e quali contano nel tuo tempo occupato.',
     settingsLoadingConnections: 'Caricamento dei collegamenti dei calendari…',
     settingsConnectFailed: 'Impossibile collegare il tuo calendario. Riprova.',
     connectedCalendars: 'Calendari collegati',
     connectedCalendarsDescription:
-      'Collega i tuoi account, scegli quali calendari mostrare in Macro e quali contano nel tuo tempo occupato.',
+      'Collega i tuoi account, scegli quali calendari mostrare in Quewd e quali contano nel tuo tempo occupato.',
     calendarAccounts: 'Account di calendario',
     calendarAccountsDescription:
       'Tieni insieme i calendari di lavoro e personali.',
-    calendarAccountsGrantAccess: 'Concedi a Macro l’accesso a {{email}}.',
+    calendarAccountsGrantAccess: 'Concedi a Quewd l’accesso a {{email}}.',
     connectingAccount: 'Collegamento…',
     connectAccountButton: 'Collega account',
     connectAccountAction: 'Collega',
@@ -1302,7 +1302,7 @@ export default {
     connectAccountCalendar: 'Collega calendario',
     disconnectAccount: 'Scollega',
     accountNeedsAccess:
-      'Collegalo per concedere a Macro l’accesso a questo calendario.',
+      'Collegalo per concedere a Quewd l’accesso a questo calendario.',
     accountCalendarsAfterSync:
       'I tuoi calendari appariranno qui dopo la sincronizzazione.',
     primaryCalendar: 'Principale',
@@ -1581,7 +1581,7 @@ export default {
       'Outlook non può rimuovere Teams da un evento esistente. Per rimuoverlo, sostituisci l’evento: gli invitati ricevono un nuovo invito con le tue modifiche e rispondono di nuovo.',
     undoConferenceRemoval: 'Annulla',
     providerDeclinesWarning:
-      'Macro controlla i conflitti in background finché questo calendario è collegato. Modificare questo evento non annulla le risposte già inviate.',
+      'Quewd controlla i conflitti in background finché questo calendario è collegato. Modificare questo evento non annulla le risposte già inviate.',
     declineReply: 'Risposta di rifiuto automatico: «{{message}}»',
     discardTitle: 'Hai ancora modifiche non salvate',
     discardBody: 'Chiudendo questo evento, le modifiche andranno perse.',
@@ -1596,7 +1596,7 @@ export default {
     composerTimeZone: 'Fuso orario',
     composerUntitledTask: 'Attività senza titolo',
     composerAvailability: 'Disponibilità',
-    macroCall: 'Chiamata Macro',
+    macroCall: 'Chiamata Quewd',
     enterStartDate: 'Inserisci una data di inizio.',
     enterEndDate: 'Inserisci una data di fine.',
     enterValidStartDate: 'Inserisci una data di inizio valida.',
@@ -1617,7 +1617,7 @@ export default {
       'Il tuo calendario indicherà la tua assenza in questo periodo; gli inviti in conflitto restano invariati.',
     guestEditsRestricted: 'Solo l’organizzatore può modificare questo evento.',
     macroCallNeedsDuration:
-      'Imposta una durata per questo evento prima di aggiungere una chiamata Macro.',
+      'Imposta una durata per questo evento prima di aggiungere una chiamata Quewd.',
     callDetailsNotUpdated:
       'Evento salvato, ma impossibile aggiornare i dettagli della chiamata',
     callLinkNotAdded:
@@ -1811,7 +1811,7 @@ export default {
     detailsOutOfOffice: 'Fuori sede',
     detailsSnapshot:
       'La tua copia di un evento condiviso. Non si aggiorna quando l’organizzatore modifica l’evento.',
-    joinMacroCall: 'Partecipa alla chiamata Macro',
+    joinMacroCall: 'Partecipa alla chiamata Quewd',
     joinGoogleMeet: 'Partecipa con Google Meet',
     joinMicrosoftTeams: 'Partecipa con Microsoft Teams',
     joinMeeting: 'Partecipa alla riunione',
@@ -1937,7 +1937,7 @@ export default {
     outlookInvitationGone: 'Questo invito non è più disponibile in Outlook.',
     loadingOutlookLink: 'Caricamento del link Outlook…',
     sharedEventDetails: 'Dettagli dell’evento condiviso',
-    sharedReadOnly: 'Condiviso in Macro · Sola lettura',
+    sharedReadOnly: 'Condiviso in Quewd · Sola lettura',
     teamBusy: 'Conta nel tempo occupato di questo collega.',
     teamNotBusy:
       'Da un calendario a cui questo collega ha accesso. Non conta nel suo tempo occupato.',
@@ -2027,12 +2027,12 @@ export default {
   calendarPrompt: {
     enableTitle: 'Attiva il calendario',
     enableContent:
-      'Ora Macro può sincronizzare il tuo calendario. Concedi l’accesso al calendario di {{email}} per attivarlo.',
+      'Ora Quewd può sincronizzare il tuo calendario. Concedi l’accesso al calendario di {{email}} per attivarlo.',
     enableAction: 'Concedi l’accesso',
     notNow: 'Non ora',
     stoppedTitle: 'Il calendario non si sincronizza più',
     stoppedContent:
-      'Ricollega {{email}} per mostrare di nuovo i suoi eventi in Macro.',
+      'Ricollega {{email}} per mostrare di nuovo i suoi eventi in Quewd.',
     stoppedAction: 'Ricollega',
     timeZoneTitle: 'Aggiornare il fuso orario?',
     timeZoneContent:

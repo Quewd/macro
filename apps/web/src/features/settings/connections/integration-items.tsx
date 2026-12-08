@@ -270,7 +270,7 @@ export function useGithubItem(
     icon: providerIcon('github'),
     get description() {
       const summary =
-        'Pull request reviews and status in Macro, and repository access for agents.';
+        'Pull request reviews and status in Quewd, and repository access for agents.';
       const username = link.username();
       return username ? `@${username} · ${summary}` : summary;
     },
@@ -480,14 +480,14 @@ export function aiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
       kind: 'mcp',
       icon: <ClaudeIcon />,
       description:
-        'Use your Macro workspace from Claude Code, Codex, ChatGPT, Claude.ai, and IDEs through the Macro MCP server.',
+        'Use your Quewd workspace from Claude Code, Codex, ChatGPT, Claude.ai, and IDEs through the Quewd MCP server.',
       categories: ['AI apps'],
       status: 'available',
       Actions: () => (
         <ConnectAction
           label="Set up"
           variant="neutral"
-          ariaLabel="Set up Macro in AI apps"
+          ariaLabel="Set up Quewd in AI apps"
           onClick={hosts.onOpenMacroMcp}
         />
       ),
@@ -501,7 +501,7 @@ export function aiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
       kind: 'native',
       icon: <DesktopIcon />,
       description:
-        'Pair your computer so Macro agents run on Claude Code, Codex, OpenCode, OpenClaw, or Hermes there, with each session streamed into Macro.',
+        'Pair your computer so Quewd agents run on Claude Code, Codex, OpenCode, OpenClaw, or Hermes there, with each session streamed into Quewd.',
       categories: ['AI apps'],
       status: 'available',
       Actions: () => (

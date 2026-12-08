@@ -987,7 +987,7 @@ export function DocumentPreviewContent(props: DocumentPreviewContentProps) {
             <Show when={canOpenInChat()}>
               <Dropdown.Item onSelect={handleOpenInChat}>
                 <SparkleIcon class="size-4" />
-                Ask Macro
+                Ask Quewd
               </Dropdown.Item>
             </Show>
             <Dropdown.CopyItem

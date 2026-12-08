@@ -341,7 +341,7 @@ export default {
     projectShortTagline: 'Gerelateerde taken ordenen',
     reminderTagline: 'Herinner jezelf op een tijd naar keuze',
     reminderDetails:
-      'Stel een herinnering in voor iets waar je op terug wilt komen.\nKies een tijd en Macro herinnert je eraan.',
+      'Stel een herinnering in voor iets waar je op terug wilt komen.\nKies een tijd en Quewd herinnert je eraan.',
     reminderExample1: 'Terugbellen',
     reminderExample2: 'Vrijdag opvolgen',
     reminderExample3: 'Licentie verlengen',
@@ -687,16 +687,16 @@ export default {
     updateAvailable: 'Update beschikbaar',
     updateNewVersionTitle: 'Nieuwe versie beschikbaar',
     updateWebDescription:
-      'Er is een nieuwe versie van Macro klaar. Laad de pagina opnieuw om die te gebruiken.',
+      'Er is een nieuwe versie van Quewd klaar. Laad de pagina opnieuw om die te gebruiken.',
     updateWebFailedLoadDescription:
-      'Een deel van Macro kon niet laden omdat er een nieuwe versie is. Laad de pagina opnieuw om die te gebruiken.',
+      'Een deel van Quewd kon niet laden omdat er een nieuwe versie is. Laad de pagina opnieuw om die te gebruiken.',
     updateReload: 'Opnieuw laden',
     updateDesktopReadyTitle: 'Update desktopapp klaar',
     updateNativeDescription:
-      'Start Macro opnieuw om te installeren, of werk door: de update wordt geïnstalleerd zodra je afsluit.',
+      'Start Quewd opnieuw om te installeren, of werk door: de update wordt geïnstalleerd zodra je afsluit.',
     updateRestartAndUpdate: 'Opnieuw starten en bijwerken',
     updateNativePreparingDescription:
-      'Je werk wordt opgeslagen voordat Macro opnieuw start om de update te installeren.',
+      'Je werk wordt opgeslagen voordat Quewd opnieuw start om de update te installeren.',
     updatePreparingRestart: 'Herstart voorbereiden…',
   },
   notificationsInbox: {
@@ -707,7 +707,7 @@ export default {
     promptNotNow: 'Niet nu',
     blocked: 'Sta meldingen toe en probeer het daarna opnieuw.',
     blockedMac:
-      'Open Systeeminstellingen → Berichtgeving → Macro en schakel “Sta berichtgeving toe” in.',
+      'Open Systeeminstellingen → Berichtgeving → Quewd en schakel “Sta berichtgeving toe” in.',
   },
   settingsLanguage: {
     sectionTitle: 'Taal',
@@ -718,7 +718,7 @@ export default {
     yourLanguage: 'Jouw taal',
     yourLanguageDescription: 'Overschrijft de teamtaal alleen voor jou.',
     yourLanguageNoTeamDescription:
-      'De taal waarin Macro voor jou wordt weergegeven. ‘Automatisch’ volgt je browser.',
+      'De taal waarin Quewd voor jou wordt weergegeven. ‘Automatisch’ volgt je browser.',
     useTeamLanguage: 'Teamtaal gebruiken ({{language}})',
     automatic: 'Automatisch ({{language}})',
     teamAutomatic: 'Automatisch (ieders browsertaal)',
@@ -918,11 +918,11 @@ export default {
     personal: 'Persoonlijk',
   },
   bookingPage: {
-    backToMacro: 'Terug naar Macro',
-    brandLabel: 'Macro Planning',
+    backToMacro: 'Terug naar Quewd',
+    brandLabel: 'Quewd Planning',
     brandProduct: 'Planning',
     language: 'Taal',
-    schedulingByMacro: 'Planning door Macro',
+    schedulingByMacro: 'Planning door Quewd',
     pageLoading: 'Boekingspagina laden…',
     pageUnavailable: 'Deze boekingspagina is niet beschikbaar.',
     pageUnreachable: 'Kan deze boekingspagina niet laden.',
@@ -1088,7 +1088,7 @@ export default {
     copyAvailabilityCopyFailed: 'Kopiëren van beschikbaarheid mislukt',
     watchTutorial: 'Tutorial bekijken',
     watchTutorialDescription:
-      'Tutorial bekijken: zo gebruik je Macro Calendar, {{length}}',
+      'Tutorial bekijken: zo gebruik je Quewd Calendar, {{length}}',
     dismissTutorial: 'Verbergen',
     upcomingEvents: 'Aankomende afspraken',
     tomorrow: 'Morgen',
@@ -1122,7 +1122,7 @@ export default {
     settingsMenuConnectAccountDetail: 'E-mail en agenda samen',
     turnOffTitle: 'Agenda uitschakelen',
     turnOffDescription:
-      'Agenda van {{email}} uitschakelen? Macro verwijdert zijn kopie van deze afspraken en geeft de toegang tot de agenda op. Je agenda bij de provider blijft ongewijzigd en e-mail wordt nog steeds gesynchroniseerd, maar als je de agenda weer inschakelt, moet je opnieuw toegang geven.',
+      'Agenda van {{email}} uitschakelen? Quewd verwijdert zijn kopie van deze afspraken en geeft de toegang tot de agenda op. Je agenda bij de provider blijft ongewijzigd en e-mail wordt nog steeds gesynchroniseerd, maar als je de agenda weer inschakelt, moet je opnieuw toegang geven.',
     turnOffPending:
       'Agenda uitschakelen en gesynchroniseerde afspraken verwijderen…',
     turnOffConfirm: 'Uitschakelen',
@@ -1154,11 +1154,11 @@ export default {
     setupConnectAction: 'Agenda koppelen',
     setupPermissionTitle: 'Agenda inschakelen',
     setupPermissionDescription:
-      'Geef toegang tot je agenda om je afspraken in Macro te tonen.',
+      'Geef toegang tot je agenda om je afspraken in Quewd te tonen.',
     setupPermissionAction: 'Toegang geven',
     setupDisabledTitle: 'Agenda staat uit',
     setupDisabledDescription:
-      'Geef opnieuw toegang tot je agenda om je afspraken in Macro te tonen.',
+      'Geef opnieuw toegang tot je agenda om je afspraken in Quewd te tonen.',
     setupDisabledAction: 'Inschakelen',
     setupReauthTitle: 'Agenda opnieuw koppelen',
     setupReauthDescription:
@@ -1167,10 +1167,10 @@ export default {
     setupStoppedTitle: 'Agenda synchroniseert niet meer',
     setupStoppedTitleFor: 'Agenda van {{address}} synchroniseert niet meer',
     setupStoppedDescription:
-      'Koppel opnieuw om de afspraken weer in Macro te tonen.',
+      'Koppel opnieuw om de afspraken weer in Quewd te tonen.',
     syncingTitle: 'Je agenda wordt gesynchroniseerd…',
     syncingDescription:
-      'Je afspraken worden geïmporteerd. Dit kan even duren. Je kunt Macro intussen gewoon blijven gebruiken.',
+      'Je afspraken worden geïmporteerd. Dit kan even duren. Je kunt Quewd intussen gewoon blijven gebruiken.',
     rangeUnavailable:
       'Agenda-afspraken zijn niet beschikbaar voor deze periode.',
     team: 'Team',
@@ -1257,17 +1257,17 @@ export default {
     sharingSaveFailed: 'Kan het delen van je agenda niet bijwerken',
     teamSharing: 'Delen met team',
     teamSharingDescription:
-      'Wat teamleden in Macro kunnen zien. Delen in Google Calendar of Outlook blijft ongewijzigd.',
+      'Wat teamleden in Quewd kunnen zien. Delen in Google Calendar of Outlook blijft ongewijzigd.',
     settingsPageDescription:
       'Beheer je gekoppelde accounts, de zichtbaarheid en kleuren van je agenda’s, en welke agenda’s je als bezet tonen.',
     settingsLoadingConnections: 'Agendakoppelingen laden…',
     settingsConnectFailed: 'Kan je agenda niet koppelen. Probeer het opnieuw.',
     connectedCalendars: 'Gekoppelde agenda’s',
     connectedCalendarsDescription:
-      'Koppel je accounts, kies welke agenda’s in Macro verschijnen en welke je als bezet tonen.',
+      'Koppel je accounts, kies welke agenda’s in Quewd verschijnen en welke je als bezet tonen.',
     calendarAccounts: 'Agenda-accounts',
     calendarAccountsDescription: 'Houd je werk- en privéagenda’s bij elkaar.',
-    calendarAccountsGrantAccess: 'Geef Macro toegang tot {{email}}.',
+    calendarAccountsGrantAccess: 'Geef Quewd toegang tot {{email}}.',
     connectingAccount: 'Koppelen…',
     connectAccountButton: 'Account koppelen',
     connectAccountAction: 'Koppelen',
@@ -1275,7 +1275,7 @@ export default {
     accountDefaultColor: 'Standaardkleur voor {{email}}',
     connectAccountCalendar: 'Agenda koppelen',
     disconnectAccount: 'Ontkoppelen',
-    accountNeedsAccess: 'Koppel deze agenda om Macro er toegang toe te geven.',
+    accountNeedsAccess: 'Koppel deze agenda om Quewd er toegang toe te geven.',
     accountCalendarsAfterSync:
       'Je agenda’s verschijnen hier na het synchroniseren.',
     primaryCalendar: 'Primair',
@@ -1534,7 +1534,7 @@ export default {
       'Outlook kan Teams niet uit een bestaande afspraak verwijderen. Vervang de afspraak om Teams te verwijderen: gasten krijgen een nieuwe uitnodiging met je wijzigingen en reageren opnieuw.',
     undoConferenceRemoval: 'Ongedaan maken',
     providerDeclinesWarning:
-      'Macro controleert op de achtergrond op conflicten zolang deze agenda gekoppeld is. Al verstuurde antwoorden kun je niet ongedaan maken door deze afspraak te wijzigen.',
+      'Quewd controleert op de achtergrond op conflicten zolang deze agenda gekoppeld is. Al verstuurde antwoorden kun je niet ongedaan maken door deze afspraak te wijzigen.',
     declineReply: 'Automatisch antwoord bij weigering: “{{message}}”',
     discardTitle: 'Je hebt nog niet-opgeslagen wijzigingen',
     discardBody:
@@ -1876,7 +1876,7 @@ export default {
       'Deze uitnodiging is niet meer beschikbaar in Outlook.',
     loadingOutlookLink: 'Outlook-link laden…',
     sharedEventDetails: 'Details van gedeelde afspraak',
-    sharedReadOnly: 'Gedeeld in Macro · Alleen-lezen',
+    sharedReadOnly: 'Gedeeld in Quewd · Alleen-lezen',
     teamBusy: 'Telt mee voor de bezette tijd van dit teamlid.',
     teamNotBusy:
       'Uit een agenda waar dit teamlid toegang toe heeft. Telt niet mee voor de bezette tijd.',
@@ -1964,12 +1964,12 @@ export default {
   calendarPrompt: {
     enableTitle: 'Agenda inschakelen',
     enableContent:
-      'Macro kan je agenda nu synchroniseren. Geef toegang tot de agenda van {{email}} om deze in te schakelen.',
+      'Quewd kan je agenda nu synchroniseren. Geef toegang tot de agenda van {{email}} om deze in te schakelen.',
     enableAction: 'Toegang geven',
     notNow: 'Niet nu',
     stoppedTitle: 'Agenda synchroniseert niet meer',
     stoppedContent:
-      'Koppel {{email}} opnieuw om de afspraken weer in Macro te tonen.',
+      'Koppel {{email}} opnieuw om de afspraken weer in Quewd te tonen.',
     stoppedAction: 'Opnieuw koppelen',
     timeZoneTitle: 'Je tijdzone bijwerken?',
     timeZoneContent:

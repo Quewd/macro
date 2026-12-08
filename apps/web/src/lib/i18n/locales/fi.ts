@@ -341,7 +341,7 @@ export default {
     projectShortTagline: 'Järjestä liittyvät tehtävät',
     reminderTagline: 'Muistutus valitsemanasi aikana',
     reminderDetails:
-      'Aseta muistutus asiasta, johon haluat palata.\nValitse aika, niin Macro muistuttaa sinua.',
+      'Aseta muistutus asiasta, johon haluat palata.\nValitse aika, niin Quewd muistuttaa sinua.',
     reminderExample1: 'Soita takaisin',
     reminderExample2: 'Tarkista perjantaina',
     reminderExample3: 'Uusi lisenssi',
@@ -692,10 +692,10 @@ export default {
     updateReload: 'Lataa uudelleen',
     updateDesktopReadyTitle: 'Työpöytäsovelluksen päivitys valmis',
     updateNativeDescription:
-      'Käynnistä Macro uudelleen asentaaksesi päivityksen, tai jatka työskentelyä, niin se asennetaan, kun suljet sovelluksen.',
+      'Käynnistä Quewd uudelleen asentaaksesi päivityksen, tai jatka työskentelyä, niin se asennetaan, kun suljet sovelluksen.',
     updateRestartAndUpdate: 'Käynnistä uudelleen ja päivitä',
     updateNativePreparingDescription:
-      'Tallennetaan työtäsi ennen kuin Macro käynnistyy uudelleen päivityksen asentamiseksi.',
+      'Tallennetaan työtäsi ennen kuin Quewd käynnistyy uudelleen päivityksen asentamiseksi.',
     updatePreparingRestart: 'Valmistellaan uudelleenkäynnistystä…',
   },
   notificationsInbox: {
@@ -706,7 +706,7 @@ export default {
     promptNotNow: 'Ei nyt',
     blocked: 'Salli ilmoitukset ja yritä sitten uudelleen.',
     blockedMac:
-      'Avaa Järjestelmäasetukset → Ilmoitukset → Macro ja laita Salli ilmoitukset päälle.',
+      'Avaa Järjestelmäasetukset → Ilmoitukset → Quewd ja laita Salli ilmoitukset päälle.',
   },
   settingsLanguage: {
     sectionTitle: 'Kieli',
@@ -718,7 +718,7 @@ export default {
     yourLanguage: 'Oma kieli',
     yourLanguageDescription: 'Ohittaa tiimin kielen vain sinun osaltasi.',
     yourLanguageNoTeamDescription:
-      'Kieli, jolla Macro näytetään sinulle. Automaattinen käyttää selaimesi kieltä.',
+      'Kieli, jolla Quewd näytetään sinulle. Automaattinen käyttää selaimesi kieltä.',
     useTeamLanguage: 'Käytä tiimin kieltä ({{language}})',
     automatic: 'Automaattinen ({{language}})',
     teamAutomatic: 'Automaattinen (kunkin oman selaimen kieli)',
@@ -919,10 +919,10 @@ export default {
   },
   bookingPage: {
     backToMacro: 'Takaisin Macroon',
-    brandLabel: 'Macro Ajanvaraus',
+    brandLabel: 'Quewd Ajanvaraus',
     brandProduct: 'Ajanvaraus',
     language: 'Kieli',
-    schedulingByMacro: 'Ajanvarauksen tarjoaa Macro',
+    schedulingByMacro: 'Ajanvarauksen tarjoaa Quewd',
     pageLoading: 'Ladataan varaussivua…',
     pageUnavailable: 'Tämä varaussivu ei ole käytettävissä.',
     pageUnreachable: 'Varaussivua ei voitu ladata.',
@@ -1088,7 +1088,7 @@ export default {
     copyAvailabilityCopyFailed: 'Vapaiden aikojen kopioiminen epäonnistui',
     watchTutorial: 'Katso opetusvideo',
     watchTutorialDescription:
-      'Katso opetusvideo: näin käytät Macro Calendar -sovellusta, {{length}}',
+      'Katso opetusvideo: näin käytät Quewd Calendar -sovellusta, {{length}}',
     dismissTutorial: 'Ohita',
     upcomingEvents: 'Tulevat tapahtumat',
     tomorrow: 'Huomenna',
@@ -1122,7 +1122,7 @@ export default {
     settingsMenuConnectAccountDetail: 'Sähköposti ja kalenteri yhdessä',
     turnOffTitle: 'Poista kalenteri käytöstä',
     turnOffDescription:
-      'Poistetaanko tilin {{email}} kalenteri käytöstä? Macro poistaa omat kopionsa näistä tapahtumista ja luopuu kalenterin käyttöoikeudesta. Kalenteriisi palveluntarjoajalla ei kosketa ja sähköposti synkronoidaan edelleen, mutta kalenterin ottaminen uudelleen käyttöön vaatii käyttöoikeuden antamista uudelleen.',
+      'Poistetaanko tilin {{email}} kalenteri käytöstä? Quewd poistaa omat kopionsa näistä tapahtumista ja luopuu kalenterin käyttöoikeudesta. Kalenteriisi palveluntarjoajalla ei kosketa ja sähköposti synkronoidaan edelleen, mutta kalenterin ottaminen uudelleen käyttöön vaatii käyttöoikeuden antamista uudelleen.',
     turnOffPending:
       'Kalenteri poistetaan käytöstä ja synkronoidut tapahtumat poistetaan…',
     turnOffConfirm: 'Poista käytöstä',
@@ -1279,7 +1279,7 @@ export default {
     connectAccountCalendar: 'Yhdistä kalenteri',
     disconnectAccount: 'Katkaise yhteys',
     accountNeedsAccess:
-      'Yhdistä, niin Macro saa käyttöoikeuden tähän kalenteriin.',
+      'Yhdistä, niin Quewd saa käyttöoikeuden tähän kalenteriin.',
     accountCalendarsAfterSync:
       'Kalenterisi näkyvät tässä synkronoinnin jälkeen.',
     primaryCalendar: 'Ensisijainen',
@@ -1538,7 +1538,7 @@ export default {
       'Outlook ei voi poistaa Teamsia olemassa olevasta tapahtumasta. Poista se korvaamalla tapahtuma: vieraat saavat uuden kutsun muutoksinesi ja vastaavat uudelleen.',
     undoConferenceRemoval: 'Kumoa',
     providerDeclinesWarning:
-      'Macro tarkistaa päällekkäisyydet taustalla, kun tämä kalenteri on yhdistetty. Jo lähetettyjä vastauksia ei voi perua muuttamalla tätä tapahtumaa.',
+      'Quewd tarkistaa päällekkäisyydet taustalla, kun tämä kalenteri on yhdistetty. Jo lähetettyjä vastauksia ei voi perua muuttamalla tätä tapahtumaa.',
     declineReply: 'Automaattisen hylkäyksen vastaus: ”{{message}}”',
     discardTitle: 'Sinulla on tallentamattomia muutoksia',
     discardBody: 'Jos suljet tämän tapahtuman, muutoksesi hylätään.',
@@ -1958,7 +1958,7 @@ export default {
   calendarPrompt: {
     enableTitle: 'Ota kalenteri käyttöön',
     enableContent:
-      'Macro voi nyt synkronoida kalenterisi. Anna kalenterin käyttöoikeus tilille {{email}}, niin kalenteri otetaan käyttöön.',
+      'Quewd voi nyt synkronoida kalenterisi. Anna kalenterin käyttöoikeus tilille {{email}}, niin kalenteri otetaan käyttöön.',
     enableAction: 'Anna käyttöoikeus',
     notNow: 'Ei nyt',
     stoppedTitle: 'Kalenterin synkronointi pysähtyi',

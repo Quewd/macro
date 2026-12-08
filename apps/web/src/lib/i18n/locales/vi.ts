@@ -134,7 +134,7 @@ export default {
     agentHint: 'Phiên tác nhân riêng',
     routineLabel: 'Quy trình',
     routineDescription:
-      'Chạy mô hình hoặc tác nhân theo lịch hoặc theo hoạt động trong Macro',
+      'Chạy mô hình hoặc tác nhân theo lịch hoặc theo hoạt động trong Quewd',
     routineHint: 'Lịch và trình kích hoạt theo hoạt động',
     databaseLabel: 'Cơ sở dữ liệu',
     databaseDescription: 'Tạo cơ sở dữ liệu',
@@ -340,7 +340,7 @@ export default {
     projectShortTagline: 'Sắp xếp công việc liên quan',
     reminderTagline: 'Tự nhắc mình vào thời điểm bạn chọn',
     reminderDetails:
-      'Đặt lời nhắc cho điều bạn muốn xem lại.\nChọn thời gian và để Macro nhắc lại cho bạn.',
+      'Đặt lời nhắc cho điều bạn muốn xem lại.\nChọn thời gian và để Quewd nhắc lại cho bạn.',
     reminderExample1: 'Gọi lại',
     reminderExample2: 'Hỏi lại vào thứ Sáu',
     reminderExample3: 'Gia hạn giấy phép',
@@ -418,7 +418,7 @@ export default {
     guideTag: 'Gắn thẻ công việc để sắp xếp và lọc trên mọi dự án.',
     guideConversation: 'Bắt đầu trò chuyện với một tác nhân có sẵn.',
     guideWorkAgent:
-      'Tạo trợ lý có hướng dẫn và quyền truy cập không gian làm việc Macro của bạn.',
+      'Tạo trợ lý có hướng dẫn và quyền truy cập không gian làm việc Quewd của bạn.',
     guideCodingAgent:
       'Tạo tác nhân làm việc trong môi trường lập trình đã kết nối.',
     guideRoutine: 'Thiết lập tác nhân chạy theo lịch định kỳ.',
@@ -666,16 +666,16 @@ export default {
     updateAvailable: 'Có bản cập nhật',
     updateNewVersionTitle: 'Đã có phiên bản mới',
     updateWebDescription:
-      'Phiên bản mới của Macro đã sẵn sàng. Hãy tải lại trang để sử dụng.',
+      'Phiên bản mới của Quewd đã sẵn sàng. Hãy tải lại trang để sử dụng.',
     updateWebFailedLoadDescription:
-      'Một phần của Macro không tải được vì đã có phiên bản mới. Hãy tải lại trang để sử dụng.',
+      'Một phần của Quewd không tải được vì đã có phiên bản mới. Hãy tải lại trang để sử dụng.',
     updateReload: 'Tải lại',
     updateDesktopReadyTitle: 'Bản cập nhật ứng dụng máy tính đã sẵn sàng',
     updateNativeDescription:
-      'Khởi động lại Macro để cài đặt, hoặc tiếp tục làm việc và bản cập nhật sẽ được cài khi bạn thoát.',
+      'Khởi động lại Quewd để cài đặt, hoặc tiếp tục làm việc và bản cập nhật sẽ được cài khi bạn thoát.',
     updateRestartAndUpdate: 'Khởi động lại và cập nhật',
     updateNativePreparingDescription:
-      'Đang lưu công việc của bạn trước khi Macro khởi động lại để cài đặt bản cập nhật.',
+      'Đang lưu công việc của bạn trước khi Quewd khởi động lại để cài đặt bản cập nhật.',
     updatePreparingRestart: 'Đang chuẩn bị khởi động lại…',
   },
   notificationsInbox: {
@@ -686,7 +686,7 @@ export default {
     promptNotNow: 'Để sau',
     blocked: 'Hãy cho phép thông báo rồi thử lại.',
     blockedMac:
-      'Mở Cài đặt hệ thống → Thông báo → Macro và bật Cho phép thông báo.',
+      'Mở Cài đặt hệ thống → Thông báo → Quewd và bật Cho phép thông báo.',
   },
   settingsLanguage: {
     sectionTitle: 'Ngôn ngữ',
@@ -698,7 +698,7 @@ export default {
     yourLanguage: 'Ngôn ngữ của bạn',
     yourLanguageDescription: 'Thay thế ngôn ngữ của nhóm, chỉ áp dụng cho bạn.',
     yourLanguageNoTeamDescription:
-      'Ngôn ngữ Macro hiển thị cho bạn. Chế độ tự động theo trình duyệt của bạn.',
+      'Ngôn ngữ Quewd hiển thị cho bạn. Chế độ tự động theo trình duyệt của bạn.',
     useTeamLanguage: 'Dùng ngôn ngữ của nhóm ({{language}})',
     automatic: 'Tự động ({{language}})',
     teamAutomatic: 'Tự động (ngôn ngữ trình duyệt của từng người)',
@@ -896,11 +896,11 @@ export default {
     personal: 'Cá nhân',
   },
   bookingPage: {
-    backToMacro: 'Quay lại Macro',
-    brandLabel: 'Macro Lên lịch',
+    backToMacro: 'Quay lại Quewd',
+    brandLabel: 'Quewd Lên lịch',
     brandProduct: 'Lên lịch',
     language: 'Ngôn ngữ',
-    schedulingByMacro: 'Lên lịch bởi Macro',
+    schedulingByMacro: 'Lên lịch bởi Quewd',
     pageLoading: 'Đang tải trang đặt lịch…',
     pageUnavailable: 'Trang đặt lịch này không khả dụng.',
     pageUnreachable: 'Không thể tải trang đặt lịch này.',
@@ -909,7 +909,7 @@ export default {
     chooseMeeting: 'Chọn cuộc họp',
     noEvents: 'Hiện không có sự kiện nào để đặt lịch.',
     minutes: { other: '{{count}} phút' },
-    macroCall: 'Cuộc gọi Macro',
+    macroCall: 'Cuộc gọi Quewd',
     videoMeeting: 'Họp video',
     meeting: 'Cuộc họp',
     selectedTime: 'Thời gian bạn đã chọn',
@@ -1064,7 +1064,7 @@ export default {
     copyAvailabilityCopyFailed: 'Không sao chép được thời gian rảnh',
     watchTutorial: 'Xem hướng dẫn',
     watchTutorialDescription:
-      'Xem hướng dẫn: Tìm hiểu cách dùng Macro Calendar, {{length}}',
+      'Xem hướng dẫn: Tìm hiểu cách dùng Quewd Calendar, {{length}}',
     dismissTutorial: 'Bỏ qua',
     upcomingEvents: 'Sự kiện sắp tới',
     tomorrow: 'Ngày mai',
@@ -1098,7 +1098,7 @@ export default {
     settingsMenuConnectAccountDetail: 'Cả email và lịch',
     turnOffTitle: 'Tắt lịch',
     turnOffDescription:
-      'Tắt lịch cho {{email}}? Macro sẽ xóa bản sao các sự kiện này và từ bỏ quyền truy cập lịch. Lịch của bạn ở nhà cung cấp vẫn giữ nguyên và email vẫn tiếp tục đồng bộ, nhưng để bật lại lịch, bạn sẽ phải cấp quyền truy cập lần nữa.',
+      'Tắt lịch cho {{email}}? Quewd sẽ xóa bản sao các sự kiện này và từ bỏ quyền truy cập lịch. Lịch của bạn ở nhà cung cấp vẫn giữ nguyên và email vẫn tiếp tục đồng bộ, nhưng để bật lại lịch, bạn sẽ phải cấp quyền truy cập lần nữa.',
     turnOffPending: 'Đang tắt lịch và xóa các sự kiện đã đồng bộ…',
     turnOffConfirm: 'Tắt',
     turnOffConfirming: 'Đang tắt…',
@@ -1127,11 +1127,11 @@ export default {
     setupConnectAction: 'Kết nối lịch',
     setupPermissionTitle: 'Bật lịch',
     setupPermissionDescription:
-      'Cấp quyền truy cập lịch để hiển thị sự kiện của bạn trong Macro.',
+      'Cấp quyền truy cập lịch để hiển thị sự kiện của bạn trong Quewd.',
     setupPermissionAction: 'Cấp quyền truy cập',
     setupDisabledTitle: 'Lịch đang tắt',
     setupDisabledDescription:
-      'Cấp lại quyền truy cập lịch để hiển thị sự kiện của bạn trong Macro.',
+      'Cấp lại quyền truy cập lịch để hiển thị sự kiện của bạn trong Quewd.',
     setupDisabledAction: 'Bật',
     setupReauthTitle: 'Kết nối lại lịch',
     setupReauthDescription: 'Kết nối lại tài khoản để tiếp tục đồng bộ lịch.',
@@ -1139,10 +1139,10 @@ export default {
     setupStoppedTitle: 'Lịch đã ngừng đồng bộ',
     setupStoppedTitleFor: 'Lịch của {{address}} đã ngừng đồng bộ',
     setupStoppedDescription:
-      'Kết nối lại để hiển thị lại các sự kiện của lịch này trong Macro.',
+      'Kết nối lại để hiển thị lại các sự kiện của lịch này trong Quewd.',
     syncingTitle: 'Đang đồng bộ lịch của bạn…',
     syncingDescription:
-      'Đang nhập sự kiện. Việc này có thể mất một lúc. Trong lúc đó, bạn vẫn có thể dùng Macro như bình thường.',
+      'Đang nhập sự kiện. Việc này có thể mất một lúc. Trong lúc đó, bạn vẫn có thể dùng Quewd như bình thường.',
     rangeUnavailable: 'Không thể hiển thị sự kiện lịch cho khoảng ngày này.',
     team: 'Nhóm',
     options: 'Tùy chọn lịch',
@@ -1227,18 +1227,18 @@ export default {
     sharingSaveFailed: 'Không cập nhật được chế độ chia sẻ lịch',
     teamSharing: 'Chia sẻ với nhóm',
     teamSharingDescription:
-      'Những gì đồng đội có thể thấy trong Macro. Chế độ chia sẻ trong Google Calendar hoặc Outlook vẫn giữ nguyên.',
+      'Những gì đồng đội có thể thấy trong Quewd. Chế độ chia sẻ trong Google Calendar hoặc Outlook vẫn giữ nguyên.',
     settingsPageDescription:
       'Quản lý tài khoản đã kết nối, chế độ hiển thị và màu của lịch, cũng như lịch nào được tính vào thời gian bận của bạn.',
     settingsLoadingConnections: 'Đang tải các kết nối lịch…',
     settingsConnectFailed: 'Không kết nối được lịch của bạn. Vui lòng thử lại.',
     connectedCalendars: 'Lịch đã kết nối',
     connectedCalendarsDescription:
-      'Kết nối tài khoản, chọn lịch nào hiển thị trong Macro và lịch nào được tính vào thời gian bận của bạn.',
+      'Kết nối tài khoản, chọn lịch nào hiển thị trong Quewd và lịch nào được tính vào thời gian bận của bạn.',
     calendarAccounts: 'Tài khoản lịch',
     calendarAccountsDescription:
       'Gộp lịch công việc và lịch cá nhân vào một nơi.',
-    calendarAccountsGrantAccess: 'Cấp cho Macro quyền truy cập {{email}}.',
+    calendarAccountsGrantAccess: 'Cấp cho Quewd quyền truy cập {{email}}.',
     connectingAccount: 'Đang kết nối…',
     connectAccountButton: 'Kết nối tài khoản',
     connectAccountAction: 'Kết nối',
@@ -1246,7 +1246,7 @@ export default {
     accountDefaultColor: 'Màu mặc định của {{email}}',
     connectAccountCalendar: 'Kết nối lịch',
     disconnectAccount: 'Ngắt kết nối',
-    accountNeedsAccess: 'Kết nối để cấp cho Macro quyền truy cập lịch này.',
+    accountNeedsAccess: 'Kết nối để cấp cho Quewd quyền truy cập lịch này.',
     accountCalendarsAfterSync:
       'Lịch của bạn sẽ xuất hiện ở đây sau khi đồng bộ.',
     primaryCalendar: 'Chính',
@@ -1479,7 +1479,7 @@ export default {
       'Outlook không thể xóa Teams khỏi sự kiện hiện có. Để bỏ Teams, hãy thay thế sự kiện: khách sẽ nhận lời mời mới kèm các thay đổi của bạn và phản hồi lại.',
     undoConferenceRemoval: 'Hoàn tác',
     providerDeclinesWarning:
-      'Macro kiểm tra lịch trùng trong nền khi lịch này còn được kết nối. Thay đổi sự kiện này không thể hoàn tác các phản hồi đã gửi.',
+      'Quewd kiểm tra lịch trùng trong nền khi lịch này còn được kết nối. Thay đổi sự kiện này không thể hoàn tác các phản hồi đã gửi.',
     declineReply: 'Phản hồi từ chối tự động: “{{message}}”',
     discardTitle: 'Bạn vẫn còn thay đổi chưa lưu',
     discardBody: 'Đóng sự kiện này sẽ hủy các thay đổi của bạn.',
@@ -1494,7 +1494,7 @@ export default {
     composerTimeZone: 'Múi giờ',
     composerUntitledTask: 'Công việc không có tiêu đề',
     composerAvailability: 'Trạng thái rảnh/bận',
-    macroCall: 'Cuộc gọi Macro',
+    macroCall: 'Cuộc gọi Quewd',
     enterStartDate: 'Nhập ngày bắt đầu.',
     enterEndDate: 'Nhập ngày kết thúc.',
     enterValidStartDate: 'Nhập ngày bắt đầu hợp lệ.',
@@ -1512,7 +1512,7 @@ export default {
       'Lịch của bạn sẽ hiển thị bạn vắng mặt trong khoảng thời gian này; các lời mời bị trùng lịch vẫn giữ nguyên.',
     guestEditsRestricted: 'Chỉ người tổ chức mới có thể thay đổi sự kiện này.',
     macroCallNeedsDuration:
-      'Hãy đặt thời lượng cho sự kiện này trước khi thêm cuộc gọi Macro.',
+      'Hãy đặt thời lượng cho sự kiện này trước khi thêm cuộc gọi Quewd.',
     callDetailsNotUpdated:
       'Đã lưu sự kiện, nhưng không thể cập nhật thông tin cuộc gọi',
     callLinkNotAdded:
@@ -1664,7 +1664,7 @@ export default {
     detailsOutOfOffice: 'Vắng mặt',
     detailsSnapshot:
       'Bản sao của bạn từ một sự kiện được chia sẻ. Bản sao này không cập nhật khi người tổ chức thay đổi sự kiện.',
-    joinMacroCall: 'Tham gia cuộc gọi Macro',
+    joinMacroCall: 'Tham gia cuộc gọi Quewd',
     joinGoogleMeet: 'Tham gia Google Meet',
     joinMicrosoftTeams: 'Tham gia Microsoft Teams',
     joinMeeting: 'Tham gia cuộc họp',
@@ -1771,7 +1771,7 @@ export default {
     outlookInvitationGone: 'Lời mời này không còn trong Outlook.',
     loadingOutlookLink: 'Đang tải liên kết Outlook…',
     sharedEventDetails: 'Chi tiết sự kiện được chia sẻ',
-    sharedReadOnly: 'Được chia sẻ trong Macro · Chỉ xem',
+    sharedReadOnly: 'Được chia sẻ trong Quewd · Chỉ xem',
     teamBusy: 'Được tính vào thời gian bận của đồng đội này.',
     teamNotBusy:
       'Từ một lịch mà đồng đội này có quyền truy cập. Không được tính vào thời gian bận của họ.',
@@ -1852,12 +1852,12 @@ export default {
   calendarPrompt: {
     enableTitle: 'Bật lịch',
     enableContent:
-      'Giờ đây Macro có thể đồng bộ lịch của bạn. Cấp quyền truy cập lịch cho {{email}} để bật lịch.',
+      'Giờ đây Quewd có thể đồng bộ lịch của bạn. Cấp quyền truy cập lịch cho {{email}} để bật lịch.',
     enableAction: 'Cấp quyền truy cập',
     notNow: 'Để sau',
     stoppedTitle: 'Lịch đã ngừng đồng bộ',
     stoppedContent:
-      'Kết nối lại {{email}} để hiển thị lại các sự kiện của tài khoản này trong Macro.',
+      'Kết nối lại {{email}} để hiển thị lại các sự kiện của tài khoản này trong Quewd.',
     stoppedAction: 'Kết nối lại',
     timeZoneTitle: 'Cập nhật múi giờ của bạn?',
     timeZoneContent:

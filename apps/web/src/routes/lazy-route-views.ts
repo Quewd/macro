@@ -163,6 +163,10 @@ export const FormRespondRoutePage = lazyNamed(
   () => import('./pages'),
   'FormRespondRoutePage'
 );
+export const ExploreRouteView = lazyNamed(
+  () => import('@app/features/explore/route-views'),
+  'ExploreRouteView'
+);
 export const PasswordsRouteView = lazyNamed(
   () => import('@app/features/passwords/route-views'),
   'PasswordsRouteView'
@@ -219,4 +223,5 @@ export const OTHER_APP_VIEWS = [
   ExternalRouteView,
   ExternalChatRouteView,
   PasswordsRouteView,
+  ExploreRouteView,
 ];

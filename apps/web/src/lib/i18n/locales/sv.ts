@@ -135,7 +135,7 @@ export default {
     agentHint: 'Dedikerad agentsession',
     routineLabel: 'Rutin',
     routineDescription:
-      'Kör en modell eller agent enligt schema eller vid aktivitet i Macro',
+      'Kör en modell eller agent enligt schema eller vid aktivitet i Quewd',
     routineHint: 'Scheman och aktivitetsutlösare',
     databaseLabel: 'Databas',
     databaseDescription: 'Skapa databas',
@@ -341,7 +341,7 @@ export default {
     projectShortTagline: 'Ordna relaterade uppgifter',
     reminderTagline: 'Påminn dig själv vid en tid du väljer',
     reminderDetails:
-      'Ställ in en påminnelse om något du vill återkomma till.\nVälj en tid så påminner Macro dig.',
+      'Ställ in en påminnelse om något du vill återkomma till.\nVälj en tid så påminner Quewd dig.',
     reminderExample1: 'Ring tillbaka',
     reminderExample2: 'Stäm av på fredag',
     reminderExample3: 'Förnya licens',
@@ -685,16 +685,16 @@ export default {
     updateAvailable: 'Uppdatering tillgänglig',
     updateNewVersionTitle: 'Ny version tillgänglig',
     updateWebDescription:
-      'En ny version av Macro är klar. Läs in sidan igen för att använda den.',
+      'En ny version av Quewd är klar. Läs in sidan igen för att använda den.',
     updateWebFailedLoadDescription:
-      'En del av Macro kunde inte läsas in eftersom en ny version har släppts. Läs in sidan igen för att använda den.',
+      'En del av Quewd kunde inte läsas in eftersom en ny version har släppts. Läs in sidan igen för att använda den.',
     updateReload: 'Läs in igen',
     updateDesktopReadyTitle: 'Uppdatering av skrivbordsappen klar',
     updateNativeDescription:
-      'Starta om Macro för att installera den, eller fortsätt arbeta så installeras den när du avslutar.',
+      'Starta om Quewd för att installera den, eller fortsätt arbeta så installeras den när du avslutar.',
     updateRestartAndUpdate: 'Starta om och uppdatera',
     updateNativePreparingDescription:
-      'Sparar ditt arbete innan Macro startar om för att installera uppdateringen.',
+      'Sparar ditt arbete innan Quewd startar om för att installera uppdateringen.',
     updatePreparingRestart: 'Förbereder omstart…',
   },
   notificationsInbox: {
@@ -705,7 +705,7 @@ export default {
     promptNotNow: 'Inte nu',
     blocked: 'Tillåt aviseringar och försök sedan igen.',
     blockedMac:
-      'Öppna Systeminställningar → Notiser → Macro och slå på ”Tillåt notiser”.',
+      'Öppna Systeminställningar → Notiser → Quewd och slå på ”Tillåt notiser”.',
   },
   settingsLanguage: {
     sectionTitle: 'Språk',
@@ -717,7 +717,7 @@ export default {
     yourLanguage: 'Ditt språk',
     yourLanguageDescription: 'Ersätter teamets språk endast för dig.',
     yourLanguageNoTeamDescription:
-      'Språket som Macro visas på för dig. ”Automatiskt” följer din webbläsare.',
+      'Språket som Quewd visas på för dig. ”Automatiskt” följer din webbläsare.',
     useTeamLanguage: 'Använd teamets språk ({{language}})',
     automatic: 'Automatiskt ({{language}})',
     teamAutomatic: 'Automatiskt (var och ens webbläsarspråk)',
@@ -917,11 +917,11 @@ export default {
     personal: 'Personligt',
   },
   bookingPage: {
-    backToMacro: 'Tillbaka till Macro',
-    brandLabel: 'Macro Schemaläggning',
+    backToMacro: 'Tillbaka till Quewd',
+    brandLabel: 'Quewd Schemaläggning',
     brandProduct: 'Schemaläggning',
     language: 'Språk',
-    schedulingByMacro: 'Schemaläggning från Macro',
+    schedulingByMacro: 'Schemaläggning från Quewd',
     pageLoading: 'Läser in bokningssidan…',
     pageUnavailable: 'Den här bokningssidan är inte tillgänglig.',
     pageUnreachable: 'Det gick inte att läsa in den här bokningssidan.',
@@ -1087,7 +1087,7 @@ export default {
     copyAvailabilityCopyFailed: 'Det gick inte att kopiera tillgängligheten',
     watchTutorial: 'Titta på guiden',
     watchTutorialDescription:
-      'Titta på guiden: Lär dig använda Macro Calendar, {{length}}',
+      'Titta på guiden: Lär dig använda Quewd Calendar, {{length}}',
     dismissTutorial: 'Dölj',
     upcomingEvents: 'Kommande händelser',
     tomorrow: 'Imorgon',
@@ -1121,7 +1121,7 @@ export default {
     settingsMenuConnectAccountDetail: 'E-post och kalender tillsammans',
     turnOffTitle: 'Stäng av kalendern',
     turnOffDescription:
-      'Vill du stänga av kalendern för {{email}}? Macro raderar sin kopia av de här händelserna och ger upp åtkomsten till kalendern. Din kalender hos leverantören påverkas inte och e-posten fortsätter att synkroniseras, men om du slår på kalendern igen måste du ge åtkomst på nytt.',
+      'Vill du stänga av kalendern för {{email}}? Quewd raderar sin kopia av de här händelserna och ger upp åtkomsten till kalendern. Din kalender hos leverantören påverkas inte och e-posten fortsätter att synkroniseras, men om du slår på kalendern igen måste du ge åtkomst på nytt.',
     turnOffPending:
       'Stänger av kalendern och tar bort synkroniserade händelser…',
     turnOffConfirm: 'Stäng av',
@@ -1153,11 +1153,11 @@ export default {
     setupConnectAction: 'Anslut kalender',
     setupPermissionTitle: 'Aktivera kalendern',
     setupPermissionDescription:
-      'Ge åtkomst till kalendern för att visa dina händelser i Macro.',
+      'Ge åtkomst till kalendern för att visa dina händelser i Quewd.',
     setupPermissionAction: 'Ge åtkomst',
     setupDisabledTitle: 'Kalendern är avstängd',
     setupDisabledDescription:
-      'Ge åtkomst till kalendern igen för att visa dina händelser i Macro.',
+      'Ge åtkomst till kalendern igen för att visa dina händelser i Quewd.',
     setupDisabledAction: 'Slå på',
     setupReauthTitle: 'Anslut kalendern igen',
     setupReauthDescription:
@@ -1166,10 +1166,10 @@ export default {
     setupStoppedTitle: 'Kalendern har slutat synkronisera',
     setupStoppedTitleFor: 'Kalendern för {{address}} har slutat synkronisera',
     setupStoppedDescription:
-      'Anslut igen för att visa dess händelser i Macro igen.',
+      'Anslut igen för att visa dess händelser i Quewd igen.',
     syncingTitle: 'Synkroniserar din kalender…',
     syncingDescription:
-      'Händelserna importeras. Det kan ta en stund. Du kan använda Macro som vanligt under tiden.',
+      'Händelserna importeras. Det kan ta en stund. Du kan använda Quewd som vanligt under tiden.',
     rangeUnavailable:
       'Kalenderhändelser är inte tillgängliga för det här datumintervallet.',
     team: 'Team',
@@ -1256,7 +1256,7 @@ export default {
     sharingSaveFailed: 'Det gick inte att uppdatera kalenderdelningen',
     teamSharing: 'Delning med teamet',
     teamSharingDescription:
-      'Vad teammedlemmar kan se i Macro. Delning i Google Calendar eller Outlook påverkas inte.',
+      'Vad teammedlemmar kan se i Quewd. Delning i Google Calendar eller Outlook påverkas inte.',
     settingsPageDescription:
       'Hantera dina anslutna konton, kalendrarnas synlighet och färger, och vilka kalendrar som visar dig som upptagen.',
     settingsLoadingConnections: 'Läser in kalenderanslutningar…',
@@ -1264,10 +1264,10 @@ export default {
       'Det gick inte att ansluta din kalender. Försök igen.',
     connectedCalendars: 'Anslutna kalendrar',
     connectedCalendarsDescription:
-      'Anslut dina konton, välj vilka kalendrar som visas i Macro och vilka som visar dig som upptagen.',
+      'Anslut dina konton, välj vilka kalendrar som visas i Quewd och vilka som visar dig som upptagen.',
     calendarAccounts: 'Kalenderkonton',
     calendarAccountsDescription: 'Håll jobb- och privatkalendrar samlade.',
-    calendarAccountsGrantAccess: 'Ge Macro åtkomst till {{email}}.',
+    calendarAccountsGrantAccess: 'Ge Quewd åtkomst till {{email}}.',
     connectingAccount: 'Ansluter…',
     connectAccountButton: 'Anslut konto',
     connectAccountAction: 'Anslut',
@@ -1276,7 +1276,7 @@ export default {
     connectAccountCalendar: 'Anslut kalender',
     disconnectAccount: 'Koppla från',
     accountNeedsAccess:
-      'Anslut för att ge Macro åtkomst till den här kalendern.',
+      'Anslut för att ge Quewd åtkomst till den här kalendern.',
     accountCalendarsAfterSync:
       'Dina kalendrar visas här efter synkroniseringen.',
     primaryCalendar: 'Primär',
@@ -1535,7 +1535,7 @@ export default {
       'Outlook kan inte ta bort Teams från en befintlig händelse. Ersätt händelsen för att ta bort det: gästerna får en ny inbjudan med dina ändringar och svarar igen.',
     undoConferenceRemoval: 'Ångra',
     providerDeclinesWarning:
-      'Macro söker efter krockar i bakgrunden medan den här kalendern är ansluten. Svar som redan har skickats kan inte ångras genom att ändra den här händelsen.',
+      'Quewd söker efter krockar i bakgrunden medan den här kalendern är ansluten. Svar som redan har skickats kan inte ångras genom att ändra den här händelsen.',
     declineReply: 'Svar vid automatiskt avböjande: ”{{message}}”',
     discardTitle: 'Du har ändringar som inte har sparats',
     discardBody: 'Om du stänger händelsen tas dina ändringar bort.',
@@ -1868,7 +1868,7 @@ export default {
       'Den här inbjudan är inte längre tillgänglig i Outlook.',
     loadingOutlookLink: 'Läser in Outlook-länk…',
     sharedEventDetails: 'Detaljer om delad händelse',
-    sharedReadOnly: 'Delad i Macro · Skrivskyddad',
+    sharedReadOnly: 'Delad i Quewd · Skrivskyddad',
     teamBusy: 'Räknas som upptagen tid för den här teammedlemmen.',
     teamNotBusy:
       'Från en kalender som den här teammedlemmen har åtkomst till. Räknas inte som upptagen tid för teammedlemmen.',
@@ -1956,12 +1956,12 @@ export default {
   calendarPrompt: {
     enableTitle: 'Aktivera kalendern',
     enableContent:
-      'Macro kan nu synkronisera din kalender. Ge åtkomst till kalendern för {{email}} för att slå på den.',
+      'Quewd kan nu synkronisera din kalender. Ge åtkomst till kalendern för {{email}} för att slå på den.',
     enableAction: 'Ge åtkomst',
     notNow: 'Inte nu',
     stoppedTitle: 'Kalendern har slutat synkronisera',
     stoppedContent:
-      'Anslut {{email}} igen för att visa dess händelser i Macro igen.',
+      'Anslut {{email}} igen för att visa dess händelser i Quewd igen.',
     stoppedAction: 'Anslut igen',
     timeZoneTitle: 'Vill du uppdatera din tidszon?',
     timeZoneContent:

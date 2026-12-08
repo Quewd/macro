@@ -264,7 +264,7 @@ export function EmailCard(props: { class?: string } = {}) {
                 ? 'Connect another Google Workspace account'
                 : 'Connect a Google Workspace account'
             }
-            description="Sync a Gmail or Google Workspace inbox into Macro Email."
+            description="Sync a Gmail or Google Workspace inbox into Quewd Email."
           >
             <ConnectAction
               label="Connect"
@@ -279,7 +279,7 @@ export function EmailCard(props: { class?: string } = {}) {
               icon={<OutlookIcon />}
               title="Connect an Outlook account"
               badge={<OutlookBetaBadge />}
-              description="Sync an Outlook.com or Microsoft 365 inbox into Macro Email."
+              description="Sync an Outlook.com or Microsoft 365 inbox into Quewd Email."
             >
               <ConnectAction
                 label="Connect"
@@ -324,7 +324,7 @@ export function EmailCard(props: { class?: string } = {}) {
                 }
               >
                 Remove <span class="text-ink">{removeTarget()?.email}</span>?
-                This clears all of its email data from Macro and cannot be
+                This clears all of its email data from Quewd and cannot be
                 undone.
               </Show>
             </Dialog.Description>

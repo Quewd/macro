@@ -40,7 +40,7 @@ export function Admin() {
   return (
     <SettingsPage
       title="Debug"
-      description="Local toggles and diagnostics for debugging — only visible to Macro staff."
+      description="Local toggles and diagnostics for debugging — only visible to Quewd staff."
       actions={
         <Button
           variant="secondary"

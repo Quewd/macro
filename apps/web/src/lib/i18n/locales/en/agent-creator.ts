@@ -1,7 +1,7 @@
 export default {
   title: 'Invite an agent',
   newAgent: 'New agent',
-  description: 'A Macro Bot of your own that can navigate your workspace',
+  description: 'A Quewd Bot of your own that can navigate your workspace',
   steps: 'Steps',
   stepName: 'Name',
   stepFace: 'Face',

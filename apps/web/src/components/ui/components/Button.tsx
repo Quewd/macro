@@ -23,10 +23,10 @@ import { Tooltip } from './Tooltip';
 
 const buttonFrames = {
   primary:
-    'bg-button-primary-bg text-button-primary-ink border-transparent shadow-button',
+    'quewd-glass-blue bg-button-primary-bg text-button-primary-ink border-transparent shadow-button',
   value: 'bg-control text-ink border-transparent shadow-none',
   accent:
-    'bg-button-accent-bg text-button-accent-ink border-transparent shadow-button',
+    'quewd-glass-blue bg-button-accent-bg text-button-accent-ink border-transparent shadow-button',
   secondary: cn(
     'bg-button-secondary-bg text-ink-muted border-border-secondary dark-mode:border-transparent shadow-button',
     'light-mode:not-data-disabled:active:border-border-secondary light-mode:aria-pressed:border-border-secondary light-mode:popup-open:border-border-secondary'

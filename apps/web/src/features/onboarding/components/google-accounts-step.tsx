@@ -79,7 +79,7 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
         <p class="mt-7 max-w-[440px] font-[Inter_Variable] text-sm font-normal leading-6 text-ink-muted max-[359px]:text-[13px] sm:text-[15px] [text-wrap:balance]">
           <Switch
             fallback={
-              'Connect through Google to read, send, and organize email and manage your calendars in Macro. Agents ask for your approval before sending email. Your password stays with Google, and you can disconnect anytime.'
+              'Connect through Google to read, send, and organize email and manage your calendars in Quewd. Agents ask for your approval before sending email. Your password stays with Google, and you can disconnect anytime.'
             }
           >
             <Match when={withMicrosoft()}>
@@ -96,8 +96,8 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
               </span>
             </Match>
             <Match when={personal()}>
-              Add a personal account for email and calendar in Macro. This is
-              optional; your Macro sign-in stays the same. Agents ask for
+              Add a personal account for email and calendar in Quewd. This is
+              optional; your Quewd sign-in stays the same. Agents ask for
               approval before sending email, and you can disconnect anytime.
             </Match>
           </Switch>

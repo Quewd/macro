@@ -62,7 +62,7 @@ export function EmailSettings(props: { displayOptions: boolean }) {
     >
       <SettingsSection
         title="Accounts"
-        description="Connect email accounts and manage their sync with Macro."
+        description="Connect email accounts and manage their sync with Quewd."
       >
         <Suspense
           fallback={

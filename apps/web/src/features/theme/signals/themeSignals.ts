@@ -89,7 +89,7 @@ export const resolvedThemeColors = createRoot(() =>
 
 /** Icons outside the app follow committed colors, not transient previews. */
 export const [committedThemeAccent, setCommittedThemeAccent] = createSignal(
-  'oklch(0.7 0.12 250deg)'
+  '#19c2ff'
 );
 
 // Per-mode theme preferences, persisted to localStorage. The active one is
@@ -118,12 +118,16 @@ export type ThemeMode = 'light' | 'dark' | 'system';
  *  new `macro-theme-mode` key is written. */
 function initialThemeMode(): ThemeMode {
   if (typeof localStorage === 'undefined') {
-    return 'system';
+    return 'dark';
   }
   const legacy = localStorage.getItem('macro-theme-should-match-system');
-  // New/already-migrated users, and anyone who had auto-detect on: follow the OS.
-  if (legacy !== 'false') {
+  // Anyone who had auto-detect on keeps following the OS.
+  if (legacy === 'true') {
     return 'system';
+  }
+  // New users: Quewd is dark by default.
+  if (legacy !== 'false') {
+    return 'dark';
   }
   // Auto-detect was off: pin to the mode matching the previously-selected theme
   // based on the explicit mode stored by V3.

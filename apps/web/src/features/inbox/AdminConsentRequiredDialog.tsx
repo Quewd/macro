@@ -45,7 +45,7 @@ export function AdminConsentRequiredDialog(props: {
         </Panel.Header>
         <Panel.Body class="p-6 font-sans flex flex-col gap-3">
           <Dialog.Description class="text-ink-muted text-sm/tight font-normal">
-            Your organization requires an IT admin to approve Macro before you
+            Your organization requires an IT admin to approve Quewd before you
             can connect this account. Copy the approval link and send it to your
             IT admin. Once approved, connect again.
           </Dialog.Description>

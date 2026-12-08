@@ -90,7 +90,7 @@ export function WorkspaceIntro(props: {
           <Match when={teamName(props.welcome)}>
             {(name) => `Welcome to ${name()}`}
           </Match>
-          <Match when={props.welcome?.t === 'unknown'}>Welcome to Macro</Match>
+          <Match when={props.welcome?.t === 'unknown'}>Welcome to Quewd</Match>
         </Switch>
       </h1>
       <p class="mt-6 max-w-[460px] font-[Inter_Variable] text-sm leading-6 text-ink-muted sm:text-[15px] [text-wrap:balance]">

@@ -187,7 +187,7 @@ function FeatureConstellation(
           ? 'Features to try first'
           : `${items()
               .map((feature) => feature.label)
-              .join(', ')}, connected in Macro`
+              .join(', ')}, connected in Quewd`
       }
     >
       <div class="feature-flow-light" aria-hidden="true">

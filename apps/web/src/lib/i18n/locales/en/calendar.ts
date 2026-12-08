@@ -72,7 +72,7 @@ export default {
   // tutorials aren't translated.
   watchTutorial: 'Watch tutorial',
   watchTutorialDescription:
-    'Watch tutorial: Learn how to use Macro Calendar, {{length}}',
+    'Watch tutorial: Learn how to use Quewd Calendar, {{length}}',
   dismissTutorial: 'Dismiss',
   upcomingEvents: 'Upcoming events',
   tomorrow: 'Tomorrow',
@@ -109,7 +109,7 @@ export default {
   settingsMenuConnectAccountDetail: 'Email and calendar together',
   turnOffTitle: 'Turn off calendar',
   turnOffDescription:
-    'Turn off calendar for {{email}}? Macro deletes its copy of these events and gives up calendar access. Your calendar at the provider is untouched and email keeps syncing, but turning calendar back on means granting access again.',
+    'Turn off calendar for {{email}}? Quewd deletes its copy of these events and gives up calendar access. Your calendar at the provider is untouched and email keeps syncing, but turning calendar back on means granting access again.',
   turnOffPending: 'Turning off calendar and removing synced events…',
   turnOffConfirm: 'Turn off',
   turnOffConfirming: 'Turning off…',
@@ -147,24 +147,24 @@ export default {
   setupConnectAction: 'Connect calendar',
   setupPermissionTitle: 'Enable calendar',
   setupPermissionDescription:
-    'Grant calendar access to show your events in Macro.',
+    'Grant calendar access to show your events in Quewd.',
   setupPermissionAction: 'Grant access',
   setupDisabledTitle: 'Calendar is off',
   setupDisabledDescription:
-    'Grant calendar access again to show your events in Macro.',
+    'Grant calendar access again to show your events in Quewd.',
   setupDisabledAction: 'Turn on',
   setupReauthTitle: 'Reconnect calendar',
   setupReauthDescription: 'Reconnect your account to resume calendar sync.',
   setupReconnect: 'Reconnect',
   setupStoppedTitle: 'Calendar stopped syncing',
   setupStoppedTitleFor: 'Calendar for {{address}} stopped syncing',
-  setupStoppedDescription: 'Reconnect to show its events in Macro again.',
+  setupStoppedDescription: 'Reconnect to show its events in Quewd again.',
   // Shown in the same place while the first sync runs, and for dates the
   // calendar doesn't hold. The syncing title is its own: the composer says
   // the same through syncingCalendar.
   syncingTitle: 'Syncing your calendar…',
   syncingDescription:
-    'Events are being imported. This may take a while. You can keep using Macro as normal.',
+    'Events are being imported. This may take a while. You can keep using Quewd as normal.',
   rangeUnavailable: 'Calendar events aren’t available for this date range.',
   team: 'Team',
   options: 'Calendar options',
@@ -251,17 +251,17 @@ export default {
   sharingSaveFailed: 'Could not update calendar sharing',
   teamSharing: 'Team sharing',
   teamSharingDescription:
-    'What teammates can see in Macro. Sharing in Google Calendar or Outlook stays the same.',
+    'What teammates can see in Quewd. Sharing in Google Calendar or Outlook stays the same.',
   settingsPageDescription:
     'Manage your connected accounts, calendar visibility, colors, and which calendars make you busy.',
   settingsLoadingConnections: 'Loading calendar connections…',
   settingsConnectFailed: 'Could not connect your calendar. Please try again.',
   connectedCalendars: 'Connected calendars',
   connectedCalendarsDescription:
-    'Connect your accounts, choose which calendars appear in Macro, and which ones make you busy.',
+    'Connect your accounts, choose which calendars appear in Quewd, and which ones make you busy.',
   calendarAccounts: 'Calendar accounts',
   calendarAccountsDescription: 'Keep work and personal calendars together.',
-  calendarAccountsGrantAccess: 'Give Macro access to {{email}}.',
+  calendarAccountsGrantAccess: 'Give Quewd access to {{email}}.',
   connectingAccount: 'Connecting…',
   connectAccountButton: 'Connect account',
   connectAccountAction: 'Connect',
@@ -269,7 +269,7 @@ export default {
   accountDefaultColor: 'Default color for {{email}}',
   connectAccountCalendar: 'Connect calendar',
   disconnectAccount: 'Disconnect',
-  accountNeedsAccess: 'Connect to give Macro access to this calendar.',
+  accountNeedsAccess: 'Connect to give Quewd access to this calendar.',
   accountCalendarsAfterSync: 'Your calendars will appear here after syncing.',
   primaryCalendar: 'Primary',
   calendarColorFor: 'Color for {{calendar}} ({{email}})',
@@ -527,7 +527,7 @@ export default {
     'Outlook can’t remove Teams from an existing event. To drop it, replace the event: guests get a new invitation with your changes and respond again.',
   undoConferenceRemoval: 'Undo',
   providerDeclinesWarning:
-    'Macro checks for conflicts in the background while this calendar is connected. Replies already sent cannot be undone by changing this event.',
+    'Quewd checks for conflicts in the background while this calendar is connected. Replies already sent cannot be undone by changing this event.',
   declineReply: 'Auto-decline reply: “{{message}}”',
   discardTitle: 'You still have remaining changes',
   discardBody: 'Closing this event will discard your changes.',
@@ -541,7 +541,7 @@ export default {
   composerTimeZone: 'Time zone',
   composerUntitledTask: 'Untitled task',
   composerAvailability: 'Availability',
-  macroCall: 'Macro call',
+  macroCall: 'Quewd call',
   enterStartDate: 'Enter a start date.',
   enterEndDate: 'Enter an end date.',
   enterValidStartDate: 'Enter a valid start date.',
@@ -560,7 +560,7 @@ export default {
     'Your calendar will show you as away for this time; conflicting invitations are left untouched.',
   guestEditsRestricted: 'Only the organizer can change this event.',
   macroCallNeedsDuration:
-    'Give this event a duration before adding a Macro call.',
+    'Give this event a duration before adding a Quewd call.',
   callDetailsNotUpdated: 'Event saved, but call details could not be updated',
   callLinkNotAdded:
     'Your event is saved, but its call link could not be added. Save again to retry.',
@@ -880,7 +880,7 @@ export default {
   outlookInvitationGone: 'This invitation is no longer available in Outlook.',
   loadingOutlookLink: 'Loading Outlook link…',
   sharedEventDetails: 'Shared event details',
-  sharedReadOnly: 'Shared in Macro · Read only',
+  sharedReadOnly: 'Shared in Quewd · Read only',
   teamBusy: "Counts toward this teammate's busy time.",
   teamNotBusy:
     'From a calendar this teammate can access. Does not count toward their busy time.',

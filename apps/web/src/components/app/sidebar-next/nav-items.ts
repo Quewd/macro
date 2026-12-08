@@ -34,6 +34,8 @@ import PlugIcon from '@icon/system/regular/plug.svg';
 import PulseIcon from '@icon/system/regular/pulse.svg';
 import AgentIcon from '@icon/system/regular/sparkle.svg';
 import PulseFillIcon from '@phosphor-fill/pulse-fill.svg';
+import CompassIcon from '@phosphor/compass.svg';
+import CompassFillIcon from '@phosphor-fill/compass-fill.svg';
 import type { NavIcon } from './nav-glyph';
 import type { SidebarPrefs } from './use-sidebar-prefs';
 
@@ -77,6 +79,26 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
     iconActive: HouseFillIcon,
     hotkey: 'h',
     hotkeyToken: TOKENS.sidebar.goTo.home,
+  },
+  {
+    id: 'tasks',
+    get label() {
+      return t('nav.tasks');
+    },
+    href: LIST_VIEW_PATHS.tasks,
+    icon: ListChecksIcon,
+    iconActive: ListChecksFillIcon,
+    hotkey: 't',
+    hotkeyToken: TOKENS.sidebar.goTo.tasks,
+  },
+  {
+    id: 'explore',
+    get label() {
+      return t('nav.explore');
+    },
+    href: '/explore',
+    icon: CompassIcon,
+    iconActive: CompassFillIcon,
   },
   {
     id: 'for-you',
@@ -130,17 +152,6 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
     iconActive: ChatsCircleFillIcon,
     hotkey: 'c',
     hotkeyToken: TOKENS.sidebar.goTo.channels,
-  },
-  {
-    id: 'tasks',
-    get label() {
-      return t('nav.tasks');
-    },
-    href: LIST_VIEW_PATHS.tasks,
-    icon: ListChecksIcon,
-    iconActive: ListChecksFillIcon,
-    hotkey: 't',
-    hotkeyToken: TOKENS.sidebar.goTo.tasks,
   },
   {
     id: 'calendar',

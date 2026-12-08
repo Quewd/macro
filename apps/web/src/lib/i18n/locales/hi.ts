@@ -133,7 +133,7 @@ export default {
     agentDescription: 'एजेंट सेशन बनाएं',
     agentHint: 'अलग एजेंट सेशन',
     routineLabel: 'रूटीन',
-    routineDescription: 'शेड्यूल या Macro गतिविधि पर मॉडल या एजेंट चलाएं',
+    routineDescription: 'शेड्यूल या Quewd गतिविधि पर मॉडल या एजेंट चलाएं',
     routineHint: 'शेड्यूल और गतिविधि ट्रिगर',
     databaseLabel: 'डेटाबेस',
     databaseDescription: 'डेटाबेस बनाएं',
@@ -339,7 +339,7 @@ export default {
     projectShortTagline: 'जुड़े हुए टास्क व्यवस्थित करें',
     reminderTagline: 'अपने चुने हुए समय पर रिमाइंडर पाएं',
     reminderDetails:
-      'जिस चीज़ पर बाद में लौटना हो, उसके लिए रिमाइंडर सेट करें।\nसमय चुनें, Macro आपको फिर से याद दिलाएगा।',
+      'जिस चीज़ पर बाद में लौटना हो, उसके लिए रिमाइंडर सेट करें।\nसमय चुनें, Quewd आपको फिर से याद दिलाएगा।',
     reminderExample1: 'वापस कॉल करें',
     reminderExample2: 'शुक्रवार को फ़ॉलो-अप करें',
     reminderExample3: 'लाइसेंस रिन्यू करें',
@@ -416,7 +416,7 @@ export default {
     guideProject: 'एक साझा लक्ष्य के लिए जुड़े हुए टास्क को ग्रुप करें।',
     guideTag: 'काम पर लेबल लगाएं ताकि आप उसे सभी प्रोजेक्ट में व्यवस्थित और फ़िल्टर कर सकें।',
     guideConversation: 'किसी मौजूदा एजेंट के साथ बातचीत शुरू करें।',
-    guideWorkAgent: 'निर्देशों और आपके Macro वर्कस्पेस के एक्सेस वाला असिस्टेंट बनाएं।',
+    guideWorkAgent: 'निर्देशों और आपके Quewd वर्कस्पेस के एक्सेस वाला असिस्टेंट बनाएं।',
     guideCodingAgent: 'ऐसा एजेंट बनाएं जो कनेक्ट किए गए कोडिंग हार्नेस में काम करे।',
     guideRoutine: 'किसी एजेंट को बार-बार चलने वाले शेड्यूल पर सेट करें।',
     guideCompany: 'किसी संगठन, उसके लोगों और उससे अपने संबंध को ट्रैक करें।',
@@ -676,16 +676,16 @@ export default {
     updateAvailable: 'अपडेट उपलब्ध है',
     updateNewVersionTitle: 'नया वर्शन उपलब्ध है',
     updateWebDescription:
-      'Macro का नया वर्शन तैयार है। इसका इस्तेमाल करने के लिए पेज रीलोड करें।',
+      'Quewd का नया वर्शन तैयार है। इसका इस्तेमाल करने के लिए पेज रीलोड करें।',
     updateWebFailedLoadDescription:
-      'नया वर्शन आने की वजह से Macro का कुछ हिस्सा लोड नहीं हो सका। इसका इस्तेमाल करने के लिए पेज रीलोड करें।',
+      'नया वर्शन आने की वजह से Quewd का कुछ हिस्सा लोड नहीं हो सका। इसका इस्तेमाल करने के लिए पेज रीलोड करें।',
     updateReload: 'रीलोड करें',
     updateDesktopReadyTitle: 'डेस्कटॉप ऐप का अपडेट तैयार है',
     updateNativeDescription:
-      'इसे इंस्टॉल करने के लिए Macro रीस्टार्ट करें या काम जारी रखें, ऐप बंद करने पर यह इंस्टॉल हो जाएगा।',
+      'इसे इंस्टॉल करने के लिए Quewd रीस्टार्ट करें या काम जारी रखें, ऐप बंद करने पर यह इंस्टॉल हो जाएगा।',
     updateRestartAndUpdate: 'रीस्टार्ट और अपडेट करें',
     updateNativePreparingDescription:
-      'अपडेट इंस्टॉल करने के लिए Macro के रीस्टार्ट होने से पहले आपका काम सेव किया जा रहा है।',
+      'अपडेट इंस्टॉल करने के लिए Quewd के रीस्टार्ट होने से पहले आपका काम सेव किया जा रहा है।',
     updatePreparingRestart: 'रीस्टार्ट की तैयारी हो रही है…',
   },
   notificationsInbox: {
@@ -694,7 +694,7 @@ export default {
     promptAction: 'चालू करें',
     promptNotNow: 'अभी नहीं',
     blocked: 'सूचनाओं की अनुमति दें, फिर दोबारा कोशिश करें।',
-    blockedMac: 'सिस्टम सेटिंग्ज़ → सूचनाएं → Macro खोलें और “सूचनाओं की अनुमति दें” चालू करें।',
+    blockedMac: 'सिस्टम सेटिंग्ज़ → सूचनाएं → Quewd खोलें और “सूचनाओं की अनुमति दें” चालू करें।',
   },
   settingsLanguage: {
     sectionTitle: 'भाषा',
@@ -705,7 +705,7 @@ export default {
     yourLanguage: 'आपकी भाषा',
     yourLanguageDescription: 'सिर्फ़ आपके लिए टीम की भाषा की जगह लेती है।',
     yourLanguageNoTeamDescription:
-      'वह भाषा जिसमें आपको Macro दिखता है। ऑटोमैटिक आपके ब्राउज़र की भाषा अपनाता है।',
+      'वह भाषा जिसमें आपको Quewd दिखता है। ऑटोमैटिक आपके ब्राउज़र की भाषा अपनाता है।',
     useTeamLanguage: 'टीम की भाषा इस्तेमाल करें ({{language}})',
     automatic: 'ऑटोमैटिक ({{language}})',
     teamAutomatic: 'ऑटोमैटिक (हर व्यक्ति के ब्राउज़र की भाषा)',
@@ -904,11 +904,11 @@ export default {
     personal: 'निजी',
   },
   bookingPage: {
-    backToMacro: 'Macro पर वापस जाएं',
-    brandLabel: 'Macro शेड्यूलिंग',
+    backToMacro: 'Quewd पर वापस जाएं',
+    brandLabel: 'Quewd शेड्यूलिंग',
     brandProduct: 'शेड्यूलिंग',
     language: 'भाषा',
-    schedulingByMacro: 'Macro द्वारा शेड्यूलिंग',
+    schedulingByMacro: 'Quewd द्वारा शेड्यूलिंग',
     pageLoading: 'बुकिंग पेज लोड हो रहा है…',
     pageUnavailable: 'यह बुकिंग पेज उपलब्ध नहीं है।',
     pageUnreachable: 'यह बुकिंग पेज लोड नहीं हो सका।',
@@ -917,7 +917,7 @@ export default {
     chooseMeeting: 'मीटिंग चुनें',
     noEvents: 'अभी बुक करने के लिए कोई इवेंट नहीं है।',
     minutes: { one: '{{count}} मिनट', other: '{{count}} मिनट' },
-    macroCall: 'Macro कॉल',
+    macroCall: 'Quewd कॉल',
     videoMeeting: 'वीडियो मीटिंग',
     meeting: 'मीटिंग',
     selectedTime: 'आपका चुना हुआ समय',
@@ -1071,7 +1071,7 @@ export default {
     copyAvailabilityCopyFailed: 'उपलब्धता कॉपी नहीं हो सकी',
     watchTutorial: 'ट्यूटोरियल देखें',
     watchTutorialDescription:
-      'ट्यूटोरियल देखें: Macro Calendar इस्तेमाल करना सीखें, {{length}}',
+      'ट्यूटोरियल देखें: Quewd Calendar इस्तेमाल करना सीखें, {{length}}',
     dismissTutorial: 'खारिज करें',
     upcomingEvents: 'आगामी इवेंट',
     tomorrow: 'कल',
@@ -1105,7 +1105,7 @@ export default {
     settingsMenuConnectAccountDetail: 'ईमेल और कैलेंडर एक साथ',
     turnOffTitle: 'कैलेंडर बंद करें',
     turnOffDescription:
-      '{{email}} के लिए कैलेंडर बंद करें? Macro इन इवेंट की अपनी कॉपी मिटा देगा और कैलेंडर की पहुँच छोड़ देगा। प्रोवाइडर पर आपका कैलेंडर जैसा है वैसा रहेगा और ईमेल सिंक होता रहेगा, लेकिन कैलेंडर फिर से चालू करने के लिए आपको दोबारा पहुँच देनी होगी।',
+      '{{email}} के लिए कैलेंडर बंद करें? Quewd इन इवेंट की अपनी कॉपी मिटा देगा और कैलेंडर की पहुँच छोड़ देगा। प्रोवाइडर पर आपका कैलेंडर जैसा है वैसा रहेगा और ईमेल सिंक होता रहेगा, लेकिन कैलेंडर फिर से चालू करने के लिए आपको दोबारा पहुँच देनी होगी।',
     turnOffPending: 'कैलेंडर बंद किया जा रहा है और सिंक किए गए इवेंट हटाए जा रहे हैं…',
     turnOffConfirm: 'बंद करें',
     turnOffConfirming: 'बंद हो रहा है…',
@@ -1133,11 +1133,11 @@ export default {
       'अपने कैलेंडर इवेंट दिखाने के लिए Google या Microsoft खाता कनेक्ट करें।',
     setupConnectAction: 'कैलेंडर कनेक्ट करें',
     setupPermissionTitle: 'कैलेंडर चालू करें',
-    setupPermissionDescription: 'Macro में अपने इवेंट दिखाने के लिए कैलेंडर की पहुँच दें।',
+    setupPermissionDescription: 'Quewd में अपने इवेंट दिखाने के लिए कैलेंडर की पहुँच दें।',
     setupPermissionAction: 'पहुँच दें',
     setupDisabledTitle: 'कैलेंडर बंद है',
     setupDisabledDescription:
-      'Macro में अपने इवेंट दिखाने के लिए कैलेंडर की पहुँच फिर से दें।',
+      'Quewd में अपने इवेंट दिखाने के लिए कैलेंडर की पहुँच फिर से दें।',
     setupDisabledAction: 'चालू करें',
     setupReauthTitle: 'कैलेंडर फिर से कनेक्ट करें',
     setupReauthDescription:
@@ -1145,10 +1145,10 @@ export default {
     setupReconnect: 'फिर से कनेक्ट करें',
     setupStoppedTitle: 'कैलेंडर का सिंक रुक गया',
     setupStoppedTitleFor: '{{address}} के कैलेंडर का सिंक रुक गया',
-    setupStoppedDescription: 'Macro में इसके इवेंट फिर से दिखाने के लिए फिर से कनेक्ट करें।',
+    setupStoppedDescription: 'Quewd में इसके इवेंट फिर से दिखाने के लिए फिर से कनेक्ट करें।',
     syncingTitle: 'आपका कैलेंडर सिंक हो रहा है…',
     syncingDescription:
-      'इवेंट इंपोर्ट किए जा रहे हैं। इसमें कुछ समय लग सकता है। तब तक आप Macro को सामान्य रूप से इस्तेमाल कर सकते हैं।',
+      'इवेंट इंपोर्ट किए जा रहे हैं। इसमें कुछ समय लग सकता है। तब तक आप Quewd को सामान्य रूप से इस्तेमाल कर सकते हैं।',
     rangeUnavailable: 'इस तारीख सीमा के लिए कैलेंडर इवेंट उपलब्ध नहीं हैं।',
     team: 'टीम',
     options: 'कैलेंडर विकल्प',
@@ -1231,17 +1231,17 @@ export default {
     sharingSaveFailed: 'कैलेंडर शेयरिंग अपडेट नहीं हो सकी',
     teamSharing: 'टीम शेयरिंग',
     teamSharingDescription:
-      'Macro में टीम के सदस्य क्या देख सकते हैं। Google Calendar या Outlook में शेयरिंग पहले जैसी रहती है।',
+      'Quewd में टीम के सदस्य क्या देख सकते हैं। Google Calendar या Outlook में शेयरिंग पहले जैसी रहती है।',
     settingsPageDescription:
       'अपने कनेक्ट किए गए खाते, कैलेंडर की दृश्यता और रंग मैनेज करें, और चुनें कि कौन-से कैलेंडर आपको व्यस्त दिखाते हैं।',
     settingsLoadingConnections: 'कैलेंडर कनेक्शन लोड हो रहे हैं…',
     settingsConnectFailed: 'आपका कैलेंडर कनेक्ट नहीं हो सका। कृपया फिर से कोशिश करें।',
     connectedCalendars: 'कनेक्ट किए गए कैलेंडर',
     connectedCalendarsDescription:
-      'अपने खाते कनेक्ट करें, और चुनें कि Macro में कौन-से कैलेंडर दिखें और कौन-से आपको व्यस्त दिखाएं।',
+      'अपने खाते कनेक्ट करें, और चुनें कि Quewd में कौन-से कैलेंडर दिखें और कौन-से आपको व्यस्त दिखाएं।',
     calendarAccounts: 'कैलेंडर खाते',
     calendarAccountsDescription: 'काम और निजी कैलेंडर एक साथ रखें।',
-    calendarAccountsGrantAccess: 'Macro को {{email}} की पहुँच दें।',
+    calendarAccountsGrantAccess: 'Quewd को {{email}} की पहुँच दें।',
     connectingAccount: 'कनेक्ट हो रहा है…',
     connectAccountButton: 'खाता कनेक्ट करें',
     connectAccountAction: 'कनेक्ट करें',
@@ -1249,7 +1249,7 @@ export default {
     accountDefaultColor: '{{email}} का डिफ़ॉल्ट रंग',
     connectAccountCalendar: 'कैलेंडर कनेक्ट करें',
     disconnectAccount: 'डिस्कनेक्ट करें',
-    accountNeedsAccess: 'Macro को इस कैलेंडर की पहुँच देने के लिए कनेक्ट करें।',
+    accountNeedsAccess: 'Quewd को इस कैलेंडर की पहुँच देने के लिए कनेक्ट करें।',
     accountCalendarsAfterSync: 'सिंक होने के बाद आपके कैलेंडर यहां दिखेंगे।',
     primaryCalendar: 'मुख्य',
     calendarColorFor: '{{calendar}} ({{email}}) का रंग',
@@ -1498,7 +1498,7 @@ export default {
       'Outlook मौजूदा इवेंट से Teams नहीं हटा सकता। Teams हटाने के लिए इवेंट रिप्लेस करें: मेहमानों को आपके बदलावों के साथ नया न्योता मिलेगा और उन्हें फिर से जवाब देना होगा।',
     undoConferenceRemoval: 'पहले जैसा करें',
     providerDeclinesWarning:
-      'जब तक यह कैलेंडर कनेक्ट है, Macro बैकग्राउंड में टकराव जांचता है। पहले भेजे जा चुके जवाब इस इवेंट को बदलकर वापस नहीं लिए जा सकते।',
+      'जब तक यह कैलेंडर कनेक्ट है, Quewd बैकग्राउंड में टकराव जांचता है। पहले भेजे जा चुके जवाब इस इवेंट को बदलकर वापस नहीं लिए जा सकते।',
     declineReply: 'अपने-आप अस्वीकार करने का जवाब: “{{message}}”',
     discardTitle: 'आपके कुछ बदलाव अभी सहेजे नहीं गए हैं',
     discardBody: 'इस इवेंट को बंद करने पर आपके बदलाव हट जाएँगे।',
@@ -1512,7 +1512,7 @@ export default {
     composerTimeZone: 'टाइम ज़ोन',
     composerUntitledTask: 'बिना शीर्षक का टास्क',
     composerAvailability: 'उपलब्धता',
-    macroCall: 'Macro कॉल',
+    macroCall: 'Quewd कॉल',
     enterStartDate: 'शुरू होने की तारीख डालें।',
     enterEndDate: 'खत्म होने की तारीख डालें।',
     enterValidStartDate: 'शुरू होने की सही तारीख डालें।',
@@ -1530,7 +1530,7 @@ export default {
     outOfOfficeDeclinesNone:
       'इस समय के लिए आपका कैलेंडर आपको अनुपस्थित दिखाएगा; टकराने वाले न्योते जैसे हैं वैसे ही रहेंगे।',
     guestEditsRestricted: 'सिर्फ़ आयोजक ही इस इवेंट में बदलाव कर सकते हैं।',
-    macroCallNeedsDuration: 'Macro कॉल जोड़ने से पहले इस इवेंट की अवधि तय करें।',
+    macroCallNeedsDuration: 'Quewd कॉल जोड़ने से पहले इस इवेंट की अवधि तय करें।',
     callDetailsNotUpdated: 'इवेंट सेव हो गया, लेकिन कॉल का विवरण अपडेट नहीं हो सका',
     callLinkNotAdded:
       'आपका इवेंट सेव हो गया है, लेकिन उसका कॉल लिंक नहीं जोड़ा जा सका। फिर से कोशिश करने के लिए दोबारा सेव करें।',
@@ -1698,7 +1698,7 @@ export default {
     detailsOutOfOffice: 'ऑफ़िस से बाहर',
     detailsSnapshot:
       'शेयर किए गए इवेंट की आपकी कॉपी। आयोजक के बदलाव करने पर यह अपडेट नहीं होती।',
-    joinMacroCall: 'Macro कॉल में शामिल हों',
+    joinMacroCall: 'Quewd कॉल में शामिल हों',
     joinGoogleMeet: 'Google Meet में शामिल हों',
     joinMicrosoftTeams: 'Microsoft Teams में शामिल हों',
     joinMeeting: 'मीटिंग में शामिल हों',
@@ -1812,7 +1812,7 @@ export default {
     outlookInvitationGone: 'यह न्योता अब Outlook में उपलब्ध नहीं है।',
     loadingOutlookLink: 'Outlook लिंक लोड हो रहा है…',
     sharedEventDetails: 'शेयर किए गए इवेंट का विवरण',
-    sharedReadOnly: 'Macro में शेयर किया गया · सिर्फ़ पढ़ने के लिए',
+    sharedReadOnly: 'Quewd में शेयर किया गया · सिर्फ़ पढ़ने के लिए',
     teamBusy: 'यह इस टीम सदस्य के व्यस्त समय में गिना जाता है।',
     teamNotBusy:
       'ऐसे कैलेंडर से, जिसका ऐक्सेस इस टीम सदस्य के पास है। यह उनके व्यस्त समय में नहीं गिना जाता।',
@@ -1894,12 +1894,12 @@ export default {
   calendarPrompt: {
     enableTitle: 'कैलेंडर चालू करें',
     enableContent:
-      'Macro अब आपका कैलेंडर सिंक कर सकता है। इसे चालू करने के लिए {{email}} के कैलेंडर की पहुँच दें।',
+      'Quewd अब आपका कैलेंडर सिंक कर सकता है। इसे चालू करने के लिए {{email}} के कैलेंडर की पहुँच दें।',
     enableAction: 'पहुँच दें',
     notNow: 'अभी नहीं',
     stoppedTitle: 'कैलेंडर का सिंक रुक गया',
     stoppedContent:
-      'Macro में इसके इवेंट फिर से दिखाने के लिए {{email}} को फिर से कनेक्ट करें।',
+      'Quewd में इसके इवेंट फिर से दिखाने के लिए {{email}} को फिर से कनेक्ट करें।',
     stoppedAction: 'फिर से कनेक्ट करें',
     timeZoneTitle: 'अपना टाइम ज़ोन अपडेट करें?',
     timeZoneContent:

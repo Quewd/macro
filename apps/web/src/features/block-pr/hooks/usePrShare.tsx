@@ -114,7 +114,7 @@ function PrShareModal(props: PrShareModalProps) {
                   <div class="flex items-center justify-between p-4 text-sm">
                     <span class="text-ink-muted">
                       Anyone with access to the PR on GitHub can view it in
-                      Macro
+                      Quewd
                     </span>
                     <CopyButton
                       variant="secondary"

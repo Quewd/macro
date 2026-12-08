@@ -165,7 +165,7 @@ export default {
   filterScopeAll: 'All files',
   filterScopeAttachments: 'Email attachments',
   askAi: 'Ask AI',
-  askAiTooltip: 'Ask Macro AI about this view or selection',
+  askAiTooltip: 'Ask Quewd AI about this view or selection',
 
   // Bulk & item actions
   move: 'Move',

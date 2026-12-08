@@ -9,7 +9,8 @@ export default {
   email: 'Email',
   chat: 'Chat',
   channels: 'Channels',
-  tasks: 'Tasks',
+  tasks: 'Quew',
+  explore: 'Explore',
   calendar: 'Calendar',
   agents: 'Agents',
   customers: 'Customers',
@@ -68,7 +69,7 @@ export default {
   // Customize sidebar
   customizeSidebar: 'Customize sidebar',
   customizeSidebarDescription:
-    'Choose which apps appear in the sidebar and drag to reorder them. Macro opens to the top app.',
+    'Choose which apps appear in the sidebar and drag to reorder them. Quewd opens to the top app.',
   moveItemUp: 'Move {{label}} up',
   moveItemDown: 'Move {{label}} down',
   dragToReorder: 'Drag to reorder',
@@ -78,23 +79,23 @@ export default {
   updateAvailable: 'Update available',
   updateNewVersionTitle: 'New version available',
   updateWebDescription:
-    'A new version of Macro is ready. Reload the page to use it.',
+    'A new version of Quewd is ready. Reload the page to use it.',
   updateWebFailedLoadDescription:
-    "Part of Macro couldn't load because a new version is out. Reload the page to use it.",
+    "Part of Quewd couldn't load because a new version is out. Reload the page to use it.",
   updateReload: 'Reload',
-  updateApplied: 'Page reloaded to start latest version of Macro.',
+  updateApplied: 'Page reloaded to start latest version of Quewd.',
   updateDesktopReadyTitle: 'Desktop app update ready',
   updateNativeDescription:
-    'Restart Macro to install it, or keep working and it installs when you quit.',
+    'Restart Quewd to install it, or keep working and it installs when you quit.',
   updateRestartAndUpdate: 'Restart and update',
   updateNativePreparingDescription:
-    'Saving your work before Macro restarts to install the update.',
+    'Saving your work before Quewd restarts to install the update.',
   updatePreparingRestart: 'Preparing to restart…',
   updateDesktopFailedTitle: "Couldn't install the desktop app update",
   updateNativeFailedDownloadingDescription:
-    'Macro is still on the version you had. The update is downloading again so you can try again.',
+    'Quewd is still on the version you had. The update is downloading again so you can try again.',
   updateNativeFailedDescription:
-    'Macro is still on the version you had. Restart Macro to try installing the update again.',
+    'Quewd is still on the version you had. Restart Quewd to try installing the update again.',
   updateDownloading: 'Downloading…',
   updateTryAgain: 'Try again',
 };

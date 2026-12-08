@@ -147,5 +147,5 @@ export default {
   promptNotNow: 'Not now',
   blocked: 'Allow notification permissions, then try again.',
   blockedMac:
-    'Open System Settings → Notifications → Macro and turn on Allow notifications.',
+    'Open System Settings → Notifications → Quewd and turn on Allow notifications.',
 };

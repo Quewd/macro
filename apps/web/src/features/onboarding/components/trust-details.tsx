@@ -22,19 +22,19 @@ const GOOGLE_QUESTIONS: TrustQuestion[] = [
     title: 'Why does Google ask for these permissions?',
     answer: () => (
       <>
-        Gmail access lets Macro read, send, organize, and move messages to
+        Gmail access lets Quewd read, send, organize, and move messages to
         trash. Contacts help suggest recipients; mail settings support your
         signature and filters. When you connect Calendar, its permissions let
-        Macro show your calendars and create or update events. Google shows the
+        Quewd show your calendars and create or update events. Google shows the
         exact permissions before you approve.
       </>
     ),
   },
   {
-    title: 'Does Macro get my Google password?',
+    title: 'Does Quewd get my Google password?',
     answer: () => (
       <>
-        No. You sign in and approve access on Google. Google gives Macro
+        No. You sign in and approve access on Google. Google gives Quewd
         authorization for the permissions you approve; your Google password
         stays with Google.
       </>
@@ -45,7 +45,7 @@ const GOOGLE_QUESTIONS: TrustQuestion[] = [
     answer: () => (
       <>
         Data received through Google Workspace APIs is not used to develop or
-        train generalized AI models. Macro also maintains zero data retention
+        train generalized AI models. Quewd also maintains zero data retention
         agreements with OpenAI and Anthropic for model processing.
       </>
     ),
@@ -54,8 +54,8 @@ const GOOGLE_QUESTIONS: TrustQuestion[] = [
     title: 'How do I revoke access?',
     answer: () => (
       <>
-        You can disconnect in Macro’s Settings or revoke access from your Google
-        account. Revoking access and deleting data already stored in Macro are
+        You can disconnect in Quewd’s Settings or revoke access from your Google
+        account. Revoking access and deleting data already stored in Quewd are
         separate actions. You can request account and data deletion as described
         in our{' '}
         <EvidenceLink href="https://macro.com/privacy/">
@@ -70,12 +70,12 @@ const GOOGLE_QUESTIONS: TrustQuestion[] = [
 /** Microsoft sign-in is identity-only; Outlook access is its own consent. */
 const MICROSOFT_QUESTIONS: TrustQuestion[] = [
   {
-    title: 'What does Microsoft sign-in share with Macro?',
+    title: 'What does Microsoft sign-in share with Quewd?',
     answer: () => (
       <>
         Only your identity: your name, email address, and Microsoft account ID.
         Microsoft may describe this as signing you in, viewing your basic
-        profile, and keeping that access. Sign-in alone doesn’t give Macro your
+        profile, and keeping that access. Sign-in alone doesn’t give Quewd your
         mail or calendar.
       </>
     ),
@@ -84,22 +84,22 @@ const MICROSOFT_QUESTIONS: TrustQuestion[] = [
     title: 'Why does Outlook ask for more permissions?',
     answer: () => (
       <>
-        After you sign in, Macro asks Microsoft separately for Outlook access.
-        Mail access lets Macro read, send, and organize messages; contacts help
+        After you sign in, Quewd asks Microsoft separately for Outlook access.
+        Mail access lets Quewd read, send, and organize messages; contacts help
         suggest recipients; mailbox settings support your inbox rules and time
-        zone; calendar access lets Macro show your calendars and create or
+        zone; calendar access lets Quewd show your calendars and create or
         update events. Microsoft shows the exact permissions before you approve,
         and you can skip this step and connect later in Settings.
       </>
     ),
   },
   {
-    title: 'What if my organization needs an admin to approve Macro?',
+    title: 'What if my organization needs an admin to approve Quewd?',
     answer: () => (
       <>
         Some work and school accounts let only an administrator approve apps. If
         that stops Microsoft sign-in, continue with your email instead. If it
-        stops the Outlook connection, skip it for now; your Macro account still
+        stops the Outlook connection, skip it for now; your Quewd account still
         works, and you can connect once an admin approves.
       </>
     ),
@@ -114,7 +114,7 @@ const SECURITY_QUESTIONS: TrustQuestion[] = [
         When you use an agent, information needed for your request is processed
         by its model provider. Our agreements with OpenAI and Anthropic provide
         zero data retention and no training on that data. This concerns model
-        processing: Macro still stores the workspace content needed to provide
+        processing: Quewd still stores the workspace content needed to provide
         the service.
       </>
     ),
@@ -148,10 +148,10 @@ const SECURITY_QUESTIONS: TrustQuestion[] = [
     ),
   },
   {
-    title: 'Is Macro open source?',
+    title: 'Is Quewd open source?',
     answer: () => (
       <>
-        Macro is open source: you can inspect our{' '}
+        Quewd is open source: you can inspect our{' '}
         <EvidenceLink href="https://github.com/macro-inc/macro">
           code on GitHub
         </EvidenceLink>
@@ -204,7 +204,7 @@ export function OnboardingTrustDetails(props: {
           fallback={
             <>
               <p>
-                Macro stores your workspace content to provide the service. We
+                Quewd stores your workspace content to provide the service. We
                 do not sell your data.
               </p>
               <p>
@@ -213,7 +213,7 @@ export function OnboardingTrustDetails(props: {
                 in a separate environment.
               </p>
               <p>
-                Macro is open source. Our security program includes independent
+                Quewd is open source. Our security program includes independent
                 audits and penetration testing. The FAQs below link to our code,
                 security information, and data policies.
               </p>
@@ -221,18 +221,18 @@ export function OnboardingTrustDetails(props: {
           }
         >
           <p>
-            Macro requests Google account access to read, send, and organize
+            Quewd requests Google account access to read, send, and organize
             email and manage connected calendars. Google lists the permissions
             before you approve the connection.
           </p>
           <p>
-            Macro’s email agents show you the draft and ask for your approval
+            Quewd’s email agents show you the draft and ask for your approval
             before sending.
           </p>
           <p>
-            You sign in through Google. Macro does not receive your Google
-            password. Your Macro sign-in stays the same; adding a personal
-            account is optional. You can disconnect in Macro’s Settings or
+            You sign in through Google. Quewd does not receive your Google
+            password. Your Quewd sign-in stays the same; adding a personal
+            account is optional. You can disconnect in Quewd’s Settings or
             revoke access from your Google account.
           </p>
         </Show>
@@ -244,7 +244,7 @@ export function OnboardingTrustDetails(props: {
         <div class="space-y-5">
           <p>
             Signing in with Microsoft asks only for your identity: your name,
-            email address, and Microsoft account ID. It doesn’t give Macro your
+            email address, and Microsoft account ID. It doesn’t give Quewd your
             mail or calendar.
           </p>
           <p>
@@ -253,8 +253,8 @@ export function OnboardingTrustDetails(props: {
             approve, and you can skip it and connect later.
           </p>
           <p>
-            Macro does not receive your Microsoft password. You can disconnect
-            Outlook in Macro’s Settings or remove Macro’s access from your
+            Quewd does not receive your Microsoft password. You can disconnect
+            Outlook in Quewd’s Settings or remove Quewd’s access from your
             Microsoft account.
           </p>
         </div>

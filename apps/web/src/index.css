@@ -571,15 +571,46 @@ body.tauri-ios {
   --color-email:       var(--color-communication);
 
   /* Font families */
-  /* Apple devices get the system font (SF): `-apple-system` and
-     `BlinkMacSystemFont` only resolve on Apple platforms, so everywhere else
-     falls straight through to the bundled Inter. `system-ui` and "Segoe UI"
+  /* Quewd brand type is Inter (bundled) on every platform; the system font is
+     only the fallback while it loads. `system-ui` and "Segoe UI"
      are deliberately absent so Windows never renders text in Segoe; the Segoe
      entries at the end are emoji/symbol fallbacks only. */
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --font-serif: "Playfair Display Variable", ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
   --font-mono: "Roboto Mono Variable",  monospace;
   --text-xxs: 0.625rem;
+
+  /* Quewd radius scale: compact 8, control 10, field 12, panel 16, thumb 20, card 28. */
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 28px;
+
+  /* Quewd brand blues and the blue glass button material (Quewd docs/BRAND.md). */
+  --quewd-brand-deep: #0768d9;
+  --quewd-brand-azure: #089def;
+  --quewd-brand-cyan: #19c2ff;
+  --quewd-brand-light: #2fd2f8;
+  --quewd-ink-on-accent: #06222e;
+  --quewd-glass-blue-face: linear-gradient(45deg, var(--quewd-brand-deep) 0%, var(--quewd-brand-azure) 36%, var(--quewd-brand-cyan) 69%, var(--quewd-brand-light) 100%);
+  --quewd-glass-blue-reflection:
+    radial-gradient(ellipse at 17% 0%, rgb(255 255 255 / 0.85) 0%, rgb(212 252 255 / 0.5) 23%, rgb(239 253 255 / 0.18) 54%, transparent 79%),
+    radial-gradient(ellipse at 75% 0%, rgb(255 255 255 / 0.3), transparent 75%);
+  --quewd-glass-blue-rim: rgb(255 255 255 / 0.38);
+  --quewd-glass-blue-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.85), inset 2px 0 4px rgb(222 254 255 / 0.4),
+    inset -3px 0 6px rgb(6 140 224 / 0.43), inset 0 -3px 4px rgb(2 53 150 / 0.6),
+    0 2px 1px rgb(19 123 201 / 0.48), 0 5px 11px rgb(6 108 193 / 0.19);
+  --quewd-glass-blue-shadow-hover:
+    inset 0 1px 1px rgb(255 255 255 / 0.85), inset 2px 0 4px rgb(222 254 255 / 0.4),
+    inset -3px 0 6px rgb(6 140 224 / 0.43), inset 0 -3px 4px rgb(2 53 150 / 0.6),
+    0 3px 2px rgb(19 123 201 / 0.4), 0 8px 15px rgb(6 108 193 / 0.26);
+  --quewd-glass-blue-shadow-pressed:
+    inset 0 1px 1px rgb(255 255 255 / 0.6), inset -2px 0 4px rgb(6 140 224 / 0.35),
+    inset 0 -2px 3px rgb(2 53 150 / 0.55), 0 1px 1px rgb(19 123 201 / 0.4),
+    0 2px 4px rgb(6 108 193 / 0.2);
 
   /* Animations */
   --animate-slide-in: slideIn 150ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -714,11 +745,12 @@ body.tauri-ios {
   --divider: oklch(1 0 0 / 4%);
 
   /* Button materials. */
-  --button-primary-bg: white;
-  --button-primary-ink: black;
-  --button-primary-hover: color-mix(in srgb, var(--button-primary-bg) 82%, var(--button-primary-ink));
-  --button-primary-pressed: color-mix(in srgb, var(--button-primary-bg) 72%, var(--button-primary-ink));
-  --button-accent-bg: var(--color-accent);
+  /* Primary is the Quewd blue glass button: azure base under the gradient face, white label. */
+  --button-primary-bg: var(--quewd-brand-azure);
+  --button-primary-ink: white;
+  --button-primary-hover: var(--quewd-brand-azure);
+  --button-primary-pressed: var(--quewd-brand-deep);
+  --button-accent-bg: var(--quewd-brand-azure);
   --button-accent-ink: white;
   --button-accent-state-mix: black;
   --button-accent-hover: color-mix(in srgb, var(--button-accent-bg) 82%, var(--button-accent-state-mix));
@@ -784,8 +816,6 @@ body.tauri-ios {
   --divider: oklch(0 0 0 / 4%);
 
   /* Button materials. */
-  --button-primary-bg: black;
-  --button-primary-ink: white;
   /* Keep hover and pressed shading neutral over the lightly tinted face. */
   --button-secondary-bg: var(--button-secondary-face);
   --button-secondary-hover: color-mix(in srgb, var(--button-secondary-face), black 4%);
@@ -867,22 +897,22 @@ body.tauri-ios {
    (macOS, Windows, then Noto on Linux/Android), and `lang` on <html> (set by
    the interface language) picks the right regional Han forms. */
 html:lang(ja) {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, "Noto Sans CJK JP", "Noto Sans JP", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, Roboto, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, "Noto Sans CJK JP", "Noto Sans JP", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 html:lang(ko) {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", Roboto, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, Roboto, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans CJK KR", "Noto Sans KR", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 html:lang(zh-Hans) {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", Roboto, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, Roboto, "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", "Noto Sans CJK SC", "Noto Sans SC", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 html:lang(zh-Hant) {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", Roboto, "PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans TC", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, Roboto, "PingFang TC", "Microsoft JhengHei UI", "Microsoft JhengHei", "Noto Sans CJK TC", "Noto Sans TC", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 html:lang(hi) {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", Roboto, "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, Roboto, "Kohinoor Devanagari", "Nirmala UI", "Noto Sans Devanagari", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 html:lang(th) {
-  --font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", Roboto, Thonburi, "Leelawadee UI", "Noto Sans Thai", "Noto Sans Thai UI", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: "Inter Variable", -apple-system, BlinkMacSystemFont, Roboto, Thonburi, "Leelawadee UI", "Noto Sans Thai", "Noto Sans Thai UI", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 }
 
 /* scuffed: might wan to use signals for this */
@@ -2021,4 +2051,53 @@ input[type="number"] {
 [data-soup-search] ::highlight(search-operator) {
   color: var(--color-accent-ink);
   background-color: var(--color-accent-bg);
+}
+
+/* Quewd blue glass button (docs/BRAND.md section 8b): gradient face, a lit top
+   reflection and a light rim, white label. Used by Button's primary and accent
+   variants. Unlayered so it sits above the utility layer's flat fills. */
+.quewd-glass-blue {
+  isolation: isolate;
+  background-image: var(--quewd-glass-blue-face);
+  color: white;
+  border-color: transparent;
+  box-shadow: var(--quewd-glass-blue-shadow);
+  text-shadow: 0 1px 0 rgb(0 21 45 / 0.32);
+}
+.quewd-glass-blue::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 1px;
+  height: 46%;
+  opacity: 0.8;
+  border-radius: inherit;
+  border-bottom-left-radius: 40%;
+  border-bottom-right-radius: 40%;
+  background: var(--quewd-glass-blue-reflection);
+  z-index: -1;
+  pointer-events: none;
+}
+.quewd-glass-blue::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--quewd-glass-blue-rim);
+  z-index: -1;
+  pointer-events: none;
+}
+.quewd-glass-blue:not([data-disabled]):not(:disabled):hover {
+  box-shadow: var(--quewd-glass-blue-shadow-hover);
+}
+.quewd-glass-blue:not([data-disabled]):not(:disabled):hover::before {
+  opacity: 1;
+}
+.quewd-glass-blue:not([data-disabled]):not(:disabled):active,
+.quewd-glass-blue[aria-pressed="true"] {
+  box-shadow: var(--quewd-glass-blue-shadow-pressed);
+}
+.quewd-glass-blue:not([data-disabled]):not(:disabled):active::before {
+  opacity: 0.6;
 }

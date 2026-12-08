@@ -163,7 +163,7 @@ const IN_MEMORY_HARNESS: ConnectedHarness = {
 function macroAgentSummary(): AgentSummary {
   return {
     id: MACRO_AGENT_BOT_ID,
-    name: 'Macro',
+    name: 'Quewd',
     tag: 'macro',
     instructions: '',
     whereItRuns: t('settingsAgents.inMacro'),

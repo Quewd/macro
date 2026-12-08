@@ -133,7 +133,7 @@ export default {
     agentDescription: '에이전트 세션 만들기',
     agentHint: '전용 에이전트 세션',
     routineLabel: '루틴',
-    routineDescription: '일정 또는 Macro 활동에 따라 모델이나 에이전트 실행',
+    routineDescription: '일정 또는 Quewd 활동에 따라 모델이나 에이전트 실행',
     routineHint: '일정 및 활동 트리거',
     databaseLabel: '데이터베이스',
     databaseDescription: '데이터베이스 만들기',
@@ -339,7 +339,7 @@ export default {
     projectShortTagline: '관련 작업 정리',
     reminderTagline: '원하는 시간에 나에게 알림',
     reminderDetails:
-      '다시 확인하고 싶은 일에 리마인더를 설정합니다.\n시간을 선택하면 Macro가 다시 알려 줍니다.',
+      '다시 확인하고 싶은 일에 리마인더를 설정합니다.\n시간을 선택하면 Quewd가 다시 알려 줍니다.',
     reminderExample1: '다시 전화하기',
     reminderExample2: '금요일에 확인하기',
     reminderExample3: '라이선스 갱신',
@@ -418,7 +418,7 @@ export default {
     guideTag: '작업에 태그를 붙여 프로젝트 전반에서 정리하고 필터링합니다.',
     guideConversation: '기존 에이전트와 대화를 시작합니다.',
     guideWorkAgent:
-      '지침과 Macro 워크스페이스 접근 권한을 갖춘 어시스턴트를 만듭니다.',
+      '지침과 Quewd 워크스페이스 접근 권한을 갖춘 어시스턴트를 만듭니다.',
     guideCodingAgent: '연결된 코딩 환경에서 작동하는 에이전트를 만듭니다.',
     guideRoutine: '정기 일정에 따라 실행되는 에이전트를 설정합니다.',
     guideCompany: '조직과 소속 인물, 조직과의 관계를 추적합니다.',
@@ -662,16 +662,16 @@ export default {
     updateAvailable: '업데이트 가능',
     updateNewVersionTitle: '새 버전 사용 가능',
     updateWebDescription:
-      'Macro의 새 버전이 준비되었습니다. 페이지를 새로고침하면 사용할 수 있습니다.',
+      'Quewd의 새 버전이 준비되었습니다. 페이지를 새로고침하면 사용할 수 있습니다.',
     updateWebFailedLoadDescription:
-      '새 버전이 출시되어 Macro의 일부를 불러오지 못했습니다. 페이지를 새로고침하면 사용할 수 있습니다.',
+      '새 버전이 출시되어 Quewd의 일부를 불러오지 못했습니다. 페이지를 새로고침하면 사용할 수 있습니다.',
     updateReload: '새로고침',
     updateDesktopReadyTitle: '데스크톱 앱 업데이트 준비 완료',
     updateNativeDescription:
-      'Macro를 다시 시작해 설치하거나, 계속 작업하면 종료할 때 설치됩니다.',
+      'Quewd를 다시 시작해 설치하거나, 계속 작업하면 종료할 때 설치됩니다.',
     updateRestartAndUpdate: '다시 시작 및 업데이트',
     updateNativePreparingDescription:
-      '업데이트를 설치하기 위해 Macro를 다시 시작하기 전에 작업 내용을 저장하는 중입니다.',
+      '업데이트를 설치하기 위해 Quewd를 다시 시작하기 전에 작업 내용을 저장하는 중입니다.',
     updatePreparingRestart: '다시 시작 준비 중…',
   },
   notificationsInbox: {
@@ -681,7 +681,7 @@ export default {
     promptNotNow: '나중에',
     blocked: '알림 권한을 허용한 다음 다시 시도하세요.',
     blockedMac:
-      '시스템 설정 → 알림 → Macro로 이동한 다음 “알림 허용”을 켜세요.',
+      '시스템 설정 → 알림 → Quewd로 이동한 다음 “알림 허용”을 켜세요.',
   },
   settingsLanguage: {
     sectionTitle: '언어',
@@ -692,7 +692,7 @@ export default {
     yourLanguage: '내 언어',
     yourLanguageDescription: '나에게만 팀 언어 대신 적용됩니다.',
     yourLanguageNoTeamDescription:
-      'Macro가 나에게 표시되는 언어입니다. 자동으로 설정하면 브라우저 언어를 따릅니다.',
+      'Quewd가 나에게 표시되는 언어입니다. 자동으로 설정하면 브라우저 언어를 따릅니다.',
     useTeamLanguage: '팀 언어 사용({{language}})',
     automatic: '자동({{language}})',
     teamAutomatic: '자동(각 구성원의 브라우저 언어)',
@@ -890,11 +890,11 @@ export default {
     personal: '개인',
   },
   bookingPage: {
-    backToMacro: 'Macro로 돌아가기',
-    brandLabel: 'Macro 일정 예약',
+    backToMacro: 'Quewd로 돌아가기',
+    brandLabel: 'Quewd 일정 예약',
     brandProduct: '일정 예약',
     language: '언어',
-    schedulingByMacro: 'Macro 제공 일정 예약',
+    schedulingByMacro: 'Quewd 제공 일정 예약',
     pageLoading: '예약 페이지 로드 중…',
     pageUnavailable: '이 예약 페이지를 사용할 수 없습니다.',
     pageUnreachable: '이 예약 페이지를 불러오지 못했습니다.',
@@ -903,7 +903,7 @@ export default {
     chooseMeeting: '회의 선택',
     noEvents: '지금 예약할 수 있는 일정이 없습니다.',
     minutes: { other: '{{count}}분' },
-    macroCall: 'Macro 통화',
+    macroCall: 'Quewd 통화',
     videoMeeting: '화상 회의',
     meeting: '회의',
     selectedTime: '선택한 시간',
@@ -1059,7 +1059,7 @@ export default {
     copyAvailabilityCopyFailed: '가능한 시간을 복사하지 못했습니다',
     watchTutorial: '튜토리얼 보기',
     watchTutorialDescription:
-      '튜토리얼 보기: Macro Calendar 사용법 알아보기, {{length}}',
+      '튜토리얼 보기: Quewd Calendar 사용법 알아보기, {{length}}',
     dismissTutorial: '닫기',
     upcomingEvents: '예정된 일정',
     tomorrow: '내일',
@@ -1093,7 +1093,7 @@ export default {
     settingsMenuConnectAccountDetail: '이메일과 캘린더를 함께',
     turnOffTitle: '캘린더 끄기',
     turnOffDescription:
-      '{{email}} 계정의 캘린더를 끌까요? Macro가 이 일정의 사본을 삭제하고 캘린더 접근 권한을 반납합니다. 제공업체의 캘린더는 그대로 유지되고 이메일도 계속 동기화되지만, 캘린더를 다시 켜려면 접근 권한을 다시 허용해야 합니다.',
+      '{{email}} 계정의 캘린더를 끌까요? Quewd가 이 일정의 사본을 삭제하고 캘린더 접근 권한을 반납합니다. 제공업체의 캘린더는 그대로 유지되고 이메일도 계속 동기화되지만, 캘린더를 다시 켜려면 접근 권한을 다시 허용해야 합니다.',
     turnOffPending: '캘린더를 끄고 동기화된 일정을 삭제하는 중…',
     turnOffConfirm: '끄기',
     turnOffConfirming: '끄는 중…',
@@ -1124,11 +1124,11 @@ export default {
     setupConnectAction: '캘린더 연결',
     setupPermissionTitle: '캘린더 사용 설정',
     setupPermissionDescription:
-      '캘린더 접근 권한을 허용하면 Macro에 일정이 표시됩니다.',
+      '캘린더 접근 권한을 허용하면 Quewd에 일정이 표시됩니다.',
     setupPermissionAction: '접근 허용',
     setupDisabledTitle: '캘린더가 꺼져 있음',
     setupDisabledDescription:
-      '캘린더 접근 권한을 다시 허용하면 Macro에 일정이 표시됩니다.',
+      '캘린더 접근 권한을 다시 허용하면 Quewd에 일정이 표시됩니다.',
     setupDisabledAction: '켜기',
     setupReauthTitle: '캘린더 다시 연결',
     setupReauthDescription: '계정을 다시 연결하면 캘린더 동기화가 재개됩니다.',
@@ -1136,10 +1136,10 @@ export default {
     setupStoppedTitle: '캘린더 동기화가 중지됨',
     setupStoppedTitleFor: '{{address}} 캘린더 동기화가 중지됨',
     setupStoppedDescription:
-      '다시 연결하면 이 캘린더의 일정이 Macro에 다시 표시됩니다.',
+      '다시 연결하면 이 캘린더의 일정이 Quewd에 다시 표시됩니다.',
     syncingTitle: '캘린더를 동기화하는 중…',
     syncingDescription:
-      '일정을 가져오는 중입니다. 시간이 걸릴 수 있으며, 그동안에도 Macro를 평소처럼 사용할 수 있습니다.',
+      '일정을 가져오는 중입니다. 시간이 걸릴 수 있으며, 그동안에도 Quewd를 평소처럼 사용할 수 있습니다.',
     rangeUnavailable: '이 기간의 캘린더 일정은 볼 수 없습니다.',
     team: '팀',
     options: '캘린더 옵션',
@@ -1223,19 +1223,19 @@ export default {
     sharingSaveFailed: '캘린더 공유를 업데이트하지 못했습니다',
     teamSharing: '팀 공유',
     teamSharingDescription:
-      'Macro에서 팀원이 볼 수 있는 항목입니다. Google Calendar나 Outlook의 공유 설정은 바뀌지 않습니다.',
+      'Quewd에서 팀원이 볼 수 있는 항목입니다. Google Calendar나 Outlook의 공유 설정은 바뀌지 않습니다.',
     settingsPageDescription:
       '연결된 계정, 캘린더 표시 여부, 색상, 바쁨으로 표시할 캘린더를 관리합니다.',
     settingsLoadingConnections: '캘린더 연결 불러오는 중…',
     settingsConnectFailed: '캘린더를 연결하지 못했습니다. 다시 시도하세요.',
     connectedCalendars: '연결된 캘린더',
     connectedCalendarsDescription:
-      '계정을 연결하고 Macro에 표시할 캘린더와 바쁨으로 표시할 캘린더를 선택하세요.',
+      '계정을 연결하고 Quewd에 표시할 캘린더와 바쁨으로 표시할 캘린더를 선택하세요.',
     calendarAccounts: '캘린더 계정',
     calendarAccountsDescription:
       '업무용 캘린더와 개인 캘린더를 함께 관리하세요.',
     calendarAccountsGrantAccess:
-      'Macro에 {{email}} 계정 접근 권한을 허용하세요.',
+      'Quewd에 {{email}} 계정 접근 권한을 허용하세요.',
     connectingAccount: '연결 중…',
     connectAccountButton: '계정 연결',
     connectAccountAction: '연결',
@@ -1243,7 +1243,7 @@ export default {
     accountDefaultColor: '{{email}} 기본 색상',
     connectAccountCalendar: '캘린더 연결',
     disconnectAccount: '연결 해제',
-    accountNeedsAccess: '연결하여 Macro에 이 캘린더 접근 권한을 허용하세요.',
+    accountNeedsAccess: '연결하여 Quewd에 이 캘린더 접근 권한을 허용하세요.',
     accountCalendarsAfterSync: '동기화가 끝나면 캘린더가 여기에 표시됩니다.',
     primaryCalendar: '기본',
     calendarColorFor: '{{calendar}}({{email}}) 색상',
@@ -1477,7 +1477,7 @@ export default {
       'Outlook에서는 기존 일정에서 Teams를 제거할 수 없습니다. 제거하려면 일정을 교체하세요. 게스트는 변경 사항이 반영된 새 초대를 받고 다시 응답해야 합니다.',
     undoConferenceRemoval: '실행 취소',
     providerDeclinesWarning:
-      '이 캘린더가 연결되어 있는 동안 Macro가 백그라운드에서 시간 충돌을 확인합니다. 이미 보낸 응답은 이 일정을 변경해도 취소되지 않습니다.',
+      '이 캘린더가 연결되어 있는 동안 Quewd가 백그라운드에서 시간 충돌을 확인합니다. 이미 보낸 응답은 이 일정을 변경해도 취소되지 않습니다.',
     declineReply: '자동 거절 답장: “{{message}}”',
     discardTitle: '저장하지 않은 변경 사항이 있습니다',
     discardBody: '이 일정을 닫으면 변경 사항이 삭제됩니다.',
@@ -1492,7 +1492,7 @@ export default {
     composerTimeZone: '시간대',
     composerUntitledTask: '제목 없는 작업',
     composerAvailability: '가용성',
-    macroCall: 'Macro 통화',
+    macroCall: 'Quewd 통화',
     enterStartDate: '시작 날짜를 입력하세요.',
     enterEndDate: '종료 날짜를 입력하세요.',
     enterValidStartDate: '올바른 시작 날짜를 입력하세요.',
@@ -1511,7 +1511,7 @@ export default {
       '이 시간 동안 캘린더에 부재중으로 표시되며, 시간이 겹치는 초대는 그대로 유지됩니다.',
     guestEditsRestricted: '주최자만 이 일정을 변경할 수 있습니다.',
     macroCallNeedsDuration:
-      'Macro 통화를 추가하기 전에 이 일정의 소요 시간을 설정하세요.',
+      'Quewd 통화를 추가하기 전에 이 일정의 소요 시간을 설정하세요.',
     callDetailsNotUpdated:
       '일정은 저장되었지만 통화 세부정보를 업데이트하지 못했습니다',
     callLinkNotAdded:
@@ -1660,7 +1660,7 @@ export default {
     detailsOutOfOffice: '부재중',
     detailsSnapshot:
       '공유된 일정의 내 사본입니다. 주최자가 일정을 변경해도 업데이트되지 않습니다.',
-    joinMacroCall: 'Macro 통화 참여',
+    joinMacroCall: 'Quewd 통화 참여',
     joinGoogleMeet: 'Google Meet 참여',
     joinMicrosoftTeams: 'Microsoft Teams 참여',
     joinMeeting: '회의 참여',
@@ -1767,7 +1767,7 @@ export default {
     outlookInvitationGone: '이 초대는 더 이상 Outlook에서 사용할 수 없습니다.',
     loadingOutlookLink: 'Outlook 링크 로드 중…',
     sharedEventDetails: '공유된 일정 세부정보',
-    sharedReadOnly: 'Macro에서 공유됨 · 읽기 전용',
+    sharedReadOnly: 'Quewd에서 공유됨 · 읽기 전용',
     teamBusy: '이 팀원의 바쁨 시간에 포함됩니다.',
     teamNotBusy:
       '이 팀원이 액세스할 수 있는 캘린더의 일정입니다. 바쁨 시간에 포함되지 않습니다.',
@@ -1846,12 +1846,12 @@ export default {
   calendarPrompt: {
     enableTitle: '캘린더 사용 설정',
     enableContent:
-      '이제 Macro에서 캘린더를 동기화할 수 있습니다. {{email}} 계정의 캘린더 접근 권한을 허용하면 캘린더가 켜집니다.',
+      '이제 Quewd에서 캘린더를 동기화할 수 있습니다. {{email}} 계정의 캘린더 접근 권한을 허용하면 캘린더가 켜집니다.',
     enableAction: '접근 허용',
     notNow: '나중에',
     stoppedTitle: '캘린더 동기화가 중지됨',
     stoppedContent:
-      '{{email}} 계정을 다시 연결하면 일정이 Macro에 다시 표시됩니다.',
+      '{{email}} 계정을 다시 연결하면 일정이 Quewd에 다시 표시됩니다.',
     stoppedAction: '다시 연결',
     timeZoneTitle: '시간대를 업데이트할까요?',
     timeZoneContent:
