@@ -18,7 +18,7 @@ const TICK_MS = 500;
 async function saveToAssets(file: File): Promise<void> {
   const result = await uploadFile(file, 'dss');
   if (result.failed || result.type !== 'document') {
-    throw new Error('The recording could not be saved to Assets.');
+    throw new Error('Qapture could not save the recording to Assets.');
   }
   toast.success('Qapture saved to Assets');
   // The file is safe by now: a player that fails to open is not a failed
@@ -40,12 +40,12 @@ function warnBeforeClosing(event: BeforeUnloadEvent) {
 
 function describeStartError(error: unknown): string {
   if (error instanceof RecordingUnsupportedError) {
-    return 'This app cannot record video here.';
+    return 'Qapture cannot record video here.';
   }
   if (error instanceof DOMException && error.name === 'NotAllowedError') {
-    return 'Quewd was not allowed to record. Check Screen Recording, microphone and camera access in System Settings.';
+    return 'Qapture was not allowed to record. Check Screen Recording, microphone and camera access for Quewd in System Settings.';
   }
-  return 'The recording could not start.';
+  return 'Qapture could not start.';
 }
 
 let recorder: ScreenRecorder | undefined;

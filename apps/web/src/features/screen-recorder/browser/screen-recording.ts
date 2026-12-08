@@ -160,7 +160,7 @@ export async function startScreenRecording(
           recordingFileName(startedAt, recordingFormat),
           { type: recordingFormat.fileType }
         );
-        if (file.size === 0) reject(new Error('The recording is empty'));
+        if (file.size === 0) reject(new Error('Qapture recorded nothing.'));
         else resolve(file);
         notifyEnded();
       };

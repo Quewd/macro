@@ -28,7 +28,7 @@ function RecordingBar() {
             <Match when={phase() === 'recording'}>
               <span class="size-2.5 rounded-full bg-failure animate-pulse" />
               <span class="tabular-nums">
-                Recording {formatElapsed(recorder.elapsedMs())}
+                Qapture recording {formatElapsed(recorder.elapsedMs())}
               </span>
               <Button
                 variant="primary"
@@ -42,7 +42,7 @@ function RecordingBar() {
               </Button>
             </Match>
             <Match when={phase() === 'saving'}>
-              <span>Saving to Assets…</span>
+              <span>Saving Qapture to Assets…</span>
             </Match>
             <Match when={failure()}>
               {(message) => (

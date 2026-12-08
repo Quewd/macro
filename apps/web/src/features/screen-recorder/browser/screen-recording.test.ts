@@ -226,7 +226,9 @@ describe('startScreenRecording', () => {
       deps
     );
     recorders[0].fail();
-    await expect(recording?.stop()).rejects.toThrow('The recording is empty');
+    await expect(recording?.stop()).rejects.toThrow(
+      'Qapture recorded nothing.'
+    );
   });
 
   it('starts nothing if the screen was unshared while the microphone was asked for', async () => {
