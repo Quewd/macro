@@ -295,6 +295,18 @@ const withPasswords = (order: readonly string[]): readonly string[] => {
 };
 
 /**
+ * Explore joined the rail after people saved custom orders. A saved order
+ * without it places it right after Quew, its default slot, instead of last;
+ * every other id keeps the user's order.
+ */
+const withExplore = (order: readonly string[]): readonly string[] => {
+  if (order.includes('explore')) return order;
+  const quew = order.indexOf('tasks');
+  if (quew === -1) return order;
+  return [...order.slice(0, quew + 1), 'explore', ...order.slice(quew + 1)];
+};
+
+/**
  * Apply the user's custom order. Ids absent from `order` keep their relative
  * catalog position after ordered ones. Orders saved before Home could move
  * do not list it, and keep it first.
@@ -316,7 +328,7 @@ export const orderNavItems = (
   };
 
   const ids = order.includes('home') ? order : ['home', ...order];
-  for (const id of withPasswords(ids)) {
+  for (const id of withExplore(withPasswords(ids))) {
     push(id);
     // For you sits under Home until the person gives it a place of its own.
     if (id === 'home' && !order.includes('for-you')) push('for-you');

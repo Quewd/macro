@@ -2101,3 +2101,15 @@ input[type="number"] {
 .quewd-glass-blue:not([data-disabled]):not(:disabled):active::before {
   opacity: 0.6;
 }
+
+/* A branded form keeps its owner's accent on its buttons. */
+.form-branded .quewd-glass-blue {
+  background-image: none;
+  color: var(--form-accent-contrast);
+  box-shadow: none;
+  text-shadow: none;
+}
+.form-branded .quewd-glass-blue::before,
+.form-branded .quewd-glass-blue::after {
+  display: none;
+}

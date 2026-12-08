@@ -180,8 +180,9 @@ describe('orderNavItems', () => {
       'documents',
     ]);
 
-    expect(ordered.map((item) => item.id).slice(0, 5)).toEqual([
+    expect(ordered.map((item) => item.id).slice(0, 6)).toEqual([
       'tasks',
+      'explore',
       'mail',
       'home',
       'for-you',
@@ -192,9 +193,10 @@ describe('orderNavItems', () => {
   it('keeps Home first in an order without it, and For you where the person put it', () => {
     const ordered = orderNavItems(SIDEBAR_NEXT_NAV_ITEMS, ['tasks', 'for-you']);
 
-    expect(ordered.map((item) => item.id).slice(0, 3)).toEqual([
+    expect(ordered.map((item) => item.id).slice(0, 4)).toEqual([
       'home',
       'tasks',
+      'explore',
       'for-you',
     ]);
   });
@@ -234,7 +236,7 @@ describe('Passwords on the rail', () => {
       (item) => item.id
     );
     // For you keeps its place under Home in an order saved before it existed.
-    expect(ids.slice(0, 8)).toEqual([
+    expect(ids.slice(0, 9)).toEqual([
       'home',
       'for-you',
       'agents',
@@ -242,6 +244,7 @@ describe('Passwords on the rail', () => {
       'calendar',
       'passwords',
       'tasks',
+      'explore',
       'documents',
     ]);
   });
@@ -335,7 +338,7 @@ describe('Quew and Explore on the rail', () => {
     ]);
   });
 
-  it('opens a page for every rail item: unique ids, and Explore has its own route', () => {
+  it('gives every rail item its own id and Explore its own route', () => {
     const ids = SIDEBAR_NEXT_NAV_ITEMS.map((item) => item.id);
     expect(new Set(ids).size).toBe(ids.length);
     const explore = SIDEBAR_NEXT_NAV_ITEMS.find(
@@ -346,5 +349,17 @@ describe('Quew and Explore on the rail', () => {
       namespace: 'component',
       id: 'explore',
     });
+  });
+
+  it('joins a saved order right after Quew and keeps every other position', () => {
+    const order = ['home', 'mail', 'tasks', 'calendar'];
+    const ids = orderNavItems(SIDEBAR_NEXT_NAV_ITEMS, order).map(
+      (item) => item.id
+    );
+    expect(ids.slice(ids.indexOf('mail'), ids.indexOf('mail') + 3)).toEqual([
+      'mail',
+      'tasks',
+      'explore',
+    ]);
   });
 });
