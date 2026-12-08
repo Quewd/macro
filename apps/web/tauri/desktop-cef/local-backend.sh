@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Start/stop Macro's local backend stack. Local helper, not upstream.
+# The stack only runs on Linux, so it lives in the colima VM: a clone of this branch at
+# /mnt/lima-colima/macro-stack/macro, built inside the repo's Nix shell. Data survives stop/up.
+# Usage: ./local-backend.sh up | stop | status | rebuild [--services a,b] | logs [--service name] | sync
+set -euo pipefail
+cmd="${1:-status}"; shift || true
+colima status >/dev/null 2>&1 || colima start
+vm() { colima ssh -- bash -c "$1"; }
+run="cd /mnt/lima-colima/macro-stack && ./in-shell.sh just run_local"
+case "$cmd" in
+  up)      vm "$run --no-doppler" ;;
+  stop)    vm "$run stop" ;;
+  status)  vm "$run status" ;;
+  rebuild) vm "$run rebuild $*" ;;
+  logs)    vm "$run logs $*" ;;
+  # Pull this worktree's committed branch into the VM clone (then: rebuild).
+  sync)    vm "cd /mnt/lima-colima/macro-stack/macro && git -c safe.directory='*' pull --ff-only" ;;
+  *) echo "usage: $0 up|stop|status|rebuild|logs|sync" >&2; exit 2 ;;
+esac
