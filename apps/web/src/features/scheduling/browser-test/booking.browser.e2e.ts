@@ -976,7 +976,7 @@ test.describe('a German browser', () => {
   });
 });
 
-test.describe('a browser in a language Macro does not offer', () => {
+test.describe('a browser in a language Quewd does not offer', () => {
   test.use({ locale: 'sw-KE' });
 
   test('books in English, with English dates and times', async ({ page }) => {

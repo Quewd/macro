@@ -295,15 +295,22 @@ const withPasswords = (order: readonly string[]): readonly string[] => {
 };
 
 /**
- * Explore joined the rail after people saved custom orders. A saved order
- * without it places it right after Quew, its default slot, instead of last;
- * every other id keeps the user's order.
+ * Quew moved up under Home and Explore joined the rail after people saved
+ * custom orders. A saved order without Explore predates both: it gets Quew
+ * then Explore right after Home, and every other id keeps the user's order.
+ * Once a saved order lists Explore, it is the user's own and is left alone.
  */
-const withExplore = (order: readonly string[]): readonly string[] => {
+const withQuewAndExplore = (order: readonly string[]): readonly string[] => {
   if (order.includes('explore')) return order;
-  const quew = order.indexOf('tasks');
-  if (quew === -1) return order;
-  return [...order.slice(0, quew + 1), 'explore', ...order.slice(quew + 1)];
+  const rest = order.filter((id) => id !== 'tasks');
+  const home = rest.indexOf('home');
+  if (home === -1) return order;
+  return [
+    ...rest.slice(0, home + 1),
+    'tasks',
+    'explore',
+    ...rest.slice(home + 1),
+  ];
 };
 
 /**
@@ -328,10 +335,14 @@ export const orderNavItems = (
   };
 
   const ids = order.includes('home') ? order : ['home', ...order];
-  for (const id of withExplore(withPasswords(ids))) {
+  const migrated = withQuewAndExplore(withPasswords(ids));
+  // For you follows Home, or Quew and Explore when those were just placed
+  // under Home, until the person gives it a place of its own.
+  const forYouAnchor =
+    migrated === ids || order.includes('explore') ? 'home' : 'explore';
+  for (const id of migrated) {
     push(id);
-    // For you sits under Home until the person gives it a place of its own.
-    if (id === 'home' && !order.includes('for-you')) push('for-you');
+    if (id === forYouAnchor && !order.includes('for-you')) push('for-you');
   }
 
   for (const item of items) {

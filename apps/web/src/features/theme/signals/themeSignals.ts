@@ -115,6 +115,11 @@ export type ThemeMode = 'light' | 'dark' | 'system';
  *  auto-detect on → 'system'; auto-detect off (a pinned theme) → the fixed
  *  light/dark mode matching the previously-selected theme. Only used until the
  *  new `macro-theme-mode` key is written. */
+/** The one-time move to Quewd's dark default: only 'system' changes. */
+export function modeAfterDarkDefault(mode: ThemeMode): ThemeMode {
+  return mode === 'system' ? 'dark' : mode;
+}
+
 function initialThemeMode(): ThemeMode {
   if (typeof localStorage === 'undefined') {
     return 'dark';
@@ -141,6 +146,17 @@ export const [themeMode, setThemeMode] = makePersisted(
   createSignal<ThemeMode>(initialThemeMode()),
   { name: 'macro-theme-mode' }
 );
+
+// Quewd is dark. A 'system' choice saved before that is moved to dark once;
+// picking System again afterwards is kept.
+const DARK_DEFAULT_MIGRATED_KEY = 'quewd-theme-dark-default-migrated';
+if (
+  typeof localStorage !== 'undefined' &&
+  localStorage.getItem(DARK_DEFAULT_MIGRATED_KEY) === null
+) {
+  setThemeMode(modeAfterDarkDefault(themeMode()));
+  localStorage.setItem(DARK_DEFAULT_MIGRATED_KEY, '1');
+}
 
 const supportsMatchMedia =
   typeof window !== 'undefined' && typeof window.matchMedia === 'function';

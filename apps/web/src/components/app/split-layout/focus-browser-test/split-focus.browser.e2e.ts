@@ -166,7 +166,7 @@ for (const [layout, width] of [
   ['no room for another column', 1200],
   ['room for another column', 1800],
 ] as const) {
-  test(`Drafted by Macro gives an already-open For you split the keyboard, from a click, Enter or Shift-click, with ${layout}`, async ({
+  test(`Drafted by Quewd gives an already-open For you split the keyboard, from a click, Enter or Shift-click, with ${layout}`, async ({
     page,
   }) => {
     await page.goto(`/?width=${width}`);
@@ -177,7 +177,7 @@ for (const [layout, width] of [
     await expect(pane(page, 'thread')).toBeVisible();
     await expect(pane(page, 'for-you')).toBeVisible();
     const thread = pane(page, 'thread');
-    const footer = thread.getByRole('button', { name: 'Drafted by Macro' });
+    const footer = thread.getByRole('button', { name: 'Drafted by Quewd' });
 
     // Each press opens the next suggestion, which For you then shows first.
     const presses: [string, () => Promise<void>][] = [

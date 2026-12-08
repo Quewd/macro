@@ -139,8 +139,8 @@ describe('sidebar visibility preferences', () => {
     expect(
       visibleNavItems(gates)
         .map((item) => item.id)
-        .slice(0, 3)
-    ).toEqual(['home', 'booking-links', 'tasks']);
+        .slice(0, 4)
+    ).toEqual(['home', 'tasks', 'explore', 'booking-links']);
     expect(
       moreMenuItems(gates).some((item) => item.id === 'booking-links')
     ).toBe(false);
@@ -172,7 +172,7 @@ describe('External', () => {
 });
 
 describe('orderNavItems', () => {
-  it('puts Home where the person put it, with For you under it', () => {
+  it('puts Home where the person put it, with Quew, Explore and For you under it', () => {
     const ordered = orderNavItems(SIDEBAR_NEXT_NAV_ITEMS, [
       'tasks',
       'mail',
@@ -181,10 +181,10 @@ describe('orderNavItems', () => {
     ]);
 
     expect(ordered.map((item) => item.id).slice(0, 6)).toEqual([
-      'tasks',
-      'explore',
       'mail',
       'home',
+      'tasks',
+      'explore',
       'for-you',
       'documents',
     ]);
@@ -235,16 +235,16 @@ describe('Passwords on the rail', () => {
     const ids = orderNavItems(SIDEBAR_NEXT_NAV_ITEMS, order).map(
       (item) => item.id
     );
-    // For you keeps its place under Home in an order saved before it existed.
+    // Quew, Explore and For you sit under Home in an order saved before them.
     expect(ids.slice(0, 9)).toEqual([
       'home',
+      'tasks',
+      'explore',
       'for-you',
       'agents',
       'mail',
       'calendar',
       'passwords',
-      'tasks',
-      'explore',
       'documents',
     ]);
   });
@@ -254,7 +254,8 @@ describe('Passwords on the rail', () => {
     const ids = orderNavItems(SIDEBAR_NEXT_NAV_ITEMS, order).map(
       (item) => item.id
     );
-    expect(ids.filter((id) => id !== 'for-you').slice(0, 5)).toEqual(order);
+    const placed = ['for-you', 'tasks', 'explore'];
+    expect(ids.filter((id) => !placed.includes(id)).slice(0, 5)).toEqual(order);
   });
 });
 
@@ -313,8 +314,8 @@ describe('the default page', () => {
 
   it('skips an item the account does not have', () => {
     expect(
-      page({ order: ['external', 'tasks', 'home'] }, { showExternal: false })
-    ).toBe('tasks');
+      page({ order: ['external', 'mail', 'home'] }, { showExternal: false })
+    ).toBe('mail');
   });
 
   it('is Home when every item is hidden', () => {
@@ -351,15 +352,26 @@ describe('Quew and Explore on the rail', () => {
     });
   });
 
-  it('joins a saved order right after Quew and keeps every other position', () => {
-    const order = ['home', 'mail', 'tasks', 'calendar'];
+  it('moves Quew then Explore right under Home in an order saved before Explore', () => {
+    const order = ['home', 'mail', 'tasks', 'calendar', 'channels'];
     const ids = orderNavItems(SIDEBAR_NEXT_NAV_ITEMS, order).map(
       (item) => item.id
     );
-    expect(ids.slice(ids.indexOf('mail'), ids.indexOf('mail') + 3)).toEqual([
-      'mail',
-      'tasks',
-      'explore',
-    ]);
+    expect(ids.slice(0, 4)).toEqual(['home', 'tasks', 'explore', 'for-you']);
+    const kept = ids.filter((id) =>
+      ['mail', 'calendar', 'channels'].includes(id)
+    );
+    expect(kept).toEqual(['mail', 'calendar', 'channels']);
+    expect(ids.filter((id) => id === 'tasks')).toHaveLength(1);
+  });
+
+  it('leaves an order alone once it lists Explore', () => {
+    const order = ['home', 'mail', 'explore', 'calendar', 'tasks'];
+    const ids = orderNavItems(SIDEBAR_NEXT_NAV_ITEMS, order).map(
+      (item) => item.id
+    );
+    expect(ids.indexOf('mail')).toBeLessThan(ids.indexOf('explore'));
+    expect(ids.indexOf('explore')).toBeLessThan(ids.indexOf('calendar'));
+    expect(ids.indexOf('calendar')).toBeLessThan(ids.indexOf('tasks'));
   });
 });

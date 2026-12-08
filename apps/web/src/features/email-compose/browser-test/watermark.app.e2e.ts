@@ -55,7 +55,7 @@ async function gapBelowReply(page: Page) {
 
 async function expectWatermarkAfterReply(page: Page) {
   await expect(page.locator('[data-watermark]')).toHaveText(
-    '-- Sent with Macro'
+    '-- Sent with Quewd'
   );
   await expect.poll(() => gapBelowReply(page)).toBeGreaterThanOrEqual(0);
 }

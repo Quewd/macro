@@ -125,7 +125,7 @@ test('an edited Search for opens Search as typed at once when predictions are sl
     exact: true,
   });
   const submit = dialog.getByRole('button', {
-    name: 'Search Macro',
+    name: 'Search Quewd',
     exact: true,
   });
   await expect(query).toHaveText('type:channel from:julia@macro.com budget');
@@ -157,7 +157,7 @@ test('Search for edited before the first prediction lands submits as typed with 
   await expect(query).toHaveText('search messages from julia about budget');
   await query.fill('forecast');
   await expect(
-    dialog.getByRole('button', { name: 'Search Macro', exact: true })
+    dialog.getByRole('button', { name: 'Search Quewd', exact: true })
   ).toBeEnabled({ timeout: 1500 });
   // Later predictions leave the typed search as it is.
   await page.waitForTimeout(4500);

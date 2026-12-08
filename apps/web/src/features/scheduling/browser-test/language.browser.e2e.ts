@@ -81,7 +81,7 @@ test.describe('a German browser', () => {
     await expect(page.getByText('Termin finden')).toBeVisible();
     await expectBesideBrand(
       page,
-      page.getByRole('link', { name: 'Macro Terminplanung' }),
+      page.getByRole('link', { name: 'Quewd Terminplanung' }),
       german
     );
     await capture(page, 'language-desktop-german');
@@ -175,7 +175,7 @@ test.describe('a German browser', () => {
     const deutsch = page.getByRole('radio', { name: 'Deutsch' });
     const english = page.getByRole('radio', { name: 'English' });
 
-    await page.getByRole('link', { name: 'Macro Terminplanung' }).focus();
+    await page.getByRole('link', { name: 'Quewd Terminplanung' }).focus();
     await page.keyboard.press('Tab');
     await expect(deutsch).toBeFocused();
     await page.keyboard.press('ArrowRight');
@@ -186,7 +186,7 @@ test.describe('a German browser', () => {
 
     await page.keyboard.press('Shift+Tab');
     await expect(
-      page.getByRole('link', { name: 'Macro Scheduling' })
+      page.getByRole('link', { name: 'Quewd Scheduling' })
     ).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(english).toBeFocused();
@@ -261,7 +261,7 @@ for (const visitor of [
       ).toBeChecked();
       await expectBesideBrand(
         page,
-        page.getByRole('link', { name: /^Macro / }),
+        page.getByRole('link', { name: /^Quewd / }),
         group
       );
       for (const height of await optionHeights(group))
@@ -286,7 +286,7 @@ for (const visitor of [
       ).toBeChecked();
       await expectBesideBrand(
         page,
-        page.getByRole('link', { name: /^Macro / }),
+        page.getByRole('link', { name: /^Quewd / }),
         group
       );
       for (const height of await optionHeights(group))
@@ -313,7 +313,7 @@ test.describe('a Portuguese phone', () => {
       page.getByRole('radio', { name: 'Português (Portugal)' })
     ).toBeChecked();
     const brandBox = await page
-      .getByRole('link', { name: /^Macro / })
+      .getByRole('link', { name: /^Quewd / })
       .boundingBox();
     const groupBox = await group.boundingBox();
     if (!brandBox || !groupBox) throw new Error('brand or switch not laid out');

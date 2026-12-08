@@ -2,11 +2,12 @@ import CheckIcon from '@icon/system/bold/check-bold.svg?component-solid';
 import ClipboardIcon from '@icon/system/bold/clipboard-bold.svg?component-solid';
 import { Button } from '@ui';
 import { For } from 'solid-js';
-import { CLI_COMMANDS, MACRO_MCP_CONFIG } from './mcpConstants';
+import { createMcpSetup } from './mcpConstants';
 import { useClipboardCopy } from './useClipboardCopy';
 
 export function AiChatEmptyState() {
   const { copiedKey, copy } = useClipboardCopy();
+  const setup = createMcpSetup();
 
   return (
     <div class="w-full p-4 text-ink md:p-5">
@@ -18,13 +19,13 @@ export function AiChatEmptyState() {
             </div>
             <h2 class="text-xl/tight">Connect AI to Quewd</h2>
             <p class="mt-2 max-w-[56ch] text-sm/6 text-ink-muted">
-              Use macro with your favorite AI chat client or code editor
+              Use Quewd with your favorite AI chat client or code editor
             </p>
           </div>
         </div>
 
         <div class="grid gap-3">
-          <For each={CLI_COMMANDS}>
+          <For each={setup().cliCommands}>
             {(item) => (
               <div class="overflow-hidden rounded-md border border-edge-muted bg-surface/70">
                 <div class="flex items-center justify-between gap-3 border-b border-edge-muted px-4 py-2">
@@ -69,7 +70,7 @@ export function AiChatEmptyState() {
                 variant={copiedKey() === 'json' ? 'secondary' : 'ghost'}
                 size="sm"
                 class="shrink-0"
-                onClick={() => copy('json', MACRO_MCP_CONFIG)}
+                onClick={() => copy('json', setup().config)}
               >
                 {copiedKey() === 'json' ? (
                   <>
@@ -86,7 +87,7 @@ export function AiChatEmptyState() {
             </div>
           </div>
           <pre class="overflow-x-auto p-4 text-[12px]/5 text-ink select-text cursor-text">
-            <code>{MACRO_MCP_CONFIG}</code>
+            <code>{setup().config}</code>
           </pre>
         </div>
       </div>

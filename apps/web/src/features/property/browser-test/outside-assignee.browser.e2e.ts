@@ -3,7 +3,7 @@ import { expect, type Page, type Route, test } from '@playwright/test';
 const TASK_ID = '0198a1b2-c3d4-7e5f-8061-728394a5b6c7';
 const ADDRESS = 'new@example.com';
 const OUTSIDER = 'macro|freelancer@example.com';
-const NO_ACCOUNT = `${ADDRESS} isn’t on Macro yet. Share with them to invite them.`;
+const NO_ACCOUNT = `${ADDRESS} isn’t on Quewd yet. Share with them to invite them.`;
 const isTaskDetails = (url: URL) =>
   url.pathname.endsWith(`/documents/${TASK_ID}`);
 
@@ -237,7 +237,7 @@ test('an outside suggestion stays selected and returns from device recents after
   await expect(menu.locator('[data-entity-index]')).toContainText([
     'teammate@example.com',
     'freelancer@example.com',
-    'Macro',
+    'Quewd',
   ]);
   await outsider.click();
   await expect(outsider.getByRole('checkbox')).toBeChecked();

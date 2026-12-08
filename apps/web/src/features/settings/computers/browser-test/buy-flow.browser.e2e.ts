@@ -144,7 +144,7 @@ for (const ending of ["Chat with Maya's Agent", 'Add another agent'] as const)
     // Get a Macro computer leads Machines, with its facts.
     const entry = page.locator('[data-settings-target="get-macro-computer"]');
     await expect(
-      entry.getByRole('heading', { name: 'Get a Macro computer' })
+      entry.getByRole('heading', { name: 'Get a Quewd computer' })
     ).toBeVisible();
     await page.getByRole('button', { name: 'Get a computer' }).click();
     await expect(dialog(page)).toBeVisible();
@@ -217,7 +217,7 @@ for (const ending of ["Chat with Maya's Agent", 'Add another agent'] as const)
       [
         /Creating the computer\s*\d+:\d\d/,
         'Starting up',
-        'Connecting to Macro',
+        'Connecting to Quewd',
         'Sign in to Claude',
       ],
       { timeout: 10_000 }
@@ -235,7 +235,7 @@ for (const ending of ["Chat with Maya's Agent", 'Add another agent'] as const)
       name: 'Which Claude should it use?',
     });
     await expect(
-      claudeChoice.getByRole('radio', { name: 'Macro credits' })
+      claudeChoice.getByRole('radio', { name: 'Quewd credits' })
     ).not.toBeChecked();
     await expect(
       page.locator('[data-runtime-row="Maya\'s Agent Box"]')
@@ -312,7 +312,7 @@ for (const ending of ["Chat with Maya's Agent", 'Add another agent'] as const)
     await shoot(page, 'buy-claude-code');
 
     await dialog(page)
-      .getByRole('button', { name: 'Use Macro credits instead' })
+      .getByRole('button', { name: 'Use Quewd credits instead' })
       .click();
     await expect(
       dialog(page).getByRole('heading', { name: "Maya's Agent is ready" })
@@ -320,7 +320,7 @@ for (const ending of ["Chat with Maya's Agent", 'Add another agent'] as const)
     await expect(progress).toHaveCount(0);
     // Bring your AI was visited, so credits complete it rather than skip it.
     await expect(steps.getByRole('listitem').nth(2)).toContainText(
-      'Macro credits'
+      'Quewd credits'
     );
     await expect(steps.getByRole('listitem').nth(2)).not.toContainText(
       'skipped'
@@ -357,12 +357,12 @@ for (const ending of ["Chat with Maya's Agent", 'Add another agent'] as const)
     await expect(form).toBeVisible({ timeout: 60_000 });
     const where = form.getByRole('group', { name: 'Where it runs' });
     await expect(
-      where.getByRole('radio', { name: /On a Macro computer/ })
+      where.getByRole('radio', { name: /On a Quewd computer/ })
     ).toBeChecked();
     await expect(
-      where.getByRole('radio', { name: 'In Macro' })
+      where.getByRole('radio', { name: 'In Quewd' })
     ).not.toBeChecked();
-    await where.getByText('On a Macro computer').evaluate((label) => {
+    await where.getByText('On a Quewd computer').evaluate((label) => {
       label.scrollIntoView({ block: 'center' });
       for (const element of document.querySelectorAll('*'))
         element.scrollLeft = 0;
@@ -462,7 +462,7 @@ test('keeps both Claude options reachable above the footer at short heights, wit
       width: page.viewportSize()?.width ?? 1280,
       height,
     });
-    for (const name of ['Your Claude account', 'Macro credits']) {
+    for (const name of ['Your Claude account', 'Quewd credits']) {
       // The option is the segment around its visually hidden radio.
       const option = claudeChoice.getByRole('radio', { name }).locator('..');
       await option.scrollIntoViewIfNeeded();
@@ -548,7 +548,7 @@ test('a team without a paid plan is told so and sent to Billing', async ({
   await expect(alert).toBeVisible();
   await shoot(page, 'error-no-plan');
   await expect(alert).toHaveText(
-    'Computers need a paid Macro plan. Your team does not have one yet.'
+    'Computers need a paid Quewd plan. Your team does not have one yet.'
   );
   // A 422 is final: no retries, and no retry offered.
   expect(calls).toBe(1);
@@ -629,7 +629,7 @@ test('a dropped connection says so and Retry loads the computer', async ({
   );
   const alert = dialog(page).getByRole('alert');
   await expect(alert).toHaveText(
-    "Couldn't reach Macro. Check your connection and try again."
+    "Couldn't reach Quewd. Check your connection and try again."
   );
   await shoot(page, 'error-network');
 
@@ -675,7 +675,7 @@ test('with the computer sold out, the step shows only why', async ({
     'No computers are available right now.'
   );
   await expect(dialog(page)).toContainText(
-    "Macro's hosts have no room for a new computer. Try again later."
+    "Quewd's hosts have no room for a new computer. Try again later."
   );
   await expect(dialog(page).getByLabel('Name')).toHaveCount(0);
   await expect(dialog(page).getByRole('button', { name: /^Buy/ })).toHaveCount(

@@ -156,7 +156,7 @@ test('Enter on the tutorial row, inside the grid, plays it, and on its Dismiss d
   const { opened, tutorial } = await open(page);
 
   await page
-    .getByRole('button', { name: /Learn how to use Macro Drive/ })
+    .getByRole('button', { name: /Learn how to use Quewd Drive/ })
     .focus();
   await page.keyboard.press('Enter');
   await expect(tutorial).toHaveText('playing');

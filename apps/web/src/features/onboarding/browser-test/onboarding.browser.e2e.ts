@@ -67,7 +67,7 @@ test('a new user signs up, connects everything, and starts the trial', async ({
   await page.getByRole('button', { name: 'Start 30 day trial' }).click();
 
   // Stripe returns on the success leg; the flow waits for the webhook's license.
-  await expectLanded(page, 'Entered Macro at /home');
+  await expectLanded(page, 'Entered Quewd at /home');
   const world = await fakeWorld(page);
   expect(world.viewer).toMatchObject({
     tutorialComplete: true,
@@ -96,7 +96,7 @@ test('a deep link survives the inbox OAuth round-trip', async ({ page }) => {
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Continue with Free' }).last().click();
 
-  await expectLanded(page, 'Entered Macro at /channel/launch');
+  await expectLanded(page, 'Entered Quewd at /channel/launch');
 });
 
 test('an email link opens the dropped step and a new session keeps later progress', async ({
@@ -241,13 +241,13 @@ test('a team list that cannot be read promises neither a team nor a workspace', 
     teams: [{ name: 'Northwind', ownerId: 'macro|owner@example.com' }],
     failures: { teams: 'Offline' },
   });
-  await expect(heading(page, 'Welcome to Macro')).toBeVisible();
+  await expect(heading(page, 'Welcome to Quewd')).toBeVisible();
   await expect(
     page.getByText(
       'Choose your accent color. You’ll connect your accounts and tools next.'
     )
   ).toBeVisible();
-  expect(await seenHeadings()).toEqual(['Welcome to Macro']);
+  expect(await seenHeadings()).toEqual(['Welcome to Quewd']);
   await proofShot(page, 'unread-teams-welcome-desktop');
 });
 
@@ -306,7 +306,7 @@ test('Free, Pro, Business, and Max appear below the unchanged trial offer', asyn
   ).toBe(true);
   await page.getByRole('button', { name: 'Continue with Free' }).last().click();
 
-  await expectLanded(page, 'Entered Macro at /md/notes');
+  await expectLanded(page, 'Entered Quewd at /md/notes');
   expect(await fakeEvents(page)).toContainEqual({
     event: 'onboarding_v4_completed',
     data: expect.objectContaining({ plan: 'free' }),
@@ -332,7 +332,7 @@ test('Max checkout returns with a licensed account and no trial', async ({
     page.getByRole('radio', { name: /Billed annually/ })
   ).toBeChecked();
   await page.getByRole('button', { name: 'Continue to checkout' }).click();
-  await expectLanded(page, 'Entered Macro at /home');
+  await expectLanded(page, 'Entered Quewd at /home');
   expect((await fakeWorld(page)).viewer).toMatchObject({
     tutorialComplete: true,
     licensed: true,
@@ -410,7 +410,7 @@ test('an invite’s free months replace the trial and keep its promotion', async
     page.getByRole('button', { name: 'Start 30 day trial' })
   ).toHaveCount(0);
   await page.getByRole('button', { name: 'Claim your free months' }).click();
-  await expectLanded(page, 'Entered Macro at /home');
+  await expectLanded(page, 'Entered Quewd at /home');
   expect((await fakeWorld(page)).viewer?.licensed).toBe(true);
 });
 
@@ -470,7 +470,7 @@ test('staff can bypass onboarding from any step', async ({ page }) => {
   });
   await expect(heading(page, 'Create your workspace')).toBeVisible();
   await page.getByRole('button', { name: 'Bypass' }).click();
-  await expectLanded(page, 'Entered Macro at /home');
+  await expectLanded(page, 'Entered Quewd at /home');
   expect((await fakeWorld(page)).record.status).toBe('completed');
 });
 
@@ -483,7 +483,7 @@ test('a finished user is sent straight into the app', async ({ page }) => {
       licensed: false,
     },
   });
-  await expectLanded(page, 'Entered Macro at /md/doc');
+  await expectLanded(page, 'Entered Quewd at /md/doc');
 });
 
 test.describe('with motion', () => {
@@ -890,7 +890,7 @@ for (const width of [1280, 390]) {
       page.getByText('30 days free, then', { exact: false })
     ).toHaveCount(0);
     await page.getByRole('button', { name: 'Get Pro', exact: true }).click();
-    await expectLanded(page, 'Entered Macro at /home');
+    await expectLanded(page, 'Entered Quewd at /home');
   });
 }
 
@@ -977,13 +977,13 @@ test('connecting an inbox starts the first suggestions generation once, without 
 test.describe('a phone browser finishing onboarding', () => {
   test.use({ viewport: { width: 390, height: 664 }, hasTouch: true });
 
-  test('ends on Macro is better on desktop before entering the app', async ({
+  test('ends on Quewd is better on desktop before entering the app', async ({
     page,
   }) => {
     await openFixture(page, '/?view=flow&step=plan&handoff');
     await page.getByRole('button', { name: 'Start 30 day trial' }).click();
 
-    await expect(heading(page, 'Macro is better on desktop.')).toBeVisible();
+    await expect(heading(page, 'Quewd is better on desktop.')).toBeVisible();
     await expect(
       page.getByRole('link', { name: 'Download mobile app' })
     ).toHaveAttribute('href', /apps\.apple\.com/);
@@ -993,7 +993,7 @@ test.describe('a phone browser finishing onboarding', () => {
     await expect(continueButton).toBeInViewport();
     await continueButton.click();
 
-    await expectLanded(page, 'Entered Macro at /home');
+    await expectLanded(page, 'Entered Quewd at /home');
     expect(
       (await fakeEvents(page))
         .filter((e) => e.event === 'onboarding_v4_desktop_handoff')
@@ -1006,9 +1006,9 @@ test.describe('a phone browser finishing onboarding', () => {
       .getByRole('button', { name: 'Continue with Free' })
       .last()
       .click();
-    await expect(heading(page, 'Macro is better on desktop.')).toBeVisible();
+    await expect(heading(page, 'Quewd is better on desktop.')).toBeVisible();
     await page.getByRole('button', { name: 'Continue in browser' }).click();
-    await expectLanded(page, 'Entered Macro at /home');
+    await expectLanded(page, 'Entered Quewd at /home');
   });
 
   test('ends there after the routines step, once the plan is chosen', async ({
@@ -1023,8 +1023,8 @@ test.describe('a phone browser finishing onboarding', () => {
       heading(page, 'Put your busywork on autopilot.')
     ).toBeVisible();
     await page.getByRole('button', { name: 'Continue to workspace' }).click();
-    await expect(heading(page, 'Macro is better on desktop.')).toBeVisible();
+    await expect(heading(page, 'Quewd is better on desktop.')).toBeVisible();
     await page.getByRole('button', { name: 'Continue in browser' }).click();
-    await expectLanded(page, 'Entered Macro at /home');
+    await expectLanded(page, 'Entered Quewd at /home');
   });
 });

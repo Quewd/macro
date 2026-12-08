@@ -31,13 +31,13 @@ async function open(page: Page) {
     files: page.getByRole('grid', { name: 'Files' }),
     taskList: page.getByRole('grid', { name: 'Tasks' }),
     sidebarEntries: drive.locator('[data-tutorial-entry]'),
-    docs: entry(drive, /Macro Docs/),
-    spreadsheets: entry(drive, /Macro Spreadsheets/),
-    row: entry(tasks, /Macro Tasks/),
+    docs: entry(drive, /Quewd Docs/),
+    spreadsheets: entry(drive, /Quewd Spreadsheets/),
+    row: entry(tasks, /Quewd Tasks/),
     calendarView: page.getByRole('region', { name: 'Calendar' }),
     calendar: entry(
       page.getByRole('region', { name: 'Calendar' }),
-      /Macro Calendar/
+      /Quewd Calendar/
     ),
     dialog,
     // The dialog has opened once it has taken the keyboard and finished

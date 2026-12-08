@@ -54,7 +54,7 @@ test('an @mentioned agent becomes the active agent and gets the prompt', async (
   ).toBeVisible();
 
   await page.getByRole('textbox').first().click();
-  await mention(page, 'Mac', 'Macro');
+  await mention(page, 'Mac', 'Quewd');
   await expect(chat).toHaveAttribute('data-checked');
   await page.keyboard.type('summarize my week', { delay: 30 });
   await page.getByRole('button', { name: 'Send' }).click();

@@ -65,7 +65,7 @@ for (const { list, name, element, control } of LISTS) {
       const { opened, tutorial } = await open(page, list);
 
       await page
-        .getByRole('button', { name: /Learn how to use Macro Lists/ })
+        .getByRole('button', { name: /Learn how to use Quewd Lists/ })
         .focus();
       await page.keyboard.press('Enter');
       await expect(tutorial).toHaveText('playing');
@@ -174,7 +174,7 @@ test.describe("Home's start screen", () => {
     const chat = page.getByRole('textbox', { name: 'Chat' });
 
     await page
-      .getByRole('button', { name: /Learn how to use Macro Lists/ })
+      .getByRole('button', { name: /Learn how to use Quewd Lists/ })
       .focus();
     await page.keyboard.press('Enter');
     await expect(tutorial).toHaveText('playing');
@@ -423,7 +423,7 @@ test.describe('beside the Soup list keys', () => {
     }) => {
       const { opened, tutorial } = await open(page, 'soup');
       const play = page.getByRole('button', {
-        name: new RegExp(`Learn how to use Macro ${product}`),
+        name: new RegExp(`Learn how to use Quewd ${product}`),
       });
 
       await play.focus();

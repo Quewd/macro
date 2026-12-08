@@ -67,13 +67,13 @@ const WORDINGS: {
       permission: {
         title: 'Kalender aktivieren',
         description:
-          'Erlauben Sie den Kalenderzugriff, um Ihre Termine in Macro anzuzeigen.',
+          'Erlauben Sie den Kalenderzugriff, um Ihre Termine in Quewd anzuzeigen.',
         action: 'Zugriff erlauben',
       },
       disabled: {
         title: 'Kalender ist ausgeschaltet',
         description:
-          'Erlauben Sie den Kalenderzugriff erneut, um Ihre Termine in Macro anzuzeigen.',
+          'Erlauben Sie den Kalenderzugriff erneut, um Ihre Termine in Quewd anzuzeigen.',
         action: 'Einschalten',
       },
       reauth: {
@@ -85,14 +85,14 @@ const WORDINGS: {
       stopped: {
         title: 'Kalender für viewer@example.com synchronisiert nicht mehr',
         description:
-          'Verbinden Sie ihn erneut, um seine Termine wieder in Macro anzuzeigen.',
+          'Verbinden Sie ihn erneut, um seine Termine wieder in Quewd anzuzeigen.',
         action: 'Erneut verbinden',
       },
     },
     syncing: {
       title: 'Ihr Kalender wird synchronisiert…',
       description:
-        'Termine werden importiert. Das kann eine Weile dauern. Sie können Macro währenddessen wie gewohnt verwenden.',
+        'Termine werden importiert. Das kann eine Weile dauern. Sie können Quewd währenddessen wie gewohnt verwenden.',
     },
     range: 'Für diesen Zeitraum sind keine Kalendertermine verfügbar.',
   },
@@ -108,13 +108,13 @@ const WORDINGS: {
       permission: {
         title: 'カレンダーを有効にする',
         description:
-          'カレンダーへのアクセスを許可すると、Macro に予定が表示されます。',
+          'カレンダーへのアクセスを許可すると、Quewd に予定が表示されます。',
         action: 'アクセスを許可',
       },
       disabled: {
         title: 'カレンダーはオフです',
         description:
-          'カレンダーへのアクセスをもう一度許可すると、Macro に予定が表示されます。',
+          'カレンダーへのアクセスをもう一度許可すると、Quewd に予定が表示されます。',
         action: 'オンにする',
       },
       reauth: {
@@ -126,14 +126,14 @@ const WORDINGS: {
       stopped: {
         title: 'viewer@example.com のカレンダーの同期が停止しました',
         description:
-          '再接続すると、このカレンダーの予定が再び Macro に表示されます。',
+          '再接続すると、このカレンダーの予定が再び Quewd に表示されます。',
         action: '再接続',
       },
     },
     syncing: {
       title: 'カレンダーを同期しています…',
       description:
-        '予定を読み込んでいます。しばらく時間がかかる場合がありますが、その間も Macro は通常どおり使えます。',
+        '予定を読み込んでいます。しばらく時間がかかる場合がありますが、その間も Quewd は通常どおり使えます。',
     },
     range: 'この期間のカレンダーの予定は表示できません。',
   },

@@ -3,12 +3,7 @@ import CheckIcon from '@icon/system/bold/check-bold.svg?component-solid';
 import ClipboardIcon from '@icon/system/bold/clipboard-bold.svg?component-solid';
 import { Button, cn } from '@ui';
 import { createSignal, For, Show } from 'solid-js';
-import {
-  CLI_COMMANDS,
-  MACRO_MCP_CONFIG,
-  MACRO_MCP_URL,
-  WEB_CLIENTS,
-} from './mcpConstants';
+import { createMcpSetup, WEB_CLIENTS } from './mcpConstants';
 import { useClipboardCopy } from './useClipboardCopy';
 
 function CollapsibleCard(props: {
@@ -77,10 +72,11 @@ function CollapsibleCard(props: {
 
 export function McpSetupCards(props: { class?: string }) {
   const { copiedKey, copy } = useClipboardCopy();
+  const setup = createMcpSetup();
 
   return (
     <div class={cn('w-full max-w-2xl flex flex-col gap-3', props.class)}>
-      <For each={CLI_COMMANDS}>
+      <For each={setup().cliCommands}>
         {(item) => (
           <CollapsibleCard
             label={item.label}
@@ -98,7 +94,7 @@ export function McpSetupCards(props: { class?: string }) {
             label={item.label}
             hint={item.hint}
             copyKey={item.key}
-            copyValue={MACRO_MCP_URL}
+            copyValue={setup().url}
             copiedKey={copiedKey}
             onCopy={copy}
           />
@@ -108,7 +104,7 @@ export function McpSetupCards(props: { class?: string }) {
       <CollapsibleCard
         label="IDE"
         copyKey="json"
-        copyValue={MACRO_MCP_CONFIG}
+        copyValue={setup().config}
         copiedKey={copiedKey}
         onCopy={copy}
       />

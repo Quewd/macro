@@ -517,7 +517,7 @@ async function scriptAuthService(
       );
       return json(400, {
         message:
-          "an agent teammate runs on Macro's model access, with no Claude sign-in",
+          "an agent teammate runs on Quewd's model access, with no Claude sign-in",
       });
     }
 

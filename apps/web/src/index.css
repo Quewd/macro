@@ -594,7 +594,10 @@ body.tauri-ios {
   --quewd-brand-cyan: #19c2ff;
   --quewd-brand-light: #2fd2f8;
   --quewd-ink-on-accent: #06222e;
-  --quewd-glass-blue-face: linear-gradient(45deg, var(--quewd-brand-deep) 0%, var(--quewd-brand-azure) 36%, var(--quewd-brand-cyan) 69%, var(--quewd-brand-light) 100%);
+  /* Deep end of the brand ramp only, so a white label reads on every part of
+     the face (4.3:1 at the lightest stop, 6.2:1 at the darkest). The cyan
+     lives in the reflection and rim. */
+  --quewd-glass-blue-face: linear-gradient(45deg, #055cc8 0%, var(--quewd-brand-deep) 45%, #0879e3 100%);
   --quewd-glass-blue-reflection:
     radial-gradient(ellipse at 17% 0%, rgb(255 255 255 / 0.85) 0%, rgb(212 252 255 / 0.5) 23%, rgb(239 253 255 / 0.18) 54%, transparent 79%),
     radial-gradient(ellipse at 75% 0%, rgb(255 255 255 / 0.3), transparent 75%);
@@ -2062,7 +2065,7 @@ input[type="number"] {
   color: white;
   border-color: transparent;
   box-shadow: var(--quewd-glass-blue-shadow);
-  text-shadow: 0 1px 0 rgb(0 21 45 / 0.32);
+  text-shadow: 0 1px 1px rgb(2 30 84 / 0.55);
 }
 .quewd-glass-blue::before {
   content: "";
@@ -2071,7 +2074,7 @@ input[type="number"] {
   right: 3px;
   top: 1px;
   height: 46%;
-  opacity: 0.8;
+  opacity: 0.5;
   border-radius: inherit;
   border-bottom-left-radius: 40%;
   border-bottom-right-radius: 40%;
@@ -2092,21 +2095,21 @@ input[type="number"] {
   box-shadow: var(--quewd-glass-blue-shadow-hover);
 }
 .quewd-glass-blue:not([data-disabled]):not(:disabled):hover::before {
-  opacity: 1;
+  opacity: 0.65;
 }
 .quewd-glass-blue:not([data-disabled]):not(:disabled):active,
 .quewd-glass-blue[aria-pressed="true"] {
   box-shadow: var(--quewd-glass-blue-shadow-pressed);
 }
 .quewd-glass-blue:not([data-disabled]):not(:disabled):active::before {
-  opacity: 0.6;
+  opacity: 0.4;
 }
 
 /* A branded form keeps its owner's accent on its buttons. */
 .form-branded .quewd-glass-blue {
   background-image: none;
-  color: var(--form-accent-contrast);
-  box-shadow: none;
+  color: var(--button-primary-ink);
+  box-shadow: var(--button-shadow);
   text-shadow: none;
 }
 .form-branded .quewd-glass-blue::before,

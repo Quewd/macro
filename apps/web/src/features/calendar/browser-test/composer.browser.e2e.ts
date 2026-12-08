@@ -166,7 +166,7 @@ async function turnOffTeams(page: Page, device: 'desktop' | 'phone') {
       composer.getByRole('button', { name: 'Microsoft Teams', pressed: true })
     ).toBeVisible();
     await expect(
-      composer.getByRole('button', { name: 'Macro call' })
+      composer.getByRole('button', { name: 'Quewd call' })
     ).toHaveCount(0);
     await composer.getByRole('button', { name: 'No meeting link' }).click();
   }

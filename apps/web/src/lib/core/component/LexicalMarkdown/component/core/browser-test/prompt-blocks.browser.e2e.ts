@@ -34,7 +34,7 @@ test('a sent prompt runs with an agent only after the viewer proceeds', async ({
   await picker.click();
   await expect(page.getByRole('menuitemradio', { name: /Auto/ })).toBeChecked();
   await expect(
-    page.getByRole('menuitemradio', { name: 'Macro' })
+    page.getByRole('menuitemradio', { name: 'Quewd' })
   ).toBeVisible();
   await page.keyboard.press('Escape');
 

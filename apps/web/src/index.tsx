@@ -124,6 +124,21 @@ async function main() {
     });
   }
 
+  // `vite dev` only: a hot update of a shared module can leave the mounted
+  // tree and the reloaded modules on different context instances, which lands
+  // on the fatal error screen until the page is loaded again. Load it again.
+  if (import.meta.hot) {
+    import.meta.hot.on('vite:afterUpdate', () => {
+      for (const delay of [100, 1500]) {
+        setTimeout(() => {
+          if (document.querySelector('[data-fatal-error]')) {
+            window.location.reload();
+          }
+        }, delay);
+      }
+    });
+  }
+
   perfMark('boot.render-start');
   renderApp();
   perfMark('boot.render-returned');

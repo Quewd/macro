@@ -1,30 +1,91 @@
-export const MACRO_MCP_URL = 'https://mcp-server.macro.com/mcp';
+import { SERVER_HOSTS, usesLocalStackProxy } from '@core/constant/servers';
+import { fireAndForget } from '@core/util/fireAndForget';
+import { type Accessor, createMemo, createSignal } from 'solid-js';
 
-export const MACRO_MCP_CONFIG = JSON.stringify(
-  {
-    mcpServers: {
-      macro: {
-        type: 'http',
-        url: MACRO_MCP_URL,
+/** The name an MCP client files the server under. */
+export const MCP_SERVER_NAME = 'quewd';
+
+const HOSTED_MCP_URL = 'https://mcp-server.macro.com/mcp';
+
+/**
+ * A local stack serves its MCP server on the backend origin: `/mcp` is the
+ * service (sign-in, metadata) and `/mcp/mcp` the endpoint a client connects to.
+ */
+export function localStackMcpUrl(backendServiceUrl: string): string {
+  return `${new URL(backendServiceUrl).origin}/mcp/mcp`;
+}
+
+/** The MCP endpoint of the backend this app talks to. */
+export function mcpServerUrl(): string {
+  return usesLocalStackProxy()
+    ? localStackMcpUrl(SERVER_HOSTS['agent-harness'])
+    : HOSTED_MCP_URL;
+}
+
+export type McpSetup = {
+  url: string;
+  config: string;
+  cliCommands: { key: string; label: string; command: string }[];
+};
+
+/** Everything the setup cards show for one server URL. */
+export function mcpSetup(url: string): McpSetup {
+  return {
+    url,
+    config: JSON.stringify(
+      { mcpServers: { [MCP_SERVER_NAME]: { type: 'http', url } } },
+      null,
+      2
+    ),
+    cliCommands: [
+      {
+        key: 'claude-cli',
+        label: 'Claude Code',
+        command: `claude mcp add --transport http ${MCP_SERVER_NAME} ${url}`,
       },
-    },
-  },
-  null,
-  2
-);
+      {
+        key: 'codex-cli',
+        label: 'Codex CLI',
+        command: `codex mcp add ${MCP_SERVER_NAME} --url ${url}`,
+      },
+    ],
+  };
+}
 
-export const CLI_COMMANDS = [
-  {
-    key: 'claude-cli',
-    label: 'Claude Code',
-    command: `claude mcp add --transport http macro ${MACRO_MCP_URL}`,
-  },
-  {
-    key: 'codex-cli',
-    label: 'Codex CLI',
-    command: `codex mcp add macro --url ${MACRO_MCP_URL}`,
-  },
-] as const;
+/**
+ * A local stack signs clients in for the address it was started under, which
+ * can differ from the one this window uses (a machine name instead of
+ * localhost). Its own metadata names that address; a client has to be given it.
+ */
+async function advertisedLocalMcpUrl(): Promise<string | undefined> {
+  const origin = new URL(SERVER_HOSTS['agent-harness']).origin;
+  try {
+    const response = await fetch(
+      `${origin}/mcp/.well-known/oauth-protected-resource`
+    );
+    if (!response.ok) return undefined;
+    const body: unknown = await response.json();
+    const resource = (body as { resource?: unknown } | null)?.resource;
+    return typeof resource === 'string' ? resource : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The setup shown on the MCP server page, for this app's own backend. */
+export function createMcpSetup(): Accessor<McpSetup> {
+  const [url, setUrl] = createSignal(mcpServerUrl());
+  if (usesLocalStackProxy()) {
+    fireAndForget(
+      (async () => {
+        const advertised = await advertisedLocalMcpUrl();
+        if (advertised) setUrl(advertised);
+      })(),
+      'mcp-setup-url'
+    );
+  }
+  return createMemo(() => mcpSetup(url()));
+}
 
 export const WEB_CLIENTS = [
   {

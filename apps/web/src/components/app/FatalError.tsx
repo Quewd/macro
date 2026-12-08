@@ -19,7 +19,7 @@ export function FatalError(props: FatalErrorProps) {
       <Surface depth={2} class="rounded-xl bg-surface">
         <div class="p-6 sm:p-8 font-sans">
           <div class="text-center">
-            <h1 class="text-ink text-lg/7 font-semibold mb-4">
+            <h1 class="text-ink text-lg/7 font-semibold mb-4" data-fatal-error>
               Something went terribly wrong
             </h1>
 
