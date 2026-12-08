@@ -1,13 +1,17 @@
 import { ViewBreadcrumbs } from '@app/components/view-shell';
-import type { ParentProps } from 'solid-js';
+import { createMemo, type ParentProps, Show } from 'solid-js';
 import { DriveLocationBreadcrumbItems } from '../components/DriveBreadcrumbs';
 import { useDriveView } from '../context/drive-context';
 import {
   DRIVE_VIEW_BREADCRUMB,
   type DriveLocationBreadcrumb,
   driveCallBreadcrumbValue,
+  driveLocationBreadcrumbs,
 } from '../core/breadcrumbs';
-import { useDriveDetailNavigation } from '../drive-detail-navigation';
+import {
+  useDriveDetailNavigation,
+  useOptionalDriveDetailNavigation,
+} from '../drive-detail-navigation';
 
 export function DriveBreadcrumbs(
   props: ParentProps<{ entries: DriveLocationBreadcrumb[] }>
@@ -72,5 +76,27 @@ export function DriveBreadcrumbs(
       />
       {props.children}
     </ViewBreadcrumbs.Root>
+  );
+}
+
+/**
+ * The breadcrumb root for a workspace that draws no location bar of its own,
+ * such as the touch workspace. A detail opened inside it registers its own
+ * crumb, which throws without a root above it.
+ */
+export function DriveDetailBreadcrumbScope(props: ParentProps) {
+  const { state, sidebar } = useDriveView();
+  const navigation = useOptionalDriveDetailNavigation();
+
+  const entries = createMemo(() =>
+    navigation?.showsLocation()
+      ? driveLocationBreadcrumbs(state.value().location, sidebar.folders())
+      : []
+  );
+
+  return (
+    <Show when={navigation} fallback={props.children}>
+      <DriveBreadcrumbs entries={entries()}>{props.children}</DriveBreadcrumbs>
+    </Show>
   );
 }
