@@ -11,6 +11,9 @@ export type QuewCardStatusKind =
   | 'completed'
   | 'canceled';
 
+import { TZDate } from '@date-fns/tz';
+import { endOfDay } from 'date-fns';
+
 type DateInput = Date | string | number | null | undefined;
 
 const HOUR_MS = 3_600_000;
@@ -30,24 +33,40 @@ export function quewCardTimestamp(value: DateInput): number | null {
   return Number.isFinite(time) ? time : null;
 }
 
+type CardFormat = 'day' | 'time' | 'weekday' | 'monthDay';
+
+const CARD_FORMATS: Record<CardFormat, Intl.DateTimeFormatOptions> = {
+  day: { year: 'numeric', month: 'numeric', day: 'numeric' },
+  time: { hour: 'numeric', minute: '2-digit' },
+  weekday: { weekday: 'long' },
+  monthDay: { month: 'short', day: 'numeric' },
+};
+
+// One formatter per format and time zone: every card reads these each minute.
+const formatters = new Map<string, Intl.DateTimeFormat>();
+
+function cardFormatter(format: CardFormat, timeZone?: string) {
+  const key = `${format}|${timeZone ?? ''}`;
+  let formatter = formatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      ...CARD_FORMATS[format],
+    });
+    formatters.set(key, formatter);
+  }
+  return formatter;
+}
+
 function dayNumber(date: Date, timeZone?: string) {
-  const parts = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-  }).formatToParts(date);
+  const parts = cardFormatter('day', timeZone).formatToParts(date);
   const part = (type: string) =>
     Number(parts.find((row) => row.type === type)?.value);
   return Date.UTC(part('year'), part('month') - 1, part('day')) / DAY_MS;
 }
 
 function cardTime(date: Date, timeZone?: string) {
-  return new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    hour: 'numeric',
-    minute: '2-digit',
-  }).format(date);
+  return cardFormatter('time', timeZone).format(date);
 }
 
 /** "today, 9:00 PM" / "tomorrow, 9:00 AM" / "Monday, 11:00 AM" / "Oct 30, 2:53 PM". */
@@ -63,17 +82,10 @@ export function quewCardRelativeDate(
   if (days === 0) return `today${time}`;
   if (days === 1) return `tomorrow${time}`;
   if (days >= 2 && days <= 6) {
-    const weekday = new Intl.DateTimeFormat('en-US', {
-      timeZone,
-      weekday: 'long',
-    }).format(due);
+    const weekday = cardFormatter('weekday', timeZone).format(due);
     return `${weekday}${time}`;
   }
-  const day = new Intl.DateTimeFormat('en-US', {
-    timeZone,
-    month: 'short',
-    day: 'numeric',
-  }).format(due);
+  const day = cardFormatter('monthDay', timeZone).format(due);
   return `${day}${time}`;
 }
 
@@ -103,15 +115,18 @@ export function quewCardStatus(input: {
 
 /**
  * The instant a card counts down to. A due date with no time of day runs to
- * the end of that day, so a task due today is not late all day.
+ * the end of its calendar day, wherever in that day it was stored (midnight
+ * or 23:59), so a task due today is not late all day.
  */
 export function quewCardDeadline(
   due: DateInput,
-  hasTime: boolean
+  hasTime: boolean,
+  timeZone?: string
 ): number | null {
   const instant = quewCardTimestamp(due);
   if (instant === null || hasTime) return instant;
-  return instant + DAY_MS - 60_000;
+  const day = timeZone ? new TZDate(instant, timeZone) : new Date(instant);
+  return endOfDay(day).getTime();
 }
 
 export interface QuewCountdown {

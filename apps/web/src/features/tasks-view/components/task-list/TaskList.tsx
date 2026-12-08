@@ -64,6 +64,7 @@ import {
   type TasksListActivationMetadata,
   useTasksView,
 } from '../../tasks-view-context';
+import { createMinuteClock } from './QuewCardParts';
 import { TaskGroupHeader } from './TaskGroupHeader';
 import { TaskListContinuationRow } from './TaskListContinuationRow';
 import { TaskListEntity } from './TaskListEntity';
@@ -99,9 +100,14 @@ export type TaskListProps = {
   scrollContainer?: HTMLDivElement;
   scrollStart?: number;
   stickyInset?: number;
+  /** Draw desktop rows as task cards (the main Tasks screen). */
+  cards?: boolean;
 };
 
 export function TaskList(props: TaskListProps) {
+  // One clock for every card in the list; only a card list starts it.
+  const cardClock = props.cards ? createMinuteClock() : undefined;
+  const showCards = () => cardClock !== undefined && !isMobile();
   const panel = useSplitPanelOrThrow();
   const notificationSource = useGlobalNotificationSource();
   const {
@@ -473,6 +479,7 @@ export function TaskList(props: TaskListProps) {
         tabIndex={0}
         class="soup-list @container/u-list relative flex min-h-0 min-w-0 flex-col pb-2 pt-1 touch:pb-0 touch:pt-0 outline-none"
         classList={{
+          'quew-card-list': showCards(),
           'size-full': !props.scrollContainer,
           'overflow-hidden': !props.scrollContainer,
         }}
@@ -489,10 +496,13 @@ export function TaskList(props: TaskListProps) {
         >
           <ListLayoutProvider ref={grid}>
             <Show when={!isMobile() && !isTouchDevice()}>
-              <TaskListHeader
-                columns={columns()}
-                onTimestampWidthChange={setTimestampHeaderWidth}
-              />
+              {/* A card list shows this row only where it is the way to sort. */}
+              <div class="quew-sort-header contents">
+                <TaskListHeader
+                  columns={columns()}
+                  onTimestampWidthChange={setTimestampHeaderWidth}
+                />
+              </div>
             </Show>
             <SwipableRowProvider
               container={viewport}
@@ -627,6 +637,7 @@ export function TaskList(props: TaskListProps) {
                               row={group()}
                               columnCount={columnCount()}
                               groupBy={state.groupBy}
+                              cards={showCards()}
                               expanded={isGroupExpanded(group().groupId)}
                               focused={list.focus.isFocused(group().id)}
                               onFocus={() =>
@@ -664,6 +675,7 @@ export function TaskList(props: TaskListProps) {
                                 }
                                 showProject={showTaskProject()}
                                 showAssignees={showTaskAssignees()}
+                                cardClock={cardClock}
                                 calendar={calendar}
                                 rowId={entityRow().id}
                                 entity={entityRow().entity}

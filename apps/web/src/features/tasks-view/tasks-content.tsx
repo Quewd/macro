@@ -33,6 +33,7 @@ export function TasksContent(props: TaskListProps) {
         <Match when={state.layout === 'list'}>
           <TaskList
             ref={props.ref}
+            cards={props.cards}
             referencePropertyIds={props.referencePropertyIds}
             emptyContent={props.emptyContent}
             loadingContent={props.loadingContent}

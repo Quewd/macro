@@ -216,6 +216,7 @@ function TasksViewRoot() {
         >
           <div class="min-h-0 flex-1">
             <TasksContent
+              cards
               ref={setListElement}
               listStart={
                 // Task rows lead with priority and status icons; the inset

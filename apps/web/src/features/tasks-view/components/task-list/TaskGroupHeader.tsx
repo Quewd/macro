@@ -57,6 +57,8 @@ export function TaskGroupHeader(props: {
   columnCount: number;
   onToggle: () => void;
   onFocus: () => void;
+  /** The list draws its rows as task cards: line up with the card column. */
+  cards?: boolean;
 }) {
   const isWide = useListLayout()?.isWide ?? (() => true);
   const alignWithRows = () => isWide() && !isMobile();
@@ -108,7 +110,7 @@ export function TaskGroupHeader(props: {
       id={props.row.id}
       role="row"
       class={cn(
-        'quew-group-header',
+        props.cards && 'quew-group-header',
         isWide() ? SOUP_ROW_CLASS.wide : SOUP_ROW_CLASS.narrow
       )}
     >

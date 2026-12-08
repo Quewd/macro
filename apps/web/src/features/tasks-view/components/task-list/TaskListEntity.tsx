@@ -41,6 +41,7 @@ import {
   useContext,
 } from 'solid-js';
 import type { DateBucketBoundaries } from '../../core/task-due-date';
+import { QuewCardLayout } from './QuewCardLayout';
 import { TaskGridLayout } from './TaskGridLayout';
 
 type TaskListEntityProps = Omit<BaseListEntityProps, 'entity'> & {
@@ -57,6 +58,8 @@ type TaskListEntityProps = Omit<BaseListEntityProps, 'entity'> & {
   onFilterByTag?: (optionId: string) => void;
   /** Called when "Filter by" is clicked in an assignee's hover card. */
   onFilterByAssignee?: (userId: string) => void;
+  /** Draw the desktop row as a task card, on the list's shared clock. */
+  cardClock?: Accessor<number>;
 };
 
 function MaybeEntityRow(props: {
@@ -85,6 +88,8 @@ function MaybeEntityRow(props: {
  * Project, Assignees, Due date, Updated, and Created by grid columns.
  */
 export function TaskListEntity(props: TaskListEntityProps) {
+  // Cards are a desktop look; phones keep their rows.
+  const cardClock = () => (isMobile() ? undefined : props.cardClock);
   const unread = () => unreadFilterFn(props.entity);
   const isShared = useIsShared(props.entity);
 
@@ -158,30 +163,33 @@ export function TaskListEntity(props: TaskListEntityProps) {
       }}
       ref={mergeRefs(props.ref, draggable)}
       data-press-surface
-      // Desktop rows are Quewd task cards: the card (quew-card.css) carries
-      // the selected and focused looks, so the row itself paints nothing.
-      data-quew-checked={props.checked ? 'true' : undefined}
+      // A card row paints nothing itself: the card (quew-card.css) carries
+      // the selected and focused looks.
+      data-quew-checked={cardClock() && props.checked ? 'true' : undefined}
       data-quew-highlighted={
-        props.highlighted && !isTouchDevice() ? 'true' : undefined
+        cardClock() && props.highlighted && !isTouchDevice()
+          ? 'true'
+          : undefined
       }
       class={cn(
-        'soup-list-entity @container/entity w-[calc(100%-0.5rem)] mr-1 relative group/narrow flex flex-col mobile:py-0 rounded-xl',
+        'soup-list-entity @container/entity w-[calc(100%-0.5rem)] mr-1 relative group/narrow flex flex-col py-0.5 mobile:py-0 rounded-xl',
         {
-          'quew-card-row mx-1': !isMobile(),
-          'py-0.5': isMobile(),
-          'bg-list-selected': isMobile() && props.checked,
+          'mx-1': !isMobile(),
+          'min-h-10': !isMobile() && !cardClock(),
+          'quew-card-row': cardClock() !== undefined,
+          'bg-list-selected': !cardClock() && props.checked,
           'bg-list-selected-highlighted':
-            isMobile() &&
+            !cardClock() &&
             props.checked &&
             props.highlighted &&
             !isTouchDevice(),
           'bg-list-highlighted':
-            isMobile() &&
+            !cardClock() &&
             props.highlighted &&
             !props.checked &&
             !isTouchDevice(),
           'hover:bg-list-hover':
-            isMobile() &&
+            !cardClock() &&
             !props.highlighted &&
             !props.checked &&
             !isTouchDevice(),
@@ -195,7 +203,12 @@ export function TaskListEntity(props: TaskListEntityProps) {
             entityId={props.entity.id}
             config={props.entityRowConfig}
           >
-            <TaskGridLayout {...layoutProps()} />
+            <Show
+              when={cardClock()}
+              fallback={<TaskGridLayout {...layoutProps()} />}
+            >
+              {(now) => <QuewCardLayout {...layoutProps()} now={now()} />}
+            </Show>
           </MaybeEntityRow>
         </Match>
         <Match when={true}>
@@ -220,7 +233,12 @@ export function TaskListEntity(props: TaskListEntityProps) {
       </Switch>
 
       <Show when={showContentHits()}>
-        <div class="flex gap-2 w-full h-full items-center text-sm px-2 pb-1 -mt-2 min-w-0">
+        <div
+          class={cn(
+            'flex gap-2 w-full h-full items-center text-sm px-2 pb-1 min-w-0',
+            cardClock() ? 'mt-1' : '-mt-2'
+          )}
+        >
           <div
             class={cn('min-w-0 flex-1 overflow-hidden ml-4 @lg/entity:ml-6')}
           >

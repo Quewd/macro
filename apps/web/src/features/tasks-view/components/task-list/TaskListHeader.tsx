@@ -83,7 +83,7 @@ export function TaskListHeader(props: {
     <div
       role="row"
       class={cn(
-        'quew-list-header task-grid-row task-grid-icon-creator grid h-10 w-full shrink-0 items-center gap-2 px-3 text-xs font-medium text-ink-extra-muted',
+        'task-grid-row task-grid-icon-creator grid h-10 w-full shrink-0 items-center gap-2 px-3 text-xs font-medium text-ink-extra-muted',
         startDateEnabled() && 'task-grid-dates'
       )}
       style={taskGridTemplate(props.columns)}

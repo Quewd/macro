@@ -7,28 +7,37 @@
   --quew-card-border: rgb(5 41 77 / 0.1);
   --quew-card-shadow: 0 2px 8px rgb(0 0 0 / 0.06);
   --quew-card-shadow-raised:
-    inset 0 1px 0 rgb(255 255 255 / 0.05), 0 3px 7px rgb(0 0 0 / 0.22),
-    0 12px 28px rgb(0 0 0 / 0.28);
+    0 8px 28px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.05);
+  --quew-card-ring: color-mix(in srgb, var(--quewd-brand-azure) 65%, #fff);
   --quew-card-ink: #e3e3e3;
   --quew-card-muted: rgb(255 255 255 / 0.56);
+  --quew-card-muted-ink: #c4c7c5;
   --quew-card-subline-lead: #d1d1d6;
   --quew-card-track: #3b3b3b;
-  --quew-card-late: #f21c37;
-  --quew-card-success: var(--color-success, #22a06b);
+  --quew-card-late: #e7000b;
+  --quew-card-success: #3dd68c;
   --quew-brand-stops:
     var(--quewd-brand-deep) 0%, var(--quewd-brand-azure) 36%,
     var(--quewd-brand-cyan) 69%, var(--quewd-brand-light) 100%;
-  /* 16px between cards. */
-  padding-block: 8px;
   background: none;
+}
+/* The row is the card's own 640px column, 16px from the next card, so only
+ * the card takes hover, clicks and drags. */
+.soup-list-entity.quew-card-row {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+  padding-block: 8px;
 }
 
 [data-theme-light='true'] .quew-card-row {
   --quew-card-surface: #ffffff;
   --quew-card-border: rgb(5 41 77 / 0.1);
-  --quew-card-shadow-raised: 0 4px 24px rgb(0 0 0 / 0.12);
+  --quew-card-ring: var(--quewd-brand-azure);
   --quew-card-ink: #202020;
   --quew-card-muted: rgb(0 0 0 / 0.56);
+  --quew-card-muted-ink: #707070;
+  --quew-card-success: #16a34a;
   --quew-card-subline-lead: #3a3a3c;
   --quew-card-track: #f2f4f5;
 }
@@ -58,18 +67,31 @@
   box-shadow: var(--quew-card-shadow);
   transition:
     scale 220ms cubic-bezier(0.32, 0.72, 0, 1),
+    translate 220ms cubic-bezier(0.32, 0.72, 0, 1),
     box-shadow 220ms cubic-bezier(0.32, 0.72, 0, 1),
     border-color 220ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* Keyboard focus and hover lift the card; a selected card takes the brand edge. */
+/* The focused card (keyboard or pointer) takes the card's 2px ring, 4px in.
+ * Hover lifts it: scale 1.015, 2px rise, the raised shadow; a press is 0.97.
+ * A selected card takes the brand edge. */
 .quew-card-row[data-quew-highlighted='true'] .quew-card {
-  box-shadow: var(--quew-card-shadow-raised);
+  outline: 2px solid var(--quew-card-ring);
+  outline-offset: -4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .quew-card-row:hover .quew-card {
+    box-shadow: var(--quew-card-shadow-raised);
+  }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .quew-card-row:hover .quew-card {
-    box-shadow: var(--quew-card-shadow-raised);
-    scale: 1.01;
+    scale: 1.015;
+    translate: 0 -2px;
+  }
+  .quew-card-row:active .quew-card {
+    scale: 0.97;
+    translate: 0 0;
   }
 }
 .quew-card-row[data-quew-checked='true'] .quew-card {
@@ -184,23 +206,31 @@
   text-overflow: ellipsis;
   color: var(--quew-card-subline-lead);
 }
+.quew-card-subline > * {
+  flex: 0 0 auto;
+}
 .quew-card-subline-muted,
 .quew-card-subline-rest {
-  flex: 0 0 auto;
   font-weight: 400;
   color: var(--quew-card-muted);
 }
-/* When the line is tight the details give way before the title does. */
-.quew-card-title {
-  flex: 0 1 auto;
+/* When the line is tight the title shortens first (never below a few
+ * letters); the details after it then scroll sideways, so every control in
+ * them stays reachable. */
+.quew-card-subline > .quew-card-title {
+  flex: 0 1000 auto;
+  min-width: min(8ch, 100%);
 }
-.quew-card-subline-rest {
+.quew-card-subline > .quew-card-subline-rest {
   display: flex;
-  flex: 0 10 auto;
+  flex: 0 1 auto;
   align-items: center;
   gap: 4px;
   min-width: 0;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 .quew-card-subline-rest > * {
   flex: 0 0 auto;
@@ -252,7 +282,7 @@
   flex: 0 0 1px;
   width: 1px;
   height: 0.5em;
-  background: var(--quew-card-muted);
+  background: var(--quew-card-muted-ink);
   opacity: 0.65;
 }
 
@@ -336,10 +366,16 @@
   background: linear-gradient(90deg, #d6112b, #f21c37 55%, #ff5263);
 }
 
-/* The cards replace the column grid, so the column header row is not drawn
- * and group headers line up with the 640px cards. */
-.quew-list-header {
+/* Cards have no columns: the column header row is drawn only in a pane too
+ * narrow for the toolbar's sort menu, where it is the way to sort. Group
+ * headers line up with the 640px cards. */
+.quew-card-list .quew-sort-header {
   display: none;
+}
+@container u-list (max-width: 560px) {
+  .quew-card-list .quew-sort-header {
+    display: contents;
+  }
 }
 .quew-group-header > [role='gridcell'] {
   width: 100%;
@@ -367,10 +403,6 @@
 }
 
 /* Card and group header share one 640px column. */
-.soup-list-entity.quew-card-row {
-  width: 100%;
-  margin-inline: 0;
-}
 .quew-group-header [class*='group/header'] {
   width: 100%;
   margin-inline: 0;
@@ -398,11 +430,4 @@
   clip: auto;
   clip-path: none;
   white-space: nowrap;
-}
-
-/* Narrow cards keep the title: only the priority stays beside it. */
-@container u-list (max-width: 480px) {
-  .quew-card-subline-rest > :not(:first-child) {
-    display: none;
-  }
 }

@@ -66,8 +66,8 @@ describe('quewCardStatus', () => {
 describe('quewCardDeadline', () => {
   it('runs a date with no time of day to the end of that day', () => {
     const midnight = Date.UTC(2026, 11, 8);
-    const deadline = quewCardDeadline(midnight, false);
-    expect(deadline).toBe(midnight + DAY - 60_000);
+    const deadline = quewCardDeadline(midnight, false, TZ);
+    expect(deadline).toBe(midnight + DAY - 1);
     // Noon on the due day: still open, named by the day alone.
     expect(
       quewCardStatus({
@@ -79,8 +79,32 @@ describe('quewCardDeadline', () => {
       })
     ).toBe('Due today');
     expect(quewCountdown(deadline, NOW)?.overdue).toBe(false);
-    expect(quewCardDeadline(midnight, true)).toBe(midnight);
-    expect(quewCardDeadline(undefined, false)).toBeNull();
+    expect(quewCardDeadline(midnight, true, TZ)).toBe(midnight);
+    expect(quewCardDeadline(undefined, false, TZ)).toBeNull();
+  });
+
+  it('keeps a date stored late in its day on that day', () => {
+    const zone = 'America/Los_Angeles';
+    // "Today" saved as 23:59:59 Pacific on Dec 8 (Dec 9, 07:59:59 UTC).
+    const stored = Date.UTC(2026, 11, 9, 7, 59, 59);
+    const deadline = quewCardDeadline(stored, false, zone);
+    expect(deadline).toBe(Date.UTC(2026, 11, 9, 8) - 1);
+    // 10:00 Pacific on Dec 8: due today, about 14 hours left, not a day more.
+    const morning = Date.UTC(2026, 11, 8, 18);
+    expect(
+      quewCardStatus({
+        status: 'in_progress',
+        due: deadline,
+        now: morning,
+        timeZone: zone,
+        wholeDay: true,
+      })
+    ).toBe('Due today');
+    expect(quewCountdown(deadline, morning)).toMatchObject({
+      overdue: false,
+      days: 0,
+      hours: 13,
+    });
   });
 });
 

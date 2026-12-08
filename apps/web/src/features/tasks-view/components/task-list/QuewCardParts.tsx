@@ -5,8 +5,10 @@ import {
   type QuewCountdown,
   quewCountdown,
 } from '../../core/quew-card';
+import clipboardMarker from './quew-card-assets/clipboard-3d.png';
+import swirlGlyph from './quew-card-assets/quewd-swirl-white.svg?url';
 
-/** The card's own clock: the countdown and the bar read in whole minutes. */
+/** One clock for a whole list: every card's countdown and bar turn together. */
 export function createMinuteClock(): Accessor<number> {
   const [now, setNow] = createSignal(Date.now());
   const timer = setInterval(() => setNow(Date.now()), 60_000);
@@ -19,7 +21,8 @@ export function QuewCardCountdown(props: {
   due: number | null;
   now: number;
   closed: boolean;
-  closedLabel: string;
+  /** What a closed card's clock reads, e.g. "Complete". */
+  closedLabel: string | undefined;
 }) {
   const remaining = (): QuewCountdown | null =>
     props.closed ? null : quewCountdown(props.due, props.now);
@@ -28,7 +31,7 @@ export function QuewCardCountdown(props: {
       when={remaining()}
       fallback={
         <span class="quew-card-clock-empty">
-          {props.closed ? props.closedLabel : '—'}
+          {(props.closed ? props.closedLabel : undefined) ?? '—'}
         </span>
       }
     >
@@ -61,21 +64,25 @@ export function QuewTimeBar(props: { progress: QuewCardProgress }) {
     <div
       class="quew-bar"
       role="img"
-      aria-label={`${Math.floor(props.progress.percent)}% of the time to the due date has passed`}
+      aria-label={
+        props.progress.hasFill
+          ? `${Math.floor(props.progress.percent)}% of the time to the due date has passed`
+          : 'No time running'
+      }
       data-tone={props.progress.tone}
       data-full={full() ? 'true' : undefined}
-      data-marker={props.progress.hasFill ? 'true' : undefined}
+      data-marker="true"
       style={{ '--quew-time-fraction': `${props.progress.percent / 100}` }}
     >
       <span class="quew-bar-logo" aria-hidden="true">
-        <img src="/quew/quewd-swirl-white.svg" alt="" width={14} height={14} />
+        <img src={swirlGlyph} alt="" width={14} height={14} />
       </span>
       <Show when={props.progress.hasFill}>
         <span class="quew-bar-fill" aria-hidden="true" />
-        <span class="quew-bar-marker" aria-hidden="true">
-          <img src="/quew/clipboard-3d.png" alt="" width={20} height={20} />
-        </span>
       </Show>
+      <span class="quew-bar-marker" aria-hidden="true">
+        <img src={clipboardMarker} alt="" width={20} height={20} />
+      </span>
       <Show when={!full()}>
         <span class="quew-bar-track" aria-hidden="true" />
       </Show>
