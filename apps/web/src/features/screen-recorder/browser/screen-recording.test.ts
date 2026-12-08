@@ -114,8 +114,15 @@ describe('startScreenRecording', () => {
   });
 
   it('records the camera bubble and the microphone when both are on', async () => {
-    const { deps, screen, camera, microphone, bubble, releaseBubble, recorders } =
-      setup();
+    const {
+      deps,
+      screen,
+      camera,
+      microphone,
+      bubble,
+      releaseBubble,
+      recorders,
+    } = setup();
     const recording = await startScreenRecording(
       { microphone: true, camera: true },
       deps

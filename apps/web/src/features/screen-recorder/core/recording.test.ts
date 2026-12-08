@@ -45,8 +45,10 @@ describe('formatElapsed', () => {
 });
 
 describe('nextRecorderState', () => {
-  const run = (events: RecorderEvent[], from: RecorderState = { phase: 'idle' }) =>
-    events.reduce(nextRecorderState, from);
+  const run = (
+    events: RecorderEvent[],
+    from: RecorderState = { phase: 'idle' }
+  ) => events.reduce(nextRecorderState, from);
 
   it('goes from idle through recording and saving back to idle', () => {
     expect(run([{ type: 'start' }]).phase).toBe('starting');
