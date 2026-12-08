@@ -1,5 +1,6 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { type JSX, Show } from 'solid-js';
+import { DriveDetailBreadcrumbScope } from './views/drive-breadcrumbs';
 import { DriveRedesignMobileWorkspace } from './views/mobile/drive-redesign-mobile';
 import { DriveRedesignWorkspace } from './views/redesign/drive-redesign-workspace';
 
@@ -14,7 +15,9 @@ export function DriveRedesignEntry(props: { tour?: JSX.Element }) {
       when={isTouchDevice()}
       fallback={<DriveRedesignWorkspace tour={props.tour} />}
     >
-      <DriveRedesignMobileWorkspace tour={props.tour} />
+      <DriveDetailBreadcrumbScope>
+        <DriveRedesignMobileWorkspace tour={props.tour} />
+      </DriveDetailBreadcrumbScope>
     </Show>
   );
 }
