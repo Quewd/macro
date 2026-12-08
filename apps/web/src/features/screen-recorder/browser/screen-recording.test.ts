@@ -14,6 +14,7 @@ function fakeTrack(kind: 'audio' | 'video') {
   const track = {
     kind,
     stopped: false,
+    readyState: 'live' as 'live' | 'ended',
     stop() {
       track.stopped = true;
     },
@@ -45,6 +46,11 @@ class FakeRecorder {
     // The browser hands over what is left, then reports the stop.
     this.emit('-end');
     this.onstop?.(new Event('stop'));
+  }
+  /** The encoder gives up by itself, part way through. */
+  fail() {
+    this.state = 'inactive';
+    this.onerror?.();
   }
 }
 
@@ -190,8 +196,52 @@ describe('startScreenRecording', () => {
       deps
     );
     const ended = vi.fn();
-    recording?.onScreenEnded(ended);
+    recording?.onEnded(ended);
     screen.dispatchEvent(new Event('ended'));
     expect(ended).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps what was recorded when the recorder fails part way through', async () => {
+    const { deps, screen, recorders } = setup();
+    const recording = await startScreenRecording(
+      { microphone: false, camera: false },
+      deps
+    );
+    const ended = vi.fn();
+    recording?.onEnded(ended);
+    recorders[0].emit('before the failure');
+
+    recorders[0].fail();
+
+    expect(ended).toHaveBeenCalledTimes(1);
+    expect(screen.stopped).toBe(true);
+    const file = await recording?.stop();
+    expect(file?.size).toBe('before the failure'.length);
+  });
+
+  it('reports an empty recording instead of saving nothing', async () => {
+    const { deps, recorders } = setup();
+    const recording = await startScreenRecording(
+      { microphone: false, camera: false },
+      deps
+    );
+    recorders[0].fail();
+    await expect(recording?.stop()).rejects.toThrow('The recording is empty');
+  });
+
+  it('starts nothing if the screen was unshared while the microphone was asked for', async () => {
+    const { deps, screen, microphone, recorders } = setup();
+    deps.getUserMedia = async () => {
+      screen.readyState = 'ended';
+      return {
+        getVideoTracks: () => [],
+        getAudioTracks: () => [asTrack(microphone)],
+      } as unknown as MediaStream;
+    };
+    expect(
+      await startScreenRecording({ microphone: true, camera: false }, deps)
+    ).toBeUndefined();
+    expect(recorders).toHaveLength(0);
+    expect(microphone.stopped).toBe(true);
   });
 });

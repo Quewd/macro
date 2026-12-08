@@ -101,7 +101,9 @@ export function createScreenRecorder(host: ScreenRecorderHost): ScreenRecorder {
     const startedAt = host.now();
     setElapsedMs(0);
     send({ type: 'started', at: startedAt });
-    recording.onScreenEnded(() => void stop());
+    recording.onEnded(() => {
+      void stop();
+    });
     stopTicking = host.everyTick(() => {
       const elapsed = host.now() - startedAt;
       setElapsedMs(elapsed);

@@ -1,7 +1,8 @@
 import { globalSplitManager } from '@app/signal/splitLayout';
 import { toast } from '@core/component/Toast/Toast';
+import { holdAutomaticReload } from '@core/util/reloadForNewerBuild';
 import { uploadFile } from '@core/util/upload';
-import { createRoot } from 'solid-js';
+import { createEffect, createRoot, onCleanup } from 'solid-js';
 import {
   RecordingUnsupportedError,
   startScreenRecording,
@@ -20,10 +21,21 @@ async function saveToAssets(file: File): Promise<void> {
     throw new Error('The recording could not be saved to Assets.');
   }
   toast.success('Recording saved to Assets');
-  globalSplitManager()?.openWithSplit({
-    type: 'video',
-    id: result.documentId,
-  });
+  // The file is safe by now: a player that fails to open is not a failed
+  // save, and must not offer to upload the recording a second time.
+  try {
+    globalSplitManager()?.openWithSplit({
+      type: 'video',
+      id: result.documentId,
+    });
+  } catch (error) {
+    console.error('Could not open the saved recording', error);
+  }
+}
+
+/** Asks before the window closes on a recording that is not saved yet. */
+function warnBeforeClosing(event: BeforeUnloadEvent) {
+  event.preventDefault();
 }
 
 function describeStartError(error: unknown): string {
@@ -43,8 +55,8 @@ let recorder: ScreenRecorder | undefined;
  * recording carries on while the user moves around the app.
  */
 export function screenRecorder(): ScreenRecorder {
-  recorder ??= createRoot(() =>
-    createScreenRecorder({
+  recorder ??= createRoot(() => {
+    const created = createScreenRecorder({
       startRecording: startScreenRecording,
       save: saveToAssets,
       describeStartError,
@@ -53,7 +65,24 @@ export function screenRecorder(): ScreenRecorder {
         const timer = window.setInterval(tick, TICK_MS);
         return () => window.clearInterval(timer);
       },
-    })
-  );
+    });
+    // A recording lives in memory until it is saved: a reload into a newer
+    // build, or a closed window, would lose it.
+    createEffect(() => {
+      const phase = created.state().phase;
+      const unsaved =
+        phase === 'recording' ||
+        phase === 'saving' ||
+        (phase === 'failed' && created.canRetry());
+      if (!unsaved) return;
+      const releaseReloadHold = holdAutomaticReload();
+      window.addEventListener('beforeunload', warnBeforeClosing);
+      onCleanup(() => {
+        releaseReloadHold();
+        window.removeEventListener('beforeunload', warnBeforeClosing);
+      });
+    });
+    return created;
+  });
   return recorder;
 }

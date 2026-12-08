@@ -17,8 +17,12 @@ export type RecordingOptions = { microphone: boolean; camera: boolean };
 export type ScreenRecording = {
   /** Ends the recording and resolves the finished file. */
   stop: () => Promise<File>;
-  /** Called once if the screen stops being shared from outside the app. */
-  onScreenEnded: (listener: () => void) => void;
+  /**
+   * Called once if the recording ends without Stop: the screen stops being
+   * shared from outside the app, or the recorder stops by itself. Call `stop`
+   * to collect the file.
+   */
+  onEnded: (listener: () => void) => void;
 };
 
 export class RecordingUnsupportedError extends Error {}
@@ -122,6 +126,12 @@ export async function startScreenRecording(
       tracks.push(microphone);
     }
 
+    // The screen can be unshared while the camera or microphone is asked for.
+    if (screen.readyState === 'ended') {
+      release();
+      return undefined;
+    }
+
     const startedAt = deps.now();
     const chunks: Blob[] = [];
     const recorder = deps.createRecorder(tracks, {
@@ -132,34 +142,44 @@ export async function startScreenRecording(
       if (event.data.size > 0) chunks.push(event.data);
     };
 
-    let stopped: Promise<File> | undefined;
-    const stop = () => {
-      stopped ??= new Promise<File>((resolve, reject) => {
-        recorder.onstop = () => {
-          release();
-          const file = new File(
-            chunks,
-            recordingFileName(startedAt, recordingFormat),
-            { type: recordingFormat.fileType }
-          );
-          if (file.size === 0) reject(new Error('The recording is empty'));
-          else resolve(file);
-        };
-        recorder.onerror = () => {
-          release();
-          reject(new Error('The recording failed'));
-        };
-        if (recorder.state === 'inactive') recorder.onstop?.(new Event('stop'));
-        else recorder.stop();
-      });
-      return stopped;
+    let ended = false;
+    let endedListener: (() => void) | undefined;
+    const notifyEnded = () => {
+      if (ended) return;
+      ended = true;
+      endedListener?.();
     };
+
+    // Watched from the start, so a recorder that stops or fails by itself
+    // still hands over everything recorded until then.
+    const finished = new Promise<File>((resolve, reject) => {
+      const finish = () => {
+        release();
+        const file = new File(
+          chunks,
+          recordingFileName(startedAt, recordingFormat),
+          { type: recordingFormat.fileType }
+        );
+        if (file.size === 0) reject(new Error('The recording is empty'));
+        else resolve(file);
+        notifyEnded();
+      };
+      recorder.onstop = finish;
+      recorder.onerror = finish;
+    });
+    // Nothing may be waiting on it yet; `stop` reports the failure.
+    finished.catch(() => {});
+    screen.addEventListener('ended', notifyEnded, { once: true });
 
     recorder.start(RECORDING_CHUNK_MS);
     return {
-      stop,
-      onScreenEnded: (listener) => {
-        screen.addEventListener('ended', listener, { once: true });
+      stop: () => {
+        ended = true;
+        if (recorder.state !== 'inactive') recorder.stop();
+        return finished;
+      },
+      onEnded: (listener) => {
+        endedListener = listener;
       },
     };
   } catch (error) {

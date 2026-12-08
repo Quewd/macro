@@ -16,7 +16,8 @@ function RecordingBar() {
 
   return (
     <Show when={phase() !== 'idle' && phase() !== 'starting'}>
-      <div class="fixed inset-x-0 bottom-6 z-50 flex justify-center pointer-events-none">
+      {/* On the toast layer: Stop must stay reachable over an open dialog. */}
+      <div class="fixed inset-x-0 bottom-6 z-toast-region flex justify-center pointer-events-none">
         <Surface
           depth={2}
           class="pointer-events-auto flex size-fit items-center gap-3 rounded-full px-4 py-2 text-sm text-ink shadow-lg"
@@ -32,7 +33,9 @@ function RecordingBar() {
               <Button
                 variant="primary"
                 size="sm"
-                onClick={() => void recorder.stop()}
+                onClick={() => {
+                  void recorder.stop();
+                }}
               >
                 <StopIcon class="size-3.5" />
                 Stop
@@ -49,7 +52,9 @@ function RecordingBar() {
                     <Button
                       variant="primary"
                       size="sm"
-                      onClick={() => void recorder.retry()}
+                      onClick={() => {
+                        void recorder.retry();
+                      }}
                     >
                       Try again
                     </Button>

@@ -1,4 +1,5 @@
 import { format } from 'date-fns';
+import { match } from 'ts-pattern';
 
 /** A container the recorder can write and the review player can open. */
 export type RecordingFormat = {
@@ -84,30 +85,27 @@ export function nextRecorderState(
   state: RecorderState,
   event: RecorderEvent
 ): RecorderState {
-  switch (event.type) {
-    case 'start':
-      return state.phase === 'idle' || state.phase === 'failed'
-        ? { phase: 'starting' }
-        : state;
-    case 'started':
-      return state.phase === 'starting'
-        ? { phase: 'recording', startedAt: event.at }
-        : state;
-    case 'cancelled':
-      return state.phase === 'starting' ? { phase: 'idle' } : state;
-    case 'stop':
-      return state.phase === 'recording' ? { phase: 'saving' } : state;
-    case 'saved':
-      return state.phase === 'saving' ? { phase: 'idle' } : state;
-    case 'failed':
-      return state.phase === 'idle'
-        ? state
-        : { phase: 'failed', message: event.message };
-    case 'retry':
-      return state.phase === 'failed' ? { phase: 'saving' } : state;
-    case 'dismiss':
-      return state.phase === 'failed' ? { phase: 'idle' } : state;
-  }
+  const from = (allowed: RecorderState['phase'][], next: RecorderState) =>
+    allowed.includes(state.phase) ? next : state;
+  return match(event)
+    .with({ type: 'start' }, () =>
+      from(['idle', 'failed'], { phase: 'starting' })
+    )
+    .with({ type: 'started' }, ({ at }) =>
+      from(['starting'], { phase: 'recording', startedAt: at })
+    )
+    .with({ type: 'cancelled' }, () => from(['starting'], { phase: 'idle' }))
+    .with({ type: 'stop' }, () => from(['recording'], { phase: 'saving' }))
+    .with({ type: 'saved' }, () => from(['saving'], { phase: 'idle' }))
+    .with({ type: 'failed' }, ({ message }) =>
+      from(['starting', 'recording', 'saving', 'failed'], {
+        phase: 'failed',
+        message,
+      })
+    )
+    .with({ type: 'retry' }, () => from(['failed'], { phase: 'saving' }))
+    .with({ type: 'dismiss' }, () => from(['failed'], { phase: 'idle' }))
+    .exhaustive();
 }
 
 export type BubbleRect = { x: number; y: number; size: number };

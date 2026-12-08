@@ -7,7 +7,7 @@ function playing(track: MediaStreamTrack): HTMLVideoElement {
   video.muted = true;
   video.playsInline = true;
   video.srcObject = new MediaStream([track]);
-  void video.play().catch(() => {});
+  video.play().catch(() => {});
   return video;
 }
 
@@ -24,10 +24,16 @@ function everyFrame(tick: () => void): () => void {
       })
     );
     const worker = new Worker(source);
+    let fallback: number | undefined;
     worker.onmessage = tick;
+    // A worker the page is not allowed to run reports it here, not by throwing.
+    worker.onerror = () => {
+      fallback ??= window.setInterval(tick, interval);
+    };
     return () => {
       worker.terminate();
       URL.revokeObjectURL(source);
+      if (fallback !== undefined) window.clearInterval(fallback);
     };
   } catch {
     const timer = window.setInterval(tick, interval);
@@ -54,7 +60,11 @@ export function composeCameraBubble(
 
   const draw = () => {
     // A shared window can be resized while it is recorded.
-    if (screenVideo.videoWidth && screenVideo.videoWidth !== canvas.width) {
+    if (
+      screenVideo.videoWidth &&
+      (screenVideo.videoWidth !== canvas.width ||
+        screenVideo.videoHeight !== canvas.height)
+    ) {
       canvas.width = screenVideo.videoWidth;
       canvas.height = screenVideo.videoHeight;
     }

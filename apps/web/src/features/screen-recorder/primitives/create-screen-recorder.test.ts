@@ -16,7 +16,7 @@ function setup(overrides: Partial<ScreenRecorderHost> = {}) {
   const clock = { now: 1000 };
   const session: ScreenRecording = {
     stop: vi.fn(async () => file),
-    onScreenEnded: (listener) => {
+    onEnded: (listener) => {
       screenEnded = listener;
     },
   };
