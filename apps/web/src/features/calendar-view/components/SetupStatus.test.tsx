@@ -51,7 +51,7 @@ import { SetupBanner, SetupStatus } from './SetupStatus';
 
 const CONNECT_DESCRIPTION =
   'Connect a Google or Microsoft account to show your calendar events.';
-const GRANT_DESCRIPTION = 'Grant calendar access to show your events in Macro.';
+const GRANT_DESCRIPTION = 'Grant calendar access to show your events in Quewd.';
 
 // The calendar view puts the banner above the grid and the status over it.
 function renderSetup() {
@@ -262,7 +262,7 @@ describe('SetupStatus', () => {
         .getByText('Calendar for stopped@example.com stopped syncing')
     ).toBeTruthy();
     expect(
-      view.aboveGrid().getByText('Reconnect to show its events in Macro again.')
+      view.aboveGrid().getByText('Reconnect to show its events in Quewd again.')
     ).toBeTruthy();
     expect(view.grid().queryByRole('button')).toBeNull();
     await user.click(
@@ -337,7 +337,7 @@ describe('SetupStatus', () => {
         .getByText('Calendar for stopped@example.com stopped syncing')
     ).toBeTruthy();
     expect(
-      view.aboveGrid().getByText('Reconnect to show its events in Macro again.')
+      view.aboveGrid().getByText('Reconnect to show its events in Quewd again.')
     ).toBeTruthy();
     expect(view.grid().queryByRole('button')).toBeNull();
   });

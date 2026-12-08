@@ -193,7 +193,7 @@ function TasksViewRoot() {
     return view?.kind === 'unavailable' ? view.message : undefined;
   };
 
-  onMount(() => panel.handle.setDisplayName('Tasks'));
+  onMount(() => panel.handle.setDisplayName('Quew'));
 
   const taskList = () => (
     <MobileListLayout

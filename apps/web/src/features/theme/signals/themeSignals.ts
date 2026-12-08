@@ -88,9 +88,8 @@ export const resolvedThemeColors = createRoot(() =>
 );
 
 /** Icons outside the app follow committed colors, not transient previews. */
-export const [committedThemeAccent, setCommittedThemeAccent] = createSignal(
-  '#19c2ff'
-);
+export const [committedThemeAccent, setCommittedThemeAccent] =
+  createSignal('#19c2ff');
 
 // Per-mode theme preferences, persisted to localStorage. The active one is
 // applied by systemThemeEffect / resolveActiveThemeId (themeUtils.ts): the light

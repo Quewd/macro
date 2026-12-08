@@ -10,12 +10,9 @@ export const macroDarkTheme = {
   colorTokens: {
     'surface-0': '#0b0b0f',
     'surface-1': '#101015',
-    'surface-2':
-      'color-mix(in oklch, var(--color-surface-0) 95%, var(--color-content-0))',
-    'surface-3':
-      'color-mix(in oklch, var(--color-surface-0) 93%, var(--color-content-0))',
-    'surface-4':
-      'color-mix(in oklch, var(--color-surface-0) 91%, var(--color-content-0))',
+    'surface-2': '#16161c',
+    'surface-3': '#1b1b22',
+    'surface-4': '#212129',
     'content-0': 'oklch(1 0 21deg)',
     'content-1': 'oklch(0.83 0 21deg)',
     'content-2': 'oklch(0.75 0 21deg)',

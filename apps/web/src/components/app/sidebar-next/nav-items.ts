@@ -33,9 +33,9 @@ import PhoneCallIcon from '@icon/system/regular/phone-call.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
 import PulseIcon from '@icon/system/regular/pulse.svg';
 import AgentIcon from '@icon/system/regular/sparkle.svg';
-import PulseFillIcon from '@phosphor-fill/pulse-fill.svg';
 import CompassIcon from '@phosphor/compass.svg';
 import CompassFillIcon from '@phosphor-fill/compass-fill.svg';
+import PulseFillIcon from '@phosphor-fill/pulse-fill.svg';
 import type { NavIcon } from './nav-glyph';
 import type { SidebarPrefs } from './use-sidebar-prefs';
 

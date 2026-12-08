@@ -4,7 +4,7 @@ import { ViewSkeleton } from '@app/components/view-shell/ViewSkeleton';
 export function TasksViewSkeleton() {
   return (
     <ViewSkeleton.Root asidePreferenceKey="tasks">
-      <ViewSkeleton.Sidebar title="Tasks" createLabel="New task" />
+      <ViewSkeleton.Sidebar title="Quew" createLabel="New task" />
       <ViewSkeleton.Main
         title="My tasks"
         controls={[1, 3, 2, '+ New ⌄', 1]}

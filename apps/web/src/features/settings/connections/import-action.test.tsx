@@ -45,7 +45,7 @@ it('opens the importer for just the chosen app', async () => {
   expect(dialog.textContent).toBe('Jira');
 });
 
-it('offers no import for apps Macro cannot import from', () => {
+it('offers no import for apps Quewd cannot import from', () => {
   render(() => <ImportAction appSlug="zoom" name="Zoom" />);
   expect(screen.queryByRole('button', { name: 'Import from Zoom' })).toBeNull();
 });
@@ -69,7 +69,7 @@ it('withholds the CRM import from a member whose CRM access is off', () => {
   ).toBeNull();
   expect(screen.getByRole('button', { name: 'Import from Jira' })).toBeTruthy();
   expect(connectorDescription('hubspot', 'HubSpot', () => true)).toBe(
-    'Agents can use HubSpot when you ask them to. Nothing is copied into Macro.'
+    'Agents can use HubSpot when you ask them to. Nothing is copied into Quewd.'
   );
 });
 

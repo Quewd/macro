@@ -134,7 +134,7 @@ export default {
     agentHint: 'Dedikert agentøkt',
     routineLabel: 'Rutine',
     routineDescription:
-      'Kjør en modell eller agent etter tidsplan eller Macro-aktivitet',
+      'Kjør en modell eller agent etter tidsplan eller Quewd-aktivitet',
     routineHint: 'Tidsplaner og aktivitetsutløsere',
     databaseLabel: 'Database',
     databaseDescription: 'Opprett database',
@@ -420,7 +420,7 @@ export default {
       'Merk arbeid med etiketter så du kan organisere og filtrere det på tvers av prosjekter.',
     guideConversation: 'Start en chat med en eksisterende agent.',
     guideWorkAgent:
-      'Opprett en assistent med instruksjoner og tilgang til Macro-arbeidsområdet ditt.',
+      'Opprett en assistent med instruksjoner og tilgang til Quewd-arbeidsområdet ditt.',
     guideCodingAgent: 'Opprett en agent som jobber i et tilkoblet kodemiljø.',
     guideRoutine: 'La en agent kjøre etter en gjentakende tidsplan.',
     guideCompany:
@@ -928,7 +928,7 @@ export default {
     chooseMeeting: 'Velg et møte',
     noEvents: 'Det finnes ingen hendelser som kan bookes akkurat nå.',
     minutes: { one: '{{count}} minutt', other: '{{count}} minutter' },
-    macroCall: 'Macro-samtale',
+    macroCall: 'Quewd-samtale',
     videoMeeting: 'Videomøte',
     meeting: 'Møte',
     selectedTime: 'Valgt tidspunkt',
@@ -1547,7 +1547,7 @@ export default {
     composerTimeZone: 'Tidssone',
     composerUntitledTask: 'Oppgave uten tittel',
     composerAvailability: 'Tilgjengelighet',
-    macroCall: 'Macro-samtale',
+    macroCall: 'Quewd-samtale',
     enterStartDate: 'Angi en startdato.',
     enterEndDate: 'Angi en sluttdato.',
     enterValidStartDate: 'Angi en gyldig startdato.',
@@ -1566,7 +1566,7 @@ export default {
       'Kalenderen din viser deg som fraværende i dette tidsrommet; overlappende invitasjoner forblir urørt.',
     guestEditsRestricted: 'Bare arrangøren kan endre denne hendelsen.',
     macroCallNeedsDuration:
-      'Gi denne hendelsen en varighet før du legger til en Macro-samtale.',
+      'Gi denne hendelsen en varighet før du legger til en Quewd-samtale.',
     callDetailsNotUpdated:
       'Hendelsen er lagret, men samtaledetaljene kunne ikke oppdateres',
     callLinkNotAdded:
@@ -1749,7 +1749,7 @@ export default {
     detailsOutOfOffice: 'Ikke på kontoret',
     detailsSnapshot:
       'Din kopi av en delt hendelse. Den oppdateres ikke når arrangøren endrer den.',
-    joinMacroCall: 'Bli med i Macro-samtale',
+    joinMacroCall: 'Bli med i Quewd-samtale',
     joinGoogleMeet: 'Bli med i Google Meet',
     joinMicrosoftTeams: 'Bli med i Microsoft Teams',
     joinMeeting: 'Bli med i møtet',

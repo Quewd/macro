@@ -76,17 +76,17 @@ describe('offered import providers', () => {
     expect(agentLed.ledger).toBeUndefined();
     const handoff = agentImportHandoff(files, agentLed);
     expect(handoff.input).toBe(
-      'Import my most recent documents and files from Google Drive into my Macro Drive.'
+      'Import my most recent documents and files from Google Drive into my Quewd Drive.'
     );
     expect(handoff.instructions).not.toContain('ImportFromGoogleDrive');
     expect(handoff.instructions).not.toContain('CreateImportEntity');
   });
 
-  it("runs Macro's Drive importer once its flag is on", () => {
+  it("runs Quewd's Drive importer once its flag is on", () => {
     const reviewed = drive((flag) => flag.key === 'enable-google-drive-import');
     expect(reviewed.ledger).toBe('google_drive');
     const handoff = agentImportHandoff(files, reviewed);
-    expect(handoff.input).toBe('Import my Google Drive into Macro.');
+    expect(handoff.input).toBe('Import my Google Drive into Quewd.');
     expect(handoff.instructions).toContain('ImportFromGoogleDrive');
   });
 

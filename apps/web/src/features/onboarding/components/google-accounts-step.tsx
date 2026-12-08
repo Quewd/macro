@@ -62,7 +62,7 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
       <header class="flex w-full flex-col items-center">
         <h1
           tabindex="-1"
-          class="font-[Roboto_Slab_Variable] text-[clamp(22px,6.6vw,30px)] font-[315] leading-[1.2] tracking-[-.025em] [text-wrap:balance] sm:text-[36px]"
+          class="font-sans text-[clamp(22px,6.6vw,30px)] font-semibold leading-[1.2] tracking-[-.025em] [text-wrap:balance] sm:text-[36px]"
         >
           {withMicrosoft() ? (
             <>

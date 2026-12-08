@@ -84,7 +84,7 @@ export function WorkspaceIntro(props: {
     >
       <h1
         tabindex="-1"
-        class="w-full font-[Roboto_Slab_Variable] text-[30px] font-[315] leading-[1.2] tracking-[-.025em] outline-none wrap-anywhere [text-wrap:balance] sm:text-[36px]"
+        class="w-full font-sans text-[30px] font-semibold leading-[1.2] tracking-[-.025em] outline-none wrap-anywhere [text-wrap:balance] sm:text-[36px]"
       >
         <Switch fallback="Create your workspace">
           <Match when={teamName(props.welcome)}>

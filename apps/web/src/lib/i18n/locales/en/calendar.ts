@@ -776,7 +776,7 @@ export default {
   detailsOutOfOffice: 'Out of office',
   detailsSnapshot:
     "Your copy of a shared event. It doesn't update when the organizer changes it.",
-  joinMacroCall: 'Join Macro call',
+  joinMacroCall: 'Join Quewd call',
   joinGoogleMeet: 'Join Google Meet',
   joinMicrosoftTeams: 'Join Microsoft Teams',
   joinMeeting: 'Join meeting',

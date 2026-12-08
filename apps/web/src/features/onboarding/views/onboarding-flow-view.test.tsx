@@ -169,14 +169,14 @@ describe('onboarding flow', () => {
     expect(screen.queryByRole('heading', { name: /Welcome to/ })).toBeNull();
   });
 
-  it('welcomes to Macro, promising neither, when the team list cannot load', async () => {
+  it('welcomes to Quewd, promising neither, when the team list cannot load', async () => {
     setup({
       world: {
         teams: [{ name: 'Northwind', ownerId: FAKE_INVITER_ID }],
         failures: { teams: 'Offline' },
       },
     });
-    await heading('Welcome to Macro');
+    await heading('Welcome to Quewd');
     expect(
       screen.getByText(
         'Choose your accent color. You’ll connect your accounts and tools next.'
@@ -297,7 +297,7 @@ describe('onboarding flow', () => {
       screen
         .getByRole('button', { name: 'About the team email' })
         .getAttribute('aria-description')
-    ).toMatch(/contacts who aren't on Macro yet/);
+    ).toMatch(/contacts who aren't on Quewd yet/);
 
     fireEvent.click(joinInfo);
     expect(domainJoin.checked).toBe(true);
@@ -987,7 +987,7 @@ describe('onboarding flow', () => {
     expect(
       screen.getByText('For you · You get a lot of newsletters.')
     ).toBeTruthy();
-    expect(screen.getByText('Template from Macro')).toBeTruthy();
+    expect(screen.getByText('Template from Quewd')).toBeTruthy();
     const toggle = (name: string) =>
       screen.getByRole('switch', { name: `Turn on ${name}` });
     expect(toggle('Sort my inbox')).toHaveProperty('checked', true);
@@ -1131,7 +1131,7 @@ describe('onboarding flow', () => {
     });
   });
 
-  it('falls back to Macro’s templates when AI gave none in time', async () => {
+  it('falls back to Quewd’s templates when AI gave none in time', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       const { fake } = setup({
@@ -1183,7 +1183,7 @@ describe('onboarding flow', () => {
     });
     await heading('Put your busywork on autopilot.');
     expect(screen.getByText('Share updates')).toBeTruthy();
-    expect(screen.getByText('Template from Macro')).toBeTruthy();
+    expect(screen.getByText('Template from Quewd')).toBeTruthy();
   });
 
   it('keeps a routine that failed to turn on and retries only it', async () => {

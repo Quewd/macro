@@ -17,7 +17,7 @@ export function LoginCard(props: {
           <MacroMarkTile />
           <h1
             tabindex="-1"
-            class="mt-8 font-[Roboto_Slab_Variable] text-[30px] font-[315] leading-[1.2] tracking-[-.025em] outline-none [text-wrap:balance] sm:text-[36px]"
+            class="mt-8 font-sans text-[30px] font-semibold leading-[1.2] tracking-[-.025em] outline-none [text-wrap:balance] sm:text-[36px]"
           >
             {props.agentSignup ? 'Sign up as an agent' : 'Welcome to Quewd'}
           </h1>

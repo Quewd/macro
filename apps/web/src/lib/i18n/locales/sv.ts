@@ -420,7 +420,7 @@ export default {
     guideTag: 'Tagga arbete så att du kan ordna och filtrera det över projekt.',
     guideConversation: 'Starta en konversation med en befintlig agent.',
     guideWorkAgent:
-      'Skapa en assistent med instruktioner och åtkomst till din Macro-arbetsyta.',
+      'Skapa en assistent med instruktioner och åtkomst till din Quewd-arbetsyta.',
     guideCodingAgent: 'Skapa en agent som arbetar i en ansluten kodmiljö.',
     guideRoutine: 'Låt en agent köras enligt ett återkommande schema.',
     guideCompany:
@@ -930,7 +930,7 @@ export default {
     chooseMeeting: 'Välj ett möte',
     noEvents: 'Det finns inga bokningsbara händelser just nu.',
     minutes: { one: '{{count}} minut', other: '{{count}} minuter' },
-    macroCall: 'Macro-samtal',
+    macroCall: 'Quewd-samtal',
     videoMeeting: 'Videomöte',
     meeting: 'Möte',
     selectedTime: 'Din valda tid',
@@ -1550,7 +1550,7 @@ export default {
     composerTimeZone: 'Tidszon',
     composerUntitledTask: 'Namnlös uppgift',
     composerAvailability: 'Tillgänglighet',
-    macroCall: 'Macro-samtal',
+    macroCall: 'Quewd-samtal',
     enterStartDate: 'Ange ett startdatum.',
     enterEndDate: 'Ange ett slutdatum.',
     enterValidStartDate: 'Ange ett giltigt startdatum.',
@@ -1569,7 +1569,7 @@ export default {
       'Din kalender visar dig som frånvarande under den här tiden; krockande inbjudningar lämnas orörda.',
     guestEditsRestricted: 'Bara organisatören kan ändra den här händelsen.',
     macroCallNeedsDuration:
-      'Ge den här händelsen en varaktighet innan du lägger till ett Macro-samtal.',
+      'Ge den här händelsen en varaktighet innan du lägger till ett Quewd-samtal.',
     callDetailsNotUpdated:
       'Händelsen har sparats, men samtalsuppgifterna kunde inte uppdateras',
     callLinkNotAdded:
@@ -1752,7 +1752,7 @@ export default {
     detailsOutOfOffice: 'Frånvarande',
     detailsSnapshot:
       'Din kopia av en delad händelse. Den uppdateras inte när organisatören ändrar den.',
-    joinMacroCall: 'Anslut till Macro-samtal',
+    joinMacroCall: 'Anslut till Quewd-samtal',
     joinGoogleMeet: 'Anslut till Google Meet',
     joinMicrosoftTeams: 'Anslut till Microsoft Teams',
     joinMeeting: 'Anslut till möte',

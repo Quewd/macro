@@ -31,7 +31,7 @@ export function DesktopHandoff(props: {
       </div>
       <h1
         tabindex="-1"
-        class="mt-8 font-[Roboto_Slab_Variable] text-[clamp(26px,7.4vw,30px)] font-[315] leading-[1.2] tracking-[-.025em] outline-none [text-wrap:balance]"
+        class="mt-8 font-sans text-[clamp(26px,7.4vw,30px)] font-semibold leading-[1.2] tracking-[-.025em] outline-none [text-wrap:balance]"
       >
         Quewd is better on desktop.
       </h1>

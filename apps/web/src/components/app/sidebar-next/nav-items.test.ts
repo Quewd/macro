@@ -1,3 +1,4 @@
+import { exploreRoute } from '@app/routes/routes';
 import { describe, expect, it } from 'vitest';
 import {
   customizableNavItems,
@@ -204,7 +205,12 @@ it('lists For you only when suggestions are on', () => {
   const shown = visibleNavItems(defaultGates({ showForYou: true }));
 
   expect(hidden.some((item) => item.id === 'for-you')).toBe(false);
-  expect(shown.map((item) => item.id).slice(0, 2)).toEqual(['home', 'for-you']);
+  expect(shown.map((item) => item.id).slice(0, 4)).toEqual([
+    'home',
+    'tasks',
+    'explore',
+    'for-you',
+  ]);
 });
 
 describe('Passwords on the rail', () => {
@@ -299,7 +305,7 @@ describe('the default page', () => {
   it('is the top item shown on the rail', () => {
     expect(page({ order: ['mail', 'home'] })).toBe('mail');
     expect(page({ order: ['calls', 'mail', 'home'] })).toBe('mail');
-    expect(page({ hidden: new Set(['home']) })).toBe('notifications');
+    expect(page({ hidden: new Set(['home']) })).toBe('tasks');
   });
 
   it('skips an item the account does not have', () => {
@@ -311,5 +317,34 @@ describe('the default page', () => {
   it('is Home when every item is hidden', () => {
     const everything = new Set(SIDEBAR_NEXT_NAV_ITEMS.map((item) => item.id));
     expect(page({ hidden: everything, order: ['mail'] })).toBe('home');
+  });
+});
+
+describe('Quew and Explore on the rail', () => {
+  it('puts Quew directly below Home and Explore directly below Quew', () => {
+    const items = visibleNavItems(defaultGates());
+    expect(items.slice(0, 3).map((item) => item.id)).toEqual([
+      'home',
+      'tasks',
+      'explore',
+    ]);
+    expect(items.slice(0, 3).map((item) => item.label)).toEqual([
+      'Home',
+      'Quew',
+      'Explore',
+    ]);
+  });
+
+  it('opens a page for every rail item: unique ids, and Explore has its own route', () => {
+    const ids = SIDEBAR_NEXT_NAV_ITEMS.map((item) => item.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const explore = SIDEBAR_NEXT_NAV_ITEMS.find(
+      (item) => item.id === 'explore'
+    );
+    expect(explore?.href).toBe(`/${exploreRoute.path}`);
+    expect(exploreRoute.claim?.({} as never)).toEqual({
+      namespace: 'component',
+      id: 'explore',
+    });
   });
 });

@@ -93,7 +93,7 @@ describe('buildAgentRoster', () => {
       'coder',
     ]);
     expect(saved[0]?.runtime).toEqual({
-      label: 'Macro Agent',
+      label: 'Quewd Agent',
       connected: true,
     });
     expect(saved[0]?.unavailableReason).toBeUndefined();
@@ -110,7 +110,7 @@ describe('buildAgentRoster', () => {
     expect(saved[3]?.runtime.label).toBe('Disconnected machine');
   });
 
-  it("starts a Macro agent saved on a retired model on that model's replacement", () => {
+  it("starts a Quewd agent saved on a retired model on that model's replacement", () => {
     const roster = buildAgentRoster({
       ...EMPTY,
       agents: [
@@ -127,7 +127,7 @@ describe('buildAgentRoster', () => {
     ]);
   });
 
-  it('marks an agent on a turned-off Macro computer powered off, never reconnectable', () => {
+  it('marks an agent on a turned-off Quewd computer powered off, never reconnectable', () => {
     const roster = buildAgentRoster({
       ...EMPTY,
       runtimes: [
@@ -210,24 +210,24 @@ describe('rosterForAgentPicker and kindForBot', () => {
       persisted({ harness: 'future-runtime' }),
       persisted({
         harness: 'in-memory',
-        bot: { id: MACRO_AGENT_BOT_ID, name: 'Macro', handle: 'macro' },
+        bot: { id: MACRO_AGENT_BOT_ID, name: 'Quewd', handle: 'macro' },
       }),
       persisted({
         harness: 'in-memory',
         bot: {
           id: `bot|${MACRO_AGENT_BOT_ID}`,
-          name: 'Macro',
+          name: 'Quewd',
           handle: 'macro',
         },
       }),
       persisted({
         harness: 'in-memory',
-        bot: { id: 'saved-macro-name', name: 'Macro', handle: 'my-macro' },
+        bot: { id: 'saved-macro-name', name: 'Quewd', handle: 'my-macro' },
       }),
     ],
   });
 
-  it('includes every runtime and excludes only the built-in Macro identity', () => {
+  it('includes every runtime and excludes only the built-in Quewd identity', () => {
     expect(rosterForAgentPicker(roster).map((a) => a.id)).toEqual([
       CURSOR_BOT_ID,
       'bot-in-memory',
@@ -264,7 +264,7 @@ describe('rosterAgentForMention', () => {
     agents: [persisted({ harness: 'macrod' })],
   });
 
-  it('finds the agent a bot mention names, and Macro as the default persona', () => {
+  it('finds the agent a bot mention names, and Quewd as the default persona', () => {
     expect(rosterAgentForMention(roster, `bot|${CURSOR_BOT_ID}`)?.id).toBe(
       CURSOR_BOT_ID
     );

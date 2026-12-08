@@ -135,7 +135,7 @@ export default {
     agentHint: 'Aparte agentsessie',
     routineLabel: 'Routine',
     routineDescription:
-      'Een model of agent uitvoeren volgens schema of bij Macro-activiteit',
+      'Een model of agent uitvoeren volgens schema of bij Quewd-activiteit',
     routineHint: "Schema's en activiteitstriggers",
     databaseLabel: 'Database',
     databaseDescription: 'Database maken',
@@ -422,7 +422,7 @@ export default {
       'Tag werk zodat je het over projecten heen kunt ordenen en filteren.',
     guideConversation: 'Begin een conversatie met een bestaande agent.',
     guideWorkAgent:
-      'Maak een assistent met instructies en toegang tot je Macro-werkruimte.',
+      'Maak een assistent met instructies en toegang tot je Quewd-werkruimte.',
     guideCodingAgent:
       'Maak een agent die werkt in een gekoppelde codeeromgeving.',
     guideRoutine: 'Laat een agent volgens een terugkerend schema draaien.',
@@ -931,7 +931,7 @@ export default {
     chooseMeeting: 'Kies een afspraak',
     noEvents: 'Er zijn nu geen afspraken om te boeken.',
     minutes: { one: '{{count}} minuut', other: '{{count}} minuten' },
-    macroCall: 'Macro-gesprek',
+    macroCall: 'Quewd-gesprek',
     videoMeeting: 'Videogesprek',
     meeting: 'Afspraak',
     selectedTime: 'Gekozen tijd',
@@ -1550,7 +1550,7 @@ export default {
     composerTimeZone: 'Tijdzone',
     composerUntitledTask: 'Taak zonder titel',
     composerAvailability: 'Beschikbaarheid',
-    macroCall: 'Macro-gesprek',
+    macroCall: 'Quewd-gesprek',
     enterStartDate: 'Voer een begindatum in.',
     enterEndDate: 'Voer een einddatum in.',
     enterValidStartDate: 'Voer een geldige begindatum in.',
@@ -1569,7 +1569,7 @@ export default {
       'Je agenda toont je als afwezig voor deze tijd; overlappende uitnodigingen blijven ongewijzigd.',
     guestEditsRestricted: 'Alleen de organisator kan deze afspraak wijzigen.',
     macroCallNeedsDuration:
-      'Geef deze afspraak een duur voordat je een Macro-gesprek toevoegt.',
+      'Geef deze afspraak een duur voordat je een Quewd-gesprek toevoegt.',
     callDetailsNotUpdated:
       'Afspraak opgeslagen, maar de gespreksgegevens konden niet worden bijgewerkt',
     callLinkNotAdded:
@@ -1752,7 +1752,7 @@ export default {
     detailsOutOfOffice: 'Afwezig',
     detailsSnapshot:
       'Je kopie van een gedeelde afspraak. Deze wordt niet bijgewerkt als de organisator de afspraak wijzigt.',
-    joinMacroCall: 'Deelnemen aan Macro-gesprek',
+    joinMacroCall: 'Deelnemen aan Quewd-gesprek',
     joinGoogleMeet: 'Deelnemen met Google Meet',
     joinMicrosoftTeams: 'Deelnemen met Microsoft Teams',
     joinMeeting: 'Deelnemen aan vergadering',

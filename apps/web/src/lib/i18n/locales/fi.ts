@@ -134,7 +134,7 @@ export default {
     agentHint: 'Oma agenttiistunto',
     routineLabel: 'Rutiini',
     routineDescription:
-      'Suorita malli tai agentti aikataulun tai Macro-toiminnan mukaan',
+      'Suorita malli tai agentti aikataulun tai Quewd-toiminnan mukaan',
     routineHint: 'Aikataulut ja toimintokäynnistimet',
     databaseLabel: 'Tietokanta',
     databaseDescription: 'Luo tietokanta',
@@ -420,7 +420,7 @@ export default {
     guideTag:
       'Merkitse työtä tunnisteilla, jotta voit järjestää ja suodattaa sitä projektien välillä.',
     guideConversation: 'Aloita keskustelu olemassa olevan agentin kanssa.',
-    guideWorkAgent: 'Luo avustaja, jolla on ohjeet ja pääsy Macro-työtilaasi.',
+    guideWorkAgent: 'Luo avustaja, jolla on ohjeet ja pääsy Quewd-työtilaasi.',
     guideCodingAgent:
       'Luo agentti, joka toimii yhdistetyssä koodausympäristössä.',
     guideRoutine:
@@ -931,7 +931,7 @@ export default {
     chooseMeeting: 'Valitse kokous',
     noEvents: 'Varattavia tapahtumia ei ole juuri nyt.',
     minutes: { one: '{{count}} minuutti', other: '{{count}} minuuttia' },
-    macroCall: 'Macro-puhelu',
+    macroCall: 'Quewd-puhelu',
     videoMeeting: 'Videokokous',
     meeting: 'Kokous',
     selectedTime: 'Valitsemasi aika',
@@ -1553,7 +1553,7 @@ export default {
     composerTimeZone: 'Aikavyöhyke',
     composerUntitledTask: 'Nimetön tehtävä',
     composerAvailability: 'Saatavuus',
-    macroCall: 'Macro-puhelu',
+    macroCall: 'Quewd-puhelu',
     enterStartDate: 'Anna alkamispäivä.',
     enterEndDate: 'Anna päättymispäivä.',
     enterValidStartDate: 'Anna kelvollinen alkamispäivä.',
@@ -1572,7 +1572,7 @@ export default {
       'Kalenterisi näyttää sinut poissaolevana tänä aikana; päällekkäisiin kutsuihin ei kosketa.',
     guestEditsRestricted: 'Vain järjestäjä voi muuttaa tätä tapahtumaa.',
     macroCallNeedsDuration:
-      'Anna tapahtumalle kesto ennen kuin lisäät Macro-puhelun.',
+      'Anna tapahtumalle kesto ennen kuin lisäät Quewd-puhelun.',
     callDetailsNotUpdated:
       'Tapahtuma tallennettiin, mutta puhelun tietoja ei voitu päivittää',
     callLinkNotAdded:
@@ -1755,7 +1755,7 @@ export default {
     detailsOutOfOffice: 'Poissa toimistolta',
     detailsSnapshot:
       'Kopiosi jaetusta tapahtumasta. Se ei päivity, kun järjestäjä muuttaa tapahtumaa.',
-    joinMacroCall: 'Liity Macro-puheluun',
+    joinMacroCall: 'Liity Quewd-puheluun',
     joinGoogleMeet: 'Liity Google Meet -kokoukseen',
     joinMicrosoftTeams: 'Liity Microsoft Teams -kokoukseen',
     joinMeeting: 'Liity kokoukseen',

@@ -136,7 +136,7 @@ export default {
     agentHint: 'Eigene Agent-Sitzung',
     routineLabel: 'Routine',
     routineDescription:
-      'Modell oder Agent nach Zeitplan oder bei Macro-Aktivität ausführen',
+      'Modell oder Agent nach Zeitplan oder bei Quewd-Aktivität ausführen',
     routineHint: 'Zeitpläne und Aktivitätsauslöser',
     databaseLabel: 'Datenbank',
     databaseDescription: 'Datenbank erstellen',
@@ -425,7 +425,7 @@ export default {
     guideConversation:
       'Eine Unterhaltung mit einem vorhandenen Agenten beginnen.',
     guideWorkAgent:
-      'Einen Assistenten mit Anweisungen und Zugriff auf Ihren Macro-Workspace erstellen.',
+      'Einen Assistenten mit Anweisungen und Zugriff auf Ihren Quewd-Workspace erstellen.',
     guideCodingAgent:
       'Einen Agenten erstellen, der in einer verbundenen Coding-Umgebung arbeitet.',
     guideRoutine:
@@ -941,7 +941,7 @@ export default {
     chooseMeeting: 'Meeting auswählen',
     noEvents: 'Derzeit sind keine Termine buchbar.',
     minutes: { one: '{{count}} Minute', other: '{{count}} Minuten' },
-    macroCall: 'Macro-Anruf',
+    macroCall: 'Quewd-Anruf',
     videoMeeting: 'Videomeeting',
     meeting: 'Meeting',
     selectedTime: 'Ihr gewählter Termin',
@@ -1565,7 +1565,7 @@ export default {
     composerTimeZone: 'Zeitzone',
     composerUntitledTask: 'Aufgabe ohne Titel',
     composerAvailability: 'Verfügbarkeit',
-    macroCall: 'Macro-Anruf',
+    macroCall: 'Quewd-Anruf',
     enterStartDate: 'Geben Sie ein Startdatum ein.',
     enterEndDate: 'Geben Sie ein Enddatum ein.',
     enterValidStartDate: 'Geben Sie ein gültiges Startdatum ein.',
@@ -1584,7 +1584,7 @@ export default {
       'Ihr Kalender zeigt Sie in diesem Zeitraum als abwesend an; überschneidende Einladungen bleiben unverändert.',
     guestEditsRestricted: 'Nur der Organisator kann diesen Termin ändern.',
     macroCallNeedsDuration:
-      'Geben Sie diesem Termin eine Dauer, bevor Sie einen Macro-Anruf hinzufügen.',
+      'Geben Sie diesem Termin eine Dauer, bevor Sie einen Quewd-Anruf hinzufügen.',
     callDetailsNotUpdated:
       'Termin gespeichert, aber die Anrufdetails konnten nicht aktualisiert werden',
     callLinkNotAdded:
@@ -1766,7 +1766,7 @@ export default {
     detailsOutOfOffice: 'Abwesend',
     detailsSnapshot:
       'Ihre Kopie eines geteilten Termins. Sie wird nicht aktualisiert, wenn der Organisator den Termin ändert.',
-    joinMacroCall: 'Macro-Anruf beitreten',
+    joinMacroCall: 'Quewd-Anruf beitreten',
     joinGoogleMeet: 'Google Meet beitreten',
     joinMicrosoftTeams: 'Microsoft Teams beitreten',
     joinMeeting: 'Meeting beitreten',

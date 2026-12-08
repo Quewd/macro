@@ -422,7 +422,7 @@ export default {
       'Mærk arbejde med tags, så du kan organisere og filtrere det på tværs af projekter.',
     guideConversation: 'Start en samtale med en eksisterende agent.',
     guideWorkAgent:
-      'Opret en assistent med instruktioner og adgang til dit Macro-arbejdsområde.',
+      'Opret en assistent med instruktioner og adgang til dit Quewd-arbejdsområde.',
     guideCodingAgent: 'Opret en agent, der arbejder i et tilknyttet kodemiljø.',
     guideRoutine: 'Lad en agent køre efter en tilbagevendende tidsplan.',
     guideCompany:
@@ -930,7 +930,7 @@ export default {
     chooseMeeting: 'Vælg et møde',
     noEvents: 'Der er ingen begivenheder, der kan bookes lige nu.',
     minutes: { one: '{{count}} minut', other: '{{count}} minutter' },
-    macroCall: 'Macro-opkald',
+    macroCall: 'Quewd-opkald',
     videoMeeting: 'Videomøde',
     meeting: 'Møde',
     selectedTime: 'Dit valgte tidspunkt',
@@ -1549,7 +1549,7 @@ export default {
     composerTimeZone: 'Tidszone',
     composerUntitledTask: 'Opgave uden titel',
     composerAvailability: 'Tilgængelighed',
-    macroCall: 'Macro-opkald',
+    macroCall: 'Quewd-opkald',
     enterStartDate: 'Angiv en startdato.',
     enterEndDate: 'Angiv en slutdato.',
     enterValidStartDate: 'Angiv en gyldig startdato.',
@@ -1568,7 +1568,7 @@ export default {
       'Din kalender viser dig som fraværende i dette tidsrum; overlappende invitationer forbliver uændrede.',
     guestEditsRestricted: 'Kun arrangøren kan ændre denne begivenhed.',
     macroCallNeedsDuration:
-      'Giv denne begivenhed en varighed, før du tilføjer et Macro-opkald.',
+      'Giv denne begivenhed en varighed, før du tilføjer et Quewd-opkald.',
     callDetailsNotUpdated:
       'Begivenheden er gemt, men opkaldsoplysningerne kunne ikke opdateres',
     callLinkNotAdded:
@@ -1751,7 +1751,7 @@ export default {
     detailsOutOfOffice: 'Ikke på kontoret',
     detailsSnapshot:
       'Din kopi af en delt begivenhed. Den opdateres ikke, når arrangøren ændrer den.',
-    joinMacroCall: 'Deltag i Macro-opkald',
+    joinMacroCall: 'Deltag i Quewd-opkald',
     joinGoogleMeet: 'Deltag i Google Meet',
     joinMicrosoftTeams: 'Deltag i Microsoft Teams',
     joinMeeting: 'Deltag i møde',
