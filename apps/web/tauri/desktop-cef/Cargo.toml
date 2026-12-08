@@ -39,3 +39,8 @@ dpi = { git = "https://github.com/tauri-apps/winit-gtk4", rev = "3d7c7cd19d3c752
 [profile.dev.package.turso_core]
 opt-level = 3
 debug-assertions = false
+
+# Unoptimized, the SQL parser's recursion overflows a worker thread's stack on the cache's larger queries (crash: SIGBUS in turso_parser).
+[profile.dev.package.turso_parser]
+opt-level = 3
+debug-assertions = false

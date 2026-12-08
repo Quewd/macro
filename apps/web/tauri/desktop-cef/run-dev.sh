@@ -8,6 +8,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 WEB="$HERE/../.."
 PORT="${PORT:-3009}"                       # must be 3000-3009 (ALLOWED_DOMAINS in ../src-tauri/src/lib.rs)
 export RUSTUP_TOOLCHAIN=1.95.0
+# Dev builds use far more stack per call; give worker threads 64 MB so deep SQL parsing cannot overflow.
+export RUST_MIN_STACK="${RUST_MIN_STACK:-67108864}"
 export CEF_PATH="${CEF_PATH:-$HOME/.cache/macro-cef}"
 export PATH="/opt/homebrew/bin:$HOME/.cargo/bin:$HOME/.bun/bin:$PATH"
 CLI_SRC="$(ls -d "$HOME"/.cargo/git/checkouts/tauri-*/9284281 2>/dev/null | head -1 || true)"
