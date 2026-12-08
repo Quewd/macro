@@ -25,11 +25,18 @@ export function mcpServerUrl(): string {
 export type McpSetup = {
   url: string;
   config: string;
-  cliCommands: { key: string; label: string; command: string }[];
+  cliCommands: { key: string; label: string; command: string; note?: string }[];
 };
 
+/**
+ * A local stack's HTTPS certificate comes from its own authority
+ * (`infra/local/certs/ca.pem`), which Claude Code only accepts when told to.
+ */
+export const LOCAL_STACK_CLAUDE_NOTE =
+  'Local stack: start Claude Code with NODE_EXTRA_CA_CERTS=<this repo>/infra/local/certs/ca.pem so it trusts the local certificate.';
+
 /** Everything the setup cards show for one server URL. */
-export function mcpSetup(url: string): McpSetup {
+export function mcpSetup(url: string, localStack = false): McpSetup {
   return {
     url,
     config: JSON.stringify(
@@ -42,6 +49,7 @@ export function mcpSetup(url: string): McpSetup {
         key: 'claude-cli',
         label: 'Claude Code',
         command: `claude mcp add --transport http ${MCP_SERVER_NAME} ${url}`,
+        ...(localStack ? { note: LOCAL_STACK_CLAUDE_NOTE } : {}),
       },
       {
         key: 'codex-cli',
@@ -84,7 +92,7 @@ export function createMcpSetup(): Accessor<McpSetup> {
       'mcp-setup-url'
     );
   }
-  return createMemo(() => mcpSetup(url()));
+  return createMemo(() => mcpSetup(url(), usesLocalStackProxy()));
 }
 
 export const WEB_CLIENTS = [

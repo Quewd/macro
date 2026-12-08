@@ -16,6 +16,20 @@ describe('MCP server setup', () => {
     expect(JSON.stringify(setup)).not.toMatch(/\bmacro\b/i);
   });
 
+  it('tells a local stack user how Claude Code trusts the local certificate', () => {
+    const [claude, codex] = mcpSetup(
+      'https://localhost:8090/mcp/mcp',
+      true
+    ).cliCommands;
+    expect(claude.note).toContain(
+      'NODE_EXTRA_CA_CERTS=<this repo>/infra/local/certs/ca.pem'
+    );
+    expect(codex.note).toBeUndefined();
+    expect(
+      mcpSetup('https://example.test/mcp/mcp').cliCommands[0].note
+    ).toBeUndefined();
+  });
+
   it("points a local stack at its own backend's MCP endpoint", () => {
     expect(localStackMcpUrl('http://localhost:3009/agent-harness')).toBe(
       'http://localhost:3009/mcp/mcp'

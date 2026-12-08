@@ -9,6 +9,8 @@ import { useClipboardCopy } from './useClipboardCopy';
 function CollapsibleCard(props: {
   label: string;
   hint?: string;
+  /** Shown under the command. */
+  note?: string;
   copyKey: string;
   copyValue: string;
   copiedKey: () => string | null;
@@ -64,6 +66,11 @@ function CollapsibleCard(props: {
               )}
             </Button>
           </div>
+          <Show when={props.note}>
+            <div class="px-4 pb-3 text-xs text-ink-extra-muted select-text cursor-text break-all">
+              {props.note}
+            </div>
+          </Show>
         </div>
       </Show>
     </div>
@@ -80,6 +87,7 @@ export function McpSetupCards(props: { class?: string }) {
         {(item) => (
           <CollapsibleCard
             label={item.label}
+            note={item.note}
             copyKey={item.key}
             copyValue={item.command}
             copiedKey={copiedKey}
