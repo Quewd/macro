@@ -2,7 +2,7 @@ import { globalSplitManager } from '@app/signal/splitLayout';
 import { toast } from '@core/component/Toast/Toast';
 import { holdAutomaticReload } from '@core/util/reloadForNewerBuild';
 import { uploadFile } from '@core/util/upload';
-import { createEffect, createRoot, createSignal, onCleanup } from 'solid-js';
+import { createEffect, createRoot, onCleanup } from 'solid-js';
 import {
   RecordingUnsupportedError,
   startScreenRecording,
@@ -46,20 +46,6 @@ function describeStartError(error: unknown): string {
     return 'Quewd was not allowed to record. Check Screen Recording, microphone and camera access in System Settings.';
   }
   return 'The recording could not start.';
-}
-
-const [qaptureOpen, setQaptureOpen] = createSignal(false);
-
-/** Whether Qapture's options are showing, and how the rail closes them. */
-export { qaptureOpen, setQaptureOpen };
-
-/**
- * Shows Qapture's options from anywhere in the app (the rail, the create
- * menu). Does nothing while a recording is running or being saved.
- */
-export function openQapture() {
-  if (screenRecorder().state().phase !== 'idle') return;
-  setQaptureOpen(true);
 }
 
 let recorder: ScreenRecorder | undefined;

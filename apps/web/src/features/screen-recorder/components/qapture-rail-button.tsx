@@ -2,13 +2,9 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import RecordIcon from '@icon/system/regular/record.svg';
 import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dialog, Surface, ToggleSwitch } from '@ui';
-import { createSignal, Show } from 'solid-js';
-import {
-  openQapture,
-  qaptureOpen,
-  screenRecorder,
-  setQaptureOpen,
-} from '../screen-recorder';
+import { createEffect, createSignal, Show } from 'solid-js';
+import { openQapture, qaptureOpen, setQaptureOpen } from '../qapture-open';
+import { screenRecorder } from '../screen-recorder';
 import { mountRecordingBar } from './recording-bar';
 
 /**
@@ -23,6 +19,10 @@ export function QaptureRailButton() {
   const [microphone, setMicrophone] = createSignal(true);
   const [camera, setCamera] = createSignal(false);
   const busy = () => recorder.state().phase !== 'idle';
+  // One recording at a time: a request made while one is running is dropped.
+  createEffect(() => {
+    if (busy() && qaptureOpen()) setQaptureOpen(false);
+  });
 
   function start() {
     setQaptureOpen(false);
