@@ -84,6 +84,33 @@ fn generates_a_route_for_every_prefixed_service() {
     }
 }
 
+/// A standard MCP client finds the sign-in details at the origin root; a local
+/// stack must hand those lookups to the MCP service, not to the frontend.
+#[test]
+fn mcp_sign_in_lookups_reach_the_mcp_service() {
+    let caddy = caddyfile(&test_instance(), Mode::Local, false);
+    for (asked, served) in [
+        (
+            "/.well-known/oauth-authorization-server/mcp",
+            "/mcp/.well-known/oauth-authorization-server",
+        ),
+        (
+            "/.well-known/oauth-protected-resource/mcp/mcp",
+            "/mcp/.well-known/oauth-protected-resource",
+        ),
+    ] {
+        assert!(caddy.contains(&format!("path {asked}\n")), "no route for {asked}");
+        assert!(
+            caddy.contains(&format!(
+                "rewrite * {served}\n        reverse_proxy agent_harness_service:8080"
+            )),
+            "{asked} is not sent to {served}"
+        );
+    }
+    let dev = caddyfile(&test_instance(), Mode::Dev, false);
+    assert!(!dev.contains("/.well-known/oauth-authorization-server/mcp"));
+}
+
 /// Dev keeps a single origin: services that run in Dev hit local containers;
 /// Local-only prefixed services fan out to the shared-dev gateway (no strip).
 #[test]

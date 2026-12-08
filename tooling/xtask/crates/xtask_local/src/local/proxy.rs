@@ -274,8 +274,26 @@ fn service_routes(mode: Mode) -> String {
             out.push_str(&dev_gateway_route_block(prefix, false));
         }
     }
+    if mode == Mode::Local {
+        out.push_str(MCP_DISCOVERY_ROUTES);
+    }
     out
 }
+
+/// An MCP client looks up sign-in details at the origin's root, with the
+/// server's path appended (RFC 8414, RFC 9728). The MCP service answers them
+/// under `/mcp`, so without these routes the lookup lands on the frontend.
+const MCP_DISCOVERY_ROUTES: &str = "    @mcp_auth_discovery path /.well-known/oauth-authorization-server/mcp
+    handle @mcp_auth_discovery {
+        rewrite * /mcp/.well-known/oauth-authorization-server
+        reverse_proxy agent_harness_service:8080
+    }
+    @mcp_resource_discovery path /.well-known/oauth-protected-resource/mcp/mcp
+    handle @mcp_resource_discovery {
+        rewrite * /mcp/.well-known/oauth-protected-resource
+        reverse_proxy agent_harness_service:8080
+    }
+";
 
 /// One Caddy route to a local service container (always on `:8080`). HTTP uses
 /// `handle_path` (which strips the prefix); WebSocket needs the bare-prefix
