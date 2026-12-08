@@ -1,8 +1,3 @@
-import { useRegisterPriorityCollapseItem } from '@app/components/priority-collapse/createPriorityCollapser';
-import {
-  createPriorityCollapseController,
-  PriorityCollapseOverflowSensor,
-} from '@app/components/priority-collapse/PriorityCollapseOverflowSensor';
 import { TaskTimerCount } from '@app/features/time-tracking/task-timer-count';
 import {
   Entity,
@@ -22,9 +17,15 @@ import {
 } from '@entity/extractors-property';
 import { EntityReferenceProperties } from '@entity/extractors-property/entity-reference-properties';
 import { TaskPropertyControl } from '@entity/extractors-property/task-property-control';
-import { getTaskDueDate, isTaskClosed } from '@entity/utils/task-properties';
+import {
+  getTaskDueDate,
+  getTaskStartDate,
+  getTaskStatusOptionId,
+  isTaskClosed,
+} from '@entity/utils/task-properties';
 import { ListPropertyValue } from '@property/component/ListPropertyValue';
 import { Modals } from '@property/component/modal';
+import { PROPERTY_OPTION_IDS } from '@property/constants';
 import {
   PropertiesProvider,
   type PropertySaveHandler,
@@ -43,24 +44,45 @@ import { cn } from '@ui/utils/classname';
 import {
   type Accessor,
   createMemo,
-  For,
   Match,
   Show,
   Suspense,
   Switch,
 } from 'solid-js';
 import {
+  type QuewCardStatusKind,
+  quewCardDeadline,
+  quewCardProgress,
+  quewCardStatus,
+} from '../../core/quew-card';
+import {
   type DateBucketBoundaries,
   taskDueDateUrgency,
 } from '../../core/task-due-date';
 import {
+  createMinuteClock,
+  QuewCardCountdown,
+  QuewTimeBar,
+} from './QuewCardParts';
+import {
   TASK_DUE_DATE_COLUMN,
   TASK_GRID_COLUMNS,
-  TASK_LIST_COLUMNS,
   TASK_PROJECT_COLUMN,
   type TaskGridColumn,
-  taskGridTemplate,
 } from './task-grid-template';
+import './quew-card.css';
+
+const STATUS_KINDS: Record<string, QuewCardStatusKind> = {
+  [PROPERTY_OPTION_IDS.STATUS.NOT_STARTED]: 'not_started',
+  [PROPERTY_OPTION_IDS.STATUS.IN_PROGRESS]: 'in_progress',
+  [PROPERTY_OPTION_IDS.STATUS.IN_REVIEW]: 'in_review',
+  [PROPERTY_OPTION_IDS.STATUS.COMPLETED]: 'completed',
+  [PROPERTY_OPTION_IDS.STATUS.CANCELED]: 'canceled',
+};
+
+const TASK_ASSIGNEES_COLUMN = TASK_GRID_COLUMNS.find(
+  (column) => column.id === 'assignees'
+) as Extract<TaskGridColumn, { id: 'assignees' }>;
 
 const EPOCH = new Date(0).toISOString();
 
@@ -114,20 +136,36 @@ export function TaskGridLayout(props: TaskGridLayoutProps) {
   });
 
   const properties = createMemo(() => Array.from(propertyMap().values()));
-  const collapseController = createPriorityCollapseController();
-  const columns = () =>
-    TASK_LIST_COLUMNS.filter(
-      (column) =>
-        (column !== 'indicator' || !props.hideCheckbox) &&
-        (column !== 'initiative' || props.showProject === true) &&
-        (column !== 'assignees' || props.showAssignees !== false)
-    );
-  const propertyColumns = () =>
-    columns().flatMap((id) =>
-      [TASK_PROJECT_COLUMN, ...TASK_GRID_COLUMNS].filter(
-        (column) => column.id === id
-      )
-    );
+
+  // The card's status line, countdown and time bar: display only, worked out
+  // from the status, dates and created time the row already holds.
+  const now = createMinuteClock();
+  const statusKind = (): QuewCardStatusKind | undefined => {
+    if (props.entity.subType?.is_completed === true) return 'completed';
+    const optionId = getTaskStatusOptionId(props.entity);
+    return optionId === undefined ? undefined : STATUS_KINDS[optionId];
+  };
+  const closed = () => isTaskClosed(props.entity);
+  const dueHasTime = () => {
+    const due = propertyMap().get(TASK_DUE_DATE_COLUMN.defId);
+    return due !== undefined && isDateProperty(due) && due.hasTime === true;
+  };
+  const deadline = () =>
+    quewCardDeadline(getTaskDueDate(props.entity), dueHasTime());
+  const status = () =>
+    quewCardStatus({
+      status: statusKind(),
+      due: deadline(),
+      now: now(),
+      wholeDay: !dueHasTime(),
+    });
+  const progress = () =>
+    quewCardProgress({
+      status: statusKind(),
+      start: getTaskStartDate(props.entity) ?? props.entity.createdAt,
+      due: deadline(),
+      now: now(),
+    });
 
   const saveMutation = useBulkSaveEntityPropertiesMutation();
 
@@ -219,19 +257,16 @@ export function TaskGridLayout(props: TaskGridLayoutProps) {
           </NarrowLayout>
         </Match>
         <Match when={true}>
+          {/* The Quewd task card: who, where it stands, the countdown and the
+              time bar. Every control the row had is still here. */}
           <Entity.Layout
-            class={cn(
-              'task-grid-row task-grid-icon-creator w-full min-h-[inherit] items-center text-sm px-2',
-              startDateEnabled() && 'task-grid-dates',
-              'gap-2 grid grid-rows-[1fr]'
-            )}
-            style={taskGridTemplate(columns())}
+            class="quew-card"
+            data-tone={progress().tone}
+            data-closed={closed() ? 'true' : undefined}
+            data-canceled={statusKind() === 'canceled' ? 'true' : undefined}
           >
             <Show when={!props.hideCheckbox}>
-              <Entity.Slot
-                placement="indicator"
-                class="relative size-full group"
-              >
+              <Entity.Slot class="quew-card-indicator group">
                 <div class="absolute inset-0 grid place-items-center group-hover:opacity-0">
                   <UnreadIndicator active={props.unread} />
                 </div>
@@ -252,125 +287,128 @@ export function TaskGridLayout(props: TaskGridLayoutProps) {
             </Show>
 
             <Entity.Slot
-              placement="content"
-              ref={collapseController.setRow}
-              class={cn(
-                'ph-no-capture min-w-0 font-medium',
-                !props.hideCheckbox && 'ms-2'
-              )}
+              placement="person"
+              class="quew-card-person ph-no-capture"
             >
-              <PriorityCollapseOverflowSensor
-                controller={collapseController}
-                truncateAsLastResort
-                class="w-full min-w-0 overflow-hidden"
-                contentClass="flex min-w-full items-center gap-2"
+              <Show
+                when={props.showAssignees !== false}
+                fallback={
+                  <OwnerLabel ownerId={props.entity.ownerId} viewerLabel="Me" />
+                }
               >
-                <TaskPropertyControl
-                  entity={props.entity}
-                  property="priority"
+                <ListPropertyValue
+                  entityId={props.entity.id}
+                  property={
+                    propertyMap().get(TASK_ASSIGNEES_COLUMN.defId) ??
+                    buildStubProperty(TASK_ASSIGNEES_COLUMN)
+                  }
+                  onFilterByUser={props.onFilterByAssignee}
                 />
-                <div class="-mr-1 flex shrink-0 items-center touch:-mr-2">
+              </Show>
+              <EntityRowTags
+                entityId={props.entity.id}
+                entityType={EntityType.TASK}
+                properties={entity().properties}
+                onFilterByTag={props.onFilterByTag}
+              />
+            </Entity.Slot>
+
+            <Entity.Slot placement="due" class="quew-card-due ph-no-capture">
+              <ListPropertyValue
+                entityId={props.entity.id}
+                class={dueDateClass()}
+                valueText={dueDatesText()}
+                editor={dueDatesEditor}
+                property={
+                  propertyMap().get(TASK_DUE_DATE_COLUMN.defId) ??
+                  buildStubProperty(TASK_DUE_DATE_COLUMN)
+                }
+              />
+            </Entity.Slot>
+
+            <Entity.Slot placement="stat" class="quew-card-stat ph-no-capture">
+              <strong class="quew-card-status">{status()}</strong>
+              <span class="quew-card-subline">
+                <TaskPropertyControl entity={props.entity} property="status" />
+                <span class="quew-card-title">
+                  <Entity.Title entity={props.entity} />
+                </span>
+                <TaskTimerCount taskId={props.entity.id} />
+                <Show when={props.isShared}>
+                  <span class="task-shared-badge hidden shrink-0">
+                    <SharedBadgeSmall ownerId={props.entity.ownerId} />
+                  </span>
+                </Show>
+                <span class="quew-card-subline-muted" aria-hidden="true">
+                  {'•'}
+                </span>
+                <span class="quew-card-subline-rest">
                   <TaskPropertyControl
                     entity={props.entity}
-                    property="status"
+                    property="priority"
                   />
-                </div>
-                <span class="flex min-w-0 flex-1 items-center gap-1">
-                  <span class="min-w-0 truncate">
-                    <Entity.Title entity={props.entity} />
-                  </span>
-                  <TaskTimerCount taskId={props.entity.id} />
-                  <Show when={props.isShared}>
-                    <span class="task-shared-badge hidden shrink-0">
-                      <SharedBadgeSmall ownerId={props.entity.ownerId} />
-                    </span>
+                  <Show when={props.showProject === true}>
+                    <ListPropertyValue
+                      entityId={props.entity.id}
+                      property={
+                        propertyMap().get(TASK_PROJECT_COLUMN.defId) ??
+                        buildStubProperty(TASK_PROJECT_COLUMN)
+                      }
+                    />
                   </Show>
-                </span>
-                <Show
-                  when={isProjectContainedEntity(props.entity) && props.entity}
-                >
-                  {(entity) => {
-                    const collapsed = useRegisterPriorityCollapseItem(
-                      collapseController.collapser,
-                      { id: 'folder', priority: Number.MIN_SAFE_INTEGER }
-                    );
-                    return (
+                  <Show
+                    when={
+                      isProjectContainedEntity(props.entity) && props.entity
+                    }
+                  >
+                    {(entity) => (
                       <span class="ph-no-capture text-ink text-xs shrink-0">
                         <ProjectBreadCrumb
                           entity={entity()}
                           onClick={props.onProjectClick}
-                          collapsed={collapsed()}
+                          collapsed={false}
                         />
                       </span>
-                    );
-                  }}
-                </Show>
-
-                <Show when={props.referencePropertyIds}>
-                  {(ids) => (
-                    <EntityReferenceProperties
-                      entity={props.entity}
-                      propertyIds={ids()}
-                      compact={false}
+                    )}
+                  </Show>
+                  <Show when={props.referencePropertyIds}>
+                    {(ids) => (
+                      <EntityReferenceProperties
+                        entity={props.entity}
+                        propertyIds={ids()}
+                        compact={false}
+                      />
+                    )}
+                  </Show>
+                  <Show when={!props.hasNotifications}>
+                    <span class="task-updated-cell whitespace-nowrap">
+                      <Entity.Timestamp entity={props.entity} />
+                    </span>
+                  </Show>
+                  <span class="task-creator-cell flex items-center">
+                    <OwnerLabel
+                      ownerId={props.entity.ownerId}
+                      viewerLabel="Me"
+                      iconOnly
                     />
-                  )}
-                </Show>
-                <EntityRowTags
-                  entityId={props.entity.id}
-                  entityType={EntityType.TASK}
-                  properties={entity().properties}
-                  collapse={collapseController.collapser}
-                  onFilterByTag={props.onFilterByTag}
-                  class="ml-auto"
+                  </span>
+                </span>
+              </span>
+            </Entity.Slot>
+
+            <Entity.Slot placement="timer" class="quew-card-timer">
+              <div class="quew-card-clock">
+                <QuewCardCountdown
+                  due={deadline()}
+                  now={now()}
+                  closed={closed()}
+                  closedLabel={status()}
                 />
-              </PriorityCollapseOverflowSensor>
+              </div>
             </Entity.Slot>
 
-            <For each={propertyColumns()}>
-              {(col) => (
-                <Entity.Slot
-                  placement={col.id}
-                  class="ms-2 flex items-center min-w-0 text-xs ph-no-capture @container/slot @max-[840px]/u-list:justify-center"
-                >
-                  <ListPropertyValue
-                    entityId={props.entity.id}
-                    class={col.id === 'dueDate' ? dueDateClass() : undefined}
-                    valueText={
-                      col.id === 'dueDate' ? dueDatesText() : undefined
-                    }
-                    editor={col.id === 'dueDate' ? dueDatesEditor : undefined}
-                    property={
-                      propertyMap().get(col.defId) ?? buildStubProperty(col)
-                    }
-                    onFilterByUser={
-                      col.id === 'assignees'
-                        ? props.onFilterByAssignee
-                        : undefined
-                    }
-                  />
-                </Entity.Slot>
-              )}
-            </For>
-
-            <Entity.Slot
-              placement="timestamp"
-              class="task-updated-cell ms-2 whitespace-nowrap text-xs text-right text-ink-extra-muted font-light"
-            >
-              <Show when={!props.hasNotifications}>
-                <Entity.Timestamp entity={props.entity} />
-              </Show>
-            </Entity.Slot>
-
-            <Entity.Slot
-              placement="createdBy"
-              class="task-creator-cell ms-2 flex items-center justify-end min-w-0 text-xs text-ink-muted ph-no-capture"
-            >
-              <OwnerLabel
-                ownerId={props.entity.ownerId}
-                viewerLabel="Me"
-                iconOnly
-                iconClass="@max-[840px]/u-list:size-5"
-              />
+            <Entity.Slot placement="bar" class="quew-card-bar">
+              <QuewTimeBar progress={progress()} />
             </Entity.Slot>
           </Entity.Layout>
         </Match>

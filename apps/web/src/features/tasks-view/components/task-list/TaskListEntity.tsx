@@ -158,17 +158,33 @@ export function TaskListEntity(props: TaskListEntityProps) {
       }}
       ref={mergeRefs(props.ref, draggable)}
       data-press-surface
+      // Desktop rows are Quewd task cards: the card (quew-card.css) carries
+      // the selected and focused looks, so the row itself paints nothing.
+      data-quew-checked={props.checked ? 'true' : undefined}
+      data-quew-highlighted={
+        props.highlighted && !isTouchDevice() ? 'true' : undefined
+      }
       class={cn(
-        'soup-list-entity @container/entity w-[calc(100%-0.5rem)] mr-1 relative group/narrow flex flex-col py-0.5 mobile:py-0 rounded-xl',
+        'soup-list-entity @container/entity w-[calc(100%-0.5rem)] mr-1 relative group/narrow flex flex-col mobile:py-0 rounded-xl',
         {
-          'min-h-10 mx-1': !isMobile(),
-          'bg-list-selected': props.checked,
+          'quew-card-row mx-1': !isMobile(),
+          'py-0.5': isMobile(),
+          'bg-list-selected': isMobile() && props.checked,
           'bg-list-selected-highlighted':
-            props.checked && props.highlighted && !isTouchDevice(),
+            isMobile() &&
+            props.checked &&
+            props.highlighted &&
+            !isTouchDevice(),
           'bg-list-highlighted':
-            props.highlighted && !props.checked && !isTouchDevice(),
+            isMobile() &&
+            props.highlighted &&
+            !props.checked &&
+            !isTouchDevice(),
           'hover:bg-list-hover':
-            !props.highlighted && !props.checked && !isTouchDevice(),
+            isMobile() &&
+            !props.highlighted &&
+            !props.checked &&
+            !isTouchDevice(),
         }
       )}
       onMouseMove={props.onMouseMove}

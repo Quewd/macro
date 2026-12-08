@@ -1,0 +1,183 @@
+/**
+ * What a Quew task card shows, worked out from values the row already has.
+ * Display only: nothing here reads or writes task data. The wording and the
+ * maths follow the Quewd task card (status line, countdown, time bar).
+ */
+
+export type QuewCardStatusKind =
+  | 'not_started'
+  | 'in_progress'
+  | 'in_review'
+  | 'completed'
+  | 'canceled';
+
+type DateInput = Date | string | number | null | undefined;
+
+const HOUR_MS = 3_600_000;
+const DAY_MS = 24 * HOUR_MS;
+
+/** Milliseconds for a stored date; numbers below 1e12 are read as seconds. */
+export function quewCardTimestamp(value: DateInput): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const time =
+    value instanceof Date
+      ? value.getTime()
+      : typeof value === 'number'
+        ? value < 1e12
+          ? value * 1000
+          : value
+        : new Date(value).getTime();
+  return Number.isFinite(time) ? time : null;
+}
+
+function dayNumber(date: Date, timeZone?: string) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+  }).formatToParts(date);
+  const part = (type: string) =>
+    Number(parts.find((row) => row.type === type)?.value);
+  return Date.UTC(part('year'), part('month') - 1, part('day')) / DAY_MS;
+}
+
+function cardTime(date: Date, timeZone?: string) {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    hour: 'numeric',
+    minute: '2-digit',
+  }).format(date);
+}
+
+/** "today, 9:00 PM" / "tomorrow, 9:00 AM" / "Monday, 11:00 AM" / "Oct 30, 2:53 PM". */
+export function quewCardRelativeDate(
+  due: Date,
+  now: number,
+  timeZone?: string,
+  wholeDay = false
+) {
+  const days = dayNumber(due, timeZone) - dayNumber(new Date(now), timeZone);
+  // A date with no time of day reads as the day alone: "today", "Thursday".
+  const time = wholeDay ? '' : `, ${cardTime(due, timeZone)}`;
+  if (days === 0) return `today${time}`;
+  if (days === 1) return `tomorrow${time}`;
+  if (days >= 2 && days <= 6) {
+    const weekday = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      weekday: 'long',
+    }).format(due);
+    return `${weekday}${time}`;
+  }
+  const day = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    month: 'short',
+    day: 'numeric',
+  }).format(due);
+  return `${day}${time}`;
+}
+
+/** The big line of the card: where the task stands. */
+export function quewCardStatus(input: {
+  status: QuewCardStatusKind | undefined;
+  due?: DateInput;
+  now: number;
+  timeZone?: string;
+  /** The due date has no time of day. */
+  wholeDay?: boolean;
+}): string {
+  if (input.status === 'canceled') return 'Cancelled';
+  if (input.status === 'completed') return 'Completed';
+  if (input.status === 'in_review') return 'In review';
+  const due = quewCardTimestamp(input.due);
+  if (due !== null && due <= input.now) return 'Late';
+  if (input.status !== 'in_progress') return 'Not started';
+  if (due === null) return 'In progress';
+  return `Due ${quewCardRelativeDate(
+    new Date(due),
+    input.now,
+    input.timeZone,
+    input.wholeDay
+  )}`;
+}
+
+/**
+ * The instant a card counts down to. A due date with no time of day runs to
+ * the end of that day, so a task due today is not late all day.
+ */
+export function quewCardDeadline(
+  due: DateInput,
+  hasTime: boolean
+): number | null {
+  const instant = quewCardTimestamp(due);
+  if (instant === null || hasTime) return instant;
+  return instant + DAY_MS - 60_000;
+}
+
+export interface QuewCountdown {
+  overdue: boolean;
+  /** Inside the last 12 hours, or past the deadline: shown in red. */
+  urgent: boolean;
+  days: number;
+  hours: number;
+  minutes: number;
+}
+
+/** Time left to (or since) the deadline, in the card's "0d | 4h | 12m" units. */
+export function quewCountdown(
+  due: DateInput,
+  now: number
+): QuewCountdown | null {
+  const target = quewCardTimestamp(due);
+  if (target === null || !Number.isFinite(now)) return null;
+  const signed = target - now;
+  const value = Math.abs(signed);
+  return {
+    overdue: signed <= 0,
+    urgent: signed <= 12 * HOUR_MS,
+    days: Math.floor(value / DAY_MS),
+    hours: Math.floor((value % DAY_MS) / HOUR_MS),
+    minutes: Math.floor((value % HOUR_MS) / 60_000),
+  };
+}
+
+export interface QuewCardProgress {
+  /** 0 to 100, how much of the bar is filled. */
+  percent: number;
+  tone: 'neutral' | 'active' | 'success' | 'destructive';
+  /** False draws the empty track only. */
+  hasFill: boolean;
+}
+
+/**
+ * The time bar: the share of the window from the start to the deadline that
+ * has passed. Closed tasks are full and green, late ones full and red, and a
+ * task with no deadline shows the empty track.
+ */
+export function quewCardProgress(input: {
+  status: QuewCardStatusKind | undefined;
+  start?: DateInput;
+  due?: DateInput;
+  now: number;
+}): QuewCardProgress {
+  if (input.status === 'canceled')
+    return { percent: 0, tone: 'neutral', hasFill: false };
+  if (input.status === 'completed' || input.status === 'in_review')
+    return { percent: 100, tone: 'success', hasFill: true };
+  const start = quewCardTimestamp(input.start);
+  const due = quewCardTimestamp(input.due);
+  if (due !== null && input.now >= due)
+    return { percent: 100, tone: 'destructive', hasFill: true };
+  if (start === null || due === null || due <= start)
+    return { percent: 0, tone: 'neutral', hasFill: false };
+  if (input.now < start) return { percent: 0, tone: 'neutral', hasFill: true };
+  const percent = Math.min(
+    99,
+    Math.max(0, ((input.now - start) / (due - start)) * 100)
+  );
+  return {
+    percent: Math.round(percent * 10) / 10,
+    tone: 'active',
+    hasFill: true,
+  };
+}

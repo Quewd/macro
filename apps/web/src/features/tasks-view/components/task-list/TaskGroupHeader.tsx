@@ -107,7 +107,10 @@ export function TaskGroupHeader(props: {
     <div
       id={props.row.id}
       role="row"
-      class={isWide() ? SOUP_ROW_CLASS.wide : SOUP_ROW_CLASS.narrow}
+      class={cn(
+        'quew-group-header',
+        isWide() ? SOUP_ROW_CLASS.wide : SOUP_ROW_CLASS.narrow
+      )}
     >
       <div role="gridcell" aria-colspan={props.columnCount}>
         {/* Desktop shares the email card's composer chrome: soft shadow in
