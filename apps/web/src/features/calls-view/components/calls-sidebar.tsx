@@ -178,7 +178,7 @@ export function CallsSidebar(props: { onNavigate: () => void }) {
           label={t('viewMenus.callViews')}
           headerless
         >
-          <ViewSidebar.Nav aria-label="Call views">
+          <ViewSidebar.Nav aria-label="Qonnect views">
             <For each={VIEW_TAB_LISTS.calls}>
               {(tab) => (
                 <Row

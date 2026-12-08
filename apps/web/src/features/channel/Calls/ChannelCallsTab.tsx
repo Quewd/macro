@@ -263,7 +263,7 @@ function ChannelCallsList(props: { channelId: string }) {
         <div
           ref={setGrid}
           role="grid"
-          aria-label="Qonnect"
+          aria-label="Calls"
           aria-multiselectable="true"
           aria-activedescendant={list.focus.key()}
           tabIndex={0}

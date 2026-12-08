@@ -48,7 +48,9 @@ test('desktop My Drive unifies folders and files, supports inline expand, Grid, 
   await expect(page.getByRole('row', { name: /Design Assets/ })).toBeVisible();
 
   // Switching to All files reveals filed documents across folders.
-  const rootTabs = page.getByRole('radiogroup', { name: 'My Drive view mode' });
+  const rootTabs = page.getByRole('radiogroup', {
+    name: 'My Assets view mode',
+  });
   await rootTabs.getByText('All files').click();
   await expect(page.locator('[data-drive-row-id="doc-q3-spec"]')).toBeVisible();
   await rootTabs.getByText('Browse').click();
@@ -164,7 +166,7 @@ test('desktop keyboard navigation, extension-preserving inline rename, trash, un
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(FIXTURE_URL);
 
-  const grid = page.getByRole('grid', { name: 'Drive files' });
+  const grid = page.getByRole('grid', { name: 'Assets files' });
   await expect(grid).toBeVisible({ timeout: 15_000 });
   await grid.focus();
 
@@ -212,7 +214,7 @@ test('desktop keyboard navigation, extension-preserving inline rename, trash, un
 
   // Trash view shows soft-deleted items and supports Restore.
   await page
-    .getByRole('navigation', { name: 'Drive views' })
+    .getByRole('navigation', { name: 'Assets views' })
     .getByRole('button', { name: 'Trash' })
     .click();
   await expect(page.getByText('Deprecated Onboarding Draft.md')).toBeVisible();
@@ -230,7 +232,7 @@ test('desktop inline rename and new folder fields stay usable after a commit fai
       window.failNextDriveInlineCommit = true;
     });
 
-  const grid = page.getByRole('grid', { name: 'Drive files' });
+  const grid = page.getByRole('grid', { name: 'Assets files' });
   await expect(grid).toBeVisible({ timeout: 15_000 });
 
   const startRename = async () => {
@@ -298,9 +300,9 @@ test('desktop inline rename and new folder fields stay usable after a commit fai
     window.failNextDriveInlineCommit = 'held';
   });
   await awayInput.press('Enter');
-  const views = page.getByRole('navigation', { name: 'Drive views' });
+  const views = page.getByRole('navigation', { name: 'Assets views' });
   await views.getByRole('button', { name: 'Trash' }).click();
-  await views.getByRole('button', { name: 'My Drive' }).click();
+  await views.getByRole('button', { name: 'My Assets' }).click();
   await expect(grid).toBeVisible();
   await page.evaluate(() => window.releaseDriveInlineCommit?.());
   await expect(page.getByRole('textbox', { name: /^Rename / })).toHaveCount(0);
@@ -412,7 +414,7 @@ test('desktop large folder, empty folder, folder-scoped search with Search all o
   await expect(page.getByRole('row')).toHaveCount(41); // header row + 40 items
 
   // Search inside folder shows scoped banner and Search all of Drive escape hatch.
-  await page.getByRole('button', { name: 'Search Drive' }).click();
+  await page.getByRole('button', { name: 'Search Assets' }).click();
   const searchInput = page.getByRole('searchbox');
   await searchInput.fill('Handbook');
   await expect(
@@ -569,7 +571,7 @@ test('desktop Shared with me groups Direct vs Team & Channels with provenance ba
   await page.goto(FIXTURE_URL);
 
   await page
-    .getByRole('navigation', { name: 'Drive views' })
+    .getByRole('navigation', { name: 'Assets views' })
     .getByRole('button', { name: 'Shared with me' })
     .click();
 
@@ -653,7 +655,7 @@ test('desktop Shared with me keeps a section whose read failed, with its own Try
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${FIXTURE_URL}?sharedFail`);
   await page
-    .getByRole('navigation', { name: 'Drive views' })
+    .getByRole('navigation', { name: 'Assets views' })
     .getByRole('button', { name: 'Shared with me' })
     .click();
 
@@ -685,7 +687,9 @@ test.describe('mobile phone width (390x844 touch)', () => {
     await page.goto(`${FIXTURE_URL}?mobile=1`);
 
     // Title bar, scrollable Ask AI + quick-filter strip, and Browse/All files pills visible with zero overflow.
-    await expect(page.getByRole('heading', { name: 'My Drive' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'My Assets' })
+    ).toBeVisible();
     await expect(page.getByTestId('drive-mobile-filter-strip')).toBeVisible();
     await expect(page.getByTestId('drive-mobile-ask-ai')).toBeVisible();
     await expect(
@@ -721,7 +725,7 @@ test.describe('mobile phone width (390x844 touch)', () => {
     await page.locator('[data-drive-mobile-row="folder-product"]').click();
     await expect(page.getByRole('heading', { name: 'Product' })).toBeVisible();
     await expect(
-      page.getByRole('navigation', { name: 'Folders' }).getByText('My Drive')
+      page.getByRole('navigation', { name: 'Folders' }).getByText('My Assets')
     ).toBeVisible();
     await expect(
       page.getByRole('button', { name: 'Open file filters' })

@@ -23,7 +23,7 @@ const ENTITY_TYPE_META: Record<
   channel: { label: 'Messages', displayOrder: 2 },
   chat: { label: 'Chats', displayOrder: 3 },
   project: { label: 'Projects', displayOrder: 4 },
-  call: { label: 'Qonnect', displayOrder: 5 },
+  call: { label: 'Calls', displayOrder: 5 },
 };
 
 export type ResolvedGroupMeta = Pick<

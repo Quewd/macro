@@ -54,7 +54,7 @@ test.beforeEach(async ({ page }) => {
   });
   await page.goto(FIXTURE_URL);
   // The dev server's first load of the fixture can be slow.
-  await expect(page.getByRole('heading', { name: 'My Drive' })).toBeVisible({
+  await expect(page.getByRole('heading', { name: 'My Assets' })).toBeVisible({
     timeout: 30_000,
   });
   expect(await page.evaluate(() => window.innerWidth)).toBe(PHONE.width);
@@ -247,7 +247,7 @@ async function expectScrollsToEnd(
 const content = (page: Page) => page.locator('[data-view-shell-content]');
 
 const sidebarOf = (page: Page) =>
-  page.getByRole('complementary', { name: 'Drive navigation' });
+  page.getByRole('complementary', { name: 'Assets navigation' });
 
 /** Opens a view from the sidebar; a row's name may end in its count. */
 async function openView(page: Page, name: string) {
@@ -344,7 +344,7 @@ test('search results scroll to their last row', async ({
   page,
   browserName,
 }) => {
-  await page.getByRole('button', { name: 'Search Drive' }).click();
+  await page.getByRole('button', { name: 'Search Assets' }).click();
   await page.locator('[data-drive-mobile-search-input]').fill('Weekly');
   await expect(
     content(page).getByText('Weekly Metrics Report #40')

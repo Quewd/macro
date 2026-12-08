@@ -61,7 +61,7 @@ export function DriveHeader() {
     <Show when={!isTouchDevice()}>
       <ListHeader
         actionsRef={setActions}
-        title={<DriveBreadcrumbsOutlet aria-label="Drive location" />}
+        title={<DriveBreadcrumbsOutlet aria-label="Assets location" />}
       >
         {/* Wrappers the header's row keeps, so hiding a group never adds or removes a child. */}
         <div class={cn('contents', collapsed('filters') && 'hidden')}>
