@@ -349,7 +349,7 @@ describe('folder uploads', () => {
     await expect(result.projectId).resolves.toBeUndefined();
     expect(mocks.toastFailure).not.toHaveBeenCalled();
     expect(mocks.toastAlert).toHaveBeenCalledWith(
-      "Couldn't confirm that Archive finished uploading. Check Drive in a few minutes."
+      "Couldn't confirm that Archive finished uploading. Check Assets in a few minutes."
     );
   });
 
@@ -441,7 +441,7 @@ describe('folder uploads', () => {
     await Promise.all(resumePendingFolderUploads(USER_ID));
 
     expect(mocks.toastAlert).toHaveBeenCalledWith(
-      "Couldn't confirm that Records finished uploading. Check Drive."
+      "Couldn't confirm that Records finished uploading. Check Assets."
     );
     expect(readPendingFolderUploads(USER_ID)).toEqual([]);
   });

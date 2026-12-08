@@ -266,7 +266,7 @@ export function MeetingPage(props: {
               <div class="flex items-center gap-3">
                 <Phone class="size-6 text-accent" />
                 <div>
-                  <p class="text-xs font-medium text-ink-muted">Quewd Calls</p>
+                  <p class="text-xs font-medium text-ink-muted">Qonnect</p>
                   <h1 class="text-lg font-semibold">
                     {ready()?.title || 'Call'}
                   </h1>

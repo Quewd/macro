@@ -56,7 +56,7 @@ export function CallsView() {
   };
   const list = () => (
     <SoupView
-      viewName="Calls"
+      viewName="Qonnect"
       initialFilters={preset?.filters}
       initialClientFilters={preset?.clientFilters}
       initialGroupBy={preset?.groupBy}
@@ -120,7 +120,7 @@ export function CallsView() {
           <ViewBreadcrumbs.ReturnButton
             isActive={item.isActive()}
             onClick={item.onSelect}
-            tooltip="Calls"
+            tooltip="Qonnect"
           >
             Calls
           </ViewBreadcrumbs.ReturnButton>

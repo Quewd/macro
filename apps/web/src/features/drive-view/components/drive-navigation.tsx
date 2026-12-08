@@ -24,7 +24,7 @@ export function DriveNavigation(props: {
   locationMenu: DriveLocationMenu;
 }) {
   return (
-    <ViewSidebar.Nav aria-label="Drive views">
+    <ViewSidebar.Nav aria-label="Assets views">
       <For each={DRIVE_TABS}>
         {(tab) => (
           <props.locationMenu location={{ kind: 'tab', tab: tab.id }}>

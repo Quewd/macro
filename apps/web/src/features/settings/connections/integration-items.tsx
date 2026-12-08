@@ -449,7 +449,7 @@ export function useGranolaItem(): IntegrationItem {
       />
     ),
     description:
-      'Import Granola meetings into Calls to make transcripts available to agents and team-level memory.',
+      'Import Granola meetings into Qonnect to make transcripts available to agents and team-level memory.',
     categories: ['Meetings'],
     get status(): IntegrationStatus {
       const status = granola.status();

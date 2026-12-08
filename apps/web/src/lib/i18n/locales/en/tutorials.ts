@@ -55,8 +55,8 @@ export default {
   chatSnippet:
     'Mention anything, turn messages into tasks, inline replies and a real inbox',
   chatLength: '1:30',
-  callsTitle: 'Learn how to use Quewd Calls',
-  callsBlock: 'Quewd Calls',
+  callsTitle: 'Learn how to use Qonnect',
+  callsBlock: 'Qonnect',
   callsSnippet:
     'Calls with transcripts and summaries, shared with your team and its agents',
   callsLength: '1:10',
@@ -84,8 +84,8 @@ export default {
   agentsBlock: 'Quewd Agents',
   agentsSnippet: 'Agents in your channels, tasks for agents and unified memory',
   agentsLength: '1:05',
-  driveTitle: 'Learn how to use Quewd Drive',
-  driveBlock: 'Quewd Drive',
+  driveTitle: 'Learn how to use Quewd Assets',
+  driveBlock: 'Quewd Assets',
   driveSnippet:
     'Files from channels, DMs and email in one place, linked to everything else',
   driveLength: '1:29',

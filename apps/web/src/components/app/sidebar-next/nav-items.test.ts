@@ -88,10 +88,25 @@ describe('sidebar visibility preferences', () => {
     );
 
     expect(items.find((item) => item.id === 'calls')).toMatchObject({
-      label: 'Calls',
+      label: 'Qonnect',
       href: '/calls',
     });
     expect(items.some((item) => item.id === 'reviews')).toBe(false);
+  });
+
+  it('names the file place Assets and the call place Qonnect, on their original routes', () => {
+    const items = visibleNavItems(
+      defaultGates({ prefs: defaultPrefs({ hidden: new Set() }) })
+    );
+
+    expect(items.find((item) => item.id === 'documents')).toMatchObject({
+      label: 'Assets',
+      href: '/documents',
+    });
+    expect(items.find((item) => item.id === 'calls')).toMatchObject({
+      label: 'Qonnect',
+      href: '/calls',
+    });
   });
 
   it('hides Home like any other item and offers it in More', () => {

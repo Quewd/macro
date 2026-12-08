@@ -81,7 +81,7 @@ const features = [
     y: 88,
   },
   {
-    label: 'Calls',
+    label: 'Qonnect',
     color: 'var(--color-note)',
     source: 'Zoom',
     icon: Call,
@@ -296,7 +296,7 @@ export function FeatureOverview(props: {
       <header class="relative mx-auto mt-4 pb-6 text-center sm:mt-6">
         <h1
           tabindex="-1"
-          class="font-sans text-[30px] font-semibold leading-[1.2] tracking-[-.025em] outline-none [text-wrap:balance] sm:text-[36px]"
+          class="font-[Roboto_Slab_Variable] text-[30px] font-[315] leading-[1.2] tracking-[-.025em] outline-none [text-wrap:balance] sm:text-[36px]"
         >
           Which features do you want to try first?
         </h1>

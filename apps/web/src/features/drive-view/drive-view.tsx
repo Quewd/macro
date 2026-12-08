@@ -339,7 +339,7 @@ function DriveComposition(props: { route: DriveRouteState }) {
       },
     });
   });
-  onMount(() => panel.handle.setDisplayName('Drive'));
+  onMount(() => panel.handle.setDisplayName('Assets'));
 
   // If the redesign flag is explicitly off (e.g. rollback or shared bookmark),
   // rewrite dedicated /drive/starred or /drive/trash URLs to My Files while

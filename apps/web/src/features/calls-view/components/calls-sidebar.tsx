@@ -160,11 +160,11 @@ export function CallsSidebar(props: { onNavigate: () => void }) {
   };
 
   return (
-    <ViewSidebar.Root reorderId="calls" aria-label="Calls navigation">
+    <ViewSidebar.Root reorderId="calls" aria-label="Qonnect navigation">
       <ViewSidebar.Header>
         <div class="flex min-w-0 items-center gap-1">
           <ViewSidebar.CloseButton class="shrink-0" />
-          <ViewSidebar.Title>Calls</ViewSidebar.Title>
+          <ViewSidebar.Title>Qonnect</ViewSidebar.Title>
         </div>
       </ViewSidebar.Header>
       <ViewSidebar.Primary>

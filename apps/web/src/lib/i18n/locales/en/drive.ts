@@ -1,6 +1,6 @@
 export default {
   // Navigation & sections
-  myDrive: 'My Drive',
+  myDrive: 'My Assets',
   recent: 'Recent',
   sharedWithMe: 'Shared with me',
   starred: 'Starred',
@@ -10,11 +10,11 @@ export default {
   favorites: 'Favorites',
   databases: 'Databases',
   folders: 'Folders',
-  driveRoot: 'Drive',
+  driveRoot: 'Assets',
   browseMode: 'Browse',
   allFilesMode: 'All files',
   filesSection: 'Files',
-  rootModeLabel: 'My Drive view mode',
+  rootModeLabel: 'My Assets view mode',
 
   // View modes & display options
   viewModeLabel: 'View mode',
@@ -60,7 +60,7 @@ export default {
   sharedTooltipChannelFallback: 'Shared in a channel',
   sharedTooltipTeam: 'Shared with {{name}}',
   sharedTooltipTeamFallback: 'Shared with your team',
-  unfiledLocation: 'My Drive',
+  unfiledLocation: 'My Assets',
 
   // File kind labels
   kindFolder: 'Folder',
@@ -120,13 +120,13 @@ export default {
   collapseFolder: 'Collapse {{name}}',
 
   // Search & filters
-  searchDrivePlaceholder: 'Search Drive',
+  searchDrivePlaceholder: 'Search Assets',
   searchFolders: 'Search folders',
   searchFolderPlaceholder: 'Search in {{name}}',
   searchTrashPlaceholder: 'Search Trash',
   searchStarredPlaceholder: 'Search Starred',
   searchingInFolder: 'Searching inside {{name}}',
-  searchAllDrive: 'Search all of Drive',
+  searchAllDrive: 'Search all of Assets',
   clearSearch: 'Clear search',
   clearAllFilters: 'Clear all',
   filterFiles: 'Filter files',
@@ -161,7 +161,7 @@ export default {
   filterModifiedLast30Days: 'Last 30 days',
   filterModifiedThisYear: 'This year',
   filterModifiedLastYear: 'Last year',
-  filterSourceDefault: 'Drive files',
+  filterSourceDefault: 'Assets files',
   filterScopeAll: 'All files',
   filterScopeAttachments: 'Email attachments',
   askAi: 'Ask AI',
@@ -210,7 +210,7 @@ export default {
   openFolder: 'Open folder',
   moreActions: 'More actions',
   moreActionsFor: 'More actions for {{name}}',
-  backToDrive: 'Back to My Drive',
+  backToDrive: 'Back to My Assets',
   backToParent: 'Up to {{name}}',
 
   // Undo & action toasts
@@ -219,8 +219,8 @@ export default {
     other: 'Moved {{count}} items to {{destination}}',
   },
   toastMovedToRoot: {
-    one: 'Moved to My Drive',
-    other: 'Moved {{count}} items to My Drive',
+    one: 'Moved to My Assets',
+    other: 'Moved {{count}} items to My Assets',
   },
   toastTrashed: {
     one: 'Moved to Trash',
@@ -247,7 +247,7 @@ export default {
   toastDatabaseMovedToFolder: 'Created in {{destination}}',
 
   // Empty & loading states
-  emptyMyDriveTitle: 'Your Drive is ready',
+  emptyMyDriveTitle: 'Your Assets are ready',
   emptyMyDriveDescription:
     'Create a document, organize work in folders, or drop files from your computer.',
   emptyFolderTitle: 'This folder is empty',
@@ -272,7 +272,7 @@ export default {
   loadingFiles: 'Loading files',
   loadingTrash: 'Loading Trash…',
   loadingMore: 'Loading more…',
-  loadFailed: 'Drive items couldn’t be loaded.',
+  loadFailed: 'Assets couldn’t be loaded.',
   tryAgain: 'Try again',
   loadMore: 'Load more',
   loadMoreInSection: 'Load more in {{section}}',

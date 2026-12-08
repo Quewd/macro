@@ -469,8 +469,8 @@ async function settleFolderUpload(
         // A resumed folder may have been sent long ago; don't promise it soon.
         toast.alert(
           follow.resumed
-            ? `Couldn't confirm that ${name} finished uploading. Check Drive.`
-            : `Couldn't confirm that ${name} finished uploading. Check Drive in a few minutes.`
+            ? `Couldn't confirm that ${name} finished uploading. Check Assets.`
+            : `Couldn't confirm that ${name} finished uploading. Check Assets in a few minutes.`
         );
         return undefined;
       })

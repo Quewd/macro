@@ -56,7 +56,7 @@ export function RecordCallsSection(props: { scope?: CrmRecordScope }) {
   const calls = crm.createRecordCalls(() => props.scope);
   return (
     <RecordSection
-      title="Calls"
+      title="Qonnect"
       search={search()}
       onSearchChange={setSearch}
       createAction={{

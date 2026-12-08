@@ -66,7 +66,7 @@ export const SEARCH_INDEX_OPTIONS: {
   },
   {
     value: 'calls',
-    label: 'Calls',
+    label: 'Qonnect',
     icon: () => <EntityIcon targetType="call" size="xs" theme="monochrome" />,
   },
   {

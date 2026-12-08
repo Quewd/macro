@@ -30,7 +30,7 @@ export default {
   typeTask: 'Tasks',
   typeEmail: 'Email',
   typeChannel: 'Channels',
-  typeCall: 'Calls',
+  typeCall: 'Qonnect',
   typeFolder: 'Folders',
   typeAgent: 'Agents',
   typeCalendar: 'Calendar',

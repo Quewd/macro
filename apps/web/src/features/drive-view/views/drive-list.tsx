@@ -289,7 +289,7 @@ export function DriveList() {
         <div
           ref={setGrid}
           role="grid"
-          aria-label="Drive files"
+          aria-label="Assets files"
           aria-multiselectable="true"
           aria-activedescendant={rowElementId(list.focus.key())}
           tabIndex={0}
@@ -371,7 +371,7 @@ export function DriveList() {
                     title="This folder is empty"
                     description="Create something new or drop files here to add them to this folder."
                     primaryAction={{
-                      label: 'Back to Drive',
+                      label: 'Back to Assets',
                       icon: ArrowLeftIcon,
                       onClick: () => state.selectFolder(null),
                     }}

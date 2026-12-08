@@ -84,7 +84,7 @@ export function FolderComposeView(props: FolderComposeProps) {
             showUploads={!isTouchDevice()}
             destination={
               props.destination ??
-              (props.parentId ? 'Selected folder' : 'Drive')
+              (props.parentId ? 'Selected folder' : 'Assets')
             }
             initialDraft={props.initialDraft}
             onClose={close}

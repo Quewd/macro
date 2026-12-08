@@ -76,7 +76,7 @@ describe('offered import providers', () => {
     expect(agentLed.ledger).toBeUndefined();
     const handoff = agentImportHandoff(files, agentLed);
     expect(handoff.input).toBe(
-      'Import my most recent documents and files from Google Drive into my Quewd Drive.'
+      'Import my most recent documents and files from Google Drive into my Quewd Assets.'
     );
     expect(handoff.instructions).not.toContain('ImportFromGoogleDrive');
     expect(handoff.instructions).not.toContain('CreateImportEntity');

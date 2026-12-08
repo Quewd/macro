@@ -148,7 +148,7 @@ export function SignupJourneyView(props: {
             <div class="mx-auto flex w-full max-w-sm flex-col gap-8">
               <h1
                 tabindex="-1"
-                class="text-center font-sans text-[clamp(24px,7.6vw,30px)] font-semibold leading-tight tracking-tight"
+                class="text-center font-[Roboto_Slab_Variable] text-[clamp(24px,7.6vw,30px)] font-[315] leading-tight tracking-tight"
               >
                 Sign up with your email.
               </h1>

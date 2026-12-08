@@ -12,7 +12,9 @@ export function driveLocationLabel(
   folders: readonly DriveFolder[] = []
 ): string {
   if (location.kind === 'folder') {
-    return folders.find((folder) => folder.id === location.id)?.name ?? 'Drive';
+    return (
+      folders.find((folder) => folder.id === location.id)?.name ?? 'Assets'
+    );
   }
   if (location.tab === 'starred') return 'Starred';
   if (location.tab === 'trash') return 'Trash';
@@ -24,6 +26,6 @@ export function driveCreateDestinationLabel(
   projectId: string | undefined,
   folders: readonly DriveFolder[] = []
 ): string {
-  if (!projectId) return 'Drive';
+  if (!projectId) return 'Assets';
   return folders.find((folder) => folder.id === projectId)?.name ?? 'Folder';
 }

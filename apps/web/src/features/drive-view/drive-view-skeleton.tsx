@@ -4,7 +4,7 @@ import { ViewSkeleton } from '@app/components/view-shell/ViewSkeleton';
 export function DriveViewSkeleton() {
   return (
     <ViewSkeleton.Root asidePreferenceKey="documents">
-      <ViewSkeleton.Sidebar title="Drive" createLabel="New" />
+      <ViewSkeleton.Sidebar title="Assets" createLabel="New" />
       <ViewSkeleton.Main
         title="My Files"
         controls={[1, 1, '+ New ⌄', 1]}

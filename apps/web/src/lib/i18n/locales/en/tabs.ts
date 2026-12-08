@@ -25,7 +25,7 @@ export default {
   'record-files': 'Files',
   'record-tasks': 'Tasks',
   'record-projects': 'Projects',
-  'record-calls': 'Calls',
+  'record-calls': 'Qonnect',
 
   // Project sections.
   projectSections: 'Project sections',

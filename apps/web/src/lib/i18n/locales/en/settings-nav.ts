@@ -12,7 +12,7 @@ export default {
   tabTeamMembers: 'Members',
   tabEmail: 'Email',
   tabCalendar: 'Calendar',
-  tabCalls: 'Calls',
+  tabCalls: 'Qonnect',
   tabAgents: 'Agents',
   tabRoutines: 'Routines',
   tabCrm: 'CRM',

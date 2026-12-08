@@ -91,7 +91,7 @@ function StepBody(props: { finishing: boolean; onFinish(): void }) {
         <RoutineSparkGlyph size="lg" />
         <h1
           tabindex="-1"
-          class="mt-5 font-sans text-[clamp(1.75rem,8vw,3rem)] font-semibold leading-[1.12] tracking-tight outline-none text-balance"
+          class="mt-5 font-[Roboto_Slab_Variable] text-[clamp(1.75rem,8vw,3rem)] font-[315] leading-[1.12] tracking-tight outline-none text-balance"
         >
           Put your busywork on autopilot.
         </h1>

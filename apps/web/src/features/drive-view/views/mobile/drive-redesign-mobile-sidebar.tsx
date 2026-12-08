@@ -155,14 +155,14 @@ export function DriveRedesignMobileSidebar(props: { onNavigate?: () => void }) {
   };
 
   return (
-    <ViewSidebar.Root aria-label="Drive navigation">
+    <ViewSidebar.Root aria-label="Assets navigation">
       <ViewSidebar.Header>
         <ViewSidebar.Title>{t('drive.driveRoot')}</ViewSidebar.Title>
       </ViewSidebar.Header>
 
       <ViewSidebar.Content class="gap-3">
         {/* Primary Drive views */}
-        <ViewSidebar.Nav aria-label="Drive views">
+        <ViewSidebar.Nav aria-label="Assets views">
           <ViewSidebar.Item
             active={isTabActive('owned')}
             onClick={() => navigateTab('owned')}

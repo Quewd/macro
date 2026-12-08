@@ -572,7 +572,7 @@ export function DriveRedesignSidebar(props: {
   }
 
   return (
-    <ViewSidebar.Root reorderId="drive" aria-label="Drive navigation">
+    <ViewSidebar.Root reorderId="drive" aria-label="Assets navigation">
       <ViewSidebar.Header>
         <div class="flex min-w-0 items-center gap-1">
           <ViewSidebar.CloseButton />

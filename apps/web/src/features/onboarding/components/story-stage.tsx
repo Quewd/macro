@@ -275,7 +275,7 @@ export function StoryStage(props: {
           <div class="flex flex-col gap-8">
             <h1
               tabindex="-1"
-              class="mx-auto max-w-lg text-center font-sans text-4xl font-semibold leading-[1.12] tracking-tight outline-none sm:text-5xl"
+              class="mx-auto max-w-lg text-center font-[Roboto_Slab_Variable] text-4xl font-[315] leading-[1.12] tracking-tight outline-none sm:text-5xl"
             >
               Connect your tools.
             </h1>

@@ -5,7 +5,7 @@ export default {
   surfaceFiles: 'Files',
   surfaceCrm: 'CRM',
   surfaceChat: 'Chat',
-  surfaceCalls: 'Calls',
+  surfaceCalls: 'Qonnect',
   surfaceReviews: 'Reviews',
   surfaceAgents: 'Agents',
   cardTitle: {

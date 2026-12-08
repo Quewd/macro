@@ -122,7 +122,7 @@ export function connectorDescription(
     return `Agents can use ${name} when you ask them to. Nothing is copied into Quewd.`;
   }
   const destination = match(found.config.category)
-    .with('files', () => 'your Drive')
+    .with('files', () => 'your Assets')
     .with('tasks', () => 'Tasks')
     .with('crm', () => 'the CRM')
     .with('channels', () => 'Quewd')

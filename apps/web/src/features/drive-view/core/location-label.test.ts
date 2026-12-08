@@ -33,9 +33,9 @@ describe('drive location labels', () => {
       'Specs'
     );
     expect(driveLocationLabel({ kind: 'folder', id: null }, folders)).toBe(
-      'Drive'
+      'Assets'
     );
-    expect(driveCreateDestinationLabel(undefined, folders)).toBe('Drive');
+    expect(driveCreateDestinationLabel(undefined, folders)).toBe('Assets');
     expect(driveCreateDestinationLabel('f1', folders)).toBe('Product');
   });
 });

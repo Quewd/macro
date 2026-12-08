@@ -207,7 +207,7 @@ export default {
   kindThreadReplies: 'Thread replies',
   kindMentions: '@mentions',
   kindReactions: 'Emoji reactions',
-  kindCalls: 'Calls',
+  kindCalls: 'Qonnect',
   kindJoinRequests: 'Join requests',
   notificationSettingsSaved: 'Notification settings saved',
   notificationSettingsFailed: 'Failed to update notification settings',

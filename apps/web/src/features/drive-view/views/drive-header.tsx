@@ -45,7 +45,7 @@ export function DriveHeader() {
     scopeId: panel.splitHotkeyScope,
     enabled: () => panel.isPanelActive() && !isTouchDevice(),
     search: {
-      description: 'Search Drive',
+      description: 'Search Assets',
 
       condition: () => !state.projectId(),
 
@@ -90,7 +90,7 @@ export function DriveHeader() {
         <DriveCreateMenu presentation="toolbar" />
         <Show when={!state.projectId()}>
           <ListHeaderSearch
-            label="Search Drive"
+            label="Search Assets"
             placeholder="Search files"
             value={state.value().search}
             focusResults={() => panel.panelRef()?.focus()}

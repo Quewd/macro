@@ -42,9 +42,9 @@ export const IMPORT_CATEGORIES: Record<ImportCategory, ImportCategoryConfig> = {
       'Import docs and files from Notion, Google Drive, Dropbox, and more.',
     action: 'Import files',
     dialogDescription:
-      'Connect an app, then pick what to bring into your Drive with the agent.',
+      'Connect an app, then pick what to bring into your Assets with the agent.',
     items: 'documents and files',
-    destination: 'my Quewd Drive',
+    destination: 'my Quewd Assets',
     providers: [
       {
         appSlug: 'notion',

@@ -251,7 +251,7 @@ export function DriveSidebarContent(props: { onNavigate?: () => void }) {
                   <ViewSidebar.Icon>
                     <FolderIcon class="size-4" />
                   </ViewSidebar.Icon>
-                  <span>Drive</span>
+                  <span>Assets</span>
                 </ViewSidebar.Item>
               </div>
             </DriveLocationMenu>
@@ -373,11 +373,11 @@ export function DriveSidebar() {
     });
   }
   return (
-    <ViewSidebar.Root reorderId="drive" aria-label="Drive navigation">
+    <ViewSidebar.Root reorderId="drive" aria-label="Assets navigation">
       <ViewSidebar.Header>
         <div class="flex min-w-0 items-center gap-1">
           <ViewSidebar.CloseButton />
-          <ViewSidebar.Title>Drive</ViewSidebar.Title>
+          <ViewSidebar.Title>Assets</ViewSidebar.Title>
         </div>
       </ViewSidebar.Header>
       <ViewSidebar.Primary>

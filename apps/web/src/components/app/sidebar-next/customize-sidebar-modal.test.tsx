@@ -72,7 +72,7 @@ describe('sidebar customization drag sorting', () => {
       </DragDropProvider>
     ));
     const handle = await screen.findByRole('button', {
-      name: 'Reorder Drive',
+      name: 'Reorder Assets',
     });
     fireEvent.mouseDown(handle, { button: 0, clientX: 115, clientY: 120 });
     fireEvent.mouseMove(document, { clientX: 115, clientY: 200 });
@@ -124,7 +124,7 @@ describe('sidebar customization drag sorting', () => {
       ));
     mount();
     const drive = await screen.findByRole<HTMLInputElement>('checkbox', {
-      name: 'Drive',
+      name: 'Assets',
     });
     expect(drive.checked).toBe(true);
     fireEvent.click(drive);
@@ -135,7 +135,7 @@ describe('sidebar customization drag sorting', () => {
     expect(
       (
         await screen.findByRole<HTMLInputElement>('checkbox', {
-          name: 'Drive',
+          name: 'Assets',
         })
       ).checked
     ).toBe(false);
@@ -146,7 +146,7 @@ describe('sidebar customization drag sorting', () => {
     expect(
       (
         await screen.findByRole<HTMLInputElement>('checkbox', {
-          name: 'Drive',
+          name: 'Assets',
         })
       ).checked
     ).toBe(true);
@@ -169,7 +169,8 @@ describe('sidebar customization drag sorting', () => {
     });
     expect(scheduling.checked).toBe(false);
     expect(
-      screen.getByRole<HTMLInputElement>('checkbox', { name: 'Calls' }).checked
+      screen.getByRole<HTMLInputElement>('checkbox', { name: 'Qonnect' })
+        .checked
     ).toBe(true);
     fireEvent.click(scheduling);
     expect(scheduling.checked).toBe(true);

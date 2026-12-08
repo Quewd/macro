@@ -57,7 +57,7 @@ export function PlanStep(props: {
       <header class="text-center">
         <h1
           tabindex="-1"
-          class="font-sans text-[clamp(1.75rem,8vw,3rem)] font-semibold leading-[1.12] tracking-tight outline-none text-balance"
+          class="font-[Roboto_Slab_Variable] text-[clamp(1.75rem,8vw,3rem)] font-[315] leading-[1.12] tracking-tight outline-none text-balance"
         >
           {plan.state().t === 'offer'
             ? trial.existingSubscription()
