@@ -37,4 +37,4 @@ if ! curl -s -o /dev/null "http://localhost:$PORT/app"; then
 fi
 
 cd "$HERE"
-exec "$CLI" dev --no-watch -c "{\"identifier\":\"com.macro.app.quewddev\",\"productName\":\"Quewd Dev\",\"build\":{\"beforeDevCommand\":\"\",\"devUrl\":\"http://localhost:$PORT/app\"}}"
+exec "$CLI" dev --no-watch -c "{\"identifier\":\"com.macro.app.quewddev\",\"productName\":\"Quewd\",\"build\":{\"beforeDevCommand\":\"\",\"devUrl\":\"http://localhost:$PORT/app\"}}"
