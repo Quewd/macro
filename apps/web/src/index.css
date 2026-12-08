@@ -594,10 +594,10 @@ body.tauri-ios {
   --quewd-brand-cyan: #19c2ff;
   --quewd-brand-light: #2fd2f8;
   --quewd-ink-on-accent: #06222e;
-  /* Deep end of the brand ramp only, so a white label reads on every part of
-     the face (4.3:1 at the lightest stop, 6.2:1 at the darkest). The cyan
-     lives in the reflection and rim. */
-  --quewd-glass-blue-face: linear-gradient(45deg, #055cc8 0%, var(--quewd-brand-deep) 45%, #0879e3 100%);
+  /* Deep to azure, stopping short of the cyan, so a white label and icon read
+     on the face (5.3:1 at the deep end, 3.0:1 at azure, 2.6:1 at the lightest
+     stop; the ink shadow below carries the light end). */
+  --quewd-glass-blue-face: linear-gradient(45deg, var(--quewd-brand-deep) 0%, var(--quewd-brand-azure) 62%, #19a9f5 100%);
   --quewd-glass-blue-reflection:
     radial-gradient(ellipse at 17% 0%, rgb(255 255 255 / 0.85) 0%, rgb(212 252 255 / 0.5) 23%, rgb(239 253 255 / 0.18) 54%, transparent 79%),
     radial-gradient(ellipse at 75% 0%, rgb(255 255 255 / 0.3), transparent 75%);
@@ -2065,7 +2065,10 @@ input[type="number"] {
   color: white;
   border-color: transparent;
   box-shadow: var(--quewd-glass-blue-shadow);
-  text-shadow: 0 1px 1px rgb(2 30 84 / 0.55);
+  text-shadow: 0 1px 1px rgb(2 30 84 / 0.6), 0 0 3px rgb(2 30 84 / 0.35);
+}
+.quewd-glass-blue svg {
+  filter: drop-shadow(0 1px 1px rgb(2 30 84 / 0.6));
 }
 .quewd-glass-blue::before {
   content: "";

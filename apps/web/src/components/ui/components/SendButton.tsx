@@ -46,7 +46,9 @@ export function SendButton(props: SendButtonProps) {
           local.actionLabel &&
           'not-touch:w-auto! not-touch:aspect-auto! not-touch:px-3 not-touch:gap-1.5',
         'transition-transform ease-in-out duration-150',
-        'data-disabled:opacity-100 data-disabled:text-ink-extra-muted! data-disabled:bg-ink-muted/5',
+        // On the blue glass face the arrow stays white; a disabled Send is the
+        // same button, dimmed.
+        'data-disabled:opacity-80 data-disabled:text-white!',
         'active:not-disabled:scale-95',
         // Out of the flow, not just invisible: a transparent send button
         // holds its slot and strands whatever sits before it well short of

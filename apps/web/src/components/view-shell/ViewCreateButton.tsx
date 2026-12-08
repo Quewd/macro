@@ -55,8 +55,7 @@ export function ViewCreateButton(
   return (
     <Button
       {...rest}
-      variant="secondary"
-      finish="raised"
+      variant="primary"
       size={local.iconOnly ? 'icon-md' : 'md'}
       aria-label={label()}
       tooltip={tooltip()}
