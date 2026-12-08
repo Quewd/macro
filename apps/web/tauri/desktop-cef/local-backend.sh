@@ -10,8 +10,12 @@ vm() { colima ssh -- bash -c "$1"; }
 # After a Mac restart the VM mounts /nix late and the Nix daemon stays down; start it (no-op when up).
 vm "sudo systemctl start nix-daemon.socket nix-daemon.service" >/dev/null 2>&1 || true
 run="cd /mnt/lima-colima/macro-stack && ./in-shell.sh just run_local"
+shim=/mnt/lima-colima/macro-stack/hostshim
 case "$cmd" in
-  up)      vm "$run --no-doppler" ;;
+  # The stack names its public address after `hostname` (the VM's is "colima", which the Mac cannot
+  # resolve). A shim first on PATH answers "localhost", so sign-in and MCP addresses work from the Mac.
+  up)      vm "mkdir -p $shim && printf '#!/bin/sh\\necho localhost\\n' > $shim/hostname && chmod +x $shim/hostname"
+           vm "cd /mnt/lima-colima/macro-stack && ./in-shell.sh bash -c 'PATH=$shim:\$PATH just run_local --no-doppler'" ;;
   stop)    vm "$run stop" ;;
   status)  vm "$run status" ;;
   rebuild) vm "$run rebuild $*" ;;
