@@ -3,23 +3,29 @@ import RecordIcon from '@icon/system/regular/record.svg';
 import XIcon from '@icon/system/regular/x.svg';
 import { Button, Dialog, Surface, ToggleSwitch } from '@ui';
 import { createSignal, Show } from 'solid-js';
-import { screenRecorder } from '../screen-recorder';
+import {
+  openQapture,
+  qaptureOpen,
+  screenRecorder,
+  setQaptureOpen,
+} from '../screen-recorder';
 import { mountRecordingBar } from './recording-bar';
 
 /**
- * Starts a screen recording: choose microphone and camera here, then the
- * screen or window in the picker. Not offered on phones, which cannot share
- * a screen.
+ * Qapture's place on the rail: records the screen, for screen recordings
+ * only. Choose microphone and camera here, then the screen or window in the
+ * picker. Not offered on phones, which cannot share a screen. The options
+ * also open from the create menu, so they live here, where the rail is always
+ * mounted.
  */
-export function RecordScreenButton() {
+export function QaptureRailButton() {
   const recorder = screenRecorder();
-  const [isOpen, setIsOpen] = createSignal(false);
   const [microphone, setMicrophone] = createSignal(true);
   const [camera, setCamera] = createSignal(false);
   const busy = () => recorder.state().phase !== 'idle';
 
   function start() {
-    setIsOpen(false);
+    setQaptureOpen(false);
     mountRecordingBar();
     void recorder.start({ microphone: microphone(), camera: camera() });
   }
@@ -27,16 +33,19 @@ export function RecordScreenButton() {
   return (
     <Show when={!isTouchDevice()}>
       <Button
-        variant="secondary"
-        size="sm"
-        class="gap-1.5 px-2"
+        aria-label="Qapture"
+        tooltip={{ content: 'Qapture: record your screen', placement: 'right' }}
+        variant="ghost"
+        size="icon-md"
+        class="size-10 shrink-0 cursor-default rounded-xl"
+        draggable={false}
         disabled={busy()}
-        onClick={() => setIsOpen(true)}
+        data-sidebar-next-item="qapture"
+        onClick={openQapture}
       >
-        <RecordIcon class="size-3.5" />
-        <span>Record</span>
+        <RecordIcon class="size-6" />
       </Button>
-      <Dialog open={isOpen()} onOpenChange={setIsOpen} class="w-sm">
+      <Dialog open={qaptureOpen()} onOpenChange={setQaptureOpen} class="w-sm">
         <Surface depth={2} class="rounded-xl">
           <div class="flex flex-col text-ink">
             <div class="shrink-0 flex flex-row items-center px-2 gap-1 border-b border-b-edge-muted h-10">
@@ -44,7 +53,7 @@ export function RecordScreenButton() {
                 <XIcon class="size-3.5 shrink-0 pointer-events-none" />
               </Dialog.CloseButton>
               <Dialog.Title as="span" class="text-sm font-medium p-0 m-0">
-                Record your screen
+                Qapture
               </Dialog.Title>
             </div>
             <div class="flex flex-col p-4 gap-4 text-sm">
@@ -61,13 +70,13 @@ export function RecordScreenButton() {
                 onChange={setCamera}
               />
               <p class="text-ink-muted">
-                You choose the screen or window next. The recording is saved to
-                Assets and opens for review when you stop.
+                Record your screen. You choose the screen or window next. The
+                recording is saved to Assets and opens for review when you stop.
               </p>
               <div class="flex justify-end">
                 <Button variant="primary" size="sm" onClick={start}>
                   <RecordIcon class="size-3.5" />
-                  Start recording
+                  Start Qapture
                 </Button>
               </div>
             </div>

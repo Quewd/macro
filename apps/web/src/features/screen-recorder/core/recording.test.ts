@@ -31,7 +31,7 @@ describe('recordingFileName', () => {
     const picked = pickRecordingFormat(() => true);
     if (!picked) throw new Error('no format');
     expect(recordingFileName(new Date(2026, 11, 8, 14, 5, 9), picked)).toBe(
-      'Screen recording 2026-12-08 14.05.09.mp4'
+      'Qapture 2026-12-08 14.05.09.mp4'
     );
   });
 });

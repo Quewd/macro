@@ -48,7 +48,7 @@ export function recordingFileName(
   startedAt: Date,
   recordingFormat: RecordingFormat
 ): string {
-  return `Screen recording ${format(startedAt, 'yyyy-MM-dd HH.mm.ss')}.${recordingFormat.extension}`;
+  return `Qapture ${format(startedAt, 'yyyy-MM-dd HH.mm.ss')}.${recordingFormat.extension}`;
 }
 
 /** Minutes and seconds for the recording bar, e.g. `02:07`. */

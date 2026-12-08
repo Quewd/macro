@@ -22,7 +22,7 @@ function RecordingBar() {
           depth={2}
           class="pointer-events-auto flex size-fit items-center gap-3 rounded-full px-4 py-2 text-sm text-ink shadow-lg"
           role="status"
-          aria-label="Screen recording"
+          aria-label="Qapture recording"
         >
           <Switch>
             <Match when={phase() === 'recording'}>

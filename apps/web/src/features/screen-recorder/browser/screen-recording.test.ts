@@ -100,7 +100,7 @@ describe('startScreenRecording', () => {
     const file = await recording?.stop();
 
     expect(file?.size).toBe('first-second-end'.length);
-    expect(file?.name).toBe('Screen recording 2026-12-08 09.30.00.mp4');
+    expect(file?.name).toBe('Qapture 2026-12-08 09.30.00.mp4');
     expect(file?.type).toBe('video/mp4');
     expect(screen.stopped).toBe(true);
   });

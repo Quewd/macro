@@ -1,5 +1,6 @@
 import { useCalendarPreferences } from '@app/features/calendar/utils/preferences';
 import { useHasActiveChannelsCall } from '@app/features/channels-view/use-has-active-call';
+import { QaptureRailButton } from '@app/features/screen-recorder/components/qapture-rail-button';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { globalSplitManager } from '@app/signal/splitLayout';
@@ -168,6 +169,7 @@ export const SidebarRail = () => {
       </nav>
 
       <MoreMenu gates={gates()} overflowItems={overflowItems()} />
+      <QaptureRailButton />
 
       <div ref={spacer} class="min-h-0 flex-1" />
 

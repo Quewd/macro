@@ -14,7 +14,6 @@ import { useFilterRefinements } from '@app/features/next-soup/soup-view/filters-
 import { NewCallButton } from '@app/features/next-soup/soup-view/NewCallButton';
 import { DEFAULT_SORT_OPTIONS } from '@app/features/next-soup/soup-view/sort-options';
 import { useSoupView } from '@app/features/next-soup/soup-view/soup-view-context';
-import { RecordScreenButton } from '@app/features/screen-recorder/components/record-screen-button';
 import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
@@ -76,7 +75,6 @@ export function CallsHeader() {
           />
           <SoupViewContextGroup grouped hideLabel variant="ghost" />
         </HeaderActionGroup>
-        <RecordScreenButton />
         <NewCallButton />
         <ListHeaderSearch
           label="Search calls"

@@ -4,6 +4,7 @@ import { createFigDocument } from '@app/features/block-fig/queries/create-fig';
 import { createPsdDocument } from '@app/features/block-psd/queries/create-psd';
 import { createSpreadsheetDocument } from '@app/features/block-spreadsheet/queries/create-spreadsheet';
 import { EMAIL_COMPOSE_TO_INPUT_ID } from '@app/features/email-compose/core/constants';
+import { openQapture } from '@app/features/screen-recorder/screen-recorder';
 import { NEW_TASK_TITLE_SELECTOR } from '@app/features/task-composer/new-task-title-focus';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
@@ -86,6 +87,7 @@ import {
   sortLauncherBlocks,
 } from './core/launcher-history';
 import { createCallCommand } from './create-call-command';
+import { createQaptureCommand } from './create-qapture-command';
 import { MobileCreateSheet } from './mobile/MobileCreateSheet';
 import type { CreatableBlock, CreatableName, OpenCreatedItem } from './types';
 
@@ -953,6 +955,10 @@ export function useCreateCommands(): CreatableBlock[] {
     ...createBlocks(useCreateAction()),
     createCallCommand({
       navigate,
+      close: () => setCreateMenuOpen(false, false),
+    }),
+    createQaptureCommand({
+      open: openQapture,
       close: () => setCreateMenuOpen(false, false),
     }),
   ];
