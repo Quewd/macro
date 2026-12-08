@@ -7,6 +7,8 @@ set -euo pipefail
 cmd="${1:-status}"; shift || true
 colima status >/dev/null 2>&1 || colima start
 vm() { colima ssh -- bash -c "$1"; }
+# After a Mac restart the VM mounts /nix late and the Nix daemon stays down; start it (no-op when up).
+vm "sudo systemctl start nix-daemon.socket nix-daemon.service" >/dev/null 2>&1 || true
 run="cd /mnt/lima-colima/macro-stack && ./in-shell.sh just run_local"
 case "$cmd" in
   up)      vm "$run --no-doppler" ;;
