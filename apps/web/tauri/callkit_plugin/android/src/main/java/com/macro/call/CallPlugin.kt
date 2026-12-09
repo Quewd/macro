@@ -58,9 +58,9 @@ class CallPlugin(private val activity: Activity) : Plugin(activity) {
     private var preparePermissionCallId: String? = null
     private var miniWindow: CallMiniWindow? = null
     override fun load(webView: WebView) { miniWindow = CallMiniWindow(activity, webView) }
-    // Back in Macro, a drawer left in PiP opens again, as iOS returns to PiP's source.
+    // Back in Quewd, a drawer left in PiP opens again, as iOS returns to PiP's source.
     override fun onResume(activity: AppCompatActivity) { if (CallActivity.inPictureInPicture) Calls.openDrawer(activity) }
-    // Once Macro is out of sight (PiP closed, phone locked) nothing shows the camera.
+    // Once Quewd is out of sight (PiP closed, phone locked) nothing shows the camera.
     override fun onStop(activity: AppCompatActivity) { if (!CallActivity.isOpen) Calls.stopCamera(activity) }
     private fun finishPreparePermission() {
         preparePermissionCallId?.let { Calls.finishMicrophonePermission(it) }

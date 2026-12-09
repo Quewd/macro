@@ -155,7 +155,7 @@ static ALLOWED_DOMAINS: &[&str] = &[
     "http://localhost:3009",
 ];
 
-/// hosts whose `/app` urls are Macro app links. Main-frame navigations to
+/// hosts whose `/app` urls are Quewd app links. Main-frame navigations to
 /// these are routed through the SPA router instead of loading the remote
 /// site in the webview. Keep in parity with the deep-link hosts in
 /// tauri.conf.json.
@@ -229,7 +229,7 @@ pub fn run_with(builder: tauri::Builder<AppRuntime>, configure_window: Configure
 
     registry.init();
 
-    // Before the single-instance plugin hands this launch to a running Macro.
+    // Before the single-instance plugin hands this launch to a running Quewd.
     #[cfg(target_os = "windows")]
     windows_notification::allow_activated_instance_to_take_foreground();
 
@@ -694,7 +694,7 @@ pub fn run_with(builder: tauri::Builder<AppRuntime>, configure_window: Configure
             event: tauri::WindowEvent::Focused(true),
             ..
         } => desktop_update::on_focus(app_handle),
-        // Clicking the Dock icon brings back a window closed while Macro kept
+        // Clicking the Dock icon brings back a window closed while Quewd kept
         // running (`hide_instead_of_closing`).
         #[cfg(target_os = "macos")]
         RunEvent::Reopen {

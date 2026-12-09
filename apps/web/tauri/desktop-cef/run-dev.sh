@@ -2,7 +2,7 @@
 # Build and launch the macOS desktop app (Tauri + CEF) in dev mode against a local Vite server.
 # Local helper, not upstream. Usage: ./run-dev.sh   (Ctrl-C stops the app; the Vite server keeps running)
 # BACKEND=local (default): the local stack behind https://localhost:8090 (start it with ./local-backend.sh up).
-# BACKEND=hosted: Macro's hosted dev services (closed to outside accounts).
+# BACKEND=hosted: Quewd's hosted dev services (closed to outside accounts).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WEB="$HERE/../.."

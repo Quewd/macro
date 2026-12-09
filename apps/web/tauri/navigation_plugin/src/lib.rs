@@ -26,7 +26,7 @@ enum NavigationOutput<'a> {
     /// handler about iframes and pages alike, so allowing a third-party
     /// document for an iframe would also let it replace the app.
     Internal,
-    /// A link to content inside the Macro app whose literal [Url] points at
+    /// A link to content inside the Quewd app whose literal [Url] points at
     /// the remote website (e.g. `https://macro.com/app/...`). The webview
     /// must not load it — that would replace the running SPA with the live
     /// site — so the navigation is cancelled and re-emitted as a `navigate`

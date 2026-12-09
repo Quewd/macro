@@ -36,9 +36,9 @@ and macOS. Keep credentials out of `$APPCACHE`: iOS may purge that directory
 under storage pressure. The same native jar supplies HTTP and WebSocket cookies;
 this is separate from the WebView's browser storage.
 
-Macro passes `$APPLOCALDATA` to the plugin fork's `init_with_cookie_store_dir`;
+Quewd passes `$APPLOCALDATA` to the plugin fork's `init_with_cookie_store_dir`;
 the plugin owns the `.cookies` filename within that directory. Its default
-`init()` still uses the cache directory. Macro deliberately does not migrate
+`init()` still uses the cache directory. Quewd deliberately does not migrate
 the old cache file, so the first launch after this native update requires
 sign-in again. Cookie expiry, refresh, and write behavior are unchanged. This
 requires a native app release; an OTA frontend bundle cannot relocate the jar.
@@ -126,20 +126,20 @@ the file list hold only the bundle build and are trusted as before.
 
 The optional `file_export_plugin` registers iOS save/share commands. The web
 client stages original bytes in bounded chunks, then UIKit opens the system
-save picker or share sheet without an intermediate Macro dialog. Android uses
+save picker or share sheet without an intermediate Quewd dialog. Android uses
 its existing `android_mobile_plugin` export commands. Older iOS installations
 retain Web Share until the next native release; see
 [the bridge guide](../file_export_plugin/AGENTS.md).
 
 ## iOS Share Extension
 
-`gen/apple/ShareExtension` puts Macro in the iOS share sheet for images,
+`gen/apple/ShareExtension` puts Quewd in the iOS share sheet for images,
 videos, and one web URL. It writes each item into an `incoming/` folder of the
 `group.com.macro.app.prod` App Group, then stamps its modification time and
 moves it to `share_<UUID>.<ext>` at the container's top level, so the app only
 ever sees finished files. Then it opens `macro://share?files=…`. The app
 (`src/share_target`) moves the files into its cache and the web
-`ShareTargetProvider` opens the Share to Macro sheet.
+`ShareTargetProvider` opens the Share to Quewd sheet.
 
 - iOS has no supported API for a share extension to open its app. The
   extension calls `UIApplication.open` reached through the responder chain
@@ -147,8 +147,8 @@ ever sees finished files. Then it opens `macro://share?files=…`. The app
   reports the result: finishing first can tear the process down before the
   open happens. When iOS refuses, or says nothing within 5 seconds while the
   host app stays in front and the files stay put, the extension shows "Saved.
-  Open Macro to finish sharing." with a Done button. Items that take over 30
-  seconds to load are dropped with "Macro couldn't read this item."
+  Open Quewd to finish sharing." with a Done button. Items that take over 30
+  seconds to load are dropped with "Quewd couldn't read this item."
 - `get_pending_share_filenames` returns the files the latest link names. When
   none of those is left, it returns the `share_*` files saved in the last 24
   hours instead (a share whose link never arrived) and deletes older ones; the
@@ -162,7 +162,7 @@ ever sees finished files. Then it opens `macro://share?files=…`. The app
   subsystem `com.macro.app.prod.ShareExtension`, category `share`. Filter a
   device's Console on that subsystem to see where a share stopped.
 - A simulator build made with `--no-sign` has no App Group entitlement: the
-  extension can't save anything and only shows "Macro couldn't read this
+  extension can't save anything and only shows "Quewd couldn't read this
   item." Re-sign the app and both extensions with an entitlements file that
   holds just the App Group (`codesign --force --sign - --entitlements …`)
   before testing shares on a simulator.
@@ -236,10 +236,10 @@ The frontend's window close needs `core:window:allow-close` in
 menu; Linux and Windows have no app menu and no desktop tabs. The menu is a
 native change: it ships with the next desktop release.
 
-Closing a startup window on macOS, by any of these, hides Macro (as Cmd+H
+Closing a startup window on macOS, by any of these, hides Quewd (as Cmd+H
 does) instead of closing it, so the app keeps running as macOS apps do
 (`hide_instead_of_closing` in `src/desktop/main_window.rs`). Clicking the Dock
-icon, switching to Macro or launching it again brings the window back
+icon, switching to Quewd or launching it again brings the window back
 (`RunEvent::Reopen` and the single-instance callback both call `reveal`).
 Quitting (Cmd+Q, the Dock's Quit, an update restart) closes windows without
 asking them, so it still quits and still installs a ready update. Other
@@ -570,7 +570,7 @@ Apps built with the iOS 27 SDK must use the scene lifecycle. Keep the
 
 - The fork at `957785f5` uses Tao 0.37, which enables the scene lifecycle from
   the manifest independently of multi-window support. Keep
-  `UIApplicationSupportsMultipleScenes` false to retain Macro's single-window
+  `UIApplicationSupportsMultipleScenes` false to retain Quewd's single-window
   behavior on both iPhone and iPad.
 - Declare `TaoScene` under
   `UISceneConfigurations.UIWindowSceneSessionRoleApplication`.
@@ -584,13 +584,13 @@ The Tao patch in `../Cargo.toml` pins `macro-inc/tao` at `6cbc7628`. It backport
 [tao#1257](https://github.com/tauri-apps/tao/pull/1257), including the review's
 nullable-accessor fix: cold-start URL contexts and browsing-web activities
 are forwarded through the same `Opened` event path as warm links. Nil launch
-options are treated as an ordinary launch, not a panic. Macro's existing
+options are treated as an ordinary launch, not a panic. Quewd's existing
 frontend-ready buffer handles early delivery; no extra navigation path is needed.
 
 Normal startup and cold/warm custom-scheme links were exercised on iOS 27;
 logs showed one event per tested link. Universal-link extraction/filtering is
 covered by simulator-executed Tao tests. The share-sheet handoff (Photos to
-the Share to Macro sheet, warm and cold) was exercised on an iOS 27.2
+the Share to Quewd sheet, warm and cold) was exercised on an iOS 27.2
 simulator, and the extension's open of its app and its fallback card on iOS
 26.2. Signed associated-domain delivery, physical devices, and the rest of iOS
 26 still need end-to-end testing.
@@ -780,8 +780,8 @@ navigates. This supports the running app, not relaunch after the process exits.
 Windows notification activation requires `send_windows_notification`, which
 shows a toast whose launch URI is the same `macro:///notification?notificationId=`
 link macOS uses, with protocol activation. A click, from the banner or from
-Action Center after Macro quit, makes Windows open that URI through the
-`macro://` handler the installer registers: a closed Macro starts with it and the
+Action Center after Quewd quit, makes Windows open that URI through the
+`macro://` handler the installer registers: a closed Quewd starts with it and the
 buffered deep-link bridge delivers it, and a running one receives it from the
 second instance through the single-instance plugin, which reveals the window.
 The second instance passes its foreground right on first
@@ -839,7 +839,7 @@ checks the `macro://` handler. WebView2 cannot start there (the runner runs jobs
 elevated in session 0), so a GitHub-hosted `windows-2025` job installs it again,
 checks the Start menu shortcut carries the app identifier as its AppUserModelID
 and the toast activator,
-launches it, checks that Macro and WebView2 start and stay up for 30 seconds,
+launches it, checks that Quewd and WebView2 start and stay up for 30 seconds,
 and uninstalls it; only an installer that passed reaches the release. The
 bundler downloads NSIS from GitHub on the fresh runner, so the build compiles
 once (`cargo tauri build --no-bundle`) and retries `cargo tauri bundle` up to
@@ -848,11 +848,11 @@ never published) is the only one that opens WebView2's DevTools port, through
 the window's
 `additionalBrowserArgs` (Tauri's own switches make WebView2 ignore
 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`), so its launch job also checks the page
-loaded over the DevTools protocol, and launches Macro the way a notification
+loaded over the DevTools protocol, and launches Quewd the way a notification
 click does: cold, with a notification's `macro://` URI as its one argument, and
-warm, by opening another through the shell while Macro runs. Each must reach
+warm, by opening another through the shell while Quewd runs. Each must reach
 the page (the app logs `Opening notification` with the id), and the warm one
-must leave a single Macro running. The warm URI is read from a real toast in the
+must leave a single Quewd running. The warm URI is read from a real toast in the
 notification history when the runner keeps it. A build that may be signed fails if any
 config it merges opens the port, and the release launch check fails if WebView2
 started with it. A Windows failure leaves
@@ -919,7 +919,7 @@ position that no longer lands on a connected monitor is ignored and the OS
 places the window. State is written to `.window-state.json` in the app config
 directory on quit; delete that file to reset. Mobile is unaffected.
 
-Launching Macro while it is already running exits the new process in
+Launching Quewd while it is already running exits the new process in
 `tauri-plugin-single-instance` before it creates a window. The running process
 then unhides the app and shows, unminimizes and focuses its window, rebuilding
 it from the startup config if it no longer exists (`src/desktop/main_window.rs`).
@@ -953,7 +953,7 @@ stopped for 60 seconds. It first saves registered editors and local query
 persistence, as Restart to update does, giving up after 15 seconds; if the
 person came back meanwhile it waits for the next quiet moment, and after a
 click or key press during the save it saves again before applying. The document the reload opens shows a "Page reloaded to start latest
-version of Macro." toast, once the updater acknowledges it loaded the new
+version of Quewd." toast, once the updater acknowledges it loaded the new
 bundle (`ack_bundle_update_reload`) and the page that applied it left its
 marker in session storage; an update applied at launch shows nothing. The
 rail offers no button for it. Every check the page
@@ -1009,7 +1009,7 @@ restart waits for registered canvas/PDF saves and local query persistence, and i
 blocked during calls, uploads and imports. Native installation closes the native
 cache and excludes concurrent frontend OTA reloads. On Windows the app stops
 macrod, starts the verified NSIS installer in passive mode and quits normally;
-the installer reopens Macro only after **Restart to update**
+the installer reopens Quewd only after **Restart to update**
 (`desktop_update/desktop/windows_installer.rs`). The updater plugin's own
 `install()` is not used there: it exits the process itself, skipping the
 app's exit handling, and always reopens the app, which on Windows would follow
@@ -1033,7 +1033,7 @@ branch, and `--no-default-features` builds do not auto-install native updates.
 
 When an install fails, **Restart to update** relaunches the version still
 installed; a quit stays quit, because the person asked to quit. On Windows the
-app's part ends once the NSIS installer starts, and the installer reopens Macro
+app's part ends once the NSIS installer starts, and the installer reopens Quewd
 itself, so the app only exits; it relaunches only when the installer could not
 start. The common
 failures (a read-only or translocated bundle, a declined admin prompt, a bad
@@ -1135,8 +1135,8 @@ adds the src-tauri `cargo test`, linked with the DMG build's Apple linker
 
 Public download links never name a version. While `desktop-stable` serves a
 release's `latest.json`, the next step of the same job copies that release's
-installers onto `desktop-stable` as `Macro-macos-arm64.dmg`,
-`Macro-macos-x86_64.dmg` and `Macro-linux-x86_64.AppImage`, so they always match what auto-update installs. Each
+installers onto `desktop-stable` as `Quewd-macos-arm64.dmg`,
+`Quewd-macos-x86_64.dmg` and `Quewd-linux-x86_64.AppImage`, so they always match what auto-update installs. Each
 copy is uploaded under a staging name and then renamed over the old one, so the
 link is never missing for the length of an upload; an installer whose bytes are
 already there is skipped, and reruns of an older tag change nothing. Customers
@@ -1150,7 +1150,7 @@ in the feed; one without it leaves the previous copy, which installs and then
 updates itself. Both download pages offer Intel only while the manifest has
 `/download/mac-intel`.
 
-Failed releases post to the Macro Alerts channel. `Alert native build failures`
+Failed releases post to the Quewd Alerts channel. `Alert native build failures`
 posts when any job of `Build Desktop on Tag` fails or times out, or when a tag's
 run is cancelled without a newer run for the tag replacing it, and names the tag,
 the failed jobs and the run. `Desktop Release Watch` runs hourly and posts when
@@ -1269,7 +1269,7 @@ The frontend tags traces and logs with `app.runtime=tauri`, `app.platform`,
 `macro.native.version`. The shared `service.name=web-app` remains unchanged.
 Browser sessions instead have `app.runtime=browser`.
 
-Quit an existing Macro instance first, then launch the built **app bundle**:
+Quit an existing Quewd instance first, then launch the built **app bundle**:
 
 ```sh
 open -a /absolute/path/to/Macro.app --args --record-memory \
@@ -1288,7 +1288,7 @@ frontend spans. This does not override sampling/drop policies in a downstream
 collector or backend, or add traces to operations that have no instrumentation.
 The title bar shows `Recording <short ID>`; the full `macro.recording.id` and
 `service.instance.id` appear in the startup telemetry log. Quit to stop recording.
-Launching again creates new IDs. A second launch while Macro is already running
+Launching again creates new IDs. A second launch while Quewd is already running
 is handled by the existing single-instance plugin and does **not** enable recording
 in the running instance. Automatic bundle updates are disabled for a recording
 launch so the measured frontend stays on the embedded build.

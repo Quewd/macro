@@ -68,7 +68,7 @@ class MiniWindowTest {
             instrumentation.uiAutomation.executeShellCommand("input keyevent 4").close()
             instrumentation.awaitCondition("Back must minimize again") { Calls.overlay == "minimized" && !CallActivity.isOpen }
 
-            // Leaving the app from the thumbnail turns Macro's own window into the call's PiP.
+            // Leaving the app from the thumbnail turns Quewd's own window into the call's PiP.
             instrumentation.uiAutomation.executeShellCommand("input keyevent 3").close()
             instrumentation.awaitCondition("Leaving the app must continue the call in PiP") { host.isInPictureInPictureMode }
             // Mode callbacks precede completion of Android's pinned-task animation.

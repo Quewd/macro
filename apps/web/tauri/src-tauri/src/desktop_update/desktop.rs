@@ -36,7 +36,7 @@ mod test;
 mod windows_installer;
 
 /// Whether the platform installer reopens the app itself. On Windows the app
-/// only starts the NSIS installer and exits; `/R` asks it to reopen Macro.
+/// only starts the NSIS installer and exits; `/R` asks it to reopen Quewd.
 const INSTALLER_REOPENS_APP: bool = cfg!(windows);
 
 #[derive(Default, Deserialize)]
@@ -791,7 +791,7 @@ pub fn on_exit_requested<R: Runtime>(app: &AppHandle<R>, api: &ExitRequestApi) {
         // update, or after a failure the version the person had, whose launch
         // reads the install record, reports the failure and offers to try
         // again. A quit stays quit either way; the person asked to quit. On
-        // Windows a started installer reopens Macro itself once it finishes.
+        // Windows a started installer reopens Quewd itself once it finishes.
         if restart && !(installed && INSTALLER_REOPENS_APP) {
             app.restart();
         } else {

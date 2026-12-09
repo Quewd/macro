@@ -24,7 +24,7 @@ build against a Vite server and connect Playwright via `connectOverCDP`:
 5. Run from `apps/web/tauri/desktop-cef`:
    ```sh
    RUSTUP_TOOLCHAIN=1.95.0 <cli>/cargo-tauri dev --no-watch \
-     -c '{"identifier":"com.macro.app.<name>","productName":"Macro <name>","build":{"beforeDevCommand":"","devUrl":"http://localhost:3009/<page>"}}'
+     -c '{"identifier":"com.macro.app.<name>","productName":"Quewd <name>","build":{"beforeDevCommand":"","devUrl":"http://localhost:3009/<page>"}}'
    ```
    A distinct `identifier` avoids colliding with the installed app's Application
    Support data and single-instance lock. Only `localhost:3000`–`3009`

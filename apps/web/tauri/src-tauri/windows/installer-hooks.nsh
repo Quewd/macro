@@ -1,6 +1,6 @@
 ; Tauri NSIS installer hooks (bundle > windows > nsis > installerHooks).
 ;
-; Macro runs the bundled macrod.exe from the install directory, and Windows
+; Quewd runs the bundled macrod.exe from the install directory, and Windows
 ; cannot replace or delete an executable while it runs. The template stops
 ; Macro.exe itself; macrod exits soon after its parent, but not always before
 ; the installer reaches its file. Stop whatever runs that exact file first,
@@ -8,7 +8,7 @@
 ; machine is a different file and keeps running.
 ;
 ; Not every bundler template includes the Restart Manager header (the
-; tauri-cli release CI builds with stops Macro by process name instead), so
+; tauri-cli release CI builds with stops Quewd by process name instead), so
 ; include it here; its include guard makes a second include a no-op.
 !include "Win\RestartManager.nsh"
 
@@ -28,9 +28,9 @@
 !macroend
 
 ; Windows keeps a desktop app's notifications in Action Center, where they can
-; still be clicked after the banner is gone or Macro has quit, only when its
+; still be clicked after the banner is gone or Quewd has quit, only when its
 ; Start menu shortcut names a toast activator. The bundler sets the shortcut's
-; AppUserModelID but no activator. Macro's toasts open their macro:// launch URI
+; AppUserModelID but no activator. Quewd's toasts open their macro:// launch URI
 ; (protocol activation), so this CLSID is a placeholder that no COM server
 ; registers. Keep it fixed: the smoke check (windows_installer_smoke.ps1)
 ; expects it. This runs on updates too, which keep the existing shortcut.

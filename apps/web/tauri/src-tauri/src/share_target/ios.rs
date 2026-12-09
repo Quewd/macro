@@ -150,7 +150,7 @@ impl ShareTargetPlatform for ShareTargetPlatformImpl {
     /// The share waiting for this app: the files the latest `macro://share`
     /// link named, or, when no link names a file that is still there, the
     /// recent files the Share Extension saved without reaching the app (iOS
-    /// did not let it open Macro). The two are never mixed, so a share that
+    /// did not let it open Quewd). The two are never mixed, so a share that
     /// never arrived doesn't ride along with the next one.
     fn get_pending_share_filenames(app: AppHandle, state: &PendingShareFilesState) -> Vec<String> {
         let Some(container_path) = ios_app_group_container_path() else {

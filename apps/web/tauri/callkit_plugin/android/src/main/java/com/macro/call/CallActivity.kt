@@ -345,9 +345,9 @@ class CallActivity : Activity() {
     private fun dismissDrawer() {
         // Back hides an unanswered call; its notification remains available to answer or decline.
         if (Calls.state == "ringing") { finish(); return }
-        // Macro can't show over the lock screen, so the call stays in PiP there.
+        // Quewd can't show over the lock screen, so the call stays in PiP there.
         if (getSystemService(KeyguardManager::class.java).isKeyguardLocked && pip()) return
-        // As on iOS, the call shrinks to a thumbnail over Macro; PiP starts once the user leaves the app.
+        // As on iOS, the call shrinks to a thumbnail over Quewd; PiP starts once the user leaves the app.
         keepCamera = true
         Calls.setOverlay("minimized")
         // Not a user leave: without the flag, onUserLeaveHint would put the closing drawer into PiP.
@@ -368,8 +368,8 @@ class CallActivity : Activity() {
     }
     override fun onPictureInPictureModeChanged(inPip: Boolean, config: android.content.res.Configuration) {
         super.onPictureInPictureModeChanged(inPip, config); pipRequested = inPip
-        // If this PiP is closed, Macro shows the thumbnail when the user comes back.
-        // The callback can trail a quick return to Macro that already expanded PiP again.
+        // If this PiP is closed, Quewd shows the thumbnail when the user comes back.
+        // The callback can trail a quick return to Quewd that already expanded PiP again.
         if (inPip && isInPictureInPictureMode) Calls.setOverlay("minimized")
         render()
     }
