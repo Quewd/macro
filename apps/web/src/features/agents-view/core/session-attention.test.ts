@@ -4,8 +4,10 @@ import {
   asksUser,
   isWaitingOnYou,
   type NudgeCandidate,
+  nudgeCandidates,
   nudgeText,
   planNudges,
+  popsUpAtOnce,
   type SessionNotice,
   sessionAttention,
 } from './session-attention';
@@ -54,6 +56,7 @@ describe('asksUser', () => {
     'Done. All 14 tests pass.',
     'I renamed the file and pushed the branch.',
     'What changed: the header now uses the new token.\nTests pass.',
+    "Whichever works, it's merged.",
     '',
     null,
     undefined,
@@ -103,7 +106,11 @@ describe('sessionAttention', () => {
       turnState: 'idle',
       notices: [settled('n1', 10, 'Pushed the fix.')],
     });
-    expect(state).toMatchObject({ state: 'stopped', since: 10, noticeId: 'n1' });
+    expect(state).toMatchObject({
+      state: 'stopped',
+      since: 10,
+      noticeId: 'n1',
+    });
   });
 
   it('opening the session (notices read) makes it Done', () => {
@@ -132,7 +139,11 @@ describe('sessionAttention', () => {
         settled('new', 2, 'Finished.'),
       ],
     });
-    expect(state).toMatchObject({ state: 'stopped', noticeId: 'new', unread: 2 });
+    expect(state).toMatchObject({
+      state: 'stopped',
+      noticeId: 'new',
+      unread: 2,
+    });
   });
 
   it('a failed turn left unread is Stopped', () => {
@@ -185,7 +196,12 @@ describe('planNudges', () => {
   });
 
   it('nothing is due before the delay; the wake time is the turn end plus the delay', () => {
-    const plan = planNudges([candidate(stoppedAt(0))], 29 * MIN, DELAY, new Set());
+    const plan = planNudges(
+      [candidate(stoppedAt(0))],
+      29 * MIN,
+      DELAY,
+      new Set()
+    );
     expect(plan.due).toEqual([]);
     expect(plan.nextAt).toBe(DELAY);
   });
@@ -235,12 +251,7 @@ describe('planNudges', () => {
 
   it('turn ends older than a day are listed, not nudged', () => {
     expect(
-      planNudges(
-        [candidate(stoppedAt(0))],
-        25 * 60 * MIN,
-        DELAY,
-        new Set()
-      ).due
+      planNudges([candidate(stoppedAt(0))], 25 * 60 * MIN, DELAY, new Set()).due
     ).toEqual([]);
   });
 
@@ -283,5 +294,78 @@ describe('a busy session stays quiet', () => {
       notifications += plan.due.length;
     }
     expect(notifications).toBe(0);
+  });
+});
+
+function feed(
+  id: string,
+  tag: string,
+  sessionId: string,
+  minute: number,
+  content: Record<string, string> = {}
+) {
+  return {
+    id,
+    created_at: new Date(minute * MIN).toISOString(),
+    notification_metadata: {
+      tag,
+      content: { sessionId, sessionName: `Session ${sessionId}`, ...content },
+    },
+  };
+}
+
+describe('popsUpAtOnce', () => {
+  it('a quiet turn end waits for the nudge', () => {
+    expect(
+      popsUpAtOnce(
+        feed('n', 'agent_session_settled', 's', 0, { excerpt: 'Pushed.' })
+      )
+    ).toBe(false);
+  });
+  it('a turn end asking something pops up now', () => {
+    expect(
+      popsUpAtOnce(
+        feed('n', 'agent_session_settled', 's', 0, {
+          excerpt: 'Should I merge it?',
+        })
+      )
+    ).toBe(true);
+  });
+  it('waiting for input and every other kind pop up as before', () => {
+    expect(
+      popsUpAtOnce(feed('n', 'agent_session_waiting_for_input', 's', 0))
+    ).toBe(true);
+    expect(popsUpAtOnce(feed('n', 'channel_mention', 's', 0))).toBe(true);
+  });
+});
+
+describe('nudgeCandidates from the notification feed', () => {
+  it('one candidate per session, stopped from its newest unread turn end, muted from the mute list', () => {
+    const candidates = nudgeCandidates(
+      [
+        feed('a1', 'agent_session_settled', 'a', 0, { excerpt: 'Done.' }),
+        feed('a2', 'agent_session_settled', 'a', 5, { excerpt: 'Pushed.' }),
+        feed('b1', 'agent_session_waiting_for_input', 'b', 1, {
+          question: 'Allow?',
+        }),
+        feed('c1', 'agent_session_settled', 'c', 2, { excerpt: 'Done.' }),
+        feed('x', 'channel_mention', 'x', 3),
+      ],
+      (notification) => notification.id === 'c1',
+      (sessionId) => sessionId === 'a'
+    );
+    expect(
+      candidates.map((item) => [
+        item.sessionId,
+        item.name,
+        item.attention.state,
+        item.attention.noticeId,
+        item.muted,
+      ])
+    ).toEqual([
+      ['a', 'Session a', 'stopped', 'a2', true],
+      ['b', 'Session b', 'needs_you', 'b1', false],
+      ['c', 'Session c', 'done', undefined, false],
+    ]);
   });
 });

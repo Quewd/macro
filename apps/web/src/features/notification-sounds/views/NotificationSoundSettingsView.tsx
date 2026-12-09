@@ -1,3 +1,5 @@
+import { AgentNudgeSection } from '@app/features/agents-view/components/agent-nudge-section';
+import { createNudgeDelaySetting } from '@app/features/agents-view/primitives/session-nudges';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { Show } from 'solid-js';
@@ -13,6 +15,7 @@ export function NotificationSoundSettingsView() {
     <Show when={userId()} keyed>
       {(id) => {
         const sounds = createNotificationSoundSettings(id);
+        const nudgeDelay = createNudgeDelaySetting(id);
         return (
           <>
             <NotificationSoundSection
@@ -31,6 +34,10 @@ export function NotificationSoundSettingsView() {
             <QuietHoursSection
               quietHours={sounds.settings().quietHours}
               onChange={sounds.setQuietHours}
+            />
+            <AgentNudgeSection
+              minutes={nudgeDelay.minutes()}
+              onChange={nudgeDelay.setMinutes}
             />
           </>
         );

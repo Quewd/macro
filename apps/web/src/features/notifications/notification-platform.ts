@@ -1,3 +1,5 @@
+import { popsUpAtOnce } from '@app/features/agents-view/core/session-attention';
+import type { SessionNudge } from '@app/features/agents-view/primitives/session-nudges';
 import { getFaviconUrl } from '@app/util/favicon';
 import type { SplitManager } from '@components/app/split-layout/layoutManager';
 import { markdownToPlainText } from '@macro-inc/lexical-core';
@@ -239,7 +241,10 @@ export async function maybeHandlePlatformNotification(
     notification.notification_metadata.tag === 'routine_run_finished' ||
     (GITHUB_EVENT_TYPES as readonly string[]).includes(
       notification.notification_metadata.tag
-    )
+    ) ||
+    // A quiet agent turn end stays in the inbox; it pops up later as a
+    // nudge only if it is still unopened (useAgentSessionNudges).
+    !popsUpAtOnce(notification)
   ) {
     return;
   }
@@ -275,4 +280,30 @@ export async function maybeHandlePlatformNotification(
       });
     }
   }
+}
+
+/** Shows one "waiting on you" nudge; clicking it opens the session. */
+export async function showSessionNudge(
+  nudge: SessionNudge,
+  notificationInterface: PlatformNotificationState,
+  splitLayoutManager: SplitManager
+) {
+  const handle = await notificationInterface.showNotification({
+    title: nudge.title,
+    options: {
+      body: nudge.body,
+      icon: getFaviconUrl(committedThemeAccent()),
+    },
+    notificationId: `agent-nudge:${nudge.sessionId}`,
+    conversation: { id: nudge.sessionId },
+  });
+  if (handle === 'not-granted' || handle === 'disabled-in-ui') return;
+  handle.onClick(() => {
+    window.focus();
+    splitLayoutManager.openWithSplit(
+      { type: 'agent', id: nudge.sessionId },
+      { activate: true }
+    );
+    handle.close();
+  });
 }

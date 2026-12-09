@@ -1,3 +1,5 @@
+import { notificationIsRead } from '@entity/utils/notification';
+import { isSessionArchived } from '@service-agent-harness/session-archive';
 import { match } from 'ts-pattern';
 import {
   type ConversationState,
@@ -5,6 +7,12 @@ import {
 } from './conversation-state';
 import type { AgentsMode } from './mode';
 import type { AgentConversationEntity } from './recent-conversations';
+import {
+  type Attention,
+  isWaitingOnYou,
+  sessionAttention,
+  sessionNotice,
+} from './session-attention';
 
 export type StatusFilter = 'waiting' | 'working' | 'unread' | 'idle';
 export type PullRequestFilter = 'open' | 'draft' | 'merged' | 'closed' | 'none';
@@ -31,6 +39,8 @@ export type ConversationFacts = {
   state: ConversationState;
   unread: boolean;
   pullRequest: Exclude<PullRequestFilter, 'none'> | null;
+  /** Needs you now, or Stopped and unopened past the nudge delay. */
+  waitingOnYou?: boolean;
 };
 
 export function conversationFacts(
@@ -160,4 +170,38 @@ export function groupConversations<Item>(
   })).filter((group) => group.items.length > 0);
   const onlyRecent = groups.length === 1 && !groups[0]?.counted;
   return onlyRecent ? ungrouped(items) : groups;
+}
+
+/** A conversation's attention state from its turn and attached notifications. */
+export function conversationAttention(
+  conversation: AgentConversationEntity
+): Attention {
+  const notices = (conversation.notifications?.() ?? []).map((notification) =>
+    sessionNotice(notification, notificationIsRead(notification))
+  );
+  if (conversation.type !== 'agent_session')
+    return sessionAttention({ notices });
+  return sessionAttention({
+    turnState: conversation.turnState,
+    archived: isSessionArchived(conversation),
+    notices,
+  });
+}
+
+/** Facts plus whether the row belongs under Waiting on you at `now`. */
+export function conversationFactsAt(
+  conversation: AgentConversationEntity,
+  mode: AgentsMode,
+  unread: boolean,
+  now: number,
+  nudgeDelayMs: number
+): ConversationFacts {
+  return {
+    ...conversationFacts(conversation, mode, unread),
+    waitingOnYou: isWaitingOnYou(
+      conversationAttention(conversation),
+      now,
+      nudgeDelayMs
+    ),
+  };
 }

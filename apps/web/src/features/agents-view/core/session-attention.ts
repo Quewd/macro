@@ -10,6 +10,8 @@
  * Messages, tool calls and progress never notify.
  */
 
+import { match } from 'ts-pattern';
+
 export type AttentionState = 'working' | 'needs_you' | 'stopped' | 'done';
 
 /** The notification kinds an agent session carries, as the row sees them. */
@@ -178,4 +180,114 @@ export function nudgeText(due: readonly NudgeCandidate[]): {
       .slice(0, 4)
       .join(', '),
   };
+}
+
+/** The fields of a user notification the attention rules read. */
+export type AgentNotificationLike = {
+  id: string;
+  created_at: string;
+  notification_metadata: { tag: string; content?: unknown };
+};
+
+function stringField(content: unknown, key: string): string | undefined {
+  if (typeof content !== 'object' || content === null) return undefined;
+  const value = (content as Record<string, unknown>)[key];
+  return typeof value === 'string' ? value : undefined;
+}
+
+/** A notification as an attention notice; `read` comes from the caller's read rule. */
+export function sessionNotice(
+  notification: AgentNotificationLike,
+  read: boolean
+): SessionNotice {
+  const { tag, content } = notification.notification_metadata;
+  const created = new Date(notification.created_at).getTime();
+  return {
+    id: notification.id,
+    tag,
+    read,
+    createdAt: Number.isNaN(created) ? 0 : created,
+    text:
+      tag === WAITING
+        ? stringField(content, 'question')
+        : stringField(content, 'excerpt'),
+  };
+}
+
+/** Agent session notifications grouped into nudge candidates, one per session. */
+export function nudgeCandidates<Item extends AgentNotificationLike>(
+  notifications: readonly Item[],
+  isRead: (notification: Item) => boolean,
+  isMuted: (sessionId: string) => boolean
+): NudgeCandidate[] {
+  const bySession = new Map<
+    string,
+    { name: string; notices: SessionNotice[] }
+  >();
+  for (const notification of notifications) {
+    const { tag, content } = notification.notification_metadata;
+    if (!AGENT_TAGS.has(tag)) continue;
+    const sessionId = stringField(content, 'sessionId');
+    if (!sessionId) continue;
+    const entry = bySession.get(sessionId) ?? {
+      name: stringField(content, 'sessionName') ?? '',
+      notices: [],
+    };
+    entry.notices.push(sessionNotice(notification, isRead(notification)));
+    bySession.set(sessionId, entry);
+  }
+  return [...bySession].map(([sessionId, entry]) => ({
+    sessionId,
+    name: entry.name,
+    // The feed carries no turn state; an unread turn end is what it knows.
+    attention: sessionAttention({ notices: entry.notices }),
+    muted: isMuted(sessionId),
+  }));
+}
+
+/** The saved delay, in minutes; 0 turns nudges off. */
+export function parseNudgeDelayMinutes(raw: string | null): number {
+  if (raw === null) return DEFAULT_NUDGE_DELAY_MINUTES;
+  const minutes = Number(raw);
+  return Number.isInteger(minutes) && minutes >= 0 && minutes <= 24 * 60
+    ? minutes
+    : DEFAULT_NUDGE_DELAY_MINUTES;
+}
+
+export const NUDGE_DELAY_CHOICES = [0, 10, 30, 60, 120, 240] as const;
+
+/**
+ * Whether a new notification may pop up the moment it arrives. A turn end
+ * that asks nothing waits for the nudge; one ending on a question is Needs
+ * you and pops up now (older servers still file those as turn ends).
+ */
+export function popsUpAtOnce(notification: AgentNotificationLike): boolean {
+  const { tag, content } = notification.notification_metadata;
+  if (tag !== SETTLED) return true;
+  return asksUser(stringField(content, 'excerpt'));
+}
+
+/** The row's status face for an attention state. */
+export function attentionGlyph(
+  attention: Attention,
+  failed: boolean
+): 'idle' | 'working' | 'waiting' | 'unread' | 'failed' {
+  return match(attention.state)
+    .with('needs_you', () => 'waiting' as const)
+    .with('working', () => 'working' as const)
+    .with('stopped', () => (failed ? ('failed' as const) : ('unread' as const)))
+    .with('done', () => (failed ? ('failed' as const) : ('idle' as const)))
+    .exhaustive();
+}
+
+/** The i18n key of the label beside a row's title; none when there is nothing to say. */
+export function attentionLabelKey(
+  state: AttentionState
+): 'agentWork.rowNeedsYou' | 'agentWork.rowStopped' | undefined {
+  return match(state)
+    .with('needs_you', () => 'agentWork.rowNeedsYou' as const)
+    .with('stopped', () => 'agentWork.rowStopped' as const)
+    .with('working', () => undefined)
+    .with('done', () => undefined)
+    .exhaustive();
 }

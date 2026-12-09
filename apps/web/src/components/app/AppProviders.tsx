@@ -1,5 +1,6 @@
 import { useAccessRequestInvalidations } from '@app/features/access-requests/use-access-request-invalidations';
 import { AgentNavigationProvider } from '@app/features/agent-navigation/views/agent-navigation';
+import { useAgentSessionNudges } from '@app/features/agents-view/primitives/session-nudges';
 import { useUploadBrowserCalendarColors } from '@app/features/calendar/hooks/use-calendar-color';
 import { IncomingMeetingInvitationsProvider } from '@app/features/meetings/incoming-meeting-invitations';
 import { quietHoursMute } from '@app/features/notification-sounds/core/quiet-hours';
@@ -31,13 +32,17 @@ import { useIsAuthenticated, useUserId, useUserInfo } from '@core/context/user';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { createBlockOrchestrator } from '@core/orchestrator';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { notificationIsRead } from '@entity/utils/notification';
 import {
   createNotificationSource,
   type UnifiedNotification,
   useNotificationUpdates,
   usePlatformNotificationState,
 } from '@notifications';
-import { maybeHandlePlatformNotification } from '@notifications/notification-platform';
+import {
+  maybeHandlePlatformNotification,
+  showSessionNudge,
+} from '@notifications/notification-platform';
 import { useChatRenameWebsocketSync } from '@queries/chat';
 import { useWarmPromptDismissals } from '@queries/prompt-dismissals';
 import { useQuerySync } from '@queries/sync/use-query-sync';
@@ -105,6 +110,37 @@ function ConfiguredGlobalAppStateProvider(props: ParentProps) {
     () => authenticated() === true
   );
   useNotificationUpdates(notificationSource);
+  useAgentSessionNudges({
+    userId,
+    notifications: notificationSource.notifications,
+    isRead: (notification) =>
+      notificationIsRead({
+        ...notification,
+        state:
+          notificationSource.withLocalState?.(notification) ??
+          notification.state,
+      }),
+    mutedIds: () =>
+      new Set(notificationSource.mutedEntities().map((item) => item.item_id)),
+    show: (nudge) => {
+      const id = userId();
+      if (
+        id &&
+        quietHoursMute(
+          'agent_session_settled',
+          readNotificationSoundSettings(id).quietHours,
+          new Date()
+        )
+      )
+        return;
+      const layoutManager = globalSplitManager();
+      if (notifInterface === 'not-supported' || !layoutManager) return;
+      fireAndForget(
+        showSessionNudge(nudge, notifInterface, layoutManager),
+        'notifications'
+      );
+    },
+  });
   useNotificationSounds(notificationSource, userId);
   useAccessRequestInvalidations();
   useReactiveFavicon(notificationSource);

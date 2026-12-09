@@ -36,6 +36,8 @@ export default {
   retryLoading: 'Retry loading',
   rowWorking: 'Working',
   rowWaiting: 'Waiting for input',
+  rowNeedsYou: 'Needs you',
+  rowStopped: 'Stopped',
   rowFailed: 'Last turn failed',
   rowUnread: 'Unread',
   untitledChat: 'Untitled chat',

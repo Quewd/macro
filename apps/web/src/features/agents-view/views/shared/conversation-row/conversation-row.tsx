@@ -2,11 +2,13 @@ import { formatLocale, t } from '@app/lib/i18n';
 import { unreadFilterFn } from '@entity/utils/filter';
 import RoutineIcon from '@icon/system/regular/clock-clockwise.svg';
 import { Show } from 'solid-js';
+import { ConversationRowAttention } from '../../../components/conversation-row/attention';
 import { ConversationRowRoot } from '../../../components/conversation-row/root';
 import { ConversationRowStatus } from '../../../components/conversation-row/status';
 import { ConversationRowTitle } from '../../../components/conversation-row/title';
 import { ConversationRowTrailing } from '../../../components/conversation-row/trailing';
 import type { ConversationActions } from '../../../context/conversation-actions';
+import { conversationAttention } from '../../../core/conversation-filters';
 import {
   type ConversationSort,
   sortConversationTimestamp,
@@ -56,12 +58,14 @@ export function ConversationRow(props: {
       failed={failed()}
       unread={unreadFilterFn(props.conversation)}
       waiting={props.waiting}
+      attention={conversationAttention(props.conversation)}
       untitled={!props.conversation.name}
       active={props.active}
       onOpen={props.onOpen}
     >
       <ConversationRowStatus />
       <ConversationRowTitle />
+      <ConversationRowAttention />
       <Show
         when={
           props.conversation.type === 'agent_session' &&
