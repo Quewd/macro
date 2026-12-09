@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity\n            FROM paypal_subscription\n            WHERE status = 'CANCELLED' AND access_until IS NOT NULL AND access_until <= $1\n            ORDER BY access_until\n            LIMIT 500\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "user_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "plan_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "next_billing_time",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 5,
+        "name": "access_until",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "payer",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 7,
+        "name": "for_team",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 8,
+        "name": "team_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 9,
+        "name": "quantity",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "ef14ee9c465fcbcd5d9b0d2448e4f799076a0b3c2721531787da3ca543f8371d"
+}
