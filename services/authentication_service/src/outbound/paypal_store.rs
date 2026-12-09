@@ -12,7 +12,7 @@ use teams::domain::team_repo::TeamService;
 
 use crate::domain::paypal_subscriptions::{PayPalStatus, StoredSubscription};
 use crate::outbound::stripe_identity::PgStripeIdentity;
-use crate::service::paypal_billing::{PayPalStore, SubscriberAccess};
+use crate::service::paypal_billing::{Claim, PayPalStore, SubscriberAccess};
 use crate::service::subscription_checkout::SubscriptionHistory;
 
 #[cfg(test)]
@@ -173,6 +173,75 @@ impl PayPalStore for PgPayPalStore {
         .into_iter()
         .map(StoredSubscription::try_from)
         .collect()
+    }
+
+    async fn claim_start(
+        &self,
+        row: &StoredSubscription,
+        status: PayPalStatus,
+        trial_used: bool,
+        now: DateTime<Utc>,
+    ) -> Result<Claim, PayPalStoreError> {
+        // One lock per thing paid for: the team's seats or the account's plan.
+        let scope = match (row.for_team, row.team_id) {
+            (true, Some(team)) => format!("paypal:team:{team}"),
+            (true, None) => format!("paypal:subscription:{}", row.id),
+            (false, _) => format!("paypal:user:{}", row.user_id),
+        };
+        let mut tx = self.pool.begin().await?;
+        sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+            .bind(&scope)
+            .execute(&mut *tx)
+            .await?;
+        let current = sqlx::query_scalar!(
+            r#"SELECT status FROM paypal_subscription WHERE id = $1"#,
+            row.id,
+        )
+        .fetch_optional(&mut *tx)
+        .await?;
+        if let Some(current) = current
+            && PayPalStatus::parse(&current)
+                .ok_or(PayPalStoreError::UnknownStatus)?
+                .started()
+        {
+            tx.commit().await?;
+            return Ok(Claim::AlreadyStarted);
+        }
+        let others_live = trial_used
+            || sqlx::query_scalar!(
+                r#"
+                SELECT EXISTS (
+                    SELECT 1 FROM paypal_subscription
+                    WHERE id <> $1
+                      AND (status IN ('ACTIVE', 'SUSPENDED')
+                           OR (status = 'CANCELLED' AND access_until > $2))
+                      AND CASE WHEN $3::bool
+                               THEN for_team AND $4::uuid IS NOT NULL AND team_id = $4
+                               ELSE NOT for_team AND user_id = $5
+                          END
+                ) AS "live!"
+                "#,
+                row.id,
+                now,
+                row.for_team,
+                row.team_id,
+                row.user_id,
+            )
+            .fetch_one(&mut *tx)
+            .await?;
+        if others_live {
+            tx.commit().await?;
+            return Ok(Claim::Duplicate);
+        }
+        sqlx::query!(
+            r#"UPDATE paypal_subscription SET status = $2, updated_at = now() WHERE id = $1"#,
+            row.id,
+            status.as_str(),
+        )
+        .execute(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(Claim::Started)
     }
 
     async fn save(&self, row: &StoredSubscription) -> Result<(), PayPalStoreError> {

@@ -132,12 +132,63 @@ async fn the_payer_id_is_the_macro_user_and_quantity_round_trips(pool: PgPool) {
     };
     store.insert(&row).await.unwrap();
     assert_eq!(store.get("I-1").await.unwrap(), Some(row));
-    let found = sqlx::query_scalar!(
-        r#"SELECT macro_user_id FROM "User" WHERE id = $1"#,
-        USER
-    )
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let found = sqlx::query_scalar!(r#"SELECT macro_user_id FROM "User" WHERE id = $1"#, USER)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
     assert_eq!(found, PAYER);
+}
+
+/// Two syncs at once: the first starts its subscription, the same one again
+/// finds it started, and a second subscription for the same plan (or a
+/// second trial) is a duplicate, run concurrently or not.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn claim_start_lets_one_subscription_start_per_plan(pool: PgPool) {
+    account(&pool).await;
+    let store = PgPayPalStore::new(pool);
+    for id in ["I-1", "I-2", "I-3"] {
+        store.insert(&row(id)).await.unwrap();
+    }
+    let (one, two) = (row("I-1"), row("I-2"));
+    let (a, b) = tokio::join!(
+        store.claim_start(&one, PayPalStatus::Active, false, now()),
+        store.claim_start(&two, PayPalStatus::Active, false, now()),
+    );
+    let mut claims = [a.unwrap(), b.unwrap()];
+    claims.sort_by_key(|claim| *claim == Claim::Duplicate);
+    assert_eq!(claims, [Claim::Started, Claim::Duplicate]);
+    let started = if store.get("I-1").await.unwrap().unwrap().status == PayPalStatus::Active {
+        "I-1"
+    } else {
+        "I-2"
+    };
+    assert_eq!(
+        store
+            .claim_start(&row(started), PayPalStatus::Active, true, now())
+            .await
+            .unwrap(),
+        Claim::AlreadyStarted
+    );
+    // A used trial is a duplicate even with nothing else live.
+    store
+        .save(&StoredSubscription {
+            status: PayPalStatus::Cancelled,
+            ..row(started)
+        })
+        .await
+        .unwrap();
+    assert_eq!(
+        store
+            .claim_start(&row("I-3"), PayPalStatus::Active, true, now())
+            .await
+            .unwrap(),
+        Claim::Duplicate
+    );
+    assert_eq!(
+        store
+            .claim_start(&row("I-3"), PayPalStatus::Active, false, now())
+            .await
+            .unwrap(),
+        Claim::Started
+    );
 }

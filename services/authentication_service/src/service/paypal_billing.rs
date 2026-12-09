@@ -131,9 +131,21 @@ pub trait PayPalStore: Send + Sync {
         team_id: &uuid::Uuid,
     ) -> impl Future<Output = Result<Vec<StoredSubscription>, Self::Error>> + Send;
     /// Live team subscriptions whose team was deleted: they pay for nothing.
-    fn orphaned(
+    fn orphaned(&self)
+    -> impl Future<Output = Result<Vec<StoredSubscription>, Self::Error>> + Send;
+    /// Mark a subscription PayPal reports as started (`status`), one sync at
+    /// a time per thing it pays for (the account's plan or the team's
+    /// seats). Rereads the row under that lock: already started means a
+    /// concurrent sync got there first. Otherwise it is a duplicate when
+    /// `trial_used` or another subscription for the same thing is live at
+    /// `now`, and is left as it was.
+    fn claim_start(
         &self,
-    ) -> impl Future<Output = Result<Vec<StoredSubscription>, Self::Error>> + Send;
+        row: &StoredSubscription,
+        status: PayPalStatus,
+        trial_used: bool,
+        now: DateTime<Utc>,
+    ) -> impl Future<Output = Result<Claim, Self::Error>> + Send;
     /// Save a subscription's latest state.
     fn save(
         &self,
@@ -202,6 +214,17 @@ pub trait SubscriberAccess: Send + Sync {
         &self,
         team_id: &uuid::Uuid,
     ) -> impl Future<Output = Result<u64, Self::Error>> + Send;
+}
+
+/// What [`PayPalStore::claim_start`] found.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Claim {
+    /// This sync started it.
+    Started,
+    /// A concurrent sync already started it.
+    AlreadyStarted,
+    /// It would be a second charge or a second trial.
+    Duplicate,
 }
 
 /// A team subscription's billed seats against the team's members.
@@ -381,11 +404,17 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
             && !stored.status.started()
         {
             // Two approved checkouts, or a second trial: never charge or
-            // grant twice. Cancel the newcomer at PayPal.
-            let duplicate = self.others_live(&stored, now).await?
-                || (*started_trial
-                    && self.access.has_trialed(&user).await.map_err(internal)?);
-            if duplicate {
+            // grant twice. Cancel the newcomer at PayPal. The store decides
+            // under a lock, so two syncs at once (two tabs, or the webhook
+            // and the buyer's return) cannot both start one.
+            let trial_used =
+                *started_trial && self.access.has_trialed(&user).await.map_err(internal)?;
+            let claim = self
+                .store
+                .claim_start(&stored, facts.status, trial_used, now)
+                .await
+                .map_err(internal)?;
+            if claim == Claim::Duplicate {
                 self.api.cancel(&facts.id).await.map_err(upstream)?;
                 self.save_ended(&stored, &facts).await?;
                 return Err(Refusal::Duplicate(facts.id).into());
@@ -801,7 +830,9 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> CheckoutGateway
             .payer_id(&user)
             .await
             .map_err(internal)?
-            .ok_or_else(|| PayPalBillingError::Internal(anyhow::anyhow!("account has no macro_user")))?;
+            .ok_or_else(|| {
+                PayPalBillingError::Internal(anyhow::anyhow!("account has no macro_user"))
+            })?;
         let quantity = u32::try_from(request.seats.get())
             .map_err(|error| PayPalBillingError::Internal(error.into()))?;
         // A pending subscription bills nothing until the buyer approves it, so
