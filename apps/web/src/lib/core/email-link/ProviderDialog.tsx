@@ -1,3 +1,4 @@
+import { openExternalUrl } from '@core/util/url';
 import QuewdMark from '@icon/macro-logo.svg';
 import MailIcon from '@icon/system/regular/envelope-simple.svg';
 import KeyIcon from '@icon/system/regular/key.svg';
@@ -11,8 +12,8 @@ import {
   Panel,
 } from '@ui';
 import {
-  createEffect,
   createSignal,
+  createUniqueId,
   For,
   type JSX,
   type Owner,
@@ -24,7 +25,6 @@ import {
   APPLE_ACCOUNT_URL,
   type ConnectProviderRow,
   connectProviderRows,
-  ICLOUD_REQUIREMENTS,
 } from './connect-providers';
 import { OutlookBetaBadge } from './OutlookBetaBadge';
 import { ProviderLogo } from './ProviderLogo';
@@ -50,17 +50,27 @@ export function EmailProviderDialog(
   }
 ) {
   const [showingIcloud, setShowingIcloud] = createSignal(false);
-  createEffect(() => {
-    if (!props.open) setShowingIcloud(false);
-  });
+  const rowId = createUniqueId();
+  let icloudRow: HTMLButtonElement | undefined;
+  let noticeAction: HTMLButtonElement | undefined;
+  // Each view replaces the other, so focus is handed to the new view's control.
   const choose = (row: ConnectProviderRow) => {
-    if (row.id === 'ICLOUD') setShowingIcloud(true);
-    else props.onSelect(row.id);
+    if (row.id !== 'ICLOUD') return props.onSelect(row.id);
+    setShowingIcloud(true);
+    queueMicrotask(() => noticeAction?.focus());
+  };
+  const backToProviders = () => {
+    setShowingIcloud(false);
+    queueMicrotask(() => icloudRow?.focus());
+  };
+  const setOpen = (open: boolean) => {
+    if (!open) setShowingIcloud(false);
+    props.onOpenChange(open);
   };
   return (
     <Dialog
       open={props.open}
-      onOpenChange={props.onOpenChange}
+      onOpenChange={setOpen}
       position="center"
       class="w-120 max-w-[calc(100vw-2rem)]"
     >
@@ -81,25 +91,19 @@ export function EmailProviderDialog(
           when={!showingIcloud()}
           fallback={
             <IcloudNotice
-              onBack={() => setShowingIcloud(false)}
-              onClose={() => props.onOpenChange(false)}
+              actionRef={(el) => {
+                noticeAction = el;
+              }}
+              onBack={backToProviders}
+              onClose={() => setOpen(false)}
             />
           }
         >
           <Panel.Body class="p-6 font-sans flex flex-col gap-3">
             <Dialog.Description class="text-ink-muted text-sm/tight">
-              <Show
-                when={props.outlookAvailable}
-                fallback="Connect a Gmail or Google Workspace account."
-              >
-                Connect Gmail, Outlook.com, or an individual Microsoft 365
-                account.
-              </Show>
-            </Dialog.Description>
-            <p class="text-ink-muted text-sm/tight">
               Quewd connects an account's email and calendar together, so keep
               the email permissions checked on the provider's screen.
-            </p>
+            </Dialog.Description>
             <div class="flex flex-col">
               <For
                 each={connectProviderRows({
@@ -109,25 +113,42 @@ export function EmailProviderDialog(
                 {(row, index) => (
                   <button
                     type="button"
-                    aria-label={row.name}
+                    ref={(el) => {
+                      if (row.id === 'ICLOUD') icloudRow = el;
+                    }}
+                    aria-labelledby={`${rowId}-${row.id}-name`}
+                    aria-describedby={`${rowId}-${row.id}-detail`}
                     disabled={props.disabled}
                     onClick={() => choose(row)}
-                    class="group flex min-h-16 w-full items-center gap-3 py-3 text-left outline-hidden disabled:opacity-50"
+                    data-press-surface
+                    class="group flex min-h-16 touch:min-h-14 w-full items-center gap-3 rounded-lg py-3 touch:py-2 text-left outline-hidden disabled:opacity-50 keyboard:focus-visible:ring-2 keyboard:focus-visible:ring-accent"
                     classList={{ 'border-t border-edge': index() > 0 }}
                   >
                     <ProviderLogo provider={row.id} />
                     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                      <span class="flex flex-wrap items-center gap-2 text-sm font-medium text-ink">
-                        {row.name}
+                      <span class="flex min-w-0 items-center gap-2 text-sm font-medium text-ink">
+                        <span id={`${rowId}-${row.id}-name`} class="truncate">
+                          {row.name}
+                        </span>
                         <Show when={row.beta}>
-                          <OutlookBetaBadge />
+                          <span class="shrink-0">
+                            <OutlookBetaBadge />
+                          </span>
                         </Show>
                       </span>
-                      <span class="text-xs text-ink-muted">{row.detail}</span>
+                      <span
+                        id={`${rowId}-${row.id}-detail`}
+                        class="text-xs text-ink-muted"
+                      >
+                        <Show when={row.beta}>
+                          <span class="sr-only">Beta. </span>
+                        </Show>
+                        {row.detail}
+                      </span>
                     </span>
                     <span
                       aria-hidden="true"
-                      class="flex size-8 shrink-0 items-center justify-center rounded-full border border-edge text-ink touch:size-11 group-hover:bg-hover group-focus-visible:ring-2 group-focus-visible:ring-accent [&_svg]:size-4"
+                      class="flex size-8 shrink-0 items-center justify-center rounded-full border border-edge text-ink not-touch:group-hover:bg-hover [&_svg]:size-4"
                     >
                       <PlusIcon />
                     </span>
@@ -138,7 +159,7 @@ export function EmailProviderDialog(
             <Button
               variant="ghost"
               disabled={props.disabled}
-              onClick={() => props.onOpenChange(false)}
+              onClick={() => setOpen(false)}
             >
               Cancel
             </Button>
@@ -153,10 +174,13 @@ export function EmailProviderDialog(
  * What picking iCloud shows while the server cannot connect it: the provider
  * joined to Quewd, what connecting will need, and no fields to fill in.
  */
-function IcloudNotice(props: { onBack?: () => void; onClose: () => void }) {
-  const requirementIcons: JSX.Element[] = [<MailIcon />, <KeyIcon />];
+function IcloudNotice(props: {
+  onBack?: () => void;
+  onClose: () => void;
+  actionRef?: (el: HTMLButtonElement) => void;
+}) {
   return (
-    <Panel.Body class="p-8 font-sans flex flex-col items-center">
+    <Panel.Body class="p-8 font-sans flex flex-col items-center gap-6">
       <div aria-hidden="true" class="flex items-center justify-center gap-2">
         <ProviderLogo provider="ICLOUD" size="hero" />
         <span class="flex items-center gap-1">
@@ -165,56 +189,71 @@ function IcloudNotice(props: { onBack?: () => void; onClose: () => void }) {
           </For>
         </span>
         <span
-          class="flex size-14 shrink-0 items-center justify-center rounded-full text-white"
-          style={{ background: 'var(--quewd-glass-blue-face)' }}
+          class="flex size-14 shrink-0 items-center justify-center rounded-full"
+          style={{ background: 'var(--quewd-glass-blue-face)', color: '#fff' }}
         >
           <QuewdMark class="size-7" />
         </span>
       </div>
-      <Dialog.Description class="mt-6 text-center text-sm/5 text-ink-muted">
+      <Dialog.Description class="text-center text-sm/5 text-ink-muted">
         Quewd can't connect iCloud Mail yet. Nothing is sent or saved from this
         screen. When it can, it will ask for:
       </Dialog.Description>
-      <ul class="mt-6 grid w-full gap-4 rounded-2xl border border-edge p-4">
-        <For each={ICLOUD_REQUIREMENTS}>
-          {(requirement, index) => (
-            <li class="flex items-center gap-3 text-sm text-ink">
-              <span
-                aria-hidden="true"
-                class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-hover [&_svg]:size-4"
-              >
-                {requirementIcons[index()]}
-              </span>
-              <span class="min-w-0">{requirement}</span>
-            </li>
-          )}
-        </For>
+      <ul class="grid w-full gap-4 rounded-2xl border border-edge p-4">
+        <li class="flex items-center gap-3 text-sm text-ink">
+          <RequirementIcon>
+            <MailIcon />
+          </RequirementIcon>
+          <span class="min-w-0">Your iCloud Mail address</span>
+        </li>
+        <li class="flex items-center gap-3 text-sm text-ink">
+          <RequirementIcon>
+            <KeyIcon />
+          </RequirementIcon>
+          <span class="min-w-0">
+            An app-specific password from Apple, never your Apple Account
+            password
+          </span>
+        </li>
       </ul>
-      <Button
-        variant="primary"
-        class="mt-6 h-12 w-full rounded-full text-base font-semibold"
-        onClick={() => (props.onBack ?? props.onClose)()}
-      >
-        <Show when={props.onBack} fallback="Got it">
-          Choose another provider
-        </Show>
-      </Button>
-      <Show when={props.onBack}>
-        <Button variant="ghost" class="mt-3" onClick={props.onClose}>
-          Close
-        </Button>
-      </Show>
-      <p class="mt-3 text-center text-xs/4 text-ink-muted">
-        <a
-          href={APPLE_ACCOUNT_URL}
-          target="_blank"
-          rel="noreferrer"
-          class="underline"
+      <div class="flex w-full flex-col items-center gap-3">
+        <Button
+          ref={props.actionRef}
+          variant="primary"
+          size="xl"
+          fullWidth
+          class="rounded-full"
+          onClick={() => (props.onBack ?? props.onClose)()}
         >
-          App-specific passwords are made at Apple, under Sign-In and Security
-        </a>
-      </p>
+          <Show when={props.onBack} fallback="Got it">
+            Choose another provider
+          </Show>
+        </Button>
+        <Show when={props.onBack}>
+          <Button variant="ghost" onClick={props.onClose}>
+            Close
+          </Button>
+        </Show>
+        <Button
+          variant="link"
+          size="sm"
+          onClick={() => openExternalUrl(APPLE_ACCOUNT_URL)}
+        >
+          Make an app-specific password at Apple
+        </Button>
+      </div>
     </Panel.Body>
+  );
+}
+
+function RequirementIcon(props: { children: JSX.Element }) {
+  return (
+    <span
+      aria-hidden="true"
+      class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-hover [&_svg]:size-4"
+    >
+      {props.children}
+    </span>
   );
 }
 
@@ -239,8 +278,8 @@ function IcloudNoticeDialog(props: ManagedDialogProps) {
 }
 
 /** Opens the iCloud explanation on its own, for entry points that list providers themselves. */
-export function openIcloudNotice() {
-  return openDialog(IcloudNoticeDialog, {}, { key: 'icloud-notice' });
+export function openIcloudNotice(owner: Owner | null) {
+  return openDialog(IcloudNoticeDialog, {}, { key: 'icloud-notice', owner });
 }
 
 /**

@@ -18,8 +18,10 @@ import {
   reconnectScopes,
 } from '@core/email-link/consent';
 import { OutlookBetaBadge } from '@core/email-link/OutlookBetaBadge';
-import type { EmailProvider } from '@core/email-link/ProviderDialog';
-import { openIcloudNotice } from '@core/email-link/ProviderDialog';
+import {
+  type EmailProvider,
+  openIcloudNotice,
+} from '@core/email-link/ProviderDialog';
 import icloudLogo from '@core/email-link/provider-logos/icloud.png';
 import { fireAndForget } from '@core/util/fireAndForget';
 import GmailIcon from '@icon/gmail-color.svg';
@@ -40,7 +42,15 @@ import { useRemoveInboxMutation } from '@queries/email/link';
 import type { Link as EmailLink } from '@service-email/generated/schemas/link';
 import { SyncStatus } from '@service-email/generated/schemas/syncStatus';
 import { cn, Dialog, Panel, Tooltip } from '@ui';
-import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
+import {
+  createMemo,
+  createSignal,
+  For,
+  getOwner,
+  Match,
+  Show,
+  Switch,
+} from 'solid-js';
 import { match } from 'ts-pattern';
 import { InboxSettingsOperations } from './InboxSettingsOperations';
 import { ConnectAction } from './integration-ui';
@@ -126,6 +136,7 @@ export function EmailCard(props: { class?: string } = {}) {
   });
 
   const onConnectEmail = useConnectInbox();
+  const owner = getOwner();
   const outlookOffered = useOutlookAvailable();
   const hasInbox = () =>
     Boolean(inboxes().primary) || inboxes().others.length > 0;
@@ -298,9 +309,10 @@ export function EmailCard(props: { class?: string } = {}) {
             description="iCloud Mail. Not available yet."
           >
             <ConnectAction
-              label="Connect"
+              label="Details"
+              variant="neutral"
               ariaLabel="Connect an iCloud account"
-              onClick={() => openIcloudNotice()}
+              onClick={() => openIcloudNotice(owner)}
             />
           </IntegrationRow>
         </SettingsSurface>

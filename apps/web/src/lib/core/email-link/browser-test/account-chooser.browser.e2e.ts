@@ -87,3 +87,45 @@ test("keeps the composer's Connect Google titled for email, though it asks for t
   expect(new URL(page.url()).pathname).toBe(FIXTURE);
   expect(consentStarts).toEqual([]);
 });
+
+for (const [row, start] of [
+  ['Gmail', '/link/gmail'],
+  ['Outlook / Microsoft 365', '/link/outlook'],
+] as const) {
+  test(`starts the ${row} consent from its row`, async ({ page }) => {
+    const consentStarts = await open(page);
+    await page.getByRole('button', { name: 'From the composer' }).click();
+    const chooser = page.getByRole('dialog');
+
+    await chooser.getByRole('button', { name: row, exact: true }).click();
+
+    await expect
+      .poll(() => consentStarts.some((path) => path.endsWith(start)))
+      .toBe(true);
+  });
+}
+
+test('explains iCloud without starting a consent or asking for anything', async ({
+  page,
+}) => {
+  const consentStarts = await open(page);
+  await page.getByRole('button', { name: 'From the composer' }).click();
+  const chooser = page.getByRole('dialog');
+
+  await chooser.getByRole('button', { name: 'iCloud', exact: true }).click();
+
+  await expect(chooser.getByRole('heading')).toHaveText('Connect iCloud Mail');
+  await expect(chooser.locator('input, textarea')).toHaveCount(0);
+  await expect(
+    chooser.getByRole('button', { name: 'Choose another provider' })
+  ).toBeFocused();
+
+  await chooser
+    .getByRole('button', { name: 'Choose another provider' })
+    .click();
+  await expect(chooser.getByRole('heading')).toHaveText('Connect email');
+  await expect(
+    chooser.getByRole('button', { name: 'iCloud', exact: true })
+  ).toBeFocused();
+  expect(consentStarts).toEqual([]);
+});

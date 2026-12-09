@@ -7,11 +7,6 @@ export type ConnectProviderRow = {
   name: string;
   detail: string;
   beta: boolean;
-  /**
-   * `oauth` hands off to the provider's sign-in. `unavailable` has no server
-   * support yet, so picking it explains what it will need and starts nothing.
-   */
-  kind: 'oauth' | 'unavailable';
 };
 
 const GMAIL: ConnectProviderRow = {
@@ -19,15 +14,13 @@ const GMAIL: ConnectProviderRow = {
   name: 'Gmail',
   detail: 'Gmail or Google Workspace',
   beta: false,
-  kind: 'oauth',
 };
 
 const OUTLOOK: ConnectProviderRow = {
   id: 'OUTLOOK',
   name: 'Outlook / Microsoft 365',
-  detail: 'Outlook.com or an individual Microsoft 365 account',
+  detail: 'Outlook.com or Microsoft 365',
   beta: true,
-  kind: 'oauth',
 };
 
 const ICLOUD: ConnectProviderRow = {
@@ -35,7 +28,6 @@ const ICLOUD: ConnectProviderRow = {
   name: 'iCloud',
   detail: 'iCloud Mail. Not available yet',
   beta: false,
-  kind: 'unavailable',
 };
 
 /**
@@ -47,11 +39,5 @@ export function connectProviderRows(options: {
 }): ConnectProviderRow[] {
   return options.outlookAvailable ? [GMAIL, OUTLOOK, ICLOUD] : [GMAIL, ICLOUD];
 }
-
-/** What connecting iCloud Mail will ask for once the server supports it. */
-export const ICLOUD_REQUIREMENTS = [
-  'Your iCloud Mail address',
-  'An app-specific password from Apple, never your Apple Account password',
-] as const;
 
 export const APPLE_ACCOUNT_URL = 'https://account.apple.com/';

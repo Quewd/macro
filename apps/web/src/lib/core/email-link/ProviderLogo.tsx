@@ -1,9 +1,9 @@
 import GmailIcon from '@icon/gmail-color.svg';
+import OutlookIcon from '@icon/outlook-color.svg';
 import { cn } from '@ui';
 import { Match, Switch } from 'solid-js';
 import type { ConnectProviderId } from './connect-providers';
 import icloudLogo from './provider-logos/icloud.png';
-import outlookLogo from './provider-logos/outlook.png';
 
 /**
  * The provider's own artwork on a white tile, so each mark keeps the colours it
@@ -32,7 +32,7 @@ export function ProviderLogo(props: {
           <GmailIcon />
         </Match>
         <Match when={props.provider === 'OUTLOOK'}>
-          <img src={outlookLogo} alt="" class="object-contain" />
+          <OutlookIcon />
         </Match>
         <Match when={props.provider === 'ICLOUD'}>
           <img src={icloudLogo} alt="" class="object-contain" />
