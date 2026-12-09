@@ -52,7 +52,7 @@ fn colleague_joined_is_an_organization_notice_that_links_to_signup() {
             .body
             .contains("href=\"macro-unsubscribe:colleague_joined_macro\"")
     );
-    assert!(email.body.contains("54 W 21st St, Suite 503, New York, NY"));
+    assert!(email.body.contains("Quewd LLC"));
     assert!(email.body.contains("/app/signup\""));
     assert!(email.body.contains(">Join Acme</a"));
     assert!(!email.body.contains("referral_code"));

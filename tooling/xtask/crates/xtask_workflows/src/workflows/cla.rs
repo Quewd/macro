@@ -2,7 +2,7 @@
 //!
 //! Produces the required `cla` commit status. The check is a pure function of
 //! (author identity, org membership, signature store): bots pass, macro-inc
-//! org members pass (their CIIA assigns IP to CoParse Inc., superseding the
+//! org members pass (their CIIA assigns IP to Quewd LLC, superseding the
 //! CLA), everyone else needs a signature on file with the signing worker
 //! (`services/cla_service`). No labels, no stored state; re-runs are
 //! idempotent. If the worker is unreachable the check fails *closed* with an

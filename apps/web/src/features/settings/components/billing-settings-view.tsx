@@ -98,7 +98,7 @@ export function BillingSettingsView(props: {
           For questions about billing,{' '}
           <a
             class="text-link hover:text-link-hover visited:text-link-visited inline-flex items-center"
-            href="mailto:support@macro.com"
+            href="mailto:support@quewd.com"
           >
             contact us
             <EnvelopeIcon class="size-4 inline mx-1" />

@@ -67,8 +67,8 @@ If you change a backend service, the database, or behavior that must stay on you
 ## Contributor License Agreement
 
 Before we can merge a PR from outside the macro-inc GitHub org, you need to
-have signed the Macro CLA. It's a one-time signature that covers all your
-future contributions:
+have signed the Quewd CLA, which licenses your contributions to Quewd LLC.
+It's a one-time signature that covers all your future contributions:
 
 1. Every PR runs a required check named `cla`. If you haven't signed, it
    shows red — that's expected and doesn't block review.

@@ -2,7 +2,7 @@
 
 **Version: 2026-08-19**
 
-You (the contributor) are entering into an agreement with CoParse Inc., the
+You (the contributor) are entering into an agreement with Quewd LLC, the
 company behind Quewd.
 
 - You're giving Quewd permission to use, modify, sublicense, and share your
@@ -24,7 +24,7 @@ any other purpose.
 
 **Legally binding section follows:**
 
-By submitting a Contribution to CoParse Inc., doing business as Quewd
+By submitting a Contribution to Quewd LLC
 ("Company"), you hereby accept and agree to the terms and conditions set
 forth in this Contributor License Agreement (the "Agreement") for Your
 present and future Contributions submitted to Company. Except for the
