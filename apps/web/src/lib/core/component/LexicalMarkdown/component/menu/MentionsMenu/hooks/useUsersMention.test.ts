@@ -785,3 +785,28 @@ it("says only a conversation's people can be mentioned when none has the typed n
     dispose();
   });
 });
+
+it('finds an agent by a previous name it still answers to', () => {
+  createRoot((dispose) => {
+    const [searchTerm, setSearchTerm] = createSignal('macro');
+    const lee: IUser = {
+      id: 'macro|lee@example.com',
+      name: 'Lee Park',
+      email: 'lee@example.com',
+    };
+    const renamed: IUser = { ...macroAgent, name: 'Quewd', email: 'Quewd' };
+    const mention = useUsersMention({
+      searchTerm,
+      users: () => [lee, { ...renamed, searchAliases: ['macro'] }],
+    });
+    expect(mention.users().map((item) => item.id)).toEqual([macroAgent.id]);
+    setSearchTerm('quewd');
+    expect(mention.users().map((item) => item.id)).toEqual([macroAgent.id]);
+    const withoutAlias = useUsersMention({
+      searchTerm: () => 'macro',
+      users: () => [lee, renamed],
+    });
+    expect(withoutAlias.users()).toEqual([]);
+    dispose();
+  });
+});

@@ -17,6 +17,8 @@ export type IUser = {
    * machine that would answer is away.
    */
   offline?: boolean;
+  /** Extra words the mention menu matches, e.g. a previous name (`macro`). */
+  searchAliases?: readonly string[];
 };
 
 type BaseUserName = {

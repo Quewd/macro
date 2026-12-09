@@ -6,7 +6,10 @@ import {
   CURSOR_BOT_NAME,
   CURSOR_BOT_PRINCIPAL_ID,
 } from '@core/constant/cursorAgent';
-import { MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
+import {
+  LEGACY_MACRO_AGENT_HANDLE,
+  MACRO_AGENT_NAME,
+} from '@core/constant/quewdAgent';
 import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
 import type { IUser } from '@core/user/types';
 
@@ -29,13 +32,14 @@ export { isMacroNewId } from '@core/constant/quewdNew';
  * canonical `bot|<uuid>` principal form so persisted mention content matches
  * bot sender/participant ids.
  *
- * `@macro` opens an agent session.
+ * `@quewd` opens an agent session; `@macro`, the previous handle, finds it too.
  */
 export function macroMentionUser(): IUser {
   return {
     id: MACRO_NEW_PRINCIPAL_ID,
     name: MACRO_AGENT_NAME,
     email: MACRO_AGENT_NAME,
+    searchAliases: [LEGACY_MACRO_AGENT_HANDLE],
   };
 }
 

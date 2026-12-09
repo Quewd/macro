@@ -196,7 +196,11 @@ export function useUsersMention(
           lastInteraction:
             quickAccess.interactionForUser(user.id) ?? user.lastInteraction,
         },
-        searchText: `${user.name || user.email} | ${user.email}`,
+        searchText: [
+          user.name || user.email,
+          user.email,
+          ...(user.searchAliases ?? []),
+        ].join(' | '),
       };
     });
   });

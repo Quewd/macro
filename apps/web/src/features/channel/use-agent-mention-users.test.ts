@@ -64,6 +64,7 @@ describe('useAgentMentionUsers', () => {
           id: MACRO_NEW_PRINCIPAL_ID,
           name: MACRO_AGENT_NAME,
           email: MACRO_AGENT_NAME,
+          searchAliases: ['macro'],
         },
       ]);
       dispose();
