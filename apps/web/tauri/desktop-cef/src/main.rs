@@ -22,7 +22,12 @@ fn main() {
         configure_window,
         app_lib::Extensions {
             commands: Some(browser::commands()),
-            setup: Some(Box::new(|app| browser_agent::start(app.handle()))),
+            setup: Some(Box::new(|app| {
+                if let Err(error) = app.handle().plugin(browser::close_tabs_on_reload()) {
+                    tracing::warn!(%error, "browser tab cleanup is off");
+                }
+                browser_agent::start(app.handle());
+            })),
         },
     );
     #[cfg(not(target_os = "macos"))]
