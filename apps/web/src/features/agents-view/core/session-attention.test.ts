@@ -1,0 +1,287 @@
+import { describe, expect, it } from 'vitest';
+import {
+  type Attention,
+  asksUser,
+  isWaitingOnYou,
+  type NudgeCandidate,
+  nudgeText,
+  planNudges,
+  type SessionNotice,
+  sessionAttention,
+} from './session-attention';
+
+const MIN = 60_000;
+const DELAY = 30 * MIN;
+
+function settled(
+  id: string,
+  createdAt: number,
+  text?: string,
+  read = false
+): SessionNotice {
+  return { id, tag: 'agent_session_settled', createdAt, read, text };
+}
+function waiting(id: string, createdAt: number, read = false): SessionNotice {
+  return {
+    id,
+    tag: 'agent_session_waiting_for_input',
+    createdAt,
+    read,
+    text: 'Allow Bash?',
+  };
+}
+function candidate(
+  attention: Attention,
+  muted = false,
+  name = 'Fix login'
+): NudgeCandidate {
+  return { sessionId: `s-${attention.noticeId}`, name, attention, muted };
+}
+
+describe('asksUser', () => {
+  it.each([
+    'Done. Want me to open a PR?',
+    'I fixed the build.\n\nShould I also update the docs',
+    'Which option do you prefer: A or B?',
+    'All tests pass. Let me know if you want the migration too.',
+    'Here is the plan:\n```\nstep 1\n```\nDo you want me to proceed?',
+    'Ready to deploy (staging or prod?)',
+  ])('asks: %s', (text) => {
+    expect(asksUser(text)).toBe(true);
+  });
+
+  it.each([
+    'Done. All 14 tests pass.',
+    'I renamed the file and pushed the branch.',
+    'What changed: the header now uses the new token.\nTests pass.',
+    '',
+    null,
+    undefined,
+  ])('does not ask: %s', (text) => {
+    expect(asksUser(text)).toBe(false);
+  });
+});
+
+describe('sessionAttention', () => {
+  it('a running turn is Working, whatever is unread', () => {
+    const state = sessionAttention({
+      turnState: 'running',
+      notices: [settled('n1', 0, 'Done?')],
+    });
+    expect(state.state).toBe('working');
+    expect(state.unread).toBe(1);
+  });
+
+  it('a blocked turn is Needs you', () => {
+    const state = sessionAttention({
+      turnState: 'blocked',
+      notices: [waiting('w1', 5)],
+    });
+    expect(state).toMatchObject({
+      state: 'needs_you',
+      since: 5,
+      noticeId: 'w1',
+    });
+  });
+
+  it('a blocked turn with no notice yet is still Needs you', () => {
+    expect(sessionAttention({ turnState: 'blocked', notices: [] }).state).toBe(
+      'needs_you'
+    );
+  });
+
+  it('a turn that ended on a question is Needs you', () => {
+    const state = sessionAttention({
+      turnState: 'idle',
+      notices: [settled('n1', 10, 'Tests pass. Should I merge it?')],
+    });
+    expect(state.state).toBe('needs_you');
+  });
+
+  it('a turn that ended quietly and is unread is Stopped', () => {
+    const state = sessionAttention({
+      turnState: 'idle',
+      notices: [settled('n1', 10, 'Pushed the fix.')],
+    });
+    expect(state).toMatchObject({ state: 'stopped', since: 10, noticeId: 'n1' });
+  });
+
+  it('opening the session (notices read) makes it Done', () => {
+    const state = sessionAttention({
+      turnState: 'idle',
+      notices: [settled('n1', 10, 'Pushed the fix.', true)],
+    });
+    expect(state).toMatchObject({ state: 'done', unread: 0 });
+  });
+
+  it('archived is Done', () => {
+    expect(
+      sessionAttention({
+        turnState: 'blocked',
+        archived: true,
+        notices: [waiting('w1', 1)],
+      }).state
+    ).toBe('done');
+  });
+
+  it('the newest unread notice decides', () => {
+    const state = sessionAttention({
+      turnState: 'idle',
+      notices: [
+        settled('old', 1, 'Should I continue?'),
+        settled('new', 2, 'Finished.'),
+      ],
+    });
+    expect(state).toMatchObject({ state: 'stopped', noticeId: 'new', unread: 2 });
+  });
+
+  it('a failed turn left unread is Stopped', () => {
+    expect(
+      sessionAttention({
+        turnState: 'failed',
+        notices: [settled('n1', 1, 'error')],
+      }).state
+    ).toBe('stopped');
+  });
+
+  it('notices of other kinds do not count', () => {
+    const state = sessionAttention({
+      turnState: 'idle',
+      notices: [
+        { id: 'x', tag: 'github_pr_comment', createdAt: 1, read: false },
+      ],
+    });
+    expect(state).toMatchObject({ state: 'done', unread: 0 });
+  });
+});
+
+describe('isWaitingOnYou', () => {
+  const stopped: Attention = { state: 'stopped', unread: 1, since: 0 };
+  it('Needs you is listed at once', () => {
+    expect(
+      isWaitingOnYou({ state: 'needs_you', unread: 1, since: 0 }, 0, DELAY)
+    ).toBe(true);
+  });
+  it('Stopped is listed only after the delay', () => {
+    expect(isWaitingOnYou(stopped, DELAY - 1, DELAY)).toBe(false);
+    expect(isWaitingOnYou(stopped, DELAY, DELAY)).toBe(true);
+  });
+  it('Working and Done are never listed', () => {
+    expect(
+      isWaitingOnYou({ state: 'working', unread: 3, since: 0 }, 1e12, DELAY)
+    ).toBe(false);
+    expect(
+      isWaitingOnYou({ state: 'done', unread: 0, since: 0 }, 1e12, DELAY)
+    ).toBe(false);
+  });
+});
+
+describe('planNudges', () => {
+  const stoppedAt = (since: number, noticeId = 'n1'): Attention => ({
+    state: 'stopped',
+    unread: 1,
+    since,
+    noticeId,
+  });
+
+  it('nothing is due before the delay; the wake time is the turn end plus the delay', () => {
+    const plan = planNudges([candidate(stoppedAt(0))], 29 * MIN, DELAY, new Set());
+    expect(plan.due).toEqual([]);
+    expect(plan.nextAt).toBe(DELAY);
+  });
+
+  it('one nudge once the delay passes', () => {
+    const plan = planNudges([candidate(stoppedAt(0))], DELAY, DELAY, new Set());
+    expect(plan.due).toHaveLength(1);
+  });
+
+  it('never twice for the same turn', () => {
+    const plan = planNudges(
+      [candidate(stoppedAt(0))],
+      2 * DELAY,
+      DELAY,
+      new Set(['n1'])
+    );
+    expect(plan.due).toEqual([]);
+    expect(plan.nextAt).toBeUndefined();
+  });
+
+  it('a muted session is never nudged', () => {
+    expect(
+      planNudges([candidate(stoppedAt(0), true)], DELAY, DELAY, new Set()).due
+    ).toEqual([]);
+  });
+
+  it('Needs you, Working and Done are never nudged (Needs you already notified)', () => {
+    const plan = planNudges(
+      [
+        candidate({ state: 'needs_you', unread: 1, since: 0, noticeId: 'a' }),
+        candidate({ state: 'working', unread: 1, since: 0, noticeId: 'b' }),
+        candidate({ state: 'done', unread: 0, since: 0, noticeId: 'c' }),
+      ],
+      DELAY * 4,
+      DELAY,
+      new Set()
+    );
+    expect(plan.due).toEqual([]);
+  });
+
+  it('the global delay setting moves the nudge', () => {
+    const tenMin = 10 * MIN;
+    expect(
+      planNudges([candidate(stoppedAt(0))], tenMin, tenMin, new Set()).due
+    ).toHaveLength(1);
+  });
+
+  it('turn ends older than a day are listed, not nudged', () => {
+    expect(
+      planNudges(
+        [candidate(stoppedAt(0))],
+        25 * 60 * MIN,
+        DELAY,
+        new Set()
+      ).due
+    ).toEqual([]);
+  });
+
+  it('several due sessions make one notification', () => {
+    const due = planNudges(
+      [
+        candidate(stoppedAt(0, 'a'), false, 'One'),
+        candidate(stoppedAt(0, 'b'), false, 'Two'),
+      ],
+      DELAY,
+      DELAY,
+      new Set()
+    ).due;
+    expect(nudgeText(due)).toEqual({
+      title: '2 sessions are waiting on you',
+      body: 'One, Two',
+    });
+  });
+});
+
+describe('a busy session stays quiet', () => {
+  it('100 messages, tool calls and progress updates while Working produce zero notifications', () => {
+    // Each update bumps activity and may add notices of other kinds; the turn stays open.
+    const notices: SessionNotice[] = [];
+    const nudged = new Set<string>();
+    let notifications = 0;
+    for (let i = 0; i < 100; i++) {
+      const now = i * MIN;
+      if (i % 10 === 0)
+        notices.push({
+          id: `progress-${i}`,
+          tag: 'agent_session_progress',
+          createdAt: now,
+          read: false,
+        });
+      const attention = sessionAttention({ turnState: 'running', notices });
+      expect(attention.state).toBe('working');
+      expect(isWaitingOnYou(attention, now, DELAY)).toBe(false);
+      const plan = planNudges([candidate(attention)], now, DELAY, nudged);
+      notifications += plan.due.length;
+    }
+    expect(notifications).toBe(0);
+  });
+});
