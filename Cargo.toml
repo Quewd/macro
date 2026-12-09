@@ -66,6 +66,7 @@ members = [
   "crates/client/cache-wasm",
   "crates/client/turso-opfs",
   "crates/coding_agent_worker",
+  "crates/terminal_sessions",
   "crates/code_execution",
   "crates/cognition",
   "crates/codex_cloud_agents",

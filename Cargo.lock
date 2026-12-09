@@ -17386,6 +17386,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "unicode-segmentation",
+ "unique_names",
  "utoipa",
  "uuid",
  "workspace-hack",
@@ -22248,6 +22249,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "terminal_sessions"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "http-body-util",
+ "secret_masking",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.18",
+ "tokio",
+ "tower 0.5.3",
+]
+
+[[package]]
 name = "termtree"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -23351,6 +23367,10 @@ name = "unicode-xid"
 version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ebc1c04c71510c7f702b52b7c350734c9ff1295c464a03335b00bb84fc54f853"
+
+[[package]]
+name = "unique_names"
+version = "0.1.0"
 
 [[package]]
 name = "unit-prefix"
