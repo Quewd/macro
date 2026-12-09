@@ -1995,6 +1995,12 @@ pub struct CreateAgentSessionRequest {
     /// a session is a control action instead, and reads as one in its
     /// transcript.
     pub model: Option<String>,
+    /// The agent's own id for a conversation it already has on the runtime's
+    /// machine (a Claude Code or Codex session started outside Quewd). The
+    /// external shape only: the session resumes that conversation with
+    /// `session/load` instead of starting a new one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resume_session_id: Option<String>,
     /// What opened the session, copied from the trigger event by the runtime
     /// answering it. Honored only from a harness, and only as a description.
     /// Internal to runtimes, so not part of the public API.
@@ -2090,6 +2096,8 @@ pub enum CreateSessionApiError {
     InvalidWorkspace(&'static str),
     /// The request mixed the managed and external shapes.
     MixedSessionShape,
+    /// `resumeSessionId` is not an agent session id.
+    InvalidResumeSession,
     /// The thread named neither a parent nor a channel.
     ThreadParentRequired,
     /// A first prompt's id, files or tab arrived without the prompt itself.
@@ -2147,6 +2155,10 @@ impl IntoResponse for CreateSessionApiError {
                 "owner is not a user id".to_owned(),
             ),
             Self::InvalidWorkspace(reason) => (StatusCode::UNPROCESSABLE_ENTITY, reason.to_owned()),
+            Self::InvalidResumeSession => (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "resumeSessionId must be 1-128 letters, digits, '-' or '_'".to_owned(),
+            ),
             Self::MixedSessionShape => (
                 StatusCode::UNPROCESSABLE_ENTITY,
                 "a managed session may take an id, prompt, persona and instructions; naming a \
@@ -2228,6 +2240,21 @@ impl IntoResponse for CreateSessionApiError {
 /// own filesystem, and no server-side guess fixes that. The path is the
 /// runtime's, not this host's, so it is judged by the rules of either kind
 /// of machine a runtime runs on, never by `std::path` on this one.
+/// An agent's own session id: 1-128 letters, digits, `-` or `_`.
+fn parse_resume_session_id(
+    id: &str,
+) -> Result<agent_client_protocol::schema::v1::SessionId, CreateSessionApiError> {
+    let valid = !id.is_empty()
+        && id.len() <= 128
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
+    if !valid {
+        return Err(CreateSessionApiError::InvalidResumeSession);
+    }
+    Ok(agent_client_protocol::schema::v1::SessionId::new(id))
+}
+
 fn validate_workspace(workspace: &str) -> Result<(), CreateSessionApiError> {
     if !is_absolute_workspace(workspace) {
         return Err(CreateSessionApiError::InvalidWorkspace(
@@ -2493,7 +2520,10 @@ async fn create_agent_session<
     // persona; the domain resolver owns its user/team/channel authorization
     // policy. External-only fields remain invalid on this shape.
     let Some(workspace) = request.workspace else {
-        if request.thread.is_some() || request.owner.is_some() {
+        if request.thread.is_some()
+            || request.owner.is_some()
+            || request.resume_session_id.is_some()
+        {
             return Err(CreateSessionApiError::MixedSessionShape);
         }
         let owner = resolve_owner(&caller.authorization, None, state.non_user_owners)?;
@@ -2686,6 +2716,11 @@ async fn create_agent_session<
     }
 
     validate_workspace(&workspace)?;
+    let resume = request
+        .resume_session_id
+        .as_deref()
+        .map(parse_resume_session_id)
+        .transpose()?;
     let owner = resolve_owner(&caller.authorization, request.owner, state.non_user_owners)?;
 
     let thread = request
@@ -2717,6 +2752,7 @@ async fn create_agent_session<
             owner,
             thread: thread.clone(),
             instructions,
+            acp_session_id: resume,
             origin: match &caller.authorization {
                 UserBotOrHarnessAuthorization::Harness(_) => request.origin,
                 UserBotOrHarnessAuthorization::User(_) | UserBotOrHarnessAuthorization::Bot(_) => {

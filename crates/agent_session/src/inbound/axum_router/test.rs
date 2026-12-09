@@ -2061,3 +2061,18 @@ async fn an_allowance_refusal_leaves_the_create_span_without_error_status() {
         );
     }
 }
+
+#[test]
+fn a_resume_session_id_is_an_agent_id_not_a_path() {
+    assert!(super::parse_resume_session_id("0f3c2a1e-77aa-4bb0-9e1d-2c3f4a5b6c7d").is_ok());
+    assert!(super::parse_resume_session_id("rollout_2026-12-09").is_ok());
+    for bad in ["", "../../etc/passwd", "a b", "id;rm", &"x".repeat(129)] {
+        assert!(
+            matches!(
+                super::parse_resume_session_id(bad),
+                Err(CreateSessionApiError::InvalidResumeSession)
+            ),
+            "{bad:?} is refused"
+        );
+    }
+}

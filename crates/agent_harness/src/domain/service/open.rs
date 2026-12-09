@@ -167,6 +167,21 @@ where
             }
             Err(error) => return Err(error),
         };
+        // Resuming a conversation the agent already has: its first delivery
+        // loads that id (`session/load`) instead of opening a new one.
+        let session = match request.acp_session_id {
+            Some(acp_session_id) if !existing => {
+                self.inner
+                    .sessions
+                    .resume_agent_conversation(session.id, acp_session_id.clone())
+                    .await?;
+                AgentSession {
+                    acp_session_id: Some(acp_session_id),
+                    ..session
+                }
+            }
+            _ => session,
+        };
         if !existing {
             self.inner.publish_opened(&session).await;
         }

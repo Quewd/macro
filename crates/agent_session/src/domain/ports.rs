@@ -309,6 +309,9 @@ pub struct OpenExternalAgentSession {
     pub thread: Option<SessionThread>,
     /// Instructions the session's runtime works under, when any were stated.
     pub instructions: Option<String>,
+    /// The agent's own id for a conversation it already has on the runtime's
+    /// machine, to resume rather than start fresh.
+    pub acp_session_id: Option<agent_client_protocol::schema::v1::SessionId>,
     /// What opened the session, as the runtime was told on the trigger event.
     /// It never decides visibility; an assignment's makes the owner, who can
     /// already open the session, follow it (`SessionPurpose::owner_follows`).

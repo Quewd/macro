@@ -223,6 +223,14 @@ pub trait AgentSessionService: Send + Sync + 'static {
     /// Get a persisted agent session by id.
     fn get_session(&self, id: AgentSessionId) -> impl Future<Output = Result<AgentSession>> + Send;
 
+    /// Point a session that has not started at a conversation the agent
+    /// already has, so its first delivery loads it (`session/load`).
+    fn resume_agent_conversation(
+        &self,
+        id: AgentSessionId,
+        acp_session_id: agent_client_protocol::schema::v1::SessionId,
+    ) -> impl Future<Output = Result<()>> + Send;
+
     /// Whether the session's persisted turn projection says a turn is open,
     /// as [`AgentSessionRepo::has_unfinished_turn`] answers.
     fn has_unfinished_turn(&self, id: AgentSessionId) -> impl Future<Output = Result<bool>> + Send;
@@ -1033,6 +1041,14 @@ where
 
     async fn get_session(&self, id: AgentSessionId) -> Result<AgentSession> {
         self.repo.get(id).await
+    }
+
+    async fn resume_agent_conversation(
+        &self,
+        id: AgentSessionId,
+        acp_session_id: agent_client_protocol::schema::v1::SessionId,
+    ) -> Result<()> {
+        self.repo.set_acp_session_id(id, acp_session_id).await
     }
 
     async fn has_unfinished_turn(&self, id: AgentSessionId) -> Result<bool> {
