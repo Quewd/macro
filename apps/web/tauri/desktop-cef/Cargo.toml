@@ -21,6 +21,11 @@ tauri-build = { version = "2", features = [] }
 app = { path = "../src-tauri", features = ["cef"] }
 navigation_plugin = { path = "../navigation_plugin" }
 serde = { version = "1.0", features = ["derive"] }
+# The browser's local MCP server for agents (src/browser_agent.rs).
+getrandom = "0.3"
+serde_json = "1.0"
+tokio = { version = "1.47.1", features = ["io-util", "net", "sync", "time"] }
+tracing = "0.1"
 # `unstable` adds child webviews: the in-app browser's tabs (src/browser.rs).
 tauri = { version = "2.11", features = ["devtools", "protocol-asset", "unstable"] }
 

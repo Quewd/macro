@@ -166,13 +166,14 @@ pub fn quewd_browser_open(
         NewWindowResponse::Deny
     });
 
-    window
+    let webview = window
         .add_child(
             builder,
             LogicalPosition::new(x, y),
             LogicalSize::new(width.max(1.0), height.max(1.0)),
         )
         .map_err(|e| e.to_string())?;
+    crate::browser_agent::observe(&webview);
     Ok(())
 }
 

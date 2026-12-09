@@ -2,6 +2,8 @@
 
 #[cfg(target_os = "macos")]
 mod browser;
+#[cfg(target_os = "macos")]
+mod browser_agent;
 
 // CEF re-launches this binary for its renderer, GPU, and utility processes;
 // the entry point runs those and returns before the app starts.
@@ -20,7 +22,7 @@ fn main() {
         configure_window,
         app_lib::Extensions {
             commands: Some(browser::commands()),
-            ..Default::default()
+            setup: Some(Box::new(|app| browser_agent::start(app.handle()))),
         },
     );
     #[cfg(not(target_os = "macos"))]

@@ -40,6 +40,12 @@ const BrowserView = lazyNamed(
   () => import('@app/features/block-browser/views/BrowserView'),
   'BrowserView'
 );
+/** An agent's tab id, as the desktop browser accepts it. */
+function browserTabId(value: unknown): string | undefined {
+  return typeof value === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(value)
+    ? value
+    : undefined;
+}
 const NewTabView = lazyNamed(
   () => import('@app/features/block-browser/views/NewTabView'),
   'NewTabView'
@@ -337,7 +343,10 @@ registerComponent(
   withAuth(() => <NewTabView />)
 );
 registerComponent(BROWSER_COMPONENT_ID, (params) => (
-  <BrowserView url={typeof params.url === 'string' ? params.url : undefined} />
+  <BrowserView
+    url={typeof params.url === 'string' ? params.url : undefined}
+    tabId={browserTabId(params.tabId)}
+  />
 ));
 registerComponent(
   'for-you',
