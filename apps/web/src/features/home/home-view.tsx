@@ -21,6 +21,7 @@ import { HomeChatStart } from './components/HomeChatStart';
 import { HomeList } from './components/HomeList';
 import { HomeListLayout } from './components/HomeListLayout';
 import { HomeListSkeleton } from './components/HomeListSkeleton';
+import { HomePinnedNav } from './components/HomePinnedNav';
 import { HomeReturnBreadcrumb } from './components/HomeReturnBreadcrumb';
 import { HomeSetupPromotion } from './components/HomeSetupPromotion';
 import { HomeTabs } from './components/HomeTabs';
@@ -90,6 +91,15 @@ function HomeListPane(props: {
       <DebugSuspense name="HomeView.list" fallback={<HomeFallback />}>
         <TraceFlow name="home.list">
           <HomeList
+            pinned={
+              <HomePinnedNav
+                agentActive={!props.hasPreview}
+                onOpenAgent={() => {
+                  props.onNewChat();
+                  showContent();
+                }}
+              />
+            }
             hasPreview={props.hasPreview}
             onPreviewEntityChange={props.onPreviewEntityChange}
             onPreviewActivate={showContent}

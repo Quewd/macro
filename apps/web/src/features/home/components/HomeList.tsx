@@ -57,6 +57,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  type JSX,
   Match,
   onCleanup,
   type Setter,
@@ -103,6 +104,8 @@ type HomeListProps = {
     options?: HomePreviewOptions
   ) => void;
   onPreviewActivate?: () => void;
+  /** Rows pinned above the sessions on desktop (Quew, the agent). */
+  pinned?: JSX.Element;
 };
 
 // A runtime opens in Settings → Machines; it has no preview.
@@ -326,6 +329,7 @@ export function HomeList(props: HomeListProps) {
 
   // The tutorial introduces Home; search results are not Home's list.
   const showsTutorial = () => state.tab === 'signal' && !state.search.trim();
+  const showsPinned = () => !isTouchDevice() && !state.search.trim();
 
   let scrollOffset = DEFAULT_HOME_LIST_STATE.scrollOffset;
   const readListState = (): HomeListStateSnapshot => ({
@@ -751,6 +755,7 @@ export function HomeList(props: HomeListProps) {
                   {/* A new account's Home starts empty, when the tutorial
                       matters most. Touch devices show no tutorial, so there
                       the empty state keeps its own top inset. */}
+                  <Show when={showsPinned()}>{props.pinned}</Show>
                   <Show when={showsTutorial()}>
                     <HomeTutorial />
                   </Show>
@@ -771,6 +776,7 @@ export function HomeList(props: HomeListProps) {
                       aria-hidden="true"
                       class="h-0 touch:h-(--mobile-content-inset-top)"
                     />
+                    <Show when={showsPinned()}>{props.pinned}</Show>
                     <Show when={showsTutorial()}>
                       <HomeTutorial />
                     </Show>
