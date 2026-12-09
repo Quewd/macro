@@ -20,7 +20,7 @@
 //! - `DATABASE_URL`: The connection string for the PostgreSQL database.
 //!
 //! ## Optional Environment Variables:
-//! - `MACRO_IDS`: Comma-separated macro IDs to backfill, instead of the table.
+//! - `MACRO_IDS`: Comma-separated Quewd IDs to backfill, instead of the table.
 //! - `CONCURRENCY`: Number of users processed concurrently with `MACRO_IDS`
 //!   (defaults to 1).
 //! - `START_BLOCK`: Block of `email_attachments` to resume at (defaults to 0).
@@ -66,7 +66,7 @@ async fn flag_mailboxes(
         .map(|id| id.trim().to_string())
         .collect();
     let total_users = macro_ids.len();
-    println!("Processing {total_users} macro IDs with concurrency {concurrency}");
+    println!("Processing {total_users} Quewd IDs with concurrency {concurrency}");
 
     let results: Vec<(String, anyhow::Result<u64>)> = stream::iter(macro_ids)
         .map(|macro_id| async move {
@@ -99,12 +99,12 @@ async fn flag_mailboxes(
         .collect();
 
     println!(
-        "\n=== All macro IDs processed: {total_flagged} threads flagged, {} failures ===",
+        "\n=== All Quewd IDs processed: {total_flagged} threads flagged, {} failures ===",
         failures.len()
     );
     if !failures.is_empty() {
         anyhow::bail!(
-            "{} macro IDs failed ({}); rerun to retry (already-flagged threads are skipped)",
+            "{} Quewd IDs failed ({}); rerun to retry (already-flagged threads are skipped)",
             failures.len(),
             failures
                 .iter()

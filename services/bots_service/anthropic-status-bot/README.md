@@ -20,7 +20,7 @@ Statuspage webhook ──POST──> /webhook/{WEBHOOK_SECRET}
 ```
 
 Channel delivery uses the [Quewd SDK](../../../packages/sdk)
-(`Macro._client.storage.postChannelBotWebhook`) with bot auth
+(`Quewd._client.storage.postChannelBotWebhook`) with bot auth
 (`x-quewd-bot-token`, user scope) — the endpoint's preferred auth. The bot
 must be a participant of `CHANNEL_ID`.
 

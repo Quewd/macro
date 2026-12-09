@@ -64,7 +64,7 @@ export type ResolvedModels = {
 
 /** Who readers see editing: the agent or persona the edit runs as. */
 export type Editor = {
-  /** Display name, e.g. `Macro`; every cursor this edit draws carries it. */
+  /** Display name, e.g. `Quewd`; every cursor this edit draws carries it. */
   name: string;
 };
 
@@ -75,7 +75,7 @@ export type RunEditArgs = {
   prompt: string;
   models: ResolvedModels;
   mode?: EditMode;
-  /** Names the cursors; absent, they read `Macro (AI)`. */
+  /** Names the cursors; absent, they read `Quewd (AI)`. */
   editor?: Editor;
   /** Snippet runner — QuickJS sandbox in prod, `new Function` in local dev. */
   runner?: CodeRunner;

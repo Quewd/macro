@@ -9,7 +9,7 @@ use futures::{StreamExt, stream};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-/// Process attachments for a single macro ID
+/// Process attachments for a single Quewd ID
 pub async fn process_macro_id(
     config: &config::Config,
     db_pool: &sqlx::PgPool,
@@ -17,14 +17,14 @@ pub async fn process_macro_id(
     email_api_repository: &GmailApiClientRepository,
     macro_id: &str,
 ) -> anyhow::Result<(usize, usize)> {
-    // Get fresh Gmail access token for this macro ID
+    // Get fresh Gmail access token for this Quewd ID
     let gmail_access_token = auth::get_gmail_access_token(config, macro_id).await?;
     println!("Successfully obtained Gmail access token for {}", macro_id);
 
     // Fetch the link associated with the user's account.
     let link = email_db_client::links::get::fetch_link_by_macro_id(db_pool, macro_id)
         .await?
-        .ok_or_else(|| anyhow::anyhow!("No link found for macro ID: {}", macro_id))?;
+        .ok_or_else(|| anyhow::anyhow!("No link found for Quewd ID: {}", macro_id))?;
 
     // Fetch all relevant attachment metadata from the database.
     println!(

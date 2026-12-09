@@ -4,7 +4,7 @@ use email_service::composition::ContactsProducer;
 use email_service::outbound::inbox_source::inbox_source;
 use macro_user_id::user_id::MacroUserIdStr;
 
-/// Process contacts for a single macro ID
+/// Process contacts for a single Quewd ID
 pub async fn process_macro_id(
     db_pool: &sqlx::PgPool,
     contacts_ingress: &ContactsProducer,

@@ -468,7 +468,7 @@ try {
             action: 'apply',
             expectedRevision: before.revision,
             code: task.code(before),
-            editorName: 'Macro benchmark',
+            editorName: 'Quewd benchmark',
           });
           result.totalMs = performance.now() - start;
           result.operationsApplied = response.operationsApplied;

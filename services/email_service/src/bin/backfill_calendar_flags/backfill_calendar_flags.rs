@@ -11,7 +11,7 @@
 //! - `DATABASE_URL`: The connection string for the PostgreSQL database.
 //!
 //! ## Optional Environment Variables:
-//! - `MACRO_IDS`: Comma-separated macro IDs to backfill. When unset, every
+//! - `MACRO_IDS`: Comma-separated Quewd IDs to backfill. When unset, every
 //!   user with an email link is processed.
 //! - `CONCURRENCY`: Number of users processed concurrently (defaults to 10).
 
@@ -41,12 +41,12 @@ async fn main() -> anyhow::Result<()> {
         Some(ids) => ids.split(',').map(|id| id.trim().to_string()).collect(),
         None => process::fetch_all_macro_ids(&db_pool)
             .await
-            .context("Failed to fetch macro IDs")?,
+            .context("Failed to fetch Quewd IDs")?,
     };
 
     let total_users = macro_ids.len();
     println!(
-        "Processing {total_users} macro IDs with concurrency {}",
+        "Processing {total_users} Quewd IDs with concurrency {}",
         config.concurrency
     );
 
@@ -84,12 +84,12 @@ async fn main() -> anyhow::Result<()> {
         .collect();
 
     println!(
-        "\n=== All macro IDs processed: {total_flagged} threads flagged, {} failures ===",
+        "\n=== All Quewd IDs processed: {total_flagged} threads flagged, {} failures ===",
         failures.len()
     );
     if !failures.is_empty() {
         anyhow::bail!(
-            "{} macro IDs failed ({}); rerun to retry (already-flagged threads are skipped)",
+            "{} Quewd IDs failed ({}); rerun to retry (already-flagged threads are skipped)",
             failures.len(),
             failures
                 .iter()

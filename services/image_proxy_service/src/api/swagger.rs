@@ -7,7 +7,7 @@ use super::proxy::{self, ProxyParams};
 #[derive(OpenApi)]
 #[openapi(
     info(
-        terms_of_service = "https://macro.com/terms",
+        terms_of_service = "https://quewd.com/terms",
     ),
     paths(
         health::health_handler,
@@ -22,7 +22,7 @@ use super::proxy::{self, ProxyParams};
         ),
     ),
     tags(
-        (name = "macro image proxy service", description = "Image Proxy Service")
+        (name = "quewd image proxy service", description = "Image Proxy Service")
     )
 )]
 pub struct ApiDoc;

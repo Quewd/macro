@@ -2,7 +2,7 @@
 
 Posts to every Quewd channel containing the bot when Stripe reports a new
 payment or a subscription cancellation. It can be deployed from any Cloudflare
-account; it has no dependency on a Macro-owned Worker or domain.
+account; it has no dependency on a Quewd-owned Worker or domain.
 
 The bot handles paid Checkout sessions, delayed payment methods, the first
 successful invoice after a free trial, `customer.subscription.deleted`, and

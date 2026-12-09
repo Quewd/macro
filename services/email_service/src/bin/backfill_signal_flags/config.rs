@@ -3,7 +3,7 @@ use macro_env_var::env_vars;
 
 /// Holds all configuration loaded from environment variables.
 pub struct Config {
-    /// Comma-separated macro IDs to backfill. When unset, every user with an
+    /// Comma-separated Quewd IDs to backfill. When unset, every user with an
     /// email link is processed.
     pub macro_ids: Option<String>,
     pub database_url: String,

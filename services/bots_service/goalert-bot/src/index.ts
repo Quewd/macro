@@ -116,7 +116,7 @@ async function handle(
     await channel.post(toBody(`GoAlert verification code: ${payload.Code}`));
     return 'notice_posted';
   }
-  await channel.post(toBody('GoAlert test message for the Macro Alerts bot.'));
+  await channel.post(toBody('GoAlert test message for the Quewd Alerts bot.'));
   return 'notice_posted';
 }
 
