@@ -27,7 +27,12 @@ import { SidebarRailCreateButton } from './create-button';
 import { FooterActions } from './footer-actions';
 import { ListNav, type ListNavProps } from './list-nav';
 import { MoreMenu } from './more-menu';
-import { visibleNavItems } from './nav-items';
+import {
+  isNavItemAvailable,
+  SIDEBAR_NEXT_NAV_ITEMS,
+  visibleNavItems,
+} from './nav-items';
+import { navSectionForRailId } from './nav-map';
 import { useNextMeetingBadge } from './queries/use-next-meeting-badge';
 import { railNavFitCount } from './rail-fit';
 import { ReturnToCallButton } from './return-to-call-button';
@@ -92,6 +97,11 @@ export const SidebarRail = () => {
   // and a new object would remount its button.
   const navItems = createMemo(() => visibleNavItems(gates()));
   const railItems = () => navItems().slice(0, fitCount());
+  const bellItem = (railId: string) => {
+    const bellId = navSectionForRailId(railId)?.bell;
+    const bell = SIDEBAR_NEXT_NAV_ITEMS.find((entry) => entry.id === bellId);
+    return bell && isNavItemAvailable(bell, gates()) ? bell : undefined;
+  };
   const overflowItems = () => navItems().slice(fitCount());
 
   const _openHome = (event: MouseEvent) => {
@@ -124,45 +134,59 @@ export const SidebarRail = () => {
         <ul class="flex flex-col items-center gap-1">
           <For each={railItems()}>
             {(item) => (
-              <li class="flex">
-                <Switch
-                  fallback={
-                    <ListNav
-                      item={item}
-                      unread={unread.has(item.id)}
-                      unreadCount={unread.count(item.id)}
-                    />
-                  }
-                >
-                  <Match when={item.id === 'channels'}>
-                    <Suspense
-                      fallback={
-                        <ListNav
-                          item={item}
-                          unread={unread.has(item.id)}
-                          unreadCount={unread.count(item.id)}
-                        />
-                      }
-                    >
-                      <ChannelsListNav
+              <>
+                <li class="flex">
+                  <Switch
+                    fallback={
+                      <ListNav
                         item={item}
                         unread={unread.has(item.id)}
                         unreadCount={unread.count(item.id)}
                       />
-                    </Suspense>
-                  </Match>
-                  <Match
-                    when={
-                      item.id === 'calendar' &&
-                      calendarPreferences.showNextMeetingBadge
                     }
                   >
-                    <Suspense fallback={<ListNav item={item} />}>
-                      <CalendarListNav item={item} />
-                    </Suspense>
-                  </Match>
-                </Switch>
-              </li>
+                    <Match when={item.id === 'channels'}>
+                      <Suspense
+                        fallback={
+                          <ListNav
+                            item={item}
+                            unread={unread.has(item.id)}
+                            unreadCount={unread.count(item.id)}
+                          />
+                        }
+                      >
+                        <ChannelsListNav
+                          item={item}
+                          unread={unread.has(item.id)}
+                          unreadCount={unread.count(item.id)}
+                        />
+                      </Suspense>
+                    </Match>
+                    <Match
+                      when={
+                        item.id === 'calendar' &&
+                        calendarPreferences.showNextMeetingBadge
+                      }
+                    >
+                      <Suspense fallback={<ListNav item={item} />}>
+                        <CalendarListNav item={item} />
+                      </Suspense>
+                    </Match>
+                  </Switch>
+                </li>
+                {/* A section's bell (Messages: Notifications) sits under it. */}
+                <Show when={bellItem(item.id)}>
+                  {(bell) => (
+                    <li class="flex" data-sidebar-bell="">
+                      <ListNav
+                        item={bell()}
+                        unread={unread.has(bell().id)}
+                        unreadCount={unread.count(bell().id)}
+                      />
+                    </li>
+                  )}
+                </Show>
+              </>
             )}
           </For>
         </ul>

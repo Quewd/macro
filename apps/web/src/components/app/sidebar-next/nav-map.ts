@@ -144,6 +144,11 @@ export function navSectionOf(pageId: string): NavSectionId | undefined {
   return SECTION_BY_PAGE.get(pageId) ?? NAV_ITEM_PAGES[pageId]?.section;
 }
 
+/** Whether a page is a section's bell, a button of its own under the section. */
+export function isNavBell(pageId: string): boolean {
+  return NAV_SECTIONS.some((section) => section.bell === pageId);
+}
+
 /** The section a rail button opens. */
 export function navSectionForRailId(railId: string): NavSection | undefined {
   return NAV_SECTIONS.find((section) => section.railId === railId);

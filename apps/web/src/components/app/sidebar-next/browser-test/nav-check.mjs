@@ -20,7 +20,7 @@ const PAGES = [
   ['/app/tasks', 'tasks', 'Quew'],
   ['/app/explore', 'explore', 'Explore'],
   ['/app/channels', 'channels', 'Messages'],
-  ['/app/notifications', 'channels', null],
+  ['/app/notifications', 'notifications', null],
   ['/app/mail', 'channels', null],
   ['/app/calls', 'channels', null],
   ['/app/documents', 'documents', 'Assets'],
@@ -61,7 +61,12 @@ async function desktop() {
   const rail = await page.$$eval('[data-sidebar-next-item]', (els) =>
     els.map((el) => el.getAttribute('data-sidebar-next-item'))
   );
-  const top = rail.filter((id) => !['more', 'downloads', 'help', 'settings', 'qapture'].includes(id));
+  const top = rail.filter((id) => !['more', 'downloads', 'help', 'settings', 'qapture', 'notifications'].includes(id));
+  // Messages carries its bell (Notifications) right under it.
+  record(
+    rail[rail.indexOf('channels') + 1] === 'notifications',
+    'desktop bell sits under Messages'
+  );
   record(
     JSON.stringify(top) === JSON.stringify(['home', 'tasks', 'explore', 'channels', 'documents']),
     `desktop rail is Home, Quew, Explore, Messages, Assets (got ${top.join(', ')})`
