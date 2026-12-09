@@ -944,7 +944,7 @@ async fn provider_excess_is_not_clipped_to_the_authorized_budget() {
     })
     .await;
     assert_eq!(journal.begins.lock().unwrap()[0].token_budget.output(), 20);
-    // The funding domain needs the full excess to classify Macro-absorbed usage;
+    // The funding domain needs the full excess to classify Quewd-absorbed usage;
     // the producer must neither truncate it nor invent customer liability.
     assert_eq!(
         journal.finals.lock().unwrap()[0].usage,

@@ -13,7 +13,7 @@
 //! seat usage. Earlier released credits can replace provisional postpaid holds, but
 //! only within the credits and total funding budget captured at admission. Later
 //! purchases or opt-in changes cannot re-fund history. Unavoidable unfunded excess is
-//! Macro-absorbed, not debt. This module does not activate policy or change subscriptions.
+//! Quewd-absorbed, not debt. This module does not activate policy or change subscriptions.
 
 use ai_usage::AiFeature;
 use ai_usage::domain::financial::{
@@ -115,7 +115,7 @@ pub struct FundingPortion {
     /// Who funded this portion.
     pub source: FundingSource,
     /// Extra-price customer money; included portions always have zero money.
-    /// For Macro-absorbed portions this is a valuation, not customer liability.
+    /// For Quewd-absorbed portions this is a valuation, not customer liability.
     pub amount: CustomerMoney,
 }
 
@@ -314,7 +314,7 @@ pub struct UsageAllocation {
 }
 
 impl UsageAllocation {
-    /// Exact extra valuation, including Macro-absorbed usage.
+    /// Exact extra valuation, including Quewd-absorbed usage.
     pub fn extra_money(&self) -> Result<CustomerMoney, PolicyError> {
         Ok(self
             .prepaid

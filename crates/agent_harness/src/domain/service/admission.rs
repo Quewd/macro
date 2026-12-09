@@ -192,7 +192,7 @@ where
             .await
     }
 
-    /// Admit Macro-funded agent work for `owner`: through [`SessionFunding`],
+    /// Admit Quewd-funded agent work for `owner`: through [`SessionFunding`],
     /// so an agent on its own usable key never spends the allowance.
     ///
     /// [`SessionFunding`]: agent_api_keys::domain::SessionFunding

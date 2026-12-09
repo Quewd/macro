@@ -7,7 +7,7 @@ use sqlx::PgPool;
 use sqlx::types::Uuid;
 use std::collections::{HashMap, HashSet};
 
-/// gets a list of thread ids with the macro user id for the user
+/// gets a list of thread ids with the Quewd user id for the user
 #[tracing::instrument(skip(pool), err)]
 pub async fn get_paginated_thread_ids_with_macro_user_id(
     pool: &PgPool,
@@ -32,7 +32,7 @@ pub async fn get_paginated_thread_ids_with_macro_user_id(
     Ok(result)
 }
 
-/// gets a list of thread ids with the macro user id, filtered to threads updated since a given timestamp.
+/// gets a list of thread ids with the Quewd user id, filtered to threads updated since a given timestamp.
 #[tracing::instrument(skip(pool), err)]
 pub async fn get_paginated_thread_ids_with_macro_user_id_since(
     pool: &PgPool,
@@ -60,7 +60,7 @@ pub async fn get_paginated_thread_ids_with_macro_user_id_since(
     Ok(result)
 }
 
-/// gets the macro user id for each of the given threads.
+/// gets the Quewd user id for each of the given threads.
 ///
 /// Unlike the paginated variants this neither sorts nor offsets: it is a
 /// primary-key lookup, so it stays short enough to run on a read replica

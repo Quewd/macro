@@ -384,7 +384,7 @@ async fn non_macro_bot_profile_uses_context_lookup() {
     let profile = service
         .bot_profile_for_message(&message)
         .await
-        .expect("non-Macro bot profile should come from context");
+        .expect("non-Quewd bot profile should come from context");
 
     assert_eq!(profile.name, "Test Bot");
     assert_eq!(*lookup_count.lock().unwrap(), 1);

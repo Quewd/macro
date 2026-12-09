@@ -256,5 +256,5 @@ pub fn record_retryable_error(data: &InboxSyncPubsubMessage, e: &DetailedError) 
 fn publish_email_event<B: MacroEventBroker>(broker: &B, event: &EmailMacroEvent) {
     let _ = broker
         .send_event(event)
-        .inspect_err(|e| tracing::error!(error=?e, "failed to publish email macro event"));
+        .inspect_err(|e| tracing::error!(error=?e, "failed to publish email Quewd event"));
 }

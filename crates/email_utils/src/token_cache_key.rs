@@ -6,7 +6,7 @@ pub struct TokenCacheKey {
     /// The linked email address — what FusionAuth stores as `display_name` on
     /// the IdP link. This is what discriminates one Gmail account from
     /// another when a single FA user has multiple Google IdP links (e.g. a
-    /// macro user who linked a secondary inbox via `/link/gmail`).
+    /// Quewd user who linked a secondary inbox via `/link/gmail`).
     pub email_address: String,
     /// The provider name (e.g. "GMAIL").
     pub provider: String,

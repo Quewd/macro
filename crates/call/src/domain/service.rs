@@ -2975,7 +2975,7 @@ where
 /// For each `speaker_id` in the call transcript, the repository returns
 /// candidates only when every transcript row for that speaker has the same
 /// non-NULL `diarized_speaker_id`. All distinct non-NULL `voice_id`s on those
-/// rows are linked to the resolved macro user in `macro_user_voice` via
+/// rows are linked to the resolved Quewd user in `macro_user_voice` via
 /// [`VoiceRepository::link_user_voice`].
 async fn enroll_stable_speaker_voices_for_call_record<R: CallRepository, Vr: VoiceRepository>(
     repo: &R,

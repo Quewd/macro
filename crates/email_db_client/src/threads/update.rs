@@ -409,7 +409,7 @@ pub async fn recompute_thread_metadata(
     link_id: Uuid,
 ) -> Result<(), sqlx::Error> {
     sync_thread_received_mail(tx, thread_id).await?;
-    // Keep the Macro-draft and received-mail rules in step with
+    // Keep the Quewd-draft and received-mail rules in step with
     // `thread_mail_projections_by_ids` in the email crate.
     sqlx::query!(r#"
         WITH facts AS (

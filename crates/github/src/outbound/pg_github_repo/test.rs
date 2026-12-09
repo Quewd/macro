@@ -144,7 +144,7 @@ async fn test_insert_github_link_shared_github_user_id_succeeds(pool: Pool<Postg
     let id = uuid::Uuid::new_v4();
     let link = GithubLink {
         id,
-        // Different macro user than the fixture owner of github_user_id 12345.
+        // Different Quewd user than the fixture owner of github_user_id 12345.
         macro_id: MacroUserIdStr::parse_from_str("macro|sharer@user.com")
             .unwrap()
             .into_owned(),
@@ -155,7 +155,7 @@ async fn test_insert_github_link_shared_github_user_id_succeeds(pool: Pool<Postg
         updated_at: now,
     };
 
-    // A different macro user may now link the same github_user_id, since the
+    // A different Quewd user may now link the same github_user_id, since the
     // unique constraint is on (macro_id, github_user_id) rather than github_user_id.
     let result = repo.insert_github_link(&link).await;
     assert!(result.is_ok());
@@ -201,7 +201,7 @@ async fn test_get_github_link_by_github_user_id_returns_owner(pool: Pool<Postgre
     let repo = PgGithubRepo::new(pool);
 
     // Insert a second link for github_user_id 12345 belonging to a different
-    // macro user, with a created_at strictly later than the fixture row
+    // Quewd user, with a created_at strictly later than the fixture row
     // (aaaa..., default/earlier timestamp) so the owner is unambiguous.
     let later = chrono::Utc::now() + chrono::Duration::days(1);
     let sharer_link = GithubLink {
@@ -243,7 +243,7 @@ async fn test_count_github_links_by_github_user_id(pool: Pool<Postgres>) {
         .unwrap();
     assert_eq!(count, 1);
 
-    // Add a second link for the same github account under a different macro user.
+    // Add a second link for the same github account under a different Quewd user.
     let now = chrono::Utc::now();
     let sharer_link = GithubLink {
         id: uuid::Uuid::new_v4(),

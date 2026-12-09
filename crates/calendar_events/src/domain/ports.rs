@@ -1099,7 +1099,7 @@ pub trait CalendarJoinRequestService: Send + Sync + 'static {
 
 /// Outbound port that nudges a connected inbox's calendar viewers — the link
 /// owner plus its delegates — to refetch their calendar projections after a
-/// Macro-originated mutation changed them. Best effort: implementations log
+/// Quewd-originated mutation changed them. Best effort: implementations log
 /// and swallow delivery failures, since the mutation is already committed.
 pub trait CalendarRefreshNotifier: Send + Sync + 'static {
     /// Signal that `email_link_id`'s calendar projection changed. Only pass

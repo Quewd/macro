@@ -42,7 +42,7 @@ impl StagedThreadLabels {
         }
     }
 
-    /// Changed messages Gmail knows about; Macro-only drafts have no provider id.
+    /// Changed messages Gmail knows about; Quewd-only drafts have no provider id.
     fn changed_provider_messages(&self) -> impl Iterator<Item = (Uuid, String)> + '_ {
         self.messages
             .iter()
@@ -55,7 +55,7 @@ impl StagedThreadLabels {
             })
     }
 
-    /// Changed Macro-only drafts, which never reach Gmail.
+    /// Changed Quewd-only drafts, which never reach Gmail.
     fn changed_local_messages(&self) -> Vec<Uuid> {
         self.messages
             .iter()
@@ -802,7 +802,7 @@ where
         for thread in &threads {
             // When trashing a thread, cancel any pending scheduled sends for
             // drafts. After the enqueue, so an enqueue failure can't strand
-            // cancelled sends (macro drafts have no provider id and are never
+            // cancelled sends (Quewd drafts have no provider id and are never
             // in the enqueue payload).
             let mut cancelled_send_ids: Vec<Uuid> = Vec::new();
             if add && provider_label_id == system_labels::TRASH {

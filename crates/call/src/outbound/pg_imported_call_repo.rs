@@ -84,7 +84,7 @@ impl ImportedCallRepository for PgImportedCallRepository {
             ).execute(tx.as_mut()).await?;
         }
         // Keep call-local participant IDs stable across edits. These email values
-        // are provider identity hints only; they never create Macro-user grants.
+        // are provider identity hints only; they never create Quewd-user grants.
         let old_ids: Vec<Uuid> = existing
             .as_ref()
             .and_then(|e| e.metadata.get("participantIds"))

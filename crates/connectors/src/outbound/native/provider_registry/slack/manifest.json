@@ -3,7 +3,7 @@
 		"name": "Quewd",
 		"description": "Quewd's MCP integration for Slack",
 		"background_color": "#000000",
-		"long_description": "The Quewd : Slack MCP integration will allow users to effortlessly use slack communication in the macro workspace. The macro workspace provides a chat client that can act on user requests to do things within the Quewd platform and to act on behalf of the user in connected apps."
+		"long_description": "The Quewd : Slack MCP integration will allow users to effortlessly use slack communication in the Quewd workspace. The Quewd workspace provides a chat client that can act on user requests to do things within the Quewd platform and to act on behalf of the user in connected apps."
 	},
 	"oauth_config": {
 		"redirect_urls": [

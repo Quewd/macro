@@ -111,7 +111,7 @@ where
         )
         .await
         .map_err(|error| {
-            tracing::error!(error = ?error, "scheduling macro call creation failed");
+            tracing::error!(error = ?error, "scheduling Quewd call creation failed");
             match &error {
                 MacroCallEventError::Calendar(error) => calendar_failure(error),
                 MacroCallEventError::MeetingLink(_) => Error::CalendarUnavailable,
@@ -135,7 +135,7 @@ where
             tracing::warn!(
                 error = ?error,
                 meeting_id = %created.meeting_link.id,
-                "failed to cancel a macro call minted for an existing booking event"
+                "failed to cancel a Quewd call minted for an existing booking event"
             );
         }
         let url = first_macro_call_url(

@@ -48,7 +48,7 @@ pub struct DecodedJwt {
     /// Present only when the token is a macro-access-token.
     pub jwt_context: Option<JwtContext>,
 
-    /// the parsed macro user id of the user
+    /// the parsed Quewd user id of the user
     pub macro_user_id: MacroUserIdStr<'static>,
 }
 
@@ -124,7 +124,7 @@ impl DecodedJwt {
             match access_token_header {
                 Ok(extractor) => extractor.as_ref().to_string(),
                 Err(e) => {
-                    tracing::trace!(error=?e, "unable to get macro access token");
+                    tracing::trace!(error=?e, "unable to get Quewd access token");
                     return Err(DecodeJwtError::NoToken);
                 }
             }
@@ -188,7 +188,7 @@ pub enum DecodeJwtError {
     Expired,
     /// The token was present but validation failed.
     Invalid(MacroAuthError),
-    /// The macro user id could not be parsed
+    /// The Quewd user id could not be parsed
     InvalidUserId(String),
 }
 
@@ -220,7 +220,7 @@ impl IntoResponse for DecodeJwtError {
                     .into_response()
             }
             DecodeJwtError::InvalidUserId(id) => {
-                tracing::error!(error=%id, "invalid macro user id");
+                tracing::error!(error=%id, "invalid Quewd user id");
                 (
                     StatusCode::UNAUTHORIZED,
                     Json(ErrorResponse {

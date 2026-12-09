@@ -39,7 +39,7 @@ pub struct EditChannelMessage {
     pub message_id: Uuid,
     /// Replacement body.
     #[schemars(
-        description = "The full replacement message content in macro markdown format. This replaces the whole message, not a fragment of it."
+        description = "The full replacement message content in Quewd markdown format. This replaces the whole message, not a fragment of it."
     )]
     pub content: String,
 }

@@ -311,7 +311,7 @@ where
         }
     }
 
-    /// Configure admission for Macro-funded helpers, not the owner's Cursor runtime.
+    /// Configure admission for Quewd-funded helpers, not the owner's Cursor runtime.
     pub fn with_admission(mut self, admission: Arc<dyn ai_billing::AiAdmissionService>) -> Self {
         self.admission = admission;
         self

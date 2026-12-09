@@ -666,7 +666,7 @@ async fn fetch_inbox_details_defaults_settings_when_row_missing(
 async fn fetch_link_by_email_finds_link_owned_by_another_macro_user(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
-    // A shared external mailbox connected by one macro user as a data-source link
+    // A shared external mailbox connected by one Quewd user as a data-source link
     // (owner's macro_id, mailbox email). A second user connecting the same mailbox
     // discovers it across all macro_ids — the trigger for the 409 / shared-inbox promote.
     insert_user(&pool, CHILD, "support@external.test").await;

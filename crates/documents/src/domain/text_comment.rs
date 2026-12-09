@@ -26,7 +26,7 @@ mod test;
 /// A comment on a quoted passage.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TextCommentRequest<'a> {
-    /// Comment body in macro markdown.
+    /// Comment body in Quewd markdown.
     pub content: &'a str,
     /// The people and items the body mentions, notified as in any comment.
     pub mentions: Vec<SimpleMention>,

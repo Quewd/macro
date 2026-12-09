@@ -42,7 +42,7 @@ pub trait GithubRepo: Send + Sync + 'static {
         github_user_id: &str,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
-    /// Gets the github link by the macro user id, or `None` when the user has
+    /// Gets the github link by the Quewd user id, or `None` when the user has
     /// not linked GitHub.
     fn get_github_link_by_user_id<'a>(
         &self,

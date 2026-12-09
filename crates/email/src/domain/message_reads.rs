@@ -141,7 +141,7 @@ pub enum ThreadOwnerError<E> {
     #[error("thread not found")]
     NotFound,
     /// The stored owner is not a valid Quewd user identifier.
-    #[error("invalid macro user id")]
+    #[error("invalid Quewd user id")]
     InvalidOwner,
     /// The owner query failed.
     #[error("unable to get owner for thread: {0}")]

@@ -950,7 +950,7 @@ async fn test_insert_draft_message_updates_thread_metadata(
     let thread_db_id = Uuid::parse_str("22222222-2222-2222-2222-222222222222")?;
     let message_db_id = Uuid::parse_str("dd000004-0000-0000-0000-000000000004")?;
 
-    // Insert a macro draft (no provider_id, is_draft=true) into the thread
+    // Insert a Quewd draft (no provider_id, is_draft=true) into the thread
     let input = ResolvedDraftInput {
         draft_generation: 0,
         db_id: message_db_id,
@@ -981,7 +981,7 @@ async fn test_insert_draft_message_updates_thread_metadata(
     repo.insert_message(&input, &contacts, link_id, None, true)
         .await?;
 
-    // Thread should now be inbox_visible because it has a macro draft
+    // Thread should now be inbox_visible because it has a Quewd draft
     let row = sqlx::query("SELECT inbox_visible FROM email_threads WHERE id = $1")
         .bind(thread_db_id)
         .fetch_one(&pool)

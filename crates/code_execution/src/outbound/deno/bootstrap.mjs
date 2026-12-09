@@ -286,7 +286,7 @@ try {
 } catch (error) {
   const link = /^SyntaxError: The requested module '([^']+)' does not provide an export named/.exec(String(error));
   const message = link && unavailable.has(link[1])
-    ? `Error: ${link[1]} is unavailable in ExecuteCode. Make requests with fetch or the macro SDK.`
+    ? `Error: ${link[1]} is unavailable in ExecuteCode. Make requests with fetch or the Quewd SDK.`
     : String(error);
   emit({type: "error", message});
   exit(0);

@@ -8,7 +8,7 @@ COPY sidecar/Cargo.toml sidecar/Cargo.lock ./
 COPY sidecar/src ./src
 RUN cargo build --locked --release
 
-# Macro nix devshell hard install
+# Quewd nix devshell hard install
 FROM docker.io/library/ubuntu:22.04 AS nix-build
 
 RUN apt-get update && \
@@ -38,7 +38,7 @@ COPY flake.nix flake.lock* ./
 RUN nix develop --profile /env/.base-root path:/env --command true && \
     nix print-dev-env path:/env > /env/dev-env.sh
 
-# Bake the macro repo's dev shell, so sandboxes skip realization entirely
+# Bake the Quewd repo's dev shell, so sandboxes skip realization entirely
 # (git comes from the base shell).
 #
 # Drop stripe-cli from the cloned flake: nixpkgs 1.43.2's checkPhase fails in

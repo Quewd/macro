@@ -107,7 +107,7 @@ pub const MACRO_CODER_NAME: &str = "Quewd Coder";
 /// Stable [`BotId`] for the "Cursor" system bot.
 ///
 /// Mentioning it opens an agent session like [`MACRO_CODER_BOT_ID`] does, but
-/// the session is served by a Cursor cloud agent rather than a Macro-managed
+/// the session is served by a Cursor cloud agent rather than a Quewd-managed
 /// sandbox.
 pub const CURSOR_BOT_ID: BotId =
     BotId::new_from_uuid(Uuid::from_u128(0x0000_0000_0000_0000_0000_0000_0000_c5c5));

@@ -118,7 +118,7 @@ pub async fn fetch_link_by_macro_id_and_email_address(
 /// Fetches all email_links the user can access via their macro_id, including any
 /// inboxes delegated via macro_user_links. The union is the read-side half of the
 /// multi-inbox narrow-graph design — it surfaces both the user's own inboxes
-/// (same macro_id) and inboxes belonging to other macro users they've been delegated.
+/// (same macro_id) and inboxes belonging to other Quewd users they've been delegated.
 pub async fn fetch_inboxes_for_macro_id(
     pool: &PgPool,
     macro_id: &str,
@@ -403,7 +403,7 @@ pub async fn fetch_links_by_fusionauth_user_id(
 }
 
 /// Resolves the inbox (email_link) that owns a thread, but only when that inbox
-/// belongs to the given macro user or is delegated to them via macro_user_links.
+/// belongs to the given Quewd user or is delegated to them via macro_user_links.
 /// Returns `None` when the thread doesn't exist or its inbox isn't one the caller
 /// owns or has delegated access to — callers map that to a not-found/unauthorized
 /// response. Lets mutating thread routes derive the inbox from the thread instead
