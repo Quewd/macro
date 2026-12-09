@@ -1,0 +1,22 @@
+Open Design
+Copyright Open Design contributors (https://github.com/nexu-io/open-design)
+
+Licensed under the Apache License, Version 2.0 (see LICENSE in this folder).
+
+Files in this folder copied from Open Design at commit
+7a50edc86d8bfc64dd702b3ebf33b438c4c22ac5, unchanged:
+
+  craft/anti-ai-slop.md, craft/color.md, craft/typography.md
+  design-systems/default/DESIGN.md, design-systems/minimal/DESIGN.md,
+  design-systems/warm-editorial/DESIGN.md
+  templates/<kind>/SKILL.md, templates/<kind>/assets/template.html,
+  templates/<kind>/references/*.md for web-prototype, saas-landing,
+  dashboard, simple-deck, mobile-app, image-poster
+    (from Open Design's design-templates/ folder)
+
+Files written for Quewd (not from Open Design):
+
+  design-systems/quewd/DESIGN.md (Quewd LLC)
+
+Modifications: none to the copied files. Quewd composes them into the
+instructions an agent session runs under (see ../compose-design-instructions.ts).
