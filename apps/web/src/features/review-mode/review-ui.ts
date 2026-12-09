@@ -3,6 +3,8 @@ import { captureWithOutline } from './screenshot';
 import {
   REVIEW_COMMENT_PATH,
   REVIEW_COMMENTS_PATH,
+  REVIEW_TOKEN_HEADER,
+  REVIEW_TOKEN_PATH,
   type ReviewComment,
   type ReviewCommentInput,
 } from './types';
@@ -88,15 +90,29 @@ export function mountReviewMode(): () => void {
   let toast = '';
   let editingId: string | null = null;
   let composerText = '';
+  let showResolved = false;
 
   const inHost = (e: Event) => e.composedPath().includes(host);
-  const sessionComments = () => comments;
+  const visibleComments = () =>
+    showResolved ? comments : comments.filter((c) => c.status !== 'resolved');
   const picking = () => enabled && (pin || altHeld);
 
+  let token: Promise<string> | null = null;
+  const getToken = () => {
+    token ??= fetch(REVIEW_TOKEN_PATH)
+      .then((r) => r.json() as Promise<{ token: string }>)
+      .then((j) => j.token);
+    return token;
+  };
+
   async function api<T>(path: string, init?: RequestInit): Promise<T> {
+    const write = init?.method !== undefined && init.method !== 'GET';
     const res = await fetch(path, {
       ...init,
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        ...(write ? { [REVIEW_TOKEN_HEADER]: await getToken() } : {}),
+      },
     });
     if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
     return (await res.json()) as T;
@@ -116,9 +132,9 @@ export function mountReviewMode(): () => void {
 
     const pill = h('button', `pill${enabled ? ' on' : ''}`);
     pill.textContent = enabled
-      ? `Comment mode on (${sessionComments().length})`
+      ? `Comment mode on (${comments.filter((c) => c.status !== 'resolved').length})`
       : 'Comment';
-    pill.title = 'Toggle review mode (Cmd+Option+Shift+C)';
+    pill.title = 'Toggle review mode (Cmd+Shift+/)';
     pill.onclick = () => setEnabled(!enabled);
     layer.append(pill);
 
@@ -134,19 +150,29 @@ export function mountReviewMode(): () => void {
       pin = !pin;
       render();
     };
-    head.append(pinBtn);
+    const resolvedBtn = h(
+      'button',
+      `small${showResolved ? ' active' : ''}`,
+      'Resolved'
+    );
+    resolvedBtn.title = 'Show resolved comments';
+    resolvedBtn.onclick = () => {
+      showResolved = !showResolved;
+      render();
+    };
+    head.append(resolvedBtn, pinBtn);
     panel.append(head);
     const list = h('div', 'list');
-    if (sessionComments().length === 0) {
+    if (visibleComments().length === 0) {
       list.append(
         h('div', 'hint', 'Hold Alt and click anything, or press Pin.')
       );
     }
-    sessionComments().forEach((c, i) => {
+    visibleComments().forEach((c) => {
       const item = h('div', 'item');
       const top = h('div');
       top.append(
-        h('span', 'num', String(i + 1)),
+        h('span', 'num', String(comments.indexOf(c) + 1)),
         document.createTextNode(c.elementTag)
       );
       item.append(top);
@@ -154,7 +180,7 @@ export function mountReviewMode(): () => void {
         const ta = h('textarea');
         ta.value = c.text;
         const save = h('button', 'small', 'Save');
-        save.onclick = () => void updateText(c.id, ta.value);
+        save.onclick = () => void patch(c.id, { text: ta.value });
         const cancel = h('button', 'small', 'Cancel');
         cancel.onclick = () => {
           editingId = null;
@@ -171,9 +197,18 @@ export function mountReviewMode(): () => void {
           editingId = c.id;
           render();
         };
+        const resolve = h(
+          'button',
+          'small',
+          c.status === 'resolved' ? 'Reopen' : 'Resolve'
+        );
+        resolve.onclick = () =>
+          void patch(c.id, {
+            status: c.status === 'resolved' ? 'open' : 'resolved',
+          });
         const del = h('button', 'small', 'Delete');
         del.onclick = () => void remove(c.id);
-        row.append(edit, del);
+        row.append(edit, resolve, del);
         item.append(row);
       }
       list.append(item);
@@ -199,7 +234,7 @@ export function mountReviewMode(): () => void {
     layer.querySelectorAll('.dot').forEach((d) => {
       d.remove();
     });
-    sessionComments().forEach((c, i) => {
+    visibleComments().forEach((c) => {
       if (c.route !== currentRoute()) return;
       let target: Element | null = null;
       try {
@@ -210,7 +245,7 @@ export function mountReviewMode(): () => void {
       if (!target) return;
       const r = target.getBoundingClientRect();
       if (r.width === 0 && r.height === 0) return;
-      const dot = h('div', 'dot', String(i + 1));
+      const dot = h('div', 'dot', String(comments.indexOf(c) + 1));
       dot.style.left = `${r.x}px`;
       dot.style.top = `${r.y}px`;
       dot.title = c.text;
@@ -286,16 +321,19 @@ export function mountReviewMode(): () => void {
     render();
   }
 
-  async function updateText(id: string, text: string) {
+  async function patch(
+    id: string,
+    body: { text?: string; status?: 'open' | 'resolved' }
+  ) {
     try {
       const updated = await api<ReviewComment>(`${REVIEW_COMMENT_PATH}/${id}`, {
         method: 'PUT',
-        body: JSON.stringify({ text }),
+        body: JSON.stringify(body),
       });
       comments = comments.map((c) => (c.id === id ? updated : c));
       editingId = null;
     } catch (error) {
-      flash(`Edit failed: ${String(error).slice(0, 120)}`);
+      flash(`Update failed: ${String(error).slice(0, 120)}`);
     }
     render();
   }
@@ -319,7 +357,7 @@ export function mountReviewMode(): () => void {
 
   function beginDraft(el: Element) {
     const info = describeElement(el);
-    const number = sessionComments().length + 1;
+    const number = comments.length + 1;
     draft = {
       el,
       info,
@@ -328,23 +366,13 @@ export function mountReviewMode(): () => void {
     render();
   }
 
-  function isEditable(target: EventTarget | null): boolean {
-    const el = target as HTMLElement | null;
-    return (
-      !!el &&
-      (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
-    );
-  }
-
   const onKeyDown = (e: KeyboardEvent) => {
     if (e.key === 'Alt' && !altHeld) {
       altHeld = true;
       if (enabled) render();
     }
-    // Cmd+Shift+C (and Alt-less variants) belong to the app's own hotkeys, so
-    // the toggle is Cmd+Option+Shift+C (`code`, as Option changes `key`).
-    if (e.metaKey && e.altKey && e.shiftKey && e.code === 'KeyC') {
-      if (isEditable(e.target) && !inHost(e)) return;
+    // Cmd+Shift+/ is unbound in the app (Cmd+Shift+C is Copy link, so not that).
+    if (e.metaKey && e.shiftKey && !e.altKey && e.code === 'Slash') {
       e.preventDefault();
       e.stopImmediatePropagation();
       setEnabled(!enabled);

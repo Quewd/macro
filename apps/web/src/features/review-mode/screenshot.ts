@@ -1,6 +1,9 @@
 import { toPng } from 'html-to-image';
 import { REVIEW_HOST_ID } from './element-info';
 
+const TRANSPARENT_PIXEL =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -44,9 +47,13 @@ export async function captureWithOutline(
       clearInterval(release);
     }
   }, 40);
-  let raw: string;
-  try {
-    raw = await toPng(document.documentElement, {
+  const shoot = (fallback: boolean) =>
+    toPng(document.documentElement, {
+      // Retry for pages html-to-image trips on (cross-origin images and fonts,
+      // blocked stylesheets): skip font embedding and blank unreadable images.
+      ...(fallback
+        ? { skipFonts: true, imagePlaceholder: TRANSPARENT_PIXEL }
+        : {}),
       width,
       height,
       pixelRatio: 1,
@@ -65,6 +72,9 @@ export async function captureWithOutline(
         transformOrigin: 'top left',
       },
     });
+  let raw: string;
+  try {
+    raw = await shoot(false).catch(() => shoot(true));
   } finally {
     clearInterval(release);
     freeze.remove();

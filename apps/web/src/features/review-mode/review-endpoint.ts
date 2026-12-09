@@ -5,7 +5,6 @@ import {
   mkdirSync,
   readFileSync,
   renameSync,
-  rmSync,
   writeFileSync,
 } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
@@ -14,6 +13,8 @@ import { join } from 'node:path';
 import {
   REVIEW_COMMENT_PATH,
   REVIEW_COMMENTS_PATH,
+  REVIEW_TOKEN_HEADER,
+  REVIEW_TOKEN_PATH,
   type ReviewComment,
   type ReviewCommentInput,
 } from './types';
@@ -116,6 +117,7 @@ export function addComment(
     viewport: input.viewport,
     theme: input.theme,
     createdAt: input.createdAt,
+    status: 'open',
     screenshot,
     screenshotPath,
   };
@@ -123,28 +125,37 @@ export function addComment(
   return comment;
 }
 
-export function updateCommentText(
+export function updateComment(
   dir: string,
   id: string,
-  text: string
+  patch: { text?: string; status?: 'open' | 'resolved' }
 ): ReviewComment | null {
   const all = readComments(dir);
   const found = all.find((c) => c.id === id);
   if (!found) return null;
-  found.text = text;
+  if (patch.text !== undefined) found.text = patch.text;
+  if (patch.status !== undefined) found.status = patch.status;
   writeAll(dir, all);
   return found;
 }
 
+/** Removes a comment from the live file but keeps it (and its PNG) in the archive. */
 export function deleteComment(dir: string, id: string): boolean {
   const all = readComments(dir);
   const found = all.find((c) => c.id === id);
   if (!found) return false;
+  const deletedShots = join(dir, 'shots', 'deleted');
+  mkdirSync(deletedShots, { recursive: true });
+  const png = join(dir, 'shots', `${id}.png`);
+  if (existsSync(png)) renameSync(png, join(deletedShots, `${id}.png`));
+  appendFileSync(
+    join(dir, 'comments.deleted.jsonl'),
+    `${JSON.stringify({ ...found, deletedAt: new Date().toISOString() })}\n`
+  );
   writeAll(
     dir,
     all.filter((c) => c.id !== id)
   );
-  rmSync(join(dir, 'shots', `${id}.png`), { force: true });
   return true;
 }
 
@@ -170,16 +181,19 @@ function send(res: ServerResponse, status: number, body: unknown) {
 export function reviewMiddleware(
   dir: string = process.env.REVIEW_MODE_DIR ?? DEFAULT_REVIEW_DIR
 ) {
+  /** One random token per dev-server boot; writes must present it. */
+  const token = randomUUID();
   return async (
     req: IncomingMessage,
     res: ServerResponse,
     next: () => void
   ) => {
     const pathname = (req.url ?? '').split('?')[0] ?? '';
+    const isToken = pathname === REVIEW_TOKEN_PATH;
     const isList = pathname === REVIEW_COMMENTS_PATH;
     const isOne = pathname.startsWith(`${REVIEW_COMMENT_PATH}/`);
     const isAdd = pathname === REVIEW_COMMENT_PATH;
-    if (!isList && !isOne && !isAdd) return next();
+    if (!isToken && !isList && !isOne && !isAdd) return next();
     // The dev server listens on the LAN with CORS open and any web page can fire
     // requests at localhost: only loopback Hosts, a same-host Origin (when sent)
     // and, for writes, a JSON content type (forces a preflight) get through.
@@ -193,10 +207,13 @@ export function reviewMiddleware(
     );
     const writeNeedsJson =
       (req.method === 'POST' || req.method === 'PUT') && !isJson;
-    if (!loopback || !sameOrigin || writeNeedsJson) {
+    const isWrite = req.method !== 'GET';
+    const badToken = isWrite && req.headers[REVIEW_TOKEN_HEADER] !== token;
+    if (!loopback || !sameOrigin || writeNeedsJson || badToken) {
       return send(res, 403, { error: 'forbidden' });
     }
     try {
+      if (isToken && req.method === 'GET') return send(res, 200, { token });
       if (isList && req.method === 'GET') {
         return send(res, 200, readComments(dir));
       }
@@ -215,11 +232,28 @@ export function reviewMiddleware(
             : send(res, 404, { error: 'not found' });
         }
         if (req.method === 'PUT') {
-          const body = (await readBody(req)) as { text?: unknown };
-          if (!isNonEmptyString(body.text)) {
-            return send(res, 400, { error: 'text is required' });
+          const body = (await readBody(req)) as {
+            text?: unknown;
+            status?: unknown;
+          };
+          const hasText = body.text !== undefined;
+          if (hasText && !isNonEmptyString(body.text)) {
+            return send(res, 400, { error: 'text must be non-empty' });
           }
-          const updated = updateCommentText(dir, id, body.text);
+          if (
+            body.status !== undefined &&
+            body.status !== 'open' &&
+            body.status !== 'resolved'
+          ) {
+            return send(res, 400, { error: 'bad status' });
+          }
+          if (!hasText && body.status === undefined) {
+            return send(res, 400, { error: 'nothing to update' });
+          }
+          const updated = updateComment(dir, id, {
+            text: hasText ? (body.text as string) : undefined,
+            status: body.status as 'open' | 'resolved' | undefined,
+          });
           return updated
             ? send(res, 200, updated)
             : send(res, 404, { error: 'not found' });

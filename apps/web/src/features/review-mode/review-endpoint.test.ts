@@ -49,6 +49,11 @@ beforeEach(async () => {
   );
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  const { token } = await (await fetch(`${base}/__review/token`)).json();
+  JSON_HEADERS = {
+    'content-type': 'application/json',
+    'x-review-token': token,
+  };
 });
 
 afterEach(async () => {
@@ -56,7 +61,7 @@ afterEach(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
-const JSON_HEADERS = { 'content-type': 'application/json' };
+let JSON_HEADERS: Record<string, string> = {};
 
 const post = (body: unknown) =>
   fetch(`${base}/__review/comment`, {
@@ -109,6 +114,7 @@ describe('review endpoint', () => {
 
     const del = await fetch(`${base}/__review/comment/${saved.id}`, {
       method: 'DELETE',
+      headers: JSON_HEADERS,
     });
     expect(del.status).toBe(200);
     expect(readFileSync(join(dir, 'comments.jsonl'), 'utf8')).toBe('');
@@ -160,9 +166,51 @@ describe('review endpoint', () => {
     expect(res).toBe(403);
   });
 
+  it('refuses writes without the per-boot token', async () => {
+    const res = await fetch(`${base}/__review/comment`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(INPUT),
+    });
+    expect(res.status).toBe(403);
+    expect(existsSync(join(dir, 'comments.jsonl'))).toBe(false);
+  });
+
+  it('new comments start open and can be resolved and reopened', async () => {
+    const saved = await (await post(INPUT)).json();
+    expect(saved.status).toBe('open');
+    const put = await fetch(`${base}/__review/comment/${saved.id}`, {
+      method: 'PUT',
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ status: 'resolved' }),
+    });
+    expect((await put.json()).status).toBe('resolved');
+    const list = await (await fetch(`${base}/__review/comments`)).json();
+    expect(list[0].status).toBe('resolved');
+  });
+
+  it('delete archives the comment and its png instead of destroying them', async () => {
+    const saved = await (await post(INPUT)).json();
+    await fetch(`${base}/__review/comment/${saved.id}`, {
+      method: 'DELETE',
+      headers: JSON_HEADERS,
+    });
+    const archived = readFileSync(join(dir, 'comments.deleted.jsonl'), 'utf8')
+      .trim()
+      .split('\n')
+      .map((l) => JSON.parse(l));
+    expect(archived).toHaveLength(1);
+    expect(archived[0].id).toBe(saved.id);
+    expect(existsSync(join(dir, 'shots', 'deleted', `${saved.id}.png`))).toBe(
+      true
+    );
+    expect(existsSync(join(dir, saved.screenshot))).toBe(false);
+  });
+
   it('refuses path-traversal ids', async () => {
     const res = await fetch(`${base}/__review/comment/..%2F..%2Fetc`, {
       method: 'DELETE',
+      headers: JSON_HEADERS,
     });
     expect(res.status).toBe(400);
   });
