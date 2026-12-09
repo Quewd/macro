@@ -541,6 +541,10 @@ pub enum CrmError {
     /// Request rejected for a client-side reason (e.g. blank comment text).
     #[error("{0}")]
     InvalidRequest(String),
+    /// Another company in the team already has this name (compared by
+    /// `unique_names::normalize_name`). Nothing was changed.
+    #[error("{0}")]
+    CompanyNameTaken(String),
     /// A domain exclusion would veto every thread in an affected mailbox.
     #[error("{0}")]
     BlocksConnectedMailbox(MailboxDomainConflict),
