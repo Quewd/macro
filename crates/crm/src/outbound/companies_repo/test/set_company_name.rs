@@ -136,3 +136,40 @@ async fn service_set_company_name_trims_and_persists(pool: PgPool) -> anyhow::Re
     );
     Ok(())
 }
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn set_company_name_refuses_a_name_another_company_in_the_team_has(
+    pool: PgPool,
+) -> anyhow::Result<()> {
+    let team_id = Uuid::now_v7();
+    seed_team(&pool, team_id, "macro|owner@test.com").await?;
+    let first = insert_company(&pool, team_id, true, &["acme.com"]).await?;
+    let second = insert_company(&pool, team_id, true, &["acme.org"]).await?;
+    // A third company's directory name counts as its name too.
+    let third = insert_company(&pool, team_id, true, &["globex.com"]).await?;
+    sqlx::query(r#"INSERT INTO crm_domain_directory (domain, name) VALUES ('globex.com', 'Globex')"#)
+        .execute(&pool)
+        .await?;
+    let repo = CompaniesRepositoryImpl::new(pool.clone());
+
+    repo.set_company_custom_name(&team_id, &first, "Acme", false).await?;
+    // case and spacing do not make a new name
+    let clash = repo
+        .set_company_custom_name(&team_id, &second, "  ACME ", false)
+        .await;
+    assert!(matches!(clash, Err(CrmError::CompanyNameTaken(_))), "{clash:?}");
+    assert_eq!(fetch_company_custom_name(&pool, second).await?, Some(None));
+    let clash = repo
+        .set_company_custom_name(&team_id, &second, "globex", false)
+        .await;
+    assert!(matches!(clash, Err(CrmError::CompanyNameTaken(_))), "{clash:?}");
+    // renaming a company to its own name is fine
+    repo.set_company_custom_name(&team_id, &first, "acme", false).await?;
+    // another team may use the name
+    let other_team = Uuid::now_v7();
+    seed_team(&pool, other_team, "macro|other@test.com").await?;
+    let theirs = insert_company(&pool, other_team, true, &["acme.net"]).await?;
+    repo.set_company_custom_name(&other_team, &theirs, "Acme", false).await?;
+    let _ = third;
+    Ok(())
+}

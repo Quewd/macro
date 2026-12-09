@@ -330,6 +330,12 @@ impl IntoResponse for CrmError {
                     message: reason.to_string().into(),
                 }),
             ),
+            CrmError::CompanyNameTaken(message) => (
+                StatusCode::CONFLICT,
+                Json(ErrorResponse {
+                    message: message.into(),
+                }),
+            ),
             CrmError::ImportTeamChanged | CrmError::ImportRequestAlreadyMade => (
                 StatusCode::CONFLICT,
                 Json(ErrorResponse {

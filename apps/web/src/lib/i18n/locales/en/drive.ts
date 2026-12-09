@@ -9,6 +9,7 @@ export default {
   quewdRefresh: 'Refresh from Quewd',
   quewdEmpty: 'Connect Quewd, then refresh.',
   sidebarKinds: 'File kinds',
+  sounds: 'Sounds',
   sidebarText: 'Text',
   recent: 'Recent',
   sharedWithMe: 'Shared with me',

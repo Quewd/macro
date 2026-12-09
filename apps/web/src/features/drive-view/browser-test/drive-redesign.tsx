@@ -4,6 +4,8 @@ import type { NotificationSource } from '@notifications';
 import { MutationUndoProvider } from '@queries/undo';
 import '@fontsource-variable/inter';
 import '@app/index.css';
+import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
+import { soundsOpen } from '@app/features/quewd-data/sounds-open';
 import { CollectionPanes, ViewShell } from '@app/components/view-shell';
 import { CreateContextProvider } from '@app/features/command/context/create-context';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
@@ -1415,6 +1417,11 @@ function DriveRedesignFixture() {
                                                       }
                                                     >
                                                       <Switch>
+                                                        <Match
+                                                          when={soundsOpen()}
+                                                        >
+                                                          <QuewdSounds />
+                                                        </Match>
                                                         <Match when={isTrash()}>
                                                           <DriveRedesignTrash />
                                                         </Match>
