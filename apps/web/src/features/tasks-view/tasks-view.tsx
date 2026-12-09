@@ -11,6 +11,7 @@ import type { ProjectSection } from '@app/features/projects/core/project';
 import { openProject } from '@app/features/projects/open-project';
 import { ProjectSavedViewsProvider } from '@app/features/projects/project-saved-views';
 import { ProjectsTab } from '@app/features/projects/projects';
+import { QuewdClientTasks } from '@app/features/quewd-data/QuewdClientTasks';
 import {
   useSavedView,
   useSavedViews,
@@ -41,7 +42,6 @@ import {
 import { QuewFilterMenu } from './components/QuewFilterMenu';
 import { TasksHeader, TaskViewBreadcrumbItem } from './components/TasksHeader';
 import { TasksMobileControls } from './components/TasksMobileControls';
-
 import { TasksSidebar } from './components/TasksSidebar';
 import { TASK_TABS } from './constants';
 import {
@@ -202,6 +202,11 @@ function TasksViewRoot() {
   };
 
   onMount(() => panel.handle.setDisplayName('Quew'));
+  const quewClient = useQuewClientFilter();
+  const quewdClient = () => {
+    const picked = quewClient?.client();
+    return picked?.source === 'quewd' ? picked : undefined;
+  };
 
   const taskList = () => (
     <MobileListLayout
@@ -223,22 +228,29 @@ function TasksViewRoot() {
           }
         >
           <div class="min-h-0 flex-1">
-            <TasksContent
-              cards
-              ref={setListElement}
-              listStart={
-                // Task rows lead with priority and status icons; the inset
-                // puts the play icon over the status icon and the label
-                // over the task titles, while the row's hover still spans
-                // the list like the task rows'.
-                <>
-                  <TaskSavedViewWarning />
-                  <div class="[--tutorial-row-inset:2.25rem]">
-                    <TutorialRow tutorial="tasks" />
-                  </div>
-                </>
+            <Show
+              when={quewdClient()}
+              fallback={
+                <TasksContent
+                  cards
+                  ref={setListElement}
+                  listStart={
+                    // Task rows lead with priority and status icons; the inset
+                    // puts the play icon over the status icon and the label
+                    // over the task titles, while the row's hover still spans
+                    // the list like the task rows'.
+                    <>
+                      <TaskSavedViewWarning />
+                      <div class="[--tutorial-row-inset:2.25rem]">
+                        <TutorialRow tutorial="tasks" />
+                      </div>
+                    </>
+                  }
+                />
               }
-            />
+            >
+              {(client) => <QuewdClientTasks client={client()} />}
+            </Show>
           </div>
         </Show>
       </ViewShell.Content>
@@ -387,7 +399,7 @@ function TasksViewContent(props: TasksViewProps) {
             const picked = untrack(quewClient.client);
             return useTasksDataSource(
               state,
-              picked
+              picked && picked.source !== 'quewd'
                 ? {
                     ...options,
                     crm: () => ({ type: 'company', id: picked.id }),

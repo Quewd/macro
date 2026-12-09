@@ -7,8 +7,11 @@ import {
   useContext,
 } from 'solid-js';
 
-/** The client (CRM company) Quew's list is narrowed to. */
-export type QuewClient = { id: string; name: string };
+/**
+ * The client Quew's list is narrowed to: a CRM company, or a Quewd client
+ * (brand), whose tasks are read from Quewd.
+ */
+export type QuewClient = { id: string; name: string; source?: 'crm' | 'quewd' };
 
 type QuewClientFilter = {
   client: Accessor<QuewClient | undefined>;
