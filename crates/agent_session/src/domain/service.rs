@@ -741,11 +741,9 @@ impl<R, Folds, Rt, Namer> AgentSessionServiceImpl<R, Folds, Rt, Namer> {
         // default, often Opus), so it gets back the model it last ran on.
         let initial_model = match &session.acp_session_id {
             None => attachment.initial_model,
-            // Only where a new session would set one too: that runtime takes models.
-            Some(_) => attachment
-                .initial_model
-                .and(Some(session.model.clone()))
-                .filter(|model| !model.is_empty() && model != "default"),
+            // The attachment names the model only for runtimes that take one
+            // (for a paired machine it is the session's stored model).
+            Some(_) => attachment.initial_model,
         };
         let logs = LiveSessionLogWriter::fenced(self.repo.clone(), self.realtime.clone(), claim)
             .with_initial_model(initial_model.clone());
@@ -1954,6 +1952,10 @@ pub struct LiveSessionLogWriter<R, Rt> {
     /// default reported by session/new replaces it even when selection fails.
     initial_model: Option<String>,
     initial_model_request: Option<RequestId>,
+    /// The runtime answered the startup selection without taking it. A
+    /// resumed session carries on regardless, so the next selection (the
+    /// user's own) ends the guard rather than being ignored for good.
+    initial_model_refused: bool,
     /// Frames appended under the claim but not yet written, with the ids
     /// they were handed at append time, in append order.
     buffer: Vec<BufferedFrame>,
@@ -2025,6 +2027,7 @@ impl<R, Rt> LiveSessionLogWriter<R, Rt> {
             claim: None,
             initial_model: None,
             initial_model_request: None,
+            initial_model_refused: false,
             buffer: Vec::new(),
             pending: Vec::new(),
             flush_due: None,
@@ -2045,6 +2048,7 @@ impl<R, Rt> LiveSessionLogWriter<R, Rt> {
             claim: Some(claim),
             initial_model: None,
             initial_model_request: None,
+            initial_model_refused: false,
             buffer: Vec::new(),
             pending: Vec::new(),
             flush_due: None,
@@ -2236,20 +2240,36 @@ where
         {
             self.initial_model_request = Some(request.id.clone());
         }
+        // A selection after a refused startup one is the user's: from here
+        // the runtime's reports are projected as usual.
+        if self.initial_model_refused
+            && let Message::ToRuntime(message) = &log.content
+            && AgentSetModelAction::from_runtime(message).is_some()
+        {
+            self.initial_model = None;
+            self.initial_model_request = None;
+            self.initial_model_refused = false;
+        }
         // Catching up the fold may report a previous connection's model, so
         // only the matching fresh response can confirm startup.
         if let Some(expected) = &self.initial_model
             && let Message::ToServer(ToServerMessage::Acp(AcpMessage(RawJsonRpcMessage::Response(
-                Response::Result { id, result, .. },
+                response,
             )))) = &log.content
+            && let (Response::Result { id, .. } | Response::Error { id, .. }) = response
             && self.initial_model_request.as_ref() == Some(id)
-            && let Ok(response) =
-                serde_json::from_value::<SetSessionConfigOptionResponse>(result.clone())
-            && model_selection(&response.config_options)
-                .is_some_and(|selection| selection.current == *expected)
         {
-            self.initial_model = None;
-            self.initial_model_request = None;
+            let confirmed = matches!(response, Response::Result { result, .. }
+                if serde_json::from_value::<SetSessionConfigOptionResponse>(result.clone())
+                    .ok()
+                    .and_then(|response| model_selection(&response.config_options))
+                    .is_some_and(|selection| selection.current == *expected));
+            if confirmed {
+                self.initial_model = None;
+                self.initial_model_request = None;
+            } else {
+                self.initial_model_refused = true;
+            }
         }
         if self.initial_model.is_none()
             && let Some(model) = model

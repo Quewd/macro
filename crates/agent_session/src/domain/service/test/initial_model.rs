@@ -78,3 +78,28 @@ async fn only_the_startup_selection_reply_releases_model_projection() {
         assert_eq!(fx.repo.get(fx.session).await.unwrap().model, expected);
     }
 }
+
+#[tokio::test]
+async fn a_refused_resume_selection_still_lets_the_users_next_choice_through() {
+    let fx = fixture();
+    fx.repo.set_model(fx.session, "sonnet").await.unwrap();
+    let mut logs = connection(fx.repo.clone()).with_initial_model(Some("sonnet".into()));
+    // The resumed runtime refuses Sonnet and stays on its own default; the
+    // saved model is kept. Then the user picks Haiku, and that is recorded.
+    for (content, expected) in [
+        (selection(2, "sonnet"), "sonnet"),
+        (response(2, "opus"), "sonnet"),
+        (selection(3, "haiku"), "opus"),
+        (response(3, "haiku"), "haiku"),
+    ] {
+        logs.append(AgentSessionLog {
+            agent_session_id: fx.session,
+            user_id: None,
+            content,
+            logged_at: None,
+        })
+        .await
+        .unwrap();
+        assert_eq!(fx.repo.get(fx.session).await.unwrap().model, expected);
+    }
+}
