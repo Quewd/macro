@@ -161,6 +161,7 @@ vi.mock('@app/lib/analytics/posthog', () => ({
 vi.mock('@components/app/GlobalAppState', () => ({
   useGlobalBlockOrchestrator: () => ({}),
   useGlobalNotificationSource: () => ({}),
+  useOptionalGlobalNotificationSource: () => undefined,
 }));
 vi.mock('@components/app/mobile/float-regions/float-region-state', () => ({
   FloatRegions: { hostHeight: () => 0, registerScope: () => () => {} },

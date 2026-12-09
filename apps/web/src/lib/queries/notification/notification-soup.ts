@@ -2,6 +2,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { Telemetry } from '@macro-inc/observability';
 import { channelThreadRootId } from '@notifications/channel-thread-root';
 import type { UnifiedNotification } from '@notifications/types';
+import { refreshAgentSessionLists } from '@queries/agent-session/list-sync';
 import { match, P } from 'ts-pattern';
 import { insertIntoMissingSoupFeeds } from '../soup/graphql/feed-inserts';
 import {
@@ -50,6 +51,13 @@ function notificationEntityTypeToSoupTag(
 export function updateSoupForNotification(notification: UnifiedNotification) {
   const soupTag = notificationEntityTypeToSoupTag(notification.entity_type);
   if (!soupTag) return;
+  // An agent's turn-end notice lands after the row read its turn ending: read
+  // the row again so the open list shows Needs you or Stopped at once.
+  if (soupTag === 'agentSession')
+    fireAndForget(
+      refreshAgentSessionLists(notification.entity_id),
+      'notification-soup'
+    );
 
   // Mentions, replies, and reactions belong to the thread's Home row.
   // The floor also protects against older pages that are already in flight.
