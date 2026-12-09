@@ -879,7 +879,7 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
     const isTrailing = () =>
       !dot().closest('[data-view-sidebar-icon]') &&
       !dot().closest('[data-agent-code-details]');
-    expect(dot().classList.contains('motion-safe:animate-pulse')).toBe(false);
+    expect(dot().classList.contains('motion-safe:animate-spin')).toBe(false);
 
     for (const turnState of ['running', 'blocked', 'idle']) {
       setEntity({ ...conversation, turnState });
@@ -892,7 +892,7 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
       } else {
         expect(isTrailing()).toBe(true);
       }
-      expect(dot().classList.contains('motion-safe:animate-pulse')).toBe(
+      expect(dot().classList.contains('motion-safe:animate-spin')).toBe(
         surface === 'sidebar' && turnState === 'running'
       );
       expect(dot().classList.contains('ring-accent/30')).toBe(

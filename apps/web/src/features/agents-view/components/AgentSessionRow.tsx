@@ -112,15 +112,16 @@ export function AgentSessionStatusIndicator(props: {
         data-agent-status-indicator
         aria-label={props.unread ? 'Unread' : undefined}
         class={cn(
-          'size-1.5 shrink-0 rounded-full',
-          props.failed && 'bg-failure',
+          'shrink-0 rounded-full',
+          props.failed && 'size-1.5 bg-failure',
+          // One blue, three shapes: Needs you is a ringed dot, Working a
+          // spinner, Unread a small dot.
           !props.failed &&
             (props.state === 'waiting'
-              ? 'bg-accent ring-2 ring-accent/30'
-              : 'bg-accent'),
-          !props.failed &&
-            (props.state === 'starting' || props.state === 'working') &&
-            'motion-safe:animate-pulse'
+              ? 'size-1.5 bg-accent ring-2 ring-accent/30'
+              : props.state === 'starting' || props.state === 'working'
+                ? 'size-2 border-[1.5px] border-accent border-t-transparent motion-safe:animate-spin'
+                : 'size-1.5 bg-accent')
         )}
       />
     </Show>

@@ -426,6 +426,22 @@ describe('server reminders (nudge and stalled)', () => {
     expect(attention.since).toBe(40 * MIN);
   });
 
+  it('a stalled turn that moves again is Working, not Stopped', () => {
+    const notices = [reminder('stall', 40 * MIN, 'stalled')];
+    expect(
+      sessionAttention({ turnState: 'running', notices, activityAt: 45 * MIN })
+        .state
+    ).toBe('working');
+    expect(
+      sessionAttention({ turnState: 'running', notices, liveActivity: true })
+        .state
+    ).toBe('working');
+    expect(
+      sessionAttention({ turnState: 'running', notices, activityAt: 39 * MIN })
+        .state
+    ).toBe('stopped');
+  });
+
   it('a stalled alert pops up at once; a phone nudge does not pop up on the desktop again', () => {
     expect(
       popsUpAtOnce(

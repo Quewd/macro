@@ -13,6 +13,7 @@ import {
 import { createMemo } from 'solid-js';
 import type { Notification } from '../types/notification';
 import {
+  agentReminderVerb,
   getActionVerb,
   getGithubSenderLogin,
   getTypeNoun,
@@ -37,6 +38,8 @@ function actionFor(
 ): string {
   const metadata = notification?.notification_metadata;
   if (isEntityDiscussionEvent(metadata)) return entityDiscussionVerb(metadata);
+  const reminder = agentReminderVerb(metadata);
+  if (reminder) return reminder;
   if (
     notification &&
     (metadata?.tag === 'agent_sign_in_expiry' ||

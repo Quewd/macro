@@ -91,7 +91,7 @@ function PresenceBadge(props: { presence: TeammatePresence }) {
           <WorkingDots />
         </Match>
         <Match when={props.presence === 'waiting'}>
-          <span class="size-2 rounded-full bg-warning" />
+          <span class="size-2 rounded-full bg-accent ring-2 ring-accent/30" />
         </Match>
         <Match when={props.presence === 'online'}>
           <span class="size-2 rounded-full bg-success" />

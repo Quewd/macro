@@ -55,7 +55,13 @@ const STATUS_OPTIONS: ListControlOption<StatusFilter>[] = [
     label: 'Waiting for you',
     icon: statusDot('bg-accent ring-2 ring-accent/30'),
   },
-  { id: 'working', label: 'Working', icon: statusDot('bg-accent') },
+  {
+    id: 'working',
+    label: 'Working',
+    icon: statusDot(
+      'border-[1.5px] border-accent border-t-transparent motion-safe:animate-spin'
+    ),
+  },
   { id: 'unread', label: 'Unread', icon: statusDot('bg-accent') },
   {
     id: 'idle',
