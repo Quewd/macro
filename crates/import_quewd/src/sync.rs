@@ -4,6 +4,20 @@
 use crate::ids::{foreign_id, link_id, SOURCE};
 use crate::reader::QuewdReader;
 use crate::source::{QuewdSource, SourceError};
+
+/// The link table failed; sync stops without guessing.
+#[derive(Debug, thiserror::Error)]
+#[error("link store failed")]
+pub struct StoreError;
+
+/// Why a sync stopped.
+#[derive(Debug, thiserror::Error)]
+pub enum SyncError {
+    #[error(transparent)]
+    Source(#[from] SourceError),
+    #[error(transparent)]
+    Store(#[from] StoreError),
+}
 use async_trait::async_trait;
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -23,9 +37,9 @@ pub struct LinkRow {
 /// Where link rows live. The Postgres adapter upserts on `id` (the primary key).
 #[async_trait]
 pub trait LinkStore: Send + Sync {
-    async fn existing(&self, owner: &Uuid) -> Vec<LinkRow>;
-    async fn upsert(&self, row: LinkRow);
-    async fn remove(&self, id: &Uuid);
+    async fn existing(&self, owner: &Uuid) -> Result<Vec<LinkRow>, StoreError>;
+    async fn upsert(&self, row: LinkRow) -> Result<(), StoreError>;
+    async fn remove(&self, id: &Uuid) -> Result<(), StoreError>;
 }
 
 /// In-memory store, keyed by row id like the real primary key.
@@ -34,14 +48,16 @@ pub struct MemoryLinkStore(pub Mutex<BTreeMap<Uuid, LinkRow>>);
 
 #[async_trait]
 impl LinkStore for MemoryLinkStore {
-    async fn existing(&self, owner: &Uuid) -> Vec<LinkRow> {
-        self.0.lock().unwrap().values().filter(|r| &r.owner == owner).cloned().collect()
+    async fn existing(&self, owner: &Uuid) -> Result<Vec<LinkRow>, StoreError> {
+        Ok(self.0.lock().unwrap().values().filter(|r| &r.owner == owner).cloned().collect())
     }
-    async fn upsert(&self, row: LinkRow) {
+    async fn upsert(&self, row: LinkRow) -> Result<(), StoreError> {
         self.0.lock().unwrap().insert(row.id, row);
+        Ok(())
     }
-    async fn remove(&self, id: &Uuid) {
+    async fn remove(&self, id: &Uuid) -> Result<(), StoreError> {
         self.0.lock().unwrap().remove(id);
+        Ok(())
     }
 }
 
@@ -69,7 +85,7 @@ pub async fn sync_once<S: QuewdSource>(
     reader: &QuewdReader<S>,
     store: &dyn LinkStore,
     owner: &Uuid,
-) -> Result<SyncReport, SourceError> {
+) -> Result<SyncReport, SyncError> {
     let mut rows = Vec::new();
     for b in reader.brands().await? {
         rows.push(row(owner, "brand", &b.id, json!({ "name": b.name, "slug": b.slug, "archived": b.archived })));
@@ -95,7 +111,7 @@ pub async fn sync_once<S: QuewdSource>(
         })));
     }
 
-    let before: BTreeMap<Uuid, LinkRow> = store.existing(owner).await.into_iter().map(|r| (r.id, r)).collect();
+    let before: BTreeMap<Uuid, LinkRow> = store.existing(owner).await?.into_iter().map(|r| (r.id, r)).collect();
     let mut report = SyncReport::default();
     let mut seen = BTreeSet::new();
     for r in rows {
@@ -110,10 +126,10 @@ pub async fn sync_once<S: QuewdSource>(
                 continue;
             }
         }
-        store.upsert(r).await;
+        store.upsert(r).await?;
     }
     for id in before.keys().filter(|id| !seen.contains(id)) {
-        store.remove(id).await;
+        store.remove(id).await?;
         report.removed += 1;
     }
     Ok(report)

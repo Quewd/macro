@@ -12,4 +12,4 @@ pub use ids::link_id;
 pub use models::{Brand, Folder, LibraryFile, Project, QuewdTask};
 pub use reader::QuewdReader;
 pub use source::{QuewdSource, ReadOnlySource, SourceError, WriteBack, READ_TOOLS};
-pub use sync::{sync_once, LinkRow, LinkStore, MemoryLinkStore, SyncReport};
+pub use sync::{sync_once, LinkRow, LinkStore, MemoryLinkStore, StoreError, SyncError, SyncReport};

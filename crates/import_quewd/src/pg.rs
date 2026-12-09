@@ -2,7 +2,7 @@
 //! which is the deterministic id, so a rerun updates rows and never adds them.
 
 use crate::ids::SOURCE;
-use crate::sync::{LinkRow, LinkStore};
+use crate::sync::{LinkRow, LinkStore, StoreError};
 use async_trait::async_trait;
 use sqlx::{PgPool, Row};
 use uuid::Uuid;
@@ -21,7 +21,7 @@ impl PgLinkStore {
 
 #[async_trait]
 impl LinkStore for PgLinkStore {
-    async fn existing(&self, owner: &Uuid) -> Vec<LinkRow> {
+    async fn existing(&self, owner: &Uuid) -> Result<Vec<LinkRow>, StoreError> {
         let rows = sqlx::query(
             "SELECT id, foreign_entity_id, metadata FROM foreign_entity \
              WHERE foreign_entity_source = $1 AND stored_for_id = $2 AND stored_for_auth_entity = 'user'",
@@ -30,8 +30,8 @@ impl LinkStore for PgLinkStore {
         .bind(&self.stored_for_id)
         .fetch_all(&self.pool)
         .await
-        .unwrap_or_default();
-        rows.into_iter()
+        .map_err(|_| StoreError)?;
+        Ok(rows.into_iter()
             .map(|r| LinkRow {
                 id: r.get("id"),
                 source: SOURCE.into(),
@@ -39,11 +39,11 @@ impl LinkStore for PgLinkStore {
                 owner: *owner,
                 metadata: r.get("metadata"),
             })
-            .collect()
+            .collect())
     }
 
-    async fn upsert(&self, row: LinkRow) {
-        let _ = sqlx::query(
+    async fn upsert(&self, row: LinkRow) -> Result<(), StoreError> {
+        sqlx::query(
             "INSERT INTO foreign_entity (id, foreign_entity_id, foreign_entity_source, metadata, stored_for_id, stored_for_auth_entity) \
              VALUES ($1, $2, $3, $4, $5, 'user') \
              ON CONFLICT (id) DO UPDATE SET metadata = EXCLUDED.metadata, updated_at = NOW()",
@@ -54,14 +54,18 @@ impl LinkStore for PgLinkStore {
         .bind(&row.metadata)
         .bind(&self.stored_for_id)
         .execute(&self.pool)
-        .await;
+        .await
+        .map(|_| ())
+        .map_err(|_| StoreError)
     }
 
-    async fn remove(&self, id: &Uuid) {
-        let _ = sqlx::query("DELETE FROM foreign_entity WHERE id = $1 AND foreign_entity_source = $2")
+    async fn remove(&self, id: &Uuid) -> Result<(), StoreError> {
+        sqlx::query("DELETE FROM foreign_entity WHERE id = $1 AND foreign_entity_source = $2")
             .bind(id)
             .bind(SOURCE)
             .execute(&self.pool)
-            .await;
+            .await
+            .map(|_| ())
+            .map_err(|_| StoreError)
     }
 }

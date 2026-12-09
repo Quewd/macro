@@ -69,7 +69,7 @@ async fn vanished_item_drops_its_link_row_only() {
     let (r, store, owner) = (reader(), MemoryLinkStore::default(), Uuid::from_u128(7));
     sync_once(&r, &store, &owner).await.unwrap();
     let ghost = link_id(&owner, "task", "gone");
-    store.upsert(LinkRow { id: ghost, source: "quewd".into(), foreign_id: "task:gone".into(), owner, metadata: json!({}) }).await;
+    store.upsert(LinkRow { id: ghost, source: "quewd".into(), foreign_id: "task:gone".into(), owner, metadata: json!({}) }).await.unwrap();
     let rep = sync_once(&r, &store, &owner).await.unwrap();
     assert_eq!(rep.removed, 1);
     assert!(!store.0.lock().unwrap().contains_key(&ghost));
