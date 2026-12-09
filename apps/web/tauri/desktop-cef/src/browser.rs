@@ -19,6 +19,8 @@ use tauri::{
     webview::{NewWindowResponse, PageLoadEvent, WebviewBuilder},
 };
 
+/// Runs in each tab before the page: see the script's header.
+const GUARD_SCRIPT: &str = include_str!("browser_guard.js");
 /// The window browser tabs live in, and the only webview that may drive them.
 const MAIN: &str = "main";
 /// The event the web UI follows a tab's page with.
@@ -183,6 +185,9 @@ pub fn quewd_browser_open(
 
     let builder = WebviewBuilder::new(&label, WebviewUrl::External(url))
         .data_directory(profile)
+        // Tauri's IPC scripts reach every webview; this keeps their invoke
+        // key and the IPC protocol away from the page (tests/browser_guard.test.mjs).
+        .initialization_script(GUARD_SCRIPT)
         .on_page_load(|webview, payload| {
             report(
                 &webview,
