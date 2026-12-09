@@ -28,10 +28,15 @@ import { useCurrentTeamQuery } from '@queries/team/teams';
 import { createMemo } from 'solid-js';
 import {
   QuewdAssetsIcon,
+  QuewdAssetsOutlineIcon,
   QuewdExploreIcon,
+  QuewdExploreOutlineIcon,
   QuewdHomeIcon,
+  QuewdHomeOutlineIcon,
   QuewdMessagesIcon,
+  QuewdMessagesOutlineIcon,
   QuewdQuewIcon,
+  QuewdQuewOutlineIcon,
 } from '../sidebar-next/quewd-icons';
 import type { MobileDockIcon } from './MobileDockButton';
 import type { MobileNavViewId } from './mobile-nav-views';
@@ -54,7 +59,7 @@ const DOCK_VIEWS: readonly MobileDockView[] = [
     get label() {
       return t('nav.explore');
     },
-    icon: QuewdExploreIcon,
+    icon: QuewdExploreOutlineIcon,
     iconActive: QuewdExploreIcon,
   },
   {
@@ -70,7 +75,7 @@ const DOCK_VIEWS: readonly MobileDockView[] = [
     get label() {
       return t('nav.home');
     },
-    icon: QuewdHomeIcon,
+    icon: QuewdHomeOutlineIcon,
     iconActive: QuewdHomeIcon,
   },
   {
@@ -94,7 +99,7 @@ const DOCK_VIEWS: readonly MobileDockView[] = [
     get label() {
       return t('nav.messages');
     },
-    icon: QuewdMessagesIcon,
+    icon: QuewdMessagesOutlineIcon,
     iconActive: QuewdMessagesIcon,
   },
   {
@@ -110,7 +115,7 @@ const DOCK_VIEWS: readonly MobileDockView[] = [
     get label() {
       return t('nav.drive');
     },
-    icon: QuewdAssetsIcon,
+    icon: QuewdAssetsOutlineIcon,
     iconActive: QuewdAssetsIcon,
   },
   {
@@ -126,7 +131,7 @@ const DOCK_VIEWS: readonly MobileDockView[] = [
     get label() {
       return t('nav.tasks');
     },
-    icon: QuewdQuewIcon,
+    icon: QuewdQuewOutlineIcon,
     iconActive: QuewdQuewIcon,
   },
   {

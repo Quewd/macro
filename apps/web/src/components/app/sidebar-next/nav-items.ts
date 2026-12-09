@@ -27,11 +27,17 @@ import PulseFillIcon from '@phosphor-fill/pulse-fill.svg';
 import type { NavIcon } from './nav-glyph';
 import {
   QuewdAssetsIcon,
+  QuewdAssetsOutlineIcon,
   QuewdExploreIcon,
+  QuewdExploreOutlineIcon,
   QuewdHomeIcon,
+  QuewdHomeOutlineIcon,
   QuewdMessagesIcon,
+  QuewdMessagesOutlineIcon,
   QuewdNotificationsIcon,
+  QuewdNotificationsOutlineIcon,
   QuewdQuewIcon,
+  QuewdQuewOutlineIcon,
 } from './quewd-icons';
 import type { SidebarPrefs } from './use-sidebar-prefs';
 
@@ -71,7 +77,7 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.home');
     },
     href: LIST_VIEW_PATHS.home,
-    icon: QuewdHomeIcon,
+    icon: QuewdHomeOutlineIcon,
     iconActive: QuewdHomeIcon,
     hotkey: 'h',
     hotkeyToken: TOKENS.sidebar.goTo.home,
@@ -82,7 +88,7 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.tasks');
     },
     href: LIST_VIEW_PATHS.tasks,
-    icon: QuewdQuewIcon,
+    icon: QuewdQuewOutlineIcon,
     iconActive: QuewdQuewIcon,
     hotkey: 't',
     hotkeyToken: TOKENS.sidebar.goTo.tasks,
@@ -93,7 +99,7 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.explore');
     },
     href: '/explore',
-    icon: QuewdExploreIcon,
+    icon: QuewdExploreOutlineIcon,
     iconActive: QuewdExploreIcon,
   },
   {
@@ -111,7 +117,7 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.notifications');
     },
     href: '/notifications',
-    icon: QuewdNotificationsIcon,
+    icon: QuewdNotificationsOutlineIcon,
     iconActive: QuewdNotificationsIcon,
     hotkey: 'i',
     hotkeyToken: TOKENS.sidebar.goTo.notifications,
@@ -122,7 +128,7 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.drive');
     },
     href: LIST_VIEW_PATHS.documents,
-    icon: QuewdAssetsIcon,
+    icon: QuewdAssetsOutlineIcon,
     iconActive: QuewdAssetsIcon,
     hotkey: 'f',
     hotkeyToken: TOKENS.sidebar.goTo.documents,
@@ -144,7 +150,7 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.messages');
     },
     href: LIST_VIEW_PATHS.channels,
-    icon: QuewdMessagesIcon,
+    icon: QuewdMessagesOutlineIcon,
     iconActive: QuewdMessagesIcon,
     hotkey: 'c',
     hotkeyToken: TOKENS.sidebar.goTo.channels,

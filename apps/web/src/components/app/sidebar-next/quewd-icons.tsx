@@ -121,3 +121,49 @@ export const QuewdFilterIcon = (props: IconProps) => (
     <path d="M10 20a1 1 0 0 0 .55.9l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .52-1.34L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.74 1.67l7.22 7.99A2 2 0 0 1 10 14Z" />
   </Outlined>
 );
+
+/* Outlines of the destinations: a rail or dock button shows its outline,
+   and the filled silhouette above while it is the current page. */
+
+export const QuewdHomeOutlineIcon = (props: IconProps) => (
+  <Outlined {...props}>
+    <path d="M3 10 12 3l9 7" />
+    <path d="M5 8.5V18a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3V8.5" />
+  </Outlined>
+);
+
+export const QuewdQuewOutlineIcon = (props: IconProps) => (
+  <Outlined {...props}>
+    <path d="m12 3 9 4.5-9 4.5-9-4.5Z" />
+    <path d="m3 12 9 4.5 9-4.5" />
+    <path d="m3 16.5 9 4.5 9-4.5" />
+  </Outlined>
+);
+
+export const QuewdExploreOutlineIcon = (props: IconProps) => (
+  <Outlined {...props}>
+    <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+    <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+    <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+    <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+  </Outlined>
+);
+
+export const QuewdMessagesOutlineIcon = (props: IconProps) => (
+  <Outlined {...props}>
+    <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.5-1.2A9 9 0 1 0 12 3Z" />
+  </Outlined>
+);
+
+export const QuewdAssetsOutlineIcon = (props: IconProps) => (
+  <Outlined {...props}>
+    <path d="M3 7a3 3 0 0 1 3-3h3l2.5 2.5H18a3 3 0 0 1 3 3V17a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3Z" />
+  </Outlined>
+);
+
+export const QuewdNotificationsOutlineIcon = (props: IconProps) => (
+  <Outlined {...props}>
+    <path d="M6 9.5a6 6 0 0 1 12 0V13l1.8 3H4.2L6 13Z" />
+    <path d="M10 19.5a2 2 0 0 0 4 0" />
+  </Outlined>
+);
