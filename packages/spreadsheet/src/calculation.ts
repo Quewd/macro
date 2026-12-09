@@ -172,7 +172,7 @@ function dateMentionSerial(iso: string): number {
 /**
  * Whether an Excel number format shows a date or a time of day. IronCalc
  * assigns such formats to typed dates and to formulas that operate on them,
- * as Excel does. Cells without an explicit Macro format honor those; other
+ * as Excel does. Cells without an explicit Quewd format honor those; other
  * inferred formats stay general.
  */
 function dateTimeFormat(numberFormat: string): 'date' | 'time' | undefined {

@@ -1,4 +1,4 @@
-// When an email end-to-end run posts to Macro Alerts, and what it says. Run by
+// When an email end-to-end run posts to Quewd Alerts, and what it says. Run by
 // xtask_workflows' tests.
 
 import assert from 'node:assert/strict';

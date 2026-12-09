@@ -62,7 +62,7 @@ export function notionMarkdownToSerializedEditorState(
   return state;
 }
 
-/** A new document's snapshot, and the same content as Macro markdown. */
+/** A new document's snapshot, and the same content as Quewd markdown. */
 export type NotionSnapshot = {
   snapshot: Uint8Array;
   markdown: string;
@@ -70,7 +70,7 @@ export type NotionSnapshot = {
 
 /**
  * Converts Notion enhanced markdown to a Loro snapshot for a new document,
- * along with that document's Macro markdown (for mention tracking).
+ * along with that document's Quewd markdown (for mention tracking).
  */
 export async function notionMarkdownToLoroSnapshot(
   markdown: string,

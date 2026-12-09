@@ -38,7 +38,7 @@ export async function main({ macro, run, trigger, knobs }: StepContext) {
   if (outcome.status !== 'completed') throw new Error(`The follow-up couldn't be written: ${outcome.reason}`);
   const followup = outcome.result as { needed?: boolean; subject?: string; body?: string };
   if (!followup.needed || !followup.body?.trim()) return { draft: null };
-  // People who joined with a Macro account have an address; guests don't,
+  // People who joined with a Quewd account have an address; guests don't,
   // and the owner adds them before sending.
   const to = [];
   for (const participant of (await macro.calls.byId(trigger.item.entity_id).historicParticipants()) ?? []) {

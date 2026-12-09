@@ -56,7 +56,7 @@ const NOT_CONTENT = new Set(['head', 'style', 'title', 'script', 'template']);
 /** Inline styles that hide a preheader or other text from the reader. */
 const HIDDEN =
   /(?:^|;)\s*(?:display\s*:\s*none|visibility\s*:\s*hidden|mso-hide\s*:\s*all|opacity\s*:\s*0(?:\.0*)?\s*(?:;|$|!)|(?:max-height|font-size)\s*:\s*0(?:px)?\s*(?:;|$|!))/i;
-/** Classes of the containers Gmail and Macro put quoted messages in. */
+/** Classes of the containers Gmail and Quewd put quoted messages in. */
 const QUOTE_CLASSES = ['gmail_quote', 'gmail_quote_container', 'macro_quote'];
 const WIDE_PX = 480;
 const WIDE_PERCENT = 90;

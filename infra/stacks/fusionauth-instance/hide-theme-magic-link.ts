@@ -6,7 +6,7 @@ import {
 } from './theme-api';
 
 // The OAuth authorize page offers "Login with a magic link" whenever the
-// application has passwordless login enabled. Macro's email-code sign-in needs
+// application has passwordless login enabled. Quewd's email-code sign-in needs
 // that setting on (FusionAuth's passwordless API refuses an application without
 // it), but the magic-link email carries only a code that page cannot take, so
 // the link is hidden in the theme instead, as the register page already does.

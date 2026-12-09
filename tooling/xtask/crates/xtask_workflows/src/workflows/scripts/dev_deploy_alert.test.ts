@@ -1,4 +1,4 @@
-// When the Dev deploy alert posts to Macro Alerts, and what it says. Run by
+// When the Dev deploy alert posts to Quewd Alerts, and what it says. Run by
 // xtask_workflows' tests. The runs are the real ones from Dev's outage of
 // 2026-11-25, when the migrations waited for the `db-migrator` runner.
 

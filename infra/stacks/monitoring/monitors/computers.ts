@@ -1,4 +1,4 @@
-// Macro computers: fleet and agent take-back failures that need a person.
+// Quewd computers: fleet and agent take-back failures that need a person.
 //
 // New monitors, not adopted. Each reads an error-level log event with a fixed
 // message, written by crates/hosted_runtimes, so these strings are their

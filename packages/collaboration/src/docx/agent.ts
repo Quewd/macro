@@ -747,7 +747,7 @@ export async function runDocxAgentRequest(
   if (request.action === 'read')
     return { content: describeDocx(state, request) };
   // The first collaborative format predates tracked changes and Word
-  // comments here; opening the document in Macro upgrades it.
+  // comments here; opening the document in Quewd upgrades it.
   const tracked =
     request.trackChanges ??
     tracksRevisions(state.parts.get('word/settings.xml'));

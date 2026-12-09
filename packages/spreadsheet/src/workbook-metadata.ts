@@ -53,7 +53,7 @@ export type WorkbookSheetMetadata = {
 };
 
 /**
- * An Excel pivot table, kept so export writes it back. Macro shows the
+ * An Excel pivot table, kept so export writes it back. Quewd shows the
  * table's last values as cells. Excel rebuilds a table over this workbook's
  * cells when the exported file opens; one over another workbook or a data
  * connection keeps the data Excel saved with it until Excel refreshes it.
@@ -67,7 +67,7 @@ export type SheetPivotTable = {
   location: string;
   /** The cells it summarizes, such as `'Orders'!$A$1:$F$500`. */
   source?: string;
-  /** The records Excel saved of a source Macro does not hold. */
+  /** The records Excel saved of a source Quewd does not hold. */
   records?: string;
   /** The other workbook a cache reads, as Excel linked it. */
   workbook?: string;

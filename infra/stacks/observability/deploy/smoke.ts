@@ -198,7 +198,7 @@ export const SMOKE_HOSTS = {
 };
 // The cluster serves Grafana; the host must answer its name 404.
 const SMOKE_GRAFANA_HOST = 'grafana-smoke.macro-internal.com';
-// GoAlert's webhook to the Macro Alerts relay (`relayUrl` in goalert.nix).
+// GoAlert's webhook to the Quewd Alerts relay (`relayUrl` in goalert.nix).
 export const RELAY_URL = 'http://127.0.0.1:8090/goalert';
 
 export function smokeUserData(

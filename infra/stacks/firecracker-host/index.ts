@@ -71,7 +71,7 @@ const installerImage =
 // IAP's TCP forwarding range: the only SSH source.
 const IAP_SOURCE_RANGE = '35.235.240.0/20';
 const NETWORK_TAG = 'firecracker-host';
-// The label keys every Macro stack tags with.
+// The label keys every Quewd stack tags with.
 const labels = {
   project: 'firecracker-host',
   environment: stack,

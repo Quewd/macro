@@ -29,7 +29,7 @@ export const parseArgs = (script: string) => {
   return { stack, apply: mode === '--apply' } as const;
 };
 
-/** The stack's Macro theme, read with the stack's Pulumi host and API key. */
+/** The stack's Quewd theme, read with the stack's Pulumi host and API key. */
 export const themeApi = (stack: 'dev' | 'prod') => {
   const config = (key: string) =>
     execFileSync(

@@ -189,7 +189,7 @@ describe('createHandler', () => {
   describe('person tokens', () => {
     type Seen = { url: string; body: unknown };
 
-    /** A Macro that answers as `viewer` and records each request. */
+    /** A Quewd that answers as `viewer` and records each request. */
     function stubMacro(viewer: string, respond: (url: string) => unknown) {
       const seen: Seen[] = [];
       vi.stubGlobal(

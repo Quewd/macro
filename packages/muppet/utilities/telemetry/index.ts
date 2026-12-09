@@ -201,7 +201,7 @@ type Context = { readonly spans: SpanReader };
 
 /**
  * Your own recent spans (the ring's window: 30 minutes), oldest first: what your agent's
- * process ran (wakes, scripts as it ran them, its Macro calls). Ids, timings
+ * process ran (wakes, scripts as it ran them, its Quewd calls). Ids, timings
  * and outcomes only, never content. Model calls are not here: the gateway
  * traces them.
  */

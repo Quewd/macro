@@ -34,7 +34,7 @@ const jwtSecretKeyArn = aws.secretsmanager
   .getSecretVersionOutput({ secretId: `fusionauth-jwt-secret-${stack}` })
   .apply((secret) => secret.arn);
 
-// The egress proxy mints GitHub App installation tokens and Macro API tokens
+// The egress proxy mints GitHub App installation tokens and Quewd API tokens
 // inline, so the task role needs the App's PEM and the signing key - both
 // held as Secrets Manager secret names the service resolves at runtime.
 const githubSyncAppPemArn = aws.secretsmanager

@@ -36,7 +36,7 @@ export function aiLabel(name: string): string {
 }
 
 /**
- * The editor a request that names nobody runs as: the Macro agent, the same
+ * The editor a request that names nobody runs as: the Quewd agent, the same
  * default the canvas path and the web client use. Never a person's name.
  */
 export const DEFAULT_EDITOR_NAME = 'Macro';

@@ -8,7 +8,7 @@ import type { PluginOptions } from 'typedoc-plugin-markdown';
 /**
  * What an SDK declaration tells agents and nobody else, from two TSDoc block
  * tags the public reference omits: `@routing`, one "Use when …; not …"
- * sentence an agent decides on, and `@agent`, how that area of Macro works.
+ * sentence an agent decides on, and `@agent`, how that area of Quewd works.
  */
 export interface AgentNotes {
   /** The TypeDoc module the declaration lives in, e.g. `src/entities/databases/namespace`. */

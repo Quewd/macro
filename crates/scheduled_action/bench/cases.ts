@@ -8,7 +8,7 @@ import { FIXTURE, email, fullName } from './workspace';
 
 export { FIXTURE };
 
-/** The routine a step case starts from: one of Macro's catalog routines. */
+/** The routine a step case starts from: one of Quewd's catalog routines. */
 export type BaseRoutine = { catalogKey: string };
 
 export type Arm = 'draft' | 'bare';
@@ -279,7 +279,7 @@ const inEntityKnob = (name: string): Expectation => ({
     ),
 });
 
-/** The run's code sent a ping that Macro took. */
+/** The run's code sent a ping that Quewd took. */
 const sentPing = (effects: Effects) =>
   effects.runs.some((run) =>
     ((run.result as { steps?: { calls?: { operation?: string; status?: string }[] }[] } | null)?.steps ?? []).some(
@@ -296,7 +296,7 @@ const pingOn = (entity: RegExp) => (metadata: string) => {
 /**
  * The person got a notification on the item named `entity`. The same ping
  * sent again within its ten-minute window (another arm or round of the case)
- * is delivered once by design, so a ping Macro took counts too when the
+ * is delivered once by design, so a ping Quewd took counts too when the
  * person already has one on that item from that window.
  */
 const pinged =

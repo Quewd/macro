@@ -1,4 +1,4 @@
-// Macro computer capacity: order another bare-metal computer host before the
+// Quewd computer capacity: order another bare-metal computer host before the
 // fleet sells out.
 //
 // New monitors, not adopted. They read two gauges agent_harness_service's

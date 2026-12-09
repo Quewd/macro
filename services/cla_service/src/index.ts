@@ -1,5 +1,5 @@
 /**
- * Macro CLA signing worker.
+ * Quewd CLA signing worker.
  *
  * Routes:
  *   GET /cla           – the CLA text with a "Sign with GitHub" link

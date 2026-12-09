@@ -1,4 +1,4 @@
-// Tells the Macro Alerts channel when a production release's desktop
+// Tells the Quewd Alerts channel when a production release's desktop
 // installers never arrive. `Desktop Release Watch` runs it every hour.
 //
 // `Build Desktop on Tag` attaches the installers to the release of the tag it

@@ -2,7 +2,7 @@ import type { SerializedLexicalNode } from 'lexical';
 
 /**
  * What a Notion import already knows about the objects a page refers to:
- * the Macro documents its pages became, its database placements, and its users.
+ * the Quewd documents its pages became, its database placements, and its users.
  * Page/user keys and database container IDs use dashless, lowercase Notion ids.
  */
 export type NotionLinks = {
@@ -12,13 +12,13 @@ export type NotionLinks = {
   databases?: NotionDatabaseOccurrence[];
 };
 
-/** The Macro document a Notion page became. */
+/** The Quewd document a Notion page became. */
 export type NotionPageLink = {
   documentId: string;
   name: string;
 };
 
-/** The Macro user a Notion person is. */
+/** The Quewd user a Notion person is. */
 export type NotionUserLink = {
   userId: string;
   email: string;

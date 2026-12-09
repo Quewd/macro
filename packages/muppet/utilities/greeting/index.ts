@@ -253,7 +253,7 @@ const drafts = 2;
 export const mostFailures: Failures = { paid: 3, unpaid: 10 };
 /**
  * The waits before trying again within one start, after a failure before
- * the model was asked (Macro or the model unreachable for a moment): the
+ * the model was asked (Quewd or the model unreachable for a moment): the
  * owner is watching the DM now, not at the next restart.
  */
 export const retryDelaysMs: readonly number[] = [1_000, 5_000];

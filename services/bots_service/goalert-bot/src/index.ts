@@ -121,7 +121,7 @@ async function handle(
 }
 
 /**
- * GoAlert → Macro Alerts channel bot.
+ * GoAlert → Quewd Alerts channel bot.
  *
  * GoAlert's outgoing webhooks cannot set headers, so the URL carries a shared
  * secret: POST /goalert/{WEBHOOK_SECRET}. GoAlert abandons a webhook after

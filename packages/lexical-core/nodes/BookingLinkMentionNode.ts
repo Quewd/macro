@@ -29,11 +29,11 @@ export type BookingLinkMentionInfo = {
   url: string;
 };
 
-/** Pattern to match Macro booking URLs: /app/book/:profile/:slug? */
+/** Pattern to match Quewd booking URLs: /app/book/:profile/:slug? */
 const MACRO_BOOKING_URL_PATTERN =
   /^https?:\/\/(?:www\.)?(?:macro\.com|localhost:\d+|dev\.macro\.com|staging\.macro\.com)\/app\/book\/([^/?#]+)(?:\/([^/?#]+))?(?:[?#].*)?$/;
 
-/** Check whether a URL is a valid Macro booking link. */
+/** Check whether a URL is a valid Quewd booking link. */
 export function isMacroBookingUrl(url: string): boolean {
   return MACRO_BOOKING_URL_PATTERN.test(url);
 }

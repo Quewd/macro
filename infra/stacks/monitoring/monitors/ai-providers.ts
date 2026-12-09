@@ -1,7 +1,7 @@
 // AI provider accounts: suspensions, exhausted credit, and spend against the
-// monthly caps Macro set with providers.
+// monthly caps Quewd set with providers.
 //
-// A provider that suspends Macro's account fails every request until someone
+// A provider that suspends Quewd's account fails every request until someone
 // fixes billing (Fireworks answered `412 Precondition Failed: Account … is
 // suspended` once its $30 monthly limit was reached, and nothing alerted). The
 // metrics below are built from telemetry the services emit, so these are their
@@ -10,7 +10,7 @@
 // - The `ai provider account unavailable` ERROR log, with `provider`,
 //   `http_status` and `reason` (`suspended` | `out_of_credit`), from
 //   `genai_telemetry::provider_account` in every Rust service that calls a
-//   provider with Macro's key.
+//   provider with Quewd's key.
 // - The `ai.provider_account_unavailable` span with `ai.provider` and
 //   `ai.account_unavailable`, from ai-editing-worker
 //   (services/ai_editing_service/src/provider-account.ts): the worker's logs do

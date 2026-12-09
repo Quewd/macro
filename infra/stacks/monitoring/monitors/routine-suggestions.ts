@@ -13,7 +13,7 @@
 //   `partial` | `failed` | `cancelled`), `sessions`, `kept`, `retries`,
 //   `surfaces_filled` (of 9), `first_ms` (absent when nothing was kept),
 //   `duration_ms`. `failed` means no session kept a suggestion (onboarding
-//   retries each once), so the person gets Macro's templates only.
+//   retries each once), so the person gets Quewd's templates only.
 // - `routine_suggestions.surface`, once per surface per generation:
 //   `trigger`, `outcome`, `surface`, `filled` (the person has at least one
 //   open AI suggestion for it), `suggestions`.
@@ -221,7 +221,7 @@ const dashboard = new datadog.Dashboard('routine-suggestions', {
 });
 
 // Routine suggestions are behind the `enable-routine-suggestions` flag, so
-// this notifies and does not page. A failed generation still serves Macro's
+// this notifies and does not page. A failed generation still serves Quewd's
 // templates; the person sees no AI suggestions.
 prodMonitor('routine-suggestions-failures', {
   title: FAILURE_TITLE,

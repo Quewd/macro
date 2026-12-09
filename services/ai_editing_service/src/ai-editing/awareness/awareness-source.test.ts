@@ -136,7 +136,7 @@ describe('realAwarenessSource (no live mirror)', () => {
       }).apply({ type: 'cursor', node: 't1', at: 3 });
     }
 
-    // Decode what a reader's client would: two cursors, both labelled Macro.
+    // Decode what a reader's client would: two cursors, both labelled Quewd.
     const reader = new EphemeralStore<
       Record<string, { user: { userId: string } }>
     >(30_000);

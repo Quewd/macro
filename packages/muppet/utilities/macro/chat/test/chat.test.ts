@@ -236,7 +236,7 @@ test('overlapping typing indicators in a channel stop only when the last one doe
   const reply = indicators.start('dm-1');
   expect(sent).toEqual(['start dm-1']);
   await greeting();
-  // The reply is still being written: nothing tells Macro to stop.
+  // The reply is still being written: nothing tells Quewd to stop.
   expect(sent).toEqual(['start dm-1']);
   await greeting();
   expect(sent).toEqual(['start dm-1']);

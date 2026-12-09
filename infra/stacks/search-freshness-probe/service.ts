@@ -39,7 +39,7 @@ type SearchFreshnessProbeArgs = {
  * Acts as the probe user through the public gateway every minute and records
  * how long search takes to show each change. Nothing calls it, so it has no
  * load balancer, target group, or inbound rule, and its task role holds no
- * AWS permissions: everything it does goes through Macro's API.
+ * AWS permissions: everything it does goes through Quewd's API.
  */
 export class SearchFreshnessProbe extends pulumi.ComponentResource {
   readonly role: aws.iam.Role;

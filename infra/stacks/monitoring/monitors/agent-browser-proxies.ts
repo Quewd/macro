@@ -17,7 +17,7 @@
 //   the same way: at least 80% of usable proxies are leased, or none is free
 //   while nobody waits yet. Fields: `waiting`, `waiting_asking`, `free`,
 //   `leased`, `usable`.
-// - `agent browser proxy marked bad`, warn level: a proxy failed Macro's
+// - `agent browser proxy marked bad`, warn level: a proxy failed Quewd's
 //   checks and left the pool; its teammate moved to another proxy, or to
 //   direct if none was free. Fields: `proxy_id`.
 import * as datadog from '@pulumi/datadog';
