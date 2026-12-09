@@ -9,6 +9,8 @@ use super::*;
 #[test]
 fn allowed_original_urls_are_accepted() {
     for original_url in [
+        "quewd://login",
+        "quewd:///welcome",
         "macro://login",
         "macro:///welcome",
         "macro:///otherthing",

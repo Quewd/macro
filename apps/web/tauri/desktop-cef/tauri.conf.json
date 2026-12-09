@@ -76,6 +76,7 @@
       "mobile": [
         {
           "scheme": [
+            "quewd",
             "macro"
           ],
           "appLink": false
@@ -110,6 +111,7 @@
       ],
       "desktop": {
         "schemes": [
+          "quewd",
           "macro"
         ]
       }

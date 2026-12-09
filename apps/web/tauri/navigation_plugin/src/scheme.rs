@@ -11,9 +11,9 @@ pub struct MacroScheme(pub Url);
 
 impl MacroScheme {
     pub fn new(url: Url) -> Result<Self, SchemeError> {
-        let "macro" = url.scheme() else {
+        let ("quewd" | "macro") = url.scheme() else {
             return Err(SchemeError::InvalidScheme {
-                expected: "macro".to_string(),
+                expected: "quewd or macro".to_string(),
                 found: url.scheme().to_string(),
             });
         };
@@ -46,8 +46,8 @@ impl MacroScheme {
         }
         let query = url.query();
         let mut inner = match query {
-            Some(q) => format!("macro:///{rest}?{q}"),
-            None => format!("macro:///{rest}"),
+            Some(q) => format!("quewd:///{rest}?{q}"),
+            None => format!("quewd:///{rest}"),
         }
         .parse::<Url>()?;
         inner.set_fragment(fragment);

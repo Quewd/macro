@@ -128,7 +128,7 @@ impl MacroNavigationPlugin {
 
     #[tracing::instrument(ret, level = tracing::Level::DEBUG, skip(self))]
     fn as_app_link(&self, url: &Url) -> Option<MacroScheme> {
-        if url.scheme() == "macro" {
+        if matches!(url.scheme(), "quewd" | "macro") {
             return MacroScheme::new(url.clone()).ok();
         }
         if !is_app_link(self.app_link_hosts, url) {

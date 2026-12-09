@@ -23,6 +23,7 @@
 			<string>macro</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>quewd</string>
 				<string>macro</string>
 			</array>
 		</dict>

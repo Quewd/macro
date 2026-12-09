@@ -9,7 +9,7 @@ private let log = Logger(subsystem: "com.macro.app.prod.ShareExtension", categor
 class ShareViewController: UIViewController {
 
     private let appGroupId = "group.com.macro.app.prod"
-    private let appURLScheme = "macro"
+    private let appURLScheme = "quewd"
     /// How long to wait for iOS to report whether it opened Macro before
     /// telling the person to open it themselves.
     private let openResultTimeout: TimeInterval = 5

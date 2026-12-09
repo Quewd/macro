@@ -153,6 +153,7 @@ fn popup_app_links_include_same_origin_and_macro_scheme() {
         "https://macro.com/app/mail?view=all",
         "https://dev.macro.com/app/mail?view=all",
         "https://www.macro.com/app/mail?view=all",
+        "quewd:///mail?view=all",
         "macro:///mail?view=all",
         "tauri://localhost/app/mail?view=all",
         "http://tauri.localhost/app/mail?view=all",

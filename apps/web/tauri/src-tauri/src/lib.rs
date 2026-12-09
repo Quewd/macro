@@ -27,7 +27,15 @@ use tauri::{AppHandle, Emitter, Manager, RunEvent, Runtime};
 mod android_tls;
 mod tauri_protocol;
 
-pub(crate) const APP_SCHEME: &str = "macro";
+pub(crate) const APP_SCHEME: &str = "quewd";
+/// The scheme the app had before the rename. Still registered and handled, so
+/// links and sign-in callbacks made with it keep working.
+pub(crate) const LEGACY_APP_SCHEME: &str = "macro";
+
+/// Whether `scheme` is one of the app's own custom schemes.
+pub(crate) fn is_app_scheme(scheme: &str) -> bool {
+    scheme == APP_SCHEME || scheme == LEGACY_APP_SCHEME
+}
 use tauri_plugin_deep_link::DeepLinkExt;
 use tracing_subscriber::layer::SubscriberExt;
 use tracing_subscriber::util::SubscriberInitExt;
@@ -825,12 +833,12 @@ fn open_external_url(
 fn emit_navigate_for_deep_link(url: Url, handle: &AppHandle) -> Result<(), Report> {
     // Auth callbacks belong exclusively to the native browser session. They
     // must not reach SPA routing or application logs, even via an explicit intent.
-    if url.scheme() == APP_SCHEME && url.host_str() == Some("android-auth") {
+    if is_app_scheme(url.scheme()) && url.host_str() == Some("android-auth") {
         return Ok(());
     }
-    // Universal/App links come in as https:// URLs, custom scheme links come in as macro://
+    // Universal/App links come in as https:// URLs, custom scheme links come in as quewd:// (or the older macro://)
     let macro_scheme = match url.scheme() {
-        s if s == APP_SCHEME => MacroScheme::new(url)?,
+        s if is_app_scheme(s) => MacroScheme::new(url)?,
         "http" | "https" if navigation_plugin::is_app_link(APP_LINK_HOSTS, &url) => {
             MacroScheme::from_url(&url)?
         }

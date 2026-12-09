@@ -13,6 +13,7 @@
       "mobile": [
         {
           "scheme": [
+            "quewd",
             "macro"
           ],
           "host": "app",
