@@ -276,10 +276,7 @@ mod tests {
 
     #[test]
     fn a_tab_id_names_only_a_browser_webview() {
-        assert_eq!(
-            browser_label("3f2a-b9").unwrap(),
-            "quewd-browser-3f2a-b9"
-        );
+        assert_eq!(browser_label("3f2a-b9").unwrap(), "quewd-browser-3f2a-b9");
         for id in ["", "../main", "main window", "a/b", &"x".repeat(65)] {
             assert!(browser_label(id).is_err(), "{id}");
         }
@@ -289,7 +286,12 @@ mod tests {
     fn only_web_pages_open() {
         assert!(web_url("https://example.com").is_ok());
         assert!(web_url("http://example.com").is_ok());
-        for url in ["file:///etc/passwd", "tauri://localhost", "javascript:1", "nope"] {
+        for url in [
+            "file:///etc/passwd",
+            "tauri://localhost",
+            "javascript:1",
+            "nope",
+        ] {
             assert!(web_url(url).is_err(), "{url}");
         }
     }

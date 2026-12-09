@@ -490,119 +490,120 @@ pub fn run_with_extensions(
         .manage(IsIpad(is_ipad_device))
         .manage(staged_upload::ActiveUploads::default())
         .invoke_handler({
-            let app_commands: Box<dyn Fn(tauri::ipc::Invoke<AppRuntime>) -> bool + Send + Sync> = Box::new(tauri::generate_handler![
-            whatsapp_passkey::whatsapp_passkey_authenticate,
-            desktop_update::get_native_update_status,
-            desktop_update::restart_native_update,
-            desktop_update::take_native_update_reports,
-            diagnostics::read_desktop_diagnostics,
-            diagnostics::record_frontend_diagnostic,
-            diagnostics::sample_desktop_memory,
-            #[cfg(desktop)]
-            crash_reports::take_native_crash_reports,
-            #[cfg(desktop)]
-            crash_reports::ack_native_crash_reports,
-            open_external_url,
-            #[cfg(target_os = "linux")]
-            linux_notification::send_linux_notification,
-            #[cfg(target_os = "linux")]
-            linux_notification::close_linux_notification,
-            #[cfg(target_os = "macos")]
-            macos_notification_permission::get_macos_notification_permission,
-            #[cfg(target_os = "macos")]
-            macos_notification_permission::request_macos_notification_permission,
-            #[cfg(target_os = "macos")]
-            macos_notification_permission::send_macos_notification,
-            #[cfg(target_os = "windows")]
-            windows_notification::send_windows_notification,
-            #[cfg(feature = "cef")]
-            screen_capture::list_screen_capture_sources,
-            #[cfg(feature = "cef")]
-            screen_capture::request_screen_capture_access,
-            #[cfg(feature = "cef")]
-            screen_capture::allow_screen_capture,
-            graphql_cache_plugin::commands::graphql_cache_init,
-            graphql_cache_plugin::commands::graphql_cache_init_with_schema,
-            graphql_cache_plugin::commands::graphql_cache_current_revision,
-            graphql_cache_plugin::commands::graphql_cache_current_storage_generation,
-            graphql_cache_plugin::commands::graphql_cache_current_authority,
-            graphql_cache_plugin::commands::graphql_cache_transition_authority,
-            graphql_cache_plugin::commands::graphql_cache_abandon,
-            graphql_cache_plugin::commands::graphql_cache_read,
-            graphql_cache_plugin::commands::graphql_cache_watch,
-            graphql_cache_plugin::commands::graphql_cache_read_records_by_keys,
-            graphql_cache_plugin::commands::graphql_cache_search,
-            graphql_cache_plugin::commands::graphql_cache_people_context,
-            graphql_cache_plugin::commands::graphql_cache_people_update,
-            graphql_cache_plugin::commands::graphql_cache_people_search,
-            graphql_cache_plugin::commands::graphql_cache_people_resolve_references,
-            graphql_cache_plugin::commands::graphql_cache_people_read_sql,
-            graphql_cache_plugin::commands::graphql_cache_contact_snapshot,
-            graphql_cache_plugin::commands::graphql_cache_contact_reconcile,
-            graphql_cache_plugin::commands::graphql_cache_entity_filter,
-            graphql_cache_plugin::commands::graphql_cache_entity_filter_rows,
-            graphql_cache_plugin::commands::graphql_cache_entity_filter_resume,
-            graphql_cache_plugin::commands::graphql_cache_calendar_range,
-            graphql_cache_plugin::commands::graphql_cache_calendar_commit,
-            graphql_cache_plugin::commands::graphql_cache_write,
-            graphql_cache_plugin::commands::graphql_cache_hydrate,
-            graphql_cache_plugin::commands::graphql_cache_hydrate_scoped,
-            graphql_cache_plugin::commands::graphql_cache_enqueue_optimistic_mutation,
-            graphql_cache_plugin::commands::graphql_cache_inspect_mutations,
-            graphql_cache_plugin::commands::graphql_cache_inspect_query_variants,
-            graphql_cache_plugin::commands::graphql_cache_inspect_query,
-            graphql_cache_plugin::commands::graphql_cache_claim_next_mutation,
-            graphql_cache_plugin::commands::graphql_cache_defer_optimistic_write,
-            graphql_cache_plugin::commands::graphql_cache_commit_optimistic_write,
-            graphql_cache_plugin::commands::graphql_cache_rollback_optimistic_write,
-            graphql_cache_plugin::commands::graphql_cache_invalidate,
-            graphql_cache_plugin::commands::graphql_cache_delete_records,
-            graphql_cache_plugin::commands::graphql_cache_teardown,
-            graphql_cache_plugin::commands::graphql_cache_clear,
-            graphql_cache_plugin::commands::graphql_cache_sync_start,
-            graphql_cache_plugin::commands::graphql_cache_sync_stop,
-            graphql_cache_plugin::commands::graphql_cache_sync_fence,
-            graphql_cache_plugin::commands::graphql_cache_sync_lanes,
-            macro_bundle_updater_plugin::inbound::plugin::grant_bundle_update,
-            macro_bundle_updater_plugin::inbound::plugin::perform_update,
-            macro_bundle_updater_plugin::inbound::plugin::ack_bundle_update_reload,
-            macro_bundle_updater_plugin::inbound::plugin::set_bundle_reload_hold,
-            macro_bundle_updater_plugin::inbound::plugin::check_for_update,
-            macro_bundle_updater_plugin::inbound::plugin::get_bundle_debug_info,
-            macro_bundle_updater_plugin::inbound::plugin::get_bundle_update_status,
-            macro_bundle_updater_plugin::inbound::plugin::clear_bundle,
-            is_ipad,
-            get_native_build_time,
-            get_pending_share_filenames,
-            pop_shared_files,
-            clear_shared_files,
-            read_shared_file_text,
-            flush_launch_deep_link,
-            staged_upload::upload_staged_file_to_presigned_url,
-            staged_upload::cancel_staged_upload,
-            #[cfg(desktop)]
-            desktop::macrod::macrod_support,
-            #[cfg(desktop)]
-            desktop::macrod::macrod_detect_agents,
-            #[cfg(desktop)]
-            desktop::macrod::macrod_inspect,
-            #[cfg(desktop)]
-            desktop::macrod::macrod_start,
-            #[cfg(desktop)]
-            desktop::macrod::macrod_stop,
-            #[cfg(desktop)]
-            desktop::macrod::macrod_status,
-            #[cfg(desktop)]
-            desktop::pasteboard::stage_desktop_pasteboard_files,
-            #[cfg(desktop)]
-            desktop::upload_files::desktop_upload_support,
-            #[cfg(desktop)]
-            desktop::upload_files::stage_desktop_upload_file,
-            #[cfg(desktop)]
-            desktop::upload_files::hash_desktop_upload_file,
-            #[cfg(any(target_os = "macos", target_os = "windows"))]
-            desktop::upload_files::pick_desktop_upload_files,
-            ]);
+            let app_commands: Box<dyn Fn(tauri::ipc::Invoke<AppRuntime>) -> bool + Send + Sync> =
+                Box::new(tauri::generate_handler![
+                    whatsapp_passkey::whatsapp_passkey_authenticate,
+                    desktop_update::get_native_update_status,
+                    desktop_update::restart_native_update,
+                    desktop_update::take_native_update_reports,
+                    diagnostics::read_desktop_diagnostics,
+                    diagnostics::record_frontend_diagnostic,
+                    diagnostics::sample_desktop_memory,
+                    #[cfg(desktop)]
+                    crash_reports::take_native_crash_reports,
+                    #[cfg(desktop)]
+                    crash_reports::ack_native_crash_reports,
+                    open_external_url,
+                    #[cfg(target_os = "linux")]
+                    linux_notification::send_linux_notification,
+                    #[cfg(target_os = "linux")]
+                    linux_notification::close_linux_notification,
+                    #[cfg(target_os = "macos")]
+                    macos_notification_permission::get_macos_notification_permission,
+                    #[cfg(target_os = "macos")]
+                    macos_notification_permission::request_macos_notification_permission,
+                    #[cfg(target_os = "macos")]
+                    macos_notification_permission::send_macos_notification,
+                    #[cfg(target_os = "windows")]
+                    windows_notification::send_windows_notification,
+                    #[cfg(feature = "cef")]
+                    screen_capture::list_screen_capture_sources,
+                    #[cfg(feature = "cef")]
+                    screen_capture::request_screen_capture_access,
+                    #[cfg(feature = "cef")]
+                    screen_capture::allow_screen_capture,
+                    graphql_cache_plugin::commands::graphql_cache_init,
+                    graphql_cache_plugin::commands::graphql_cache_init_with_schema,
+                    graphql_cache_plugin::commands::graphql_cache_current_revision,
+                    graphql_cache_plugin::commands::graphql_cache_current_storage_generation,
+                    graphql_cache_plugin::commands::graphql_cache_current_authority,
+                    graphql_cache_plugin::commands::graphql_cache_transition_authority,
+                    graphql_cache_plugin::commands::graphql_cache_abandon,
+                    graphql_cache_plugin::commands::graphql_cache_read,
+                    graphql_cache_plugin::commands::graphql_cache_watch,
+                    graphql_cache_plugin::commands::graphql_cache_read_records_by_keys,
+                    graphql_cache_plugin::commands::graphql_cache_search,
+                    graphql_cache_plugin::commands::graphql_cache_people_context,
+                    graphql_cache_plugin::commands::graphql_cache_people_update,
+                    graphql_cache_plugin::commands::graphql_cache_people_search,
+                    graphql_cache_plugin::commands::graphql_cache_people_resolve_references,
+                    graphql_cache_plugin::commands::graphql_cache_people_read_sql,
+                    graphql_cache_plugin::commands::graphql_cache_contact_snapshot,
+                    graphql_cache_plugin::commands::graphql_cache_contact_reconcile,
+                    graphql_cache_plugin::commands::graphql_cache_entity_filter,
+                    graphql_cache_plugin::commands::graphql_cache_entity_filter_rows,
+                    graphql_cache_plugin::commands::graphql_cache_entity_filter_resume,
+                    graphql_cache_plugin::commands::graphql_cache_calendar_range,
+                    graphql_cache_plugin::commands::graphql_cache_calendar_commit,
+                    graphql_cache_plugin::commands::graphql_cache_write,
+                    graphql_cache_plugin::commands::graphql_cache_hydrate,
+                    graphql_cache_plugin::commands::graphql_cache_hydrate_scoped,
+                    graphql_cache_plugin::commands::graphql_cache_enqueue_optimistic_mutation,
+                    graphql_cache_plugin::commands::graphql_cache_inspect_mutations,
+                    graphql_cache_plugin::commands::graphql_cache_inspect_query_variants,
+                    graphql_cache_plugin::commands::graphql_cache_inspect_query,
+                    graphql_cache_plugin::commands::graphql_cache_claim_next_mutation,
+                    graphql_cache_plugin::commands::graphql_cache_defer_optimistic_write,
+                    graphql_cache_plugin::commands::graphql_cache_commit_optimistic_write,
+                    graphql_cache_plugin::commands::graphql_cache_rollback_optimistic_write,
+                    graphql_cache_plugin::commands::graphql_cache_invalidate,
+                    graphql_cache_plugin::commands::graphql_cache_delete_records,
+                    graphql_cache_plugin::commands::graphql_cache_teardown,
+                    graphql_cache_plugin::commands::graphql_cache_clear,
+                    graphql_cache_plugin::commands::graphql_cache_sync_start,
+                    graphql_cache_plugin::commands::graphql_cache_sync_stop,
+                    graphql_cache_plugin::commands::graphql_cache_sync_fence,
+                    graphql_cache_plugin::commands::graphql_cache_sync_lanes,
+                    macro_bundle_updater_plugin::inbound::plugin::grant_bundle_update,
+                    macro_bundle_updater_plugin::inbound::plugin::perform_update,
+                    macro_bundle_updater_plugin::inbound::plugin::ack_bundle_update_reload,
+                    macro_bundle_updater_plugin::inbound::plugin::set_bundle_reload_hold,
+                    macro_bundle_updater_plugin::inbound::plugin::check_for_update,
+                    macro_bundle_updater_plugin::inbound::plugin::get_bundle_debug_info,
+                    macro_bundle_updater_plugin::inbound::plugin::get_bundle_update_status,
+                    macro_bundle_updater_plugin::inbound::plugin::clear_bundle,
+                    is_ipad,
+                    get_native_build_time,
+                    get_pending_share_filenames,
+                    pop_shared_files,
+                    clear_shared_files,
+                    read_shared_file_text,
+                    flush_launch_deep_link,
+                    staged_upload::upload_staged_file_to_presigned_url,
+                    staged_upload::cancel_staged_upload,
+                    #[cfg(desktop)]
+                    desktop::macrod::macrod_support,
+                    #[cfg(desktop)]
+                    desktop::macrod::macrod_detect_agents,
+                    #[cfg(desktop)]
+                    desktop::macrod::macrod_inspect,
+                    #[cfg(desktop)]
+                    desktop::macrod::macrod_start,
+                    #[cfg(desktop)]
+                    desktop::macrod::macrod_stop,
+                    #[cfg(desktop)]
+                    desktop::macrod::macrod_status,
+                    #[cfg(desktop)]
+                    desktop::pasteboard::stage_desktop_pasteboard_files,
+                    #[cfg(desktop)]
+                    desktop::upload_files::desktop_upload_support,
+                    #[cfg(desktop)]
+                    desktop::upload_files::stage_desktop_upload_file,
+                    #[cfg(desktop)]
+                    desktop::upload_files::hash_desktop_upload_file,
+                    #[cfg(any(target_os = "macos", target_os = "windows"))]
+                    desktop::upload_files::pick_desktop_upload_files,
+                ]);
             // A runtime's own commands (the Chromium build's in-app browser)
             // answer first; every other command is the app's.
             move |invoke| match &extra_commands {
