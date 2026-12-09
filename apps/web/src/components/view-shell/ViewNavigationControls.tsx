@@ -1,9 +1,11 @@
 import { t } from '@app/lib/i18n';
 import { HeaderIsland } from '@components/app/split-layout/components/HeaderIsland';
+import { SplitPanelContext } from '@components/app/split-layout/context';
 import { SplitPanel } from '@components/app/split-panel';
 import { TOKENS } from '@core/hotkey/tokens';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { hasOverlayTitleBar } from '@core/util/platform';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import ListIcon from '@icon/system/regular/list.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
@@ -52,7 +54,17 @@ export function ViewSidebarToggle(props: {
   // A touch sheet or overlay closes from its backdrop; it shows no Hide.
   const dismissesFromBackdrop = () =>
     ws?.aside.isSheet() || (isTouchDevice() && ws?.aside.isOverlay());
+  const split = useContext(SplitPanelContext);
+  // The macOS title bar carries the first split's toggle beside the window
+  // buttons; an overlay or sheet keeps its own.
+  const inTitleBar = () =>
+    hasOverlayTitleBar() &&
+    split?.handle.isFirst() === true &&
+    !split.isInlinePreview &&
+    !ws?.aside.isSheet() &&
+    !ws?.aside.isOverlay();
   const visible = () =>
+    !inTitleBar() &&
     !(ws?.collectionLayout() && pane === 'detail') &&
     ws?.aside.canCollapse() &&
     (props.action === 'expand'

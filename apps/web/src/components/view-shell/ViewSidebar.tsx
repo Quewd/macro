@@ -40,7 +40,7 @@ function Root(props: JSX.HTMLAttributes<HTMLElement> & { reorderId?: string }) {
       <aside
         {...rest}
         class={cn(
-          'flex size-full min-h-0 min-w-0 flex-col bg-panel',
+          'flex size-full min-h-0 min-w-0 flex-col bg-panel not-touch:bg-page',
           local.class
         )}
         data-view-sidebar=""

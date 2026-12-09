@@ -45,7 +45,20 @@ export function isMacDesktopPlatform(): boolean {
 
 /** Whether the macOS desktop app draws its 40px title bar over the page. */
 export function hasOverlayTitleBar(): boolean {
+  if (previewsDesktopChrome()) return true;
   return isPlatform('desktop') && osType() === 'macos';
+}
+
+/**
+ * Dev only: a browser tab draws the macOS desktop chrome, so layout checks
+ * can see it without the app (`localStorage['quewd:preview-desktop-chrome'] = '1'`).
+ */
+function previewsDesktopChrome(): boolean {
+  return (
+    import.meta.env.DEV &&
+    typeof localStorage !== 'undefined' &&
+    localStorage.getItem('quewd:preview-desktop-chrome') === '1'
+  );
 }
 
 export function getNativeMobilePlatform() {

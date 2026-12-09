@@ -88,7 +88,6 @@ export function SplitLayout() {
   const panelRefs = new Map<SplitId, HTMLDivElement>();
 
   const splits = createMemo(splitManager.splits);
-  const useBentoLayout = () => !isTouchDevice();
 
   // <For> on plain ids for stable referential equality
   const ids = createMemo(() => splits().map(({ id }) => id));
@@ -161,8 +160,9 @@ export function SplitLayout() {
         <TiledSplits
           layout={tiles}
           panes={layerPanes}
-          gutter={useBentoLayout() ? 6 : 1}
-          showDividers={!useBentoLayout()}
+          // One continuous surface: splits meet at a hairline divider.
+          gutter={1}
+          showDividers
           onResize={(path, shares) => {
             if (live()) router.resizeLayout(path, shares);
           }}
@@ -203,10 +203,7 @@ export function SplitLayout() {
       <Show
         when={paneStack}
         fallback={
-          <div
-            class="size-full"
-            classList={{ 'py-1.5 pr-1.5': useBentoLayout() }}
-          >
+          <div class="size-full">
             <div class="relative size-full">
               <For each={layerIds()}>
                 {(layer) => <SplitLayer layer={layer} />}

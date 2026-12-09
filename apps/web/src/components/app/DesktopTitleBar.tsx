@@ -8,11 +8,41 @@ import { TOKENS } from '@core/hotkey/tokens';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import ColumnsPlusIcon from '@icon/system/regular/columns-plus-right.svg';
+import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
 import { Button } from '@ui';
-import { Show } from 'solid-js';
+import { createEffect, createSignal, on, onCleanup, Show } from 'solid-js';
+import { splitAside } from '../view-shell/split-aside-registry';
 
 export function DesktopTitleBar() {
   const activeSplit = () => globalSplitManager()?.activeSplit();
+  const firstAside = () => splitAside(globalSplitManager()?.splits().at(0)?.id);
+  // Where the navigation ends: the page's surface and its one divider run
+  // from there up through the bar, while rail and navigation stay one colour.
+  const [navEdge, setNavEdge] = createSignal(0);
+  createEffect(
+    on(
+      () => globalSplitManager()?.splits().at(0)?.id,
+      (firstId) => {
+        const navigation = () =>
+          document.querySelector(
+            `[data-split-id="${firstId}"] [data-view-shell-aside]`
+          ) ?? document.querySelector('[data-ui="sidebar-rail"]');
+        const measure = () =>
+          setNavEdge(navigation()?.getBoundingClientRect().right ?? 0);
+        const observer = new ResizeObserver(measure);
+        const frame = requestAnimationFrame(() => {
+          const element = navigation();
+          if (element) observer.observe(element);
+          observer.observe(document.body);
+          measure();
+        });
+        onCleanup(() => {
+          cancelAnimationFrame(frame);
+          observer.disconnect();
+        });
+      }
+    )
+  );
   const backFallback = () => {
     const content = activeSplit()?.content();
     return content ? splitBackFallback(content) : undefined;
@@ -24,9 +54,39 @@ export function DesktopTitleBar() {
     <div
       data-tauri-drag-region
       data-desktop-title-bar
-      class="absolute inset-x-0 top-0 flex h-[40px] items-center justify-between pt-1 pl-[88px] pr-3 select-none"
+      class="absolute inset-x-0 top-0 z-10 flex h-[40px] items-center justify-between pt-1 pl-[80px] pr-3 select-none"
     >
+      <div
+        aria-hidden="true"
+        data-tauri-drag-region
+        class="pointer-events-none absolute inset-y-0 right-0 -z-10 border-l border-edge-frame bg-panel"
+        style={{ left: `${navEdge()}px` }}
+      />
       <div class="flex items-center gap-1">
+        {/* The first split's navigation toggle sits beside the window buttons. */}
+        <Show when={firstAside()?.canCollapse() && firstAside()}>
+          {(aside) => {
+            const label = () =>
+              aside().isCollapsed()
+                ? t('nav.showNavigation')
+                : t('nav.hideNavigation');
+            return (
+              <Button
+                aria-label={label()}
+                tooltip={{
+                  content: label(),
+                  hotkey: TOKENS.workspace.toggleNavigation,
+                }}
+                variant="ghost"
+                size="icon-sm"
+                data-title-bar-sidebar-toggle=""
+                onClick={() => aside().toggle()}
+              >
+                <SidebarIcon class="size-4" />
+              </Button>
+            );
+          }}
+        </Show>
         <Button
           aria-label={t('splitMenu.goBack')}
           tooltip={{

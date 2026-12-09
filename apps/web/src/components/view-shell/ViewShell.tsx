@@ -37,6 +37,7 @@ import {
 import { createFrameWidth } from './create-frame-width';
 import { createSidebarMotion } from './create-sidebar-motion';
 import { NavigationSheet } from './NavigationSheet';
+import { registerSplitAside } from './split-aside-registry';
 import {
   createTouchTopBarInset,
   TopBarActions,
@@ -504,6 +505,10 @@ function Root(props: ViewShellRootProps) {
     narrowList() === 'main' ? local.asideList?.onBack : undefined
   );
 
+  // The window chrome's panel toggle acts on the active split's navigation.
+  if (panel && !panel.isInlinePreview && local.asidePreferenceKey !== undefined)
+    onCleanup(registerSplitAside(panel.handle.id, value.aside));
+
   if (panel) {
     registerHotkey({
       hotkey: 'cmd+.',
@@ -695,7 +700,11 @@ function AsideHost(props: JSX.HTMLAttributes<HTMLDivElement>) {
           <div
             {...rest}
             ref={asideTarget}
-            class={cn('size-full min-h-0 min-w-0', local.class)}
+            class={cn(
+              // Navigation shares the rail's colour; one line meets the page.
+              'size-full min-h-0 min-w-0 not-touch:border-r not-touch:border-edge-frame not-touch:bg-page',
+              local.class
+            )}
             data-view-shell-aside=""
             inert={ws.atLayoutBreakpoint() || ws.aside.isCollapsed()}
             aria-hidden={ws.atLayoutBreakpoint() || ws.aside.isCollapsed()}

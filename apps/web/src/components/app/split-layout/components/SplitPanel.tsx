@@ -144,12 +144,6 @@ export function SplitPanel(props: SplitPanelProps) {
     return Boolean(splits && splits.length > 1);
   }
 
-  const splitFocusStyling = () =>
-    !isTouchDevice() &&
-    props.active &&
-    multipleSplits() &&
-    !props.handle.isSpotLight();
-
   const splitUnfocusedStyling = () =>
     !isTouchDevice() && !props.active && multipleSplits();
 
@@ -346,15 +340,13 @@ export function SplitPanel(props: SplitPanelProps) {
               <Panel
                 class={cn(
                   'touch:rounded-none touch:after:hidden touch:border-0! bg-panel transition-none',
-                  props.handle.isSpotLight() ? 'rounded-xl' : 'rounded-lg',
+                  // Splits are flat and edge to edge; a spotlight still floats.
+                  props.handle.isSpotLight() ? 'rounded-xl' : 'rounded-none',
                   splitUnfocusedStyling() && 'split-panel-inactive',
-                  {
-                    'shadow-sm shadow-drop-shadow/50': splitUnfocusedStyling(),
-                    'shadow-2xl shadow-drop-shadow': splitFocusStyling(),
-                  }
+                  props.handle.isSpotLight() && 'shadow-2xl shadow-drop-shadow'
                 )}
                 depth={isTouchDevice() ? 0 : 1}
-                hideBorder={isTouchDevice()}
+                hideBorder={isTouchDevice() || !props.handle.isSpotLight()}
               >
                 <Show when={hasSplitHeader()}>
                   <Panel.Header
