@@ -12,12 +12,13 @@ const TWINKLE_MS = 1400;
 
 /**
  * The swirl, row by row: the tail rising at the top right, the ring around,
- * and the hook in the middle. `#` is a dot.
+ * and the top of the ring curling down into the hook in the middle. `#` is a
+ * dot.
  */
-export const SWIRL_ROWS = ['...#.', '.#..#', '#.#.#', '#...#', '.###.'];
+export const SWIRL_ROWS = ['...#.', '.##.#', '#.#.#', '#...#', '.###.'];
 
 /** A scattered order through the dots, so no path reads as it twinkles. */
-const TWINKLE_ORDER = [0, 6, 3, 9, 1, 7, 4, 10, 2, 8, 5];
+const TWINKLE_ORDER = [0, 7, 3, 10, 1, 8, 5, 11, 2, 9, 4, 6];
 
 /** When each cell, row by row, brightens within a cycle; null has no dot. */
 export const SWIRL_OFFSETS_MS: (number | null)[] = (() => {

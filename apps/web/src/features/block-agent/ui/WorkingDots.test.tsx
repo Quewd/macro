@@ -4,7 +4,7 @@ import { SWIRL_OFFSETS_MS, SWIRL_ROWS, WorkingDots } from './WorkingDots';
 
 describe('WorkingDots', () => {
   it('draws the swirl as a 5×5 dot matrix with no badge dot', () => {
-    expect(SWIRL_ROWS).toEqual(['...#.', '.#..#', '#.#.#', '#...#', '.###.']);
+    expect(SWIRL_ROWS).toEqual(['...#.', '.##.#', '#.#.#', '#...#', '.###.']);
     // The badge would sit past the ring at the bottom right; that cell is empty.
     expect(SWIRL_ROWS[4]?.[4]).toBe('.');
   });
