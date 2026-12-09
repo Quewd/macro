@@ -1,0 +1,92 @@
+#!/bin/bash
+# quewd-desktop-link.sh: keep Quewd Desktop running so Eric's own Claude (Claude Code) and ChatGPT (Codex)
+# answer in the local Quewd app at all times, on his own plans (no API key).
+#
+#   ./quewd-desktop-link.sh start    start both helpers under launchd: they start at login and restart if they stop
+#   ./quewd-desktop-link.sh stop     stop both (their machines show Offline in Settings > Machines)
+#   ./quewd-desktop-link.sh status   running or not, paired or not
+#   ./quewd-desktop-link.sh log [claude|chatgpt] [lines]
+#   ./quewd-desktop-link.sh install  copy a fresh build from the worktree into ~/.quewd-desktop/bin
+#
+# Each helper runs under `caffeinate -s`, so this Mac does not go to sleep while it is on power: the app's
+# backend also runs on this Mac, so a sleeping Mac would stop the chat anyway.
+# Helpers talk only to the local stack (localhost, set in ~/.quewd-desktop/profiles/*.toml), get a clean
+# environment (no ANTHROPIC_* or OPENAI_* key) and never self-update.
+BUILT=/Users/ericgrundhoefer/QUEWD/11_IN_PROGRESS/macro-desktop/target/macrod-build/debug/quewd-desktop
+HOMEDIR=$HOME/.quewd-desktop
+APP=$HOMEDIR/bin/quewd-desktop
+AGENTS_DIR=$HOME/Library/LaunchAgents
+DOMAIN=gui/$(id -u)
+# name profile agent
+LINKS="claude quewd-local claude-code
+chatgpt quewd-local-codex codex"
+PATHS="$HOME/.local/bin:$HOME/.npm-global/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+hide() { sed -E -e 's/"code":"[^"]*"/"code":"[hidden]"/g' -e 's/pair=[A-Za-z0-9-]+/pair=[hidden]/g' -e 's/"token":"[^"]*"/"token":"[hidden]"/g' \
+  -e 's/[Bb]earer [A-Za-z0-9._-]+/Bearer [hidden]/g' -e 's/mhns_[A-Za-z0-9_-]+/mhns_[hidden]/g'; }
+label() { echo "com.quewd.desktop.$1"; }
+local_only() {
+  local conf="$HOMEDIR/profiles/$1.toml"
+  [ -f "$conf" ] || { echo "refusing: no profile $conf"; return 1; }
+  for key in api_url storage_url web_url; do
+    grep -Eq "^$key = \"http://localhost:[0-9]+(/[^@\"]*)?\"" "$conf" || { echo "refusing: $key in $1 is not the local stack"; return 1; }
+  done
+  grep -q "^egress_url" "$conf" && { echo "refusing: $1 sets egress_url"; return 1; }
+  return 0
+}
+plist() { # name profile agent
+  local dir="$HOMEDIR/$2"
+  mkdir -p "$dir/workspace"
+  cat > "$AGENTS_DIR/$(label "$1").plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>$(label "$1")</string>
+  <key>ProgramArguments</key><array>
+    <string>/usr/bin/caffeinate</string><string>-s</string>
+    <string>/usr/bin/env</string><string>-i</string>
+    <string>HOME=$HOME</string><string>USER=$USER</string><string>LOGNAME=$USER</string><string>SHELL=/bin/zsh</string>
+    <string>LANG=en_US.UTF-8</string><string>PATH=$PATHS</string><string>QUEWD_DESKTOP_NO_UPDATE=1</string>
+    <string>$APP</string><string>service</string><string>--ignore-stdin-eof</string>
+    <string>--profile</string><string>$2</string><string>--agent</string><string>$3</string>
+    <string>--workspace</string><string>$dir/workspace</string>
+  </array>
+  <key>WorkingDirectory</key><string>$dir</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>20</integer>
+  <key>StandardOutPath</key><string>$dir/service.out</string>
+  <key>StandardErrorPath</key><string>$dir/service.out</string>
+</dict></plist>
+PLIST
+}
+running() { launchctl print "$DOMAIN/$(label "$1")" 2>/dev/null | grep -q "state = running"; }
+each() { echo "$LINKS" | while read -r name profile agent; do "$@" "$name" "$profile" "$agent"; done; }
+do_start() {
+  [ -f "$HOMEDIR/profiles/$2.toml" ] || { echo "$1: no profile, skipped"; return; }
+  local_only "$2" || return
+  [ -x "$APP" ] || { echo "refusing: no program at $APP (run: $0 install)"; return; }
+  launchctl print "$DOMAIN/$(label "$1")" >/dev/null 2>&1 && { echo "$1: already loaded"; return; }
+  mkdir -p "$AGENTS_DIR"; plist "$@"
+  launchctl bootstrap "$DOMAIN" "$AGENTS_DIR/$(label "$1").plist" && echo "$1: started (starts at login, restarts if it stops)"
+}
+do_stop() {
+  launchctl print "$DOMAIN/$(label "$1")" >/dev/null 2>&1 || { echo "$1: not running"; return; }
+  launchctl bootout "$DOMAIN/$(label "$1")" && echo "$1: stopped"
+}
+do_status() {
+  running "$1" && echo "$1: running" || echo "$1: not running"
+  [ -f "$HOMEDIR/profiles/$2.toml" ] && env -i HOME="$HOME" PATH="$PATHS" "$APP" inspect --profile "$2" 2>/dev/null | hide; echo
+}
+case "$1" in
+  start)  each do_start ;;
+  stop)   each do_stop ;;
+  status) each do_status ;;
+  log)
+    profile=$(echo "$LINKS" | awk -v n="${2:-claude}" '$1==n{print $2}')
+    tail -n "${3:-20}" "$HOMEDIR/$profile/service.out" | hide ;;
+  install)
+    running claude || running chatgpt && { echo "stop it first"; exit 1; }
+    [ -x "$BUILT" ] || { echo "no build at $BUILT"; exit 1; }
+    mkdir -p "$HOMEDIR/bin" && cp "$BUILT" "$APP.new" && mv -f "$APP.new" "$APP" && echo "installed $("$APP" --version)" ;;
+  *) echo "usage: $0 start|stop|status|log [claude|chatgpt] [lines]|install"; exit 2 ;;
+esac

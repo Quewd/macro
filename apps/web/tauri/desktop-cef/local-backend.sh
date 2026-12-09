@@ -11,8 +11,8 @@ vm() { colima ssh -- bash -c "$1"; }
 vm "sudo systemctl start nix-daemon.socket nix-daemon.service" >/dev/null 2>&1 || true
 run="cd /mnt/lima-colima/macro-stack && ./in-shell.sh just run_local"
 shim=/mnt/lima-colima/macro-stack/hostshim
-# The link that lets this Mac's own Claude Code answer in the app starts and stops with the stack.
-link="$(cd "$(dirname "$0")" && pwd)/claude-link.sh"
+# Quewd Desktop (his own Claude and ChatGPT in the app) starts and stops with the stack.
+link="$(cd "$(dirname "$0")" && pwd)/quewd-desktop-link.sh"
 case "$cmd" in
   # The stack names its public address after `hostname` (the VM's is "colima", which the Mac cannot
   # resolve). A shim first on PATH answers "localhost", so sign-in and MCP addresses work from the Mac.
