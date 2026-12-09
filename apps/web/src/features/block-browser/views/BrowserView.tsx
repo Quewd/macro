@@ -80,6 +80,13 @@ function BrowserTab(props: { url?: string; tabId?: string }) {
   let input!: HTMLInputElement;
   let placed: BrowserBounds | undefined;
   let frame = 0;
+  // The open in flight, so a close never overtakes it and leaves a view behind.
+  let opening: Promise<unknown> = Promise.resolve();
+  const open = (url: string, bounds: BrowserBounds) => {
+    const pending = openBrowser(id, url, bounds);
+    opening = Promise.resolve(pending);
+    fireAndForget(pending, SURFACE);
+  };
 
   const overlayOpen = () => document.querySelector(OVERLAY_SELECTOR) !== null;
 
@@ -114,7 +121,7 @@ function BrowserTab(props: { url?: string; tabId?: string }) {
         height: rect.height,
       };
       setOpened(true);
-      fireAndForget(openBrowser(id, url, placed), SURFACE);
+      open(url, placed);
       return;
     }
     fireAndForget(navigateBrowser(id, url), SURFACE);
@@ -124,7 +131,7 @@ function BrowserTab(props: { url?: string; tabId?: string }) {
     if (props.url) {
       const rect = host.getBoundingClientRect();
       placed = { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
-      fireAndForget(openBrowser(id, props.url, placed), SURFACE);
+      open(props.url, placed);
     } else {
       input.focus();
     }
@@ -142,7 +149,11 @@ function BrowserTab(props: { url?: string; tabId?: string }) {
 
   onCleanup(() => {
     cancelAnimationFrame(frame);
-    fireAndForget(closeBrowser(id), SURFACE);
+    const closeAfterOpen = async () => {
+      await opening;
+      return closeBrowser(id);
+    };
+    fireAndForget(closeAfterOpen(), SURFACE);
     fireAndForget(stopWatching(unlisten), SURFACE);
   });
 
