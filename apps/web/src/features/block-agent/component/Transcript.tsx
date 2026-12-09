@@ -21,8 +21,10 @@ import { RuntimeRefusalRow } from '../components/runtime-refusal-row';
 import { SessionEventRow } from '../components/session-event-row';
 import { useAgentSession } from '../context/AgentSessionContext';
 import type { AgentMessageTarget } from '../core/search-location';
+import { minimapMarks } from '../core/transcript-minimap';
 import { isLiveTurn, liveTurnMessage } from '../state/live-turn';
 import { timelineNotifications } from '../state/session-notifications';
+import { TranscriptMinimap } from '../ui/TranscriptMinimap';
 import { WorkingLine } from '../ui/WorkingLine';
 import { Message } from './AgentMessage';
 import { ReplyToSelection } from './ReplyToSelection';
@@ -219,6 +221,13 @@ export function Transcript(props: { searchTarget?: AgentMessageTarget }) {
           </Show>
         )}
       </ThreadList>
+      <TranscriptMinimap
+        marks={minimapMarks(messages(), scrollState()?.visibleRange)}
+        onJump={(id) => {
+          if (navigation()?.scrollToMessage(id, { align: 'start' }))
+            setHighlightedId(id);
+        }}
+      />
       <ScrollToBottomOverlay
         scrollState={scrollState}
         onScrollToBottom={(behavior) => {
