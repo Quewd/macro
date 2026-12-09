@@ -21,8 +21,10 @@ import { RuntimeRefusalRow } from '../components/runtime-refusal-row';
 import { SessionEventRow } from '../components/session-event-row';
 import { useAgentSession } from '../context/AgentSessionContext';
 import type { AgentMessageTarget } from '../core/search-location';
+import { minimapMarks } from '../core/transcript-minimap';
 import { isLiveTurn, liveTurnMessage } from '../state/live-turn';
 import { timelineNotifications } from '../state/session-notifications';
+import { TranscriptMinimap } from '../ui/TranscriptMinimap';
 import { WorkingLine } from '../ui/WorkingLine';
 import { Message } from './AgentMessage';
 import { ReplyToSelection } from './ReplyToSelection';
@@ -109,6 +111,16 @@ export function Transcript(props: { searchTarget?: AgentMessageTarget }) {
       ...(showsWorking() ? [workingKey()] : []),
       ...(runtimeRefusal() ? [refusalKey()] : []),
     ];
+  });
+  // Rows from the first to the last on screen: the minimap's current position.
+  const onScreen = createMemo(() => {
+    const range = scrollState()?.visibleRange;
+    if (!range) return undefined;
+    const rows = keys();
+    const first = rows.indexOf(range.first);
+    const last = rows.indexOf(range.last);
+    if (first < 0 || last < first) return undefined;
+    return new Set(rows.slice(first, last + 1));
   });
   let positionedTarget: AgentMessageTarget | undefined;
   // Navigation is an external effect. Wait for both log hydration and the
@@ -219,6 +231,12 @@ export function Transcript(props: { searchTarget?: AgentMessageTarget }) {
           </Show>
         )}
       </ThreadList>
+      <TranscriptMinimap
+        marks={minimapMarks(messages(), onScreen())}
+        // Scroll only: setting `targetId` mid-session re-pins the list to the
+        // end. The blue dash already shows where the reader is.
+        onJump={(id) => navigation()?.scrollToMessage(id, { align: 'start' })}
+      />
       <ScrollToBottomOverlay
         scrollState={scrollState}
         onScrollToBottom={(behavior) => {
