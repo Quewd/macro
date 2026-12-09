@@ -382,9 +382,21 @@ it('sends a local-stack storage upload through the page origin, not the native c
   }
 });
 
-it('leaves real storage URLs alone outside a same-origin local backend', async () => {
+it('leaves real storage URLs on the native transport, with or without a same-origin local backend', async () => {
   const browser = vi.fn<typeof fetch>();
   const request = createPlatformFetch(browser);
+  vi.stubEnv('VITE_LOCAL_BACKEND_ORIGIN', 'same-origin');
+  try {
+    await request(
+      'https://doc-storage-prod.s3.us-east-1.amazonaws.com/key?X-Amz-Signature=abc',
+      { method: 'PUT', body: new Blob(['video']) }
+    );
+  } finally {
+    vi.unstubAllEnvs();
+  }
+  expect(nativeFetch).toHaveBeenCalledOnce();
+  expect(String(nativeFetch.mock.calls[0][0])).toContain('amazonaws.com');
+  nativeFetch.mockClear();
   await request(
     'https://doc-storage-prod.s3.us-east-1.amazonaws.com/key?X-Amz-Signature=abc',
     { method: 'PUT', body: new Blob(['video']) }

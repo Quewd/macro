@@ -27,5 +27,16 @@ describe('localStorageUrlForPage', () => {
     const same = 'http://localhost:3009/local-storage/doc-storage/k';
     expect(localStorageUrlForPage(same, LOCAL)).toBe(same);
     expect(localStorageUrlForPage('not a url', LOCAL)).toBe('not a url');
+    const remote = 'https://storage.example/local-storage/doc-storage/k';
+    expect(localStorageUrlForPage(remote, LOCAL)).toBe(remote);
+  });
+
+  it('treats every 127.x address as loopback', () => {
+    expect(
+      localStorageUrlForPage(
+        'http://127.0.0.2:8090/local-storage/b/k?q=1',
+        LOCAL
+      )
+    ).toBe('http://localhost:3009/local-storage/b/k?q=1');
   });
 });

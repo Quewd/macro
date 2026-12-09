@@ -252,6 +252,25 @@ describe('uploadNativeStagedFileToPresignedUrl', () => {
     });
   });
 
+  it('sends a local-stack storage URL from the page origin, which proxies it', async () => {
+    vi.stubEnv('VITE_LOCAL_BACKEND_ORIGIN', 'same-origin');
+    try {
+      native.invoke.mockResolvedValue(undefined);
+      await uploadNativeStagedFileToPresignedUrl(
+        file,
+        'https://localhost:8090/local-storage/doc-storage/k?X-Amz-Signature=abc'
+      );
+      expect(native.invoke).toHaveBeenCalledWith(
+        'upload_staged_file_to_presigned_url',
+        expect.objectContaining({
+          uploadUrl: `${location.origin}/local-storage/doc-storage/k?X-Amz-Signature=abc`,
+        })
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it('passes a native failure on', async () => {
     native.invoke.mockRejectedValue('upload failed with HTTP 403');
 

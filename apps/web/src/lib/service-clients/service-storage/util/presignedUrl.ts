@@ -1,3 +1,7 @@
+import {
+  localStorageUrlForPage,
+  pageStorageContext,
+} from '@core/util/localStorageUrl';
 import { storageServiceClient } from '../client';
 
 // we expire slightly before the actual expiry to avoid race condition
@@ -54,5 +58,6 @@ export const getPresignedUrl = async ({
     return getPresignedUrl({ documentId, versionId, invalidateCache: true });
   }
 
-  return url;
+  // Media elements load it outside platformFetch; see localStorageUrlForPage.
+  return localStorageUrlForPage(url, pageStorageContext());
 };
