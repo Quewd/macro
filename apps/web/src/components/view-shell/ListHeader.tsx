@@ -36,7 +36,7 @@ export function ListHeader(props: {
         <TitleRowExtrasSlot>
           <div
             ref={props.actionsRef}
-            class="-m-1 flex min-w-0 max-w-full flex-1 items-center justify-end-safe gap-2 overflow-x-auto p-1 [scrollbar-width:none]"
+            class="-m-1 flex min-w-0 max-w-full flex-1 items-center justify-end-safe gap-2 overflow-x-auto p-1 [scrollbar-width:none] in-data-title-row-extras-panel:flex-none"
           >
             {actions()}
           </div>
