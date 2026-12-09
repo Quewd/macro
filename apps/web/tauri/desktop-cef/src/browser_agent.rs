@@ -37,6 +37,10 @@ const OPEN_EVENT: &str = "quewd-browser://agent-open";
 const CDP_TIMEOUT: Duration = Duration::from_secs(20);
 const MAX_REQUEST: usize = 1 << 20;
 const MAX_TEXT: usize = 12_000;
+/// How long one request may take, reading it included.
+const REQUEST_TIMEOUT: Duration = Duration::from_secs(60);
+/// Requests served at once; more wait for a free slot.
+const MAX_CONNECTIONS: usize = 8;
 
 type Pending = Mutex<HashMap<i32, oneshot::Sender<(bool, Vec<u8>)>>>;
 
@@ -164,7 +168,7 @@ const READ_SCRIPT: &str = r#"(() => {
   };
   const name = (el) => (el.getAttribute('aria-label') || el.labels?.[0]?.innerText ||
     el.getAttribute('placeholder') || el.innerText || el.getAttribute('title') ||
-    el.getAttribute('name') || el.getAttribute('value') || '').trim().replace(/\s+/g, ' ').slice(0, 80);
+    el.getAttribute('name') || (el.type === 'submit' || el.type === 'button' ? el.getAttribute('value') : '') || '').trim().replace(/\s+/g, ' ').slice(0, 80);
   document.querySelectorAll('[data-quewd-ref]').forEach((el) => el.removeAttribute('data-quewd-ref'));
   const controls = [];
   const sel = 'a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=link],[role=checkbox],[role=tab],[role=menuitem],[contenteditable=true]';
@@ -449,6 +453,7 @@ pub enum Gate {
     FromBrowserPage,
     WrongToken,
     NotFound,
+    WrongMethod,
 }
 
 /// Admits only `POST /mcp` with the app's bearer token and no `Origin` (no
@@ -463,8 +468,11 @@ pub fn gate(method: &str, path: &str, headers: &[(String, String)], token: &str)
     if header("origin").is_some() {
         return Gate::FromBrowserPage;
     }
-    if method != "POST" || path.split('?').next() != Some("/mcp") {
+    if path.split('?').next() != Some("/mcp") {
         return Gate::NotFound;
+    }
+    if method != "POST" {
+        return Gate::WrongMethod;
     }
     let presented = header("authorization")
         .and_then(|value| value.strip_prefix("Bearer "))
@@ -522,6 +530,7 @@ async fn serve_one(app: AppHandle<AppRuntime>, mut stream: TcpStream, token: Arc
         Gate::FromBrowserPage => return respond(&mut stream, "403 Forbidden", "{}").await,
         Gate::WrongToken => return respond(&mut stream, "401 Unauthorized", "{}").await,
         Gate::NotFound => return respond(&mut stream, "404 Not Found", "{}").await,
+        Gate::WrongMethod => return respond(&mut stream, "405 Method Not Allowed", "{}").await,
     }
     let length: usize = headers
         .iter()
@@ -591,17 +600,37 @@ pub fn start(app: &AppHandle<AppRuntime>) {
                 "url": format!("http://{address}/mcp"),
                 "token": token.as_ref(),
             });
-            if std::fs::write(&path, config.to_string()).is_ok() {
-                use std::os::unix::fs::PermissionsExt;
-                let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
+            // Readable by this user only from the moment it exists.
+            use std::io::Write;
+            use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+            let written = std::fs::OpenOptions::new()
+                .write(true)
+                .create(true)
+                .truncate(true)
+                .mode(0o600)
+                .open(&path)
+                .and_then(|mut file| {
+                    file.set_permissions(std::fs::Permissions::from_mode(0o600))?;
+                    file.write_all(config.to_string().as_bytes())
+                });
+            if let Err(error) = written {
+                tracing::warn!(%error, "browser MCP config not written");
             }
         }
         tracing::info!(%address, "browser MCP server listening");
+        let slots = Arc::new(tokio::sync::Semaphore::new(MAX_CONNECTIONS));
         loop {
+            let Ok(slot) = slots.clone().acquire_owned().await else {
+                return;
+            };
             let Ok((stream, _)) = listener.accept().await else {
                 continue;
             };
-            tauri::async_runtime::spawn(serve_one(app.clone(), stream, token.clone()));
+            let request = serve_one(app.clone(), stream, token.clone());
+            tauri::async_runtime::spawn(async move {
+                let _ = tokio::time::timeout(REQUEST_TIMEOUT, request).await;
+                drop(slot);
+            });
         }
     });
 }
@@ -632,7 +661,7 @@ mod tests {
             Gate::WrongToken
         );
         assert_eq!(gate("POST", "/mcp", &headers(&[]), token), Gate::WrongToken);
-        assert_eq!(gate("GET", "/mcp", &ok, token), Gate::NotFound);
+        assert_eq!(gate("GET", "/mcp", &ok, token), Gate::WrongMethod);
         assert_eq!(gate("POST", "/other", &ok, token), Gate::NotFound);
     }
 

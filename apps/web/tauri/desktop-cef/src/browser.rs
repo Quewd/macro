@@ -101,7 +101,7 @@ fn tab(app: &AppHandle<AppRuntime>, id: &str) -> CommandResult<Webview<AppRuntim
 /// app freezes.
 fn report(webview: &Webview<AppRuntime>, loading: Option<bool>, title: Option<String>) {
     let webview = webview.clone();
-    tauri::async_runtime::spawn(async move {
+    tauri::async_runtime::spawn_blocking(move || {
         let state = PageState {
             id: tab_id(&webview),
             url: webview.url().map(|url| url.to_string()).unwrap_or_default(),
@@ -125,13 +125,18 @@ pub fn close_tabs_on_reload() -> tauri::plugin::TauriPlugin<AppRuntime> {
             if webview.label() != MAIN || payload.event() != PageLoadEvent::Started {
                 return;
             }
-            let app = webview.app_handle().clone();
-            // Off the main thread, which this callback is on.
-            tauri::async_runtime::spawn(async move {
-                for (label, tab) in app.webviews() {
-                    if navigation_plugin::is_browser_webview(&label) {
-                        let _ = tab.close();
-                    }
+            // Only the tabs open now: ones the new page opens stay.
+            let tabs: Vec<_> = webview
+                .app_handle()
+                .webviews()
+                .into_iter()
+                .filter(|(label, _)| navigation_plugin::is_browser_webview(label))
+                .map(|(_, tab)| tab)
+                .collect();
+            // Closed off the main thread, which this callback is on.
+            tauri::async_runtime::spawn_blocking(move || {
+                for tab in tabs {
+                    let _ = tab.close();
                 }
             });
         })
@@ -194,7 +199,10 @@ pub fn quewd_browser_open(
         if matches!(url.scheme(), "http" | "https")
             && let Some(webview) = opener.get_webview(&opener_label)
         {
-            let _ = webview.navigate(url);
+            // Off the main thread, which this callback is on.
+            tauri::async_runtime::spawn_blocking(move || {
+                let _ = webview.navigate(url);
+            });
         }
         NewWindowResponse::Deny
     });
