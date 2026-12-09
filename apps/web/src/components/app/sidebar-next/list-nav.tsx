@@ -179,8 +179,10 @@ export const ListNav = (props: ListNavProps) => {
         variant="ghost"
         size="icon-md"
         class={cn(
-          'size-10 cursor-default rounded-xl',
-          isActive() && 'bg-hover text-ink'
+          // A bare glyph: hover draws a soft circle behind it; the page you
+          // are on shows by its filled glyph and blue dot alone.
+          'size-10 cursor-default rounded-full',
+          isActive() && 'text-ink'
         )}
         aria-description={
           [

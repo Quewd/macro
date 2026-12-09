@@ -122,7 +122,8 @@ export const SidebarRail = () => {
       {...hotkeyScopeNeutralAttribute}
       data-ui="sidebar-rail"
       class={cn(
-        'relative flex h-full w-14 shrink-0 flex-col items-center gap-1 overflow-hidden bg-page px-2 pb-3',
+        // A faint line parts the rail from the navigation beside it.
+        'relative flex h-full w-14 shrink-0 flex-col items-center gap-1 overflow-hidden border-r border-edge-frame bg-page px-2 pb-3',
         // The window buttons float over the rail's top: it starts below them.
         hasOverlayTitleBar() ? 'pt-[40px]' : 'pt-2'
       )}
@@ -195,8 +196,9 @@ export const SidebarRail = () => {
         </ul>
       </nav>
 
-      <MoreMenu gates={gates()} overflowItems={overflowItems()} />
-      <QaptureRailButton />
+      {/* Qapture's options dialog stays mounted; it opens from More and
+          the create palette. */}
+      <QaptureRailButton showButton={false} />
 
       <div ref={spacer} class="min-h-0 flex-1" />
 
@@ -206,7 +208,9 @@ export const SidebarRail = () => {
           <RunningTimerRail />
         </Suspense>
       </Show>
-      <FooterActions />
+      <FooterActions
+        more={<MoreMenu gates={gates()} overflowItems={overflowItems()} />}
+      />
     </div>
   );
 };

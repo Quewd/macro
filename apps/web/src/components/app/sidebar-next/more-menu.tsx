@@ -1,3 +1,4 @@
+import { openQapture } from '@app/features/screen-recorder/qapture-open';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
@@ -6,7 +7,13 @@ import {
   sidebarContent,
 } from '@components/app/app-sidebar/sidebar';
 import { useSplitLayout } from '@components/app/split-layout/layout';
+import { useSettingsState } from '@core/constant/SettingsState';
+import { useSettingsTabAvailable } from '@core/constant/settingsTabsConfig';
+import { isTouchDevice } from '@core/mobile/isTouchDevice';
+import { isDesktopPlatform } from '@core/util/platform';
 import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
+import DownloadIcon from '@icon/system/regular/download-simple.svg';
+import RecordIcon from '@icon/system/regular/record.svg';
 import { Dropdown } from '@ui';
 import { createSignal, For, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
@@ -50,6 +57,10 @@ export function MoreMenu(props: MoreMenuProps) {
   const [customizeSidebarOpen, setCustomizeSidebarOpen] = createSignal(false);
   const analytics = useAnalytics();
   const layout = useSplitLayout();
+  const { openSettings } = useSettingsState();
+  const isTabAvailable = useSettingsTabAvailable();
+  const showDownloads = () =>
+    !isDesktopPlatform() && isTabAvailable('Downloads');
   const preloadItem = (item: SidebarNextMenuItem) =>
     layout.preloadContent(sidebarContent(item.id, item.params));
   const menuItems = () => [
@@ -65,12 +76,12 @@ export function MoreMenu(props: MoreMenuProps) {
 
   return (
     <>
-      <Dropdown placement="right-start" gutter={6}>
+      <Dropdown placement="right-end" gutter={6}>
         <Dropdown.Trigger
           aria-label={t('nav.more')}
           variant="ghost"
           size="icon-md"
-          class="size-10 shrink-0 cursor-default rounded-xl"
+          class="size-10 shrink-0 cursor-default rounded-full"
           tooltip={{ content: t('nav.moreOptions'), placement: 'right' }}
           draggable={false}
           data-sidebar-next-item="more"
@@ -107,6 +118,37 @@ export function MoreMenu(props: MoreMenuProps) {
               </For>
             </Dropdown.Group>
           </Show>
+
+          <Dropdown.Group>
+            <Show when={!isTouchDevice()}>
+              <Dropdown.Item
+                class="gap-2"
+                data-more-item="qapture"
+                onSelect={() => {
+                  analytics.track('sidebar_click', { view: 'qapture' });
+                  openQapture();
+                }}
+              >
+                <RecordIcon class="size-4 shrink-0 text-ink-muted" />
+                <span class="flex-1 truncate text-ink">{t('nav.qapture')}</span>
+              </Dropdown.Item>
+            </Show>
+            <Show when={showDownloads()}>
+              <Dropdown.Item
+                class="gap-2"
+                data-more-item="downloads"
+                onSelect={() => {
+                  analytics.track('sidebar_click', { view: 'downloads' });
+                  openSettings('Downloads');
+                }}
+              >
+                <DownloadIcon class="size-4 shrink-0 text-ink-muted" />
+                <span class="flex-1 truncate text-ink">
+                  {t('nav.downloads')}
+                </span>
+              </Dropdown.Item>
+            </Show>
+          </Dropdown.Group>
 
           <Dropdown.Group>
             <Dropdown.Item onSelect={() => setCustomizeSidebarOpen(true)}>
