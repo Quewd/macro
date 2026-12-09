@@ -375,8 +375,8 @@ vi.mock('@queries/messages/typing', () => ({
   usePostTypingUpdateMutation: () => ({ mutate: vi.fn() }),
 }));
 
-import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/macroNew';
-import { codexMentionUser, cursorMentionUser } from '../../macroAi';
+import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
+import { codexMentionUser, cursorMentionUser } from '../../quewdAi';
 import { ThreadReplyChannelInput } from '../../Thread/ThreadReplyChannelInput';
 import { createInputAttachmentTracker } from '../attachment-tracker';
 import { ChannelInput } from '../ChannelInput';

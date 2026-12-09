@@ -6,7 +6,7 @@
 import '@app/index.css';
 import type { ListController } from '@app/components/list';
 import { MobileSettingsProvider } from '@app/features/settings/context/mobile-settings';
-import { macroLightTheme } from '@app/features/theme/themes/macro-light';
+import { macroLightTheme } from '@app/features/theme/themes/quewd-light';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
 import { PosthogProvider } from '@app/lib/analytics/posthog';
 import { SwipableRowProvider } from '@components/app/mobile/SwipableRow';

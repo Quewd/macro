@@ -9,7 +9,7 @@ import {
   DatabasePageNoTables,
   DatabasePageToolbar,
 } from '../../block-database/database-page-controls';
-import { macroLightTheme } from '../../theme/themes/macro-light';
+import { macroLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import { DatabaseSearch } from '../components/database-search';
 import type { DatabaseToolbarProps } from '../components/database-toolbar';

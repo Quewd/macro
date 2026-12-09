@@ -1,4 +1,4 @@
-import MacroLogo from '@icon/macro.svg';
+import MacroLogo from '@icon/quewd.svg';
 import { BaseTool } from './BaseTool';
 import { createToolRenderer } from './ToolRenderer';
 

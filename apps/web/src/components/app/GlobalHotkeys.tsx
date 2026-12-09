@@ -10,7 +10,7 @@ import {
   setCreateMenuOpen,
   useCreateCommands,
 } from '@app/features/command/Launcher';
-import { openMacroMcpSetupModal } from '@app/features/integrations/mcp-setup/MacroMcpSetupModal';
+import { openMacroMcpSetupModal } from '@app/features/integrations/mcp-setup/QuewdMcpSetupModal';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { inEnglish, t } from '@app/lib/i18n';
 import { beginInteraction } from '@app/observability/flow';

@@ -32,7 +32,7 @@
   "favicon": "/favicon.svg",
   "navigation": {
     "pages": [
-      "switch-to-macro",
+      "switch-to-quewd",
       {
         "group": "Features",
         "pages": [
@@ -206,12 +206,12 @@
     },
     {
       "source": "/getting-started.md",
-      "destination": "https://macro.com/docs/switch-to-macro.md",
+      "destination": "https://macro.com/docs/switch-to-quewd.md",
       "permanent": true
     },
     {
       "source": "/getting-started",
-      "destination": "https://macro.com/docs/switch-to-macro",
+      "destination": "https://macro.com/docs/switch-to-quewd",
       "permanent": true
     },
     {
@@ -276,22 +276,22 @@
     },
     {
       "source": "/",
-      "destination": "https://macro.com/docs/switch-to-macro",
+      "destination": "https://macro.com/docs/switch-to-quewd",
       "permanent": true
     },
     {
       "source": "/index",
-      "destination": "https://macro.com/docs/switch-to-macro",
+      "destination": "https://macro.com/docs/switch-to-quewd",
       "permanent": true
     },
     {
       "source": "/index.md",
-      "destination": "https://macro.com/docs/switch-to-macro.md",
+      "destination": "https://macro.com/docs/switch-to-quewd.md",
       "permanent": true
     },
     {
       "source": "/index.mdx",
-      "destination": "https://macro.com/docs/switch-to-macro.md",
+      "destination": "https://macro.com/docs/switch-to-quewd.md",
       "permanent": true
     },
     {

@@ -43,7 +43,7 @@ import { mockIPC } from '@tauri-apps/api/mocks';
 import { Button, Dialog, Dropdown } from '@ui';
 import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroLightTheme } from '../../../../features/theme/themes/macro-light';
+import { macroLightTheme } from '../../../../features/theme/themes/quewd-light';
 import { createPushApi } from '../../../../lib/tauri/push-api';
 import { MobileCreateMenu } from '../MobileCreateMenu';
 import { MobileDrawer } from '../MobileDrawer';

@@ -1,4 +1,4 @@
-import { isMacroAgentId, MACRO_AGENT_NAME } from '@core/constant/macroAgent';
+import { isMacroAgentId, MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
 import { getDisplayName, getShownEmail, tryMacroId } from '@core/user';
 import { getHashedPaletteColor } from '@ui/utils/palette';
 

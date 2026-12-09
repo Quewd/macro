@@ -10,7 +10,7 @@ paths:
   - "js/app/packages/app/component/app-sidebar/invite-modal.tsx"
   - "js/app/packages/app/component/bulk-edit-entity/BulkEditEntityModal.tsx"
   - "js/app/packages/app/component/command/CommandMenu.tsx"
-  - "js/app/packages/app/component/macro-mcp-setup-modal/MacroMcpSetupModal.tsx"
+  - "js/app/packages/app/component/macro-mcp-setup-modal/QuewdMcpSetupModal.tsx"
   - "js/app/packages/app/component/next-soup/soup-view/NewCallButton.tsx"
   - "js/app/packages/app/component/paywall/Paywall.tsx"
   - "js/app/packages/app/component/property-edit-modal/PropertyEditorModal.tsx"

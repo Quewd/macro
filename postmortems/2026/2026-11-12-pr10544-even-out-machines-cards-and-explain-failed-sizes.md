@@ -14,7 +14,7 @@ paths:
   - "apps/web/src/features/settings/components/teammate-runtimes-section.tsx"
   - "apps/web/src/features/settings/computers/core/computer-display.ts"
   - "apps/web/src/features/settings/computers/views/MacroComputers.test.tsx"
-  - "apps/web/src/features/settings/computers/views/MacroComputers.tsx"
+  - "apps/web/src/features/settings/computers/views/QuewdComputers.tsx"
   - "apps/web/src/features/settings/computers/views/computer-buy-flow.tsx"
   - "apps/web/src/features/settings/primitives.tsx"
   - "apps/web/src/lib/i18n/locales/en/computers.ts"

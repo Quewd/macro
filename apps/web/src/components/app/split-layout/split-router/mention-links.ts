@@ -15,7 +15,7 @@ import {
   useOptionalSplitRouter,
 } from '@app/lib/split-router';
 import type { BlockAlias, BlockName } from '@core/block';
-import { parseInternalAppLink } from '@core/util/macroAppUrl';
+import { parseInternalAppLink } from '@core/util/quewdAppUrl';
 import { z } from 'zod';
 
 export type MacroMentionLink = {

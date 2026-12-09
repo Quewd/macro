@@ -1,5 +1,5 @@
 import { getDisplayName } from './displayName';
-import { tryMacroId } from './macroId';
+import { tryMacroId } from './quewdId';
 import type { IUser } from './types';
 
 // TODO: consolidate idToEmail, see idToEmail in email.ts

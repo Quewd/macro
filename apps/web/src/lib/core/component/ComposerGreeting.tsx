@@ -1,5 +1,5 @@
-import MacroIcon from '@icon/macro-logo.svg';
-import MacroWireframeIcon from '@icon/macro-logo-wireframe.svg';
+import MacroIcon from '@icon/quewd-logo.svg';
+import MacroWireframeIcon from '@icon/quewd-logo-wireframe.svg';
 import type { JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 

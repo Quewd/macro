@@ -38,7 +38,7 @@ const tasksFaq = [
     a: (
       <>
         You can import Linear issues or task CSVs. See{' '}
-        <a href="/docs/switch-to-macro">migration options</a> or{' '}
+        <a href="/docs/switch-to-quewd">migration options</a> or{' '}
         <a href={DEMO_BOOKING_URL}>talk to our team</a> about moving your
         company’s work.
       </>

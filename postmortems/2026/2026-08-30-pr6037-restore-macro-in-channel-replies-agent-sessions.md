@@ -13,9 +13,9 @@ paths:
   - ".github/workspace-dep-closures.json"
   - "Cargo.lock"
   - "apps/web/src/features/channel/Input/ChannelInput.tsx"
-  - "apps/web/src/features/channel/macroAi.ts"
+  - "apps/web/src/features/channel/quewdAi.ts"
   - "apps/web/src/lib/core/component/UserIcon.tsx"
-  - "apps/web/src/lib/core/constant/macroNew.ts"
+  - "apps/web/src/lib/core/constant/quewdNew.ts"
   - "crates/agent_harness/src/domain/model.rs"
   - "crates/bot_id/src/lib.rs"
   - "crates/bot_id/src/test.rs"
@@ -42,7 +42,7 @@ The classic mention had been routed to the in-memory harness, which was unarmed 
 
 ## Fix
 
-The channel bot path handles the classic mentions again. `bot_id/src/lib.rs` and `macroNew.ts` define a distinct identity for agent sessions, and `ChannelInput.tsx` offers it behind `ENABLE_CHAT_V3_AGENTS`.
+The channel bot path handles the classic mentions again. `bot_id/src/lib.rs` and `quewdNew.ts` define a distinct identity for agent sessions, and `ChannelInput.tsx` offers it behind `ENABLE_CHAT_V3_AGENTS`.
 
 ## How it was found
 

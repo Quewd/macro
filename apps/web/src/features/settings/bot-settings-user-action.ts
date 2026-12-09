@@ -1,7 +1,7 @@
 import { requestBotDetail } from '@app/features/channel/Bots/botSettingsState';
 import type { UserCardAction } from '@core/component/userCardActions';
-import { isBotPrincipalId, isMacroAgentId } from '@core/constant/macroAgent';
-import { isMacroNewId } from '@core/constant/macroNew';
+import { isBotPrincipalId, isMacroAgentId } from '@core/constant/quewdAgent';
+import { isMacroNewId } from '@core/constant/quewdNew';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useUserId } from '@core/context/user';
 import GearIcon from '@phosphor/gear.svg';

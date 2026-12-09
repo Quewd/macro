@@ -9,7 +9,7 @@ import {
   mapCalendarOccurrence,
 } from '../../calendar/types';
 import { consumeSuppressedCalendarDateSelection } from '../../calendar/utils/open-event-outside-press';
-import { macroLightTheme } from '../../theme/themes/macro-light';
+import { macroLightTheme } from '../../theme/themes/quewd-light';
 import { SelectedCalendarEvent } from '../views/SelectedCalendarEvent';
 
 for (const [token, value] of Object.entries(macroLightTheme.colorTokens)) {

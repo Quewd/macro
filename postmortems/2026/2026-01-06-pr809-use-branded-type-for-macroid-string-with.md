@@ -16,7 +16,7 @@ paths:
   - "js/app/packages/core/component/References.tsx"
   - "js/app/packages/core/user/displayName.ts"
   - "js/app/packages/core/user/index.ts"
-  - "js/app/packages/core/user/macroId.ts"
+  - "js/app/packages/core/user/quewdId.ts"
   - "js/app/packages/core/user/util.ts"
   - "js/app/packages/macro-entity/src/components/EntityWithEverything.tsx"
   - "js/app/packages/notifications/notification-resolvers.ts"

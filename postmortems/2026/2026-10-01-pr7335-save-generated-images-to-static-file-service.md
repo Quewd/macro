@@ -13,7 +13,7 @@ paths:
   - ".github/workspace-dep-closures.json"
   - "Cargo.lock"
   - "apps/docs/AI/mcp/tools/generate-image.mdx"
-  - "apps/web/src/features/block-agent/component/parts/MacroToolCall.tsx"
+  - "apps/web/src/features/block-agent/component/parts/QuewdToolCall.tsx"
   - "apps/web/src/features/block-agent/component/parts/ToolCallPart.test.tsx"
   - "apps/web/src/lib/core/component/AI/component/tool/GenerateImage.test.tsx"
   - "apps/web/src/lib/core/component/AI/component/tool/GenerateImage.tsx"

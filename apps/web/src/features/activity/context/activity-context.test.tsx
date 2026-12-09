@@ -1,4 +1,4 @@
-import { MACRO_SYSTEM_BOT_ID } from '@core/constant/macroSystem';
+import { MACRO_SYSTEM_BOT_ID } from '@core/constant/quewdSystem';
 import { createRoot } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

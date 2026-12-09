@@ -67,7 +67,7 @@ import {
 import {
   calendarMacroCallUrl,
   removeCalendarMacroCall,
-} from '../utils/macro-call-link';
+} from '../utils/quewd-call-link';
 import {
   eventRecurrenceDescription,
   zoneReadsReaderClock,

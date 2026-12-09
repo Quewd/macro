@@ -385,7 +385,7 @@ export const App: Component<{
           const location = useLocation();
           return (
             <Navigate
-              href={`/docs/switch-to-macro${location.search}${location.hash}`}
+              href={`/docs/switch-to-quewd${location.search}${location.hash}`}
             />
           );
         }}

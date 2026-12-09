@@ -5,8 +5,8 @@ import { StaticMarkdown } from '@core/component/LexicalMarkdown/component/core/S
 import { harnessKeys } from '@queries/harnesses/keys';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../theme/themes/macro-dark';
-import { macroLightTheme } from '../../theme/themes/macro-light';
+import { macroDarkTheme } from '../../theme/themes/quewd-dark';
+import { macroLightTheme } from '../../theme/themes/quewd-light';
 import { AGENT } from './stubs/dm';
 
 /**

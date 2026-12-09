@@ -12,7 +12,7 @@ optional `region`). Not here: thread and composer UI (`lib/core/messages`,
 - `primitives/create-video-review.ts`: threads, draft moment and region,
   timeline marks; `core/comments.ts`: ordering and frame/region geometry.
 - `context/video-comments.ts`: the `VideoCommentStore` contract;
-  `macro-video-review.tsx` wires the app's (`useMacroComments`).
+  `quewd-video-review.tsx` wires the app's (`useMacroComments`).
 
 ## Gotchas
 

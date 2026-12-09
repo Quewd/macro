@@ -1,5 +1,5 @@
 import type { CellWrite } from '@core/database-sql/generated/types';
-import { emailToMacroId, isMacroId, macroIdToEmail } from '@core/user/macroId';
+import { emailToMacroId, isMacroId, macroIdToEmail } from '@core/user/quewdId';
 import { err, ok, type Result } from 'neverthrow';
 import { match } from 'ts-pattern';
 import { cellValue } from '../../database/core/cell-ops';

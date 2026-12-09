@@ -32,7 +32,7 @@ paths:
   - "apps/web/src/features/block-agent/component/parts/ElicitationPart.tsx"
   - "apps/web/src/features/block-agent/component/parts/ExchangeToolCall.tsx"
   - "apps/web/src/features/block-agent/component/parts/MacroToolCall.test.tsx"
-  - "apps/web/src/features/block-agent/component/parts/MacroToolCall.tsx"
+  - "apps/web/src/features/block-agent/component/parts/QuewdToolCall.tsx"
   - "apps/web/src/features/block-agent/component/parts/OutputToolCall.tsx"
   - "apps/web/src/features/block-agent/component/parts/PathsToolCall.tsx"
   - "apps/web/src/features/block-agent/component/parts/SearchToolCall.tsx"

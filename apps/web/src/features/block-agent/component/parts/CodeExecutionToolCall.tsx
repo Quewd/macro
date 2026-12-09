@@ -6,7 +6,7 @@ import type {
 import { For, Show } from 'solid-js';
 import { programEnded } from '../../state/code-execution';
 import { isToolActive, ToolCard, type ToolStatus } from '../../ui';
-import { MacroToolCall } from './MacroToolCall';
+import { MacroToolCall } from './QuewdToolCall';
 import type { ToolCallCommon, ToolCallContext } from './shared';
 
 /**

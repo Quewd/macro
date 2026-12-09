@@ -4,8 +4,8 @@ import {
   setPreferredSpeed,
 } from '@core/component/AI/signal/speed';
 import { CURSOR_BOT_ID } from '@core/constant/cursorAgent';
-import { MACRO_CODER_BOT_ID } from '@core/constant/macroCoder';
-import { MACRO_NEW_BOT_ID } from '@core/constant/macroNew';
+import { MACRO_CODER_BOT_ID } from '@core/constant/quewdCoder';
+import { MACRO_NEW_BOT_ID } from '@core/constant/quewdNew';
 import {
   cleanup,
   fireEvent,

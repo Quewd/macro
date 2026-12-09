@@ -1,7 +1,7 @@
 import { emailToId } from '@core/user';
 import type { IUser } from '@core/user/types';
 import { debouncedDependent } from '@core/util/debounce';
-import { useMacroAccountQuery } from '@queries/auth/macro-account';
+import { useMacroAccountQuery } from '@queries/auth/quewd-account';
 import * as EmailValidator from 'email-validator';
 import { type Accessor, createMemo } from 'solid-js';
 import { type CombinedEntity, userToEntity } from './entityUtils';

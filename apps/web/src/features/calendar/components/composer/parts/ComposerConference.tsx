@@ -1,5 +1,5 @@
 import { t } from '@app/lib/i18n';
-import MacroLogo from '@icon/macro-logo.svg';
+import MacroLogo from '@icon/quewd-logo.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import type { CalendarCapabilities } from '@service-calendar/generated/schemas/calendarCapabilities';
 import { Dropdown } from '@ui';

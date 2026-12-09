@@ -89,7 +89,7 @@ const blockIcons: Record<
   '/docs/concepts/properties': Property,
   '/docs/permissions': Permission,
   '/docs/product/sharing': Graph,
-  '/docs/switch-to-macro': Setup,
+  '/docs/switch-to-quewd': Setup,
   '/posts/linear-alternative': Linear,
   '/posts/notion-alternative': Notion,
   '/posts/superhuman-alternative': Superhuman,
@@ -148,7 +148,7 @@ function NavigationLabel(props: { href: string; title: string }) {
 function withoutFeatureGuides(items: DocNavigation[]): DocNavigation[] {
   return items.flatMap((entry): DocNavigation[] => {
     if (typeof entry === 'string')
-      return ['index', 'getting-started', 'switch-to-macro', 'apps'].includes(
+      return ['index', 'getting-started', 'switch-to-quewd', 'apps'].includes(
         entry
       ) || featureHrefForGuide(`/docs/${entry}`)
         ? []
@@ -404,15 +404,15 @@ export function DocumentationNavigation(props: { currentPath: string }) {
             <section class="doc-nav-group" aria-label="Switch to Macro">
               <h2 class="doc-nav-heading">Switch to Macro</h2>
               <a
-                href="/docs/switch-to-macro"
+                href="/docs/switch-to-quewd"
                 aria-current={
-                  props.currentPath === '/docs/switch-to-macro'
+                  props.currentPath === '/docs/switch-to-quewd'
                     ? 'page'
                     : undefined
                 }
               >
                 <NavigationLabel
-                  href="/docs/switch-to-macro"
+                  href="/docs/switch-to-quewd"
                   title="Switching guide"
                 />
               </a>

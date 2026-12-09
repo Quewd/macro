@@ -1,4 +1,4 @@
-import { isBotPrincipalId } from '@core/constant/macroAgent';
+import { isBotPrincipalId } from '@core/constant/quewdAgent';
 import {
   type Bucket,
   type EntityItem,

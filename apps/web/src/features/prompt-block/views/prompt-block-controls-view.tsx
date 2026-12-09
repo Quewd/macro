@@ -1,7 +1,7 @@
 import { MACRO_PERSONA_ID } from '@app/features/agents-view/core/roster';
 import { t } from '@app/lib/i18n';
 import { toast } from '@core/component/Toast/Toast';
-import { MACRO_AGENT_NAME } from '@core/constant/macroAgent';
+import { MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { confirmDialog } from '@ui';
 import { PromptRunControls } from '../components/prompt-run-controls';

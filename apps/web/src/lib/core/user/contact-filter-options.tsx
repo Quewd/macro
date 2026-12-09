@@ -4,7 +4,7 @@ import { t } from '@app/lib/i18n';
 import { UserIcon } from '@core/component/UserIcon';
 import type { ContactIdFilterSource } from '@queries/contacts/filter-source';
 import { type Accessor, createMemo } from 'solid-js';
-import { macroIdToEmail, tryMacroId } from './macroId';
+import { macroIdToEmail, tryMacroId } from './quewdId';
 import type { IUser } from './types';
 
 /** Shared presentation for suggestion rows and independently resolved chips. */

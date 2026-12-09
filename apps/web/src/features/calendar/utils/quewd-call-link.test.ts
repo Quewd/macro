@@ -4,7 +4,7 @@ import {
   calendarMacroCallUrl,
   macroCallUrl,
   removeCalendarMacroCall,
-} from './macro-call-link';
+} from './quewd-call-link';
 
 const URL = 'https://macro.com/app/meet/8m8mGwzHqxzYjeIN5-nJRquRbzyTEhGF';
 const SETUP_URL = URL.replace('/meet/', '/meet/join/');

@@ -1,7 +1,7 @@
 /**
  * Identity for the first-party "Macro Coding Agent" system bot. Mirrors
  * `bot_id::MACRO_CODER_BOT_ID` on the backend. Deliberately a distinct bot
- * from Macro (see `macroAgent.ts`): mentioning Macro answers in chat, while
+ * from Macro (see `quewdAgent.ts`): mentioning Macro answers in chat, while
  * mentioning Macro Coding Agent opens a sandboxed coding-agent session.
  */
 export const MACRO_CODER_BOT_ID = '00000000-0000-0000-0000-00000000a9e7';

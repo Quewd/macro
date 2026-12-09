@@ -43,7 +43,7 @@ import { MemoryRouter, Route } from '@solidjs/router';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { type Accessor, createSignal, Show } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroLightTheme } from '../../theme/themes/macro-light';
+import { macroLightTheme } from '../../theme/themes/quewd-light';
 import type {
   InboxDoneResult,
   InboxFeedSource,

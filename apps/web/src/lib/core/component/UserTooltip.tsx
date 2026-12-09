@@ -1,5 +1,5 @@
 import { AgentRuntime } from '@app/features/runtime-sharing/views/AgentRuntime';
-import { isBotPrincipalId } from '@core/constant/macroAgent';
+import { isBotPrincipalId } from '@core/constant/quewdAgent';
 import { getShownEmailFor } from '@core/user';
 import IconCheck from '@icon/system/regular/check.svg';
 import { debounce } from '@solid-primitives/scheduled';

@@ -17,7 +17,7 @@ const documentsFaq = [
     a: (
       <>
         Import Notion pages or upload files. Export native Macro documents as
-        Markdown. See <a href="/docs/switch-to-macro">migration options</a> for
+        Markdown. See <a href="/docs/switch-to-quewd">migration options</a> for
         your current tools.
       </>
     ),

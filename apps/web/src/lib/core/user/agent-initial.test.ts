@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { agentInitial } from './agent-initial';
 import { getInitialsFromName, shownEmail } from './displayName';
-import { emailToMacroId, type MacroId } from './macroId';
+import { emailToMacroId, type MacroId } from './quewdId';
 
 it("draws an agent's avatar with one letter, even for a name of several words", () => {
   expect(agentInitial('ada')).toBe('A');

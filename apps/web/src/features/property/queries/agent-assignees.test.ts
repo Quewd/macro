@@ -1,8 +1,8 @@
 import { CODEX_BOT_PRINCIPAL_ID } from '@core/constant/codexAgent';
 import { CURSOR_BOT_PRINCIPAL_ID } from '@core/constant/cursorAgent';
-import { MACRO_AGENT_PRINCIPAL_ID } from '@core/constant/macroAgent';
-import { MACRO_CODER_PRINCIPAL_ID } from '@core/constant/macroCoder';
-import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/macroNew';
+import { MACRO_AGENT_PRINCIPAL_ID } from '@core/constant/quewdAgent';
+import { MACRO_CODER_PRINCIPAL_ID } from '@core/constant/quewdCoder';
+import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
 import type { Agent } from '@service-storage/generated/schemas/agent';
 import type { Bot } from '@service-storage/generated/schemas/bot';
 import { createRoot } from 'solid-js';

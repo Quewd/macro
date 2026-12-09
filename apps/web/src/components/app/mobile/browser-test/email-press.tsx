@@ -39,7 +39,7 @@ import { MemoryRouter, Route } from '@solidjs/router';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { createSignal, onCleanup } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroLightTheme } from '../../../../features/theme/themes/macro-light';
+import { macroLightTheme } from '../../../../features/theme/themes/quewd-light';
 import { holdRowPress, installRowPress } from '../rowPress';
 import { SwipableRowProvider } from '../SwipableRow';
 

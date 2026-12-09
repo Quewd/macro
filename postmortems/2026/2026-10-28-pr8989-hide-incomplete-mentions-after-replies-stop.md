@@ -15,8 +15,8 @@ paths:
   - "apps/web/src/features/block-agent/component/AgentMessage.tsx"
   - "apps/web/src/features/block-agent/component/parts/TextPart.test.tsx"
   - "apps/web/src/features/block-agent/component/parts/TextPart.tsx"
-  - "apps/web/src/features/block-agent/component/parts/hideIncompleteMacroXml.test.ts"
-  - "apps/web/src/features/block-agent/component/parts/hideIncompleteMacroXml.ts"
+  - "apps/web/src/features/block-agent/component/parts/hideIncompleteQuewdXml.test.ts"
+  - "apps/web/src/features/block-agent/component/parts/hideIncompleteQuewdXml.ts"
   - "docs/agent-guide/ai-chat.md"
 severity: user-facing
 source: enriched
@@ -44,7 +44,7 @@ _not recorded_
 
 ## Prevention
 
-`AgentMessage.test.tsx`, `TextPart.test.tsx`, `hideIncompleteMacroXml.test.ts`, and `mentions.browser.e2e.ts` cover interrupted replies, remounting, and completed mentions.
+`AgentMessage.test.tsx`, `TextPart.test.tsx`, `hideIncompleteQuewdXml.test.ts`, and `mentions.browser.e2e.ts` cover interrupted replies, remounting, and completed mentions.
 
 ## Prior art
 

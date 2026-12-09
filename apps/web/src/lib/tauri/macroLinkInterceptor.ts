@@ -1,5 +1,5 @@
-import { parseInternalAppLink } from '@core/util/macroAppUrl';
 import { isTauri } from '@core/util/platform';
+import { parseInternalAppLink } from '@core/util/quewdAppUrl';
 import { registerExternalUrlInterceptor } from '@core/util/url';
 import { getWebOrigin } from '@core/util/webOrigin';
 import { emit } from '@tauri-apps/api/event';

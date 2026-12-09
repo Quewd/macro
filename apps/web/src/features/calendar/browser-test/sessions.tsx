@@ -18,8 +18,8 @@ import { differenceInMinutes, startOfDay } from 'date-fns';
 import { createMemo, createSignal, For, Show } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../theme/themes/macro-dark';
-import { macroLightTheme } from '../../theme/themes/macro-light';
+import { macroDarkTheme } from '../../theme/themes/quewd-dark';
+import { macroLightTheme } from '../../theme/themes/quewd-light';
 import {
   CalendarGrid,
   type CalendarGridTaskDrops,

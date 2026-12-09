@@ -1,4 +1,4 @@
-import { emailToMacroId, tryMacroId } from '@core/user/macroId';
+import { emailToMacroId, tryMacroId } from '@core/user/quewdId';
 import { normalizeNameText } from '@core/util/name-match-score';
 import type { CacheHost } from '@graphql-cache/host/types';
 import {

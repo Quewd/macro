@@ -1,6 +1,6 @@
 import { CURSOR_BOT_PRINCIPAL_ID } from '@core/constant/cursorAgent';
-import { MACRO_AGENT_PRINCIPAL_ID } from '@core/constant/macroAgent';
-import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/macroNew';
+import { MACRO_AGENT_PRINCIPAL_ID } from '@core/constant/quewdAgent';
+import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
 import type { MessageData } from '@core/messages/types';
 import ClaudeIcon from '@icon/wide-claude.svg';
 import { cleanup, render } from '@solidjs/testing-library';

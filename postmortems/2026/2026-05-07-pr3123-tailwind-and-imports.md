@@ -86,7 +86,7 @@ paths:
   - "js/app/packages/app/component/interactive-onboarding/use-list-navigation.ts"
   - "js/app/packages/app/component/interactive-onboarding/use-onboarding-checkout.ts"
   - "js/app/packages/app/component/ios-share-sheet/IosShareSheet.tsx"
-  - "js/app/packages/app/component/macro-mcp-setup-modal/MacroMcpSetupModal.tsx"
+  - "js/app/packages/app/component/macro-mcp-setup-modal/QuewdMcpSetupModal.tsx"
   - "js/app/packages/app/component/mobile/EntityRow.tsx"
   - "js/app/packages/app/component/mobile/MobileDock.tsx"
   - "js/app/packages/app/component/mobile/MobileDrawer.tsx"

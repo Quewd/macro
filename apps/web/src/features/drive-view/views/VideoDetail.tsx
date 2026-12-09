@@ -1,4 +1,4 @@
-import { MacroVideoReview } from '@block-video/macro-video-review';
+import { MacroVideoReview } from '@block-video/quewd-video-review';
 import {
   getPermissions,
   hasPermissions,

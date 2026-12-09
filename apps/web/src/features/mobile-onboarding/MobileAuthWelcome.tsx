@@ -1,5 +1,5 @@
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
-import LogoIcon from '@icon/macro-logo.svg';
+import LogoIcon from '@icon/quewd-logo.svg';
 import { useNavigate } from '@solidjs/router';
 import { Button, Surface } from '@ui';
 import { onMount } from 'solid-js';

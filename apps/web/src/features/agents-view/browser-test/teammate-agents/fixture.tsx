@@ -19,7 +19,7 @@ import type { TeamAgent } from '@service-auth/team-agents';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroLightTheme } from '../../../theme/themes/macro-light';
+import { macroLightTheme } from '../../../theme/themes/quewd-light';
 import { themeCssVars } from '../../../theme/utils/themeCssVars';
 import { TeammateAgentsSection } from '../../views/agents-sidebar/teammate-agents-section';
 import { agentId, ago, ME, params, TEAM_ID } from './stubs/data';

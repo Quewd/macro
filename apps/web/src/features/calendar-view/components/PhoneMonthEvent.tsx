@@ -3,7 +3,7 @@ import type {
   CalendarTimeFormat,
 } from '@app/features/calendar/types';
 import { formatEventSchedule } from '@app/features/calendar/utils/event-schedule';
-import { calendarEventLocation } from '@app/features/calendar/utils/macro-call-link';
+import { calendarEventLocation } from '@app/features/calendar/utils/quewd-call-link';
 import { formatCompactCalendarTimeRange } from '@app/features/calendar/utils/time-format';
 import { t } from '@app/lib/i18n';
 import { UserIcon } from '@core/component/UserIcon';

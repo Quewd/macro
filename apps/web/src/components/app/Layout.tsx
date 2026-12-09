@@ -23,7 +23,7 @@ import {
   AddInboxDialog,
   isAddInboxDialogOpen,
 } from '@app/features/inbox/AddInboxDialog';
-import { MacroMcpSetupModal } from '@app/features/integrations/mcp-setup/MacroMcpSetupModal';
+import { MacroMcpSetupModal } from '@app/features/integrations/mcp-setup/QuewdMcpSetupModal';
 import { AiUsageLimitDialog } from '@app/features/paywall/AiUsageLimitDialog';
 import { observeAiUsageLimitMutations } from '@app/features/paywall/ai-usage-limit-handling';
 import { observeRoutineLimitMutations } from '@app/features/paywall/routine-limit-handling';

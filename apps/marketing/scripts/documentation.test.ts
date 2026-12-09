@@ -7,8 +7,8 @@ describe('documentation URLs', () => {
     expect(
       docsHref('https://docs.macro.com/product/tasks?from=guide#status')
     ).toBe('/tasks?from=guide#guide-status');
-    expect(docsHref('/')).toBe('/docs/switch-to-macro');
-    expect(docsHref('/index')).toBe('/docs/switch-to-macro');
+    expect(docsHref('/')).toBe('/docs/switch-to-quewd');
+    expect(docsHref('/index')).toBe('/docs/switch-to-quewd');
     expect(docsHref('../concepts/mentions.mdx#sharing', 'product/email')).toBe(
       '/docs/concepts/mentions#sharing'
     );

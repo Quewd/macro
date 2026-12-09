@@ -15,7 +15,7 @@ paths:
   - "apps/web/src/features/onboarding/browser-test/README.md"
   - "apps/web/src/features/onboarding/browser-test/fixture.tsx"
   - "apps/web/src/features/onboarding/browser-test/onboarding.browser.e2e.ts"
-  - "apps/web/src/features/onboarding/components/macro-mark-icon.tsx"
+  - "apps/web/src/features/onboarding/components/quewd-mark-icon.tsx"
   - "apps/web/src/features/onboarding/components/step-fallback.tsx"
   - "apps/web/src/features/onboarding/components/story-stage.tsx"
   - "apps/web/src/features/onboarding/components/workspace-intro.tsx"

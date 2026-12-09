@@ -8,7 +8,7 @@ import {
   sitePalette,
 } from './sitePalette';
 
-const ROUTES = ['/', '/email', '/start', '/docs/switch-to-macro'];
+const ROUTES = ['/', '/email', '/start', '/docs/switch-to-quewd'];
 
 describe('website palette policy', () => {
   beforeEach(() => {

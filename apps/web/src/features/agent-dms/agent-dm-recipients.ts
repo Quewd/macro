@@ -1,4 +1,4 @@
-import { MACRO_NEW_BOT_ID } from '@core/constant/macroNew';
+import { MACRO_NEW_BOT_ID } from '@core/constant/quewdNew';
 import { useUserId } from '@core/context/user';
 import { type CombinedRecipientItem, recipientEntityMapper } from '@core/user';
 import { useAgentsQuery } from '@queries/agents/agents';

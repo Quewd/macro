@@ -3,7 +3,7 @@
   "name": "Quewd",
   "icons": [
     {
-      "src": "./macro-favicon.svg",
+      "src": "./quewd-favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

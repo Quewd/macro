@@ -9,8 +9,8 @@ import { QueryClientProvider } from '@tanstack/solid-query';
 import { ImperativeDialogHost } from '@ui';
 import { Layer } from '@ui/components/Layer';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../../theme/themes/macro-dark';
-import { macroLightTheme } from '../../../theme/themes/macro-light';
+import { macroDarkTheme } from '../../../theme/themes/quewd-dark';
+import { macroLightTheme } from '../../../theme/themes/quewd-light';
 import { themeCssVars } from '../../../theme/utils/themeCssVars';
 import { CursorConnectPage } from '../../CursorConnectPage';
 

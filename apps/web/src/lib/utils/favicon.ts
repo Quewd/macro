@@ -1,5 +1,5 @@
-import FaviconSvg from '@icon/macro-logo.svg?raw';
-import FaviconBadgeSvg from '@icon/macro-logo-badge.svg?raw';
+import FaviconSvg from '@icon/quewd-logo.svg?raw';
+import FaviconBadgeSvg from '@icon/quewd-logo-badge.svg?raw';
 
 const FAVICON_SIZE = 48;
 

@@ -24,7 +24,7 @@ import Miro from '@assets/icons/replacements/miro.svg';
 import Raycast from '@assets/icons/replacements/raycast.svg';
 import Salesforce from '@assets/icons/replacements/salesforce.svg';
 import Zapier from '@assets/icons/replacements/zapier.svg';
-import Google from '@icon/macro-google.svg';
+import Google from '@icon/quewd-google.svg';
 import GitHub from '@icon/mcp-github.svg';
 import Calendly from '@icon/onboarding-calendly.svg';
 import Figma from '@icon/onboarding-figma.svg';

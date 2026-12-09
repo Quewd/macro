@@ -1,10 +1,10 @@
 import { isCodexBotId } from '@core/constant/codexAgent';
 import { isCursorBotId } from '@core/constant/cursorAgent';
-import { isMacroAgentId } from '@core/constant/macroAgent';
-import { isMacroCoderId } from '@core/constant/macroCoder';
-import { isMacroNewId } from '@core/constant/macroNew';
-import { isMacroSystemId } from '@core/constant/macroSystem';
-import MacroLogo from '@icon/macro-logo.svg';
+import { isMacroAgentId } from '@core/constant/quewdAgent';
+import { isMacroCoderId } from '@core/constant/quewdCoder';
+import { isMacroNewId } from '@core/constant/quewdNew';
+import { isMacroSystemId } from '@core/constant/quewdSystem';
+import MacroLogo from '@icon/quewd-logo.svg';
 import ClaudeIcon from '@icon/wide-claude.svg';
 import CodexIcon from '@icon/wide-codex-ide.svg';
 import CursorIcon from '@icon/wide-cursor-ide.svg';

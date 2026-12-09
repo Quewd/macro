@@ -23,8 +23,8 @@ import {
   updateDragInsertPreviewFromCoordinates,
 } from '@core/component/LexicalMarkdown/utils/dragInsertUtils';
 import { handleUserMention } from '@core/component/LexicalMarkdown/utils/mentionsUtils';
-import { isMacroAgentId } from '@core/constant/macroAgent';
-import { isMacroNewId } from '@core/constant/macroNew';
+import { isMacroAgentId } from '@core/constant/quewdAgent';
+import { isMacroNewId } from '@core/constant/quewdNew';
 import { registerHotkey, useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { createMessageComposer } from '@core/messages/create-message-composer';
 import { isMobile } from '@core/mobile/isMobile';

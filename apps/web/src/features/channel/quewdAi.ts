@@ -6,8 +6,8 @@ import {
   CURSOR_BOT_NAME,
   CURSOR_BOT_PRINCIPAL_ID,
 } from '@core/constant/cursorAgent';
-import { MACRO_AGENT_NAME } from '@core/constant/macroAgent';
-import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/macroNew';
+import { MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
+import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
 import type { IUser } from '@core/user/types';
 
 // Re-export the shared Macro identity under the names used in this package.
@@ -17,9 +17,9 @@ export {
   MACRO_AGENT_HANDLE as MACRO_AI_HANDLE,
   MACRO_AGENT_NAME as MACRO_AI_NAME,
   MACRO_AGENT_PRINCIPAL_ID as MACRO_AI_PRINCIPAL_ID,
-} from '@core/constant/macroAgent';
-export { isMacroCoderId } from '@core/constant/macroCoder';
-export { isMacroNewId } from '@core/constant/macroNew';
+} from '@core/constant/quewdAgent';
+export { isMacroCoderId } from '@core/constant/quewdCoder';
+export { isMacroNewId } from '@core/constant/quewdNew';
 
 /**
  * The single synthetic [`IUser`] entry for Macro in the channel `@`-mention

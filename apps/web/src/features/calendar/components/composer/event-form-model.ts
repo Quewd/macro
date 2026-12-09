@@ -34,7 +34,7 @@ import { isTimedPointEvent } from '../../utils/calendar-date';
 import {
   calendarMacroCallUrl,
   removeCalendarMacroCall,
-} from '../../utils/macro-call-link';
+} from '../../utils/quewd-call-link';
 import {
   buildRecurrenceLines,
   defaultCustomConfig,

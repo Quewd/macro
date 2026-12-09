@@ -10,8 +10,8 @@ import { useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { createMemo, createSignal, For, onCleanup } from 'solid-js';
 import { render } from 'solid-js/web';
 import { match } from 'ts-pattern';
-import { macroDarkTheme } from '../../theme/themes/macro-dark';
-import { macroLightTheme } from '../../theme/themes/macro-light';
+import { macroDarkTheme } from '../../theme/themes/quewd-dark';
+import { macroLightTheme } from '../../theme/themes/quewd-light';
 import type {
   RoutinesSource,
   SuggestionActions,

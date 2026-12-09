@@ -6,7 +6,7 @@ area: "md"
 crates: []
 paths:
   - "js/app/packages/core/component/DocumentPreview.tsx"
-  - "js/app/packages/macro-icons/macro-embed.svg"
+  - "js/app/packages/macro-icons/quewd-embed.svg"
 severity: user-facing
 source: enriched
 ---

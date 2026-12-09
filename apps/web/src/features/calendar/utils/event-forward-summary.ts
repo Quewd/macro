@@ -9,7 +9,7 @@ import {
 import {
   calendarMacroCallUrl,
   removeCalendarMacroCall,
-} from './macro-call-link';
+} from './quewd-call-link';
 import { eventRecurrenceDescriptionInEnglish } from './recurrence';
 
 /** What an event is called in a file name or an email subject. */

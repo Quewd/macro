@@ -10,7 +10,7 @@ import { DocumentBlockContainer } from '@core/component/DocumentBlockContainer';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { useCanComment, useIsDocumentOwner } from '@core/signal/permissions';
 import { Show } from 'solid-js';
-import { MacroVideoReview } from './macro-video-review';
+import { MacroVideoReview } from './quewd-video-review';
 import { blockData } from './signal/blockData';
 import { MobileVideoHeader } from './views/mobile/video-header';
 import { VideoHeader } from './views/video-header';

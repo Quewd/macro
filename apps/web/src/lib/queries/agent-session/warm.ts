@@ -1,4 +1,4 @@
-import { MACRO_NEW_BOT_ID } from '@core/constant/macroNew';
+import { MACRO_NEW_BOT_ID } from '@core/constant/quewdNew';
 import { throwOnErr } from '@core/util/result';
 import { agentHarnessServiceClient } from '@service-agent-harness/client';
 import {

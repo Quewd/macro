@@ -18,7 +18,7 @@ import {
   type WorkspaceAccent,
 } from '../core/workspace-accent';
 import { ContinueButton } from './controls';
-import { MacroMarkIcon } from './macro-mark-icon';
+import { MacroMarkIcon } from './quewd-mark-icon';
 import './workspace-intro.css';
 
 /**

@@ -10,7 +10,7 @@ import {
 } from '@app/features/channel/Channel/ThreadList';
 import { createSignal } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroLightTheme } from '../../../../features/theme/themes/macro-light';
+import { macroLightTheme } from '../../../../features/theme/themes/quewd-light';
 import { FloatRegionScope } from '../float-regions/FloatRegionScope';
 import { MobileTopEdgeFade } from '../MobileEdgeFade';
 

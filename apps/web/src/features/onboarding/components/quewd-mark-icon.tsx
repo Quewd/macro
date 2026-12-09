@@ -1,4 +1,4 @@
-import QuewdMark from '@icon/macro-logo.svg';
+import QuewdMark from '@icon/quewd-logo.svg';
 import type { JSX } from 'solid-js';
 
 // The Quewd swirl. The component names are kept: sign-in, invite and

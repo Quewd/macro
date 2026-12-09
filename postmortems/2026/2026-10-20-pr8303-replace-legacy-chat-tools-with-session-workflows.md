@@ -52,7 +52,7 @@ paths:
   - "apps/docs/config/tool-pages.json"
   - "apps/docs/docs.json"
   - "apps/docs/scripts/generate-mcp-tool-pages.ts"
-  - "apps/web/src/features/block-agent/component/parts/MacroToolCall.tsx"
+  - "apps/web/src/features/block-agent/component/parts/QuewdToolCall.tsx"
   - "apps/web/src/features/block-agent/state/tool-approval-wording.ts"
   - "apps/web/src/lib/core/component/AI/component/tool/AgentSessionActions.test.tsx"
   - "apps/web/src/lib/core/component/AI/component/tool/AgentSessionActions.tsx"

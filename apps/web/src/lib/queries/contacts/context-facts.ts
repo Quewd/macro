@@ -1,4 +1,4 @@
-import { emailToMacroId } from '@core/user/macroId';
+import { emailToMacroId } from '@core/user/quewdId';
 import type { PeopleContextUpdate } from '@graphql-cache/people/generated';
 import type { Link } from '@service-email/generated/schemas';
 import { validate as validUuid } from 'uuid';

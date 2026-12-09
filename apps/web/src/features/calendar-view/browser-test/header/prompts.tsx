@@ -11,7 +11,7 @@ import { emailKeys } from '@queries/email/keys';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { Match, Switch } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroLightTheme } from '../../../theme/themes/macro-light';
+import { macroLightTheme } from '../../../theme/themes/quewd-light';
 
 for (const [token, value] of Object.entries(macroLightTheme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);

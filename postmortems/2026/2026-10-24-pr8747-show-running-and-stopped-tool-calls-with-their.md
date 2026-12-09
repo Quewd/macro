@@ -10,7 +10,7 @@ paths:
   - "apps/web/src/features/block-agent/component/parts/DisplayResultsToolCall.test.tsx"
   - "apps/web/src/features/block-agent/component/parts/ElicitationPart.tsx"
   - "apps/web/src/features/block-agent/component/parts/MacroToolCall.test.tsx"
-  - "apps/web/src/features/block-agent/component/parts/MacroToolCall.tsx"
+  - "apps/web/src/features/block-agent/component/parts/QuewdToolCall.tsx"
   - "apps/web/src/features/block-agent/component/parts/ToolCallPart.test.tsx"
   - "apps/web/src/features/block-agent/component/parts/ToolCallPart.tsx"
   - "apps/web/src/features/block-agent/component/parts/shared.ts"

@@ -7,7 +7,7 @@ crates:
   - "web"
 paths:
   - "apps/web/src/features/block-agent/component/parts/MacroToolCall.test.tsx"
-  - "apps/web/src/features/block-agent/component/parts/MacroToolCall.tsx"
+  - "apps/web/src/features/block-agent/component/parts/QuewdToolCall.tsx"
   - "apps/web/src/features/block-agent/component/parts/ToolCallPart.test.tsx"
   - "apps/web/src/lib/core/component/AI/component/tool/AgentSessionActions.test.tsx"
   - "apps/web/src/lib/core/component/AI/component/tool/BaseTool.tsx"
@@ -46,7 +46,7 @@ A failed agent tool call showed a raw name and generic icon and hid the failure 
 
 ## Root cause
 
-In `MacroToolCall.tsx`, failures bypassed the registered renderer and used a summary card.
+In `QuewdToolCall.tsx`, failures bypassed the registered renderer and used a summary card.
 
 ## Fix
 

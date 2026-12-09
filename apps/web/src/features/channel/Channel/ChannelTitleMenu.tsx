@@ -23,7 +23,7 @@ import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import type { TabOption } from '@ui';
 import { type ComponentProps, For, type JSX, Show } from 'solid-js';
 import { CHANNEL_ACTION_VIEW_CONTEXT } from './channel-actions';
-import { useChannelAskMacroEntity } from './channel-ask-macro';
+import { useChannelAskMacroEntity } from './channel-ask-quewd';
 import { useChannelEntity } from './channel-entity';
 import type { ChannelTabId } from './channel-tabs';
 

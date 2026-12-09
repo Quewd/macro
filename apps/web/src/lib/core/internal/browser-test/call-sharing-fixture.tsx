@@ -1,6 +1,6 @@
 import '@fontsource-variable/inter';
 import '@app/index.css';
-import { macroLightTheme } from '@app/features/theme/themes/macro-light';
+import { macroLightTheme } from '@app/features/theme/themes/quewd-light';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
 import { Permissions } from '@core/component/SharePermissions';
 import { ShareModal } from '@core/component/TopBar/ShareButton';

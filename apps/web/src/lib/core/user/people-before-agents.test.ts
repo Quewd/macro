@@ -1,5 +1,5 @@
-import { MACRO_AGENT_PRINCIPAL_ID } from '@core/constant/macroAgent';
-import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/macroNew';
+import { MACRO_AGENT_PRINCIPAL_ID } from '@core/constant/quewdAgent';
+import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
 import { expect, it } from 'vitest';
 import {
   capPeople,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hideIncompleteMacroXml } from './hideIncompleteMacroXml';
+import { hideIncompleteMacroXml } from './hideIncompleteQuewdXml';
 
 describe('hideIncompleteMacroXml', () => {
   const complete =

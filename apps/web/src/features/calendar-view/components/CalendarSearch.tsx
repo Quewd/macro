@@ -10,11 +10,11 @@ import {
   conferenceJoinUrl,
   safeConferenceUrl,
 } from '@app/features/calendar/utils/conference-link';
+import { closeMenuWithoutCreatingEvent } from '@app/features/calendar/utils/open-event-outside-press';
 import {
   calendarMacroCallUrl,
   macroCallUrl,
-} from '@app/features/calendar/utils/macro-call-link';
-import { closeMenuWithoutCreatingEvent } from '@app/features/calendar/utils/open-event-outside-press';
+} from '@app/features/calendar/utils/quewd-call-link';
 import { t } from '@app/lib/i18n';
 import { usePending } from '@app/observability/flow';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';

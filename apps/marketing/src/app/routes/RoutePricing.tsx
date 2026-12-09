@@ -269,7 +269,7 @@ const faqItems: Array<{ q: string; a: JSX.Element }> = [
         Macro is a replacement for Notion. Notion is built on markdown and
         databases; Macro has purpose-built modules for each job, plus native
         email, messaging, and file storage. You can still{' '}
-        <a href="/docs/switch-to-macro#import-from-notion">
+        <a href="/docs/switch-to-quewd#import-from-notion">
           import your Notion workspace
         </a>{' '}
         with the dedicated importer, or keep it connected through MCP. See our{' '}

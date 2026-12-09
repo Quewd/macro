@@ -1,13 +1,13 @@
-import { MACRO_AGENT_PRINCIPAL_ID } from '@core/constant/macroAgent';
+import { MACRO_AGENT_PRINCIPAL_ID } from '@core/constant/quewdAgent';
 import {
   MACRO_CODER_NAME,
   MACRO_CODER_PRINCIPAL_ID,
-} from '@core/constant/macroCoder';
+} from '@core/constant/quewdCoder';
 import {
   MACRO_SYSTEM_BOT_ID,
   MACRO_SYSTEM_NAME,
   MACRO_SYSTEM_PRINCIPAL_ID,
-} from '@core/constant/macroSystem';
+} from '@core/constant/quewdSystem';
 import { describe, expect, it } from 'vitest';
 import {
   type ChannelMessageWithMaybeSender,

@@ -47,7 +47,7 @@ vi.mock('./components/pending-requests-section', () => ({
   PendingRequestsSection: () => null,
 }));
 
-vi.mock('./computers/views/MacroComputers', () => ({
+vi.mock('./computers/views/QuewdComputers', () => ({
   MacroComputers: () => null,
 }));
 

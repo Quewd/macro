@@ -94,7 +94,7 @@ import {
 } from './ChannelSurface';
 import { ChannelTabProvider, useChannelTab } from './ChannelTabContext';
 import { ChannelLiveIndicators } from './ChannelTopBarLiveIndicators';
-import { ChannelAskMacroButton } from './channel-ask-macro';
+import { ChannelAskMacroButton } from './channel-ask-quewd';
 import { withChannelTabIcons } from './channel-tab-icons';
 import { type ChannelTabId, DEFAULT_CHANNEL_TAB } from './channel-tabs';
 import { historyRestoreSnapshot } from './history-restore';

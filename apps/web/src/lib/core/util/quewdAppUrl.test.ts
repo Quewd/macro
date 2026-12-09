@@ -1,6 +1,6 @@
 import { isTauri } from '@core/util/platform';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parseInternalAppLink } from './macroAppUrl';
+import { parseInternalAppLink } from './quewdAppUrl';
 
 vi.mock('@core/util/platform', () => ({
   isTauri: vi.fn(() => false),

@@ -8,7 +8,7 @@ crates:
 paths:
   - "apps/web/src/features/calendar/components/EventContent.test.tsx"
   - "apps/web/src/features/calendar/components/EventContent.tsx"
-  - "apps/web/src/features/calendar/utils/macro-call-link.ts"
+  - "apps/web/src/features/calendar/utils/quewd-call-link.ts"
   - "docs/agent-guide/calendar.md"
 severity: user-facing
 source: enriched
@@ -28,7 +28,7 @@ Day-view chips could show a long in-app call link as the location.
 
 ## Fix
 
-`EventContent.tsx` reads the location through `calendarEventLocation` in `macro-call-link.ts`. The helper removes the in-app call link and keeps separately entered location text.
+`EventContent.tsx` reads the location through `calendarEventLocation` in `quewd-call-link.ts`. The helper removes the in-app call link and keeps separately entered location text.
 
 ## How it was found
 

@@ -8,7 +8,7 @@ import {
   rowPillClasses,
   rowPillTriggerClasses,
 } from '@entity/components/row-pill';
-import MacroIcon from '@icon/macro-logo.svg';
+import MacroIcon from '@icon/quewd-logo.svg';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
 import HashIcon from '@icon/system/regular/hash.svg';
 import ListChecksIcon from '@icon/system/regular/list-checks.svg';

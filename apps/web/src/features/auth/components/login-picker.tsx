@@ -1,6 +1,6 @@
-import IconApple from '@icon/macro-apple.svg';
-import IconGoogle from '@icon/macro-google.svg';
 import IconMicrosoft from '@icon/microsoft-color.svg';
+import IconApple from '@icon/quewd-apple.svg';
+import IconGoogle from '@icon/quewd-google.svg';
 import { Show } from 'solid-js';
 import { AuthButton } from './form-fields';
 

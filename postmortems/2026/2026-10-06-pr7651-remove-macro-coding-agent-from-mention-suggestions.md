@@ -6,7 +6,7 @@ area: "agents"
 crates:
   - "web"
 paths:
-  - "apps/web/src/features/channel/macroAi.ts"
+  - "apps/web/src/features/channel/quewdAi.ts"
   - "apps/web/src/features/channel/use-agent-mention-users.test.ts"
   - "apps/web/src/features/channel/use-agent-mention-users.ts"
   - "apps/web/src/features/channel/use-chat-v3-agents-flag.ts"

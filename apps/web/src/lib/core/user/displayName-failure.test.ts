@@ -11,7 +11,7 @@ import {
   getDisplayNameParts,
   useDisplayName,
 } from './displayName';
-import { emailToMacroId } from './macroId';
+import { emailToMacroId } from './quewdId';
 
 const mocks = vi.hoisted(() => ({ getUserNamesWithEmail: vi.fn() }));
 let client: QueryClient;

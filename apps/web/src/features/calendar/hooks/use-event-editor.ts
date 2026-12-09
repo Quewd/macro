@@ -60,7 +60,7 @@ import {
   attachCalendarMacroCall,
   calendarMacroCallUrl,
   removeCalendarMacroCall,
-} from '../utils/macro-call-link';
+} from '../utils/quewd-call-link';
 import { useCalendarSources } from './use-calendar-sources';
 
 const EDIT_DISABLED_FIELDS = {

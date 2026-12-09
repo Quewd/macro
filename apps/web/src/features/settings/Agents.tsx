@@ -23,13 +23,13 @@ import { ENABLE_AGENT_DMS } from '@core/constant/featureFlags';
 import {
   MACRO_AGENT_BOT_ID,
   MACRO_HARNESS_NAME,
-} from '@core/constant/macroAgent';
-import { MACRO_NEW_BOT_ID } from '@core/constant/macroNew';
+} from '@core/constant/quewdAgent';
+import { MACRO_NEW_BOT_ID } from '@core/constant/quewdNew';
 import { useChannelDirectory } from '@core/context/channels';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import MacroLogo from '@icon/macro-logo.svg';
+import MacroLogo from '@icon/quewd-logo.svg';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import PencilIcon from '@icon/system/regular/pencil-simple.svg';

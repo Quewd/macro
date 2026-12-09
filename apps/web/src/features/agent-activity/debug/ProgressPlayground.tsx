@@ -13,7 +13,7 @@ import { PersonaAvatar } from '@app/features/agent-dms/components/persona-avatar
 import { Message as AgentMessage } from '@app/features/block-agent/component/AgentMessage';
 import { WorkingLine } from '@app/features/block-agent/ui/WorkingLine';
 import { ChannelMessage } from '@channel/Message/ChannelMessage';
-import { MACRO_AGENT_BOT_ID } from '@core/constant/macroAgent';
+import { MACRO_AGENT_BOT_ID } from '@core/constant/quewdAgent';
 import type { MessageData } from '@core/messages/types';
 import {
   type AgentChatReply,

@@ -1,8 +1,8 @@
 import { Model } from '@core/component/AI/constant/model';
 import { CURSOR_BOT_ID } from '@core/constant/cursorAgent';
-import { MACRO_AGENT_BOT_ID } from '@core/constant/macroAgent';
-import { MACRO_CODER_BOT_ID } from '@core/constant/macroCoder';
-import { MACRO_NEW_BOT_ID } from '@core/constant/macroNew';
+import { MACRO_AGENT_BOT_ID } from '@core/constant/quewdAgent';
+import { MACRO_CODER_BOT_ID } from '@core/constant/quewdCoder';
+import { MACRO_NEW_BOT_ID } from '@core/constant/quewdNew';
 import { describe, expect, it } from 'vitest';
 import { agentPickerGroups } from './agent-picker-groups';
 import {

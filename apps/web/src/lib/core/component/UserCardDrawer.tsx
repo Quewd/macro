@@ -1,6 +1,6 @@
 import { AgentRuntime } from '@app/features/runtime-sharing/views/AgentRuntime';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
-import { isBotPrincipalId } from '@core/constant/macroAgent';
+import { isBotPrincipalId } from '@core/constant/quewdAgent';
 import { getShownEmailFor, isAgentAccount, tryMacroId } from '@core/user';
 import { copyFromMenu } from '@ui';
 import { createSignal, For, Show } from 'solid-js';

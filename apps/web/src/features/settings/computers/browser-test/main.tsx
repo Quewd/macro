@@ -16,7 +16,7 @@ import { Layer } from '@ui/components/Layer';
 import { createSignal, ErrorBoundary, Match, Switch } from 'solid-js';
 import { SettingsPage } from '../../primitives';
 import { GetComputerEntry } from '../views/get-computer-entry';
-import { MacroComputers } from '../views/MacroComputers';
+import { MacroComputers } from '../views/QuewdComputers';
 import {
   agentDmOpened,
   harnesses,

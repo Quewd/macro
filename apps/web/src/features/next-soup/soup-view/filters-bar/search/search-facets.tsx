@@ -15,7 +15,7 @@ import { UserIcon } from '@core/component/UserIcon';
 import { useQuickAccess } from '@core/context/quickAccess';
 import { useUserId } from '@core/context/user';
 import { getDisplayName, getShownEmail } from '@core/user/displayName';
-import { tryMacroId } from '@core/user/macroId';
+import { tryMacroId } from '@core/user/quewdId';
 import { useContactFilterOptions } from '@core/user/use-contact-filter-options';
 import { EntityIcon as EntityIconWithAvatar } from '@entity/extractors/entity-icon';
 import { PropertyValueIcon } from '@property/component/propertyValue/PropertyValueIcon';

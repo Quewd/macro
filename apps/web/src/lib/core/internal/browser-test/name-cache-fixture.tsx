@@ -3,7 +3,7 @@ import {
   getDisplayNameParts,
   useDisplayName,
 } from '@core/user/displayName';
-import { emailToMacroId } from '@core/user/macroId';
+import { emailToMacroId } from '@core/user/quewdId';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { resetQueryAccountSession } from '@queries/auth/account-scope';
 import { authKeys } from '@queries/auth/keys';

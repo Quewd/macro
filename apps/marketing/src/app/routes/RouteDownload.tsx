@@ -1,6 +1,6 @@
 import AppStoreQr from '@assets/mobile-qr/app-store.svg';
 import PlayStoreQr from '@assets/mobile-qr/play-store.svg';
-import MacroLogo from '@icon/macro-logo.svg';
+import MacroLogo from '@icon/quewd-logo.svg';
 import ArrowUpRight from '@phosphor/arrow-up-right.svg';
 import { Tabs } from '@ui/components/Tabs';
 import { createSignal, For, type JSX, onMount, Show } from 'solid-js';

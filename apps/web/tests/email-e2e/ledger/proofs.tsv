@@ -66,7 +66,7 @@ AC-064	The sync banner's Retry button in draft-sync-status.tsx no longer calls o
 AC-066	the Draft could not be synced banner's Keep editing does not save the draft again
 AC-068	The signature preview's expand toggle in signature-preview.tsx returns without flipping its expanded state, so the signature never unfolds.
 AC-069	The signature preview's remove button in signature-preview.tsx returns without calling onDismiss, so the signature stays on the message.
-AC-070	The Macro watermark button's click handler in macro-signature-button.tsx returns without calling onUpgrade, so pressing the watermark opens no upgrade prompt.
+AC-070	The Macro watermark button's click handler in quewd-signature-button.tsx returns without calling onUpgrade, so pressing the watermark opens no upgrade prompt.
 AC-071	The oversize-attachment offer in attachment-links.ts treats Share link as a cancel, so nothing is uploaded and no link is put into the body.
 AC-072	a file added while offline is attached anyway after the You're offline notice
 AC-073	clicking a reply's one-line recipient summary does not open its recipient fields
@@ -729,7 +729,7 @@ STC-089	not shown as the row says (Draft could not be saved on this device â€” â
 STC-090	not shown as the row says (toast: Failed to save draft): its rendering is switched off or changed in src/lib/queries/email/draft-queue.ts
 STC-091	not shown as the row says (Draft options sheet: Delete Draft / Save Draft): its rendering is switched off or changed in src/features/email-compose/components/draft-back-menu.tsx
 STC-092	The signature bar's button in signature-preview.tsx reads "Your signature" instead of "Signature".
-STC-093	The watermark button in macro-signature-button.tsx reads "Macro" instead of "-- Sent with Macro".
+STC-093	The watermark button in quewd-signature-button.tsx reads "Macro" instead of "-- Sent with Macro".
 STC-094	The collapsed reply envelope's summary says "Writing to <name>" instead of "Replying to <name>" / "Forwarding <name>" in reply-envelope.tsx.
 STC-095	The folded-original pill in reply-input.tsx says "Unfold forwarded message" instead of "Show forwarded message".
 STC-096	not shown as the row says (trash tooltip: Discard / Delete draft): its rendering is switched off or changed in src/features/email-compose/views/reply-input.tsx

@@ -1,5 +1,5 @@
-import { isBotPrincipalId, isMacroAgentId } from '@core/constant/macroAgent';
-import { isMacroNewId } from '@core/constant/macroNew';
+import { isBotPrincipalId, isMacroAgentId } from '@core/constant/quewdAgent';
+import { isMacroNewId } from '@core/constant/quewdNew';
 import {
   type FreshSortResult,
   NAME_STARTS_WITH_QUERY_RANK,

@@ -8,7 +8,7 @@ import {
 import { createRoot } from 'solid-js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { createOpenSections } from '../../whatsapp-linked/primitives/open-sections';
-import { InMacroChats } from './in-macro-section';
+import { InMacroChats } from './in-quewd-section';
 
 beforeEach(() => {
   vi.stubGlobal(

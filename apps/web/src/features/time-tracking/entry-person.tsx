@@ -1,6 +1,6 @@
 import { UserIcon } from '@core/component/UserIcon';
 import { getDisplayName } from '@core/user/displayName';
-import { tryMacroId } from '@core/user/macroId';
+import { tryMacroId } from '@core/user/quewdId';
 import type { EntryPerson } from './components/entry-list';
 
 function personName(userId: string): string {

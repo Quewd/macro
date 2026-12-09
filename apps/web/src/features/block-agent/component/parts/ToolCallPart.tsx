@@ -23,9 +23,9 @@ import { PresentedReviewPart } from '../../views/PresentedReviewPart';
 import { DisplayResultsToolCall } from './DisplayResultsToolCall';
 import { EditToolCall } from './EditToolCall';
 import { ExchangeToolCall } from './ExchangeToolCall';
-import { MacroToolCall } from './MacroToolCall';
 import { OutputToolCall } from './OutputToolCall';
 import { PathsToolCall } from './PathsToolCall';
+import { MacroToolCall } from './QuewdToolCall';
 import { SearchToolCall } from './SearchToolCall';
 import { SubagentToolCall } from './SubagentToolCall';
 import {

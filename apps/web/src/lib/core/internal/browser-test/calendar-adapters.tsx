@@ -20,7 +20,7 @@ export {
   emailToMacroId,
   macroIdToEmail,
   tryMacroId,
-} from '@core/user/macroId';
+} from '@core/user/quewdId';
 export {
   ENTITY_ICON_CONFIGS,
   getEntityIconType,

@@ -2,7 +2,7 @@ import ArrowRightIcon from '@icon/system/regular/arrow-right.svg';
 import AndroidLogoIcon from '@phosphor-icons/core/assets/fill/android-logo-fill.svg?component-solid';
 import AppleLogoIcon from '@phosphor-icons/core/assets/fill/apple-logo-fill.svg?component-solid';
 import { Show } from 'solid-js';
-import { MacroMarkIcon } from './macro-mark-icon';
+import { MacroMarkIcon } from './quewd-mark-icon';
 
 /**
  * The last screen for someone who onboarded in a phone browser: the app is

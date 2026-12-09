@@ -1,4 +1,4 @@
-import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/macroNew';
+import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
 import { createRoot } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRoutinePromptMentionUsers } from './routine-prompt-mention-users';

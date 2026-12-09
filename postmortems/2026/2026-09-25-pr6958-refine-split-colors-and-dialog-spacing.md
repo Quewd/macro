@@ -19,7 +19,7 @@ paths:
   - "apps/web/src/features/companies/CreateContactModal.tsx"
   - "apps/web/src/features/property/component/modal/CreatePropertyModal.tsx"
   - "apps/web/src/features/property/tags/TagEditorDialog.tsx"
-  - "apps/web/src/features/theme/themes/macro-light.ts"
+  - "apps/web/src/features/theme/themes/quewd-light.ts"
   - "apps/web/src/index.css"
   - "docs/AGENT_GUIDE/navigation.md"
   - "docs/AGENT_GUIDE/surfaces.md"
@@ -41,7 +41,7 @@ The inactive split treatment did not lower the theme panel lightness.
 
 ## Fix
 
-The split styling darkens inactive panels while preserving hue, and `themes/macro-light.ts` gives active panels a white surface. Sidebar, dialog, and calendar controls get updated dimensions and surfaces.
+The split styling darkens inactive panels while preserving hue, and `themes/quewd-light.ts` gives active panels a white surface. Sidebar, dialog, and calendar controls get updated dimensions and surfaces.
 
 ## How it was found
 

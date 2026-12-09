@@ -2,8 +2,8 @@
 // chip and a Tags chip after a field to Tab from, over the app's styles and
 // the Macro light theme (`?theme=dark` for the dark one).
 import '@app/index.css';
-import { macroDarkTheme } from '@app/features/theme/themes/macro-dark';
-import { macroLightTheme } from '@app/features/theme/themes/macro-light';
+import { macroDarkTheme } from '@app/features/theme/themes/quewd-dark';
+import { macroLightTheme } from '@app/features/theme/themes/quewd-light';
 import { render } from 'solid-js/web';
 import { SearchFacetChip } from '../search-facet-chip';
 import type { SearchFacetVM } from '../search-facets';

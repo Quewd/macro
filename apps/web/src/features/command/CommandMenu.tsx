@@ -31,7 +31,7 @@ import { lazyNamed } from '@core/util/lazyNamed';
 import { createSelectionAnchor } from '@core/util/selection-anchor';
 import { type EntityData, isGithubPrEntity } from '@entity';
 import { EntitySelectionBadge } from '@entity/components/EntitySelectionBadge';
-import Macro from '@icon/macro-logo.svg';
+import Macro from '@icon/quewd-logo.svg';
 import ArrowLeft from '@icon/system/regular/arrow-left.svg';
 import { useDatabaseDiscoverySync } from '@queries/storage/databases';
 import {

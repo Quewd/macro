@@ -1,6 +1,6 @@
 import { useCodexAgentsAccess } from '@core/codex/flag';
 import { toast } from '@core/component/Toast/Toast';
-import { MACRO_HARNESS_NAME } from '@core/constant/macroAgent';
+import { MACRO_HARNESS_NAME } from '@core/constant/quewdAgent';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { ThrownResultError, thrownResultErrorHasCode } from '@core/util/result';
 import HardDrivesIcon from '@icon/system/regular/hard-drives.svg';
@@ -39,7 +39,7 @@ import {
 } from './computers/primitives/setup-request';
 import { useTeamComputers } from './computers/primitives/team-computers';
 import { GetComputerEntry } from './computers/views/get-computer-entry';
-import { MacroComputers } from './computers/views/MacroComputers';
+import { MacroComputers } from './computers/views/QuewdComputers';
 import {
   CURSOR_KEY_FORMAT_ERROR,
   CURSOR_KEY_PREFIX,

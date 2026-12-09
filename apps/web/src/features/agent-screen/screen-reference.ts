@@ -1,4 +1,4 @@
-import { parseInternalAppLink } from '@core/util/macroAppUrl';
+import { parseInternalAppLink } from '@core/util/quewdAppUrl';
 
 /** A reference to an agent computer's screen, by its harness. */
 export type ScreenReference = { harnessId: string };

@@ -6,8 +6,8 @@ area: "ios"
 crates:
   - "web"
 paths:
-  - "apps/web/src/features/theme/themes/macro-dark.ts"
-  - "apps/web/src/features/theme/themes/macro-light.ts"
+  - "apps/web/src/features/theme/themes/quewd-dark.ts"
+  - "apps/web/src/features/theme/themes/quewd-light.ts"
 severity: user-facing
 source: enriched
 ---
@@ -22,7 +22,7 @@ Touch devices used the same panel background shade as desktop in both default th
 
 ## Root cause
 
-`macro-dark.ts` and `macro-light.ts` always assigned `--color-surface-1` to the panel token.
+`quewd-dark.ts` and `quewd-light.ts` always assigned `--color-surface-1` to the panel token.
 
 ## Fix
 

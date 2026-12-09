@@ -28,6 +28,6 @@ export {
   type MacroId,
   macroIdToEmail,
   tryMacroId,
-} from './macroId';
+} from './quewdId';
 export type * from './types';
 export { emailToId, idToDisplayName, idToEmail } from './util';

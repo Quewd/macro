@@ -1,4 +1,4 @@
-import GoogleIcon from '@icon/macro-google.svg';
+import GoogleIcon from '@icon/quewd-google.svg';
 import CardIcon from '@icon/system/regular/credit-card.svg';
 import AppleIcon from '@phosphor-fill/apple-logo-fill.svg';
 import { createSignal, For, Show } from 'solid-js';

@@ -147,7 +147,7 @@ jobs:
               - 'apps/web/src/lib/core/signal/unfurl.ts'
               - 'apps/web/src/lib/core/component/LexicalMarkdown/component/core/StaticMarkdown.tsx'
               - 'apps/web/src/lib/core/component/LexicalMarkdown/component/decorator/DocumentMention.tsx'
-              - 'apps/web/src/lib/core/util/macroAppUrl.ts'
+              - 'apps/web/src/lib/core/util/quewdAppUrl.ts'
             suite_changed:
               - '.github/workflows/main_tests.yml'
               - '.github/workflows/web-app-tests.yml'

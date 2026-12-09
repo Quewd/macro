@@ -1,5 +1,5 @@
 import type { DocumentOp } from '@ai-ops/editor';
-import { MACRO_AGENT_NAME } from '@core/constant/macroAgent';
+import { MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
 import { type Span, Telemetry } from '@macro-inc/observability';
 import { getDocumentPermissionToken } from '@service-storage/client';
 import { createSignal } from 'solid-js';

@@ -9,8 +9,8 @@ import type { TeamAgent } from '@service-auth/team-agents';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { createSignal, Show } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../theme/themes/macro-dark';
-import { macroLightTheme } from '../../theme/themes/macro-light';
+import { macroDarkTheme } from '../../theme/themes/quewd-dark';
+import { macroLightTheme } from '../../theme/themes/quewd-light';
 import { AGENT, AGENT_NAME, CHANNEL_ID } from './stubs/dm';
 
 /**

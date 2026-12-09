@@ -2,17 +2,17 @@ import { CODEX_BOT_PRINCIPAL_ID } from '@core/constant/codexAgent';
 import {
   MACRO_AGENT_NAME,
   MACRO_AGENT_PRINCIPAL_ID,
-} from '@core/constant/macroAgent';
+} from '@core/constant/quewdAgent';
 import {
   MACRO_CODER_BOT_ID,
   MACRO_CODER_NAME,
   MACRO_CODER_PRINCIPAL_ID,
-} from '@core/constant/macroCoder';
-import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/macroNew';
+} from '@core/constant/quewdCoder';
+import { MACRO_NEW_PRINCIPAL_ID } from '@core/constant/quewdNew';
 import type { IUser } from '@core/user/types';
 import { createRoot, createSignal } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { codexMentionUser } from './macroAi';
+import { codexMentionUser } from './quewdAi';
 import { useAgentMentionUsers } from './use-agent-mention-users';
 
 const flags = vi.hoisted(() => ({

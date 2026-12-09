@@ -27,8 +27,8 @@ It is 174 × 116, so the templates display it at 54 × 36; keep that 3:2 ratio w
 resizing it.
 
 Authentication templates use `https://macro.com/app/macro-email-logo.png`, served from
-`apps/web/public/macro-email-logo.png`. This 192 × 192 PNG is an export of the
-current `apps/web/src/components/icon/macro-logo.svg` with fill `#222222` on white.
+`apps/web/public/quewd-email-logo.png`. This 192 × 192 PNG is an export of the
+current `apps/web/src/components/icon/quewd-logo.svg` with fill `#222222` on white.
 The opaque background keeps the mark legible when an email client changes colors.
 Use the existing SVG as the source when regenerating the raster asset.
 

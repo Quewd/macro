@@ -9,8 +9,8 @@ import {
   MACRO_AGENT_HANDLE,
   MACRO_AGENT_NAME,
   MACRO_HARNESS_NAME,
-} from '@core/constant/macroAgent';
-import { isMacroNewId } from '@core/constant/macroNew';
+} from '@core/constant/quewdAgent';
+import { isMacroNewId } from '@core/constant/quewdNew';
 import {
   type AgentKind,
   isMacroHarness,

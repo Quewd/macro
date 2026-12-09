@@ -2,7 +2,7 @@ import { isCoderHarness } from '@app/features/agents-view/core/agent-kind';
 import { catalogModelLabel } from '@core/component/AI/constant/model-label';
 import { isCodexBotId } from '@core/constant/codexAgent';
 import { isCursorBotId } from '@core/constant/cursorAgent';
-import { MACRO_HARNESS_NAME } from '@core/constant/macroAgent';
+import { MACRO_HARNESS_NAME } from '@core/constant/quewdAgent';
 
 /**
  * The repository a session works in, for the header menu and side panel.

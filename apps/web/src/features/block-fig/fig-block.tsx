@@ -64,8 +64,8 @@ import { createFontSource } from './queries/font-source';
 import { openFigEngine, prepareFigEngine } from './queries/prepare-engine';
 import { FigHeader } from './views/fig-header';
 import { FigViewer } from './views/fig-viewer';
-import { useMacroComments } from './views/macro-comments';
 import { MobileFigHeader } from './views/mobile/fig-header';
+import { useMacroComments } from './views/quewd-comments';
 
 /**
  * ⌘K on a design opens the command menu, which then offers the design

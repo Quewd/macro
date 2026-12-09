@@ -1,5 +1,5 @@
-import { macroDarkTheme } from '../../theme/themes/macro-dark';
-import { macroLightTheme } from '../../theme/themes/macro-light';
+import { macroDarkTheme } from '../../theme/themes/quewd-dark';
+import { macroLightTheme } from '../../theme/themes/quewd-light';
 import { themeCssVars } from '../../theme/utils/themeCssVars';
 import { BookingPageFallback } from '../components/booking-page-fallback';
 import { BookingLanguageProvider } from '../context/booking-language';

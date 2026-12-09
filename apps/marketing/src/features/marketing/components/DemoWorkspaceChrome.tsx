@@ -1,4 +1,4 @@
-import MacroLogo from '@icon/macro-logo.svg';
+import MacroLogo from '@icon/quewd-logo.svg';
 import CursorIcon from '@icon/wide-cursor-ide.svg';
 import { cn } from '@ui';
 import { type JSX, Show, splitProps } from 'solid-js';

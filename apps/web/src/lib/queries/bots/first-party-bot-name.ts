@@ -1,9 +1,9 @@
 import { CODEX_BOT_NAME, isCodexBotId } from '@core/constant/codexAgent';
 import { CURSOR_BOT_NAME, isCursorBotId } from '@core/constant/cursorAgent';
-import { isMacroAgentId, MACRO_AGENT_NAME } from '@core/constant/macroAgent';
-import { isMacroCoderId, MACRO_CODER_NAME } from '@core/constant/macroCoder';
-import { isMacroNewId } from '@core/constant/macroNew';
-import { isMacroSystemId, MACRO_SYSTEM_NAME } from '@core/constant/macroSystem';
+import { isMacroAgentId, MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
+import { isMacroCoderId, MACRO_CODER_NAME } from '@core/constant/quewdCoder';
+import { isMacroNewId } from '@core/constant/quewdNew';
+import { isMacroSystemId, MACRO_SYSTEM_NAME } from '@core/constant/quewdSystem';
 
 /**
  * Display name for a first-party bot (bare UUID or `bot|<uuid>`), resolved

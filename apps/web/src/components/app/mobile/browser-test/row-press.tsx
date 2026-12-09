@@ -38,7 +38,7 @@ import { QueryClientProvider } from '@tanstack/solid-query';
 import { CommandMenuListItem } from '@ui/components/CommandMenuPrimitives';
 import { createSignal, onCleanup } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroLightTheme } from '../../../../features/theme/themes/macro-light';
+import { macroLightTheme } from '../../../../features/theme/themes/quewd-light';
 import { installRowPress } from '../rowPress';
 import { SwipableRow, SwipableRowProvider } from '../SwipableRow';
 

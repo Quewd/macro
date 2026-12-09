@@ -1,5 +1,5 @@
 import { quickAccessMemberAddresses } from '@core/context/quickAccess/entity-search';
-import { emailToMacroId } from '@core/user/macroId';
+import { emailToMacroId } from '@core/user/quewdId';
 import { deepEqual } from '@core/util/compareUtils';
 import {
   createFreshSearch,

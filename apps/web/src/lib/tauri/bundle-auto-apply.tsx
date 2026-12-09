@@ -6,7 +6,7 @@ import {
   isEditingText,
   onAutomaticReloadHoldsReleased,
 } from '@core/util/reloadForNewerBuild';
-import MacroLogo from '@icon/macro-logo.svg';
+import MacroLogo from '@icon/quewd-logo.svg';
 import { Telemetry } from '@macro-inc/observability';
 import { invoke } from '@tauri-apps/api/core';
 import { onCleanup } from 'solid-js';

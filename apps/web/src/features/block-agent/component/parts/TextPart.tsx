@@ -3,7 +3,7 @@
 import { StaticMarkdown } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 import { channelTheme } from '@core/component/LexicalMarkdown/theme';
 import { createMemo, onCleanup, onMount } from 'solid-js';
-import { hideIncompleteMacroXml } from './hideIncompleteMacroXml';
+import { hideIncompleteMacroXml } from './hideIncompleteQuewdXml';
 
 export function TextPart(props: {
   text: string;

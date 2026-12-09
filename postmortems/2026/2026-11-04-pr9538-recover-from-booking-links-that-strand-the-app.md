@@ -6,8 +6,8 @@ area: "desktop"
 crates:
   - "web"
 paths:
-  - "apps/web/src/lib/core/util/macroAppUrl.test.ts"
-  - "apps/web/src/lib/core/util/macroAppUrl.ts"
+  - "apps/web/src/lib/core/util/quewdAppUrl.test.ts"
+  - "apps/web/src/lib/core/util/quewdAppUrl.ts"
   - "apps/web/src/lib/tauri/macroLinkInterceptor.test.ts"
   - "apps/web/src/lib/tauri/navigation.test.ts"
   - "apps/web/src/lib/tauri/navigation.ts"
@@ -44,7 +44,7 @@ _not recorded_
 
 ## Prevention
 
-Added fragment and shell cases in `macroAppUrl.test.ts`, `macroLinkInterceptor.test.ts`, and `public-booking-shell.test.tsx`.
+Added fragment and shell cases in `quewdAppUrl.test.ts`, `macroLinkInterceptor.test.ts`, and `public-booking-shell.test.tsx`.
 
 ## Prior art
 

@@ -116,7 +116,7 @@ export default function DocumentationPage() {
                         />
                       </Suspense>
                     </article>
-                    <Show when={page().slug !== 'switch-to-macro'}>
+                    <Show when={page().slug !== 'switch-to-quewd'}>
                       <nav
                         class="documentation-pagination"
                         aria-label="More guides"

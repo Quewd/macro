@@ -804,7 +804,7 @@ export const compose = {
       action: 'open paywall from the Macro watermark',
       trigger: 'click the watermark (tooltip Subscribe to remove watermark)',
       source: [
-        'src/features/email-compose/components/macro-signature-button.tsx',
+        'src/features/email-compose/components/quewd-signature-button.tsx',
         'src/features/email-compose/views/compose-body.tsx',
       ],
       note: 'shown only without paid access',
@@ -1548,7 +1548,7 @@ export const compose = {
         'Macro watermark under the body, tooltip Subscribe to remove watermark',
       trigger: 'user without paid access',
       source: [
-        'src/features/email-compose/components/macro-signature-button.tsx',
+        'src/features/email-compose/components/quewd-signature-button.tsx',
         'src/features/email-compose/views/compose-body.tsx',
         'src/features/email-compose/views/reply-input.tsx',
       ],
@@ -1850,7 +1850,7 @@ export const compose = {
         'result: the upgrade prompt is open and says it removes the Macro signature',
       trigger: 'after clicking the watermark',
       source: [
-        'src/features/email-compose/components/macro-signature-button.tsx',
+        'src/features/email-compose/components/quewd-signature-button.tsx',
         'src/features/email-compose/compose-adapter.ts',
       ],
     },

@@ -12,7 +12,7 @@ import {
   isMacroCoderId,
   isMacroNewId,
   macroMentionUser,
-} from './macroAi';
+} from './quewdAi';
 
 /**
  * Built-in agent entries shared by every message composer. Account setup does

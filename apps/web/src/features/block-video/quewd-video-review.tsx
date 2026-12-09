@@ -8,7 +8,7 @@ import { t } from '@app/lib/i18n';
 import { SidePanel } from '@components/app/side-panel';
 import { getDisplayName, tryMacroId } from '@core/user';
 import { VideoReview } from './video-review';
-import { useMacroComments } from './views/macro-comments';
+import { useMacroComments } from './views/quewd-comments';
 
 const displayName = (userId: string) =>
   getDisplayName(tryMacroId(userId), { emailFallback: 'local-part' }) ||

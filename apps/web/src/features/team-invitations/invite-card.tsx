@@ -1,6 +1,6 @@
 import { AuthButton } from '@app/features/auth/components/form-fields';
-import { MacroMarkTile } from '@app/features/onboarding/components/macro-mark-icon';
 import { OnboardingShell } from '@app/features/onboarding/components/onboarding-shell';
+import { MacroMarkTile } from '@app/features/onboarding/components/quewd-mark-icon';
 import { StepFallback } from '@app/features/onboarding/components/step-fallback';
 import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { type JSX, type ParentProps, Show } from 'solid-js';

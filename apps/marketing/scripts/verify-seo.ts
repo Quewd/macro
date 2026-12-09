@@ -277,7 +277,7 @@ for (const route of [
   '/pricing',
   '/partners',
   '/posts',
-  '/docs/switch-to-macro',
+  '/docs/switch-to-quewd',
 ]) {
   assert(
     home.querySelector(`a[href="${route}"]`),

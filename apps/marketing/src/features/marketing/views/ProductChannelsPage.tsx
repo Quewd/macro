@@ -71,7 +71,7 @@ export function RouteChannels() {
             q: 'Can I bring conversations from another app?',
             a: (
               <>
-                See <a href="/docs/switch-to-macro">migration options</a> for
+                See <a href="/docs/switch-to-quewd">migration options</a> for
                 supported imports and what carries over. Importing conversation
                 history is separate from keeping another app in sync.
               </>

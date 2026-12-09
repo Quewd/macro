@@ -1,5 +1,5 @@
 import { openExternalUrl } from '@core/util/url';
-import QuewdMark from '@icon/macro-logo.svg';
+import QuewdMark from '@icon/quewd-logo.svg';
 import MailIcon from '@icon/system/regular/envelope-simple.svg';
 import KeyIcon from '@icon/system/regular/key.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';

@@ -1,6 +1,6 @@
 import { CODEX_BOT_ID } from '@core/constant/codexAgent';
 import { CURSOR_BOT_ID } from '@core/constant/cursorAgent';
-import { MACRO_AGENT_BOT_ID } from '@core/constant/macroAgent';
+import { MACRO_AGENT_BOT_ID } from '@core/constant/quewdAgent';
 import { describe, expect, it } from 'vitest';
 import { agentSessionMark } from './agentSessionMark';
 

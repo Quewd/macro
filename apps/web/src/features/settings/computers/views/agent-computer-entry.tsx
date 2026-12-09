@@ -9,7 +9,7 @@ import { SettingsSelect } from '../../components/settings-select';
 import { WhereItRunsOption } from '../../components/where-it-runs-option';
 import { useTeamComputers } from '../primitives/team-computers';
 import { ComputerBuyFlow } from './computer-buy-flow';
-import { GetComputerRow, offerBlockedByPlan } from './MacroComputers';
+import { GetComputerRow, offerBlockedByPlan } from './QuewdComputers';
 
 /**
  * Whether the viewer can get the team a computer from Settings → Agents, and

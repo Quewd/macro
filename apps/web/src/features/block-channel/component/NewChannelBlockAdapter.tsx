@@ -52,7 +52,7 @@ import { ChannelTopBarLiveIndicators } from '@channel/Channel/ChannelTopBarLiveI
 import {
   ChannelAskMacroButton,
   useChannelAskMacroEntity,
-} from '@channel/Channel/channel-ask-macro';
+} from '@channel/Channel/channel-ask-quewd';
 import { CHANNEL_TAB_ICONS } from '@channel/Channel/channel-tab-icons';
 import {
   type ChannelTabId,

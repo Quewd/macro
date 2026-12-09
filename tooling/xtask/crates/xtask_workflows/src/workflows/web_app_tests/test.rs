@@ -264,7 +264,7 @@ fn agent_screen_browser_tests_run_when_the_viewer_or_dm_header_change() {
         "apps/web/src/lib/core/signal/unfurl.ts",
         "apps/web/src/lib/core/component/LexicalMarkdown/component/core/StaticMarkdown.tsx",
         "apps/web/src/lib/core/component/LexicalMarkdown/component/decorator/DocumentMention.tsx",
-        "apps/web/src/lib/core/util/macroAppUrl.ts",
+        "apps/web/src/lib/core/util/quewdAppUrl.ts",
     ] {
         assert!(screen.contains(path), "{path} runs the suite: {screen}");
     }

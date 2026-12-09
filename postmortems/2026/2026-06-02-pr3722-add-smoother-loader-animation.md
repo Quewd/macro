@@ -6,7 +6,7 @@ area: "loader"
 crates: []
 paths:
   - "js/app/packages/core/component/LoadingSpinner.tsx"
-  - "js/app/packages/icon/macro-brand-loader-2.svg"
+  - "js/app/packages/icon/quewd-brand-loader-2.svg"
 severity: user-facing
 source: enriched
 ---

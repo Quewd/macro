@@ -29,7 +29,7 @@ export default function DesyncCustomerStory() {
       />
       <p>
         Moving your own team? The{' '}
-        <a href="/docs/switch-to-macro">switching guide</a> covers Notion,
+        <a href="/docs/switch-to-quewd">switching guide</a> covers Notion,
         Linear, Slack, and other tools.
       </p>
     </article>

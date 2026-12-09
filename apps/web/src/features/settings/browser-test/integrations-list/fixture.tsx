@@ -4,8 +4,8 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { Badge } from '@ui';
 import { For } from 'solid-js';
 import { render } from 'solid-js/web';
-import { macroDarkTheme } from '../../../theme/themes/macro-dark';
-import { macroLightTheme } from '../../../theme/themes/macro-light';
+import { macroDarkTheme } from '../../../theme/themes/quewd-dark';
+import { macroLightTheme } from '../../../theme/themes/quewd-light';
 import { themeCssVars } from '../../../theme/utils/themeCssVars';
 import {
   IntegrationListRow,

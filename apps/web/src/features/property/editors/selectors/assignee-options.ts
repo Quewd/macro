@@ -1,4 +1,4 @@
-import { isBotPrincipalId } from '@core/constant/macroAgent';
+import { isBotPrincipalId } from '@core/constant/quewdAgent';
 import type { IUser } from '@core/user';
 import { peopleBeforeAgents } from '@core/user/people-before-agents';
 import { deepEqual } from '@core/util/compareUtils';

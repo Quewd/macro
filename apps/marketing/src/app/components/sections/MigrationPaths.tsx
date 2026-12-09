@@ -146,7 +146,7 @@ export function MigrationPaths(props: { helpHref: string }) {
             Connect your app in Settings and ask an agent what it can bring
             over. Files and CSV exports are another route for tools without a
             dedicated importer.{' '}
-            <a href="/docs/switch-to-macro">See import details</a>.
+            <a href="/docs/switch-to-quewd">See import details</a>.
           </PathSection>
         </PathContent>
       ),
