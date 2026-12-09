@@ -227,3 +227,38 @@ async fn verification_with_bad_credentials_is_an_error_not_false() {
             .is_err()
     );
 }
+
+/// R21 (second review 5): only "already refunded" counts as nothing left to
+/// give back; any other refusal is an error, logged and retried.
+#[tokio::test]
+async fn only_an_already_refunded_sale_counts_as_refunded() {
+    let server = MockServer::start().await;
+    let api = api(&server).await;
+    Mock::given(method("GET"))
+        .and(path("/v1/billing/subscriptions/I-ABC/transactions"))
+        .respond_with(ResponseTemplate::new(200).set_body_json(json!({
+            "transactions": [
+                {"id": "SALE-1", "status": "COMPLETED"},
+                {"id": "SALE-2", "status": "COMPLETED"}
+            ]
+        })))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/v1/payments/sale/SALE-1/refund"))
+        .respond_with(ResponseTemplate::new(400).set_body_json(json!({
+            "name": "TRANSACTION_ALREADY_REFUNDED",
+            "message": "Requested transaction has already been fully refunded."
+        })))
+        .mount(&server)
+        .await;
+    Mock::given(method("POST"))
+        .and(path("/v1/payments/sale/SALE-2/refund"))
+        .respond_with(ResponseTemplate::new(422).set_body_json(json!({
+            "name": "UNPROCESSABLE_ENTITY",
+            "details": [{"issue": "INSUFFICIENT_FUNDS"}]
+        })))
+        .mount(&server)
+        .await;
+    assert!(api.refund_payments("I-ABC").await.is_err());
+}

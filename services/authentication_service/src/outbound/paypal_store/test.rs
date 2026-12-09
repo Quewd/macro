@@ -184,3 +184,47 @@ async fn the_duplicate_mark_is_saved(pool: PgPool) {
     store.save(&marked).await.unwrap();
     assert_eq!(store.get("I-1").await.unwrap(), Some(marked));
 }
+
+/// R20 (second review 3): many requests waiting on one account's lock never
+/// take every pooled connection: the holder still gets one for its reads
+/// and saves, and the others then get the lock in turn.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn waiting_on_one_accounts_lock_leaves_connections_for_the_holder(
+    _options: sqlx::postgres::PgPoolOptions,
+    connect: sqlx::postgres::PgConnectOptions,
+) {
+    let small = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(3)
+        .acquire_timeout(std::time::Duration::from_secs(3))
+        .connect_with(connect)
+        .await
+        .unwrap();
+    account(&small).await;
+    let store = PgPayPalStore::new(small);
+    store.insert(&row("I-1")).await.unwrap();
+    let holder = store.lock(USER).await.unwrap();
+    let waiters: Vec<_> = (0..6)
+        .map(|_| {
+            let store = store.clone();
+            tokio::spawn(async move {
+                let guard = store.lock(USER).await.unwrap();
+                store.get("I-1").await.unwrap();
+                drop(guard);
+            })
+        })
+        .collect();
+    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    // The holder still reads and saves while six requests wait.
+    store.get("I-1").await.expect("a connection for the holder");
+    store
+        .save(&row("I-1"))
+        .await
+        .expect("a connection for the holder");
+    drop(holder);
+    for waiter in waiters {
+        tokio::time::timeout(std::time::Duration::from_secs(10), waiter)
+            .await
+            .expect("each waiter gets the lock in turn")
+            .unwrap();
+    }
+}

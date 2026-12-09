@@ -121,14 +121,23 @@ struct FakeStore(
     Mutex<HashMap<String, StoredSubscription>>,
     Mutex<Option<HashMap<String, StoredSubscription>>>,
     Arc<Mutex<Vec<String>>>,
+    /// Accounts whose lock is held now: a second lock for one of them would
+    /// deadlock in production, so the fake fails the test instead.
+    Arc<Mutex<Vec<String>>>,
+    /// Run once when the next lock is taken: what a concurrent sync that
+    /// held the lock first had written.
+    Mutex<Option<RowsChange>>,
 );
 
+type RowsChange = Box<dyn FnOnce(&mut HashMap<String, StoredSubscription>) + Send>;
+
 /// The fake account lock: logs its release.
-struct FakeGuard(Arc<Mutex<Vec<String>>>);
+struct FakeGuard(Arc<Mutex<Vec<String>>>, Arc<Mutex<Vec<String>>>, String);
 
 impl Drop for FakeGuard {
     fn drop(&mut self) {
         self.0.lock().unwrap().push("unlock".into());
+        self.1.lock().unwrap().retain(|held| held != &self.2);
     }
 }
 
@@ -177,6 +186,18 @@ impl PayPalStore for Arc<FakeStore> {
             .cloned()
             .collect())
     }
+    async fn unsettled_duplicates(&self) -> Result<Vec<StoredSubscription>, FakeError> {
+        let mut rows: Vec<_> = self
+            .0
+            .lock()
+            .unwrap()
+            .values()
+            .filter(|row| row.duplicate && row.status != PayPalStatus::Cancelled)
+            .cloned()
+            .collect();
+        rows.sort_by(|a, b| a.id.cmp(&b.id));
+        Ok(rows)
+    }
     async fn orphaned(&self) -> Result<Vec<StoredSubscription>, FakeError> {
         Ok(self
             .0
@@ -197,10 +218,25 @@ impl PayPalStore for Arc<FakeStore> {
     type Guard = FakeGuard;
 
     async fn lock(&self, user_id: &str) -> Result<FakeGuard, FakeError> {
+        {
+            let mut held = self.3.lock().unwrap();
+            assert!(
+                !held.iter().any(|h| h == user_id),
+                "{user_id}'s lock taken twice: this deadlocks in production"
+            );
+            held.push(user_id.to_owned());
+        }
+        if let Some(change) = self.4.lock().unwrap().take() {
+            change(&mut self.0.lock().unwrap());
+        }
         // Inside the lock every write before it is visible.
         *self.1.lock().unwrap() = None;
         self.log(&format!("lock {user_id}"));
-        Ok(FakeGuard(self.2.clone()))
+        Ok(FakeGuard(
+            self.2.clone(),
+            self.3.clone(),
+            user_id.to_owned(),
+        ))
     }
     async fn save(&self, row: &StoredSubscription) -> Result<(), FakeError> {
         self.log("save");
@@ -1184,8 +1220,7 @@ async fn a_deleting_owners_team_subscription_is_cancelled_at_once() {
     h.api.set(approved("I-1", USER, "P-TRIAL"));
     h.billing.sync(None, "I-1", now()).await.unwrap();
     h.store.0.lock().unwrap().get_mut("I-1").unwrap().team_id = None;
-    assert_eq!(h.billing.end_orphaned_for(&user(OTHER)).await.unwrap(), 0);
-    assert_eq!(h.billing.end_orphaned_for(&user(USER)).await.unwrap(), 1);
+    assert_eq!(h.billing.end_orphaned().await.unwrap(), 1);
     assert_eq!(*h.api.cancelled.lock().unwrap(), vec!["I-1".to_owned()]);
 }
 
@@ -1205,4 +1240,101 @@ async fn cancel_checks_ownership_before_cancelling_at_paypal() {
     h.api.set(legacy);
     assert!(h.billing.cancel(&user(USER), now()).await.is_err());
     assert!(h.api.cancelled.lock().unwrap().is_empty());
+}
+
+/// R17 (second review 1): the duplicate mark is saved before anything is
+/// cancelled, so a request cut off after PayPal's cancel (the buyer closed
+/// the tab) still gets its payment refunded by the duplicates sweep.
+#[tokio::test]
+async fn a_duplicate_cut_off_mid_way_is_still_refunded() {
+    let h = harness(true);
+    let checkout_service = CheckoutService::new(h.billing.clone());
+    for _ in 0..2 {
+        checkout_service
+            .create(checkout(SeatPlan::Premium, false))
+            .await
+            .unwrap();
+    }
+    h.api.set(approved("I-1", USER, "P-PREMIUM"));
+    h.api.set(approved("I-2", USER, "P-PREMIUM"));
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    // PayPal fails I-2's cancel: the request ends there.
+    h.api.failing_cancel.lock().unwrap().push("I-2".into());
+    assert!(h.billing.sync(None, "I-2", now()).await.is_err());
+    assert!(
+        h.store.0.lock().unwrap()["I-2"].duplicate,
+        "marked before the cancel"
+    );
+    assert!(h.api.refunded.lock().unwrap().is_empty());
+    // PayPal is back: the sweep cancels and refunds it.
+    h.api.failing_cancel.lock().unwrap().clear();
+    assert_eq!(h.billing.end_duplicates().await.unwrap(), 1);
+    assert_eq!(*h.api.cancelled.lock().unwrap(), vec!["I-2".to_owned()]);
+    assert_eq!(*h.api.refunded.lock().unwrap(), vec!["I-2".to_owned()]);
+    assert_eq!(
+        h.store.0.lock().unwrap()["I-2"].status,
+        PayPalStatus::Cancelled
+    );
+    // Settled: the next round does nothing.
+    assert_eq!(h.billing.end_duplicates().await.unwrap(), 0);
+}
+
+/// R18 (second review 4): the orphan sweep saves from the row as it is
+/// inside the lock, never from its earlier listing: a duplicate mark (and
+/// its refunds) written meanwhile survives.
+#[tokio::test]
+async fn the_orphan_sweep_never_overwrites_a_newer_row() {
+    let h = harness(true);
+    h.store
+        .insert(&StoredSubscription {
+            id: "I-1".into(),
+            user_id: USER.into(),
+            plan_id: "P-PREMIUM".into(),
+            status: PayPalStatus::Active,
+            next_billing_time: Some(now()),
+            access_until: None,
+            payer: payer(USER),
+            for_team: true,
+            team_id: None,
+            quantity: 2,
+            duplicate: false,
+        })
+        .await
+        .unwrap();
+    *h.store.4.lock().unwrap() = Some(Box::new(|rows| {
+        rows.get_mut("I-1").unwrap().duplicate = true;
+    }));
+    h.billing.end_orphaned().await.unwrap();
+    assert!(h.store.0.lock().unwrap()["I-1"].duplicate);
+}
+
+/// R19 (second review 7): seat syncs run under the account's lock.
+#[tokio::test]
+async fn seat_sync_runs_inside_the_accounts_lock() {
+    let h = harness(true);
+    let team = uuid::Uuid::from_u128(7);
+    CheckoutService::new(h.billing.clone())
+        .create(team_checkout(team, 2))
+        .await
+        .unwrap();
+    let mut facts = approved("I-1", USER, "P-TRIAL");
+    facts.quantity = 2;
+    h.api.set(facts);
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    *h.access.seats.lock().unwrap() = 3;
+    h.store.2.lock().unwrap().clear();
+    h.billing
+        .sync_seats(
+            &user(USER),
+            "https://app.local/b",
+            "https://app.local/b",
+            now(),
+        )
+        .await
+        .unwrap();
+    let log = h.store.2.lock().unwrap().clone();
+    assert!(
+        log.first().is_some_and(|e| e.starts_with("lock")),
+        "{log:?}"
+    );
 }

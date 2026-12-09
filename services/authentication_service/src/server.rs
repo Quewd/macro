@@ -995,6 +995,7 @@ async fn run_server() -> anyhow::Result<()> {
                         }
                         // Each round's spans record its counts and any failure.
                         let _ = billing.end_orphaned().await;
+                        let _ = billing.end_duplicates().await;
                         let _ = billing.end_cancelled(chrono::Utc::now()).await;
                     }
                 }

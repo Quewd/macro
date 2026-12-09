@@ -76,12 +76,13 @@ impl std::fmt::Debug for PayPalCredentials {
     }
 }
 
-/// PayPal over HTTP.
+/// PayPal over HTTP. Clones share the client and the access token.
+#[derive(Clone)]
 pub struct HttpPayPalApi {
     client: reqwest::Client,
     base: String,
     credentials: PayPalCredentials,
-    token: Mutex<Option<(String, Instant)>>,
+    token: std::sync::Arc<Mutex<Option<(String, Instant)>>>,
 }
 
 #[derive(Deserialize)]
@@ -193,7 +194,7 @@ impl HttpPayPalApi {
             client: reqwest::Client::builder().timeout(TIMEOUT).build()?,
             base: base.trim_end_matches('/').to_owned(),
             credentials,
-            token: Mutex::new(None),
+            token: std::sync::Arc::new(Mutex::new(None)),
         })
     }
 
@@ -381,12 +382,16 @@ impl PayPalApi for HttpPayPalApi {
                 .json(&json!({}))
                 .send()
                 .await?;
-            // 422 TRANSACTION_REFUSED / already refunded: nothing left to give back.
-            if response.status() == reqwest::StatusCode::UNPROCESSABLE_ENTITY {
-                continue;
-            }
-            if !response.status().is_success() {
-                return Err(PayPalApiError::Status(response.status().as_u16()));
+            let status = response.status();
+            if !status.is_success() {
+                // Already refunded (an earlier, cut-off try): nothing left to
+                // give back. Any other refusal is an error, retried later.
+                let body = response.text().await.unwrap_or_default();
+                if body.contains("TRANSACTION_ALREADY_REFUNDED") {
+                    continue;
+                }
+                tracing::warn!(sale_id = %transaction.id, status = status.as_u16(), body = %body, "paypal refused a refund");
+                return Err(PayPalApiError::Status(status.as_u16()));
             }
             refunded += 1;
         }

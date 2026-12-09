@@ -207,27 +207,39 @@ pub(crate) async fn end_deleted_team_subscription(
     let method = request.method().clone();
     let path = request.uri().path().to_owned();
     let (mut parts, body) = request.into_parts();
-    // The deleting owner, when the request is a team delete; the teams
-    // router does its own authorization either way.
-    let owner = if deleted_a_team(&method, &path, true) {
-        MacroAuthorizationExtractor::<AuthorizationService, UserOrInternal>::from_request_parts(
-            &mut parts, &ctx,
-        )
-        .await
-        .ok()
-        .map(|user| user.authorization.user.macro_user_id)
-    } else {
-        None
+    // The deleting owner's team subscriptions, read before the delete; the
+    // teams router does its own authorization either way.
+    let team_subscriptions = match (&ctx.paypal, deleted_a_team(&method, &path, true)) {
+        (Some(paypal), true) => {
+            match MacroAuthorizationExtractor::<AuthorizationService, UserOrInternal>::from_request_parts(
+                &mut parts, &ctx,
+            )
+            .await
+            {
+                Ok(user) => paypal
+                    .billing
+                    .team_subscriptions(&user.authorization.user.macro_user_id)
+                    .await
+                    .unwrap_or_default(),
+                Err(_) => Vec::new(),
+            }
+        }
+        _ => Vec::new(),
     };
     let response = next
         .run(axum::extract::Request::from_parts(parts, body))
         .await;
     if deleted_a_team(&method, &path, response.status().is_success())
-        && let (Some(paypal), Some(owner)) = (&ctx.paypal, owner)
+        && !team_subscriptions.is_empty()
+        && let Some(paypal) = &ctx.paypal
     {
-        // Only this owner's subscriptions; its span records the count and
-        // any failure, and the sweep retries what failed.
-        let _ = paypal.billing.end_orphaned_for(&owner).await;
+        // In the background: the owner's response never waits on PayPal,
+        // and the cancel still runs if they go away. Only the subscriptions
+        // of the team just deleted; the sweep retries what fails.
+        let billing = paypal.billing.clone();
+        tokio::spawn(async move {
+            billing.end_team_subscriptions(team_subscriptions).await;
+        });
     }
     response
 }
