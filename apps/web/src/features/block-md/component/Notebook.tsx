@@ -22,6 +22,7 @@ import {
 } from '@core/util/scrollAnchor';
 import type { LoroManager } from '@macro-inc/collaboration/collab/manager';
 import { makeResizeObserver } from '@solid-primitives/resize-observer';
+import { createResizeObserver } from '@solid-primitives/resize-observer';
 import { makePersisted } from '@solid-primitives/storage';
 import {
   createComputed,
@@ -37,7 +38,11 @@ import {
 import { useMarkdownDocument } from '../context/markdown-document-context';
 import { createEnterOwningControl } from '../util/createEnterOwningControl';
 import { markdownWideMode } from '../wide-mode';
-import { DocumentDiscussion } from './DocumentDiscussion';
+import {
+  DocumentDiscussion,
+  PinnedTaskComposer,
+  taskComposerPinned,
+} from './DocumentDiscussion';
 import { InlineTaskGithubPullRequests } from './InlineTaskGithubPullRequests';
 import { InlineTaskProperties } from './InlineTaskProperties';
 import { InlineTaskTimeLogged } from './InlineTaskTimeLogged';
@@ -101,7 +106,7 @@ export function Notebook(props: {
   hotkeyScope: string | undefined;
   autoFocus: boolean;
 }) {
-  const { element: blockElement, state } = useMarkdownDocument();
+  const { element: blockElement, state, kind } = useMarkdownDocument();
   const panel = useSplitPanel();
   const { comments: commentState, params } = state;
   const { md, setMd } = state.editor;
@@ -119,6 +124,13 @@ export function Notebook(props: {
     notebookRef.closest<HTMLElement>('.portal-scope') ?? notebookRef;
 
   const [width, setWidth] = createSignal<number>();
+  // A desktop task fills its pane, so its pinned discussion box sits at the
+  // window's bottom even when the task is short.
+  const [paneHeight, setPaneHeight] = createSignal<number>();
+  createResizeObserver(
+    () => (taskComposerPinned(kind()) ? md.scrollContainer : undefined),
+    ({ height }) => setPaneHeight(height)
+  );
   const [leftFloatX, setLeftFloatX] = createSignal(0);
   const [contentInset, setContentInset] = createSignal(0);
   const commentBreakpoints = createSizeBreakpoints(width, CommentBreakpoints);
@@ -389,7 +401,16 @@ export function Notebook(props: {
       <div
         class={contentDivClasses()}
         ref={contentRef}
-        classList={{ relative: true }}
+        classList={{
+          relative: true,
+          // The pinned discussion box sits at the bottom of a short task.
+          'flex flex-col': taskComposerPinned(kind()),
+        }}
+        style={
+          taskComposerPinned(kind()) && paneHeight()
+            ? { 'min-height': `${paneHeight()}px` }
+            : undefined
+        }
       >
         <TitleEditor autoFocusOnMount={props.autoFocus} />
         <div class="spacer h-3" />
@@ -415,9 +436,10 @@ export function Notebook(props: {
           {/* Wide mode widens only the document body: the discussion keeps the
               standard column, centered under the text. Without wide mode the
               column is already this width, so the box changes nothing. */}
-          <div class="mx-auto max-w-3xl">
+          <div class="mx-auto w-full max-w-3xl">
             <DocumentDiscussion editorHasFocus={editorHasFocus()} />
           </div>
+          <PinnedTaskComposer />
         </ParamsProvider>
       </div>
       <div

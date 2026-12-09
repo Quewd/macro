@@ -2,13 +2,15 @@ import { MobileDiscussion } from '@app/components/discussion/mobile-discussion';
 import { useUrlParams } from '@core/component/ParamsProvider';
 import { useIsAuthenticated } from '@core/context/user';
 import { COMMENT_LINK_PARAM } from '@core/messages/comment-link';
+import { EntityConversationComposer } from '@core/messages/EntityConversation';
 import { EntityDiscussion } from '@core/messages/EntityDiscussion';
 import { isMobile } from '@core/mobile/isMobile';
+import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import {
   useMessageLink,
   useMessageRootsQuery,
 } from '@queries/messages/document-messages';
-import { Match, Switch } from 'solid-js';
+import { Match, Show, Switch } from 'solid-js';
 import { useMarkdownDocument } from '../context/markdown-document-context';
 
 /**
@@ -71,6 +73,39 @@ function AuthenticatedDocumentDiscussion(props: DocumentDiscussionProps) {
           : undefined
       }
       editorHasFocus={props.editorHasFocus}
+      composerElsewhere={taskComposerPinned(documentKind)}
     />
+  );
+}
+
+/**
+ * A desktop task keeps its discussion box at the bottom of the window, like
+ * the agent chat's box; the task scrolls above it.
+ */
+export function taskComposerPinned(kind: string): boolean {
+  return kind === 'task' && !isTouchDevice();
+}
+
+/** The pinned discussion box of a desktop task (`taskComposerPinned`). */
+export function PinnedTaskComposer() {
+  const authenticated = useIsAuthenticated();
+  const { documentId, kind, permissions } = useMarkdownDocument();
+  return (
+    <Show
+      when={
+        authenticated() === true &&
+        taskComposerPinned(kind()) &&
+        permissions.canComment()
+      }
+    >
+      <div
+        data-pinned-task-composer
+        class="sticky bottom-0 z-2 mx-auto mt-auto w-full max-w-3xl bg-panel pt-3 pb-4"
+      >
+        <EntityConversationComposer
+          parent={{ type: 'document', id: documentId() }}
+        />
+      </div>
+    </Show>
   );
 }

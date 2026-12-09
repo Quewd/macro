@@ -58,6 +58,11 @@ export function EntityDiscussion(props: {
    */
   floatingComposerOnTouch?: boolean;
   editorHasFocus?: boolean;
+  /**
+   * The host draws the composer itself (a task pins it to the bottom of the
+   * window), so the conversation shows only its messages.
+   */
+  composerElsewhere?: boolean;
   children?: EntityConversationProps['children'];
 }) {
   // This child is a render callback, not JSX to evaluate before its provider.
@@ -129,8 +134,8 @@ export function EntityDiscussion(props: {
               [COMMENT_LINK_PARAM]: message.id,
             })
           }
-          hideComposer={floating()}
-          hideWhenEmpty={floating()}
+          hideComposer={floating() || props.composerElsewhere === true}
+          hideWhenEmpty={floating() || props.composerElsewhere === true}
         />
       </div>
       <Show when={floating() && props.canWrite}>
