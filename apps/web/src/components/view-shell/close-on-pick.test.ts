@@ -36,7 +36,7 @@ function channels() {
 
 const press = (element: Element) => {
   element.dispatchEvent(
-    new PointerEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 })
+    new MouseEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 })
   );
   element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
   element.dispatchEvent(
@@ -138,7 +138,7 @@ describe('closeOnPick', () => {
     closeOnPick(container, close, phone);
     const random = container.querySelector('[data-channel="random"]')!;
     random.dispatchEvent(
-      new PointerEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 })
+      new MouseEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 })
     );
     container.querySelector('[data-scroller]')!.dispatchEvent(new Event('scroll'));
     const general = container.querySelector('[data-channel="general"]')!;
@@ -154,10 +154,10 @@ describe('closeOnPick', () => {
     closeOnPick(container, close, phone);
     const random = container.querySelector('[data-channel="random"]')!;
     random.dispatchEvent(
-      new PointerEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 })
+      new MouseEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 })
     );
     random.dispatchEvent(
-      new PointerEvent('pointermove', { bubbles: true, clientX: 10, clientY: 60 })
+      new MouseEvent('pointermove', { bubbles: true, clientX: 10, clientY: 60 })
     );
     select(container, '[data-channel="random"]');
     await settle();

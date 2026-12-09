@@ -51,6 +51,46 @@ for (const touch of [false, true]) {
       await page.getByRole('button', { name: 'Filter' }).click();
       await page.waitForTimeout(1800);
       expect(await navigationOpen(page)).toBe(true);
+
+      // Picking the current channel again closes it.
+      await page.getByRole('treeitem', { name: '# general' }).click();
+      await expect(page.getByTestId('opened')).toHaveText('general');
+      await expect.poll(() => navigationOpen(page)).toBe(false);
+
+      // Scrolling the rail remounts the current channel: still open.
+      await openNavigation(page, touch);
+      const rail = page.getByTestId('channel-rail');
+      // A finger lands on a channel, then drags the rail.
+      const box = (await page
+        .getByRole('treeitem', { name: '# channel-3' })
+        .boundingBox())!;
+      await page.mouse.move(box.x + 20, box.y + box.height / 2);
+      await page.mouse.down();
+      for (const top of [400, 0, 600, 0])
+        await rail.evaluate((el, value) => {
+          el.scrollTop = value;
+        }, top);
+      await page.mouse.move(box.x + 20, box.y + box.height / 2 + 80, {
+        steps: 4,
+      });
+      await page.mouse.up();
+      await page.waitForTimeout(1800);
+      expect(await navigationOpen(page)).toBe(true);
+      if (shots)
+        await page.screenshot({ path: `${shots}/phone-${tag}-after-scroll.png` });
     });
   });
 }
+
+test.describe('wider than a phone', () => {
+  test.use({ viewport: { width: 720, height: 900 } });
+
+  test('picking keeps the narrow overlay open at 720px', async ({ page }) => {
+    await page.goto(fixture);
+    await openNavigation(page, false);
+    await page.getByRole('button', { name: 'Ship the minimap' }).click();
+    await expect(page.getByTestId('opened')).toHaveText('Ship the minimap');
+    await page.waitForTimeout(1800);
+    expect(await navigationOpen(page)).toBe(true);
+  });
+});
