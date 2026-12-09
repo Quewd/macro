@@ -20,16 +20,20 @@ import { isEntityDragData } from '@entity';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import FolderIcon from '@icon/system/regular/folder.svg';
 import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
-import HardDrivesIcon from '@icon/system/regular/hard-drives.svg';
+import ImageIcon from '@icon/system/regular/image.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
+import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
 import StarIcon from '@icon/system/regular/star.svg';
+import TextTIcon from '@icon/system/regular/text-t.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
 import UploadIcon from '@icon/system/regular/upload-simple.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
+import VideoCameraIcon from '@icon/system/regular/video-camera.svg';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import { createDroppable, useDragDropContext } from '@thisbeyond/solid-dnd';
 import { Button, cn } from '@ui';
 import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';
+import { Dynamic } from 'solid-js/web';
 import { InlineNameInput } from '../../components/redesign/inline-name-input';
 import { RedesignFolderTree } from '../../components/redesign/redesign-folder-tree';
 import { useDriveView } from '../../context/drive-context';
@@ -71,6 +75,25 @@ function DriveSidebarFavorite(props: {
     </FavoriteContextMenu>
   );
 }
+
+/** Quick rows for the Type facet, in the order Assets lists them. */
+const KIND_ROWS = [
+  {
+    facet: 'file-image',
+    icon: ImageIcon,
+    label: () => t('drive.filterTypeImages'),
+  },
+  {
+    facet: 'file-video',
+    icon: VideoCameraIcon,
+    label: () => t('drive.filterTypeVideos'),
+  },
+  {
+    facet: 'doc-markdown',
+    icon: TextTIcon,
+    label: () => t('drive.sidebarText'),
+  },
+] as const;
 
 function TrashNavDropItem(props: { active: boolean; onClick: () => void }) {
   const { host } = useDriveRedesign();
@@ -186,6 +209,23 @@ export function DriveRedesignSidebarContent(props: {
     props.onNavigate?.();
   };
 
+  const isKindActive = (facet: string) => {
+    const { location, facets } = state.value();
+    const kinds = facets.type ?? [];
+    return (
+      location.kind === 'tab' &&
+      location.tab === 'owned' &&
+      kinds.length === 1 &&
+      kinds[0] === facet
+    );
+  };
+
+  const selectKind = (facet: string) => {
+    state.selectTab('owned');
+    state.setFacetValues('type', [facet]);
+    props.onNavigate?.();
+  };
+
   const selectFolder = (id: string | null) => {
     state.selectFolder(id);
     props.onNavigate?.();
@@ -243,17 +283,47 @@ export function DriveRedesignSidebarContent(props: {
               )}
             >
               <ViewSidebar.Item
-                active={isTabActive('owned')}
+                active={
+                  isTabActive('owned') && !state.value().facets.type?.length
+                }
                 onClick={() => navigateTab('owned')}
               >
                 <ViewSidebar.Icon>
-                  <HardDrivesIcon class="size-4 shrink-0" aria-hidden="true" />
+                  <SquaresFourIcon class="size-4 shrink-0" aria-hidden="true" />
                 </ViewSidebar.Icon>
-                <span class="truncate">{t('drive.myDrive')}</span>
+                <span class="truncate">{t('drive.sidebarAll')}</span>
               </ViewSidebar.Item>
             </div>
           </DriveLocationMenu>
-
+          <DriveLocationMenu location={{ kind: 'tab', tab: 'starred' }}>
+            <ViewSidebar.Item
+              active={isTabActive('starred')}
+              onClick={() => navigateTab('starred')}
+            >
+              <ViewSidebar.Icon>
+                <StarIcon class="size-4 shrink-0" aria-hidden="true" />
+              </ViewSidebar.Icon>
+              <span class="min-w-0 flex-1 truncate">
+                {t('drive.sidebarFavorites')}
+              </span>
+              <Show when={sidebar.favorites().length > 0}>
+                <span class="shrink-0 text-[11px] tabular-nums text-ink-subtle">
+                  {sidebar.favorites().length}
+                </span>
+              </Show>
+            </ViewSidebar.Item>
+          </DriveLocationMenu>
+          <DriveLocationMenu location={{ kind: 'tab', tab: 'shared' }}>
+            <ViewSidebar.Item
+              active={isTabActive('shared')}
+              onClick={() => navigateTab('shared')}
+            >
+              <ViewSidebar.Icon>
+                <UsersIcon class="size-4 shrink-0" aria-hidden="true" />
+              </ViewSidebar.Icon>
+              <span class="truncate">{t('drive.sidebarShared')}</span>
+            </ViewSidebar.Item>
+          </DriveLocationMenu>
           <DriveLocationMenu location={{ kind: 'tab', tab: 'recent' }}>
             <ViewSidebar.Item
               active={isTabActive('recent')}
@@ -265,52 +335,38 @@ export function DriveRedesignSidebarContent(props: {
               <span class="truncate">{t('drive.recent')}</span>
             </ViewSidebar.Item>
           </DriveLocationMenu>
-
-          <DriveLocationMenu location={{ kind: 'tab', tab: 'shared' }}>
-            <ViewSidebar.Item
-              active={isTabActive('shared')}
-              onClick={() => navigateTab('shared')}
-            >
-              <ViewSidebar.Icon>
-                <UsersIcon class="size-4 shrink-0" aria-hidden="true" />
-              </ViewSidebar.Icon>
-              <span class="truncate">{t('drive.sharedWithMe')}</span>
-            </ViewSidebar.Item>
-          </DriveLocationMenu>
-
-          <DriveLocationMenu location={{ kind: 'tab', tab: 'starred' }}>
-            <ViewSidebar.Item
-              active={isTabActive('starred')}
-              onClick={() => navigateTab('starred')}
-            >
-              <ViewSidebar.Icon>
-                <StarIcon class="size-4 shrink-0" aria-hidden="true" />
-              </ViewSidebar.Icon>
-              <span class="min-w-0 flex-1 truncate">{t('drive.starred')}</span>
-              <Show when={sidebar.favorites().length > 0}>
-                <span class="shrink-0 text-[11px] tabular-nums text-ink-subtle">
-                  {sidebar.favorites().length}
-                </span>
-              </Show>
-            </ViewSidebar.Item>
-          </DriveLocationMenu>
-
-          <TrashNavDropItem
-            active={isTabActive('trash')}
-            onClick={() => navigateTab('trash')}
-          />
+        </ViewSidebar.Nav>
+        {/* File kinds, as the Assets filter's Type facet. */}
+        <ViewSidebar.Nav aria-label={t('drive.sidebarKinds')}>
+          <For each={KIND_ROWS}>
+            {(row) => (
+              <ViewSidebar.Item
+                active={isKindActive(row.facet)}
+                onClick={() => selectKind(row.facet)}
+              >
+                <ViewSidebar.Icon>
+                  <Dynamic
+                    component={row.icon}
+                    class="size-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                </ViewSidebar.Icon>
+                <span class="truncate">{row.label()}</span>
+              </ViewSidebar.Item>
+            )}
+          </For>
         </ViewSidebar.Nav>
       </ViewSidebar.Section>
 
       <CollapsibleSection.Root
         sectionId="folders"
-        sectionLabel={t('drive.myFolders')}
+        sectionLabel={t('drive.sidebarProjects')}
         open={state.value().rootOpen}
         onOpenChange={state.setRootOpen}
       >
         <CollapsibleSection.Header>
           <CollapsibleSection.Trigger class="flex-1">
-            <span class="min-w-0 truncate">{t('drive.myFolders')}</span>
+            <span class="min-w-0 truncate">{t('drive.sidebarProjects')}</span>
             <CollapsibleSection.Indicator />
           </CollapsibleSection.Trigger>
           <CollapsibleSection.Action
@@ -506,6 +562,13 @@ export function DriveRedesignSidebarContent(props: {
           </CollapsibleSection.Content>
         </CollapsibleSection.Root>
       </Show>
+
+      <ViewSidebar.Nav aria-label={t('drive.trash')}>
+        <TrashNavDropItem
+          active={isTabActive('trash')}
+          onClick={() => navigateTab('trash')}
+        />
+      </ViewSidebar.Nav>
     </>
   );
 }
@@ -587,8 +650,8 @@ export function DriveRedesignSidebar(props: {
       </ViewSidebar.Primary>
       <ViewSidebar.Content ref={setContent}>
         <SidebarRoutineSuggestions surface="files" />
-        <DriveTutorials />
         <DriveRedesignSidebarContent />
+        <DriveTutorials />
         <DriveImportPromotion />
       </ViewSidebar.Content>
     </ViewSidebar.Root>

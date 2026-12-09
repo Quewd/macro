@@ -1,6 +1,12 @@
 export default {
   // Navigation & sections
   myDrive: 'My Assets',
+  sidebarAll: 'All',
+  sidebarFavorites: 'Favorites',
+  sidebarShared: 'Shared',
+  sidebarProjects: 'Projects',
+  sidebarKinds: 'File kinds',
+  sidebarText: 'Text',
   recent: 'Recent',
   sharedWithMe: 'Shared with me',
   starred: 'Starred',
