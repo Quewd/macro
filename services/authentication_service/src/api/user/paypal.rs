@@ -167,3 +167,44 @@ pub(crate) async fn seats(
         approve_url: seats.approve_url,
     }))
 }
+
+/// Whether a request to the `/team` router deleted the caller's team.
+pub(crate) fn deleted_a_team(method: &axum::http::Method, path: &str, ok: bool) -> bool {
+    ok && method == axum::http::Method::DELETE && matches!(path, "" | "/")
+}
+
+/// After a team is deleted, cancel its PayPal subscription at once rather
+/// than at the next sweep, so the owner is not charged for seats that no
+/// longer exist. The sweep still retries if PayPal is down now.
+pub(crate) async fn end_deleted_team_subscription(
+    State(ctx): State<ApiContext>,
+    request: axum::extract::Request,
+    next: axum::middleware::Next,
+) -> axum::response::Response {
+    let method = request.method().clone();
+    let path = request.uri().path().to_owned();
+    let response = next.run(request).await;
+    if deleted_a_team(&method, &path, response.status().is_success())
+        && let Some(paypal) = &ctx.paypal
+    {
+        // Its span records the count and any failure.
+        let _ = paypal.billing.end_orphaned().await;
+    }
+    response
+}
+
+#[cfg(test)]
+mod team_deletion_test {
+    use axum::http::Method;
+
+    use super::deleted_a_team;
+
+    #[test]
+    fn only_a_successful_team_delete_ends_its_subscription() {
+        assert!(deleted_a_team(&Method::DELETE, "/", true));
+        assert!(deleted_a_team(&Method::DELETE, "", true));
+        assert!(!deleted_a_team(&Method::DELETE, "/", false));
+        assert!(!deleted_a_team(&Method::GET, "/", true));
+        assert!(!deleted_a_team(&Method::DELETE, "/invite/abc", true));
+    }
+}
