@@ -75,7 +75,7 @@ pkgs.testers.runNixOSTest {
     # The test VM's eth0 is QEMU's user network; nothing answers on the
     # computer's address, and nothing needs to.
     networking.usePredictableInterfaceNames = false;
-    # Macro on loopback for the agent computer's enrollment: it claims the
+    # Quewd on loopback for the agent computer's enrollment: it claims the
     # pairing, and the runtime websocket hands macrod the agent's environment.
     systemd.services.fake-macro = {
       wantedBy = [ "multi-user.target" ];
@@ -204,16 +204,16 @@ pkgs.testers.runNixOSTest {
         machine.succeed(f"rm {last_good}")
 
     with subtest("the service's ApplyAgent reaches the agent through macrod and starts it"):
-        # macrod enrolls from MMDS against the fake Macro, which sends
+        # macrod enrolls from MMDS against the fake Quewd, which sends
         # ApplyAgent as soon as macrod's runtime websocket opens.
         machine.wait_until_succeeds("journalctl -u fake-macro -o cat | grep -F 'sent applyAgent'", timeout=120)
         machine.wait_until_succeeds("grep -Fx 'MACRO_AGENT_NAME=\"Applied\"' /var/lib/macrod/agent.env", timeout=60)
         machine.succeed("stat -c '%U %a' /var/lib/macrod/agent.env | grep -x 'macro 600'")
-        machine.wait_until_succeeds("journalctl -u macro-agent.service -o cat | grep -F 'Started Macro agent teammate'")
+        machine.wait_until_succeeds("journalctl -u macro-agent.service -o cat | grep -F 'Started Quewd agent teammate'")
         machine.wait_until_succeeds("test ! -e /run/macro-agent-inbox/agent.env")
 
     with subtest("macro's own write to the inbox is installed the same way"):
-        # The fake Macro sends ApplyAgent again on every reconnect, which
+        # The fake Quewd sends ApplyAgent again on every reconnect, which
         # would replace what this test writes.
         machine.succeed("systemctl stop fake-macro.service")
         # What macrod stages for ApplyAgent: the setup trace first, then the

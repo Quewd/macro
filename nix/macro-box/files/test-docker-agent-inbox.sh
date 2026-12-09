@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The agent environment on Docker computers, end to end with locally built
-# images: an agent image's macrod stages an ApplyAgent from a stand-in Macro
+# images: an agent image's macrod stages an ApplyAgent from a stand-in Quewd
 # in /run/macro-agent-inbox, macro-agent-apply installs it and the agent
 # starts; a person image's macrod refuses it. Containers run as DockerFleet
 # creates them (crates/hosted_runtimes/src/outbound/docker_fleet.rs); the
@@ -111,7 +111,7 @@ eventually agent grep -Fx 'MACRO_AGENT_NAME="Applied"' /var/lib/macrod/agent.env
 [ "$(agent stat -c '%U %a' /var/lib/macrod/agent.env)" = "macro 600" ] || fail "agent.env is not macro's, 0600"
 [ "$(agent stat -c '%U %G %a' /run/macro-agent-inbox)" = "macro macro 700" ] || fail "the inbox is not macro's, 0700"
 eventually agent test ! -e /run/macro-agent-inbox/agent.env || fail "the inbox's agent.env was not removed"
-eventually journal "$run-agent" macro-agent.service 'Started Macro agent teammate' \
+eventually journal "$run-agent" macro-agent.service 'Started Quewd agent teammate' \
   || fail "macro-agent.service never started"
 
 echo "a person's Docker computer refuses it"

@@ -3,7 +3,7 @@
 # packages/starter-agent and brain migration 07) and runs
 # `home-manager switch --flake ~/workspace/home` itself. Its flake's inputs
 # are the flake registry's `nixpkgs`, `home-manager` and `macro-base`
-# (Macro's defaults, `_macro-base/`), all this image's, so it builds
+# (Quewd's defaults, `_macro-base/`), all this image's, so it builds
 # against the image's nixpkgs and downloads nothing but packages. Its
 # generations and profile live in its home on the data disk; see AGENTS.md.
 {
@@ -59,7 +59,7 @@ in
       type = lib.types.package;
       readOnly = true;
       default = base;
-      description = "Macro's defaults, the flake `macro-base` in the registry.";
+      description = "Quewd's defaults, the flake `macro-base` in the registry.";
     };
     cli = lib.mkOption {
       type = lib.types.package;

@@ -3,7 +3,7 @@
 //! Replaces the Pulumi-driven local FusionAuth configuration with a single
 //! declarative kickstart that FusionAuth applies once against an empty DB:
 //! API key, HS256 signing key, the (unlicensed) populate-JWT lambda, and the
-//! tenant and Macro application with fixed ids + a fixed client secret. Every
+//! tenant and Quewd application with fixed ids + a fixed client secret. Every
 //! id/secret is fixed (see `identity`) so services and FusionAuth always agree
 //! without any API read-back or patch step. The admin user is provisioned last
 //! (after the app it registers against exists); passwordless login auto-creates
@@ -293,9 +293,9 @@ pub fn build(
             "url": format!("/api/email/template/{template_id}"),
             "body": { "emailTemplate": {
                 "name": "Passwordless Login (local)",
-                "defaultSubject": "Your Macro login code",
-                "defaultHtmlTemplate": "<p>Your Macro login code:</p><h1>${code}</h1>",
-                "defaultTextTemplate": "Your Macro login code: ${code}",
+                "defaultSubject": "Your Quewd login code",
+                "defaultHtmlTemplate": "<p>Your Quewd login code:</p><h1>${code}</h1>",
+                "defaultTextTemplate": "Your Quewd login code: ${code}",
                 "fromEmail": identity::MAIL_FROM,
             }}
         }),
@@ -311,7 +311,7 @@ pub fn build(
             "method": "PATCH",
             "url": format!("/api/tenant/{tenant_id}"),
             "body": { "tenant": {
-                "name": "Macro Local",
+                "name": "Quewd Local",
                 "issuer": identity::ISSUER,
                 // Enable the events the create/delete user webhooks consume, so
                 // FusionAuth notifies auth-service to register new users for the
@@ -334,7 +334,7 @@ pub fn build(
                     "port": 1025,
                     "security": "NONE",
                     "defaultFromEmail": identity::MAIL_FROM,
-                    "defaultFromName": "Macro Local",
+                    "defaultFromName": "Quewd Local",
                     "passwordlessEmailTemplateId": template_id,
                 },
                 // Make the passwordless code a 6-digit number (matches the dev
@@ -347,7 +347,7 @@ pub fn build(
                 },
             }}
         }),
-        // 5. Macro application. `tenantId` sets the X-FusionAuth-TenantId header
+        // 5. Quewd application. `tenantId` sets the X-FusionAuth-TenantId header
         // (required for tenant-scoped ops once a second tenant exists).
         json!({
             "method": "POST",
@@ -383,7 +383,7 @@ pub fn build(
                     "refreshTokenExpirationPolicy": "SlidingWindow",
                 },
                 "lambdaConfiguration": { "accessTokenPopulateId": lambda_id },
-                // Macro logs users in with email codes; enable passwordless.
+                // Quewd logs users in with email codes; enable passwordless.
                 "passwordlessConfiguration": { "enabled": true },
             }}
         }),
@@ -403,7 +403,7 @@ pub fn build(
             }
         }),
         // 7. Webhooks: on user.create FusionAuth calls auth-service, which
-        // registers the new user for the Macro app (so passwordless completes
+        // registers the new user for the Quewd app (so passwordless completes
         // with 200). `x-internal-auth-key` must equal the services'
         // INTERNAL_API_SECRET_KEY (set to "local" in local mode).
         json!({
@@ -510,7 +510,7 @@ pub fn build(
     // out, like the Google providers above - FusionAuth has no GitHub provider
     // type at all (it rejects one with `[invalidJSON]`, listing the types it
     // does accept), and GitHub publishes no discovery document to point at.
-    // Nothing drives this provider's own OAuth flow: Macro builds the
+    // Nothing drives this provider's own OAuth flow: Quewd builds the
     // authorization URL and only uses FusionAuth to record the resulting link,
     // so these endpoints exist to make the provider well-formed rather than to
     // be dialled.
@@ -518,7 +518,7 @@ pub fn build(
     // The name is fixed and the id is the service's own `GITHUB_IDP_ID`.
     // `authentication_service` resolves this provider by name to start a link,
     // then addresses it by that id for the link itself, so one provider has to
-    // answer to both. Macro builds the authorization URL itself and only uses
+    // answer to both. Quewd builds the authorization URL itself and only uses
     // FusionAuth to record the link, which is why the client here must be the
     // same one the service holds.
     if let Some(github) = github {

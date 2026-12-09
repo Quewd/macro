@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""A stand-in Macro backend on 127.0.0.1:<port>, for the boot-path VM test
+"""A stand-in Quewd backend on 127.0.0.1:<port>, for the boot-path VM test
 and the boot timings on an Incus host (nix/macro-box/AGENTS.md).
 
 Answers the pairing claim with a credential and accepts macrod's runtime

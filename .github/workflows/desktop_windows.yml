@@ -381,11 +381,11 @@ jobs:
 
           # Installs the built installer the way a user's machine would run it and
           # checks what it registered. With LAUNCH=true it then checks the Start menu
-          # shortcut carries the AppUserModelID Macro's notifications use (APP_ID),
-          # launches Macro, checks that it and WebView2 start and stay up for 30 seconds,
+          # shortcut carries the AppUserModelID Quewd's notifications use (APP_ID),
+          # launches Quewd, checks that it and WebView2 start and stay up for 30 seconds,
           # and uninstalls. With DEVTOOLS_PORT set (the unsigned smoke build, which
           # opens WebView2's DevTools port) it also checks the page loaded and that a
-          # notification's launch URI opens that notification, whether Macro was closed
+          # notification's launch URI opens that notification, whether Quewd was closed
           # or running; without it, a build that may be released, WebView2 must have
           # started without a debugging port. INSTALLER is the
           # installer's path, which may be a wildcard matching one file;
@@ -430,7 +430,7 @@ jobs:
           }
 
           # What the runner offers WebView2, so a runtime that cannot start can be told
-          # apart from a fault in Macro. Never fails the check.
+          # apart from a fault in Quewd. Never fails the check.
           try {
             $os = Get-CimInstance Win32_OperatingSystem
             $installation = Get-ItemPropertyValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name InstallationType -ErrorAction SilentlyContinue
@@ -449,7 +449,7 @@ jobs:
           }
 
           # Windows shows a toast only under an AppUserModelID a Start menu shortcut
-          # carries, and Macro shows its toasts under its identifier (APP_ID).
+          # carries, and Quewd shows its toasts under its identifier (APP_ID).
           $programs = [Environment]::GetFolderPath('Programs')
           $wsh = New-Object -ComObject WScript.Shell
           $shortcuts = @(Get-ChildItem -Path $programs -Filter '*.lnk' -Recurse |
@@ -458,18 +458,18 @@ jobs:
           $shortcut = $shortcuts[0]
           $shortcutItem = (New-Object -ComObject Shell.Application).Namespace($shortcut.DirectoryName).ParseName($shortcut.Name)
           $appId = $shortcutItem.ExtendedProperty('System.AppUserModel.ID')
-          if ($appId -ne $env:APP_ID) { throw "The shortcut $($shortcut.FullName) carries AppUserModelID '$appId', not $($env:APP_ID): Windows would not show Macro's notifications" }
+          if ($appId -ne $env:APP_ID) { throw "The shortcut $($shortcut.FullName) carries AppUserModelID '$appId', not $($env:APP_ID): Windows would not show Quewd's notifications" }
           # Without a toast activator on the shortcut, Windows drops the notifications
           # from Action Center once their banner goes (installer-hooks.nsh).
           $activator = $shortcutItem.ExtendedProperty('System.AppUserModel.ToastActivatorCLSID')
-          if ("$activator".Trim('{}') -ne $env:TOAST_ACTIVATOR_CLSID.Trim('{}')) { throw "The shortcut $($shortcut.FullName) carries toast activator '$activator' ($(if ($null -eq $activator) { 'none' } else { $activator.GetType().FullName })), not $($env:TOAST_ACTIVATOR_CLSID): Action Center would not keep Macro's notifications" }
+          if ("$activator".Trim('{}') -ne $env:TOAST_ACTIVATOR_CLSID.Trim('{}')) { throw "The shortcut $($shortcut.FullName) carries toast activator '$activator' ($(if ($null -eq $activator) { 'none' } else { $activator.GetType().FullName })), not $($env:TOAST_ACTIVATOR_CLSID): Action Center would not keep Quewd's notifications" }
           Write-Output "Start menu shortcut $($shortcut.FullName) carries AppUserModelID $appId and toast activator $activator"
 
           # A click on a notification opens the toast's launch URI through the macro://
           # handler above. The smoke build therefore starts the way a click starts
-          # a closed Macro: with the URI as its one argument, the handler's command line,
+          # a closed Quewd: with the URI as its one argument, the handler's command line,
           # run directly so its log is kept. Once its page loads it is opened again, the
-          # way a click reaches a running Macro (below).
+          # way a click reaches a running Quewd (below).
           $devtools = [bool]$env:DEVTOOLS_PORT
           $coldId = [guid]::NewGuid().ToString()
 
@@ -484,18 +484,18 @@ jobs:
           $exeName = Split-Path $app -Leaf
 
           # Polls $Condition every 2 seconds until it holds or $Seconds pass; fails as
-          # soon as Macro exits.
+          # soon as Quewd exits.
           function Wait-ForCondition([int] $Seconds, [scriptblock] $Condition) {
             $deadline = (Get-Date).AddSeconds($Seconds)
             while ((Get-Date) -lt $deadline) {
               if (& $Condition) { return $true }
-              if ($process.HasExited) { throw "Macro exited with $($process.ExitCode)" }
+              if ($process.HasExited) { throw "Quewd exited with $($process.ExitCode)" }
               Start-Sleep -Seconds 2
             }
             return [bool](& $Condition)
           }
 
-          # Whether Macro's log says it opened the notification. Macro still writes the
+          # Whether Quewd's log says it opened the notification. Quewd still writes the
           # log, so share it while reading. The log is colored, so escape codes may stand
           # between the message and the id.
           function Test-OpenedNotification([string] $NotificationId) {
@@ -531,7 +531,7 @@ jobs:
             return $null
           }
 
-          # Macro's toast for $NotificationId in the notification history, as
+          # Quewd's toast for $NotificationId in the notification history, as
           # "<activationType> <launch URI>", or $null. WinRT is reachable from Windows
           # PowerShell, not pwsh.
           $historyOutput = ''
@@ -560,17 +560,17 @@ jobs:
           }
 
           try {
-            # WebView2's browser process for Macro: the one without a --type= switch.
+            # WebView2's browser process for Quewd: the one without a --type= switch.
             $browser = $null
             $deadline = (Get-Date).AddSeconds(120)
             while (-not $browser -and (Get-Date) -lt $deadline) {
-              if ($process.HasExited) { throw "Macro exited with $($process.ExitCode) before WebView2 started" }
+              if ($process.HasExited) { throw "Quewd exited with $($process.ExitCode) before WebView2 started" }
               Start-Sleep -Seconds 2
               $browser = Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" |
                 Where-Object { $_.CommandLine -like "*--webview-exe-name=$exeName *" -and $_.CommandLine -notmatch '--type=' } |
                 Select-Object -First 1
             }
-            if (-not $browser) { throw 'WebView2 did not start for Macro within 120 seconds' }
+            if (-not $browser) { throw 'WebView2 did not start for Quewd within 120 seconds' }
             Write-Output "WebView2 started: $($browser.CommandLine)"
 
             if (-not $devtools) {
@@ -583,7 +583,7 @@ jobs:
               $devtoolsError = 'never polled'
               $deadline = (Get-Date).AddSeconds(120)
               while (-not $page -and (Get-Date) -lt $deadline) {
-                if ($process.HasExited) { throw "Macro exited with $($process.ExitCode) before its page loaded" }
+                if ($process.HasExited) { throw "Quewd exited with $($process.ExitCode) before its page loaded" }
                 Start-Sleep -Seconds 2
                 try {
                   $targets = Invoke-RestMethod -Uri "http://127.0.0.1:$port/json/list" -TimeoutSec 5
@@ -596,7 +596,7 @@ jobs:
               }
               if (-not $page) {
                 $seen = if ($devtoolsError) { "DevTools unreachable: $devtoolsError" } else { "targets: $($targets | Select-Object type, url | ConvertTo-Json -Compress)" }
-                throw "No Macro page at https://tauri.localhost within 120 seconds ($seen)"
+                throw "No Quewd page at https://tauri.localhost within 120 seconds ($seen)"
               }
 
               # Wait for the app to render text: an origin the protocol handler rejects,
@@ -613,7 +613,7 @@ jobs:
                 try {
                   $socket.ConnectAsync([Uri]$page.webSocketDebuggerUrl, $loadTimeout.Token).Wait()
                   while (-not $loaded -and -not $loadTimeout.IsCancellationRequested) {
-                    if ($process.HasExited) { throw "Macro exited with $($process.ExitCode) while its page loaded" }
+                    if ($process.HasExited) { throw "Quewd exited with $($process.ExitCode) while its page loaded" }
                     $value = Invoke-PageExpression $socket 'JSON.stringify({ href: location.href, state: document.readyState, text: (document.body ? document.body.innerText : "").trim().length })' $loadTimeout.Token
                     if ($null -ne $value) {
                       $result = $value | ConvertFrom-Json
@@ -624,12 +624,12 @@ jobs:
                 } catch {
                   if (-not $loadTimeout.IsCancellationRequested) { throw }
                 }
-                if (-not $loaded) { throw "Macro's page did not load at https://tauri.localhost within 90 seconds: $($result | ConvertTo-Json -Compress)" }
+                if (-not $loaded) { throw "Quewd's page did not load at https://tauri.localhost within 90 seconds: $($result | ConvertTo-Json -Compress)" }
                 Write-Output "Page loaded: $($result | ConvertTo-Json -Compress)"
 
-                # Cold: Macro hands the URI it started with to the page once the page
+                # Cold: Quewd hands the URI it started with to the page once the page
                 # listens for navigation.
-                if (-not (Wait-ForCondition 60 { Test-OpenedNotification $coldId })) { throw "Macro did not open notification $coldId, which it was launched with" }
+                if (-not (Wait-ForCondition 60 { Test-OpenedNotification $coldId })) { throw "Quewd did not open notification $coldId, which it was launched with" }
                 Write-Output "Cold launch opened notification $coldId"
 
                 # Warm: from here on, record what the page's navigation listener receives.
@@ -652,7 +652,7 @@ jobs:
                 # toast would carry, with a warning for each.
                 $warmId = [guid]::NewGuid().ToString()
                 $warmUri = "macro:///notification?notificationId=$warmId"
-                $shown = Invoke-PageExpression $socket "window.__TAURI_INTERNALS__.invoke('send_windows_notification', { title: 'Macro smoke check', body: 'Notification activation', notificationId: '$warmId', silent: true }).then(() => 'shown', (error) => 'failed: ' + error)" $timeout.Token
+                $shown = Invoke-PageExpression $socket "window.__TAURI_INTERNALS__.invoke('send_windows_notification', { title: 'Quewd smoke check', body: 'Notification activation', notificationId: '$warmId', silent: true }).then(() => 'shown', (error) => 'failed: ' + error)" $timeout.Token
                 if ($shown -ne 'shown') {
                   Write-Output "::warning::Could not show a toast ($shown); opening the URI it would carry"
                 } else {
@@ -668,7 +668,7 @@ jobs:
                   }
                 }
 
-                # Open it through the shell, as a click does. A second Macro must hand it
+                # Open it through the shell, as a click does. A second Quewd must hand it
                 # to this one and exit, and this page must receive it.
                 Start-Process -FilePath $warmUri
                 $received = Wait-ForCondition 60 {
@@ -677,13 +677,13 @@ jobs:
                   $opened = @($navigations | ConvertFrom-Json | Where-Object { $_.path -eq '/notification' -and $_.query -like "*notificationId=$warmId*" })
                   $opened.Count -gt 0 -and (Test-OpenedNotification $warmId)
                 }
-                if (-not $received) { throw "The running Macro did not open notification $warmId from $warmUri" }
+                if (-not $received) { throw "The running Quewd did not open notification $warmId from $warmUri" }
                 $null = Wait-ForCondition 30 { @(Get-Process | Where-Object { $_.Path -eq $app }).Count -eq 1 }
                 $running = @(Get-Process | Where-Object { $_.Path -eq $app })
-                if ($running.Count -ne 1 -or $running[0].Id -ne $process.Id) { throw "Expected only the first Macro running, found processes $(($running | ForEach-Object { $_.Id }) -join ', ')" }
-                Write-Output "Warm launch opened notification $warmId in the running Macro"
+                if ($running.Count -ne 1 -or $running[0].Id -ne $process.Id) { throw "Expected only the first Quewd running, found processes $(($running | ForEach-Object { $_.Id }) -join ', ')" }
+                Write-Output "Warm launch opened notification $warmId in the running Quewd"
               } catch {
-                if ($timeout.IsCancellationRequested) { throw "Macro's page stopped answering DevTools: $_" }
+                if ($timeout.IsCancellationRequested) { throw "Quewd's page stopped answering DevTools: $_" }
                 throw
               } finally {
                 $socket.Dispose()
@@ -695,10 +695,10 @@ jobs:
             $until = (Get-Date).AddSeconds(30)
             while ((Get-Date) -lt $until) {
               Start-Sleep -Seconds 2
-              if ($process.HasExited) { throw "Macro exited with $($process.ExitCode) after WebView2 started" }
-              if (-not (Get-Process -Id $browser.ProcessId -ErrorAction SilentlyContinue)) { throw 'WebView2 exited while Macro ran' }
+              if ($process.HasExited) { throw "Quewd exited with $($process.ExitCode) after WebView2 started" }
+              if (-not (Get-Process -Id $browser.ProcessId -ErrorAction SilentlyContinue)) { throw 'WebView2 exited while Quewd ran' }
             }
-            Write-Output 'Macro and WebView2 stayed up for 30 seconds'
+            Write-Output 'Quewd and WebView2 stayed up for 30 seconds'
           } catch {
             # Whether WebView2 started, with which switches, and what it listens on.
             try {
@@ -775,11 +775,11 @@ jobs:
 
           # Installs the built installer the way a user's machine would run it and
           # checks what it registered. With LAUNCH=true it then checks the Start menu
-          # shortcut carries the AppUserModelID Macro's notifications use (APP_ID),
-          # launches Macro, checks that it and WebView2 start and stay up for 30 seconds,
+          # shortcut carries the AppUserModelID Quewd's notifications use (APP_ID),
+          # launches Quewd, checks that it and WebView2 start and stay up for 30 seconds,
           # and uninstalls. With DEVTOOLS_PORT set (the unsigned smoke build, which
           # opens WebView2's DevTools port) it also checks the page loaded and that a
-          # notification's launch URI opens that notification, whether Macro was closed
+          # notification's launch URI opens that notification, whether Quewd was closed
           # or running; without it, a build that may be released, WebView2 must have
           # started without a debugging port. INSTALLER is the
           # installer's path, which may be a wildcard matching one file;
@@ -824,7 +824,7 @@ jobs:
           }
 
           # What the runner offers WebView2, so a runtime that cannot start can be told
-          # apart from a fault in Macro. Never fails the check.
+          # apart from a fault in Quewd. Never fails the check.
           try {
             $os = Get-CimInstance Win32_OperatingSystem
             $installation = Get-ItemPropertyValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' -Name InstallationType -ErrorAction SilentlyContinue
@@ -843,7 +843,7 @@ jobs:
           }
 
           # Windows shows a toast only under an AppUserModelID a Start menu shortcut
-          # carries, and Macro shows its toasts under its identifier (APP_ID).
+          # carries, and Quewd shows its toasts under its identifier (APP_ID).
           $programs = [Environment]::GetFolderPath('Programs')
           $wsh = New-Object -ComObject WScript.Shell
           $shortcuts = @(Get-ChildItem -Path $programs -Filter '*.lnk' -Recurse |
@@ -852,18 +852,18 @@ jobs:
           $shortcut = $shortcuts[0]
           $shortcutItem = (New-Object -ComObject Shell.Application).Namespace($shortcut.DirectoryName).ParseName($shortcut.Name)
           $appId = $shortcutItem.ExtendedProperty('System.AppUserModel.ID')
-          if ($appId -ne $env:APP_ID) { throw "The shortcut $($shortcut.FullName) carries AppUserModelID '$appId', not $($env:APP_ID): Windows would not show Macro's notifications" }
+          if ($appId -ne $env:APP_ID) { throw "The shortcut $($shortcut.FullName) carries AppUserModelID '$appId', not $($env:APP_ID): Windows would not show Quewd's notifications" }
           # Without a toast activator on the shortcut, Windows drops the notifications
           # from Action Center once their banner goes (installer-hooks.nsh).
           $activator = $shortcutItem.ExtendedProperty('System.AppUserModel.ToastActivatorCLSID')
-          if ("$activator".Trim('{}') -ne $env:TOAST_ACTIVATOR_CLSID.Trim('{}')) { throw "The shortcut $($shortcut.FullName) carries toast activator '$activator' ($(if ($null -eq $activator) { 'none' } else { $activator.GetType().FullName })), not $($env:TOAST_ACTIVATOR_CLSID): Action Center would not keep Macro's notifications" }
+          if ("$activator".Trim('{}') -ne $env:TOAST_ACTIVATOR_CLSID.Trim('{}')) { throw "The shortcut $($shortcut.FullName) carries toast activator '$activator' ($(if ($null -eq $activator) { 'none' } else { $activator.GetType().FullName })), not $($env:TOAST_ACTIVATOR_CLSID): Action Center would not keep Quewd's notifications" }
           Write-Output "Start menu shortcut $($shortcut.FullName) carries AppUserModelID $appId and toast activator $activator"
 
           # A click on a notification opens the toast's launch URI through the macro://
           # handler above. The smoke build therefore starts the way a click starts
-          # a closed Macro: with the URI as its one argument, the handler's command line,
+          # a closed Quewd: with the URI as its one argument, the handler's command line,
           # run directly so its log is kept. Once its page loads it is opened again, the
-          # way a click reaches a running Macro (below).
+          # way a click reaches a running Quewd (below).
           $devtools = [bool]$env:DEVTOOLS_PORT
           $coldId = [guid]::NewGuid().ToString()
 
@@ -878,18 +878,18 @@ jobs:
           $exeName = Split-Path $app -Leaf
 
           # Polls $Condition every 2 seconds until it holds or $Seconds pass; fails as
-          # soon as Macro exits.
+          # soon as Quewd exits.
           function Wait-ForCondition([int] $Seconds, [scriptblock] $Condition) {
             $deadline = (Get-Date).AddSeconds($Seconds)
             while ((Get-Date) -lt $deadline) {
               if (& $Condition) { return $true }
-              if ($process.HasExited) { throw "Macro exited with $($process.ExitCode)" }
+              if ($process.HasExited) { throw "Quewd exited with $($process.ExitCode)" }
               Start-Sleep -Seconds 2
             }
             return [bool](& $Condition)
           }
 
-          # Whether Macro's log says it opened the notification. Macro still writes the
+          # Whether Quewd's log says it opened the notification. Quewd still writes the
           # log, so share it while reading. The log is colored, so escape codes may stand
           # between the message and the id.
           function Test-OpenedNotification([string] $NotificationId) {
@@ -925,7 +925,7 @@ jobs:
             return $null
           }
 
-          # Macro's toast for $NotificationId in the notification history, as
+          # Quewd's toast for $NotificationId in the notification history, as
           # "<activationType> <launch URI>", or $null. WinRT is reachable from Windows
           # PowerShell, not pwsh.
           $historyOutput = ''
@@ -954,17 +954,17 @@ jobs:
           }
 
           try {
-            # WebView2's browser process for Macro: the one without a --type= switch.
+            # WebView2's browser process for Quewd: the one without a --type= switch.
             $browser = $null
             $deadline = (Get-Date).AddSeconds(120)
             while (-not $browser -and (Get-Date) -lt $deadline) {
-              if ($process.HasExited) { throw "Macro exited with $($process.ExitCode) before WebView2 started" }
+              if ($process.HasExited) { throw "Quewd exited with $($process.ExitCode) before WebView2 started" }
               Start-Sleep -Seconds 2
               $browser = Get-CimInstance Win32_Process -Filter "Name = 'msedgewebview2.exe'" |
                 Where-Object { $_.CommandLine -like "*--webview-exe-name=$exeName *" -and $_.CommandLine -notmatch '--type=' } |
                 Select-Object -First 1
             }
-            if (-not $browser) { throw 'WebView2 did not start for Macro within 120 seconds' }
+            if (-not $browser) { throw 'WebView2 did not start for Quewd within 120 seconds' }
             Write-Output "WebView2 started: $($browser.CommandLine)"
 
             if (-not $devtools) {
@@ -977,7 +977,7 @@ jobs:
               $devtoolsError = 'never polled'
               $deadline = (Get-Date).AddSeconds(120)
               while (-not $page -and (Get-Date) -lt $deadline) {
-                if ($process.HasExited) { throw "Macro exited with $($process.ExitCode) before its page loaded" }
+                if ($process.HasExited) { throw "Quewd exited with $($process.ExitCode) before its page loaded" }
                 Start-Sleep -Seconds 2
                 try {
                   $targets = Invoke-RestMethod -Uri "http://127.0.0.1:$port/json/list" -TimeoutSec 5
@@ -990,7 +990,7 @@ jobs:
               }
               if (-not $page) {
                 $seen = if ($devtoolsError) { "DevTools unreachable: $devtoolsError" } else { "targets: $($targets | Select-Object type, url | ConvertTo-Json -Compress)" }
-                throw "No Macro page at https://tauri.localhost within 120 seconds ($seen)"
+                throw "No Quewd page at https://tauri.localhost within 120 seconds ($seen)"
               }
 
               # Wait for the app to render text: an origin the protocol handler rejects,
@@ -1007,7 +1007,7 @@ jobs:
                 try {
                   $socket.ConnectAsync([Uri]$page.webSocketDebuggerUrl, $loadTimeout.Token).Wait()
                   while (-not $loaded -and -not $loadTimeout.IsCancellationRequested) {
-                    if ($process.HasExited) { throw "Macro exited with $($process.ExitCode) while its page loaded" }
+                    if ($process.HasExited) { throw "Quewd exited with $($process.ExitCode) while its page loaded" }
                     $value = Invoke-PageExpression $socket 'JSON.stringify({ href: location.href, state: document.readyState, text: (document.body ? document.body.innerText : "").trim().length })' $loadTimeout.Token
                     if ($null -ne $value) {
                       $result = $value | ConvertFrom-Json
@@ -1018,12 +1018,12 @@ jobs:
                 } catch {
                   if (-not $loadTimeout.IsCancellationRequested) { throw }
                 }
-                if (-not $loaded) { throw "Macro's page did not load at https://tauri.localhost within 90 seconds: $($result | ConvertTo-Json -Compress)" }
+                if (-not $loaded) { throw "Quewd's page did not load at https://tauri.localhost within 90 seconds: $($result | ConvertTo-Json -Compress)" }
                 Write-Output "Page loaded: $($result | ConvertTo-Json -Compress)"
 
-                # Cold: Macro hands the URI it started with to the page once the page
+                # Cold: Quewd hands the URI it started with to the page once the page
                 # listens for navigation.
-                if (-not (Wait-ForCondition 60 { Test-OpenedNotification $coldId })) { throw "Macro did not open notification $coldId, which it was launched with" }
+                if (-not (Wait-ForCondition 60 { Test-OpenedNotification $coldId })) { throw "Quewd did not open notification $coldId, which it was launched with" }
                 Write-Output "Cold launch opened notification $coldId"
 
                 # Warm: from here on, record what the page's navigation listener receives.
@@ -1046,7 +1046,7 @@ jobs:
                 # toast would carry, with a warning for each.
                 $warmId = [guid]::NewGuid().ToString()
                 $warmUri = "macro:///notification?notificationId=$warmId"
-                $shown = Invoke-PageExpression $socket "window.__TAURI_INTERNALS__.invoke('send_windows_notification', { title: 'Macro smoke check', body: 'Notification activation', notificationId: '$warmId', silent: true }).then(() => 'shown', (error) => 'failed: ' + error)" $timeout.Token
+                $shown = Invoke-PageExpression $socket "window.__TAURI_INTERNALS__.invoke('send_windows_notification', { title: 'Quewd smoke check', body: 'Notification activation', notificationId: '$warmId', silent: true }).then(() => 'shown', (error) => 'failed: ' + error)" $timeout.Token
                 if ($shown -ne 'shown') {
                   Write-Output "::warning::Could not show a toast ($shown); opening the URI it would carry"
                 } else {
@@ -1062,7 +1062,7 @@ jobs:
                   }
                 }
 
-                # Open it through the shell, as a click does. A second Macro must hand it
+                # Open it through the shell, as a click does. A second Quewd must hand it
                 # to this one and exit, and this page must receive it.
                 Start-Process -FilePath $warmUri
                 $received = Wait-ForCondition 60 {
@@ -1071,13 +1071,13 @@ jobs:
                   $opened = @($navigations | ConvertFrom-Json | Where-Object { $_.path -eq '/notification' -and $_.query -like "*notificationId=$warmId*" })
                   $opened.Count -gt 0 -and (Test-OpenedNotification $warmId)
                 }
-                if (-not $received) { throw "The running Macro did not open notification $warmId from $warmUri" }
+                if (-not $received) { throw "The running Quewd did not open notification $warmId from $warmUri" }
                 $null = Wait-ForCondition 30 { @(Get-Process | Where-Object { $_.Path -eq $app }).Count -eq 1 }
                 $running = @(Get-Process | Where-Object { $_.Path -eq $app })
-                if ($running.Count -ne 1 -or $running[0].Id -ne $process.Id) { throw "Expected only the first Macro running, found processes $(($running | ForEach-Object { $_.Id }) -join ', ')" }
-                Write-Output "Warm launch opened notification $warmId in the running Macro"
+                if ($running.Count -ne 1 -or $running[0].Id -ne $process.Id) { throw "Expected only the first Quewd running, found processes $(($running | ForEach-Object { $_.Id }) -join ', ')" }
+                Write-Output "Warm launch opened notification $warmId in the running Quewd"
               } catch {
-                if ($timeout.IsCancellationRequested) { throw "Macro's page stopped answering DevTools: $_" }
+                if ($timeout.IsCancellationRequested) { throw "Quewd's page stopped answering DevTools: $_" }
                 throw
               } finally {
                 $socket.Dispose()
@@ -1089,10 +1089,10 @@ jobs:
             $until = (Get-Date).AddSeconds(30)
             while ((Get-Date) -lt $until) {
               Start-Sleep -Seconds 2
-              if ($process.HasExited) { throw "Macro exited with $($process.ExitCode) after WebView2 started" }
-              if (-not (Get-Process -Id $browser.ProcessId -ErrorAction SilentlyContinue)) { throw 'WebView2 exited while Macro ran' }
+              if ($process.HasExited) { throw "Quewd exited with $($process.ExitCode) after WebView2 started" }
+              if (-not (Get-Process -Id $browser.ProcessId -ErrorAction SilentlyContinue)) { throw 'WebView2 exited while Quewd ran' }
             }
-            Write-Output 'Macro and WebView2 stayed up for 30 seconds'
+            Write-Output 'Quewd and WebView2 stayed up for 30 seconds'
           } catch {
             # Whether WebView2 started, with which switches, and what it listens on.
             try {

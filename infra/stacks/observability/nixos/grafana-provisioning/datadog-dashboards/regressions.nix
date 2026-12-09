@@ -50,7 +50,7 @@ in
   variables = [ (l.envVariable "traces_spanmetrics_calls_total") ];
   links = [
     (l.traces "Error traces" ''{resource.deployment.environment="$env" && status=error}'')
-    (l.dashboard "Macro dev telemetry" "macro-dev-telemetry")
+    (l.dashboard "Quewd dev telemetry" "macro-dev-telemetry")
   ];
   rows = [
     {

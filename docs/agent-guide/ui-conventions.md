@@ -72,7 +72,7 @@ belongs to its view's mobile view, which lists every island it shows. A new one
 shows Back, the title (tap it for the title menu), and Info, with other actions
 in the title menu, as the email thread's does. A header split from a shared one
 keeps what it had: a document's or task's also shows the access badge, the sync
-indicator, and Ask Macro; a task's dispatch actions are under Code Actions in
+indicator, and Ask Quewd; a task's dispatch actions are under Code Actions in
 its title menu at every touch width. A touch view that shows an item beside its list hosts that
 same header in the pane, so it does not change between a split of its own and
 a preview. Other touch headers keep
@@ -108,7 +108,7 @@ keeps its label and turns its icon into a plain green check after the
 clipboard write succeeds. A keyboard shortcut or command-menu copy, which has
 no control left to show anything, confirms with a `Link copied to clipboard`
 toast. On desktop, the header Copy Share Link tooltip explains that sending
-the link in a Macro message updates recipients' access. Ordinary actions close
+the link in a Quewd message updates recipients' access. Ordinary actions close
 immediately without waiting; desktop Change icon and Add tag open the existing
 pickers inside submenus instead.
 
@@ -421,8 +421,8 @@ write shows failure feedback and leaves the card open for retry.
 
 Actions live in the top bar immediately before Share, with consistent compact
 buttons (labels collapse on narrow headers). There are no Actions sections in
-information panels. Markdown/tasks include Ask Macro and document/task dispatch; email
-includes Ask Macro and Create task; PDF, calls, and pull requests include Ask Macro. Native
+information panels. Markdown/tasks include Ask Quewd and document/task dispatch; email
+includes Ask Quewd and Create task; PDF, calls, and pull requests include Ask Quewd. Native
 projects put Delete in the `Project actions` menu after the project title.
 
 Standard metadata appears at the top of each panel, before the interactive
@@ -446,7 +446,7 @@ contents, with `edge-muted` dividers between sections. Its height is capped at
 the block height with internal scrolling. At every width it starts closed and
 acts as a split-local overlay menu on desktop. The top-right sidebar icon, rotated
 180 degrees, opens it, and clicking outside dismisses it. On touch devices the
-control uses the Macro info-circle icon and opens the standard bottom drawer
+control uses the Quewd info-circle icon and opens the standard bottom drawer
 with a drag handle, scrollable sections, and safe-area/keyboard-aware spacing.
 Dismiss the drawer by swiping down or tapping its backdrop. Opening is never
 restored from saved preferences or triggered by the global chrome shortcut. The 320px bubble enters
@@ -463,7 +463,7 @@ Narrower CRM panes keep the closed overlay described above. See the
 
 ## Interface icon review
 
-Interface glyphs use the original Macro SVG family. Open `/app/debug/icon-gallery`
+Interface glyphs use the original Quewd SVG family. Open `/app/debug/icon-gallery`
 to review regular, filled, and bold variants at 14/16/20/24 px in light and dark
 themes. The Original icons tab is the default; Legacy animated icons remains
 available. Interface icons never animate on press or hover. Control layouts and

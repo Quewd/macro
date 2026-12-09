@@ -1,4 +1,4 @@
--- Every Macro Workspace account is a GoAlert admin, from its first sign-in.
+-- Every Quewd Workspace account is a GoAlert admin, from its first sign-in.
 -- GoAlert has no default-role setting. Its OIDC login cannot restrict the
 -- email domain, so only @macro.com accounts are promoted.
 CREATE OR REPLACE FUNCTION macro_workspace_admin() RETURNS trigger AS $$

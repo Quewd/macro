@@ -1,6 +1,6 @@
 # Computer runtime checks
 
-Benchmarks and guest checks for Macro computers on Firecracker hosts.
+Benchmarks and guest checks for Quewd computers on Firecracker hosts.
 
 - `e2e.py`: Buy -> running -> macrod connected -> first agent reply through a
   local stack's control plane, n runs, with the setup trace and the host

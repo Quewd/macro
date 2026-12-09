@@ -1,8 +1,8 @@
 # Stand-ins for the VM test's browser network, one role per process:
 #
-# - `macro <port>`: Macro's agent harness service and any site. With the
+# - `macro <port>`: Quewd's agent harness service and any site. With the
 #   computer's browser network key (any other credential, the agent's own
-#   Macro key among them, is a 403, logged as `refused key`), against the
+#   Quewd key among them, is a 403, logged as `refused key`), against the
 #   setting in /run/test-browser-network.json
 #   (direct, no residential IP, when absent):
 #   - GET /team_agents/me/browser_network answers the setting. A
@@ -83,7 +83,7 @@ document.body.innerText = 'where: ' + Intl.DateTimeFormat().resolvedOptions().ti
 </script></body>"""
 
 
-class Macro(BaseHTTPRequestHandler):
+class Quewd(BaseHTTPRequestHandler):
     def answer(self, status, body=b"", content_type="application/json"):
         self.send_response(status)
         self.send_header("content-type", content_type)
@@ -222,5 +222,5 @@ class Pool(BaseHTTPRequestHandler):
 
 
 role, port = sys.argv[1], int(sys.argv[2])
-handler = {"macro": Macro, "pool": Pool}[role]
+handler = {"macro": Quewd, "pool": Pool}[role]
 ThreadingHTTPServer(("127.0.0.1", port), handler).serve_forever()

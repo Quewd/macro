@@ -81,7 +81,7 @@ ${notify({ pages: false, environment })}`,
       name: `[${environment.toUpperCase()}] Agent browser proxies: {{proxy_id.name}} marked bad`,
       type: 'log alert',
       query: `logs("service:agent-harness-service status:warn \\"agent browser proxy marked bad\\" ${env}").index("*").rollup("count").by("@proxy_id").last("1h") > 0`,
-      message: `Residential proxy {{proxy_id.name}} failed Macro's checks and was taken out of the pool, so the pool is one proxy smaller. Its teammate moved to another proxy, or runs directly if none was free. A provider that rotated its password, or fixed the proxy: import the list again to revive it.
+      message: `Residential proxy {{proxy_id.name}} failed Quewd's checks and was taken out of the pool, so the pool is one proxy smaller. Its teammate moved to another proxy, or runs directly if none was free. A provider that rotated its password, or fixed the proxy: import the list again to revive it.
 
 Check the proxy with its provider; replace it if it stays bad. ${RUNBOOK}
 

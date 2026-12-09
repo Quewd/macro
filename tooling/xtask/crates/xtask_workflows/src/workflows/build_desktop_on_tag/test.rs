@@ -618,11 +618,11 @@ fn branch_builds_always_verify_intel_without_reading_the_manifest() {
     assert_eq!(decision.gh_calls(), "");
 }
 
-const FEED_WITHOUT_INTEL: &str = r#"{"version":"2026.1016.0","notes":"Macro v2026.10.16.0","platforms":{"darwin-aarch64":{"url":"a","signature":"sa"},"linux-x86_64":{"url":"l","signature":"sl"}}}"#;
-const FEED_WITH_INTEL: &str = r#"{"version":"2026.1016.0","notes":"Macro v2026.10.16.0","platforms":{"darwin-aarch64":{"url":"a","signature":"sa"},"darwin-x86_64":{"url":"x","signature":"sx"},"linux-x86_64":{"url":"l","signature":"sl"}}}"#;
-const FEED_LINUX_ONLY: &str = r#"{"version":"2026.1016.0","notes":"Macro v2026.10.16.0","platforms":{"linux-x86_64":{"url":"l","signature":"sl"}}}"#;
-const FEED_MAC_ONLY: &str = r#"{"version":"2026.1016.0","notes":"Macro v2026.10.16.0","platforms":{"darwin-aarch64":{"url":"a","signature":"sa"}}}"#;
-const FEED_WITH_CHANGED_ARM: &str = r#"{"version":"2026.1016.0","notes":"Macro v2026.10.16.0","platforms":{"darwin-aarch64":{"url":"a","signature":"other"},"darwin-x86_64":{"url":"x","signature":"sx"},"linux-x86_64":{"url":"l","signature":"sl"}}}"#;
+const FEED_WITHOUT_INTEL: &str = r#"{"version":"2026.1016.0","notes":"Quewd v2026.10.16.0","platforms":{"darwin-aarch64":{"url":"a","signature":"sa"},"linux-x86_64":{"url":"l","signature":"sl"}}}"#;
+const FEED_WITH_INTEL: &str = r#"{"version":"2026.1016.0","notes":"Quewd v2026.10.16.0","platforms":{"darwin-aarch64":{"url":"a","signature":"sa"},"darwin-x86_64":{"url":"x","signature":"sx"},"linux-x86_64":{"url":"l","signature":"sl"}}}"#;
+const FEED_LINUX_ONLY: &str = r#"{"version":"2026.1016.0","notes":"Quewd v2026.10.16.0","platforms":{"linux-x86_64":{"url":"l","signature":"sl"}}}"#;
+const FEED_MAC_ONLY: &str = r#"{"version":"2026.1016.0","notes":"Quewd v2026.10.16.0","platforms":{"darwin-aarch64":{"url":"a","signature":"sa"}}}"#;
+const FEED_WITH_CHANGED_ARM: &str = r#"{"version":"2026.1016.0","notes":"Quewd v2026.10.16.0","platforms":{"darwin-aarch64":{"url":"a","signature":"other"},"darwin-x86_64":{"url":"x","signature":"sx"},"linux-x86_64":{"url":"l","signature":"sl"}}}"#;
 
 #[test]
 fn a_rerun_intel_build_joins_the_feed_its_version_already_published() {
@@ -719,12 +719,12 @@ impl LinksFixture {
         )
         .expect("candidate feed");
         fs::write(
-            artifacts.join(format!("Macro-{RELEASE_VERSION}-aarch64-darwin.dmg")),
+            artifacts.join(format!("Quewd-{RELEASE_VERSION}-aarch64-darwin.dmg")),
             "new dmg",
         )
         .expect("dmg");
         fs::write(
-            artifacts.join(format!("Macro-{RELEASE_VERSION}-x86_64-linux.AppImage")),
+            artifacts.join(format!("Quewd-{RELEASE_VERSION}-x86_64-linux.AppImage")),
             "new appimage",
         )
         .expect("appimage");

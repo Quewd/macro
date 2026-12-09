@@ -1,6 +1,6 @@
-# Macro Cloud Infra
+# Quewd Cloud Infra
 
-Pulumi (TypeScript, Bun) for all of Macro's AWS infrastructure. Production is in
+Pulumi (TypeScript, Bun) for all of Quewd's AWS infrastructure. Production is in
 `us-east-1`; the [observability pilot](stacks/observability/README.md) runs
 independently in `us-east-2`.
 

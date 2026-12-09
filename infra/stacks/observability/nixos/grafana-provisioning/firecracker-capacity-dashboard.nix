@@ -1,5 +1,5 @@
 # How full the Firecracker hosts are and where their running VMs sit, for
-# placement and capacity decisions. Same series as the Macro computers fleet
+# placement and capacity decisions. Same series as the Quewd computers fleet
 # dashboard (computers-dashboard.nix), written by Alloy on each host
 # (nix/hosts/_nixos/firecracker-host.alloy):
 # - `firecracker-host/host`: node_exporter, the host (a machine or a nested VM);
@@ -611,7 +611,7 @@ let
 
   links = [
     {
-      title = "Macro computers fleet";
+      title = "Quewd computers fleet";
       type = "link";
       url = "/d/macro-computers-fleet";
       tooltip = "Per-computer noisy neighbours and overcommit tuning";
@@ -1148,7 +1148,7 @@ let
     ++ [
       (
         text 3 "Not in Mimir yet" (pos 0 (nodeRowY + 26) 24 3)
-          "**Scheduler capacity is not in Mimir.** The control plane's `computer.capacity.*` gauges and hibernated or stopped computer counts go to Datadog only, so this dashboard shows running VMs (they have a cgroup) and hosts, not what the scheduler would still place. Admission uses each host's own `hosted_runtime_host` watermarks; the 70 / 80 % lines here are the defaults. Per-computer detail: [Macro computers fleet](/d/macro-computers-fleet)."
+          "**Scheduler capacity is not in Mimir.** The control plane's `computer.capacity.*` gauges and hibernated or stopped computer counts go to Datadog only, so this dashboard shows running VMs (they have a cgroup) and hosts, not what the scheduler would still place. Admission uses each host's own `hosted_runtime_host` watermarks; the 70 / 80 % lines here are the defaults. Per-computer detail: [Quewd computers fleet](/d/macro-computers-fleet)."
         // {
           description = "What this dashboard can't show yet.";
         }

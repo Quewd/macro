@@ -438,7 +438,7 @@ admin can remove a domain from a company whose email sync is off. The SDK
 /crm/companies/{id}/domains` and the `AddCompanyDomain` and
 `RemoveCompanyDomain` agent tools do the same.
 
-Company and contact headers put **Ask Macro**, then **Share** with `Copy link`, each
+Company and contact headers put **Ask Quewd**, then **Share** with `Copy link`, each
 in its own island, before the side-panel toggle; a member without CRM access
 never reaches a record, so never sees them.
 Desktop section tabs collapse to icons in narrow panes; each icon keeps a tooltip.
@@ -471,7 +471,7 @@ An archived record has a single **Archived** chip and a compact secondary **Rest
 button beside its name on desktop, grouped beneath it on phones. **Record details**
 offers **Restore company** or **Restore person** where Archive was, so every section
 can restore it. Its toolbar keeps
-Ask Macro, Share, Copy link and Details. Hover or focus the chip for the explanation; tap on phones.
+Ask Quewd, Share, Copy link and Details. Hover or focus the chip for the explanation; tap on phones.
 Escape dismisses it. Restore is a separate focus target. Verify 320px and 390px phone
 widths, aligned 24px visible controls and metadata, and separate 44px touch targets.
 Tap above and below the painted Archived, Restore and company controls to verify
@@ -572,14 +572,14 @@ A company is laid out like a project. On desktop, its split header or embedded
 breadcrumb header shows rounded view tabs for `Overview`, `Team`, `Emails`,
 `Files`, `Tasks`, and `Calls`, collapsing to icons when narrow.
 Touch headers use the section drawer described above. Its top bar, on the
-record's page and in the Customers workspace, has **Ask Macro** and **Share**
+record's page and in the Customers workspace, has **Ask Quewd** and **Share**
 with Copy link, each its own island. Overview shows the name, then a row with
 the domain pills, **Email**, **Task** and, last, the solid **Add to pipeline**
 (icons alone on phones), then the generated description and `Last interacted`, each row 16px
 apart, then a
 **Pipelines** section, **Recent emails**, and the Discussion. Email addresses
 the people on the company's first Team page that have an email, in a new
-composer where the sending account can be changed. Ask Macro opens a new agent
+composer where the sending account can be changed. Ask Quewd opens a new agent
 split with the company attached. People are added from the **Team** section.
 Recent emails
 shows up to five threads with the company, collapses, and its View all opens
@@ -656,9 +656,9 @@ inaccessible), it replaces its rows with `Couldn't load this list.` and
 load more.`
 A contact has the same layout with `Overview`, `Emails`, `Files`, `Tasks`,
 `Projects`, and `Calls`: the name sits beside a profile photo when one exists,
-otherwise initials; its top bar has **Ask Macro** and **Share** with Copy link. Email opens a new composer to that
+otherwise initials; its top bar has **Ask Quewd** and **Share** with Copy link. Email opens a new composer to that
 person, where the sending account can be changed; it is disabled without an
-address. Ask Macro opens a new agent split with this person attached. Task opens the task composer with
+address. Ask Quewd opens a new agent split with this person attached. Task opens the task composer with
 the record (and a person's company) already in Companies and Contacts, as
 the Tasks section does; it is on companies too. Share, on both records, sends the record to a
 channel or a direct message with an optional note; its dialog's lower card says

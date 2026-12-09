@@ -51,7 +51,7 @@ and can be used locally with the existing provider and service configuration.
 
 Each claim targets the first unprocessed UTC day that ended at least an hour ago,
 so activity still arriving from Kafka is counted. A scheduled claim first asks
-the activity crate whether the user has used Macro in the last 14 days
+the activity crate whether the user has used Quewd in the last 14 days
 (`UserActivity::is_active`: a signed-in client open, or a change they made
 themselves; agent, bot and code-mode work for them does not count). For a user
 who has not, the day commits with no new model work (pieces an earlier failed

@@ -8,7 +8,7 @@
 # (`browser_part`, files/agent-browser-common) of <published>, which only
 # <owner> (`agent-browser-net`'s user) writes, with `"agent": true`. A
 # published file that is missing, a link, not <owner>'s or invalid gives
-# direct, Macro unreachable (`failure: setting`). Root reads it once, with
+# direct, Quewd unreachable (`failure: setting`). Root reads it once, with
 # a bound, never through a link, and never prints it.
 credentials=$1
 published=$2

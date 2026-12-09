@@ -30,7 +30,7 @@ let
   };
   dashboard = {
     uid = "macro-computers-fleet";
-    title = "Macro computers fleet";
+    title = "Quewd computers fleet";
     schemaVersion = 39;
     version = 1;
     editable = false;

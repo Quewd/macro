@@ -171,7 +171,7 @@ pub fn resolve(
                 "OTEL_EXPORTER_OTLP_ENDPOINT".into(),
                 "http://otel-collector:4317".into(),
             );
-            // Macro computers export OTLP/HTTP to the telemetry intake their
+            // Quewd computers export OTLP/HTTP to the telemetry intake their
             // enrollment names; on the compose network that is the collector.
             env.insert(
                 "OVERRIDE_TELEMETRY_INTAKE_URL".into(),

@@ -168,7 +168,7 @@ fn build() -> Step<Run> {
             "VITE_APP_BASE_URL",
             environment()
                 .eq("prod")
-                .then_else("https://macro.com", "https://dev.macro.com"),
+                .then_else("https://quewd.com", "https://dev.macro.com"),
         ))
         .add_env(Env::new(
             "VITE_GOOGLE_SSO_URL",

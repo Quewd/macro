@@ -223,7 +223,7 @@ submit "$version_b" "$digest" >"$base/interrupted.log" 2>&1 &
 crashing=$!
 wait_until "test \"\$(readlink /home/.macro-agent-runtime/current 2>/dev/null || true)\" = '$version_b'"
 guest 'while read -r inspection rest; do
-  if [[ $rest == *"Macro agent runtime inspection"* ]]; then
+  if [[ $rest == *"Quewd agent runtime inspection"* ]]; then
     systemctl show -p User -p Group -p ProtectHome -p NoNewPrivileges -p PrivateNetwork "$inspection"
   fi
 done < <(systemctl list-units --plain --type service --state running --no-legend --no-pager)' >"$base/inspection.log"

@@ -5,7 +5,7 @@ allocation ratios let awake computers' vCPUs and memory exceed the host's,
 and live memory limits keep what they actually use in check. Every setting is
 a column of the host's `hosted_runtime_host` row, so tuning a host is an
 `UPDATE`, never a deploy. How it works: the **Overcommit** and **Relief and
-wakes** entries of [Macro computers](../architecture/macro-computers.md);
+wakes** entries of [Quewd computers](../architecture/macro-computers.md);
 rollout order: [Firecracker computers rollout](../architecture/firecracker-computers-rollout.md).
 
 ## Settings
@@ -75,7 +75,7 @@ UPDATE hosted_runtime_host SET admitting = false WHERE name = 'fc-host-1';
 
 ## Diagnose
 
-- Grafana, **Macro computers fleet** (hosts with
+- Grafana, **Quewd computers fleet** (hosts with
   `macro.firecrackerHost.alloy.enable`): host memory against the watermarks,
   awake vCPUs per core, the busiest and largest computers by `computer_id`,
   CPU held back by limits, host pressure, and memory sold per byte held.

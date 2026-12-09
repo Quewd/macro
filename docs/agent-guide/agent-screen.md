@@ -37,7 +37,7 @@ the harness list.
   It opens the screen to watch beside the current split; its query (such as
   `mode=drive`) is dropped, so Take over stays the viewer's own action.
 - **Which links count:** those the app opens as its own
-  (`parseInternalAppLink`): this origin, and the native app's own Macro hosts
+  (`parseInternalAppLink`): this origin, and the native app's own Quewd hosts
   when running inside it. A link on any other site, or a malformed id, stays a
   plain link (`screen-reference.ts`, `screen-chip.tsx`).
 

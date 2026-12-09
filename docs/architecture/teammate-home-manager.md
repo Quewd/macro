@@ -9,7 +9,7 @@ starter seeds them, and brain migration 07 adds them to older brains. It runs th
 
 - The `flake-registry` file names `nixpkgs` (the image's), `home-manager` (this repository's
   input, pinned to the nixpkgs lock's day; evaluation fails when the releases differ) and
-  `macro-base` (`_macro-base/`: Macro's overridable defaults). Nix resolves a flake's inputs
+  `macro-base` (`_macro-base/`: Quewd's overridable defaults). Nix resolves a flake's inputs
   through that registry, never the system one. `flake.lock` is gitignored in the brain, so
   every switch locks to the running image.
 - Generations and the profile live in the teammate's home on the data disk. The agent unit's

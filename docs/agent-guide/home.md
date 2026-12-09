@@ -209,7 +209,7 @@ dot remains visible. Click a row to preview it; `j`/`k` navigate and update the
 preview; alternate activation and Shift-click open a split.
 
 On desktop, before selecting a row, the main pane shows a centered single-line chat
-composer under “What should we get done in Macro?”. Attachment, text, model, and
+composer under “What should we get done in Quewd?”. Attachment, text, model, and
 send controls share one row; longer prompts expand the input as needed.
 Enter elsewhere on the screen moves into the composer, except on a focused
 button or link, which answers Enter itself as a click would (**Filter Home**,
@@ -354,7 +354,7 @@ and prevent dismissal; canceling leaves the underlying data unchanged.
 
 With `enable-suggestions` on (desktop only), For you has a sidebar of lists,
 each with its count: **Today** (everything that waits or runs), **To do** (the person's own mail and documents),
-**Suggestions** (work Macro can do: runs, chats and routines) and **Done**
+**Suggestions** (work Quewd can do: runs, chats and routines) and **Done**
 (finished in the last day). Under them, **Routines** links **Ideas** (a dot
 when a routine was proposed since the last visit) and **Your routines**, both
 opening Agents → Routines. The page shows the chosen list under its name and
@@ -399,7 +399,7 @@ reply deleted in Mail, from its composer or the Drafts list, stops showing as
 drafted at once, and one sent from Mail moves its row to Done once delivered,
 without a reload; For you also reads its list each time it opens. **Open
 draft** opens the thread with the draft in its reply composer and a footer
-under it whose **Drafted by Macro** opens For you with that suggestion shown
+under it whose **Drafted by Quewd** opens For you with that suggestion shown
 first, on Done once it is done (tooltip "Open in For you"). On desktop, when
 another split already shows For you, that split shows the suggestion and takes
 the keyboard, from a click, Enter or Shift-click alike. The suggestion's row

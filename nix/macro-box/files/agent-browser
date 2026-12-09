@@ -6,12 +6,12 @@
 # - `{"agent": false}`: no agent on this computer; Chromium as given.
 # - `residential`: Chromium through `agent-browser-net`'s forwarder on
 #   127.0.0.1:<port>, which holds the proxy's credentials (Chromium never
-#   sees them), Macro's hosts bypassed, no QUIC, no WebRTC UDP outside the
+#   sees them), Quewd's hosts bypassed, no QUIC, no WebRTC UDP outside the
 #   proxy, and the country's time zone and locale.
 # - `direct` (or no snapshot at all): Chromium with no proxy, in `en-US`
 #   and the computer's own time zone. Silently: it opens no page of its own,
 #   so nothing about the network shows on the agent's screen; the journal
-#   says why, and Macro shows it in the teammate's Computer pane.
+#   says why, and Quewd shows it in the teammate's Computer pane.
 applied=$1
 port=$2
 shift 2

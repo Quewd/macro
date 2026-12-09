@@ -6,7 +6,7 @@ note: |-
   The `macro-connect` flag decides which source counts for an app, and that
   decision belongs to the connectors crate alone: `policy.rs` reads the flag
   through one cache (a failed read is off) and `resolve.rs` applies it. A
-  second reader is a second answer to "is this user on Macro Connect", which
+  second reader is a second answer to "is this user on Quewd Connect", which
   is how chat, routines, discovery and the egress proxy came to disagree.
   Bind to `McpConnectionsService`, `ApiConnectionsService` or
   `ConnectionManagementService` instead. A test that needs the flag on

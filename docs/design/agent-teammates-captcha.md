@@ -32,7 +32,7 @@ agent (Claude) ─ solveCaptcha({ reason })                         packages/tea
   (`captcha/index.ts`) in the same run; until there is one, those pages go to the owner. The
   harness's Fireworks route stays for that fallback, unused by the agent meanwhile.
 - **Keys stay in the harness.** `CAPSOLVER_API_KEY` and `FIREWORK_API_KEY` are only in the harness
-  service's config. The agent's computer holds its own Macro key, and only its relay process has
+  service's config. The agent's computer holds its own Quewd key, and only its relay process has
   it: the solve gets the relay's capability, and the relay forwards exactly the brain routes.
 - **What CapSolver gets:** the task type, the page's origin and path (never its query or fragment),
   the site key, and the widget's own `action`, `cdata` or `data-s`. Never cookies or page content.
@@ -58,7 +58,7 @@ agent (Claude) ─ solveCaptcha({ reason })                         packages/tea
   agent to stop, not retry, and tell its owner that a person has to complete the check in its browser: **Take over** its screen
   (`/app/screen/<harness id>?mode=drive`, once the harness writes `$HOME/state/harness-id`), then
   **Hand back**. Only the team's owner and admins get a drive ticket; anyone else can at most
-  watch. The message never puts it as a problem with anyone's Macro sign-in or access.
+  watch. The message never puts it as a problem with anyone's Quewd sign-in or access.
 - **Solving is never off.** `CAPSOLVER_API_KEY` and `FIREWORK_API_KEY` are required, non-blank
   harness config: without either the harness fails to start and the `doppler_config` CI check
   fails, so no answer for "not configured" exists. A local stack without a real CapSolver key runs
@@ -92,7 +92,7 @@ terms also forbid.
   the one charge.
 - **Solves:** observe-only for now. A solve that comes back `ready` is observed in the tracking
   journal under its solver run with CapSolver's task id as `provider_request_id` (no token
-  dimensions, so its usage reads `UnsupportedDimensions`), and Macro absorbs its cost. CapSolver's
+  dimensions, so its usage reads `UnsupportedDimensions`), and Quewd absorbs its cost. CapSolver's
   terms forbid reselling its service without written approval, so the charge to users
   (`UsageAmount::ProviderCredits { credits: 1 }` at the `capsolver-<task>` list price, seeded by the
   `capsolver_pricing` migration) sits behind `SolveLimits::charge_users`, which is off. Failed

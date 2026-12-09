@@ -1,6 +1,6 @@
 //! `Alert native build failures` — posts a native build that failed in a
 //! completed release workflow to the Macro Alerts channel. A `workflow_run`
-//! job reports the failure without exposing the Macro bot token to the build
+//! job reports the failure without exposing the Quewd bot token to the build
 //! runners or checking out code from a pull request.
 //!
 //! For `Build Desktop on Tag` every failed job posts, the publish jobs

@@ -102,7 +102,7 @@ A migration in the runtime with no record in the brain is pending.
    then:
      bin/agent applyMigration {number}       copies the folder into the
         brain, runs main.ts, commits "migration 02: <title>" (trailer
-        Macro-Migration: 2), records applied, or adapted when the brain's
+        Quewd-Migration: 2), records applied, or adapted when the brain's
         main.ts differs from the runtime's; a throw or a change outside
         touches is undone and recorded failed; while the agent has
         uncommitted changes in touches it doesn't run and answers

@@ -1,6 +1,6 @@
 # Stripe items of computers bought before they were free
 
-Macro computers are free for teams on a paid plan. Computers bought before
+Quewd computers are free for teams on a paid plan. Computers bought before
 that still have their own Stripe subscription item on the team subscription,
 at a price of their own, and keep renewing until an operator removes the
 item. No code touches these items: an operator removes each one, by hand,
@@ -52,7 +52,7 @@ The item whose `price.id` is the price found above (and whose
 its id (`si_…`).
 
 Check the subscription's `schedule` (`stripe subscriptions retrieve
-<subscription_id>`). If it is set, Macro scheduled a seat downgrade: the
+<subscription_id>`). If it is set, Quewd scheduled a seat downgrade: the
 schedule's later phase lists the computer's price too and would add the item
 back when it starts. Remove that price from the later phase's items (keep
 everything else, including the schedule's `metadata`) with

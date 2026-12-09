@@ -323,7 +323,7 @@ the agent. The command prints whether it was handed over and fails if not.
 
 - The agent's previous API key keeps working until the agent reports online
   with the new one (`team_agents.agent_online`, field `retired_keys`), so a
-  redelivery that never arrives leaves the agent's Macro access as it was.
+  redelivery that never arrives leaves the agent's Quewd access as it was.
   Its repository token and the computer's browser network key are single
   credentials and are replaced at once: if the command says the environment
   was not handed over, run it again once macrod is back.

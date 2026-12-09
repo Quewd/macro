@@ -99,7 +99,7 @@ WHERE state <> 'idle' GROUP BY consumer, state;
 ## Unknown price on a grant
 
 A personal subscription granting access on a price that is neither a sold
-seat price nor in `LEGACY_PREMIUM_PRICE_IDS` dead-letters by design: Macro
+seat price nor in `LEGACY_PREMIUM_PRICE_IDS` dead-letters by design: Quewd
 does not guess a tier. Revokes on such a price still apply (they remove
 Premium). The `personal_plan` dead-letter monitor pages on-call. Recover:
 

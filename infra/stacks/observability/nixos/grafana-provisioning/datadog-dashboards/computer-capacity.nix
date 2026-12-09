@@ -22,7 +22,7 @@ in
     ])
   ];
   links = [
-    (l.dashboard "Macro computers fleet" "macro-computers-fleet")
+    (l.dashboard "Quewd computers fleet" "macro-computers-fleet")
     (l.dashboard "Firecracker hosts: capacity" "macro-firecracker-capacity")
   ];
   rows = [

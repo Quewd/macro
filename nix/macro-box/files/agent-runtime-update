@@ -71,7 +71,7 @@ wait_for() {
 as_agent() (
   exec 8>&- 9>&-
   exec systemd-run --quiet --pipe --wait --collect --expand-environment=no \
-    --description="Macro agent runtime inspection" --property=Type=exec "${inspection_properties[@]}" -- \
+    --description="Quewd agent runtime inspection" --property=Type=exec "${inspection_properties[@]}" -- \
     "$(command -v env)" -i PATH="$PATH" HOME=/var/empty GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 \
       GIT_OPTIONAL_LOCKS=0 GIT_INDEX_FILE="$workspace/.git/index" "$@"
 )

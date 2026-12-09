@@ -3,7 +3,7 @@
 ## Resume link
 
 Lifecycle emails return someone to the step they left with
-`https://macro.com/app/onboarding?step={lastOnboardingStep}`. `step` is one
+`https://quewd.com/app/onboarding?step={lastOnboardingStep}`. `step` is one
 of `welcome`, `vision`, `security`, `work`, `personal`, `tools`, `team`,
 `plan`, or `routines`. Any other value is ignored. A Stripe checkout return still opens the
 plan step, and a Google sign-up return still opens work email. Saved progress
@@ -39,7 +39,7 @@ created keeps the workspace copy. Onboarding reads the team list from the
 server when it opens, in a query of its own keyed by that entry, the account
 and the sign-in (one read, shared with the team step), and the step waits for
 it, so a list cached before the join, or another account's, never shows. If
-that read fails, or the device is offline, the step says **Welcome to Macro**
+that read fails, or the device is offline, the step says **Welcome to Quewd**
 with the teammate subtitle, promising neither a team nor a workspace; back
 online, it reads again and corrects itself. A team created or joined on the
 team step joins that list once it succeeds. Signed-out `/app/signup` has no
@@ -85,7 +85,7 @@ routines (`POST /scheduled-action/suggestions/generate?timezone=<zone>`,
 once per person; the same run writes the person's suggestions when `enable-suggestions`
 is on, and the step reads only the routine suggestions).
 
-- The server fills every area to three with Macro's templates (drafted
+- The server fills every area to three with Quewd's templates (drafted
   routines, then catalog picks, then templates). While its status is
   `generating` (polled every 2 s), only AI's suggestions show, as they land,
   under **Studying your workspace…** and then **Finding more routines for
@@ -93,7 +93,7 @@ is on, and the step reads only the routine suggestions).
   and stay filled. Once AI is done (`ready` or `failed`), every area tops up
   to the server's list. With no inbox (`none`), templates show at once.
 - Rows are grouped by area: area icon, name, what it does, when it runs, and
-  a byline, **For you · <reason>** for AI's or **Template from Macro**, with a
+  a byline, **For you · <reason>** for AI's or **Template from Quewd**, with a
   switch. Opening a row lets the person rename it and choose **Show each run
   in Home** before it is created.
 - Switched on to start: only catalog picks the scheduler marks on by default

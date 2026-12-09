@@ -112,7 +112,7 @@ a day of one event's retries). Throttling, token failures, a lost lease
 and lock timeouts never count. The attachment keeps its upload claim and gets
 `upload_abandoned_at`, an `"outlook attachment abandoned"` WARN names its
 `@attachment_id`, failures and `@defer_reason`, and the projection that waited
-on it completes. Nothing revives it: the app shows it as an attachment Macro
+on it completes. Nothing revives it: the app shows it as an attachment Quewd
 holds no copy of, and opening one downloads it from Graph on demand.
 
 A projection event (what applies a synced change to what the app shows:
@@ -299,14 +299,14 @@ a refresh that works clears it. A disconnect or a replacing grant still revokes.
 A draft step that gives up logs `email_send.draft_failed` (WARN) with `link_id`,
 `message_id`, the waiting `attempt_ids`, `code`, `stage`, and for a conflict
 `change` and `changed_fields`. `change=content` means the content Graph returns
-(raw, before Macro's sanitizer) differs from the last one Macro read or wrote, in
+(raw, before Quewd's sanitizer) differs from the last one Quewd read or wrote, in
 the fields `changed_fields` names (`body`, `subject`, `toRecipients`, …);
 `change=unknown` means nothing was recorded to compare. A send admitted onto a
 draft that already stopped logs `email_send.admitted_stopped`. Every step is an
 `outlook.draft.step` span (`@draft.stage`, `@draft.error_code`) whose children
 are its Graph requests.
 
-A moved version goes on only when the content Macro last read or wrote is
+A moved version goes on only when the content Quewd last read or wrote is
 recorded and Graph still returns it: the step logs
 `email_send.draft_version_moved` (INFO). With nothing recorded the draft stops as
 `change=unknown`. On a mailbox whose tenant changes drafts on its own, the INFO
@@ -337,7 +337,7 @@ A reconnect clears it too and makes that work, and discovery, due at once.
 
 - List them: `env:prod "outlook mailbox health" @mailbox_unavailable:true`,
   grouped by `@link_id`.
-- Nothing in Macro fixes it: the account's Microsoft 365 administrator
+- Nothing in Quewd fixes it: the account's Microsoft 365 administrator
   assigns an Exchange Online licence (or restores the mailbox). Sync resumes
   by itself within the probe's wait, at most 12 hours; a reconnect resumes it
   at once.

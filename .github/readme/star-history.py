@@ -1,4 +1,4 @@
-"""Generate the star-history SVG (light + dark) for the Macro README."""
+"""Generate the star-history SVG (light + dark) for the Quewd README."""
 from datetime import date
 
 # Cumulative counts of current stargazers from GitHub starred_at timestamps.
@@ -236,7 +236,7 @@ def build(name, c):
     a = o.append
 
     a(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
-      f'viewBox="0 0 {W} {H}" role="img" aria-label="Macro GitHub star history: {LATEST} stars">')
+      f'viewBox="0 0 {W} {H}" role="img" aria-label="Quewd GitHub star history: {LATEST} stars">')
     a('<defs>')
     a(f'<linearGradient id="g" x1="0" y1="0" x2="0" y2="1">'
       f'<stop offset="0%" stop-color="{ORANGE}" stop-opacity="{c["fill_op"][0]}"/>'

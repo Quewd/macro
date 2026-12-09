@@ -6,8 +6,8 @@ Opening **Reviews** from the mobile dock or its **More** drawer starts on **Pull
 requests** (the **All** scope). Explicit review-tab links keep their selected
 scope; desktop's default scope remains **Involves me**.
 
-The sidebar **Labels** section lists GitHub labels, not Macro tags. Keep this
-section separate from Macro tag lists. GitHub labels are also available in
+The sidebar **Labels** section lists GitHub labels, not Quewd tags. Keep this
+section separate from Quewd tag lists. GitHub labels are also available in
 **Filter pull requests → Label** on desktop and **Open pull request filters →
 Label** on phones.
 
@@ -15,7 +15,7 @@ For now, PR mentions (in messages, documents and Magic Chips) and an agent
 session's PR chip open the pull request on GitHub, not this view: a new tab on
 the web, the system browser in the desktop app. Reviews still opens it here.
 
-Macro-linked GitHub pull requests open inside the Reviews shell, with a Reviews
+Quewd-linked GitHub pull requests open inside the Reviews shell, with a Reviews
 breadcrumb, PR title/status, linked GitHub metadata, discussion timeline, and Details/Checks
 side panel below the top bar. The Checks summary names failed and pending checks
 before passes (`1 failed 2 pending 26 passed`), and failed checks list first. Failed
@@ -54,8 +54,8 @@ the page. Outside this recovery state, merged and closed PRs have no split butto
 Account changes discard unfinished scope lookups and confirmations before any merge
 write; the new sign-in must start its own merge action.
 PRs are not tasks and do not appear in the Tasks list. PRs cannot be favorited.
-**Ask Macro**, before Share, opens a new agent conversation whose unsent draft
-holds the PR chip with the PR's Macro id and GitHub URL; the agent reads the diff
+**Ask Quewd**, before Share, opens a new agent conversation whose unsent draft
+holds the PR chip with the PR's Quewd id and GitHub URL; the agent reads the diff
 through the SDK's `githubPullRequests`. On touch screens the header's actions wrap
 onto their own row below the breadcrumb when it leaves no room for them.
 The **Share** button has a **Copy Share Link** button beside it, like other
@@ -64,7 +64,7 @@ Changes, and details controls in the preview header's top right.
 The "…" menu beside the PR title (in the Reviews breadcrumb, the standalone
 `/app/pr/<id>` page, and PR previews) holds the same changes as the split button,
 with **Merge** only when checks pass and no conflict is known, plus **Reopen pull
-request** for a closed unmerged PR; then **Copy Link** (the Macro link), **Copy ID**, **Copy
+request** for a closed unmerged PR; then **Copy Link** (the Quewd link), **Copy ID**, **Copy
 GitHub link**, **Open on GitHub**, and **Copy branch name** when the head branch
 is stored.
 
@@ -161,7 +161,7 @@ TanStack queries, cancelled and revalidated after an action. Inactive live
 queries become stale without refetching. No client PR-record refetch loop remains.
 Auto-merge enabled/disabled deliveries use the same PR update path. The PR-page
 integration reads repository merge options and native auto-merge/queue state as a
-separate viewer-authenticated snapshot, never a Macro preference or a new poll.
+separate viewer-authenticated snapshot, never a Quewd preference or a new poll.
 Its action layer enables/disables GitHub auto-merge, or enqueues/dequeues when the
 base branch reports a merge queue. The redesign's adapter owns those controls;
 the legacy detail does not gain a second merge settings UI.
@@ -201,12 +201,12 @@ requested reviewers, the combined state-sorted reviewers list, and base/default
 branches from the normalized record. Missing review collections remain unknown,
 not empty. Requested reviewer IDs determine which requests remain outstanding;
 submitted reviews override requests from those IDs. Older rows fill missing
-stored fields on their next sync. Read-time linked Macro users are not stored in
+stored fields on their next sync. Read-time linked Quewd users are not stored in
 Soup metadata and are not fetched through a second PR-record cache.
 
 Native stack metadata is stored during GitHub sync and arrives with the Soup PR
 record; opening a PR does not fetch its stack from GitHub. The shared PR row stores
-provider identities, order, titles and states. Soup hydration resolves Macro IDs
+provider identities, order, titles and states. Soup hydration resolves Quewd IDs
 only within the record's source. Changed membership is published for affected PRs,
 including departed members, while unavailable provider reads retain stored facts.
 The PR page reads this server-owned field without a separate stack query. Derived

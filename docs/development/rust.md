@@ -74,7 +74,7 @@ Command definitions live in [rust.just](../../tooling/just/rust.just) and
 
 Rust code resolves IANA zones with `chrono-tz`, which the workspace patches to
 [`vendor/chrono-tz`](../../vendor/chrono-tz/README-MACRO.md) so it bundles a
-recent IANA tzdata release. When IANA changes the rules for zones Macro's users
+recent IANA tzdata release. When IANA changes the rules for zones Quewd's users
 are in, move to the new release with `vendor/chrono-tz/update-tzdata.sh`.
 SQL `AT TIME ZONE` uses the database server's own tz data instead: on RDS it
 changes only with a Postgres minor version upgrade, and in local and CI
