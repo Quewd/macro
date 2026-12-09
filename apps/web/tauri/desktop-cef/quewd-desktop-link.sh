@@ -3,7 +3,7 @@
 # answer in the local Quewd app at all times, on his own plans (no API key).
 #
 #   ./quewd-desktop-link.sh start    start both helpers under launchd: they start at login and restart if they stop
-#   ./quewd-desktop-link.sh stop     stop both (their machines show Offline in Settings > Machines)
+#   ./quewd-desktop-link.sh stop     stop both and remove them from login (their machines show Offline)
 #   ./quewd-desktop-link.sh status   running or not, paired or not
 #   ./quewd-desktop-link.sh log [claude|chatgpt] [lines]
 #   ./quewd-desktop-link.sh install  copy a fresh build from the worktree into ~/.quewd-desktop/bin
@@ -20,6 +20,7 @@ DOMAIN=gui/$(id -u)
 # name profile agent
 LINKS="claude quewd-local claude-code
 chatgpt quewd-local-codex codex"
+TMP=$(getconf DARWIN_USER_TEMP_DIR)
 PATHS="$HOME/.local/bin:$HOME/.npm-global/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin"
 hide() { sed -E -e 's/"code":"[^"]*"/"code":"[hidden]"/g' -e 's/pair=[A-Za-z0-9-]+/pair=[hidden]/g' -e 's/"token":"[^"]*"/"token":"[hidden]"/g' \
   -e 's/[Bb]earer [A-Za-z0-9._-]+/Bearer [hidden]/g' -e 's/mhns_[A-Za-z0-9_-]+/mhns_[hidden]/g'; }
@@ -45,7 +46,7 @@ plist() { # name profile agent
     <string>/usr/bin/caffeinate</string><string>-s</string>
     <string>/usr/bin/env</string><string>-i</string>
     <string>HOME=$HOME</string><string>USER=$USER</string><string>LOGNAME=$USER</string><string>SHELL=/bin/zsh</string>
-    <string>LANG=en_US.UTF-8</string><string>PATH=$PATHS</string><string>QUEWD_DESKTOP_NO_UPDATE=1</string>
+    <string>LANG=en_US.UTF-8</string><string>TMPDIR=$TMP</string><string>PATH=$PATHS</string><string>QUEWD_DESKTOP_NO_UPDATE=1</string>
     <string>$APP</string><string>service</string><string>--ignore-stdin-eof</string>
     <string>--profile</string><string>$2</string><string>--agent</string><string>$3</string>
     <string>--workspace</string><string>$dir/workspace</string>
@@ -65,13 +66,14 @@ do_start() {
   [ -f "$HOMEDIR/profiles/$2.toml" ] || { echo "$1: no profile, skipped"; return; }
   local_only "$2" || return
   [ -x "$APP" ] || { echo "refusing: no program at $APP (run: $0 install)"; return; }
-  launchctl print "$DOMAIN/$(label "$1")" >/dev/null 2>&1 && { echo "$1: already loaded"; return; }
   mkdir -p "$AGENTS_DIR"; plist "$@"
+  launchctl print "$DOMAIN/$(label "$1")" >/dev/null 2>&1 && { echo "$1: already running (login entry rewritten)"; return; }
   launchctl bootstrap "$DOMAIN" "$AGENTS_DIR/$(label "$1").plist" && echo "$1: started (starts at login, restarts if it stops)"
 }
 do_stop() {
+  rm -f "$AGENTS_DIR/$(label "$1").plist"
   launchctl print "$DOMAIN/$(label "$1")" >/dev/null 2>&1 || { echo "$1: not running"; return; }
-  launchctl bootout "$DOMAIN/$(label "$1")" && echo "$1: stopped"
+  launchctl bootout "$DOMAIN/$(label "$1")" && echo "$1: stopped, removed from login"
 }
 do_status() {
   running "$1" && echo "$1: running" || echo "$1: not running"
@@ -83,6 +85,7 @@ case "$1" in
   status) each do_status ;;
   log)
     profile=$(echo "$LINKS" | awk -v n="${2:-claude}" '$1==n{print $2}')
+    [ -n "$profile" ] || { echo "log: claude or chatgpt"; exit 2; }
     tail -n "${3:-20}" "$HOMEDIR/$profile/service.out" | hide ;;
   install)
     running claude || running chatgpt && { echo "stop it first"; exit 1; }

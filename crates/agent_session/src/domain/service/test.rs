@@ -1617,7 +1617,8 @@ async fn live_inbound_logs_do_not_reuse_the_expired_handshake_deadline() {
     let _prompt = outbound_rx.recv().await.expect("prompt request");
     result.await.unwrap().expect("prompt delivered");
 
-    tokio::time::advance(std::time::Duration::from_secs(61)).await;
+    // Past the actor's 180 s handshake deadline (session/actors.rs).
+    tokio::time::advance(std::time::Duration::from_secs(181)).await;
     inbound_tx
         .send(ToServerMessage::Acp(AcpMessage(
             agent_client_protocol::RawJsonRpcMessage::notification(

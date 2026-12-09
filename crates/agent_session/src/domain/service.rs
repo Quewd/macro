@@ -94,11 +94,12 @@ const SESSION_PERSIST_TIMEOUT: std::time::Duration = std::time::Duration::from_s
 /// `Live` - see [`super::session::session::SessionMachine::on_command`] - so
 /// without this bound a stalled handshake (e.g. the runtime process never
 /// sends `AcpReady`, or never answers `initialize`/`session/new`) hangs the
-/// caller forever. Matches the actor's own handshake deadline: a person's own
+/// caller forever. A little longer than the actor's own 180 s handshake
+/// deadline, so the actor's specific error is the one reported: a person's own
 /// Claude Code or Codex resuming a conversation after a restart takes about a
 /// minute before it answers.
 #[cfg(not(test))]
-const HANDSHAKE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(180);
+const HANDSHAKE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(200);
 #[cfg(test)]
 const HANDSHAKE_TIMEOUT: std::time::Duration = std::time::Duration::from_millis(50);
 
