@@ -600,6 +600,69 @@ it('lets an open popup handle Escape before dismissing the navigation overlay', 
   ).toBeNull();
 });
 
+describe('picking from the narrow navigation overlay', () => {
+  function Lists(props: { later?: boolean }) {
+    const [current, setCurrent] = createSignal('Inbox');
+    const pick = (name: string) =>
+      props.later ? setTimeout(() => setCurrent(name), 20) : setCurrent(name);
+    return (
+      <ViewShell.Root asidePreferenceKey="agents">
+        <ViewShell.Aside>
+          <button type="button">Filter</button>
+          <ViewSidebar.Item active={current() === 'Inbox'} onClick={() => pick('Inbox')}>
+            Inbox
+          </ViewSidebar.Item>
+          <ViewSidebar.Item active={current() === 'Setup test'} onClick={() => pick('Setup test')}>
+            Setup test
+          </ViewSidebar.Item>
+        </ViewShell.Aside>
+        <ViewShell.Main>
+          <ViewShell.TopBar />
+        </ViewShell.Main>
+      </ViewShell.Root>
+    );
+  }
+  const backdrop = () =>
+    screen.queryByRole('button', { name: 'Close navigation backdrop' });
+  const open = () =>
+    fireEvent.click(screen.getByRole('button', { name: 'Show navigation' }));
+
+  it('closes once another row becomes current, the way a phone chat list does', () => {
+    measurement.width = () => 390;
+    render(() => <Lists />);
+    open();
+    fireEvent.click(screen.getByText('Setup test'));
+    expect(backdrop()).toBeNull();
+  });
+
+  it('closes when the selection lands after navigation settles', async () => {
+    measurement.width = () => 390;
+    render(() => <Lists later />);
+    open();
+    fireEvent.click(screen.getByText('Setup test'));
+    expect(backdrop()).toBeTruthy();
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(backdrop()).toBeNull();
+  });
+
+  it('closes when the current row is picked again', () => {
+    measurement.width = () => 390;
+    render(() => <Lists />);
+    open();
+    fireEvent.click(screen.getByText('Inbox'));
+    expect(backdrop()).toBeNull();
+  });
+
+  it('stays open for controls that do not pick anything', async () => {
+    measurement.width = () => 390;
+    render(() => <Lists />);
+    open();
+    fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(backdrop()).toBeTruthy();
+  });
+});
+
 const asideDocked = () =>
   !document
     .querySelector('[data-view-shell-aside]')!
