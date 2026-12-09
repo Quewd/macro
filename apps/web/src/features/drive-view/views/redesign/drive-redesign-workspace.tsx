@@ -1,3 +1,5 @@
+import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
+import { soundsOpen } from '@app/features/quewd-data/sounds-open';
 import { CollectionPanes, ViewShell } from '@app/components/view-shell';
 import { FolderDropZone } from '@app/features/next-soup/actions';
 import { SplitRouter } from '@app/lib/split-router';
@@ -95,6 +97,9 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
                                 onStartInlineFolder={startInlineFolder}
                               >
                                 <Switch>
+                                  <Match when={soundsOpen()}>
+                                    <QuewdSounds />
+                                  </Match>
                                   <Match when={isTrash()}>
                                     <DriveRedesignTrash />
                                   </Match>

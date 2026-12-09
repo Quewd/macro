@@ -1,3 +1,4 @@
+import { setSoundsOpen, soundsOpen } from '@app/features/quewd-data/sounds-open';
 import { createDragAutoScroll } from '@app/components/drag-drop/create-drag-auto-scroll';
 import {
   CollapsibleSection,
@@ -21,6 +22,7 @@ import ClockIcon from '@icon/system/regular/clock.svg';
 import FolderIcon from '@icon/system/regular/folder.svg';
 import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
 import HardDrivesIcon from '@icon/system/regular/hard-drives.svg';
+import SpeakerIcon from '@icon/system/regular/speaker-high.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import StarIcon from '@icon/system/regular/star.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
@@ -174,6 +176,7 @@ export function DriveRedesignSidebarContent(props: {
   };
 
   const isTabActive = (tab: DriveTab) => {
+    if (soundsOpen()) return false;
     const loc = state.value().location;
     if (tab === 'owned' && loc.kind === 'folder' && loc.id === null) {
       return true;
@@ -182,11 +185,13 @@ export function DriveRedesignSidebarContent(props: {
   };
 
   const navigateTab = (tab: DriveTab) => {
+    setSoundsOpen(false);
     state.selectTab(tab);
     props.onNavigate?.();
   };
 
   const selectFolder = (id: string | null) => {
+    setSoundsOpen(false);
     state.selectFolder(id);
     props.onNavigate?.();
   };
@@ -299,6 +304,20 @@ export function DriveRedesignSidebarContent(props: {
             active={isTabActive('trash')}
             onClick={() => navigateTab('trash')}
           />
+
+          <ViewSidebar.Item
+            active={soundsOpen()}
+            onClick={() => {
+              setSoundsOpen(true);
+              props.onNavigate?.();
+            }}
+            data-quewd-sounds-nav=""
+          >
+            <ViewSidebar.Icon>
+              <SpeakerIcon class="size-4 shrink-0" aria-hidden="true" />
+            </ViewSidebar.Icon>
+            <span class="min-w-0 flex-1 truncate">Sounds</span>
+          </ViewSidebar.Item>
         </ViewSidebar.Nav>
       </ViewSidebar.Section>
 
