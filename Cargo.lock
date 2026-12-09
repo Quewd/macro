@@ -12080,6 +12080,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "import_quewd"
+version = "0.1.0"
+dependencies = [
+ "async-trait",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.18",
+ "tokio",
+ "uuid",
+ "workspace-hack",
+]
+
+[[package]]
 name = "import_tracker"
 version = "0.1.0"
 dependencies = [
