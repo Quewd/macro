@@ -737,7 +737,7 @@ async fn create_uses_grapheme_limit_and_orchestrates_parent_side_effects() {
     let parent_id = Uuid::new_v4();
     let accepted_name = "👨‍👩‍👧‍👦".repeat(100);
     let expected_name = accepted_name.clone();
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_get_team_default_link_share()
         .returning(|_| Box::pin(async { Ok(None) }));
     repo.expect_create_project()
@@ -798,7 +798,7 @@ async fn create_project_publishes_repository_metadata_after_success() {
     let parent_id = Uuid::new_v4();
     let created_at = chrono::Utc::now();
     let expected_created_at = serde_json::to_value(created_at).unwrap();
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_get_team_default_link_share()
         .returning(|_| Box::pin(async { Ok(None) }));
     repo.expect_create_project().return_once(move |_| {
@@ -851,7 +851,7 @@ async fn create_project_publishes_repository_metadata_after_success() {
 #[tokio::test]
 async fn a_project_dated_by_contents_starts_never_edited_and_leaves_its_parent_alone() {
     let parent_id = Uuid::new_v4();
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_get_team_default_link_share()
         .returning(|_| Box::pin(async { Ok(None) }));
     repo.expect_create_project()
@@ -888,7 +888,7 @@ async fn a_project_dated_by_contents_starts_never_edited_and_leaves_its_parent_a
 
 #[tokio::test]
 async fn create_project_failures_publish_no_event() {
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_get_team_default_link_share()
         .returning(|_| Box::pin(async { Ok(None) }));
     repo.expect_create_project()
@@ -929,7 +929,7 @@ async fn create_project_failures_publish_no_event() {
 #[tokio::test]
 async fn create_project_succeeds_when_event_publication_fails() {
     let project_id = Uuid::new_v4();
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_get_team_default_link_share()
         .returning(|_| Box::pin(async { Ok(None) }));
     repo.expect_create_project().return_once(move |_| {
@@ -968,7 +968,7 @@ async fn create_project_resolves_share_permission_from_team_default() {
     use models_permissions::share_permission::{LinkShare, TeamLinkShareDefault};
 
     let project_id = Uuid::new_v4();
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_get_team_default_link_share()
         .withf(|owner| owner == &Owner::User(user_id("macro|actor@example.com")))
         .returning(|_| Box::pin(async { Ok(Some(TeamLinkShareDefault(Some(LinkShare::Team)))) }));
@@ -1003,7 +1003,7 @@ async fn create_project_resolves_share_permission_from_team_default() {
 #[tokio::test]
 async fn team_bot_creates_a_bot_owned_project_and_publishes_the_bot_owner() {
     let project_id = Uuid::new_v4();
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_get_team_default_link_share()
         .withf(|owner| owner == &Owner::Bot(BotId::TEST_A))
         .returning(|_| Box::pin(async { Ok(None) }));
@@ -1094,7 +1094,7 @@ async fn edit_project_publishes_requested_update_metadata() {
 
     for case in cases {
         let project_id = Uuid::new_v4();
-        let mut repo = MockProjectRepo::new();
+        let mut repo = repo_with_free_names();
         repo.expect_get_team_share_facts().times(0);
         if case
             .requested_parent
@@ -1256,7 +1256,7 @@ async fn edit_rejects_deleted_self_recursive_and_invalid_parents() {
 async fn edit_project_failures_publish_no_event() {
     let project_id = Uuid::new_v4();
     let recursive_parent = Uuid::new_v4();
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_is_project_recursively_nested()
         .return_once(|_, _| Box::pin(async { Ok(true) }));
     repo.expect_edit_project()
@@ -1316,7 +1316,7 @@ async fn edit_project_failures_publish_no_event() {
 #[tokio::test]
 async fn edit_project_succeeds_when_event_publication_fails() {
     let project_id = Uuid::new_v4();
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_get_team_share_facts().times(0);
     repo.expect_edit_project().return_once(move |_| {
         Box::pin(async move {
@@ -1356,7 +1356,7 @@ async fn owner_edit_propagates_move_and_updates_all_modified_timestamps() {
     let new_parent_id = Uuid::new_v4();
     let bumped = Arc::new(Mutex::new(Vec::new()));
     let recorded_bumps = bumped.clone();
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_is_project_recursively_nested()
         .return_once(|_, _| Box::pin(async { Ok(false) }));
     repo.expect_edit_project()
@@ -1458,7 +1458,7 @@ async fn sharing_a_nested_project_keeps_what_it_inherits_from_its_parent() {
 async fn empty_parent_clears_persistence_and_eam_parent_argument() {
     let project_id = Uuid::new_v4();
     let old_parent_id = Uuid::new_v4();
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_edit_project()
         .withf(|args| args.update_parent && args.parent_id.is_none() && args.team_share.is_none())
         .return_once(move |_| {
@@ -1495,7 +1495,7 @@ async fn empty_parent_clears_persistence_and_eam_parent_argument() {
 #[tokio::test]
 async fn edit_name_limit_counts_unicode_graphemes() {
     let project_id = Uuid::new_v4();
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_get_team_share_facts().times(0);
     repo.expect_edit_project().return_once(move |_| {
         Box::pin(async move {
@@ -2676,7 +2676,7 @@ fn team_share_args(level: Option<AccessLevel>) -> PatchProjectRequestV2 {
 #[tokio::test]
 async fn edit_without_team_share_field_does_not_load_facts_or_send_command() {
     let project_id = Uuid::new_v4();
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_get_team_share_facts().times(0);
     repo.expect_edit_project()
         .withf(|args| args.team_share.is_none())
@@ -2932,7 +2932,7 @@ async fn edit_repo_conflict_does_not_publish_event() {
 #[tokio::test]
 async fn personal_imported_folder_ignores_team_link_default() {
     use models_permissions::share_permission::{LinkShareState, TeamLinkShareDefault};
-    let mut repo = MockProjectRepo::new();
+    let mut repo = repo_with_free_names();
     repo.expect_get_team_default_link_share()
         .return_once(|_| Box::pin(async { Ok(Some(TeamLinkShareDefault(Some(LinkShare::Team)))) }));
     repo.expect_create_project()
@@ -2963,4 +2963,76 @@ async fn personal_imported_folder_ignores_team_link_default() {
         )
         .await
         .unwrap();
+}
+
+// ---- no duplicate folder names under one parent ----
+
+/// A repository mock where no folder name is ever taken (the old behaviour);
+/// tests about the rule set their own expectation on a plain mock instead.
+fn repo_with_free_names() -> MockProjectRepo {
+    let mut repo = MockProjectRepo::new();
+    repo.expect_project_name_taken()
+        .returning(|_, _, _, _| Box::pin(async { Ok(false) }));
+    repo
+}
+
+#[tokio::test]
+async fn create_refuses_a_name_the_owner_already_has_under_that_parent() {
+    let parent_id = Uuid::new_v4();
+    let mut repo = MockProjectRepo::new();
+    repo.expect_get_team_default_link_share()
+        .returning(|_| Box::pin(async { Ok(None) }));
+    repo.expect_project_name_taken()
+        .withf(move |owner_arg, parent, name, except| {
+            *owner_arg == owner("macro|owner@example.com")
+                && parent.as_deref() == Some(parent_id.to_string().as_str())
+                && name == "acme corp"
+                && except.is_none()
+        })
+        .returning(|_, _, _, _| Box::pin(async { Ok(true) }));
+    repo.expect_create_project().times(0);
+    let service = mutation_service(repo, RecordingEam::default(), RecordingIndexer::default());
+
+    let error = service
+        .create_project(
+            &CreationPrincipal::User(user_id("macro|owner@example.com")),
+            CreateProjectRequest {
+                name: "  ACME   Corp ".to_string(),
+                project_parent_id: Some(parent_id),
+            },
+        )
+        .await
+        .unwrap_err();
+
+    assert!(matches!(error, ProjectError::Conflict(_)), "{error:?}");
+}
+
+#[tokio::test]
+async fn rename_refuses_a_sibling_name_but_not_its_own() {
+    let project_id = Uuid::new_v4();
+    let mut repo = MockProjectRepo::new();
+    repo.expect_project_name_taken()
+        .withf(move |_, parent, name, except| {
+            parent.is_none()
+                && name == "taken"
+                && except.as_deref() == Some(project_id.to_string().as_str())
+        })
+        .returning(|_, _, _, _| Box::pin(async { Ok(true) }));
+    repo.expect_edit_project().times(0);
+    let service = mutation_service(repo, RecordingEam::default(), RecordingIndexer::default());
+
+    let error = service
+        .edit_project(
+            mutation_receipt::<EditAccessLevel>(project_id, AccessLevel::Owner),
+            basic_project(project_id, None, false),
+            PatchProjectRequestV2 {
+                name: Some("Taken".to_string()),
+                project_parent_id: None,
+                share_permission: None,
+            },
+        )
+        .await
+        .unwrap_err();
+
+    assert!(matches!(error, ProjectError::Conflict(_)), "{error:?}");
 }
