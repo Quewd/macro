@@ -186,6 +186,7 @@ async fn main() -> anyhow::Result<()> {
 
     tracing::info!("contacts service is up and running on port {}", &port);
 
+    let app = app.layer(macro_tower_layers::LegacyHeaderNamesLayer);
     axum::serve(listener, app.into_make_service())
         .await
         .context("error starting service")?;

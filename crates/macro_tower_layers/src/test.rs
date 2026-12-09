@@ -537,3 +537,51 @@ async fn request_span_keeps_credential_and_personal_path_params_out_of_url_path(
         }
     }
 }
+
+#[test]
+fn legacy_header_names_are_read_under_the_new_names() {
+    let mut headers = http::HeaderMap::new();
+    headers.insert("x-macro-bot-token", HeaderValue::from_static("old"));
+    headers.append("x-macro-bot-scope", HeaderValue::from_static("a"));
+    headers.append("x-macro-bot-scope", HeaderValue::from_static("b"));
+    headers.insert("x-macro-user-api-key", HeaderValue::from_static("old-key"));
+    headers.insert("x-quewd-user-api-key", HeaderValue::from_static("new-key"));
+    headers.insert("authorization", HeaderValue::from_static("Bearer t"));
+
+    adopt_legacy_header_names(&mut headers);
+
+    assert_eq!(headers["x-quewd-bot-token"], "old");
+    let scopes: Vec<_> = headers.get_all("x-quewd-bot-scope").iter().collect();
+    assert_eq!(scopes, ["a", "b"]);
+    let keys: Vec<_> = headers.get_all("x-quewd-user-api-key").iter().collect();
+    assert_eq!(keys, ["new-key"]);
+    assert_eq!(headers["authorization"], "Bearer t");
+}
+
+#[tokio::test]
+async fn request_layer_hands_handlers_the_new_header_names() {
+    let app = Router::new()
+        .route(
+            "/",
+            get(|headers: http::HeaderMap| async move {
+                headers
+                    .get("x-quewd-agent-session-id")
+                    .and_then(|value| value.to_str().ok())
+                    .unwrap_or("missing")
+                    .to_owned()
+            }),
+        )
+        .layer(MacroRequestIdAndTracingLayer::new(Duration::from_secs(5)).into_inner());
+    let response = app
+        .oneshot(
+            Request::builder()
+                .uri("/")
+                .header("x-macro-agent-session-id", "s1")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    let body = axum::body::to_bytes(response.into_body(), 1024).await.unwrap();
+    assert_eq!(&body[..], b"s1");
+}

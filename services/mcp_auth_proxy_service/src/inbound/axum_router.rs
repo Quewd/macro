@@ -1019,7 +1019,9 @@ where
                 super::middleware::validate_bearer,
             ));
 
-    mount_at_root_and_prefix(oauth.merge(mcp_route)).layer(mcp_cors_layer())
+    mount_at_root_and_prefix(oauth.merge(mcp_route))
+        .layer(macro_tower_layers::LegacyHeaderNamesLayer)
+        .layer(mcp_cors_layer())
 }
 
 fn mount_at_root_and_prefix(inner: Router) -> Router {
@@ -1043,6 +1045,7 @@ fn mcp_cors_layer() -> CorsLayer {
             header::CONTENT_TYPE,
             header::AUTHORIZATION,
             HeaderName::from_static("x-macro-user-api-key"),
+            HeaderName::from_static("x-quewd-user-api-key"),
             HeaderName::from_static("mcp-protocol-version"),
             HeaderName::from_static("mcp-session-id"),
         ])

@@ -246,7 +246,7 @@ type ServiceBuilderAlias = ServiceBuilder<
                 tower_http::trace::DefaultOnEos,
                 CustomOnFailure,
             >,
-            Stack<SetRequestIdLayer<RequestIdBuilder>, Identity>,
+            Stack<SetRequestIdLayer<RequestIdBuilder>, Stack<LegacyHeaderNamesLayer, Identity>>,
         >,
     >,
 >;
@@ -330,6 +330,7 @@ impl MacroRequestIdAndTracingLayer {
         spawn_starvation_detector(Duration::from_millis(250));
 
         let svc_builder = ServiceBuilder::new()
+            .layer(LegacyHeaderNamesLayer)
             .set_x_request_id(RequestIdBuilder::default())
             .layer(
                 TraceLayer::new_for_http()
@@ -346,5 +347,73 @@ impl MacroRequestIdAndTracingLayer {
     /// return the inner [ServiceBuilder] so that you can call the .layer method
     pub fn into_inner(self) -> ServiceBuilderAlias {
         self.inner
+    }
+}
+
+/// Prefix of the request headers older clients send.
+const LEGACY_HEADER_PREFIX: &str = "x-macro-";
+/// Prefix handlers read; a legacy header is copied under it.
+const HEADER_PREFIX: &str = "x-quewd-";
+
+/// Lets handlers read `x-quewd-*` headers from clients that still send
+/// `x-macro-*`: each legacy header is copied under its new name unless the
+/// request already carries the new one.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct LegacyHeaderNamesLayer;
+
+impl<S> tower::Layer<S> for LegacyHeaderNamesLayer {
+    type Service = LegacyHeaderNames<S>;
+
+    fn layer(&self, inner: S) -> Self::Service {
+        LegacyHeaderNames { inner }
+    }
+}
+
+/// The service [`LegacyHeaderNamesLayer`] builds.
+#[derive(Debug, Clone)]
+pub struct LegacyHeaderNames<S> {
+    inner: S,
+}
+
+impl<S, B> tower::Service<Request<B>> for LegacyHeaderNames<S>
+where
+    S: tower::Service<Request<B>>,
+{
+    type Response = S::Response;
+    type Error = S::Error;
+    type Future = S::Future;
+
+    fn poll_ready(
+        &mut self,
+        cx: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<Result<(), Self::Error>> {
+        self.inner.poll_ready(cx)
+    }
+
+    fn call(&mut self, mut request: Request<B>) -> Self::Future {
+        adopt_legacy_header_names(request.headers_mut());
+        self.inner.call(request)
+    }
+}
+
+/// Copies every `x-macro-*` header in `headers` to its `x-quewd-*` name,
+/// keeping a new-name header the request already has.
+pub fn adopt_legacy_header_names(headers: &mut http::HeaderMap) {
+    let renamed: Vec<(http::HeaderName, Vec<HeaderValue>)> = headers
+        .keys()
+        .filter_map(|name| {
+            let rest = name.as_str().strip_prefix(LEGACY_HEADER_PREFIX)?;
+            let new_name =
+                http::HeaderName::try_from(format!("{HEADER_PREFIX}{rest}")).ok()?;
+            if headers.contains_key(&new_name) {
+                return None;
+            }
+            Some((new_name, headers.get_all(name).iter().cloned().collect()))
+        })
+        .collect();
+    for (name, values) in renamed {
+        for value in values {
+            headers.append(name.clone(), value);
+        }
     }
 }

@@ -62,6 +62,7 @@ utoipa-swagger-ui = { workspace = true, features = ["axum"] }
 uuid.workspace = true
 
 macro_service_urls = { path = "../../crates/macro_service_urls" }
+macro_tower_layers = { path = "../../crates/macro_tower_layers" }
 workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
 
 [dev-dependencies]
