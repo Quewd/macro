@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest';
+import {
+  appendPage,
+  BRIDGE_HEADER,
+  createBridgeClient,
+  EMPTY_MIRROR,
+  type TerminalPage,
+  type TerminalSession,
+  visibleSessions,
+} from './bridge';
+
+const session: TerminalSession = {
+  source: 'claudeCode',
+  id: 'abc',
+  title: 'Fix login',
+  project: 'app',
+  cwd: '/Users/me/app',
+  startedIn: 'terminal',
+  lastActivityMs: 10,
+  working: true,
+};
+
+function page(
+  items: TerminalPage['items'],
+  nextOffset: number,
+  files: string[] = []
+): TerminalPage {
+  return { session, items, files, nextOffset };
+}
+
+describe('bridge client', () => {
+  it('asks with the bridge header and reads the source segment', async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const client = createBridgeClient(async (url, init) => {
+      calls.push({ url, init });
+      return new Response(JSON.stringify(page([], 5)));
+    }, 'http://bridge');
+    await client.read('codex', 'x y', 7);
+    expect(calls[0].url).toBe('http://bridge/sessions/codex/x%20y?after=7');
+    expect((calls[0].init.headers as Record<string, string>)[BRIDGE_HEADER]).toBe('1');
+  });
+
+  it('shows nothing when the bridge is not running', async () => {
+    const client = createBridgeClient(async () => {
+      throw new TypeError('Failed to fetch');
+    });
+    expect(await client.list()).toBeUndefined();
+  });
+});
+
+describe('mirror', () => {
+  it('appends pages in order and keeps files unique', () => {
+    const first = appendPage(
+      EMPTY_MIRROR,
+      page([{ kind: 'user', text: 'hi' }], 10, ['/a']),
+      0
+    );
+    const second = appendPage(
+      first,
+      page([{ kind: 'assistant', text: 'yo' }], 20, ['/a', '/b']),
+      10
+    );
+    expect(second.items.map((i) => i.kind)).toEqual(['user', 'assistant']);
+    expect(second.files).toEqual(['/a', '/b']);
+    expect(second.offset).toBe(20);
+  });
+
+  it('drops a page that answers an older offset, so nothing doubles', () => {
+    const first = appendPage(EMPTY_MIRROR, page([{ kind: 'user', text: 'hi' }], 10), 0);
+    const stale = appendPage(first, page([{ kind: 'user', text: 'hi' }], 10), 0);
+    expect(stale.items).toHaveLength(1);
+    const late = appendPage(first, page([{ kind: 'assistant', text: 'x' }], 30), 20);
+    expect(late).toBe(first);
+  });
+
+  it('lists the most recent sessions first', () => {
+    const older = { ...session, id: 'old', lastActivityMs: 1 };
+    expect(visibleSessions([older, session], 1).map((s) => s.id)).toEqual(['abc']);
+  });
+});

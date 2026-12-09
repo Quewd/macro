@@ -178,6 +178,29 @@ fn reading_pages_tails_only_new_whole_lines() {
 }
 
 #[test]
+fn a_long_transcript_first_reads_its_end_from_a_line_start() {
+    let home = home();
+    let session = find(home.path(), Source::ClaudeCode, CLAUDE_ID, SystemTime::now()).unwrap();
+    let filler = format!(
+        "{}\n",
+        r#"{"type":"assistant","message":{"content":[{"type":"text","text":"old"}]}}"#
+    );
+    let mut file = std::fs::OpenOptions::new().append(true).open(&session.path).unwrap();
+    for _ in 0..(FIRST_READ_BYTES as usize / filler.len() + 10) {
+        std::io::Write::write_all(&mut file, filler.as_bytes()).unwrap();
+    }
+    std::io::Write::write_all(
+        &mut file,
+        b"{\"type\":\"assistant\",\"message\":{\"content\":[{\"type\":\"text\",\"text\":\"newest\"}]}}\n",
+    )
+    .unwrap();
+    let page = read_page(&session, 0).unwrap();
+    assert!(page.items.len() as u64 <= FIRST_READ_BYTES / filler.len() as u64 + 1);
+    assert!(matches!(page.items.last(), Some(Item::Assistant { text, .. }) if text == "newest"));
+    assert!(!page.items.iter().any(|i| matches!(i, Item::User { .. })), "the start was left out");
+}
+
+#[test]
 fn ids_never_become_paths() {
     let home = home();
     for id in ["../../etc/passwd", "..", "a/b", "", CODEX_ID] {

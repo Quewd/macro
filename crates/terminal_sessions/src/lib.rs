@@ -25,6 +25,11 @@ pub const WORKING_WINDOW: Duration = Duration::from_secs(120);
 /// How much of a transcript's start and end the list reads.
 const HEAD_BYTES: u64 = 256 * 1024;
 const TAIL_BYTES: u64 = 512 * 1024;
+/// How much of a transcript's end a first read covers; earlier history is
+/// left out of the mirror.
+pub const FIRST_READ_BYTES: u64 = 2 * 1024 * 1024;
+/// How far a first read looks for the next line start.
+const TEXT_SCAN_BYTES: u64 = 4 * 1024 * 1024;
 /// Longest text kept per item in a mirror.
 const TEXT_LIMIT: usize = 20_000;
 const TITLE_LIMIT: usize = 80;
@@ -162,7 +167,11 @@ pub fn read_page(session: &SessionSummary, offset: u64) -> Result<Page, ReadErro
         _ => ReadError::Io(error),
     })?;
     let len = file.metadata()?.len();
-    let start = if offset > len { 0 } else { offset };
+    let mut start = if offset > len { 0 } else { offset };
+    // A first read of a long transcript starts near its end, on a line.
+    if start == 0 && len > FIRST_READ_BYTES {
+        start = line_start_after(&mut file, len - FIRST_READ_BYTES)?;
+    }
     file.seek(SeekFrom::Start(start))?;
     let mut bytes = Vec::new();
     file.take(len - start).read_to_end(&mut bytes)?;
@@ -176,6 +185,17 @@ pub fn read_page(session: &SessionSummary, offset: u64) -> Result<Page, ReadErro
         items,
         next_offset: start + complete as u64,
     })
+}
+
+/// The offset just past the first newline at or after `from`.
+fn line_start_after(file: &mut File, from: u64) -> std::io::Result<u64> {
+    file.seek(SeekFrom::Start(from))?;
+    let mut bytes = Vec::new();
+    file.take(TEXT_SCAN_BYTES).read_to_end(&mut bytes)?;
+    Ok(bytes
+        .iter()
+        .position(|b| *b == b'\n')
+        .map_or(from, |i| from + i as u64 + 1))
 }
 
 /// Files the transcript's tool calls read or changed, first use first.

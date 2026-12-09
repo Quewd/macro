@@ -110,6 +110,12 @@ import {
   useInvitesTeammates,
 } from './agents-sidebar/teammate-agents-section';
 import { ArchivedConversations } from './archived-conversations/archived-conversations';
+import type { TerminalSession } from '@app/features/terminal-sessions/core/bridge';
+import { TerminalSessionPane } from '@app/features/terminal-sessions/components/TerminalSessionPane';
+import {
+  TerminalSessionsSection,
+  terminalSessionKey,
+} from '@app/features/terminal-sessions/components/TerminalSessionsSection';
 import {
   type AgentRequest,
   NewChatPage,
@@ -523,10 +529,31 @@ function AgentsWorkspace(props: AgentsViewProps) {
     return undefined;
   };
 
+  // A session started outside the app (terminal Claude Code or Codex) shows
+  // over whatever was open when it was picked, until anything else opens.
+  const [terminalPick, setTerminalPick] = createSignal<{
+    session: TerminalSession;
+    over: string | undefined;
+    page: AgentsPage;
+  }>();
+  const terminal = () => {
+    const pick = terminalPick();
+    if (!pick || props.dmChannelId) return;
+    if (selected()?.activeConversationId !== pick.over) return;
+    if (page() !== pick.page) return;
+    return pick.session;
+  };
+  const openTerminal = (session: TerminalSession) =>
+    setTerminalPick({
+      session,
+      over: selected()?.activeConversationId,
+      page: page(),
+    });
   const openListedConversation = (
     conversation: AgentConversationEntity,
     event?: MouseEvent
   ) => {
+    setTerminalPick(undefined);
     markRowNotificationsSeenOnOpen(conversation, notifications);
     openConversation(
       conversation,
@@ -620,11 +647,23 @@ function AgentsWorkspace(props: AgentsViewProps) {
           onOpenTeammate={teammateDm.openTeammate}
         />
       }
+      localSessions={
+        <TerminalSessionsSection
+          search={search()}
+          activeKey={(() => {
+            const open = terminal();
+            return open ? terminalSessionKey(open) : undefined;
+          })()}
+          onOpen={openTerminal}
+        />
+      }
       onCreateRoutine={() =>
         layout.popoverSplit({ type: 'component', id: 'routine-compose' })
       }
       modeForConversation={modeForConversation}
-      activeConversationId={selected()?.activeConversationId}
+      activeConversationId={
+        terminal() ? undefined : selected()?.activeConversationId
+      }
       search={search()}
       onSearchChange={setSearch}
       conversations={partitioned().conversations}
@@ -751,8 +790,22 @@ function AgentsWorkspace(props: AgentsViewProps) {
           </ViewShell.Aside>
 
           <ViewShell.Main class="overflow-hidden">
+            <Show when={terminal()} keyed>
+              {(session) => (
+                <main class="main">
+                  <TerminalSessionPane
+                    session={session}
+                    onBack={
+                      mobileLayout()
+                        ? () => setTerminalPick(undefined)
+                        : undefined
+                    }
+                  />
+                </main>
+              )}
+            </Show>
             <Show
-              when={page() === 'archived' && !props.dmChannelId}
+              when={!terminal() && page() === 'archived' && !props.dmChannelId}
               fallback={
                 <>
                   <ViewTour tour={agentsTour} />
@@ -760,8 +813,9 @@ function AgentsWorkspace(props: AgentsViewProps) {
                     class="main touch:pt-[calc(var(--mobile-content-inset-top,var(--safe-top,0px))+0.5rem)] touch:[&>*]:[--mobile-content-inset-top:0px]"
                     classList={{
                       hidden:
-                        mobileLayout() &&
-                        (mobileList() || page() === 'archived'),
+                        !!terminal() ||
+                        (mobileLayout() &&
+                          (mobileList() || page() === 'archived')),
                     }}
                   >
                     <Show
