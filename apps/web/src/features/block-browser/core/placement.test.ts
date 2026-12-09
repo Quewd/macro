@@ -6,6 +6,7 @@ const shown = {
   rect: { x: 420.4, y: 80.6, width: 700.2, height: 900 },
   pageHidden: false,
   covered: false,
+  parked: false,
 };
 
 describe('browserBoundsFor', () => {
@@ -22,6 +23,7 @@ describe('browserBoundsFor', () => {
     ['the split closed', { connected: false }],
     ['the window is hidden', { pageHidden: true }],
     ['a menu or dialog is open over it', { covered: true }],
+    ['its desktop tab is in the background', { parked: true }],
     [
       'the split is parked in another tab',
       { rect: { x: 0, y: 0, width: 0, height: 0 } },

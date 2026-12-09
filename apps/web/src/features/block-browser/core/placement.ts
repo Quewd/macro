@@ -14,6 +14,11 @@ export type PlacementInput = {
   pageHidden: boolean;
   /** An app menu, dialog or popover is open; a native view would cover it. */
   covered: boolean;
+  /**
+   * Its desktop tab is in the background: the parked layer keeps the split's
+   * size but is invisible.
+   */
+  parked: boolean;
 };
 
 /**
@@ -24,7 +29,8 @@ export type PlacementInput = {
 export function browserBoundsFor(
   input: PlacementInput
 ): ViewBounds | undefined {
-  if (!input.connected || input.pageHidden || input.covered) return;
+  if (!input.connected || input.pageHidden || input.covered || input.parked)
+    return;
   const { x, y, width, height } = input.rect;
   if (width < 1 || height < 1) return;
   return {

@@ -116,6 +116,28 @@ fn report(webview: &Webview<AppRuntime>, loading: Option<bool>, title: Option<St
     });
 }
 
+/// Closes every tab when the app's own page starts loading (a reload, or an
+/// update applied): the splits that placed them are gone, and a native view
+/// left behind would cover the new page.
+pub fn close_tabs_on_reload() -> tauri::plugin::TauriPlugin<AppRuntime> {
+    tauri::plugin::Builder::new("quewd-browser")
+        .on_page_load(|webview, payload| {
+            if webview.label() != MAIN || payload.event() != PageLoadEvent::Started {
+                return;
+            }
+            let app = webview.app_handle().clone();
+            // Off the main thread, which this callback is on.
+            tauri::async_runtime::spawn(async move {
+                for (label, tab) in app.webviews() {
+                    if navigation_plugin::is_browser_webview(&label) {
+                        let _ = tab.close();
+                    }
+                }
+            });
+        })
+        .build()
+}
+
 #[tauri::command]
 pub fn quewd_browser_available() -> bool {
     true

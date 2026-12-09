@@ -93,6 +93,9 @@ function BrowserTab(props: { url?: string; tabId?: string }) {
       rect: host.getBoundingClientRect(),
       pageHidden: document.hidden,
       covered: overlayOpen(),
+      // A background tab's layer is `visibility: hidden`, which its
+      // descendants inherit.
+      parked: getComputedStyle(host).visibility === 'hidden',
     });
     if (!boundsChanged(placed, next)) return;
     placed = next;
