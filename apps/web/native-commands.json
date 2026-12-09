@@ -133,6 +133,7 @@
     "pop_shared_files",
     "quewd_browser_action",
     "quewd_browser_available",
+    "quewd_browser_capture",
     "quewd_browser_close",
     "quewd_browser_navigate",
     "quewd_browser_open",
