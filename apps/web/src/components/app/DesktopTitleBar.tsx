@@ -29,18 +29,39 @@ export function DesktopTitleBar() {
           document.querySelector(
             `[data-split-id="${firstId}"] [data-view-shell-aside]`
           ) ?? document.querySelector('[data-ui="sidebar-rail"]');
-        const measure = () =>
-          setNavEdge(navigation()?.getBoundingClientRect().right ?? 0);
-        const observer = new ResizeObserver(measure);
-        const frame = requestAnimationFrame(() => {
+        // A collapsed navigation has no width: the page then starts at the
+        // split's own edge.
+        const measure = () => {
+          const aside = navigation()?.getBoundingClientRect();
+          const split = document
+            .querySelector(`[data-split-id="${firstId}"]`)
+            ?.getBoundingClientRect();
+          setNavEdge(aside?.width ? aside.right : (split?.left ?? 0));
+        };
+        const resize = new ResizeObserver(measure);
+        // The split swaps its navigation as it changes view: follow the
+        // current one.
+        let observed: Element | null = null;
+        const follow = () => {
           const element = navigation();
-          if (element) observer.observe(element);
-          observer.observe(document.body);
+          if (element !== observed) {
+            if (observed) resize.unobserve(observed);
+            if (element) resize.observe(element);
+            observed = element;
+          }
           measure();
+        };
+        const swaps = new MutationObserver(follow);
+        const frame = requestAnimationFrame(() => {
+          resize.observe(document.body);
+          const split = document.querySelector(`[data-split-id="${firstId}"]`);
+          if (split) swaps.observe(split, { childList: true, subtree: true });
+          follow();
         });
         onCleanup(() => {
           cancelAnimationFrame(frame);
-          observer.disconnect();
+          resize.disconnect();
+          swaps.disconnect();
         });
       }
     )

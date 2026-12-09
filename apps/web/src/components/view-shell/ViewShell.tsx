@@ -506,7 +506,7 @@ function Root(props: ViewShellRootProps) {
   );
 
   // The window chrome's panel toggle acts on the active split's navigation.
-  if (panel && !panel.isInlinePreview && local.asidePreferenceKey !== undefined)
+  if (panel && !panel.isInlinePreview)
     onCleanup(registerSplitAside(panel.handle.id, value.aside));
 
   if (panel) {
