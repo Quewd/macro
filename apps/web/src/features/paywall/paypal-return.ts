@@ -91,6 +91,19 @@ export function paypalReturnNotice(
     .exhaustive();
 }
 
+/**
+ * The query a checkout return carries to Billing (ours, plus PayPal's
+ * `subscription_id`). The settings route keeps these, or the router drops
+ * them before Billing reads them.
+ */
+export const CHECKOUT_RETURN_SEARCH = [
+  'subscriptionSuccess',
+  'subscriptionCancel',
+  'type',
+  'trial',
+  'subscription_id',
+] as const;
+
 /** Both legs of a checkout started in Settings > Billing return there. */
 export function billingReturnUrls(
   origin: string,

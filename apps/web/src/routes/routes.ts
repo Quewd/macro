@@ -48,6 +48,7 @@ import {
   homeBaseBlockType,
   homePreviewRouteParams,
 } from '@app/features/home/home-route-schema';
+import { CHECKOUT_RETURN_SEARCH } from '@app/features/paywall/paypal-return';
 import { parseProjectRoute } from '@app/features/projects/core/route';
 import { reviewsTabSearch } from '@app/features/reviews-view/reviews-tab-search';
 import {
@@ -447,7 +448,7 @@ export const settingsRoute = defineRoute({
       .default(settingsTabToSlug('Account')),
   }),
   claim: () => ({ namespace: 'component', id: 'settings' }),
-  externalSearch: ['pair', 'createAgent'],
+  externalSearch: ['pair', 'createAgent', ...CHECKOUT_RETURN_SEARCH],
 });
 
 // The Agents list and its conversations share one workspace mount, so picking

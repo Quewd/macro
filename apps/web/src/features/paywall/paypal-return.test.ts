@@ -2,6 +2,7 @@ import { ThrownResultError } from '@core/util/result';
 import { describe, expect, it, vi } from 'vitest';
 import {
   billingReturnUrls,
+  CHECKOUT_RETURN_SEARCH,
   paypalReturnNotice,
   paypalSubscriptionId,
   syncPayPalReturn,
@@ -104,5 +105,21 @@ describe('billing return urls', () => {
     expect(billingReturnUrls('https://q.app', 'max', false).successUrl).toBe(
       'https://q.app/app/settings/billing?subscriptionSuccess=true&type=max'
     );
+  });
+});
+
+describe('checkout return search', () => {
+  it('names every key a Billing return carries, PayPal subscription id included', () => {
+    const { successUrl, cancelUrl } = billingReturnUrls(
+      'https://q.app',
+      'premium',
+      true
+    );
+    const keys = [successUrl, cancelUrl].flatMap((url) => [
+      ...new URL(url).searchParams.keys(),
+    ]);
+    for (const key of [...keys, 'subscription_id']) {
+      expect(CHECKOUT_RETURN_SEARCH).toContain(key);
+    }
   });
 });
