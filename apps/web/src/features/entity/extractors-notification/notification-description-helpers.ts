@@ -93,6 +93,21 @@ export function getUniqueGithubLogins(notifications: Notification[]): string[] {
 }
 
 /**
+ * The verb for the server's agent reminders, filed as a settled turn with a
+ * stop reason: a nudge about an unread turn end, or a turn that went quiet
+ * while running. Undefined for everything else.
+ */
+export function agentReminderVerb(
+  metadata: { tag: string; content?: unknown } | undefined
+): string | undefined {
+  if (metadata?.tag !== 'agent_session_settled') return undefined;
+  const content = metadata.content as { stopReason?: unknown } | undefined;
+  if (content?.stopReason === 'nudge') return 'is waiting on you';
+  if (content?.stopReason === 'stalled') return 'went quiet';
+  return undefined;
+}
+
+/**
  * Gets the action verb for a notification type
  * @internal
  */

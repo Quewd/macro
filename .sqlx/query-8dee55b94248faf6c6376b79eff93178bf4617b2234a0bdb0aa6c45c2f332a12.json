@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO agent_session (id, owner_id, bot_id, model, harness, workspace, for_warming, name, turn_state) VALUES ($1, $2, $3, 'fixed', 'macrod', '/workspace', false, 'Fix the flaky test', $4)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8dee55b94248faf6c6376b79eff93178bf4617b2234a0bdb0aa6c45c2f332a12"
+}

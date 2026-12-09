@@ -52,7 +52,7 @@ export function SessionStatusGlyph(props: { state: SessionStatus }) {
                   </span>
                 </Match>
                 <Match when={state === 'waiting'}>
-                  <span class="relative size-[13px] text-warning">
+                  <span class="relative size-[13px] text-accent">
                     <For each={RING_CELLS}>
                       {(cell, index) => (
                         <span

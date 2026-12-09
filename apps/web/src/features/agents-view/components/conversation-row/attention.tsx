@@ -23,7 +23,7 @@ export function ConversationRowAttention() {
             class={cn(
               'whitespace-nowrap',
               row.attention?.state === 'needs_you'
-                ? 'text-accent font-medium'
+                ? 'rounded-full bg-accent px-1.5 font-medium text-white'
                 : 'text-ink-muted'
             )}
           >
