@@ -320,7 +320,7 @@ const faqItems: Array<{ q: string; a: JSX.Element }> = [
         focus today. The hosted version has the iOS and Android apps,
         Apple/Google/GitHub approvals, runs on AWS, and maintains a SOC 2 Type
         II audit. For HIPAA, FedRAMP, or other needs, contact{' '}
-        <a href="mailto:self-host@quewd.com">self-host@quewd.com</a>.
+        <a href="mailto:support@quewd.com">support@quewd.com</a>.
       </>
     ),
   },
@@ -332,7 +332,7 @@ const faqItems: Array<{ q: string; a: JSX.Element }> = [
         from BSL to the AGPLv3, a copyleft license, meaning derivative works
         must also be open source. To build on Quewd under a different (e.g.
         closed-source) license, contact{' '}
-        <a href="mailto:licensing@quewd.com">licensing@quewd.com</a>.
+        <a href="mailto:support@quewd.com">support@quewd.com</a>.
       </>
     ),
   },

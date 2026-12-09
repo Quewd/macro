@@ -9,7 +9,7 @@ const content = String.raw`Quewd
 
 Effective: August 31, 2026 · Version 1.3
 
-These Quewd Partner Program Terms (the "Terms") govern participation in the Quewd Partner Program (the "Program") operated by Coparse Inc. d/b/a Quewd ("Quewd," "we," "us," or "our").
+These Quewd Partner Program Terms (the "Terms") govern participation in the Quewd Partner Program (the "Program") operated by Quewd LLC ("Quewd," "we," "us," or "our").
 
 By applying to the Program and electronically accepting these Terms, you or the entity you represent ("Partner" or "you") agree to these Terms.
 
@@ -591,7 +591,7 @@ The kickoff call may be used to discuss Partner's business, specialties, potenti
 
 ## 25. Contact
 
-Questions about the Quewd Partner Program may be directed to Quewd Partnerships at [partnerships@quewd.com](mailto:partnerships@quewd.com).
+Questions about the Quewd Partner Program may be directed to Quewd Partnerships at [support@quewd.com](mailto:support@quewd.com).
 
 Legal notices relating to these Terms should be directed to 54 W 21st Suite 503, New York NY 10002.`;
 

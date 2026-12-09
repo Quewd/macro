@@ -88,7 +88,7 @@ export const RouteDpa: Component = () => {
             Addendum (DPA) that acts as a supplement for our Cloud Terms of
             Service and Enterprise Agreements where required by applicable data
             protection laws. Please contact{' '}
-            <a href="mailto:sales@quewd.com">sales@quewd.com</a> for a
+            <a href="mailto:support@quewd.com">support@quewd.com</a> for a
             signature-friendly copy and more information including the Cover
             Page.
           </p>
@@ -840,7 +840,7 @@ export const RouteDpa: Component = () => {
                 <tbody>
                   <tr>
                     <th scope="row">Name:</th>
-                    <td>CoParse, Inc. dba Quewd</td>
+                    <td>Quewd LLC</td>
                   </tr>
                   <tr>
                     <th scope="row">Contact details for data protection:</th>

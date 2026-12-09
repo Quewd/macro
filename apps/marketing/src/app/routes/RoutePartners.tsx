@@ -118,7 +118,7 @@ function PartnerCtaBar() {
       </a>
       <a
         class="partners-action partners-action-secondary"
-        href="mailto:partner@quewd.com"
+        href="mailto:support@quewd.com"
       >
         Get in touch
       </a>
@@ -465,7 +465,7 @@ export const RoutePartners: Component = () => {
             Our product is completely open source and holds an AGPLv3 license.
             Partners interested in setting up a self-hosted workspace for their
             clients can email{' '}
-            <a href="mailto:contact@quewd.com">contact@quewd.com</a> to get
+            <a href="mailto:support@quewd.com">support@quewd.com</a> to get
             started.
           </p>
           <p>

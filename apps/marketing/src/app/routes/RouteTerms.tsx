@@ -9,7 +9,7 @@ const content = String.raw`Quewd
 
 Last updated: July 8, 2025
 
-Welcome to Coparse, Inc. dba Quewd ("Quewd", "us", "we" or "our"). Please read these Terms of Service (the "Terms") carefully because they govern your use of our websites including Quewd.com and any other websites that we may later own or operate (each, a "Site," and collectively, the "Sites"); our mobile and desktop applications ("Apps"), our application program interfaces ("APIs"), our software development kits ("SDKs") and our collaboration tools and other products and services we may later own or operate (collectively, with the Sites, Apps, APIs, and SDKs, the "Services").
+Welcome to Quewd LLC ("Quewd", "us", "we" or "our"). Please read these Terms of Service (the "Terms") carefully because they govern your use of our websites including Quewd.com and any other websites that we may later own or operate (each, a "Site," and collectively, the "Sites"); our mobile and desktop applications ("Apps"), our application program interfaces ("APIs"), our software development kits ("SDKs") and our collaboration tools and other products and services we may later own or operate (collectively, with the Sites, Apps, APIs, and SDKs, the "Services").
 
 ARBITRATION NOTICE:
 
@@ -117,7 +117,7 @@ EACH PROVISION OF THESE TERMS THAT PROVIDES FOR A LIMITATION OF LIABILITY, DISCL
 
 We may terminate your access to and use of the Services, at our sole discretion, at any time and without notice or liability to you, provided that if Quewd freezes your account or cancels your subscription and the termination is not due to your breach of these Terms, Quewd will provide you a pro rata refund of pre-paid unused fees unless, in our reasonable estimation, we are not legally permitted to do so (in which case any refund rights are null and void).
 
-You may cease use of the Services at any time. If you are paying for a Subscription, you may terminate your Subscription through the process in Section 5.4. You may also cancel your Quewd account at any time by sending an email to contact@quewd.com.
+You may cease use of the Services at any time. If you are paying for a Subscription, you may terminate your Subscription through the process in Section 5.4. You may also cancel your Quewd account at any time by sending an email to support@quewd.com.
 
 Upon any termination, discontinuation, or cancellation of Services or your Quewd account, the following provisions of these Terms will survive: Service Terms, Charges and Payment (to the extent you owe any fees at the time of termination); Confidentiality; provisions related to permissions to access User Content (to the extent applicable); Warranty Disclaimers; Indemnity; Limitations of Liability; Termination; and the Miscellaneous provisions under Section 11. Furthermore, we may remove or delete your User Content within a reasonable period of time after the termination or cancellation of Services or your Quewd account.
 

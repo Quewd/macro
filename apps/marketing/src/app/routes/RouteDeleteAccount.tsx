@@ -7,7 +7,7 @@ const content = `Quewd
 
 # Delete your Quewd account
 
-You can request deletion of your Quewd account and associated personal data by email, including if you no longer have the app installed. Quewd is operated by Coparse, Inc. dba Quewd.
+You can request deletion of your Quewd account and associated personal data by email, including if you no longer have the app installed. Quewd is operated by Quewd LLC.
 
 ## Request deletion by email
 

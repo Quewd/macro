@@ -3861,7 +3861,7 @@ const faqItems: { q: string; a: JSX.Element }[] = [
         view in your workspace yet, it hasn't reached your account. And like the
         rest of Quewd, it's fully open source under the AGPLv3, not "open core."
         To build on Quewd under a different license, contact{' '}
-        <a href="mailto:licensing@quewd.com">licensing@quewd.com</a>.
+        <a href="mailto:support@quewd.com">support@quewd.com</a>.
       </>
     ),
   },

@@ -4786,7 +4786,7 @@ const faqItems: { q: string; a: JSX.Element }[] = [
       <>
         Yes. Quewd is fully open source under the AGPLv3 (as of May 31 2026),
         not "open core." To build on Quewd under a different license, contact{' '}
-        <a href="mailto:licensing@quewd.com">licensing@quewd.com</a>.
+        <a href="mailto:support@quewd.com">support@quewd.com</a>.
       </>
     ),
   },
