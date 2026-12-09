@@ -186,6 +186,25 @@ fn plan_settled(settled: &SessionSettledMetadata, is_coding: bool) -> Vec<Planne
         return Vec::new();
     }
     let (entity, secondary_entity) = entities(&settled.identity);
+    // A turn that ends by asking the user something needs them now: it is
+    // filed as waiting for input, which notifies at once, rather than as a
+    // quiet turn end the client nudges about later.
+    if let Some(question) = turn.excerpt.as_deref().and_then(question_to_user) {
+        return vec![PlannedNotification::WaitingForInput(Notify {
+            notification_id: question_notification_id(
+                settled.identity.session_id.as_uuid(),
+                turn.turn,
+            ),
+            entity,
+            secondary_entity,
+            recipients: audience(&settled.identity),
+            metadata: AgentSessionWaitingForInputMetadata {
+                session: session_ref(&settled.identity, turn.announcement_message_id),
+                turn: turn.turn.0,
+                question,
+            },
+        })];
+    }
     vec![PlannedNotification::Settled(Notify {
         notification_id: settled_notification_id(settled.identity.session_id.as_uuid(), turn.turn),
         entity,
@@ -336,6 +355,124 @@ pub fn waiting_notification_id(session_id: Uuid, turn: TurnId) -> Uuid {
         turn.0,
         AgentSessionWaitingForInputMetadata::TYPE_NAME
     ))
+}
+
+/// The id of the "ended on a question" notification for one turn of one
+/// session; apart from [`waiting_notification_id`], so a turn that was held for
+/// a permission earlier still notifies when it ends on a question.
+#[must_use]
+pub fn question_notification_id(session_id: Uuid, turn: TurnId) -> Uuid {
+    derived_id(&format!(
+        "{session_id}:{}:{}:question",
+        turn.0,
+        AgentSessionWaitingForInputMetadata::TYPE_NAME
+    ))
+}
+
+/// Openers of a last sentence that asks the user for something.
+const ASK_OPENERS: &[&str] = &[
+    "should i",
+    "shall i",
+    "do you",
+    "did you",
+    "would you",
+    "could you",
+    "can you",
+    "will you",
+    "want me to",
+    "which",
+    "what",
+    "how",
+    "when",
+    "where",
+    "is it",
+    "are you",
+    "is that",
+    "does that",
+    "let me know",
+    "tell me",
+    "please confirm",
+    "please choose",
+    "please pick",
+    "please tell",
+    "please let me know",
+    "please review",
+    "please approve",
+    "confirm",
+    "ok to",
+    "okay to",
+];
+
+/// The question an agent's last prose ends on, when it ends by asking the
+/// user something: its last sentence ends with `?` or opens with a direct ask.
+/// A cheap rule on purpose, no model call. Mirrors the web's `asksUser`.
+#[must_use]
+pub fn question_to_user(excerpt: &str) -> Option<String> {
+    let mut plain = String::with_capacity(excerpt.len());
+    let mut in_fence = false;
+    for line in excerpt.lines() {
+        if line.trim_start().starts_with("```") {
+            in_fence = !in_fence;
+            continue;
+        }
+        if !in_fence {
+            plain.push_str(line);
+            plain.push('\n');
+        }
+    }
+    let plain: String = plain
+        .chars()
+        .map(|c| {
+            if matches!(c, '*' | '_' | '`' | '>' | '#') {
+                ' '
+            } else {
+                c
+            }
+        })
+        .collect();
+    let last = plain
+        .split('\n')
+        .flat_map(sentences)
+        .map(str::trim)
+        .filter(|part| !part.is_empty())
+        .last()?;
+    let asks = last.trim_end_matches(')').trim_end().ends_with('?') || {
+        let lower = last
+            .trim_start_matches(|c: char| {
+                c == '-'
+                    || c == '•'
+                    || c.is_ascii_digit()
+                    || c == '.'
+                    || c == ')'
+                    || c.is_whitespace()
+            })
+            .to_lowercase();
+        ASK_OPENERS.iter().any(|opener| {
+            lower.starts_with(opener)
+                && lower[opener.len()..]
+                    .chars()
+                    .next()
+                    .is_none_or(|c| !c.is_alphanumeric())
+        })
+    };
+    asks.then(|| last.chars().take(240).collect())
+}
+
+/// A line cut after each `.`, `!` or `?` that whitespace follows, so file
+/// names and versions stay whole.
+fn sentences(line: &str) -> impl Iterator<Item = &str> {
+    let mut start = 0;
+    let mut cuts = Vec::new();
+    let mut previous = ' ';
+    for (index, c) in line.char_indices() {
+        if c.is_whitespace() && matches!(previous, '.' | '!' | '?') {
+            cuts.push(&line[start..index]);
+            start = index;
+        }
+        previous = c;
+    }
+    cuts.push(&line[start..]);
+    cuts.into_iter()
 }
 
 /// The id of the approval notification for one held tool call.

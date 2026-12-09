@@ -473,3 +473,69 @@ fn a_held_tool_call_a_bot_asked_for_says_so() {
     };
     assert!(notify.metadata.question.starts_with("A bot asked it"));
 }
+
+fn settled_saying(excerpt: &str) -> AgentSessionLifecycleEvent {
+    let AgentSessionLifecycleEvent::Settled(mut metadata) = settled(identity(), 3) else {
+        unreachable!("settled builds a settled event")
+    };
+    if let Some(turn) = metadata.last_turn.as_mut() {
+        turn.excerpt = Some(excerpt.to_owned());
+    }
+    AgentSessionLifecycleEvent::Settled(metadata)
+}
+
+#[test]
+fn a_turn_ending_on_a_question_notifies_as_waiting_for_input() {
+    let actions = coder(&settled_saying("Tests pass.\n\nShould I open the PR?"));
+    let [PlannedNotification::WaitingForInput(notify)] = actions.as_slice() else {
+        panic!("expected one waiting notification, got {actions:#?}");
+    };
+    assert_eq!(notify.metadata.question, "Should I open the PR?");
+    assert_eq!(notify.metadata.turn, 3);
+    assert_eq!(
+        notify.notification_id,
+        question_notification_id(SESSION, TurnId(3))
+    );
+    assert_ne!(
+        notify.notification_id,
+        waiting_notification_id(SESSION, TurnId(3))
+    );
+    assert_eq!(
+        notify.recipients,
+        vec![owner(), user("alice@macro.com"), user("bob@macro.com")]
+    );
+}
+
+#[test]
+fn a_turn_ending_without_a_question_stays_settled() {
+    for excerpt in [
+        "Done. All 14 tests pass.",
+        "I renamed foo.ts and pushed the branch.",
+        "What changed: the header uses the new token.\nTests pass.",
+    ] {
+        one_settled(coder(&settled_saying(excerpt)));
+    }
+}
+
+#[test]
+fn question_rule_reads_the_last_sentence() {
+    for asks in [
+        "Done. Want me to open a PR?",
+        "I fixed the build.\n\nShould I also update the docs",
+        "Which option do you prefer: A or B?",
+        "All tests pass. Let me know if you want the migration too.",
+        "Here is the plan:\n```\nstep 1?\n```\nDo you want me to proceed?",
+        "Ready to deploy (staging or prod?)",
+        "Should I update foo.ts",
+    ] {
+        assert!(question_to_user(asks).is_some(), "should ask: {asks}");
+    }
+    for quiet in [
+        "Done. All 14 tests pass.",
+        "Here is the plan:\n```\nwhat now?\n```\nStarted step 1.",
+        "Whichever works, it's merged.",
+        "",
+    ] {
+        assert!(question_to_user(quiet).is_none(), "should not ask: {quiet}");
+    }
+}
