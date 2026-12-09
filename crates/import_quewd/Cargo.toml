@@ -8,9 +8,14 @@ publish = false
 async-trait = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
+sqlx = { workspace = true, features = ["json"], optional = true }
 thiserror = { workspace = true }
 uuid = { workspace = true }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
+[features]
+pg = ["dep:sqlx"]
+
 [dev-dependencies]
+sqlx = { workspace = true, features = ["json"] }
 tokio = { workspace = true, features = ["test-util", "macros"] }

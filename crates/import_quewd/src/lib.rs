@@ -2,6 +2,8 @@
 
 pub mod ids;
 pub mod models;
+#[cfg(feature = "pg")]
+pub mod pg;
 pub mod reader;
 pub mod source;
 pub mod sync;
