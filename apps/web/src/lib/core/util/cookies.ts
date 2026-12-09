@@ -15,13 +15,16 @@ type LoginCookieOptions = {
   sameSite: 'Lax';
 };
 
-const LOGIN_STORAGE_KEY = 'macro:login';
+const LOGIN_STORAGE_KEY = 'quewd:login';
+/** The key older builds wrote; read so a signed-in browser stays signed in. */
+const LEGACY_LOGIN_STORAGE_KEY = 'macro:login';
 
 /** Check if the user appears to be authenticated based on the login cookie or localStorage fallback. */
 export function hasLoginCookie(): boolean {
   if (
     typeof localStorage !== 'undefined' &&
-    localStorage.getItem(LOGIN_STORAGE_KEY) === 'true'
+    (localStorage.getItem(LOGIN_STORAGE_KEY) === 'true' ||
+      localStorage.getItem(LEGACY_LOGIN_STORAGE_KEY) === 'true')
   ) {
     return true;
   }
@@ -39,6 +42,7 @@ export function hasLoginCookie(): boolean {
 /** Sync the login state to localStorage for environments where cookies don't persist, e.g. Tauri. */
 export function syncLoginStorage(isAuthenticated: boolean) {
   if (typeof localStorage === 'undefined') return;
+  localStorage.removeItem(LEGACY_LOGIN_STORAGE_KEY);
   if (isAuthenticated) {
     localStorage.setItem(LOGIN_STORAGE_KEY, 'true');
   } else {

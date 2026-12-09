@@ -185,7 +185,7 @@ export async function anotherDevice(
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.addInitScript(() => {
-    localStorage.setItem('macro:login', 'true');
+    localStorage.setItem('quewd:login', 'true');
   });
   await keepCalendarPromptClosed(page, mailbox.inbox.linkId);
   const broken = process.env.EMAIL_E2E_BREAK;

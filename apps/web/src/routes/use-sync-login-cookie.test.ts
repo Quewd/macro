@@ -177,3 +177,18 @@ it('reports the same account again after a login replaced the session', () => {
   setPending(false);
   expect(setGraphqlSoupSessionAccount).toHaveBeenLastCalledWith('account');
 });
+
+it('keeps a browser signed in under the previous login key and moves it to the new one', () => {
+  document.cookie = 'login=; max-age=0; path=/';
+  syncLoginStorage(false);
+  localStorage.setItem('macro:login', 'true');
+  expect(hasLoginCookie()).toBe(true);
+
+  syncLoginStorage(true);
+  expect(localStorage.getItem('macro:login')).toBeNull();
+  expect(localStorage.getItem('quewd:login')).toBe('true');
+  expect(hasLoginCookie()).toBe(true);
+
+  syncLoginStorage(false);
+  expect(hasLoginCookie()).toBe(false);
+});

@@ -190,7 +190,7 @@ export const test = base.extend<
 
       try {
         await page.addInitScript(() => {
-          localStorage.setItem('macro:login', 'true');
+          localStorage.setItem('quewd:login', 'true');
         });
         await keepCalendarPromptsClosed(page, stack, user, [inbox.linkId]);
         // Proving a test (`ledger/README.md`): a bundle built with breaks

@@ -61,7 +61,7 @@ async function serveReview(
   await page.routeWebSocket('**', (socket) => socket.close());
   await page.route('**/__macro_dev/**', (route) => route.abort());
   await page.route('https://**', (route) => route.abort());
-  await page.addInitScript(() => localStorage.setItem('macro:login', 'true'));
+  await page.addInitScript(() => localStorage.setItem('quewd:login', 'true'));
   await page.route('**/auth/user/legacy_user_permissions', (route) =>
     route.fulfill({
       json: {
