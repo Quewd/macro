@@ -897,7 +897,7 @@ export type Widget_Deserialize =
   /**
    *  A bar or line chart of numbers you worked out, such as a count per day
    *  or a total per person, drawn in the conversation: each series gives
-   *  one value per label. Chart a Macro database's rows with a saved query
+   *  one value per label. Chart a Quewd database's rows with a saved query
    *  instead, which stays live.
    */
   | ({
@@ -1231,7 +1231,7 @@ export type Widget_Serialize =
   /**
    *  A bar or line chart of numbers you worked out, such as a count per day
    *  or a total per person, drawn in the conversation: each series gives
-   *  one value per label. Chart a Macro database's rows with a saved query
+   *  one value per label. Chart a Quewd database's rows with a saved query
    *  instead, which stays live.
    */
   | ({

@@ -92,7 +92,7 @@ const reasonsFor = async (
 test('ordinary prose about Quewd is not internal wording', async () => {
   for (const text of [
     'Welcome to Quewd. Let me know what you need.',
-    'I use Macro.app on my laptop.',
+    'I use Quewd.app on my laptop.',
     'Here it is: https://macro.com/app/md/0190a1b2',
     'Ask <m-user-mention>{"userId":"macro|ada@macro.com","email":"ada@macro.com"}</m-user-mention> about it.',
     'Write to ada@macro.com.',

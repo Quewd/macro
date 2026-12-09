@@ -1,7 +1,7 @@
 # Graphics
 
 Portable Canvas scene, commands, rendering and collaboration. Keep `src/core`
-independent of Loro, Mirror, DOM, Solid and Macro services. Hosts own rich
+independent of Loro, Mirror, DOM, Solid and Quewd services. Hosts own rich
 text, assets, permissions, durable sync and document lifetime.
 `src/loro/README.md` holds the persisted representation and conflict and undo
 policies.

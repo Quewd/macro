@@ -132,7 +132,7 @@ const forwardAnthropic = async ({
   if (anthropic === undefined)
     return refuse(
       404,
-      'the relay has no Anthropic gateway (not Macro-credits mode)'
+      'the relay has no Anthropic gateway (not Quewd-credits mode)'
     );
   const rest = url.pathname.split('/').slice(2);
   if (
@@ -294,7 +294,7 @@ export const relayHandler =
     readonly apiKey: string;
     readonly fetch: (request: Request) => Promise<Response>;
     readonly equal: (given: string, expected: string) => boolean;
-    /** The Anthropic gateway and its token, in Macro-credits mode. */
+    /** The Anthropic gateway and its token, in Quewd-credits mode. */
     readonly anthropic?: { readonly url: string; readonly token: string };
     /** The harness's brain routes (`Addresses.brain`). */
     readonly brain?: string;

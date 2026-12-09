@@ -306,7 +306,7 @@ export class CallRecord extends FavoritableEntity<CallRecordDetail> {
   /** Transcript segments, ordered by sequence number. */
   readonly transcript = this.field('transcript');
 
-  /** Macro-account participants, both active and historic. */
+  /** Quewd-account participants, both active and historic. */
   readonly historicParticipants = this.field('participants');
 
   /** Current and past guests; each id matches its transcript speaker id. */
