@@ -393,6 +393,8 @@ export function ListFilterDropdown<
             variant="ghost"
             size={triggerSize()}
             class={props.class}
+            // The navigation header's Filter opens this one.
+            data-view-filter-trigger=""
           >
             <FilterIcon class="size-4 shrink-0" />
             <CountBadge count={props.activeCount ?? 0} />

@@ -1,6 +1,9 @@
+import { t } from '@app/lib/i18n';
 import { SplitHeaderContextMenu } from '@components/app/split-layout/components/SplitHeaderContextMenu';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
+import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
+import FilterIcon from '@icon/system/regular/funnel-simple.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { callHandler } from '@kobalte/utils';
 import { mergeRefs } from '@solid-primitives/refs';
@@ -10,7 +13,10 @@ import { CollapseTransition } from '@ui/components/CollapseTransition';
 import type { Component, JSX } from 'solid-js';
 import {
   createContext,
+  createEffect,
   createSignal,
+  on,
+  onCleanup,
   Show,
   splitProps,
   useContext,
@@ -60,6 +66,12 @@ type SearchControls = {
 
 const SearchControlsContext = createContext<SearchControls>();
 
+/** Macro's search palette, loaded on demand: the command feature imports this shell. */
+async function openSearchPalette() {
+  const { CommandState } = await import('@app/features/command');
+  CommandState.open();
+}
+
 function Header(
   props: JSX.HTMLAttributes<HTMLDivElement> & {
     search?: () => JSX.Element;
@@ -88,6 +100,24 @@ function Header(
     isTouchDevice() && !!ws && !ws.aside.isSheet() && !ws.aside.isOverlay();
   const [open, setOpen] = createSignal(false);
   const searchOpen = () => local.searchOpen ?? open();
+  const [pageFilter, setPageFilter] = createSignal<HTMLElement>();
+  createEffect(
+    on(
+      () => ws?.root(),
+      (root) => {
+        if (!root || isTouchDevice()) return;
+        const find = () =>
+          setPageFilter(
+            root.querySelector<HTMLElement>('[data-view-filter-trigger]') ??
+              undefined
+          );
+        find();
+        const observer = new MutationObserver(find);
+        observer.observe(root, { childList: true, subtree: true });
+        onCleanup(() => observer.disconnect());
+      }
+    )
+  );
   let searchArea: HTMLDivElement | undefined;
   let searchButton: HTMLButtonElement | undefined;
   const closeSearch = () => {
@@ -122,6 +152,39 @@ function Header(
           <div class="min-w-0 flex-1">{local.children}</div>
           <div class="ml-auto flex shrink-0 items-center gap-1">
             {local.actions}
+            {/* Without its own controls, the header offers the page's
+                filter and the search palette, on this page. */}
+            <Show when={!isTouchDevice() && !local.actions && pageFilter()}>
+              {(trigger) => (
+                <Control
+                  aria-label={t('viewMenus.filterList')}
+                  data-view-sidebar-filter=""
+                  onClick={() => {
+                    // Menu triggers open on a primary pointer press.
+                    trigger().dispatchEvent(
+                      new PointerEvent('pointerdown', {
+                        bubbles: true,
+                        button: 0,
+                        pointerType: 'mouse',
+                      })
+                    );
+                  }}
+                >
+                  <FilterIcon class="size-4" />
+                </Control>
+              )}
+            </Show>
+            <Show when={!isTouchDevice() && !local.search}>
+              <Control
+                aria-label={t('commands.openCommandMenu')}
+                data-view-sidebar-search=""
+                onClick={() =>
+                  fireAndForget(openSearchPalette(), 'view-sidebar-search')
+                }
+              >
+                <SearchIcon class="size-4" />
+              </Control>
+            </Show>
             <Show when={!isTouchDevice() && local.search}>
               <Control
                 ref={searchButton}
