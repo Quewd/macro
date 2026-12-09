@@ -78,9 +78,12 @@ export function RightPanelToggle(props: { class?: string }) {
 
 /**
  * The docked panel. `header` is its top row, level with the window buttons;
- * the panel's own toggle closes it from the row's right end.
+ * the panel's own toggle closes it from the row's right end. A `bare` panel
+ * has no header row: its content draws its own top row and toggle.
  */
-export function RightPanel(props: ParentProps<{ header?: JSX.Element }>) {
+export function RightPanel(
+  props: ParentProps<{ header?: JSX.Element; bare?: boolean }>
+) {
   const startResize = (event: PointerEvent) => {
     if (event.button !== 0) return;
     const handle = event.currentTarget as HTMLElement;
@@ -119,20 +122,28 @@ export function RightPanel(props: ParentProps<{ header?: JSX.Element }>) {
           class="absolute inset-y-0 -left-1 z-10 w-2 cursor-col-resize"
           onPointerDown={startResize}
         />
-        <div
-          data-tauri-drag-region
-          data-right-panel-header=""
-          class="flex h-12 shrink-0 items-center gap-1 pr-2 pl-2"
-        >
+        <Show when={!props.bare}>
           <div
             data-tauri-drag-region
-            class="flex h-full min-w-0 flex-1 items-center"
+            data-right-panel-header=""
+            class="flex h-12 shrink-0 items-center gap-1 pr-2 pl-2"
           >
-            {props.header}
+            <div
+              data-tauri-drag-region
+              class="flex h-full min-w-0 flex-1 items-center"
+            >
+              {props.header}
+            </div>
+            <RightPanelToggle />
           </div>
-          <RightPanelToggle />
-        </div>
-        <div class="min-h-0 flex-1 overflow-auto" data-right-panel-body="">
+        </Show>
+        <div
+          class={cn(
+            'min-h-0 flex-1',
+            props.bare ? 'overflow-hidden' : 'overflow-auto'
+          )}
+          data-right-panel-body=""
+        >
           {props.children}
         </div>
       </aside>

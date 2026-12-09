@@ -4,6 +4,7 @@ import { CalendarPermissionPrompt } from '@app/features/auth/CalendarPermissionP
 import { GithubReauthenticationPrompt } from '@app/features/auth/GithubReauthenticationPrompt';
 import { GmailReauthenticationPrompt } from '@app/features/auth/GmailReauthenticationPrompt';
 import { installAgentBrowserTabs } from '@app/features/block-browser/primitives/agent-tabs';
+import { BrowserView } from '@app/features/block-browser/views/BrowserView';
 import { CalendarTimeZonePrompt } from '@app/features/calendar-time-zone/views/time-zone-prompt';
 import { CommandMenu } from '@app/features/command';
 import { FavoritesCommands } from '@app/features/command/FavoritesCommands';
@@ -89,10 +90,9 @@ import { FloatRegionHost } from './mobile/float-regions/FloatRegionHost';
 import { MobileDockRow } from './mobile/MobileDockRow';
 import { installRowPress } from './mobile/rowPress';
 import { SwipeDownDismissKeyboard } from './mobile/SwipeDownDismissKeyboard';
-import { RightPanel } from './right-panel';
+import { RightPanel, RightPanelToggle, rightPanel } from './right-panel';
 import { SessionExpiredRedirect } from './SessionExpiredRedirect';
 import { useCloseTabShortcut } from './tab-layout/close-tab-shortcut';
-import { DesktopTabStrip } from './tab-layout/DesktopTabStrip';
 import { useAppSquishHandlers } from './useAppSquishHandlers';
 
 const StarterDatabase = lazy(async () => {
@@ -366,9 +366,16 @@ export function AppChrome(props: ParentProps) {
                     navigation; the route draws its own loading state. */}
                 <Suspense>{props.children}</Suspense>
               </PageContent>
-              {/* The third panel: window tabs at its top, full height. */}
+              {/* The third panel: the browser, full height. */}
               <Show when={isSidebarVisible()}>
-                <RightPanel header={<DesktopTabStrip />} />
+                <RightPanel bare>
+                  <BrowserView
+                    docked={{
+                      onClose: rightPanel.close,
+                      end: <RightPanelToggle />,
+                    }}
+                  />
+                </RightPanel>
               </Show>
             </ViewSwitcherContext.Provider>
           </SidebarPrefsProvider>
