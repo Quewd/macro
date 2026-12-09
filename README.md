@@ -17,7 +17,7 @@
     &nbsp;&nbsp;
     <a href="CONTRIBUTING.md"><img src=".github/readme/icons/contribute.svg" width="14" height="14" alt="" />&nbsp;Contribute</a>
     &nbsp;&nbsp;
-    <a href="mailto:teo@macro.com"><img src=".github/readme/icons/hiring.svg" width="14" height="14" alt="" />&nbsp;Hiring</a>
+    <a href="mailto:support@quewd.com"><img src=".github/readme/icons/hiring.svg" width="14" height="14" alt="" />&nbsp;Hiring</a>
   </p>
 </div>
 
@@ -261,7 +261,7 @@ To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <img width="520" alt="ISO 27001 and SOC 2 Type II badges" src=".github/readme/security-badges.svg" />
 
-Enterprise-grade security. Zero data retention with model providers, including no training on customer data. SOC 2 Type II certified. We welcome responsible security reports and pay bounties in accordance with severity and impact. Send reports to [security@macro.com](mailto:security@macro.com).
+Enterprise-grade security. Zero data retention with model providers, including no training on customer data. SOC 2 Type II certified. We welcome responsible security reports and pay bounties in accordance with severity and impact. Send reports to [support@quewd.com](mailto:support@quewd.com).
 
 <br />
 
@@ -269,7 +269,7 @@ Enterprise-grade security. Zero data retention with model providers, including n
 
 Quewd is fully open source — not "open core" — under the GNU Affero General Public License v3.0. See `LICENSE.txt` for details.
 
-You can self-host Quewd under the terms of the AGPLv3; the [FAQ](https://docs.macro.com/faq) covers what that involves. If you want to build on top of Quewd under a different license, contact [licensing@macro.com](mailto:licensing@macro.com). For managed hosting or commercial arrangements, contact [self-host@macro.com](mailto:self-host@macro.com).
+You can self-host Quewd under the terms of the AGPLv3; the [FAQ](https://docs.macro.com/faq) covers what that involves. If you want to build on top of Quewd under a different license, contact [support@quewd.com](mailto:support@quewd.com). For managed hosting or commercial arrangements, contact [support@quewd.com](mailto:support@quewd.com).
 
 <br />
 
@@ -277,9 +277,9 @@ You can self-host Quewd under the terms of the AGPLv3; the [FAQ](https://docs.ma
 
 Have an idea, want to contribute, or want to work on Quewd?
 
-- Feature requests: [contact@macro.com](mailto:contact@macro.com).
+- Feature requests: [support@quewd.com](mailto:support@quewd.com).
 - Contributions: see our [contribution guidelines](CONTRIBUTING.md).
-- Hiring: [teo@macro.com](mailto:teo@macro.com).
+- Hiring: [support@quewd.com](mailto:support@quewd.com).
 
 <br />
 
