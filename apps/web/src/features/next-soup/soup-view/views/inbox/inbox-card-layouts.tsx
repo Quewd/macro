@@ -1,6 +1,7 @@
 import { ListPropertyValue } from '@app/features/next-soup/soup-view/views/tasks/list-property-value';
 import { formatCallDuration } from '@block-call/utils';
 import { channelListName } from '@channel/group-chat-name';
+import { ChannelIcon } from '@channel/channel-icon';
 import { BotIcon } from '@channel/Message/BotIcon';
 import { MACRO_AI_BOT_ID, MACRO_AI_NAME } from '@channel/quewdAi';
 import { EntityIcon, getEntityIconType } from '@core/component/EntityIcon';
@@ -716,7 +717,6 @@ export function ChannelCardLayout(
     )[0];
 
     if (!participant) return;
-
     return participant;
   });
 
@@ -770,7 +770,23 @@ export function ChannelCardLayout(
         props.icon ?? (
           <Show
             when={!isDM()}
-            fallback={<InboxAvatar senderId={senderAvatarId()} />}
+            fallback={
+              // An agent DM has no second participant (the agent is not a
+              // member), so it takes the DM's own identity: the agent's
+              // avatar, as the desktop sidebar draws it.
+              <Show
+                when={senderAvatarId()}
+                fallback={
+                  <ChannelIcon
+                    channelId={entity().id}
+                    channelType="direct_message"
+                    name={entity().name}
+                  />
+                }
+              >
+                <InboxAvatar senderId={senderAvatarId()} />
+              </Show>
+            }
           >
             <EntityIcon
               class={AVATAR_GLYPH_CLASS}
