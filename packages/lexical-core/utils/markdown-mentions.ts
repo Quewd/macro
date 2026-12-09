@@ -5,7 +5,7 @@ import { ALL_TRANSFORMERS } from '../transformers';
 import { $extractChannelMentions, type ChannelMention } from './mentions';
 
 /**
- * Parses a macro markdown string headlessly and extracts its mentions as
+ * Parses a Quewd markdown string headlessly and extracts its mentions as
  * `ChannelMention`s — the server-side equivalent of the mention tracking the
  * web editor does while composing a channel message.
  */

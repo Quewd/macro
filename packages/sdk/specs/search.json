@@ -640,7 +640,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Speaker macro user ids. Empty to include all."
+            "description": "Speaker Quewd user ids. Empty to include all."
           },
           "status": {
             "oneOf": [

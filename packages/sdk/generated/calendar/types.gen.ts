@@ -56,7 +56,7 @@ export type AvailabilityCalendarsResponse = {
  */
 export type Booking = {
     /**
-     * When Macro stopped trying to update the host's calendar for the
+     * When Quewd stopped trying to update the host's calendar for the
      * booking's latest change. A failed booking with this set is not being
      * retried, and cancelling it is the way to release its time.
      */
@@ -84,7 +84,7 @@ export type Booking = {
      */
     eventTypeId: string;
     /**
-     * Assigned hosts. Empty in responses to the booker, since a Macro user
+     * Assigned hosts. Empty in responses to the booker, since a Quewd user
      * identity carries the host's sign-in address.
      */
     hosts: Array<string>;
@@ -228,7 +228,7 @@ export type BookingEventType = {
      */
     enabled: boolean;
     /**
-     * Generate a Google Meet conference. Mutually exclusive with a Macro call.
+     * Generate a Google Meet conference. Mutually exclusive with a Quewd call.
      */
     googleMeet: boolean;
     /**
@@ -236,7 +236,7 @@ export type BookingEventType = {
      */
     horizonDays: number;
     /**
-     * Current Macro user identities selected as hosts.
+     * Current Quewd user identities selected as hosts.
      */
     hosts: Array<string>;
     /**
@@ -252,9 +252,9 @@ export type BookingEventType = {
      */
     location: string;
     /**
-     * Generate a Macro call and attach its join link when someone books.
+     * Generate a Quewd call and attach its join link when someone books.
      * Mutually exclusive with Google Meet. Omitted on links saved before
-     * Macro calls were a booking option, which keep their previous conference.
+     * Quewd calls were a booking option, which keep their previous conference.
      */
     macroCall?: boolean;
     /**
@@ -394,7 +394,7 @@ export type BookingLinkEvent = {
      */
     horizonDays: number;
     /**
-     * Current Macro user identities selected as hosts.
+     * Current Quewd user identities selected as hosts.
      */
     hosts: Array<string>;
     /**
@@ -406,9 +406,9 @@ export type BookingLinkEvent = {
      */
     location: string;
     /**
-     * Attach a Macro call when someone books. A join link is created for that
+     * Attach a Quewd call when someone books. A join link is created for that
      * booking and written onto the calendar invitation. Mutually exclusive
-     * with `googleMeet`. Set it when the user wants a Macro call; omit or false when
+     * with `googleMeet`. Set it when the user wants a Quewd call; omit or false when
      * the link should use Google Meet or no video. False is omitted so drafts
      * saved before this field still round-trip unchanged.
      */
@@ -703,7 +703,7 @@ export type CalendarCapabilities = {
      */
     customRecurrence: boolean;
     /**
-     * Whether email reminders are delivered by the provider or Macro.
+     * Whether email reminders are delivered by the provider or Quewd.
      */
     emailReminders: boolean;
     /**
@@ -726,7 +726,7 @@ export type CalendarCapabilities = {
 export type CalendarDeletionScopeParam = 'all' | 'this_event' | 'this_and_following';
 
 /**
- * A stable, first-class Macro calendar event entity.
+ * A stable, first-class Quewd calendar event entity.
  *
  * Content fields hold the canonical source's values: the account's primary
  * calendar copy when one is synced, else the freshest remaining copy.
@@ -781,7 +781,7 @@ export type CalendarEvent = {
      */
     icalUid: string;
     /**
-     * Macro entity identifier.
+     * Quewd entity identifier.
      */
     id: string;
     /**
@@ -790,7 +790,7 @@ export type CalendarEvent = {
     isReadOnly: boolean;
     /**
      * Whether this is a snapshot of a meeting shared with the owner, which
-     * Macro added to their calendar as a private copy: the meeting's changes
+     * Quewd added to their calendar as a private copy: the meeting's changes
      * never reach it, and nothing done to it reaches the meeting.
      */
     isSnapshot: boolean;
@@ -807,7 +807,7 @@ export type CalendarEvent = {
      */
     organizerName?: string | null;
     /**
-     * Macro user who owns this event entity.
+     * Quewd user who owns this event entity.
      */
     ownerId: string;
     /**
@@ -965,7 +965,7 @@ export type CalendarJoinRequest = {
      */
     requesterEmail: string;
     /**
-     * Macro user asking to join.
+     * Quewd user asking to join.
      */
     requesterId: string;
     /**
@@ -1186,7 +1186,7 @@ export type CreateCalendarEventRequest = {
      */
     location?: string | null;
     /**
-     * Mint a Macro call and write its join link into the description and
+     * Mint a Quewd call and write its join link into the description and
      * location before creating the event, so the invitation carries it.
      * Cannot be combined with `conference`.
      */
@@ -1233,7 +1233,7 @@ export type EditBookingLinkRequest = {
  */
 export type EventReminderOverride = {
     /**
-     * Provider method, stored verbatim; only `popup` fires Macro
+     * Provider method, stored verbatim; only `popup` fires Quewd
      * notifications.
      */
     method: string;
@@ -1720,9 +1720,9 @@ export type UpdateCalendarEventRequest = {
      */
     location?: string | null;
     /**
-     * Switch the event to a Macro call in this write: mint one, write its
+     * Switch the event to a Quewd call in this write: mint one, write its
      * join link into the description and location, and detach any provider
-     * conference. An event already holding a Macro call keeps it. Cannot be
+     * conference. An event already holding a Quewd call keeps it. Cannot be
      * combined with `conference`.
      */
     macroCall?: boolean;
@@ -1815,7 +1815,7 @@ export type VisibleCalendar = {
      */
     emailLinkId: string;
     /**
-     * Persisted Macro calendar identifier.
+     * Persisted Quewd calendar identifier.
      */
     id: string;
     /**
@@ -1972,7 +1972,7 @@ export type CreateCalendarEventErrors = {
      */
     409: CalendarMutationApiError;
     /**
-     * Transient provider failure, or the Macro call could not be created
+     * Transient provider failure, or the Quewd call could not be created
      */
     503: CalendarMutationApiError;
 };
@@ -2089,7 +2089,7 @@ export type UpdateCalendarEventErrors = {
      */
     409: CalendarMutationApiError;
     /**
-     * Transient provider failure, or the Macro call could not be created
+     * Transient provider failure, or the Quewd call could not be created
      */
     503: CalendarMutationApiError;
 };
@@ -2432,7 +2432,7 @@ export type ListBookingsData = {
     path?: never;
     query?: {
         /**
-         * Existing Macro team; omit for personal bookings.
+         * Existing Quewd team; omit for personal bookings.
          */
         teamId?: string;
         /**
@@ -2543,7 +2543,7 @@ export type GetBookingInsightsData = {
     path?: never;
     query?: {
         /**
-         * Existing Macro team; omit for the caller's personal booking links.
+         * Existing Quewd team; omit for the caller's personal booking links.
          */
         teamId?: string;
     };
@@ -2566,7 +2566,7 @@ export type ListBookingLinksData = {
     path?: never;
     query?: {
         /**
-         * Existing Macro team; omit for personal links.
+         * Existing Quewd team; omit for personal links.
          */
         teamId?: string;
         /**
@@ -2592,7 +2592,7 @@ export type CreateBookingLinkData = {
     path?: never;
     query?: {
         /**
-         * Existing Macro team; omit for the caller's personal booking links.
+         * Existing Quewd team; omit for the caller's personal booking links.
          */
         teamId?: string;
     };
@@ -2621,7 +2621,7 @@ export type EditBookingLinkData = {
     };
     query?: {
         /**
-         * Existing Macro team; omit for the caller's personal booking links.
+         * Existing Quewd team; omit for the caller's personal booking links.
          */
         teamId?: string;
     };
@@ -2646,7 +2646,7 @@ export type GetBookingSettingsData = {
     path?: never;
     query?: {
         /**
-         * Existing Macro team; omit for the caller's personal booking links.
+         * Existing Quewd team; omit for the caller's personal booking links.
          */
         teamId?: string;
     };
@@ -2669,7 +2669,7 @@ export type SaveBookingSettingsData = {
     path?: never;
     query?: {
         /**
-         * Existing Macro team; omit for the caller's personal booking links.
+         * Existing Quewd team; omit for the caller's personal booking links.
          */
         teamId?: string;
     };

@@ -1192,7 +1192,7 @@
     "/email/contacts/unblock": {
       "post": {
         "tags": ["Contacts"],
-        "summary": "Durably remove Macro-managed sender blocking in the selected inbox.",
+        "summary": "Durably remove Quewd-managed sender blocking in the selected inbox.",
         "operationId": "unblock_sender",
         "requestBody": {
           "content": {
@@ -7174,7 +7174,7 @@
         "oneOf": [
           {
             "type": "object",
-            "description": "Returned when a connect targets an external mailbox another macro user has\nalready connected. The client surfaces a confirmation; on confirm it retries\n`/email/init` with `force_share=true` to promote the mailbox to a shared inbox.",
+            "description": "Returned when a connect targets an external mailbox another Quewd user has\nalready connected. The client surfaces a confirmation; on confirm it retries\n`/email/init` with `force_share=true` to promote the mailbox to a shared inbox.",
             "required": [
               "email_address",
               "existing_owner_email",
@@ -7197,7 +7197,7 @@
               },
               "existing_owner_email": {
                 "type": "string",
-                "description": "The email of the macro user who first connected the mailbox."
+                "description": "The email of the Quewd user who first connected the mailbox."
               }
             }
           },

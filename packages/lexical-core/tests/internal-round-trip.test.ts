@@ -119,7 +119,7 @@ describe('internal markdown round trip of stored documents', () => {
     }
   );
 
-  it('keeps a stored image without a size as the same Macro image', () => {
+  it('keeps a stored image without a size as the same Quewd image', () => {
     const markdown = exportState(
       stateOf([
         {

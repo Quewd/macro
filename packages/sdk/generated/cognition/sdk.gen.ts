@@ -418,7 +418,7 @@ export class Sdk extends HeyApiClient {
 
     /**
      * Track an external item in the ledger: stage it as a candidate, or record a
-     * Macro entity already created from it. Says when the item was already
+     * Quewd entity already created from it. Says when the item was already
      * imported, so callers do not create a duplicate.
      */
     public trackImportEntity<ThrowOnError extends boolean = false>(options: Options<TrackImportEntityData, ThrowOnError>): RequestResult<TrackImportEntityResponses, TrackImportEntityErrors, ThrowOnError> {
@@ -456,7 +456,7 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
-     * Import one Notion page as a Macro document through the caller's Notion
+     * Import one Notion page as a Quewd document through the caller's Notion
      * connection, deduplicated against the ledger. Notion databases are not
      * imported; a whole workspace goes through a reviewed import instead.
      */
@@ -523,7 +523,7 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
-     * Macro's public OAuth Client ID Metadata Document.
+     * Quewd's public OAuth Client ID Metadata Document.
      */
     public connectorOauthClientMetadata<ThrowOnError extends boolean = false>(options?: Options<ConnectorOauthClientMetadataData, ThrowOnError>): RequestResult<ConnectorOauthClientMetadataResponses, unknown, ThrowOnError> {
         return (options?.client ?? this.client).get<ConnectorOauthClientMetadataResponses, unknown, ThrowOnError>({ url: '/mcp/servers/auth/client-metadata', ...options });

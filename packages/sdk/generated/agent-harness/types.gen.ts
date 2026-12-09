@@ -138,7 +138,7 @@ export type AgentActor = {
  */
 export type AgentBrowserNetwork = {
     /**
-     * Hosts the browser reaches directly: Macro's own, as the computer
+     * Hosts the browser reaches directly: Quewd's own, as the computer
      * addresses them.
      */
     bypass: Array<string>;
@@ -171,7 +171,7 @@ export type AgentBrowserNetwork = {
     upstream: ProxyUpstream;
     /**
      * Seconds the proxy may still be used, by its provider's expiry at
-     * Macro's clock; absent when the provider gave none. The computer
+     * Quewd's clock; absent when the provider gave none. The computer
      * stops using it then, whatever the network does.
      */
     validForSeconds?: number | null;
@@ -445,7 +445,7 @@ export type AgentPromptAction = {
  */
 export type AgentRepositoriesResponse = {
     /**
-     * Every repository the caller reaches through Macro's GitHub App, sorted
+     * Every repository the caller reaches through Quewd's GitHub App, sorted
      * by `owner/name`. Empty when the App is installed nowhere the caller
      * has a claim to.
      */
@@ -745,8 +745,8 @@ export type AgentSessionResponse = {
      */
     repoUrl?: string | null;
     /**
-     * The agent the session's runtime is running still holds a Macro
-     * credential the session has since replaced: its Macro calls are
+     * The agent the session's runtime is running still holds a Quewd
+     * credential the session has since replaced: its Quewd calls are
      * rejected until the runtime relaunches it, which it does before a
      * prompt that finds the agent idle. Omitted while false, so existing
      * payloads are unchanged.
@@ -761,7 +761,7 @@ export type AgentSessionResponse = {
      */
     status: SessionStatusDto;
     /**
-     * The Macro task the session was linked to.
+     * The Quewd task the session was linked to.
      */
     taskId?: string | null;
     /**
@@ -1282,15 +1282,15 @@ export type ClaudeAccountStatus = {
      */
     signedInAt: string;
     /**
-     * Who signed it in through Macro; absent once that user is deleted or
+     * Who signed it in through Quewd; absent once that user is deleted or
      * when it was signed in on the computer itself.
      */
     signedInBy?: string | null;
 };
 
 /**
- * How Claude Code on a Macro computer is paid for: its own Claude account
- * when it has an active Claude login, otherwise Macro credits.
+ * How Claude Code on a Quewd computer is paid for: its own Claude account
+ * when it has an active Claude login, otherwise Quewd credits.
  */
 export type ClaudeMode = 'macro_credits' | 'own_account';
 
@@ -1392,7 +1392,7 @@ export type CodingAgentsResponse = {
  */
 export type CodingPreferencesBody = {
     /**
-     * Whether new coding sessions research prior work and link a Macro task.
+     * Whether new coding sessions research prior work and link a Quewd task.
      */
     createTasks: boolean;
     /**
@@ -2027,7 +2027,7 @@ export type EmailSuggestions = {
 };
 
 /**
- * The type of an entity in Macro
+ * The type of an entity in Quewd
  */
 export type EntityType = 'user' | 'chat' | 'channel' | 'channel_message' | 'document' | 'project' | 'email_thread' | 'calendar_event' | 'team' | 'call' | 'foreign_entity' | 'static_file' | 'crm_company' | 'crm_contact' | 'crm_pipeline' | 'reminder' | 'harness' | 'skill' | 'agent_session' | 'scheduled_action' | 'initiative' | 'database' | 'database_row' | 'form' | 'external_chat';
 
@@ -2194,7 +2194,7 @@ export type FailureReason = 'probeFailed' | 'forwarderExited';
 
 /**
  * Why a computer runs its agent's browser directly though residential was
- * wanted, as it tells Macro.
+ * wanted, as it tells Quewd.
  */
 export type FallbackReason = 'unreachable' | 'probeFailed' | 'forwarderExited';
 
@@ -2348,7 +2348,7 @@ export type LeaseRenewed = {
     lease: LeaseRenewal;
     /**
      * For a kept lease, the seconds the proxy may still be used by its
-     * provider's expiry at Macro's clock, if it gave one.
+     * provider's expiry at Quewd's clock, if it gave one.
      */
     validForSeconds?: number | null;
 };
@@ -2549,7 +2549,7 @@ export type MonthlyWeekday = {
  */
 export type NextWakeRecorded = {
     /**
-     * False when no Macro computer runs the caller as its agent.
+     * False when no Quewd computer runs the caller as its agent.
      */
     recorded: boolean;
 };
@@ -2589,7 +2589,7 @@ export type OpenInApp = {
     executionId: ExecutionId;
     /**
      * An app path, such as `/md/<id>` or `/channels/<id>?s0.channels.messageId=<id>`:
-     * what follows `/app` in a Macro link. Never an origin.
+     * what follows `/app` in a Quewd link. Never an origin.
      */
     path: string;
     /**
@@ -2683,7 +2683,7 @@ export type PromptAttachment = {
 
 /**
  * A country a residential exit can be in: one of the ISO 3166-1 countries
- * Macro buys exits in, as its alpha-2 code.
+ * Quewd buys exits in, as its alpha-2 code.
  */
 export type ProxyCountry = 'AU' | 'BR' | 'CA' | 'DE' | 'ES' | 'FR' | 'GB' | 'IE' | 'IN' | 'IT' | 'JP' | 'MX' | 'NL' | 'SG' | 'US';
 
@@ -2891,7 +2891,7 @@ export type RecordedToolCall = {
      */
     input: unknown;
     /**
-     * Canonical Macro tool name from the allowlisted registry.
+     * Canonical Quewd tool name from the allowlisted registry.
      */
     name: string;
     /**
@@ -3266,7 +3266,7 @@ export type SessionPullRequestLink = {
      */
     githubKey: string;
     /**
-     * The Macro user who linked it, for links a person made.
+     * The Quewd user who linked it, for links a person made.
      */
     linkedBy?: string | null;
     /**
@@ -5501,7 +5501,7 @@ export type ListTeamAgentBrowserNetworkEventsData = {
     body?: never;
     path: {
         /**
-         * The agent's Macro user id.
+         * The agent's Quewd user id.
          */
         agent_user_id: string;
     };

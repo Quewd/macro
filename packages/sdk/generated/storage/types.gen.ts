@@ -1787,7 +1787,7 @@ export type BomPart = {
 };
 
 /**
- * An existing native Macro scheduling event offered after an accepted response.
+ * An existing native Quewd scheduling event offered after an accepted response.
  */
 export type BookingTarget = {
     /**
@@ -2111,7 +2111,7 @@ export type CalendarAttendee = {
 };
 
 /**
- * A stable, first-class Macro calendar event entity.
+ * A stable, first-class Quewd calendar event entity.
  *
  * Content fields hold the canonical source's values: the account's primary
  * calendar copy when one is synced, else the freshest remaining copy.
@@ -2166,7 +2166,7 @@ export type CalendarEvent = {
      */
     icalUid: string;
     /**
-     * Macro entity identifier.
+     * Quewd entity identifier.
      */
     id: string;
     /**
@@ -2175,7 +2175,7 @@ export type CalendarEvent = {
     isReadOnly: boolean;
     /**
      * Whether this is a snapshot of a meeting shared with the owner, which
-     * Macro added to their calendar as a private copy: the meeting's changes
+     * Quewd added to their calendar as a private copy: the meeting's changes
      * never reach it, and nothing done to it reaches the meeting.
      */
     isSnapshot: boolean;
@@ -2192,7 +2192,7 @@ export type CalendarEvent = {
      */
     organizerName?: string | null;
     /**
-     * Macro user who owns this event entity.
+     * Quewd user who owns this event entity.
      */
     ownerId: string;
     /**
@@ -2356,7 +2356,7 @@ export type CalendarJoinRequest = {
      */
     requesterEmail: string;
     /**
-     * Macro user asking to join.
+     * Quewd user asking to join.
      */
     requesterId: string;
     /**
@@ -2665,7 +2665,7 @@ export type CallFilters = {
      */
     channel_ids?: Array<string>;
     /**
-     * Speaker macro user ids. Empty to include all.
+     * Speaker Quewd user ids. Empty to include all.
      */
     speaker_ids?: Array<string>;
     status?: null | CallStatus;
@@ -2828,7 +2828,7 @@ export type CallRecord = {
      */
     isActive: boolean;
     /**
-     * Macro-account participants (both active and historic).
+     * Quewd-account participants (both active and historic).
      */
     participants: Array<CallRecordParticipant>;
     /**
@@ -2935,7 +2935,7 @@ export type CallRecordParticipant = {
      */
     leftAt?: string | null;
     /**
-     * The Macro user id.
+     * The Quewd user id.
      */
     userId: string;
 };
@@ -3549,7 +3549,7 @@ export type CellValue = {
 } | {
     type: 'entities';
     /**
-     * References to Macro entities of the kind the column points at; at
+     * References to Quewd entities of the kind the column points at; at
      * most one for a single-valued column.
      */
     value: Array<EntityRef>;
@@ -4479,8 +4479,8 @@ export type ClaimedPairing = {
 };
 
 /**
- * How Claude Code on a Macro computer is paid for: its own Claude account
- * when it has an active Claude login, otherwise Macro credits.
+ * How Claude Code on a Quewd computer is paid for: its own Claude account
+ * when it has an active Claude login, otherwise Quewd credits.
  */
 export type ClaudeMode = 'macro_credits' | 'own_account';
 
@@ -4521,7 +4521,7 @@ export type CodeReviewStackItem = {
      */
     number: number;
     /**
-     * Stable opaque provider identity; never use this as a Macro navigation ID.
+     * Stable opaque provider identity; never use this as a Quewd navigation ID.
      */
     providerId: string;
     /**
@@ -4533,7 +4533,7 @@ export type CodeReviewStackItem = {
      */
     title: string;
     /**
-     * Provider URL, including for members without a Macro record.
+     * Provider URL, including for members without a Quewd record.
      */
     url: string;
 };
@@ -4988,7 +4988,7 @@ export type CommentOnTextRefusedCode = 'quote_not_placed';
  */
 export type CommentOnTextRequest = {
     /**
-     * Comment body in macro markdown.
+     * Comment body in Quewd markdown.
      */
     content: string;
     /**
@@ -5169,7 +5169,7 @@ export type ContactEmailRequest = {
 export type ConversationId = string;
 
 /**
- * Slack conversation kind. Public Slack channels map to Macro Team, never Public.
+ * Slack conversation kind. Public Slack channels map to Quewd Team, never Public.
  */
 export type ConversationKind = 'public_channel' | 'private_channel' | 'direct_message' | 'group_direct_message';
 
@@ -5178,7 +5178,7 @@ export type ConversationKind = 'public_channel' | 'private_channel' | 'direct_me
  */
 export type ConversationMetadata = {
     /**
-     * Source archived flag (does not silently archive a reused Macro target).
+     * Source archived flag (does not silently archive a reused Quewd target).
      */
     archived: boolean;
     createdAt?: null | SlackTimestamp;
@@ -5192,7 +5192,7 @@ export type ConversationMetadata = {
      */
     kind: ConversationKind;
     /**
-     * Complete source member list, including members unknown to Macro.
+     * Complete source member list, including members unknown to Quewd.
      */
     memberIds: Array<SlackUserId>;
     /**
@@ -5236,7 +5236,7 @@ export type ConversationProgress = {
      */
     kind: ConversationKind;
     /**
-     * Persisted source display name, never the reused Macro target's name.
+     * Persisted source display name, never the reused Quewd target's name.
      */
     name: string;
     /**
@@ -6954,7 +6954,7 @@ export type CrmStageResponse = {
  */
 export type CrmStagesResponse = {
     /**
-     * Whether the team chose its own; otherwise these are Macro's.
+     * Whether the team chose its own; otherwise these are Quewd's.
      */
     customized: boolean;
     /**
@@ -7022,7 +7022,7 @@ export type CropMode = 'fill' | 'fit';
  */
 export type CustomSpeakerAssignment = {
     /**
-     * Macro user id to attribute matching rows to, or `None` to clear.
+     * Quewd user id to attribute matching rows to, or `None` to clear.
      */
     customSpeaker: string;
     /**
@@ -7088,7 +7088,7 @@ export type DatabaseDetail = {
 };
 
 /**
- * Identifier of reusable database storage. Its optional Macro entity uses
+ * Identifier of reusable database storage. Its optional Quewd entity uses
  * the same identity, so existing routes and grants keep their IDs.
  */
 export type DatabaseId = string;
@@ -10754,7 +10754,7 @@ export type EntityFilters = {
 };
 
 /**
- * A kind of Macro entity a reference column can point at.
+ * A kind of Quewd entity a reference column can point at.
  */
 export type EntityKind = 'USER' | 'DOCUMENT' | 'TASK' | 'COMPANY' | 'CONTACT' | 'CALL_RECORD' | 'CHANNEL' | 'CHAT' | 'PROJECT' | 'THREAD' | 'CALENDAR_EVENT' | 'INITIATIVE';
 
@@ -10797,7 +10797,7 @@ export type EntityPermissionResponse = {
 };
 
 /**
- * A reference to one Macro entity.
+ * A reference to one Quewd entity.
  */
 export type EntityRef = {
     /**
@@ -10914,7 +10914,7 @@ export type EntryFieldValue = {
 } | {
     type: 'references';
     /**
-     * Macro ids: people as macro| user ids, records or other items.
+     * Quewd ids: people as macro| user ids, records or other items.
      */
     value: Array<string>;
 };
@@ -10954,7 +10954,7 @@ export type ErrorResponse = {
  */
 export type EventReminderOverride = {
     /**
-     * Provider method, stored verbatim; only `popup` fires Macro
+     * Provider method, stored verbatim; only `popup` fires Quewd
      * notifications.
      */
     method: string;
@@ -11300,7 +11300,7 @@ export type ExternalChatDetail = ExternalChatSummary & {
     accessLevel: AccessLevel;
     /**
      * The provider's disappearing-messages timer in seconds while it is on;
-     * Macro keeps the messages anyway. `null` when off or unknown.
+     * Quewd keeps the messages anyway. `null` when off or unknown.
      */
     disappearingSeconds?: number | null;
     /**
@@ -11476,7 +11476,7 @@ export type ExternalChatMessage = {
      */
     reactions: Array<ExternalChatReaction>;
     /**
-     * Timestamp first received by Macro.
+     * Timestamp first received by Quewd.
      */
     receivedAt: string;
     /**
@@ -11493,7 +11493,7 @@ export type ExternalChatMessage = {
      */
     sentAt: string;
     /**
-     * Sent as view-once; Macro shows it like any media.
+     * Sent as view-once; Quewd shows it like any media.
      */
     viewOnce: boolean;
 };
@@ -11537,7 +11537,7 @@ export type ExternalChatMessages = {
 export type ExternalChatMutation = 'reaction' | 'edit' | 'delete';
 
 /**
- * Someone in an external chat; Macro access is a separate grant.
+ * Someone in an external chat; Quewd access is a separate grant.
  */
 export type ExternalChatParticipant = {
     /**
@@ -11569,7 +11569,7 @@ export type ExternalChatParticipant = {
 };
 
 /**
- * A person named in a message: a Macro user when verified, else their name
+ * A person named in a message: a Quewd user when verified, else their name
  * at the provider, else their phone number.
  */
 export type ExternalChatPersonRef = {
@@ -11583,13 +11583,13 @@ export type ExternalChatPersonRef = {
      */
     pictureFileId?: string | null;
     /**
-     * Verified Macro user, if any.
+     * Verified Quewd user, if any.
      */
     userId?: string | null;
 };
 
 /**
- * A poll, read-only in Macro.
+ * A poll, read-only in Quewd.
  */
 export type ExternalChatPoll = {
     /**
@@ -11811,7 +11811,7 @@ export type ExternalChatSender = {
      */
     pictureFileId?: string | null;
     /**
-     * Verified Macro user association, if present.
+     * Verified Quewd user association, if present.
      */
     userId?: string | null;
 };
@@ -13905,8 +13905,8 @@ export type GuestChatThread = {
  * A non-account guest of a single call session.
  *
  * The id doubles as the guest's RTC participant identity, so identities are
- * opaque UUIDs and never share a namespace (or a column) with Macro user
- * ids. Only the server mints them; Macro users keep `macro|…` identities,
+ * opaque UUIDs and never share a namespace (or a column) with Quewd user
+ * ids. Only the server mints them; Quewd users keep `macro|…` identities,
  * so an RTC identity classifies as exactly one of the two.
  */
 export type GuestId = string;
@@ -13990,7 +13990,7 @@ export type Harness = {
     allow_permission_bypass?: boolean;
     /**
      * How Claude Code on this machine is paid for, derived from whether
-     * it has an active Claude login. Only meaningful for Macro computers.
+     * it has an active Claude login. Only meaningful for Quewd computers.
      */
     claude_mode?: ClaudeMode;
     computer_id?: null | ComputerId;
@@ -14134,8 +14134,8 @@ export type HarnessSession = {
      */
     owner_id: string;
     /**
-     * The agent the daemon runs for the session still holds a Macro
-     * credential the session has since replaced, so its Macro calls fail
+     * The agent the daemon runs for the session still holds a Quewd
+     * credential the session has since replaced, so its Quewd calls fail
      * until the daemon relaunches it. Absent from older services.
      */
     runtime_credential_stale?: boolean;
@@ -14161,7 +14161,7 @@ export type HighlightType = 1 | 2 | 3;
 
 /**
  * A companies CSV to import: exactly one of its text or a CSV file in
- * Macro, and at most one of `pipelineId` or `newPipeline` for its Stage,
+ * Quewd, and at most one of `pipelineId` or `newPipeline` for its Stage,
  * Owner and Revenue values (a new private pipeline when neither is given).
  */
 export type ImportCompaniesCsvRequest = {
@@ -14277,7 +14277,7 @@ export type ImportPage = {
 };
 
 /**
- * A CSV to import: exactly one of its text or a CSV file in Macro.
+ * A CSV to import: exactly one of its text or a CSV file in Quewd.
  */
 export type ImportPipelineCsvRequest = {
     /**
@@ -14739,7 +14739,7 @@ export type InvalidDatabaseWebhookPayloadResponse = {
  */
 export type InviteMeetingRequest = {
     /**
-     * Recipient email; no Macro account is required.
+     * Recipient email; no Quewd account is required.
      */
     email: string;
 };
@@ -15055,7 +15055,7 @@ export type LiveCallParticipant = {
      */
     tracks: Array<LiveCallTrack>;
     /**
-     * Macro account identifier, if this is a user.
+     * Quewd account identifier, if this is a user.
      */
     userId?: string | null;
 };
@@ -15352,7 +15352,7 @@ export type MeetingInvitePermissions = {
  */
 export type MeetingParticipant = {
     /**
-     * Profile image, when available for a Macro member.
+     * Profile image, when available for a Quewd member.
      */
     avatarUrl?: string | null;
     /**
@@ -15669,7 +15669,7 @@ export type Message = {
     attachments: Array<MessageAttachment>;
     bot_profile?: null | BotSenderProfile;
     /**
-     * Macro Markdown body.
+     * Quewd Markdown body.
      */
     content: string;
     /**
@@ -16020,7 +16020,7 @@ export type MessageListItem = Message & {
  */
 export type MessageMentionedMetadata = {
     /**
-     * Macro Markdown body.
+     * Quewd Markdown body.
      */
     content: string;
     /**
@@ -16138,7 +16138,7 @@ export type MessagePatchedMetadata = {
     actor: ChannelSender;
     completed_reply?: null | MessagePostedMetadata;
     /**
-     * Macro Markdown body after the patch.
+     * Quewd Markdown body after the patch.
      */
     content: string;
     /**
@@ -16176,7 +16176,7 @@ export type MessagePostedMetadata = {
      */
     attachments: Array<MessageEventAttachment>;
     /**
-     * Macro Markdown body.
+     * Quewd Markdown body.
      */
     content: string;
     /**
@@ -17263,7 +17263,7 @@ export type PasswordActivity = {
      */
     occurredAt: string;
     /**
-     * Authenticated Macro user identity; never a provider credential.
+     * Authenticated Quewd user identity; never a provider credential.
      */
     userId: string;
 };
@@ -19435,7 +19435,7 @@ export type PostMessage = {
      */
     attachments?: Array<NewAttachment>;
     /**
-     * Macro Markdown body.
+     * Quewd Markdown body.
      */
     content: string;
     /**
@@ -21682,7 +21682,7 @@ export type SharedExternalChatReference = {
      */
     name: string;
     /**
-     * Macro user who added the chat and shared it.
+     * Quewd user who added the chat and shared it.
      */
     ownerId: string;
 };
@@ -22096,7 +22096,7 @@ export type SoupAgentSessionSoupPropertiesField = {
      */
     ownerId: string;
     /**
-     * The linked pull request's Macro entity, when visible to the viewer.
+     * The linked pull request's Quewd entity, when visible to the viewer.
      */
     pullRequestId?: string | null;
     pullRequestState?: null | AgentPullRequestState;
@@ -22312,7 +22312,7 @@ export type SoupCalendarEventSoupPropertiesField = {
      */
     organizerName?: string | null;
     /**
-     * Owning Macro user.
+     * Owning Quewd user.
      */
     ownerId: string;
     /**
@@ -22364,7 +22364,7 @@ export type SoupCallRecordGuest = {
 };
 
 /**
- * A Macro-account participant in a call record, as displayed in Soup.
+ * A Quewd-account participant in a call record, as displayed in Soup.
  */
 export type SoupCallRecordParticipant = {
     /**
@@ -22376,7 +22376,7 @@ export type SoupCallRecordParticipant = {
      */
     leftAt?: string | null;
     /**
-     * The Macro user id.
+     * The Quewd user id.
      */
     userId: string;
 };
@@ -22433,7 +22433,7 @@ export type SoupCallRecordSoupPropertiesField = {
      */
     isActive: boolean;
     /**
-     * Macro-account participants in the call.
+     * Quewd-account participants in the call.
      */
     participants: Array<SoupCallRecordParticipant>;
     /**
@@ -22755,7 +22755,7 @@ export type SoupCrmDomain = {
 };
 
 /**
- * A row of a Macro database table in the Soup feed. Its cells are its
+ * A row of a Quewd database table in the Soup feed. Its cells are its
  * entity properties; access is its database's.
  */
 export type SoupDatabaseRowSoupPropertiesField = {
@@ -22799,7 +22799,7 @@ export type SoupDatabaseRowSoupPropertiesField = {
 };
 
 /**
- * A Macro database in the Soup feed: a collection of tables, shared and
+ * A Quewd database in the Soup feed: a collection of tables, shared and
  * filed into folders like a document. Databases have no view history.
  */
 export type SoupDatabaseSoupPropertiesField = {
@@ -23079,7 +23079,7 @@ export type SoupForeignEntity = {
 };
 
 /**
- * A Macro form in the Soup feed: a questionnaire whose answers land as rows
+ * A Quewd form in the Soup feed: a questionnaire whose answers land as rows
  * of one database table. Forms have no view history.
  */
 export type SoupFormSoupPropertiesField = {
@@ -23297,13 +23297,13 @@ export type SoupItem = {
     tag: 'databaseRow';
 } | {
     /**
-     * Macro database item.
+     * Quewd database item.
      */
     data: SoupDatabaseSoupPropertiesField;
     tag: 'database';
 } | {
     /**
-     * Macro form item.
+     * Quewd form item.
      */
     data: SoupFormSoupPropertiesField;
     tag: 'form';
@@ -23611,7 +23611,7 @@ export type SourceBinding = {
 export type SourceId = string;
 
 /**
- * Source identity supplied when creating a job. One binding per Macro team in v1.
+ * Source identity supplied when creating a job. One binding per Quewd team in v1.
  */
 export type SourceIdentity = {
     kind: 'known';
@@ -24400,7 +24400,7 @@ export type SqlCell = {
 };
 
 /**
- * What an entity column's references point at: a kind of Macro entity, or
+ * What an entity column's references point at: a kind of Quewd entity, or
  * the rows of another table for a relation.
  *
  * Spelled as the properties system spells entity types (`USER`,
@@ -24641,7 +24641,7 @@ export type StarterDatabase = {
  */
 export type StarterDocumentsResponse = {
     /**
-     * Id of the user's "Macro how to guide".
+     * Id of the user's "Quewd how to guide".
      */
     how_to_guide_id: string;
 };
@@ -24746,7 +24746,7 @@ export type StorageRowsQuery = {
 };
 
 /**
- * A GitHub pull request as Macro stores it, read through one of the caller's records.
+ * A GitHub pull request as Quewd stores it, read through one of the caller's records.
  */
 export type StoredGithubPullRequest = {
     /**
@@ -24819,7 +24819,7 @@ export type StoredGithubPullRequest = {
      */
     labels: Array<GithubPullRequestLabel>;
     /**
-     * GitHub user ids linked to Macro users within the record's source, resolved at read time.
+     * GitHub user ids linked to Quewd users within the record's source, resolved at read time.
      */
     linkedMacroUsers?: {
         [key: string]: string;
@@ -25174,7 +25174,7 @@ export type TallyBucket = {
      */
     value: TallyValue;
     /**
-     * Who chose it, as Macro user ids in submission order: present only
+     * Who chose it, as Quewd user ids in submission order: present only
      * for the form's editors, or its viewers when it shares its responses,
      * and never when it hides respondents. Rows no signed-in respondent
      * submitted count without a voter.
@@ -25487,7 +25487,7 @@ export type TeamCalendarMember = {
      */
     sharing: TeamCalendarSharing;
     /**
-     * Macro user identifier.
+     * Quewd user identifier.
      */
     userId: string;
 };
@@ -25532,7 +25532,7 @@ export type TeamMemberAvailability = {
      */
     unknownReasons: Array<AvailabilityUnknownReason>;
     /**
-     * Macro identifier of the included person.
+     * Quewd identifier of the included person.
      */
     userId: string;
 };
@@ -25550,7 +25550,7 @@ export type TeamOutOfOfficeItem = {
      */
     occurrenceKey: string;
     /**
-     * Macro user id of the teammate who is out.
+     * Quewd user id of the teammate who is out.
      */
     ownerId: string;
     /**
@@ -27498,7 +27498,7 @@ export type WhatsAppAccountView = {
 };
 
 /**
- * Why a chat can't be added to Macro; the app words it from the code.
+ * Why a chat can't be added to Quewd; the app words it from the code.
  */
 export type WhatsAppCannotAdd = 'not_in_group' | 'community' | 'own_chat' | 'not_in_chat_list';
 
@@ -27512,7 +27512,7 @@ export type WhatsAppChat = {
      */
     archived: boolean;
     /**
-     * "Add to Macro" works now.
+     * "Add to Quewd" works now.
      */
     canAdd: boolean;
     cannotAddReason?: null | WhatsAppCannotAdd;
@@ -36957,7 +36957,7 @@ export type RemoveFavoriteByEntityData = {
     body?: never;
     path: {
         /**
-         * The type of an entity in Macro
+         * The type of an entity in Quewd
          */
         entity_type: 'user' | 'chat' | 'channel' | 'channel_message' | 'document' | 'project' | 'email_thread' | 'calendar_event' | 'team' | 'call' | 'foreign_entity' | 'static_file' | 'crm_company' | 'crm_contact' | 'crm_pipeline' | 'reminder' | 'harness' | 'skill' | 'agent_session' | 'scheduled_action' | 'initiative' | 'database' | 'database_row' | 'form' | 'external_chat';
         /**

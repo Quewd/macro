@@ -82,7 +82,7 @@ There is no implicit fetch client or native-platform detection in this package.
 - Prefer supplied replyless HTML. If absent/empty, derive it by removing the
   first recognized `.macro_quote`; otherwise show the full body. Missing
   generated replyless data must never blank a valid HTML message.
-- Collapse the sender's recognized signature (Gmail, Macro, Outlook, Apple Mail
+- Collapse the sender's recognized signature (Gmail, Quewd, Outlook, Apple Mail
   on iOS and Thunderbird markers; `core/signature.ts`) and trailing breaks by
   default, but not one inside a quoted message or one that holds the whole
   message.
@@ -122,7 +122,7 @@ There is no implicit fetch client or native-platform detection in this package.
   the same allow/block policy but keep direct URLs; authenticated backgrounds
   are not supported by that native adapter. Escaped CSS URL functions that the
   parser cannot normalize as URL nodes are excluded. `hiddenUrlPrefixes` drops
-  matching HTTP(S) `img[src]` values before proxying. The app passes Macro's
+  matching HTTP(S) `img[src]` values before proxying. The app passes Quewd's
   read-receipt pixel URLs for every quoted reply or forward, and in the reader
   for every copy except one a recipient received, so only a recipient's view
   counts as an open.
@@ -139,7 +139,7 @@ There is no implicit fetch client or native-platform detection in this package.
   table 90% or more), and it holds no more text than a signature. The
   exception never applies inside a quoted message or when a style sheet rule
   sizes anything 480px or wider (media query conditions don't count). These unmarked tables are never collapsed. Sender
-  classification and Macro-specific rendering stay in the app.
+  classification and Quewd-specific rendering stay in the app.
 - In a dark theme, an email whose dark-scheme rules paint a background is
   shown in that dark design and adapted for contrast, never on the white
   panel. Dark rules that paint no background (a link color, say) apply only
@@ -155,7 +155,7 @@ There is no implicit fetch client or native-platform detection in this package.
   backgrounds and background images, and leaves text on any remaining
   background in the sender's colors.
 
-The app sends ordinary HTML through this package. Plaintext and Macro Markdown
+The app sends ordinary HTML through this package. Plaintext and Quewd Markdown
 retain the app's existing Markdown renderer, including document mentions and
 other app semantics. Those paths do not start an invisible HTML renderer or its
 resources. This package does not render a thread, message header, attachments

@@ -39396,7 +39396,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Speaker macro user ids. Empty to include all."
+            "description": "Speaker Quewd user ids. Empty to include all."
           },
           "status": {
             "oneOf": [
@@ -39682,7 +39682,7 @@
             "items": {
               "$ref": "#/components/schemas/CallRecordParticipant"
             },
-            "description": "Macro-account participants (both active and historic)."
+            "description": "Quewd-account participants (both active and historic)."
           },
           "recordingEnabled": {
             "type": "boolean",
@@ -42909,7 +42909,7 @@
         "properties": {
           "content": {
             "type": "string",
-            "description": "Comment body in macro markdown."
+            "description": "Comment body in Quewd markdown."
           },
           "mentions": {
             "type": "array",
@@ -70138,7 +70138,7 @@
       },
       "SoupCallRecordParticipant": {
         "type": "object",
-        "description": "A Macro-account participant in a call record, as displayed in Soup.",
+        "description": "A Quewd-account participant in a call record, as displayed in Soup.",
         "required": ["userId", "joinedAt"],
         "properties": {
           "joinedAt": {
@@ -70238,7 +70238,7 @@
                 "items": {
                   "$ref": "#/components/schemas/SoupCallRecordParticipant"
                 },
-                "description": "Macro-account participants in the call."
+                "description": "Quewd-account participants in the call."
               },
               "startedAt": {
                 "type": "string",

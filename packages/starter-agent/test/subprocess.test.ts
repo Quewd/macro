@@ -103,7 +103,7 @@ afterAll(async () => {
 });
 
 test(
-  "a script reaches Macro through the relay, and can't read the agent's key",
+  "a script reaches Quewd through the relay, and can't read the agent's key",
   async () => {
     const run = inSubprocess({
       timeoutMs: coldCheckMs,
