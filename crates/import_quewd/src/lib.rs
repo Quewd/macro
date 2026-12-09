@@ -3,6 +3,8 @@
 pub mod ids;
 #[cfg(feature = "mcp")]
 pub mod mcp;
+#[cfg(feature = "axum")]
+pub mod inbound;
 pub mod models;
 #[cfg(feature = "pg")]
 pub mod pg;

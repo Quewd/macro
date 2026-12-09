@@ -182,6 +182,14 @@ fn api_router(api_context: ApiContext) -> Router {
         .merge(connectors::inbound::axum_router::connectors_router(
             api_context.connectors_state.clone(),
         ))
+        // The signed-in person's own Quewd data, linked by reference (read-only).
+        .merge(import_quewd::inbound::quewd_router(
+            import_quewd::inbound::QuewdRouterState {
+                connections: std::sync::Arc::new(api_context.connectors.clone()),
+                db: api_context.db.clone(),
+                authorization_state: authorization_state.clone(),
+            },
+        ))
         // An agent teammate's owner connects its apps for it.
         .merge(connectors::inbound::managed::managed_connectors_router(
             api_context.connectors_state.clone(),
