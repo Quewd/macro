@@ -17,6 +17,8 @@ HOMEDIR=$HOME/.quewd-desktop
 APP=$HOMEDIR/bin/quewd-desktop
 # Job files live here, not in ~/Library/LaunchAgents, so nothing starts at login (Eric has not asked for that).
 AGENTS_DIR=$HOMEDIR/launchd
+# Both agents work in ~/QUEWD, so its CLAUDE.md / AGENTS.md and project files load (Eric 2026-12-09).
+WORKSPACE=$HOME/QUEWD
 DOMAIN=gui/$(id -u)
 # name profile agent
 LINKS="claude quewd-local claude-code
@@ -37,7 +39,7 @@ local_only() {
 }
 plist() { # name profile agent
   local dir="$HOMEDIR/$2"
-  mkdir -p "$dir/workspace"
+  mkdir -p "$dir"
   cat > "$AGENTS_DIR/$(label "$1").plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -50,7 +52,7 @@ plist() { # name profile agent
     <string>LANG=en_US.UTF-8</string><string>TMPDIR=$TMP</string><string>PATH=$PATHS</string><string>QUEWD_DESKTOP_NO_UPDATE=1</string>
     <string>$APP</string><string>service</string><string>--ignore-stdin-eof</string>
     <string>--profile</string><string>$2</string><string>--agent</string><string>$3</string>
-    <string>--workspace</string><string>$dir/workspace</string>
+    <string>--workspace</string><string>$WORKSPACE</string>
   </array>
   <key>WorkingDirectory</key><string>$dir</string>
   <key>RunAtLoad</key><true/>

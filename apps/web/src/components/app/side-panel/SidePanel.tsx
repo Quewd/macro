@@ -220,6 +220,11 @@ function Layout(
     besideWhenWide?: boolean;
     /** Match Root's persistent floating behavior when Layout owns the Root. */
     persistentFloating?: boolean;
+    /**
+     * A floating panel stays open through outside clicks; only its toggle,
+     * the toggle hotkey or Escape inside the panel closes it.
+     */
+    sticky?: boolean;
   }>
 ) {
   const parentContext = useContext(SidePanelContext);
@@ -248,6 +253,7 @@ function Layout(
             persistentFloating={
               props.persistentFloating ?? ctx.persistentFloating()
             }
+            sticky={props.sticky}
           >
             {props.children}
           </SidePanelLayoutInner>
@@ -275,6 +281,26 @@ function Layout(
   );
 }
 
+/**
+ * A sticky panel closes on Escape pressed inside it. Captured on the window,
+ * so app hotkeys (Back to list) never see that Escape.
+ */
+function closeOnEscapeInside(
+  aside: HTMLElement,
+  setIsOpen: (open: boolean) => void
+) {
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
+    if (!(event.target instanceof Node) || !aside.contains(event.target))
+      return;
+    event.preventDefault();
+    event.stopPropagation();
+    setIsOpen(false);
+  };
+  window.addEventListener('keydown', onKeyDown, true);
+  onCleanup(() => window.removeEventListener('keydown', onKeyDown, true));
+}
+
 function SidePanelLayoutInner(
   props: ParentProps<{
     sections: Accessor<SidePanelSectionEntry[]>;
@@ -286,6 +312,7 @@ function SidePanelLayoutInner(
     floating: boolean;
     besideWhenWide?: boolean;
     persistentFloating: boolean;
+    sticky?: boolean;
   }>
 ) {
   const resolved = children(() => props.children);
@@ -454,7 +481,14 @@ function SidePanelLayoutInner(
       </Show>
       <Show when={props.floating && !isTouchDevice()}>
         <div class="absolute inset-0 z-split-panel-chrome pointer-events-none">
-          <Show when={showFloating() && !beside() && !persistentFloatingWide()}>
+          <Show
+            when={
+              showFloating() &&
+              !beside() &&
+              !persistentFloatingWide() &&
+              !props.sticky
+            }
+          >
             <div
               data-side-panel-scrim
               class="absolute inset-0 pointer-events-auto bg-transparent"
@@ -482,6 +516,9 @@ function SidePanelLayoutInner(
                   'max-height': `calc(100% - ${2 * FLOATING_INSET_PX}px)`,
                 }}
                 onClick={(event) => event.stopPropagation()}
+                ref={(aside) => {
+                  if (props.sticky) closeOnEscapeInside(aside, props.setIsOpen);
+                }}
               >
                 <SidePanelOutlet
                   floating

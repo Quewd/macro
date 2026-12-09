@@ -85,7 +85,8 @@ function isGenericReference(ref: EntityReference): ref is GenericRef {
   );
 }
 
-const getReferenceCreatedAt = (ref: EntityReference) => {
+/** When a reference was made, for newest-first lists. */
+export const getReferenceCreatedAt = (ref: EntityReference) => {
   if (isChannelReference(ref) || isCommentReference(ref)) {
     return ref.attachment_created_at;
   } else if (isGenericReference(ref)) {
@@ -295,6 +296,37 @@ export function References(props: ReferenceProps) {
     () => props.documentId,
     () => props.entityType ?? 'document'
   );
+
+  const sortedReferences = createMemo(() => {
+    const refs = references.data ?? [];
+    return [...refs].sort((a, b) =>
+      compareDateDesc(getReferenceCreatedAt(a), getReferenceCreatedAt(b))
+    );
+  });
+
+  return (
+    <Show
+      when={sortedReferences().length > 0}
+      fallback={
+        <div class="py-8 text-ink-muted text-sm text-center">
+          No references found
+        </div>
+      }
+    >
+      <ReferenceList references={sortedReferences()} />
+    </Show>
+  );
+}
+
+/**
+ * Rows for references to an item: each names where it was referenced and
+ * opens that place (the message, the comment or the linking document).
+ */
+export function ReferenceList(props: {
+  references: readonly EntityReference[];
+  /** Called after a row starts opening its item. */
+  onOpen?: () => void;
+}) {
   const layout = useSplitLayout();
   const blockOrchestrator = useGlobalBlockOrchestrator();
 
@@ -399,64 +431,55 @@ export function References(props: ReferenceProps) {
     }
   };
 
-  const sortedReferences = createMemo(() => {
-    const refs = references.data ?? [];
-    return [...refs].sort((a, b) =>
-      compareDateDesc(getReferenceCreatedAt(a), getReferenceCreatedAt(b))
-    );
-  });
-
   return (
-    <Show
-      when={sortedReferences().length > 0}
-      fallback={
-        <div class="py-8 text-ink-muted text-sm text-center">
-          No references found
-        </div>
-      }
-    >
-      <div class="flex flex-col">
-        <For each={sortedReferences()}>
-          {(ref) => {
-            if (isChannelReference(ref)) {
-              return (
-                <ChannelReferenceRow
-                  reference={ref}
-                  onOpen={(e) =>
-                    navigateToMessage({
-                      event: e,
-                      channelId: ref.channel_id,
-                      messageId: ref.message_id,
-                      threadId: ref.thread_id,
-                    })
-                  }
-                />
-              );
-            }
-            if (isCommentReference(ref)) {
-              return (
-                <CommentReferenceRow
-                  reference={ref}
-                  onOpen={(parent) => navigateToComment(ref, parent)}
-                />
-              );
-            }
-            if (isGenericReference(ref)) {
-              return (
-                <GenericReferenceRow
-                  reference={ref}
-                  onOpen={navigateToGenericReference}
-                />
-              );
-            }
+    <div class="flex flex-col">
+      <For each={props.references}>
+        {(ref) => {
+          if (isChannelReference(ref)) {
             return (
-              <div class="px-3 py-2 text-xs text-failure">
-                Unknown reference type
-              </div>
+              <ChannelReferenceRow
+                reference={ref}
+                onOpen={(e) => {
+                  navigateToMessage({
+                    event: e,
+                    channelId: ref.channel_id,
+                    messageId: ref.message_id,
+                    threadId: ref.thread_id,
+                  });
+                  props.onOpen?.();
+                }}
+              />
             );
-          }}
-        </For>
-      </div>
-    </Show>
+          }
+          if (isCommentReference(ref)) {
+            return (
+              <CommentReferenceRow
+                reference={ref}
+                onOpen={(parent) => {
+                  navigateToComment(ref, parent);
+                  props.onOpen?.();
+                }}
+              />
+            );
+          }
+          if (isGenericReference(ref)) {
+            return (
+              <GenericReferenceRow
+                reference={ref}
+                onOpen={(item, e) => {
+                  navigateToGenericReference(item, e);
+                  props.onOpen?.();
+                }}
+              />
+            );
+          }
+          return (
+            <div class="px-3 py-2 text-xs text-failure">
+              Unknown reference type
+            </div>
+          );
+        }}
+      </For>
+    </div>
   );
 }

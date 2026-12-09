@@ -47,7 +47,7 @@ export function markdownHeaderMenu(
 export function MarkdownHeader(props: {
   collaborationStatus: Accessor<SyncSourceStatus | undefined>;
 }) {
-  const { documentId } = useMarkdownDocument();
+  const { documentId, kind } = useMarkdownDocument();
   const { displayName } = useMarkdownName();
   const { fileOperations, actions, openShare } = useMarkdownDocumentTools();
   const headerEntity = useMarkdownHeaderEntity();
@@ -87,7 +87,12 @@ export function MarkdownHeader(props: {
       </Show>
 
       <BlockToolbar
-        trailing={<ShareTrigger onClick={openShare} />}
+        trailing={
+          // A task's share lives in its icon row (`TaskHeaderRow`).
+          <Show when={kind() !== 'task'}>
+            <ShareTrigger onClick={openShare} />
+          </Show>
+        }
         menuTools={markdownHeaderMenu(actions)}
         ops={fileOperations}
         id={documentId()}

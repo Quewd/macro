@@ -25,6 +25,7 @@ import {
   SkillBadge,
   useMarkdownHeaderEntity,
 } from '../shared/markdown-header-parts';
+import { TaskHeaderRow } from '../task-header-row';
 
 /**
  * The title menu rows of the mobile header. Phones offer no version history,
@@ -46,7 +47,7 @@ export function mobileMarkdownHeaderMenu(
 
 /**
  * A Markdown document's header on touch: the title with its menu, sync state,
- * Ask Quewd, and Info. Its block shows it, and so does a touch view that shows
+ * Ask Quewd, and Info; a task shows its icon row instead of the last two. Its block shows it, and so does a touch view that shows
  * the document beside its list (inside a `SplitHeaderScope`), so the header is
  * the same in both and at every width. It reads the document from its context,
  * not from a legacy Block.
@@ -93,22 +94,33 @@ export function MobileMarkdownHeader(props: {
             </Show>
             {/* No Dispatch Agent here: a phone has no room for it. Code
                 Actions is in the title menu. */}
-            <Show when={ENABLE_MARKDOWN_SIDE_PANEL}>
-              <MobileHeader.Island>
-                <div class="flex shrink-0 items-center gap-1">
-                  <AskMacroButton
-                    grouped
-                    entity={{
-                      type: 'document',
-                      id: documentId(),
-                      name: name(),
-                      fileType: 'md',
-                    }}
-                  />
-                </div>
-              </MobileHeader.Island>
+            {/* A task shows the same icon row as on desktop (⋯, share,
+                linked items, side panel). */}
+            <Show
+              when={kind() !== 'task'}
+              fallback={
+                <MobileHeader.Island>
+                  <TaskHeaderRow />
+                </MobileHeader.Island>
+              }
+            >
+              <Show when={ENABLE_MARKDOWN_SIDE_PANEL}>
+                <MobileHeader.Island>
+                  <div class="flex shrink-0 items-center gap-1">
+                    <AskMacroButton
+                      grouped
+                      entity={{
+                        type: 'document',
+                        id: documentId(),
+                        name: name(),
+                        fileType: 'md',
+                      }}
+                    />
+                  </div>
+                </MobileHeader.Island>
+              </Show>
+              <MobileHeader.Info />
             </Show>
-            <MobileHeader.Info />
           </>
         }
       >

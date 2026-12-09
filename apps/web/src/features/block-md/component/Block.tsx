@@ -141,7 +141,8 @@ export default function MarkdownBlockAdapter(props: BlockMarkdownProps) {
         fallbackName={fallbackName()}
       >
         <ModalsProvider>
-          <SidePanel.Layout floating>
+          {/* A task's panel closes only from its header's panel icon. */}
+          <SidePanel.Layout floating sticky={kind === 'task'}>
             <Show when={ENABLE_MARKDOWN_SIDE_PANEL}>
               <MarkdownSidePanelSections />
             </Show>

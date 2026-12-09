@@ -95,7 +95,8 @@ function DriveDetailTopBar() {
       </ViewShell.TopBarTitle>
       <ViewShell.TopBarActions>
         <SidePanel.HeaderActionsOutlet />
-        <Show when={activeDetail()}>
+        {/* A task's share and panel icons are in its own icon row. */}
+        <Show when={activeDetail()?.blockType !== 'task' && activeDetail()}>
           {(detail) => (
             <ShareTrigger
               onClick={openShare}
@@ -105,7 +106,9 @@ function DriveDetailTopBar() {
             />
           )}
         </Show>
-        <SidePanel.Toggle />
+        <Show when={activeDetail()?.blockType !== 'task'}>
+          <SidePanel.Toggle />
+        </Show>
       </ViewShell.TopBarActions>
     </ViewShell.TopBar>
   );

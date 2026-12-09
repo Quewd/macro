@@ -65,6 +65,7 @@ import subRoutines from './en/sub-routines';
 import suggestions from './en/suggestions';
 import tabs from './en/tabs';
 import taskDates from './en/task-dates';
+import taskHeader from './en/task-header';
 import teamAgents from './en/team-agents';
 import teamJoin from './en/team-join';
 import teamMembers from './en/team-members';
@@ -147,6 +148,7 @@ export default {
   subRoutines,
   tabs,
   taskDates,
+  taskHeader,
   teamAgents,
   teamJoin,
   teamMembers,

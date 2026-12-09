@@ -7,7 +7,6 @@ import { TOKENS } from '@core/hotkey/tokens';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import ColumnsPlusIcon from '@icon/system/regular/columns-plus-right.svg';
-import RowsPlusIcon from '@icon/system/regular/rows-plus-bottom.svg';
 import { Button } from '@ui';
 import { Show } from 'solid-js';
 
@@ -83,19 +82,8 @@ export function DesktopTitleBar() {
 
           return (
             <div class="flex items-center gap-1">
-              <Button
-                aria-label={t('splitMenu.newSplitBelow')}
-                tooltip={{
-                  content: t('splitMenu.newSplitBelow'),
-                  hotkey: TOKENS.global.createNewSplitBelow,
-                }}
-                variant="ghost"
-                size="icon-sm"
-                disabled={!canSplit('below')}
-                onClick={() => openDefaultPage('below')}
-              >
-                <RowsPlusIcon class="size-4" />
-              </Button>
+              {/* Splitting below stays on its hotkey and the split menu;
+                  the bar offers only left-to-right. */}
               <Button
                 aria-label={t('splitMenu.newSplit')}
                 tooltip={{

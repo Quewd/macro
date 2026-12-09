@@ -183,7 +183,11 @@ function MarkdownDetailContent(props: {
           onDuplicate={props.onDuplicate}
           onDelete={props.onDelete}
         />
-        <SidePanel.Layout headerToggle={false} floating>
+        <SidePanel.Layout
+          headerToggle={false}
+          floating
+          sticky={props.kind === 'task'}
+        >
           <Show when={ENABLE_MARKDOWN_SIDE_PANEL}>
             <MarkdownSidePanelSections />
             {/* A hosted header lists its own actions. */}

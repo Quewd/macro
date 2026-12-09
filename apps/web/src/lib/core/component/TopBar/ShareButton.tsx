@@ -1968,7 +1968,8 @@ function pendingRequestsLabel(count: number) {
     : `${count} pending permission requests`;
 }
 
-export function ShareTrigger(props: {
+/** What a Share trigger needs, for `ShareTrigger` and icon-only headers. */
+export type ShareTriggerProps = {
   onClick: () => void;
   id?: string;
   blockType?: ShareBlockType;
@@ -1977,7 +1978,13 @@ export function ShareTrigger(props: {
   size?: 'sm' | 'md';
   /** Compact mobile headers keep Copy link in the title drawer. */
   showCopyLink?: boolean;
-}) {
+};
+
+/**
+ * Share's behaviour without its buttons: the Share hotkey, pending share
+ * requests, warming the dialog, the copy-link action and the tooltips.
+ */
+export function createShareTriggerControls(props: ShareTriggerProps) {
   const isAuthenticated = useIsAuthenticated();
   const inBlock = isInBlock();
   const contextualBlockType =
@@ -2126,6 +2133,38 @@ export function ShareTrigger(props: {
     return `${share} · ${pendingRequestsLabel(requests.count())}`;
   };
 
+  const openShare = () => {
+    if (!isAuthenticated()) {
+      openLoginModal();
+    } else {
+      analytics.track('share_menu_open', { blockType: blockType() });
+      requests.open();
+    }
+  };
+
+  return {
+    requests,
+    warmShareDialog,
+    tooltip,
+    openShare,
+    copyLink,
+    copyLinkTooltip,
+    ShareLinkAction,
+    iconSize,
+  };
+}
+
+export function ShareTrigger(props: ShareTriggerProps) {
+  const {
+    requests,
+    warmShareDialog,
+    tooltip,
+    openShare,
+    copyLinkTooltip,
+    ShareLinkAction,
+    iconSize,
+  } = createShareTriggerControls(props);
+
   return (
     <HeaderActionGroup label="Sharing" size={props.size}>
       <div
@@ -2142,14 +2181,7 @@ export function ShareTrigger(props: {
           count={requests.count()}
           countLabel={pendingRequestsLabel(requests.count())}
           icon={<IconShared class="size-4" />}
-          onClick={() => {
-            if (!isAuthenticated()) {
-              openLoginModal();
-            } else {
-              analytics.track('share_menu_open', { blockType: blockType() });
-              requests.open();
-            }
-          }}
+          onClick={openShare}
         />
 
         <Show when={props.showCopyLink !== false}>
