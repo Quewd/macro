@@ -84,7 +84,7 @@ async fn cancelling_the_request_abandons_a_held_call_and_tells_the_server() {
                 &tools,
                 (),
                 request,
-                "mcp__Macro__hold",
+                "mcp__Quewd__hold",
                 &serde_json::json!({}),
             )
             .await
@@ -113,7 +113,7 @@ async fn cancelling_the_request_abandons_a_held_call_and_tells_the_server() {
         RequestContext::new(
             macro_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com").unwrap(),
         ),
-        "mcp__Macro__echo",
+        "mcp__Quewd__echo",
         &serde_json::json!({}),
     )
     .await
@@ -372,7 +372,7 @@ async fn a_withheld_calls_server_error_is_logged_without_its_text() {
                 macro_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com")
                     .unwrap(),
             ),
-            "mcp__Macro__quote",
+            "mcp__Quewd__quote",
             &arguments,
         )
     };
