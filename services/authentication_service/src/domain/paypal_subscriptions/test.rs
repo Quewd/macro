@@ -45,6 +45,7 @@ fn stored(status: PayPalStatus) -> StoredSubscription {
         for_team: false,
         team_id: None,
         quantity: 1,
+        duplicate: false,
     }
 }
 

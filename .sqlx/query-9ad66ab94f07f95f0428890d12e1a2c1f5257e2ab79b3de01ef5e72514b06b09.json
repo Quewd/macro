@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity\n            FROM paypal_subscription\n            WHERE id = $1\n            ",
+  "query": "\n            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate\n            FROM paypal_subscription\n            WHERE user_id = $1\n            ORDER BY created_at DESC\n            ",
   "describe": {
     "columns": [
       {
@@ -52,6 +52,11 @@
         "ordinal": 9,
         "name": "quantity",
         "type_info": "Int4"
+      },
+      {
+        "ordinal": 10,
+        "name": "duplicate",
+        "type_info": "Bool"
       }
     ],
     "parameters": {
@@ -69,8 +74,9 @@
       false,
       false,
       true,
+      false,
       false
     ]
   },
-  "hash": "f37b8865114174127fafb1107706f2d4ce6d73026dcd9c59ec59d870e8461eea"
+  "hash": "9ad66ab94f07f95f0428890d12e1a2c1f5257e2ab79b3de01ef5e72514b06b09"
 }

@@ -28,6 +28,10 @@ struct FakeApi {
     subscriptions: Mutex<HashMap<String, PayPalSubscriptionFacts>>,
     cancelled: Mutex<Vec<String>>,
     revised: Mutex<Vec<(String, u64)>>,
+    /// Subscriptions whose payments were refunded.
+    refunded: Mutex<Vec<String>>,
+    /// Subscriptions whose cancel fails (PayPal down for them).
+    failing_cancel: Mutex<Vec<String>>,
     signature_valid: bool,
 }
 
@@ -72,12 +76,20 @@ impl PayPalApi for Arc<FakeApi> {
     }
 
     async fn cancel(&self, id: &str) -> Result<(), FakeError> {
+        if self.failing_cancel.lock().unwrap().iter().any(|f| f == id) {
+            return Err(FakeError);
+        }
         self.cancelled.lock().unwrap().push(id.to_owned());
         if let Some(facts) = self.subscriptions.lock().unwrap().get_mut(id) {
             facts.status = PayPalStatus::Cancelled;
             facts.next_billing_time = None;
         }
         Ok(())
+    }
+
+    async fn refund_payments(&self, id: &str) -> Result<usize, FakeError> {
+        self.refunded.lock().unwrap().push(id.to_owned());
+        Ok(1)
     }
 
     async fn revise_quantity(
@@ -101,15 +113,29 @@ impl PayPalApi for Arc<FakeApi> {
     }
 }
 
-/// Rows, and an optional stale snapshot that reads return instead: what a
-/// concurrent sync read before another one saved.
+/// Rows, an optional stale snapshot that reads return instead (what a
+/// concurrent sync read before another one saved), and a log of lock,
+/// unlock, read and save calls.
 #[derive(Default)]
 struct FakeStore(
     Mutex<HashMap<String, StoredSubscription>>,
     Mutex<Option<HashMap<String, StoredSubscription>>>,
+    Arc<Mutex<Vec<String>>>,
 );
 
+/// The fake account lock: logs its release.
+struct FakeGuard(Arc<Mutex<Vec<String>>>);
+
+impl Drop for FakeGuard {
+    fn drop(&mut self) {
+        self.0.lock().unwrap().push("unlock".into());
+    }
+}
+
 impl FakeStore {
+    fn log(&self, event: &str) {
+        self.2.lock().unwrap().push(event.into());
+    }
     fn rows(&self) -> HashMap<String, StoredSubscription> {
         match self.1.lock().unwrap().clone() {
             Some(stale) => stale,
@@ -130,9 +156,11 @@ impl PayPalStore for Arc<FakeStore> {
         Ok(())
     }
     async fn get(&self, id: &str) -> Result<Option<StoredSubscription>, FakeError> {
+        self.log("read");
         Ok(self.rows().get(id).cloned())
     }
     async fn for_user(&self, user_id: &str) -> Result<Vec<StoredSubscription>, FakeError> {
+        self.log("read");
         Ok(self
             .rows()
             .values()
@@ -141,6 +169,7 @@ impl PayPalStore for Arc<FakeStore> {
             .collect())
     }
     async fn for_team(&self, team_id: &uuid::Uuid) -> Result<Vec<StoredSubscription>, FakeError> {
+        self.log("read");
         Ok(self
             .rows()
             .values()
@@ -159,37 +188,22 @@ impl PayPalStore for Arc<FakeStore> {
                     && row.team_id.is_none()
                     && matches!(row.status, PayPalStatus::Active | PayPalStatus::Suspended)
             })
-            .cloned()
+            // In id order, so a test knows which row the sweep meets first.
+            .map(|row| (row.id.clone(), row.clone()))
+            .collect::<std::collections::BTreeMap<_, _>>()
+            .into_values()
             .collect())
     }
-    async fn claim_start(
-        &self,
-        row: &StoredSubscription,
-        status: PayPalStatus,
-        trial_used: bool,
-        now: DateTime<Utc>,
-    ) -> Result<Claim, FakeError> {
-        // The mutex stands in for the per-scope lock; reads are live.
-        let mut rows = self.0.lock().unwrap();
-        if rows
-            .get(&row.id)
-            .is_some_and(|current| current.status.started())
-        {
-            return Ok(Claim::AlreadyStarted);
-        }
-        let duplicate = trial_used
-            || rows
-                .values()
-                .any(|other| other.id != row.id && row.same_scope(other) && other.is_live(now));
-        if duplicate {
-            return Ok(Claim::Duplicate);
-        }
-        if let Some(current) = rows.get_mut(&row.id) {
-            current.status = status;
-        }
-        Ok(Claim::Started)
+    type Guard = FakeGuard;
+
+    async fn lock(&self, user_id: &str) -> Result<FakeGuard, FakeError> {
+        // Inside the lock every write before it is visible.
+        *self.1.lock().unwrap() = None;
+        self.log(&format!("lock {user_id}"));
+        Ok(FakeGuard(self.2.clone()))
     }
     async fn save(&self, row: &StoredSubscription) -> Result<(), FakeError> {
+        self.log("save");
         self.0.lock().unwrap().insert(row.id.clone(), row.clone());
         Ok(())
     }
@@ -756,6 +770,7 @@ async fn an_old_team_subscriptions_end_keeps_the_seats_a_live_one_pays_for() {
                 for_team: true,
                 team_id: Some(team),
                 quantity: 2,
+                duplicate: false,
             })
             .await
             .unwrap();
@@ -1043,4 +1058,151 @@ async fn seat_changes_ask_paypal_for_the_new_quantity() {
             .await
             .is_err()
     );
+}
+
+/// R11: a second paid checkout charges its first month when it activates.
+/// It is cancelled and that payment refunded; so is one PayPal takes after
+/// the cancel (its PAYMENT.SALE webhook arrives later).
+#[tokio::test]
+async fn a_duplicate_paid_activation_is_refunded_even_when_paid_late() {
+    let h = harness(true);
+    let checkout_service = CheckoutService::new(h.billing.clone());
+    for _ in 0..2 {
+        checkout_service
+            .create(checkout(SeatPlan::Premium, false))
+            .await
+            .unwrap();
+    }
+    h.api.set(approved("I-1", USER, "P-PREMIUM"));
+    h.api.set(approved("I-2", USER, "P-PREMIUM"));
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    assert!(h.billing.sync(None, "I-2", now()).await.is_err());
+    assert_eq!(*h.api.refunded.lock().unwrap(), vec!["I-2".to_owned()]);
+    assert!(h.store.0.lock().unwrap()["I-2"].duplicate);
+    assert!(!h.api.refunded.lock().unwrap().contains(&"I-1".to_owned()));
+
+    // A payment for I-2 completes after the cancel.
+    let webhook =
+        r#"{"event_type":"PAYMENT.SALE.COMPLETED","resource":{"billing_agreement_id":"I-2"}}"#;
+    let _ = h
+        .billing
+        .webhook(&WebhookSignature::default(), webhook, now())
+        .await;
+    assert_eq!(h.api.refunded.lock().unwrap().len(), 2, "refunded again");
+    let effects = h.access.effects.lock().unwrap();
+    assert_eq!(
+        effects
+            .iter()
+            .filter(|effect| matches!(effect, Effect::Grant(..)))
+            .count(),
+        1,
+        "only I-1 grants"
+    );
+}
+
+/// R12: every read and write a sync decides on happens while it holds the
+/// account's lock, so a late end of an old subscription and the start of a
+/// new one (or the webhook and the buyer's return) never interleave.
+#[tokio::test]
+async fn a_sync_reads_and_saves_only_inside_the_accounts_lock() {
+    let h = harness(true);
+    CheckoutService::new(h.billing.clone())
+        .create(checkout(SeatPlan::Premium, true))
+        .await
+        .unwrap();
+    h.api.set(approved("I-1", USER, "P-TRIAL"));
+    h.store.2.lock().unwrap().clear();
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    h.billing.cancel(&user(USER), now()).await.unwrap();
+    h.billing
+        .end_cancelled(now() + Duration::days(31))
+        .await
+        .unwrap();
+    let log = h.store.2.lock().unwrap().clone();
+    let mut locked = false;
+    let mut unlocked_reads = 0;
+    for event in &log {
+        match event.as_str() {
+            "unlock" => locked = false,
+            event if event.starts_with("lock") => {
+                assert!(!locked, "nested lock would deadlock: {log:?}");
+                locked = true;
+            }
+            "save" => assert!(locked, "a save outside the lock: {log:?}"),
+            _ => unlocked_reads += usize::from(!locked),
+        }
+    }
+    // Outside the lock only the lookups that find which account to lock.
+    assert!(unlocked_reads <= 4, "{log:?}");
+    assert!(log.iter().any(|event| event == "save"));
+}
+
+/// R13: one row PayPal keeps failing on never stops the sweeps for the rest.
+#[tokio::test]
+async fn sweeps_skip_a_failing_row_and_end_the_others() {
+    let h = harness(true);
+    let team = uuid::Uuid::from_u128(7);
+    for id in ["I-1", "I-2"] {
+        h.store
+            .insert(&StoredSubscription {
+                id: id.into(),
+                user_id: USER.into(),
+                plan_id: "P-PREMIUM".into(),
+                status: PayPalStatus::Active,
+                next_billing_time: Some(now()),
+                access_until: None,
+                payer: payer(USER),
+                for_team: true,
+                team_id: Some(team),
+                quantity: 2,
+                duplicate: false,
+            })
+            .await
+            .unwrap();
+        h.store.0.lock().unwrap().get_mut(id).unwrap().team_id = None;
+    }
+    h.api.failing_cancel.lock().unwrap().push("I-1".into());
+    assert_eq!(h.billing.end_orphaned().await.unwrap(), 1);
+    assert_eq!(*h.api.cancelled.lock().unwrap(), vec!["I-2".to_owned()]);
+    assert_eq!(
+        h.store.0.lock().unwrap()["I-1"].status,
+        PayPalStatus::Active,
+        "retried next round"
+    );
+}
+
+/// R3/A3: deleting a team cancels that owner's PayPal subscription for it
+/// at once, and nobody else's.
+#[tokio::test]
+async fn a_deleting_owners_team_subscription_is_cancelled_at_once() {
+    let h = harness(true);
+    let team = uuid::Uuid::from_u128(7);
+    CheckoutService::new(h.billing.clone())
+        .create(team_checkout(team, 3))
+        .await
+        .unwrap();
+    h.api.set(approved("I-1", USER, "P-TRIAL"));
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    h.store.0.lock().unwrap().get_mut("I-1").unwrap().team_id = None;
+    assert_eq!(h.billing.end_orphaned_for(&user(OTHER)).await.unwrap(), 0);
+    assert_eq!(h.billing.end_orphaned_for(&user(USER)).await.unwrap(), 1);
+    assert_eq!(*h.api.cancelled.lock().unwrap(), vec!["I-1".to_owned()]);
+}
+
+/// R16: a row PayPal would not confirm as the caller's (an old custom_id)
+/// is never cancelled at PayPal from Billing.
+#[tokio::test]
+async fn cancel_checks_ownership_before_cancelling_at_paypal() {
+    let h = harness(true);
+    CheckoutService::new(h.billing.clone())
+        .create(checkout(SeatPlan::Premium, true))
+        .await
+        .unwrap();
+    h.api.set(approved("I-1", USER, "P-TRIAL"));
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    let mut legacy = approved("I-1", USER, "P-TRIAL");
+    legacy.custom_id = Some(USER.into());
+    h.api.set(legacy);
+    assert!(h.billing.cancel(&user(USER), now()).await.is_err());
+    assert!(h.api.cancelled.lock().unwrap().is_empty());
 }

@@ -45,6 +45,7 @@ fn row(id: &str) -> StoredSubscription {
         for_team: false,
         team_id: None,
         quantity: 1,
+        duplicate: false,
     }
 }
 
@@ -139,56 +140,47 @@ async fn the_payer_id_is_the_macro_user_and_quantity_round_trips(pool: PgPool) {
     assert_eq!(found, PAYER);
 }
 
-/// Two syncs at once: the first starts its subscription, the same one again
-/// finds it started, and a second subscription for the same plan (or a
-/// second trial) is a duplicate, run concurrently or not.
+/// One account's billing lock: a second holder waits until the first is
+/// dropped; another account is never blocked.
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
-async fn claim_start_lets_one_subscription_start_per_plan(pool: PgPool) {
+async fn the_account_lock_serializes_one_account_only(pool: PgPool) {
+    let store = PgPayPalStore::new(pool);
+    let first = store.lock(USER).await.unwrap();
+    // Another account goes straight through.
+    let other = tokio::time::timeout(
+        std::time::Duration::from_secs(2),
+        store.lock("macro|other@example.com"),
+    )
+    .await
+    .expect("another account is not blocked")
+    .unwrap();
+    drop(other);
+    // The same account waits while the first holds it...
+    assert!(
+        tokio::time::timeout(std::time::Duration::from_millis(300), store.lock(USER))
+            .await
+            .is_err()
+    );
+    // ...and gets it once the first is dropped.
+    drop(first);
+    let second = tokio::time::timeout(std::time::Duration::from_secs(5), store.lock(USER))
+        .await
+        .expect("released on drop")
+        .unwrap();
+    drop(second);
+}
+
+/// The duplicate mark survives a save and read back.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn the_duplicate_mark_is_saved(pool: PgPool) {
     account(&pool).await;
     let store = PgPayPalStore::new(pool);
-    for id in ["I-1", "I-2", "I-3"] {
-        store.insert(&row(id)).await.unwrap();
-    }
-    let (one, two) = (row("I-1"), row("I-2"));
-    let (a, b) = tokio::join!(
-        store.claim_start(&one, PayPalStatus::Active, false, now()),
-        store.claim_start(&two, PayPalStatus::Active, false, now()),
-    );
-    let mut claims = [a.unwrap(), b.unwrap()];
-    claims.sort_by_key(|claim| *claim == Claim::Duplicate);
-    assert_eq!(claims, [Claim::Started, Claim::Duplicate]);
-    let started = if store.get("I-1").await.unwrap().unwrap().status == PayPalStatus::Active {
-        "I-1"
-    } else {
-        "I-2"
+    store.insert(&row("I-1")).await.unwrap();
+    let marked = StoredSubscription {
+        status: PayPalStatus::Cancelled,
+        duplicate: true,
+        ..row("I-1")
     };
-    assert_eq!(
-        store
-            .claim_start(&row(started), PayPalStatus::Active, true, now())
-            .await
-            .unwrap(),
-        Claim::AlreadyStarted
-    );
-    // A used trial is a duplicate even with nothing else live.
-    store
-        .save(&StoredSubscription {
-            status: PayPalStatus::Cancelled,
-            ..row(started)
-        })
-        .await
-        .unwrap();
-    assert_eq!(
-        store
-            .claim_start(&row("I-3"), PayPalStatus::Active, true, now())
-            .await
-            .unwrap(),
-        Claim::Duplicate
-    );
-    assert_eq!(
-        store
-            .claim_start(&row("I-3"), PayPalStatus::Active, false, now())
-            .await
-            .unwrap(),
-        Claim::Started
-    );
+    store.save(&marked).await.unwrap();
+    assert_eq!(store.get("I-1").await.unwrap(), Some(marked));
 }

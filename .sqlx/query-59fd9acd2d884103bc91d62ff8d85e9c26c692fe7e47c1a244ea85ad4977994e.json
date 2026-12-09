@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity\n            FROM paypal_subscription\n            WHERE for_team AND team_id IS NULL AND status IN ('ACTIVE', 'SUSPENDED')\n            LIMIT 500\n            ",
+  "query": "\n            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate\n            FROM paypal_subscription\n            WHERE team_id = $1\n            ORDER BY created_at DESC\n            ",
   "describe": {
     "columns": [
       {
@@ -52,10 +52,17 @@
         "ordinal": 9,
         "name": "quantity",
         "type_info": "Int4"
+      },
+      {
+        "ordinal": 10,
+        "name": "duplicate",
+        "type_info": "Bool"
       }
     ],
     "parameters": {
-      "Left": []
+      "Left": [
+        "Uuid"
+      ]
     },
     "nullable": [
       false,
@@ -67,8 +74,9 @@
       false,
       false,
       true,
+      false,
       false
     ]
   },
-  "hash": "585e4b057c558fda49937e9a3e0ace36809f5c0a8938ec6250b4dc37d3953915"
+  "hash": "59fd9acd2d884103bc91d62ff8d85e9c26c692fe7e47c1a244ea85ad4977994e"
 }

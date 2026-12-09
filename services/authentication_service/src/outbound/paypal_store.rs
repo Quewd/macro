@@ -12,7 +12,7 @@ use teams::domain::team_repo::TeamService;
 
 use crate::domain::paypal_subscriptions::{PayPalStatus, StoredSubscription};
 use crate::outbound::stripe_identity::PgStripeIdentity;
-use crate::service::paypal_billing::{Claim, PayPalStore, SubscriberAccess};
+use crate::service::paypal_billing::{PayPalStore, SubscriberAccess};
 use crate::service::subscription_checkout::SubscriptionHistory;
 
 #[cfg(test)]
@@ -30,6 +30,26 @@ pub enum PayPalStoreError {
     /// A stored quantity is out of range.
     #[error("stored paypal quantity out of range")]
     BadQuantity,
+}
+
+/// One account's billing lock: a transaction holding an advisory lock.
+/// Dropping it rolls the transaction back at once, which releases the lock
+/// (a merely dropped transaction would hold it until its connection is
+/// next used).
+pub struct AccountLock(Option<sqlx::Transaction<'static, sqlx::Postgres>>);
+
+impl Drop for AccountLock {
+    fn drop(&mut self) {
+        if let Some(tx) = self.0.take()
+            && let Ok(runtime) = tokio::runtime::Handle::try_current()
+        {
+            runtime.spawn(async move {
+                if let Err(error) = tx.rollback().await {
+                    tracing::warn!(error = %error, "paypal account lock release failed");
+                }
+            });
+        }
+    }
 }
 
 /// `paypal_subscription` in MacroDB.
@@ -56,6 +76,7 @@ struct Row {
     for_team: bool,
     team_id: Option<uuid::Uuid>,
     quantity: i32,
+    duplicate: bool,
 }
 
 impl TryFrom<Row> for StoredSubscription {
@@ -73,6 +94,7 @@ impl TryFrom<Row> for StoredSubscription {
             for_team: row.for_team,
             team_id: row.team_id,
             quantity: u32::try_from(row.quantity).map_err(|_| PayPalStoreError::BadQuantity)?,
+            duplicate: row.duplicate,
         })
     }
 }
@@ -83,8 +105,8 @@ impl PayPalStore for PgPayPalStore {
     async fn insert(&self, row: &StoredSubscription) -> Result<(), PayPalStoreError> {
         sqlx::query!(
             r#"
-            INSERT INTO paypal_subscription (id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            INSERT INTO paypal_subscription (id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
             ON CONFLICT (id) DO NOTHING
             "#,
             row.id,
@@ -97,6 +119,7 @@ impl PayPalStore for PgPayPalStore {
             row.for_team,
             row.team_id,
             i32::try_from(row.quantity).map_err(|_| PayPalStoreError::BadQuantity)?,
+            row.duplicate,
         )
         .execute(&self.pool)
         .await?;
@@ -107,7 +130,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate
             FROM paypal_subscription
             WHERE id = $1
             "#,
@@ -123,7 +146,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate
             FROM paypal_subscription
             WHERE user_id = $1
             ORDER BY created_at DESC
@@ -144,7 +167,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate
             FROM paypal_subscription
             WHERE team_id = $1
             ORDER BY created_at DESC
@@ -162,9 +185,10 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate
             FROM paypal_subscription
             WHERE for_team AND team_id IS NULL AND status IN ('ACTIVE', 'SUSPENDED')
+            ORDER BY updated_at
             LIMIT 500
             "#,
         )
@@ -175,73 +199,17 @@ impl PayPalStore for PgPayPalStore {
         .collect()
     }
 
-    async fn claim_start(
-        &self,
-        row: &StoredSubscription,
-        status: PayPalStatus,
-        trial_used: bool,
-        now: DateTime<Utc>,
-    ) -> Result<Claim, PayPalStoreError> {
-        // One lock per thing paid for: the team's seats or the account's plan.
-        let scope = match (row.for_team, row.team_id) {
-            (true, Some(team)) => format!("paypal:team:{team}"),
-            (true, None) => format!("paypal:subscription:{}", row.id),
-            (false, _) => format!("paypal:user:{}", row.user_id),
-        };
+    type Guard = AccountLock;
+
+    async fn lock(&self, user_id: &str) -> Result<Self::Guard, PayPalStoreError> {
+        // A transaction-scoped advisory lock: it is released when the guard
+        // commits or is dropped (rolled back), and never outlives it.
         let mut tx = self.pool.begin().await?;
         sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
-            .bind(&scope)
+            .bind(format!("paypal:user:{user_id}"))
             .execute(&mut *tx)
             .await?;
-        let current = sqlx::query_scalar!(
-            r#"SELECT status FROM paypal_subscription WHERE id = $1"#,
-            row.id,
-        )
-        .fetch_optional(&mut *tx)
-        .await?;
-        if let Some(current) = current
-            && PayPalStatus::parse(&current)
-                .ok_or(PayPalStoreError::UnknownStatus)?
-                .started()
-        {
-            tx.commit().await?;
-            return Ok(Claim::AlreadyStarted);
-        }
-        let others_live = trial_used
-            || sqlx::query_scalar!(
-                r#"
-                SELECT EXISTS (
-                    SELECT 1 FROM paypal_subscription
-                    WHERE id <> $1
-                      AND (status IN ('ACTIVE', 'SUSPENDED')
-                           OR (status = 'CANCELLED' AND access_until > $2))
-                      AND CASE WHEN $3::bool
-                               THEN for_team AND $4::uuid IS NOT NULL AND team_id = $4
-                               ELSE NOT for_team AND user_id = $5
-                          END
-                ) AS "live!"
-                "#,
-                row.id,
-                now,
-                row.for_team,
-                row.team_id,
-                row.user_id,
-            )
-            .fetch_one(&mut *tx)
-            .await?;
-        if others_live {
-            tx.commit().await?;
-            return Ok(Claim::Duplicate);
-        }
-        sqlx::query!(
-            r#"UPDATE paypal_subscription SET status = $2, updated_at = now() WHERE id = $1"#,
-            row.id,
-            status.as_str(),
-        )
-        .execute(&mut *tx)
-        .await?;
-        tx.commit().await?;
-        Ok(Claim::Started)
+        Ok(AccountLock(Some(tx)))
     }
 
     async fn save(&self, row: &StoredSubscription) -> Result<(), PayPalStoreError> {
@@ -249,7 +217,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query!(
             r#"
             UPDATE paypal_subscription
-            SET plan_id = $2, status = $3, next_billing_time = $4, access_until = $5, quantity = $6, updated_at = now()
+            SET plan_id = $2, status = $3, next_billing_time = $4, access_until = $5, quantity = $6, duplicate = $7, updated_at = now()
             WHERE id = $1
             "#,
             row.id,
@@ -258,6 +226,7 @@ impl PayPalStore for PgPayPalStore {
             row.next_billing_time,
             row.access_until,
             i32::try_from(row.quantity).map_err(|_| PayPalStoreError::BadQuantity)?,
+            row.duplicate,
         )
         .execute(&self.pool)
         .await?;
@@ -268,7 +237,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate
             FROM paypal_subscription
             WHERE status = 'CANCELLED' AND access_until IS NOT NULL AND access_until <= $1
             ORDER BY access_until

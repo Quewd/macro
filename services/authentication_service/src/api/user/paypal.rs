@@ -142,17 +142,31 @@ pub struct PayPalSeatsResponse {
     request_body = PayPalSeatsRequest,
     responses(
         (status = 200, body = PayPalSeatsResponse),
+        (status = 400, body = ErrorResponse),
         (status = 404, body = ErrorResponse),
         (status = 502, body = ErrorResponse),
     )
 )]
-#[tracing::instrument(skip_all, err)]
+#[tracing::instrument(skip_all)]
 pub(crate) async fn seats(
     State(ctx): State<ApiContext>,
     user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(req): Json<PayPalSeatsRequest>,
-) -> Result<Json<PayPalSeatsResponse>, StripeOperationError> {
-    let seats = paypal(&ctx)?
+) -> Result<Json<PayPalSeatsResponse>, axum::response::Response> {
+    use axum::response::IntoResponse;
+
+    // PayPal sends the owner here after approving: only our own app.
+    if !allowed_return_url(&req.return_url) {
+        return Err((
+            axum::http::StatusCode::BAD_REQUEST,
+            Json(ErrorResponse {
+                message: "return_url is not this app".into(),
+            }),
+        )
+            .into_response());
+    }
+    let seats = paypal(&ctx)
+        .map_err(IntoResponse::into_response)?
         .billing
         .sync_seats(
             &user.authorization.user.macro_user_id,
@@ -160,12 +174,19 @@ pub(crate) async fn seats(
             &req.return_url,
             chrono::Utc::now(),
         )
-        .await?;
+        .await
+        .map_err(|error| StripeOperationError::from(error).into_response())?;
     Ok(Json(PayPalSeatsResponse {
         billed: seats.billed,
         members: seats.members,
         approve_url: seats.approve_url,
     }))
+}
+
+/// Whether `url` is one of this app's own pages (the same allowlist as
+/// sign-in's return URLs).
+pub(crate) fn allowed_return_url(url: &str) -> bool {
+    url::Url::parse(url).is_ok_and(|url| crate::api::login::sso::is_allowed_original_url(&url))
 }
 
 /// Whether a request to the `/team` router deleted the caller's team.
@@ -181,14 +202,32 @@ pub(crate) async fn end_deleted_team_subscription(
     request: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> axum::response::Response {
+    use axum::extract::FromRequestParts;
+
     let method = request.method().clone();
     let path = request.uri().path().to_owned();
-    let response = next.run(request).await;
+    let (mut parts, body) = request.into_parts();
+    // The deleting owner, when the request is a team delete; the teams
+    // router does its own authorization either way.
+    let owner = if deleted_a_team(&method, &path, true) {
+        MacroAuthorizationExtractor::<AuthorizationService, UserOrInternal>::from_request_parts(
+            &mut parts, &ctx,
+        )
+        .await
+        .ok()
+        .map(|user| user.authorization.user.macro_user_id)
+    } else {
+        None
+    };
+    let response = next
+        .run(axum::extract::Request::from_parts(parts, body))
+        .await;
     if deleted_a_team(&method, &path, response.status().is_success())
-        && let Some(paypal) = &ctx.paypal
+        && let (Some(paypal), Some(owner)) = (&ctx.paypal, owner)
     {
-        // Its span records the count and any failure.
-        let _ = paypal.billing.end_orphaned().await;
+        // Only this owner's subscriptions; its span records the count and
+        // any failure, and the sweep retries what failed.
+        let _ = paypal.billing.end_orphaned_for(&owner).await;
     }
     response
 }
@@ -206,5 +245,12 @@ mod team_deletion_test {
         assert!(!deleted_a_team(&Method::DELETE, "/", false));
         assert!(!deleted_a_team(&Method::GET, "/", true));
         assert!(!deleted_a_team(&Method::DELETE, "/invite/abc", true));
+    }
+
+    /// R15: the seat approval only ever returns to this app.
+    #[test]
+    fn seat_approval_returns_only_to_this_app() {
+        assert!(!super::allowed_return_url("https://evil.example/phish"));
+        assert!(!super::allowed_return_url("not a url"));
     }
 }
