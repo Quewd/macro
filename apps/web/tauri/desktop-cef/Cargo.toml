@@ -19,10 +19,13 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 app = { path = "../src-tauri", features = ["cef"] }
-tauri = { version = "2.11", features = ["devtools", "protocol-asset"] }
+navigation_plugin = { path = "../navigation_plugin" }
+serde = { version = "1.0", features = ["derive"] }
+# `unstable` adds child webviews: the in-app browser's tabs (src/browser.rs).
+tauri = { version = "2.11", features = ["devtools", "protocol-asset", "unstable"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-tauri-runtime-cef = { git = "https://github.com/macro-inc/tauri", rev = "92842818", features = ["devtools"] }
+tauri-runtime-cef = { git = "https://github.com/macro-inc/tauri", rev = "92842818", features = ["devtools", "unstable"] }
 
 [patch.crates-io]
 # Tauri's feat/cef branch plus the macro fork patches (macro-inc/tauri macro-cef).

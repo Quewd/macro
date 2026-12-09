@@ -12,6 +12,7 @@ import agentWork from './en/agent-work';
 import aiUsage from './en/ai-usage';
 import appearance from './en/appearance';
 import bookingPage from './en/booking-page';
+import browserTab from './en/browser-tab';
 import calendar from './en/calendar';
 import calendarPrompt from './en/calendar-prompt';
 import calls from './en/calls';
@@ -87,6 +88,7 @@ export default {
   agentCards,
   appearance,
   bookingPage,
+  browserTab,
   agentControls,
   aiUsage,
   agentNavigation,

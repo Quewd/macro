@@ -3,6 +3,7 @@ import {
   COMMAND_MENU_CATEGORY_SCOPE,
   CREATE_MENU_COMMAND_SCOPE,
 } from '@app/constants/hotkeys';
+import { newTabContent } from '@app/features/block-browser/core/routes';
 import { type CategoryFilter, CommandState } from '@app/features/command';
 import {
   createMenuOpen,
@@ -66,7 +67,6 @@ import {
 import { ResultAsync } from 'neverthrow';
 import { type Component, onCleanup, Show } from 'solid-js';
 import { rightPanel } from './right-panel';
-import { defaultPageContent } from './sidebar-next/default-page';
 import { useSplitLayout } from './split-layout/layout';
 
 // `keyword` is the English name, kept as a search term in every language;
@@ -390,7 +390,7 @@ export default function GlobalShortcuts() {
   const splitActive = (side: 'right' | 'below') => {
     const active = globalSplitManager()?.activeSplitId();
     analytics.track('split_created', { from: 'global_hotkey', side });
-    openWithSplit(defaultPageContent(), {
+    openWithSplit(newTabContent(), {
       referredFrom: 'hotkey',
       allowDuplicate: true,
       preferNewSplit: true,
