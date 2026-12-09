@@ -29,7 +29,7 @@ const REQUESTER: &str = "macro|requester@example.com";
 /// The harness record `/harnesses/me` answers with: personal, so the stream
 /// is user-scoped.
 const HARNESS: &str = "{\"allow_permission_bypass\":false,\
-     \"id\":\"00000000-0000-0000-0000-00000000000a\",\"kind\":\"quewd-desktop\",\"name\":\"computer\",\
+     \"id\":\"00000000-0000-0000-0000-00000000000a\",\"kind\":\"macrod\",\"name\":\"computer\",\
      \"owner\":{\"type\":\"user\",\"user_id\":\"macro|buyer@example.com\"},\
      \"shared_team_ids\":[],\"created_by\":\"macro|buyer@example.com\",\
      \"created_at\":\"2026-11-01T00:00:00Z\",\"updated_at\":\"2026-11-01T00:00:00Z\",\

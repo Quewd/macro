@@ -15,7 +15,7 @@ macro_env_var::maybe_env_vars! {
 /// Where a computer's quewd-desktop finds the telemetry settings its enrollment
 /// gave: the standard OTel variables, as a systemd environment file that
 /// `quewd-desktop.service` loads. Root's, like the enrollment marker beside it.
-pub const TELEMETRY_ENV: &str = "/var/lib/quewd-desktop/telemetry.env";
+pub const TELEMETRY_ENV: &str = "/var/lib/macrod/telemetry.env";
 
 /// The header a computer names itself in to its telemetry intake, so the
 /// intake can limit each computer on its own instead of by the egress IP

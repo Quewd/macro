@@ -29,9 +29,11 @@ case "$1" in
   start)
     alive && { echo "already running (pid $(cat "$PIDFILE"))"; exit 0; }
     [ -x "$APP" ] || { echo "refusing: no program at $APP (run: $0 install)"; exit 1; }
+    CONF="$HOMEDIR/profiles/$PROFILE.toml"
     for key in api_url storage_url web_url; do
-      grep -q "^$key = \"http://localhost:" "$HOMEDIR/profiles/$PROFILE.toml" || { echo "refusing: $key in the profile is not the local stack"; exit 1; }
+      grep -Eq "^$key = \"http://localhost:[0-9]+(/[^@\"]*)?\"" "$CONF" || { echo "refusing: $key in the profile is not the local stack"; exit 1; }
     done
+    grep -q "^egress_url" "$CONF" && { echo "refusing: the profile sets egress_url"; exit 1; }
     mkdir -p "$DIR/workspace"
     nohup env -i HOME="$HOME" USER="$USER" LOGNAME="$USER" SHELL=/bin/zsh LANG=en_US.UTF-8 TMPDIR="${TMPDIR:-/tmp}" \
       PATH="$HOME/.npm-global/bin:/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" QUEWD_DESKTOP_NO_UPDATE=1 \
@@ -46,7 +48,7 @@ case "$1" in
   install)
     alive && { echo "stop it first"; exit 1; }
     [ -x "$BUILT" ] || { echo "no build at $BUILT"; exit 1; }
-    mkdir -p "$HOMEDIR/bin" && cp "$BUILT" "$APP" && echo "installed $("$APP" --version)" ;;
+    mkdir -p "$HOMEDIR/bin" && cp "$BUILT" "$APP.new" && mv -f "$APP.new" "$APP" && echo "installed $("$APP" --version)" ;;
   status)
     alive && echo "Quewd Desktop running (pid $(cat "$PIDFILE"))" || echo "Quewd Desktop not running"
     run inspect --profile "$PROFILE" | hide; echo ;;

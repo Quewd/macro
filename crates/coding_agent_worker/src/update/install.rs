@@ -180,7 +180,7 @@ fn write_executable(path: &Path, binary: &[u8]) -> std::io::Result<()> {
 
 #[cfg(unix)]
 macro_env_var::maybe_env_var! {
-    struct MacrodApplyReceiptFd;
+    struct QuewdDesktopApplyReceiptFd;
 }
 
 #[cfg(unix)]
@@ -268,7 +268,7 @@ impl RestartReceipt {
 pub(crate) fn take_restart_receipt() -> Option<RestartReceipt> {
     use std::os::fd::{BorrowedFd, FromRawFd as _, OwnedFd, RawFd};
 
-    let value = MacrodApplyReceiptFd::new()?;
+    let value = QuewdDesktopApplyReceiptFd::new()?;
     let raw = value.value()?.parse::<RawFd>().ok().filter(|fd| *fd > 2)?;
     // SAFETY: probe the descriptor number before claiming the unlinked receipt.
     let fd = unsafe { BorrowedFd::borrow_raw(raw) };

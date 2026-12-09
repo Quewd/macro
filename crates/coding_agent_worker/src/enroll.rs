@@ -277,7 +277,7 @@ fn write_telemetry_env(
 /// runtime updater (`nix/macro-box/files/agent-runtime-update`, which names
 /// the same path): the one origin it downloads bundles from. Root's, like
 /// the marker beside it; the updater runs as root.
-pub const RUNTIME_BUCKET_URL: &str = "/var/lib/quewd-desktop/runtime-bucket-url";
+pub const RUNTIME_BUCKET_URL: &str = "/var/lib/macrod/runtime-bucket-url";
 
 /// Record the enrollment's runtime bucket, without a trailing slash, or
 /// remove the record when this enrollment names none (the updater then keeps

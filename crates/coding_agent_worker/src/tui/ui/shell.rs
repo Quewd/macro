@@ -123,7 +123,7 @@ pub(super) fn render_footer(frame: &mut Frame, app: &App, area: Rect) {
     if let Some(tag) = &app.update_ready {
         frame.render_widget(
             Paragraph::new(Line::styled(
-                format!("Update {tag} ready — restart quewd-desktop to use it "),
+                format!("Update {tag} ready — restart Quewd Desktop to use it "),
                 Style::new().fg(OK),
             ))
             .alignment(ratatui::layout::Alignment::Right),

@@ -209,7 +209,7 @@ pub(super) fn render_pairing(
     frame.render_widget(
         Paragraph::new(text)
             .alignment(Alignment::Left)
-            .block(modal("Pair quewd-desktop", ACCENT)),
+            .block(modal("Pair Quewd Desktop", ACCENT)),
         area,
     );
 }

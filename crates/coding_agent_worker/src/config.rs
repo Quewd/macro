@@ -33,7 +33,7 @@ mod environment {
 pub struct Config {
     /// The Quewd deployment this harness's sessions live in: production
     /// unless the file overrides it for development.
-    #[serde(rename = "macro", default)]
+    #[serde(rename = "quewd", alias = "macro", default)]
     pub macro_api: MacroApi,
     /// The approved harness credential, absent until pairing completes.
     #[serde(default)]
@@ -126,9 +126,11 @@ impl Default for MacroApi {
     fn default() -> Self {
         Self {
             egress_url: None,
-            api_url: "https://gateway.macro.com/agent-harness".to_owned(),
-            storage_url: "https://gateway.macro.com/dss".to_owned(),
-            web_url: "https://macro.com/app".to_owned(),
+            // Quewd: the local stack is the default; nothing pairs with a
+            // hosted service unless the file names one.
+            api_url: "http://localhost:8101/agent-harness".to_owned(),
+            storage_url: "http://localhost:8086".to_owned(),
+            web_url: "http://localhost:3009/app".to_owned(),
         }
     }
 }

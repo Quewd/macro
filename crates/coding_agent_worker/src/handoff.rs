@@ -25,7 +25,7 @@ pub const HANDOFF_ENV: &str = "QUEWD_DESKTOP_HANDOFF_FD";
 mod environment {
     macro_env_var::maybe_env_var! {
         /// Set only by quewd-desktop when it `execve`s into an update.
-        pub struct MacrodHandoffFd;
+        pub struct QuewdDesktopHandoffFd;
     }
 }
 
@@ -171,7 +171,7 @@ impl Drop for HandedOffAgent {
 /// State this image cannot use falls back to killing the agent, so the
 /// daemon starts a fresh one.
 pub fn take_inherited() -> Option<HandedOffAgent> {
-    let number = environment::MacrodHandoffFd::new()?.value()?.to_owned();
+    let number = environment::QuewdDesktopHandoffFd::new()?.value()?.to_owned();
     let Ok(fd) = number.parse::<RawFd>() else {
         tracing::warn!(value = %number, "ignoring a malformed {HANDOFF_ENV}");
         return None;

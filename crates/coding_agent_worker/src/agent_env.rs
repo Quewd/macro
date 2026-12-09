@@ -11,13 +11,13 @@ use rootcause::prelude::ResultExt as _;
 mod test;
 
 /// Where quewd-desktop stages the environment. quewd-desktop runs as `macro` and cannot
-/// write `/var/lib/quewd-desktop`; the guest's root `macro-agent-apply` unit
-/// installs the staged file as `/var/lib/quewd-desktop/agent.env`, only on an
+/// write `/var/lib/macrod`; the guest's root `macro-agent-apply` unit
+/// installs the staged file as `/var/lib/macrod/agent.env`, only on an
 /// agent's computer (`nix/macro-box/_agent-inbox.nix`), and empties the inbox.
 pub const AGENT_ENV_INBOX: &str = "/run/macro-agent-inbox/agent.env";
 
 /// Where the guest installs the staged environment; the agent reads it.
-pub const AGENT_ENV_INSTALLED: &str = "/var/lib/quewd-desktop/agent.env";
+pub const AGENT_ENV_INSTALLED: &str = "/var/lib/macrod/agent.env";
 
 /// The largest environment file the guest installs (`maxBytes` in
 /// `nix/macro-box/_agent-inbox.nix`); a larger one is refused here, before

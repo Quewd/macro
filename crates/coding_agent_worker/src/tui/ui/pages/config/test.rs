@@ -39,7 +39,7 @@ fn short_config_keeps_selected_settings_and_web_owned_values_visible() {
         team_agent_user_id: None,
         claude_mode: ClaudeMode::MacroCredits,
         id: HarnessId::TEST_A,
-        kind: "quewd-desktop".to_owned(),
+        kind: "macrod".to_owned(),
         name: "Desk".to_owned(),
         owner: HarnessOwner::User {
             user_id: "macro|user".to_owned(),

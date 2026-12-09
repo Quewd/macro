@@ -27,7 +27,7 @@ const ANTHROPIC_GATEWAY_PATH: &str = "/anthropic";
 const SESSION_METHODS: &[&str] = &["session/new", "session/load", "session/resume"];
 
 /// Written last by enrollment; only machines bearing it are Quewd computers.
-pub const ENROLLED_MARKER: &str = "/var/lib/quewd-desktop/enrolled";
+pub const ENROLLED_MARKER: &str = "/var/lib/macrod/enrolled";
 
 /// Whether this machine is an enrolled Quewd computer.
 pub fn is_macro_computer() -> bool {

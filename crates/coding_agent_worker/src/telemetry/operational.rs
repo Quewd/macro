@@ -22,7 +22,7 @@ mod version;
 use version::BuildVersion;
 
 macro_env_var::maybe_env_vars! {
-    pub struct MacrodOperationalLogsUrl;
+    pub struct QuewdDesktopOperationalLogsUrl;
 }
 
 const FAILURE_CAPACITY: usize = 256;
@@ -246,7 +246,7 @@ struct Senders {
 impl OperationalLogs {
     pub fn start(api: &MacroApi, credentials: &HarnessCredentials) -> Self {
         Self::start_with_endpoint(
-            MacrodOperationalLogsUrl::new()
+            QuewdDesktopOperationalLogsUrl::new()
                 .as_ref()
                 .and_then(|value| value.value()),
             api,

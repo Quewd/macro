@@ -48,15 +48,15 @@ mod test;
 mod environment {
     macro_env_var::maybe_env_var! {
         /// `1` (or any value but `0`/`false`) turns self-update off.
-        pub struct MacrodNoUpdate;
+        pub struct QuewdDesktopNoUpdate;
     }
     macro_env_var::maybe_env_var! {
         /// A mirror to update from instead of GitHub releases.
-        pub struct MacrodUpdateSource;
+        pub struct QuewdDesktopUpdateSource;
     }
     macro_env_var::maybe_env_var! {
         /// Seconds between checks, for testing against a mirror.
-        pub struct MacrodUpdateCheckSeconds;
+        pub struct QuewdDesktopUpdateCheckSeconds;
     }
 }
 
@@ -179,7 +179,7 @@ pub struct UpdatePoller {
 /// itself or updating is turned off (`auto` is `[update] auto`).
 pub(crate) fn configured_for_updates(auto: bool) -> bool {
     let no_update =
-        environment::MacrodNoUpdate::new().and_then(|value| value.value().map(str::to_owned));
+        environment::QuewdDesktopNoUpdate::new().and_then(|value| value.value().map(str::to_owned));
     updates_enabled(RELEASE_TAG, auto, no_update.as_deref())
 }
 
@@ -202,7 +202,7 @@ pub fn start_poller(
     };
     installation.remove_leftovers();
     let source =
-        environment::MacrodUpdateSource::new().and_then(|value| value.value().map(str::to_owned));
+        environment::QuewdDesktopUpdateSource::new().and_then(|value| value.value().map(str::to_owned));
     let source = ReleaseSource::new(source.as_deref());
     tracing::info!(version = VERSION, source = ?source, "checking for quewd-desktop updates hourly");
     let client = match ReleaseClient::new(source) {
@@ -212,7 +212,7 @@ pub fn start_poller(
             return None;
         }
     };
-    let every = environment::MacrodUpdateCheckSeconds::new()
+    let every = environment::QuewdDesktopUpdateCheckSeconds::new()
         .and_then(|value| value.value()?.parse().ok())
         .map_or(CHECK_EVERY, Duration::from_secs);
     let (staged_tx, staged) = oneshot::channel();
