@@ -10,7 +10,7 @@ import {
 
 const ARGS: SyncStartArgs = {
   url: 'https://api.example.test/items/soup/graphql/stream',
-  headers: { 'x-macro-mail-cache-profile': 'v2' },
+  headers: { 'x-quewd-mail-cache-profile': 'v2' },
   pass: 'first',
   queries: {},
 };
@@ -189,7 +189,7 @@ describe('CacheSyncDriver', () => {
       headers: {
         'content-type': 'application/json',
         accept: 'application/x-ndjson',
-        'x-macro-mail-cache-profile': 'v2',
+        'x-quewd-mail-cache-profile': 'v2',
       },
     });
     expect(engine.syncFeed).toHaveBeenCalledTimes(3);

@@ -28,7 +28,7 @@ as the agent creator's AI usage (`BrainCaller::payer`): `/brain/openai/v1/respon
 ## Gotchas
 
 - An out-of-credits payer is refused 403 with code `out_of_ai_credits` (message prefix,
-  `x-macro-refusal` header, OpenAI `error.code`). Runtimes match the code, never the
+  `x-quewd-refusal` header, OpenAI `error.code`). Runtimes match the code, never the
   words; the host pauses the teammate (`agent_harness_service`'s `teammates/credits.rs`).
 - [contract/refusals.json](contract/refusals.json) pins refusal codes and bodies for every
   gateway and the teammate runtime's `refusal.test.ts`; change both ends together
@@ -44,4 +44,4 @@ as the agent creator's AI usage (`BrainCaller::payer`): `/brain/openai/v1/respon
 - Answers are read on a host tracker task: a caller that hangs up gives its notices back
   at once while the rest drains (up to ten minutes) for usage; shutdown waits only 30 s.
 - Usage bills once, through the legacy `UsageRecorder` event; the tracking journal row
-  only observes. Malformed `x-macro-invocation` (non-UUID / nil) returns 400.
+  only observes. Malformed `x-quewd-invocation` (non-UUID / nil) returns 400.

@@ -98,7 +98,7 @@ async fn the_stream_advertises_and_encodes_heartbeats() {
 
     assert_eq!(response.status(), StatusCode::OK);
     assert_eq!(
-        response.headers().get("x-macro-stream-heartbeat").unwrap(),
+        response.headers().get("x-quewd-stream-heartbeat").unwrap(),
         "20"
     );
     let body = axum::body::to_bytes(response.into_body(), usize::MAX)

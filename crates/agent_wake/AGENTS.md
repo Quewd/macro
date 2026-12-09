@@ -1,7 +1,7 @@
 # agent_wake
 
 An agent teammate's wake id: one run of its brain, named by its runtime in
-`x-macro-agent-session-id` (`WAKE_HEADER`) as a UUIDv7 from the last day, at
+`x-quewd-agent-session-id` (`WAKE_HEADER`) as a UUIDv7 from the last day, at
 most five minutes ahead of the server's clock.
 
 ## Gotchas

@@ -514,7 +514,7 @@ test('a script’s signal reaches the agent’s board over the relay, under its 
     send: async (request) => {
       seen.push({
         url: request.url,
-        key: request.headers.get('x-macro-user-api-key'),
+        key: request.headers.get('x-quewd-user-api-key'),
       });
       return route(request);
     },

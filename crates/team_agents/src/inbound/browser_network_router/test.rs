@@ -100,12 +100,12 @@ async fn extract(
 async fn only_the_computers_browser_network_key_gets_through() {
     let key = BrowserNetworkKey::mint();
     assert_eq!(
-        extract(&key, &[("x-macro-browser-network-key", key.expose())]).await,
+        extract(&key, &[("x-quewd-browser-network-key", key.expose())]).await,
         Ok(ada())
     );
     // The agent's own Quewd key, as its scripts send it, is refused.
     assert_eq!(
-        extract(&key, &[("x-macro-user-api-key", "macro_agent_key")]).await,
+        extract(&key, &[("x-quewd-user-api-key", "macro_agent_key")]).await,
         Err(StatusCode::FORBIDDEN)
     );
     assert_eq!(
@@ -115,12 +115,12 @@ async fn only_the_computers_browser_network_key_gets_through() {
     // No key, a malformed one, or another computer's.
     assert_eq!(extract(&key, &[]).await, Err(StatusCode::FORBIDDEN));
     assert_eq!(
-        extract(&key, &[("x-macro-browser-network-key", "mbn_short")]).await,
+        extract(&key, &[("x-quewd-browser-network-key", "mbn_short")]).await,
         Err(StatusCode::FORBIDDEN)
     );
     let other = BrowserNetworkKey::mint();
     assert_eq!(
-        extract(&key, &[("x-macro-browser-network-key", other.expose())]).await,
+        extract(&key, &[("x-quewd-browser-network-key", other.expose())]).await,
         Err(StatusCode::FORBIDDEN)
     );
 }

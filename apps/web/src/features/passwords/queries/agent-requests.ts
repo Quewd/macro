@@ -128,7 +128,7 @@ export function createAgentRequestSource(
           method,
           headers: {
             'Content-Type': 'application/json',
-            'X-Macro-Passwords': '1',
+            'X-Quewd-Passwords': '1',
           },
           body: payload,
           signal: scope.signal,

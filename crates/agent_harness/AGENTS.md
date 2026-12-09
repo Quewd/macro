@@ -34,7 +34,7 @@ credentials → `crates/agent_egress`; ACP wire protocol →
 - Idle release of an in-process session uses `release_session`, never
   `close_session`: no disconnect frame, lifecycle event or webhook.
 - A new message to runtimes goes only to those that list it in the
-  `x-macro-runtime-accepts` dial header (`RuntimeAccepts`).
+  `x-quewd-runtime-accepts` dial header (`RuntimeAccepts`).
 - Owner-caused wakes (`domain/owner_wakes.rs`: `app.connected`, `review.decided`,
   `review.settled`, `import.planned`) run as `Program` for the owner only when
   tracing cleanly through `ReviewOrigins`/`recorded_turns` with no intervening

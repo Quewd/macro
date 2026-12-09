@@ -25,7 +25,7 @@ test("a child gets only where to export, the computer's header and what the agen
     telemetryEnvironment({
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel:4318',
       OTEL_EXPORTER_OTLP_HEADERS:
-        'authorization=Bearer%20secret,x-macro-computer-id=c1',
+        'authorization=Bearer%20secret,x-quewd-computer-id=c1',
       MACRO_API_KEY: 'mak_secret',
       OTEL_DEPLOYMENT_ENVIRONMENT: 'local',
       MACRO_COMPUTER_IMAGE: 'macro-box-agent/2026-12-03f',
@@ -35,7 +35,7 @@ test("a child gets only where to export, the computer's header and what the agen
     })
   ).toEqual({
     OTEL_EXPORTER_OTLP_ENDPOINT: 'http://otel:4318',
-    OTEL_EXPORTER_OTLP_HEADERS: 'x-macro-computer-id=c1',
+    OTEL_EXPORTER_OTLP_HEADERS: 'x-quewd-computer-id=c1',
     OTEL_DEPLOYMENT_ENVIRONMENT: 'local',
     MACRO_COMPUTER_IMAGE: 'macro-box-agent/2026-12-03f',
     MACRO_AGENT_RUNTIME_ID: 'image',
@@ -54,10 +54,10 @@ test('the export names the computer from the standard headers variable, skipping
   expect(
     tracesHeaders({
       OTEL_EXPORTER_OTLP_HEADERS:
-        'X-Macro-Computer-Id=01900000-0000-7000-8000-000000000001, a=b%20c,broken,%=x,bad=%E0',
+        'X-Quewd-Computer-Id=01900000-0000-7000-8000-000000000001, a=b%20c,broken,%=x,bad=%E0',
     })
   ).toEqual({
-    'x-macro-computer-id': '01900000-0000-7000-8000-000000000001',
+    'x-quewd-computer-id': '01900000-0000-7000-8000-000000000001',
     a: 'b c',
     '%': 'x',
   });

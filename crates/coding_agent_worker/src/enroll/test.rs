@@ -511,7 +511,7 @@ fn the_telemetry_settings_are_written_for_the_service_and_removed_without_an_int
         std::fs::read_to_string(&path).unwrap(),
         "OTEL_EXPORTER_OTLP_ENDPOINT=https://intake.example.com/i/otlp\n\
          OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf\n\
-         OTEL_EXPORTER_OTLP_HEADERS=x-macro-computer-id=00000000-0000-0000-0000-00000000000c\n"
+         OTEL_EXPORTER_OTLP_HEADERS=x-quewd-computer-id=00000000-0000-0000-0000-00000000000c\n"
     );
 
     write_telemetry_env(&path, None).unwrap();

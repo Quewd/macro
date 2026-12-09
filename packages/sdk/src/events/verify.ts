@@ -1,9 +1,9 @@
 /**
  * Verify a Quewd webhook signature.
  *
- * Quewd signs deliveries as `X-Macro-Signature: v1=<hex>` where the digest is
+ * Quewd signs deliveries as `X-Quewd-Signature: v1=<hex>` where the digest is
  * HMAC-SHA256 over `"{timestamp}.{rawBody}"` keyed by the webhook's signing
- * secret (see the `X-Macro-Timestamp` header).
+ * secret (see the `X-Quewd-Timestamp` header).
  */
 export async function verifySignature(opts: {
   secret: string;

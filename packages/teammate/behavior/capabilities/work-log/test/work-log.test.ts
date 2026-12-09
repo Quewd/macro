@@ -53,7 +53,7 @@ test('a note goes to the harness in its wake, in the route’s shape', async () 
   ).toEqual({ outcome: 'written' });
   const [request] = sent;
   expect(request?.url).toBe('http://relay/brain/teammate/work-log');
-  expect(request?.headers.get('x-macro-agent-session-id')).toBe(
+  expect(request?.headers.get('x-quewd-agent-session-id')).toBe(
     '0190e3b0-0000-7000-8000-000000000001'
   );
   expect(await request?.json()).toEqual(rustNote);

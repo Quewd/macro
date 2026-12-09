@@ -1179,7 +1179,7 @@ pub trait CallService: Send + Sync + 'static {
         bearer: &str,
     ) -> impl Future<Output = Result<LeaveCallResponse, CallError>> + Send;
 
-    /// Validate an internal call token (e.g. from the `x-macro-internal-call` header).
+    /// Validate an internal call token (e.g. from the `x-quewd-internal-call` header).
     fn validate_internal_call(&self, token: &str) -> bool;
 
     /// Check if an active call exists for a channel.

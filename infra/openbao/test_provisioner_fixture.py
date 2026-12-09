@@ -291,7 +291,7 @@ class ProvisionerFixture(unittest.TestCase):
             ("POST", f"auth/macro-lifecycle/role/{ns}", {"token_policies": ["default"], "role_type": "jwt",
                                                          "user_claim": "team_id"}, None),
             ("POST", "auth/macro-lifecycle/role/other", {"role_type": "jwt", "user_claim": "team_id"}, None),
-            ("POST", "sys/config/auditing/request-headers/x-macro-audit-id", {"hmac": True}, None),
+            ("POST", "sys/config/auditing/request-headers/x-quewd-audit-id", {"hmac": True}, None),
             ("POST", "auth/token/create", {}, None),
         ):
             with self.subTest(method=method, path=path):

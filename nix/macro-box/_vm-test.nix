@@ -771,7 +771,7 @@ pkgs.testers.runNixOSTest {
           own_key = agent.succeed("sed -n 's/^MACRO_API_KEY=\"\\(.*\\)\"$/\\1/p' /var/lib/macrod/agent.env").strip()
           assert own_key == "mak_test", own_key
           refused = int(agent.succeed(f"{told} | grep -c '^refused key' || true").strip())
-          agent.succeed(f"[ $({sandboxed} curl --silent --output /dev/null --write-out '%{{http_code}}' --header 'x-macro-user-api-key: {own_key}' http://harness.test:8091/team_agents/me/browser_network) = 403 ]")
+          agent.succeed(f"[ $({sandboxed} curl --silent --output /dev/null --write-out '%{{http_code}}' --header 'x-quewd-user-api-key: {own_key}' http://harness.test:8091/team_agents/me/browser_network) = 403 ]")
           agent.succeed(f"[ $({told} | grep -c '^refused key') -gt {refused} ]")
           # The bytes gost moved reach Macro as telemetry within a minute.
           agent.wait_until_succeeds(f"{told} | grep -E '^usage [0-9a-f-]+ [1-9][0-9]*$'", timeout=120)

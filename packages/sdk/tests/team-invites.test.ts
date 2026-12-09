@@ -77,7 +77,7 @@ describe('Team.invite', () => {
       ],
       team_id: TEAM_ID,
     });
-    expect(requests[0]?.headers.get('x-macro-user-api-key')).toBe('mak_test');
+    expect(requests[0]?.headers.get('x-quewd-user-api-key')).toBe('mak_test');
   });
 
   test('sends a repeated address once, whatever its letter case', async () => {

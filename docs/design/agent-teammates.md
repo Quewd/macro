@@ -180,19 +180,19 @@ copies a field or a TOTP code to the X clipboard (one paste or 20 s),
 creates and updates items, and requests access, learning the owner's answer
 by polling. Items the agent created are usable at once; shared ones need the
 owner's approval once. No value reaches the model, logs, traces or disk. Each
-call carries the wake id as `X-Macro-Agent-Session-Id`.
+call carries the wake id as `X-Quewd-Agent-Session-Id`.
 
 The `vaultCredentials` capability lets the agent's own code use an item as
 an API token without holding it. It needs `enable-agent-teammates` and
 `enable-passwords-v1` on the agent's creator (enforced by the vault).
 `httpRequest`, `socketConnect` and `socketListen` run in the agent's own process,
 which fetches the value with its key (`POST …/items/{item}/credential` with
-`X-Macro-Credential-Delivery: 1`, which the relay strips from scripts),
+`X-Quewd-Credential-Delivery: 1`, which the relay strips from scripts),
 keeps it in memory for at most 60 s, and sends it only over https or wss to
 the item's pinned hosts, following no redirect. An item is pinned when the
 agent stores it (`use`) or on its first use; only a person can clear a pin.
 A fetch between wakes (a listener's) carries the run id the process mints at
-start as `X-Macro-Agent-Run-Id`. Listeners are declared in the agent's
+start as `X-Quewd-Agent-Run-Id`. Listeners are declared in the agent's
 memory, ack each message and wake the agent per message (at most 3 per
 agent, 200 wakes each per day); `passwords.credential.changed` drops a cached
 value at once, and a revoked item stops its listener. The browser's
@@ -328,7 +328,7 @@ still runs, and the prune then fails, which the tick logs.
 - **Out of AI credits**: a teammate's model calls are its creator's AI
   usage. When admission refuses the creator, every brain route answers 403
   coded `out_of_ai_credits` (the message's leading token and the
-  `x-macro-refusal` header; the runtime matches the code, never the words)
+  `x-quewd-refusal` header; the runtime matches the code, never the words)
   and the harness pauses the teammate. Each replica's sweep re-reads paused
   payers every minute; once one can spend again (credits added, or a new
   billing period or free month), the pause closes once and the teammate's

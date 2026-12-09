@@ -5769,7 +5769,7 @@ export const checkActiveCallResponse = zod
 
 /**
  * Receives transcript segments from the transcription agent.
-Authenticated via the `x-macro-internal-call` shared secret.
+Authenticated via the `x-quewd-internal-call` shared secret.
 Duplicate segments (same `segment_id`) are ignored.
  * @summary Handler for `POST /call/{channel_id}/transcript`.
  */
@@ -7493,11 +7493,11 @@ export const postChannelBotWebhookParams = zod.object({
 });
 
 export const postChannelBotWebhookHeader = zod.object({
-  'x-macro-bot-token': zod
+  'x-quewd-bot-token': zod
     .string()
     .nullish()
     .describe('Preferred bot authentication token'),
-  'x-macro-channel-bot-token': zod
+  'x-quewd-channel-bot-token': zod
     .string()
     .nullish()
     .describe('Legacy channel-scoped bot authentication token'),
@@ -86782,8 +86782,8 @@ export const passwordsAgentRequestCredentialParams = zod.object({
 });
 
 export const passwordsAgentRequestCredentialHeader = zod.object({
-  'X-Macro-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsAgentRequestCredentialBody = zod
@@ -86859,7 +86859,7 @@ export const passwordsAgentCredentialRequestParams = zod.object({
 });
 
 export const passwordsAgentCredentialRequestHeader = zod.object({
-  'X-Macro-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
+  'X-Quewd-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
 });
 
 export const passwordsAgentCredentialRequestResponse = zod
@@ -86917,7 +86917,7 @@ export const passwordsAgentSearchQueryParams = zod.object({
 });
 
 export const passwordsAgentSearchHeader = zod.object({
-  'X-Macro-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
+  'X-Quewd-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
 });
 
 export const passwordsAgentSearchResponse = zod
@@ -87049,8 +87049,8 @@ export const passwordsAgentCreateParams = zod.object({
 });
 
 export const passwordsAgentCreateHeader = zod.object({
-  'X-Macro-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsAgentCreateBody = zod
@@ -87277,8 +87277,8 @@ export const passwordsAgentUpdateParams = zod.object({
 });
 
 export const passwordsAgentUpdateHeader = zod.object({
-  'X-Macro-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsAgentUpdateBody = zod
@@ -87528,8 +87528,8 @@ export const passwordsAgentRequestAccessParams = zod.object({
 });
 
 export const passwordsAgentRequestAccessHeader = zod.object({
-  'X-Macro-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsAgentRequestAccessBody = zod
@@ -87603,7 +87603,7 @@ export const passwordsAgentMyRequestParams = zod.object({
 });
 
 export const passwordsAgentMyRequestHeader = zod.object({
-  'X-Macro-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
+  'X-Quewd-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
 });
 
 export const passwordsAgentMyRequestResponse = zod
@@ -87672,20 +87672,20 @@ export const passwordsAgentFetchCredentialParams = zod.object({
 });
 
 export const passwordsAgentFetchCredentialHeader = zod.object({
-  'X-Macro-Credential-Delivery': zod
+  'X-Quewd-Credential-Delivery': zod
     .string()
     .describe('Required; send 1. Without it the route answers 404 `not_found`'),
-  'X-Macro-Agent-Session-Id': zod
+  'X-Quewd-Agent-Session-Id': zod
     .string()
     .nullish()
-    .describe('Wake UUIDv7; send exactly one of this and X-Macro-Agent-Run-Id'),
-  'X-Macro-Agent-Run-Id': zod
+    .describe('Wake UUIDv7; send exactly one of this and X-Quewd-Agent-Run-Id'),
+  'X-Quewd-Agent-Run-Id': zod
     .string()
     .nullish()
     .describe(
       'UUIDv7 the agent process minted at start, for fetches between wakes; accepted up to 30 days old'
     ),
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsAgentFetchCredentialBody = zod
@@ -87818,8 +87818,8 @@ export const passwordsAgentDiscloseParams = zod.object({
 });
 
 export const passwordsAgentDiscloseHeader = zod.object({
-  'X-Macro-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsAgentDiscloseBody = zod
@@ -87900,8 +87900,8 @@ export const passwordsAgentSetTotpParams = zod.object({
 });
 
 export const passwordsAgentSetTotpHeader = zod.object({
-  'X-Macro-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsAgentSetTotpBody = zod
@@ -87931,8 +87931,8 @@ export const passwordsAgentTotpCodeParams = zod.object({
 });
 
 export const passwordsAgentTotpCodeHeader = zod.object({
-  'X-Macro-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Agent-Session-Id': zod.string().describe('Wake UUIDv7'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsAgentTotpCodeBody = zod
@@ -88148,7 +88148,7 @@ export const passwordsAnswerCredentialRequestParams = zod.object({
 });
 
 export const passwordsAnswerCredentialRequestHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsAnswerCredentialRequestBody = zod
@@ -88206,7 +88206,7 @@ export const passwordsDeclineCredentialRequestParams = zod.object({
 });
 
 export const passwordsDeclineCredentialRequestHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsDeclineCredentialRequestResponse = zod
@@ -88281,7 +88281,7 @@ export const passwordsCreateFolderParams = zod.object({
 });
 
 export const passwordsCreateFolderHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsCreateFolderBody = zod
@@ -88321,7 +88321,7 @@ export const passwordsRenameFolderParams = zod.object({
 });
 
 export const passwordsRenameFolderHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsRenameFolderBody = zod
@@ -88355,7 +88355,7 @@ export const passwordsRemoveFolderParams = zod.object({
 });
 
 export const passwordsRemoveFolderHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 /**
@@ -88367,7 +88367,7 @@ export const passwordsMoveFolderParams = zod.object({
 });
 
 export const passwordsMoveFolderHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsMoveFolderBody = zod
@@ -88404,7 +88404,7 @@ export const passwordsImportBatchParams = zod.object({
 });
 
 export const passwordsImportBatchHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsImportBatchBody = zod
@@ -88798,7 +88798,7 @@ export const passwordsCreateParams = zod.object({
 });
 
 export const passwordsCreateHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsCreateBody = zod
@@ -89017,7 +89017,7 @@ export const passwordsMatchParams = zod.object({
 });
 
 export const passwordsMatchHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsMatchBody = zod
@@ -89292,7 +89292,7 @@ export const passwordsUpdateParams = zod.object({
 });
 
 export const passwordsUpdateHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsUpdateBody = zod
@@ -89511,7 +89511,7 @@ export const passwordsRemoveParams = zod.object({
 });
 
 export const passwordsRemoveHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 /**
@@ -89523,7 +89523,7 @@ export const passwordsPatchParams = zod.object({
 });
 
 export const passwordsPatchHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsPatchBody = zod
@@ -89731,7 +89731,7 @@ export const passwordsAgentResolveRequestParams = zod.object({
 });
 
 export const passwordsAgentResolveRequestHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsAgentResolveRequestBody = zod
@@ -89822,7 +89822,7 @@ export const passwordsAgentRevokeParams = zod.object({
 });
 
 export const passwordsAgentRevokeHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsAgentRevokeBody = zod
@@ -89880,7 +89880,7 @@ export const passwordsCopyParams = zod.object({
 });
 
 export const passwordsCopyHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsCopyBody = zod
@@ -89949,7 +89949,7 @@ export const passwordsClearCredentialUseParams = zod.object({
 });
 
 export const passwordsClearCredentialUseHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 /**
@@ -89961,7 +89961,7 @@ export const passwordsSetFavoriteParams = zod.object({
 });
 
 export const passwordsSetFavoriteHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 /**
@@ -89973,7 +89973,7 @@ export const passwordsRemoveFavoriteParams = zod.object({
 });
 
 export const passwordsRemoveFavoriteHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 /**
@@ -90001,7 +90001,7 @@ export const passwordsRevealParams = zod.object({
 });
 
 export const passwordsRevealHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsRevealBody = zod
@@ -90090,7 +90090,7 @@ export const passwordsShareParams = zod.object({
 });
 
 export const passwordsShareHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsShareBody = zod
@@ -90128,7 +90128,7 @@ export const passwordsSetTotpParams = zod.object({
 });
 
 export const passwordsSetTotpHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsSetTotpBody = zod
@@ -90150,7 +90150,7 @@ export const passwordsRemoveTotpParams = zod.object({
 });
 
 export const passwordsRemoveTotpHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 /**
@@ -90162,7 +90162,7 @@ export const passwordsTotpParams = zod.object({
 });
 
 export const passwordsTotpHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsTotpResponsePeriodMin = 0;
@@ -90213,7 +90213,7 @@ export const passwordsCopyUsernameParams = zod.object({
 });
 
 export const passwordsCopyUsernameHeader = zod.object({
-  'X-Macro-Passwords': zod.string().describe('Required CSRF header; send 1'),
+  'X-Quewd-Passwords': zod.string().describe('Required CSRF header; send 1'),
 });
 
 export const passwordsCopyUsernameResponse = zod

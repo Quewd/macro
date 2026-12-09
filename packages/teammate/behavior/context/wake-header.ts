@@ -3,4 +3,4 @@
  * on every request of the wake, whatever its provider. The harness stamps a
  * model call on that wake by its own clock, and reads it off a work-log row.
  */
-export const wakeHeader = 'x-macro-agent-session-id';
+export const wakeHeader = 'x-quewd-agent-session-id';

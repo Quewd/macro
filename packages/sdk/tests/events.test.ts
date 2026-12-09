@@ -509,6 +509,37 @@ describe('MacroEvents', () => {
         method: 'POST',
         body: rawBody,
         headers: {
+          'x-quewd-event': 'document.created',
+          'x-quewd-timestamp': timestamp,
+          'x-quewd-signature': signature,
+        },
+      }),
+    );
+
+    expect(response.status).toBe(200);
+    await expect(received.promise).resolves.toBe('doc_1');
+  });
+
+  test('webhook() accepts a delivery signed under the previous header names', async () => {
+    const rawBody = JSON.stringify(created);
+    const timestamp = '1710000000';
+    const secret = 'whsec_test';
+    const signature = await sign(secret, timestamp, rawBody);
+    const received = Promise.withResolvers<string>();
+    const macro = new Quewd({
+      token: 'user-token',
+      webhookSecret: secret,
+      hosts: { storage: 'https://storage.example.test' },
+    });
+    macro.events.on('document.created', (event) => {
+      received.resolve(event.document.id);
+    });
+
+    const response = await macro.events.webhook()(
+      new Request('https://example.test/webhook', {
+        method: 'POST',
+        body: rawBody,
+        headers: {
           'x-macro-event': 'document.created',
           'x-macro-timestamp': timestamp,
           'x-macro-signature': signature,
@@ -543,8 +574,8 @@ describe('MacroEvents', () => {
           method: 'POST',
           body: rawBody,
           headers: {
-            'x-macro-timestamp': timestamp,
-            'x-macro-signature': await sign(secret, timestamp, rawBody),
+            'x-quewd-timestamp': timestamp,
+            'x-quewd-signature': await sign(secret, timestamp, rawBody),
           },
         }),
       );
@@ -581,8 +612,8 @@ describe('MacroEvents', () => {
           method: 'POST',
           body: JSON.stringify(created),
           headers: {
-            'x-macro-timestamp': '1710000000',
-            'x-macro-signature': 'v1=deadbeef',
+            'x-quewd-timestamp': '1710000000',
+            'x-quewd-signature': 'v1=deadbeef',
           },
         }),
       ),

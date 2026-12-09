@@ -92,7 +92,7 @@ class OpenBaoClient:
     def request(self, method, path, data=None, namespace=None, missing=False):
         headers = {"X-Vault-Token": self.token, "Content-Type": "application/json"}
         if self.audit_id:
-            headers["x-macro-audit-id"] = self.audit_id
+            headers["x-quewd-audit-id"] = self.audit_id
         if namespace:
             headers["X-Vault-Namespace"] = namespace
         body = None if data is None else json.dumps(data).encode()
@@ -538,7 +538,7 @@ def bootstrap_root(client, public_keys, issuer, algorithms, provisioner_public_k
     storage service signs its provisioner JWTs with its Passwords key (RS256).
     """
     require_redacting_audit(client)
-    client.request("POST", "sys/config/auditing/request-headers/x-macro-audit-id", {"hmac": False})
+    client.request("POST", "sys/config/auditing/request-headers/x-quewd-audit-id", {"hmac": False})
     accessor = ensure_jwt_mount(client, LIFECYCLE_MOUNT)
     client.request("POST", f"auth/{LIFECYCLE_MOUNT}/config", jwt_config(public_keys, issuer, algorithms))
     client.request("PUT", f"sys/policies/acl/{LIFECYCLE_POLICY}", {

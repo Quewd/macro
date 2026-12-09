@@ -868,7 +868,7 @@ struct Rejection {
     message: std::borrow::Cow<'static, str>,
     /// Sent as `Retry-After`, so the client backs off and retries.
     retry_after_seconds: Option<u64>,
-    /// Sent as `x-macro-refusal`, for a refusal a runtime acts on.
+    /// Sent as `x-quewd-refusal`, for a refusal a runtime acts on.
     refusal: Option<RefusalCode>,
 }
 
@@ -994,7 +994,7 @@ impl Rejection {
 
     /// A teammate whose payer is out of AI credits: the code leads the
     /// message, where Claude Code and Pi surface it, and names the
-    /// `x-macro-refusal` header.
+    /// `x-quewd-refusal` header.
     fn out_of_credits(reason: ai_billing::DenyReason) -> Self {
         Self {
             status: StatusCode::FORBIDDEN,

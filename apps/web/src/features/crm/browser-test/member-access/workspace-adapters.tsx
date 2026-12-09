@@ -113,7 +113,7 @@ const pipelines: PipelinesSource = {
 export const authority = createCrmAccessAuthority({
   fetchProof: async () => {
     const response = await fetch('/fixture-authority');
-    const policy = response.headers.get('x-macro-crm-access');
+    const policy = response.headers.get('x-quewd-crm-access');
     if (!policy) throw new Error('Missing permission proof');
     return policy;
   },

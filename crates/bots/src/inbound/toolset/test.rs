@@ -589,7 +589,7 @@ async fn create_bot_for_channel_returns_webhook_and_credential_proposal() {
         setup.webhook.webhook_url,
         format!("https://storage.example.com/channels/{channel_id}/webhook")
     );
-    assert_eq!(setup.credential_header, "x-macro-bot-token");
+    assert_eq!(setup.credential_header, "x-quewd-bot-token");
     assert_eq!(access_calls.load(Ordering::SeqCst), 1);
     assert!(created.lock().expect("create lock").is_some());
     assert!(added.lock().expect("add lock").is_some());
@@ -728,8 +728,8 @@ async fn webhook_response_uses_preferred_bot_authentication_headers() {
     .await
     .expect("manageable bot channels should produce webhook metadata");
 
-    assert_eq!(response.credential_header, "x-macro-bot-token");
-    assert_eq!(response.credential_scope_header, "x-macro-bot-scope");
+    assert_eq!(response.credential_header, "x-quewd-bot-token");
+    assert_eq!(response.credential_scope_header, "x-quewd-bot-scope");
     assert_eq!(response.credential_scope, "user");
     assert_eq!(
         response.webhooks[0].webhook_url,

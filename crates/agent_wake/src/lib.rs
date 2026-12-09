@@ -11,7 +11,7 @@ use chrono::{DateTime, TimeDelta, Utc};
 use uuid::Uuid;
 
 /// The header a teammate's runtime names its wake in.
-pub const WAKE_HEADER: &str = "x-macro-agent-session-id";
+pub const WAKE_HEADER: &str = "x-quewd-agent-session-id";
 
 /// How old a wake id may be, by the server's clock.
 pub const WAKE_PAST: TimeDelta = TimeDelta::hours(24);

@@ -5,7 +5,7 @@ import type { RichMessage } from '../../../../packages/sdk/src/mentions';
 export type ChannelConfig = {
   /** UUID of the channel the bot posts to. */
   channelId: string;
-  /** Bot API key (mbot_...), sent as x-macro-bot-token. */
+  /** Bot API key (mbot_...), sent as x-quewd-bot-token. */
   botToken: string;
   /** The bot owner's user id (`macro|<email>`); the bot acts as this user. */
   actingUserId: string;
@@ -26,7 +26,7 @@ export type AlertChannel = {
 /**
  * The alerts channel through the Quewd SDK.
  *
- * The bot is user-owned and acts as its owner (`x-macro-bot-for-macro-user-id`,
+ * The bot is user-owned and acts as its owner (`x-quewd-bot-for-macro-user-id`,
  * user scope), which routes posts through the entity message API: threads,
  * mentions, edits and reactions. Messages show the bot as sender. A team-owned
  * bot would drop `requestedAs` and use the default team scope instead.

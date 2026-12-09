@@ -38,8 +38,8 @@ class BootstrapIntegration(unittest.TestCase):
             for team in (first_team, second_team):
                 bootstrap_root(root, [public_key], "local-integration", ["RS256"])
                 provision_team(root, team, [public_key], "local-integration", ["RS256"], overwrite=True)
-            auditing = root.request("GET", "sys/config/auditing/request-headers/x-macro-audit-id")
-            self.assertFalse(auditing["x-macro-audit-id"]["hmac"])
+            auditing = root.request("GET", "sys/config/auditing/request-headers/x-quewd-audit-id")
+            self.assertFalse(auditing["x-quewd-audit-id"]["hmac"])
 
             header = encoded(json.dumps({"alg": "RS256", "typ": "JWT"}).encode())
             audit_id = uuid4().hex
@@ -168,7 +168,7 @@ class BootstrapIntegration(unittest.TestCase):
         client = LocalOpenBao(
             os.environ["PASSWORDS_TEST_OPENBAO_ADDRESS"], os.environ["BAO_TOKEN"], audit_id,
         )
-        client.request("POST", "sys/config/auditing/request-headers/x-macro-audit-id", {"hmac": False})
+        client.request("POST", "sys/config/auditing/request-headers/x-quewd-audit-id", {"hmac": False})
         mount = "audit-check-" + uuid4().hex
         client.request("POST", "sys/mounts/" + mount, {"type": "kv", "options": {"version": "2"}})
         try:

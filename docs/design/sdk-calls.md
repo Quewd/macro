@@ -202,7 +202,7 @@ All in `crates/call`, in its hexagonal layout.
 
 **Refuse tokens in code mode.** All token routes return `403` to a program: a credential
 signed for an agent or a routine run (`is_program_run`), or a request carrying
-`x-macro-code-execution`, which a program could drop with a raw `fetch`. The sandbox cannot use a token, and it would land in the model's
+`x-quewd-code-execution`, which a program could drop with a raw `fetch`. The sandbox cannot use a token, and it would land in the model's
 context and the transcript. Tokens live 6 hours and cannot be revoked. `toJSON` on
 `CallConnection` also omits the token, and it is never logged or put on a span.
 

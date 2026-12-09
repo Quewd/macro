@@ -275,7 +275,7 @@ fn solve_request(key: &str, run: &str, body: Value) -> Request<Body> {
     Request::post("/brain/captcha/solve")
         .header("authorization", format!("Bearer {key}"))
         .header("content-type", "application/json")
-        .header("x-macro-solver-run", run)
+        .header("x-quewd-solver-run", run)
         .body(Body::from(body.to_string()))
         .unwrap()
 }
@@ -794,7 +794,7 @@ async fn a_solve_needs_a_live_run_of_its_own(pool: PgPool) {
         "challenge": { "kind": "turnstile", "pageUrl": "https://example.com/", "siteKey": "key" },
     });
     let mut without_run = solve_request("mak_agent", &run, body.clone());
-    without_run.headers_mut().remove("x-macro-solver-run");
+    without_run.headers_mut().remove("x-quewd-solver-run");
 
     let (missing, missing_body) = answer(&app, without_run).await;
     let (theirs, theirs_body) =
@@ -1485,7 +1485,7 @@ fn recognize_request(key: &str, run: &str, body: Value) -> Request<Body> {
     Request::post("/brain/captcha/recognize")
         .header("authorization", format!("Bearer {key}"))
         .header("content-type", "application/json")
-        .header("x-macro-solver-run", run)
+        .header("x-quewd-solver-run", run)
         .body(Body::from(body.to_string()))
         .unwrap()
 }
@@ -1837,7 +1837,7 @@ async fn a_recognition_needs_a_live_run_of_its_own(pool: PgPool) {
     let run = start_run(&app, "mak_agent").await;
     let other_run = start_run(&app, "mak_other").await;
     let mut without_run = recognize_request("mak_agent", &run, text(1));
-    without_run.headers_mut().remove("x-macro-solver-run");
+    without_run.headers_mut().remove("x-quewd-solver-run");
 
     let (missing, missing_body) = answer(&app, without_run).await;
     let (theirs, theirs_body) =
@@ -2039,7 +2039,7 @@ async fn a_payer_out_of_credits_is_refused_with_the_code() {
         BrainRefusal::OutOfAiCredits(ai_billing::DenyReason::AllowanceExhausted),
     );
     assert_eq!(response.status(), StatusCode::FORBIDDEN);
-    assert_eq!(response.headers()["x-macro-refusal"], "out_of_ai_credits");
+    assert_eq!(response.headers()["x-quewd-refusal"], "out_of_ai_credits");
     let body: serde_json::Value = serde_json::from_slice(
         &axum::body::to_bytes(response.into_body(), usize::MAX)
             .await

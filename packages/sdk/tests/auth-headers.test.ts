@@ -6,13 +6,13 @@ describe('requestAuthHeaders', () => {
   test('token: mak_abc sends the user API key header', async () => {
     expect(
       await requestAuthHeaders({ type: 'user', token: 'mak_abc' }),
-    ).toEqual([['x-macro-user-api-key', 'mak_abc']]);
+    ).toEqual([['x-quewd-user-api-key', 'mak_abc']]);
   });
 
   test('auth.apiKey sends a legacy unprefixed key', async () => {
     expect(
       await requestAuthHeaders({ type: 'user', apiKey: 'legacy0123' }),
-    ).toEqual([['x-macro-user-api-key', 'legacy0123']]);
+    ).toEqual([['x-quewd-user-api-key', 'legacy0123']]);
   });
 
   test('auth.apiKey rejects an mbot_ token', async () => {

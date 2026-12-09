@@ -1225,7 +1225,7 @@ once before a second attempt with a shorter timeout; stale generations retry
 once, while terminal proof errors do not retry automatically.
 `GET /crm/member-access` reports current access even
 when record routes return access denied. Clients holding CRM caches may request
-the storage retirement hint with `x-macro-crm-access-signal: 1`; its three-second
+the storage retirement hint with `x-quewd-crm-access-signal: 1`; its three-second
 server memoization never applies to record checks or this fresh endpoint. The
 next opted-in request after expiry can signal the change, but the server may omit
 the hint when its lookup times out or admission is limited. Idle/offline clients

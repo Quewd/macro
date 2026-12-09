@@ -5421,7 +5421,7 @@ export type GetOwnTeamAgentBrowserNetworkData = {
         /**
          * The computer's browser network key, issued with its enrollment
          */
-        'x-macro-browser-network-key': string;
+        'x-quewd-browser-network-key': string;
     };
     path?: never;
     query?: never;
@@ -5449,7 +5449,7 @@ export type ReportOwnTeamAgentBrowserProxyFailedData = {
         /**
          * The computer's browser network key, issued with its enrollment
          */
-        'x-macro-browser-network-key': string;
+        'x-quewd-browser-network-key': string;
     };
     path?: never;
     query?: never;
@@ -5475,7 +5475,7 @@ export type RenewOwnTeamAgentBrowserProxyData = {
         /**
          * The computer's browser network key, issued with its enrollment
          */
-        'x-macro-browser-network-key': string;
+        'x-quewd-browser-network-key': string;
     };
     path?: never;
     query?: never;

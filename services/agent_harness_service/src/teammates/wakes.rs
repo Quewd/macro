@@ -34,7 +34,7 @@ pub(crate) fn wakes(pool: sqlx::PgPool) -> Arc<Wakes> {
 
 /// What a call sending a wake header that names no wake is told.
 pub(crate) const BAD_WAKE: &str =
-    "x-macro-agent-session-id names no wake: send a UUIDv7 from the last day, or no header";
+    "x-quewd-agent-session-id names no wake: send a UUIDv7 from the last day, or no header";
 
 /// The wake a call names in [`WAKE_HEADER`]: none when it sends none, an
 /// error when its header names no wake. Every teammate route reads it here.

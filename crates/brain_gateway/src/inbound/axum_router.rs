@@ -28,16 +28,16 @@ mod test;
 
 /// The header a teammate's brain marks its main loop's requests with; only
 /// those take screen notices.
-pub const MAIN_LOOP_HEADER: &str = "x-macro-agent-loop";
+pub const MAIN_LOOP_HEADER: &str = "x-quewd-agent-loop";
 /// The header carrying the brain's id for the wake or turn, kept as the
 /// usage journal's run.
-pub const INVOCATION_HEADER: &str = "x-macro-invocation";
+pub const INVOCATION_HEADER: &str = "x-quewd-invocation";
 const MAIN_LOOP: &str = "main";
 /// What a call whose wake header names no wake is told.
 const BAD_WAKE: &str =
-    "x-macro-agent-session-id names no wake: send a UUIDv7 from the last day, or no header";
+    "x-quewd-agent-session-id names no wake: send a UUIDv7 from the last day, or no header";
 /// What a call whose invocation header is not a run id is told.
-const BAD_INVOCATION: &str = "x-macro-invocation is not a non-nil UUID: send one, or no header";
+const BAD_INVOCATION: &str = "x-quewd-invocation is not a non-nil UUID: send one, or no header";
 /// The largest request body taken.
 const MAX_REQUEST_BYTES: usize = 32 * 1024 * 1024;
 
@@ -240,7 +240,7 @@ fn main_loop(headers: &HeaderMap) -> bool {
         .is_some_and(|value| value.trim().eq_ignore_ascii_case(MAIN_LOOP))
 }
 
-/// The run an `x-macro-invocation` header names: none without the header, an
+/// The run an `x-quewd-invocation` header names: none without the header, an
 /// error for one that is not a run id, so a malformed id never splits a
 /// brain's usage across fresh runs.
 fn invocation(headers: &HeaderMap) -> Result<Option<RunId>, ()> {

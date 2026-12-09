@@ -40,10 +40,10 @@ use std::sync::Arc;
 use uuid::Uuid;
 
 /// Untrusted run correlation header, read only by the credential fetch.
-pub const RUN_HEADER: &str = "x-macro-agent-run-id";
+pub const RUN_HEADER: &str = "x-quewd-agent-run-id";
 /// Marks a credential fetch as the runtime's own. The runtime's script relay
 /// always drops this header, so a script can never reach the fetch.
-pub const CREDENTIAL_DELIVERY_HEADER: &str = "x-macro-credential-delivery";
+pub const CREDENTIAL_DELIVERY_HEADER: &str = "x-quewd-credential-delivery";
 const BODY_LIMIT: usize = 256 * 1024;
 
 /// Composition-owned agent service and authenticated transport state.
@@ -367,7 +367,7 @@ pub struct ReviewParams {
     pub cursor: Option<String>,
 }
 
-#[utoipa::path(operation_id = "passwords_agent_search", get, path = "/passwords/agent/teams/{team}/items", params(("team" = Uuid, Path), ("X-Macro-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), SearchParams), responses((status = 200, body = AgentSearchPage), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_search", get, path = "/passwords/agent/teams/{team}/items", params(("team" = Uuid, Path), ("X-Quewd-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), SearchParams), responses((status = 200, body = AgentSearchPage), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// Search the agent's catalog: metadata and current access only.
 pub async fn search<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -382,7 +382,7 @@ pub async fn search<A: MacroAuthorizationService>(
         .map_err(IntoResponse::into_response)
 }
 
-#[utoipa::path(operation_id = "passwords_agent_disclose", post, path = "/passwords/agent/teams/{team}/items/{item}/disclose", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Macro-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Macro-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = DiscloseRequest, responses((status = 200, body = Disclosed), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "A conflict code, or `vault_not_provisioned` when the team's vault is not set up"), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_disclose", post, path = "/passwords/agent/teams/{team}/items/{item}/disclose", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Quewd-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Quewd-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = DiscloseRequest, responses((status = 200, body = Disclosed), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "A conflict code, or `vault_not_provisioned` when the team's vault is not set up"), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// Disclose one selected field to the agent's capability.
 pub async fn disclose<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -399,7 +399,7 @@ pub async fn disclose<A: MacroAuthorizationService>(
     respond(result, StatusCode::OK).map_err(IntoResponse::into_response)
 }
 
-#[utoipa::path(operation_id = "passwords_agent_totp_code", post, path = "/passwords/agent/teams/{team}/items/{item}/totp/code", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Macro-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Macro-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = TotpCodeRequest, responses((status = 200, body = AgentTotpCode), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "A conflict code, or `vault_not_provisioned` when the team's vault is not set up"), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_totp_code", post, path = "/passwords/agent/teams/{team}/items/{item}/totp/code", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Quewd-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Quewd-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = TotpCodeRequest, responses((status = 200, body = AgentTotpCode), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "A conflict code, or `vault_not_provisioned` when the team's vault is not set up"), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// The current verification code of a login or verification-code item.
 pub async fn totp_code<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -416,7 +416,7 @@ pub async fn totp_code<A: MacroAuthorizationService>(
     respond(result, StatusCode::OK).map_err(IntoResponse::into_response)
 }
 
-#[utoipa::path(operation_id = "passwords_agent_create", post, path = "/passwords/agent/teams/{team}/items", params(("team" = Uuid, Path), ("X-Macro-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Macro-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = AgentCreateItem, responses((status = 201, body = AgentWriteResult), (status = 200, description = "Replay of an accepted operation", body = AgentWriteResult), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "A conflict code, or `vault_not_provisioned` when the team's vault is not set up"), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_create", post, path = "/passwords/agent/teams/{team}/items", params(("team" = Uuid, Path), ("X-Quewd-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Quewd-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = AgentCreateItem, responses((status = 201, body = AgentWriteResult), (status = 200, description = "Replay of an accepted operation", body = AgentWriteResult), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "A conflict code, or `vault_not_provisioned` when the team's vault is not set up"), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// Create a login or API item attributed to this agent.
 pub async fn create<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -433,7 +433,7 @@ pub async fn create<A: MacroAuthorizationService>(
     }
 }
 
-#[utoipa::path(operation_id = "passwords_agent_update", patch, path = "/passwords/agent/teams/{team}/items/{item}", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Macro-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Macro-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = AgentPatchItem, responses((status = 200, body = AgentWriteResult), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "A conflict code, or `vault_not_provisioned` when the team's vault is not set up"), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_update", patch, path = "/passwords/agent/teams/{team}/items/{item}", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Quewd-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Quewd-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = AgentPatchItem, responses((status = 200, body = AgentWriteResult), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "A conflict code, or `vault_not_provisioned` when the team's vault is not set up"), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// Replace supplied fields of a login or API item.
 pub async fn update<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -447,7 +447,7 @@ pub async fn update<A: MacroAuthorizationService>(
     respond(result, StatusCode::OK).map_err(IntoResponse::into_response)
 }
 
-#[utoipa::path(operation_id = "passwords_agent_set_totp", put, path = "/passwords/agent/teams/{team}/items/{item}/totp", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Macro-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Macro-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = AgentSetTotp, responses((status = 204), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "A conflict code, or `vault_not_provisioned` when the team's vault is not set up"), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_set_totp", put, path = "/passwords/agent/teams/{team}/items/{item}/totp", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Quewd-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Quewd-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = AgentSetTotp, responses((status = 204), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "A conflict code, or `vault_not_provisioned` when the team's vault is not set up"), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// Enroll a verification-code seed on an item this agent created.
 pub async fn set_totp<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -465,7 +465,7 @@ pub async fn set_totp<A: MacroAuthorizationService>(
     Ok(StatusCode::NO_CONTENT)
 }
 
-#[utoipa::path(operation_id = "passwords_agent_request_access", post, path = "/passwords/agent/teams/{team}/items/{item}/access-requests", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Macro-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Macro-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = AccessRequestBody, responses((status = 202, body = AgentAccessRequestState), (status = 200, description = "Already usable", body = AgentAccessRequestState), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 429, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_request_access", post, path = "/passwords/agent/teams/{team}/items/{item}/access-requests", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Quewd-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Quewd-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = AccessRequestBody, responses((status = 202, body = AgentAccessRequestState), (status = 200, description = "Already usable", body = AgentAccessRequestState), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 429, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// Ask authorized humans for access to an item.
 pub async fn request_access<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -486,7 +486,7 @@ pub async fn request_access<A: MacroAuthorizationService>(
     }
 }
 
-#[utoipa::path(operation_id = "passwords_agent_my_request", get, path = "/passwords/agent/teams/{team}/items/{item}/access-requests/mine", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Macro-Agent-Session-Id" = String, Header, description = "Wake UUIDv7")), responses((status = 200, body = AgentAccessRequestState), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_my_request", get, path = "/passwords/agent/teams/{team}/items/{item}/access-requests/mine", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Quewd-Agent-Session-Id" = String, Header, description = "Wake UUIDv7")), responses((status = 200, body = AgentAccessRequestState), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// This agent's own request state for the item.
 pub async fn my_request<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -502,7 +502,7 @@ pub async fn my_request<A: MacroAuthorizationService>(
     .map_err(IntoResponse::into_response)
 }
 
-#[utoipa::path(operation_id = "passwords_agent_fetch_credential", post, path = "/passwords/agent/teams/{team}/items/{item}/credential", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Macro-Credential-Delivery" = String, Header, description = "Required; send 1. Without it the route answers 404 `not_found`"), ("X-Macro-Agent-Session-Id" = Option<String>, Header, description = "Wake UUIDv7; send exactly one of this and X-Macro-Agent-Run-Id"), ("X-Macro-Agent-Run-Id" = Option<String>, Header, description = "UUIDv7 the agent process minted at start, for fetches between wakes; accepted up to 30 days old"), ("X-Macro-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = CredentialFetch, responses((status = 200, body = FetchedCredential), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure, description = "`not_granted` or `pending` as for disclosure; `forbidden` when `use` differs from the item's pinned use"), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "`credential_use_required` when neither the item nor the fetch pins a use; a conflict code, `field_not_set`, or `vault_not_provisioned`"), (status = 429, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_fetch_credential", post, path = "/passwords/agent/teams/{team}/items/{item}/credential", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("X-Quewd-Credential-Delivery" = String, Header, description = "Required; send 1. Without it the route answers 404 `not_found`"), ("X-Quewd-Agent-Session-Id" = Option<String>, Header, description = "Wake UUIDv7; send exactly one of this and X-Quewd-Agent-Run-Id"), ("X-Quewd-Agent-Run-Id" = Option<String>, Header, description = "UUIDv7 the agent process minted at start, for fetches between wakes; accepted up to 30 days old"), ("X-Quewd-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = CredentialFetch, responses((status = 200, body = FetchedCredential), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure, description = "`not_granted` or `pending` as for disclosure; `forbidden` when `use` differs from the item's pinned use"), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "`credential_use_required` when neither the item nor the fetch pins a use; a conflict code, `field_not_set`, or `vault_not_provisioned`"), (status = 429, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// The agent runtime's fetch of an approved credential's value, for
 /// injection into requests to the bound hosts. Never for scripts or models.
 pub async fn fetch_credential<A: MacroAuthorizationService>(
@@ -551,7 +551,7 @@ pub async fn pending<A: MacroAuthorizationService>(
     ))
 }
 
-#[utoipa::path(operation_id = "passwords_agent_resolve_request", post, path = "/passwords/teams/{team}/items/{item}/agent-access-requests/{request}/resolve", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("request" = Uuid, Path), ("X-Macro-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = ResolveRequest, responses((status = 200, body = AgentAccessRequestState), (status = 400, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_resolve_request", post, path = "/passwords/teams/{team}/items/{item}/agent-access-requests/{request}/resolve", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("request" = Uuid, Path), ("X-Quewd-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = ResolveRequest, responses((status = 200, body = AgentAccessRequestState), (status = 400, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// Approve or deny a pending agent request.
 pub async fn resolve<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -568,7 +568,7 @@ pub async fn resolve<A: MacroAuthorizationService>(
     ))
 }
 
-#[utoipa::path(operation_id = "passwords_agent_revoke", post, path = "/passwords/teams/{team}/items/{item}/agents/{agent}/revoke", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("agent" = String, Path), ("X-Macro-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = RevokeBody, responses((status = 200, body = AgentItemAccess), (status = 400, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_revoke", post, path = "/passwords/teams/{team}/items/{item}/agents/{agent}/revoke", params(("team" = Uuid, Path), ("item" = Uuid, Path), ("agent" = String, Path), ("X-Quewd-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = RevokeBody, responses((status = 200, body = AgentItemAccess), (status = 400, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// Revoke an agent's standing approval, or its grant and approval.
 pub async fn revoke<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -588,7 +588,7 @@ pub async fn revoke<A: MacroAuthorizationService>(
     ))
 }
 
-#[utoipa::path(operation_id = "passwords_agent_request_credential", post, path = "/passwords/agent/teams/{team}/credential-requests", params(("team" = Uuid, Path), ("X-Macro-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Macro-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = CredentialRequestBody, responses((status = 201, body = AgentCredentialRequestState), (status = 200, description = "The open request for the same channel, need and host", body = AgentCredentialRequestState), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure, description = "`not_found`, also when the agent is not in the channel"), (status = 429, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_request_credential", post, path = "/passwords/agent/teams/{team}/credential-requests", params(("team" = Uuid, Path), ("X-Quewd-Agent-Session-Id" = String, Header, description = "Wake UUIDv7"), ("X-Quewd-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = CredentialRequestBody, responses((status = 201, body = AgentCredentialRequestState), (status = 200, description = "The open request for the same channel, need and host", body = AgentCredentialRequestState), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure, description = "`not_found`, also when the agent is not in the channel"), (status = 429, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// Ask the people in a channel for a credential; they answer with a vault item.
 pub async fn request_credential<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -609,7 +609,7 @@ pub async fn request_credential<A: MacroAuthorizationService>(
     }
 }
 
-#[utoipa::path(operation_id = "passwords_agent_credential_request", get, path = "/passwords/agent/teams/{team}/credential-requests/{request}", params(("team" = Uuid, Path), ("request" = Uuid, Path), ("X-Macro-Agent-Session-Id" = String, Header, description = "Wake UUIDv7")), responses((status = 200, body = AgentCredentialRequestState), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_agent_credential_request", get, path = "/passwords/agent/teams/{team}/credential-requests/{request}", params(("team" = Uuid, Path), ("request" = Uuid, Path), ("X-Quewd-Agent-Session-Id" = String, Header, description = "Wake UUIDv7")), responses((status = 200, body = AgentCredentialRequestState), (status = 400, body = AgentFailure), (status = 401, body = AgentFailure), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// This agent's own credential request.
 pub async fn credential_request_state<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -641,7 +641,7 @@ pub async fn credential_request_view<A: MacroAuthorizationService>(
     ))
 }
 
-#[utoipa::path(operation_id = "passwords_answer_credential_request", post, path = "/passwords/teams/{team}/credential-requests/{request}/answer", params(("team" = Uuid, Path), ("request" = Uuid, Path), ("X-Macro-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = AnswerCredentialRequest, responses((status = 200, body = CredentialRequestView), (status = 400, body = AgentFailure), (status = 403, body = AgentFailure, description = "`forbidden` when the caller may neither manage the item nor answer for the agent; `invalid_agent` when the agent is no longer admitted"), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "`version_conflict` when the request is no longer open or was answered with another item"), (status = 429, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_answer_credential_request", post, path = "/passwords/teams/{team}/credential-requests/{request}/answer", params(("team" = Uuid, Path), ("request" = Uuid, Path), ("X-Quewd-Passwords" = String, Header, description = "Required CSRF header; send 1")), request_body = AnswerCredentialRequest, responses((status = 200, body = CredentialRequestView), (status = 400, body = AgentFailure), (status = 403, body = AgentFailure, description = "`forbidden` when the caller may neither manage the item nor answer for the agent; `invalid_agent` when the agent is no longer admitted"), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure, description = "`version_conflict` when the request is no longer open or was answered with another item"), (status = 429, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// Answer an agent's credential request with a vault item.
 pub async fn answer_credential_request<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,
@@ -658,7 +658,7 @@ pub async fn answer_credential_request<A: MacroAuthorizationService>(
     ))
 }
 
-#[utoipa::path(operation_id = "passwords_decline_credential_request", post, path = "/passwords/teams/{team}/credential-requests/{request}/decline", params(("team" = Uuid, Path), ("request" = Uuid, Path), ("X-Macro-Passwords" = String, Header, description = "Required CSRF header; send 1")), responses((status = 200, body = CredentialRequestView), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
+#[utoipa::path(operation_id = "passwords_decline_credential_request", post, path = "/passwords/teams/{team}/credential-requests/{request}/decline", params(("team" = Uuid, Path), ("request" = Uuid, Path), ("X-Quewd-Passwords" = String, Header, description = "Required CSRF header; send 1")), responses((status = 200, body = CredentialRequestView), (status = 403, body = AgentFailure), (status = 404, body = AgentFailure), (status = 409, body = AgentFailure), (status = 503, body = AgentFailure)), tag = "passwords")]
 /// Decline an agent's credential request.
 pub async fn decline_credential_request<A: MacroAuthorizationService>(
     State(state): State<AgentRouterState<A>>,

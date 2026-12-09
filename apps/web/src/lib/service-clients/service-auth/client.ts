@@ -461,7 +461,7 @@ export const authServiceClient = {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${args.accessToken}`,
-        'x-macro-refresh-token': args.refreshToken,
+        'x-quewd-refresh-token': args.refreshToken,
       },
     });
   },

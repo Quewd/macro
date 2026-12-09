@@ -14,7 +14,7 @@ use zeroize::Zeroizing;
 mod test;
 
 /// The header the computer sends it in.
-pub const BROWSER_NETWORK_KEY_HEADER: &str = "x-macro-browser-network-key";
+pub const BROWSER_NETWORK_KEY_HEADER: &str = "x-quewd-browser-network-key";
 
 /// What every key starts with, so a leaked one is recognisable.
 const PREFIX: &str = "mbn_";

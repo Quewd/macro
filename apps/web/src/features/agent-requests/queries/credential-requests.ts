@@ -56,7 +56,7 @@ export function createCredentialRequestClient(
         method,
         headers: {
           'Content-Type': 'application/json',
-          'X-Macro-Passwords': '1',
+          'X-Quewd-Passwords': '1',
         },
         body: body ? JSON.stringify(body) : undefined,
         signal: scope.signal,

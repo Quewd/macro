@@ -81,10 +81,10 @@ describe('agent vault credentials', () => {
     expect(sent[0]?.url).toBe(
       `https://storage.example.test/passwords/agent/teams/${TEAM}/items/${ITEM}/credential`,
     );
-    expect(sent[0]?.headers['x-macro-credential-delivery']).toBe('1');
-    expect(sent[0]?.headers['x-macro-passwords']).toBe('1');
-    expect(sent[0]?.headers['x-macro-agent-session-id']).toBe(WAKE);
-    expect(sent[0]?.headers['x-macro-agent-run-id']).toBeUndefined();
+    expect(sent[0]?.headers['x-quewd-credential-delivery']).toBe('1');
+    expect(sent[0]?.headers['x-quewd-passwords']).toBe('1');
+    expect(sent[0]?.headers['x-quewd-agent-session-id']).toBe(WAKE);
+    expect(sent[0]?.headers['x-quewd-agent-run-id']).toBeUndefined();
     expect(sent[0]?.body).toEqual({
       field: { kind: 'api', field: 'secret' },
       use: { hosts: ['slack.com'], scheme: 'bearer' },
@@ -103,9 +103,9 @@ describe('agent vault credentials', () => {
 
     await vault.fetchCredential(item, { kind: 'login', field: 'password' });
 
-    expect(sent[0]?.headers['x-macro-agent-run-id']).toBe(RUN);
-    expect(sent[0]?.headers['x-macro-agent-session-id']).toBeUndefined();
-    expect(sent[0]?.headers['x-macro-credential-delivery']).toBe('1');
+    expect(sent[0]?.headers['x-quewd-agent-run-id']).toBe(RUN);
+    expect(sent[0]?.headers['x-quewd-agent-session-id']).toBeUndefined();
+    expect(sent[0]?.headers['x-quewd-credential-delivery']).toBe('1');
     expect(sent[0]?.body).toEqual({
       field: { kind: 'login', field: 'password' },
       use: null,
@@ -177,7 +177,7 @@ describe('agent vault credentials', () => {
       hosts: ['slack.com'],
       scheme: 'bearer',
     });
-    expect(sent[0]?.headers['x-macro-credential-delivery']).toBeUndefined();
+    expect(sent[0]?.headers['x-quewd-credential-delivery']).toBeUndefined();
     expect(sent[0]?.body).toEqual({
       operationId: OPERATION,
       name: 'Slack bot token',

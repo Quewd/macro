@@ -2434,7 +2434,7 @@
     "/jwt/refresh": {
       "post": {
         "tags": ["jwt::refresh"],
-        "summary": "Refreshes a JWT token\nYou can either have your access token and refresh token in the cookies or in the request\nheaders\nAuthorization: Bearer <access_token>\nx-macro-refresh-token: <refresh_token>\nThis returns the cookies with the new access and refresh token",
+        "summary": "Refreshes a JWT token\nYou can either have your access token and refresh token in the cookies or in the request\nheaders\nAuthorization: Bearer <access_token>\nx-quewd-refresh-token: <refresh_token>\nThis returns the cookies with the new access and refresh token",
         "operationId": "refresh",
         "responses": {
           "200": {
@@ -4063,7 +4063,7 @@
       "post": {
         "tags": ["system_status"],
         "summary": "Sets the status every user sees and pushes it to every open app. Macro\nstaff only.",
-        "description": "Authenticate with a Macro session, or from a script with a personal API\nkey (Settings → API keys) in the `x-macro-user-api-key` header. The body\nis the new status:\n\n- `{\"status\": \"operational\"}` clears the banner. It takes no message.\n- `{\"status\": \"degraded\", \"message\": \"Search is slow to update.\"}`\n- `{\"status\": \"major_outage\", \"message\": \"Macro is unavailable. We're on it.\"}`\n\nMessages are trimmed and must be 1–500 characters. Every call is kept in\nthe history, even when it repeats the current status.",
+        "description": "Authenticate with a Macro session, or from a script with a personal API\nkey (Settings → API keys) in the `x-quewd-user-api-key` header. The body\nis the new status:\n\n- `{\"status\": \"operational\"}` clears the banner. It takes no message.\n- `{\"status\": \"degraded\", \"message\": \"Search is slow to update.\"}`\n- `{\"status\": \"major_outage\", \"message\": \"Macro is unavailable. We're on it.\"}`\n\nMessages are trimmed and must be 1–500 characters. Every call is kept in\nthe history, even when it repeats the current status.",
         "operationId": "set_system_status",
         "requestBody": {
           "content": {

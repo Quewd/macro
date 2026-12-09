@@ -195,7 +195,7 @@ async fn bearer_agent_attribution_survives_user_policy_without_becoming_bot_auth
     let (mut parts, _) = axum::http::Request::builder()
         .header(header::AUTHORIZATION, "Bearer user")
         .header(
-            "x-macro-agent-id",
+            "x-quewd-agent-id",
             bot_id::MACRO_NEW_BOT_ID.as_uuid().to_string(),
         )
         .body(())

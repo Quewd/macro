@@ -911,7 +911,7 @@ fn oauth_routes<I: InflightAuthStore + 'static>(auth_proxy: McpAuthProxyServiceI
 /// Refuse the broker to a program: one that drives the email sign-in and
 /// reads the code from the user's inbox would hold an MCP grant for the
 /// account. These routes take no Quewd credential; a program shows by
-/// `x-macro-code-execution`, which the code-mode runtime sets on requests to
+/// `x-quewd-code-execution`, which the code-mode runtime sets on requests to
 /// SDK origins. The broker shares the gateway origin in dev and prod, and is
 /// not a host a program may reach locally.
 async fn refuse_programs(
@@ -1044,8 +1044,9 @@ fn mcp_cors_layer() -> CorsLayer {
         .allow_headers([
             header::CONTENT_TYPE,
             header::AUTHORIZATION,
-            HeaderName::from_static("x-macro-user-api-key"),
             HeaderName::from_static("x-quewd-user-api-key"),
+            // Older clients still send the previous name.
+            HeaderName::from_static("x-macro-user-api-key"),
             HeaderName::from_static("mcp-protocol-version"),
             HeaderName::from_static("mcp-session-id"),
         ])

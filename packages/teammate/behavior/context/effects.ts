@@ -104,7 +104,7 @@ export const relayedEffects = ({
           method: 'POST',
           headers: {
             'content-type': 'application/json',
-            'x-macro-user-api-key': relay.token,
+            'x-quewd-user-api-key': relay.token,
           },
           body: JSON.stringify(body),
         }

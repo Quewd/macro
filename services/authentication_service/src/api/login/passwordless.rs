@@ -120,8 +120,8 @@ pub async fn handler(
 
                 let mut signup_data = email_code_signup_data(req.is_agent);
                 SignupClickIds::from_parts(
-                    header_text(&headers, "x-macro-fbp").as_deref(),
-                    header_text(&headers, "x-macro-fbc").as_deref(),
+                    header_text(&headers, "x-quewd-fbp").as_deref(),
+                    header_text(&headers, "x-quewd-fbc").as_deref(),
                     header_text(&headers, USER_AGENT.as_str()).as_deref(),
                 )
                 .merge_into(&mut signup_data);

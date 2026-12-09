@@ -91,7 +91,7 @@ export class CredentialRequest {
     this.state = unwrap(
       await this.client.storage.passwordsAgentCredentialRequest({
         path: { team: this.team.id, request: this.id },
-        headers: { 'X-Macro-Agent-Session-Id': this.attribution.wake },
+        headers: { 'X-Quewd-Agent-Session-Id': this.attribution.wake },
       }),
     );
     return this;

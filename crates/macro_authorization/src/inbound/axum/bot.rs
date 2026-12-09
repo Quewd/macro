@@ -17,13 +17,13 @@ use super::{
 /// Header carrying a bot authentication token.
 pub use macro_auth::credential::BOT_TOKEN_HEADER;
 /// Header carrying the access scope for a bot-authorized request.
-pub const BOT_SCOPE_HEADER: &str = "x-macro-bot-scope";
+pub const BOT_SCOPE_HEADER: &str = "x-quewd-bot-scope";
 /// Header carrying the Quewd user ID a bot claims to act for.
-pub const BOT_FOR_MACRO_USER_ID_HEADER: &str = "x-macro-bot-for-macro-user-id";
+pub const BOT_FOR_MACRO_USER_ID_HEADER: &str = "x-quewd-bot-for-macro-user-id";
 /// Header carrying the FusionAuth user ID a bot claims to act for.
-pub const BOT_FOR_FUSIONAUTH_USER_ID_HEADER: &str = "x-macro-bot-for-fusionauth-user-id";
+pub const BOT_FOR_FUSIONAUTH_USER_ID_HEADER: &str = "x-quewd-bot-for-fusionauth-user-id";
 /// Header carrying the organization ID a bot claims to act for.
-pub const BOT_FOR_ORGANIZATION_ID_HEADER: &str = "x-macro-bot-for-organization-id";
+pub const BOT_FOR_ORGANIZATION_ID_HEADER: &str = "x-quewd-bot-for-organization-id";
 
 pub(super) async fn authorize_optional_bot_request<S, Svc>(
     parts: &Parts,

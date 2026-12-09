@@ -506,7 +506,7 @@ async fn a_scoped_credential_is_refused_every_fetch() {
         let mut request = Request::builder()
             .uri(path)
             .header(AUTHORIZATION, format!("Bearer {token}"))
-            .header("x-macro-code-execution", "1");
+            .header("x-quewd-code-execution", "1");
         if internal {
             request = request.header(INTERNAL_API_KEY_HEADER, TEST_INTERNAL_API_KEY);
         }

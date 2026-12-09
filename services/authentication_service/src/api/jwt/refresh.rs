@@ -63,7 +63,7 @@ impl IntoResponse for RefreshError {
 /// You can either have your access token and refresh token in the cookies or in the request
 /// headers
 /// Authorization: Bearer <access_token>
-/// x-macro-refresh-token: <refresh_token>
+/// x-quewd-refresh-token: <refresh_token>
 /// This returns the cookies with the new access and refresh token
 #[utoipa::path(
         post,

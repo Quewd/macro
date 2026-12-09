@@ -65,6 +65,7 @@ fn header_schemes_name_a_plain_header_that_neither_routes_nor_belongs_to_macro()
         "Cookie",
         "Proxy-Authorization",
         "X-Forwarded-For",
+        "X-Quewd-Credential-Delivery",
         "X-Macro-Credential-Delivery",
         "Sec-Fetch-Site",
         "X Api Key",

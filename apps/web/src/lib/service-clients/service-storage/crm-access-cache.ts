@@ -219,7 +219,7 @@ function install() {
       const headers = new Headers(
         init.headers ?? (input instanceof Request ? input.headers : undefined)
       );
-      headers.set('x-macro-crm-access-signal', '1');
+      headers.set('x-quewd-crm-access-signal', '1');
       init.headers = headers;
     }
     const generation = cacheSessionGeneration.capture();
@@ -227,7 +227,7 @@ function install() {
       init.method ?? (input instanceof Request ? input.method : 'GET')
     ).toUpperCase();
     return (response) => {
-      const hint = response.headers.get('x-macro-crm-access');
+      const hint = response.headers.get('x-quewd-crm-access');
       const policy = crmAccessAuthority.snapshot()?.policy;
       if (hint === policy) {
         // A response without a hint agrees with nothing. While no policy is

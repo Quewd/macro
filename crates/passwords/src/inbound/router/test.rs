@@ -221,7 +221,7 @@ async fn every_route_rejects_non_session_origins_and_keeps_responses_private() {
             let response = app()
                 .oneshot(
                     request
-                        .header("x-macro-passwords", "1")
+                        .header("x-quewd-passwords", "1")
                         .header("content-type", "application/json")
                         .body(Body::from(body.to_string()))
                         .expect("request"),
@@ -256,7 +256,7 @@ async fn mutations_reject_missing_header_and_cross_site_requests() {
                 .header("content-type", "application/json");
             if cross_site {
                 request = request
-                    .header("x-macro-passwords", "1")
+                    .header("x-quewd-passwords", "1")
                     .header("sec-fetch-site", "cross-site");
             }
             let response = app()
@@ -281,7 +281,7 @@ async fn invalid_json_never_reflects_private_input() {
                     .method("POST")
                     .uri(format!("/teams/{}/items", Uuid::from_u128(1)))
                     .header("authorization", "Bearer session")
-                    .header("x-macro-passwords", "1")
+                    .header("x-quewd-passwords", "1")
                     .header("content-type", "application/json")
                     .body(Body::from(body))
                     .expect("request"),
@@ -465,7 +465,7 @@ async fn live_metadata_routes_and_share_reject_cross_team_access(pool: sqlx::PgP
             .method(if copy { "POST" } else { "GET" })
             .uri(path)
             .header("authorization", "Bearer session")
-            .header("x-macro-passwords", "1")
+            .header("x-quewd-passwords", "1")
             .body(Body::empty())
             .expect("request");
         let pending = tokio::spawn(app.clone().oneshot(request));
@@ -482,7 +482,7 @@ async fn live_metadata_routes_and_share_reject_cross_team_access(pool: sqlx::PgP
                         .method("POST")
                         .uri(format!("/teams/{}/items/{item}/reveal", first.0))
                         .header("authorization", "Bearer session")
-                        .header("x-macro-passwords", "1")
+                        .header("x-quewd-passwords", "1")
                         .header("content-type", "application/json")
                         .body(Body::from("{}"))
                         .expect("contending request"),
@@ -545,7 +545,7 @@ async fn live_metadata_routes_and_share_reject_cross_team_access(pool: sqlx::PgP
                     .method(method)
                     .uri(path)
                     .header("authorization", "Bearer session")
-                    .header("x-macro-passwords", "1")
+                    .header("x-quewd-passwords", "1")
                     .header("content-type", "application/json")
                     .body(Body::from("{}"))
                     .expect("request"),
@@ -629,7 +629,7 @@ async fn live_metadata_routes_and_share_reject_cross_team_access(pool: sqlx::PgP
                     .method("PUT")
                     .uri(path)
                     .header("authorization", "Bearer session")
-                    .header("x-macro-passwords", "1")
+                    .header("x-quewd-passwords", "1")
                     .header("content-type", "application/json")
                     .body(Body::from(body.to_string()))
                     .expect("request"),
@@ -652,14 +652,14 @@ async fn live_metadata_routes_and_share_reject_cross_team_access(pool: sqlx::PgP
 #[tokio::test]
 async fn every_route_rejects_verified_internal_and_api_key_headers() {
     for (method, path, body) in routes() {
-        for credential_header in ["x-internal-auth-key", "x-macro-user-api-key"] {
+        for credential_header in ["x-internal-auth-key", "x-quewd-user-api-key"] {
             let response = app()
                 .oneshot(
                     Request::builder()
                         .method(method)
                         .uri(&path)
                         .header(credential_header, "synthetic-credential")
-                        .header("x-macro-passwords", "1")
+                        .header("x-quewd-passwords", "1")
                         .header("content-type", "application/json")
                         .body(Body::from(body.to_string()))
                         .expect("request"),

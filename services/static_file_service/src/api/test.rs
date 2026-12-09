@@ -182,7 +182,7 @@ async fn presign(router: Router, key: &str) -> (StatusCode, serde_json::Value) {
             Request::builder()
                 .method("PUT")
                 .uri("/api/file")
-                .header("x-macro-user-api-key", key)
+                .header("x-quewd-user-api-key", key)
                 .header("content-type", "application/json")
                 .body(Body::from(
                     r#"{"file_name":"screenshot.png","content_type":"image/png","content_length":4}"#,

@@ -1,6 +1,6 @@
 {
   "codes": ["out_of_ai_credits"],
-  "header": "x-macro-refusal",
+  "header": "x-quewd-refusal",
   "outOfAiCredits": {
     "status": 403,
     "bodies": {

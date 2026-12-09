@@ -4067,7 +4067,7 @@
         "operationId": "get_own_team_agent_browser_network",
         "parameters": [
           {
-            "name": "x-macro-browser-network-key",
+            "name": "x-quewd-browser-network-key",
             "in": "header",
             "description": "The computer's browser network key, issued with its enrollment",
             "required": true,
@@ -4137,7 +4137,7 @@
         "operationId": "report_own_team_agent_browser_proxy_failed",
         "parameters": [
           {
-            "name": "x-macro-browser-network-key",
+            "name": "x-quewd-browser-network-key",
             "in": "header",
             "description": "The computer's browser network key, issued with its enrollment",
             "required": true,
@@ -4210,7 +4210,7 @@
         "operationId": "renew_own_team_agent_browser_proxy",
         "parameters": [
           {
-            "name": "x-macro-browser-network-key",
+            "name": "x-quewd-browser-network-key",
             "in": "header",
             "description": "The computer's browser network key, issued with its enrollment",
             "required": true,

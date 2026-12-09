@@ -295,7 +295,7 @@ async fn agents_push_their_own_repo_and_admins_read_it(pool: PgPool) {
     assert!(!other_repo.status.success());
 
     // The team admin reads with their API key, but cannot push.
-    let admin_header = format!("http.extraHeader=x-macro-user-api-key: {ADMIN_API_KEY}");
+    let admin_header = format!("http.extraHeader=x-quewd-user-api-key: {ADMIN_API_KEY}");
     let admin = git(
         work.path(),
         &["-c", &admin_header, "clone", &repo_a.clone_url, "admin"],
@@ -822,7 +822,7 @@ async fn a_pushed_job_file_is_indexed_for_the_dashboard(pool: PgPool) {
 async fn mint_clone_token(base_url: &str, api_key: &str, agent: &str) -> reqwest::Response {
     reqwest::Client::new()
         .post(format!("{base_url}/clone-tokens"))
-        .header("x-macro-user-api-key", api_key)
+        .header("x-quewd-user-api-key", api_key)
         .json(&serde_json::json!({ "agentUserId": agent }))
         .send()
         .await

@@ -129,7 +129,7 @@ const NODE_BUILTINS: &[&str] = &[
 ];
 
 /// Every program's requests go through the bootstrap's `fetch`, which marks
-/// them as the program's (`x-macro-code-execution`) so an API can tell them
+/// them as the program's (`x-quewd-code-execution`) so an API can tell them
 /// from the person's own. Any other Node built-in could open its own
 /// connection with the run's token unmarked, so every built-in not in
 /// [`NODE_ALLOWED`] resolves to unavailable.mjs, which throws. Timer modules,

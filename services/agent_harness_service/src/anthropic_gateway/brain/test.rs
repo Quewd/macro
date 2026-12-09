@@ -136,5 +136,5 @@ async fn a_payer_out_of_credits_pauses_the_teammate_and_is_coded() {
         )]
     );
     let response = refusal.with_headers(StatusCode::FORBIDDEN.into_response());
-    assert_eq!(response.headers()["x-macro-refusal"], "out_of_ai_credits");
+    assert_eq!(response.headers()["x-quewd-refusal"], "out_of_ai_credits");
 }

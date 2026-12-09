@@ -342,7 +342,7 @@ check 'B12 the runtime exports where agent.env says' bash -c "[[ \$(cat '$root/b
 check 'B12 without a computer id it sends no header' bash -c "[[ \$(cat '$root/bun.headers') == unset ]]"
 echo 'MACRO_COMPUTER_ID=01900000-0000-7000-8000-000000000001' >>"$root/case/agent.env"
 start
-check 'B12 and names its computer to the intake' bash -c "[[ \$(cat '$root/bun.headers') == x-macro-computer-id=01900000-0000-7000-8000-000000000001 ]]"
+check 'B12 and names its computer to the intake' bash -c "[[ \$(cat '$root/bun.headers') == x-quewd-computer-id=01900000-0000-7000-8000-000000000001 ]]"
 check 'B12 without a deployment its spans are untagged' bash -c "[[ \$(cat '$root/bun.deployment') == unset ]]"
 echo 'OTEL_DEPLOYMENT_ENVIRONMENT="dev"' >>"$root/case/agent.env"
 start

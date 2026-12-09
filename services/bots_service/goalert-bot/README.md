@@ -15,8 +15,8 @@ GoAlert webhook ──POST──> /goalert/{WEBHOOK_SECRET}
                               │ KV ALERT_MESSAGES: alert:<AlertID> → message
                               ▼
          @macro-inc/sdk → channel.send / message.reply / react / edit
-         headers: x-macro-bot-token: BOT_TOKEN, x-macro-bot-scope: user,
-                  x-macro-bot-for-macro-user-id: ACTING_USER_ID
+         headers: x-quewd-bot-token: BOT_TOKEN, x-quewd-bot-scope: user,
+                  x-quewd-bot-for-macro-user-id: ACTING_USER_ID
 ```
 
 | GoAlert payload | Channel effect |
@@ -96,7 +96,7 @@ notification) at
 
 | Variable         | Required | Default | Description                                               |
 | ---------------- | -------- | ------- | --------------------------------------------------------- |
-| `BOT_TOKEN`      | yes      |         | Bot API key (`mbot_...`, sent as `x-macro-bot-token`)      |
+| `BOT_TOKEN`      | yes      |         | Bot API key (`mbot_...`, sent as `x-quewd-bot-token`)      |
 | `CHANNEL_ID`     | yes      |         | Channel UUID to post to (Quewd Alerts)                    |
 | `ACTING_USER_ID` | yes      |         | Secret: the bot owner's user id (`macro\|<email>`)         |
 | `WEBHOOK_SECRET` | yes      |         | Secret path segment for the webhook URL                   |

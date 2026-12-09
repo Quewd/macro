@@ -5,7 +5,7 @@
  * Single prod deployment only — there is no dev environment.
  *
  * Secrets (set with `wrangler secret put <NAME>`):
- *   BOT_TOKEN       - user-owned bot token (x-macro-bot-token)
+ *   BOT_TOKEN       - user-owned bot token (x-quewd-bot-token)
  *   ACTING_USER_ID  - the bot owner's user id; the bot acts as this user
  *   WEBHOOK_SECRET  - shared secret embedded in the webhook URL path
  *   DD_API_KEY      - optional; sent with trace exports to a Datadog intake

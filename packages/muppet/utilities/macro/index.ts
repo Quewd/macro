@@ -85,7 +85,7 @@ export const stayOnline = ({
       (key) => {
         if (stopped) return;
         const socket = new WebSocket(url, {
-          headers: { 'x-macro-user-api-key': key },
+          headers: { 'x-quewd-user-api-key': key },
         });
         current = socket;
         let pinging: ReturnType<typeof setInterval> | undefined;

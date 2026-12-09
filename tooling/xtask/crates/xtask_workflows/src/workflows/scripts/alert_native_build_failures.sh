@@ -61,5 +61,5 @@ message="$message $run_url"
 jq -n --arg content "$message" '{content: $content}' |
   curl --fail-with-body --silent --show-error --retry 3 \
     --header 'Content-Type: application/json' \
-    --header "x-macro-channel-bot-token: $MACRO_BOT_TOKEN" \
+    --header "x-quewd-channel-bot-token: $MACRO_BOT_TOKEN" \
     --data-binary @- "$MACRO_WEBHOOK_URL"

@@ -56,7 +56,7 @@ async fn presence_check_tells_the_service_a_connection_is_held() {
 
     let request = server.await.unwrap();
     assert!(request.starts_with("get /harnesses/me "));
-    assert!(request.contains("x-macro-harness-runtime-connected: true"));
+    assert!(request.contains("x-quewd-harness-runtime-connected: true"));
 }
 
 #[tokio::test]
@@ -440,7 +440,7 @@ async fn connect_waits_for_headers_held_until_the_first_keep_alive() {
             (TEAM_HARNESS, Duration::ZERO),
             (
                 "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\n\
-                 x-macro-stream-heartbeat: 20\r\n\r\n: keep-alive\n\n",
+                 x-quewd-stream-heartbeat: 20\r\n\r\n: keep-alive\n\n",
                 Duration::from_secs(20),
             ),
         ],

@@ -74,9 +74,9 @@ pub struct AgentCall {
     pub key_user: MacroUserIdStr<'static>,
     /// Path team.
     pub team: TeamId,
-    /// Raw `X-Macro-Agent-Session-Id` header, when present.
+    /// Raw `X-Quewd-Agent-Session-Id` header, when present.
     pub wake: Option<String>,
-    /// Raw `X-Macro-Agent-Run-Id` header, when present; read only by the
+    /// Raw `X-Quewd-Agent-Run-Id` header, when present; read only by the
     /// credential fetch.
     pub run: Option<String>,
 }

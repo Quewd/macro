@@ -258,7 +258,7 @@ fn the_caller_is_the_authenticated_one_not_one_the_request_names() {
     assert_eq!(
         caller(&call_extensions(
             Some(ToolCaller::ApiKey),
-            &[("x-macro-agent-id", &forged), ("x-macro-bot-id", &forged)],
+            &[("x-quewd-agent-id", &forged), ("x-quewd-bot-id", &forged)],
         ))
         .unwrap(),
         ToolCaller::ApiKey

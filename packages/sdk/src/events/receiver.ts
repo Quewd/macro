@@ -345,10 +345,18 @@ export class MacroEvents {
     }
     return async (req: Request) => {
       await this.handle(await req.text(), {
-        event: req.headers.get('x-macro-event') ?? undefined,
-        eventId: req.headers.get('x-macro-event-id') ?? undefined,
-        timestamp: req.headers.get('x-macro-timestamp') ?? undefined,
-        signature: req.headers.get('x-macro-signature') ?? undefined,
+        event: req.headers.get('x-quewd-event') ??
+          req.headers.get('x-macro-event') ??
+          undefined,
+        eventId: req.headers.get('x-quewd-event-id') ??
+          req.headers.get('x-macro-event-id') ??
+          undefined,
+        timestamp: req.headers.get('x-quewd-timestamp') ??
+          req.headers.get('x-macro-timestamp') ??
+          undefined,
+        signature: req.headers.get('x-quewd-signature') ??
+          req.headers.get('x-macro-signature') ??
+          undefined,
       });
       return new Response('ok');
     };

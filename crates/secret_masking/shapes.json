@@ -11,7 +11,7 @@
     },
     {
       "kind": "credentialHeader",
-      "hint": "(?:(?:proxy-)?authorization|set-cookie|cookie|x-api-key|x-macro-user-api-key)[\"']?[ \\t\\n\\r\\f\\v]*[:=][ \\t\\n\\r\\f\\v]*[\"']?(?:(?:bearer|basic|token)[ \\t\\n\\r\\f\\v]+)?",
+      "hint": "(?:(?:proxy-)?authorization|set-cookie|cookie|x-api-key|x-quewd-user-api-key|x-macro-user-api-key)[\"']?[ \\t\\n\\r\\f\\v]*[:=][ \\t\\n\\r\\f\\v]*[\"']?(?:(?:bearer|basic|token)[ \\t\\n\\r\\f\\v]+)?",
       "secret": { "type": "pattern", "pattern": "[^\\n\"'\\\\…]+" },
       "caseInsensitive": true,
       "followedBy": "notMask"

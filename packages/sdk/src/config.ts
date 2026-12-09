@@ -94,11 +94,11 @@ export type BotScope = 'user' | 'team';
  * - `token`: a bearer token, or a `mak_` API key. The SDK picks the header
  *   from the prefix at send time.
  * - `apiKey`: a Settings → API Keys key, always sent as
- *   `x-macro-user-api-key`. Not prefix-checked, so keys that predate the
+ *   `x-quewd-user-api-key`. Not prefix-checked, so keys that predate the
  *   `mak_` prefix work here.
  *
- * A bot uses an `mbot_` token as `x-macro-bot-token` plus
- * `x-macro-bot-scope`, defaulting to `user` when `requestedAs` is set and
+ * A bot uses an `mbot_` token as `x-quewd-bot-token` plus
+ * `x-quewd-bot-scope`, defaulting to `user` when `requestedAs` is set and
  * `team` otherwise.
  */
 export type MacroAuth =
@@ -132,7 +132,7 @@ export interface MacroOpts {
    */
   webhookSecret?: string;
   wsVerify?: string;
-  /** User id the bot acts for, sent as `x-macro-bot-for-macro-user-id` on
+  /** User id the bot acts for, sent as `x-quewd-bot-for-macro-user-id` on
    * every request. Bot auth only. Set via `macro.requestedAs(user)` rather
    * than directly. */
   requestedAs?: string;

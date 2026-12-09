@@ -40,7 +40,7 @@ export type Profile = {
  * its screen.
  */
 export const mainLoopHeader = {
-  name: 'x-macro-agent-loop',
+  name: 'x-quewd-agent-loop',
   value: 'main',
 } as const;
 

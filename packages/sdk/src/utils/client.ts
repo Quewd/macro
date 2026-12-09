@@ -31,7 +31,7 @@ import { type LocalPortmap, resolveLocalPortmap } from '../local-portmap';
 import { observeSdk } from './activity';
 import { withSearchLimit } from './concurrency';
 
-const USER_API_KEY_HEADER = 'x-macro-user-api-key';
+const USER_API_KEY_HEADER = 'x-quewd-user-api-key';
 
 const USER_API_KEY_PREFIX = 'mak_';
 
@@ -73,16 +73,16 @@ export async function requestAuthHeaders(
         );
       }
       const headers: Array<readonly [string, string]> = [
-        ['x-macro-bot-token', tok],
+        ['x-quewd-bot-token', tok],
       ];
       if (!existing?.hasBotScope) {
         headers.push([
-          'x-macro-bot-scope',
+          'x-quewd-bot-scope',
           botAuth.scope ?? (requestedAs ? 'user' : 'team'),
         ]);
       }
       if (requestedAs) {
-        headers.push(['x-macro-bot-for-macro-user-id', requestedAs]);
+        headers.push(['x-quewd-bot-for-macro-user-id', requestedAs]);
       }
       return headers;
     })
@@ -323,7 +323,7 @@ export class MacroClient {
       const headers = await requestAuthHeaders(
         this.authConfig,
         this.requestedAs,
-        { hasBotScope: request.headers.has('x-macro-bot-scope') },
+        { hasBotScope: request.headers.has('x-quewd-bot-scope') },
       );
       for (const [name, value] of headers) {
         request.headers.set(name, value);

@@ -22,7 +22,7 @@ the token minter port); see also [MCP surfaces](../../docs/architecture/mcp-surf
 
 ## Gotchas
 
-- Every broker route refuses `x-macro-code-execution` (403), and `validate_bearer` refuses
+- Every broker route refuses `x-quewd-code-execution` (403), and `validate_bearer` refuses
   a token that signs `agent_scope`: programs must never obtain an MCP grant.
 - Never refuse an unrecognized `resource`: deployed clients send what they derive, and
   refusing breaks live grants on refresh.
@@ -45,5 +45,5 @@ the token minter port); see also [MCP surfaces](../../docs/architecture/mcp-surf
   `backfilled MCP OAuth state from legacy Redis` from a deploy that started with no
   Redis-only replica running.
 - Spans carry only opaque ids (`McpCallerIds`), never the Quewd user id.
-- MCP accepts only a user's own API key (`x-macro-user-api-key`), rechecked per request;
+- MCP accepts only a user's own API key (`x-quewd-user-api-key`), rechecked per request;
   delegated account-manager keys are rejected.

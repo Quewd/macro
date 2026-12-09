@@ -21,7 +21,7 @@ test('a failed first proof shows the existing retry state and recovers locally',
       status: available ? 200 : 503,
       headers: available
         ? {
-            'x-macro-crm-access':
+            'x-quewd-crm-access':
               '00000000-0000-7000-8000-000000000001:allowed',
           }
         : {},
@@ -55,7 +55,7 @@ test('revokes real workspace records, retains a shared pipeline, and restores ac
     route.fulfill({
       status: 200,
       headers: {
-        'x-macro-crm-access': `00000000-0000-7000-8000-000000000001:${allowed ? 'allowed' : 'denied'}`,
+        'x-quewd-crm-access': `00000000-0000-7000-8000-000000000001:${allowed ? 'allowed' : 'denied'}`,
       },
       body: '{}',
     })
@@ -149,7 +149,7 @@ for (const shared of [true, false]) {
       route.fulfill({
         status: 200,
         headers: {
-          'x-macro-crm-access': '00000000-0000-7000-8000-000000000001:denied',
+          'x-quewd-crm-access': '00000000-0000-7000-8000-000000000001:denied',
         },
         body: '{}',
       })
@@ -183,7 +183,7 @@ test('losing access with Customers open lands on a pipeline still shared, not a 
     route.fulfill({
       status: 200,
       headers: {
-        'x-macro-crm-access': `00000000-0000-7000-8000-000000000001:${allowed ? 'allowed' : 'denied'}`,
+        'x-quewd-crm-access': `00000000-0000-7000-8000-000000000001:${allowed ? 'allowed' : 'denied'}`,
       },
       body: '{}',
     })
@@ -215,7 +215,7 @@ test('the denied real workspace can reopen collapsed navigation and return to a 
     route.fulfill({
       status: 200,
       headers: {
-        'x-macro-crm-access': `00000000-0000-7000-8000-000000000001:${allowed ? 'allowed' : 'denied'}`,
+        'x-quewd-crm-access': `00000000-0000-7000-8000-000000000001:${allowed ? 'allowed' : 'denied'}`,
       },
       body: '{}',
     })
@@ -246,7 +246,7 @@ test('a team-less proof preserves Customers navigation and the existing join-tea
   await page.route('**/fixture-authority', (route) =>
     route.fulfill({
       status: 200,
-      headers: { 'x-macro-crm-access': 'none' },
+      headers: { 'x-quewd-crm-access': 'none' },
       body: '{}',
     })
   );
@@ -278,7 +278,7 @@ test('a cold deep link waits for proof and an allowed view survives a transient 
     await route.fulfill({
       status: 200,
       headers: {
-        'x-macro-crm-access': '00000000-0000-7000-8000-000000000001:allowed',
+        'x-quewd-crm-access': '00000000-0000-7000-8000-000000000001:allowed',
       },
       body: '{}',
     });
@@ -313,7 +313,7 @@ test('another list clears the selection made in the one left', async ({
     route.fulfill({
       status: 200,
       headers: {
-        'x-macro-crm-access': '00000000-0000-7000-8000-000000000001:allowed',
+        'x-quewd-crm-access': '00000000-0000-7000-8000-000000000001:allowed',
       },
       body: '{}',
     })
@@ -350,7 +350,7 @@ test('Enter on a Customers control does what a click does, not open the highligh
     route.fulfill({
       status: 200,
       headers: {
-        'x-macro-crm-access': '00000000-0000-7000-8000-000000000001:allowed',
+        'x-quewd-crm-access': '00000000-0000-7000-8000-000000000001:allowed',
       },
       body: '{}',
     })

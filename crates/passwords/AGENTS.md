@@ -29,8 +29,8 @@ Design: [passwords](../../docs/design/passwords.md).
   (`POST credential-requests`, `vault.requestCredential`) settle in the same tx
   (`CardSettlement`/`settle_reviewed`); `passwords.credential_request.answered`
   is a hint only, never carrying values.
-- Credential fetches need `x-macro-credential-delivery: 1` (the runtime's
-  script relay strips it); mutations need `X-Macro-Passwords: 1`.
+- Credential fetches need `x-quewd-credential-delivery: 1` (the runtime's
+  script relay strips it); mutations need `X-Quewd-Passwords: 1`.
 - Runtime contract: on `denied` or `revoked` stop, never retry; values reach
   only a runtime sink, never model context, cached ≤ 60 s by `version` and sent
   only over https to a pinned `use` host, redirects off.

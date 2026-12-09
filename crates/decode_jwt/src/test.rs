@@ -542,7 +542,7 @@ async fn router_bearer_beside_another_credential_header_reads_the_bearer() {
     let router = test_router();
     let expected = bearer_only_body(&router).await;
     let token = valid_token();
-    for header in ["x-macro-user-api-key", "x-macro-bot-token"] {
+    for header in ["x-quewd-user-api-key", "x-quewd-bot-token"] {
         let req = Request::get("/protected")
             .header("authorization", format!("Bearer {token}"))
             .header(header, "something")

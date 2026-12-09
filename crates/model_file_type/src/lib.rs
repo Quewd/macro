@@ -259,10 +259,10 @@ generate_file_types!(
     (
         Spreadsheet,
         "spreadsheet",
-        "application/x-macro-spreadsheet",
+        "application/x-quewd-spreadsheet",
         Document
     ),
-    (Canvas, "canvas", "application/x-macro-canvas", Canvas),
+    (Canvas, "canvas", "application/x-quewd-canvas", Canvas),
     // Code block: generated from VS Code extensions {
     (Coffee, "coffee", "text/plain", Code),
     (Cson, "cson", "text/plain", Code),

@@ -3,7 +3,7 @@
 //!
 //! The agent's OpenCode run points its OpenAI-compatible provider here with
 //! the agent's own Quewd API key and its solver run's id
-//! (`x-macro-solver-run`). The gateway authenticates and admits the agent,
+//! (`x-quewd-solver-run`). The gateway authenticates and admits the agent,
 //! takes one model call from the run ([`crate::solver_runs`]), pins the
 //! model and the output cap, forwards the request with `FIREWORK_API_KEY`,
 //! and streams the response back while its `usage` is read and recorded:
@@ -564,7 +564,7 @@ struct Rejection {
     message: std::borrow::Cow<'static, str>,
     /// `Retry-After`, for a held agent.
     retry_after: Option<Duration>,
-    /// Sent as `x-macro-refusal`, for a refusal a runtime acts on.
+    /// Sent as `x-quewd-refusal`, for a refusal a runtime acts on.
     refusal: Option<RefusalCode>,
 }
 

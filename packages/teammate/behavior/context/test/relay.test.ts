@@ -53,7 +53,7 @@ describe('relayHandler: the gate', () => {
           : undefined;
       },
     });
-    const headers = { 'x-macro-user-api-key': capability };
+    const headers = { 'x-quewd-user-api-key': capability };
     expect(
       (
         await relay(
@@ -182,7 +182,7 @@ describe('relayHandler: brain routes', () => {
         headers: {
           authorization: `Bearer ${capability}`,
           'x-api-key': 'ignored',
-          'x-macro-user-api-key': 'ignored',
+          'x-quewd-user-api-key': 'ignored',
           'content-type': 'application/json',
         },
         body: '{"model":"accounts/fireworks/models/kimi-k3"}',
@@ -200,7 +200,7 @@ describe('relayHandler: brain routes', () => {
         method: 'POST',
         headers: {
           authorization: `Bearer ${capability}`,
-          'x-macro-solver-run': 'run-1',
+          'x-quewd-solver-run': 'run-1',
         },
         body: '{}',
       })
@@ -222,13 +222,13 @@ describe('relayHandler: brain routes', () => {
     expect(macro.seen.at(-1)?.url).toBe(
       'https://egress.example/brain/captcha/runs/01a1fa00-0000-7000-8000-00000000c0de/end'
     );
-    expect(sentSolve?.headers.get('x-macro-solver-run')).toBe('run-1');
+    expect(sentSolve?.headers.get('x-quewd-solver-run')).toBe('run-1');
     expect(sentChat?.url).toBe(
       'https://egress.example/brain/fireworks/v1/chat/completions'
     );
     expect(sentChat?.headers.get('authorization')).toBe(`Bearer ${apiKey}`);
     expect(sentChat?.headers.get('x-api-key')).toBeNull();
-    expect(sentChat?.headers.get('x-macro-user-api-key')).toBeNull();
+    expect(sentChat?.headers.get('x-quewd-user-api-key')).toBeNull();
     expect(await sentChat?.text()).toBe(
       '{"model":"accounts/fireworks/models/kimi-k3"}'
     );
@@ -243,8 +243,8 @@ describe('relayHandler: brain routes', () => {
         method: 'POST',
         headers: {
           authorization: `Bearer ${capability}`,
-          'x-macro-agent-loop': 'main',
-          'x-macro-invocation': '01a1fa00-0000-7000-8000-00000000c0de',
+          'x-quewd-agent-loop': 'main',
+          'x-quewd-invocation': '01a1fa00-0000-7000-8000-00000000c0de',
           traceparent:
             '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01',
           'content-type': 'application/json',
@@ -259,7 +259,7 @@ describe('relayHandler: brain routes', () => {
           method: 'POST',
           headers: {
             'x-goog-api-key': capability,
-            'x-macro-agent-loop': 'main',
+            'x-quewd-agent-loop': 'main',
           },
           body: '{"contents":[]}',
         }
@@ -271,8 +271,8 @@ describe('relayHandler: brain routes', () => {
       'https://egress.example/brain/openai/v1/responses'
     );
     expect(sentOpenai?.headers.get('authorization')).toBe(`Bearer ${apiKey}`);
-    expect(sentOpenai?.headers.get('x-macro-agent-loop')).toBe('main');
-    expect(sentOpenai?.headers.get('x-macro-invocation')).toBe(
+    expect(sentOpenai?.headers.get('x-quewd-agent-loop')).toBe('main');
+    expect(sentOpenai?.headers.get('x-quewd-invocation')).toBe(
       '01a1fa00-0000-7000-8000-00000000c0de'
     );
     expect(sentOpenai?.headers.get('traceparent')).toBe(
@@ -368,10 +368,10 @@ describe('relayHandler', () => {
       new Request('http://127.0.0.1:9/storage/documents/1?x=2', {
         method: 'POST',
         headers: {
-          'x-macro-user-api-key': capability,
+          'x-quewd-user-api-key': capability,
           authorization: 'Bearer forged',
           cookie: 'session=forged',
-          'x-macro-bot-token': 'mbot_forged',
+          'x-quewd-bot-token': 'mbot_forged',
           'content-type': 'application/json',
         },
         body: JSON.stringify({ title: 'a' }),
@@ -381,10 +381,10 @@ describe('relayHandler', () => {
     const [forwarded] = macro.seen;
     expect(forwarded?.url).toBe('https://macro.example/dss/documents/1?x=2');
     expect(forwarded?.method).toBe('POST');
-    expect(forwarded?.headers.get('x-macro-user-api-key')).toBe(apiKey);
+    expect(forwarded?.headers.get('x-quewd-user-api-key')).toBe(apiKey);
     expect(forwarded?.headers.get('authorization')).toBeNull();
     expect(forwarded?.headers.get('cookie')).toBeNull();
-    expect(forwarded?.headers.get('x-macro-bot-token')).toBeNull();
+    expect(forwarded?.headers.get('x-quewd-bot-token')).toBeNull();
     expect(forwarded?.headers.get('content-type')).toBe('application/json');
     expect(await forwarded?.text()).toBe('{"title":"a"}');
   });
@@ -397,24 +397,48 @@ describe('relayHandler', () => {
         {
           method: 'POST',
           headers: {
-            'x-macro-user-api-key': capability,
-            'X-Macro-Credential-Delivery': '1',
-            'x-macro-passwords': '1',
+            'x-quewd-user-api-key': capability,
+            'X-Quewd-Credential-Delivery': '1',
+            'x-quewd-passwords': '1',
           },
           body: '{}',
         }
       )
     );
     const [forwarded] = macro.seen;
+    expect(forwarded?.headers.get('x-quewd-credential-delivery')).toBeNull();
+    expect(forwarded?.headers.get('x-quewd-passwords')).toBe('1');
+    expect(forwarded?.headers.get('x-quewd-user-api-key')).toBe(apiKey);
+  });
+
+  test("drops a script's identity headers under their previous names too, and takes its capability under either", async () => {
+    const macro = upstream();
+    const response = await handler(macro.fetch)(
+      new Request(
+        'http://127.0.0.1:9/storage/passwords/agent/teams/t/items/i/credential',
+        {
+          method: 'POST',
+          headers: {
+            'x-macro-user-api-key': capability,
+            'x-macro-credential-delivery': '1',
+            'x-macro-bot-token': 'mbot_forged',
+          },
+          body: '{}',
+        }
+      )
+    );
+    expect(response.status).toBe(201);
+    const [forwarded] = macro.seen;
+    expect(forwarded?.headers.get('x-macro-user-api-key')).toBeNull();
     expect(forwarded?.headers.get('x-macro-credential-delivery')).toBeNull();
-    expect(forwarded?.headers.get('x-macro-passwords')).toBe('1');
-    expect(forwarded?.headers.get('x-macro-user-api-key')).toBe(apiKey);
+    expect(forwarded?.headers.get('x-macro-bot-token')).toBeNull();
+    expect(forwarded?.headers.get('x-quewd-user-api-key')).toBe(apiKey);
   });
 
   test('refuses a wrong or missing capability, and forwards nothing', async () => {
     const macro = upstream();
     for (const headers of [
-      new Headers({ 'x-macro-user-api-key': 'guess' }),
+      new Headers({ 'x-quewd-user-api-key': 'guess' }),
       new Headers(),
     ]) {
       const response = await handler(macro.fetch)(
@@ -430,7 +454,7 @@ describe('relayHandler', () => {
     const response = await handler(macro.fetch)(
       new Request('http://127.0.0.1:9/storage/socket', {
         headers: {
-          'x-macro-user-api-key': capability,
+          'x-quewd-user-api-key': capability,
           connection: 'Upgrade',
           upgrade: 'websocket',
         },
@@ -450,7 +474,7 @@ describe('relayHandler', () => {
     ]) {
       const response = await handler(macro.fetch)(
         new Request(`http://127.0.0.1:9${path}`, {
-          headers: { 'x-macro-user-api-key': capability },
+          headers: { 'x-quewd-user-api-key': capability },
         })
       );
       expect(response.status).toBe(404);
@@ -463,7 +487,7 @@ describe('relayHandler', () => {
       throw new Error(`connect failed with ${apiKey}`);
     })(
       new Request('http://127.0.0.1:9/auth/user/me', {
-        headers: { 'x-macro-user-api-key': capability },
+        headers: { 'x-quewd-user-api-key': capability },
       })
     );
     expect(response.status).toBe(502);
@@ -494,7 +518,7 @@ describe('relayHandler: local routes', () => {
     relay(
       new Request(`http://127.0.0.1:4100/${path}`, {
         method: 'POST',
-        headers: key === undefined ? {} : { 'x-macro-user-api-key': key },
+        headers: key === undefined ? {} : { 'x-quewd-user-api-key': key },
         body: '{}',
       })
     );
@@ -524,7 +548,7 @@ describe('startRelay', () => {
       hostname: '127.0.0.1',
       port: 0,
       fetch: (request) =>
-        Response.json({ key: request.headers.get('x-macro-user-api-key') }),
+        Response.json({ key: request.headers.get('x-quewd-user-api-key') }),
     });
     const first = startRelay({
       gate: async () => undefined,
@@ -543,7 +567,7 @@ describe('startRelay', () => {
       expect(first.token).not.toBe(second.token);
       expect(first.token.length).toBeGreaterThanOrEqual(32);
       const response = await fetch(`${first.url}/auth/user/me`, {
-        headers: { 'x-macro-user-api-key': first.token },
+        headers: { 'x-quewd-user-api-key': first.token },
       });
       expect(await response.json()).toEqual({ key: apiKey });
     } finally {
@@ -578,7 +602,7 @@ describe('startRelay', () => {
     try {
       const response = await fetch(`${relay.url}/storage/call/record/c/join`, {
         method: 'POST',
-        headers: { 'x-macro-user-api-key': relay.token },
+        headers: { 'x-quewd-user-api-key': relay.token },
       });
       expect(response.status).toBe(200);
       expect(await response.json()).toEqual(JSON.parse(body));
@@ -615,10 +639,10 @@ describe('socketTarget', () => {
       const found = relayed(
         target(
           upgrade(`/speech/${path}?model=evil&x=1`, {
-            'x-macro-user-api-key': capability,
+            'x-quewd-user-api-key': capability,
             authorization: 'Bearer forged',
             cookie: 'session=forged',
-            'x-macro-bot-token': 'mbot_forged',
+            'x-quewd-bot-token': 'mbot_forged',
             traceparent:
               '00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01',
           })
@@ -636,7 +660,7 @@ describe('socketTarget', () => {
 
   test('refuses a wrong or missing capability before anything else', () => {
     const given: Record<string, string>[] = [
-      { 'x-macro-user-api-key': 'guess' },
+      { 'x-quewd-user-api-key': 'guess' },
       {},
     ];
     for (const headers of given) {
@@ -646,7 +670,7 @@ describe('socketTarget', () => {
   });
 
   test('refuses every other path and service, and any method but GET', () => {
-    const headers = { 'x-macro-user-api-key': capability };
+    const headers = { 'x-quewd-user-api-key': capability };
     for (const path of [
       '/speech',
       '/speech/stt/',
@@ -700,7 +724,7 @@ describe('startRelay sockets', () => {
     try {
       const socket = new WebSocket(
         `${relay.url.replace('http', 'ws')}/speech/stt`,
-        { headers: { 'x-macro-user-api-key': relay.token } }
+        { headers: { 'x-quewd-user-api-key': relay.token } }
       );
       const answers: string[] = [];
       socket.addEventListener('message', ({ data }) =>
@@ -748,7 +772,7 @@ describe('startRelay sockets', () => {
     try {
       const socket = new WebSocket(
         `${relay.url.replace('http', 'ws')}/speech/tts`,
-        { headers: { 'x-macro-user-api-key': relay.token } }
+        { headers: { 'x-quewd-user-api-key': relay.token } }
       );
       const closed = await new Promise<{ code: number; reason: string }>(
         (resolve) =>
@@ -785,7 +809,7 @@ describe('startRelay sockets', () => {
     try {
       const socket = new WebSocket(
         `${relay.url.replace('http', 'ws')}/speech/stt`,
-        { headers: { 'x-macro-user-api-key': relay.token } }
+        { headers: { 'x-quewd-user-api-key': relay.token } }
       );
       const closed = await new Promise<{ code: number; reason: string }>(
         (resolve) =>
@@ -819,7 +843,7 @@ describe('startRelay sockets', () => {
     try {
       const response = await fetch(`${relay.url}/agent-harness/socket`, {
         headers: {
-          'x-macro-user-api-key': relay.token,
+          'x-quewd-user-api-key': relay.token,
           connection: 'Upgrade',
           upgrade: 'websocket',
           'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==',

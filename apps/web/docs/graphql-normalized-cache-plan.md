@@ -1375,7 +1375,7 @@ of being discarded; simultaneous refresh requests share one read.
 
 CRM member-access changes are rare session transitions. One primary
 `/crm/member-access` read runs on boot, focus and reconnect. A changed
-`x-macro-crm-access` response hint or a CRM 403 triggers that read in the
+`x-quewd-crm-access` response hint or a CRM 403 triggers that read in the
 background. Ordinary requests, subscription frames and local cache reads never
 wait for permission proof. There are no GraphQL-field or REST-route admission
 classifiers.

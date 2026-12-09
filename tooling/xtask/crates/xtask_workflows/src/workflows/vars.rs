@@ -40,13 +40,13 @@ secret!(SEGMENT_WRITE_KEY);
 secret!(SEGMENT_WRITE_KEY_PRODUCTION);
 
 /// Webhook that posts to the Macro Alerts channel, a repo *variable*; it takes
-/// [`MACRO_BUILD_ALERT_BOT_TOKEN`] in an `x-macro-channel-bot-token` header.
+/// [`MACRO_BUILD_ALERT_BOT_TOKEN`] in an `x-quewd-channel-bot-token` header.
 /// [`super::alert_native_build_failures`] posts there too.
 pub const MACRO_BUILD_ALERT_WEBHOOK_URL: Var = Var("MACRO_BUILD_ALERT_WEBHOOK_URL");
 
 /// Webhook of the Macro channel the connectors end-to-end suite reports its
 /// failures to, a repo *variable*; it takes [`CONNECTORS_E2E_ALERT_BOT_TOKEN`]
-/// in an `x-macro-channel-bot-token` header ([`super::connectors_e2e`]).
+/// in an `x-quewd-channel-bot-token` header ([`super::connectors_e2e`]).
 pub const CONNECTORS_E2E_ALERT_WEBHOOK_URL: Var = Var("CONNECTORS_E2E_ALERT_WEBHOOK_URL");
 
 /// What the connectors suite's test accounts hold, repo *variables*

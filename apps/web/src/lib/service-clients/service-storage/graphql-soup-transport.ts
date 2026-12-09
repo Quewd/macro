@@ -210,7 +210,7 @@ export async function sendGraphqlTransportRequest(
     const transportInit: RequestInit = {
       ...requestInit,
       headers: mergeHeaders(requestInit?.headers, traceHeaders, {
-        'x-macro-mail-cache-profile': mail.profile,
+        'x-quewd-mail-cache-profile': mail.profile,
       }),
     };
     span.event('request_dispatch');

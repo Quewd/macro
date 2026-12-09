@@ -58,7 +58,7 @@ beforeAll(async () => {
     fetch: (request) => {
       seen.push({
         path: new URL(request.url).pathname,
-        key: request.headers.get('x-macro-user-api-key'),
+        key: request.headers.get('x-quewd-user-api-key'),
       });
       return Response.json({ user_id: agentId });
     },

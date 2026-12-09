@@ -8,7 +8,7 @@ import { slideTitle } from '../core/slide-document';
 import { ArtifactFrame } from './artifact-frame';
 
 const THUMBNAIL_HEIGHT = 72;
-const DRAG_TYPE = 'application/x-macro-slide';
+const DRAG_TYPE = 'application/x-quewd-slide';
 
 /**
  * The deck's slides in order along the bottom: pick one to edit, drag to

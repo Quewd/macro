@@ -22,7 +22,7 @@ lanes change with a server deploy, without an app release.
 `/soup/graphql/stream` on `document_storage_service`).
 
 Request headers: `content-type: application/json`,
-`accept: application/x-ndjson`, `x-macro-mail-cache-profile: <profile>`, the
+`accept: application/x-ndjson`, `x-quewd-mail-cache-profile: <profile>`, the
 caller's auth (cookies or `authorization: Bearer`), and the trace context.
 Native hosts open each stream on a fresh HTTP client (a pooled connection
 can be dead after sleep or resume), which also asks for gzip and decodes it.

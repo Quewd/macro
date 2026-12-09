@@ -54,7 +54,7 @@ fn a_run_writes_every_page_natively_and_publishes_it_like_hydration() {
     assert_eq!(
         requests[0].headers,
         [
-            ("x-macro-mail-cache-profile".to_owned(), "v5".to_owned()),
+            ("x-quewd-mail-cache-profile".to_owned(), "v5".to_owned()),
             ("content-type".to_owned(), "application/json".to_owned()),
             ("accept".to_owned(), "application/x-ndjson".to_owned()),
         ]

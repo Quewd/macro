@@ -28,7 +28,7 @@ lives in each mounted crate; DSS only composes. Document content lives in
   (`CredentialOrigin::Session`). Agent credential requests check channel access
   via `src/outbound/passwords_channels.rs`; `deliver_credential_requests`
   publishes their outbox to `macro.passwords` every 2 s.
-- The `x-macro-crm-access` header is a cache hint; it never authorizes.
+- The `x-quewd-crm-access` header is a cache hint; it never authorizes.
 - Debug builds run 8 MiB worker stacks (`src/main.rs`); raise that rather than
   boxing futures for stack room.
 - `connection_gateway`, `delete_document_worker` and `location_check` are

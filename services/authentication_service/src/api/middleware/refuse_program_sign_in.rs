@@ -19,7 +19,7 @@ mod test;
 /// code from the user's inbox would hold the user's session.
 ///
 /// These routes take no credential. Inside the code-mode sandbox every
-/// request carries `x-macro-code-execution`, which is the guard; a sent
+/// request carries `x-quewd-code-execution`, which is the guard; a sent
 /// credential signed for an agent or routine run refuses too, though a
 /// program outside the sandbox can simply send none. A credential that does
 /// not verify counts as none, so a person with a stale session still signs in.

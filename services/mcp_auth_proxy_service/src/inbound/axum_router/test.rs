@@ -1691,8 +1691,8 @@ async fn user_key_authenticates_its_owner_rejects_managed_keys_and_honors_revoca
         .oneshot(
             Request::builder()
                 .uri("/mcp/mcp")
-                .header("x-macro-user-api-key", "fixture-user-key")
-                .header("x-macro-user-id", "macro|another@example.com")
+                .header("x-quewd-user-api-key", "fixture-user-key")
+                .header("x-quewd-user-id", "macro|another@example.com")
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -1710,7 +1710,7 @@ async fn user_key_authenticates_its_owner_rejects_managed_keys_and_honors_revoca
         .oneshot(
             Request::builder()
                 .uri("/mcp/mcp")
-                .header("x-macro-user-api-key", "fixture-manager-key")
+                .header("x-quewd-user-api-key", "fixture-manager-key")
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -1722,7 +1722,7 @@ async fn user_key_authenticates_its_owner_rejects_managed_keys_and_honors_revoca
         .oneshot(
             Request::builder()
                 .uri("/mcp/mcp")
-                .header("x-macro-user-api-key", "fixture-user-key")
+                .header("x-quewd-user-api-key", "fixture-user-key")
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -1771,7 +1771,7 @@ async fn jwt_bearer_still_authenticates_its_user_with_api_key_support_enabled() 
             .uri("/mcp/mcp")
             .header(header::AUTHORIZATION, format!("Bearer {token}"));
         if let Some(key) = key {
-            request = request.header("x-macro-user-api-key", key);
+            request = request.header("x-quewd-user-api-key", key);
         }
         let response = app
             .clone()

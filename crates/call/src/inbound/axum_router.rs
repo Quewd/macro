@@ -400,9 +400,9 @@ where
 // Internal call access extractor
 // ---------------------------------------------------------------------------
 
-static INTERNAL_CALL_HEADER: &str = "x-macro-internal-call";
+static INTERNAL_CALL_HEADER: &str = "x-quewd-internal-call";
 
-/// Axum extractor that validates the `x-macro-internal-call` header against
+/// Axum extractor that validates the `x-quewd-internal-call` header against
 /// the shared secret stored in the [`CallService`].
 pub struct InternalCallAccessExtractor(());
 
@@ -422,7 +422,7 @@ where
             .and_then(|v| v.to_str().ok())
             .ok_or((
                 StatusCode::BAD_REQUEST,
-                Cow::Borrowed("missing x-macro-internal-call header"),
+                Cow::Borrowed("missing x-quewd-internal-call header"),
             ))?;
 
         if state.service.validate_internal_call(token) {
@@ -1311,7 +1311,7 @@ pub async fn decline_ring_handler<S: CallService>(
 /// Handler for `POST /call/{channel_id}/transcript`.
 ///
 /// Receives transcript segments from the transcription agent.
-/// Authenticated via the `x-macro-internal-call` shared secret.
+/// Authenticated via the `x-quewd-internal-call` shared secret.
 /// Duplicate segments (same `segment_id`) are ignored.
 #[utoipa::path(
     post,

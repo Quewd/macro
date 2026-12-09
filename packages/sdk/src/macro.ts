@@ -468,7 +468,7 @@ export class Quewd<T extends MacroOpts = MacroOpts> {
   }
 
   /** Clone of this SDK acting on behalf of `user` (sent as
-   * `x-macro-bot-for-macro-user-id`). Bot auth only — throws for user auth,
+   * `x-quewd-bot-for-macro-user-id`). Bot auth only — throws for user auth,
    * since a user token always acts as its own user.
    *
    * @readonly

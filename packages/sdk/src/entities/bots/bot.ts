@@ -170,8 +170,8 @@ export class Bot extends MacroEntity<BotRecord> {
 
   /**
    * One webhook per channel the bot can post to. POST JSON `{ content }` with
-   * a token from {@link createToken} in the `x-macro-bot-token` header and
-   * `x-macro-bot-scope: user`. Empty until {@link grantChannel}.
+   * a token from {@link createToken} in the `x-quewd-bot-token` header and
+   * `x-quewd-bot-scope: user`. Empty until {@link grantChannel}.
    *
    * @readonly
    */

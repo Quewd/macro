@@ -11,7 +11,7 @@
 //! still retains after that id (see [`StreamCursor`]); events older than the
 //! retention are missed and must be resynced out of band when needed.
 //!
-//! The response's `x-macro-stream-heartbeat` header gives the interval at which
+//! The response's `x-quewd-stream-heartbeat` header gives the interval at which
 //! the stream sends `event: heartbeat` (data `{}`, no id) while this process's
 //! broker consumer is making progress. A client that hears neither an event
 //! nor a heartbeat for several intervals can reconnect and resume.

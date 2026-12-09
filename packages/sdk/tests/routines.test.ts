@@ -64,8 +64,8 @@ test('routine creation maps agent handles, seeds detail and uses shared auth and
       agent: { bot_id: 'agent-1' },
     },
   });
-  expect(requests[0].headers.get('x-macro-bot-token')).toBe('mbot_test');
-  expect(requests[0].headers.get('x-macro-bot-for-macro-user-id')).toBe(
+  expect(requests[0].headers.get('x-quewd-bot-token')).toBe('mbot_test');
+  expect(requests[0].headers.get('x-quewd-bot-for-macro-user-id')).toBe(
     record.owner,
   );
   expect(events).toEqual([

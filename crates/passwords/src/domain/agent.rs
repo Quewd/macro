@@ -45,9 +45,9 @@ pub struct RunId(pub Uuid);
 /// credential fetch by a long-running process between wakes, its run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Attribution {
-    /// `X-Macro-Agent-Session-Id`.
+    /// `X-Quewd-Agent-Session-Id`.
     Wake(WakeId),
-    /// `X-Macro-Agent-Run-Id`.
+    /// `X-Quewd-Agent-Run-Id`.
     Run(RunId),
 }
 

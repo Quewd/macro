@@ -670,7 +670,7 @@ mod brain_route {
             .unwrap();
 
         assert_eq!(response.status(), StatusCode::FORBIDDEN);
-        assert_eq!(response.headers()["x-macro-refusal"], "out_of_ai_credits");
+        assert_eq!(response.headers()["x-quewd-refusal"], "out_of_ai_credits");
         let body: serde_json::Value =
             serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap())
                 .unwrap();
@@ -975,7 +975,7 @@ mod brain_route {
         HttpRequest::post("/brain/anthropic/v1/messages")
             .header("authorization", format!("Bearer {key}"))
             .header("anthropic-version", "2023-06-01")
-            .header("x-macro-agent-loop", "main")
+            .header("x-quewd-agent-loop", "main")
             .body(Body::from(
                 r#"{"model":"claude-haiku-4-5-20251001","max_tokens":16,"tools":[{"name":"Bash","input_schema":{"type":"object"}}],"messages":[{"role":"user","content":"go on"}]}"#,
             ))
@@ -989,7 +989,7 @@ mod brain_route {
             .header("authorization", format!("Bearer {key}"))
             .header("anthropic-version", "2023-06-01");
         let request = if marked {
-            request.header("x-macro-agent-loop", "main")
+            request.header("x-quewd-agent-loop", "main")
         } else {
             request
         };

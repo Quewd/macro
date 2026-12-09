@@ -1,7 +1,7 @@
 //! The runtime gateway: where user-run harnesses dial in to serve their agents.
 //!
 //! `GET /runtime/ws`, authenticated with the harness credential header
-//! (`x-macro-harness-token`) - a WebSocket upgrade is an ordinary HTTP request,
+//! (`x-quewd-harness-token`) - a WebSocket upgrade is an ordinary HTTP request,
 //! and every runtime dialing in is a real client that can set headers.
 //!
 //! One connection per harness, not per bot or per session. ACP initializes per

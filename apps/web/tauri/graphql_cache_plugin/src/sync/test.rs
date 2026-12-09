@@ -166,7 +166,7 @@ fn args() -> SyncStartArgs {
     serde_json::from_value(json!({
         "url": URL,
         // The run's own content negotiation replaces the app's.
-        "headers": {"x-macro-mail-cache-profile": "v5", "Accept": "text/plain"},
+        "headers": {"x-quewd-mail-cache-profile": "v5", "Accept": "text/plain"},
         "pass": "first",
         "queries": {"SyncTasks": TASKS, "SyncTaskIds": TASK_IDS, "SoupBackfillTasks": BACKFILL},
     }))

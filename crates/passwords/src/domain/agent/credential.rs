@@ -27,7 +27,8 @@ const FORBIDDEN_HEADERS: [&str; 12] = [
     "forwarded",
     "cookie",
 ];
-const FORBIDDEN_HEADER_PREFIXES: [&str; 4] = ["proxy-", "sec-", "x-forwarded-", "x-macro-"];
+/// `x-macro-` is the previous name of `x-quewd-`: services still accept it.
+const FORBIDDEN_HEADER_PREFIXES: [&str; 5] = ["proxy-", "sec-", "x-forwarded-", "x-quewd-", "x-macro-"];
 
 /// A credential use that breaks the host, header or count rules.
 #[derive(Debug, thiserror::Error)]

@@ -16,7 +16,7 @@ export const runsRoute = 'brain/captcha/runs';
  * The header every model call and solve of a run carries: the harness
  * accepts them only for a live run of the calling agent.
  */
-export const runHeader = 'x-macro-solver-run';
+export const runHeader = 'x-quewd-solver-run';
 
 const vendorErrorKinds = [
   'rateLimited',

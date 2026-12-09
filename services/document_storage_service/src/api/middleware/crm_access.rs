@@ -16,8 +16,8 @@ use lru::LruCache;
 use macro_authorization::{AnyPrincipal, MacroAuthorization, OptionalMacroAuthorizationExtractor};
 use tokio::{sync::Mutex, time::Instant};
 
-pub(crate) const HEADER: &str = "x-macro-crm-access";
-pub(crate) const REQUEST_HEADER: &str = "x-macro-crm-access-signal";
+pub(crate) const HEADER: &str = "x-quewd-crm-access";
+pub(crate) const REQUEST_HEADER: &str = "x-quewd-crm-access-signal";
 const TTL: Duration = Duration::from_secs(3);
 const QUERY_TIMEOUT: Duration = Duration::from_millis(200);
 const LOOKUP_TIMEOUT: Duration = Duration::from_millis(250);

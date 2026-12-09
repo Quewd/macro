@@ -25,10 +25,10 @@ test("a script's startListening and stopListening reach the agent's one session 
       url: 'http://127.0.0.1:4100',
       token: 'relay-capability',
     }),
-    keyHeader: 'x-macro-user-api-key',
+    keyHeader: 'x-quewd-user-api-key',
     send: (request) => {
       sentTo.push(
-        `${request.url} ${request.headers.get('x-macro-user-api-key')}`
+        `${request.url} ${request.headers.get('x-quewd-user-api-key')}`
       );
       return handle(request);
     },

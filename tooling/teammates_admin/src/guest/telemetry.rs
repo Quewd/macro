@@ -12,7 +12,7 @@ use super::state::StoredDeployment;
 const SERVICE_NAME: &str = "teammate-guest";
 /// The header a computer names itself in to its telemetry intake (macrod's
 /// `COMPUTER_HEADER`).
-const COMPUTER_HEADER: &str = "x-macro-computer-id";
+const COMPUTER_HEADER: &str = "x-quewd-computer-id";
 const SPAN_PREFIX: &str = "teammates.guest.";
 const TRACEPARENT: &str = "traceparent";
 

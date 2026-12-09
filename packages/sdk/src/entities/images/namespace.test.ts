@@ -71,7 +71,7 @@ describe('images.download', () => {
       port: 0,
       hostname: '127.0.0.1',
       fetch: (request) => {
-        const key = request.headers.get('x-macro-user-api-key');
+        const key = request.headers.get('x-quewd-user-api-key');
         seen.push(key);
         return key === 'mak_test'
           ? new Response(new Uint8Array([137, 80, 78, 71]))

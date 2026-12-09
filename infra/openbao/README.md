@@ -10,7 +10,7 @@ mounts, policies, and roles. Each run first applies the root-level setup
 ## Root bootstrap and the scoped provisioner
 
 `bootstrap_root` (root token, every `provision.py` run) sets the
-`x-macro-audit-id` audit header, the `macro-lifecycle` JWT mount and its
+`x-quewd-audit-id` audit header, the `macro-lifecycle` JWT mount and its
 templated `passwords-lifecycle` policy (each team's lifecycle token may read and
 delete only `team-<its team_id claim>`), and, given `--provisioner-public-key`
 and `--provisioner-issuer`, the scoped provisioner's identity: JWT mount

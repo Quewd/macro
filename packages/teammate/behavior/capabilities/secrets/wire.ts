@@ -240,7 +240,7 @@ export const agentBase = (teamId: string): string =>
 
 /** The request headers of the contract. */
 export const headers = {
-  key: 'x-macro-user-api-key',
-  wake: 'x-macro-agent-session-id',
-  mutation: 'x-macro-passwords',
+  key: 'x-quewd-user-api-key',
+  wake: 'x-quewd-agent-session-id',
+  mutation: 'x-quewd-passwords',
 } as const;

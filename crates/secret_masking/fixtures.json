@@ -368,6 +368,26 @@
     "count": 1
   },
   {
+    "name": "user api key header",
+    "text": [
+      "x-quewd-user-api-key: abc123def456ghi789"
+    ],
+    "expected": [
+      "x-quewd-user-api-key: …[redacted 18 chars]"
+    ],
+    "count": 1
+  },
+  {
+    "name": "user api key header under its previous name",
+    "text": [
+      "x-macro-user-api-key: abc123def456ghi789"
+    ],
+    "expected": [
+      "x-macro-user-api-key: …[redacted 18 chars]"
+    ],
+    "count": 1
+  },
+  {
     "name": "slack webhook",
     "text": [
       "https://hooks.slack.com/",

@@ -74,7 +74,7 @@ pub(crate) async fn setup_and_serve(state: ApiContext) -> anyhow::Result<()> {
                 ))
                 .layer(
                     macro_cors::cors_layer_with_headers(vec![
-                        axum::http::HeaderName::from_static("x-macro-passwords"),
+                        axum::http::HeaderName::from_static("x-quewd-passwords"),
                         axum::http::HeaderName::from_static(middleware::crm_access::REQUEST_HEADER),
                         axum::http::HeaderName::from_static(
                             complete_graph::MAIL_CACHE_PROFILE_HEADER,
@@ -201,7 +201,7 @@ fn api_router(state: ApiContext) -> Router {
             cal::inbound::cal_webhook_router::cal_webhook_router(state.cal_webhook_state.clone()),
         );
 
-    // Internal call router — agent-authenticated via x-macro-internal-call header.
+    // Internal call router — agent-authenticated via x-quewd-internal-call header.
     let internal_call_router = Router::new().nest(
         "/call",
         call::inbound::axum_router::internal_call_router(state.call_internal_state.clone()),

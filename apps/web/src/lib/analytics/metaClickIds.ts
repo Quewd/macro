@@ -62,8 +62,8 @@ export function metaClickHeaders(
 ): Record<string, string> {
   const { fbp, fbc } = metaClickIds(hostname);
   return {
-    ...(fbp ? { 'X-Macro-Fbp': fbp } : {}),
-    ...(fbc ? { 'X-Macro-Fbc': fbc } : {}),
+    ...(fbp ? { 'X-Quewd-Fbp': fbp } : {}),
+    ...(fbc ? { 'X-Quewd-Fbc': fbc } : {}),
   };
 }
 

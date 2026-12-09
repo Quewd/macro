@@ -71,7 +71,7 @@ is copied from the reservation and marks an earlier point.
 Deployed computers export through the analytics proxy
 (`services/analytics_proxy_service`), which rate-limits by client IP (300 requests /
 10 s). Computers behind one egress IP share that budget. macrod and the agent
-already send `x-macro-computer-id`, but the proxy ignores it: the header is
+already send `x-quewd-computer-id`, but the proxy ignores it: the header is
 unauthenticated, so honouring it would let any client raise its own limit.
 A per-computer limit waits on a signed id. A 429 there drops spans: look for
 missing guest spans across many computers of one host.

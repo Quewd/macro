@@ -137,9 +137,9 @@ async fn startup_without_agents_serves_model_probes_and_stop_closes_the_runtime(
         socket,
         |request: &tokio_tungstenite::tungstenite::handshake::server::Request, response| {
             assert_eq!(request.uri().path(), "/runtime/ws");
-            assert_eq!(request.headers()["x-macro-harness-token"], "mhns_test");
+            assert_eq!(request.headers()["x-quewd-harness-token"], "mhns_test");
             assert_eq!(
-                request.headers()["x-macro-runtime-accepts"],
+                request.headers()["x-quewd-runtime-accepts"],
                 "agents-changed,apply-agent",
                 "quewd-desktop must say it takes an agent teammate"
             );

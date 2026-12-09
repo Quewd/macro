@@ -21,7 +21,7 @@ pub const TELEMETRY_ENV: &str = "/var/lib/macrod/telemetry.env";
 /// intake can limit each computer on its own instead of by the egress IP
 /// computers share. Unauthenticated, so the analytics proxy ignores it until
 /// the id is signed.
-pub const COMPUTER_HEADER: &str = "x-macro-computer-id";
+pub const COMPUTER_HEADER: &str = "x-quewd-computer-id";
 
 /// How spans leave this process.
 #[derive(Debug, Clone, PartialEq, Eq)]

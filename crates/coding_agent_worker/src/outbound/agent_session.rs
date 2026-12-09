@@ -14,8 +14,8 @@ use trigger_context::TriggerContext;
 
 use crate::config::{HarnessCredentials, MacroApi};
 
-const HARNESS_TOKEN_HEADER: &str = "x-macro-harness-token";
-const HARNESS_ACTING_USER_HEADER: &str = "x-macro-harness-for-macro-user-id";
+const HARNESS_TOKEN_HEADER: &str = "x-quewd-harness-token";
+const HARNESS_ACTING_USER_HEADER: &str = "x-quewd-harness-for-macro-user-id";
 
 /// How long the service has to answer one call, so a request it accepts and
 /// never answers fails instead of holding up the trigger stream that awaits it.

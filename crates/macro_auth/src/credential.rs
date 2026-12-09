@@ -25,11 +25,11 @@ use crate::constant::MACRO_ACCESS_TOKEN_COOKIE;
 /// The query parameter a user token may travel in.
 pub const USER_TOKEN_QUERY_KEY: &str = "macro-api-token";
 /// The header a user's API key travels in.
-pub const USER_API_KEY_HEADER: &str = "x-macro-user-api-key";
+pub const USER_API_KEY_HEADER: &str = "x-quewd-user-api-key";
 /// The header a bot token travels in.
-pub const BOT_TOKEN_HEADER: &str = "x-macro-bot-token";
+pub const BOT_TOKEN_HEADER: &str = "x-quewd-bot-token";
 /// The header a harness token travels in.
-pub const HARNESS_TOKEN_HEADER: &str = "x-macro-harness-token";
+pub const HARNESS_TOKEN_HEADER: &str = "x-quewd-harness-token";
 /// The header the internal API key travels in.
 pub const INTERNAL_API_KEY_HEADER: &str = "x-internal-auth-key";
 /// The document storage service's older header for the internal API key.

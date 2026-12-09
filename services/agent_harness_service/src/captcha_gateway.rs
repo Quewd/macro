@@ -2,7 +2,7 @@
 //! teammates' CAPTCHA runs and solves, on Quewd's CapSolver key.
 //!
 //! A CAPTCHA run starts a solver run (`/runs`), whose id every model call
-//! and solve of the run sends as `x-macro-solver-run` (see
+//! and solve of the run sends as `x-quewd-solver-run` (see
 //! [`crate::solver_runs`]). The agent's `captcha` MCP reads a challenge off
 //! its own current page and sends it to `/solve` with the agent's Quewd API
 //! key. The gateway authenticates the agent, admits it, and hands the

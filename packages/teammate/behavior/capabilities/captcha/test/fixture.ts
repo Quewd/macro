@@ -523,7 +523,7 @@ export const fixturePage = (path: string): Response => {
 export type BrainSeen = {
   readonly path: string;
   readonly authorization: string | null;
-  /** The solver run header (`x-macro-solver-run`). */
+  /** The solver run header (`x-quewd-solver-run`). */
   readonly run: string | null;
   readonly body: unknown;
 };
@@ -599,7 +599,7 @@ export const startFixture = ({
       seen.push({
         path: pathname,
         authorization: request.headers.get('authorization'),
-        run: request.headers.get('x-macro-solver-run'),
+        run: request.headers.get('x-quewd-solver-run'),
         body,
       });
       const ending = /^\/brain\/captcha\/runs\/([^/]+)\/end$/.exec(pathname);
@@ -615,7 +615,7 @@ export const startFixture = ({
         solves.delete(runId);
         return started(runId);
       }
-      const run = request.headers.get('x-macro-solver-run') ?? '';
+      const run = request.headers.get('x-quewd-solver-run') ?? '';
       if (ended.has(run))
         return Response.json({ error: 'solver_run_ended' }, { status: 403 });
       if (pathname === '/brain/captcha/solve') {

@@ -14,7 +14,7 @@ SDK bundles and declarations → `crates/code_mode_assets`.
 ## Gotchas
 
 - Cancellation stops the process; it never rolls back API writes already made.
-- Every SDK request carries `x-macro-code-execution: 1`, but a program can
+- Every SDK request carries `x-quewd-code-execution: 1`, but a program can
   drop it with raw `fetch`: refusals that must hold read the signed claims
   (`macro_authorization::is_program_run`/`is_agent_run`). Only credential-less
   routes (email sign-in, the MCP OAuth broker) rely on the header.

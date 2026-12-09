@@ -101,7 +101,7 @@ async function receive(id: string): Promise<void> {
       const bodyPromise = request.clone().text();
       try {
         const response = await receiver(request);
-        const event = request.headers.get('x-macro-event') ?? 'unknown';
+        const event = request.headers.get('x-quewd-event') ?? 'unknown';
         console.log(`[${event}] ${await bodyPromise}`);
         return response;
       } catch (error) {

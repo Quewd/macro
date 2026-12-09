@@ -107,7 +107,7 @@ struct Written {
 }
 
 /// `POST /brain/teammate/work-log`: a row the teammate's runtime writes, in
-/// the wake `X-Macro-Agent-Session-Id` names, if any. Idempotent on its id.
+/// the wake `X-Quewd-Agent-Session-Id` names, if any. Idempotent on its id.
 pub(super) async fn write_work_log(
     State(state): State<Arc<TeammateRoutes>>,
     headers: HeaderMap,

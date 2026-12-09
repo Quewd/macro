@@ -1,7 +1,7 @@
 //! Solver runs: the budget an agent teammate's CAPTCHA run spends. Every
 //! `/brain/fireworks` model call, `/brain/captcha/solve` and
 //! `/brain/captcha/recognize` takes one unit from a live run named by the
-//! `x-macro-solver-run` header, and every
+//! `x-quewd-solver-run` header, and every
 //! count lives in Postgres ([`pg::PgSolverRuns`]), so the caps hold across
 //! replicas and deploys.
 //!
@@ -36,7 +36,7 @@ pub(crate) mod pg;
 pub(crate) mod test;
 
 /// The header naming the run a call or solve spends.
-pub(crate) const SOLVER_RUN_HEADER: &str = "x-macro-solver-run";
+pub(crate) const SOLVER_RUN_HEADER: &str = "x-quewd-solver-run";
 
 /// The run named by [`SOLVER_RUN_HEADER`], if it is a UUID.
 pub(crate) fn run_header(headers: &HeaderMap) -> Option<SolverRunId> {
@@ -266,7 +266,7 @@ impl RunRefusal {
 
     pub(crate) fn message(self) -> &'static str {
         match self {
-            Self::Required => "start a solver run and send its runId as x-macro-solver-run",
+            Self::Required => "start a solver run and send its runId as x-quewd-solver-run",
             Self::Expired => "the solver run has expired; start another",
             Self::Ended => "the solver run has ended; start another",
             Self::Exhausted => "the solver run has used up its budget",

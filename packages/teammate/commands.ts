@@ -231,7 +231,7 @@ const run = async (): Promise<void> => {
                   { kind: 'client' },
                   async (span) => {
                     const headers: Record<string, string> = {
-                      'x-macro-user-api-key': apiKey,
+                      'x-quewd-user-api-key': apiKey,
                     };
                     span.injectTraceHeaders(headers);
                     const { status } = await fetch(
@@ -253,7 +253,7 @@ const run = async (): Promise<void> => {
             onOnline: online.report,
             open: () => {
               const socket = new WebSocket(presence, {
-                headers: { 'x-macro-user-api-key': apiKey },
+                headers: { 'x-quewd-user-api-key': apiKey },
               });
               return {
                 send: (data) => socket.send(data),

@@ -42,7 +42,7 @@ use std::{marker::PhantomData, sync::Arc};
 use uuid::Uuid;
 
 /// Header used to authenticate channel bot webhook requests.
-pub const CHANNEL_BOT_TOKEN_HEADER: &str = "x-macro-channel-bot-token";
+pub const CHANNEL_BOT_TOKEN_HEADER: &str = "x-quewd-channel-bot-token";
 
 /// State for the channel bot webhook router.
 pub struct ChannelBotWebhookRouterState<BotSvc, AccessSvc, Auth> {
@@ -245,8 +245,8 @@ where
     path = "/channels/{channel_id}/webhook",
     params(
         ("channel_id" = Uuid, Path, description = "Channel ID"),
-        ("x-macro-bot-token" = Option<String>, Header, description = "Preferred bot authentication token"),
-        ("x-macro-channel-bot-token" = Option<String>, Header, deprecated, description = "Legacy channel-scoped bot authentication token")
+        ("x-quewd-bot-token" = Option<String>, Header, description = "Preferred bot authentication token"),
+        ("x-quewd-channel-bot-token" = Option<String>, Header, deprecated, description = "Legacy channel-scoped bot authentication token")
     ),
     request_body = ChannelWebhookRequest,
     responses(

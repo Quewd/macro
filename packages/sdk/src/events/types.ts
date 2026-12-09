@@ -72,8 +72,8 @@ export type EventHandler<E extends EventName> = (
 
 /** The headers Quewd sends on every webhook delivery. */
 export interface DeliveryHeaders {
-  event?: string; // X-Macro-Event
-  eventId?: string; // X-Macro-Event-Id
-  timestamp?: string; // X-Macro-Timestamp
-  signature?: string; // X-Macro-Signature
+  event?: string; // X-Quewd-Event
+  eventId?: string; // X-Quewd-Event-Id
+  timestamp?: string; // X-Quewd-Timestamp
+  signature?: string; // X-Quewd-Signature
 }

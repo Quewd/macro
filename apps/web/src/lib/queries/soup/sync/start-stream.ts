@@ -27,7 +27,7 @@ export type SyncStreamStart = Omit<
 async function syncRequestHeaders(): Promise<Record<string, string>> {
   const mail = await mailCacheProfile();
   const headers: Record<string, string> = {
-    'x-macro-mail-cache-profile': mail.profile,
+    'x-quewd-mail-cache-profile': mail.profile,
   };
   if (ENABLE_BEARER_TOKEN_AUTH) {
     headers.authorization = `Bearer ${await getMacroApiToken()}`;

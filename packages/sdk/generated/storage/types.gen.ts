@@ -31293,13 +31293,13 @@ export type PostChannelBotWebhookData = {
         /**
          * Preferred bot authentication token
          */
-        'x-macro-bot-token'?: string | null;
+        'x-quewd-bot-token'?: string | null;
         /**
          * Legacy channel-scoped bot authentication token
          *
          * @deprecated
          */
-        'x-macro-channel-bot-token'?: string | null;
+        'x-quewd-channel-bot-token'?: string | null;
     };
     path: {
         /**
@@ -38745,11 +38745,11 @@ export type PasswordsAgentRequestCredentialData = {
         /**
          * Wake UUIDv7
          */
-        'X-Macro-Agent-Session-Id': string;
+        'X-Quewd-Agent-Session-Id': string;
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -38788,7 +38788,7 @@ export type PasswordsAgentCredentialRequestData = {
         /**
          * Wake UUIDv7
          */
-        'X-Macro-Agent-Session-Id': string;
+        'X-Quewd-Agent-Session-Id': string;
     };
     path: {
         team: string;
@@ -38820,7 +38820,7 @@ export type PasswordsAgentSearchData = {
         /**
          * Wake UUIDv7
          */
-        'X-Macro-Agent-Session-Id': string;
+        'X-Quewd-Agent-Session-Id': string;
     };
     path: {
         team: string;
@@ -38864,11 +38864,11 @@ export type PasswordsAgentCreateData = {
         /**
          * Wake UUIDv7
          */
-        'X-Macro-Agent-Session-Id': string;
+        'X-Quewd-Agent-Session-Id': string;
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -38907,11 +38907,11 @@ export type PasswordsAgentUpdateData = {
         /**
          * Wake UUIDv7
          */
-        'X-Macro-Agent-Session-Id': string;
+        'X-Quewd-Agent-Session-Id': string;
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -38947,11 +38947,11 @@ export type PasswordsAgentRequestAccessData = {
         /**
          * Wake UUIDv7
          */
-        'X-Macro-Agent-Session-Id': string;
+        'X-Quewd-Agent-Session-Id': string;
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -38988,7 +38988,7 @@ export type PasswordsAgentMyRequestData = {
         /**
          * Wake UUIDv7
          */
-        'X-Macro-Agent-Session-Id': string;
+        'X-Quewd-Agent-Session-Id': string;
     };
     path: {
         team: string;
@@ -39020,19 +39020,19 @@ export type PasswordsAgentFetchCredentialData = {
         /**
          * Required; send 1. Without it the route answers 404 `not_found`
          */
-        'X-Macro-Credential-Delivery': string;
+        'X-Quewd-Credential-Delivery': string;
         /**
-         * Wake UUIDv7; send exactly one of this and X-Macro-Agent-Run-Id
+         * Wake UUIDv7; send exactly one of this and X-Quewd-Agent-Run-Id
          */
-        'X-Macro-Agent-Session-Id'?: string | null;
+        'X-Quewd-Agent-Session-Id'?: string | null;
         /**
          * UUIDv7 the agent process minted at start, for fetches between wakes; accepted up to 30 days old
          */
-        'X-Macro-Agent-Run-Id'?: string | null;
+        'X-Quewd-Agent-Run-Id'?: string | null;
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39072,11 +39072,11 @@ export type PasswordsAgentDiscloseData = {
         /**
          * Wake UUIDv7
          */
-        'X-Macro-Agent-Session-Id': string;
+        'X-Quewd-Agent-Session-Id': string;
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39112,11 +39112,11 @@ export type PasswordsAgentSetTotpData = {
         /**
          * Wake UUIDv7
          */
-        'X-Macro-Agent-Session-Id': string;
+        'X-Quewd-Agent-Session-Id': string;
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39152,11 +39152,11 @@ export type PasswordsAgentTotpCodeData = {
         /**
          * Wake UUIDv7
          */
-        'X-Macro-Agent-Session-Id': string;
+        'X-Quewd-Agent-Session-Id': string;
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39279,7 +39279,7 @@ export type PasswordsAnswerCredentialRequestData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39318,7 +39318,7 @@ export type PasswordsDeclineCredentialRequestData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39374,7 +39374,7 @@ export type PasswordsCreateFolderData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39405,7 +39405,7 @@ export type PasswordsRemoveFolderData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39437,7 +39437,7 @@ export type PasswordsRenameFolderData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39469,7 +39469,7 @@ export type PasswordsMoveFolderData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39503,7 +39503,7 @@ export type PasswordsImportBatchData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39566,7 +39566,7 @@ export type PasswordsCreateData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39597,7 +39597,7 @@ export type PasswordsMatchData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39627,7 +39627,7 @@ export type PasswordsRemoveData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39685,7 +39685,7 @@ export type PasswordsPatchData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39717,7 +39717,7 @@ export type PasswordsUpdateData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39775,7 +39775,7 @@ export type PasswordsAgentResolveRequestData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39808,7 +39808,7 @@ export type PasswordsAgentRevokeData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39841,7 +39841,7 @@ export type PasswordsCopyData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39873,7 +39873,7 @@ export type PasswordsClearCredentialUseData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39906,7 +39906,7 @@ export type PasswordsRemoveFavoriteData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39935,7 +39935,7 @@ export type PasswordsSetFavoriteData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -39990,7 +39990,7 @@ export type PasswordsRevealData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -40048,7 +40048,7 @@ export type PasswordsShareData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -40080,7 +40080,7 @@ export type PasswordsRemoveTotpData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -40112,7 +40112,7 @@ export type PasswordsSetTotpData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -40144,7 +40144,7 @@ export type PasswordsTotpData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;
@@ -40202,7 +40202,7 @@ export type PasswordsCopyUsernameData = {
         /**
          * Required CSRF header; send 1
          */
-        'X-Macro-Passwords': string;
+        'X-Quewd-Passwords': string;
     };
     path: {
         team: string;

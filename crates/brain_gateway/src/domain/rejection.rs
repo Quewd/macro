@@ -29,7 +29,7 @@ impl RefusalCode {
 }
 
 /// The response header naming a refusal's [`RefusalCode`].
-pub const REFUSAL_HEADER: &str = "x-macro-refusal";
+pub const REFUSAL_HEADER: &str = "x-quewd-refusal";
 
 /// The kind of refusal, which fixes its status and span outcome.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, strum::IntoStaticStr)]

@@ -55,7 +55,7 @@ Bun.serve({
   port,
   fetch: async (req) => {
     if (!receiver) {
-      console.log(`[unverified] ${req.headers.get('x-macro-event')}`);
+      console.log(`[unverified] ${req.headers.get('x-quewd-event')}`);
       return new Response('ok');
     }
     try {

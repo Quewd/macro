@@ -36,7 +36,7 @@ async fn send(
 ) -> (StatusCode, serde_json::Value, Option<String>) {
     let mut request = Request::post(PATH)
         .header("authorization", format!("Bearer {token}"))
-        .header("x-macro-passwords", "1")
+        .header("x-quewd-passwords", "1")
         .header("content-type", "application/json");
     if let Some(wake) = wake {
         request = request.header(WAKE_HEADER, wake);
@@ -120,7 +120,7 @@ async fn flags_off_masks_an_oversized_body_as_not_found() {
     vault.availability.enabled.store(false, Ordering::SeqCst);
     let request = Request::post(PATH)
         .header("authorization", "Bearer key")
-        .header("x-macro-passwords", "1")
+        .header("x-quewd-passwords", "1")
         .header("content-type", "application/json")
         .body(Body::from(vec![b' '; BODY_LIMIT + 1]))
         .unwrap();
@@ -165,7 +165,7 @@ async fn a_fetch_without_the_delivery_header_is_not_found_before_admission() {
     let availability = vault.availability.clone();
     let request = Request::post(FETCH)
         .header("authorization", "Bearer key")
-        .header("x-macro-passwords", "1")
+        .header("x-quewd-passwords", "1")
         .header(WAKE_HEADER, Uuid::now_v7().to_string())
         .header("content-type", "application/json")
         .body(Body::from(r#"{"field":{"kind":"api","field":"secret"}}"#))
@@ -192,7 +192,7 @@ async fn a_fetch_with_the_delivery_header_reaches_admission() {
     *other_team.directory.agent.lock().unwrap() = Some(key_user_agent(0x99));
     let request = Request::post(FETCH)
         .header("authorization", "Bearer key")
-        .header("x-macro-passwords", "1")
+        .header("x-quewd-passwords", "1")
         .header(CREDENTIAL_DELIVERY_HEADER, "1")
         .header(RUN_HEADER, Uuid::now_v7().to_string())
         .header("content-type", "application/json")
@@ -209,7 +209,7 @@ async fn a_malformed_use_is_an_invalid_request_after_admission() {
     *admitted.directory.agent.lock().unwrap() = Some(key_user_agent(0x7e));
     let request = Request::post(FETCH)
         .header("authorization", "Bearer key")
-        .header("x-macro-passwords", "1")
+        .header("x-quewd-passwords", "1")
         .header(CREDENTIAL_DELIVERY_HEADER, "1")
         .header(WAKE_HEADER, Uuid::now_v7().to_string())
         .header("content-type", "application/json")
@@ -238,7 +238,7 @@ fn ask_request(csrf: bool) -> Request<Body> {
         .header(WAKE_HEADER, Uuid::now_v7().to_string())
         .header("content-type", "application/json");
     if csrf {
-        request = request.header("x-macro-passwords", "1");
+        request = request.header("x-quewd-passwords", "1");
     }
     request
         .body(Body::from(format!(
@@ -410,7 +410,7 @@ async fn people_read_cards_as_members_and_answer_with_csrf() {
         app,
         Request::post(format!("{path}/decline"))
             .header("authorization", "Bearer session")
-            .header("x-macro-passwords", "1")
+            .header("x-quewd-passwords", "1")
             .body(Body::empty())
             .unwrap(),
     )

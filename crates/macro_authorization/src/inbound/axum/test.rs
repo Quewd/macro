@@ -1185,25 +1185,25 @@ async fn malformed_internal_organization_is_ignored() {
 
 #[test]
 fn bot_header_constants_use_the_resolved_names() {
-    assert_eq!(BOT_TOKEN_HEADER, "x-macro-bot-token");
-    assert_eq!(BOT_SCOPE_HEADER, "x-macro-bot-scope");
+    assert_eq!(BOT_TOKEN_HEADER, "x-quewd-bot-token");
+    assert_eq!(BOT_SCOPE_HEADER, "x-quewd-bot-scope");
     assert_eq!(
         BOT_FOR_MACRO_USER_ID_HEADER,
-        "x-macro-bot-for-macro-user-id"
+        "x-quewd-bot-for-macro-user-id"
     );
     assert_eq!(
         BOT_FOR_FUSIONAUTH_USER_ID_HEADER,
-        "x-macro-bot-for-fusionauth-user-id"
+        "x-quewd-bot-for-fusionauth-user-id"
     );
     assert_eq!(
         BOT_FOR_ORGANIZATION_ID_HEADER,
-        "x-macro-bot-for-organization-id"
+        "x-quewd-bot-for-organization-id"
     );
 }
 
 #[test]
 fn user_api_key_header_constant_uses_the_resolved_name() {
-    assert_eq!(USER_API_KEY_HEADER, "x-macro-user-api-key");
+    assert_eq!(USER_API_KEY_HEADER, "x-quewd-user-api-key");
 }
 
 #[tokio::test]

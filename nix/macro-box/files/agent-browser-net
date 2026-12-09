@@ -127,7 +127,7 @@ next_usage=0
 headers=$(mktemp)
 answer=$(mktemp)
 report_answer=$(mktemp)
-printf 'x-macro-browser-network-key: %s\ncontent-type: application/json\n' \
+printf 'x-quewd-browser-network-key: %s\ncontent-type: application/json\n' \
   "$(setting "$credentials" MACRO_BROWSER_NETWORK_KEY)" >"$headers"
 rm -f "$setting" "$candidate" "$config" "$socket" "$expired_mark"
 

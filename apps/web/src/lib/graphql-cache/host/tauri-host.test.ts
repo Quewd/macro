@@ -1980,7 +1980,7 @@ describe('createTauriCacheHost', () => {
   describe('streamed sync', () => {
     const syncArgs: SyncStartArgs = {
       url: 'https://example.test/items/soup/graphql/stream',
-      headers: { 'x-macro-mail-cache-profile': 'v5' },
+      headers: { 'x-quewd-mail-cache-profile': 'v5' },
       pass: 'first',
       queries: {},
     };

@@ -28,8 +28,8 @@ describe('meta click ids', () => {
     expect(url.searchParams.get('fbp')).toBe('fb.1.2.3');
     expect(url.searchParams.get('fbc')).toBe('fb.1.4.Ab');
     expect(metaClickHeaders('macro.com')).toEqual({
-      'X-Macro-Fbp': 'fb.1.2.3',
-      'X-Macro-Fbc': 'fb.1.4.Ab',
+      'X-Quewd-Fbp': 'fb.1.2.3',
+      'X-Quewd-Fbc': 'fb.1.4.Ab',
     });
   });
 

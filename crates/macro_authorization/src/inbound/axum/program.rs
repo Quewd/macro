@@ -10,7 +10,7 @@ mod test;
 /// Set by the code-mode runtime (`code_execution`'s `bootstrap.mjs`) on every
 /// SDK request a program makes, in agent sessions and for public MCP clients
 /// alike.
-pub const CODE_EXECUTION_HEADER: &str = "x-macro-code-execution";
+pub const CODE_EXECUTION_HEADER: &str = "x-quewd-code-execution";
 
 /// Whether a request comes from an agent's program rather than a person in
 /// the app: a credential signed for an agent, or a code-mode request whose

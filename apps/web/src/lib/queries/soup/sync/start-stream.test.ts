@@ -55,7 +55,7 @@ describe('startSyncStream', () => {
     expect(args).toMatchObject({
       pass: 'second',
       headers: {
-        'x-macro-mail-cache-profile': 'v5',
+        'x-quewd-mail-cache-profile': 'v5',
         traceparent: '00-trace-span-01',
       },
       calendar: { timeZone: 'Europe/Berlin' },

@@ -274,7 +274,7 @@ async fn two_replicas_route_stock_ssh_browser_http_and_websocket(pool: PgPool) {
             "GET",
             &[
                 ("cookie", cookie.clone()),
-                ("x-macro-preview-hop", "1".into())
+                ("x-quewd-preview-hop", "1".into())
             ],
             ""
         )

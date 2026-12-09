@@ -13,7 +13,7 @@ use tracing::field::Empty;
 mod test;
 
 /// The header a user API key travels in (crates/macro_auth `credential.rs`).
-const API_KEY_HEADER: &str = "x-macro-user-api-key";
+const API_KEY_HEADER: &str = "x-quewd-user-api-key";
 /// Longest one request may take, so a hung call fails its round instead of
 /// stalling the type's probe.
 const REQUEST_TIMEOUT: Duration = Duration::from_secs(10);

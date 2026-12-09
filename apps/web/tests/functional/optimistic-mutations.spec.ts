@@ -28,7 +28,7 @@ const schema = buildSchema(
 
 const TEAM_ID = '00000000-0000-4000-8000-000000000099';
 const CRM_ACCESS_POLICY = `${TEAM_ID}:allowed`;
-const AUTHORITY_HEADERS = { 'x-macro-crm-access': CRM_ACCESS_POLICY };
+const AUTHORITY_HEADERS = { 'x-quewd-crm-access': CRM_ACCESS_POLICY };
 
 function deferred<T>() {
   let resolve!: (value: T) => void;

@@ -12,18 +12,27 @@ import type { Hosts } from './addresses.ts';
 import { anthropicRoute } from './children.ts';
 
 /** The header a user API key travels in, both from the script and on to Quewd. */
-export const keyHeader = 'x-macro-user-api-key';
+export const keyHeader = 'x-quewd-user-api-key';
 
 /**
  * The header that lets the vault answer a credential fetch with a value. Only
  * the agent's own process may send it (`capabilities/credentials`), so the
  * relay drops it from every script's call: a script can never fetch a value.
  */
-export const credentialDeliveryHeader = 'x-macro-credential-delivery';
+export const credentialDeliveryHeader = 'x-quewd-credential-delivery';
+
+/**
+ * The previous names of the headers above. Quewd still reads a header sent
+ * under its previous name as the new one, so the relay drops both.
+ */
+const legacyKeyHeader = 'x-macro-user-api-key';
+const legacyCredentialDeliveryHeader = 'x-macro-credential-delivery';
 
 /** Headers that say who is calling: the script's are dropped, and only the agent's key goes on. */
 const dropped = new Set([
   keyHeader,
+  legacyKeyHeader,
+  legacyCredentialDeliveryHeader,
   'authorization',
   'cookie',
   'host',
@@ -35,7 +44,13 @@ const dropped = new Set([
   'content-length',
   credentialDeliveryHeader,
 ]);
-const botHeaders = 'x-macro-bot-';
+const botHeaderPrefixes = ['x-quewd-bot-', 'x-macro-bot-'];
+const isBotHeader = (name: string): boolean =>
+  botHeaderPrefixes.some((prefix) => name.startsWith(prefix));
+
+/** The capability a script sent, under the key header's new or previous name. */
+const sentCapability = (request: Request): string =>
+  request.headers.get(keyHeader) ?? request.headers.get(legacyKeyHeader) ?? '';
 
 /** Compares two secrets in time that doesn't depend on where they differ. */
 export const constantTimeEqual = (given: string, expected: string): boolean =>
@@ -229,7 +244,7 @@ const forwardBrain = async ({
       !dropped.has(name) &&
       name !== 'x-api-key' &&
       name !== 'x-goog-api-key' &&
-      !name.startsWith(botHeaders)
+      !isBotHeader(name)
     )
       headers.set(name, value);
   headers.set('authorization', `Bearer ${apiKey}`);
@@ -312,7 +327,7 @@ export const relayHandler =
         send,
         equal,
       });
-    if (!equal(request.headers.get(keyHeader) ?? '', capability))
+    if (!equal(sentCapability(request), capability))
       return refuse(401, 'the relay needs its capability');
     if (isUpgrade(request))
       return refuse(403, 'the relay forwards HTTP API calls only');
@@ -334,7 +349,7 @@ export const relayHandler =
       return refuse(404, 'the relay has no address for that path');
     const headers = new Headers();
     for (const [name, value] of request.headers)
-      if (!dropped.has(name) && !name.startsWith(botHeaders))
+      if (!dropped.has(name) && !isBotHeader(name))
         headers.set(name, value);
     headers.set(keyHeader, apiKey);
     const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
@@ -405,7 +420,7 @@ export const socketTarget =
     readonly equal: (given: string, expected: string) => boolean;
   }) =>
   (request: Request): SocketTarget | Response => {
-    if (!equal(request.headers.get(keyHeader) ?? '', capability))
+    if (!equal(sentCapability(request), capability))
       return refuse(401, 'the relay needs its capability');
     if (request.method !== 'GET')
       return refuse(405, 'a relayed socket opens with GET');

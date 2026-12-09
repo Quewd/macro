@@ -305,7 +305,7 @@ if [[ -n $endpoint ]]; then
   export OTEL_EXPORTER_OTLP_ENDPOINT=$endpoint
   computer=$(setting "$credentials" MACRO_COMPUTER_ID)
   if [[ $computer =~ ^[A-Za-z0-9-]{1,64}$ ]]; then
-    export OTEL_EXPORTER_OTLP_HEADERS="x-macro-computer-id=$computer"
+    export OTEL_EXPORTER_OTLP_HEADERS="x-quewd-computer-id=$computer"
   fi
   # The deployment its spans are tagged with (dev, prod, local), as the
   # services' own spans are.

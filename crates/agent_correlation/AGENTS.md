@@ -10,7 +10,7 @@ refuse requests outside it (403) in code, not in the prompt.
 ## Gotchas
 
 - Never read a correlation or routine from an unsigned header or use them as
-  authority. Read `x-macro-sdk-verb` only after signed correlation
+  authority. Read `x-quewd-sdk-verb` only after signed correlation
   validation; a verb never outlives its correlation.
 - `scope` sets only a correlation and clears any routine; use
   `scope_attribution` to carry both. A bare `tokio::spawn` drops both: wrap

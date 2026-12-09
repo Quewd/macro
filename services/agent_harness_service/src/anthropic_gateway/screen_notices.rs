@@ -23,7 +23,7 @@ mod test;
 
 /// The header the agent's runtime sets on its main loop's requests
 /// (`packages/teammate`, `behavior/agent/claude.ts`).
-pub(crate) const MAIN_LOOP_HEADER: &str = "x-macro-agent-loop";
+pub(crate) const MAIN_LOOP_HEADER: &str = "x-quewd-agent-loop";
 
 /// Whether a request is the agent's main loop: marked, and offering tools.
 fn main_loop(headers: &HeaderMap, request: &Value) -> bool {

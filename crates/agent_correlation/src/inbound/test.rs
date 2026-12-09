@@ -76,7 +76,7 @@ async fn optional_claim_is_validated_before_a_handler_can_use_it() {
         let mut request = Request::builder()
             .uri("/")
             .header("x-agent-correlation-id", Uuid::from_u128(1).to_string())
-            .header("x-macro-sdk-verb", "edited");
+            .header("x-quewd-sdk-verb", "edited");
         if let Some(bearer) = bearer {
             request = request.header("authorization", format!("Bearer {bearer}"));
         }
@@ -98,7 +98,7 @@ async fn optional_claim_is_validated_before_a_handler_can_use_it() {
         let (mut parts, _) = Request::builder()
             .uri("/")
             .header("authorization", format!("Bearer {bearer}"))
-            .header("x-macro-sdk-verb", "edited")
+            .header("x-quewd-sdk-verb", "edited")
             .body(())
             .unwrap()
             .into_parts();
@@ -117,7 +117,7 @@ async fn optional_claim_is_validated_before_a_handler_can_use_it() {
     let (mut parts, _) = Request::builder()
         .uri("/")
         .header("authorization", format!("Bearer {bearer}"))
-        .header("x-macro-sdk-verb", "unknown")
+        .header("x-quewd-sdk-verb", "unknown")
         .body(())
         .unwrap()
         .into_parts();

@@ -197,7 +197,7 @@ fn checked_signed_scope(
 fn sdk_verb(parts: &Parts) -> Option<crate::AgentVerb> {
     parts
         .headers
-        .get("x-macro-sdk-verb")
+        .get("x-quewd-sdk-verb")
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.parse().ok())
 }

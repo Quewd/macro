@@ -106,8 +106,8 @@ function post(
       method: 'POST',
       headers: {
         'content-type': contentType,
-        'x-macro-computer-id': computerA,
-        'x-macro-harness-token': 'synthetic-fixture-harness-token',
+        'x-quewd-computer-id': computerA,
+        'x-quewd-harness-token': 'synthetic-fixture-harness-token',
         ...(token ? { authorization: `Bearer ${token}` } : {}),
       },
       body: JSON.stringify(body),
@@ -325,8 +325,8 @@ test('validates every record before forwarding and stamps only verified identity
   expect(pairedRequest.request.url).toBe(`${sink.url.origin}/v1/logs`);
   for (const name of [
     'authorization',
-    'x-macro-harness-token',
-    'x-macro-computer-id',
+    'x-quewd-harness-token',
+    'x-quewd-computer-id',
   ]) {
     expect(pairedRequest.request.headers.has(name)).toBe(false);
   }
@@ -355,7 +355,7 @@ test('mirrors only rebuilt logs using the Grafana credential', async () => {
       headers: {
         'content-type': 'application/json',
         authorization: `Bearer ${jwt}`,
-        'x-macro-computer-id': harnessB,
+        'x-quewd-computer-id': harnessB,
       },
       body: JSON.stringify(batch),
     }),
@@ -370,7 +370,7 @@ test('mirrors only rebuilt logs using the Grafana credential', async () => {
     'Bearer synthetic-grafana'
   );
   expect(mirror.request.headers.has('dd-api-key')).toBe(false);
-  expect(mirror.request.headers.has('x-macro-computer-id')).toBe(false);
+  expect(mirror.request.headers.has('x-quewd-computer-id')).toBe(false);
   expect(mirror.body).toEqual(primary.body);
   expect(JSON.stringify(mirror.body)).not.toContain(jwt);
 

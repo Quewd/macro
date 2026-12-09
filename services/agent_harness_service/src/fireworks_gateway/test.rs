@@ -240,7 +240,7 @@ fn chat_request(key: &str, run: &str, body: Value) -> HttpRequest<Body> {
     HttpRequest::post("/brain/fireworks/v1/chat/completions")
         .header("authorization", format!("Bearer {key}"))
         .header("content-type", "application/json")
-        .header("x-macro-solver-run", run)
+        .header("x-quewd-solver-run", run)
         .body(Body::from(body.to_string()))
         .unwrap()
 }
@@ -516,7 +516,7 @@ async fn a_call_needs_a_live_run_of_its_own(pool: PgPool) {
     let (app, _) = gateway(&pool, &upstream_url, true);
     let body = json!({ "model": KIMI_K3, "messages": [] });
     let mut without_run = chat_request("mak_agent", &run, body.clone());
-    without_run.headers_mut().remove("x-macro-solver-run");
+    without_run.headers_mut().remove("x-quewd-solver-run");
 
     let missing = app.clone().oneshot(without_run).await.unwrap();
     let unknown = app
@@ -543,7 +543,7 @@ async fn a_call_needs_a_live_run_of_its_own(pool: PgPool) {
         json!({
             "type": "permission_error",
             "code": "solver_run_required",
-            "message": "start a solver run and send its runId as x-macro-solver-run",
+            "message": "start a solver run and send its runId as x-quewd-solver-run",
         })
     );
     assert_eq!(unknown.status(), StatusCode::FORBIDDEN);
@@ -642,7 +642,7 @@ async fn a_payer_out_of_credits_is_refused_with_the_code() {
         ai_billing::DenyReason::AllowanceExhausted,
     )));
     assert_eq!(response.status(), StatusCode::FORBIDDEN);
-    assert_eq!(response.headers()["x-macro-refusal"], "out_of_ai_credits");
+    assert_eq!(response.headers()["x-quewd-refusal"], "out_of_ai_credits");
     let body: serde_json::Value = serde_json::from_slice(
         &axum::body::to_bytes(response.into_body(), usize::MAX)
             .await

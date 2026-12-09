@@ -162,7 +162,7 @@ class Relay(BaseHTTPRequestHandler):
         request = urllib.request.Request(
             self.server.webhook_url,
             data=json.dumps({'content': content[:MAX_CONTENT_CHARS]}).encode(),
-            headers={'Content-Type': 'application/json', 'x-macro-channel-bot-token': self.server.bot_token},
+            headers={'Content-Type': 'application/json', 'x-quewd-channel-bot-token': self.server.bot_token},
             method='POST',
         )
         started = time.monotonic()

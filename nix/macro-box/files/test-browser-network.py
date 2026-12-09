@@ -92,7 +92,7 @@ class Macro(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def authorized(self):
-        if self.headers.get("x-macro-browser-network-key") == "mbn_test":
+        if self.headers.get("x-quewd-browser-network-key") == "mbn_test":
             return True
         print("refused key", flush=True)
         self.answer(403)

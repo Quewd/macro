@@ -77,7 +77,7 @@ async fn a_pending_batch_retries_unchanged_after_intake_recovery() {
         .await;
     Mock::given(method("POST"))
         .and(path("/assertion"))
-        .and(header("x-macro-harness-token", "mhns_fixture"))
+        .and(header("x-quewd-harness-token", "mhns_fixture"))
         .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({
             "token": "fixture-assertion",
             "expires_in": 900,
@@ -110,7 +110,7 @@ async fn a_pending_batch_retries_unchanged_after_intake_recovery() {
     .expect("the pending record reaches the recovered intake");
 
     assert_eq!(first.body, second.body);
-    assert!(!second.headers.contains_key("x-macro-harness-token"));
+    assert!(!second.headers.contains_key("x-quewd-harness-token"));
     let payload = String::from_utf8(second.body).unwrap();
     assert!(payload.contains("api_conflict"));
     assert!(!payload.contains("fixture-assertion"));

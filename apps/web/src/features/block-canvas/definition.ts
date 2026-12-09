@@ -18,7 +18,7 @@ export const definition = defineBlock({
   description: 'edit canvas',
   component: lazy(() => import('./component/Block')),
   accepted: {
-    canvas: 'application/x-macro-canvas',
+    canvas: 'application/x-quewd-canvas',
   },
   // A deck is a canvas whose slides it opens on: same storage, sync and undo.
   aliases: [{ name: 'slides', defaultFileName: 'New deck' }],

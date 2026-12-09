@@ -21,7 +21,7 @@ use tracing_opentelemetry::OpenTelemetrySpanExt;
 
 /// Marks a request as a program's, as the in-realm fetch wrapper does; the
 /// same name as `macro_authorization::CODE_EXECUTION_HEADER`.
-const CODE_EXECUTION_HEADER: &str = "x-macro-code-execution";
+const CODE_EXECUTION_HEADER: &str = "x-quewd-code-execution";
 
 /// One run's forwarder, listening until it is stopped or dropped.
 pub(crate) struct RunEgress {

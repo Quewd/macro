@@ -24,9 +24,9 @@ pub struct BrainRequest {
     pub target: Target,
     /// The bearer key, if one was sent.
     pub key: Option<String>,
-    /// The request is the agent's main loop (`x-macro-agent-loop: main`).
+    /// The request is the agent's main loop (`x-quewd-agent-loop: main`).
     pub main_loop: bool,
-    /// The brain's own id for the wake or turn (`x-macro-invocation`), which
+    /// The brain's own id for the wake or turn (`x-quewd-invocation`), which
     /// the usage journal keeps as the call's run.
     pub invocation: Option<RunId>,
     /// The teammate's wake the call is part of (`agent_wake::WAKE_HEADER`).

@@ -400,7 +400,7 @@ impl Client {
             header_map.append("X-Vault-Token", value.to_string().try_into()?);
         }
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -457,7 +457,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -520,7 +520,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -572,7 +572,7 @@ impl Client {
             header_map.append("X-Vault-Token", value.to_string().try_into()?);
         }
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -625,7 +625,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -683,7 +683,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -740,7 +740,7 @@ impl Client {
             header_map.append("X-Vault-Token", value.to_string().try_into()?);
         }
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -803,7 +803,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -872,7 +872,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -926,7 +926,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -979,7 +979,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1043,7 +1043,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1106,7 +1106,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1169,7 +1169,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1230,7 +1230,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1277,7 +1277,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1327,7 +1327,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1395,7 +1395,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1447,7 +1447,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1511,7 +1511,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1569,7 +1569,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1627,7 +1627,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1685,7 +1685,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1748,7 +1748,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1812,7 +1812,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1874,7 +1874,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1936,7 +1936,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self
@@ -1997,7 +1997,7 @@ impl Client {
         );
         header_map.append("X-Vault-Token", x_vault_token.to_string().try_into()?);
         if let Some(value) = x_macro_audit_id {
-            header_map.append("x-macro-audit-id", value.to_string().try_into()?);
+            header_map.append("x-quewd-audit-id", value.to_string().try_into()?);
         }
         #[allow(unused_mut)]
         let mut request = self

@@ -101,7 +101,7 @@ const telemetryVariables = [
 ];
 
 /** The one export header a script gets: the computer's name, never a credential. */
-const computerHeader = 'x-macro-computer-id';
+const computerHeader = 'x-quewd-computer-id';
 /** The resource attribute every span of the agent's carries the computer's id in: the harness's spans' name for it. */
 const computerIdAttribute = 'computer_id';
 

@@ -134,7 +134,7 @@ async fn can_edit_matches_http_value_and_totp_write_authorization() {
                         .method(method)
                         .uri(&path)
                         .header("authorization", "Bearer session")
-                        .header("x-macro-passwords", "1")
+                        .header("x-quewd-passwords", "1")
                         .header("content-type", "application/json")
                         .body(Body::from(body.to_string()))
                         .unwrap(),

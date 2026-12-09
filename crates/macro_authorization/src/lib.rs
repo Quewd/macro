@@ -34,7 +34,7 @@
 //! | [`InternalOnly`] | Internal service, with optional acting user | [`InternalAuthorization`] |
 //! | [`AnyPrincipal`] | Any authenticated principal | [`MacroAuthorization`] |
 //!
-//! Bot requests must include `x-macro-bot-scope` with the value `user` or
+//! Bot requests must include `x-quewd-bot-scope` with the value `user` or
 //! `team`; a missing or invalid scope is rejected with `400 Bad Request`, and
 //! only a team-owned bot may request team scope. Successful bot authorization
 //! includes the owning team ID when the bot is team-owned.

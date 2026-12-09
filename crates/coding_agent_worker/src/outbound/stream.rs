@@ -33,7 +33,7 @@ use crate::config::{HarnessCredentials, MacroApi};
 #[cfg(test)]
 mod test;
 
-const HARNESS_TOKEN_HEADER: &str = "x-macro-harness-token";
+const HARNESS_TOKEN_HEADER: &str = "x-quewd-harness-token";
 
 /// How long the service has to answer a lookup (owner, bound agents, presence)
 /// or to start answering the event stream, so a stalled request fails and is

@@ -98,12 +98,12 @@ export interface AgentAccessRequest {
 
 /** The wire headers of every agent vault call; mutations also carry the CSRF header. */
 export function vaultHeaders(attribution: AgentWake): {
-  'X-Macro-Agent-Session-Id': string;
-  'X-Macro-Passwords': string;
+  'X-Quewd-Agent-Session-Id': string;
+  'X-Quewd-Passwords': string;
 } {
   return {
-    'X-Macro-Agent-Session-Id': attribution.wake,
-    'X-Macro-Passwords': '1',
+    'X-Quewd-Agent-Session-Id': attribution.wake,
+    'X-Quewd-Passwords': '1',
   };
 }
 
@@ -113,18 +113,18 @@ export function vaultHeaders(attribution: AgentWake): {
  * the run it belongs to.
  */
 export function credentialHeaders(attribution: AgentAttribution): {
-  'X-Macro-Credential-Delivery': string;
-  'X-Macro-Passwords': string;
-  'X-Macro-Agent-Session-Id'?: string;
-  'X-Macro-Agent-Run-Id'?: string;
+  'X-Quewd-Credential-Delivery': string;
+  'X-Quewd-Passwords': string;
+  'X-Quewd-Agent-Session-Id'?: string;
+  'X-Quewd-Agent-Run-Id'?: string;
 } {
   const attributed =
     'wake' in attribution
-      ? { 'X-Macro-Agent-Session-Id': attribution.wake }
-      : { 'X-Macro-Agent-Run-Id': attribution.runId };
+      ? { 'X-Quewd-Agent-Session-Id': attribution.wake }
+      : { 'X-Quewd-Agent-Run-Id': attribution.runId };
   return {
-    'X-Macro-Credential-Delivery': '1',
-    'X-Macro-Passwords': '1',
+    'X-Quewd-Credential-Delivery': '1',
+    'X-Quewd-Passwords': '1',
     ...attributed,
   };
 }
@@ -336,7 +336,7 @@ export class PasswordItem<Attribution extends AgentAttribution = AgentWake> {
       unwrap(
         await this.client.storage.passwordsAgentMyRequest({
           path: this.path(),
-          headers: { 'X-Macro-Agent-Session-Id': this.attribution.wake },
+          headers: { 'X-Quewd-Agent-Session-Id': this.attribution.wake },
         }),
       ),
     );

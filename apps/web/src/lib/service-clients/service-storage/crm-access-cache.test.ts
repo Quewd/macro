@@ -164,7 +164,7 @@ it('uses one proof for a scripted inbox, thread, draft and realtime session', as
     const response = guard(
       Response.json(
         { ok: true },
-        { headers: { 'x-macro-crm-access': `${TEAM}:allowed` } }
+        { headers: { 'x-quewd-crm-access': `${TEAM}:allowed` } }
       )
     );
     expect(response).not.toBeInstanceOf(Promise);
@@ -306,7 +306,7 @@ it('retires on a mismatched hint in the background and does not retry per respon
     const response = guard(
       Response.json(
         { saved: true },
-        { headers: { 'x-macro-crm-access': `${TEAM}:denied` } }
+        { headers: { 'x-quewd-crm-access': `${TEAM}:denied` } }
       )
     );
     expect(response).not.toBeInstanceOf(Promise);
@@ -346,7 +346,7 @@ it('rereads a mismatched hint that arrived while an older allowed proof was in f
   const refreshing = crmAccessAuthority.refresh();
   await started.promise;
   prepareResponseObservers('http://localhost/dss/crm/companies')(
-    new Response(null, { headers: { 'x-macro-crm-access': `${TEAM}:denied` } })
+    new Response(null, { headers: { 'x-quewd-crm-access': `${TEAM}:denied` } })
   );
   first.resolve(allowed());
   await refreshing;
@@ -365,7 +365,7 @@ it('retries a repeated mismatched hint after a failed proof and a bounded cooldo
   const hint = () =>
     prepareResponseObservers('http://localhost/dss/crm/companies')(
       new Response(null, {
-        headers: { 'x-macro-crm-access': `${TEAM}:denied` },
+        headers: { 'x-quewd-crm-access': `${TEAM}:denied` },
       })
     );
   hint();
@@ -393,7 +393,7 @@ it('backs off hint-triggered proofs while they keep failing and resets once the 
   vi.spyOn(Date, 'now').mockImplementation(() => now);
   const hint = (policy: string) =>
     prepareResponseObservers('http://localhost/dss/crm/companies')(
-      new Response(null, { headers: { 'x-macro-crm-access': policy } })
+      new Response(null, { headers: { 'x-quewd-crm-access': policy } })
     );
   const failing = async () => {
     const failed = Promise.withResolvers<void>();
@@ -435,7 +435,7 @@ it('counts the wait from the end of a slow check, not from its start', async () 
   const hint = () =>
     prepareResponseObservers('http://localhost/dss/crm/companies')(
       new Response(null, {
-        headers: { 'x-macro-crm-access': `${TEAM}:denied` },
+        headers: { 'x-quewd-crm-access': `${TEAM}:denied` },
       })
     );
   try {
@@ -468,7 +468,7 @@ it('keeps backing off while no policy was ever recorded and other responses carr
     prepareResponseObservers(url)(new Response(null, { headers }));
   const hinted = () =>
     respond('http://localhost/dss/documents', {
-      'x-macro-crm-access': `${TEAM}:allowed`,
+      'x-quewd-crm-access': `${TEAM}:allowed`,
     });
   try {
     mocks.proof.mockClear();

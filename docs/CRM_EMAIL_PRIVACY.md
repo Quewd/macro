@@ -40,8 +40,8 @@ record details resolve only with separate record access. Text copied into a
 pipeline cell remains pipeline content and may itself identify a record.
 
 `GET /crm/member-access` reads current authority without caching. Storage adds
-`x-macro-crm-access` only when a client requests the retirement signal with
-`x-macro-crm-access-signal: 1`. Requests without that opt-in perform no signal
+`x-quewd-crm-access` only when a client requests the retirement signal with
+`x-quewd-crm-access-signal: 1`. Requests without that opt-in perform no signal
 authentication or CRM lookup. The hint uses a per-instance, 10,000-user LRU with
 a non-sliding three-second lifetime from lookup start; concurrent requests for
 the same resident user share a lookup. Failures and cancellations are memoized
@@ -189,7 +189,7 @@ complete, including already-open older builds. The server API cannot erase
 content already downloaded by an older client.
 
 Deploy the server's authority endpoint and CORS allowance for
-`x-macro-crm-access-signal` before publishing this client. The client sends that
+`x-quewd-crm-access-signal` before publishing this client. The client sends that
 header on storage requests even while preference changes are
 disabled. A server rollback must retain the header allowance and endpoint while
 opted-in clients remain active; otherwise browser preflights or fresh authority

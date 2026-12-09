@@ -522,7 +522,7 @@ export class Sdk extends HeyApiClient {
      * You can either have your access token and refresh token in the cookies or in the request
      * headers
      * Authorization: Bearer <access_token>
-     * x-macro-refresh-token: <refresh_token>
+     * x-quewd-refresh-token: <refresh_token>
      * This returns the cookies with the new access and refresh token
      */
     public refresh<ThrowOnError extends boolean = false>(options?: Options<RefreshData, ThrowOnError>): RequestResult<RefreshResponses, RefreshErrors, ThrowOnError> {
@@ -773,7 +773,7 @@ export class Sdk extends HeyApiClient {
      * staff only.
      *
      * Authenticate with a Macro session, or from a script with a personal API
-     * key (Settings → API keys) in the `x-macro-user-api-key` header. The body
+     * key (Settings → API keys) in the `x-quewd-user-api-key` header. The body
      * is the new status:
      *
      * - `{"status": "operational"}` clears the banner. It takes no message.

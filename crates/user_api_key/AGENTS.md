@@ -1,7 +1,7 @@
 # user_api_key
 
 Creates, lists and deletes a user's API keys (`"UserApiKey"`). Authenticating
-a request with a key (`x-macro-user-api-key`) lives in `macro_authorization`.
+a request with a key (`x-quewd-user-api-key`) lives in `macro_authorization`.
 
 - The routes refuse an account manager's credential (`AccountHolderOrInternal`),
   whose hash lives in `account_manager_grants`, not `"UserApiKey"`.

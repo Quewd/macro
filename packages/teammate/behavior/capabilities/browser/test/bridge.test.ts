@@ -12,7 +12,7 @@ import type { BrowserPorts } from '../context.ts';
 import type { Driver } from '../driver.ts';
 import { click } from '../index.ts';
 
-const keyHeader = 'x-macro-user-api-key';
+const keyHeader = 'x-quewd-user-api-key';
 
 /** The agent's side over a recording session, and a script's side wired straight to it. */
 const wired = (driving: Driver = { kind: 'agent' }) => {

@@ -146,7 +146,7 @@ pub async fn validate_bearer(
     if let Some(keys) = &auth.user_api_keys
         && let Some(key) = request
             .headers()
-            .get("x-macro-user-api-key")
+            .get("x-quewd-user-api-key")
             .and_then(|value| value.to_str().ok())
         && let Some(user_id) = keys.user(key).await
     {

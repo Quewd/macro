@@ -123,11 +123,11 @@ The backend rejects a request carrying two credentials with `400 ambiguous crede
 
 | You passed | Header sent |
 | --- | --- |
-| `apiKey: '…'` | `x-macro-user-api-key: …` |
-| `token: 'mak_…'` or `MACRO_API_KEY=mak_…` | `x-macro-user-api-key: mak_…` |
+| `apiKey: '…'` | `x-quewd-user-api-key: …` |
+| `token: 'mak_…'` or `MACRO_API_KEY=mak_…` | `x-quewd-user-api-key: mak_…` |
 | `token: '<jwt>'` or `MACRO_API_KEY=<jwt>` | `Authorization: Bearer <jwt>` |
 | `token: 'mbot_…'` | throws. Use `auth: { type: 'bot', token }` or `MACRO_BOT_TOKEN`. |
-| `type: 'bot'` | `x-macro-bot-token` plus `x-macro-bot-scope` |
+| `type: 'bot'` | `x-quewd-bot-token` plus `x-quewd-bot-scope` |
 
 ### Accessing our API
 

@@ -5,7 +5,7 @@ use serde_json::json;
 fn args(extra: Json) -> SyncStartArgs {
     let mut args = json!({
         "url": "https://example.test/items/soup/graphql/stream",
-        "headers": {"x-macro-mail-cache-profile": "v2"},
+        "headers": {"x-quewd-mail-cache-profile": "v2"},
         "pass": "first",
     });
     args.as_object_mut()

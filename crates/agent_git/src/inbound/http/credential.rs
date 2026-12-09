@@ -18,7 +18,7 @@ pub(crate) const BASIC_CHALLENGE: &str = "Basic realm=\"Quewd agent workspace\""
 
 /// HTTP Basic (password = repo token or clone token, username ignored),
 /// else a Quewd user
-/// credential (session cookie, bearer JWT, or `x-macro-user-api-key`).
+/// credential (session cookie, bearer JWT, or `x-quewd-user-api-key`).
 pub struct GitCredentialExtractor<Auth> {
     /// The caller.
     pub credential: GitCredential,

@@ -580,7 +580,7 @@ async fn a_payer_out_of_credits_is_refused_with_the_code() {
         BrainRefusal::OutOfAiCredits(ai_billing::DenyReason::AllowanceExhausted),
     );
     assert_eq!(response.status(), StatusCode::FORBIDDEN);
-    assert_eq!(response.headers()["x-macro-refusal"], "out_of_ai_credits");
+    assert_eq!(response.headers()["x-quewd-refusal"], "out_of_ai_credits");
     let body: serde_json::Value = serde_json::from_slice(
         &axum::body::to_bytes(response.into_body(), usize::MAX)
             .await

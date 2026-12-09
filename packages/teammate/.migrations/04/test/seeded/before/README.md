@@ -169,7 +169,7 @@ agent's service.
 | `CREDENTIALS_DIRECTORY` | set by systemd | Hidden from the model's tools and scripts with bubblewrap (`bwrap` on PATH). |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | no | Where spans go; none means none are exported. |
 | `OTEL_DEPLOYMENT_ENVIRONMENT` | no | The deployment spans are tagged with (`dev`, `prod`, `local`); `unset` without it. |
-| `OTEL_EXPORTER_OTLP_HEADERS` | no | Extra export headers (`key=value,…`); the image names the computer (`x-macro-computer-id`), for a per-computer limit at the intake once the id is signed. |
+| `OTEL_EXPORTER_OTLP_HEADERS` | no | Extra export headers (`key=value,…`); the image names the computer (`x-quewd-computer-id`), for a per-computer limit at the intake once the id is signed. |
 | `MACRO_LAUNCH_TIMINGS` | no | The image's `start-agent` steps, `started:<µs>,<step>:<µs>:<µs>,…,exec:<µs>` (Unix microseconds): `agent.start` begins at `started` and has them as `agent.launch.*`. Malformed is ignored. |
 | `MACRO_SETUP_TRACEPARENT` | no | The computer's setup trace (W3C `traceparent`): the agent's start (`agent.start`) and its online report join it. The image exports it for the first start only, from `/run/macrod/agent-traceparent` (which macrod stages), never from `agent.env`. |
 

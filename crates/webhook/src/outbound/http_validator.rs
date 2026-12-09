@@ -102,10 +102,10 @@ impl WebhookValidationClient for ReqwestWebhookValidationClient {
             .client
             .post(url)
             .header(reqwest::header::CONTENT_TYPE, "application/json")
-            .header("X-Macro-Event", EVENT_NAME)
-            .header("X-Macro-Event-Id", event_id)
-            .header("X-Macro-Timestamp", &timestamp)
-            .header("X-Macro-Signature", signature);
+            .header("X-Quewd-Event", EVENT_NAME)
+            .header("X-Quewd-Event-Id", event_id)
+            .header("X-Quewd-Timestamp", &timestamp)
+            .header("X-Quewd-Signature", signature);
 
         for (name, value) in webhook.headers {
             if is_reserved_macro_header(&name) {
@@ -256,7 +256,7 @@ fn validate_endpoint_url(
 pub(super) fn is_reserved_macro_header(name: &str) -> bool {
     matches!(
         name.to_ascii_lowercase().as_str(),
-        "x-macro-event" | "x-macro-event-id" | "x-macro-timestamp" | "x-macro-signature"
+        "x-quewd-event" | "x-quewd-event-id" | "x-quewd-timestamp" | "x-quewd-signature"
     )
 }
 

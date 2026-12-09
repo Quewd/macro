@@ -119,11 +119,11 @@ fn fixture_router(pem: Option<&str>) -> Router {
 
 fn request(token: Option<&str>) -> Request<Body> {
     let mut request = Request::builder().method("POST").uri(PATH).header(
-        "x-macro-computer-id",
+        "x-quewd-computer-id",
         "00000000-0000-0000-0000-000000000099",
     );
     if let Some(token) = token {
-        request = request.header("x-macro-harness-token", token);
+        request = request.header("x-quewd-harness-token", token);
     }
     request.body(Body::empty()).unwrap()
 }

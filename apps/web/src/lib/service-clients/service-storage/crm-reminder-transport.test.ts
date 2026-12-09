@@ -62,7 +62,7 @@ it('reads and saves a mailbox reminder through the real transport without CRM pr
   expect(transport).toHaveBeenCalledTimes(2);
   for (const [url, init] of transport.mock.calls) {
     expect(String(url)).toContain(`/reminders/email/${followup.threadId}`);
-    expect(new Headers(init?.headers).has('x-macro-crm-access-signal')).toBe(
+    expect(new Headers(init?.headers).has('x-quewd-crm-access-signal')).toBe(
       true
     );
   }

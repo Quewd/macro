@@ -336,7 +336,12 @@ fn clean_request(
     strip_hop_headers(headers);
     let remove: Vec<_> = headers
         .keys()
-        .filter(|k| k.as_str().starts_with("x-forwarded-") || k.as_str().starts_with("x-macro-"))
+        .filter(|k| {
+            // The previous prefix too: services read it under the new one.
+            ["x-forwarded-", "x-quewd-", "x-macro-"]
+                .iter()
+                .any(|prefix| k.as_str().starts_with(prefix))
+        })
         .cloned()
         .collect();
     for key in remove {

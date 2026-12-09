@@ -70,7 +70,7 @@ export class AgentVault<Attribution extends AgentAttribution = AgentWake> {
         const page = unwrap(
           await this.client.storage.passwordsAgentSearch({
             path: { team: this.team.id },
-            headers: { 'X-Macro-Agent-Session-Id': this.attribution.wake },
+            headers: { 'X-Quewd-Agent-Session-Id': this.attribution.wake },
             query: { q: query ?? null, cursor: cursor ?? null },
           }),
         );

@@ -430,7 +430,7 @@ describe('coordinator runtime protocol', () => {
   it('validates streamed sync requests', () => {
     const args = {
       url: 'https://api.example.test/items/soup/graphql/stream',
-      headers: { 'x-macro-mail-cache-profile': 'v2' },
+      headers: { 'x-quewd-mail-cache-profile': 'v2' },
       pass: 'second',
       maxPages: 20,
       calendar: { timeZone: 'Europe/Berlin' },

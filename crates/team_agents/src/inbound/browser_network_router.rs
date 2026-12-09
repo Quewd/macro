@@ -140,7 +140,7 @@ where
     tag = "team-agents",
     operation_id = "get_own_team_agent_browser_network",
     path = "/team_agents/me/browser_network",
-    params(("x-macro-browser-network-key" = String, Header, description = "The computer's browser network key, issued with its enrollment")),
+    params(("x-quewd-browser-network-key" = String, Header, description = "The computer's browser network key, issued with its enrollment")),
     responses(
         (status = 200, body = AgentBrowserNetwork),
         (status = 401, body = ErrorResponse),
@@ -172,7 +172,7 @@ where
     tag = "team-agents",
     operation_id = "renew_own_team_agent_browser_proxy",
     path = "/team_agents/me/browser_network/renew",
-    params(("x-macro-browser-network-key" = String, Header, description = "The computer's browser network key, issued with its enrollment")),
+    params(("x-quewd-browser-network-key" = String, Header, description = "The computer's browser network key, issued with its enrollment")),
     request_body = RenewLease,
     responses(
         (status = 200, body = LeaseRenewed),
@@ -205,7 +205,7 @@ where
     tag = "team-agents",
     operation_id = "report_own_team_agent_browser_proxy_failed",
     path = "/team_agents/me/browser_network/failed",
-    params(("x-macro-browser-network-key" = String, Header, description = "The computer's browser network key, issued with its enrollment")),
+    params(("x-quewd-browser-network-key" = String, Header, description = "The computer's browser network key, issued with its enrollment")),
     request_body = ProxyFailed,
     responses(
         (status = 202),

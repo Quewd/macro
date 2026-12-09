@@ -17,7 +17,7 @@ pub const STREAM_HEARTBEAT_INTERVAL: Duration = Duration::from_secs(20);
 /// Response header a live event stream sets when it sends heartbeats: the
 /// interval in whole seconds. A client may treat several missed intervals as a
 /// dead stream only when this is present; older servers send none.
-pub const STREAM_HEARTBEAT_HEADER: &str = "x-macro-stream-heartbeat";
+pub const STREAM_HEARTBEAT_HEADER: &str = "x-quewd-stream-heartbeat";
 
 /// SSE `event` name of a heartbeat. Its data is `{}` and it has no `id`, so it
 /// never moves a client's resume cursor.

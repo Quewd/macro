@@ -4920,7 +4920,7 @@
       "post": {
         "tags": ["call::inbound::axum_router"],
         "summary": "Handler for `POST /call/{channel_id}/transcript`.",
-        "description": "Receives transcript segments from the transcription agent.\nAuthenticated via the `x-macro-internal-call` shared secret.\nDuplicate segments (same `segment_id`) are ignored.",
+        "description": "Receives transcript segments from the transcription agent.\nAuthenticated via the `x-quewd-internal-call` shared secret.\nDuplicate segments (same `segment_id`) are ignored.",
         "operationId": "ingest_transcript",
         "parameters": [
           {
@@ -8186,7 +8186,7 @@
             }
           },
           {
-            "name": "x-macro-bot-token",
+            "name": "x-quewd-bot-token",
             "in": "header",
             "description": "Preferred bot authentication token",
             "required": false,
@@ -8195,7 +8195,7 @@
             }
           },
           {
-            "name": "x-macro-channel-bot-token",
+            "name": "x-quewd-channel-bot-token",
             "in": "header",
             "description": "Legacy channel-scoped bot authentication token",
             "required": false,
@@ -25627,7 +25627,7 @@
             }
           },
           {
-            "name": "X-Macro-Agent-Session-Id",
+            "name": "X-Quewd-Agent-Session-Id",
             "in": "header",
             "description": "Wake UUIDv7",
             "required": true,
@@ -25636,7 +25636,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -25764,7 +25764,7 @@
             }
           },
           {
-            "name": "X-Macro-Agent-Session-Id",
+            "name": "X-Quewd-Agent-Session-Id",
             "in": "header",
             "description": "Wake UUIDv7",
             "required": true,
@@ -25853,7 +25853,7 @@
             }
           },
           {
-            "name": "X-Macro-Agent-Session-Id",
+            "name": "X-Quewd-Agent-Session-Id",
             "in": "header",
             "description": "Wake UUIDv7",
             "required": true,
@@ -25967,7 +25967,7 @@
             }
           },
           {
-            "name": "X-Macro-Agent-Session-Id",
+            "name": "X-Quewd-Agent-Session-Id",
             "in": "header",
             "description": "Wake UUIDv7",
             "required": true,
@@ -25976,7 +25976,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -26104,7 +26104,7 @@
             }
           },
           {
-            "name": "X-Macro-Agent-Session-Id",
+            "name": "X-Quewd-Agent-Session-Id",
             "in": "header",
             "description": "Wake UUIDv7",
             "required": true,
@@ -26113,7 +26113,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -26231,7 +26231,7 @@
             }
           },
           {
-            "name": "X-Macro-Agent-Session-Id",
+            "name": "X-Quewd-Agent-Session-Id",
             "in": "header",
             "description": "Wake UUIDv7",
             "required": true,
@@ -26240,7 +26240,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -26368,7 +26368,7 @@
             }
           },
           {
-            "name": "X-Macro-Agent-Session-Id",
+            "name": "X-Quewd-Agent-Session-Id",
             "in": "header",
             "description": "Wake UUIDv7",
             "required": true,
@@ -26466,7 +26466,7 @@
             }
           },
           {
-            "name": "X-Macro-Credential-Delivery",
+            "name": "X-Quewd-Credential-Delivery",
             "in": "header",
             "description": "Required; send 1. Without it the route answers 404 `not_found`",
             "required": true,
@@ -26475,16 +26475,16 @@
             }
           },
           {
-            "name": "X-Macro-Agent-Session-Id",
+            "name": "X-Quewd-Agent-Session-Id",
             "in": "header",
-            "description": "Wake UUIDv7; send exactly one of this and X-Macro-Agent-Run-Id",
+            "description": "Wake UUIDv7; send exactly one of this and X-Quewd-Agent-Run-Id",
             "required": false,
             "schema": {
               "type": ["string", "null"]
             }
           },
           {
-            "name": "X-Macro-Agent-Run-Id",
+            "name": "X-Quewd-Agent-Run-Id",
             "in": "header",
             "description": "UUIDv7 the agent process minted at start, for fetches between wakes; accepted up to 30 days old",
             "required": false,
@@ -26493,7 +26493,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -26621,7 +26621,7 @@
             }
           },
           {
-            "name": "X-Macro-Agent-Session-Id",
+            "name": "X-Quewd-Agent-Session-Id",
             "in": "header",
             "description": "Wake UUIDv7",
             "required": true,
@@ -26630,7 +26630,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -26748,7 +26748,7 @@
             }
           },
           {
-            "name": "X-Macro-Agent-Session-Id",
+            "name": "X-Quewd-Agent-Session-Id",
             "in": "header",
             "description": "Wake UUIDv7",
             "required": true,
@@ -26757,7 +26757,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -26868,7 +26868,7 @@
             }
           },
           {
-            "name": "X-Macro-Agent-Session-Id",
+            "name": "X-Quewd-Agent-Session-Id",
             "in": "header",
             "description": "Wake UUIDv7",
             "required": true,
@@ -26877,7 +26877,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -27212,7 +27212,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -27330,7 +27330,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -27460,7 +27460,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -27538,7 +27538,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -27614,7 +27614,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -27675,7 +27675,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -27773,7 +27773,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -27935,7 +27935,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -28004,7 +28004,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -28162,7 +28162,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -28238,7 +28238,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -28297,7 +28297,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -28446,7 +28446,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -28562,7 +28562,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -28670,7 +28670,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -28748,7 +28748,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -28819,7 +28819,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -28878,7 +28878,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -29001,7 +29001,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -29139,7 +29139,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -29210,7 +29210,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -29279,7 +29279,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -29340,7 +29340,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,
@@ -29467,7 +29467,7 @@
             }
           },
           {
-            "name": "X-Macro-Passwords",
+            "name": "X-Quewd-Passwords",
             "in": "header",
             "description": "Required CSRF header; send 1",
             "required": true,

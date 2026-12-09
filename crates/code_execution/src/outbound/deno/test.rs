@@ -133,7 +133,7 @@ async fn real_sdk_nested_calls_are_authenticated_and_concurrent() {
                 assert!(
                     request
                         .to_ascii_lowercase()
-                        .contains("x-macro-code-execution: 1\r\n"),
+                        .contains("x-quewd-code-execution: 1\r\n"),
                     "{request}"
                 );
                 assert!(
@@ -546,7 +546,7 @@ async fn expect_only_the_marked_fetch(listener: TcpListener) {
     assert!(
         request
             .to_ascii_lowercase()
-            .contains("x-macro-code-execution: 1\r\n"),
+            .contains("x-quewd-code-execution: 1\r\n"),
         "{request}"
     );
     respond(&mut stream, "{}").await;
@@ -1704,7 +1704,7 @@ async fn a_credential_outside_the_authorization_header_is_still_marked() {
             let lowercase = request.to_ascii_lowercase();
             assert!(!lowercase.contains("authorization:"), "{request}");
             assert!(
-                lowercase.contains("x-macro-code-execution: 1\r\n"),
+                lowercase.contains("x-quewd-code-execution: 1\r\n"),
                 "{request}"
             );
             respond(&mut stream, "{}").await;
@@ -1773,7 +1773,7 @@ async fn a_proxied_run_is_marked_outside_the_realm() {
 export async function main({hosts}) {
   Headers.prototype.set = function () {};
   const response = await fetch(`${hosts.cognition}/marked?x=1`, {
-    headers: {"x-macro-code-execution": "0", traceparent: "00-forged-forged-01", authorization: "Bearer fixture-run-token"},
+    headers: {"x-quewd-code-execution": "0", traceparent: "00-forged-forged-01", authorization: "Bearer fixture-run-token"},
   });
   return {status: response.status, cognition: hosts.cognition};
 }
@@ -1800,10 +1800,10 @@ export async function main({hosts}) {
     let request = server.await.unwrap().to_ascii_lowercase();
     assert!(request.starts_with("get /marked?x=1 "), "{request}");
     assert!(
-        request.contains("x-macro-code-execution: 1\r\n"),
+        request.contains("x-quewd-code-execution: 1\r\n"),
         "{request}"
     );
-    assert!(!request.contains("x-macro-code-execution: 0"), "{request}");
+    assert!(!request.contains("x-quewd-code-execution: 0"), "{request}");
     assert!(!request.contains("forged"), "{request}");
     assert!(
         request.contains("authorization: bearer fixture-run-token\r\n"),
@@ -1975,7 +1975,7 @@ async fn a_trailing_dot_host_is_still_marked() {
         assert!(
             request
                 .to_ascii_lowercase()
-                .contains("x-macro-code-execution: 1\r\n"),
+                .contains("x-quewd-code-execution: 1\r\n"),
             "{request}"
         );
         respond(&mut stream, "{}").await;

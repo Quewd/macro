@@ -108,10 +108,10 @@ fn builds_signed_request_with_exact_broker_envelope() {
 #[test]
 fn rejects_reserved_headers_case_insensitively() {
     for name in [
-        "X-Macro-Event",
-        "x-macro-event-id",
-        "X-MACRO-TIMESTAMP",
-        "x-Macro-Signature",
+        "X-Quewd-Event",
+        "x-quewd-event-id",
+        "X-QUEWD-TIMESTAMP",
+        "x-Quewd-Signature",
     ] {
         let webhook = webhook(
             "https://example.com/webhook",
@@ -251,7 +251,7 @@ async fn reserved_header_configuration_is_permanent_without_dns_lookup() {
         .deliver(
             &webhook(
                 "https://unresolvable.invalid/webhook",
-                BTreeMap::from([("X-Macro-Signature".to_string(), "private".to_string())]),
+                BTreeMap::from([("X-Quewd-Signature".to_string(), "private".to_string())]),
             ),
             &event(),
         )

@@ -5,7 +5,7 @@ use hyper_util::rt::TokioIo;
 use std::time::Duration;
 use tracing::Instrument;
 /// A routing marker grants no authentication. Any marked request needing a second hop is refused.
-pub(super) const FORWARDED: &str = "x-macro-preview-hop";
+pub(super) const FORWARDED: &str = "x-quewd-preview-hop";
 
 #[tracing::instrument(skip_all, err)]
 pub(super) async fn forward(

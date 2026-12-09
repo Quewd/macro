@@ -101,7 +101,7 @@ for (const entry of cases) {
       expect(request.method).toBe('PUT');
       expect(new URL(request.url).pathname).toBe(`${entry.path}/appearance`);
       expect(request.headers.get('authorization')).toBe('Bearer test-token');
-      expect(request.headers.get('x-macro-sdk-verb')).toBe('edited');
+      expect(request.headers.get('x-quewd-sdk-verb')).toBe('edited');
     }
     expect(await writes[1].json()).toEqual(appearance);
     expect(await writes[2].json()).toEqual({});

@@ -14,11 +14,11 @@ const docId = docArg.startsWith('http')
 
 const env = (process.env.MACRO_ENV ?? 'dev') as Env;
 const headers: Record<string, string> = {
-  'x-macro-bot-token': botToken,
-  'x-macro-bot-scope': actAs ? 'user' : 'team',
+  'x-quewd-bot-token': botToken,
+  'x-quewd-bot-scope': actAs ? 'user' : 'team',
 };
 if (actAs) {
-  headers['x-macro-bot-for-macro-user-id'] = actAs;
+  headers['x-quewd-bot-for-macro-user-id'] = actAs;
   console.error(`acting as ${actAs} (user scope)`);
 } else {
   console.error('no acting user given (team scope)');

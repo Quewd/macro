@@ -552,7 +552,7 @@ async fn a_call_naming_no_wake_stamps_none_and_a_bad_wake_header_is_refused_unse
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(
         error["error"]["message"],
-        "x-macro-agent-session-id names no wake: send a UUIDv7 from the last day, or no header"
+        "x-quewd-agent-session-id names no wake: send a UUIDv7 from the last day, or no header"
     );
     assert_eq!(rig.seen.lock().unwrap().len(), 1);
     assert!(rig.stamps.try_recv().is_err());
@@ -578,7 +578,7 @@ async fn a_malformed_invocation_header_is_refused_unsent() {
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(
         error["error"]["message"],
-        "x-macro-invocation is not a non-nil UUID: send one, or no header"
+        "x-quewd-invocation is not a non-nil UUID: send one, or no header"
     );
     assert!(rig.seen.lock().unwrap().is_empty());
 }
@@ -1225,7 +1225,7 @@ async fn an_agent_whose_payer_is_out_of_credits_gets_the_code_on_openai() {
         .oneshot(request(streaming_body()))
         .await
         .unwrap();
-    assert_eq!(response.headers()["x-macro-refusal"], "out_of_ai_credits");
+    assert_eq!(response.headers()["x-quewd-refusal"], "out_of_ai_credits");
     let (status, body) = error_of(response).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert_eq!(body["error"]["type"], "permission_error");
@@ -1253,7 +1253,7 @@ async fn an_agent_whose_payer_is_out_of_credits_gets_the_code_on_google() {
         ))
         .await
         .unwrap();
-    assert_eq!(response.headers()["x-macro-refusal"], "out_of_ai_credits");
+    assert_eq!(response.headers()["x-quewd-refusal"], "out_of_ai_credits");
     let (status, body) = error_of(response).await;
     assert_eq!(status, StatusCode::FORBIDDEN);
     assert_eq!(body["error"]["status"], "PERMISSION_DENIED");
@@ -1278,5 +1278,5 @@ async fn other_refusals_carry_no_refusal_code() {
         .oneshot(request(streaming_body()))
         .await
         .unwrap();
-    assert!(response.headers().get("x-macro-refusal").is_none());
+    assert!(response.headers().get("x-quewd-refusal").is_none());
 }
