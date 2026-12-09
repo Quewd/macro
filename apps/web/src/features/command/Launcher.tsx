@@ -4,6 +4,7 @@ import { createFigDocument } from '@app/features/block-fig/queries/create-fig';
 import { createPsdDocument } from '@app/features/block-psd/queries/create-psd';
 import { createSpreadsheetDocument } from '@app/features/block-spreadsheet/queries/create-spreadsheet';
 import { EMAIL_COMPOSE_TO_INPUT_ID } from '@app/features/email-compose/core/constants';
+import { createAiDesignCommand } from '@app/features/open-design/primitives/create-ai-design-command';
 import { openQapture } from '@app/features/screen-recorder/qapture-open';
 import { NEW_TASK_TITLE_SELECTOR } from '@app/features/task-composer/new-task-title-focus';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
@@ -959,6 +960,11 @@ export function useCreateCommands(): CreatableBlock[] {
     }),
     createQaptureCommand({
       open: openQapture,
+      close: () => setCreateMenuOpen(false, false),
+    }),
+    createAiDesignCommand({
+      open: (design, newSplit) =>
+        openAgentComposer(useSplitLayout(), newSplit, { design }),
       close: () => setCreateMenuOpen(false, false),
     }),
   ];

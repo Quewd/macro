@@ -6,6 +6,12 @@
 //! within the last 30 s, every partition's broker connected, and each
 //! partition caught up or advancing. A consumer that hangs, loses its
 //! brokers, or stops advancing stops the heartbeats, and clients reconnect.
+//!
+//! Reconnecting clients cannot repair this process's consumer. One that stays
+//! disconnected, unassigned or unsure of its partitions for
+//! [`REPLACE_CONSUMER_AFTER`] ends, so the caller starts a fresh one. A broker
+//! restart or fencing once left the old one disconnected for good, and every
+//! subscriber stalled and reconnected forever.
 
 use crate::domain::ingestion::{
     WebhookEventIngestionError,
@@ -26,7 +32,6 @@ use kafka_util::{ConsumerStatistics, InitialOffset, KafkaEventConsumer, Ungroupe
 use macro_event_broker::{
     EventConsumer, KafkaConsumerAdapter, MacroEvent as _, MacroEventConsumerService,
 };
-use std::convert::Infallible;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::watch;
@@ -37,6 +42,10 @@ mod test;
 
 /// Time allowed for topic metadata lookup.
 const METADATA_TIMEOUT: Duration = Duration::from_secs(10);
+
+/// How long the consumer may stay in a state only a new client can leave
+/// ([`needs_new_client`]) before it is replaced.
+const REPLACE_CONSUMER_AFTER: Duration = Duration::from_secs(120);
 
 type WebhookStreamKafkaAdapter = KafkaConsumerAdapter<Ungrouped, DeclaredMacroEvent>;
 type WebhookStreamKafkaConsumer =
@@ -62,7 +71,7 @@ pub async fn run_webhook_stream_consumer<R: WebhookWorkspaceResolver>(
     // shared task, decides whether it is progressing.
     tokio::select! {
         result = consume(&consumer, feed, workspace_resolver) => result,
-        never = send_heartbeats(progress, feed) => match never {},
+        replace = send_heartbeats(progress, feed) => Err(replace),
     }
 }
 
@@ -144,20 +153,44 @@ impl ProgressCheck {
 }
 
 /// Heartbeat the feed every interval in which the consumer is progressing.
-async fn send_heartbeats(progress: ProgressCheck, feed: &StreamFeed) -> Infallible {
+/// Returns once the consumer needs replacing.
+async fn send_heartbeats(progress: ProgressCheck, feed: &StreamFeed) -> rootcause::Report {
     let mut heartbeat = Heartbeat::new(progress);
     let mut ticks = tokio::time::interval(STREAM_HEARTBEAT_INTERVAL);
     ticks.set_missed_tick_behavior(MissedTickBehavior::Skip);
     loop {
         ticks.tick().await;
-        heartbeat.beat(feed);
+        let progress = heartbeat.beat(feed);
+        if heartbeat.broken_for(Instant::now()) >= Some(REPLACE_CONSUMER_AFTER) {
+            tracing::warn!(
+                progress = progress.as_ref(),
+                "webhook stream consumer not recovering; replacing it"
+            );
+            return rootcause::report!(
+                "webhook stream consumer stayed {} for {}s",
+                progress.as_ref(),
+                REPLACE_CONSUMER_AFTER.as_secs()
+            );
+        }
     }
+}
+
+/// Whether only a new client can leave `progress`: its broker connections
+/// or partition metadata are gone. A stale or stuck consumer is busy in its
+/// handler, and replacing it would drop that work.
+fn needs_new_client(progress: Progress) -> bool {
+    matches!(
+        progress,
+        Progress::NoSample | Progress::Unassigned | Progress::Disconnected | Progress::Unknown
+    )
 }
 
 /// One heartbeat decision per interval, logging each change in progress.
 struct Heartbeat {
     progress: ProgressCheck,
     last: Option<Progress>,
+    /// Since when every check has found the consumer needing a new client.
+    broken_since: Option<Instant>,
 }
 
 impl Heartbeat {
@@ -165,7 +198,14 @@ impl Heartbeat {
         Self {
             progress,
             last: None,
+            broken_since: None,
         }
+    }
+
+    /// How long, as of `now`, the consumer has needed a new client.
+    fn broken_for(&self, now: Instant) -> Option<Duration> {
+        self.broken_since
+            .map(|since| now.saturating_duration_since(since))
     }
 
     /// Heartbeat `feed` if the consumer is progressing.
@@ -173,6 +213,11 @@ impl Heartbeat {
         let current = self.progress.check();
         if current == Progress::Progressing {
             feed.heartbeat();
+        }
+        if !needs_new_client(current) {
+            self.broken_since = None;
+        } else if self.broken_since.is_none() {
+            self.broken_since = Some(Instant::now());
         }
         if self.last != Some(current) {
             if self.last == Some(Progress::Progressing) {

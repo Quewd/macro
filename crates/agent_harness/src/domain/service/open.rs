@@ -100,7 +100,10 @@ where
                 &owner_user,
                 request.bot_id,
                 AgentKind::for_session(request.bot_id, &harness).map_err(anyhow::Error::from)?,
-                request.instructions.or(profile_instructions),
+                super::instructions::stacked_instructions(
+                    profile_instructions,
+                    request.instructions,
+                ),
             )
             .await?;
         let created = self
