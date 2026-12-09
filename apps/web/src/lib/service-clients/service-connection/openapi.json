@@ -275,7 +275,7 @@
       },
       "Entity": {
         "type": "object",
-        "description": "The Entity describes the minimum amount of information required to describe a unique thing in Macro\nThis contains the type of the entity [EntityType] and the string id of that entity",
+        "description": "The Entity describes the minimum amount of information required to describe a unique thing in Quewd\nThis contains the type of the entity [EntityType] and the string id of that entity",
         "required": ["entity_type", "entity_id"],
         "properties": {
           "entity_id": {
@@ -290,7 +290,7 @@
       },
       "EntityType": {
         "type": "string",
-        "description": "The type of an entity in Macro",
+        "description": "The type of an entity in Quewd",
         "enum": [
           "user",
           "chat",

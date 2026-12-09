@@ -63,7 +63,7 @@ function Pane() {
           <div class="pointer-events-auto flex gap-2">
             <button
               type="button"
-              aria-label="Ask Macro"
+              aria-label="Ask Quewd"
               class="h-11 w-14 rounded-full bg-panel"
             />
             <button

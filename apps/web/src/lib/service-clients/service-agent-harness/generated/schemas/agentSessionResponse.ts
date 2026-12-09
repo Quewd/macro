@@ -64,8 +64,8 @@ at creation. Absent otherwise, so existing payloads are unchanged. */
   pullRequestUrl?: AgentSessionResponsePullRequestUrl;
   /** The repository the session works with, when one was stated. */
   repoUrl?: AgentSessionResponseRepoUrl;
-  /** The agent the session's runtime is running still holds a Macro
-credential the session has since replaced: its Macro calls are
+  /** The agent the session's runtime is running still holds a Quewd
+credential the session has since replaced: its Quewd calls are
 rejected until the runtime relaunches it, which it does before a
 prompt that finds the agent idle. Omitted while false, so existing
 payloads are unchanged. */
@@ -74,7 +74,7 @@ payloads are unchanged. */
   sandboxSize: SandboxSize;
   /** The session's status. */
   status: SessionStatusDto;
-  /** The Macro task the session was linked to. */
+  /** The Quewd task the session was linked to. */
   taskId?: AgentSessionResponseTaskId;
   /** The channel `thread_id` lives in, when the session was spawned from a
 channel thread. Derived from `thread_parent`. */

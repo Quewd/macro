@@ -31,7 +31,7 @@ async function pictureServer(): Promise<{
 /**
  * Puts an HTML message in the Gmail mailbox with a remote picture, a picture
  * attached inline (`cid:`) and a picture embedded in the HTML (`data:`), and
- * returns the static-file id Macro gave the inline one.
+ * returns the static-file id Quewd gave the inline one.
  */
 async function deliverPictures(
   mailbox: Mailbox,

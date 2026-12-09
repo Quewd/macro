@@ -42,14 +42,14 @@ links book on each host's primary inbox. */
   emailLinkId?: BookingEventTypeEmailLinkId;
   /** Whether new bookings are accepted. */
   enabled: boolean;
-  /** Generate a Google Meet conference. Mutually exclusive with a Macro call. */
+  /** Generate a Google Meet conference. Mutually exclusive with a Quewd call. */
   googleMeet: boolean;
   /**
    * Maximum days ahead.
    * @minimum 0
    */
   horizonDays: number;
-  /** Current Macro user identities selected as hosts. */
+  /** Current Quewd user identities selected as hosts. */
   hosts: string[];
   /** Stable identity. */
   id: string;
@@ -60,9 +60,9 @@ links book on each host's primary inbox. */
   intervalMinutes: number;
   /** Meeting location. */
   location: string;
-  /** Generate a Macro call and attach its join link when someone books.
+  /** Generate a Quewd call and attach its join link when someone books.
 Mutually exclusive with Google Meet. Omitted on links saved before
-Macro calls were a booking option, which keep their previous conference. */
+Quewd calls were a booking option, which keep their previous conference. */
   macroCall?: boolean;
   /** Host assignment policy. */
   mode: SchedulingMode;

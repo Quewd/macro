@@ -6,6 +6,6 @@
  */
 
 /**
- * GitHub user ids linked to Macro users within the record's source, resolved at read time.
+ * GitHub user ids linked to Quewd users within the record's source, resolved at read time.
  */
 export type StoredGithubPullRequestLinkedMacroUsers = { [key: string]: string };

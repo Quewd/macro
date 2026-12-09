@@ -1,5 +1,5 @@
 // Journey: Settings › Email. A signature written there is in the next sent
-// message; read receipts turned off leave the next message without Macro's
+// message; read receipts turned off leave the next message without Quewd's
 // open pixel and turned on again put it back; a removed inbox leaves the
 // accounts, the mail list and the inbox picker. The same journey for a Gmail
 // and an Outlook inbox.
@@ -14,7 +14,7 @@ import { confirmed, did, saw } from './ledger/record';
 
 const SETTINGS = '/app/mail/~/settings/email';
 
-/** Macro's open pixel, as it is put into a tracked message. */
+/** Quewd's open pixel, as it is put into a tracked message. */
 const PIXEL = /\/opens\/[\w-]{43}/;
 
 /**

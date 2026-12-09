@@ -7,7 +7,7 @@
 import type { DraftReplyTrigger } from './draftReplyTrigger';
 
 /**
- * A reply draft Macro wrote, as the thread shows it.
+ * A reply draft Quewd wrote, as the thread shows it.
  */
 export interface DraftReplyOrigin {
   /** The draft. */

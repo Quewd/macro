@@ -21,7 +21,7 @@ const GRAPHQL = /\/graphql(\?|$)/;
 
 /**
  * Delivers a message (body "About <subject>.") that its owner then archives
- * in the provider's own client, and waits until Macro lists it out of the
+ * in the provider's own client, and waits until Quewd lists it out of the
  * inbox. Answers its thread's id. The page has never seen the thread.
  */
 export async function archivedAtProvider(
@@ -91,8 +91,8 @@ export async function sharedByBob(
 /**
  * Delivers a message from Grace (body "About <subject>.") to a Gmail inbox
  * and starts a reply to it in Gmail's own client that has no text yet, only
- * the message quoted under it; Gmail then tells Macro. Answers the thread's
- * id once Macro holds the draft.
+ * the message quoted under it; Gmail then tells Quewd. Answers the thread's
+ * id once Quewd holds the draft.
  */
 export async function emptyReplyAtGmail(
   mailbox: Mailbox,

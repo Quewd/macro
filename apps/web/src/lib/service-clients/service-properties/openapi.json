@@ -1940,7 +1940,7 @@
           },
           {
             "type": "object",
-            "description": "Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user/team property namespace.",
+            "description": "Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user/team property namespace.",
             "required": ["database_id", "scope"],
             "properties": {
               "database_id": {
@@ -2436,7 +2436,7 @@
   "tags": [
     {
       "name": "properties service",
-      "description": "Macro Properties Service"
+      "description": "Quewd Properties Service"
     }
   ]
 }

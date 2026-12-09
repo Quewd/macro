@@ -2,7 +2,7 @@
 // is mentioned and of what its reader may change, and the selection
 // toolbar's Restore and Not spam while they run.
 //
-// References and access are Macro's, the same whichever mailbox the thread
+// References and access are Quewd's, the same whichever mailbox the thread
 // is in, and the toolbar's buttons wait on the app's own request to the email
 // service: Gmail on the desktop, Outlook on the phone, so each mailbox shows
 // them once.

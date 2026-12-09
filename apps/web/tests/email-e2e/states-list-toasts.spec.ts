@@ -18,7 +18,7 @@ import { did, saw } from './ledger/record';
 const DONE = (body: string) => body.includes('"archived":true');
 const NOT_DONE = (body: string) => body.includes('"archived":false');
 
-// Each notice answers Macro's own request, which the service refuses or
+// Each notice answers Quewd's own request, which the service refuses or
 // saves in part the same way whichever mailbox the thread is in. Gmail only.
 test.describe('the failure notices of the list of a Gmail inbox', () => {
   test.use({ provider: 'GMAIL' });

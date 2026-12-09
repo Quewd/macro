@@ -84,7 +84,7 @@ export function createManifest(directory, tag, repository, macosMinimum) {
     };
   }
   if (Object.keys(platforms).length === 0) throw new Error('No desktop platform to publish');
-  return { version: identity.version, notes: `Macro ${identity.tag}`, platforms };
+  return { version: identity.version, notes: `Quewd ${identity.tag}`, platforms };
 }
 
 /** The Tauri config a non-Nix release build merges over `tauri.conf.json`;

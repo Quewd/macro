@@ -4252,7 +4252,7 @@ export const listCodingAgents = async (
 };
 
 /**
- * @summary Tell Macro when this agent teammate next has something scheduled, so its
+ * @summary Tell Quewd when this agent teammate next has something scheduled, so its
 computer is awake for it.
  */
 export type setAgentNextWakeResponse200 = {
@@ -4632,7 +4632,7 @@ export const completeClaudeSignIn = async (
 };
 
 /**
- * @summary Forget the computer's Claude credential and return it to Macro credits.
+ * @summary Forget the computer's Claude credential and return it to Quewd credits.
  */
 export type claudeSignOutResponse200 = {
   data: ClaudeModeResponse;
@@ -4785,7 +4785,7 @@ export const getOwnTeamAgentBrowserNetwork = async (
 
 /**
  * @summary The computer reports its proxy failing, at the generation it ran on.
-Macro checks it at once; a failed check makes it bad and moves the agent
+Quewd checks it at once; a failed check makes it bad and moves the agent
 to another proxy, which its next renewal sees. A report for a lease the
 agent no longer holds is ignored.
  */

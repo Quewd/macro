@@ -85,7 +85,7 @@ F-083	organise	Undo an action from its toast	yes	yes	yes	provider
 F-084	labels	Add and remove a tag on a thread	yes	yes	yes	service
 F-085	labels	Filter by a tag from a row's chip	yes	yes	yes	ui
 F-086	labels	Change a thread's provider labels or folder	yes	yes	no	provider
-F-087	labels	Move a thread to a folder or project in Macro	yes	yes	yes	service
+F-087	labels	Move a thread to a folder or project in Quewd	yes	yes	yes	service
 F-088	labels	Edit a thread's properties in the side panel	yes	yes	yes	service
 F-089	labels	List the provider's labels and folders	yes	yes	no	provider
 F-090	reminders	Set a reminder on a thread (preset, typed time, if no reply or regardless)	yes	yes	yes	service
@@ -184,7 +184,7 @@ F-182	labels	Open the folder or project a thread is filed in	yes	yes	yes	ui
 F-183	list	Learn Mail: tutorial video and view tour	yes	yes	yes	ui
 F-184	list	See the keyboard shortcuts for Mail	yes	yes	yes	ui
 F-185	attachments	Open and preview an attachment on a draft	yes	yes	yes	service
-F-186	compose	See the Macro watermark without a paid plan and open the upgrade prompt	yes	yes	yes	ui
+F-186	compose	See the Quewd watermark without a paid plan and open the upgrade prompt	yes	yes	yes	ui
 F-187	read	Copy a thread's ID	yes	yes	yes	ui
 F-188	read	See a thread's details in the side panel (activity, references, dates)	yes	yes	yes	ui
 F-189	connect	See the connected inboxes in Settings (provider, primary or shared, loading and failed states)	yes	yes	yes	ui
@@ -196,4 +196,4 @@ F-194	calendar	Forward a calendar event by email	yes	yes	no	provider
 F-195	sync	Cancel a running mail import	yes	no	no	service
 F-196	organise	Unblock a sender	yes	yes	yes	service
 F-197	organise	Report a thread as spam	yes	yes	no	provider
-F-198	ai	Draft a reply to a thread's latest message with Macro, on a click or ahead of time	yes	yes	yes	service
+F-198	ai	Draft a reply to a thread's latest message with Quewd, on a click or ahead of time	yes	yes	yes	service

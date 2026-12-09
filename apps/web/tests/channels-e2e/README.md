@@ -94,7 +94,7 @@ bun tests/channels-e2e/ledger/check.ts --report <report>    # and against a run
 | Nightly, 04:00 UTC | The same, on `main`. |
 | By hand: `gh workflow run channels_e2e.yml --ref <branch>` | The same, on that branch. Do this before merging a change to channels or to the suite. |
 
-A red run on `main` blocks nothing. Its last job tells the Macro Alerts
+A red run on `main` blocks nothing. Its last job tells the Quewd Alerts
 channel when the pushes or the nightly runs turn red, with the failed tests,
 and when they pass again
 ([what to do](../../../../docs/development/ci.md#when-an-email-end-to-end-alert-fires)).

@@ -1,13 +1,13 @@
-// What the send ways-in tests share: the schedule Macro holds, and the
+// What the send ways-in tests share: the schedule Quewd holds, and the
 // composer's clock as a user drives it.
 
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { Mailbox } from './fixtures';
 
-/** A message Macro holds to send later. */
+/** A message Quewd holds to send later. */
 export type Scheduled = { db_id: string; scheduled_send_time: string };
 
-/** The messages Macro holds to send later. */
+/** The messages Quewd holds to send later. */
 export async function scheduled(mailbox: Mailbox): Promise<Scheduled[]> {
   const response = await mailbox.api(
     '/email/email/drafts/scheduled?offset=0&limit=100'
@@ -16,7 +16,7 @@ export async function scheduled(mailbox: Mailbox): Promise<Scheduled[]> {
   return ((await response.json()) as { messages: Scheduled[] }).messages;
 }
 
-/** The times Macro holds messages for, as local dates, earliest first. */
+/** The times Quewd holds messages for, as local dates, earliest first. */
 export async function scheduledTimes(mailbox: Mailbox): Promise<string[]> {
   return (await scheduled(mailbox))
     .map((message) => new Date(message.scheduled_send_time).toString())
@@ -45,7 +45,7 @@ export function clock(scope: Page | Locator): Locator {
   });
 }
 
-/** The clock of a message Macro already holds for later. */
+/** The clock of a message Quewd already holds for later. */
 export function scheduledClock(scope: Page | Locator): Locator {
   return scope.getByRole('button', {
     name: /^(Scheduled for |Proposed send time )/,

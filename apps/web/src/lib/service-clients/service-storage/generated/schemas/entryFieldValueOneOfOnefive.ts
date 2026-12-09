@@ -7,10 +7,10 @@
 import type { EntryFieldValueOneOfOnefiveType } from './entryFieldValueOneOfOnefiveType';
 
 /**
- * Macro ids: people as macro| user ids, records or other items.
+ * Quewd ids: people as macro| user ids, records or other items.
  */
 export type EntryFieldValueOneOfOnefive = {
   type: EntryFieldValueOneOfOnefiveType;
-  /** Macro ids: people as macro| user ids, records or other items. */
+  /** Quewd ids: people as macro| user ids, records or other items. */
   value: string[];
 };

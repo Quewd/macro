@@ -2,7 +2,7 @@
 // service is the real one: the app starts the connection there, Microsoft's
 // pages (the emulator's) ask who and what, and the service's callback brings
 // the browser back to the app with the inbox connected. Also the detour for
-// an organisation whose administrator has to approve Macro first.
+// an organisation whose administrator has to approve Quewd first.
 
 import type { Page } from '@playwright/test';
 import { loadAppSteadily } from './harness/drafts';
@@ -76,7 +76,7 @@ async function revokedAtProvider(
   return accounts.find(({ email }) => email === mailbox.inbox.email)?.revoked;
 }
 
-/** Withdraws the inbox's grant at its provider and has Macro notice. */
+/** Withdraws the inbox's grant at its provider and has Quewd notice. */
 async function revokeAtProvider(mailbox: Mailbox): Promise<void> {
   const address = mailbox.inbox.email;
   const revoked = await fetch(
@@ -106,7 +106,7 @@ async function removeInbox(mailbox: Mailbox): Promise<void> {
     .not.toContain(mailbox.inbox.email);
 }
 
-/** The mailboxes Macro subscribed to change notifications for, at Microsoft. */
+/** The mailboxes Quewd subscribed to change notifications for, at Microsoft. */
 async function subscribedMailboxes(mailbox: Mailbox): Promise<string[]> {
   const response = await fetch(
     `${mailbox.stack.info.outlookUrl}/_emulator/subscriptions`
@@ -165,7 +165,7 @@ test.describe('connecting an Outlook account', { tag: '@full-stack' }, () => {
       .poll(() => connectedInboxes(mailbox))
       .toEqual([mailbox.inbox.email, work].sort());
     confirmed('F-004');
-    // Macro subscribed to the new mailbox at Microsoft: without that none
+    // Quewd subscribed to the new mailbox at Microsoft: without that none
     // of its mail is announced.
     await expect
       .poll(() => subscribedMailboxes(mailbox), { timeout: 60_000 })
@@ -200,7 +200,7 @@ test.describe('connecting an Outlook account', { tag: '@full-stack' }, () => {
     });
     await expect(
       required.getByText(
-        'Your organization requires an IT admin to approve Macro before you can connect this account.'
+        'Your organization requires an IT admin to approve Quewd before you can connect this account.'
       )
     ).toBeVisible();
     saw('STX-026');
@@ -323,7 +323,7 @@ for (const provider of PROVIDERS) {
         )
         .toEqual([false]);
 
-      // The provider answers Macro again: mail that arrives now is synced.
+      // The provider answers Quewd again: mail that arrives now is synced.
       expect(await revokedAtProvider(mailbox)).toBe(false);
       if (provider === 'OUTLOOK') {
         await expect

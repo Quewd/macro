@@ -201,7 +201,7 @@ test.describe('sends made elsewhere, in a Gmail inbox', () => {
     page,
     mailbox,
   }) => {
-    // Sends made elsewhere whose message Macro does not hold: the service
+    // Sends made elsewhere whose message Quewd does not hold: the service
     // lists them with no subject. (This device's composer refuses to send
     // without one, email-composer.ts `no_subject`.)
     await unconfirmedSendsElsewhere(mailbox, 51);

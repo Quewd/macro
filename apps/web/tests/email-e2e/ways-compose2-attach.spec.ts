@@ -221,7 +221,7 @@ test.describe('a cloud attachment of an Outlook draft', () => {
   test.use({ provider: 'OUTLOOK' });
 
   // When this fails, the chip of a file the draft only links to at the
-  // provider opens nothing (or tries to download a file Macro does not
+  // provider opens nothing (or tries to download a file Quewd does not
   // hold) instead of the provider's page for it.
   test("a draft's cloud attachment chip opens the file at the provider", async ({
     page,

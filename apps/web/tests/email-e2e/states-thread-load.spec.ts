@@ -14,7 +14,7 @@ import { allRead, openFromList, row } from './harness/ways-thread';
 import { threadReadsInFlight } from './harness/ways-thread-more';
 import { saw } from './ledger/record';
 
-// The thread is read from Macro's own store and drawn by the same view,
+// The thread is read from Quewd's own store and drawn by the same view,
 // whichever mailbox it came from. Gmail only, on a desktop: the phone draws
 // the same gate and leaves the details closed behind Info.
 test.describe('an open thread loading', () => {

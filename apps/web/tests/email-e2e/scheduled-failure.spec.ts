@@ -21,7 +21,7 @@ type Scheduled = {
   scheduled_send_time: string;
 };
 
-/** The messages Macro holds to send later. */
+/** The messages Quewd holds to send later. */
 async function scheduled(mailbox: Mailbox): Promise<Scheduled[]> {
   const response = await mailbox.api(
     '/email/email/drafts/scheduled?offset=0&limit=100'
@@ -89,7 +89,7 @@ async function openRefusedScheduledSend(
   return held;
 }
 
-/** Macro holds the message as a draft, not to send, and it was never sent. */
+/** Quewd holds the message as a draft, not to send, and it was never sent. */
 async function expectRestoredDraft(mailbox: Mailbox): Promise<void> {
   await expect.poll(() => scheduled(mailbox)).toEqual([]);
   await expect
@@ -156,7 +156,7 @@ test.describe('a scheduled send that fails from an Outlook inbox', () => {
     await openRefusedScheduledSend(page, mailbox, 1);
     await expect(notice(page, REJECTED)).toBeVisible({ timeout: 30_000 });
     saw('STC-982');
-    // Macro holds it unsent: nothing reached the provider or Grace.
+    // Quewd holds it unsent: nothing reached the provider or Grace.
     expect(await sentSubjects(mailbox)).toEqual([]);
     expect(await readMailbox(mailbox, GRACE)).toEqual([]);
 

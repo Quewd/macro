@@ -31,9 +31,9 @@ import { seedAiUsage } from './usage-fixture';
 import '../agents-view.css';
 
 const PEOPLE: UserItem[] = [
-  ['Macro', MACRO_AGENT_PRINCIPAL_ID, 'macro'],
+  ['Quewd', MACRO_AGENT_PRINCIPAL_ID, 'macro'],
   ['Cursor', CURSOR_BOT_PRINCIPAL_ID, 'cursor'],
-  ['Macro Coding Agent', MACRO_CODER_PRINCIPAL_ID, 'coder'],
+  ['Quewd Coding Agent', MACRO_CODER_PRINCIPAL_ID, 'coder'],
   ['Alex Rivera', 'macro|alex@example.com', 'alex@example.com'],
 ].map(([name, id, email], index) => ({
   kind: 'user',
@@ -92,7 +92,7 @@ const USAGE = new URLSearchParams(location.search).get('usage');
 function Fixture() {
   const [started, setStarted] = createSignal<StartConversation[]>([]);
   const agentName = (botId: string | undefined) =>
-    ROSTER.find((agent) => agent.botId === botId)?.name ?? 'Macro';
+    ROSTER.find((agent) => agent.botId === botId)?.name ?? 'Quewd';
   const page = (compact: boolean) => (
     <NewChatPage
       compact={compact}

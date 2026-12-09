@@ -1,5 +1,5 @@
 // What the owner of a mailbox does in the provider's own client (Gmail,
-// Outlook) while Macro is not looking: the changes sync has to pick up.
+// Outlook) while Quewd is not looking: the changes sync has to pick up.
 
 import type { Mailbox } from './fixtures';
 

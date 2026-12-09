@@ -8,7 +8,7 @@ import type { SoupFormSoupPropertiesFieldAllOf } from './soupFormSoupPropertiesF
 import type { SoupFormSoupPropertiesFieldAllOfTwo } from './soupFormSoupPropertiesFieldAllOfTwo';
 
 /**
- * A Macro form in the Soup feed: a questionnaire whose answers land as rows
+ * A Quewd form in the Soup feed: a questionnaire whose answers land as rows
 of one database table. Forms have no view history.
  */
 export type SoupFormSoupPropertiesField = SoupFormSoupPropertiesFieldAllOf &

@@ -52,7 +52,7 @@ export type Mailbox = {
   /** Calls the email service as the signed-in user: `api('/email/threads/..')`. */
   api(path: string, init?: RequestInit): Promise<Response>;
   /**
-   * Waits until Macro has synced a thread with this subject and answers its
+   * Waits until Quewd has synced a thread with this subject and answers its
    * preview. Mail delivered while a list is open only shows after this.
    */
   synced(subject: string): Promise<ThreadPreview>;
@@ -261,7 +261,7 @@ export const test = base.extend<
                   return found !== undefined;
                 },
                 {
-                  message: `Macro never synced "${subject}"`,
+                  message: `Quewd never synced "${subject}"`,
                   timeout: 60_000,
                   // The default grows to a second between looks, which a
                   // test with several messages waits for each of.

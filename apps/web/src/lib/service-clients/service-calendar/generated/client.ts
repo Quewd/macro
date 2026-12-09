@@ -189,7 +189,7 @@ export const listCalendars = async (
 
 /**
  * @summary Set the requester's own color for one of their calendars, or clear it to
-show the provider's color again. Macro keeps it; the provider never sees it.
+show the provider's color again. Quewd keeps it; the provider never sees it.
  */
 export type setCalendarColorResponse204 = {
   data: void;

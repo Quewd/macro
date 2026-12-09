@@ -18,10 +18,10 @@ import type { StepProblem } from './stepProblem';
  * A drafted routine.
  */
 export interface DraftedRoutine {
-  /** The icon and colour AI picked for it from Macro's icons; absent when
-it picked none, or one Macro doesn't have. */
+  /** The icon and colour AI picked for it from Quewd's icons; absent when
+it picked none, or one Quewd doesn't have. */
   appearance?: EntityAppearance;
-  /** Apps outside Macro its Ask AI step uses that its owner connected,
+  /** Apps outside Quewd its Ask AI step uses that its owner connected,
 which the routine requires (its task's `mcp_servers`). */
   apps?: AgentMcpServer[];
   /** What AI created while drafting, such as the database the routine

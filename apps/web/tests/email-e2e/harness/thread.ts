@@ -17,7 +17,7 @@ export type ThreadMessage = {
 
 /**
  * Delivers `bodies.length` messages as one conversation, each a reply to the
- * one before, and waits until Macro holds them all. The thread is named after
+ * one before, and waits until Quewd holds them all. The thread is named after
  * its latest message: `Re: <subject>` once there is a reply. With
  * `aSecondApart` each message arrives in a later second than the one before:
  * a thread orders its messages by their date, which Outlook keeps to the

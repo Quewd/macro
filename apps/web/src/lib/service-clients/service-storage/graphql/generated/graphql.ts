@@ -65,7 +65,7 @@ export type AllDayEventTimeInput = {
 export type AppearanceIconInput =
   {   /** A single native emoji. */
   emoji: string; macro?: never; }
-  |  { emoji?: never;   /** Icon name from the Macro catalog. */
+  |  { emoji?: never;   /** Icon name from the Quewd catalog. */
   macro: string; };
 
 /** An attendee to invite. */
@@ -283,7 +283,7 @@ export type CreateCalendarEventInput = {
   /** Optional location label. */
   location?: string | null | undefined;
   /**
-   * Mint a Macro call and write its join link into the description and
+   * Mint a Quewd call and write its join link into the description and
    * location before creating the event, so the invitation carries it.
    * Cannot be combined with `conference`.
    */
@@ -413,7 +413,7 @@ export type CrmPipelineImportCellValue =
   date: string; dateRange?: never; entities?: never; links?: never; number?: never; options?: never; rowIds?: never; text?: never; }
   |  { boolean?: never; date?: never;   /** A pair of RFC 3339 timestamps. */
   dateRange: CrmPipelineImportDateRangeInput; entities?: never; links?: never; number?: never; options?: never; rowIds?: never; text?: never; }
-  |  { boolean?: never; date?: never; dateRange?: never;   /** Macro records assigned to the cell. */
+  |  { boolean?: never; date?: never; dateRange?: never;   /** Quewd records assigned to the cell. */
   entities: Array<CrmPipelineImportEntityInput>; links?: never; number?: never; options?: never; rowIds?: never; text?: never; }
   |  { boolean?: never; date?: never; dateRange?: never; entities?: never;   /** URLs assigned to the cell. */
   links: Array<string>; number?: never; options?: never; rowIds?: never; text?: never; }
@@ -434,7 +434,7 @@ export type CrmPipelineImportDateRangeInput = {
   start: string;
 };
 
-/** A Macro record referenced by an imported cell. */
+/** A Quewd record referenced by an imported cell. */
 export type CrmPipelineImportEntityInput = {
   /** The record's identifier. */
   entityId: string;
@@ -801,7 +801,7 @@ export type EmailMessageOperationIssue =
   | 'MOVE_PENDING'
   /** Source mailbox access must be restored. */
   | 'MOVE_REAUTHORIZATION'
-  /** The original was sent outside Macro. */
+  /** The original was sent outside Quewd. */
   | 'MOVE_SOURCE_SENT'
   /** The provider definitively rejected delivery; a deliberate retry is safe. */
   | 'SEND_REJECTED'
@@ -919,7 +919,7 @@ export type GraphqlActivityTimeLogSource =
   /** Saved by stopping a timer. */
   | 'TIMER';
 
-/** The coding agent a Macro computer signs in to an account for. */
+/** The coding agent a Quewd computer signs in to an account for. */
 export type GraphqlAgentProvider =
   /** An Anthropic Claude account, for Claude Code. */
   | 'CLAUDE';
@@ -1014,7 +1014,7 @@ export type GraphqlAgentSessionVisibility =
    */
   | 'UNLISTED';
 
-/** How close a Macro computer's agent sign-in is to no longer working. */
+/** How close a Quewd computer's agent sign-in is to no longer working. */
 export type GraphqlAgentSignInExpiryStage =
   /** It expired, or the agent rejected it. */
   | 'EXPIRED'
@@ -1398,7 +1398,7 @@ export type GraphqlChatRole =
   /** The user option. */
   | 'USER';
 
-/** How a Macro computer's first setup ended. */
+/** How a Quewd computer's first setup ended. */
 export type GraphqlComputerSetupOutcome =
   /** Setup gave up before the computer was ready. */
   | 'FAILED'
@@ -1559,7 +1559,7 @@ export type GraphqlDatabaseExpr =
   or: GraphqlDatabaseBinaryExpr; };
 
 /**
- * GraphQL input for selecting Macro databases through Soup. Trashed
+ * GraphQL input for selecting Quewd databases through Soup. Trashed
  * databases, and those behind a form kept out of Drive, are left out
  * unless the filter names `trashed` or `hiddenInDrive`.
  */
@@ -1984,9 +1984,9 @@ export type GraphqlEntityType =
   | 'CRM_CONTACT'
   /** CRM pipeline entity. */
   | 'CRM_PIPELINE'
-  /** Macro Database entity (a collection of user-defined tables). */
+  /** Quewd Database entity (a collection of user-defined tables). */
   | 'DATABASE'
-  /** Row of a Macro Database table. */
+  /** Row of a Quewd Database table. */
   | 'DATABASE_ROW'
   /** Document entity. */
   | 'DOCUMENT'
@@ -1996,7 +1996,7 @@ export type GraphqlEntityType =
   | 'EXTERNAL_CHAT'
   /** Foreign entity. */
   | 'FOREIGN_ENTITY'
-  /** Macro Form entity (a questionnaire answered into a database table). */
+  /** Quewd Form entity (a questionnaire answered into a database table). */
   | 'FORM'
   /** A registered runtime. */
   | 'HARNESS'
@@ -2112,7 +2112,7 @@ export type GraphqlFormExpr =
   or: GraphqlFormBinaryExpr; };
 
 /**
- * GraphQL input for selecting Macro forms through Soup. Trashed forms, and
+ * GraphQL input for selecting Quewd forms through Soup. Trashed forms, and
  * forms kept out of Drive, are left out unless the filter names `trashed`
  * or `hiddenInDrive`.
  */
@@ -2522,7 +2522,7 @@ export type GraphqlPropertyTargetEntityType =
   | 'COMPANY'
   /** CRM contact target. */
   | 'CONTACT'
-  /** Row of a Macro database table. */
+  /** Row of a Quewd database table. */
   | 'DATABASE_ROW'
   /** Document target, including tasks and snippets. */
   | 'DOCUMENT'
@@ -2707,9 +2707,9 @@ export type GraphqlSoupEntityType =
   | 'CRM_COMPANY'
   /** CRM contact entity. */
   | 'CRM_CONTACT'
-  /** Macro database: a collection of user-defined tables. */
+  /** Quewd database: a collection of user-defined tables. */
   | 'DATABASE'
-  /** Row of a Macro database table. */
+  /** Row of a Quewd database table. */
   | 'DATABASE_ROW'
   /** Document entity. */
   | 'DOCUMENT'
@@ -2717,7 +2717,7 @@ export type GraphqlSoupEntityType =
   | 'EMAIL_THREAD'
   /** Foreign entity. */
   | 'FOREIGN_ENTITY'
-  /** Macro form: a questionnaire answered into a database table. */
+  /** Quewd form: a questionnaire answered into a database table. */
   | 'FORM'
   /** A paired runtime, listed only by attention feeds. */
   | 'HARNESS'
@@ -2980,9 +2980,9 @@ export type NotificationEntityInput = {
 export type NotificationInboxActorKind =
   /** An agent. */
   | 'AGENT'
-  /** Macro itself. */
+  /** Quewd itself. */
   | 'MACRO'
-  /** A Macro user. */
+  /** A Quewd user. */
   | 'USER';
 
 /**
@@ -3138,7 +3138,7 @@ export type PasswordCredentialScheme =
 
 /** One grant to set when sharing. */
 export type PasswordGrantInput = {
-  /** The person's Macro user id, or the vault's team id. */
+  /** The person's Quewd user id, or the vault's team id. */
   granteeId: string | number;
   /** A person or the team. */
   kind: PasswordGranteeKind;
@@ -3342,7 +3342,7 @@ export type SaveEmailDraftInput = {
    * and sanitizes it before storing.
    */
   bodyHtml?: string | null | undefined;
-  /** Macro body. */
+  /** Quewd body. */
   bodyMacro?: string | null | undefined;
   /** Plain text body. */
   bodyText?: string | null | undefined;
@@ -3648,9 +3648,9 @@ export type TeamAgentMailSendState =
 
 /** Why making the agent's mailbox failed. */
 export type TeamAgentMailboxFailure =
-  /** Macro failed. */
+  /** Quewd failed. */
   | 'INTERNAL'
-  /** The mail provider refused Macro's key. */
+  /** The mail provider refused Quewd's key. */
   | 'KEY_REFUSED'
   /** The mail provider account has no mailbox left. */
   | 'MAILBOX_LIMIT'

@@ -33,7 +33,7 @@ async function inboxCount(mailbox: Mailbox): Promise<number> {
   return count;
 }
 
-// Gmail only: the list pages through Macro's own copy of the mailbox,
+// Gmail only: the list pages through Quewd's own copy of the mailbox,
 // whatever the provider.
 test.describe('the end of a long list of a Gmail inbox', () => {
   test.use({ provider: 'GMAIL' });

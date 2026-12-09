@@ -233,7 +233,7 @@ export async function deliverToSpam(
 }
 
 /**
- * Waits until Macro lists a thread with this subject in a view (`spam`,
+ * Waits until Quewd lists a thread with this subject in a view (`spam`,
  * `trash`) and answers its id.
  */
 export async function syncedInView(
@@ -254,7 +254,7 @@ export async function syncedInView(
         id = items.find((item) => item.name === subject)?.id ?? '';
         return id;
       },
-      { message: `Macro never listed "${subject}" in ${view}`, timeout: 60_000 }
+      { message: `Quewd never listed "${subject}" in ${view}`, timeout: 60_000 }
     )
     .not.toBe('');
   return id;

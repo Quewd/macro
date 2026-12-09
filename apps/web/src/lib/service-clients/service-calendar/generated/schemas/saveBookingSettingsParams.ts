@@ -7,7 +7,7 @@
 
 export type SaveBookingSettingsParams = {
   /**
-   * Existing Macro team; omit for the caller's personal booking links.
+   * Existing Quewd team; omit for the caller's personal booking links.
    */
   teamId?: string;
 };

@@ -146,7 +146,7 @@ for (const provider of ['GMAIL', 'OUTLOOK'] as const) {
   });
 }
 
-// Gmail only: the send time is held by Macro, whatever the mailbox.
+// Gmail only: the send time is held by Quewd, whatever the mailbox.
 // When this fails, cmd+enter on a new email with a chosen send time sends it
 // at once (or does nothing) instead of holding it for that time.
 test('cmd+enter on a new email with a send time holds it for that time', async ({

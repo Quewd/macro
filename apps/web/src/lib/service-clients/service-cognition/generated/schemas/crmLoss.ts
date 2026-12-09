@@ -6,7 +6,7 @@
  */
 
 /**
- * Something a CRM import (HubSpot or Attio) cannot carry into Macro CRM,
+ * Something a CRM import (HubSpot or Attio) cannot carry into Quewd CRM,
 counted on the review card and in the final report. The serialized names
 are stored on ledger rows: never rename one.
  */

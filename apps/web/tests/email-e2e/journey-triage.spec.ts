@@ -2,7 +2,7 @@
 // and marked done at once, one moved to Trash and restored from there, one
 // marked unread and read again, one starred; and a message the provider put
 // in spam brought back. The same journey for a Gmail and an Outlook inbox;
-// each step but the star, a Macro favorite, is checked at the provider.
+// each step but the star, a Quewd favorite, is checked at the provider.
 
 import type { Page } from '@playwright/test';
 import { loadAppSteadily } from './harness/drafts';
@@ -151,7 +151,7 @@ for (const provider of PROVIDERS) {
       await expect.poll(() => rowIds(page)).toEqual([ids.Question]);
       saw('STL-972');
       saw('STL-923');
-      // The star is a Macro favorite: the storage service holds it. A new
+      // The star is a Quewd favorite: the storage service holds it. A new
       // account on the whole stack starts with favorites of other kinds.
       const favorites = await mailbox.api('/dss/favorites');
       const starred = (await favorites.json()) as {
@@ -188,7 +188,7 @@ for (const provider of PROVIDERS) {
 
     // When this fails, Not spam leaves the message in Spam or Junk, or takes
     // it out without bringing it back to the inbox, at the provider or in
-    // Macro.
+    // Quewd.
     test('not spam brings a message from spam back to the inbox', async ({
       page,
       mailbox,
@@ -231,7 +231,7 @@ for (const provider of PROVIDERS) {
       await expect.poll(async () => (await held())?.inInbox).toBe(true);
       confirmed('F-078');
 
-      // Back in Macro's inbox too.
+      // Back in Quewd's inbox too.
       await mailbox.open();
       await expect.poll(() => rowIds(page)).toContain(photos);
     });

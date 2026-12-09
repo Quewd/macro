@@ -6,7 +6,7 @@
  */
 
 /**
- * The type of an entity in Macro
+ * The type of an entity in Quewd
  */
 export type EntityType = (typeof EntityType)[keyof typeof EntityType];
 

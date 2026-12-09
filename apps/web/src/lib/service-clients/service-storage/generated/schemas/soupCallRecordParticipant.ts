@@ -7,13 +7,13 @@
 import type { SoupCallRecordParticipantLeftAt } from './soupCallRecordParticipantLeftAt';
 
 /**
- * A Macro-account participant in a call record, as displayed in Soup.
+ * A Quewd-account participant in a call record, as displayed in Soup.
  */
 export interface SoupCallRecordParticipant {
   /** When the user joined the call. */
   joinedAt: string;
   /** When the user left (None if still in an active call). */
   leftAt?: SoupCallRecordParticipantLeftAt;
-  /** The Macro user id. */
+  /** The Quewd user id. */
   userId: string;
 }

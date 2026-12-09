@@ -154,9 +154,9 @@ sheet's `UnderlineTabs`.
   keep the success check and use `titleIcon` for a folder glyph beside the
   folder name, with no description and one inline Open action. Embedded
   content keeps stacked actions because it owns its title.
-- The app-update prompt keeps its full title, “A new version of Macro is
+- The app-update prompt keeps its full title, “A new version of Quewd is
   ready,” a text-only Reload label, the standard neutral background and
-  border, an accent Macro logo and accent Reload button, and a secondary Maybe
+  border, an accent Quewd logo and accent Reload button, and a secondary Maybe
   later.
 - Optional 16px action icons only where they clarify: `arrow-counter-clockwise`
   for Undo, retry, reload, and reconnect; `arrow-square-out` for Open;

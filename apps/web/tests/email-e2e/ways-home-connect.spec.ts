@@ -44,8 +44,8 @@ for (const provider of PROVIDERS) {
     // When this fails, "Connect email" in Home's empty state no longer starts
     // a connection (no provider chooser, or no consent page for the provider
     // chosen), or the connection it starts does not end with the account
-    // connected: the email service does not list it, Macro does not watch it
-    // at the provider, or its mail never reaches Macro.
+    // connected: the email service does not list it, Quewd does not watch it
+    // at the provider, or its mail never reaches Quewd.
     test(`Connect email under Welcome home connects ${anInbox(provider)} and its mail arrives`, async ({
       page,
       mailbox,
@@ -85,14 +85,14 @@ for (const provider of PROVIDERS) {
       expect(link.provider).toBe(provider);
       await expect
         .poll(() => watchedAtProvider(mailbox, provider, WORK), {
-          message: `Macro never watched ${WORK} at the provider`,
+          message: `Quewd never watched ${WORK} at the provider`,
           timeout: 60_000,
         })
         .toBe(true);
       way.connected();
       await expect
         .poll(() => subjectsIn(mailbox, link.id), {
-          message: `the mail of ${WORK} never reached Macro`,
+          message: `the mail of ${WORK} never reached Quewd`,
           timeout: 60_000,
         })
         .toContain('Budget');

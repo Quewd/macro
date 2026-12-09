@@ -246,7 +246,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Macro's routines, with schedules in the given zone; code steps only where code can be saved",
+            "description": "Quewd's routines, with schedules in the given zone; code steps only where code can be saved",
             "content": {
               "application/json": {
                 "schema": {
@@ -792,7 +792,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Per surface, the routines AI suggested for the caller, then Macro's templates; reading never generates",
+            "description": "Per surface, the routines AI suggested for the caller, then Quewd's templates; reading never generates",
             "content": {
               "application/json": {
                 "schema": {
@@ -3807,7 +3807,7 @@
             }
           }
         ],
-        "description": "A routine may run on one trigger or any of several schedules and Macro events."
+        "description": "A routine may run on one trigger or any of several schedules and Quewd events."
       },
       "AgentMcpServer": {
         "type": "object",
@@ -3826,7 +3826,7 @@
       },
       "AgentStep": {
         "type": "object",
-        "description": "Hand the run to a model running as Macro, or to an agent.",
+        "description": "Hand the run to a model running as Quewd, or to an agent.",
         "required": ["instructions"],
         "properties": {
           "agent": {
@@ -3863,7 +3863,7 @@
               },
               {
                 "$ref": "#/components/schemas/AgentTaskAgent",
-                "description": "Absent when using Macro's agent-session runtime with a selected model."
+                "description": "Absent when using Quewd's agent-session runtime with a selected model."
               }
             ]
           },
@@ -3945,7 +3945,7 @@
         "oneOf": [
           {
             "type": "object",
-            "description": "A stable name from Macro's original, distinct icon catalog.",
+            "description": "A stable name from Quewd's original, distinct icon catalog.",
             "required": ["name", "kind"],
             "properties": {
               "kind": {
@@ -3995,7 +3995,7 @@
       },
       "CatalogEntry": {
         "type": "object",
-        "description": "One of Macro's routines, ready to start a new routine from.",
+        "description": "One of Quewd's routines, ready to start a new routine from.",
         "required": [
           "key",
           "surfaces",
@@ -4063,7 +4063,7 @@
           },
           "suggest": {
             "type": "boolean",
-            "description": "Offered unpicked as a suggestion from Macro."
+            "description": "Offered unpicked as a suggestion from Quewd."
           },
           "surfaces": {
             "type": "array",
@@ -4187,7 +4187,7 @@
       },
       "CodeStep": {
         "type": "object",
-        "description": "TypeScript written against Macro's SDK, usually by the AI that built the\nroutine. It is type-checked before it is saved and runs with its owner's\naccess.",
+        "description": "TypeScript written against Quewd's SDK, usually by the AI that built the\nroutine. It is type-checked before it is saved and runs with its owner's\naccess.",
         "required": ["title", "source"],
         "properties": {
           "id": {
@@ -4328,7 +4328,7 @@
             "oneOf": [
               {
                 "type": "string",
-                "description": "The type of an entity in Macro",
+                "description": "The type of an entity in Quewd",
                 "enum": [
                   "user",
                   "chat",
@@ -4516,7 +4516,7 @@
             "oneOf": [
               {
                 "type": "string",
-                "description": "The type of an entity in Macro",
+                "description": "The type of an entity in Quewd",
                 "enum": [
                   "user",
                   "chat",
@@ -4799,14 +4799,14 @@
         "properties": {
           "appearance": {
             "$ref": "#/components/schemas/EntityAppearance",
-            "description": "The icon and colour AI picked for it from Macro's icons; absent when\nit picked none, or one Macro doesn't have."
+            "description": "The icon and colour AI picked for it from Quewd's icons; absent when\nit picked none, or one Quewd doesn't have."
           },
           "apps": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AgentMcpServer"
             },
-            "description": "Apps outside Macro its Ask AI step uses that its owner connected,\nwhich the routine requires (its task's `mcp_servers`)."
+            "description": "Apps outside Quewd its Ask AI step uses that its owner connected,\nwhich the routine requires (its task's `mcp_servers`)."
           },
           "created": {
             "type": "array",
@@ -4919,7 +4919,7 @@
               },
               {
                 "$ref": "#/components/schemas/AppearanceIcon",
-                "description": "A custom Macro glyph or a native emoji."
+                "description": "A custom Quewd glyph or a native emoji."
               }
             ]
           }
@@ -4928,7 +4928,7 @@
       },
       "EntityType": {
         "type": "string",
-        "description": "The type of an entity in Macro",
+        "description": "The type of an entity in Quewd",
         "enum": [
           "user",
           "chat",
@@ -4959,7 +4959,7 @@
       },
       "EventFilter": {
         "type": "object",
-        "description": "An event name AND an entity ID must match within the same filter. A\ncondition further requires the event's content to answer it with yes.\n\n`github` comes from outside Macro and carries its payload: it stands\nalone in its filter, takes no ids, and may require\nexact payload values with `match`. A `github` filter narrows deliveries\nwith its `github` selector.",
+        "description": "An event name AND an entity ID must match within the same filter. A\ncondition further requires the event's content to answer it with yes.\n\n`github` comes from outside Quewd and carries its payload: it stands\nalone in its filter, takes no ids, and may require\nexact payload values with `match`. A `github` filter narrows deliveries\nwith its `github` selector.",
         "required": ["events"],
         "properties": {
           "condition": {
@@ -5317,7 +5317,7 @@
           },
           "includeBots": {
             "type": "boolean",
-            "description": "Also run for deliveries caused by bots and apps, including Macro's own."
+            "description": "Also run for deliveries caused by bots and apps, including Quewd's own."
           },
           "repositories": {
             "type": "array",
@@ -5511,7 +5511,7 @@
               },
               {
                 "$ref": "#/components/schemas/EntityAppearance",
-                "description": "Its icon and colour: a Macro icon (`{ kind: 'macro', name }`) and a\npalette colour. Left out, a suggestion that exists keeps the one it\nhas."
+                "description": "Its icon and colour: a Quewd icon (`{ kind: 'macro', name }`) and a\npalette colour. Left out, a suggestion that exists keeps the one it\nhas."
               }
             ]
           },
@@ -5894,7 +5894,7 @@
             "items": {
               "$ref": "#/components/schemas/CheckedStepProblems"
             },
-            "description": "Code steps that don't type-check against Macro's SDK."
+            "description": "Code steps that don't type-check against Quewd's SDK."
           }
         }
       },
@@ -6123,7 +6123,7 @@
       },
       "RoutineKnobEntityType": {
         "type": "string",
-        "description": "A kind of item an entity knob names: each kind the app's entity picker\noffers, which Macro's SDK has a handle for, and whole databases. Its\nname is the SDK's for the kind (`EntityReference`'s `type`, which the\nhandle's `entityType` repeats), except `task`, a document that is a\ntask.",
+        "description": "A kind of item an entity knob names: each kind the app's entity picker\noffers, which Quewd's SDK has a handle for, and whole databases. Its\nname is the SDK's for the kind (`EntityReference`'s `type`, which the\nhandle's `entityType` repeats), except `task`, a document that is a\ntask.",
         "enum": [
           "channel",
           "document",
@@ -6178,7 +6178,7 @@
         "properties": {
           "dangerously_operate_as_user": {
             "type": "boolean",
-            "description": "Code steps write as the owner, with no agent badge: their posts,\ncomments and emails appear written by the owner. Set only when the\nowner explicitly asked for the routine to act or send as them; by\ndefault code steps' writes are attributed to Macro's agent acting for\nthe owner. Agent (\"Ask AI\") steps keep their own agent attribution\neither way: an agent session speaking as a person is a different\nchange. A single agent task has no code steps, so it never applies."
+            "description": "Code steps write as the owner, with no agent badge: their posts,\ncomments and emails appear written by the owner. Set only when the\nowner explicitly asked for the routine to act or send as them; by\ndefault code steps' writes are attributed to Quewd's agent acting for\nthe owner. Agent (\"Ask AI\") steps keep their own agent attribution\neither way: an agent session speaking as a person is a different\nchange. A single agent task has no code steps, so it never applies."
           },
           "inputs": {
             "type": "array",
@@ -6262,7 +6262,7 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/CodeStep",
-                "description": "Run TypeScript against Macro's SDK, as the routine owner."
+                "description": "Run TypeScript against Quewd's SDK, as the routine owner."
               },
               {
                 "type": "object",
@@ -6275,7 +6275,7 @@
                 }
               }
             ],
-            "description": "Run TypeScript against Macro's SDK, as the routine owner."
+            "description": "Run TypeScript against Quewd's SDK, as the routine owner."
           },
           {
             "allOf": [
@@ -6400,7 +6400,7 @@
             "properties": {
               "from": {
                 "$ref": "#/components/schemas/SuggestionFrom",
-                "description": "Who suggests it: AI, for this person, or Macro, as a template."
+                "description": "Who suggests it: AI, for this person, or Quewd, as a template."
               },
               "id": {
                 "type": "string",
@@ -6418,7 +6418,7 @@
               },
               "reason": {
                 "type": ["string", "null"],
-                "description": "Why it fits this person, in a line; absent on Macro's templates."
+                "description": "Why it fits this person, in a line; absent on Quewd's templates."
               },
               "surfaces": {
                 "type": "array",
@@ -6470,7 +6470,7 @@
             "items": {
               "$ref": "#/components/schemas/RoutineSuggestion"
             },
-            "description": "Per surface, AI's first, best first, then Macro's templates, so each\nsurface has at least one and ideally three. A suggestion with\nseveral surfaces appears once."
+            "description": "Per surface, AI's first, best first, then Quewd's templates, so each\nsurface has at least one and ideally three. A suggestion with\nseveral surfaces appears once."
           }
         }
       },

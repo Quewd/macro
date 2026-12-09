@@ -10,7 +10,7 @@ import type { CrmStageResponse } from './crmStageResponse';
  * The stages the team's new pipelines start with.
  */
 export interface CrmStagesResponse {
-  /** Whether the team chose its own; otherwise these are Macro's. */
+  /** Whether the team chose its own; otherwise these are Quewd's. */
   customized: boolean;
   /** Stages in pipeline order. */
   stages: CrmStageResponse[];

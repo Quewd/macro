@@ -24,7 +24,7 @@ export async function held(
 }
 
 /**
- * Delivers one thread per subject, in order, and answers the thread id Macro
+ * Delivers one thread per subject, in order, and answers the thread id Quewd
  * gave each once it has synced them all.
  */
 export async function deliverThreads(

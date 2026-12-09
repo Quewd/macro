@@ -2322,7 +2322,7 @@ export const listImportEntities = async (
 
 /**
  * @summary Track an external item in the ledger: stage it as a candidate, or record a
-Macro entity already created from it. Says when the item was already
+Quewd entity already created from it. Says when the item was already
 imported, so callers do not create a duplicate.
  */
 export type trackImportEntityResponse200 = {
@@ -2552,7 +2552,7 @@ export const cancelNotionHandler = async (
 };
 
 /**
- * @summary Import one Notion page as a Macro document through the caller's Notion
+ * @summary Import one Notion page as a Quewd document through the caller's Notion
 connection, deduplicated against the ledger. Notion databases are not
 imported; a whole workspace goes through a reviewed import instead.
  */
@@ -2922,7 +2922,7 @@ export const connectorOauthCallback = async (
 };
 
 /**
- * @summary Macro's public OAuth Client ID Metadata Document.
+ * @summary Quewd's public OAuth Client ID Metadata Document.
  */
 export type connectorOauthClientMetadataResponse200 = {
   data: void;

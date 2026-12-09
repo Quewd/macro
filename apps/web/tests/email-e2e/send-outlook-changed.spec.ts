@@ -1,5 +1,5 @@
 // A send from an Outlook inbox whose draft changes in the mailbox while the
-// send waits. Outlook only: Macro writes its drafts into the mailbox only for
+// send waits. Outlook only: Quewd writes its drafts into the mailbox only for
 // Outlook, so there is no mailbox copy to change elsewhere.
 
 import type { Page } from '@playwright/test';
@@ -100,7 +100,7 @@ for (const layout of ['desktop', 'phone'] as const) {
       await expect(page.getByText(TEXT)).toBeVisible();
       const choice = page.getByRole('status').filter({ hasText: CONFLICT });
       await expect(
-        choice.getByRole('button', { name: 'Keep Macro version', exact: true })
+        choice.getByRole('button', { name: 'Keep Quewd version', exact: true })
       ).toBeVisible({ timeout: 30_000 });
       await expect(
         choice.getByRole('button', { name: 'Use mailbox version', exact: true })
@@ -133,7 +133,7 @@ for (const { refusal, error, status, row } of [
     });
     test.beforeEach(({ page }) => loadAppSteadily(page));
 
-    // When this fails, a send Outlook would not let Macro write does not say
+    // When this fails, a send Outlook would not let Quewd write does not say
     // why, or goes out all the same.
     test('says why the send failed', async ({ page, mailbox }) => {
       await composeNew(page, mailbox, {

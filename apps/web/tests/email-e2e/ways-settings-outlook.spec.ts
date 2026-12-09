@@ -25,8 +25,8 @@ test.use({ provider: 'OUTLOOK', outlookOffered: true });
 // When this fails, "Connect" on the Outlook row of Settings › Email no
 // longer starts an Outlook connection (no Microsoft consent page), or the
 // connection does not end with the account connected: no notice, the email
-// service does not list it beside the inbox already there, Macro does not
-// watch it at Microsoft, or its mail never reaches Macro.
+// service does not list it beside the inbox already there, Quewd does not
+// watch it at Microsoft, or its mail never reaches Quewd.
 test('Connect an Outlook account in Settings › Email connects it and its mail arrives', async ({
   page,
   mailbox,
@@ -68,14 +68,14 @@ test('Connect an Outlook account in Settings › Email connects it and its mail 
   expect(link.provider).toBe('OUTLOOK');
   await expect
     .poll(() => watchedAtProvider(mailbox, 'OUTLOOK', WORK), {
-      message: `Macro never watched ${WORK} at Microsoft`,
+      message: `Quewd never watched ${WORK} at Microsoft`,
       timeout: 60_000,
     })
     .toBe(true);
   confirmed('F-002');
   await expect
     .poll(() => subjectsIn(mailbox, link.id), {
-      message: `the mail of ${WORK} never reached Macro`,
+      message: `the mail of ${WORK} never reached Quewd`,
       timeout: 60_000,
     })
     .toContain('Budget');

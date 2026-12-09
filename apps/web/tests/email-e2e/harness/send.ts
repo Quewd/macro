@@ -222,7 +222,7 @@ export async function paste(editor: Locator, text: string): Promise<void> {
   }, text);
 }
 
-/** Waits until Macro has synced a thread with this subject into `inbox`. */
+/** Waits until Quewd has synced a thread with this subject into `inbox`. */
 export async function syncedIn(
   mailbox: Mailbox,
   inbox: LinkedInbox,
@@ -242,7 +242,7 @@ export async function syncedIn(
         found = page.items.find((item) => item.name === subject);
         return found !== undefined;
       },
-      { message: `Macro never synced "${subject}"`, timeout: 60_000 }
+      { message: `Quewd never synced "${subject}"`, timeout: 60_000 }
     )
     .toBe(true);
   return found as { id: string };

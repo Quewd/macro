@@ -53,7 +53,7 @@ function toggleChecked(name: string, on: boolean) {
 }
 
 const tutorialProps = {
-  title: 'Learn how to use Macro Lists',
+  title: 'Learn how to use Quewd Lists',
   snippet: 'Find every item',
   length: '1:15',
   onOpen: () => setTutorial('playing'),
@@ -278,7 +278,7 @@ function HomeStartPane(props: { scopeId: string }) {
         tabIndex={-1}
         class="flex flex-col gap-2 rounded-lg p-3 outline-none"
       >
-        <p>What should we get done in Macro?</p>
+        <p>What should we get done in Quewd?</p>
         <div
           ref={chat}
           role="textbox"
@@ -448,16 +448,16 @@ function SoupPane(props: { scopeId: string }) {
         <PaneButton name="Actions" />
         <PaneButton name="Clear" />
       </div>
-      <TutorialPillView {...tutorialProps} title="Learn how to use Macro CRM" />
+      <TutorialPillView {...tutorialProps} title="Learn how to use Quewd CRM" />
       <TutorialSidebarItemView
         {...tutorialProps}
-        title="Learn how to use Macro Calls"
+        title="Learn how to use Quewd Calls"
       />
       <div ref={setView} tabIndex={-1} data-testid="soup-view">
         <div ref={setRows} role="grid" aria-label="Companies" tabIndex={0}>
           <TutorialRowView
             {...tutorialProps}
-            title="Learn how to use Macro Docs"
+            title="Learn how to use Quewd Docs"
           />
           <div class="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm">
             <MultiSelectCheckbox

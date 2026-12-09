@@ -9,7 +9,7 @@ import type { ColumnKindOneOfTwooneType } from './columnKindOneOfTwooneType';
 import type { EntityKind } from './entityKind';
 
 /**
- * References to Macro entities.
+ * References to Quewd entities.
  */
 export type ColumnKindOneOfTwoone = {
   /** Whether a cell holds several references. */

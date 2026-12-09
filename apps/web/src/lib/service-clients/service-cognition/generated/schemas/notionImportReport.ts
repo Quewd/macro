@@ -21,7 +21,7 @@ import type { NotionReportItem } from './notionReportItem';
  * Where a Notion workspace import stands.
  */
 export interface NotionImportReport {
-  /** Who imported the objects already in Macro, most first. */
+  /** Who imported the objects already in Quewd, most first. */
   alreadyImportedBy?: NotionImporter[];
   /**
    * Plan objects a teammate already imported and shared with the team;
@@ -64,7 +64,7 @@ planning is still `running`.
    */
   documents: number;
   drive?: NotionImportReportDrive;
-  /** Why the run failed or what it could not finish, in text Macro wrote
+  /** Why the run failed or what it could not finish, in text Quewd wrote
 (a canned reason, a reviewed object's title, or the sentence for its
 kind; never a provider's text): the report keeps it only when the run
 recorded a kind. The agent's tool answers drop it and read
@@ -105,7 +105,7 @@ writes stays visible only to them. */
    */
   pages: number;
   /**
-   * Tracker groups written as Macro projects.
+   * Tracker groups written as Quewd projects.
    * @minimum 0
    */
   projects?: number;

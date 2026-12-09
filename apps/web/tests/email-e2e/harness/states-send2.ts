@@ -2,7 +2,7 @@
 // share: the Queued email sends panel and the composer as a user reaches
 // them, GraphQL operations refused, failed or held on their way to the
 // services, another device signed in as the same user, and the delivery
-// state Macro holds for a send, set the way the service leaves it; drafts
+// state Quewd holds for a send, set the way the service leaves it; drafts
 // saved and then scheduled, sent or deleted the way another tab does.
 
 import type { Browser, Locator, Page, Request, Route } from '@playwright/test';
@@ -201,7 +201,7 @@ export async function anotherDevice(
   return { page, close: () => context.close() };
 }
 
-/** How many sends of the inbox Macro holds neither sent nor cancelled. */
+/** How many sends of the inbox Quewd holds neither sent nor cancelled. */
 export async function openSendAttempts(mailbox: Mailbox): Promise<number> {
   const rows = await mailbox.stack.sql(
     `SELECT attempt_id FROM email_send_attempts
@@ -211,7 +211,7 @@ export async function openSendAttempts(mailbox: Mailbox): Promise<number> {
 }
 
 /**
- * Sets whether Macro holds the inbox's one open send as unconfirmed, as the
+ * Sets whether Quewd holds the inbox's one open send as unconfirmed, as the
  * service leaves a send whose outcome it could not learn; cleared, it waits
  * for its time again.
  */
@@ -229,7 +229,7 @@ export async function setSendUnconfirmed(
 }
 
 /**
- * Leaves `count` sends of the user's in Macro whose outcome the service
+ * Leaves `count` sends of the user's in Quewd whose outcome the service
  * could not learn, as sends made on other devices over time leave them:
  * neither sent nor cancelled, each a second older than the last.
  */
@@ -251,7 +251,7 @@ export async function unconfirmedSendsElsewhere(
 }
 
 /**
- * Sets what Macro holds about a scheduled message's delivery: `unconfirmed`
+ * Sets what Quewd holds about a scheduled message's delivery: `unconfirmed`
  * as a sweep leaves a send whose outcome it could not learn.
  */
 export async function setScheduledUnconfirmed(
@@ -302,7 +302,7 @@ function literal(text: string): string {
 }
 
 /**
- * The draft Macro holds for the inbox under this subject, or in this thread,
+ * The draft Quewd holds for the inbox under this subject, or in this thread,
  * once its saved text holds `holding` (the last words typed into it).
  */
 export async function savedDraft(
@@ -329,7 +329,7 @@ export function replyBody(page: Page): Locator {
 }
 
 /**
- * Writes a new email and waits until Macro holds all of it as a draft and
+ * Writes a new email and waits until Quewd holds all of it as a draft and
  * the composer knows the service took it (its route names the draft): only
  * then does the composer follow what happens to the draft elsewhere.
  */
@@ -387,7 +387,7 @@ export async function backfilled(
 
 /**
  * Opens a thread of a message from Xavier, writes a reply and waits until
- * Macro holds all of it as a draft in the thread.
+ * Quewd holds all of it as a draft in the thread.
  */
 export async function savedReply(
   page: Page,
@@ -402,7 +402,7 @@ export async function savedReply(
   return { thread, draftId: (await draft()) as string };
 }
 
-/** Whether Macro holds the inbox's message with this subject as sent. */
+/** Whether Quewd holds the inbox's message with this subject as sent. */
 export async function sentFromMacro(
   mailbox: Mailbox,
   subject: string
@@ -415,7 +415,7 @@ export async function sentFromMacro(
   return rows.length > 0;
 }
 
-/** The generation Macro holds for a draft, which a schedule must name. */
+/** The generation Quewd holds for a draft, which a schedule must name. */
 async function draftGeneration(
   mailbox: Mailbox,
   draftId: string
@@ -565,7 +565,7 @@ export async function removeUnreadableSendRecord(page: Page): Promise<void> {
 /** Graph access to the Outlook mailbox at the emulator, as its own client. */
 async function outlookMailbox(mailbox: Mailbox) {
   if (mailbox.inbox.provider !== 'OUTLOOK')
-    throw new Error('only an Outlook mailbox holds Macro’s drafts');
+    throw new Error('only an Outlook mailbox holds Quewd’s drafts');
   const base = mailbox.stack.info.outlookUrl;
   const email = encodeURIComponent(mailbox.inbox.email);
   const response = await fetch(
@@ -583,7 +583,7 @@ async function outlookMailbox(mailbox: Mailbox) {
 
 /**
  * The body of the Outlook mailbox's draft with this subject, and its id, if
- * the mailbox holds one. Macro writes its drafts into the mailbox only for
+ * the mailbox holds one. Quewd writes its drafts into the mailbox only for
  * Outlook (crates/email/src/outbound/mailbox_pg/drafts.rs).
  */
 export async function mailboxDraft(
@@ -615,7 +615,7 @@ export async function mailboxDraft(
 
 /**
  * Rewrites the body of the Outlook draft with this subject, as Outlook's own
- * client does while Macro is not looking.
+ * client does while Quewd is not looking.
  */
 export async function editMailboxDraft(
   mailbox: Mailbox,

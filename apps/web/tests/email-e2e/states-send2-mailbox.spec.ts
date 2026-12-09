@@ -1,10 +1,10 @@
 // What the composer says above a draft that changed in the mailbox while
-// Macro saved it: which version to keep, and, once the mailbox's is taken,
+// Quewd saved it: which version to keep, and, once the mailbox's is taken,
 // that it is ready to reload.
 //
-// Outlook only: Macro writes its drafts into the mailbox only for Outlook
+// Outlook only: Quewd writes its drafts into the mailbox only for Outlook
 // (crates/email/src/outbound/mailbox_pg/drafts.rs, the `l.provider =
-// 'OUTLOOK'` claim); a Gmail inbox's drafts stay in Macro, so there is no
+// 'OUTLOOK'` claim); a Gmail inbox's drafts stay in Quewd, so there is no
 // mailbox copy to change.
 
 import {
@@ -25,7 +25,7 @@ const READY =
 test.use({ provider: 'OUTLOOK' });
 test.beforeEach(({ page }) => loadAppSteadily(page));
 
-// When this fails, a draft edited in the mailbox and in Macro at once shows
+// When this fails, a draft edited in the mailbox and in Quewd at once shows
 // no notice above the composer, or the notice offers no way to keep either
 // version, or after taking the mailbox's version it never says it is ready
 // to reload.
@@ -52,7 +52,7 @@ test('a draft changed in the mailbox says which version to keep, then that the m
   // The service learns of the conflict on its next write to the mailbox.
   await expect(notice).toBeVisible({ timeout: 30_000 });
   await expect(
-    notice.getByRole('button', { name: 'Keep Macro version', exact: true })
+    notice.getByRole('button', { name: 'Keep Quewd version', exact: true })
   ).toBeVisible();
   await expect(
     notice.getByRole('button', { name: 'Use mailbox version', exact: true })

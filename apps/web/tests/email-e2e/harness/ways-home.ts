@@ -1,5 +1,5 @@
 // Helpers of `ways-home-connect.spec.ts` and `ways-settings-outlook.spec.ts`:
-// Home for someone with no inbox, what a provider holds once Macro connected
+// Home for someone with no inbox, what a provider holds once Quewd connected
 // one of its accounts, and the authentication service's half of connecting
 // an Outlook account through to a finished consent, which
 // `harness/linking.ts` and `harness/ways-settings-more.ts` leave out (they
@@ -26,7 +26,7 @@ export function chooser(page: Page): Locator {
 type GoogleAccount = { email: string; watch_expires_at: string | null };
 
 /**
- * Whether Macro watches the mailbox at its provider: Google's push watch on a
+ * Whether Quewd watches the mailbox at its provider: Google's push watch on a
  * Gmail mailbox, Microsoft's change subscription on an Outlook one. Connecting
  * an inbox leaves that there; without it none of its new mail is announced.
  */
@@ -50,7 +50,7 @@ export async function watchedAtProvider(
   return subscriptions.some((each) => each.mailbox === address);
 }
 
-/** The subjects Macro lists for one inbox of the signed-in user. */
+/** The subjects Quewd lists for one inbox of the signed-in user. */
 export async function subjectsIn(
   mailbox: Mailbox,
   linkId: string

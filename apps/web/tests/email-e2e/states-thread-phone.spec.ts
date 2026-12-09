@@ -127,10 +127,10 @@ for (const provider of PROVIDERS) {
   });
 }
 
-// Who may forward a thread is Macro's own sharing, and the Draft row's
+// Who may forward a thread is Quewd's own sharing, and the Draft row's
 // words for a reply with no text are the row's own: both are the same
 // whichever mailbox holds the thread. Gmail only (a reply with no text cannot
-// be saved from Macro: leaving its composer empty discards it, so it is
+// be saved from Quewd: leaving its composer empty discards it, so it is
 // started in Gmail's own client, which quotes the message under it).
 test.describe('a shared thread and an empty reply, on a phone', () => {
   test.use({ ...phone, provider: 'GMAIL' });

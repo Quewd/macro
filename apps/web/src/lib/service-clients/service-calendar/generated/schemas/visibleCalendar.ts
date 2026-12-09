@@ -34,7 +34,7 @@ provider sync never changes it. */
   emailAddress: string;
   /** Connected inbox that syncs this calendar. */
   emailLinkId: string;
-  /** Persisted Macro calendar identifier. */
+  /** Persisted Quewd calendar identifier. */
   id: string;
   /** Whether this is its account's primary calendar. */
   isPrimary: boolean;

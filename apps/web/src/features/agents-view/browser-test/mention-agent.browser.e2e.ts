@@ -59,6 +59,6 @@ test('an @mentioned agent becomes the active agent and gets the prompt', async (
   await page.keyboard.type('summarize my week', { delay: 30 });
   await page.getByRole('button', { name: 'Send' }).click();
   await expect(
-    page.getByRole('region', { name: 'Started' }).getByText(/^Started Macro:/)
+    page.getByRole('region', { name: 'Started' }).getByText(/^Started Quewd:/)
   ).toBeVisible();
 });

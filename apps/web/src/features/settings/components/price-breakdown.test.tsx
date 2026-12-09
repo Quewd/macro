@@ -16,7 +16,7 @@ it('shows provider charges as they are, with the next invoice beside them', () =
     lineItems: [
       {
         kind: 'other',
-        name: 'Macro computer (billed before computers were free)',
+        name: 'Quewd computer (billed before computers were free)',
         quantity: 1,
         unitAmount: 3000,
         amount: 3000,
@@ -25,7 +25,7 @@ it('shows provider charges as they are, with the next invoice beside them', () =
   };
   render(() => <TeamBillingBreakdown billing={billing} />);
   expect(
-    screen.getByText('Macro computer (billed before computers were free)')
+    screen.getByText('Quewd computer (billed before computers were free)')
   ).toBeTruthy();
   expect(screen.getByText('$30.00')).toBeTruthy();
   expect(screen.getByText('$50.00')).toBeTruthy();

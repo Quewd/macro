@@ -69,7 +69,7 @@ const PNG = Buffer.from(
 );
 
 /**
- * The address of a picture already on Macro's file service, which the
+ * The address of a picture already on Quewd's file service, which the
  * browser shows. The email service keeps such a picture as it is when it
  * saves a signature, instead of fetching it to store it there
  * (`rehost_html_images`); one at any other address is fetched, and the

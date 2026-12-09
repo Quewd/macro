@@ -11,7 +11,7 @@ import type { CrmLossCount } from './crmLossCount';
  */
 export interface CrmReport {
   /**
-   * Records already in Macro from an earlier import, left as they are.
+   * Records already in Quewd from an earlier import, left as they are.
    * @minimum 0
    */
   alreadyImported: number;
@@ -57,7 +57,7 @@ address or deal) or to a teammate's import, instead of creating them.
    */
   ownersMatched: number;
   /**
-   * Deal pipelines, each becoming a Macro pipeline.
+   * Deal pipelines, each becoming a Quewd pipeline.
    * @minimum 0
    */
   pipelines: number;

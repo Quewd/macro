@@ -85,7 +85,7 @@ import { expect, test } from './harness/fixtures';
 
 test('a reply goes out in the thread', async ({ page, mailbox }) => {
   await mailbox.deliver({ from: 'Grace <grace@example.com>', subject: 'Lunch?', text: 'Noon?' });
-  const thread = await mailbox.synced('Lunch?');       // Macro has it
+  const thread = await mailbox.synced('Lunch?');       // Quewd has it
   await mailbox.open(`/app/mail/${thread.id}`);
   await page.getByText('Reply...').click();
   await page.keyboard.type('Yes.');
@@ -234,7 +234,7 @@ and `email_e2e_full_stack.rs`):
   own ([CI on pull requests](../../../../docs/development/ci.md#email-end-to-end-suites)).
   A failure is a red run on the commit it tested; nothing is reverted or
   blocked by it.
-- Each workflow's last job, `Tell Macro Alerts`, posts to the Macro Alerts
+- Each workflow's last job, `Tell Quewd Alerts`, posts to the Quewd Alerts
   channel when its pushes to `main` or its sweep turn red, and when they pass
   again; never for a run by hand. What the alert says, and what to do about
   it: [CI on pull requests](../../../../docs/development/ci.md#when-an-email-end-to-end-alert-fires).

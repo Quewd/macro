@@ -8,7 +8,7 @@ import type { SoupDatabaseSoupPropertiesFieldAllOf } from './soupDatabaseSoupPro
 import type { SoupDatabaseSoupPropertiesFieldAllOfTwo } from './soupDatabaseSoupPropertiesFieldAllOfTwo';
 
 /**
- * A Macro database in the Soup feed: a collection of tables, shared and
+ * A Quewd database in the Soup feed: a collection of tables, shared and
 filed into folders like a document. Databases have no view history.
  */
 export type SoupDatabaseSoupPropertiesField =

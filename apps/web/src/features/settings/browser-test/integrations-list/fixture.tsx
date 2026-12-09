@@ -62,7 +62,7 @@ const ROWS: Row[] = [
   {
     name: 'Slack',
     kind: 'mcp',
-    description: 'Macro AI can search conversations and post replies',
+    description: 'Quewd AI can search conversations and post replies',
     categories: ['Chat', 'Agent tools'],
     status: 'available',
     actions: ['Import', 'Connect'],
@@ -70,7 +70,7 @@ const ROWS: Row[] = [
   {
     name: 'Claude Code, Codex, and ChatGPT',
     kind: 'mcp',
-    description: 'Use your Macro workspace from Claude Code, Codex and ChatGPT',
+    description: 'Use your Quewd workspace from Claude Code, Codex and ChatGPT',
     categories: ['AI apps'],
     status: 'available',
     actions: ['Set up'],

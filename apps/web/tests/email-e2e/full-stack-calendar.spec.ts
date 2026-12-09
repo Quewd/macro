@@ -800,7 +800,7 @@ test.describe('a calendar connected after the calendar was opened', {
     }
   }
 
-  /** Whether Macro holds an event with this title for the test's user. */
+  /** Whether Quewd holds an event with this title for the test's user. */
   async function stored(mailbox: Mailbox, title: string): Promise<number> {
     const [row] = await mailbox.stack.sql<{ count: number }>(
       `SELECT count(*)::int AS count FROM calendar_events

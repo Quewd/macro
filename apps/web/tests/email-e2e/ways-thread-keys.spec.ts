@@ -34,7 +34,7 @@ const longPoints = (count: number) =>
   }));
 
 // What these keys and buttons do does not depend on the mailbox: they open a
-// composer, move in the page, or show what Macro already holds. Gmail only.
+// composer, move in the page, or show what Quewd already holds. Gmail only.
 test.describe('the keys and header of an open thread', () => {
   test.use({ provider: 'GMAIL' });
   test.beforeEach(({ page }) => loadAppSteadily(page));

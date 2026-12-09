@@ -11,12 +11,12 @@ import type { TeamAgentPortrait } from './teamAgentPortrait';
 import type { TeamAgentStatus } from './teamAgentStatus';
 
 /**
- * An agent teammate: an AI member of a team with its own Macro account and
-its own Macro computer.
+ * An agent teammate: an AI member of a team with its own Quewd account and
+its own Quewd computer.
  */
 export interface TeamAgent {
   activity?: TeamAgentActivityProperty;
-  /** The agent's Macro computer, once bought. */
+  /** The agent's Quewd computer, once bought. */
   computerId?: TeamAgentComputerId;
   /** When the agent was invited. */
   createdAt: string;
@@ -33,6 +33,6 @@ export interface TeamAgent {
   status: TeamAgentStatus;
   /** Team the agent belongs to. */
   teamId: string;
-  /** The agent's Macro user id (`macro|<email>`). */
+  /** The agent's Quewd user id (`macro|<email>`). */
   userId: string;
 }

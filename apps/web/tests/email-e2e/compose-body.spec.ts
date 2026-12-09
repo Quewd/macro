@@ -1,6 +1,6 @@
 // What the body of a message carries: formatting from the keyboard and from
 // the format ribbon, a person mentioned in a reply, the quoted original shown
-// or left out, and the Macro watermark of an account without a paid plan.
+// or left out, and the Quewd watermark of an account without a paid plan.
 // The same for a Gmail and an Outlook inbox.
 
 import type { Page } from '@playwright/test';
@@ -338,7 +338,7 @@ for (const provider of PROVIDERS) {
     });
 
     // When this fails, an account without a paid plan no longer sees the
-    // Macro watermark under its message, or pressing it does not open the
+    // Quewd watermark under its message, or pressing it does not open the
     // upgrade prompt.
     test('without a paid plan the watermark shows and opens the upgrade prompt', async ({
       page,
@@ -367,7 +367,7 @@ for (const provider of PROVIDERS) {
       did('AC-910');
 
       const watermark = page.getByRole('button', {
-        name: '-- Sent with Macro',
+        name: '-- Sent with Quewd',
       });
       await expect(watermark).toBeVisible();
       saw('STC-093');
@@ -379,7 +379,7 @@ for (const provider of PROVIDERS) {
         prompt.getByRole('heading', { name: 'Upgrade your plan' })
       ).toBeVisible();
       await expect(
-        prompt.getByText('Upgrade to send emails without the Macro signature.')
+        prompt.getByText('Upgrade to send emails without the Quewd signature.')
       ).toBeVisible();
       saw('STC-981');
     });

@@ -818,8 +818,8 @@ const acmeContacts = Array.from(
 );
 const macroAgent: IUser = {
   id: 'bot|00000000-0000-0000-0000-00000000a2a2',
-  name: 'Macro',
-  email: 'Macro',
+  name: 'Quewd',
+  email: 'Quewd',
 };
 const codex: IUser = {
   id: 'bot|00000000-0000-0000-0000-000000000101',
@@ -930,8 +930,8 @@ const placeholderRows = (label: string) =>
 const contactRows = () => screen.queryAllByText(/^Acme contact \d$/).length;
 
 it.each([
-  ['Macro and Codex', [codex, macroAgent]],
-  ['Macro alone', [macroAgent]],
+  ['Quewd and Codex', [codex, macroAgent]],
+  ['Quewd alone', [macroAgent]],
 ])(
   'keeps the People rows for people still loading, so nothing moves under the highlight when they land (%s)',
   (_, agents) => {
@@ -939,7 +939,7 @@ it.each([
     const people = openWhilePeopleLoad({ agents, onPick });
 
     // Codex will follow the people: it waits instead of taking their rows.
-    expect(screen.getByText('Macro')).toBeTruthy();
+    expect(screen.getByText('Quewd')).toBeTruthy();
     expect(screen.queryByText('Review Desk Codex')).toBeNull();
     expect(placeholderRows('Loading people')).toBe(2);
     expect(contactRows()).toBe(5);
@@ -950,7 +950,7 @@ it.each([
     expect(placeholderRows('Loading people')).toBe(0);
     expect(contactRows()).toBe(5);
     const text = document.body.textContent ?? '';
-    const order = ['Macro', 'Ana Lima', 'Bo Chen', 'Acme contact 1'].map(
+    const order = ['Quewd', 'Ana Lima', 'Bo Chen', 'Acme contact 1'].map(
       (name) => text.indexOf(name)
     );
     expect(order).toEqual([...order].sort((left, right) => left - right));
@@ -962,7 +962,7 @@ it.each([
   }
 );
 
-it('lists nothing below Macro on phones until the people it pins arrive, at the height it will have', () => {
+it('lists nothing below Quewd on phones until the people it pins arrive, at the height it will have', () => {
   mocks.mobile = true;
   // jsdom lays nothing out; give the virtual list a viewport to fill.
   vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(256);
@@ -984,7 +984,7 @@ it('lists nothing below Macro on phones until the people it pins arrive, at the 
       10
     );
 
-  expect(screen.getByText('Macro')).toBeTruthy();
+  expect(screen.getByText('Quewd')).toBeTruthy();
   expect(screen.queryByText('Review Desk Codex')).toBeNull();
   expect(contactRows()).toBe(0);
   expect(listed() + filler()).toBe(256);
@@ -1005,7 +1005,7 @@ it('keeps the highlighted row while people land above it', () => {
     term: 'c',
     onPick,
   });
-  expect(screen.queryByText('Macro')).toBeNull();
+  expect(screen.queryByText('Quewd')).toBeNull();
   expect(placeholderRows('Loading people')).toBe(3);
 
   people.land();
@@ -1067,7 +1067,7 @@ it('lists booking links that arrive late below People, leaving the highlighted r
     onPick,
   });
   people.land();
-  const macro = screen.getByText('Macro');
+  const macro = screen.getByText('Quewd');
 
   setLinks([
     {
@@ -1083,11 +1083,11 @@ it('lists booking links that arrive late below People, leaving the highlighted r
     },
   ]);
   const text = document.body.textContent ?? '';
-  const order = ['Macro', 'Ana Lima', 'Bo Chen', 'Intro call'].map((name) =>
+  const order = ['Quewd', 'Ana Lima', 'Bo Chen', 'Intro call'].map((name) =>
     text.indexOf(name)
   );
   expect(order).toEqual([...order].sort((left, right) => left - right));
-  expect(screen.getByText('Macro')).toBe(macro);
+  expect(screen.getByText('Quewd')).toBe(macro);
 });
 
 it('reads a failed people window again by itself, holding the People rows meanwhile', () => {
@@ -1103,7 +1103,7 @@ it('reads a failed people window again by itself, holding the People rows meanwh
 
   people.land();
   const text = document.body.textContent ?? '';
-  const order = ['Macro', 'Ana Lima', 'Bo Chen'].map((name) =>
+  const order = ['Quewd', 'Ana Lima', 'Bo Chen'].map((name) =>
     text.indexOf(name)
   );
   expect(order).toEqual([...order].sort((left, right) => left - right));
@@ -1131,7 +1131,7 @@ it('offers Retry when the people read fails again, and waits for the retried rea
 
   people.land();
   const text = document.body.textContent ?? '';
-  const order = ['Macro', 'Ana Lima', 'Bo Chen'].map((name) =>
+  const order = ['Quewd', 'Ana Lima', 'Bo Chen'].map((name) =>
     text.indexOf(name)
   );
   expect(order).toEqual([...order].sort((left, right) => left - right));

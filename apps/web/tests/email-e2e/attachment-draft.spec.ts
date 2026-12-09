@@ -125,7 +125,7 @@ for (const provider of PROVIDERS) {
       await expect(
         page.getByRole('button', { name: 'Remove route.txt' })
       ).toBeVisible();
-      // Both files are with the draft Macro holds before one is taken off.
+      // Both files are with the draft Quewd holds before one is taken off.
       await expect.poll(() => stored.count).toBe(2);
 
       await removeNotes.click();
@@ -260,7 +260,7 @@ for (const provider of PROVIDERS) {
       ).toBeVisible();
       await expect(
         offer.getByText(
-          '"survey.txt" won\'t fit as an attachment. Upload it to Macro and share a view-only link instead?'
+          '"survey.txt" won\'t fit as an attachment. Upload it to Quewd and share a view-only link instead?'
         )
       ).toBeVisible();
       await expect(

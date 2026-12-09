@@ -1,6 +1,6 @@
 // What the send states tests (`states-send1-*.spec.ts`) share: requests
 // held or refused on their way to the services, reads and writes of the
-// drafts kept on this device held or failed, and the delivery state Macro
+// drafts kept on this device held or failed, and the delivery state Quewd
 // holds for a send, set the way the service leaves it.
 
 import type { Page, Request, Route } from '@playwright/test';

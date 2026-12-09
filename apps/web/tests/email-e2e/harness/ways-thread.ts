@@ -113,7 +113,7 @@ export async function runThreadCommand(
   await expect(search).toHaveCount(0);
 }
 
-/** Waits until every message of a thread is read in Macro. */
+/** Waits until every message of a thread is read in Quewd. */
 export async function allRead(
   mailbox: Mailbox,
   threadId: string

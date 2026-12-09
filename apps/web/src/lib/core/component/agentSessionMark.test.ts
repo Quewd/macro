@@ -33,7 +33,7 @@ describe('agentSessionMark', () => {
     ).toBe(agentSessionMark({ harness: 'codex' }).Icon);
   });
 
-  it('uses the Macro mark for Macro runtimes and first-party Macro bots', () => {
+  it('uses the Quewd mark for Quewd runtimes and first-party Quewd bots', () => {
     expect(agentSessionMark({ harness: 'macro-inmem' }).class).toBe(
       'text-accent'
     );

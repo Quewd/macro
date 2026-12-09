@@ -22,7 +22,7 @@ model selection live in `features/agents-view`.
   Never show generic failure ink or counts (`Failed`, `· N failed`) on tool
   rows or groups: keep status in `data-tool-status`/`data-status` and let the
   agent explain failures (product cards and session-event rows keep outcomes).
-- **Reply links:** Route Macro `/app` links in agent replies through
+- **Reply links:** Route Quewd `/app` links in agent replies through
   `AgentReplyLinks` so they open in a split instead of `openExternalUrl`.
 - **Live viewers:** Show live viewers via `BlockLiveIndicators` with the
   resolved session ID on `AgentSessionProvider`, never legacy placeholder block

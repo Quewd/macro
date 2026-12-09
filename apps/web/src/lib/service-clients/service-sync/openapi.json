@@ -4,7 +4,7 @@
     "title": "Sync Service",
     "description": "Document sync service JSON control plane",
     "contact": {
-      "name": "Macro"
+      "name": "Quewd"
     },
     "version": "0.1.0"
   },

@@ -2,7 +2,7 @@
 
 The review player video files open in, in the `video` block and Drive's detail
 pane. People comment at a moment, on a region of a paused frame, or on the whole
-video, through Macro's shared comments (`video` thread anchor: `timeMs`,
+video, through Quewd's shared comments (`video` thread anchor: `timeMs`,
 optional `region`). Not here: thread and composer UI (`lib/core/messages`,
 `features/channel/Input`); anchor validation (`crates/messages`).
 

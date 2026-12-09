@@ -79,7 +79,7 @@ chevrons) must cancel both `pointerdown` and `mousedown` on the container root
    `defaultPrevented`, `relatedTarget`, and `document.activeElement` (prefixed
    for console filtering), and log `new Error().stack` in the close setter.
 3. Reproduce on a physical device with Safari Web Inspector attached (Develop →
-   device → Macro webview). A `mousedown` arriving after `pointerdown` with
+   device → Quewd webview). A `mousedown` arriving after `pointerdown` with
    `defaultPrevented: true`, followed by `focusout` into a container, confirms
    this bug.
 4. Strip the temporary instrumentation before committing.

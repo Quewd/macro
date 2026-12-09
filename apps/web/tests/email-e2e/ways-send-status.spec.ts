@@ -1,5 +1,5 @@
 // The schedule bar's Check status on a scheduled message whose delivery
-// Macro could not confirm: it asks the service again and shows what the
+// Quewd could not confirm: it asks the service again and shows what the
 // service holds now. And the Queued email sends panel's Check status on a
 // send held until the inbox is reconnected: it sends it. For a Gmail and an
 // Outlook inbox.

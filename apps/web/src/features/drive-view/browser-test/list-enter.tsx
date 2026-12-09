@@ -197,7 +197,7 @@ function Fixture() {
                 </Button>
               </div>
               <TutorialRowView
-                title="Learn how to use Macro Drive"
+                title="Learn how to use Quewd Drive"
                 snippet="Find every file"
                 length="1:15"
                 onOpen={() => setTutorial('playing')}

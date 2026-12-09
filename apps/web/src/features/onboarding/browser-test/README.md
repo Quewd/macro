@@ -34,7 +34,7 @@ bunx vite --config src/features/onboarding/browser-test/vite.config.ts
 - `/?view=signup` shows the signed-out slides; Google or Microsoft sign-up continues into the flow.
 - `/?view=flow&next=/channel/x` shows the signed-in flow with a deep link.
 - `/?view=flow&step=plan&handoff` finishes on the phone-browser last screen,
-  "Macro is better on desktop", instead of landing in the app; `&handoff=android`
+  "Quewd is better on desktop", instead of landing in the app; `&handoff=android`
   shows the Google Play button.
 - `/?view=flow&teamsLatency=800` holds only the team list for that long, as the
   app's fresh read on entry does; seed `teams` with another `ownerId` to see a

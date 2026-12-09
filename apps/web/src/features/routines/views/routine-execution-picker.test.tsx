@@ -238,7 +238,7 @@ describe('routine execution picker', () => {
       within(card).getByRole('button', { name: 'Workspace model' })
     ).toBeTruthy();
   });
-  it('selects Macro models and focuses the card before closing', async () => {
+  it('selects Quewd models and focuses the card before closing', async () => {
     const { selection } = mount({
       kind: 'agent',
       agentId: managedId,
@@ -391,7 +391,7 @@ describe('routine execution picker', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('preserves a missing agent and override visibly instead of falling back to Macro', () => {
+  it('preserves a missing agent and override visibly instead of falling back to Quewd', () => {
     const { selection, onChange } = mount({
       kind: 'agent',
       agentId: missingId,
@@ -495,7 +495,7 @@ describe('routine execution picker', () => {
     expect((prompt as HTMLTextAreaElement).value).toBe('Keep writing');
   });
 
-  it('shows a retired Macro model as its replacement without changing the draft', () => {
+  it('shows a retired Quewd model as its replacement without changing the draft', () => {
     setCatalogs({
       'in-memory': {
         status: 'success',
@@ -511,7 +511,7 @@ describe('routine execution picker', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('keeps a model id another runtime saved, even one Macro retired', () => {
+  it('keeps a model id another runtime saved, even one Quewd retired', () => {
     mount({
       kind: 'agent',
       agentId: externalId,

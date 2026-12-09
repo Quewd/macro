@@ -106,7 +106,7 @@ async function openDelivered(
   return id;
 }
 
-// The files go to Macro's own email service, which stores and answers them
+// The files go to Quewd's own email service, which stores and answers them
 // the same way whichever mailbox the thread is in. Gmail only.
 test.describe('the notices of files in an open thread', () => {
   test.use({ provider: 'GMAIL' });

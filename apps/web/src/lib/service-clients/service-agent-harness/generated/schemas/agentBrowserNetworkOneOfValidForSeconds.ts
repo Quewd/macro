@@ -7,7 +7,7 @@
 
 /**
  * Seconds the proxy may still be used, by its provider's expiry at
-Macro's clock; absent when the provider gave none. The computer
+Quewd's clock; absent when the provider gave none. The computer
 stops using it then, whatever the network does.
  * @minimum 0
  */

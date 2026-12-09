@@ -3,11 +3,11 @@
 // (the choice failing, then made), and a reply whose delivery could not be
 // confirmed (sending it again asks first).
 //
-// Outlook only: only an Outlook mailbox takes Macro's changes as operations
+// Outlook only: only an Outlook mailbox takes Quewd's changes as operations
 // the thread lists, and only an Outlook inbox has its drafts written into
 // the mailbox (crates/email/src/outbound/mailbox_pg/drafts.rs, the
 // `l.provider = 'OUTLOOK'` claim), so only there can a draft conflict or a
-// send stay unconfirmed. A Gmail inbox's drafts and sends stay in Macro.
+// send stay unconfirmed. A Gmail inbox's drafts and sends stay in Quewd.
 
 import type { Page } from '@playwright/test';
 import { loadAppSteadily } from './harness/drafts';
@@ -20,7 +20,7 @@ import { saw } from './ledger/record';
 
 const FROM = 'Grace <grace@example.com>';
 
-/** Delivers a message and answers its thread's id once Macro has it. */
+/** Delivers a message and answers its thread's id once Quewd has it. */
 async function delivered(mailbox: Mailbox, subject: string): Promise<string> {
   await mailbox.deliver({ from: FROM, subject, text: `About ${subject}.` });
   return (await mailbox.synced(subject)).id;

@@ -8,11 +8,11 @@ import type { AgentSignInExpiryMetadata } from './agentSignInExpiryMetadata';
 import type { NotifEventOneOfSeventhreeTag } from './notifEventOneOfSeventhreeTag';
 
 /**
- * An agent's sign-in on one of the team's Macro computers is about
+ * An agent's sign-in on one of the team's Quewd computers is about
 to expire, expired, or was rejected.
  */
 export type NotifEventOneOfSeventhree = {
-  /** An agent's sign-in on one of the team's Macro computers is about
+  /** An agent's sign-in on one of the team's Quewd computers is about
 to expire, expired, or was rejected. */
   content: AgentSignInExpiryMetadata;
   tag: NotifEventOneOfSeventhreeTag;

@@ -6,6 +6,6 @@
  */
 
 /**
- * Verified Macro user, if any.
+ * Verified Quewd user, if any.
  */
 export type ExternalChatPersonRefUserId = string | null;

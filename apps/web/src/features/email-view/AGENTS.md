@@ -35,7 +35,7 @@ the Soup-backed thread list, mail search, and `kind: "email"` saved views.
 - Defer `setFocused(false)` and `registerSearchField` cleanup to a microtask so
   unmounting Mail doesn't re-run disposing computations. Save reading-pane
   drags via `onWidthChangeEnd` so resizes don't snap back.
-- Pass `photo_url` to `InboxAvatar`: inbox addresses often lack Macro profiles.
+- Pass `photo_url` to `InboxAvatar`: inbox addresses often lack Quewd profiles.
   Unread dots use presence in a tiny first unread page, never counts.
 - `Cmd+F` yields to browser find while a thread or compose replaces the list
   header; `/` stays global Search.

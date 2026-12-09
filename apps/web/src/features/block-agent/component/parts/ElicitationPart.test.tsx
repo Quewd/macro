@@ -22,7 +22,7 @@ let canAnswer = true;
 
 vi.mock('../../context/AgentSessionContext', () => ({
   useAgentSession: () => ({
-    bot: () => ({ name: 'Macro Coder' }),
+    bot: () => ({ name: 'Quewd Coder' }),
     interactions: {
       pending: () => (pending ? [{ kind: 'elicitation', ...pending }] : []),
       canAnswer: () => canAnswer,
@@ -232,7 +232,7 @@ describe('ElicitationPart', () => {
     const card = getByRole('region', { name: 'Agent question' });
     expect(queryByTestId('tool-card')).toBeNull();
     const inCard = within(card);
-    inCard.getByText('Macro Coder is asking');
+    inCard.getByText('Quewd Coder is asking');
     inCard.getByText('Waiting for you');
     inCard.getByText('What is the best colour?');
     inCard.getByTestId('form');

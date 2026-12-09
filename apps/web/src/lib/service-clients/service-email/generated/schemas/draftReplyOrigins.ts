@@ -7,7 +7,7 @@
 import type { DraftReplyOrigin } from './draftReplyOrigin';
 
 /**
- * The reply drafts Macro wrote in a thread.
+ * The reply drafts Quewd wrote in a thread.
  */
 export interface DraftReplyOrigins {
   origins: DraftReplyOrigin[];

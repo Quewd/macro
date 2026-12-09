@@ -13,6 +13,6 @@ export interface SharedExternalChatReference {
   id: string;
   /** Display name, following WhatsApp. */
   name: string;
-  /** Macro user who added the chat and shared it. */
+  /** Quewd user who added the chat and shared it. */
   ownerId: string;
 }

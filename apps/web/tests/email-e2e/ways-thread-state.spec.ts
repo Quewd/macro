@@ -259,7 +259,7 @@ test.describe('a reload just after a thread was opened, in an Outlook inbox', ()
 
   // When this fails, the reload cut off the mark read of the thread just
   // opened, and its claim on the mutation queue outlived the page: Mark done
-  // takes the row out of Macro's list, but waits behind that claim, so the
+  // takes the row out of Quewd's list, but waits behind that claim, so the
   // provider keeps the thread in the inbox. Without the release of a departed
   // page's claim it still passes in about a third of runs, where the new
   // page finds the head free at once: the page that reloaded put its claim

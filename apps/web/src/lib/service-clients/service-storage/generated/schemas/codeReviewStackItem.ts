@@ -18,12 +18,12 @@ export interface CodeReviewStackItem {
    * @minimum 0
    */
   number: number;
-  /** Stable opaque provider identity; never use this as a Macro navigation ID. */
+  /** Stable opaque provider identity; never use this as a Quewd navigation ID. */
   providerId: string;
   /** Normalized review state. */
   status: CodeReviewStackStatus;
   /** Review title. */
   title: string;
-  /** Provider URL, including for members without a Macro record. */
+  /** Provider URL, including for members without a Quewd record. */
   url: string;
 }

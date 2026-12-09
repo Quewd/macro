@@ -1863,7 +1863,7 @@ export const listOccurrencesResponse = zod
                 .describe(
                   'RFC 5545 UID used to reconcile provider and email sources.'
                 ),
-              id: zod.uuid().describe('Macro entity identifier.'),
+              id: zod.uuid().describe('Quewd entity identifier.'),
               isReadOnly: zod
                 .boolean()
                 .describe(
@@ -1888,7 +1888,7 @@ export const listOccurrencesResponse = zod
                 .describe('Organizer display name.'),
               ownerId: zod
                 .string()
-                .describe('Macro user who owns this event entity.'),
+                .describe('Quewd user who owns this event entity.'),
               recurrenceLines: zod
                 .array(zod.string())
                 .describe(
@@ -1903,7 +1903,7 @@ export const listOccurrencesResponse = zod
                           method: zod
                             .string()
                             .describe(
-                              'Provider method, stored verbatim; only `popup` fires Macro\nnotifications.'
+                              'Provider method, stored verbatim; only `popup` fires Quewd\nnotifications.'
                             ),
                           minutes: zod
                             .number()
@@ -1985,7 +1985,7 @@ export const listOccurrencesResponse = zod
                                   method: zod
                                     .string()
                                     .describe(
-                                      'Provider method, stored verbatim; only `popup` fires Macro\nnotifications.'
+                                      'Provider method, stored verbatim; only `popup` fires Quewd\nnotifications.'
                                     ),
                                   minutes: zod
                                     .number()
@@ -2102,7 +2102,7 @@ export const listOccurrencesResponse = zod
                 .describe('Visibility of event details.'),
             })
             .describe(
-              "A stable, first-class Macro calendar event entity.\n\nContent fields hold the canonical source's values: the account's primary\ncalendar copy when one is synced, else the freshest remaining copy."
+              "A stable, first-class Quewd calendar event entity.\n\nContent fields hold the canonical source's values: the account's primary\ncalendar copy when one is synced, else the freshest remaining copy."
             ),
           occurrence: zod
             .object({
@@ -2520,7 +2520,7 @@ export const listTeamCalendarResponse = zod
             sharing: zod
               .enum(['all', 'busy_only', 'none'])
               .describe('What a user exposes through their team membership.'),
-            userId: zod.string().describe('Macro user identifier.'),
+            userId: zod.string().describe('Quewd user identifier.'),
           })
           .describe("A current member of the requester's team.")
       )
@@ -2570,7 +2570,7 @@ export const listTeamOutOfOfficeResponse = zod
             .describe('Stable occurrence key within the event.'),
           ownerId: zod
             .string()
-            .describe('Macro user id of the teammate who is out.'),
+            .describe('Quewd user id of the teammate who is out.'),
           recurrenceLines: zod
             .array(zod.string())
             .optional()
@@ -2708,7 +2708,7 @@ export const getTeamAvailabilityResponse = zod
               ),
             userId: zod
               .string()
-              .describe('Macro identifier of the included person.'),
+              .describe('Quewd identifier of the included person.'),
           })
           .describe(
             'Busy time and confidence for one explicitly included person.'
@@ -2764,7 +2764,7 @@ export const listJoinRequestsResponse = zod
             requesterEmail: zod
               .string()
               .describe('Address the sharer invites when accepting.'),
-            requesterId: zod.string().describe('Macro user asking to join.'),
+            requesterId: zod.string().describe('Quewd user asking to join.'),
             status: zod
               .enum(['pending', 'accepted', 'declined'])
               .describe(
@@ -2799,7 +2799,7 @@ export const requestToJoinResponse = zod
     requesterEmail: zod
       .string()
       .describe('Address the sharer invites when accepting.'),
-    requesterId: zod.string().describe('Macro user asking to join.'),
+    requesterId: zod.string().describe('Quewd user asking to join.'),
     status: zod
       .enum(['pending', 'accepted', 'declined'])
       .describe(
@@ -3004,7 +3004,7 @@ export const guestCallChatPostMessageResponse = zod
           .describe('Public bot profile attached to bot-authored messages.'),
       ])
       .optional(),
-    content: zod.string().describe('Macro Markdown body.'),
+    content: zod.string().describe('Quewd Markdown body.'),
     created_at: zod.iso.datetime({}).describe('Creation time.'),
     deleted_at: zod.iso
       .datetime({})
@@ -3197,7 +3197,7 @@ export const guestCallChatPatchMessageResponse = zod
           .describe('Public bot profile attached to bot-authored messages.'),
       ])
       .optional(),
-    content: zod.string().describe('Macro Markdown body.'),
+    content: zod.string().describe('Quewd Markdown body.'),
     created_at: zod.iso.datetime({}).describe('Creation time.'),
     deleted_at: zod.iso
       .datetime({})
@@ -3384,7 +3384,7 @@ export const guestCallChatReactMessageResponse = zod
           .describe('Public bot profile attached to bot-authored messages.'),
       ])
       .optional(),
-    content: zod.string().describe('Macro Markdown body.'),
+    content: zod.string().describe('Quewd Markdown body.'),
     created_at: zod.iso.datetime({}).describe('Creation time.'),
     deleted_at: zod.iso
       .datetime({})
@@ -3588,7 +3588,7 @@ export const guestCallChatReadThreadResponse = zod
                           ),
                       ])
                       .optional(),
-                    content: zod.string().describe('Macro Markdown body.'),
+                    content: zod.string().describe('Quewd Markdown body.'),
                     created_at: zod.iso.datetime({}).describe('Creation time.'),
                     deleted_at: zod.iso
                       .datetime({})
@@ -3803,7 +3803,7 @@ export const guestCallChatReadThreadResponse = zod
                       ),
                   ])
                   .optional(),
-                content: zod.string().describe('Macro Markdown body.'),
+                content: zod.string().describe('Quewd Markdown body.'),
                 created_at: zod.iso.datetime({}).describe('Creation time.'),
                 deleted_at: zod.iso
                   .datetime({})
@@ -4283,7 +4283,7 @@ export const meetingGuestParticipantsResponse = zod
             avatarUrl: zod
               .string()
               .nullish()
-              .describe('Profile image, when available for a Macro member.'),
+              .describe('Profile image, when available for a Quewd member.'),
             displayName: zod
               .string()
               .describe('Name displayed in the waiting room.'),
@@ -4483,7 +4483,7 @@ export const meetingInviteBody = zod
   .object({
     email: zod
       .string()
-      .describe('Recipient email; no Macro account is required.'),
+      .describe('Recipient email; no Quewd account is required.'),
   })
   .describe('A single email recipient for a call invitation.');
 
@@ -4590,7 +4590,7 @@ export const meetingParticipantsResponse = zod
             avatarUrl: zod
               .string()
               .nullish()
-              .describe('Profile image, when available for a Macro member.'),
+              .describe('Profile image, when available for a Quewd member.'),
             displayName: zod
               .string()
               .describe('Name displayed in the waiting room.'),
@@ -4845,7 +4845,7 @@ export const getCallRecordResponse = zod
             id: zod
               .uuid()
               .describe(
-                "A non-account guest of a single call session.\n\nThe id doubles as the guest's RTC participant identity, so identities are\nopaque UUIDs and never share a namespace (or a column) with Macro user\nids. Only the server mints them; Macro users keep `macro|…` identities,\nso an RTC identity classifies as exactly one of the two."
+                "A non-account guest of a single call session.\n\nThe id doubles as the guest's RTC participant identity, so identities are\nopaque UUIDs and never share a namespace (or a column) with Quewd user\nids. Only the server mints them; Quewd users keep `macro|…` identities,\nso an RTC identity classifies as exactly one of the two."
               ),
             joinedAt: zod.iso
               .datetime({})
@@ -4878,13 +4878,13 @@ export const getCallRecordResponse = zod
               .describe(
                 'When the user left (None if still in an active call).'
               ),
-            userId: zod.string().describe('The Macro user id.'),
+            userId: zod.string().describe('The Quewd user id.'),
           })
           .describe(
             'A participant as returned in a [`CallRecord`] (historic — includes `left_at`).'
           )
       )
-      .describe('Macro-account participants (both active and historic).'),
+      .describe('Quewd-account participants (both active and historic).'),
     recordingEnabled: zod
       .boolean()
       .describe(
@@ -5335,7 +5335,7 @@ export const getCallParticipantsResponse = zod
             userId: zod
               .string()
               .nullish()
-              .describe('Macro account identifier, if this is a user.'),
+              .describe('Quewd account identifier, if this is a user.'),
           })
           .describe('A connected participant in an RTC room.')
       )
@@ -5498,7 +5498,7 @@ export const editCallTranscriptBody = zod
             customSpeaker: zod
               .string()
               .describe(
-                'Macro user id to attribute matching rows to, or `None` to clear.'
+                'Quewd user id to attribute matching rows to, or `None` to clear.'
               ),
             diarizedSpeakerId: zod
               .string()
@@ -7562,7 +7562,7 @@ export const getCollabSurfaceResponse = zod
         'form',
         'external_chat',
       ])
-      .describe('The type of an entity in Macro')
+      .describe('The type of an entity in Quewd')
       .describe('Type of the parent entity.'),
     state: zod
       .enum(['pending', 'ready'])
@@ -7620,7 +7620,7 @@ export const ensureCollabSurfaceBody = zod
         'form',
         'external_chat',
       ])
-      .describe('The type of an entity in Macro')
+      .describe('The type of an entity in Quewd')
       .describe('Type of the parent entity access derives from.'),
   })
   .describe('Request body for ensuring a collab surface.');
@@ -7659,7 +7659,7 @@ export const ensureCollabSurfaceResponse = zod
         'form',
         'external_chat',
       ])
-      .describe('The type of an entity in Macro')
+      .describe('The type of an entity in Quewd')
       .describe('Type of the parent entity.'),
     state: zod
       .enum(['pending', 'ready'])
@@ -13108,11 +13108,11 @@ export const searchCrmPipelineEntriesResponseItem = zod
                         value: zod
                           .array(zod.string())
                           .describe(
-                            'Macro ids: people as macro| user ids, records or other items.'
+                            'Quewd ids: people as macro| user ids, records or other items.'
                           ),
                       })
                       .describe(
-                        'Macro ids: people as macro| user ids, records or other items.'
+                        'Quewd ids: people as macro| user ids, records or other items.'
                       ),
                   ])
                   .describe("A stored value in its field's own terms.")
@@ -13314,11 +13314,11 @@ export const listCrmRecordPipelineEntriesResponseItem = zod
                         value: zod
                           .array(zod.string())
                           .describe(
-                            'Macro ids: people as macro| user ids, records or other items.'
+                            'Quewd ids: people as macro| user ids, records or other items.'
                           ),
                       })
                       .describe(
-                        'Macro ids: people as macro| user ids, records or other items.'
+                        'Quewd ids: people as macro| user ids, records or other items.'
                       ),
                   ])
                   .describe("A stored value in its field's own terms.")
@@ -13936,11 +13936,11 @@ export const addCrmPipelineEntriesResponse = zod
                         value: zod
                           .array(zod.string())
                           .describe(
-                            'Macro ids: people as macro| user ids, records or other items.'
+                            'Quewd ids: people as macro| user ids, records or other items.'
                           ),
                       })
                       .describe(
-                        'Macro ids: people as macro| user ids, records or other items.'
+                        'Quewd ids: people as macro| user ids, records or other items.'
                       ),
                   ])
                   .describe("A stored value in its field's own terms.")
@@ -14038,11 +14038,11 @@ export const addCrmPipelineEntriesResponse = zod
                         value: zod
                           .array(zod.string())
                           .describe(
-                            'Macro ids: people as macro| user ids, records or other items.'
+                            'Quewd ids: people as macro| user ids, records or other items.'
                           ),
                       })
                       .describe(
-                        'Macro ids: people as macro| user ids, records or other items.'
+                        'Quewd ids: people as macro| user ids, records or other items.'
                       ),
                   ])
                   .describe("A stored value in its field's own terms.")
@@ -14220,11 +14220,11 @@ export const updateCrmPipelineEntriesResponse = zod
                                 value: zod
                                   .array(zod.string())
                                   .describe(
-                                    'Macro ids: people as macro| user ids, records or other items.'
+                                    'Quewd ids: people as macro| user ids, records or other items.'
                                   ),
                               })
                               .describe(
-                                'Macro ids: people as macro| user ids, records or other items.'
+                                'Quewd ids: people as macro| user ids, records or other items.'
                               ),
                           ])
                           .describe("A stored value in its field's own terms."),
@@ -14303,11 +14303,11 @@ export const updateCrmPipelineEntriesResponse = zod
                                 value: zod
                                   .array(zod.string())
                                   .describe(
-                                    'Macro ids: people as macro| user ids, records or other items.'
+                                    'Quewd ids: people as macro| user ids, records or other items.'
                                   ),
                               })
                               .describe(
-                                'Macro ids: people as macro| user ids, records or other items.'
+                                'Quewd ids: people as macro| user ids, records or other items.'
                               ),
                           ])
                           .describe("A stored value in its field's own terms."),
@@ -14530,11 +14530,11 @@ export const findCrmPipelineEntriesResponse = zod
                         value: zod
                           .array(zod.string())
                           .describe(
-                            'Macro ids: people as macro| user ids, records or other items.'
+                            'Quewd ids: people as macro| user ids, records or other items.'
                           ),
                       })
                       .describe(
-                        'Macro ids: people as macro| user ids, records or other items.'
+                        'Quewd ids: people as macro| user ids, records or other items.'
                       ),
                   ])
                   .describe("A stored value in its field's own terms.")
@@ -14818,11 +14818,11 @@ export const removeCrmPipelineEntriesResponse = zod
                         value: zod
                           .array(zod.string())
                           .describe(
-                            'Macro ids: people as macro| user ids, records or other items.'
+                            'Quewd ids: people as macro| user ids, records or other items.'
                           ),
                       })
                       .describe(
-                        'Macro ids: people as macro| user ids, records or other items.'
+                        'Quewd ids: people as macro| user ids, records or other items.'
                       ),
                   ])
                   .describe("A stored value in its field's own terms.")
@@ -14904,7 +14904,7 @@ export const importCrmPipelineCsvBody = zod
       .nullish()
       .describe('A CSV document the caller can open.'),
   })
-  .describe('A CSV to import: exactly one of its text or a CSV file in Macro.');
+  .describe('A CSV to import: exactly one of its text or a CSV file in Quewd.');
 
 export const importCrmPipelineCsvResponseAddedMin = 0;
 
@@ -15235,12 +15235,12 @@ export const applyCrmPipelineOpsBody = zod
                                             'INITIATIVE',
                                           ])
                                           .describe(
-                                            'A kind of Macro entity a reference column can point at.'
+                                            'A kind of Quewd entity a reference column can point at.'
                                           ),
                                         type: zod.enum(['entity']),
                                       })
                                       .describe(
-                                        'References to Macro entities.'
+                                        'References to Quewd entities.'
                                       ),
                                     zod
                                       .object({
@@ -15447,11 +15447,11 @@ export const applyCrmPipelineOpsBody = zod
                                     'INITIATIVE',
                                   ])
                                   .describe(
-                                    'A kind of Macro entity a reference column can point at.'
+                                    'A kind of Quewd entity a reference column can point at.'
                                   ),
                                 type: zod.enum(['entity']),
                               })
-                              .describe('References to Macro entities.'),
+                              .describe('References to Quewd entities.'),
                             zod
                               .object({
                                 database: zod
@@ -15755,19 +15755,19 @@ export const applyCrmPipelineOpsBody = zod
                                                       'INITIATIVE',
                                                     ])
                                                     .describe(
-                                                      'A kind of Macro entity a reference column can point at.'
+                                                      'A kind of Quewd entity a reference column can point at.'
                                                     ),
                                                 })
                                                 .describe(
-                                                  'A reference to one Macro entity.'
+                                                  'A reference to one Quewd entity.'
                                                 )
                                             )
                                             .describe(
-                                              'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                                              'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                                             ),
                                         })
                                         .describe(
-                                          'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                                          'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                                         ),
                                       zod
                                         .object({
@@ -15956,19 +15956,19 @@ export const applyCrmPipelineOpsBody = zod
                                                             'INITIATIVE',
                                                           ])
                                                           .describe(
-                                                            'A kind of Macro entity a reference column can point at.'
+                                                            'A kind of Quewd entity a reference column can point at.'
                                                           ),
                                                       })
                                                       .describe(
-                                                        'A reference to one Macro entity.'
+                                                        'A reference to one Quewd entity.'
                                                       )
                                                   )
                                                   .describe(
-                                                    'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                                                    'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                                                   ),
                                               })
                                               .describe(
-                                                'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                                                'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                                               ),
                                             zod
                                               .object({
@@ -16185,19 +16185,19 @@ export const applyCrmPipelineOpsBody = zod
                                                                     'INITIATIVE',
                                                                   ])
                                                                   .describe(
-                                                                    'A kind of Macro entity a reference column can point at.'
+                                                                    'A kind of Quewd entity a reference column can point at.'
                                                                   ),
                                                               })
                                                               .describe(
-                                                                'A reference to one Macro entity.'
+                                                                'A reference to one Quewd entity.'
                                                               )
                                                           )
                                                           .describe(
-                                                            'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                                                            'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                                                           ),
                                                       })
                                                       .describe(
-                                                        'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                                                        'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                                                       ),
                                                     zod
                                                       .object({
@@ -19490,7 +19490,7 @@ export const getCrmPipelineTableResponse = zod
                             scope: zod.enum(['database']),
                           })
                           .describe(
-                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                           ),
                         zod
                           .object({
@@ -20353,14 +20353,14 @@ export const listCrmSharedMailboxesResponse = zod.array(
 );
 
 /**
- * @summary The stages the team's new pipelines start with, Macro's when it has none
+ * @summary The stages the team's new pipelines start with, Quewd's when it has none
 of its own.
  */
 export const getCrmTeamStagesResponse = zod
   .object({
     customized: zod
       .boolean()
-      .describe("Whether the team chose its own; otherwise these are Macro's."),
+      .describe("Whether the team chose its own; otherwise these are Quewd's."),
     stages: zod
       .array(
         zod
@@ -20406,7 +20406,7 @@ export const putCrmTeamStagesResponse = zod
   .object({
     customized: zod
       .boolean()
-      .describe("Whether the team chose its own; otherwise these are Macro's."),
+      .describe("Whether the team chose its own; otherwise these are Quewd's."),
     stages: zod
       .array(
         zod
@@ -20661,7 +20661,7 @@ export const listDatabasesResponseItem = zod
                               ),
                           })
                           .describe(
-                            "A stable name from Macro's original, distinct icon catalog."
+                            "A stable name from Quewd's original, distinct icon catalog."
                           ),
                         zod
                           .object({
@@ -20850,7 +20850,7 @@ export const queryDatabasesBody = zod
         zod
           .uuid()
           .describe(
-            'Identifier of reusable database storage. Its optional Macro entity uses\nthe same identity, so existing routes and grants keep their IDs.'
+            'Identifier of reusable database storage. Its optional Quewd entity uses\nthe same identity, so existing routes and grants keep their IDs.'
           ),
       ])
       .optional(),
@@ -20970,7 +20970,7 @@ export const queryDatabasesResponse = zod
                             'DATABASE_ROW',
                           ])
                           .describe(
-                            "What an entity column's references point at: a kind of Macro entity, or\nthe rows of another table for a relation.\n\nSpelled as the properties system spells entity types (`USER`,\n`DATABASE_ROW`), on the wire and in SQL, where it parses\ncase-insensitively."
+                            "What an entity column's references point at: a kind of Quewd entity, or\nthe rows of another table for a relation.\n\nSpelled as the properties system spells entity types (`USER`,\n`DATABASE_ROW`), on the wire and in SQL, where it parses\ncase-insensitively."
                           ),
                       ])
                       .optional(),
@@ -21102,7 +21102,7 @@ export const queryDatabasesResponse = zod
             databaseId: zod
               .uuid()
               .describe(
-                'Identifier of reusable database storage. Its optional Macro entity uses\nthe same identity, so existing routes and grants keep their IDs.'
+                'Identifier of reusable database storage. Its optional Quewd entity uses\nthe same identity, so existing routes and grants keep their IDs.'
               ),
             kind: zod.enum(['schema']),
             summary: zod
@@ -21172,7 +21172,7 @@ export const queryDatabasesResponse = zod
         zod
           .uuid()
           .describe(
-            'Identifier of reusable database storage. Its optional Macro entity uses\nthe same identity, so existing routes and grants keep their IDs.'
+            'Identifier of reusable database storage. Its optional Quewd entity uses\nthe same identity, so existing routes and grants keep their IDs.'
           )
       )
       .describe(
@@ -21280,7 +21280,7 @@ export const getDatabaseResponse = zod
                               ),
                           })
                           .describe(
-                            "A stable name from Macro's original, distinct icon catalog."
+                            "A stable name from Quewd's original, distinct icon catalog."
                           ),
                         zod
                           .object({
@@ -21521,7 +21521,7 @@ export const getDatabaseResponse = zod
                                     scope: zod.enum(['database']),
                                   })
                                   .describe(
-                                    'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                    'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                   ),
                                 zod
                                   .object({
@@ -22118,7 +22118,7 @@ export const setDatabaseAppearanceBody = zod
                   .describe('Catalog name without the SVG extension.'),
               })
               .describe(
-                "A stable name from Macro's original, distinct icon catalog."
+                "A stable name from Quewd's original, distinct icon catalog."
               ),
             zod
               .object({
@@ -22175,7 +22175,7 @@ export const setDatabaseAppearanceResponse = zod
                   .describe('Catalog name without the SVG extension.'),
               })
               .describe(
-                "A stable name from Macro's original, distinct icon catalog."
+                "A stable name from Quewd's original, distinct icon catalog."
               ),
             zod
               .object({
@@ -22665,12 +22665,12 @@ export const applyDatabaseOpsBody = zod
                                             'INITIATIVE',
                                           ])
                                           .describe(
-                                            'A kind of Macro entity a reference column can point at.'
+                                            'A kind of Quewd entity a reference column can point at.'
                                           ),
                                         type: zod.enum(['entity']),
                                       })
                                       .describe(
-                                        'References to Macro entities.'
+                                        'References to Quewd entities.'
                                       ),
                                     zod
                                       .object({
@@ -22877,11 +22877,11 @@ export const applyDatabaseOpsBody = zod
                                     'INITIATIVE',
                                   ])
                                   .describe(
-                                    'A kind of Macro entity a reference column can point at.'
+                                    'A kind of Quewd entity a reference column can point at.'
                                   ),
                                 type: zod.enum(['entity']),
                               })
-                              .describe('References to Macro entities.'),
+                              .describe('References to Quewd entities.'),
                             zod
                               .object({
                                 database: zod
@@ -23185,19 +23185,19 @@ export const applyDatabaseOpsBody = zod
                                                       'INITIATIVE',
                                                     ])
                                                     .describe(
-                                                      'A kind of Macro entity a reference column can point at.'
+                                                      'A kind of Quewd entity a reference column can point at.'
                                                     ),
                                                 })
                                                 .describe(
-                                                  'A reference to one Macro entity.'
+                                                  'A reference to one Quewd entity.'
                                                 )
                                             )
                                             .describe(
-                                              'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                                              'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                                             ),
                                         })
                                         .describe(
-                                          'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                                          'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                                         ),
                                       zod
                                         .object({
@@ -23386,19 +23386,19 @@ export const applyDatabaseOpsBody = zod
                                                             'INITIATIVE',
                                                           ])
                                                           .describe(
-                                                            'A kind of Macro entity a reference column can point at.'
+                                                            'A kind of Quewd entity a reference column can point at.'
                                                           ),
                                                       })
                                                       .describe(
-                                                        'A reference to one Macro entity.'
+                                                        'A reference to one Quewd entity.'
                                                       )
                                                   )
                                                   .describe(
-                                                    'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                                                    'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                                                   ),
                                               })
                                               .describe(
-                                                'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                                                'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                                               ),
                                             zod
                                               .object({
@@ -23615,19 +23615,19 @@ export const applyDatabaseOpsBody = zod
                                                                     'INITIATIVE',
                                                                   ])
                                                                   .describe(
-                                                                    'A kind of Macro entity a reference column can point at.'
+                                                                    'A kind of Quewd entity a reference column can point at.'
                                                                   ),
                                                               })
                                                               .describe(
-                                                                'A reference to one Macro entity.'
+                                                                'A reference to one Quewd entity.'
                                                               )
                                                           )
                                                           .describe(
-                                                            'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                                                            'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                                                           ),
                                                       })
                                                       .describe(
-                                                        'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                                                        'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                                                       ),
                                                     zod
                                                       .object({
@@ -26265,11 +26265,11 @@ export const convertDatabaseColumnBody = zod
                 'INITIATIVE',
               ])
               .describe(
-                'A kind of Macro entity a reference column can point at.'
+                'A kind of Quewd entity a reference column can point at.'
               ),
             type: zod.enum(['entity']),
           })
-          .describe('References to Macro entities.'),
+          .describe('References to Quewd entities.'),
         zod
           .object({
             database: zod.uuid().describe('The database of the related table.'),
@@ -26409,17 +26409,17 @@ export const convertDatabaseColumnResponse = zod
                                 'INITIATIVE',
                               ])
                               .describe(
-                                'A kind of Macro entity a reference column can point at.'
+                                'A kind of Quewd entity a reference column can point at.'
                               ),
                           })
-                          .describe('A reference to one Macro entity.')
+                          .describe('A reference to one Quewd entity.')
                       )
                       .describe(
-                        'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                        'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                       ),
                   })
                   .describe(
-                    'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                    'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                   ),
                 zod
                   .object({
@@ -26703,7 +26703,7 @@ export const inferDatabaseColumnTypeResponse = zod
                         scope: zod.enum(['database']),
                       })
                       .describe(
-                        'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                        'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                       ),
                     zod
                       .object({
@@ -26961,17 +26961,17 @@ export const getDatabaseRowHistoryResponse = zod
                                     'INITIATIVE',
                                   ])
                                   .describe(
-                                    'A kind of Macro entity a reference column can point at.'
+                                    'A kind of Quewd entity a reference column can point at.'
                                   ),
                               })
-                              .describe('A reference to one Macro entity.')
+                              .describe('A reference to one Quewd entity.')
                           )
                           .describe(
-                            'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                            'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                           ),
                       })
                       .describe(
-                        'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                        'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                       ),
                     zod
                       .object({
@@ -27124,17 +27124,17 @@ export const getDatabaseRowHistoryResponse = zod
                                     'INITIATIVE',
                                   ])
                                   .describe(
-                                    'A kind of Macro entity a reference column can point at.'
+                                    'A kind of Quewd entity a reference column can point at.'
                                   ),
                               })
-                              .describe('A reference to one Macro entity.')
+                              .describe('A reference to one Quewd entity.')
                           )
                           .describe(
-                            'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                            'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                           ),
                       })
                       .describe(
-                        'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                        'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                       ),
                     zod
                       .object({
@@ -27379,7 +27379,7 @@ export const getUserDocumentsHandlerResponse = zod.object({
                                   ),
                               })
                               .describe(
-                                "A stable name from Macro's original, distinct icon catalog."
+                                "A stable name from Quewd's original, distinct icon catalog."
                               ),
                             zod
                               .object({
@@ -27631,7 +27631,7 @@ export const createDocumentResponse = zod.object({
                                 ),
                             })
                             .describe(
-                              "A stable name from Macro's original, distinct icon catalog."
+                              "A stable name from Quewd's original, distinct icon catalog."
                             ),
                           zod
                             .object({
@@ -27873,7 +27873,7 @@ export const createCanvasHandlerResponse = zod
                             ),
                         })
                         .describe(
-                          "A stable name from Macro's original, distinct icon catalog."
+                          "A stable name from Quewd's original, distinct icon catalog."
                         ),
                       zod
                         .object({
@@ -28052,7 +28052,7 @@ export const createMarkdownHandlerResponse = zod
                             ),
                         })
                         .describe(
-                          "A stable name from Macro's original, distinct icon catalog."
+                          "A stable name from Quewd's original, distinct icon catalog."
                         ),
                       zod
                         .object({
@@ -28484,7 +28484,7 @@ export const createTaskHandlerResponse = zod
                             ),
                         })
                         .describe(
-                          "A stable name from Macro's original, distinct icon catalog."
+                          "A stable name from Quewd's original, distinct icon catalog."
                         ),
                       zod
                         .object({
@@ -28819,7 +28819,7 @@ export const getBatchPreviewHandlerResponse = zod.object({
                                 ),
                             })
                             .describe(
-                              "A stable name from Macro's original, distinct icon catalog."
+                              "A stable name from Quewd's original, distinct icon catalog."
                             ),
                           zod
                             .object({
@@ -29142,7 +29142,7 @@ export const handlerResponse = zod
   .object({
     how_to_guide_id: zod
       .string()
-      .describe('Id of the user\'s \"Macro how to guide\".'),
+      .describe('Id of the user\'s \"Quewd how to guide\".'),
   })
   .describe('The deterministic starter document ids for the current user.');
 
@@ -29260,7 +29260,7 @@ export const getDocumentResponse = zod.object({
                                 ),
                             })
                             .describe(
-                              "A stable name from Macro's original, distinct icon catalog."
+                              "A stable name from Quewd's original, distinct icon catalog."
                             ),
                           zod
                             .object({
@@ -29525,7 +29525,7 @@ export const saveDocumentHandlerResponse = zod.object({
                             ),
                         })
                         .describe(
-                          "A stable name from Macro's original, distinct icon catalog."
+                          "A stable name from Quewd's original, distinct icon catalog."
                         ),
                       zod
                         .object({
@@ -30269,7 +30269,7 @@ export const setDocumentAppearanceBody = zod
                   .describe('Catalog name without the SVG extension.'),
               })
               .describe(
-                "A stable name from Macro's original, distinct icon catalog."
+                "A stable name from Quewd's original, distinct icon catalog."
               ),
             zod
               .object({
@@ -30326,7 +30326,7 @@ export const setDocumentAppearanceResponse = zod
                   .describe('Catalog name without the SVG extension.'),
               })
               .describe(
-                "A stable name from Macro's original, distinct icon catalog."
+                "A stable name from Quewd's original, distinct icon catalog."
               ),
             zod
               .object({
@@ -30682,7 +30682,7 @@ export const commentOnDocumentTextResponse = zod
               ),
           ])
           .optional(),
-        content: zod.string().describe('Macro Markdown body.'),
+        content: zod.string().describe('Quewd Markdown body.'),
         created_at: zod.iso.datetime({}).describe('Creation time.'),
         deleted_at: zod.iso
           .datetime({})
@@ -30919,7 +30919,7 @@ export const copyDocumentResponse = zod
                                   ),
                               })
                               .describe(
-                                "A stable name from Macro's original, distinct icon catalog."
+                                "A stable name from Quewd's original, distinct icon catalog."
                               ),
                             zod
                               .object({
@@ -39730,7 +39730,7 @@ export const simpleSaveResponse = zod.object({
                             ),
                         })
                         .describe(
-                          "A stable name from Macro's original, distinct icon catalog."
+                          "A stable name from Quewd's original, distinct icon catalog."
                         ),
                       zod
                         .object({
@@ -40096,7 +40096,7 @@ export const calculateSpreadsheetBody = zod
                         zod
                           .string()
                           .describe(
-                            'Text, or a formula starting with =, at most 10,000 characters. Macro links render as mention pills.\nFor named pills, use the same inline tags as docs: <m-user-mention>{\"userId\":\"macro|person@example.com\",\"email\":\"person@example.com\",\"displayName\":\"Person\"}<\/m-user-mention>\nor <m-document-mention>{\"documentId\":\"UUID\",\"documentName\":\"Budget\",\"blockName\":\"spreadsheet\"}<\/m-document-mention>.\nA date chip is <m-date-mention>{\"date\":\"2026-09-28T00:00:00.000Z\",\"displayFormat\":\"Sep 28\"}<\/m-date-mention>; a cell holding only that chip calculates as the date.\nPlain dates such as 9\/28\/2026 or =DATE(2026,9,28) display as dates without a number format.\nTags can be mixed with ordinary text. Use IDs from search\/read results; do not invent them. Other Markdown is literal.'
+                            'Text, or a formula starting with =, at most 10,000 characters. Quewd links render as mention pills.\nFor named pills, use the same inline tags as docs: <m-user-mention>{\"userId\":\"macro|person@example.com\",\"email\":\"person@example.com\",\"displayName\":\"Person\"}<\/m-user-mention>\nor <m-document-mention>{\"documentId\":\"UUID\",\"documentName\":\"Budget\",\"blockName\":\"spreadsheet\"}<\/m-document-mention>.\nA date chip is <m-date-mention>{\"date\":\"2026-09-28T00:00:00.000Z\",\"displayFormat\":\"Sep 28\"}<\/m-date-mention>; a cell holding only that chip calculates as the date.\nPlain dates such as 9\/28\/2026 or =DATE(2026,9,28) display as dates without a number format.\nTags can be mixed with ordinary text. Use IDs from search\/read results; do not invent them. Other Markdown is literal.'
                           ),
                         zod
                           .null()
@@ -40897,7 +40897,7 @@ export const editSpreadsheetBody = zod
                             zod
                               .string()
                               .describe(
-                                'Text, or a formula starting with =, at most 10,000 characters. Macro links render as mention pills.\nFor named pills, use the same inline tags as docs: <m-user-mention>{\"userId\":\"macro|person@example.com\",\"email\":\"person@example.com\",\"displayName\":\"Person\"}<\/m-user-mention>\nor <m-document-mention>{\"documentId\":\"UUID\",\"documentName\":\"Budget\",\"blockName\":\"spreadsheet\"}<\/m-document-mention>.\nA date chip is <m-date-mention>{\"date\":\"2026-09-28T00:00:00.000Z\",\"displayFormat\":\"Sep 28\"}<\/m-date-mention>; a cell holding only that chip calculates as the date.\nPlain dates such as 9\/28\/2026 or =DATE(2026,9,28) display as dates without a number format.\nTags can be mixed with ordinary text. Use IDs from search\/read results; do not invent them. Other Markdown is literal.'
+                                'Text, or a formula starting with =, at most 10,000 characters. Quewd links render as mention pills.\nFor named pills, use the same inline tags as docs: <m-user-mention>{\"userId\":\"macro|person@example.com\",\"email\":\"person@example.com\",\"displayName\":\"Person\"}<\/m-user-mention>\nor <m-document-mention>{\"documentId\":\"UUID\",\"documentName\":\"Budget\",\"blockName\":\"spreadsheet\"}<\/m-document-mention>.\nA date chip is <m-date-mention>{\"date\":\"2026-09-28T00:00:00.000Z\",\"displayFormat\":\"Sep 28\"}<\/m-date-mention>; a cell holding only that chip calculates as the date.\nPlain dates such as 9\/28\/2026 or =DATE(2026,9,28) display as dates without a number format.\nTags can be mixed with ordinary text. Use IDs from search\/read results; do not invent them. Other Markdown is literal.'
                               ),
                             zod
                               .null()
@@ -42965,7 +42965,7 @@ export const getDocumentViewsHandlerResponse = zod.object({
 
 /**
  * @summary Read an uploaded Word document as it stands now, including edits made in
-Macro, with the caller's view access: every paragraph, table cell and
+Quewd, with the caller's view access: every paragraph, table cell and
 content control with its stable id, style and text, tracked changes, and
 Word comments. Long documents are paged.
  */
@@ -43242,7 +43242,7 @@ export const getDocumentVersionResponse = zod.object({
                             ),
                         })
                         .describe(
-                          "A stable name from Macro's original, distinct icon catalog."
+                          "A stable name from Quewd's original, distinct icon catalog."
                         ),
                       zod
                         .object({
@@ -44201,7 +44201,7 @@ export const externalChatResponse = zod
                         ),
                     })
                     .describe(
-                      'Someone in an external chat; Macro access is a separate grant.'
+                      'Someone in an external chat; Quewd access is a separate grant.'
                     )
                 )
                 .describe('Everyone in the chat.'),
@@ -44534,10 +44534,10 @@ export const externalChatMessagesResponse = zod
                     userId: zod
                       .string()
                       .nullish()
-                      .describe('Verified Macro user, if any.'),
+                      .describe('Verified Quewd user, if any.'),
                   })
                   .describe(
-                    'A person named in a message: a Macro user when verified, else their name\nat the provider, else their phone number.'
+                    'A person named in a message: a Quewd user when verified, else their name\nat the provider, else their phone number.'
                   )
                   .and(
                     zod.object({
@@ -44575,10 +44575,10 @@ export const externalChatMessagesResponse = zod
                             userId: zod
                               .string()
                               .nullish()
-                              .describe('Verified Macro user, if any.'),
+                              .describe('Verified Quewd user, if any.'),
                           })
                           .describe(
-                            'A person named in a message: a Macro user when verified, else their name\nat the provider, else their phone number.'
+                            'A person named in a message: a Quewd user when verified, else their name\nat the provider, else their phone number.'
                           )
                       )
                       .describe(
@@ -44590,7 +44590,7 @@ export const externalChatMessagesResponse = zod
               .describe('Reactions grouped by emoji.'),
             receivedAt: zod.iso
               .datetime({})
-              .describe('Timestamp first received by Macro.'),
+              .describe('Timestamp first received by Quewd.'),
             replyTo: zod
               .uuid()
               .nullish()
@@ -44629,11 +44629,11 @@ export const externalChatMessagesResponse = zod
                                           .string()
                                           .nullish()
                                           .describe(
-                                            'Verified Macro user, if any.'
+                                            'Verified Quewd user, if any.'
                                           ),
                                       })
                                       .describe(
-                                        'A person named in a message: a Macro user when verified, else their name\nat the provider, else their phone number.'
+                                        'A person named in a message: a Quewd user when verified, else their name\nat the provider, else their phone number.'
                                       )
                                   )
                                   .describe('Who chose it.'),
@@ -44657,7 +44657,7 @@ export const externalChatMessagesResponse = zod
                           .number()
                           .describe('People who voted for anything.'),
                       })
-                      .describe('A poll, read-only in Macro.')
+                      .describe('A poll, read-only in Quewd.')
                       .and(
                         zod.object({
                           type: zod.enum(['poll']),
@@ -44792,10 +44792,10 @@ export const externalChatMessagesResponse = zod
                                 userId: zod
                                   .string()
                                   .nullish()
-                                  .describe('Verified Macro user, if any.'),
+                                  .describe('Verified Quewd user, if any.'),
                               })
                               .describe(
-                                'A person named in a message: a Macro user when verified, else their name\nat the provider, else their phone number.'
+                                'A person named in a message: a Quewd user when verified, else their name\nat the provider, else their phone number.'
                               ),
                           ])
                           .optional(),
@@ -44844,10 +44844,10 @@ export const externalChatMessagesResponse = zod
                                 userId: zod
                                   .string()
                                   .nullish()
-                                  .describe('Verified Macro user, if any.'),
+                                  .describe('Verified Quewd user, if any.'),
                               })
                               .describe(
-                                'A person named in a message: a Macro user when verified, else their name\nat the provider, else their phone number.'
+                                'A person named in a message: a Quewd user when verified, else their name\nat the provider, else their phone number.'
                               )
                           )
                           .describe(
@@ -44888,7 +44888,7 @@ export const externalChatMessagesResponse = zod
                 userId: zod
                   .string()
                   .nullish()
-                  .describe('Verified Macro user association, if present.'),
+                  .describe('Verified Quewd user association, if present.'),
               })
               .describe(
                 'Message sender from protocol-verified identity evidence.'
@@ -44898,7 +44898,7 @@ export const externalChatMessagesResponse = zod
               .describe('Timestamp assigned by the provider.'),
             viewOnce: zod
               .boolean()
-              .describe('Sent as view-once; Macro shows it like any media.'),
+              .describe('Sent as view-once; Quewd shows it like any media.'),
           })
           .describe('One message in an external chat.')
       )
@@ -45100,10 +45100,10 @@ export const externalChatMessageResponse = zod
             userId: zod
               .string()
               .nullish()
-              .describe('Verified Macro user, if any.'),
+              .describe('Verified Quewd user, if any.'),
           })
           .describe(
-            'A person named in a message: a Macro user when verified, else their name\nat the provider, else their phone number.'
+            'A person named in a message: a Quewd user when verified, else their name\nat the provider, else their phone number.'
           )
           .and(
             zod.object({
@@ -45139,10 +45139,10 @@ export const externalChatMessageResponse = zod
                     userId: zod
                       .string()
                       .nullish()
-                      .describe('Verified Macro user, if any.'),
+                      .describe('Verified Quewd user, if any.'),
                   })
                   .describe(
-                    'A person named in a message: a Macro user when verified, else their name\nat the provider, else their phone number.'
+                    'A person named in a message: a Quewd user when verified, else their name\nat the provider, else their phone number.'
                   )
               )
               .describe('The people who reacted with it, earliest first.'),
@@ -45152,7 +45152,7 @@ export const externalChatMessageResponse = zod
       .describe('Reactions grouped by emoji.'),
     receivedAt: zod.iso
       .datetime({})
-      .describe('Timestamp first received by Macro.'),
+      .describe('Timestamp first received by Quewd.'),
     replyTo: zod.uuid().nullish().describe('Message quoted by this one.'),
     rich: zod
       .union([
@@ -45185,10 +45185,10 @@ export const externalChatMessageResponse = zod
                                 userId: zod
                                   .string()
                                   .nullish()
-                                  .describe('Verified Macro user, if any.'),
+                                  .describe('Verified Quewd user, if any.'),
                               })
                               .describe(
-                                'A person named in a message: a Macro user when verified, else their name\nat the provider, else their phone number.'
+                                'A person named in a message: a Quewd user when verified, else their name\nat the provider, else their phone number.'
                               )
                           )
                           .describe('Who chose it.'),
@@ -45206,7 +45206,7 @@ export const externalChatMessageResponse = zod
                   ),
                 voters: zod.number().describe('People who voted for anything.'),
               })
-              .describe('A poll, read-only in Macro.')
+              .describe('A poll, read-only in Quewd.')
               .and(
                 zod.object({
                   type: zod.enum(['poll']),
@@ -45327,10 +45327,10 @@ export const externalChatMessageResponse = zod
                         userId: zod
                           .string()
                           .nullish()
-                          .describe('Verified Macro user, if any.'),
+                          .describe('Verified Quewd user, if any.'),
                       })
                       .describe(
-                        'A person named in a message: a Macro user when verified, else their name\nat the provider, else their phone number.'
+                        'A person named in a message: a Quewd user when verified, else their name\nat the provider, else their phone number.'
                       ),
                   ])
                   .optional(),
@@ -45374,10 +45374,10 @@ export const externalChatMessageResponse = zod
                         userId: zod
                           .string()
                           .nullish()
-                          .describe('Verified Macro user, if any.'),
+                          .describe('Verified Quewd user, if any.'),
                       })
                       .describe(
-                        'A person named in a message: a Macro user when verified, else their name\nat the provider, else their phone number.'
+                        'A person named in a message: a Quewd user when verified, else their name\nat the provider, else their phone number.'
                       )
                   )
                   .describe(
@@ -45416,7 +45416,7 @@ export const externalChatMessageResponse = zod
         userId: zod
           .string()
           .nullish()
-          .describe('Verified Macro user association, if present.'),
+          .describe('Verified Quewd user association, if present.'),
       })
       .describe('Message sender from protocol-verified identity evidence.'),
     sentAt: zod.iso
@@ -45424,7 +45424,7 @@ export const externalChatMessageResponse = zod
       .describe('Timestamp assigned by the provider.'),
     viewOnce: zod
       .boolean()
-      .describe('Sent as view-once; Macro shows it like any media.'),
+      .describe('Sent as view-once; Quewd shows it like any media.'),
   })
   .describe('One message in an external chat.');
 
@@ -45847,7 +45847,7 @@ export const listFavoritesQueryParams = zod.object({
           'form',
           'external_chat',
         ])
-        .describe('The type of an entity in Macro')
+        .describe('The type of an entity in Quewd')
     )
     .optional()
     .describe('Restrict to favorites whose entity is one of these types.'),
@@ -45913,7 +45913,7 @@ export const listFavoritesResponse = zod
                 'form',
                 'external_chat',
               ])
-              .describe('The type of an entity in Macro')
+              .describe('The type of an entity in Quewd')
               .describe('The type of the favorited entity.'),
             fileType: zod
               .string()
@@ -45967,7 +45967,7 @@ export const addFavoriteBody = zod
         'form',
         'external_chat',
       ])
-      .describe('The type of an entity in Macro')
+      .describe('The type of an entity in Quewd')
       .describe('The type of the entity to favorite.'),
   })
   .describe('Request body for favoriting an entity.');
@@ -46022,7 +46022,7 @@ export const addFavoriteResponse = zod
         'form',
         'external_chat',
       ])
-      .describe('The type of an entity in Macro')
+      .describe('The type of an entity in Quewd')
       .describe('The type of the favorited entity.'),
     fileType: zod
       .string()
@@ -46074,7 +46074,7 @@ export const reorderFavoritesBody = zod
                 'form',
                 'external_chat',
               ])
-              .describe('The type of an entity in Macro')
+              .describe('The type of an entity in Quewd')
               .describe('The type of the favorited entity.'),
           })
           .describe('A reference to a favorited entity.')
@@ -46280,7 +46280,7 @@ export const listFormsResponseItem = zod
                           .describe('Catalog name without the SVG extension.'),
                       })
                       .describe(
-                        "A stable name from Macro's original, distinct icon catalog."
+                        "A stable name from Quewd's original, distinct icon catalog."
                       ),
                     zod
                       .object({
@@ -46496,7 +46496,7 @@ export const listAccessibleFormsResponseItem = zod
                               ),
                           })
                           .describe(
-                            "A stable name from Macro's original, distinct icon catalog."
+                            "A stable name from Quewd's original, distinct icon catalog."
                           ),
                         zod
                           .object({
@@ -46688,7 +46688,7 @@ export const getFormResponse = zod
                               ),
                           })
                           .describe(
-                            "A stable name from Macro's original, distinct icon catalog."
+                            "A stable name from Quewd's original, distinct icon catalog."
                           ),
                         zod
                           .object({
@@ -46910,11 +46910,11 @@ export const getFormResponse = zod
                                     'INITIATIVE',
                                   ])
                                   .describe(
-                                    'A kind of Macro entity a reference column can point at.'
+                                    'A kind of Quewd entity a reference column can point at.'
                                   ),
                                 type: zod.enum(['entity']),
                               })
-                              .describe('References to Macro entities.'),
+                              .describe('References to Quewd entities.'),
                             zod
                               .object({
                                 database: zod
@@ -47401,7 +47401,7 @@ export const getFormResponse = zod
                   })
                   .optional()
                   .describe(
-                    'An existing native Macro scheduling event offered after an accepted response.'
+                    'An existing native Quewd scheduling event offered after an accepted response.'
                   ),
                 title: zod.string().describe('Its title.'),
               })
@@ -47536,7 +47536,7 @@ export const updateFormResponse = zod
                           .describe('Catalog name without the SVG extension.'),
                       })
                       .describe(
-                        "A stable name from Macro's original, distinct icon catalog."
+                        "A stable name from Quewd's original, distinct icon catalog."
                       ),
                     zod
                       .object({
@@ -47685,7 +47685,7 @@ export const setFormAppearanceBody = zod
                   .describe('Catalog name without the SVG extension.'),
               })
               .describe(
-                "A stable name from Macro's original, distinct icon catalog."
+                "A stable name from Quewd's original, distinct icon catalog."
               ),
             zod
               .object({
@@ -47742,7 +47742,7 @@ export const setFormAppearanceResponse = zod
                   .describe('Catalog name without the SVG extension.'),
               })
               .describe(
-                "A stable name from Macro's original, distinct icon catalog."
+                "A stable name from Quewd's original, distinct icon catalog."
               ),
             zod
               .object({
@@ -47834,7 +47834,7 @@ export const collaborateFormResponse = zod
                                   ),
                               })
                               .describe(
-                                "A stable name from Macro's original, distinct icon catalog."
+                                "A stable name from Quewd's original, distinct icon catalog."
                               ),
                             zod
                               .object({
@@ -48068,11 +48068,11 @@ export const collaborateFormResponse = zod
                                         'INITIATIVE',
                                       ])
                                       .describe(
-                                        'A kind of Macro entity a reference column can point at.'
+                                        'A kind of Quewd entity a reference column can point at.'
                                       ),
                                     type: zod.enum(['entity']),
                                   })
-                                  .describe('References to Macro entities.'),
+                                  .describe('References to Quewd entities.'),
                                 zod
                                   .object({
                                     database: zod
@@ -48569,7 +48569,7 @@ export const collaborateFormResponse = zod
                       })
                       .optional()
                       .describe(
-                        'An existing native Macro scheduling event offered after an accepted response.'
+                        'An existing native Quewd scheduling event offered after an accepted response.'
                       ),
                     title: zod.string().describe('Its title.'),
                   })
@@ -49205,7 +49205,7 @@ export const putFormLayoutBody = zod
                       .describe('The scheduling profile that owns the event.'),
                   })
                   .describe(
-                    'An existing native Macro scheduling event offered after an accepted response.'
+                    'An existing native Quewd scheduling event offered after an accepted response.'
                   ),
                 title: zod.string().describe('Its title.'),
               })
@@ -49284,7 +49284,7 @@ export const putFormLayoutResponse = zod
                                   ),
                               })
                               .describe(
-                                "A stable name from Macro's original, distinct icon catalog."
+                                "A stable name from Quewd's original, distinct icon catalog."
                               ),
                             zod
                               .object({
@@ -49518,11 +49518,11 @@ export const putFormLayoutResponse = zod
                                         'INITIATIVE',
                                       ])
                                       .describe(
-                                        'A kind of Macro entity a reference column can point at.'
+                                        'A kind of Quewd entity a reference column can point at.'
                                       ),
                                     type: zod.enum(['entity']),
                                   })
-                                  .describe('References to Macro entities.'),
+                                  .describe('References to Quewd entities.'),
                                 zod
                                   .object({
                                     database: zod
@@ -50019,7 +50019,7 @@ export const putFormLayoutResponse = zod
                       })
                       .optional()
                       .describe(
-                        'An existing native Macro scheduling event offered after an accepted response.'
+                        'An existing native Quewd scheduling event offered after an accepted response.'
                       ),
                     title: zod.string().describe('Its title.'),
                   })
@@ -50432,17 +50432,17 @@ export const submitFormResponseBody = zod
                                 'INITIATIVE',
                               ])
                               .describe(
-                                'A kind of Macro entity a reference column can point at.'
+                                'A kind of Quewd entity a reference column can point at.'
                               ),
                           })
-                          .describe('A reference to one Macro entity.')
+                          .describe('A reference to one Quewd entity.')
                       )
                       .describe(
-                        'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                        'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                       ),
                   })
                   .describe(
-                    'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                    'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                   ),
                 zod
                   .object({
@@ -50492,7 +50492,7 @@ export const submitFormResponseResponse = zod
                   .describe('The scheduling profile that owns the event.'),
               })
               .describe(
-                'An existing native Macro scheduling event offered after an accepted response.'
+                'An existing native Quewd scheduling event offered after an accepted response.'
               ),
             title: zod.string().describe('Its title.'),
           })
@@ -50655,17 +50655,17 @@ export const getMyFormResponseResponse = zod
                                     'INITIATIVE',
                                   ])
                                   .describe(
-                                    'A kind of Macro entity a reference column can point at.'
+                                    'A kind of Quewd entity a reference column can point at.'
                                   ),
                               })
-                              .describe('A reference to one Macro entity.')
+                              .describe('A reference to one Quewd entity.')
                           )
                           .describe(
-                            'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                            'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                           ),
                       })
                       .describe(
-                        'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                        'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                       ),
                     zod
                       .object({
@@ -50710,7 +50710,7 @@ export const getMyFormResponseResponse = zod
                   .describe('The scheduling profile that owns the event.'),
               })
               .describe(
-                'An existing native Macro scheduling event offered after an accepted response.'
+                'An existing native Quewd scheduling event offered after an accepted response.'
               ),
             title: zod.string().describe('Its title.'),
           })
@@ -50893,17 +50893,17 @@ export const editMyFormResponseBody = zod
                                 'INITIATIVE',
                               ])
                               .describe(
-                                'A kind of Macro entity a reference column can point at.'
+                                'A kind of Quewd entity a reference column can point at.'
                               ),
                           })
-                          .describe('A reference to one Macro entity.')
+                          .describe('A reference to one Quewd entity.')
                       )
                       .describe(
-                        'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                        'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                       ),
                   })
                   .describe(
-                    'References to Macro entities of the kind the column points at; at\nmost one for a single-valued column.'
+                    'References to Quewd entities of the kind the column points at; at\nmost one for a single-valued column.'
                   ),
                 zod
                   .object({
@@ -50953,7 +50953,7 @@ export const editMyFormResponseResponse = zod
                   .describe('The scheduling profile that owns the event.'),
               })
               .describe(
-                'An existing native Macro scheduling event offered after an accepted response.'
+                'An existing native Quewd scheduling event offered after an accepted response.'
               ),
             title: zod.string().describe('Its title.'),
           })
@@ -51069,7 +51069,7 @@ export const getFormTallyResponse = zod
                       .array(zod.string())
                       .nullish()
                       .describe(
-                        "Who chose it, as Macro user ids in submission order: present only\nfor the form's editors, or its viewers when it shares its responses,\nand never when it hides respondents. Rows no signed-in respondent\nsubmitted count without a voter."
+                        "Who chose it, as Quewd user ids in submission order: present only\nfor the form's editors, or its viewers when it shares its responses,\nand never when it hides respondents. Rows no signed-in respondent\nsubmitted count without a voter."
                       ),
                   })
                   .describe('How many rows hold one value.')
@@ -51498,7 +51498,7 @@ export const getGithubPullRequestResponse = zod
       .record(zod.string(), zod.string())
       .optional()
       .describe(
-        "GitHub user ids linked to Macro users within the record's source, resolved at read time."
+        "GitHub user ids linked to Quewd users within the record's source, resolved at read time."
       ),
     mergedAt: zod.iso
       .datetime({})
@@ -51613,7 +51613,7 @@ export const getGithubPullRequestResponse = zod
                     providerId: zod
                       .string()
                       .describe(
-                        'Stable opaque provider identity; never use this as a Macro navigation ID.'
+                        'Stable opaque provider identity; never use this as a Quewd navigation ID.'
                       ),
                     status: zod
                       .enum(['open', 'draft', 'merged', 'closed'])
@@ -51624,7 +51624,7 @@ export const getGithubPullRequestResponse = zod
                     url: zod
                       .string()
                       .describe(
-                        'Provider URL, including for members without a Macro record.'
+                        'Provider URL, including for members without a Quewd record.'
                       ),
                   })
                   .describe('One member of an ordered stack.')
@@ -51662,7 +51662,7 @@ export const getGithubPullRequestResponse = zod
     url: zod.string().describe("The pull request's page on GitHub."),
   })
   .describe(
-    "A GitHub pull request as Macro stores it, read through one of the caller's records."
+    "A GitHub pull request as Quewd stores it, read through one of the caller's records."
   );
 
 /**
@@ -51914,7 +51914,7 @@ export const approveHarnessPairingResponse = zod
       .enum(['macro_credits', 'own_account'])
       .optional()
       .describe(
-        'How Claude Code on a Macro computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Macro credits.'
+        'How Claude Code on a Quewd computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Quewd credits.'
       ),
     computer_id: zod.union([zod.null(), zod.string()]).optional(),
     connected: zod
@@ -51989,7 +51989,7 @@ export const claimHarnessPairingResponse = zod
           .enum(['macro_credits', 'own_account'])
           .optional()
           .describe(
-            'How Claude Code on a Macro computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Macro credits.'
+            'How Claude Code on a Quewd computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Quewd credits.'
           ),
         computer_id: zod.union([zod.null(), zod.string()]).optional(),
         connected: zod
@@ -52052,7 +52052,7 @@ export const listHarnessesResponseItem = zod
       .enum(['macro_credits', 'own_account'])
       .optional()
       .describe(
-        'How Claude Code on a Macro computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Macro credits.'
+        'How Claude Code on a Quewd computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Quewd credits.'
       ),
     computer_id: zod.union([zod.null(), zod.string()]).optional(),
     connected: zod
@@ -52109,7 +52109,7 @@ export const listHarnessDirectoryResponseItem = zod
       .enum(['macro_credits', 'own_account'])
       .optional()
       .describe(
-        'How Claude Code on a Macro computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Macro credits.'
+        'How Claude Code on a Quewd computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Quewd credits.'
       ),
     computer_id: zod.union([zod.null(), zod.string()]).optional(),
     connected: zod
@@ -52168,7 +52168,7 @@ export const getSelfHarnessResponse = zod
       .enum(['macro_credits', 'own_account'])
       .optional()
       .describe(
-        'How Claude Code on a Macro computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Macro credits.'
+        'How Claude Code on a Quewd computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Quewd credits.'
       ),
     computer_id: zod.union([zod.null(), zod.string()]).optional(),
     connected: zod
@@ -52236,7 +52236,7 @@ export const listHarnessSessionsResponseItem = zod
       .boolean()
       .optional()
       .describe(
-        'The agent the daemon runs for the session still holds a Macro\ncredential the session has since replaced, so its Macro calls fail\nuntil the daemon relaunches it. Absent from older services.'
+        'The agent the daemon runs for the session still holds a Quewd\ncredential the session has since replaced, so its Quewd calls fail\nuntil the daemon relaunches it. Absent from older services.'
       ),
     session_id: zod.uuid().describe('The session id.'),
     status: zod
@@ -52294,7 +52294,7 @@ export const patchHarnessResponse = zod
       .enum(['macro_credits', 'own_account'])
       .optional()
       .describe(
-        'How Claude Code on a Macro computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Macro credits.'
+        'How Claude Code on a Quewd computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Quewd credits.'
       ),
     computer_id: zod.union([zod.null(), zod.string()]).optional(),
     connected: zod
@@ -52608,7 +52608,7 @@ export const listInitiativesResponse = zod
                                   ),
                               })
                               .describe(
-                                "A stable name from Macro's original, distinct icon catalog."
+                                "A stable name from Quewd's original, distinct icon catalog."
                               ),
                             zod
                               .object({
@@ -52890,7 +52890,7 @@ export const createInitiativeResponse = zod
                           .describe('Catalog name without the SVG extension.'),
                       })
                       .describe(
-                        "A stable name from Macro's original, distinct icon catalog."
+                        "A stable name from Quewd's original, distinct icon catalog."
                       ),
                     zod
                       .object({
@@ -53071,7 +53071,7 @@ export const pageInitiativesResponse = zod
                                   ),
                               })
                               .describe(
-                                "A stable name from Macro's original, distinct icon catalog."
+                                "A stable name from Quewd's original, distinct icon catalog."
                               ),
                             zod
                               .object({
@@ -53217,7 +53217,7 @@ export const getInitiativeResponse = zod
                           .describe('Catalog name without the SVG extension.'),
                       })
                       .describe(
-                        "A stable name from Macro's original, distinct icon catalog."
+                        "A stable name from Quewd's original, distinct icon catalog."
                       ),
                     zod
                       .object({
@@ -53436,7 +53436,7 @@ export const updateInitiativeResponse = zod
                           .describe('Catalog name without the SVG extension.'),
                       })
                       .describe(
-                        "A stable name from Macro's original, distinct icon catalog."
+                        "A stable name from Quewd's original, distinct icon catalog."
                       ),
                     zod
                       .object({
@@ -53659,7 +53659,7 @@ export const setInitiativeAppearanceBody = zod
                   .describe('Catalog name without the SVG extension.'),
               })
               .describe(
-                "A stable name from Macro's original, distinct icon catalog."
+                "A stable name from Quewd's original, distinct icon catalog."
               ),
             zod
               .object({
@@ -53716,7 +53716,7 @@ export const setInitiativeAppearanceResponse = zod
                   .describe('Catalog name without the SVG extension.'),
               })
               .describe(
-                "A stable name from Macro's original, distinct icon catalog."
+                "A stable name from Quewd's original, distinct icon catalog."
               ),
             zod
               .object({
@@ -53879,7 +53879,7 @@ export const getItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -54134,7 +54134,7 @@ export const getItemsSoupResponse = zod
                                           ),
                                       })
                                       .describe(
-                                        "A stable name from Macro's original, distinct icon catalog."
+                                        "A stable name from Quewd's original, distinct icon catalog."
                                       ),
                                     zod
                                       .object({
@@ -54330,7 +54330,7 @@ export const getItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -54638,7 +54638,7 @@ export const getItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -54937,7 +54937,7 @@ export const getItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -55192,7 +55192,7 @@ export const getItemsSoupResponse = zod
                                           ),
                                       })
                                       .describe(
-                                        "A stable name from Macro's original, distinct icon catalog."
+                                        "A stable name from Quewd's original, distinct icon catalog."
                                       ),
                                     zod
                                       .object({
@@ -55365,7 +55365,7 @@ export const getItemsSoupResponse = zod
                                           scope: zod.enum(['database']),
                                         })
                                         .describe(
-                                          'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                          'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                         ),
                                       zod
                                         .object({
@@ -56163,7 +56163,7 @@ export const getItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -56451,13 +56451,13 @@ export const getItemsSoupResponse = zod
                               .describe(
                                 'When the user left (None if still in an active call).'
                               ),
-                            userId: zod.string().describe('The Macro user id.'),
+                            userId: zod.string().describe('The Quewd user id.'),
                           })
                           .describe(
-                            'A Macro-account participant in a call record, as displayed in Soup.'
+                            'A Quewd-account participant in a call record, as displayed in Soup.'
                           )
                       )
-                      .describe('Macro-account participants in the call.'),
+                      .describe('Quewd-account participants in the call.'),
                     startedAt: zod.iso
                       .datetime({})
                       .describe('When the call started.'),
@@ -56559,7 +56559,7 @@ export const getItemsSoupResponse = zod
                                           scope: zod.enum(['database']),
                                         })
                                         .describe(
-                                          'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                          'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                         ),
                                       zod
                                         .object({
@@ -56796,7 +56796,7 @@ export const getItemsSoupResponse = zod
                     .string()
                     .nullish()
                     .describe('Organizer display name.'),
-                  ownerId: zod.string().describe('Owning Macro user.'),
+                  ownerId: zod.string().describe('Owning Quewd user.'),
                   status: zod.string().describe('Canonical status.'),
                   time: zod
                     .union([
@@ -56903,7 +56903,7 @@ export const getItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -57251,7 +57251,7 @@ export const getItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -57617,7 +57617,7 @@ export const getItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -57872,7 +57872,7 @@ export const getItemsSoupResponse = zod
                       .uuid()
                       .nullish()
                       .describe(
-                        "The linked pull request's Macro entity, when visible to the viewer."
+                        "The linked pull request's Quewd entity, when visible to the viewer."
                       ),
                     pullRequestState: zod
                       .union([
@@ -58014,7 +58014,7 @@ export const getItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -58256,7 +58256,7 @@ export const getItemsSoupResponse = zod
                   })
                 )
                 .describe(
-                  "A row of a Macro database table in the Soup feed. Its cells are its\nentity properties; access is its database's."
+                  "A row of a Quewd database table in the Soup feed. Its cells are its\nentity properties; access is its database's."
                 ),
               tag: zod.enum(['databaseRow']),
             })
@@ -58321,7 +58321,7 @@ export const getItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -58576,7 +58576,7 @@ export const getItemsSoupResponse = zod
                                           ),
                                       })
                                       .describe(
-                                        "A stable name from Macro's original, distinct icon catalog."
+                                        "A stable name from Quewd's original, distinct icon catalog."
                                       ),
                                     zod
                                       .object({
@@ -58627,11 +58627,11 @@ export const getItemsSoupResponse = zod
                   })
                 )
                 .describe(
-                  'A Macro database in the Soup feed: a collection of tables, shared and\nfiled into folders like a document. Databases have no view history.'
+                  'A Quewd database in the Soup feed: a collection of tables, shared and\nfiled into folders like a document. Databases have no view history.'
                 ),
               tag: zod.enum(['database']),
             })
-            .describe('Macro database item.'),
+            .describe('Quewd database item.'),
           zod
             .object({
               data: zod
@@ -58692,7 +58692,7 @@ export const getItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -58947,7 +58947,7 @@ export const getItemsSoupResponse = zod
                                           ),
                                       })
                                       .describe(
-                                        "A stable name from Macro's original, distinct icon catalog."
+                                        "A stable name from Quewd's original, distinct icon catalog."
                                       ),
                                     zod
                                       .object({
@@ -59017,11 +59017,11 @@ export const getItemsSoupResponse = zod
                   })
                 )
                 .describe(
-                  'A Macro form in the Soup feed: a questionnaire whose answers land as rows\nof one database table. Forms have no view history.'
+                  'A Quewd form in the Soup feed: a questionnaire whose answers land as rows\nof one database table. Forms have no view history.'
                 ),
               tag: zod.enum(['form']),
             })
-            .describe('Macro form item.'),
+            .describe('Quewd form item.'),
           zod
             .object({
               data: zod
@@ -60033,7 +60033,7 @@ export const postItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -60288,7 +60288,7 @@ export const postItemsSoupResponse = zod
                                           ),
                                       })
                                       .describe(
-                                        "A stable name from Macro's original, distinct icon catalog."
+                                        "A stable name from Quewd's original, distinct icon catalog."
                                       ),
                                     zod
                                       .object({
@@ -60484,7 +60484,7 @@ export const postItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -60792,7 +60792,7 @@ export const postItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -61091,7 +61091,7 @@ export const postItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -61346,7 +61346,7 @@ export const postItemsSoupResponse = zod
                                           ),
                                       })
                                       .describe(
-                                        "A stable name from Macro's original, distinct icon catalog."
+                                        "A stable name from Quewd's original, distinct icon catalog."
                                       ),
                                     zod
                                       .object({
@@ -61519,7 +61519,7 @@ export const postItemsSoupResponse = zod
                                           scope: zod.enum(['database']),
                                         })
                                         .describe(
-                                          'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                          'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                         ),
                                       zod
                                         .object({
@@ -62317,7 +62317,7 @@ export const postItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -62605,13 +62605,13 @@ export const postItemsSoupResponse = zod
                               .describe(
                                 'When the user left (None if still in an active call).'
                               ),
-                            userId: zod.string().describe('The Macro user id.'),
+                            userId: zod.string().describe('The Quewd user id.'),
                           })
                           .describe(
-                            'A Macro-account participant in a call record, as displayed in Soup.'
+                            'A Quewd-account participant in a call record, as displayed in Soup.'
                           )
                       )
-                      .describe('Macro-account participants in the call.'),
+                      .describe('Quewd-account participants in the call.'),
                     startedAt: zod.iso
                       .datetime({})
                       .describe('When the call started.'),
@@ -62713,7 +62713,7 @@ export const postItemsSoupResponse = zod
                                           scope: zod.enum(['database']),
                                         })
                                         .describe(
-                                          'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                          'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                         ),
                                       zod
                                         .object({
@@ -62950,7 +62950,7 @@ export const postItemsSoupResponse = zod
                     .string()
                     .nullish()
                     .describe('Organizer display name.'),
-                  ownerId: zod.string().describe('Owning Macro user.'),
+                  ownerId: zod.string().describe('Owning Quewd user.'),
                   status: zod.string().describe('Canonical status.'),
                   time: zod
                     .union([
@@ -63057,7 +63057,7 @@ export const postItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -63405,7 +63405,7 @@ export const postItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -63771,7 +63771,7 @@ export const postItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -64026,7 +64026,7 @@ export const postItemsSoupResponse = zod
                       .uuid()
                       .nullish()
                       .describe(
-                        "The linked pull request's Macro entity, when visible to the viewer."
+                        "The linked pull request's Quewd entity, when visible to the viewer."
                       ),
                     pullRequestState: zod
                       .union([
@@ -64168,7 +64168,7 @@ export const postItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -64410,7 +64410,7 @@ export const postItemsSoupResponse = zod
                   })
                 )
                 .describe(
-                  "A row of a Macro database table in the Soup feed. Its cells are its\nentity properties; access is its database's."
+                  "A row of a Quewd database table in the Soup feed. Its cells are its\nentity properties; access is its database's."
                 ),
               tag: zod.enum(['databaseRow']),
             })
@@ -64475,7 +64475,7 @@ export const postItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -64730,7 +64730,7 @@ export const postItemsSoupResponse = zod
                                           ),
                                       })
                                       .describe(
-                                        "A stable name from Macro's original, distinct icon catalog."
+                                        "A stable name from Quewd's original, distinct icon catalog."
                                       ),
                                     zod
                                       .object({
@@ -64781,11 +64781,11 @@ export const postItemsSoupResponse = zod
                   })
                 )
                 .describe(
-                  'A Macro database in the Soup feed: a collection of tables, shared and\nfiled into folders like a document. Databases have no view history.'
+                  'A Quewd database in the Soup feed: a collection of tables, shared and\nfiled into folders like a document. Databases have no view history.'
                 ),
               tag: zod.enum(['database']),
             })
-            .describe('Macro database item.'),
+            .describe('Quewd database item.'),
           zod
             .object({
               data: zod
@@ -64846,7 +64846,7 @@ export const postItemsSoupResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -65101,7 +65101,7 @@ export const postItemsSoupResponse = zod
                                           ),
                                       })
                                       .describe(
-                                        "A stable name from Macro's original, distinct icon catalog."
+                                        "A stable name from Quewd's original, distinct icon catalog."
                                       ),
                                     zod
                                       .object({
@@ -65171,11 +65171,11 @@ export const postItemsSoupResponse = zod
                   })
                 )
                 .describe(
-                  'A Macro form in the Soup feed: a questionnaire whose answers land as rows\nof one database table. Forms have no view history.'
+                  'A Quewd form in the Soup feed: a questionnaire whose answers land as rows\nof one database table. Forms have no view history.'
                 ),
               tag: zod.enum(['form']),
             })
-            .describe('Macro form item.'),
+            .describe('Quewd form item.'),
           zod
             .object({
               data: zod
@@ -65513,7 +65513,7 @@ export const postItemsSoupAstResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -65768,7 +65768,7 @@ export const postItemsSoupAstResponse = zod
                                           ),
                                       })
                                       .describe(
-                                        "A stable name from Macro's original, distinct icon catalog."
+                                        "A stable name from Quewd's original, distinct icon catalog."
                                       ),
                                     zod
                                       .object({
@@ -65964,7 +65964,7 @@ export const postItemsSoupAstResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -66272,7 +66272,7 @@ export const postItemsSoupAstResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -66571,7 +66571,7 @@ export const postItemsSoupAstResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -66826,7 +66826,7 @@ export const postItemsSoupAstResponse = zod
                                           ),
                                       })
                                       .describe(
-                                        "A stable name from Macro's original, distinct icon catalog."
+                                        "A stable name from Quewd's original, distinct icon catalog."
                                       ),
                                     zod
                                       .object({
@@ -66999,7 +66999,7 @@ export const postItemsSoupAstResponse = zod
                                           scope: zod.enum(['database']),
                                         })
                                         .describe(
-                                          'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                          'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                         ),
                                       zod
                                         .object({
@@ -67799,7 +67799,7 @@ export const postItemsSoupAstResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -68087,13 +68087,13 @@ export const postItemsSoupAstResponse = zod
                               .describe(
                                 'When the user left (None if still in an active call).'
                               ),
-                            userId: zod.string().describe('The Macro user id.'),
+                            userId: zod.string().describe('The Quewd user id.'),
                           })
                           .describe(
-                            'A Macro-account participant in a call record, as displayed in Soup.'
+                            'A Quewd-account participant in a call record, as displayed in Soup.'
                           )
                       )
-                      .describe('Macro-account participants in the call.'),
+                      .describe('Quewd-account participants in the call.'),
                     startedAt: zod.iso
                       .datetime({})
                       .describe('When the call started.'),
@@ -68195,7 +68195,7 @@ export const postItemsSoupAstResponse = zod
                                           scope: zod.enum(['database']),
                                         })
                                         .describe(
-                                          'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                          'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                         ),
                                       zod
                                         .object({
@@ -68432,7 +68432,7 @@ export const postItemsSoupAstResponse = zod
                     .string()
                     .nullish()
                     .describe('Organizer display name.'),
-                  ownerId: zod.string().describe('Owning Macro user.'),
+                  ownerId: zod.string().describe('Owning Quewd user.'),
                   status: zod.string().describe('Canonical status.'),
                   time: zod
                     .union([
@@ -68539,7 +68539,7 @@ export const postItemsSoupAstResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -68887,7 +68887,7 @@ export const postItemsSoupAstResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -69253,7 +69253,7 @@ export const postItemsSoupAstResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -69508,7 +69508,7 @@ export const postItemsSoupAstResponse = zod
                       .uuid()
                       .nullish()
                       .describe(
-                        "The linked pull request's Macro entity, when visible to the viewer."
+                        "The linked pull request's Quewd entity, when visible to the viewer."
                       ),
                     pullRequestState: zod
                       .union([
@@ -69650,7 +69650,7 @@ export const postItemsSoupAstResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -69892,7 +69892,7 @@ export const postItemsSoupAstResponse = zod
                   })
                 )
                 .describe(
-                  "A row of a Macro database table in the Soup feed. Its cells are its\nentity properties; access is its database's."
+                  "A row of a Quewd database table in the Soup feed. Its cells are its\nentity properties; access is its database's."
                 ),
               tag: zod.enum(['databaseRow']),
             })
@@ -69957,7 +69957,7 @@ export const postItemsSoupAstResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -70212,7 +70212,7 @@ export const postItemsSoupAstResponse = zod
                                           ),
                                       })
                                       .describe(
-                                        "A stable name from Macro's original, distinct icon catalog."
+                                        "A stable name from Quewd's original, distinct icon catalog."
                                       ),
                                     zod
                                       .object({
@@ -70263,11 +70263,11 @@ export const postItemsSoupAstResponse = zod
                   })
                 )
                 .describe(
-                  'A Macro database in the Soup feed: a collection of tables, shared and\nfiled into folders like a document. Databases have no view history.'
+                  'A Quewd database in the Soup feed: a collection of tables, shared and\nfiled into folders like a document. Databases have no view history.'
                 ),
               tag: zod.enum(['database']),
             })
-            .describe('Macro database item.'),
+            .describe('Quewd database item.'),
           zod
             .object({
               data: zod
@@ -70328,7 +70328,7 @@ export const postItemsSoupAstResponse = zod
                                       scope: zod.enum(['database']),
                                     })
                                     .describe(
-                                      'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                      'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                     ),
                                   zod
                                     .object({
@@ -70583,7 +70583,7 @@ export const postItemsSoupAstResponse = zod
                                           ),
                                       })
                                       .describe(
-                                        "A stable name from Macro's original, distinct icon catalog."
+                                        "A stable name from Quewd's original, distinct icon catalog."
                                       ),
                                     zod
                                       .object({
@@ -70653,11 +70653,11 @@ export const postItemsSoupAstResponse = zod
                   })
                 )
                 .describe(
-                  'A Macro form in the Soup feed: a questionnaire whose answers land as rows\nof one database table. Forms have no view history.'
+                  'A Quewd form in the Soup feed: a questionnaire whose answers land as rows\nof one database table. Forms have no view history.'
                 ),
               tag: zod.enum(['form']),
             })
-            .describe('Macro form item.'),
+            .describe('Quewd form item.'),
           zod
             .object({
               data: zod
@@ -71449,7 +71449,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -71704,7 +71704,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                                 ),
                                             })
                                             .describe(
-                                              "A stable name from Macro's original, distinct icon catalog."
+                                              "A stable name from Quewd's original, distinct icon catalog."
                                             ),
                                           zod
                                             .object({
@@ -71906,7 +71906,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -72216,7 +72216,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -72519,7 +72519,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -72774,7 +72774,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                                 ),
                                             })
                                             .describe(
-                                              "A stable name from Macro's original, distinct icon catalog."
+                                              "A stable name from Quewd's original, distinct icon catalog."
                                             ),
                                           zod
                                             .object({
@@ -72962,7 +72962,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                                 scope: zod.enum(['database']),
                                               })
                                               .describe(
-                                                'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                                'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                               ),
                                             zod
                                               .object({
@@ -73821,7 +73821,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -74115,14 +74115,14 @@ export const postItemsSoupAstGroupedResponse = zod
                                     ),
                                   userId: zod
                                     .string()
-                                    .describe('The Macro user id.'),
+                                    .describe('The Quewd user id.'),
                                 })
                                 .describe(
-                                  'A Macro-account participant in a call record, as displayed in Soup.'
+                                  'A Quewd-account participant in a call record, as displayed in Soup.'
                                 )
                             )
                             .describe(
-                              'Macro-account participants in the call.'
+                              'Quewd-account participants in the call.'
                             ),
                           startedAt: zod.iso
                             .datetime({})
@@ -74229,7 +74229,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                                 scope: zod.enum(['database']),
                                               })
                                               .describe(
-                                                'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                                'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                               ),
                                             zod
                                               .object({
@@ -74474,7 +74474,7 @@ export const postItemsSoupAstGroupedResponse = zod
                           .string()
                           .nullish()
                           .describe('Organizer display name.'),
-                        ownerId: zod.string().describe('Owning Macro user.'),
+                        ownerId: zod.string().describe('Owning Quewd user.'),
                         status: zod.string().describe('Canonical status.'),
                         time: zod
                           .union([
@@ -74585,7 +74585,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -74935,7 +74935,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -75319,7 +75319,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -75578,7 +75578,7 @@ export const postItemsSoupAstGroupedResponse = zod
                             .uuid()
                             .nullish()
                             .describe(
-                              "The linked pull request's Macro entity, when visible to the viewer."
+                              "The linked pull request's Quewd entity, when visible to the viewer."
                             ),
                           pullRequestState: zod
                             .union([
@@ -75720,7 +75720,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -75964,7 +75964,7 @@ export const postItemsSoupAstGroupedResponse = zod
                         })
                       )
                       .describe(
-                        "A row of a Macro database table in the Soup feed. Its cells are its\nentity properties; access is its database's."
+                        "A row of a Quewd database table in the Soup feed. Its cells are its\nentity properties; access is its database's."
                       ),
                     tag: zod.enum(['databaseRow']),
                   })
@@ -76029,7 +76029,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -76284,7 +76284,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                                 ),
                                             })
                                             .describe(
-                                              "A stable name from Macro's original, distinct icon catalog."
+                                              "A stable name from Quewd's original, distinct icon catalog."
                                             ),
                                           zod
                                             .object({
@@ -76339,11 +76339,11 @@ export const postItemsSoupAstGroupedResponse = zod
                         })
                       )
                       .describe(
-                        'A Macro database in the Soup feed: a collection of tables, shared and\nfiled into folders like a document. Databases have no view history.'
+                        'A Quewd database in the Soup feed: a collection of tables, shared and\nfiled into folders like a document. Databases have no view history.'
                       ),
                     tag: zod.enum(['database']),
                   })
-                  .describe('Macro database item.'),
+                  .describe('Quewd database item.'),
                 zod
                   .object({
                     data: zod
@@ -76404,7 +76404,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -76659,7 +76659,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                                 ),
                                             })
                                             .describe(
-                                              "A stable name from Macro's original, distinct icon catalog."
+                                              "A stable name from Quewd's original, distinct icon catalog."
                                             ),
                                           zod
                                             .object({
@@ -76733,11 +76733,11 @@ export const postItemsSoupAstGroupedResponse = zod
                         })
                       )
                       .describe(
-                        'A Macro form in the Soup feed: a questionnaire whose answers land as rows\nof one database table. Forms have no view history.'
+                        'A Quewd form in the Soup feed: a questionnaire whose answers land as rows\nof one database table. Forms have no view history.'
                       ),
                     tag: zod.enum(['form']),
                   })
-                  .describe('Macro form item.'),
+                  .describe('Quewd form item.'),
                 zod
                   .object({
                     data: zod
@@ -76917,7 +76917,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -77172,7 +77172,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                                 ),
                                             })
                                             .describe(
-                                              "A stable name from Macro's original, distinct icon catalog."
+                                              "A stable name from Quewd's original, distinct icon catalog."
                                             ),
                                           zod
                                             .object({
@@ -77374,7 +77374,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -77684,7 +77684,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -77987,7 +77987,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -78242,7 +78242,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                                 ),
                                             })
                                             .describe(
-                                              "A stable name from Macro's original, distinct icon catalog."
+                                              "A stable name from Quewd's original, distinct icon catalog."
                                             ),
                                           zod
                                             .object({
@@ -78430,7 +78430,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                                 scope: zod.enum(['database']),
                                               })
                                               .describe(
-                                                'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                                'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                               ),
                                             zod
                                               .object({
@@ -79289,7 +79289,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -79583,14 +79583,14 @@ export const postItemsSoupAstGroupedResponse = zod
                                     ),
                                   userId: zod
                                     .string()
-                                    .describe('The Macro user id.'),
+                                    .describe('The Quewd user id.'),
                                 })
                                 .describe(
-                                  'A Macro-account participant in a call record, as displayed in Soup.'
+                                  'A Quewd-account participant in a call record, as displayed in Soup.'
                                 )
                             )
                             .describe(
-                              'Macro-account participants in the call.'
+                              'Quewd-account participants in the call.'
                             ),
                           startedAt: zod.iso
                             .datetime({})
@@ -79697,7 +79697,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                                 scope: zod.enum(['database']),
                                               })
                                               .describe(
-                                                'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                                'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                               ),
                                             zod
                                               .object({
@@ -79942,7 +79942,7 @@ export const postItemsSoupAstGroupedResponse = zod
                           .string()
                           .nullish()
                           .describe('Organizer display name.'),
-                        ownerId: zod.string().describe('Owning Macro user.'),
+                        ownerId: zod.string().describe('Owning Quewd user.'),
                         status: zod.string().describe('Canonical status.'),
                         time: zod
                           .union([
@@ -80053,7 +80053,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -80403,7 +80403,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -80787,7 +80787,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -81046,7 +81046,7 @@ export const postItemsSoupAstGroupedResponse = zod
                             .uuid()
                             .nullish()
                             .describe(
-                              "The linked pull request's Macro entity, when visible to the viewer."
+                              "The linked pull request's Quewd entity, when visible to the viewer."
                             ),
                           pullRequestState: zod
                             .union([
@@ -81188,7 +81188,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -81432,7 +81432,7 @@ export const postItemsSoupAstGroupedResponse = zod
                         })
                       )
                       .describe(
-                        "A row of a Macro database table in the Soup feed. Its cells are its\nentity properties; access is its database's."
+                        "A row of a Quewd database table in the Soup feed. Its cells are its\nentity properties; access is its database's."
                       ),
                     tag: zod.enum(['databaseRow']),
                   })
@@ -81497,7 +81497,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -81752,7 +81752,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                                 ),
                                             })
                                             .describe(
-                                              "A stable name from Macro's original, distinct icon catalog."
+                                              "A stable name from Quewd's original, distinct icon catalog."
                                             ),
                                           zod
                                             .object({
@@ -81807,11 +81807,11 @@ export const postItemsSoupAstGroupedResponse = zod
                         })
                       )
                       .describe(
-                        'A Macro database in the Soup feed: a collection of tables, shared and\nfiled into folders like a document. Databases have no view history.'
+                        'A Quewd database in the Soup feed: a collection of tables, shared and\nfiled into folders like a document. Databases have no view history.'
                       ),
                     tag: zod.enum(['database']),
                   })
-                  .describe('Macro database item.'),
+                  .describe('Quewd database item.'),
                 zod
                   .object({
                     data: zod
@@ -81872,7 +81872,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                             scope: zod.enum(['database']),
                                           })
                                           .describe(
-                                            'Database-scoped property: the definition is a column of one Macro\ndatabase and is invisible to the shared user\/team property namespace.'
+                                            'Database-scoped property: the definition is a column of one Quewd\ndatabase and is invisible to the shared user\/team property namespace.'
                                           ),
                                         zod
                                           .object({
@@ -82127,7 +82127,7 @@ export const postItemsSoupAstGroupedResponse = zod
                                                 ),
                                             })
                                             .describe(
-                                              "A stable name from Macro's original, distinct icon catalog."
+                                              "A stable name from Quewd's original, distinct icon catalog."
                                             ),
                                           zod
                                             .object({
@@ -82201,11 +82201,11 @@ export const postItemsSoupAstGroupedResponse = zod
                         })
                       )
                       .describe(
-                        'A Macro form in the Soup feed: a questionnaire whose answers land as rows\nof one database table. Forms have no view history.'
+                        'A Quewd form in the Soup feed: a questionnaire whose answers land as rows\nof one database table. Forms have no view history.'
                       ),
                     tag: zod.enum(['form']),
                   })
-                  .describe('Macro form item.'),
+                  .describe('Quewd form item.'),
                 zod
                   .object({
                     data: zod
@@ -82355,7 +82355,7 @@ export const messageTimelineResponse = zod
                   ),
               ])
               .optional(),
-            content: zod.string().describe('Macro Markdown body.'),
+            content: zod.string().describe('Quewd Markdown body.'),
             created_at: zod.iso.datetime({}).describe('Creation time.'),
             deleted_at: zod.iso
               .datetime({})
@@ -82744,7 +82744,7 @@ export const messageTimelineResponse = zod
                             .optional(),
                           content: zod
                             .string()
-                            .describe('Macro Markdown body.'),
+                            .describe('Quewd Markdown body.'),
                           created_at: zod.iso
                             .datetime({})
                             .describe('Creation time.'),
@@ -83139,7 +83139,7 @@ export const entityMessageCreateBody = zod
       )
       .optional()
       .describe('Initial attachments.'),
-    content: zod.string().describe('Macro Markdown body.'),
+    content: zod.string().describe('Quewd Markdown body.'),
     id: zod
       .uuid()
       .nullish()
@@ -83205,7 +83205,7 @@ export const entityMessageCreateResponse = zod
           .describe('Public bot profile attached to bot-authored messages.'),
       ])
       .optional(),
-    content: zod.string().describe('Macro Markdown body.'),
+    content: zod.string().describe('Quewd Markdown body.'),
     created_at: zod.iso.datetime({}).describe('Creation time.'),
     deleted_at: zod.iso
       .datetime({})
@@ -83385,7 +83385,7 @@ export const entityMessageGetMessageResponse = zod
           .describe('Public bot profile attached to bot-authored messages.'),
       ])
       .optional(),
-    content: zod.string().describe('Macro Markdown body.'),
+    content: zod.string().describe('Quewd Markdown body.'),
     created_at: zod.iso.datetime({}).describe('Creation time.'),
     deleted_at: zod.iso
       .datetime({})
@@ -83569,7 +83569,7 @@ export const entityMessageDeleteMessageResponse = zod
           .describe('Public bot profile attached to bot-authored messages.'),
       ])
       .optional(),
-    content: zod.string().describe('Macro Markdown body.'),
+    content: zod.string().describe('Quewd Markdown body.'),
     created_at: zod.iso.datetime({}).describe('Creation time.'),
     deleted_at: zod.iso
       .datetime({})
@@ -83849,7 +83849,7 @@ export const entityMessageEditResponse = zod
           .describe('Public bot profile attached to bot-authored messages.'),
       ])
       .optional(),
-    content: zod.string().describe('Macro Markdown body.'),
+    content: zod.string().describe('Quewd Markdown body.'),
     created_at: zod.iso.datetime({}).describe('Creation time.'),
     deleted_at: zod.iso
       .datetime({})
@@ -84037,7 +84037,7 @@ export const entityMessageReactResponse = zod
           .describe('Public bot profile attached to bot-authored messages.'),
       ])
       .optional(),
-    content: zod.string().describe('Macro Markdown body.'),
+    content: zod.string().describe('Quewd Markdown body.'),
     created_at: zod.iso.datetime({}).describe('Creation time.'),
     deleted_at: zod.iso
       .datetime({})
@@ -84224,7 +84224,7 @@ export const entityMessageLegacyResponse = zod
           .describe('Public bot profile attached to bot-authored messages.'),
       ])
       .optional(),
-    content: zod.string().describe('Macro Markdown body.'),
+    content: zod.string().describe('Quewd Markdown body.'),
     created_at: zod.iso.datetime({}).describe('Creation time.'),
     deleted_at: zod.iso
       .datetime({})
@@ -84423,7 +84423,7 @@ export const entityMessageGetThreadResponse = zod
                   ),
               ])
               .optional(),
-            content: zod.string().describe('Macro Markdown body.'),
+            content: zod.string().describe('Quewd Markdown body.'),
             created_at: zod.iso.datetime({}).describe('Creation time.'),
             deleted_at: zod.iso
               .datetime({})
@@ -84610,7 +84610,7 @@ export const entityMessageGetThreadResponse = zod
               ),
           ])
           .optional(),
-        content: zod.string().describe('Macro Markdown body.'),
+        content: zod.string().describe('Quewd Markdown body.'),
         created_at: zod.iso.datetime({}).describe('Creation time.'),
         deleted_at: zod.iso
           .datetime({})
@@ -85344,7 +85344,7 @@ export const messageTimelineEntriesResponse = zod
                           ),
                       ])
                       .optional(),
-                    content: zod.string().describe('Macro Markdown body.'),
+                    content: zod.string().describe('Quewd Markdown body.'),
                     created_at: zod.iso.datetime({}).describe('Creation time.'),
                     deleted_at: zod.iso
                       .datetime({})
@@ -85765,7 +85765,7 @@ export const messageTimelineEntriesResponse = zod
                                     .optional(),
                                   content: zod
                                     .string()
-                                    .describe('Macro Markdown body.'),
+                                    .describe('Quewd Markdown body.'),
                                   created_at: zod.iso
                                     .datetime({})
                                     .describe('Creation time.'),
@@ -86050,7 +86050,7 @@ export const messageTimelineEntriesResponse = zod
                           ),
                       ])
                       .optional(),
-                    content: zod.string().describe('Macro Markdown body.'),
+                    content: zod.string().describe('Quewd Markdown body.'),
                     created_at: zod.iso.datetime({}).describe('Creation time.'),
                     deleted_at: zod.iso
                       .datetime({})
@@ -86471,7 +86471,7 @@ export const messageTimelineEntriesResponse = zod
                                     .optional(),
                                   content: zod
                                     .string()
-                                    .describe('Macro Markdown body.'),
+                                    .describe('Quewd Markdown body.'),
                                   created_at: zod.iso
                                     .datetime({})
                                     .describe('Creation time.'),
@@ -89713,7 +89713,7 @@ export const passwordsActivityResponseItem = zod
     userId: zod
       .string()
       .describe(
-        'Authenticated Macro user identity; never a provider credential.'
+        'Authenticated Quewd user identity; never a provider credential.'
       ),
   })
   .describe('Bounded audit entry, correlated by opaque item\/event IDs.');
@@ -96868,7 +96868,7 @@ export const getViewsHandlerResponse = zod.object({
                             ),
                         })
                         .describe(
-                          "A stable name from Macro's original, distinct icon catalog."
+                          "A stable name from Quewd's original, distinct icon catalog."
                         ),
                       zod
                         .object({
@@ -96951,7 +96951,7 @@ export const createViewHandlerResponse = zod.object({
                         .describe('Catalog name without the SVG extension.'),
                     })
                     .describe(
-                      "A stable name from Macro's original, distinct icon catalog."
+                      "A stable name from Quewd's original, distinct icon catalog."
                     ),
                   zod
                     .object({
@@ -97058,7 +97058,7 @@ export const listSavedViewDefinitionsResponse = zod
                                   ),
                               })
                               .describe(
-                                "A stable name from Macro's original, distinct icon catalog."
+                                "A stable name from Quewd's original, distinct icon catalog."
                               ),
                             zod
                               .object({
@@ -97152,7 +97152,7 @@ export const createSavedViewDefinitionBody = zod.object({
                         .describe('Catalog name without the SVG extension.'),
                     })
                     .describe(
-                      "A stable name from Macro's original, distinct icon catalog."
+                      "A stable name from Quewd's original, distinct icon catalog."
                     ),
                   zod
                     .object({
@@ -97246,7 +97246,7 @@ export const reorderSavedViewDefinitionsResponseItem = zod
                           .describe('Catalog name without the SVG extension.'),
                       })
                       .describe(
-                        "A stable name from Macro's original, distinct icon catalog."
+                        "A stable name from Quewd's original, distinct icon catalog."
                       ),
                     zod
                       .object({
@@ -97340,7 +97340,7 @@ export const getSavedViewDefinitionResponse = zod
                           .describe('Catalog name without the SVG extension.'),
                       })
                       .describe(
-                        "A stable name from Macro's original, distinct icon catalog."
+                        "A stable name from Quewd's original, distinct icon catalog."
                       ),
                     zod
                       .object({
@@ -97469,7 +97469,7 @@ export const updateSavedViewDefinitionResponse = zod
                           .describe('Catalog name without the SVG extension.'),
                       })
                       .describe(
-                        "A stable name from Macro's original, distinct icon catalog."
+                        "A stable name from Quewd's original, distinct icon catalog."
                       ),
                     zod
                       .object({
@@ -97553,7 +97553,7 @@ export const setSavedViewAppearanceBody = zod
                   .describe('Catalog name without the SVG extension.'),
               })
               .describe(
-                "A stable name from Macro's original, distinct icon catalog."
+                "A stable name from Quewd's original, distinct icon catalog."
               ),
             zod
               .object({
@@ -97617,7 +97617,7 @@ export const setSavedViewAppearanceResponse = zod
                           .describe('Catalog name without the SVG extension.'),
                       })
                       .describe(
-                        "A stable name from Macro's original, distinct icon catalog."
+                        "A stable name from Quewd's original, distinct icon catalog."
                       ),
                     zod
                       .object({
@@ -97838,12 +97838,12 @@ export const listSlackImportsResponse = zod
                         'group_direct_message',
                       ])
                       .describe(
-                        'Slack conversation kind. Public Slack channels map to Macro Team, never Public.'
+                        'Slack conversation kind. Public Slack channels map to Quewd Team, never Public.'
                       ),
                     name: zod
                       .string()
                       .describe(
-                        "Persisted source display name, never the reused Macro target's name."
+                        "Persisted source display name, never the reused Quewd target's name."
                       ),
                     partCount: zod
                       .number()
@@ -98052,7 +98052,7 @@ export const listSlackImportsResponse = zod
                   ),
               ])
               .describe(
-                'Source identity supplied when creating a job. One binding per Macro team in v1.'
+                'Source identity supplied when creating a job. One binding per Quewd team in v1.'
               ),
             status: zod
               .enum([
@@ -98189,7 +98189,7 @@ export const createSlackImportBody = zod
             archived: zod
               .boolean()
               .describe(
-                'Source archived flag (does not silently archive a reused Macro target).'
+                'Source archived flag (does not silently archive a reused Quewd target).'
               ),
             createdAt: zod
               .union([
@@ -98224,7 +98224,7 @@ export const createSlackImportBody = zod
                 'group_direct_message',
               ])
               .describe(
-                'Slack conversation kind. Public Slack channels map to Macro Team, never Public.'
+                'Slack conversation kind. Public Slack channels map to Quewd Team, never Public.'
               ),
             memberIds: zod
               .array(
@@ -98235,7 +98235,7 @@ export const createSlackImportBody = zod
                   )
               )
               .describe(
-                'Complete source member list, including members unknown to Macro.'
+                'Complete source member list, including members unknown to Quewd.'
               ),
             messageCount: zod
               .number()
@@ -98293,7 +98293,7 @@ export const createSlackImportBody = zod
           ),
       ])
       .describe(
-        'Source identity supplied when creating a job. One binding per Macro team in v1.'
+        'Source identity supplied when creating a job. One binding per Quewd team in v1.'
       ),
   })
   .describe('Create command. Team identity is deliberately absent.');
@@ -98427,12 +98427,12 @@ export const createSlackImportResponse = zod
                 'group_direct_message',
               ])
               .describe(
-                'Slack conversation kind. Public Slack channels map to Macro Team, never Public.'
+                'Slack conversation kind. Public Slack channels map to Quewd Team, never Public.'
               ),
             name: zod
               .string()
               .describe(
-                "Persisted source display name, never the reused Macro target's name."
+                "Persisted source display name, never the reused Quewd target's name."
               ),
             partCount: zod
               .number()
@@ -98617,7 +98617,7 @@ export const createSlackImportResponse = zod
           ),
       ])
       .describe(
-        'Source identity supplied when creating a job. One binding per Macro team in v1.'
+        'Source identity supplied when creating a job. One binding per Quewd team in v1.'
       ),
     status: zod
       .enum([
@@ -98779,12 +98779,12 @@ export const getSlackImportResponse = zod
                 'group_direct_message',
               ])
               .describe(
-                'Slack conversation kind. Public Slack channels map to Macro Team, never Public.'
+                'Slack conversation kind. Public Slack channels map to Quewd Team, never Public.'
               ),
             name: zod
               .string()
               .describe(
-                "Persisted source display name, never the reused Macro target's name."
+                "Persisted source display name, never the reused Quewd target's name."
               ),
             partCount: zod
               .number()
@@ -98969,7 +98969,7 @@ export const getSlackImportResponse = zod
           ),
       ])
       .describe(
-        'Source identity supplied when creating a job. One binding per Macro team in v1.'
+        'Source identity supplied when creating a job. One binding per Quewd team in v1.'
       ),
     status: zod
       .enum([
@@ -99131,12 +99131,12 @@ export const cancelSlackImportResponse = zod
                 'group_direct_message',
               ])
               .describe(
-                'Slack conversation kind. Public Slack channels map to Macro Team, never Public.'
+                'Slack conversation kind. Public Slack channels map to Quewd Team, never Public.'
               ),
             name: zod
               .string()
               .describe(
-                "Persisted source display name, never the reused Macro target's name."
+                "Persisted source display name, never the reused Quewd target's name."
               ),
             partCount: zod
               .number()
@@ -99321,7 +99321,7 @@ export const cancelSlackImportResponse = zod
           ),
       ])
       .describe(
-        'Source identity supplied when creating a job. One binding per Macro team in v1.'
+        'Source identity supplied when creating a job. One binding per Quewd team in v1.'
       ),
     status: zod
       .enum([
@@ -99483,12 +99483,12 @@ export const finalizeSlackImportResponse = zod
                 'group_direct_message',
               ])
               .describe(
-                'Slack conversation kind. Public Slack channels map to Macro Team, never Public.'
+                'Slack conversation kind. Public Slack channels map to Quewd Team, never Public.'
               ),
             name: zod
               .string()
               .describe(
-                "Persisted source display name, never the reused Macro target's name."
+                "Persisted source display name, never the reused Quewd target's name."
               ),
             partCount: zod
               .number()
@@ -99673,7 +99673,7 @@ export const finalizeSlackImportResponse = zod
           ),
       ])
       .describe(
-        'Source identity supplied when creating a job. One binding per Macro team in v1.'
+        'Source identity supplied when creating a job. One binding per Quewd team in v1.'
       ),
     status: zod
       .enum([
@@ -100077,12 +100077,12 @@ export const completeSlackImportUploadsResponse = zod
                 'group_direct_message',
               ])
               .describe(
-                'Slack conversation kind. Public Slack channels map to Macro Team, never Public.'
+                'Slack conversation kind. Public Slack channels map to Quewd Team, never Public.'
               ),
             name: zod
               .string()
               .describe(
-                "Persisted source display name, never the reused Macro target's name."
+                "Persisted source display name, never the reused Quewd target's name."
               ),
             partCount: zod
               .number()
@@ -100271,7 +100271,7 @@ export const completeSlackImportUploadsResponse = zod
           ),
       ])
       .describe(
-        'Source identity supplied when creating a job. One binding per Macro team in v1.'
+        'Source identity supplied when creating a job. One binding per Quewd team in v1.'
       ),
     status: zod
       .enum([
@@ -103775,7 +103775,7 @@ export const whatsappAccountResponse = zod
 
 /**
  * @summary The caller's WhatsApp chat list (groups and direct chats), newest
-activity first, with what can be added to Macro.
+activity first, with what can be added to Quewd.
  */
 export const whatsappChatsResponse = zod
   .object({
@@ -103797,7 +103797,7 @@ export const whatsappChatsResponse = zod
               ])
               .optional(),
             archived: zod.boolean().describe('Archived in WhatsApp.'),
-            canAdd: zod.boolean().describe('\"Add to Macro\" works now.'),
+            canAdd: zod.boolean().describe('\"Add to Quewd\" works now.'),
             cannotAddReason: zod
               .union([
                 zod.null(),
@@ -103809,7 +103809,7 @@ export const whatsappChatsResponse = zod
                     'not_in_chat_list',
                   ])
                   .describe(
-                    "Why a chat can't be added to Macro; the app words it from the code."
+                    "Why a chat can't be added to Quewd; the app words it from the code."
                   ),
               ])
               .optional(),
@@ -103868,7 +103868,7 @@ export const whatsappChatsResponse = zod
                       .describe('Display name, following WhatsApp.'),
                     ownerId: zod
                       .string()
-                      .describe('Macro user who added the chat and shared it.'),
+                      .describe('Quewd user who added the chat and shared it.'),
                   })
                   .describe(
                     "Another person's external chat entity the caller can view."

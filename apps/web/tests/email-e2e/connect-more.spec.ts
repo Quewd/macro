@@ -70,7 +70,7 @@ function becomeFirstRun(mailbox: Mailbox): void {
   });
 }
 
-/** Withdraws the inbox's grant at its provider and has Macro notice. */
+/** Withdraws the inbox's grant at its provider and has Quewd notice. */
 async function revokeAtProvider(mailbox: Mailbox): Promise<void> {
   const address = mailbox.inbox.email;
   const revoked = await fetch(
@@ -284,7 +284,7 @@ test.describe('an Outlook inbox a teammate already connected', () => {
     confirmed('F-005');
   });
 
-  // When this fails, connecting an Outlook address whose inbox in Macro
+  // When this fails, connecting an Outlook address whose inbox in Quewd
   // syncs another Microsoft mailbox opens "Share this inbox?" (empty, and
   // its Share inbox cannot share it) instead of saying why nothing was
   // connected.
@@ -532,7 +532,7 @@ test.describe('a Gmail inbox whose access was withdrawn', () => {
     const account = accounts.find(({ email }) => email === address);
     expect(account?.revoked).toBe(false);
     expect(account?.watch_expires_at).not.toBeNull();
-    // Macro reaches the mailbox at Google again: Google refused every call
+    // Quewd reaches the mailbox at Google again: Google refused every call
     // while the grant was withdrawn, and answers the ones made since consent.
     await expect
       .poll(async () =>

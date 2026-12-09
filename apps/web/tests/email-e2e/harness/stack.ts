@@ -80,7 +80,7 @@ async function call<T>(
 }
 
 /**
- * What a linked inbox lets Macro reach: the mail alone, or the mail and the
+ * What a linked inbox lets Quewd reach: the mail alone, or the mail and the
  * account's calendars (the consent then also asks for the calendar).
  */
 export type InboxAccess = 'mail' | 'mail-and-calendar';
@@ -150,12 +150,12 @@ export class Stack {
     );
   }
 
-  /** What the email services asked the other Macro services. */
+  /** What the email services asked the other Quewd services. */
   serviceRequests(): Promise<ServiceRequest[]> {
     return call('GET', this.path('/service-requests'));
   }
 
-  /** Makes a Macro service stand-in answer an error once. */
+  /** Makes a Quewd service stand-in answer an error once. */
   failNextServiceRequest(failure: {
     service: 'static-files' | 'document-storage' | 'connection-gateway';
     method: string;

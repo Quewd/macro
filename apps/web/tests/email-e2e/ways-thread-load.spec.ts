@@ -6,7 +6,7 @@ import { expect, test } from './harness/fixtures';
 import { deliverEach } from './harness/ways-thread';
 import { did } from './ledger/record';
 
-// The thread is read from Macro's own store, whichever mailbox it came
+// The thread is read from Quewd's own store, whichever mailbox it came
 // from. Gmail only.
 test.describe('a thread that fails to load', () => {
   test.use({ provider: 'GMAIL' });

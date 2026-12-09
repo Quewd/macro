@@ -6,6 +6,6 @@
  */
 
 /**
- * The agent's Macro computer, once bought.
+ * The agent's Quewd computer, once bought.
  */
 export type TeamAgentComputerId = string | null;
