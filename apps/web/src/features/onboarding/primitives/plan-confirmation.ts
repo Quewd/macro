@@ -1,5 +1,8 @@
+import { syncPayPalReturn } from '@app/features/paywall/paypal-return';
 import type { PaidPlanTier } from '@app/features/paywall/plans';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { throwOnErr } from '@core/util/result';
+import { authServiceClient } from '@service-auth/client';
 import { createSignal, onCleanup } from 'solid-js';
 import type { OnboardingContext } from '../context/onboarding-context';
 import type { CheckoutReturn } from '../core/checkout';
@@ -64,7 +67,18 @@ export function createPlanConfirmation(
     }
   };
 
-  if (returned) context.track('subscription_success', { type: tier });
+  if (returned) {
+    context.track('subscription_success', { type: tier });
+    // PayPal: apply the approved subscription alongside the license polling.
+    fireAndForget(
+      syncPayPalReturn(
+        (args) =>
+          throwOnErr(() => authServiceClient.syncPayPalSubscription(args)),
+        window.location.search
+      ),
+      'onboarding'
+    );
+  }
   if (returned || licensed()) fireAndForget(confirm(), 'onboarding');
 
   const state = (): PlanState => {

@@ -27,6 +27,8 @@ export function BillingSettingsView(props: {
   controls?: JSX.Element;
   renewalDate?: string;
   scheduledChange?: { plan: PlanTier; effectiveAt: string };
+  /** Billed through PayPal: cancelled in Quewd, payment method at PayPal. */
+  paypal?: { cancelsAt?: string; cancelling: boolean; onCancel: () => void };
   subscriptionStatusFailed?: boolean;
   onRefreshStatus?: () => void;
   trialEligibilityFailed?: boolean;
@@ -207,7 +209,48 @@ export function BillingSettingsView(props: {
                   Manage
                 </Button>
               </Show>
+              <Show
+                when={
+                  props.state.canManageBilling &&
+                  props.state.hasPaid &&
+                  props.paypal &&
+                  !props.paypal.cancelsAt
+                    ? props.paypal
+                    : undefined
+                }
+              >
+                {(paypal) => (
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={paypal().cancelling}
+                    onClick={() =>
+                      fireAndForget(
+                        (async () => {
+                          const confirmed = await confirmDialog({
+                            title: 'Cancel subscription?',
+                            body: 'Your plan stays until the end of the period you have, then your account moves to Free.',
+                            confirmLabel: 'Cancel subscription',
+                            tone: 'danger',
+                          });
+                          if (confirmed) paypal().onCancel();
+                        })(),
+                        'billing-settings'
+                      )
+                    }
+                  >
+                    Cancel
+                  </Button>
+                )}
+              </Show>
             </header>
+            <Show when={formatDate(props.paypal?.cancelsAt)}>
+              {(date) => (
+                <p role="status" class="text-sm text-ink-muted">
+                  Your subscription is cancelled. Your plan ends on {date()}.
+                </p>
+              )}
+            </Show>
             <Show
               when={
                 props.state.canManageBilling &&

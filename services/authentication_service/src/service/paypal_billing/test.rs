@@ -503,3 +503,31 @@ async fn payment_event_syncs_its_subscription() {
         vec![Effect::Grant(USER.into(), premium())]
     );
 }
+
+#[tokio::test]
+async fn pending_sync_applies_the_callers_approved_checkout_without_its_id() {
+    let h = harness(true);
+    CheckoutService::new(h.billing.clone())
+        .create(checkout(SeatPlan::Premium, true))
+        .await
+        .unwrap();
+    // Not approved yet: nothing.
+    let mut pending = approved("I-1", USER, "P-TRIAL");
+    pending.status = PayPalStatus::ApprovalPending;
+    h.api.set(pending);
+    assert!(!h.billing.sync_pending(&user(USER), now()).await.unwrap());
+    assert!(h.access.effects.lock().unwrap().is_empty());
+    // Another account's pending sync never touches it.
+    h.api.set(approved("I-1", USER, "P-TRIAL"));
+    assert!(!h.billing.sync_pending(&user(OTHER), now()).await.unwrap());
+    assert!(h.access.effects.lock().unwrap().is_empty());
+    // Approved: the buyer's sync grants Premium.
+    assert!(h.billing.sync_pending(&user(USER), now()).await.unwrap());
+    assert!(
+        h.access
+            .effects
+            .lock()
+            .unwrap()
+            .contains(&Effect::Grant(USER.into(), premium()))
+    );
+}

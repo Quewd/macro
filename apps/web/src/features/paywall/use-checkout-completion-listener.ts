@@ -1,9 +1,12 @@
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { throwOnErr } from '@core/util/result';
 import { useUserInfoQuery } from '@queries/auth/user-info';
+import { authServiceClient } from '@service-auth/client';
 import { useSearchParams } from '@solidjs/router';
 import { createEffect, createSignal, on, onCleanup } from 'solid-js';
+import { syncPayPalReturn } from './paypal-return';
 
 const CHECKOUT_REFRESH_ATTEMPTS = 10;
 const CHECKOUT_REFRESH_INTERVAL_MS = 1_000;
@@ -58,6 +61,17 @@ export function useCheckoutCompletionListener() {
           handledSuccess = true;
           toast.success('Your plan has been activated');
           analytics.track('subscription_success', { type: searchParams.type });
+          // PayPal: apply the approved subscription alongside the polling.
+          fireAndForget(
+            syncPayPalReturn(
+              (args) =>
+                throwOnErr(() =>
+                  authServiceClient.syncPayPalSubscription(args)
+                ),
+              window.location.search
+            ),
+            'paywall'
+          );
           fireAndForget(refreshLicense(), 'paywall');
         }
         if (cancel === 'true' && !handledCancel) {

@@ -10,6 +10,10 @@ import { renderWithFakeOnboarding } from '../tests/render';
 import { PlanComparisonView } from './plan-comparison-view';
 import { PlanStep } from './plan-step';
 
+vi.mock('@app/features/paywall/paypal-return', () => ({
+  syncPayPalReturn: vi.fn().mockResolvedValue(undefined),
+}));
+
 afterEach(cleanup);
 
 function setup(

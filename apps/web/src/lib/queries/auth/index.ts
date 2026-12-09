@@ -32,6 +32,7 @@ export { useInitGmailLink } from './gmail-link';
 export { authKeys } from './keys';
 export {
   type CreateCheckoutSessionArgs,
+  useCancelPayPalSubscriptionMutation,
   useCreateBillingPortalMutation,
   useCreateCheckoutSessionMutation,
   useTrialEligibilityQuery,

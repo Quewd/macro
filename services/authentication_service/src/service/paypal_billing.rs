@@ -26,6 +26,9 @@ use crate::service::subscription_status::billing::BillingInterval;
 #[cfg(test)]
 mod test;
 
+/// At most this many awaiting-approval subscriptions are read per pending sync.
+const PENDING_SYNC_LIMIT: usize = 3;
+
 /// A subscription to create at PayPal.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewSubscription {
@@ -235,6 +238,42 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
             access,
             plans,
         }
+    }
+
+    /// Sync the caller's subscriptions still awaiting approval (newest few),
+    /// for a return that did not carry the subscription id (the desktop app
+    /// waits while checkout runs in the system browser). Returns whether the
+    /// caller's plan is now granted by one of them.
+    #[tracing::instrument(name = "billing.paypal.sync_pending", skip_all, fields(pending = tracing::field::Empty), err)]
+    pub async fn sync_pending(
+        &self,
+        caller: &MacroUserIdStr<'_>,
+        now: DateTime<Utc>,
+    ) -> Result<bool, PayPalBillingError> {
+        let pending: Vec<StoredSubscription> = self
+            .store
+            .for_user(caller.as_ref())
+            .await
+            .map_err(internal)?
+            .into_iter()
+            .filter(|row| {
+                matches!(
+                    row.status,
+                    PayPalStatus::ApprovalPending | PayPalStatus::Approved
+                )
+            })
+            .take(PENDING_SYNC_LIMIT)
+            .collect();
+        tracing::Span::current().record("pending", pending.len());
+        let mut granted = false;
+        for row in pending {
+            let decision = self.sync(Some(caller), &row.id, now).await?;
+            granted |= matches!(
+                decision,
+                Decision::Grant { .. } | Decision::KeepUntil { .. }
+            );
+        }
+        Ok(granted)
     }
 
     /// Read PayPal's state for `subscription_id` and apply it. With `caller`,

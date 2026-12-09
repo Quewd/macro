@@ -10,6 +10,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { lazyNamed } from '@core/util/lazyNamed';
 import {
   useAiBillingSummaryQuery,
+  useCancelPayPalSubscriptionMutation,
   useChangePlanMutation,
   useCreateBillingPortalMutation,
   useCreateCheckoutSessionMutation,
@@ -63,6 +64,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
   const changePlan = useChangePlanMutation();
   const checkout = useCreateCheckoutSessionMutation();
   const portal = useCreateBillingPortalMutation();
+  const cancelPayPal = useCancelPayPalSubscriptionMutation();
   const effectiveHasPaid = () =>
     hasPaid() || (summary.isSuccess && summary.data.tier !== 'free');
   const trialEligibility = useTrialEligibilityQuery({
@@ -172,6 +174,18 @@ function LiveBilling(props: { controls?: JSX.Element }) {
     }
   };
 
+  const handleCancel = async () => {
+    try {
+      await cancelPayPal.mutateAsync();
+      analytics.track('subscription_cancel', { tier: state().tier });
+      await subscriptionStatus.refetch();
+      toast.success('Your subscription is cancelled.');
+    } catch (error) {
+      console.error(error);
+      toast.failure("Couldn't cancel your subscription. Please try again.");
+    }
+  };
+
   const handleManage = async () => {
     try {
       const url = await portal.mutateAsync({
@@ -191,6 +205,16 @@ function LiveBilling(props: { controls?: JSX.Element }) {
       renewalDate={
         queryReadyGate(subscriptionStatus)
           ? (subscriptionStatus.data.renewalDate ?? undefined)
+          : undefined
+      }
+      paypal={
+        queryReadyGate(subscriptionStatus) &&
+        subscriptionStatus.data.provider === 'paypal'
+          ? {
+              cancelsAt: subscriptionStatus.data.cancelsAt ?? undefined,
+              cancelling: cancelPayPal.isPending,
+              onCancel: () => fireAndForget(handleCancel(), 'billing-settings'),
+            }
           : undefined
       }
       scheduledChange={

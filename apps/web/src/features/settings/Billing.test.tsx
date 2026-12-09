@@ -47,6 +47,10 @@ vi.mock('@queries/auth', () => ({
   useTrialEligibilityQuery: () => mocks.eligibility,
   useChangePlanMutation: () => ({ isPending: false }),
   useCreateBillingPortalMutation: () => ({ mutateAsync: vi.fn() }),
+  useCancelPayPalSubscriptionMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
   useCreateCheckoutSessionMutation: () => ({
     isPending: false,
     mutateAsync: mocks.checkout,

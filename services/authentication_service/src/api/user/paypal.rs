@@ -24,12 +24,14 @@ pub(crate) fn manage_url() -> Result<String, StripeOperationError> {
     Ok(web.to_owned())
 }
 
-/// The subscription PayPal's return URL named (`subscription_id`).
-#[derive(Debug, Deserialize, ToSchema)]
+/// The subscription PayPal's return URL named (`subscription_id`); without
+/// one, the caller's subscriptions awaiting approval are synced.
+#[derive(Debug, Default, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct PayPalSyncRequest {
     /// `I-...`.
-    pub subscription_id: String,
+    #[serde(default)]
+    pub subscription_id: Option<String>,
 }
 
 /// Whether the caller's plan is live after the sync.
@@ -74,17 +76,14 @@ pub(crate) async fn sync(
     user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(req): Json<PayPalSyncRequest>,
 ) -> Result<Json<PayPalSyncResponse>, StripeOperationError> {
-    let decision = paypal(&ctx)?
-        .billing
-        .sync(
-            Some(&user.authorization.user.macro_user_id),
-            &req.subscription_id,
-            chrono::Utc::now(),
-        )
-        .await?;
-    Ok(Json(PayPalSyncResponse {
-        active: active(&decision),
-    }))
+    let billing = &paypal(&ctx)?.billing;
+    let caller = &user.authorization.user.macro_user_id;
+    let now = chrono::Utc::now();
+    let active = match req.subscription_id.as_deref() {
+        Some(id) => self::active(&billing.sync(Some(caller), id, now).await?),
+        None => billing.sync_pending(caller, now).await?,
+    };
+    Ok(Json(PayPalSyncResponse { active }))
 }
 
 /// Cancel the caller's PayPal subscription. The plan stays until the end of

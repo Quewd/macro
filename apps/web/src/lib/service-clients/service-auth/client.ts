@@ -1067,6 +1067,30 @@ export const authServiceClient = {
     ).map((result) => result.url);
   },
 
+  /**
+   * Apply the PayPal subscription PayPal's return URL names
+   * (`subscription_id`), so the plan does not wait on PayPal's webhook.
+   */
+  async syncPayPalSubscription(args: { subscriptionId?: string }) {
+    return await fetchWithAuth<{ active: boolean }>(
+      `${authHost}/user/paypal/sync`,
+      {
+        method: 'POST',
+        body: JSON.stringify(
+          args.subscriptionId ? { subscriptionId: args.subscriptionId } : {}
+        ),
+      }
+    );
+  },
+
+  /** Cancel the PayPal subscription; the plan lasts to the end of its period. */
+  async cancelPayPalSubscription() {
+    return await fetchWithAuth<{ active: boolean }>(
+      `${authHost}/user/paypal/cancel`,
+      { method: 'POST' }
+    );
+  },
+
   async createPortalSession(args: { returnUrl: string }) {
     return (
       await fetchWithAuth<{ url: string }>(`${authHost}/user/stripe/portal`, {

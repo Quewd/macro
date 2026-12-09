@@ -7,6 +7,7 @@ const mocks = vi.hoisted(() => ({
   track: vi.fn(),
   success: vi.fn(),
   refetch: vi.fn(),
+  syncPayPal: vi.fn(),
   setSearch: (_value: string) => {},
 }));
 
@@ -15,6 +16,9 @@ vi.mock('@app/lib/analytics/analytics-context', () => ({
 }));
 vi.mock('@core/component/Toast/Toast', () => ({
   toast: { success: mocks.success },
+}));
+vi.mock('./paypal-return', () => ({
+  syncPayPalReturn: mocks.syncPayPal,
 }));
 vi.mock('@queries/auth/user-info', () => ({
   useUserInfoQuery: () => ({ refetch: mocks.refetch }),
@@ -79,6 +83,7 @@ describe('checkout completion query changes', () => {
     mocks.setSearch('?subscriptionSuccess=true&type=pro');
     expect(pending()).toBe(true);
     expect(mocks.refetch).toHaveBeenCalledTimes(1);
+    expect(mocks.syncPayPal).toHaveBeenCalledTimes(1);
     expect(mocks.track).toHaveBeenCalledWith('subscription_success', {
       type: 'pro',
     });

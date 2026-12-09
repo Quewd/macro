@@ -15,7 +15,11 @@ import type { SubscriptionStatusTrialEnd } from './subscriptionStatusTrialEnd';
  */
 export interface SubscriptionStatus {
   billing?: SubscriptionStatusBilling;
+  /** A cancelled subscription keeps its plan until this, then ends. */
+  cancelsAt?: string | null;
   interval?: SubscriptionStatusInterval;
+  /** Who takes the payments; absent means Stripe. */
+  provider?: 'stripe' | 'paypal' | null;
   /** Provider-confirmed subscription renewal date. */
   renewalDate?: SubscriptionStatusRenewalDate;
   scheduledChange?: SubscriptionStatusScheduledChange;

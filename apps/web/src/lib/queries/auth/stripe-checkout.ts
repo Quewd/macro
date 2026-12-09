@@ -63,3 +63,13 @@ export function useCreateBillingPortalMutation() {
       ),
   }));
 }
+
+/** Cancel a PayPal subscription; the plan lasts to the end of its period. */
+export function useCancelPayPalSubscriptionMutation() {
+  return useMutation(() => ({
+    mutationFn: async () =>
+      await throwOnErr(
+        async () => await authServiceClient.cancelPayPalSubscription()
+      ),
+  }));
+}
