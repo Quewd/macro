@@ -527,6 +527,9 @@ fn question_rule_reads_the_last_sentence() {
         "Here is the plan:\n```\nstep 1?\n```\nDo you want me to proceed?",
         "Ready to deploy (staging or prod?)",
         "Should I update foo.ts",
+        "If you'd like, I can open a PR.",
+        "Done. If you’d like, I can open a PR.",
+        "– Should I merge it",
     ] {
         assert!(question_to_user(asks).is_some(), "should ask: {asks}");
     }
@@ -534,6 +537,9 @@ fn question_rule_reads_the_last_sentence() {
         "Done. All 14 tests pass.",
         "Here is the plan:\n```\nwhat now?\n```\nStarted step 1.",
         "Whichever works, it's merged.",
+        "When you're ready, run the migration.",
+        "Confirmed the fix on staging.",
+        "Done.\n```\nwhat now?",
         "",
     ] {
         assert!(question_to_user(quiet).is_none(), "should not ask: {quiet}");

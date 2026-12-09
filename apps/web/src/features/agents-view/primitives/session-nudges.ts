@@ -1,4 +1,6 @@
+import { fireAndForget } from '@core/util/fireAndForget';
 import { createUserScopedStorage } from '@core/util/userScopedStorage';
+import { readAgentSessionTurnState } from '@queries/agent-session/list-sync';
 import { makeEventListener } from '@solid-primitives/event-listener';
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 import {
@@ -69,13 +71,21 @@ export function useAgentSessionNudges<
   notifications: Accessor<readonly Item[]>;
   isRead: (notification: Item) => boolean;
   mutedIds: Accessor<ReadonlySet<string>>;
+  /** False in quiet hours or without notification support: stays pending. */
+  canShow: () => boolean;
   show: (nudge: SessionNudge) => void;
+  /**
+   * The sessions among these that are in a turn again (someone resumed them),
+   * read just before showing. Their nudge waits until the turn ends.
+   */
+  busy?: (sessionIds: string[]) => Promise<ReadonlySet<string>>;
   now?: () => number;
 }) {
   const clock = deps.now ?? Date.now;
   const [now, setNow] = createSignal(clock());
   const tick = setInterval(() => setNow(clock()), 60_000);
   onCleanup(() => clearInterval(tick));
+  let checking = false;
 
   createEffect(() => {
     const userId = deps.userId();
@@ -95,19 +105,36 @@ export function useAgentSessionNudges<
       delayMinutes * 60_000,
       new Set(nudged)
     );
-    if (plan.due.length === 0) return;
-    const ids = plan.due.flatMap((due: NudgeCandidate) =>
-      due.attention.noticeId ? [due.attention.noticeId] : []
+    if (plan.due.length === 0 || !deps.canShow() || checking) return;
+    const deliver = (due: NudgeCandidate[]) => {
+      if (due.length === 0) return;
+      const ids = due.flatMap((item) =>
+        item.attention.noticeId ? [item.attention.noticeId] : []
+      );
+      // Record first: a failed popup must not turn into a nudge every minute.
+      NUDGED_STORAGE.write(
+        userId,
+        JSON.stringify([...readNudged(userId), ...ids].slice(-NUDGED_KEEP))
+      );
+      const newest = due.toSorted(
+        (a, b) => b.attention.since - a.attention.since
+      )[0];
+      deps.show({ ...nudgeText(due), sessionId: newest.sessionId });
+    };
+    const busy = deps.busy;
+    if (!busy) return deliver(plan.due);
+    checking = true;
+    fireAndForget(
+      (async () => {
+        try {
+          const working = await busy(plan.due.map((due) => due.sessionId));
+          deliver(plan.due.filter((due) => !working.has(due.sessionId)));
+        } finally {
+          checking = false;
+        }
+      })(),
+      'notifications'
     );
-    // Record first: a failed popup must not turn into a nudge every minute.
-    NUDGED_STORAGE.write(
-      userId,
-      JSON.stringify([...nudged, ...ids].slice(-NUDGED_KEEP))
-    );
-    const newest = plan.due.toSorted(
-      (a, b) => b.attention.since - a.attention.since
-    )[0];
-    deps.show({ ...nudgeText(plan.due), sessionId: newest.sessionId });
   });
 }
 
@@ -133,4 +160,16 @@ export function createWaitingOnYouClock(userId: Accessor<string | undefined>) {
     return (minutes || DEFAULT_NUDGE_DELAY_MINUTES) * 60_000;
   };
   return { now, delayMs };
+}
+
+const IN_A_TURN = new Set(['starting', 'running', 'stopping', 'blocked']);
+
+/** The sessions among these whose turn is open again, read from the server. */
+export async function sessionsInATurn(
+  sessionIds: string[]
+): Promise<ReadonlySet<string>> {
+  const states = await Promise.all(sessionIds.map(readAgentSessionTurnState));
+  return new Set(
+    sessionIds.filter((_, index) => IN_A_TURN.has(states[index] ?? ''))
+  );
 }

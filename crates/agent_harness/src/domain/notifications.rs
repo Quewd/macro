@@ -380,11 +380,6 @@ const ASK_OPENERS: &[&str] = &[
     "can you",
     "will you",
     "want me to",
-    "which",
-    "what",
-    "how",
-    "when",
-    "where",
     "is it",
     "are you",
     "is that",
@@ -398,9 +393,11 @@ const ASK_OPENERS: &[&str] = &[
     "please let me know",
     "please review",
     "please approve",
-    "confirm",
     "ok to",
     "okay to",
+    "if you'd like",
+    "if you want",
+    "if that works",
 ];
 
 /// The question an agent's last prose ends on, when it ends by asking the
@@ -440,13 +437,15 @@ pub fn question_to_user(excerpt: &str) -> Option<String> {
         let lower = last
             .trim_start_matches(|c: char| {
                 c == '-'
+                    || c == '–'
                     || c == '•'
                     || c.is_ascii_digit()
                     || c == '.'
                     || c == ')'
                     || c.is_whitespace()
             })
-            .to_lowercase();
+            .to_lowercase()
+            .replace('’', "'");
         ASK_OPENERS.iter().any(|opener| {
             lower.starts_with(opener)
                 && lower[opener.len()..]

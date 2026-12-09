@@ -42,6 +42,24 @@ function readSessionRow(
 }
 
 /**
+ * A session's current turn state, read from the primary: the nudge asks it
+ * just before showing, so a session someone resumed is never called Stopped.
+ */
+export async function readAgentSessionTurnState(
+  sessionId: string
+): Promise<string | undefined> {
+  const result = await getGraphqlSoupClient()
+    .query(
+      AgentSessionRowDocument,
+      { sessionId },
+      { requestPolicy: 'network-only' }
+    )
+    .toPromise();
+  if (result.error) throw result.error;
+  return result.data?.user.agentSession?.turnState ?? undefined;
+}
+
+/**
  * Read each session's row from the primary and apply it to every list holding
  * it: GraphQL lists share the normalized record the read writes. Runs after
  * the list refetch, which reads a replica that can still return the row from

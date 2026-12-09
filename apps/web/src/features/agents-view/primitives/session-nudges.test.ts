@@ -37,21 +37,25 @@ function mount(options: {
   notifications: AgentNotificationLike[];
   read?: ReadonlySet<string>;
   muted?: ReadonlySet<string>;
+  busy?: (sessionIds: string[]) => Promise<ReadonlySet<string>>;
 }) {
   const shown: SessionNudge[] = [];
   const [notifications, setNotifications] = createSignal(options.notifications);
   const [read, setRead] = createSignal(options.read ?? new Set<string>());
+  const [quiet, setQuiet] = createSignal(false);
   const dispose = createRoot((dispose) => {
     useAgentSessionNudges({
       userId: () => 'me',
       notifications,
       isRead: (notification) => read().has(notification.id),
       mutedIds: () => options.muted ?? new Set(),
+      canShow: () => !quiet(),
       show: (nudge) => shown.push(nudge),
+      busy: options.busy,
     });
     return dispose;
   });
-  return { shown, setNotifications, setRead, dispose };
+  return { shown, setNotifications, setRead, setQuiet, dispose };
 }
 
 describe('useAgentSessionNudges', () => {
@@ -140,6 +144,33 @@ describe('useAgentSessionNudges', () => {
     ]);
     vi.advanceTimersByTime(60 * MIN);
     expect(view.shown).toHaveLength(1);
+    view.dispose();
+  });
+
+  it('quiet hours hold the nudge until they end, then it shows once', () => {
+    const view = mount({ notifications: [turnEnd('n1', 'a', 0)] });
+    view.setQuiet(true);
+    vi.advanceTimersByTime(90 * MIN);
+    expect(view.shown).toEqual([]);
+    view.setQuiet(false);
+    vi.advanceTimersByTime(1 * MIN);
+    expect(view.shown).toHaveLength(1);
+    vi.advanceTimersByTime(60 * MIN);
+    expect(view.shown).toHaveLength(1);
+    view.dispose();
+  });
+
+  it('a session someone resumed is not called Stopped; it waits for the turn to end', async () => {
+    let working = new Set(['a']);
+    const view = mount({
+      notifications: [turnEnd('n1', 'a', 0)],
+      busy: async (ids) => new Set(ids.filter((id) => working.has(id))),
+    });
+    await vi.advanceTimersByTimeAsync(31 * MIN);
+    expect(view.shown).toEqual([]);
+    working = new Set();
+    await vi.advanceTimersByTimeAsync(1 * MIN);
+    expect(view.shown.map((nudge) => nudge.sessionId)).toEqual(['a']);
     view.dispose();
   });
 });

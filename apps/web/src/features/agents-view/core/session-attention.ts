@@ -50,12 +50,14 @@ const AGENT_TAGS: ReadonlySet<string> = new Set([
 ]);
 
 const ASK_OPENERS =
-  /^(should i|shall i|do you|did you|would you|could you|can you|will you|want me to|which|what|how|when|where|is it|are you|is that|does that|let me know|tell me|please (confirm|choose|pick|tell|let me know|review|approve)|confirm|ok to|okay to)\b/i;
+  /^(should i|shall i|do you|did you|would you|could you|can you|will you|want me to|is it|are you|is that|does that|let me know|tell me|please (confirm|choose|pick|tell|let me know|review|approve)|ok to|okay to|if you'd like|if you want|if that works)\b/i;
 
 /** The last sentence of some prose, without trailing markdown or whitespace. */
 function lastSentence(text: string): string {
   const plain = text
     .replace(/```[\s\S]*?```/g, ' ')
+    // An unclosed fence runs to the end, as in the server's rule.
+    .replace(/```[\s\S]*$/, ' ')
     .replace(/[*_`>#]+/g, ' ')
     .trim();
   const parts = plain
@@ -71,7 +73,9 @@ export function asksUser(text: string | null | undefined): boolean {
   const last = lastSentence(text);
   if (!last) return false;
   if (/\?\s*\)?$/.test(last)) return true;
-  return ASK_OPENERS.test(last.replace(/^[-–•\d.)\s]+/, ''));
+  return ASK_OPENERS.test(
+    last.replace(/^[-–•\d.)\s]+/, '').replaceAll('\u2019', "'")
+  );
 }
 
 /** The one attention state of a conversation. */
@@ -97,7 +101,13 @@ export function sessionAttention(input: AttentionInput): Attention {
   const newest = unreadNotices.find(
     (notice) => notice.tag === SETTLED || notice.tag === WAITING
   );
-  if (!newest) return { state: 'done', unread, since: 0 };
+  // The runtime dropped: whatever it was doing is not moving.
+  if (!newest)
+    return {
+      state: turn === 'disconnected' ? 'stopped' : 'done',
+      unread,
+      since: 0,
+    };
   const asks = newest.tag === WAITING || asksUser(newest.text);
   return {
     state: asks ? 'needs_you' : 'stopped',
@@ -108,8 +118,11 @@ export function sessionAttention(input: AttentionInput): Attention {
 }
 
 export const DEFAULT_NUDGE_DELAY_MINUTES = 30;
-/** Turn ends older than this when the app starts are listed, not nudged. */
-const NUDGE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
+/**
+ * Turn ends older than this when the app starts are listed, not nudged; the
+ * rest come as one summary on launch ("3 sessions are waiting on you").
+ */
+const NUDGE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** Whether a conversation belongs under Waiting on you right now. */
 export function isWaitingOnYou(
@@ -261,7 +274,9 @@ export const NUDGE_DELAY_CHOICES = [0, 10, 30, 60, 120, 240] as const;
  * that asks nothing waits for the nudge; one ending on a question is Needs
  * you and pops up now (older servers still file those as turn ends).
  */
-export function popsUpAtOnce(notification: AgentNotificationLike): boolean {
+export function popsUpAtOnce(
+  notification: Pick<AgentNotificationLike, 'notification_metadata'>
+): boolean {
   const { tag, content } = notification.notification_metadata;
   if (tag !== SETTLED) return true;
   return asksUser(stringField(content, 'excerpt'));

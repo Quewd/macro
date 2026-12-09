@@ -1,6 +1,9 @@
 import { useAccessRequestInvalidations } from '@app/features/access-requests/use-access-request-invalidations';
 import { AgentNavigationProvider } from '@app/features/agent-navigation/views/agent-navigation';
-import { useAgentSessionNudges } from '@app/features/agents-view/primitives/session-nudges';
+import {
+  sessionsInATurn,
+  useAgentSessionNudges,
+} from '@app/features/agents-view/primitives/session-nudges';
 import { useUploadBrowserCalendarColors } from '@app/features/calendar/hooks/use-calendar-color';
 import { IncomingMeetingInvitationsProvider } from '@app/features/meetings/incoming-meeting-invitations';
 import { quietHoursMute } from '@app/features/notification-sounds/core/quiet-hours';
@@ -122,17 +125,18 @@ function ConfiguredGlobalAppStateProvider(props: ParentProps) {
       }),
     mutedIds: () =>
       new Set(notificationSource.mutedEntities().map((item) => item.item_id)),
-    show: (nudge) => {
+    canShow: () => {
       const id = userId();
-      if (
-        id &&
-        quietHoursMute(
-          'agent_session_settled',
-          readNotificationSoundSettings(id).quietHours,
-          new Date()
-        )
-      )
-        return;
+      if (!id || notifInterface === 'not-supported' || !globalSplitManager())
+        return false;
+      return !quietHoursMute(
+        'agent_session_settled',
+        readNotificationSoundSettings(id).quietHours,
+        new Date()
+      );
+    },
+    busy: sessionsInATurn,
+    show: (nudge) => {
       const layoutManager = globalSplitManager();
       if (notifInterface === 'not-supported' || !layoutManager) return;
       fireAndForget(

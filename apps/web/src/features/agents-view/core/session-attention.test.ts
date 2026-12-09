@@ -48,6 +48,9 @@ describe('asksUser', () => {
     'All tests pass. Let me know if you want the migration too.',
     'Here is the plan:\n```\nstep 1\n```\nDo you want me to proceed?',
     'Ready to deploy (staging or prod?)',
+    "If you'd like, I can open a PR.",
+    'Done. If you\u2019d like, I can open a PR.',
+    '– Should I merge it',
   ])('asks: %s', (text) => {
     expect(asksUser(text)).toBe(true);
   });
@@ -57,6 +60,9 @@ describe('asksUser', () => {
     'I renamed the file and pushed the branch.',
     'What changed: the header now uses the new token.\nTests pass.',
     "Whichever works, it's merged.",
+    "When you're ready, run the migration.",
+    'Confirmed the fix on staging.',
+    'Done.\n```\nwhat now?',
     '',
     null,
     undefined,
@@ -66,6 +72,12 @@ describe('asksUser', () => {
 });
 
 describe('sessionAttention', () => {
+  it('a dropped runtime with nothing unread shows Stopped, not Done', () => {
+    expect(
+      sessionAttention({ turnState: 'disconnected', notices: [] }).state
+    ).toBe('stopped');
+  });
+
   it('a running turn is Working, whatever is unread', () => {
     const state = sessionAttention({
       turnState: 'running',
@@ -249,9 +261,17 @@ describe('planNudges', () => {
     ).toHaveLength(1);
   });
 
-  it('turn ends older than a day are listed, not nudged', () => {
+  it('back after days away: a turn end from 3 days ago still nudges once', () => {
     expect(
-      planNudges([candidate(stoppedAt(0))], 25 * 60 * MIN, DELAY, new Set()).due
+      planNudges([candidate(stoppedAt(0))], 3 * 24 * 60 * MIN, DELAY, new Set())
+        .due
+    ).toHaveLength(1);
+  });
+
+  it('turn ends older than a week are listed, not nudged', () => {
+    expect(
+      planNudges([candidate(stoppedAt(0))], 8 * 24 * 60 * MIN, DELAY, new Set())
+        .due
     ).toEqual([]);
   });
 
