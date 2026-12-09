@@ -116,7 +116,12 @@ function BrowserPanel(props: {
     split?.handle.close();
   };
   // An agent's tab arrives with the id its tool already named.
-  const first = webTab(props.tabId ?? crypto.randomUUID(), props.url ?? '');
+  // The docked panel opened with no page starts on the launcher, never a
+  // blank tab.
+  const first =
+    props.docked && !props.url && !props.tabId
+      ? newTab(crypto.randomUUID())
+      : webTab(props.tabId ?? crypto.randomUUID(), props.url ?? '');
   const [tabs, setTabs] = createSignal<PanelTabs>(startTabs(first));
   const keys = () => tabs().tabs.map((tab) => tab.key);
   const tabOf = (key: string) => tabs().tabs.find((tab) => tab.key === key);
