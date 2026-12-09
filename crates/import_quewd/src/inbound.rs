@@ -77,6 +77,11 @@ pub struct ItemsQuery {
 }
 
 #[derive(Serialize)]
+pub struct ItemsResponse {
+    pub items: Vec<ItemResponse>,
+}
+
+#[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ItemResponse {
     pub quewd_id: String,
@@ -132,7 +137,7 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
     State(state): State<QuewdRouterState<S, Auth>>,
     authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
     Query(q): Query<ItemsQuery>,
-) -> Result<Json<Vec<ItemResponse>>, Error> {
+) -> Result<Json<ItemsResponse>, Error> {
     if !matches!(q.kind.as_str(), "brand" | "project" | "folder" | "file" | "task") {
         return Err(Error::BadKind);
     }
@@ -147,8 +152,9 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
     .fetch_all(&state.db)
     .await
     .map_err(|_| Error::Failed)?;
-    Ok(Json(
-        rows.into_iter()
+    Ok(Json(ItemsResponse {
+        items: rows
+            .into_iter()
             .map(|r| {
                 let id: String = r.get("foreign_entity_id");
                 ItemResponse {
@@ -158,7 +164,7 @@ async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService
                 }
             })
             .collect(),
-    ))
+    }))
 }
 
 #[derive(Deserialize)]
