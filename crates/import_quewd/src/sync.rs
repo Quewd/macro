@@ -1,28 +1,30 @@
-//! Reconcile: read everything, upsert one link row per item, drop rows for
-//! items that vanished. Rows only; quewd.com is never written.
+//! Reconcile: read everything, then in one transaction upsert one link row per
+//! item and drop rows for items that vanished. Rows only; quewd.com is never written.
 
 use crate::ids::{foreign_id, link_id, SOURCE};
 use crate::reader::QuewdReader;
 use crate::source::{QuewdSource, SourceError};
+use async_trait::async_trait;
+use serde_json::{json, Value};
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Mutex;
+use uuid::Uuid;
 
 /// The link table failed; sync stops without guessing.
 #[derive(Debug, thiserror::Error)]
 #[error("link store failed")]
 pub struct StoreError;
 
-/// Why a sync stopped.
+/// Why a sync stopped. Every variant leaves the link table untouched.
 #[derive(Debug, thiserror::Error)]
 pub enum SyncError {
     #[error(transparent)]
     Source(#[from] SourceError),
     #[error(transparent)]
     Store(#[from] StoreError),
+    #[error("refusing to drop {removing} of {existing} link rows in one run")]
+    MassDelete { removing: usize, existing: usize },
 }
-use async_trait::async_trait;
-use serde_json::{json, Value};
-use std::collections::{BTreeMap, BTreeSet};
-use std::sync::Mutex;
-use uuid::Uuid;
 
 /// One link row (maps to a `foreign_entity` row).
 #[derive(Clone, Debug, PartialEq)]
@@ -30,16 +32,17 @@ pub struct LinkRow {
     pub id: Uuid,
     pub source: String,
     pub foreign_id: String,
-    pub owner: Uuid,
+    /// The `stored_for_id` the row is filed under.
+    pub owner: String,
     pub metadata: Value,
 }
 
-/// Where link rows live. The Postgres adapter upserts on `id` (the primary key).
+/// Where link rows live.
 #[async_trait]
 pub trait LinkStore: Send + Sync {
-    async fn existing(&self, owner: &Uuid) -> Result<Vec<LinkRow>, StoreError>;
-    async fn upsert(&self, row: LinkRow) -> Result<(), StoreError>;
-    async fn remove(&self, id: &Uuid) -> Result<(), StoreError>;
+    async fn existing(&self, owner: &str) -> Result<Vec<LinkRow>, StoreError>;
+    /// Upsert `rows` and delete `remove` as ONE transaction: all or nothing.
+    async fn apply(&self, owner: &str, rows: Vec<LinkRow>, remove: Vec<Uuid>) -> Result<(), StoreError>;
 }
 
 /// In-memory store, keyed by row id like the real primary key.
@@ -48,15 +51,17 @@ pub struct MemoryLinkStore(pub Mutex<BTreeMap<Uuid, LinkRow>>);
 
 #[async_trait]
 impl LinkStore for MemoryLinkStore {
-    async fn existing(&self, owner: &Uuid) -> Result<Vec<LinkRow>, StoreError> {
-        Ok(self.0.lock().unwrap().values().filter(|r| &r.owner == owner).cloned().collect())
+    async fn existing(&self, owner: &str) -> Result<Vec<LinkRow>, StoreError> {
+        Ok(self.0.lock().unwrap().values().filter(|r| r.owner == owner).cloned().collect())
     }
-    async fn upsert(&self, row: LinkRow) -> Result<(), StoreError> {
-        self.0.lock().unwrap().insert(row.id, row);
-        Ok(())
-    }
-    async fn remove(&self, id: &Uuid) -> Result<(), StoreError> {
-        self.0.lock().unwrap().remove(id);
+    async fn apply(&self, _owner: &str, rows: Vec<LinkRow>, remove: Vec<Uuid>) -> Result<(), StoreError> {
+        let mut m = self.0.lock().unwrap();
+        for r in rows {
+            m.insert(r.id, r);
+        }
+        for id in remove {
+            m.remove(&id);
+        }
         Ok(())
     }
 }
@@ -69,33 +74,39 @@ pub struct SyncReport {
     pub removed: usize,
 }
 
-fn row(owner: &Uuid, kind: &str, id: &str, metadata: Value) -> LinkRow {
+/// A run may drop at most this share of existing rows (and always up to
+/// [`MASS_DELETE_FLOOR`] rows) before it is treated as a bad listing.
+const MASS_DELETE_PERCENT: usize = 25;
+const MASS_DELETE_FLOOR: usize = 5;
+
+fn row(owner: &str, kind: &str, id: &str, metadata: Value) -> LinkRow {
     LinkRow {
         id: link_id(owner, kind, id),
         source: SOURCE.into(),
         foreign_id: foreign_id(kind, id),
-        owner: *owner,
+        owner: owner.to_owned(),
         metadata,
     }
 }
 
-/// One full reconcile for `owner`. A failed read aborts before any row is
-/// touched, so an outage never deletes links.
+/// One full reconcile for `owner` (the `stored_for_id`). Any failed or
+/// malformed read aborts before the store is touched.
 pub async fn sync_once<S: QuewdSource>(
     reader: &QuewdReader<S>,
     store: &dyn LinkStore,
-    owner: &Uuid,
+    owner: &str,
 ) -> Result<SyncReport, SyncError> {
     let mut rows = Vec::new();
     for b in reader.brands().await? {
         rows.push(row(owner, "brand", &b.id, json!({ "name": b.name, "slug": b.slug, "archived": b.archived })));
-        for p in reader.projects(&b.id).await? {
-            rows.push(row(owner, "project", &p.id, json!({ "name": p.name, "brandId": p.brand_id })));
-        }
+    }
+    for p in reader.projects().await? {
+        rows.push(row(owner, "project", &p.id, json!({ "name": p.name, "brandId": p.brand_id })));
     }
     for f in reader.folders().await? {
         rows.push(row(owner, "folder", &f.id, json!({ "name": f.name, "path": f.path, "fileCount": f.file_count })));
-        if f.file_count > 0 {
+        // Only a folder quewd.com says is empty is skipped; unknown is listed.
+        if f.file_count != Some(0) {
             for file in reader.files_in(&f).await? {
                 rows.push(row(owner, "file", &file.id, json!({
                     "name": file.name, "type": file.kind, "mime": file.mime,
@@ -114,6 +125,7 @@ pub async fn sync_once<S: QuewdSource>(
     let before: BTreeMap<Uuid, LinkRow> = store.existing(owner).await?.into_iter().map(|r| (r.id, r)).collect();
     let mut report = SyncReport::default();
     let mut seen = BTreeSet::new();
+    let mut write = Vec::new();
     for r in rows {
         if !seen.insert(r.id) {
             continue;
@@ -126,11 +138,14 @@ pub async fn sync_once<S: QuewdSource>(
                 continue;
             }
         }
-        store.upsert(r).await?;
+        write.push(r);
     }
-    for id in before.keys().filter(|id| !seen.contains(id)) {
-        store.remove(id).await?;
-        report.removed += 1;
+    let remove: Vec<Uuid> = before.keys().filter(|id| !seen.contains(id)).copied().collect();
+    let limit = (before.len() * MASS_DELETE_PERCENT / 100).max(MASS_DELETE_FLOOR);
+    if remove.len() > limit {
+        return Err(SyncError::MassDelete { removing: remove.len(), existing: before.len() });
     }
+    report.removed = remove.len();
+    store.apply(owner, write, remove).await?;
     Ok(report)
 }

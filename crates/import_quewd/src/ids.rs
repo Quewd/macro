@@ -10,7 +10,9 @@ pub fn foreign_id(kind: &str, quewd_id: &str) -> String {
     format!("{kind}:{quewd_id}")
 }
 
-/// Same owner + same Quewd item always gives the same row id.
-pub fn link_id(owner: &Uuid, kind: &str, quewd_id: &str) -> Uuid {
-    Uuid::new_v5(owner, format!("{SOURCE}:{kind}:{quewd_id}").as_bytes())
+/// The one owner key: the `stored_for_id` the rows are filed under. Row ids and
+/// row scope both come from it, so two users can never share a primary key.
+pub fn link_id(stored_for_id: &str, kind: &str, quewd_id: &str) -> Uuid {
+    let ns = Uuid::new_v5(&Uuid::NAMESPACE_OID, stored_for_id.as_bytes());
+    Uuid::new_v5(&ns, format!("{SOURCE}:{kind}:{quewd_id}").as_bytes())
 }

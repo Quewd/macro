@@ -29,7 +29,8 @@ pub struct Folder {
     pub id: String,
     pub name: String,
     pub path: String,
-    pub file_count: u64,
+    /// `None` when quewd.com did not say: always list such a folder.
+    pub file_count: Option<u64>,
 }
 
 /// A Library file, by reference only: no bytes.
@@ -56,6 +57,17 @@ pub struct QuewdTask {
     pub updated_at: Option<String>,
 }
 
+/// video / image / audio / document from a mime type.
+fn kind_of(mime: Option<&str>) -> String {
+    match mime.and_then(|m| m.split('/').next()) {
+        Some("video") => "video",
+        Some("image") => "image",
+        Some("audio") => "audio",
+        _ => "document",
+    }
+    .into()
+}
+
 impl Brand {
     pub fn parse(v: &Value) -> Option<Self> {
         Some(Self {
@@ -80,7 +92,7 @@ impl Folder {
             id: s(v, &["folderId", "id"])?,
             path: s(v, &["path"]).unwrap_or_else(|| name.clone()),
             name,
-            file_count: v["fileCount"].as_u64().unwrap_or(0),
+            file_count: v["fileCount"].as_u64(),
         })
     }
 }
@@ -90,9 +102,9 @@ impl LibraryFile {
         Some(Self {
             id: s(v, &["id", "fileId"])?,
             name: s(v, &["name"])?,
-            kind: s(v, &["type", "kind"]).unwrap_or_else(|| "FILE".into()),
-            mime: s(v, &["mimeType", "mime"]),
-            size: v.get("size").or_else(|| v.get("sizeBytes")).and_then(Value::as_u64).unwrap_or(0),
+            kind: kind_of(s(v, &["mime", "mimeType"]).as_deref()),
+            mime: s(v, &["mime", "mimeType"]),
+            size: v.get("size").and_then(Value::as_u64).unwrap_or(0),
             folder_id: s(v, &["folderId"]),
         })
     }
