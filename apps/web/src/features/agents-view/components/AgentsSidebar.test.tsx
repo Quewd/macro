@@ -895,7 +895,7 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
       expect(dot().classList.contains('motion-safe:animate-pulse')).toBe(
         surface === 'sidebar' && turnState === 'running'
       );
-      expect(dot().classList.contains('bg-warning')).toBe(
+      expect(dot().classList.contains('ring-accent/30')).toBe(
         surface === 'sidebar' && turnState === 'blocked'
       );
     }

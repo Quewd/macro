@@ -50,7 +50,11 @@ const TYPE_OPTIONS: ListControlOption<AgentsMode>[] = [
 ];
 
 const STATUS_OPTIONS: ListControlOption<StatusFilter>[] = [
-  { id: 'waiting', label: 'Waiting for you', icon: statusDot('bg-warning') },
+  {
+    id: 'waiting',
+    label: 'Waiting for you',
+    icon: statusDot('bg-accent ring-2 ring-accent/30'),
+  },
   { id: 'working', label: 'Working', icon: statusDot('bg-accent') },
   { id: 'unread', label: 'Unread', icon: statusDot('bg-accent') },
   {
