@@ -3,8 +3,6 @@ import { SplitHeaderContextMenu } from '@components/app/split-layout/components/
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import FilterIcon from '@icon/system/regular/funnel-simple.svg';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { callHandler } from '@kobalte/utils';
 import { mergeRefs } from '@solid-primitives/refs';
 import { useDragDropContext } from '@thisbeyond/solid-dnd';
@@ -22,6 +20,10 @@ import {
   useContext,
 } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
+import {
+  QuewdFilterIcon,
+  QuewdSearchIcon,
+} from '../app/sidebar-next/quewd-icons';
 import { useChosenDestination } from './chosen-destination';
 import { useListSearchKeys } from './list-search-keys';
 import { SearchBar } from './SearchBar';
@@ -170,7 +172,7 @@ function Header(
                     );
                   }}
                 >
-                  <FilterIcon class="size-4" />
+                  <QuewdFilterIcon class="size-4" />
                 </Control>
               )}
             </Show>
@@ -182,7 +184,7 @@ function Header(
                   fireAndForget(openSearchPalette(), 'view-sidebar-search')
                 }
               >
-                <SearchIcon class="size-4" />
+                <QuewdSearchIcon class="size-4" />
               </Control>
             </Show>
             <Show when={!isTouchDevice() && local.search}>
@@ -192,7 +194,7 @@ function Header(
                 aria-expanded={searchOpen()}
                 onClick={toggleSearch}
               >
-                <SearchIcon class="size-4" />
+                <QuewdSearchIcon class="size-4" />
               </Control>
             </Show>
             {local.collapseControl ?? <ViewSidebarToggle action="collapse" />}

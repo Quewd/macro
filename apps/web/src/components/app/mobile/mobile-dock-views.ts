@@ -8,33 +8,31 @@ import {
   enableTasksReviews,
   enableWhatsappLinked,
 } from '@core/constant/featureFlags';
-import BellFillIcon from '@icon/system/fill/bell-fill.svg';
 import BuildingsFillIcon from '@icon/system/fill/buildings-fill.svg';
 import CalendarBlankFillIcon from '@icon/system/fill/calendar-blank-fill.svg';
-import ChatsCircleFillIcon from '@icon/system/fill/chats-circle-fill.svg';
 import EmailFillIcon from '@icon/system/fill/envelope-fill.svg';
-import FolderSimpleFillIcon from '@icon/system/fill/folder-simple-fill.svg';
 import GearFillIcon from '@icon/system/fill/gear-fill.svg';
 import GitPullRequestFillIcon from '@icon/system/fill/git-pull-request-fill.svg';
-import ListChecksFillIcon from '@icon/system/fill/list-checks-fill.svg';
 import LockFillIcon from '@icon/system/fill/lock-fill.svg';
 import PhoneCallFillIcon from '@icon/system/fill/phone-call-fill.svg';
 import PlugFillIcon from '@icon/system/fill/plug-fill.svg';
 import AgentFillIcon from '@icon/system/fill/sparkle-fill.svg';
-import BellIcon from '@icon/system/regular/bell.svg';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
 import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
 import CalendarCheckIcon from '@icon/system/regular/calendar-check.svg';
-import ChatsCircleIcon from '@icon/system/regular/chats-circle.svg';
-import FolderSimpleIcon from '@icon/system/regular/folder-simple.svg';
 import GearIcon from '@icon/system/regular/gear.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
 import LockIcon from '@icon/system/regular/lock.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
-import CompassIcon from '@phosphor/compass.svg';
-import CompassFillIcon from '@phosphor-fill/compass-fill.svg';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import { createMemo } from 'solid-js';
+import {
+  QuewdAssetsIcon,
+  QuewdExploreIcon,
+  QuewdHomeIcon,
+  QuewdMessagesIcon,
+  QuewdQuewIcon,
+} from '../sidebar-next/quewd-icons';
 import type { MobileDockIcon } from './MobileDockButton';
 import type { MobileNavViewId } from './mobile-nav-views';
 
@@ -56,8 +54,8 @@ const DOCK_VIEWS: readonly MobileDockView[] = [
     get label() {
       return t('nav.explore');
     },
-    icon: CompassIcon,
-    iconActive: CompassFillIcon,
+    icon: QuewdExploreIcon,
+    iconActive: QuewdExploreIcon,
   },
   {
     id: 'settings',
@@ -72,8 +70,8 @@ const DOCK_VIEWS: readonly MobileDockView[] = [
     get label() {
       return t('nav.home');
     },
-    icon: BellIcon,
-    iconActive: BellFillIcon,
+    icon: QuewdHomeIcon,
+    iconActive: QuewdHomeIcon,
   },
   {
     id: 'calendar',
@@ -96,8 +94,8 @@ const DOCK_VIEWS: readonly MobileDockView[] = [
     get label() {
       return t('nav.messages');
     },
-    icon: ChatsCircleIcon,
-    iconActive: ChatsCircleFillIcon,
+    icon: QuewdMessagesIcon,
+    iconActive: QuewdMessagesIcon,
   },
   {
     id: 'agents',
@@ -112,8 +110,8 @@ const DOCK_VIEWS: readonly MobileDockView[] = [
     get label() {
       return t('nav.drive');
     },
-    icon: FolderSimpleIcon,
-    iconActive: FolderSimpleFillIcon,
+    icon: QuewdAssetsIcon,
+    iconActive: QuewdAssetsIcon,
   },
   {
     id: 'passwords',
@@ -128,8 +126,8 @@ const DOCK_VIEWS: readonly MobileDockView[] = [
     get label() {
       return t('nav.tasks');
     },
-    icon: getIconConfig('task').icon,
-    iconActive: ListChecksFillIcon,
+    icon: QuewdQuewIcon,
+    iconActive: QuewdQuewIcon,
   },
   {
     id: 'calls',

@@ -3,40 +3,36 @@ import { calendarPath } from '@app/features/calendar-view/calendar-url';
 import { t } from '@app/lib/i18n';
 import type { SidebarItem } from '@components/app/app-sidebar/sidebar';
 import { TOKENS } from '@core/hotkey/tokens';
-import BellFillIcon from '@icon/system/fill/bell-fill.svg';
 import BuildingsFillIcon from '@icon/system/fill/buildings-fill.svg';
 import CalendarBlankFillIcon from '@icon/system/fill/calendar-blank-fill.svg';
-import ChatsCircleFillIcon from '@icon/system/fill/chats-circle-fill.svg';
 import EnvelopeFillIcon from '@icon/system/fill/envelope-fill.svg';
-import FolderSimpleFillIcon from '@icon/system/fill/folder-simple-fill.svg';
 import GitPullRequestFillIcon from '@icon/system/fill/git-pull-request-fill.svg';
-import HouseFillIcon from '@icon/system/fill/house-fill.svg';
 import LightbulbFillIcon from '@icon/system/fill/lightbulb-fill.svg';
-import ListChecksFillIcon from '@icon/system/fill/list-checks-fill.svg';
 import LockFillIcon from '@icon/system/fill/lock-fill.svg';
 import PhoneCallFillIcon from '@icon/system/fill/phone-call-fill.svg';
 import PlugFillIcon from '@icon/system/fill/plug-fill.svg';
 import AgentFillIcon from '@icon/system/fill/sparkle-fill.svg';
-import BellIcon from '@icon/system/regular/bell.svg';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
 import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
 import CalendarCheckIcon from '@icon/system/regular/calendar-check.svg';
-import ChatsCircleIcon from '@icon/system/regular/chats-circle.svg';
 import EnvelopeIcon from '@icon/system/regular/envelope.svg';
-import FolderSimpleIcon from '@icon/system/regular/folder-simple.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
-import HouseIcon from '@icon/system/regular/house.svg';
 import LightbulbIcon from '@icon/system/regular/lightbulb.svg';
-import ListChecksIcon from '@icon/system/regular/list-checks.svg';
 import PasswordIcon from '@icon/system/regular/lock.svg';
 import PhoneCallIcon from '@icon/system/regular/phone-call.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
 import PulseIcon from '@icon/system/regular/pulse.svg';
 import AgentIcon from '@icon/system/regular/sparkle.svg';
-import CompassIcon from '@phosphor/compass.svg';
-import CompassFillIcon from '@phosphor-fill/compass-fill.svg';
 import PulseFillIcon from '@phosphor-fill/pulse-fill.svg';
 import type { NavIcon } from './nav-glyph';
+import {
+  QuewdAssetsIcon,
+  QuewdExploreIcon,
+  QuewdHomeIcon,
+  QuewdMessagesIcon,
+  QuewdNotificationsIcon,
+  QuewdQuewIcon,
+} from './quewd-icons';
 import type { SidebarPrefs } from './use-sidebar-prefs';
 
 /**
@@ -75,8 +71,8 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.home');
     },
     href: LIST_VIEW_PATHS.home,
-    icon: HouseIcon,
-    iconActive: HouseFillIcon,
+    icon: QuewdHomeIcon,
+    iconActive: QuewdHomeIcon,
     hotkey: 'h',
     hotkeyToken: TOKENS.sidebar.goTo.home,
   },
@@ -86,8 +82,8 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.tasks');
     },
     href: LIST_VIEW_PATHS.tasks,
-    icon: ListChecksIcon,
-    iconActive: ListChecksFillIcon,
+    icon: QuewdQuewIcon,
+    iconActive: QuewdQuewIcon,
     hotkey: 't',
     hotkeyToken: TOKENS.sidebar.goTo.tasks,
   },
@@ -97,8 +93,8 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.explore');
     },
     href: '/explore',
-    icon: CompassIcon,
-    iconActive: CompassFillIcon,
+    icon: QuewdExploreIcon,
+    iconActive: QuewdExploreIcon,
   },
   {
     id: 'for-you',
@@ -115,8 +111,8 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.notifications');
     },
     href: '/notifications',
-    icon: BellIcon,
-    iconActive: BellFillIcon,
+    icon: QuewdNotificationsIcon,
+    iconActive: QuewdNotificationsIcon,
     hotkey: 'i',
     hotkeyToken: TOKENS.sidebar.goTo.notifications,
   },
@@ -126,8 +122,8 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.drive');
     },
     href: LIST_VIEW_PATHS.documents,
-    icon: FolderSimpleIcon,
-    iconActive: FolderSimpleFillIcon,
+    icon: QuewdAssetsIcon,
+    iconActive: QuewdAssetsIcon,
     hotkey: 'f',
     hotkeyToken: TOKENS.sidebar.goTo.documents,
   },
@@ -148,8 +144,8 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.messages');
     },
     href: LIST_VIEW_PATHS.channels,
-    icon: ChatsCircleIcon,
-    iconActive: ChatsCircleFillIcon,
+    icon: QuewdMessagesIcon,
+    iconActive: QuewdMessagesIcon,
     hotkey: 'c',
     hotkeyToken: TOKENS.sidebar.goTo.channels,
   },

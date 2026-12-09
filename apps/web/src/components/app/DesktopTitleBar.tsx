@@ -5,13 +5,15 @@ import { splitBackInterceptor } from '@components/app/split-layout/back-intercep
 import { splitBackFallback } from '@components/app/split-layout/components/SplitBackButton';
 import { DesktopTabStrip } from '@components/app/tab-layout/DesktopTabStrip';
 import { TOKENS } from '@core/hotkey/tokens';
-import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
-import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import ColumnsPlusIcon from '@icon/system/regular/columns-plus-right.svg';
-import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
 import { Button } from '@ui';
 import { createEffect, createSignal, on, onCleanup, Show } from 'solid-js';
 import { splitAside } from '../view-shell/split-aside-registry';
+import {
+  QuewdBackIcon,
+  QuewdForwardIcon,
+  QuewdPanelIcon,
+} from './sidebar-next/quewd-icons';
 
 export function DesktopTitleBar() {
   const activeSplit = () => globalSplitManager()?.activeSplit();
@@ -82,7 +84,7 @@ export function DesktopTitleBar() {
                 data-title-bar-sidebar-toggle=""
                 onClick={() => aside().toggle()}
               >
-                <SidebarIcon class="size-4" />
+                <QuewdPanelIcon class="size-[18px]" />
               </Button>
             );
           }}
@@ -109,7 +111,7 @@ export function DesktopTitleBar() {
             if (next) split.replace({ next, mergeHistory: true });
           }}
         >
-          <CaretLeftIcon class="size-4" />
+          <QuewdBackIcon class="size-[18px]" />
         </Button>
         <Button
           aria-label={t('splitMenu.goForward')}
@@ -122,7 +124,7 @@ export function DesktopTitleBar() {
           disabled={!activeSplit()?.canGoForward()}
           onClick={() => activeSplit()?.goForward()}
         >
-          <CaretRightIcon class="size-4" />
+          <QuewdForwardIcon class="size-[18px]" />
         </Button>
       </div>
       <div

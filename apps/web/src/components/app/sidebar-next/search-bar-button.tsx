@@ -5,9 +5,9 @@ import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
 import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import { TOKENS } from '@core/hotkey/tokens';
-import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import { Button } from '@ui';
 import { useSplitLayout } from '../split-layout/layout';
+import { QuewdSearchIcon } from './quewd-icons';
 
 /**
  * Opens the search palette over the current page from the compact rail;
@@ -48,7 +48,7 @@ export const SearchRailButton = () => {
       class="size-10 shrink-0 rounded-xl"
       onClick={(event: MouseEvent) => openSearch(event.shiftKey)}
     >
-      <MagnifyingGlassIcon class="size-5" />
+      <QuewdSearchIcon class="size-5" />
     </Button>
   );
 };
