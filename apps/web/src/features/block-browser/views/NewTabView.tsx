@@ -173,11 +173,11 @@ export function NewTabView(props: {
           </Show>
         </form>
 
-        <section class="flex flex-col gap-2">
+        <section class="@container flex flex-col gap-2">
           <h2 class="px-1 text-xs font-medium text-ink-muted">
             {t('browserTab.launcherOpen')}
           </h2>
-          <div class="grid grid-cols-3 gap-2 sm:grid-cols-4">
+          <div class="grid grid-cols-3 gap-2 @[32rem]:grid-cols-4">
             <button
               type="button"
               data-new-tab-tile="browser"

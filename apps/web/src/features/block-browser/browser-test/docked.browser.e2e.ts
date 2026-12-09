@@ -26,21 +26,24 @@ test('the open right panel is never empty: it opens on the launcher, "+" adds on
   await expect(panel(page)).toBeVisible({ timeout: 180_000 });
 
   // Opened with nothing in it yet, the panel shows the launcher.
-  const launcher = panel(page).locator('[data-new-tab-launcher]');
+  // Hidden tabs stay mounted; the shown one is the active tab's.
+  const launcher = panel(page).locator('[data-new-tab-launcher]:visible');
   await expect(launcher).toBeVisible({ timeout: 60_000 });
   await expect(
-    panel(page).getByPlaceholder('Search files or enter a URL')
+    launcher.getByPlaceholder('Search files or enter a URL')
   ).toBeVisible();
   await shot(page, 'right-panel-open', info.project.name);
 
   // "+" adds a tab that shows the launcher, never a blank page or a chat.
   await panel(page).locator('[data-browser-new-tab]').click();
   await expect(panel(page).locator('[data-browser-tab]')).toHaveCount(2);
+  await expect(launcher).toHaveCount(1);
   await expect(launcher).toBeVisible();
+  await shot(page, 'right-panel-plus-tab', info.project.name);
   expect(await page.evaluate(() => window.panelOpenedSplits)).toEqual([]);
 
   // Agent chat opens a new chat with the picked agent beside the panel.
-  await panel(page).getByRole('button', { name: 'Agent chat' }).click();
+  await launcher.getByRole('button', { name: 'Agent chat' }).click();
   await page.getByRole('menuitem', { name: 'Codex' }).click();
   const opened = await page.evaluate(() => window.panelOpenedSplits);
   expect(opened).toContainEqual(
