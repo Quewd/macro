@@ -36,6 +36,7 @@ import {
   type ParentProps,
   Show,
   Suspense,
+  untrack,
 } from 'solid-js';
 import { QuewFilterMenu } from './components/QuewFilterMenu';
 import { TasksHeader, TaskViewBreadcrumbItem } from './components/TasksHeader';
@@ -48,6 +49,11 @@ import {
   projectScopeForTab,
   projectTabForScope,
 } from './core/task-navigation';
+import { useTasksDataSource } from './queries/use-tasks-query';
+import {
+  QuewClientFilterProvider,
+  useQuewClientFilter,
+} from './quew-client-filter';
 import { TasksContent, TasksLoading } from './tasks-content';
 import { TasksViewProvider, useTasksView } from './tasks-view-context';
 import { openTaskFromTime, returnToTime, useTasksTimeView } from './time-view';
@@ -348,6 +354,15 @@ function TasksViewRoot() {
 
 /** Production Tasks view. */
 export function TasksView(props: TasksViewProps) {
+  return (
+    <QuewClientFilterProvider>
+      <TasksViewContent {...props} />
+    </QuewClientFilterProvider>
+  );
+}
+
+function TasksViewContent(props: TasksViewProps) {
+  const quewClient = useQuewClientFilter()!;
   const viewerId = useUserId();
   const teamQuery = useCurrentTeamQuery();
   const timeView = useTasksTimeView();
@@ -364,28 +379,43 @@ export function TasksView(props: TasksViewProps) {
   };
   return (
     <ListEntityMetadataQueryProvider>
-      <TasksViewProvider
-        initialState={props.initialState}
-        onOpenTask={timeView() ? openFromTime : undefined}
-        savedViewsSource={() =>
-          useSavedViews({
-            viewerId,
-            kind: 'tasks',
-          })
-        }
-        savedViewSource={(id) => useSavedView({ viewerId, id })}
-        savedViewTeam={() => {
-          if (!queryReadyGate(teamQuery)) return;
-          const team = teamQuery.data?.team;
-          return team ? { id: team.id, name: team.name } : undefined;
-        }}
-      >
-        <TasksProjectViews>
-          <TasksViewBreadcrumbs>
-            <TasksViewRoot />
-          </TasksViewBreadcrumbs>
-        </TasksProjectViews>
-      </TasksViewProvider>
+      <Show when={quewClient.client()?.id ?? 'all'} keyed>
+        <TasksViewProvider
+          initialState={props.initialState}
+          onOpenTask={timeView() ? openFromTime : undefined}
+          sourceFactory={(state, options) => {
+            // The list remounts when the client changes (keyed below).
+            const picked = untrack(quewClient.client);
+            return useTasksDataSource(
+              state,
+              picked
+                ? {
+                    ...options,
+                    crm: () => ({ type: 'company', id: picked.id }),
+                  }
+                : options
+            );
+          }}
+          savedViewsSource={() =>
+            useSavedViews({
+              viewerId,
+              kind: 'tasks',
+            })
+          }
+          savedViewSource={(id) => useSavedView({ viewerId, id })}
+          savedViewTeam={() => {
+            if (!queryReadyGate(teamQuery)) return;
+            const team = teamQuery.data?.team;
+            return team ? { id: team.id, name: team.name } : undefined;
+          }}
+        >
+          <TasksProjectViews>
+            <TasksViewBreadcrumbs>
+              <TasksViewRoot />
+            </TasksViewBreadcrumbs>
+          </TasksProjectViews>
+        </TasksViewProvider>
+      </Show>
     </ListEntityMetadataQueryProvider>
   );
 }

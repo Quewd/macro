@@ -1,3 +1,4 @@
+import { useQuickAccessCrmCompaniesQuery } from '@app/features/crm/crm-search';
 import { useProjectSavedViews } from '@app/features/projects/context/project-saved-views-context';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
@@ -7,22 +8,51 @@ import { enableTimeTracking } from '@core/constant/featureFlags';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import CheckIcon from '@icon/system/regular/check.svg';
-import { Dropdown } from '@ui';
+import XIcon from '@icon/system/regular/x.svg';
+import { Button, Dropdown } from '@ui';
 import { For, Show } from 'solid-js';
 import { BUILT_IN_TASK_TABS, PROJECT_TABS } from '../constants';
 import { isProjectTab, projectScopeForTab } from '../core/task-navigation';
+import { useQuewClientFilter } from '../quew-client-filter';
 import { useTasksView } from '../tasks-view-context';
 import { useTasksTimeView } from '../time-view';
 import type { TasksTab } from '../types';
 
 type TimeView = 'week' | 'team';
 
+/** Clients listed in the menu, recently opened first. */
+const CLIENT_LIMIT = 8;
+
 /**
- * Quew's filters: whose tasks, projects, and time. Macro's task, project and
- * time views, kept as filters on the one task list.
+ * Quew's filters: whose tasks (me or team), projects, due, client and time.
+ * Macro's task, project and time views, kept as filters on the one task list.
  */
 export function QuewFilterMenu() {
-  const { state, setTab } = useTasksView();
+  const { state, setState, setTab } = useTasksView();
+  const clientFilter = useQuewClientFilter();
+  const { companies } = useQuickAccessCrmCompaniesQuery();
+  const clients = () => companies().slice(0, CLIENT_LIMIT);
+
+  const due = () =>
+    state.dueDate?.type === 'overdue'
+      ? 'overdue'
+      : state.dueDate?.type === 'next_7_days'
+        ? 'next_7_days'
+        : 'any';
+  const chooseDue = (choice: string) =>
+    setState(
+      'dueDate',
+      choice === 'any'
+        ? undefined
+        : { type: choice as 'overdue' | 'next_7_days' }
+    );
+  const chooseClient = (id: string) => {
+    if (!clientFilter) return;
+    const company = companies().find((item) => item.id === id);
+    clientFilter.setClient(
+      company ? { id: company.id, name: company.name } : undefined
+    );
+  };
   const projectViews = useProjectSavedViews();
   const timeView = useTasksTimeView();
   const navigate = useNavigate();
@@ -64,45 +94,95 @@ export function QuewFilterMenu() {
   );
 
   return (
-    <Dropdown placement="bottom-start">
-      <Dropdown.Trigger
-        size="icon-md"
-        variant="ghost"
-        aria-label={t('viewMenus.quewFilter')}
-        tooltip={t('viewMenus.quewFilter')}
-        data-quew-filter=""
-      >
-        <CaretDownIcon class="size-4" />
-      </Dropdown.Trigger>
-      <Dropdown.Content class="min-w-52 max-w-72">
-        <Dropdown.RadioGroup value={value()} onChange={choose}>
-          <Dropdown.Group>
-            <Dropdown.GroupLabel>
-              {t('viewMenus.quewTasks')}
-            </Dropdown.GroupLabel>
-            <For each={BUILT_IN_TASK_TABS}>
-              {(tab) => <Option value={`tab:${tab.id}`} label={tab.label} />}
-            </For>
-          </Dropdown.Group>
-          <Dropdown.Separator />
-          <Dropdown.Group>
-            <Dropdown.GroupLabel>{t('viewMenus.projects')}</Dropdown.GroupLabel>
-            <For each={PROJECT_TABS}>
-              {(tab) => <Option value={`tab:${tab.id}`} label={tab.label} />}
-            </For>
-          </Dropdown.Group>
-          <Show when={timeFlag().enabled}>
+    <>
+      <Dropdown placement="bottom-start">
+        <Dropdown.Trigger
+          size="icon-md"
+          variant="ghost"
+          aria-label={t('viewMenus.quewFilter')}
+          tooltip={t('viewMenus.quewFilter')}
+          data-quew-filter=""
+        >
+          <CaretDownIcon class="size-4" />
+        </Dropdown.Trigger>
+        <Dropdown.Content class="min-w-52 max-w-72">
+          <Dropdown.RadioGroup value={value()} onChange={choose}>
+            <Dropdown.Group>
+              <Dropdown.GroupLabel>
+                {t('viewMenus.quewTasks')}
+              </Dropdown.GroupLabel>
+              <For each={BUILT_IN_TASK_TABS}>
+                {(tab) => <Option value={`tab:${tab.id}`} label={tab.label} />}
+              </For>
+            </Dropdown.Group>
             <Dropdown.Separator />
             <Dropdown.Group>
               <Dropdown.GroupLabel>
-                {t('timeTracking.timeSection')}
+                {t('viewMenus.projects')}
               </Dropdown.GroupLabel>
-              <Option value="time:week" label={t('timeTracking.myWeek')} />
-              <Option value="time:team" label={t('timeTracking.team')} />
+              <For each={PROJECT_TABS}>
+                {(tab) => <Option value={`tab:${tab.id}`} label={tab.label} />}
+              </For>
             </Dropdown.Group>
+            <Show when={timeFlag().enabled}>
+              <Dropdown.Separator />
+              <Dropdown.Group>
+                <Dropdown.GroupLabel>
+                  {t('timeTracking.timeSection')}
+                </Dropdown.GroupLabel>
+                <Option value="time:week" label={t('timeTracking.myWeek')} />
+                <Option value="time:team" label={t('timeTracking.team')} />
+              </Dropdown.Group>
+            </Show>
+          </Dropdown.RadioGroup>
+          <Dropdown.Separator />
+          <Dropdown.RadioGroup value={due()} onChange={chooseDue}>
+            <Dropdown.Group>
+              <Dropdown.GroupLabel>
+                {t('viewMenus.quewDue')}
+              </Dropdown.GroupLabel>
+              <Option value="any" label={t('viewMenus.quewAnyTime')} />
+              <Option value="overdue" label={t('viewMenus.quewLate')} />
+              <Option value="next_7_days" label={t('viewMenus.quewThisWeek')} />
+            </Dropdown.Group>
+          </Dropdown.RadioGroup>
+          <Show when={clientFilter && clients().length > 0}>
+            <Dropdown.Separator />
+            <Dropdown.RadioGroup
+              value={clientFilter?.client()?.id ?? 'all'}
+              onChange={chooseClient}
+            >
+              <Dropdown.Group>
+                <Dropdown.GroupLabel>
+                  {t('viewMenus.quewClient')}
+                </Dropdown.GroupLabel>
+                <Option value="all" label={t('viewMenus.quewAllClients')} />
+                <For each={clients()}>
+                  {(company) => (
+                    <Option value={company.id} label={company.name} />
+                  )}
+                </For>
+              </Dropdown.Group>
+            </Dropdown.RadioGroup>
           </Show>
-        </Dropdown.RadioGroup>
-      </Dropdown.Content>
-    </Dropdown>
+        </Dropdown.Content>
+      </Dropdown>
+      <Show when={clientFilter?.client()}>
+        {(client) => (
+          <Button
+            size="sm"
+            variant="ghost"
+            class="max-w-48 gap-1"
+            aria-label={t('viewMenus.quewAllClients')}
+            tooltip={t('viewMenus.quewAllClients')}
+            data-quew-client-chip=""
+            onClick={() => clientFilter?.setClient(undefined)}
+          >
+            <span class="truncate">{client().name}</span>
+            <XIcon class="size-3 shrink-0 text-ink-muted" />
+          </Button>
+        )}
+      </Show>
+    </>
   );
 }
