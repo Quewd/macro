@@ -2,6 +2,7 @@ use async_trait::async_trait;
 use import_quewd::*;
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
+use uuid::Uuid;
 
 const OWNER: &str = "macro|owner@example.com";
 const FOLDER: &str = "cmw5nvevi000009jq113a2iw6";
@@ -216,4 +217,39 @@ async fn read_tools_contain_no_write_tool() {
         assert!(matches!(r.call_guarded(t, json!({})).await, Err(SourceError::NotAllowed(_))), "{t}");
         assert!(log.lock().unwrap().is_empty(), "{t} reached quewd");
     }
+}
+
+// ---- brands -> CRM companies ----
+
+struct FakeCrm { team: Uuid, made: Mutex<std::collections::BTreeSet<Uuid>>, calls: Mutex<usize> }
+#[async_trait]
+impl BrandCompanies for FakeCrm {
+    async fn ensure(&self, b: &Brand) -> Result<Option<Uuid>, StoreError> {
+        let id = company_id(&self.team, &b.id);
+        *self.calls.lock().unwrap() += 1;
+        self.made.lock().unwrap().insert(id); // a set: replay cannot make a second company
+        Ok(Some(id))
+    }
+}
+
+#[tokio::test]
+async fn each_brand_gets_one_company_and_reruns_add_none() {
+    let crm = FakeCrm { team: Uuid::from_u128(5), made: Default::default(), calls: Default::default() };
+    let (r, store) = (reader(Fixtures::default()), MemoryLinkStore::default());
+    sync_once_with(&r, &store, OWNER, &crm).await.unwrap();
+    assert_eq!(crm.made.lock().unwrap().len(), 3);
+    let again = sync_once_with(&r, &store, OWNER, &crm).await.unwrap();
+    assert_eq!((again.created, again.updated), (0, 0));
+    assert_eq!(crm.made.lock().unwrap().len(), 3);
+    let rows = store.0.lock().unwrap();
+    let b = rows.values().find(|r| r.foreign_id == "brand:cmwb4nqpt000009jqp8b7p63y").unwrap();
+    assert_eq!(b.metadata["companyId"], json!(company_id(&Uuid::from_u128(5), "cmwb4nqpt000009jqp8b7p63y")));
+}
+
+#[tokio::test]
+async fn company_ids_differ_by_team_and_brand() {
+    let (a, b) = (Uuid::from_u128(1), Uuid::from_u128(2));
+    assert_ne!(company_id(&a, "x"), company_id(&b, "x"));
+    assert_ne!(company_id(&a, "x"), company_id(&a, "y"));
+    assert_eq!(company_id(&a, "x"), company_id(&a, "x"));
 }

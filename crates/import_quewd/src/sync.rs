@@ -89,16 +89,53 @@ fn row(owner: &str, kind: &str, id: &str, metadata: Value) -> LinkRow {
     }
 }
 
-/// One full reconcile for `owner` (the `stored_for_id`). Any failed or
-/// malformed read aborts before the store is touched.
+/// Gives each Quewd brand its CRM company (the same record Quew's Client filter
+/// and a company's Tasks tab use). Must be idempotent: the same brand always
+/// answers the same company id, and replaying never makes a second company.
+#[async_trait]
+pub trait BrandCompanies: Send + Sync {
+    /// The CRM company id for `brand`, creating it when missing. `None` when the
+    /// person has no CRM team to file it in (links are still written).
+    async fn ensure(&self, brand: &crate::models::Brand) -> Result<Option<Uuid>, StoreError>;
+}
+
+/// No CRM: brands are linked but not filed as companies.
+pub struct NoCompanies;
+
+#[async_trait]
+impl BrandCompanies for NoCompanies {
+    async fn ensure(&self, _: &crate::models::Brand) -> Result<Option<Uuid>, StoreError> {
+        Ok(None)
+    }
+}
+
+/// The CRM company id a brand maps to inside a team: `UUIDv5(team, "quewd:brand:<id>")`,
+/// the convention Macro's imports use, so a replay finds the same record.
+pub fn company_id(team: &Uuid, brand_id: &str) -> Uuid {
+    Uuid::new_v5(team, format!("{SOURCE}:brand:{brand_id}").as_bytes())
+}
+
+/// [`sync_once_with`] without CRM.
 pub async fn sync_once<S: QuewdSource>(
     reader: &QuewdReader<S>,
     store: &dyn LinkStore,
     owner: &str,
 ) -> Result<SyncReport, SyncError> {
+    sync_once_with(reader, store, owner, &NoCompanies).await
+}
+
+/// One full reconcile for `owner` (the `stored_for_id`). Any failed or
+/// malformed read aborts before the store is touched.
+pub async fn sync_once_with<S: QuewdSource>(
+    reader: &QuewdReader<S>,
+    store: &dyn LinkStore,
+    owner: &str,
+    companies: &dyn BrandCompanies,
+) -> Result<SyncReport, SyncError> {
     let mut rows = Vec::new();
     for b in reader.brands().await? {
-        rows.push(row(owner, "brand", &b.id, json!({ "name": b.name, "slug": b.slug, "archived": b.archived })));
+        let company = companies.ensure(&b).await?;
+        rows.push(row(owner, "brand", &b.id, json!({ "name": b.name, "slug": b.slug, "archived": b.archived, "companyId": company })));
     }
     for p in reader.projects().await? {
         rows.push(row(owner, "project", &p.id, json!({ "name": p.name, "brandId": p.brand_id })));
