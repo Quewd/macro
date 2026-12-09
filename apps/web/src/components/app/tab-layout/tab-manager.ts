@@ -66,6 +66,8 @@ export const MAX_PARKED_TABS = 5;
 const newTabId = () => crypto.randomUUID() as DesktopTabId;
 
 const SURFACE = 'desktop-tabs';
+/** Where a fresh tab opens: the launcher (`features/block-browser`). */
+const NEW_TAB_HREF = '/component/new-tab';
 
 function newUrlTab(url: string, id: DesktopTabId = newTabId()): DesktopTab {
   return {
@@ -468,9 +470,9 @@ export function createTabManager(options: TabManagerOptions) {
       fireAndForget(closeActiveTab(id, neighbor.id), SURFACE);
     },
 
-    /** The + button and cmd+T: a fresh tab on the default page. */
+    /** The + button and cmd+T: a fresh tab on the new-tab launcher. */
     newTab(options: { activate?: boolean } = {}): void {
-      const tab = newUrlTab(defaultPage().href);
+      const tab = newUrlTab(NEW_TAB_HREF);
       insertTab(tab, untrack(tabs).length);
       if (options.activate !== false) {
         fireAndForget(activateTab(tab.id), SURFACE);

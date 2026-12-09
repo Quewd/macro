@@ -45,6 +45,17 @@ impl NavigationOutput<'_> {
     }
 }
 
+/// Label prefix of the in-app browser's webviews (the Chromium build's
+/// browser split). Their pages are the open web, never the app.
+pub const BROWSER_WEBVIEW_PREFIX: &str = "quewd-browser-";
+
+/// Whether `label` names one of the in-app browser's webviews.
+pub fn is_browser_webview(label: &str) -> bool {
+    label
+        .strip_prefix(BROWSER_WEBVIEW_PREFIX)
+        .is_some_and(|id| !id.is_empty())
+}
+
 /// Payload of the `navigate` event consumed by the frontend router bridge.
 #[derive(Clone, Serialize, Debug)]
 pub struct NavigatePayload<'a> {
@@ -103,6 +114,25 @@ impl MacroNavigationPlugin {
     pub fn with_allowed_file_prefix(mut self, prefix: PathBuf) -> Self {
         self.allowed_file_prefix = Some(prefix);
         self
+    }
+
+    /// The navigation policy of a browser webview: web pages load in place
+    /// and nothing else does — not the app's own origins (which Tauri treats
+    /// as local and would give the app's commands), files, or app schemes.
+    /// `None` for any other webview, which keeps the app's policy.
+    pub fn browser_navigation(&self, label: &str, url: &Url) -> Option<bool> {
+        if !is_browser_webview(label) {
+            return None;
+        }
+        if url.as_str() == "about:blank" {
+            return Some(true);
+        }
+        let web_page = matches!(url.scheme(), "http" | "https");
+        let app_origin = self
+            .internal_domains
+            .iter()
+            .any(|domain| domain.origin() == url.origin());
+        Some(web_page && !app_origin)
     }
 
     #[tracing::instrument(ret, level = tracing::Level::DEBUG, skip(self))]
@@ -327,6 +357,9 @@ impl<R: Runtime> Plugin<R> for MacroNavigationPlugin {
     }
 
     fn on_navigation(&mut self, webview: &tauri::Webview<R>, url: &tauri::Url) -> bool {
+        if let Some(allowed) = self.browser_navigation(webview.label(), url) {
+            return allowed;
+        }
         self.dispatch(webview.app_handle(), self.get_destination(url))
     }
 }

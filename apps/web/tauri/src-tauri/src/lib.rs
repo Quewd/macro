@@ -197,11 +197,47 @@ pub type ConfigureWindow =
         tauri::WebviewWindowBuilder<'a, AppRuntime, AppHandle<AppRuntime>>,
     ) -> tauri::WebviewWindowBuilder<'a, AppRuntime, AppHandle<AppRuntime>>;
 
+/// Commands a runtime build adds to the app's own, as `generate_handler!`
+/// builds them. They are local commands like the app's: remote pages never
+/// reach them, since Tauri checks every remote origin against the ACL.
+pub struct ExtraCommands {
+    /// The command names `handler` answers.
+    pub names: &'static [&'static str],
+    pub handler: Box<dyn Fn(tauri::ipc::Invoke<AppRuntime>) -> bool + Send + Sync>,
+}
+
+impl ExtraCommands {
+    fn handles(&self, command: &str) -> bool {
+        self.names.contains(&command)
+    }
+}
+
+/// What a runtime build adds to the app: `desktop-cef` adds the in-app
+/// browser's commands and state.
+#[derive(Default)]
+pub struct Extensions {
+    pub commands: Option<ExtraCommands>,
+    pub setup: Option<Box<dyn FnOnce(&mut tauri::App<AppRuntime>) + Send>>,
+}
+
 /// Runs the app on a builder whose webview runtime is already selected.
 /// `desktop-cef` passes a Chromium builder and its window options; every other
 /// build calls [`run`].
 pub fn run_with(builder: tauri::Builder<AppRuntime>, configure_window: ConfigureWindow) {
+    run_with_extensions(builder, configure_window, Extensions::default());
+}
+
+/// [`run_with`], plus the commands and setup a runtime build adds.
+pub fn run_with_extensions(
+    builder: tauri::Builder<AppRuntime>,
+    configure_window: ConfigureWindow,
+    extensions: Extensions,
+) {
     use tracing_subscriber::EnvFilter;
+    let Extensions {
+        commands: extra_commands,
+        setup: extra_setup,
+    } = extensions;
 
     #[cfg(mobile)]
     let _ = configure_window;
@@ -453,7 +489,8 @@ pub fn run_with(builder: tauri::Builder<AppRuntime>, configure_window: Configure
         .manage(graphql_cache_plugin::CacheState::default())
         .manage(IsIpad(is_ipad_device))
         .manage(staged_upload::ActiveUploads::default())
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler({
+            let app_commands: Box<dyn Fn(tauri::ipc::Invoke<AppRuntime>) -> bool + Send + Sync> = Box::new(tauri::generate_handler![
             whatsapp_passkey::whatsapp_passkey_authenticate,
             desktop_update::get_native_update_status,
             desktop_update::restart_native_update,
@@ -565,8 +602,20 @@ pub fn run_with(builder: tauri::Builder<AppRuntime>, configure_window: Configure
             desktop::upload_files::hash_desktop_upload_file,
             #[cfg(any(target_os = "macos", target_os = "windows"))]
             desktop::upload_files::pick_desktop_upload_files,
-        ])
+            ]);
+            // A runtime's own commands (the Chromium build's in-app browser)
+            // answer first; every other command is the app's.
+            move |invoke| match &extra_commands {
+                Some(commands) if commands.handles(invoke.message.command()) => {
+                    (commands.handler)(invoke)
+                }
+                _ => app_commands(invoke),
+            }
+        })
         .setup(move |app| {
+            if let Some(setup) = extra_setup {
+                setup(app);
+            }
             #[cfg(desktop)]
             crash_reports::setup(app);
             #[cfg(desktop)]
