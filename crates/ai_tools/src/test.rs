@@ -35,6 +35,24 @@ fn connector_discovery_is_eager_only_in_agent_sessions() {
 }
 
 #[test]
+fn every_host_can_read_record_and_rate_lessons() {
+    for tool in ["GetLessons", "RecordLesson", "RateLesson"] {
+        assert!(EAGER_TOOLS.contains(&tool), "{tool} is loaded up front");
+        for host in [
+            AiHost::Chat,
+            AiHost::AgentSession,
+            AiHost::ChannelBot,
+            AiHost::Mcp,
+        ] {
+            assert!(
+                tools_for(host).toolset.tools.contains_key(tool),
+                "{host:?} offers {tool}"
+            );
+        }
+    }
+}
+
+#[test]
 fn no_host_offers_the_removed_subagent_tool() {
     for host in [
         AiHost::Chat,

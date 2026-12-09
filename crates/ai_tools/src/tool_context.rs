@@ -2338,6 +2338,8 @@ pub fn no_op_schedule_context() -> RoutineToolContext {
 pub struct ToolServiceContext {
     /// Private explicit memory edits and current-team activity reads.
     pub memory_tool_context: crate::memory::ToolMemoryContext,
+    /// What agents learned from mistakes, shared by every agent.
+    pub lessons_tool_context: crate::lessons::ToolLessonsContext,
     /// Read-only discovery of connectors the caller has not yet authorized.
     pub connector_tool_context: ToolConnectorToolContext,
     pub search_service_client: Arc<search_service_client::SearchServiceClient>,

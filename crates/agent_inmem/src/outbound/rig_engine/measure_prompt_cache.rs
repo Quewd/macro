@@ -101,6 +101,7 @@ async fn turn(
         Some(&identity),
         Some(instructions),
         None,
+        None,
     );
     let messages = vec![agent::types::ChatMessage {
         content: agent::types::ChatMessageContent::Text(prompt.to_owned()),
@@ -296,6 +297,7 @@ async fn measure_turns(model: &str) {
             session_id,
             ReplyDelivery::Streamed,
             Some(&identity),
+            None,
             None,
             None,
         );

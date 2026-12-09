@@ -765,6 +765,7 @@ dependencies = [
  "jev",
  "jsonwebtoken 10.3.0",
  "kafka_util",
+ "lessons",
  "lexical_client",
  "lexical_mention_extractor",
  "log",
@@ -905,6 +906,7 @@ dependencies = [
  "http 1.4.0",
  "http-body-util",
  "jev",
+ "lessons",
  "macro_db_migrator",
  "macro_user_id",
  "macro_uuid",
@@ -1456,6 +1458,7 @@ dependencies = [
  "initiative_description",
  "item_filters",
  "jev",
+ "lessons",
  "lexical_client",
  "lexical_mention_extractor",
  "macro_auth",
@@ -12957,6 +12960,29 @@ name = "lebe"
 version = "0.5.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7a79a3332a6609480d7d0c9eab957bca6b455b91bb84e66d19f5ff66294b85b8"
+
+[[package]]
+name = "lessons"
+version = "0.1.0"
+dependencies = [
+ "ai_toolset",
+ "anyhow",
+ "async-trait",
+ "axum",
+ "chrono",
+ "macro_authorization",
+ "macro_user_id",
+ "schemars 1.2.1",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror 2.0.18",
+ "tokio",
+ "tracing",
+ "utoipa",
+ "uuid",
+ "workspace-hack",
+]
 
 [[package]]
 name = "lettre"

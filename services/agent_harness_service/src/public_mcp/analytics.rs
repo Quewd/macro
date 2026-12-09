@@ -81,6 +81,26 @@ impl McpClientSignals {
     }
 }
 
+impl McpClientSignals {
+    /// The agent behind the client, for the lessons it writes: `codex`,
+    /// `claude-code`, or `mcp` for any other client.
+    pub fn agent_label(&self) -> String {
+        let named = |needle: &str| {
+            [&self.user_agent, &self.vendor_client]
+                .into_iter()
+                .flatten()
+                .any(|value| value.to_lowercase().contains(needle))
+        };
+        if named("codex") {
+            "codex".to_owned()
+        } else if named("claude") {
+            "claude-code".to_owned()
+        } else {
+            "mcp".to_owned()
+        }
+    }
+}
+
 /// How a tool call ended.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ToolCallOutcome {

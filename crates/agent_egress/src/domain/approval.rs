@@ -98,6 +98,50 @@ pub fn owner_confirms(server_slug: &str, tool: &str) -> bool {
         .any(|(slug, tools)| *slug == server_slug && tools.contains(&tool))
 }
 
+/// Native tools that spend money: they wait for the owner's yes in their own
+/// turn too.
+const SPENDING_TOOLS: [&str; 1] = ["GenerateImage"];
+
+/// Native tools that delete for good.
+const PERMANENT_DELETE_TOOLS: [&str; 1] = ["DeleteCallRecord"];
+
+/// What a code-mode program does that needs the owner's yes, found in its
+/// source with the whitespace removed: a permanent delete or paid generation.
+/// Outside sends are not here: email and calendar invites already stop at
+/// the owner's review card.
+const PROGRAM_PERMANENT_DELETE: [&str; 2] = ["permanent:true", ".permanentlyDelete"];
+const PROGRAM_SPENDING: [&str; 1] = ["images.generate("];
+
+/// Why a native call to `tool` waits for the owner's yes even in a turn they
+/// prompted: it spends money, or deletes for good. `None` when it runs
+/// without asking. The reason is what the owner is told.
+#[must_use]
+pub fn owner_confirms_native(tool: &str, arguments: &serde_json::Value) -> Option<&'static str> {
+    if SPENDING_TOOLS.contains(&tool) {
+        return Some("it spends money");
+    }
+    if PERMANENT_DELETE_TOOLS.contains(&tool) {
+        return Some("it deletes permanently");
+    }
+    if tool == "ExecuteCode" {
+        let program: String = arguments
+            .to_string()
+            .chars()
+            .filter(|c| !c.is_whitespace())
+            .collect();
+        if PROGRAM_PERMANENT_DELETE
+            .iter()
+            .any(|hint| program.contains(hint))
+        {
+            return Some("it deletes permanently");
+        }
+        if PROGRAM_SPENDING.iter().any(|hint| program.contains(hint)) {
+            return Some("it spends money");
+        }
+    }
+    None
+}
+
 /// Sends an approved call upstream. Built by the proxy over its own
 /// forwarder, so the hold never learns how.
 pub type ForwardOnce = Box<

@@ -50,6 +50,8 @@ use crate::domain::tool_gate::{NativeToolGate, NativeToolVerdict, UngatedNativeT
 use crate::domain::turn_docs::SessionDocs;
 use crate::inbound::ask_user::{AskUser, AskUserContext};
 
+#[path = "outbound/rig_engine/lessons.rs"]
+mod lessons;
 #[path = "outbound/rig_engine/opener.rs"]
 mod opener;
 #[cfg(test)]
@@ -165,6 +167,8 @@ struct GatedToolSet<Context> {
     reviewed_tools: Vec<String>,
     /// The turn's remote MCP tools, to tell which server a call reaches.
     remote: Option<mcp_toolset::RemoteMcpToolSet>,
+    /// Remembers what failed or was declined, for the next turn.
+    learner: Option<lessons::Learner>,
 }
 
 impl<Context> GatedToolSet<Context> {
@@ -233,6 +237,9 @@ where
                     // An identity-free tool takes no account to run as.
                     NativeToolVerdict::RunAs(_) | NativeToolVerdict::Run => {}
                     NativeToolVerdict::Refuse(reason) => {
+                        if let Some(learner) = &self.learner {
+                            learner.refused(tool_name, json, &reason).await;
+                        }
                         return Ok(Err(ai_toolset::ToolCallError {
                             internal_error: anyhow::anyhow!("{tool_name} was not approved"),
                             description: reason,
@@ -258,9 +265,24 @@ where
             if request_context.cancel.is_cancelled() {
                 return Ok(Err(cancelled_call(tool_name)));
             }
-            self.tools
+            let outcome = self
+                .tools
                 .dispatch_tool_call(context, request_context, tool_name, &arguments)
-                .await
+                .await;
+            // A failed call is a lesson, unless the turn itself was cancelled.
+            // The harness's own MCP server records its failures itself.
+            if let Ok(Err(error)) = &outcome
+                && error.description != TURN_CANCELLED
+                && !tool_name.starts_with(mcp_toolset::MANGLED_PREFIX)
+            {
+                if let Some(learner) = &self.learner {
+                    learner
+                        .failed(tool_name, &arguments, &error.description)
+                        .await;
+                }
+            }
+
+            outcome
         })
     }
 
@@ -793,8 +815,15 @@ async fn drive_turn(
                 selection.loaded,
             )
         };
-        let (user_memory, sdk_docs, loaded_skills) =
-            tokio::join!(fetch_user_memory(memory, &owner), docs, loaded_skills);
+        // A follow-up like "yes, do it" says little, so what was asked before
+        // it counts toward which lessons apply.
+        let asked = [request.previous.unwrap_or_default(), request.latest].join(" ");
+        let (user_memory, sdk_docs, loaded_skills, user_lessons) = tokio::join!(
+            fetch_user_memory(memory, &owner),
+            docs,
+            loaded_skills,
+            lessons::prompt_block(&base_context.lessons_tool_context.service, &owner, &asked)
+        );
         let mut prompt = system_prompt(
             if routed {
                 &native_tools.routed_prompt
@@ -806,6 +835,7 @@ async fn drive_turn(
             identity.as_ref(),
             instructions.as_deref(),
             user_memory.as_deref(),
+            Some(&user_lessons),
         );
         let latest_request = user_messages.len().checked_sub(1);
         let received_docs = routing.docs.add(session_id, &user_messages, sdk_docs);
@@ -886,6 +916,10 @@ async fn drive_turn(
         }
         None => usage_ctx,
     };
+    let learner = Some(lessons::Learner::new(
+        base_context.lessons_tool_context.service.clone(),
+        owner.clone(),
+    ));
     let mut reviewed_tools = Vec::new();
     if let Some(reviewer) = reviewer.filter(|_| !summarizing) {
         reviewed_tools = toolset.user_tools.keys().cloned().collect();
@@ -894,8 +928,10 @@ async fn drive_turn(
         let gate = Arc::clone(&gate);
         let cancel = cancel.clone();
         let awaiting = Arc::clone(&awaiting);
+        let learner = learner.clone();
         agent_loop = agent_loop.with_user_tool_finisher(Arc::new(
             move |mut call: agent::PendingUserTool| {
+                let learner = learner.clone();
                 let tools = Arc::clone(&tools);
                 let context = context.clone();
                 let gate = Arc::clone(&gate);
@@ -940,9 +976,23 @@ async fn drive_turn(
                             }
                         })
                     });
+                    let tool_name = call.tool_name.clone();
+                    let reviewed_arguments = arguments.clone();
                     call.args = arguments;
-                    authorized_user_tool_finisher(tools, context, reviewer, cancel, authorize)(call)
-                        .await
+                    let finished = authorized_user_tool_finisher(
+                        tools, context, reviewer, cancel, authorize,
+                    )(call)
+                    .await;
+                    // The owner looked at the result and turned it down.
+                    if let Some(agent::FinishedUserTool::Result(result)) = &finished
+                        && result == &serde_json::json!("Rejected")
+                    {
+                        if let Some(learner) = &learner {
+                            learner.rejected(&tool_name, &reviewed_arguments).await;
+                        }
+                    }
+
+                    finished
                 })
             },
         ));
@@ -975,6 +1025,7 @@ async fn drive_turn(
         awaiting,
         reviewed_tools,
         remote,
+        learner,
     });
     let session = agent_loop
         .session(toolset, Arc::new(tool_context), system_prompt, loop_usage)
@@ -1164,6 +1215,7 @@ fn system_prompt(
     identity: Option<&AgentIdentity>,
     instructions: Option<&str>,
     user_memory: Option<&str>,
+    user_lessons: Option<&str>,
 ) -> SystemPrompt {
     let mut prompt = SystemPrompt::default();
     let opened = opens_replies(delivery, identity, instructions);
@@ -1226,6 +1278,13 @@ fn system_prompt(
         prompt.push(
             PromptSection::Memory,
             &format!("\n<user_memory>\n{memory}\n</user_memory>"),
+        );
+    }
+    // Lessons come last: they are about this request, and change turn to turn.
+    if let Some(lessons) = user_lessons {
+        prompt.push(
+            PromptSection::Memory,
+            &format!("\n<agent_lessons>\n{lessons}</agent_lessons>"),
         );
     }
     prompt

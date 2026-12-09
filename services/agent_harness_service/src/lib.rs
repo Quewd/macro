@@ -1080,6 +1080,7 @@ pub async fn run() -> anyhow::Result<()> {
             reviews: reviews_cell.clone(),
             gate: owner_tool_gate.clone(),
             app_url: macro_service_urls::AppServiceUrl::new()?.as_str().into(),
+            lessons: Some(tool_context.lessons_tool_context.service.clone()),
         },
     );
     // One connector for the agent and the telemetry catalog. It pools each

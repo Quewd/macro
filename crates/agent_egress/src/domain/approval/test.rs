@@ -757,3 +757,48 @@ async fn only_the_owner_approves_for_good_and_never_for_a_bot() {
     );
     waiting.abort();
 }
+
+#[test]
+fn money_and_permanent_deletes_wait_for_the_owner_in_their_own_turn() {
+    let none = serde_json::json!({});
+    assert_eq!(
+        owner_confirms_native("GenerateImage", &none),
+        Some("it spends money")
+    );
+    assert_eq!(
+        owner_confirms_native("DeleteCallRecord", &none),
+        Some("it deletes permanently")
+    );
+    let program = |source: &str| serde_json::json!({ "source": source });
+    assert_eq!(
+        owner_confirms_native(
+            "ExecuteCode",
+            &program("await doc.delete({ permanent: true });")
+        ),
+        Some("it deletes permanently")
+    );
+    assert_eq!(
+        owner_confirms_native(
+            "ExecuteCode",
+            &program("await macro.images.generate({prompt})")
+        ),
+        Some("it spends money")
+    );
+}
+
+#[test]
+fn ordinary_work_runs_without_asking() {
+    let program = |source: &str| serde_json::json!({ "source": source });
+    assert_eq!(
+        owner_confirms_native("ExecuteCode", &program("await doc.delete();")),
+        None
+    );
+    assert_eq!(
+        owner_confirms_native("ExecuteCode", &program("await project.move(parent);")),
+        None
+    );
+    assert_eq!(
+        owner_confirms_native("SendEmail", &serde_json::json!({})),
+        None
+    );
+}
