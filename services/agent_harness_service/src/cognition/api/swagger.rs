@@ -63,7 +63,7 @@ use utoipa::OpenApi;
         info(
             title = "Document Cognition Service",
             version = "1.0.0",
-            terms_of_service = "https://macro.com/terms",
+            terms_of_service = "https://quewd.com/terms",
             license(name = "Proprietary", identifier = "Proprietary"),
         ),
         paths(
@@ -311,7 +311,7 @@ use utoipa::OpenApi;
             ),
         ),
         tags(
-            (name = "macro document cognition service", description = "Document Cognition Service")
+            (name = "quewd document cognition service", description = "Document Cognition Service")
         )
     )]
 pub struct ApiDoc;

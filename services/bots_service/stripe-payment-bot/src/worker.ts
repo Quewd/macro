@@ -98,8 +98,8 @@ export default {
         storageUrl: env.MACRO_STORAGE_URL,
       })(formatNotification(notification));
     } catch (error) {
-      console.error('Failed to post Stripe notification to Macro', error);
-      return new Response('Failed to post Stripe notification to Macro', {
+      console.error('Failed to post Stripe notification to Quewd', error);
+      return new Response('Failed to post Stripe notification to Quewd', {
         status: 502,
       });
     }

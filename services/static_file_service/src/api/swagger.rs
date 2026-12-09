@@ -25,7 +25,7 @@ fn get_file_documentation() {}
 #[derive(OpenApi)]
 #[openapi(
     info(
-        terms_of_service = "https://macro.com/terms",
+        terms_of_service = "https://quewd.com/terms",
     ),
     paths(
       file::metadata::handle_get_metadata,
@@ -45,7 +45,7 @@ fn get_file_documentation() {}
       )
     ),
     tags(
-      (name = "macro static file service", description = "Static File Service")
+      (name = "quewd static file service", description = "Static File Service")
     )
 )]
 pub struct ApiDoc;

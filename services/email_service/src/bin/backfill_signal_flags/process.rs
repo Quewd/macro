@@ -287,7 +287,7 @@ async fn verify_link(pool: &sqlx::PgPool, link_id: Uuid) -> anyhow::Result<u64> 
     Ok(mismatched as u64)
 }
 
-/// Every macro ID that owns at least one email link. Connected secondary
+/// Every Quewd ID that owns at least one email link. Connected secondary
 /// mailboxes carry their own macro_id row in email_links, so iterating these
 /// covers every link exactly once.
 pub async fn fetch_all_macro_ids(pool: &sqlx::PgPool) -> anyhow::Result<Vec<String>> {

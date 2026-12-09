@@ -22,7 +22,7 @@
 		"enabled": true
 	},
 	"vars": {
-		// Macro Alerts.
+		// Quewd Alerts.
 		"CHANNEL_ID": "019fb34d-fcfd-7548-9a0f-7084ea16416c",
 		// Tags exported spans with deployment.environment (matches DD_ENV).
 		"ENVIRONMENT": "production",

@@ -248,7 +248,7 @@ use email_policy::EmailPolicySchemas;
 #[derive(OpenApi)]
 #[openapi(
     info(
-        terms_of_service = "https://macro.com/terms",
+        terms_of_service = "https://quewd.com/terms",
     ),
     modifiers(&FormsApiAddon, &EmailPolicySchemas),
     paths(
@@ -1509,7 +1509,7 @@ use email_policy::EmailPolicySchemas;
         ),
     ),
     tags(
-            (name = "macro cloud storage service", description = "Quewd Cloud Storage Service")
+            (name = "quewd cloud storage service", description = "Quewd Cloud Storage Service")
     )
 )]
 pub struct ApiDoc;

@@ -67,7 +67,7 @@ pub struct Config {
     /// The Redis URI for the Redis this application should use.
     pub redis_uri: RedisUri,
 
-    /// Comma-separated Kafka bootstrap servers for the macro event broker.
+    /// Comma-separated Kafka bootstrap servers for the Quewd event broker.
     pub kafka_brokers: KafkaBrokers,
 
     /// The GCP queue name that has the subscription that hits our webhook endpoint

@@ -22,7 +22,7 @@ pub async fn handler(
             let (status, message) = match error {
                 ThreadOwnerError::NotFound => (StatusCode::NOT_FOUND, "thread not found"),
                 ThreadOwnerError::InvalidOwner => {
-                    (StatusCode::BAD_REQUEST, "invalid macro user id")
+                    (StatusCode::BAD_REQUEST, "invalid Quewd user id")
                 }
                 ThreadOwnerError::Query(error) => {
                     let e = error.into_inner();

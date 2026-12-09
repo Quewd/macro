@@ -40,7 +40,7 @@ env_vars! {
     pub struct GithubSyncAppClientId;
     pub struct GithubInstallationStateSecret;
     pub struct GithubSyncAppClientSecret;
-    /// Comma-separated Kafka bootstrap servers for the macro event broker.
+    /// Comma-separated Kafka bootstrap servers for the Quewd event broker.
     pub struct KafkaBrokers;
     pub struct LivekitServerUrl;
     pub struct LivekitApiKey;

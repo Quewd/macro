@@ -14,7 +14,7 @@
 	"delay_between_connections": 50 //miliseconds
 }
 ```
-2. set your `macro-token` as an env variable `TOKEN` 
+2. set your Quewd token as an env variable `TOKEN` 
 
 ```bash
 export TOKEN="<your_token"

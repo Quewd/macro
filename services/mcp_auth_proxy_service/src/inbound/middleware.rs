@@ -243,7 +243,7 @@ pub async fn validate_bearer(
     let user_id = match MacroUserIdStr::try_from(user_id) {
         Ok(user_id) => user_id,
         Err(error) => {
-            tracing::warn!(error=?error, "MCP bearer token contained invalid macro user id");
+            tracing::warn!(error=?error, "MCP bearer token contained invalid Quewd user id");
             return unauthorized_response(&request, Some("invalid_token"));
         }
     };

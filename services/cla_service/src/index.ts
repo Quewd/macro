@@ -85,7 +85,7 @@ async function claPage(request: Request, url: URL, env: Env): Promise<Response> 
     `&state=${nonce}`;
 
   const body = pageShell(
-    "Macro Contributor License Agreement",
+    "Quewd Contributor License Agreement",
     `${renderMarkdown(claMarkdown)}
      <div class="sign">
        <a class="button" href="${escapeHtml(authorizeUrl)}" rel="nofollow">Sign with GitHub</a>
@@ -117,7 +117,7 @@ function confirmationPage(receipt: Receipt, env: Env): Response {
     "CLA signed",
     `<h1>Signed &#10003;</h1>
      <p>You signed version <strong>${escapeHtml(env.CLA_VERSION)}</strong> of the
-     Macro Contributor License Agreement${who}${when}. This covers all your
+     Quewd Contributor License Agreement${who}${when}. This covers all your
      future contributions — no need to sign again.</p>
      <p>If a pull request of yours has a red <code>cla</code> check, comment
      <code>/macro-cla check</code> on it and the check will re-run.</p>
@@ -450,7 +450,7 @@ function escapeHtml(text: string): string {
     .replaceAll("'", "&#39;");
 }
 
-// The Macro M mark (apps/web/src/components/icon/quewd-logo.svg), inlined so
+// The Quewd M mark (apps/web/src/components/icon/quewd-logo.svg), inlined so
 // the page stays a single self-contained response.
 const LOGO_SVG = `<svg width="34" height="34" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
   <path d="M0 10.014v6.801a.75.75 0 0 0 .225.513l2.742 2.644 2.002-.8v-7.099l-2.97-2.859z"/>
