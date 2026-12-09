@@ -186,12 +186,12 @@ the calendar filter and existing Calendar route. Touch shows the same Inbox
 pills as desktop: Signal and Noise, with Focus first when enabled. Other
 mailboxes show their current name instead of a strip of every mailbox; use the
 sidebar to switch destinations.
-The top of Signal shows a pinned **Learn how to use Macro Mail** row
+The top of Signal shows a pinned **Learn how to use Quewd Mail** row
 (`TutorialRow` from `features/video-tutorials`, shared by every block). No block shows a tutorial entry on a touch device (`isTouchDevice()`: phones,
 tablets and the native iOS and Android apps), so they never load a tutorial video. Clicking it opens the tutorial video in a dialog at 80% of
 the window that never autoplays: the play pill
 (play disc, then the presenter's photo and name over "Watch demo · 1:27")
-starts it and brings up the native controls. When it ends, the last frame dims under a shelf, "More videos from Macro", of the other tutorials (each block's nav icon on a pastel tile with its length); a card switches the dialog to that video, paused, and Replay or a click on the frame restarts it. Under the video, three Macro team faces (stacked like a block's live viewers) and "Have questions about Macro Mail? **Talk to us in your support channel →**" open the person's own `Macro Support x …` channel and close the dialog; the line is left out when they own no such channel. The row's X (on hover or keyboard
+starts it and brings up the native controls. When it ends, the last frame dims under a shelf, "More videos from Quewd", of the other tutorials (each block's nav icon on a pastel tile with its length); a card switches the dialog to that video, paused, and Replay or a click on the frame restarts it. Under the video, three Quewd team faces (stacked like a block's live viewers) and "Have questions about Quewd Mail? **Talk to us in your support channel →**" open the person's own `Quewd Support x …` channel and close the dialog; the line is left out when they own no such channel. The row's X (on hover or keyboard
 focus) hides it on that device for good (`localStorage`
 `email-tutorial-row-dismissed`). Closing the video (Escape or its X) puts the keyboard back on the entry that opened it, unless the support link closed it; dismissing any tutorial entry from the keyboard moves it to the next tutorial in a sidebar group, else the list beside the entry, else the view around it, while a mouse dismissal leaves it where it was. It is outside the virtualized rows, so list
 keyboard focus skips it.
@@ -415,7 +415,7 @@ Outlook connections support personal Outlook.com and individual Microsoft 365
 inboxes. Choose the inbox explicitly when testing mixed-provider accounts. The
 same thread, search, Signal/Noise, draft, and schedule surfaces apply to both
 providers. Shared/delegated Microsoft mailboxes are outside this account scope;
-sharing an inbox or thread inside Macro remains available.
+sharing an inbox or thread inside Quewd remains available.
 
 A Microsoft 365 tenant that lets only administrators consent sends the user
 back to an `Admin approval required` dialog with `Copy admin approval link`
@@ -432,7 +432,7 @@ delivery progress is silent, as on Gmail: a composer or sent message shows a
 notice only for a conflict, uncertain or rejected delivery, revoked access,
 unsavable content, or an inbox move. A draft conflicts when its content was
 edited in Outlook: a version the mailbox moved on its own (an add-in, a label
-policy) or that Macro's own archive moved still syncs and sends, as long as Macro
+policy) or that Quewd's own archive moved still syncs and sends, as long as Quewd
 recorded the content of the version it last read. Without that record (a draft
 last written by an older build), any moved version conflicts. Use its recovery
 actions and check the provider copy before choosing an explicit resend; a resend
@@ -461,7 +461,7 @@ further reloads, even while an offline edit is still queued.
 Opening an attachment opens it in a split from its Drive copy (the chip shows a
 spinner until the split opens, and an image or PDF starts loading as soon as
 the copy is found), except a calendar file: it opens its event (see the calendar invitations section of the
-calendar guide), or downloads when Macro could not read one, and creates no
+calendar guide), or downloads when Quewd could not read one, and creates no
 Drive file. Every received attachment chip, of any file type, has a download
 button joined to the filename that saves the file without opening it. Images
 and videos keep their previews and get the same chip. Cloud-reference chips
@@ -490,7 +490,7 @@ picture opens the message. The backend-free desktop/phone regression is
 `bunx playwright test --config src/features/entity/browser-test/playwright.config.ts`
 from `apps/web`.
 
-`Favorites`, directly below Inbox on desktop, lists starred Macro emails across
+`Favorites`, directly below Inbox on desktop, lists starred Quewd emails across
 Signal, Noise, and archived mail. It respects the selected inboxes and filters;
 `in:favorites` restricts a search to favorites. Removing a star removes the row
 from this view. The tab persists across reloads. The paginated
@@ -567,10 +567,10 @@ calendar change whose event ends or importance moving shows at the tab's next
 read. Mark
 Done hides the row at once and archives the thread; Undo brings it back. The
 worker classifies an inbox only while someone whose tab shows it has
-`enable-email-focus` on and has used Macro in the last 7 days: its owner, or a
+`enable-email-focus` on and has used Quewd in the last 7 days: its owner, or a
 user it is linked to, so a mailbox you link is classified while you have the
 flag even when its own account does not. Someone away for a week gets nothing
-classified until they open Macro again; within about 6 minutes of that their
+classified until they open Quewd again; within about 6 minutes of that their
 inboxes are backfilled as if they had just joined.
 A user who joins the rollout gets a filled tab without new mail: within about
 6 minutes the worker finds them (it looks at every connected inbox each minute,
@@ -613,7 +613,7 @@ icon. Search-service results carry no attachments, so they never show it.
 
 On desktop, a favorited email keeps a filled, muted star just before its
 timestamp. Other rows reserve only that small star slot. Hovering reveals
-**Star email** (Macro favorites), **Archive email** (Mark Done, with Undo), and
+**Star email** (Quewd favorites), **Archive email** (Mark Done, with Undo), and
 **Open command menu** for that email. The star stays in place; archive and commands
 replace the timestamp within its existing space. Archived rows offer
 **Unarchive email**; the archive control is disabled in tabs that do not support
@@ -1131,11 +1131,11 @@ right after the subject's last word (beside **Show full subject** when the subje
 is cut), in place of Copy subject, holds **Ask AI**,
 **Create a Task**, and the other thread actions. On desktop, **Mark as unread**, **Mark done**,
 and reminders share one outlined group at the right of that header. Separate
-groups contain **Previous item** / **Next item**, icon-only **Ask Macro** / **Create
+groups contain **Previous item** / **Next item**, icon-only **Ask Quewd** / **Create
 task**, and the **Share** icon and label / copy-link icon. On touch (phones and
 tablets) the thread header has only Back, the subject, and the Info button:
 tapping the subject opens the title menu as a sheet, which holds every thread
-action including **Ask Macro**, **Create task**, and **Remind me**, and Info
+action including **Ask Quewd**, **Create task**, and **Remind me**, and Info
 opens the details sheet. On a phone, Delete from the title menu of a thread
 opened from a list returns to that list; Mark unread returns only to Search
 (`mobileListExits`). A thread open in Mail on touch has the
@@ -1273,8 +1273,8 @@ must finish before leaving; a failed local save keeps the composer open. The mes
 stays mounted underneath so closing a reply preserves its scroll position.
 On touch, a saved reply shows as a card at the end of the message it answers
 (which stays expanded), where desktop has its inline composer: a **Draft** row
-with its opening words on one line, and, for a draft Macro wrote, the
-**Drafted by Macro** footer with Rewrite. Tapping the row opens the draft in the
+with its opening words on one line, and, for a draft Quewd wrote, the
+**Drafted by Quewd** footer with Rewrite. Tapping the row opens the draft in the
 composer; the trash at its right deletes the draft without opening it, the way
 the composer's trash does (no confirmation, no undo; a scheduled draft asks for
 its schedule to be cancelled first). Opening a thread never opens a draft by
@@ -1292,15 +1292,15 @@ reply (emoji search, mentions) takes the first Escape.
 
 **Draft reply** (`enable-email-draft-reply`: on for everyone on a local stack;
 deployed dev and prod read the PostHog flag, so dev needs its dev condition)
-asks Macro to write a
+asks Quewd to write a
 reply draft to the latest message of a thread in one of the viewer's own
 inboxes (where Forward shows). Desktop: the ghost button at the right of the
-collapsed **Reply…** bar, and the title menu after Ask Macro. Touch: the same
+collapsed **Reply…** bar, and the title menu after Ask Quewd. Touch: the same
 button where the draft's card would be, at the end of the last message, and the
 title menu; the floating reply row has none. While it writes, the button reads
 **Writing a reply…** with a spinner; the draft then shows through the ordinary
 draft handling (inline on desktop, the draft's card on touch) with the
-**Drafted by Macro** footer and Rewrite. It is hidden while the latest message
+**Drafted by Quewd** footer and Rewrite. It is hidden while the latest message
 has any reply draft or a reply is open, and disabled offline. A draft saved
 meanwhile wins: the toast **This thread already has a draft** and that draft
 shows. Failures
@@ -1354,7 +1354,7 @@ and press Enter or Space. Removal is a separate button named `Remove <filename>`
 Removing a forwarded file keeps the received original.
 Files that would push the email over the sending inbox's delivery limit (18 MB
 on Gmail, 25 MB on Outlook) are not attached:
-a confirmation (a drawer on phones) offers to upload them to Macro and share
+a confirmation (a drawer on phones) offers to upload them to Quewd and share
 view-only links instead. Confirming inserts one link per file at the end of the
 written message, above a reply's quoted thread, and the draft autosaves; Cancel
 adds nothing. Files that fit still attach, and the same check covers files
@@ -1599,8 +1599,8 @@ next account cannot see them. If local storage cannot be inspected, sign-out mus
 still offer a warning and a way to continue. Do not verify this by deleting real
 user drafts; use disposable drafts in an isolated test session.
 The three-dot button beneath a body reveals quoted content and a trimmed
-signature. Plaintext and Macro Markdown use the existing Markdown renderer;
-Macro Markdown messages retain document mentions. Ordinary HTML bodies use an
+signature. Plaintext and Quewd Markdown use the existing Markdown renderer;
+Quewd Markdown messages retain document mentions. Ordinary HTML bodies use an
 open shadow root: Playwright text locators can reach them, but a card's ordinary
 `innerText` or `querySelector` does not traverse that root.
 
@@ -1615,7 +1615,7 @@ people with access to the sending inbox see it, and the thread refreshes it
 about once a minute. Turning the setting off stops tracking new messages;
 statuses already recorded for that inbox stay visible while another of the
 viewer's inboxes has read receipts on, and every status hides once none does.
-A recipient who reads their own copy in Macro counts as
+A recipient who reads their own copy in Quewd counts as
 an open; the reader loads the pixel only on copies in an inbox the viewer owns
 or is a delegate of that were not sent from one of the viewer's addresses or
 send-as aliases. The sender's copy never loads it, including a copy the sender
@@ -1623,7 +1623,7 @@ received by CC'ing themselves, and neither does a thread seen only through
 sharing or any copy while the viewer's inboxes load. Quoted replies and
 forwards always drop it, so new recipients never inherit the original's pixel.
 With the image proxy on, a browser caches the pixel, so a recipient's repeat
-opens in Macro on one device count once. Verify with two Macro accounts: open
+opens in Quewd on one device count once. Verify with two Quewd accounts: open
 the recipient's copy, then check the sender's status; the sender's own views
 must not change it. Opens need the email service's public URL, which the local
 Docker stack cannot serve.

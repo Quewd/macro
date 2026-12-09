@@ -2,7 +2,7 @@
 
 The Email Focus worker (`services/email_focus_service`) classifies mail for the
 Focus tab of inboxes in the `enable-email-focus` rollout: an inbox is in while
-its owner or a user it is linked to has the flag and has used Macro in the
+its owner or a user it is linked to has the flag and has used Quewd in the
 last 7 days (had it open, or changed something themselves; work an agent
 did for them does not count). So a secondary inbox follows the person whose
 tab lists it, and an inbox whose owner and linked users are all outside the

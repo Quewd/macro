@@ -171,7 +171,7 @@ submenu also navigates with arrows; its Enter selects and closes. Phone filter
 drawers keep their existing searchable checkbox sections.
 
 New accounts are seeded with three sample tasks (`Intro to tasks`, `Advanced task features`,
-`How we use tasks at Macro`).
+`How we use tasks at Quewd`).
 
 The Project column shows the linked project's name when one project is assigned,
 and `Project` when empty. Multiple linked projects show an item count.
@@ -1154,12 +1154,12 @@ priority. Date sorts group rows under the same headings as email (Today,
 Yesterday, Last 7 days, Earlier this month, Last month, Older) by the sorted
 date; Priority sorts and searches list rows flat. When visible PRs have GitHub
 labels, a **Labels** section below Favorites lists them with a colored dot and
-the name. These are GitHub labels, not Macro tags. Choosing a label shows only
+the name. These are GitHub labels, not Quewd tags. Choosing a label shows only
 PRs with it, and choosing it again clears it. Above it, an **Agents** section
 lists the tools the loaded PRs were started from (Claude, Codex, Cursor, and so
 on, with their marks); choosing one shows only PRs started from it, using the same
 **Started from** filter as the filter menu. PR rows use the shared entity layout with selection checkboxes,
-author avatars and names, and a context menu. The current user's Macro display
+author avatars and names, and a context menu. The current user's Quewd display
 name appears when their linked GitHub identity matches the PR author; other
 authors fall back to GitHub names. The virtualized list fetches more pages as
 you scroll, including when local filtering removes most fetched rows.
@@ -1191,15 +1191,15 @@ show `+N` and open a list. Items the viewer cannot access are omitted. When the
 pills would squeeze the title, they drop their text (keeping icons, dots, and
 tooltips) and overlap; they expand again once the row is wide enough. Rows show
 a pulsing placeholder while links load. The first pill names where the PR was started
-(Claude, Codex, Cursor, Devin, Copilot, Jules, or Macro), including PRs opened
-outside Macro: a Macro agent session that opened the PR wins and shows the tool
+(Claude, Codex, Cursor, Devin, Copilot, Jules, or Quewd), including PRs opened
+outside Quewd: a Quewd agent session that opened the PR wins and shows the tool
 its harness ran; otherwise a session link in the description (`claude.ai/code/…`,
 `chatgpt.com/codex/tasks/…`, `cursor.com/agents…`, `app.devin.ai/sessions/…`,
 `jules.google.com/…`, `macro.com/app/agent/…`), then footers such as
 "Generated with Claude Code" or a `Co-Authored-By: Claude` trailer, then the
 bot author (for example `Copilot` or `devin-ai-integration[bot]`), then the
 branch prefix (`claude/`, `codex/`, `cursor/`, `devin/`, `copilot/`, `jules-`).
-Its tooltip names the signal; clicking it opens the Macro session in a split or
+Its tooltip names the signal; clicking it opens the Quewd session in a split or
 the external session in a new tab. Filters add **Priority** (including No
 priority), **Linked to** (an agent session, a ticket, a customer, a channel),
 and **Started from** (each tool, or Unknown); these run on the loaded rows,
@@ -1487,7 +1487,7 @@ enable the experiment by default, while production defers to PostHog.
 
 Open the linked item from Source, or use its picker to replace or clear the value.
 A task opened without a source preset can add **Source** through **Add property**
-and select an existing Macro item, such as a document or task. Source uses the same
+and select an existing Quewd item, such as a document or task. Source uses the same
 mobile picker sheet as other entity properties. Arbitrary external URLs and
 multiple sources are outside the experiment.
 
@@ -1909,7 +1909,7 @@ Users with view or comment access see the same pills read-only.
 
 Each GitHub pull request linked to an open task shows a pill beside its property pills
 with the PR's status, title, `owner/repo#N`, and line changes. Clicking it opens the PR in
-Macro in a new split (in place on touch devices); a PR Macro has not synced yet opens on
+Quewd in a new split (in place on touch devices); a PR Quewd has not synced yet opens on
 GitHub instead.
 
 Assignees lists and searches you, current team members and available agents,
@@ -1917,7 +1917,7 @@ keeping each surface's existing search placeholder, styling, and selected-first
 ordering when opening the picker. You are listed once, also without a team, so
 an account with no team can assign itself (and see the item under **My tasks**
 or **My projects**). Unsearched, it lists you, then team members, then people
-outside the team, then agents with Macro first; the Tasks filter keeps the saved-view **Me** above you, and the
+outside the team, then agents with Quewd first; the Tasks filter keeps the saved-view **Me** above you, and the
 other Assignee filters put **Unassigned** right after you. A search ranks names
 as the @ menu does, lists an agent only when its name or handle holds the typed
 words (not just their letters scattered), and never above a person whose name
@@ -1963,12 +1963,12 @@ The same roster scope applies to task/project creation and editing, bulk Set ass
 and desktop/mobile Assignee filters (the filters list recent outsiders after
 the team, without a heading). In every Assignees picker (not the filters)
 a whole address is an identity: it lists that exact person alone, a teammate or,
-once `/user/get_names` finds their Macro account, anyone else, who is then
+once `/user/get_names` finds their Quewd account, anyone else, who is then
 assigned like a teammate. An address with no account is never assigned: on an
 existing task the picker offers `Invite <address>`, which opens the task's Share
 with the address filled in once the picker has closed (Share sends the
 invitation); in the composer, on a project and in the command menu it says the
-person isn't on Macro yet. Existing **Me** and **Unassigned** choices
+person isn't on Quewd yet. Existing **Me** and **Unassigned** choices
 keep their semantics; Created by and custom people fields keep their contact lists.
 Check that a teammate absent from contacts appears and can be selected, that
 a name or part of an address cannot select an unassigned outsider while their

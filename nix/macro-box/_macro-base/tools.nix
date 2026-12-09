@@ -1,4 +1,4 @@
-# The everyday command-line tools on every Macro computer: the image installs
+# The everyday command-line tools on every Quewd computer: the image installs
 # them system-wide (people's computers and macrod's sessions use them), and
 # macro-base gives a teammate the same list as `macro.base.packages`, which
 # it can trim or extend.

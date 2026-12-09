@@ -1,9 +1,9 @@
 # Firecracker computers: security and isolation
 
-The threat model and isolation design of Macro computers: Firecracker microVMs
+The threat model and isolation design of Quewd computers: Firecracker microVMs
 run by the host agent (`services/firecracker_host_service`,
 `crates/firecracker_host_api`) from the `nix/macro-box` image. How computers
-work is in [Macro computers](macro-computers.md) and
+work is in [Quewd computers](macro-computers.md) and
 [Firecracker computers: the host agent](firecracker-computers.md). The checks
 behind each claim, and the hardening items still open, are in the
 [security audit](../design/firecracker-computers-security-audit.md).
@@ -16,7 +16,7 @@ behind each claim, and the hardening items still open, are in the
 | The enrollment device secret | One VM's MMDS, until macrod claims it |
 | Other customers on the same host | Their VMs, volumes and network traffic |
 | The host and the fleet | The host agent, its mTLS key, the host's cloud identity, the path to the control plane |
-| Macro's internal network | VPC ranges, the tailnet, the control plane |
+| Quewd's internal network | VPC ranges, the tailnet, the control plane |
 
 The attacker is a customer, or whatever controls their guest (an agent running
 untrusted code, a compromised package), with root in that guest. Root in the

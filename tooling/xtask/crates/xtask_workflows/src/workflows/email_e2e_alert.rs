@@ -24,7 +24,7 @@ mod test;
 /// The job, in each workflow.
 pub(crate) const JOB: JobHandle<()> = JobHandle::new("email-e2e-alert", ());
 
-/// The Macro channel a workflow's alert job tells, and how.
+/// The Quewd channel a workflow's alert job tells, and how.
 pub(crate) struct Channel {
     /// The job's name, by which the script finds it in a run's jobs.
     pub job: &'static str,

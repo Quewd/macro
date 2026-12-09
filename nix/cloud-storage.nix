@@ -682,7 +682,7 @@
           }
         );
 
-      # The daemons baked into the Macro computer image (nix/macro-box). A local
+      # The daemons baked into the Quewd computer image (nix/macro-box). A local
       # stack with `--computers docker` builds these on every `run_local`, so
       # they build from a workspace pruned to their own dependency closure
       # (nix-support/pruned-cargo-workspace.nix): their third-party deps only
@@ -758,7 +758,7 @@
       );
 
       # The teammate guest daemon (`teammates_admin guest serve`), baked into
-      # the Macro computer image beside macrod. Its own pruned workspace and
+      # the Quewd computer image beside macrod. Its own pruned workspace and
       # deps: it builds with no features, so without the operator
       # subcommands and the harness's domain crates (no sqlx, axum or AWS),
       # which one cargo run with macrod's default features can't express.
@@ -1216,7 +1216,7 @@
         meta.mainProgram = "goalert-mcp";
       };
 
-      # Starts goalert-mcp against Macro's GoAlert with the admin login read
+      # Starts goalert-mcp against Quewd's GoAlert with the admin login read
       # from Doppler at launch, read-only unless GOALERT_READ_ONLY=false.
       goalert-mcp-macro = pkgs.writeShellApplication {
         name = "goalert-mcp-macro";

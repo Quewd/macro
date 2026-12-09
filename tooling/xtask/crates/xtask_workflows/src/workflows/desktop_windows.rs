@@ -15,13 +15,13 @@
 //! the launch job installs it again, checks the Start menu shortcut carries the
 //! AppUserModelID notifications use ([`APP_ID`]) and a toast activator
 //! ([`TOAST_ACTIVATOR_CLSID`]), launches it, checks that
-//! Macro and WebView2 start and stay up, and uninstalls, and only then uploads
+//! Quewd and WebView2 start and stay up, and uninstalls, and only then uploads
 //! it for the release. `Desktop Windows smoke` does the same, unsigned, on a
 //! branch someone dispatches it on (`PR CI` builds no desktop app, as for
 //! macOS); its build alone opens WebView2's DevTools port ([`DEVTOOLS_PORT`]),
 //! so its launch job also checks the page loaded and that a notification's
-//! launch URI opens that notification, both when it starts Macro and when
-//! Macro is running.
+//! launch URI opens that notification, both when it starts Quewd and when
+//! Quewd is running.
 //! Generated into `desktop_windows.yml`.
 
 use gh_workflow::expr::typed::{
@@ -51,7 +51,7 @@ const DEVTOOLS_PORT: &str = "9222";
 const APP_ID: &str = "com.macro.app.prod";
 
 /// The toast activator CLSID `windows/installer-hooks.nsh` puts on the Start
-/// menu shortcut, so Action Center keeps Macro's notifications.
+/// menu shortcut, so Action Center keeps Quewd's notifications.
 const TOAST_ACTIVATOR_CLSID: &str = "{C7ABC977-B71E-4CDD-A731-C11732A64F4C}";
 
 /// The GitHub environment whose OIDC subject the signing identity trusts:
@@ -267,7 +267,7 @@ fn installer_artifact() -> String {
     )
 }
 
-/// Installs the built installer, launches Macro, checks that it and WebView2
+/// Installs the built installer, launches Quewd, checks that it and WebView2
 /// start and stay up (and, for [`Purpose::Smoke`], that its page loaded and a
 /// notification's launch URI opens it, cold and warm), and uninstalls. A Namespace Windows runner cannot do this part: it runs jobs
 /// elevated in session 0, where WebView2 fails to start (0x80080005).

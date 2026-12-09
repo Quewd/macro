@@ -7,7 +7,7 @@ README title. The white logo is downscaled to 480 pixels wide on a dark backing;
 the 512×70 asset displays at 256×35. A regular-weight paragraph avoids heading margins
 and GitHub’s horizontal divider.
 
-The nine images in `framed/` are made by the Macro video pipeline (`edit-pipeline/v2/projects/readme-shots`). Each
+The nine images in `framed/` are made by the Quewd video pipeline (`edit-pipeline/v2/projects/readme-shots`). Each
 is a still from a scripted set that runs the real web app with invented data and teammates' first names, composed by
 a Remotion still (`remotion/src/ReadmeShot.tsx`). The header banner (`header-top-dark.png`, `header-top-light.png`, picked by
 GitHub's theme) is the wordmark and tagline above the top of Home from the same kind of still, on no background
@@ -16,7 +16,7 @@ GitHub's theme) is the wordmark and tagline above the top of Home from the same 
 - **Stage:** the videos' dark studio background on a 2400×1350 canvas with 40 px corners. Light stays on the
   stage: nothing is drawn over the app, so its colors are its own.
 - **Headline:** each surface's line from macro.com, in Roboto Slab at weight 320 (the site's heading font).
-  The header carries the Macro mark, wordmark and tagline instead, so the README has no separate logo.
+  The header carries the Quewd mark, wordmark and tagline instead, so the README has no separate logo.
 - **Window:** the desktop app as filmed, with its own tab strip and the traffic lights in its corner. It is
   shown large (about 1.6× CSS) so the UI reads at README width, and runs off the bottom edge.
 - **Clean stills:** filmed at 3× with the pointer parked on the tab strip, the Downloads button and

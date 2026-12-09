@@ -155,7 +155,7 @@ quantile_over_time(0.9, {service_name="local-telemetry"} | event="step" | kind="
 ```
 
 `nixos/grafana-provisioning/local-report.json` holds the queries for the
-`Macro run_local` dashboard (`/d/macro-run-local`) and for
+`Quewd run_local` dashboard (`/d/macro-run-local`) and for
 `scripts/ci-report.ts --spec local`. Both dashboards build their Loki panels
 with `nixos/grafana-provisioning/loki-report-panels.nix`. Every filter names the machine (`machine`, else `host_name`, else `host`, for events
 recorded before `machine` existed), and the dashboard narrows each filter to
@@ -195,7 +195,7 @@ dashboards and alerts select `dev`/`development`, so this data stays out of
 them. It also forwards their logs except debug and trace, which ingest drops
 (`nixos/ingest.alloy`): one local service failing in a loop sent more than every
 other sender together. Only `local-telemetry`'s run events reach Loki. The
-`Macro run_local` dashboard's last row
+`Quewd run_local` dashboard's last row
 (`nixos/grafana-provisioning/local-dashboard.nix`, not the shared report spec)
 shows sampled traces by machine.
 
@@ -275,7 +275,7 @@ workflow, a rerun, and a multi-job trace after rollout before relying on the das
 
 This stack runs the GoAlert on-call pager on one private EC2 instance in Ohio,
 separate from production in `us-east-1`, so paging keeps working while
-production, its database or Macro itself is down. Grafana, Loki, Tempo, Mimir
+production, its database or Quewd itself is down. Grafana, Loki, Tempo, Mimir
 and OTLP ingest run in the observability EKS cluster
 (`infra/k8s/observability`). This stack still owns what they sit behind: the
 ALB, its certificate and DNS, and the two buckets the cluster's Loki and Tempo
@@ -949,10 +949,10 @@ Test the contact point and verify receipt before relying on notifications.
 
 ## On-call paging (GoAlert)
 
-GoAlert is the source of truth for open alerts and the only sender to the Macro
+GoAlert is the source of truth for open alerts and the only sender to the Quewd
 Alerts channel: Grafana sends it every prod alert, and on-call engineers acknowledge or close them in its UI at
 `https://oncall.macro-internal.com`, signing in with Google. It runs on this host
-so paging keeps working while production, its database or Macro itself is down.
+so paging keeps working while production, its database or Quewd itself is down.
 Today it pages by posting to the Macro Alerts channel; phone paging (Twilio) and
 a rotation are follow-ups. Coding agents reach it through the `goalert` MCP
 server; see [MCP servers](../../../docs/development/mcp-servers.md#goalert).
@@ -975,7 +975,7 @@ server; see [MCP servers](../../../docs/development/mcp-servers.md#goalert).
   closes and reminders under it. GoAlert's webhook allow-list
   (`goalert.nix`) permits its URL; the secret path segment lives only in the
   escalation step. The loopback relay below stays allowed as a fallback target.
-- `macro-alerts-relay` on `127.0.0.1:8090` turns GoAlert webhooks into Macro
+- `macro-alerts-relay` on `127.0.0.1:8090` turns GoAlert webhooks into Quewd
   channel posts and adds the channel's bot token; GoAlert webhooks cannot set
   headers. Each post starts with `---`, then the page or notify marker and the
   title without Datadog's bracketed tags, the state, a one-sentence description,
@@ -1026,14 +1026,14 @@ contact point's alerts with 401 and Grafana shows it as failing.
 ### Escalation
 
 Both policies have one step, webhook `http://127.0.0.1:8090/goalert`. The
-channel sees every new alert, acknowledgement and close. `Macro prod` repeats
+channel sees every new alert, acknowledgement and close. `Quewd prod` repeats
 its step 5 times every 60 minutes, so an unacknowledged page is posted again
-hourly; `Macro notify` posts once, so warnings stay quiet after their first
+hourly; `Quewd notify` posts once, so warnings stay quiet after their first
 post.
 
-- Escalation policy `Macro prod` pages: services `Grafana critical` (Grafana's
+- Escalation policy `Quewd prod` pages: services `Grafana critical` (Grafana's
   paging criticals) and `Datadog critical`.
-- Escalation policy `Macro notify` only posts to the channel: service `Notify`
+- Escalation policy `Quewd notify` only posts to the channel: service `Notify`
   (Grafana warnings and non-paging criticals).
 - Acknowledge an alert to stop its escalation, close it when handled; Grafana
   closes it on recovery. To silence a whole service for a while, use its

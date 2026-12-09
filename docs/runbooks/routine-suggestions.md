@@ -7,14 +7,14 @@ Its alert links the **Routine suggestions** dashboard.
 When a person's inbox connects (onboarding), each night in their time zone,
 and when they ask for fresh suggestions (manual), agent-harness-service runs
 a generation (`crates/suggestion_generation`):
-a suggestions session and one routines session of the in-process Macro agent for all
+a suggestions session and one routines session of the in-process Quewd agent for all
 nine surfaces (outside onboarding once a week; nightly runs are for people on a paid
 plan), which suggests through `macro.routines.suggest` only the few routines the
 person's mail calls for, so most surfaces stay without one. A nightly or manual routines
 session also reviews and retires earlier suggestions and adds at most two. At onboarding
 a routines session that suggests nothing is retried once; one that kept a suggestion and
 was then cut off at its time limit is not (its `suggestion.session` span ends
-`timed_out`). Surfaces AI leaves empty show Macro's templates.
+`timed_out`). Surfaces AI leaves empty show Quewd's templates.
 Routine suggestions are behind the `enable-routine-suggestions` flag.
 With `routine-suggestions-find-work` also on, an onboarding runs one
 routines session that picks catalog routines at once and, once one model
@@ -51,7 +51,7 @@ the alert below count onboarding runs only.
 ## Generations failing
 
 More than 10% of the generations that finished in the last hour, plus two,
-failed: no session suggested anything, so those people see Macro's templates
+failed: no session suggested anything, so those people see Quewd's templates
 only. It notifies; it does not page.
 
 - Open a failed generation's trace and read its session spans.
@@ -80,7 +80,7 @@ only. It notifies; it does not page.
   reads (a failed read of either fails the finding) and
   `routine.suggestions.list_work` each model call. Check email-service health
   for the first and the model provider for the second.
-- Levers: a person keeps Macro's templates either way. Onboarding runs once
+- Levers: a person keeps Quewd's templates either way. Onboarding runs once
   per person; their nightly runs keep trying. To stop new routines sessions,
   turn off `enable-routine-suggestions`; to go back to one routines session at
   onboarding, turn off `routine-suggestions-find-work`.

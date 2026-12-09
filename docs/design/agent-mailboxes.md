@@ -9,7 +9,7 @@ and address of its own. The agent reads, sends and replies through routes and
 SDK methods that act only on its own mailbox. In v1 the mailbox is hosted by
 deadsimple.email, a mailbox-as-a-service provider, through its REST API. The
 provider sits behind one provider-neutral port (`MailProvider`), so an
-IMAP/SMTP-attached mailbox or a Macro-hosted one (`macro-hosted-email.md`) can
+IMAP/SMTP-attached mailbox or a Quewd-hosted one (`macro-hosted-email.md`) can
 replace it later.
 
 ## Shape
@@ -65,19 +65,19 @@ flowchart LR
   agent's next call.
 - **One server key.** A single provider key, server-only, reaches every
   mailbox. No per-mailbox keys are minted or stored, so nothing needs KMS.
-  Confinement is Macro's: the caller selects its own row, a message id reaches
+  Confinement is Quewd's: the caller selects its own row, a message id reaches
   the provider only under that row's mailbox path, and the service drops or
   refuses any message the provider reports in another mailbox.
 - **Provider REST, not its MCP server.** The provider's MCP server takes an inbox
   id as a tool argument and also exposes forwarding and calendar invitations
-  that would bypass Macro's send policy.
+  that would bypass Quewd's send policy.
 - **Sends go out at once, or queue.** An agent teammate sends and replies on
-  its own, with no one's approval. Macro counts 10 sends an hour and 40 a day
+  its own, with no one's approval. Quewd counts 10 sends an hour and 40 a day
   per mailbox; the provider holds the hourly cap too (its guardrail, set at
   create). A send within both caps goes out at once; one past either is
   queued and goes out later (see **Queued sends**), never refused. A send's
   provider key is derived from the mailbox's create key, the kind of send and
-  the caller's key; Macro counts that key once, so a retry is free and the
+  the caller's key; Quewd counts that key once, so a retry is free and the
   provider sends it once. A key first counted over a day ago (past the
   provider's replay window) is refused rather than risk a second send. The send and reply routes count as sends for a session
   scoped to sending nothing.
@@ -89,7 +89,7 @@ flowchart LR
   domain-validation addresses and the like) is never asked for as is: it gets
   a six-character suffix derived from the create key, and so does a taken
   address, once. A display name may use only letters, digits, spaces and
-  `. - ' ( ) &`, and one that names Macro or an administrator (NFKC-folded) is
+  `. - ' ( ) &`, and one that names Quewd or an administrator (NFKC-folded) is
   left off.
 - **Provider content is data.** Headers, the provider's prompt-injection score and
   any provider event never grant access or trigger an action.
@@ -104,7 +104,7 @@ flowchart LR
   earliest time both caps fit: when enough sends counted in the last hour and
   the last 24 hours (`agent_mailbox_sends`) have left their windows. A `429`
   from the provider's own hourly cap queues the send too, until the oldest
-  send Macro counted in the hour leaves it.
+  send Quewd counted in the hour leaves it.
 - A queued send is a row in `agent_mailbox_messages` with `send_state
   'queued'`, its `send_at`, the provider key it goes out under (`send_key`)
   and, for a reply, the provider message it answers (`reply_to`). Its id is
@@ -309,7 +309,7 @@ A deployment whose provider URL is not the provider's real API reports
 
 ## Known limits
 
-- A create the provider accepted but Macro failed to record (the database
+- A create the provider accepted but Quewd failed to record (the database
   failed in between) is found again by the next call only within the
   provider's 24-hour replay window, and a release before that call leaves it
   at the provider.
@@ -338,9 +338,9 @@ A deployment whose provider URL is not the provider's real API reports
 
 ## Follow-ups
 
-- A Macro inbox view of an agent's mailbox and human access to it.
+- A Quewd inbox view of an agent's mailbox and human access to it.
 - Attaching the mailbox through IMAP/SMTP once that provider lands, and
   bring-your-own-domain hosting.
 - Attachments, and native AI tools for direct-tool hosts.
 - Production use needs the provider's written permission to provision mailboxes
-  for customers and a Macro-owned sending domain.
+  for customers and a Quewd-owned sending domain.

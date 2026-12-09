@@ -18,7 +18,7 @@ fi
 not_applied=$(grep -Ev '^[0-9]+/installed ([^(]|$)' <<< "$migration_statuses" || true)
 
 if [[ -n "$not_applied" ]]; then
-  echo "::error::This commit has migrations that are unapplied to $ENVIRONMENT, or that differ from what was applied. Apply them with the Migrate Macro Database workflow, or deploy a commit without them."
+  echo "::error::This commit has migrations that are unapplied to $ENVIRONMENT, or that differ from what was applied. Apply them with the Migrate Quewd Database workflow, or deploy a commit without them."
   echo "$not_applied"
   exit 1
 fi

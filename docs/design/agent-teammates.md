@@ -1,6 +1,6 @@
 # Agent teammates
 
-An agent teammate is a Macro user of its own, on a Macro computer of its own.
+An agent teammate is a Quewd user of its own, on a Quewd computer of its own.
 It talks in channels and DMs, joins calls, uses its computer's screen and a
 browser, keeps its memory in a git repository, and can change its own code.
 The runtime is muppet (`packages/muppet`, from Eric Hayes's agent-teammates
@@ -13,11 +13,11 @@ memory).
 
 | Piece | Where | What it does |
 | --- | --- | --- |
-| Account, seat, invite | `crates/team_agents`, auth service `/team_agents` | The agent's Macro user, its team seat (included, not billed), its API key, and the invite UI under Settings → Team. Its computer is free too (teams on a paid plan only); its AI usage is billed as before. |
+| Account, seat, invite | `crates/team_agents`, auth service `/team_agents` | The agent's Quewd user, its team seat (included, not billed), its API key, and the invite UI under Settings → Team. Its computer is free too (teams on a paid plan only); its AI usage is billed as before. |
 | Email mailbox | `crates/agent_mailbox` in email_service | Its own address, made the first time the agent uses it; new mail wakes the agent (`mail.received`, waking a hibernated computer); deleted with its mail when the agent is removed. See `agent-mailboxes.md`. |
 | Connected apps | `crates/connectors` in document cognition | Held under the agent's own account; each is removed when the agent is removed, before it leaves the team: Pipedream and Connect grants are revoked (a refusal fails the removal for a retry), a GitHub link is unlinked, a native server's stored tokens are deleted. |
 | Computer | `crates/hosted_runtimes` (#10186) | Buys and runs the computer. A computer linked to an agent (`agent_user_id`) is created from the agent image (`macro-box-agent`, `macro.box.agentMode`). |
-| Enrollment | `crates/hosted_runtimes` + `crates/team_agents` | On every enrollment generation, the computer of an agent gets `agent.env`: its Macro key, gateway and service addresses, its repo URL and token, and its Anthropic gateway access. The key and repo token rotate with each generation. |
+| Enrollment | `crates/hosted_runtimes` + `crates/team_agents` | On every enrollment generation, the computer of an agent gets `agent.env`: its Quewd key, gateway and service addresses, its repo URL and token, and its Anthropic gateway access. The key and repo token rotate with each generation. |
 | Repository | `crates/agent_git` | One bare repo per agent, over smart HTTP, seeded from `packages/starter-agent` with `agent.json` (owner = the inviting admin, the agent itself) and, when the invite described it, `config/persona.json` (job and personality, as data). Deleted when the agent is removed; the account stays deactivated. |
 | Runtime | `packages/muppet` | Behaviors, event sources, typed capability modules, the code mode. Pure: IO comes from an injected context. |
 | The agent's code | `packages/teammate`, in the agent's `node_modules` | The brain (Pi sessions in the agent's process, on model roles), chat, schedules, people, identity, heartbeat (commit, land), tools, browser, captcha ([CAPTCHAs](agent-teammates-captcha.md)), calls, secrets, vaultCredentials (vault items as API tokens), mailbox (its own email), telemetry (its own recent spans), mcp (the apps and MCP servers its owner connected for it, through the harness, and remote MCP servers it added itself in `config/mcp.json`, hosted by its process). |
@@ -47,7 +47,7 @@ change to a file the agent hasn't committed, keeps the local commits and
 tells the owner once. Nothing is ever force-pushed or stashed.
 `state/memory/` and `state/private/` are committed; `state/run/` is volatile
 and ignored, and `state/log/` stays on the computer (traces keep the record).
-Team admins and owners can read the repo with their Macro credential.
+Team admins and owners can read the repo with their Quewd credential.
 
 ## Bootstrap
 
@@ -100,11 +100,11 @@ The agent's process is the only one that holds its credentials.
   A bundle changes SDK and Muppet without replacing the guest image.
   See the [dev rollout procedure](../runbooks/firecracker-computers-rollout.md#service-only-runtime-updates-in-dev).
 - **Credentials** come only from enrollment: the systemd credential file
-  (`MUPPET_CREDENTIALS_FILE`, read-only), on a Macro computer and on an
+  (`MUPPET_CREDENTIALS_FILE`, read-only), on a Quewd computer and on an
   owner's machine alike. There is no other source.
 - **Capability scripts** (`RunCapabilityScript`, named not to collide with
-  Macro's `ExecuteCode`) run in a `cli.ts exec` subprocess with a cleared
-  environment. They reach Macro through a loopback relay in the agent process
+  Quewd's `ExecuteCode`) run in a `cli.ts exec` subprocess with a cleared
+  environment. They reach Quewd through a loopback relay in the agent process
   that adds the key, for HTTP calls and for the call speech WebSockets only.
 - **The model's tools and scripts** run under bubblewrap with the credentials
   directory hidden, so a script that guesses the path finds nothing.
@@ -160,7 +160,7 @@ The agent changes its code in a worktree under `.worktrees/` and lands it:
 ## Connected apps
 
 A teammate's owner connects apps (the connector catalog: Pipedream or
-Macro Connect) and remote MCP servers for it in Macro, through
+Quewd Connect) and remote MCP servers for it in Quewd, through
 `/teammates/{account}/connectors` (the `/connectors` routes, for an account
 its inviter manages while they are on its team; never a program, and never
 the teammate itself, which `/connectors` refuses). The connections are stored under the teammate's own
@@ -234,7 +234,7 @@ error category), with the wake as its child. A task handed over with `doLater` i
 an `agent.task.queue` span (task id, channel id) whose `traceparent` the
 task's schedule keeps; the run that does it is an `agent.task` span in that
 trace (task id, lateness, outcome); any other schedule that wakes the agent
-is an `agent.scheduled_wake`. The agent's Macro SDK clients send the active
+is an `agent.scheduled_wake`. The agent's Quewd SDK clients send the active
 trace context (`traceContext`), through the relay too, so each service's
 `http.request` span joins the trace, and so do its model calls: the wake
 sends its `traceparent` header with each, and the
@@ -365,7 +365,7 @@ still runs, and the prune then fails, which the tick logs.
   DM status, the DM and member-card Screen action, setup toasts and their
   inbox rows, and Passwords' agent access requests. Removal stays open with
   it off, so a team can always take an agent and its computer back. General agents (chat agents, coding
-  agents, persona DMs, the generic Macro computer and its screen) are not
+  agents, persona DMs, the generic Quewd computer and its screen) are not
   behind it. People's
   requests check the acting person. What the agent itself calls (enrollment,
   agent_git, the model and speech gateways, MCP keys) checks the agent's

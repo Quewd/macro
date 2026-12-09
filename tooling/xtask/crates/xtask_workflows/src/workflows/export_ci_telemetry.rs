@@ -48,7 +48,7 @@ const OBSERVED_WORKFLOWS: &[&str] = &[
     "Ensure Daytona Snapshot",
     "Export Datadog observability definitions",
     "Main Tests",
-    "Migrate Macro Database",
+    "Migrate Quewd Database",
     "Native Check Label",
     "PR CI",
     "Publish Android to Google Play",

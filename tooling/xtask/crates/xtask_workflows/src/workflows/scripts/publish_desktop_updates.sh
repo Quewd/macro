@@ -7,7 +7,7 @@ nix develop --command bun apps/web/scripts/desktop-release.mjs manifest \
 # A failed publication can be resumed if every existing asset has identical bytes.
 if ! gh release view "$RELEASE_TAG" --repo "$RELEASE_REPOSITORY" >/dev/null 2>&1; then
   gh release create "$RELEASE_TAG" --repo "$RELEASE_REPOSITORY" --verify-tag \
-    --title "Macro $RELEASE_TAG" --notes "Desktop release $RELEASE_TAG" --latest=false
+    --title "Quewd $RELEASE_TAG" --notes "Desktop release $RELEASE_TAG" --latest=false
 fi
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
@@ -85,7 +85,7 @@ else
   release_commit=$(git rev-parse --verify 'HEAD^{commit}')
   gh release create desktop-stable --repo "$RELEASE_REPOSITORY" --target "$release_commit" \
     --prerelease --latest=false --title "Desktop stable update feed" \
-    --notes "Update feed and the current desktop installers. Download Macro at https://macro.com/download."
+    --notes "Update feed and the current desktop installers. Download Quewd at https://quewd.com/download."
 fi
 gh release upload desktop-stable release-artifacts/latest.json --repo "$RELEASE_REPOSITORY" --clobber
 gh release edit "$RELEASE_TAG" --repo "$RELEASE_REPOSITORY" --latest

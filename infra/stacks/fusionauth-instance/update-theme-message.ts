@@ -7,7 +7,7 @@ import {
 } from './theme-api';
 
 const entry =
-  "[IdentityProviderValidationException]=We couldn't complete sign-in. If this Gmail address is connected as an additional inbox, sign in with the email you originally used to create your Macro account. Return to Macro and choose Continue with email, or contact support.";
+  "[IdentityProviderValidationException]=We couldn't complete sign-in. If this Gmail address is connected as an additional inbox, sign in with the email you originally used to create your Quewd account. Return to Quewd and choose Continue with email, or contact support.";
 
 const { stack, apply } = parseArgs('update-theme-message.ts');
 const api = themeApi(stack);

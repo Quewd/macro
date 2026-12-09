@@ -392,7 +392,7 @@ def parts(context, turn, calls, output, rendered_docs):
     had = (lambda name: name in sizes) if sizes else (lambda name: True)
     found = []
 
-    # A turn nobody watches (a routine draft) has no Macro prompt and a
+    # A turn nobody watches (a routine draft) has no Quewd prompt and a
     # preamble of its own, private to the harness.
     unseen = bool(sizes) and "preamble" in sizes and "macro_prompt" not in sizes
     if unseen:

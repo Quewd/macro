@@ -1,4 +1,4 @@
-# The Macro computer guest as a NixOS module: macrod, harnessd, Claude Code, herdr,
+# The Quewd computer guest as a NixOS module: macrod, harnessd, Claude Code, herdr,
 # Chromium on an Xvnc display, Docker and nix-ld. `_container.nix` adds the
 # Docker image on top; `_vm-test.nix` boots this module alone.
 {
@@ -368,7 +368,7 @@ in
     # starts as soon as its input exists (the Incus socket, the enrolled
     # marker) and reaches the network the moment DHCP answers.
     systemd.services.macrod-enroll = {
-      description = "Join this computer to Macro";
+      description = "Join this computer to Quewd";
       wantedBy = [ "multi-user.target" ];
       before = [ "macrod.service" ];
       # Runs on every boot: `macrod enroll` re-enrolls for a newer
@@ -404,7 +404,7 @@ in
     };
 
     systemd.services.macrod = {
-      description = "Macro agent daemon";
+      description = "Quewd agent daemon";
       wantedBy = [ "multi-user.target" ];
       # Wants, not Requires: a first enroll attempt that fails must not fail
       # macrod's start for good; the enroll retry starts it once enrolled.
@@ -453,12 +453,12 @@ in
     };
 
     systemd.user.services.macro-display =
-      userService "Macro computer display (Xvnc :0 on 127.0.0.1:5900)"
+      userService "Quewd computer display (Xvnc :0 on 127.0.0.1:5900)"
         {
           ExecStart = "${pkgs.tigervnc}/bin/Xvnc ${display} -geometry 1920x1080 -depth 24 -rfbport 5900 -interface 127.0.0.1 -localhost -SecurityTypes None -UseBlacklist 0 -AlwaysShared -nolisten tcp -nolisten local";
         };
     systemd.user.services.macro-openbox =
-      userService "Openbox window manager on the Macro display" {
+      userService "Openbox window manager on the Quewd display" {
         ExecStartPre = waitForDisplay;
         ExecStart = lib.getExe' pkgs.openbox "openbox";
       }
@@ -468,7 +468,7 @@ in
         environment.DISPLAY = display;
       };
     systemd.user.services.macro-chromium =
-      userService "Chromium on the Macro display, DevTools on 127.0.0.1:9222" {
+      userService "Chromium on the Quewd display, DevTools on 127.0.0.1:9222" {
         ExecStartPre = waitForDisplay;
         ExecStart = "${lib.getExe pkgs.chromium} --user-data-dir=%h/.config/chromium --remote-debugging-port=9222 --no-first-run --no-default-browser-check --disable-dev-shm-usage --password-store=basic --start-maximized";
       }

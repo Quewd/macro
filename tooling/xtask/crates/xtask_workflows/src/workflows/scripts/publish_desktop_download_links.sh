@@ -86,4 +86,4 @@ for installer in "${installers[@]}"; do
 done
 
 gh release edit desktop-stable --repo "$RELEASE_REPOSITORY" \
-  --notes "Update feed and the current desktop installers. Download Macro at https://macro.com/download."
+  --notes "Update feed and the current desktop installers. Download Quewd at https://quewd.com/download."

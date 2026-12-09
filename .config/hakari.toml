@@ -100,7 +100,7 @@ workspace-members = [
     "macro_uuid",
     "non_empty",
     "cowlike",
-    # database_sql: the SQL-subset parser/compiler for Macro databases runs in
+    # database_sql: the SQL-subset parser/compiler for Quewd databases runs in
     # the browser (cache worker) as well as in services, so it must stay
     # wasm-safe.
     "database_sql",
@@ -137,7 +137,7 @@ workspace-members = [
     # does not pull workspace-hack into wasm dependency traversal.
     "soup-filter-cache-adapter",
     # The teammate guest daemon (`teammates_admin` without its `operator`
-    # feature) and the leaf crates it is built from: its build in the Macro
+    # feature) and the leaf crates it is built from: its build in the Quewd
     # computer image must stay free of sqlx, axum and AWS, which the
     # workspace-hack dep would bring into every member's tree. Cheap, as the
     # agent_fold chain above: what they add to the union (serde, uuid,

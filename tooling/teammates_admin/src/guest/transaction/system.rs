@@ -168,7 +168,7 @@ impl Sandbox {
                 "--wait",
                 "--collect",
                 "--expand-environment=no",
-                "--description=Macro agent runtime inspection",
+                "--description=Quewd agent runtime inspection",
                 "--property=Type=exec",
             ])
             .args(&self.properties)

@@ -1,4 +1,4 @@
-# Macro's defaults for a teammate's Home Manager configuration, which its
+# Quewd's defaults for a teammate's Home Manager configuration, which its
 # `home/flake.nix` imports first. Everything here is a default the teammate
 # can override or drop. The image registers this directory as the flake
 # `macro-base` (`_home.nix`), with `settings.json` written from its options.
@@ -17,7 +17,7 @@ in
     default = import ./tools.nix pkgs;
     defaultText = lib.literalExpression "import ./tools.nix pkgs";
     description = ''
-      Macro's everyday command-line tools (`tools.nix`), installed with your
+      Quewd's everyday command-line tools (`tools.nix`), installed with your
       own packages. Drop one with
       `macro.base.packages = lib.remove pkgs.vim options.macro.base.packages.default;`,
       or all with `macro.base.packages = [ ];`.

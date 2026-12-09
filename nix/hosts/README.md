@@ -1,6 +1,6 @@
-# Macro computers hosts
+# Quewd computers hosts
 
-NixOS hosts that run Macro computer VMs. `nix/hosts.nix` exports
+NixOS hosts that run Quewd computer VMs. `nix/hosts.nix` exports
 `nixosConfigurations.<host>`; the NixOS modules live in `_nixos/` (the
 underscore keeps `import-tree` from loading them as flake-parts modules).
 

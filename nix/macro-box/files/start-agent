@@ -126,7 +126,7 @@ if ((count >= max_failed_boots)) && [[ -n $good && $good != "$head" && ! -e ${ru
     -m "revert(agent): roll back to last-good ${good:0:12} after $count failed boots")
   wgit reset --hard --quiet "$rollback"
   head=$rollback
-  # Last-good's tree, so it is last-good: a boot of it that dies early (Macro
+  # Last-good's tree, so it is last-good: a boot of it that dies early (Quewd
   # unreachable) is reset by agent-stopped, never counted toward rolling back
   # from the rollback itself.
   echo "$rollback" > "$last_good"

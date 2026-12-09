@@ -1,4 +1,4 @@
-//! Macro computers on a local stack: which fleet `agent_harness_service`'s
+//! Quewd computers on a local stack: which fleet `agent_harness_service`'s
 //! computer control plane drives, the `COMPUTERS_*` env it reads, and the
 //! macro-box image the Docker fleet runs.
 //!
@@ -54,7 +54,7 @@ const MACROD_SERVICES: &[&str] = &[
     "OVERRIDE_APP_SERVICE_URL",
 ];
 
-/// Which fleet runs a stack's Macro computers.
+/// Which fleet runs a stack's Quewd computers.
 #[derive(clap::ValueEnum, Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Fleet {
@@ -66,7 +66,7 @@ pub enum Fleet {
 
 #[derive(Args, Clone, Default)]
 pub struct ComputersArgs {
-    /// Which fleet runs Macro computers. Defaults to `off`: `docker` builds
+    /// Which fleet runs Quewd computers. Defaults to `off`: `docker` builds
     /// the two macro-box images with Nix before the stack starts.
     #[arg(long, value_enum)]
     pub computers: Option<Fleet>,
@@ -213,7 +213,7 @@ impl Computers {
     pub fn print_hint(&self, stage: &Stage) {
         match self.fleet {
             Fleet::Off if self.local_infra => stage.note(
-                "  computers: off (pass --computers docker to buy and run Macro computers locally)",
+                "  computers: off (pass --computers docker to buy and run Quewd computers locally)",
             ),
             Fleet::Off => {}
             Fleet::Docker => stage.note(&format!(

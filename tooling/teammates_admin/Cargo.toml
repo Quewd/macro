@@ -11,7 +11,7 @@ path = "src/main.rs"
 [features]
 default = ["operator", "mail"]
 # The operator subcommands, through the harness's internal routes. Without it
-# the binary is only `guest serve`, the guest daemon the Macro computer image
+# the binary is only `guest serve`, the guest daemon the Quewd computer image
 # bakes in (`.#macro-box-teammate-guest`), which must stay free of the
 # harness's domain crates (sqlx, axum, AWS).
 operator = [

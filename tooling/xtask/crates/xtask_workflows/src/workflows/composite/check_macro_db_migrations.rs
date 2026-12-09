@@ -1,4 +1,4 @@
-//! `Check Macro Database Migrations`: fails a deploy whose commit carries a
+//! `Check Quewd Database Migrations`: fails a deploy whose commit carries a
 //! migration the environment's database has not applied.
 
 use gh_workflow::expr::typed::{StepHandle, StepOutput, Str, input};
@@ -19,7 +19,7 @@ const DATABASE_URL: StepHandle<DatabaseUrlOutputs> = StepHandle::new(
 
 pub fn check_macro_db_migrations() -> CompositeAction {
     CompositeAction::new(
-        "Check Macro Database Migrations",
+        "Check Quewd Database Migrations",
         "Fail unless every migration in the checked-out commit is applied to the \
          environment's database. Applies nothing.",
     )

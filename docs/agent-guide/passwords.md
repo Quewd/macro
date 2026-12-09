@@ -1,6 +1,6 @@
 # Passwords
 
-Passwords is a Macro-managed team vault: Macro's servers decrypt protected
+Passwords is a Quewd-managed team vault: Quewd's servers decrypt protected
 values on explicit reveal or copy. The `enable-passwords-v1` feature flag controls
 the `/passwords` route, and the route also needs a team: without the flag it
 redirects to Home, and without a team it shows "Passwords is for teams". The
@@ -77,9 +77,9 @@ on creation; after creation, use the detail star instead of the credential edit
 form.
 
 Usernames load with a Copy action and never reveal the password. An empty account
-identifier or API Key shows a dash; lookup failures stay visible. When Macro does
+identifier or API Key shows a dash; lookup failures stay visible. When Quewd does
 not answer (offline, or a gateway returning 502 or 504) the banner, the username
-row and a notice above the list read "Can't reach Macro. Check your connection.";
+row and a notice above the list read "Can't reach Quewd. Check your connection.";
 when the service answers 503 they read "Passwords is temporarily unavailable.
 Try again in a minute." Either notice's Retry reloads the list and the selected
 username. The list follows changes other people make (new, renamed, moved,

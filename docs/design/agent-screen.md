@@ -1,8 +1,8 @@
 # Agent screens: watch and take over an agent teammate's desktop
 
-An agent teammate works on its own Macro computer, on a virtual desktop it drives
+An agent teammate works on its own Quewd computer, on a virtual desktop it drives
 with computer use and its browser. This feature lets the people on its team watch
-that desktop live from Macro, and lets team owners and admins take it over with
+that desktop live from Quewd, and lets team owners and admins take it over with
 keyboard and mouse, for example to type a sign-in code, then hand it back.
 
 ## What a person sees
@@ -18,7 +18,7 @@ keyboard and mouse, for example to type a sign-in code, then hand it back.
   header of a 1:1 DM with the agent, saying what it is doing ("Solving the
   CAPTCHA…"), or that it is idle.
 - **Taking over:** owners and admins see Take over. While they drive, the
-  viewer owns the keyboard (Macro's own shortcuts stay quiet), the agent
+  viewer owns the keyboard (Quewd's own shortcuts stay quiet), the agent
   stops using the computer, and every viewer sees "<name> is driving". Confirming Hand back
   or holding Esc releases control. Stop watching closes the view and hands
   back first.
@@ -130,7 +130,7 @@ guest: Xvnc on 127.0.0.1:5901 (the agent's display :1)
   trace. Spans record ids, counts and outcomes, never the line.
 - **Isolation in the browser:** noVNC runs in a sandboxed `srcdoc` frame without
   same-origin access, with a strict content security policy, so a bug in the
-  decoder can't reach the Macro origin. Bytes cross on a message port, and the
+  decoder can't reach the Quewd origin. Bytes cross on a message port, and the
   frame may only send the RFB messages a viewer needs.
 
 ## Not in this version

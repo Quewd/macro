@@ -1,6 +1,6 @@
-# Macro computers
+# Quewd computers
 
-How Macro computers work: hosted VMs a team gets, each running macrod so it
+How Quewd computers work: hosted VMs a team gets, each running macrod so it
 shows up in Settings → Runtimes like a paired machine. Computers are free for
 teams on a paid plan: nothing charges or bills a computer, and it stays until
 the team releases it or removes the agent teammate it was bought for. The code lives in
@@ -76,7 +76,7 @@ Their isolation and threat model is in
 ## Rollout
 
 `domain::rollout::ComputerRollout` reads `enable-macro-computers` for the
-authenticated Macro user through `feature_flags`. Missing providers, missing
+authenticated Quewd user through `feature_flags`. Missing providers, missing
 flags and load errors refuse team purchase and offers with 403.
 Composition roots inject it with `with_rollout`; `offer_for` takes the caller
 user id. Existing reads and management and workers remain
@@ -84,7 +84,7 @@ available when rollout is off. The web hides the computer UI with rollout off
 while existing computers keep running: the flag is a purchase kill switch,
 not a way to manage computers.
 
-Dev only, `COMPUTERS_ROLLOUT_ALLOWLIST` (comma-separated Macro user ids, read by
+Dev only, `COMPUTERS_ROLLOUT_ALLOWLIST` (comma-separated Quewd user ids, read by
 authentication_service and agent_harness_service) admits those users without the
 flag, so a deployment can be tested before its PostHog targeting exists. Startup
 refuses it in production. The web shows the computer UI from the backend's
@@ -469,7 +469,7 @@ answer carry `team_agent_user_id` on the computer's harness, and
 (bots create/update/patch) and session opens (`persona_for_owner`, and a
 runtime's external create) refuse such a harness with 409 "This computer
 belongs to an agent teammate. Message them instead." The agent runs on
-Macro's model access, so the Claude sign-in routes refuse its computer (400)
+Quewd's model access, so the Claude sign-in routes refuse its computer (400)
 and the sign-in started ahead of setup skips it (`ComputerSetup::AgentTeammate`).
 The harness stays in
 `GET /harnesses`, where the agent's DM banner finds it by `computer_id`; the web app's

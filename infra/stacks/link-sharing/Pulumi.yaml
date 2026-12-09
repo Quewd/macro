@@ -1,4 +1,4 @@
 name: link-sharing
-description: Macro Link Sharing Infra and related resources
+description: Quewd Link Sharing Infra and related resources
 runtime:
   name: nodejs

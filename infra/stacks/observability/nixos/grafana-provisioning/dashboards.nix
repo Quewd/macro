@@ -58,7 +58,7 @@ let
   };
   # ECS uses "dev"; browser and sync telemetry use "development".
   applications =
-    (dashboard "macro-dev-telemetry" "Macro dev telemetry" [
+    (dashboard "macro-dev-telemetry" "Quewd dev telemetry" [
       (panel 1 "Logs per second by service" loki [
         {
           refId = "A";
@@ -140,7 +140,7 @@ let
       ];
     };
   database =
-    (dashboard "macro-database" "Macro database and Lambda health" [
+    (dashboard "macro-database" "Quewd database and Lambda health" [
       (panel 1 "Database CPU" cloudwatch [
         (cwTarget "AWS/RDS" "CPUUtilization" { DBInstanceIdentifier = "$database"; } "Average")
       ] "percent")

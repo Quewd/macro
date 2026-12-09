@@ -75,7 +75,7 @@ even when the sidebar is shown on a touch device.
 Desktop external links open in the system browser, whether activated by a normal
 anchor, a `target="_blank"` anchor, or `window.open(url)`. Native webview navigation
 handles this, not a window-level DOM click listener. Each activation should open
-exactly once, without replacing the app or creating another app window. Macro app
+exactly once, without replacing the app or creating another app window. Quewd app
 links (including same-origin popup links) route inside the existing SPA. Standalone
 `.html` documents on trusted app origins, such as `/billing-lab.html`, instead open
 in a native popup without replacing the app or emitting an SPA navigation event.
@@ -88,9 +88,9 @@ prevented click does nothing. Browser-only URLs such as `about:blank`, `data:`,
 behavior is unchanged. iOS/Android retain their existing JS opener fallback because
 Tauri's native popup callback is desktop-only.
 
-## Macro links in agent replies
+## Quewd links in agent replies
 
-A plain click on a Macro `/app` link in an agent's reply, in its session
+A plain click on a Quewd `/app` link in an agent's reply, in its session
 transcript or in a channel message the agent posted, opens the item in the app
 the way the reply's mention chips do: a new split on desktop, in place on touch,
 and reusing a split that already shows it. On the web this replaces the new
@@ -125,7 +125,7 @@ every cache-driven view after each intermediate write. Open Calendar, switch to
 an unrelated tab (or fully cover Chrome with another macOS app), let remote
 updates arrive, then return and immediately click an event and change the date.
 Check that input is handled and the final events appear without repeated chip
-rebuilds. Repeat with several hidden Macro tabs. `graphql_cache.change_batch`
+rebuilds. Repeat with several hidden Quewd tabs. `graphql_cache.change_batch`
 reports the number of hints combined; individual commits and mutation replies
 remain separate. The backend-free parking regression verifies five queued commits
 produce one visible-cache refresh, but real macOS occlusion and calendar input
@@ -231,7 +231,7 @@ closed (or its larger safe-area inset). With side navigation, composers use a
 12px minimum bottom gutter instead; the keyboard-open gutter remains 12px.
 
 Sharing text, links, images, or documents from another Android app opens Share to
-Macro after login. A second incoming share waits behind the current one. Back or
+Quewd after login. A second incoming share waits behind the current one. Back or
 outside dismissal asks **Discard this share?**; **Keep editing** preserves the
 message and attachments. Failed uploads show **Retry** and block Send until they
 succeed. Send stays disabled while posting and after success, including when
@@ -258,8 +258,8 @@ successfully rather than hashing the empty JavaScript placeholder.
 | `/app` | Redirects to the default page (Home unless the person moved another app above it in the sidebar) |
 | `/app/welcome` | Login page (when unauthenticated) |
 | `/app/invite?token=<token>` | GTM invite welcome page ("Welcome, <first name>", Continue → signup). Links come from the staff portal, last 48h, and grant the first month of Premium free once the account is created |
-| `/app/internal/invite-links` | Macro staff only (`@macro.com`): create GTM invite links and track opens, signups, and subscriptions |
-| `/app/internal/status` | Macro staff only (`@macro.com`): set the system status (Operational, Degraded, Major outage + message), see its history and the `POST /auth/system-status` API. A non-operational status shows a banner across the top of the app for every user; open apps update over the connection gateway. Its close button hides that alert on this device, across reloads, remembered by the alert's id in localStorage; a new alert shows again and clears the stored id |
+| `/app/internal/invite-links` | Quewd staff only (`@macro.com`): create GTM invite links and track opens, signups, and subscriptions |
+| `/app/internal/status` | Quewd staff only (`@macro.com`): set the system status (Operational, Degraded, Major outage + message), see its history and the `POST /auth/system-status` API. A non-operational status shows a banner across the top of the app for every user; open apps update over the connection gateway. Its close button hides that alert on this device, across reloads, remembered by the alert's id in localStorage; a new alert shows again and clears the stored id |
 | `/app/home` | Desktop: Home (notifications + recent activity); mobile: Notifications soup |
 | `/app/home/<block-type>/<uuid>` | Home with an item opened inline; `<block-type>` may be an alias such as `task`; a targeted channel message uses `sN.channels.messageId` (and optionally `sN.channels.threadId`) and a document comment `sN.drive.commentId`; a calendar row renders the Calendar view inline at `/app/home/calendar/<month-or-week-or-day>` with the event, occurrence, and locator range in `sN.calendar.*` |
 | `/app/mail` | Email client |
@@ -292,7 +292,7 @@ successfully rather than hashing the empty JavaScript placeholder.
 | `/app/companies/pipeline/<uuid>` | Customers on a pipeline; `/<company-or-contact>/<uuid>` after it opens a record from the pipeline. `/app/pipeline/<uuid>` redirects here |
 | `/app/companies/<company-or-contact>/<uuid>/<tasks-emails-or-calls>/<item-id>` | Customers with an item the tab lists (a task on Tasks, a thread on Emails, a call on Calls) selected inline; the section determines its type, with no redundant typed URL fallback. The same suffix works under a pipeline. Workspace activity keeps the item's type metadata (`/app/companies/<item-type>/<item-id>`), and any other record item keeps it after the tab it was opened from: Overview notes and Recent emails threads (`/company/<uuid>/email/<thread-id>`), Files, and a reference in the details on a tab that doesn't list its type (`/company/<uuid>/team/document/<id>/md/task`) |
 | `/app/activity` | Activity heatmap + feed |
-| `/app/for-you` | For you: the person’s suggestions in lists, Today, To do, Suggestions (work Macro can do) and Done, chosen in its sidebar (`sN.forYou.view`), or one section’s rows (`sN.forYou.topic=<key>`, which replaces the list; one that groups nothing shows Today) (`enable-suggestions`, desktop only); redirects to Home when the flag is off or on touch. `sN.forYou.suggestion=<id>` scrolls to that suggestion |
+| `/app/for-you` | For you: the person’s suggestions in lists, Today, To do, Suggestions (work Quewd can do) and Done, chosen in its sidebar (`sN.forYou.view`), or one section’s rows (`sN.forYou.topic=<key>`, which replaces the list; one that groups nothing shows Today) (`enable-suggestions`, desktop only); redirects to Home when the flag is off or on touch. `sN.forYou.suggestion=<id>` scrolls to that suggestion |
 | `/app/notifications` | Unified Notifications view (`enable-unified-notifications`); redirects to Home when the flag is off |
 | `/app/notifications/calendar/<month-or-week-or-day>` | Notifications with a calendar notification's event open in the Calendar beside the list; the event uses `sN.calendar.*` |
 | `/app/calendar/<month-or-week-or-day>` | Calendar; the focused event, its occurrence, and the locator range use `sN.calendar.*` |
@@ -824,7 +824,7 @@ field above New and filter by title.
 Results stay packed at the top with compact spacing, even with only a few matches;
 clearing the search restores the list.
 Its **New conversation** button opens the composer for the current mode with one
-**Agent** selector on the right. In Work the selector lists Macro's models and
+**Agent** selector on the right. In Work the selector lists Quewd's models and
 chat agents, and the composer stays on one line. In Code it lists coding agents
 only, the composer opens expanded with the repository drawer below it, and the
 greeting reads "What should we build?". New sessions use the selected agent's
@@ -964,7 +964,7 @@ in flight and coalesces updates to the latest text; field extraction never block
 type prediction. Formatting alone (bold, italic, inline code) refreshes nothing
 in a search, so **Search for** keeps its extracted operators; other forms predict
 again so their body keeps the formatting. The classifier chooses a form; extraction supplies its addressing
-and outgoing body. It recognizes AI, global Macro search, email,
+and outgoing body. It recognizes AI, global Quewd search, email,
 Markdown note, task, calendar event, or message/DM. The main editor keeps focus
 while editable fields appear below it. **Content type** defaults to **Auto**;
 the strongest candidate starts a draft even when the scores are close. Field
@@ -1049,7 +1049,7 @@ on the same text.
 Sender-only message scopes and speaker-only call scopes keep their operators
 in **Search for** and go to the search service, which lists the sender's
 messages and the speaker's call segments: channel/call browsing cannot enforce
-those message-level filters, so no unfiltered browse results appear. **Search Macro** or **Cmd/Ctrl+Enter** (in the main input or in
+those message-level filters, so no unfiltered browse results appear. **Search Quewd** or **Cmd/Ctrl+Enter** (in the main input or in
 **Search for**) opens Global Search on the same text, including when the Search view is already open: a Search split, the focused one first, takes the text and the keyboard instead of a second Search opening
 (`createGlobalSearchOpener`; Command K closes without refocusing the split that
 had focus). Shift on Command K's **Search for “…”** row opens a second Search beside when another split fits there (below the active split with Option+Shift, `duplicateWhenRoom`), and otherwise also goes to the open one. If extraction fails
@@ -1064,7 +1064,7 @@ focus. **Shift+Enter** inserts a newline in the composer's main input, including
 when Shift is released before Enter; neither key release opens the selected
 result. Before Universal Input activates, Shift+Enter in the Command K search
 input opens the selected result in a new split. Multiline input hides the
-Macro logo and removes its reserved spacing so text uses the full width. **Escape** exits
+Quewd logo and removes its reserved spacing so text uses the full width. **Escape** exits
 result navigation; a second Escape closes the menu. In the composer, Escape first
 closes an open editor menu (the formatting bar, a link, mention or skill menu),
 and the next one closes Command K, keeping the draft. The content type selector
@@ -1376,7 +1376,7 @@ on desktop, including task, project, calendar event, skill, and agent session co
 Hovering an `@user` mention or a profile picture on desktop opens the user card:
 the person's name and email above Copy email, Copy name, Open contact (CRM teams
 only), DM, and Assign task. An agent's or bot's card offers Settings instead of
-DM when the viewer can configure it: Macro opens Settings → Agents, an agent the
+DM when the viewer can configure it: Quewd opens Settings → Agents, an agent the
 viewer manages opens straight into its Edit agent form, and a plain bot opens
 its page under Settings → Bots. An agent's avatar beside its channel messages
 opens the same card. Touch devices have no hover, so tapping the mention
@@ -1505,10 +1505,10 @@ strip's place: **Suggested for you** (**Start with one of these** for someone
 with no routines) above the routines on **All** shows one row of Discover's
 cards, as many as fit, and after them a narrow **N more · In Discover**
 column, which opens a third tab, **Discover**. Discover
-replaces the list with every suggestion (AI's first, then Macro's) followed by
+replaces the list with every suggestion (AI's first, then Quewd's) followed by
 the templates no suggestion already offers, as many cards to a row as fit, with
 **All** and one tab per area that has any (`Suggestion area`) and the hint
-**picked for you, then Macro's templates**. Discover's and the sidebar
+**picked for you, then Quewd's templates**. Discover's and the sidebar
 dialog's cards are 25rem wide (narrower only in a pane too small for one) and
 as tall as the tallest card in their row. The list's search narrows Discover
 too. Discover's tab carries a violet dot while it has AI picks this browser
@@ -1597,7 +1597,7 @@ open replaces it with the new one. A routine
 whose only step is **Ask AI** saves in the original single-agent form.
 
 **Steps.** A routine runs its steps in order and stops at the first failed
-step. There are two kinds. **Code** steps run TypeScript against Macro's SDK;
+step. There are two kinds. **Code** steps run TypeScript against Quewd's SDK;
 AI writes them (**Draft it**, the starter templates, or a conversation about
 the routine), and they run with the owner's access. Each shows the sentence
 of what it does, with its values to change; its code is in the step's ⋯ menu. Code, type-check problems, code changes, a paused routine's reason and proposed update, a run's step output and a failed run's errors can be selected and copied (`bunx playwright test --config src/features/routines/browser-test/playwright.config.ts` from `apps/web` checks each). **Ask AI** hands the run to a model or agent with instructions; it sees
@@ -1628,7 +1628,7 @@ Escape work throughout. On phones there are no submenus: tapping a kind drills
 in place, with a back row. **On a schedule** opens a panel with **Describe it**
 (a check shows when it's understood), **Repeat** (Hourly, Daily, Weekly,
 Monthly, Cron), **On** (day buttons S M T W T F S), **At** and **Time zone**.
-**Once** offers Macro's natural date search (**tomorrow 9am**, **in 2 hours**)
+**Once** offers Quewd's natural date search (**tomorrow 9am**, **in 2 hours**)
 and **Custom date and time…**. Click **Add trigger** in the panel to confirm.
 Recurring schedules retain their time zones; one-off times use the browser's
 local time. A one-off saves a `once` trigger (`{type: 'once', at}`, the same one
@@ -1652,14 +1652,14 @@ the card (on its own before there are triggers).
 
 Event triggers appear only for users with the `enable-event-routines` PostHog
 flag; without it, **Add trigger** offers schedules only. The event menu groups
-Macro activity triggers by surface:
+Quewd activity triggers by surface:
 
 - **Channels:** **Channel created**, **Message sent in channel**, and **@ mentioned in channel**.
 - **Documents:** **Document created** and **Document deleted**. Tasks are separate.
 - **Tasks:** **Task created**, **Status changed**, **Priority changed**, **Assignees changed**, **Due date changed**, **Project changed**, **Effort changed**, and **Any property changed**. Under **Changes to**, choose the values that start the routine, such as **Completed**, or leave **Any status**. A value counts only when the change adds it. Tags aren't properties and have no trigger. With the `enable-task-date-triggers` flag (on in dev), **Task is due** and **Task starts** run when a task's due or start date arrives: at its time, or at 9:00 on its day in the task owner's time zone (their default time zone setting, else their primary calendar's) when it has no time. They follow the date when it moves, skip tasks completed, canceled or in the Trash by then, and never fire for a date set after its moment; **Task starts** also needs `enable-task-start-date`. Whoever set the date, an agent or a routine included, the date arriving still starts the routine.
 - **Email:** **New email received** in any of the routine owner's inboxes (their own and each one delegated to them), excluding spam, trash, drafts, and historical imports. Its scope reads **Your inbox**, or **Your inboxes** once the owner reads more than one; **+ Filter** → **Inbox** narrows it (below). **Email labeled** (with the `enable-email-labeled-trigger` flag, on in dev) runs when a thread in those inboxes gets a Gmail label or Outlook category no other message in it had, as mail arrives or later; labels an agent or routine adds don't count. Its panel shows **Labels**: **Any label**, the chosen labels as pills (click one to remove it), and **Choose labels**, which opens a search box and each inbox's labels as checkboxes, nested by name for Gmail and grouped by address when there are several inboxes. The chip reads **with Any label**, the label names, or **N labels**; **+ Filter** → **Inbox** narrows it as it does new email.
 - **Calls:** **Call started**, for calls the routine owner starts (receives the call and who has joined so far); and **Call ended**, for channel calls and meetings the owner joined (receives participants and transcript, cut short for long calls).
-- **GitHub:** presets for **Workflow failed**, **Workflow finished**, **Pull request opened**, **Pull request merged**, **Review requested**, **Review submitted**, **Issue opened**, **Comment added**, **Code pushed**, **Release published**, and **Any GitHub event**, from repositories Macro's GitHub app reaches for the routine owner. Until the owner connects GitHub, the group shows **Connect GitHub** instead.
+- **GitHub:** presets for **Workflow failed**, **Workflow finished**, **Pull request opened**, **Pull request merged**, **Review requested**, **Review submitted**, **Issue opened**, **Comment added**, **Code pushed**, **Release published**, and **Any GitHub event**, from repositories Quewd's GitHub app reaches for the routine owner. Until the owner connects GitHub, the group shows **Connect GitHub** instead.
 
 For messages, mentions, deletion, and task changes, use **Applies to** in the
 same panel to choose any accessible item or specific channels/documents/tasks.
@@ -1669,7 +1669,7 @@ Creation triggers cover newly created accessible items; email covers the owner's
 join** — neither has an item picker. Calls the owner did not start never trigger
 **Call started**; calls they did not join never trigger **Call ended**. Mentions match only @ mentions of the routine owner. **Any property changed**
 also includes status and priority; overlapping selectors start only one run for
-the same event. Bot-authored or delegated Macro changes do not retrigger
+the same event. Bot-authored or delegated Quewd changes do not retrigger
 routines. Saved legacy selectors remain
 editable but are no longer offered in the new-trigger menu.
 
@@ -1679,7 +1679,7 @@ edits the preset's **GitHub events** and **Actions** (comma-separated names
 GitHub sends, such as `workflow_run` and `completed`; empty means any), checks
 **Repositories** from the owner's reachable list (none checked means all), and
 **Also run for bots and apps** (off by default, so an agent acting through
-Macro's app can't retrigger itself). Deliveries only reach owners whose
+Quewd's app can't retrigger itself). Deliveries only reach owners whose
 currently linked GitHub account installed the delivering installation, or whose
 team did. While GitHub is disconnected the panel shows **Connect GitHub**
 instead, as does the triggers section above the list whenever a GitHub
@@ -1688,7 +1688,7 @@ trigger is present, and an enabled GitHub routine can't be saved. The panel also
 `pull_request.labels.*.name`), a comparison (**is**, **is one of**, **is not one
 of**, **matches** glob, **is set**, **is not set**) and a value. Every row must
 pass before the run is queued. Steps that act on the triggering item can't run
-on GitHub triggers, which have no Macro item.
+on GitHub triggers, which have no Quewd item.
 
 Presets and **Any GitHub event** only receive events selected on the installed
 GitHub App. Account linking alone does not enable delivery. The
@@ -1898,18 +1898,18 @@ no card.
 **Runs** shows outcome, duration, and firing time. History loads fifty
 rows at a time; **Load more runs** reveals older records. Accessible run rows
 open the agent session created by that run. Selecting a model uses the same
-Macro agent-session runtime as the new AI chat composer, with that model;
+Quewd agent-session runtime as the new AI chat composer, with that model;
 selecting an agent uses its runtime and default model or selected override.
 Historical runs that created legacy chats still open those chats. Unavailable conversations
-remain non-clickable. Macro event routines also support editing, history, and
+remain non-clickable. Quewd event routines also support editing, history, and
 activation.
 
-MCP and Macro agent tools expose **CreateRoutine**, **ListRoutines**,
+MCP and Quewd agent tools expose **CreateRoutine**, **ListRoutines**,
 **ReadRoutine**, and **UpdateRoutine**. A configuration is a `name`, `triggers`
 (`once` with a future RFC3339 `at`, `cron` with a six-field `expression` and IANA
 `timezone`, or `event` with `events`, optional item `ids` and an optional yes/no
 `condition`), `steps`, a JSON array encoded as a string, and `requiredApps`.
-Step types are `code` (TypeScript against Macro's SDK, type-checked when saved,
+Step types are `code` (TypeScript against Quewd's SDK, type-checked when saved,
 run with the owner's access) and `agent` (`model`, or `agent.bot_id`
 from **ListAgents**, plus `instructions`). Routine ownership comes from the authenticated caller, never a
 model-supplied user ID. These tools can't state a new-email trigger's
@@ -1948,7 +1948,7 @@ search, including operators the rest of the search reads as words, such as
 `from:` beside `type:doc`; a name the search doesn't know, such as `form:`,
 counts) turns the menu into the shared Universal Input composer. The current
 text and insertion point transfer to its rich input in the same header row, with
-the same type size and padding. There is no additional title. The Macro logo hides
+the same type size and padding. There is no additional title. The Quewd logo hides
 when the rich input wraps or contains multiple lines, then returns on one line;
 its reserved space is removed so text uses the full input width. Classification and field
 extraction run while typing continues. For example, “dinner with julia tomorrow
@@ -2020,14 +2020,14 @@ only scattered letters: the named person must lead and be selected by Enter or t
 The controlled composer regression is `people-ranking.browser.e2e.ts` in
 `apps/web/src/features/channel/Input/browser-test/`.
 People rows follow the assignee menus' rule (`@core/user/people-before-agents`)
-with Macro lifted to the top: browsing lists Macro, then you, then other people,
-then the other agents. While searching, Macro stays first while its name starts
+with Quewd lifted to the top: browsing lists Quewd, then you, then other people,
+then the other agents. While searching, Quewd stays first while its name starts
 with the query (`m`, `ma`, `mac`); otherwise, and for every other agent, an agent
 is listed only when its name or handle holds the typed words, not just their
 letters scattered, and never above a person whose name matches as well; bots get
-no score boost. Channel and DM composers still list `@here` above Macro while
+no score boost. Channel and DM composers still list `@here` above Quewd while
 browsing. Phone rows keep that People order in the slots the blended ranking
-gives people, so Macro is the first pinned row (after `@here` in a channel or DM).
+gives people, so Quewd is the first pinned row (after `@here` in a channel or DM).
 
 Counts describe loaded results, not the full server corpus. Scans through
 incomplete or already-visible cache hits are bounded per action; continue
@@ -2048,23 +2048,23 @@ and stable tie ordering remain unchanged.
 
 With CRM enabled, normal `@` menus include companies and contacts under
 **Contacts & Companies** in documents, channels, discussions, and composers.
-**People** contains only Macro users and groups. Contact search loads paged
+**People** contains only Quewd users and groups. Contact search loads paged
 GraphQL results from all accessible CRM-enabled teams, excludes hidden contacts
 and companies, and
 collapses duplicate full email addresses case-insensitively. The most recently
 active visible team record represents each email. Picking a CRM contact inserts
-a link to that original CRM record, even if a Macro user shares its email; it
+a link to that original CRM record, even if a Quewd user shares its email; it
 does not invite or notify that email address. Assignee and other user-only
-pickers continue to list Macro users only. Mobile keeps a single list, with
-only Macro users and groups pinned ahead of ranked entity results.
+pickers continue to list Quewd users only. Mobile keeps a single list, with
+only Quewd users and groups pinned ahead of ranked entity results.
 
 The PostHog `disable-crm-contact-search` kill switch hides CRM contact results
 and disables their searches in `@` menus, Cmd+K, and mobile name search.
-Companies and Macro users remain searchable; existing contact mentions and
+Companies and Quewd users remain searchable; existing contact mentions and
 record pages are unaffected. Override locally with
 `VITE_DISABLE_CRM_CONTACT_SEARCH=true`.
 
-Typed Cmd+K **People** and **All** queries find known Macro users, including
+Typed Cmd+K **People** and **All** queries find known Quewd users, including
 teammates supplied by the contacts service, before their first DM and without a
 CRM record or the CRM feature. Search by name or email. Selecting a person opens
 their direct message; an existing one-to-one DM replaces the person row without
@@ -2080,7 +2080,7 @@ show that person. Also verify a typed match whose DM is absent from the recent
 list: desktop and mobile should show one DM row, including after a same-email CRM
 contact arrives, with its alias still searchable.
 
-People outside the viewer's team (email and CRM contacts, Macro users on other
+People outside the viewer's team (email and CRM contacts, Quewd users on other
 teams, and one-to-one DMs with them) list after every row from the team in
 Cmd+K and mobile name search, typed or not: after teammates, channels,
 documents and group DMs, even rows that only contain the query (before typing,
@@ -2110,11 +2110,11 @@ accessible-team search, hidden-record exclusions, and full-email collapsing as
 mentions. Cached contacts appear at once; the server search starts about 250 ms
 after typing stops and pages 100 contacts at a time, so contacts beyond the first
 500 cached records are found too. An empty query keeps People and All on their
-usual recency lists without contacts. A contact whose email belongs to a Macro user
+usual recency lists without contacts. A contact whose email belongs to a Quewd user
 appears as that person instead, even when only the CRM name matched: their existing
 direct message when you have one, otherwise the person, and selecting them opens a
 direct message. Matching direct messages rank ahead of CRM contacts that match as
-well, even when the conversation is old, and Macro users lead CRM contacts listed
+well, even when the conversation is old, and Quewd users lead CRM contacts listed
 next to them that match as well. Relevance and recency still order results within
 each group.
 Verify this in both People and All with a recent CRM contact and a matching DM last
@@ -2472,7 +2472,7 @@ update and the app runs uncached until then. Update app uses the native opener; 
 HTTPS Play listing for `com.macro.workspace.mobile`, allowing a browser when the Store app
 is absent. An opener failure displays an inline error and the dialog stays
 dismissible. A missing listing is handled in the external store/browser: return
-to Macro, dismiss, and retry later. Task 07 verifies the live listing.
+to Quewd, dismiss, and retry later. Task 07 verifies the live listing.
 
 Universal Input observability uses one draft trace, timed classification/extraction
 and submission spans, and events for queue wait, predictions, readiness and edits. Inspect `input.outcome`, safe failure

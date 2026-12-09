@@ -68,7 +68,7 @@ or remove it if it was previously inherited.
 sign-in page by passing `passwordlessEnabled=false` to `alternativeLogins` in
 the theme's OAuth authorize template, as FusionAuth's register page already
 does. That page has nowhere to enter the code our passwordless email sends.
-Keep the application's `passwordlessConfigurationEnabled` on: Macro's email-code
+Keep the application's `passwordlessConfigurationEnabled` on: Quewd's email-code
 sign-in calls `/api/passwordless/start`, which FusionAuth refuses (400
 `[disabled]applicationId`) for an application with passwordless disabled.
 

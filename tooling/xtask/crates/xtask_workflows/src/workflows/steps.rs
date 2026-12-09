@@ -600,7 +600,7 @@ pub fn post_to_macro_alerts(name: &str, set_message: &str) -> Step<Run> {
     )
 }
 
-/// [`post_to_macro_alerts`], to the Macro channel `channel` whose webhook is
+/// [`post_to_macro_alerts`], to the Quewd channel `channel` whose webhook is
 /// `webhook` (a repo variable), posting with the bot token `token`.
 pub fn post_to_macro_channel(
     name: &str,

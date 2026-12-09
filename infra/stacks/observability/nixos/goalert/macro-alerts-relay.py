@@ -1,7 +1,7 @@
 """Forward GoAlert webhooks to the Macro Alerts channel.
 
 GoAlert is the only sender: Grafana and Datadog alert GoAlert, whose escalation
-policies post each alert, acknowledgement and close here. Macro's channel webhook
+policies post each alert, acknowledgement and close here. Quewd's channel webhook
 takes `{"content": ...}` and a bot-token header; GoAlert cannot set headers, so it
 posts here over loopback and the token stays in this one service. Each request is
 forwarded once; GoAlert owns retries.

@@ -39,7 +39,7 @@ const SHARED_ORIGINS = [
   'https://staging.macro.com',
   'https://prod.macro.com',
   'https://www.macro.com',
-  'https://macro.com',
+  'https://quewd.com',
   'https://website-dev.macro.com',
   'https://website-staging.macro.com',
   'https://website-prod.macro.com',

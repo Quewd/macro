@@ -24,7 +24,7 @@ Use your instance's HTTPS proxy port and local account email. The seed adds eigh
 companies, twelve contacts, and three populated pipelines: team-shared **Demo Sales**
 and **Demo Contacts**, plus private **Demo Design Partners**. Rows include stages,
 assigned and unassigned owners, revenue, and a custom Notes column. Rows take the
-team's default stages for new pipelines; Macro's span Lead through Churned.
+team's default stages for new pipelines; Quewd's span Lead through Churned.
 
 This uses the running app's APIs and local passwordless authentication. It does
 not reset the database. Reruns reuse companies by domain, contacts by email,

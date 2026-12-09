@@ -1,6 +1,6 @@
 # Repository guide for coding agents
 
-Macro is a document and collaboration app (Rust backend, SolidJS/Tauri web
+Quewd is a document and collaboration app (Rust backend, SolidJS/Tauri web
 frontend). `AGENTS.md` symlinks to `CLAUDE.md`; edit `CLAUDE.md` only.
 
 ## Start here
@@ -42,7 +42,7 @@ frontend). `AGENTS.md` symlinks to `CLAUDE.md`; edit `CLAUDE.md` only.
 - Keep one feature's work, validation, and preview on one branch/worktree. Flag
   real risks; once the user decides, act on it.
 - For UI work, ask about mobile behavior unless obvious; ground proposals in
-  existing Macro screens and design system. Approved UI proposals followed by a
+  existing Quewd screens and design system. Approved UI proposals followed by a
   PR request mean implement; keep standalone prototypes outside the repo.
 - Before fixing a bug, run `prior-art` and cite it in the `postmortems/` file
   every `fix(...)` PR must add (`postmortem` skill).

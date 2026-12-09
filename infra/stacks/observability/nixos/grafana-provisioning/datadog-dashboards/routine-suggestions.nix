@@ -41,7 +41,7 @@ in
           status = count;
         }
         {
-          title = "Fallback rate: generations with only Macro templates (failed / finished)";
+          title = "Fallback rate: generations with only Quewd templates (failed / finished)";
           unit = "percentunit";
           targets = [
             (l.prom "fallback" "${sum "" "generation" ''${env}, outcome="failed"''} / ${

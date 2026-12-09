@@ -1,4 +1,4 @@
-# Firecracker host for Macro computers: the host agent
+# Firecracker host for Quewd computers: the host agent
 # (services/firecracker_host_service) restoring computers from golden snapshots in
 # jailed Firecracker microVMs, one netns each.
 #
@@ -9,7 +9,7 @@
 # its guest tables, prefix `fch`, at start), an optional WireGuard tunnel to
 # the control plane, TLS as root-only credentials, the Datadog agent the
 # agent's OTLP goes to, Grafana Alloy shipping host and per-computer cgroup
-# metrics to Macro's Prometheus, and a health check. Security findings it implements
+# metrics to Quewd's Prometheus, and a health check. Security findings it implements
 # are named S-<n> (docs/architecture/firecracker-computers-security.md).
 {
   config,
@@ -413,7 +413,7 @@ in
       enable = lib.mkOption {
         type = lib.types.bool;
         default = false;
-        description = "Run Grafana Alloy: host metrics and each computer's CPU, memory and disk IO from its VM's cgroup, written to Macro's Prometheus for the fleet dashboard. Nothing runs in guests.";
+        description = "Run Grafana Alloy: host metrics and each computer's CPU, memory and disk IO from its VM's cgroup, written to Quewd's Prometheus for the fleet dashboard. Nothing runs in guests.";
       };
       remoteWriteUrl = lib.mkOption {
         type = lib.types.str;
@@ -678,7 +678,7 @@ in
       };
 
       systemd.services.firecracker-host = {
-        description = "Firecracker host agent for Macro computers";
+        description = "Firecracker host agent for Quewd computers";
         wantedBy = [ "multi-user.target" ];
         requires = [
           "firecracker-host-certificate.service"

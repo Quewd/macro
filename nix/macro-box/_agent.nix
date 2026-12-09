@@ -708,7 +708,7 @@ in
     };
 
     systemd.services.macro-agent = agentUnit // {
-      description = "Macro agent teammate";
+      description = "Quewd agent teammate";
       requires = (agentUnit.requires or [ ]) ++ [ "macro-agent-runtime-boot.service" ];
       wants = agentUnit.wants ++ [ "macro-home-activate.service" ];
       after = agentUnit.after ++ [
@@ -1122,7 +1122,7 @@ in
       environment = {
         RESIDENTIAL_SECONDS = "300";
         DIRECT_SECONDS = "60";
-        # Macro releases an unrenewed lease after 15 minutes.
+        # Quewd releases an unrenewed lease after 15 minutes.
         LEASE_EXPIRY_SECONDS = "600";
         # How long a proxy that failed stays unused before it is tried again.
         RESIDENTIAL_RETRY_SECONDS = "600";

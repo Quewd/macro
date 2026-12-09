@@ -1,12 +1,12 @@
 # Firecracker computers: rollout
 
-How Macro computers go live on Firecracker, and how the Incus infrastructure is
+How Quewd computers go live on Firecracker, and how the Incus infrastructure is
 retired. Firecracker is the only VM backend: no customer has used computers, so
 there is no cutover, no dual backend, and no data migration from Incus.
 
 Related: [host agent](../architecture/firecracker-computers.md),
 [security model](../architecture/firecracker-computers-security.md),
-[Macro computers](../architecture/macro-computers.md),
+[Quewd computers](../architecture/macro-computers.md),
 [host provisioning](../guides/firecracker-host-provisioning.md),
 [Firecracker runbook](firecracker-computers.md),
 [capacity runbook](computer-capacity.md).

@@ -16,7 +16,7 @@ GitHub, Trello, monday.com; Customers: HubSpot, Attio, Salesforce, Close,
 Airtable). A disconnected row offers **Connect** (`Connect <App>`). Connecting follows the
 server's answer: a consent page in a new tab (the row flips to connected when
 the app regains focus) or the embedded connect dialog inside the import dialog.
-GitHub links the Macro GitHub account. A connected row shows a check and, when
+GitHub links the Quewd GitHub account. A connected row shows a check and, when
 the server says its connection can be imported from (`importAvailable`),
 **Import** (`Import from <App>`). The ClickUp row shows only while the
 `enable-clickup-import` flag is on for the user, and the Attio row only while
@@ -26,20 +26,20 @@ the server says its connection can be imported from (`importAvailable`),
   view with an unsent prompt. Notion, Linear, Jira and ClickUp open workspace
   importers (`ImportFromNotion`, `ImportFromLinear`, `ImportFromJira`,
   `ImportFromClickup`) with “Import my
-  <Provider> workspace into Macro.” They read only, ask who should see the import
+  <Provider> workspace into Quewd.” They read only, ask who should see the import
   when needed, and present a review before creating anything. HubSpot opens
   the CRM importer (`ImportFromHubspot`) with “Import my HubSpot CRM into
-  Macro.”: its review lists deal pipelines, companies, contacts and deals, with
+  Quewd.”: its review lists deal pipelines, companies, contacts and deals, with
   owners matched to teammates and counted losses (deals without a company,
   unsupported currencies, personal-provider domains) in the totals, and no
   sharing choice, since CRM records belong to the team. Attio opens the same
-  importer (`ImportFromAttio`) with “Import my Attio CRM into Macro.”, read
+  importer (`ImportFromAttio`) with “Import my Attio CRM into Quewd.”, read
   through Attio's REST API on the user's Attio connection: companies, people, and deals in one
   "Attio deals" pipeline (deals only when the workspace turned them on).
-  Connecting Attio goes through Pipedream (or Macro Connect where that rollout
+  Connecting Attio goes through Pipedream (or Quewd Connect where that rollout
   is on for the user), but only a Pipedream connection offers Import: the
   import checks it still reads the same Attio account before staging, and a
-  Macro Connect grant names no account. An Attio connection made through
+  Quewd Connect grant names no account. An Attio connection made through
   Attio's own MCP server before that shows as a custom server and does not
   count for Attio. Asana opens the
   workspace importer (`ImportFromAsana`) the same way only for users with
@@ -47,10 +47,10 @@ the server says its connection can be imported from (`importAvailable`),
   its row stays an agent-led import through Asana's connector tools. With the
   `enable-google-drive-import` flag on, Google Drive opens the
   Drive importer (`ImportFromGoogleDrive`) with “Import my Google Drive into
-  Macro.”: its review lists My Drive's folders, Docs and files under one
+  Quewd.”: its review lists My Drive's folders, Docs and files under one
   Google Drive folder, with skipped items counted (files over 50 MB or
   without a size, items whose owner turned off downloads, shortcuts, Forms and
-  other Google types, file types Macro cannot store), the size to download, and
+  other Google types, file types Quewd cannot store), the size to download, and
   no sharing choice, since everything is imported privately into folders no
   one else can reach (a shared or link-shared destination gets a private folder
   of the same name); a Doc, Sheet or Slides deck Google will not export (over
@@ -67,7 +67,7 @@ the server says its connection can be imported from (`importAvailable`),
   For Notion, items marked **Needs you** cannot be selected for automatic import.
   The completed report shows their reasons in an open **Needs you** section
   apart from items left out in review. Stop affects the selected source only,
-  and completed copies stay in Macro.
+  and completed copies stay in Quewd.
   For reviewed Notion, Linear, Jira, Asana and ClickUp imports, delete a completed copy,
   then plan and approve again: it creates a new copy rather than linking the
   deleted one or restoring trash. Verify this for the original importer, a
@@ -90,7 +90,7 @@ reusing the old folder would expose personal contents, and the report explains
 that separation.
 
 In a Notion workspace import, links between imported pages and databases open
-the matching Macro copy once both writes have finished. Links to pages left
+the matching Quewd copy once both writes have finished. Links to pages left
 out of the import, inaccessible targets, and unresolved block anchors keep
 their original URLs. Imported pages keep their Notion creation and
 last-edited dates.
@@ -144,7 +144,7 @@ the bottom of three more sidebars. On desktop every card, import cards
 included, uses the email message card's surface (`ComposerSurface`). Calendar's
 card sits above **Settings**, outside the scrolling list.
 
-- **Home** (desktop): "Make Macro your home base". **Connect tools** opens
+- **Home** (desktop): "Make Quewd your home base". **Connect tools** opens
   Settings → Connections; **Invite team** opens Settings → Team. **Invite
   team** is hidden for members of a team that limits invites to admins
   (Settings → Team would offer nothing to do).
@@ -189,11 +189,11 @@ routine's other area besides the sidebar's, Agents aside, else Calendar for a sc
 you**, the suggestions' names, and a caret, framed like the Email sidebar's
 **Accounts** card. Clicking it opens **Routines for <area>**: a two-column
 grid of cards, with **For you** and **Templates** tabs (each with a count)
-when the area has both AI's picks and Macro's templates. Each card has the
+when the area has both AI's picks and Quewd's templates. Each card has the
 area icon, **For you** (violet), **Draft** or **Template** badges, the name,
 what it does as the routine page's knob sentence (underlined values change in
 place before turning it on; without code steps it reads as a summary), its
-trigger → first step, and below a divider AI's reason or **From Macro** beside
+trigger → first step, and below a divider AI's reason or **From Quewd** beside
 **Turn on** (AI's catalog picks) or a quiet **Review →** / **Use →** label,
 or **Enabled** once on. Long names and reasons wrap.
 The whole card is one button (hover tint, focus ring around the card, Enter
@@ -202,7 +202,7 @@ the footer says **Finding more for you…** and the grid refreshes every 2
 seconds.
 
 - Clicking the card opens New routine filled in, unsaved: `Review <name>` for
-  a routine AI drafted, `Start a routine from <name>` for Macro's templates,
+  a routine AI drafted, `Start a routine from <name>` for Quewd's templates,
   `Edit <name> before turning it on` for AI's picks. Once a card is on it is
   `Open <name>` and opens the routine.
 - **Turn on** (`Turn on <name>`, AI's catalog picks) saves the routine in one
