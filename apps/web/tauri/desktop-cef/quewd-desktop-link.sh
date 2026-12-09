@@ -2,8 +2,8 @@
 # quewd-desktop-link.sh: keep Quewd Desktop running so Eric's own Claude (Claude Code) and ChatGPT (Codex)
 # answer in the local Quewd app at all times, on his own plans (no API key).
 #
-#   ./quewd-desktop-link.sh start    start both helpers under launchd: they start at login and restart if they stop
-#   ./quewd-desktop-link.sh stop     stop both and remove them from login (their machines show Offline)
+#   ./quewd-desktop-link.sh start    start both helpers under launchd: they restart if they stop (not at login)
+#   ./quewd-desktop-link.sh stop     stop both (their machines show Offline)
 #   ./quewd-desktop-link.sh status   running or not, paired or not
 #   ./quewd-desktop-link.sh log [claude|chatgpt] [lines]
 #   ./quewd-desktop-link.sh install  copy a fresh build from the worktree into ~/.quewd-desktop/bin
@@ -15,7 +15,8 @@
 BUILT=/Users/ericgrundhoefer/QUEWD/11_IN_PROGRESS/macro-desktop/target/macrod-build/debug/quewd-desktop
 HOMEDIR=$HOME/.quewd-desktop
 APP=$HOMEDIR/bin/quewd-desktop
-AGENTS_DIR=$HOME/Library/LaunchAgents
+# Job files live here, not in ~/Library/LaunchAgents, so nothing starts at login (Eric has not asked for that).
+AGENTS_DIR=$HOMEDIR/launchd
 DOMAIN=gui/$(id -u)
 # name profile agent
 LINKS="claude quewd-local claude-code
@@ -67,13 +68,13 @@ do_start() {
   local_only "$2" || return
   [ -x "$APP" ] || { echo "refusing: no program at $APP (run: $0 install)"; return; }
   mkdir -p "$AGENTS_DIR"; plist "$@"
-  launchctl print "$DOMAIN/$(label "$1")" >/dev/null 2>&1 && { echo "$1: already running (login entry rewritten)"; return; }
-  launchctl bootstrap "$DOMAIN" "$AGENTS_DIR/$(label "$1").plist" && echo "$1: started (starts at login, restarts if it stops)"
+  launchctl print "$DOMAIN/$(label "$1")" >/dev/null 2>&1 && { echo "$1: already running (job file rewritten)"; return; }
+  launchctl bootstrap "$DOMAIN" "$AGENTS_DIR/$(label "$1").plist" && echo "$1: started (restarts if it stops; not at login)"
 }
 do_stop() {
   rm -f "$AGENTS_DIR/$(label "$1").plist"
   launchctl print "$DOMAIN/$(label "$1")" >/dev/null 2>&1 || { echo "$1: not running"; return; }
-  launchctl bootout "$DOMAIN/$(label "$1")" && echo "$1: stopped, removed from login"
+  launchctl bootout "$DOMAIN/$(label "$1")" && echo "$1: stopped"
 }
 do_status() {
   running "$1" && echo "$1: running" || echo "$1: not running"
