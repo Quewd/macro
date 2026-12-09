@@ -691,28 +691,31 @@ impl<Token> SessionMachine<Token> {
             }
         };
 
-        if persist {
-            if let Some(model) = self.initial_model.take() {
-                let request_id = self.next_id();
-                match AgentAction::set_model(&model).to_runtime(&session_id, request_id.clone()) {
-                    Ok(message) => {
-                        self.phase = SessionPhase::ConfiguringModel {
-                            request_id,
-                            session_id,
-                            model,
-                        };
-                        effects.push(Effect::Send {
-                            from: None,
-                            message,
-                        });
-                    }
-                    Err(error) => self.die(
-                        StopReason::HandshakeNotBuildable(error.to_string()),
-                        effects,
-                    ),
+        // A resumed runtime starts on its own default model, so the session's
+        // model goes back on for resumed sessions too, not only new ones.
+        if let Some(model) = self.initial_model.take() {
+            let request_id = self.next_id();
+            match AgentAction::set_model(&model).to_runtime(&session_id, request_id.clone()) {
+                Ok(message) => {
+                    self.phase = SessionPhase::ConfiguringModel {
+                        request_id,
+                        session_id,
+                        model,
+                        new: persist,
+                    };
+                    effects.push(Effect::Send {
+                        from: None,
+                        message,
+                    });
                 }
-                return;
+                Err(error) => self.die(
+                    StopReason::HandshakeNotBuildable(error.to_string()),
+                    effects,
+                ),
             }
+            return;
+        }
+        if persist {
             effects.push(Effect::PersistAcpSession {
                 session_id: session_id.clone(),
             });
@@ -722,11 +725,15 @@ impl<Token> SessionMachine<Token> {
 
     fn on_model_selected(&mut self, frame: &RawJsonRpcMessage, effects: &mut Vec<Effect<Token>>) {
         let SessionPhase::ConfiguringModel {
-            session_id, model, ..
+            session_id,
+            model,
+            new,
+            ..
         } = &self.phase
         else {
             return;
         };
+        let new = *new;
         let selected = match frame {
             RawJsonRpcMessage::Response(Response::Result { result, .. }) => {
                 serde_json::from_value::<SetSessionConfigOptionResponse>(result.clone())
@@ -742,13 +749,22 @@ impl<Token> SessionMachine<Token> {
             _ => false,
         };
         if !selected {
-            self.die(StopReason::ModelNotSelected(model.clone()), effects);
-            return;
+            if new {
+                self.die(StopReason::ModelNotSelected(model.clone()), effects);
+                return;
+            }
+            tracing::warn!(
+                id = %self.id,
+                model = %model,
+                "the resumed agent did not take the session's model; it keeps its own"
+            );
         }
         let session_id = session_id.clone();
-        effects.push(Effect::PersistAcpSession {
-            session_id: session_id.clone(),
-        });
+        if new {
+            effects.push(Effect::PersistAcpSession {
+                session_id: session_id.clone(),
+            });
+        }
         self.finish_opening(session_id, effects);
     }
 

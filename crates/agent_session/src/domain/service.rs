@@ -736,9 +736,17 @@ impl<R, Folds, Rt, Namer> AgentSessionServiceImpl<R, Folds, Rt, Namer> {
         // something. Fenced under the claim taken above: if another replica
         // supersedes this one, the store rejects the next append and the
         // actor tears down through its ordinary log-failure path.
-        let initial_model = attachment
-            .initial_model
-            .filter(|_| session.acp_session_id.is_none());
+        // A new session starts on the model it was created with. A resumed
+        // one starts on the agent's own default (Claude Code: the user's
+        // default, often Opus), so it gets back the model it last ran on.
+        let initial_model = match &session.acp_session_id {
+            None => attachment.initial_model,
+            // Only where a new session would set one too: that runtime takes models.
+            Some(_) => attachment
+                .initial_model
+                .and(Some(session.model.clone()))
+                .filter(|model| !model.is_empty() && model != "default"),
+        };
         let logs = LiveSessionLogWriter::fenced(self.repo.clone(), self.realtime.clone(), claim)
             .with_initial_model(initial_model.clone());
         let actor = SessionActor::new(

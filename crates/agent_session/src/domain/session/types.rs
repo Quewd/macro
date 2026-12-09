@@ -60,6 +60,10 @@ pub(super) enum SessionPhase {
         request_id: RequestId,
         session_id: SessionId,
         model: String,
+        /// A new session: persist it once the model is set, and fail if the
+        /// agent will not take the model. A resumed one only puts its model
+        /// back and carries on, on the agent's own default, if refused.
+        new: bool,
     },
     Live {
         session_id: SessionId,

@@ -481,8 +481,7 @@ fn reconnect_uses_session_resume_when_the_agent_supports_it() {
         "/workspace".to_owned(),
         Vec::new(),
         PermissionPolicy::AutoAccept,
-    )
-    .with_initial_model(Some("a-different-default".into()));
+    );
     machine.handle(command("continue", 1));
     machine.handle(acp_ready());
     let initialized = InitializeResponse::new(PROTOCOL_VERSION).agent_capabilities(
@@ -510,6 +509,79 @@ fn reconnect_uses_session_resume_when_the_agent_supports_it() {
         ]
     ));
     assert_eq!(machine.status().session_id().unwrap().to_string(), "acp-42");
+}
+
+/// A resumed Claude Code starts on its own default model (often Opus), so a
+/// resumed session puts its model back before the prompt goes out.
+fn resumed_with_model(model: &str) -> SessionMachine<u32> {
+    let mut machine = SessionMachine::resume(
+        AgentSessionId::TEST_A,
+        "acp-42".into(),
+        "/workspace".to_owned(),
+        Vec::new(),
+        PermissionPolicy::AutoAccept,
+    )
+    .with_initial_model(Some(model.into()));
+    machine.handle(command("continue", 1));
+    machine.handle(acp_ready());
+    let initialized = InitializeResponse::new(PROTOCOL_VERSION).agent_capabilities(
+        AgentCapabilities::new().session_capabilities(
+            SessionCapabilities::new().resume(SessionResumeCapabilities::new()),
+        ),
+    );
+    machine.handle(initialized_with(initialized));
+    machine
+}
+
+#[test]
+fn a_resumed_session_puts_its_model_back_before_prompting() {
+    let mut machine = resumed_with_model("sonnet");
+    let resumed = machine.handle(frame(RawJsonRpcMessage::response(
+        request_id(1),
+        Ok(serde_json::to_value(ResumeSessionResponse::new()).unwrap()),
+    )));
+    assert_eq!(sent_methods(&resumed), ["session/set_config_option"]);
+    let request = resumed
+        .iter()
+        .find_map(|effect| match effect {
+            Effect::Send { message, .. } => Some(serde_json::to_value(message).unwrap()),
+            _ => None,
+        })
+        .unwrap();
+    assert_eq!(request["params"]["value"], "sonnet");
+    assert_eq!(machine.status(), RuntimeStatus::Handshaking);
+
+    let response = serde_json::json!({"configOptions": [{
+        "id": "model", "name": "Model", "type": "select",
+        "currentValue": "sonnet", "options": []
+    }]});
+    let effects = machine.handle(frame(RawJsonRpcMessage::response(
+        request_id(2),
+        Ok(response),
+    )));
+    assert_eq!(sent_methods(&effects), ["session/prompt"]);
+    assert!(matches!(machine.status(), RuntimeStatus::Live { .. }));
+    // The ACP session already exists; it is not persisted again.
+    assert!(
+        !effects
+            .iter()
+            .any(|effect| matches!(effect, Effect::PersistAcpSession { .. }))
+    );
+}
+
+#[test]
+fn a_resumed_session_still_answers_when_its_model_is_refused() {
+    let mut machine = resumed_with_model("sonnet");
+    machine.handle(frame(RawJsonRpcMessage::response(
+        request_id(1),
+        Ok(serde_json::to_value(ResumeSessionResponse::new()).unwrap()),
+    )));
+    let effects = machine.handle(frame(RawJsonRpcMessage::response(
+        request_id(2),
+        Err(agent_client_protocol::Error::invalid_params()),
+    )));
+    assert_eq!(sent_methods(&effects), ["session/prompt"]);
+    assert!(matches!(machine.status(), RuntimeStatus::Live { .. }));
 }
 
 #[test]
