@@ -635,6 +635,7 @@ describe('picking from the narrow navigation overlay', () => {
 
   it('closes once another row becomes current, the way a phone chat list does', async () => {
     measurement.width = () => 390;
+    vi.stubGlobal('innerWidth', 390);
     render(() => <Lists />);
     open();
     fireEvent.click(screen.getByText('Setup test'));
@@ -644,6 +645,7 @@ describe('picking from the narrow navigation overlay', () => {
 
   it('closes when the selection lands after navigation settles', async () => {
     measurement.width = () => 390;
+    vi.stubGlobal('innerWidth', 390);
     render(() => <Lists later />);
     open();
     fireEvent.click(screen.getByText('Setup test'));
@@ -654,6 +656,7 @@ describe('picking from the narrow navigation overlay', () => {
 
   it('closes when the current row is picked again', async () => {
     measurement.width = () => 390;
+    vi.stubGlobal('innerWidth', 390);
     render(() => <Lists />);
     open();
     fireEvent.click(screen.getByText('Inbox'));
@@ -663,6 +666,7 @@ describe('picking from the narrow navigation overlay', () => {
 
   it('stays open for controls that do not pick anything', async () => {
     measurement.width = () => 390;
+    vi.stubGlobal('innerWidth', 390);
     render(() => <Lists />);
     open();
     fireEvent.click(screen.getByRole('button', { name: 'Filter' }));
