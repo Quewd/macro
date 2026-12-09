@@ -1,8 +1,8 @@
 // Captures the product pages' app screens from the meta-ads tutorial sets: the
-// Macro app's real components running on made-up data, in a browser.
+// Quewd app's real components running on made-up data, in a browser.
 //
-// Each shot reaches its state once, is captured in Macro Dark, then switched in
-// the same page to Macro Light and captured again at the same size and crop, so
+// Each shot reaches its state once, is captured in Quewd Dark, then switched in
+// the same page to Quewd Light and captured again at the same size and crop, so
 // a light frame shares its dark frame's DOM and `focus` rectangle. A shot with a
 // `focus` (capture pixels) also gets a 400x700 narrow pair for phones: the
 // element under the focus is measured again after the window narrows.
@@ -77,9 +77,10 @@ edit('index.html', (s) =>
         '<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, interactive-widget=resizes-visual" />'
       )
 );
-// Start in Macro Dark and let the driver switch the same page to Macro Light.
+// Start in Quewd Dark and let the driver switch the same page to Quewd Light.
 edit('fixture.tsx', (s) =>
-  s.replace("applyTheme('Macro Dark');", "applyTheme('Macro Dark');\n(window as any).__applyTheme = applyTheme;")
+  // Tutorial sets written before the rename still say 'Macro Dark'.
+  s.replace(/applyTheme\('(?:Macro|Quewd) Dark'\);/, "applyTheme('Quewd Dark');\n(window as any).__applyTheme = applyTheme;")
 );
 for (const [rel, fn] of Object.entries(scenes.patches || {})) edit(rel, fn);
 // The website keeps one name out of its demos: that person becomes Peter,
@@ -234,11 +235,11 @@ async function shoot(shot, ctx) {
     : null;
 
   await capture(`${stem}-dark.png`);
-  await theme(page, 'Macro Light');
+  await theme(page, 'Quewd Light');
   await capture(`${stem}-light.png`);
 
   if (shot.focus) {
-    await theme(page, 'Macro Dark');
+    await theme(page, 'Quewd Dark');
     await page.setViewportSize(NARROW);
     await page.mouse.move(-20, -20);
     await page.waitForTimeout(1800);
@@ -261,7 +262,7 @@ async function shoot(shot, ctx) {
     });
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${stem}-narrow-dark.png` });
-    await theme(page, 'Macro Light');
+    await theme(page, 'Quewd Light');
     await page.screenshot({ path: `${stem}-narrow-light.png` });
     console.log('NARROW', JSON.stringify({ shot: shot.name, err, rect }));
   }
