@@ -11,6 +11,8 @@ export default {
   desktopOnly: 'The in-app browser runs in the Quewd desktop app for Mac.',
   launcherSearchPlaceholder: 'Search files or enter a URL',
   launcherOpen: 'Open',
+  agentChat: 'Agent chat',
+  agentChatNone: 'No agent can start yet',
   launcherSuggested: 'Recent files',
   launcherResults: 'Files',
   launcherNoResults: 'No files match.',

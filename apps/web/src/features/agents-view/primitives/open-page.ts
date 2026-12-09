@@ -6,8 +6,8 @@ import type { AgentsPage } from '../core/pages';
 
 /**
  * Open a workspace page, also when an Agents split is already mounted. The
- * new-conversation page takes `composerAgentId` to start in Code with that
- * coding agent selected.
+ * new-conversation page takes `composerAgentId` to start with that agent
+ * selected, in `composerMode` (Chat or Code; Code when absent).
  */
 export function openAgentsPage(
   layout: Pick<SplitManager, 'openWithSplit'>,

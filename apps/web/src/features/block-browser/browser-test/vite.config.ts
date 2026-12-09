@@ -13,9 +13,12 @@ const STUBS: Record<string, string> = {
     `${directory}stubs/browser-bridge.ts`,
   [source('lib/core/context/quickAccess/index.ts')]:
     `${directory}stubs/quick-access.ts`,
+  [source('features/agents-view/queries/agent-roster-source.ts')]:
+    `${directory}stubs/agent-roster-source.ts`,
 };
 
-// The desktop shell's native browser and the app-wide file list, replaced by in-memory stand-ins; the browser
+// The desktop shell's native browser, the app-wide file list and the agent
+// roster, replaced by in-memory stand-ins; the browser
 // records what the panel asked of it.
 export default defineConfig({
   root: directory,

@@ -80,7 +80,7 @@ import { Topbar } from '../components/Topbar';
 import type { ConversationActions } from '../context/conversation-actions';
 import { DataModeProvider, dataModeFor } from '../context/data-mode';
 import { type AgentKind, modeForKind } from '../core/agent-kind';
-import type { AgentsMode } from '../core/mode';
+import { type AgentsMode, requestedComposerMode } from '../core/mode';
 import { type AgentsPage, parseAgentsPage } from '../core/pages';
 import {
   type AgentConversationEntity,
@@ -410,7 +410,9 @@ function AgentsWorkspace(props: AgentsViewProps) {
           const agent = content.params?.composerAgentId;
           const request = content.params?.agentPageRequest;
           if (typeof agent === 'string' && typeof request === 'string') {
-            workspace.setMode('code');
+            workspace.setMode(
+              requestedComposerMode(content.params?.composerMode)
+            );
             setRequestedAgent({ agentId: agent, request });
             setMobileList(false);
           }
