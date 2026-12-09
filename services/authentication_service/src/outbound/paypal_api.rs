@@ -393,6 +393,16 @@ impl PayPalApi for HttpPayPalApi {
                 tracing::warn!(sale_id = %transaction.id, status = status.as_u16(), body = %body, "paypal refused a refund");
                 return Err(PayPalApiError::Status(status.as_u16()));
             }
+            // PayPal's refund record (no payer details), for the audit trail.
+            let refund: serde_json::Value = response.json().await.unwrap_or_default();
+            tracing::info!(
+                sale_id = %transaction.id,
+                refund_id = %refund["id"].as_str().unwrap_or_default(),
+                state = %refund["state"].as_str().unwrap_or_default(),
+                amount = %refund["amount"]["total"].as_str().unwrap_or_default(),
+                currency = %refund["amount"]["currency"].as_str().unwrap_or_default(),
+                "paypal refunded a sale"
+            );
             refunded += 1;
         }
         tracing::Span::current().record("refunded", refunded);
