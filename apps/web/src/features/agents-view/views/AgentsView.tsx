@@ -53,6 +53,12 @@ import {
   openAgentDraftId,
 } from '@app/features/agent-creator/primitives/agent-drafts';
 import { changeSessionArchiveState } from '@app/features/block-agent/queries/change-session-archive-state';
+import { DesignPicker } from '@app/features/open-design/components/design-picker';
+import {
+  type DesignSelection,
+  parseDesignSelection,
+} from '@app/features/open-design/core/catalog';
+import { withDesignInstructions } from '@app/features/open-design/core/compose-design-instructions';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import {
@@ -170,6 +176,8 @@ function AgentsWorkspace(props: AgentsViewProps) {
   const workspace = createWorkspaceMode();
   // A coding agent another surface asked the composer to start with.
   const [requestedAgent, setRequestedAgent] = createSignal<AgentRequest>();
+  // An AI Design request: the next conversation runs under its instructions.
+  const [design, setDesign] = createSignal<DesignSelection>();
   const listView = createConversationListView(userId());
   const archivedListView = createConversationListView(
     userId(),
@@ -329,6 +337,13 @@ function AgentsWorkspace(props: AgentsViewProps) {
         // The workspace stays mounted across entries, so the captured slice
         // must follow the request of the entry now shown.
         setSeededRequest(request);
+        // Each composer request says whether it is AI Design; a plain one
+        // ends a design request left unsent.
+        setDesign(
+          content.type === 'component'
+            ? parseDesignSelection(content.params)
+            : undefined
+        );
         if (
           request !== seeded &&
           typeof draft === 'string' &&
@@ -473,10 +488,12 @@ function AgentsWorkspace(props: AgentsViewProps) {
   };
   const startConversation = (start: StartConversation) => {
     const id = startPendingSession({
-      ...start,
+      ...withDesignInstructions(start, design()),
       userId: userId(),
       submitSurface: 'agents',
     });
+    // A design request applies to the conversation it started, not the next.
+    setDesign(undefined);
     openConversation(
       { id, type: 'agent_session' },
       false,
@@ -854,10 +871,25 @@ function AgentsWorkspace(props: AgentsViewProps) {
                                       onStart={startConversation}
                                       onOpenRoster={openRoster}
                                       belowComposer={
-                                        <TutorialPill
-                                          tutorial="agents"
-                                          class="self-center"
-                                        />
+                                        <Show
+                                          when={design()}
+                                          fallback={
+                                            <TutorialPill
+                                              tutorial="agents"
+                                              class="self-center"
+                                            />
+                                          }
+                                        >
+                                          {(selection) => (
+                                            <DesignPicker
+                                              selection={selection()}
+                                              onChange={setDesign}
+                                              onRemove={() =>
+                                                setDesign(undefined)
+                                              }
+                                            />
+                                          )}
+                                        </Show>
                                       }
                                     />
                                   </div>

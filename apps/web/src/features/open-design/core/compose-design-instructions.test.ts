@@ -4,7 +4,6 @@ import {
   DEFAULT_DESIGN_SYSTEM,
   DESIGN_KINDS,
   DESIGN_SYSTEMS,
-  designSelectionLabel,
   parseDesignSelection,
 } from './catalog';
 import {
@@ -65,7 +64,10 @@ describe('composeDesignInstructions', () => {
 describe('parseDesignSelection', () => {
   it('reads a selection from route params', () => {
     expect(
-      parseDesignSelection({ designKind: 'mobile-app', designSystem: 'minimal' })
+      parseDesignSelection({
+        designKind: 'mobile-app',
+        designSystem: 'minimal',
+      })
     ).toEqual({ kind: 'mobile-app', system: 'minimal' });
   });
 
@@ -78,12 +80,6 @@ describe('parseDesignSelection', () => {
   it('is absent when the params carry no design request', () => {
     expect(parseDesignSelection({ draft: 'hi' })).toBeUndefined();
     expect(parseDesignSelection(undefined)).toBeUndefined();
-  });
-
-  it('labels a selection for the composer chip', () => {
-    expect(designSelectionLabel({ kind: 'web-prototype', system: 'quewd' })).toBe(
-      'Web prototype · Quewd'
-    );
   });
 });
 

@@ -1,3 +1,4 @@
+import type { TranslationKey } from '@app/lib/i18n';
 /**
  * The Open Design templates, design systems and craft rules Quewd ships, as
  * text. Copied unchanged from Open Design (Apache-2.0, see ../vendor/NOTICE)
@@ -29,18 +30,32 @@ import webPrototypeSkill from '../vendor/templates/web-prototype/SKILL.md?raw';
 /** A file a template's SKILL.md tells the agent to read, under that path. */
 export type DesignSeedFile = { path: string; text: string };
 
+/** An i18n key under `create.` for the label people see. */
+export type DesignLabelKey = Extract<
+  TranslationKey,
+  `create.aiDesign${string}`
+>;
+
 export type DesignKind = {
   id: string;
+  /** English name used in the agent's instructions. */
   label: string;
+  labelKey: DesignLabelKey;
   skill: string;
   seeds: readonly DesignSeedFile[];
 };
 
-export type DesignSystem = { id: string; label: string; body: string };
+export type DesignSystem = {
+  id: string;
+  label: string;
+  labelKey: DesignLabelKey;
+  body: string;
+};
 
 export const DESIGN_KINDS: readonly DesignKind[] = [
   {
     id: 'web-prototype',
+    labelKey: 'create.aiDesignKindWebPrototype',
     label: 'Web prototype',
     skill: webPrototypeSkill,
     seeds: [
@@ -51,13 +66,21 @@ export const DESIGN_KINDS: readonly DesignKind[] = [
   },
   {
     id: 'saas-landing',
+    labelKey: 'create.aiDesignKindLanding',
     label: 'Landing page',
     skill: saasLandingSkill,
     seeds: [],
   },
-  { id: 'dashboard', label: 'Dashboard', skill: dashboardSkill, seeds: [] },
+  {
+    id: 'dashboard',
+    labelKey: 'create.aiDesignKindDashboard',
+    label: 'Dashboard',
+    skill: dashboardSkill,
+    seeds: [],
+  },
   {
     id: 'simple-deck',
+    labelKey: 'create.aiDesignKindDeck',
     label: 'Slide deck',
     skill: simpleDeckSkill,
     seeds: [
@@ -68,6 +91,7 @@ export const DESIGN_KINDS: readonly DesignKind[] = [
   },
   {
     id: 'mobile-app',
+    labelKey: 'create.aiDesignKindMobileApp',
     label: 'Mobile app',
     skill: mobileAppSkill,
     seeds: [
@@ -76,14 +100,40 @@ export const DESIGN_KINDS: readonly DesignKind[] = [
       { path: 'references/checklist.md', text: mobileAppChecklist },
     ],
   },
-  { id: 'image-poster', label: 'Poster', skill: imagePosterSkill, seeds: [] },
+  {
+    id: 'image-poster',
+    labelKey: 'create.aiDesignKindPoster',
+    label: 'Poster',
+    skill: imagePosterSkill,
+    seeds: [],
+  },
 ];
 
 export const DESIGN_SYSTEMS: readonly DesignSystem[] = [
-  { id: 'quewd', label: 'Quewd', body: systemQuewd },
-  { id: 'minimal', label: 'Minimal', body: systemMinimal },
-  { id: 'warm-editorial', label: 'Warm editorial', body: systemWarmEditorial },
-  { id: 'default', label: 'Neutral', body: systemDefault },
+  {
+    id: 'quewd',
+    labelKey: 'create.aiDesignSystemQuewd',
+    label: 'Quewd',
+    body: systemQuewd,
+  },
+  {
+    id: 'minimal',
+    labelKey: 'create.aiDesignSystemMinimal',
+    label: 'Minimal',
+    body: systemMinimal,
+  },
+  {
+    id: 'warm-editorial',
+    labelKey: 'create.aiDesignSystemWarmEditorial',
+    label: 'Warm editorial',
+    body: systemWarmEditorial,
+  },
+  {
+    id: 'default',
+    labelKey: 'create.aiDesignSystemNeutral',
+    label: 'Neutral',
+    body: systemDefault,
+  },
 ];
 
 export const CRAFT_RULES: readonly DesignSeedFile[] = [
@@ -131,8 +181,4 @@ export function parseDesignSelection(
       typeof system === 'string' ? system : DEFAULT_DESIGN_SYSTEM
     ).id,
   };
-}
-
-export function designSelectionLabel(selection: DesignSelection): string {
-  return `${designKind(selection.kind).label} · ${designSystem(selection.system).label}`;
 }

@@ -1,3 +1,4 @@
+import type { DesignSelection } from '@app/features/open-design/core/catalog';
 import type {
   SplitHandle,
   SplitManager,
@@ -13,6 +14,8 @@ export function openAgentComposer(
     draft?: string;
     /** Open in this split instead of placing a new one. */
     handle?: SplitHandle;
+    /** Start in AI Design: the session gets this template and design system. */
+    design?: DesignSelection;
   }
 ) {
   const content = {
@@ -22,6 +25,12 @@ export function openAgentComposer(
     params: {
       focusComposer: crypto.randomUUID(),
       ...(seed?.draft !== undefined ? { draft: seed.draft } : {}),
+      ...(seed?.design
+        ? {
+            designKind: seed.design.kind,
+            designSystem: seed.design.system,
+          }
+        : {}),
     },
   };
   const split = layout.openWithSplit(content, {

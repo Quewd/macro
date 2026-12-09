@@ -7,8 +7,8 @@
  */
 import {
   CRAFT_RULES,
-  type DesignSelection,
   type DesignSeedFile,
+  type DesignSelection,
   designKind,
   designSystem,
 } from './catalog';
@@ -65,17 +65,14 @@ export function composeDesignInstructions(selection: DesignSelection): string {
   ].join('\n\n');
 }
 
-/** A composer start, as far as design mode is concerned. */
-type StartWithInstructions = { instructions?: string };
-
 /**
  * The start a composer sends: unchanged for a plain chat, with the design
  * instructions for an AI Design request.
  */
-export function withDesignInstructions<T extends StartWithInstructions>(
+export function withDesignInstructions<T extends object>(
   start: T,
   selection: DesignSelection | undefined
-): T {
+): T & { instructions?: string } {
   if (!selection) return start;
   return { ...start, instructions: composeDesignInstructions(selection) };
 }
