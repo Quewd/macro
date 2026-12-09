@@ -5,13 +5,8 @@
  * SKILL.md with the seed files it names. The delivery contract replaces Open
  * Design's project-folder output: the design becomes a Quewd file.
  */
-import {
-  CRAFT_RULES,
-  type DesignSeedFile,
-  type DesignSelection,
-  designKind,
-  designSystem,
-} from './catalog';
+import { type DesignSelection, designKind, designSystem } from './catalog';
+import type { DesignSeedFile, DesignText } from './design-text';
 
 const DELIVERY_CONTRACT = `## Delivering the design in Quewd
 
@@ -40,14 +35,19 @@ function fileBlock(file: DesignSeedFile): string {
   return `### File: ${file.path}\n\n\`\`\`\`${fence}\n${file.text.trim()}\n\`\`\`\``;
 }
 
-export function composeDesignInstructions(selection: DesignSelection): string {
+export function composeDesignInstructions(
+  selection: DesignSelection,
+  text: DesignText
+): string {
   const kind = designKind(selection.kind);
   const system = designSystem(selection.system);
-  const seeds = kind.seeds.length
+  const kindText = text.kinds[kind.id];
+  const systemBody = text.systems[system.id] ?? '';
+  const seeds = kindText?.seeds.length
     ? [
         `## The template's seed files`,
         `The template refers to these files by path. They are not on disk: their full text is here.`,
-        ...kind.seeds.map(fileBlock),
+        ...kindText.seeds.map(fileBlock),
       ]
     : [];
   return [
@@ -56,11 +56,11 @@ export function composeDesignInstructions(selection: DesignSelection): string {
     `The design method, templates and craft rules below come from Open Design (Apache-2.0), github.com/nexu-io/open-design.`,
     DELIVERY_CONTRACT,
     `## Craft rules (always apply)`,
-    ...CRAFT_RULES.map((rule) => rule.text.trim()),
+    ...text.craft.map((rule) => rule.text.trim()),
     `## Active design system: ${system.label} (authoritative: use these tokens, add none)`,
-    system.body.trim(),
+    systemBody.trim(),
     `## Template: ${kind.label}`,
-    kind.skill.trim(),
+    (kindText?.skill ?? '').trim(),
     ...seeds,
   ].join('\n\n');
 }
@@ -71,8 +71,15 @@ export function composeDesignInstructions(selection: DesignSelection): string {
  */
 export function withDesignInstructions<T extends object>(
   start: T,
-  selection: DesignSelection | undefined
+  selection: DesignSelection | undefined,
+  text: DesignText
 ): T & { instructions?: string } {
   if (!selection) return start;
-  return { ...start, instructions: composeDesignInstructions(selection) };
+  return { ...start, instructions: composeDesignInstructions(selection, text) };
+}
+
+/** The template text, as its own chunk: only an AI Design start pays for it. */
+export async function loadDesignText(): Promise<DesignText> {
+  const module = await import('./design-text');
+  return module.DESIGN_TEXT;
 }

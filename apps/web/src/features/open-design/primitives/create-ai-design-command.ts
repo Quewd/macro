@@ -17,7 +17,7 @@ export function createAiDesignCommand(actions: {
   close: () => void;
 }): CreatableBlock {
   return {
-    id: 'AI Design',
+    id: 'Design with AI',
     get label() {
       return t('create.aiDesignLabel');
     },
@@ -29,12 +29,12 @@ export function createAiDesignCommand(actions: {
     keywords: [
       'new',
       'create',
-      'design',
+      'ai',
       'prototype',
-      'mockup',
       'landing',
       'deck',
-      'ui',
+      'page',
+      'generate',
     ],
     blockName: 'agent',
     registrationType: 'add',

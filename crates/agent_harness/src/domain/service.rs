@@ -21,6 +21,7 @@ mod deliver;
 mod external_replies;
 mod fanout;
 mod idle;
+mod instructions;
 mod lifecycle;
 mod lifecycle_events;
 mod open;

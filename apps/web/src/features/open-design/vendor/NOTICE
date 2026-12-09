@@ -19,4 +19,4 @@ Files written for Quewd (not from Open Design):
   design-systems/quewd/DESIGN.md (Quewd LLC)
 
 Modifications: none to the copied files. Quewd composes them into the
-instructions an agent session runs under (see ../compose-design-instructions.ts).
+instructions an agent session runs under (see ../core/compose-design-instructions.ts).

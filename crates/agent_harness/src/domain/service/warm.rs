@@ -118,12 +118,13 @@ where
                 AgentMcpServers::OwnerConnections,
             ),
         };
-        // A caller's pick outranks the persona's: choosing a model or
-        // instructions on the way in is choosing what this session runs
-        // under, for its whole life.
+        // A caller's model outranks the persona's: choosing one on the way in
+        // is choosing what this session runs on, for its whole life. A
+        // caller's instructions add to the persona's, after them.
         let requested_model = request.model;
         let model = requested_model.clone().unwrap_or(model);
-        let instructions = request.instructions.or(persona_instructions);
+        let instructions =
+            super::instructions::stacked_instructions(persona_instructions, request.instructions);
         tracing::Span::current().record("agent.session.model", &model);
         let kind = AgentKind::for_session(bot_id, &harness).map_err(anyhow::Error::from)?;
         let harness = kind.harness_slug().map_or(harness, str::to_owned);

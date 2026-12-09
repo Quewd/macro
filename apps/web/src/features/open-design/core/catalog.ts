@@ -1,34 +1,10 @@
 import type { TranslationKey } from '@app/lib/i18n';
-/**
- * The Open Design templates, design systems and craft rules Quewd ships, as
- * text. Copied unchanged from Open Design (Apache-2.0, see ../vendor/NOTICE)
- * except the Quewd design system, which is ours.
- */
-import craftAntiSlop from '../vendor/craft/anti-ai-slop.md?raw';
-import craftColor from '../vendor/craft/color.md?raw';
-import craftTypography from '../vendor/craft/typography.md?raw';
-import systemDefault from '../vendor/design-systems/default/DESIGN.md?raw';
-import systemMinimal from '../vendor/design-systems/minimal/DESIGN.md?raw';
-import systemQuewd from '../vendor/design-systems/quewd/DESIGN.md?raw';
-import systemWarmEditorial from '../vendor/design-systems/warm-editorial/DESIGN.md?raw';
-import dashboardSkill from '../vendor/templates/dashboard/SKILL.md?raw';
-import imagePosterSkill from '../vendor/templates/image-poster/SKILL.md?raw';
-import mobileAppSeed from '../vendor/templates/mobile-app/assets/template.html?raw';
-import mobileAppChecklist from '../vendor/templates/mobile-app/references/checklist.md?raw';
-import mobileAppLayouts from '../vendor/templates/mobile-app/references/layouts.md?raw';
-import mobileAppSkill from '../vendor/templates/mobile-app/SKILL.md?raw';
-import saasLandingSkill from '../vendor/templates/saas-landing/SKILL.md?raw';
-import simpleDeckSeed from '../vendor/templates/simple-deck/assets/template.html?raw';
-import simpleDeckChecklist from '../vendor/templates/simple-deck/references/checklist.md?raw';
-import simpleDeckLayouts from '../vendor/templates/simple-deck/references/layouts.md?raw';
-import simpleDeckSkill from '../vendor/templates/simple-deck/SKILL.md?raw';
-import webPrototypeSeed from '../vendor/templates/web-prototype/assets/template.html?raw';
-import webPrototypeChecklist from '../vendor/templates/web-prototype/references/checklist.md?raw';
-import webPrototypeLayouts from '../vendor/templates/web-prototype/references/layouts.md?raw';
-import webPrototypeSkill from '../vendor/templates/web-prototype/SKILL.md?raw';
 
-/** A file a template's SKILL.md tells the agent to read, under that path. */
-export type DesignSeedFile = { path: string; text: string };
+/**
+ * What AI Design offers: Open Design's templates and design systems by id and
+ * label. Small on purpose (the create menu loads it at startup); the text
+ * lives in `design-text.ts`, loaded when a conversation starts.
+ */
 
 /** An i18n key under `create.` for the label people see. */
 export type DesignLabelKey = Extract<
@@ -36,110 +12,55 @@ export type DesignLabelKey = Extract<
   `create.aiDesign${string}`
 >;
 
-export type DesignKind = {
+export type DesignOption = {
   id: string;
   /** English name used in the agent's instructions. */
   label: string;
   labelKey: DesignLabelKey;
-  skill: string;
-  seeds: readonly DesignSeedFile[];
 };
 
-export type DesignSystem = {
-  id: string;
-  label: string;
-  labelKey: DesignLabelKey;
-  body: string;
-};
-
-export const DESIGN_KINDS: readonly DesignKind[] = [
+export const DESIGN_KINDS: readonly DesignOption[] = [
   {
     id: 'web-prototype',
-    labelKey: 'create.aiDesignKindWebPrototype',
     label: 'Web prototype',
-    skill: webPrototypeSkill,
-    seeds: [
-      { path: 'assets/template.html', text: webPrototypeSeed },
-      { path: 'references/layouts.md', text: webPrototypeLayouts },
-      { path: 'references/checklist.md', text: webPrototypeChecklist },
-    ],
+    labelKey: 'create.aiDesignKindWebPrototype',
   },
   {
     id: 'saas-landing',
-    labelKey: 'create.aiDesignKindLanding',
     label: 'Landing page',
-    skill: saasLandingSkill,
-    seeds: [],
+    labelKey: 'create.aiDesignKindLanding',
   },
   {
     id: 'dashboard',
-    labelKey: 'create.aiDesignKindDashboard',
     label: 'Dashboard',
-    skill: dashboardSkill,
-    seeds: [],
+    labelKey: 'create.aiDesignKindDashboard',
   },
   {
     id: 'simple-deck',
-    labelKey: 'create.aiDesignKindDeck',
     label: 'Slide deck',
-    skill: simpleDeckSkill,
-    seeds: [
-      { path: 'assets/template.html', text: simpleDeckSeed },
-      { path: 'references/layouts.md', text: simpleDeckLayouts },
-      { path: 'references/checklist.md', text: simpleDeckChecklist },
-    ],
+    labelKey: 'create.aiDesignKindDeck',
   },
   {
     id: 'mobile-app',
-    labelKey: 'create.aiDesignKindMobileApp',
     label: 'Mobile app',
-    skill: mobileAppSkill,
-    seeds: [
-      { path: 'assets/template.html', text: mobileAppSeed },
-      { path: 'references/layouts.md', text: mobileAppLayouts },
-      { path: 'references/checklist.md', text: mobileAppChecklist },
-    ],
+    labelKey: 'create.aiDesignKindMobileApp',
   },
   {
     id: 'image-poster',
-    labelKey: 'create.aiDesignKindPoster',
     label: 'Poster',
-    skill: imagePosterSkill,
-    seeds: [],
+    labelKey: 'create.aiDesignKindPoster',
   },
 ];
 
-export const DESIGN_SYSTEMS: readonly DesignSystem[] = [
-  {
-    id: 'quewd',
-    labelKey: 'create.aiDesignSystemQuewd',
-    label: 'Quewd',
-    body: systemQuewd,
-  },
-  {
-    id: 'minimal',
-    labelKey: 'create.aiDesignSystemMinimal',
-    label: 'Minimal',
-    body: systemMinimal,
-  },
+export const DESIGN_SYSTEMS: readonly DesignOption[] = [
+  { id: 'quewd', label: 'Quewd', labelKey: 'create.aiDesignSystemQuewd' },
+  { id: 'minimal', label: 'Minimal', labelKey: 'create.aiDesignSystemMinimal' },
   {
     id: 'warm-editorial',
-    labelKey: 'create.aiDesignSystemWarmEditorial',
     label: 'Warm editorial',
-    body: systemWarmEditorial,
+    labelKey: 'create.aiDesignSystemWarmEditorial',
   },
-  {
-    id: 'default',
-    labelKey: 'create.aiDesignSystemNeutral',
-    label: 'Neutral',
-    body: systemDefault,
-  },
-];
-
-export const CRAFT_RULES: readonly DesignSeedFile[] = [
-  { path: 'craft/anti-ai-slop.md', text: craftAntiSlop },
-  { path: 'craft/typography.md', text: craftTypography },
-  { path: 'craft/color.md', text: craftColor },
+  { id: 'default', label: 'Neutral', labelKey: 'create.aiDesignSystemNeutral' },
 ];
 
 export const DEFAULT_DESIGN_KIND = 'web-prototype';
@@ -148,20 +69,20 @@ export const DEFAULT_DESIGN_SYSTEM = 'quewd';
 /** What an AI Design request asks for: one template and one design system. */
 export type DesignSelection = { kind: string; system: string };
 
-export function designKind(id: string): DesignKind {
+function pick(options: readonly DesignOption[], id: string, fallback: string) {
   return (
-    DESIGN_KINDS.find((kind) => kind.id === id) ??
-    DESIGN_KINDS.find((kind) => kind.id === DEFAULT_DESIGN_KIND) ??
-    DESIGN_KINDS[0]
+    options.find((option) => option.id === id) ??
+    options.find((option) => option.id === fallback) ??
+    options[0]
   );
 }
 
-export function designSystem(id: string): DesignSystem {
-  return (
-    DESIGN_SYSTEMS.find((system) => system.id === id) ??
-    DESIGN_SYSTEMS.find((system) => system.id === DEFAULT_DESIGN_SYSTEM) ??
-    DESIGN_SYSTEMS[0]
-  );
+export function designKind(id: string): DesignOption {
+  return pick(DESIGN_KINDS, id, DEFAULT_DESIGN_KIND);
+}
+
+export function designSystem(id: string): DesignOption {
+  return pick(DESIGN_SYSTEMS, id, DEFAULT_DESIGN_SYSTEM);
 }
 
 /**
@@ -181,4 +102,32 @@ export function parseDesignSelection(
       typeof system === 'string' ? system : DEFAULT_DESIGN_SYSTEM
     ).id,
   };
+}
+
+/** A selection read back from a history entry's saved state. */
+export function parseRecordedDesign(
+  value: unknown
+): DesignSelection | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const kind: unknown = Reflect.get(value, 'kind');
+  const system: unknown = Reflect.get(value, 'system');
+  if (typeof kind !== 'string' || typeof system !== 'string') return undefined;
+  return parseDesignSelection({ designKind: kind, designSystem: system });
+}
+
+/**
+ * The design request the composer holds after a composer request arrives.
+ * A new request decides it from its route params (a plain request has none,
+ * so it ends any unsent design). Returning to an entry already seen keeps
+ * what that entry recorded: after its design conversation was sent that is
+ * nothing, so Back never re-arms a design for the next plain chat.
+ */
+export function designForComposerRequest(input: {
+  fresh: boolean;
+  params: Record<string, unknown> | undefined;
+  recorded: unknown;
+}): DesignSelection | undefined {
+  return input.fresh
+    ? parseDesignSelection(input.params)
+    : parseRecordedDesign(input.recorded);
 }

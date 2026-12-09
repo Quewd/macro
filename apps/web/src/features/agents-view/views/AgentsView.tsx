@@ -1,6 +1,9 @@
 import { ViewShell } from '@app/components/view-shell';
 import { useInlinePreviewLayout } from '@app/components/view-shell/use-inline-preview-layout';
-import { startPendingSession } from '@app/features/block-agent/context/pending-session';
+import {
+  type StartPendingSessionOptions,
+  startPendingSession,
+} from '@app/features/block-agent/context/pending-session';
 import { AgentSettings } from '@app/features/settings/AgentSettings';
 import { IntegrationsPage } from '@app/features/settings/IntegrationsPage';
 import { withEntityNotifications } from '@app/features/soup/entity-notifications';
@@ -27,6 +30,7 @@ import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { markRowNotificationsSeenOnOpen } from '@notifications/mark-row-seen';
 import { useWarmAgentSessionQuery } from '@queries/agent-session/warm';
 import { useSoupItemsQuery } from '@queries/soup/items';
+import { ResultAsync } from 'neverthrow';
 import {
   batch,
   createEffect,
@@ -56,9 +60,12 @@ import { changeSessionArchiveState } from '@app/features/block-agent/queries/cha
 import { DesignPicker } from '@app/features/open-design/components/design-picker';
 import {
   type DesignSelection,
-  parseDesignSelection,
+  designForComposerRequest,
 } from '@app/features/open-design/core/catalog';
-import { withDesignInstructions } from '@app/features/open-design/core/compose-design-instructions';
+import {
+  loadDesignText,
+  withDesignInstructions,
+} from '@app/features/open-design/core/compose-design-instructions';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import {
@@ -129,6 +136,8 @@ type SelectedConversation = {
 
 /** Entry-state slice holding the composer request whose draft was seeded. */
 const SEEDED_COMPOSER_REQUEST = 'agents.seededComposerRequest';
+/** Entry-state slice holding the composer's unsent AI Design request. */
+const AI_DESIGN_REQUEST = 'agents.aiDesignRequest';
 
 function LoadingComposer() {
   return (
@@ -176,8 +185,6 @@ function AgentsWorkspace(props: AgentsViewProps) {
   const workspace = createWorkspaceMode();
   // A coding agent another surface asked the composer to start with.
   const [requestedAgent, setRequestedAgent] = createSignal<AgentRequest>();
-  // An AI Design request: the next conversation runs under its instructions.
-  const [design, setDesign] = createSignal<DesignSelection>();
   const listView = createConversationListView(userId());
   const archivedListView = createConversationListView(
     userId(),
@@ -317,6 +324,12 @@ function AgentsWorkspace(props: AgentsViewProps) {
     SEEDED_COMPOSER_REQUEST,
     { default: undefined }
   );
+  // An AI Design request: the next conversation runs under its instructions.
+  // Kept per history entry, so Back after sending never re-arms it.
+  const [design, setDesign] = useEntryState<DesignSelection | undefined>(
+    AI_DESIGN_REQUEST,
+    { default: undefined }
+  );
   // A launcher navigation can target this already-mounted workspace.
   createEffect(
     on(
@@ -337,12 +350,14 @@ function AgentsWorkspace(props: AgentsViewProps) {
         // The workspace stays mounted across entries, so the captured slice
         // must follow the request of the entry now shown.
         setSeededRequest(request);
-        // Each composer request says whether it is AI Design; a plain one
-        // ends a design request left unsent.
+        // A new composer request says whether it is AI Design (a plain one
+        // ends an unsent design); a revisited entry keeps what it recorded.
         setDesign(
-          content.type === 'component'
-            ? parseDesignSelection(content.params)
-            : undefined
+          designForComposerRequest({
+            fresh: request !== seeded,
+            params: content.type === 'component' ? content.params : undefined,
+            recorded: panel.handle.currentEntryState()?.[AI_DESIGN_REQUEST],
+          })
         );
         if (
           request !== seeded &&
@@ -487,13 +502,45 @@ function AgentsWorkspace(props: AgentsViewProps) {
     }
   };
   const startConversation = (start: StartConversation) => {
+    const selection = design();
+    if (selection) {
+      // A design request applies to the conversation it starts, not the next.
+      setDesign(undefined);
+      panel.handle.captureEntryState();
+      fireAndForget(startDesignConversation(start, selection), 'agents-view');
+      return;
+    }
+    openStartedConversation(start, start);
+  };
+  const startDesignConversation = async (
+    start: StartConversation,
+    selection: DesignSelection
+  ) => {
+    const text = await ResultAsync.fromPromise(loadDesignText(), (cause) => ({
+      kind: 'design-text-unavailable' as const,
+      cause,
+    }));
+    if (text.isErr()) {
+      // Never send a design brief as a plain chat: give the draft back.
+      setDesign(selection);
+      start.onFailure?.();
+      toast.failure(t('create.aiDesignUnavailable'));
+      return;
+    }
+    openStartedConversation(
+      withDesignInstructions(start, selection, text.value),
+      start
+    );
+  };
+  const openStartedConversation = (
+    options: StartPendingSessionOptions,
+    start: StartConversation
+  ) => {
     const id = startPendingSession({
-      ...withDesignInstructions(start, design()),
+      ...options,
       userId: userId(),
       submitSurface: 'agents',
     });
-    // A design request applies to the conversation it started, not the next.
-    setDesign(undefined);
     openConversation(
       { id, type: 'agent_session' },
       false,

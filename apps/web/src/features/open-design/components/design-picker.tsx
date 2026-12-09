@@ -15,6 +15,8 @@ import {
 } from '../core/catalog';
 
 type Option = { id: string; labelKey: DesignLabelKey };
+/** An option with its label in the interface language, for type-ahead. */
+type ShownOption = { id: string; text: string };
 
 function DesignSelect(props: {
   label: string;
@@ -22,21 +24,26 @@ function DesignSelect(props: {
   value: Option;
   onChange: (id: string) => void;
 }) {
+  const shown = (option: Option): ShownOption => ({
+    id: option.id,
+    text: t(option.labelKey),
+  });
+  const options = () => props.options.map(shown);
   return (
-    <Select<Option>
-      options={[...props.options]}
-      value={props.value}
+    <Select<ShownOption>
+      options={options()}
+      value={options().find((option) => option.id === props.value.id)}
       onChange={(option) => option && props.onChange(option.id)}
       optionValue="id"
-      optionTextValue="id"
+      optionTextValue="text"
       gutter={4}
       disallowEmptySelection
-      itemComponent={(item: { item: CollectionNode<Option> }) => (
+      itemComponent={(item: { item: CollectionNode<ShownOption> }) => (
         <Select.Item
           item={item.item}
           class="flex items-center justify-between gap-3 rounded-md px-2 py-1.5 text-sm outline-none data-highlighted:bg-hover"
         >
-          <Select.ItemLabel>{t(item.item.rawValue.labelKey)}</Select.ItemLabel>
+          <Select.ItemLabel>{item.item.rawValue.text}</Select.ItemLabel>
           <Select.ItemIndicator>
             <CheckIcon class="size-3" />
           </Select.ItemIndicator>
@@ -47,8 +54,8 @@ function DesignSelect(props: {
         aria-label={props.label}
         class="flex h-7 items-center gap-1.5 rounded-full border border-edge-muted px-2.5 text-xs text-ink hover:bg-hover"
       >
-        <Select.Value<Option>>
-          {(state) => t(state.selectedOption().labelKey)}
+        <Select.Value<ShownOption>>
+          {(state) => state.selectedOption().text}
         </Select.Value>
         <CaretDownIcon class="size-3 shrink-0 text-ink-subtle" />
       </Select.Trigger>
