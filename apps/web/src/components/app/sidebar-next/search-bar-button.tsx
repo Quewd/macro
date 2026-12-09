@@ -1,3 +1,4 @@
+import { CommandState } from '@app/features/command';
 import { requestSearchFocus } from '@app/features/next-soup/soup-view/search-controllers';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
@@ -8,31 +9,24 @@ import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import { Button } from '@ui';
 import { useSplitLayout } from '../split-layout/layout';
 
-/** Opens Search from the compact rail; Shift+click opens it in a new split. */
+/**
+ * Opens the search palette over the current page from the compact rail;
+ * Shift+click opens the Search view in a new split.
+ */
 export const SearchRailButton = () => {
   const analytics = useAnalytics();
   const { openWithSplit } = useSplitLayout();
 
   const openSearch = (newSplit: boolean) => {
     analytics.track('sidebar_click', { view: 'search' });
-
-    let split = globalSplitManager()?.activeSplit();
-    const content = split?.content();
-
-    if (
-      !newSplit &&
-      split &&
-      content?.type === 'component' &&
-      content.id === 'search'
-    ) {
-      requestSearchFocus(split.id);
-      globalSplitManager()?.returnFocus();
+    if (!newSplit) {
+      CommandState.open();
       return;
     }
 
-    split = navigateToSidebarView({
+    const split = navigateToSidebarView({
       viewId: 'search',
-      shiftKey: newSplit,
+      shiftKey: true,
       openWithSplit,
       referredFrom: 'sidebar',
     });
