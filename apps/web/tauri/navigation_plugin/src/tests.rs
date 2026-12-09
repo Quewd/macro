@@ -514,7 +514,11 @@ fn web_pages_load_only_in_browser_webviews() {
 
     // A browser webview loads web pages in place.
     for label in ["quewd-browser-1f6c", "quewd-browser-x"] {
-        assert_eq!(plugin.browser_navigation(label, &page), Some(true), "{label}");
+        assert_eq!(
+            plugin.browser_navigation(label, &page),
+            Some(true),
+            "{label}"
+        );
         assert_eq!(
             plugin.browser_navigation(label, &Url::parse("about:blank").unwrap()),
             Some(true)
@@ -539,7 +543,12 @@ fn web_pages_load_only_in_browser_webviews() {
     }
 
     // Only a named browser view counts; the bare prefix or a look-alike does not.
-    for label in ["quewd-browser-", "main", "quewd-browserx", "popup-quewd-browser-1"] {
+    for label in [
+        "quewd-browser-",
+        "main",
+        "quewd-browserx",
+        "popup-quewd-browser-1",
+    ] {
         assert_eq!(plugin.browser_navigation(label, &page), None, "{label}");
     }
 }
