@@ -22,6 +22,7 @@ These types are not in the hand-copied table.
 | `CapsolverApiUrl` | `crates/capsolver_emulator` |
 | `DeadSimpleApiUrl` | `crates/agent_mailbox_fake_vendor` |
 | `TypesafeApiUrl` | the model stand-in of `crates/email_e2e` |
+| `PayPalApiUrl` (sandbox host in local and dev) | `wiremock` in `authentication_service` tests |
 
 A third-party host a browser also opens gets two types, because a container and
 a browser reach a local double at different addresses: `MicrosoftLoginUrl` for
