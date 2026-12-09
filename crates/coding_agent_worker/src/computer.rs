@@ -56,6 +56,26 @@ impl Computer {
     }
 }
 
+/// Run a session that names the managed sandbox path (`/workspace`) in
+/// `workspace` instead. Leaves every other request and directory alone.
+pub(crate) fn place_in_workspace(frame: &mut Value, workspace: &std::path::Path) {
+    let is_session_start = frame
+        .get("method")
+        .and_then(Value::as_str)
+        .is_some_and(|method| SESSION_METHODS.contains(&method));
+    if !is_session_start {
+        return;
+    }
+    if let Some(params) = frame.get_mut("params").and_then(Value::as_object_mut)
+        && params.get("cwd").and_then(Value::as_str) == Some("/workspace")
+    {
+        params.insert(
+            "cwd".to_owned(),
+            Value::from(workspace.to_string_lossy().as_ref()),
+        );
+    }
+}
+
 /// Merge the session env into a session-starting request's
 /// `params._meta.claudeCode.options.env`.
 fn prepare_session(

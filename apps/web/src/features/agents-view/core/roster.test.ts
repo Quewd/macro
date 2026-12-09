@@ -9,6 +9,7 @@ import {
   buildAgentRoster,
   kindForBot,
   MACRO_PERSONA_ID,
+  ownMachineChatAgentId,
   type PersistedAgentLike,
   type RosterInput,
   rosterAgentForMention,
@@ -285,5 +286,43 @@ describe('rosterAgentForMention', () => {
       rosterAgentForMention(roster, 'macro|me@example.com')
     ).toBeUndefined();
     expect(rosterAgentForMention(roster, 'bot|unknown')).toBeUndefined();
+  });
+});
+
+describe('a paired machine chat agent (Quewd bring-your-own AI)', () => {
+  const MACHINE = { id: 'h1', name: "Eric's Mac", connected: true };
+  const chat = persisted({
+    harness: 'macrod',
+    harness_id: 'h1',
+    is_coding: false,
+    bot: { id: 'claude', name: 'Claude', handle: 'claude' },
+  });
+  const coder = persisted({
+    harness: 'macrod',
+    harness_id: 'h1',
+    is_coding: true,
+    bot: { id: 'claude-code', name: 'Claude Code', handle: 'claude-code' },
+  });
+  const roster = (connected: boolean) =>
+    buildAgentRoster({
+      ...EMPTY,
+      agents: [coder, chat],
+      runtimes: [{ ...MACHINE, connected }],
+    });
+
+  it('answers in Chat when saved as a chat agent, in Code otherwise', () => {
+    const kinds = new Map(roster(true).map((agent) => [agent.id, agent.kind]));
+    expect(kinds.get('claude')).toBe('agent');
+    expect(kinds.get('claude-code')).toBe('coder');
+    expect(kinds.get(MACRO_PERSONA_ID)).toBe('agent');
+  });
+
+  it('is the default chat responder while its machine is connected', () => {
+    expect(ownMachineChatAgentId(roster(true))).toBe('claude');
+  });
+
+  it('leaves the default to the built-in assistant when the machine is off', () => {
+    expect(ownMachineChatAgentId(roster(false))).toBeUndefined();
+    expect(ownMachineChatAgentId(buildAgentRoster(EMPTY))).toBeUndefined();
   });
 });

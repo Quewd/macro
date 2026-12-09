@@ -128,6 +128,7 @@ pub async fn bridge(
                 turns,
                 handoff,
                 computer.as_ref(),
+                cwd,
                 agents_changed,
             )
             .await
@@ -212,6 +213,7 @@ async fn relay(
     turns: &ActiveTurns,
     handoff: &mut Handoffs,
     computer: Option<&Arc<Computer>>,
+    workspace: &Path,
     agents_changed: &Notify,
 ) -> Result<Relayed, BridgeError> {
     let to_service = to_service_slot
@@ -266,7 +268,7 @@ async fn relay(
             message = from_service.recv() => {
                 match message {
                     Some(ToRuntimeMessage::Acp(AcpMessage(frame))) => {
-                        if let Some(line) = encode(&teach(&mut self_knowledge, frame, computer)?)
+                        if let Some(line) = encode(&teach(&mut self_knowledge, frame, computer, workspace)?)
                             && agent.send_line(line).is_err()
                         {
                             return Ok(Relayed::Closed);
@@ -309,7 +311,7 @@ async fn relay(
                     probe_tasks.shutdown().await;
                     // Every sender must go for the socket to close.
                     to_service_slot.take();
-                    let handed = hand_off(agent, to_service, from_service, turns, &mut self_knowledge, computer).await;
+                    let handed = hand_off(agent, to_service, from_service, turns, &mut self_knowledge, computer, workspace).await;
                     let _ = request.send(handed);
                     return Ok(Relayed::HandedOff(()));
                 }
@@ -332,6 +334,7 @@ async fn hand_off(
     turns: &ActiveTurns,
     self_knowledge: &mut SelfKnowledge,
     computer: Option<&Arc<Computer>>,
+    workspace: &Path,
 ) -> Option<crate::handoff::HandedOffAgent> {
     let span = tracing::info_span!("macrod.update.handoff");
     let _entered = span.enter();
@@ -348,7 +351,7 @@ async fn hand_off(
     let drained = tokio::time::timeout(HANDOFF_TIMEOUT, async {
         while let Some(message) = from_service.recv().await {
             if let ToRuntimeMessage::Acp(AcpMessage(frame)) = message
-                && let Ok(frame) = teach(self_knowledge, frame, computer)
+                && let Ok(frame) = teach(self_knowledge, frame, computer, workspace)
                 && let Some(line) = encode(&frame)
             {
                 let _ = agent.send_line(line);
@@ -455,10 +458,17 @@ fn teach(
     self_knowledge: &mut SelfKnowledge,
     message: RawJsonRpcMessage,
     computer: Option<&Arc<Computer>>,
+    workspace: &Path,
 ) -> Result<RawJsonRpcMessage, BridgeError> {
     let Ok(mut value) = serde_json::to_value(&message) else {
         return Ok(message);
     };
+    // Quewd: a session the service opened itself (a chat agent answering a
+    // DM or a mention) names the managed sandbox path, which a paired
+    // machine does not have. A computer remaps it in `prepare_session`.
+    if computer.is_none() {
+        crate::computer::place_in_workspace(&mut value, workspace);
+    }
     self_knowledge.outbound(&mut value);
     if let Some(computer) = computer {
         computer

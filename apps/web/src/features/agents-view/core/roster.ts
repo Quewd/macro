@@ -206,7 +206,12 @@ function persistedAgent(
   return {
     id: agent.bot.id,
     botId: agent.bot.id,
-    kind: kindForHarness(agent.harness),
+    // Quewd: a paired machine's agent saved as a chat agent answers in Chat
+    // (and Auto), so a person's own Claude can be their chat responder.
+    kind:
+      agent.harness === 'macrod' && agent.is_coding === false
+        ? 'agent'
+        : kindForHarness(agent.harness),
     name: agent.bot.name,
     handle: agent.bot.handle,
     description: agent.bot.description ?? undefined,
@@ -274,6 +279,23 @@ export function buildAgentRoster(input: RosterInput): RosterAgent[] {
     },
     ...input.agents.map((agent) => persistedAgent(agent, input)),
   ];
+}
+
+/**
+ * Quewd: bring-your-own AI answers first. The chat agent a person runs on a
+ * paired, connected machine (their own Claude Code, say) is their default
+ * chat responder, ahead of the built-in assistant. None when no such agent
+ * can start, so the built-in assistant still answers while the machine is off.
+ */
+export function ownMachineChatAgentId(
+  options: readonly RosterAgent[]
+): string | undefined {
+  return options.find(
+    (agent) =>
+      agent.kind === 'agent' &&
+      agent.harness === 'macrod' &&
+      !agent.unavailableReason
+  )?.id;
 }
 
 /** Every agent belongs in the picker; Macro is represented by model choices. */

@@ -58,6 +58,7 @@ import {
 import { defaultBranchFor, sameRepository } from '../core/repository';
 import {
   MACRO_PERSONA_ID,
+  ownMachineChatAgentId,
   type RosterAgent,
   rosterAgentForMention,
 } from '../core/roster';
@@ -212,7 +213,7 @@ export function NewChatPage(props: {
     repository: string;
     branch: string;
   }>();
-  /** The picked agent, else the last one used, else Macro, else any that can start. */
+  /** The picked agent, else the person's own machine chat agent, else the last one used, else Macro, else any that can start. */
   const preferredAgent = (kind: AgentsMode, picked?: string) => {
     const options = optionsFor(kind);
     // Falling back to Macro before availability is known would open the
@@ -225,7 +226,10 @@ export function NewChatPage(props: {
           (agent) => agent.id === id && (settling || !agent.unavailableReason)
         )
       );
-    for (const wanted of [picked, recent, MACRO_PERSONA_ID]) {
+    // Quewd: bring-your-own AI answers first. A chat agent on a paired,
+    // connected machine is the default over the built-in assistant.
+    const own = kind === 'chat' ? ownMachineChatAgentId(options) : undefined;
+    for (const wanted of [picked, own, recent, MACRO_PERSONA_ID]) {
       const agent = options.find((option) => option.id === wanted);
       if (agent) return agent;
     }
