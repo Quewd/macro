@@ -30,7 +30,7 @@ pub enum UserApiKeysRepoErr {
     /// Underlying database error.
     #[error(transparent)]
     Db(#[from] sqlx::Error),
-    /// A stored owner is not a parseable macro user id.
+    /// A stored owner is not a parseable quewd user id.
     #[error("invalid user id stored for api key")]
     InvalidUserId,
 }

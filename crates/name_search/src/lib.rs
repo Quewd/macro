@@ -1,5 +1,5 @@
 #![deny(missing_docs)]
-//! This crate contains queries to search over macro db entities by their name
+//! This crate contains queries to search over quewd db entities by their name
 
 mod channel;
 mod chat;

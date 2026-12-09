@@ -88,7 +88,7 @@ pub async fn get_owner_and_deleted(
     Ok(result)
 }
 
-/// Gets the macro user id of the owner of an email thread via its link.
+/// Gets the quewd user id of the owner of an email thread via its link.
 /// Returns `None` if the thread doesn't exist.
 pub async fn get_macro_id_from_thread_id(
     pool: &Pool<Postgres>,

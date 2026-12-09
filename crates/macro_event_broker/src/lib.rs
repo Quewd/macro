@@ -39,6 +39,6 @@ pub use outbound::{
     spawner::GlobalSpawner,
 };
 
-/// Outbound adapters for the macro event broker's required ports.
+/// Outbound adapters for the quewd event broker's required ports.
 #[cfg(feature = "outbound")]
 pub mod outbound;

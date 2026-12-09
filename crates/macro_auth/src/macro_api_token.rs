@@ -17,7 +17,7 @@ pub struct MacroApiToken {
     /// The root fusionauth id of the user. This is provided from the macro-access-token
     /// root_macro_id which is put into the UserContext
     pub fusion_user_id: String,
-    /// The macro user id of the user
+    /// The quewd user id of the user
     pub macro_user_id: String,
     /// The organization id for the user if they belong to one
     pub macro_organization_id: Option<i32>,
@@ -86,7 +86,7 @@ pub struct RoutineRun {
 pub struct EncodeMacroApiTokenArgs {
     /// The fusionauth id
     pub fusionauth_id: String,
-    /// The macro user id
+    /// The quewd user id
     pub macro_user_id: String,
     /// The organization id
     pub organization_id: Option<i32>,

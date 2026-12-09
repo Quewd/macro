@@ -103,7 +103,7 @@ pub struct SeedMailbox {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub messages: Vec<NewMessage>,
     /// `mailboxSettings.timeZone`: a Windows name such as `Pacific Standard
-    /// Time`, an IANA name, or one Macro cannot map. Defaults to `UTC`.
+    /// Time`, an IANA name, or one Quewd cannot map. Defaults to `UTC`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub time_zone: Option<String>,
     /// Calendars. Every mailbox has a default calendar named `Calendar`;

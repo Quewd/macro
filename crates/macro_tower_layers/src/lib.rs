@@ -1,5 +1,5 @@
 #![deny(missing_docs)]
-//! This crate provides small reusable tower-http utilities which are useful across macro's http services
+//! This crate provides small reusable tower-http utilities which are useful across quewd's http services
 
 #[cfg(test)]
 mod test;

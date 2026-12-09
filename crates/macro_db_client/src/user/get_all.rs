@@ -1,7 +1,7 @@
 use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use model::organization::User;
 
-/// Given a list of macro user ids, returns a list of user ids that exist in our system
+/// Given a list of quewd user ids, returns a list of user ids that exist in our system
 #[tracing::instrument(skip(db), err)]
 pub async fn get_existing_users(
     db: &sqlx::Pool<sqlx::Postgres>,
@@ -28,7 +28,7 @@ pub async fn get_existing_users(
     Ok(user_ids)
 }
 
-/// Gets all user ids in the database with null macro user id
+/// Gets all user ids in the database with null quewd user id
 pub async fn get_all_user_ids_stripe_customer_id_with_null_macro_user_id(
     db: &sqlx::Pool<sqlx::Postgres>,
     limit: i64,

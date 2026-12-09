@@ -151,7 +151,7 @@ impl EntityKind {
     ];
 
     /// The SDK call that gives this kind's handle from its id:
-    /// `macro.<namespace>.<method>(id)`. The Deno bootstrap makes the same
+    /// `quewd.<namespace>.<method>(id)`. The Deno bootstrap makes the same
     /// calls (`code_execution`'s `bootstrap.mjs`).
     pub fn factory(self) -> (&'static str, &'static str) {
         match self {

@@ -1,5 +1,5 @@
-//! Directed links between macro_ids. Used by multi-inbox so a primary macro user can
-//! read another macro user's inbox without merging identities. Each edge is scoped to
+//! Directed links between macro_ids. Used by multi-inbox so a primary quewd user can
+//! read another quewd user's inbox without merging identities. Each edge is scoped to
 //! a single `email_links` row via `link_id` — it grants exactly that inbox, never
 //! links the child connects later.
 
@@ -64,7 +64,7 @@ pub async fn delete_edge(
 }
 
 /// Returns whether the edge granting `primary` access to the child's `link_id`
-/// inbox exists. Used to authorize a primary macro user acting on an inbox
+/// inbox exists. Used to authorize a primary quewd user acting on an inbox
 /// delegated to them.
 #[tracing::instrument(skip(db), err)]
 pub async fn edge_exists(

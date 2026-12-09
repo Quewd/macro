@@ -33,7 +33,7 @@ pub async fn get_stripe_customer_id_by_user_id(
     Ok(stripe_customer_id)
 }
 
-/// Gets the user macro id for a given email
+/// Gets the user quewd id for a given email
 #[tracing::instrument(skip(db))]
 pub async fn get_user_macro_id_by_email(
     db: &sqlx::Pool<sqlx::Postgres>,
@@ -76,7 +76,7 @@ pub async fn get_user_id_by_email(
 }
 
 /// Returns the `macro_user_id` (FusionAuth uuid) tied to a User row by email, if any.
-/// Used to distinguish "this email belongs to the same macro user" from a true cross-user
+/// Used to distinguish "this email belongs to the same quewd user" from a true cross-user
 /// account merge.
 #[tracing::instrument(skip(db))]
 pub async fn get_macro_user_id_by_email(
@@ -116,7 +116,7 @@ pub async fn get_user_id_and_stripe_customer_id_by_email(
     Ok(result)
 }
 
-/// Returns the user profile for a given macro user and email
+/// Returns the user profile for a given quewd user and email
 pub async fn get_user_profile_by_fusionauth_user_id_and_email(
     db: &sqlx::Pool<sqlx::Postgres>,
     fusionauth_user_id: &str,
@@ -140,7 +140,7 @@ pub async fn get_user_profile_by_fusionauth_user_id_and_email(
     Ok(profile)
 }
 
-/// Returns all the user profiles for a given macro user
+/// Returns all the user profiles for a given quewd user
 pub async fn get_user_profiles_by_fusionauth_user_id(
     db: &sqlx::Pool<sqlx::Postgres>,
     fusionauth_user_id: &str,

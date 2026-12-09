@@ -205,7 +205,7 @@ fn truncate_preserving_tags(s: &str, max_chars: usize) -> String {
     result
 }
 
-/// macro open/close tags for highlight matches
+/// quewd open/close tags for highlight matches
 #[derive(Debug, PartialEq)]
 pub(crate) enum MacroEm {
     /// Open tag <macro_em>

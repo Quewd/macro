@@ -16,7 +16,7 @@ use crate::domain::ports::SystemStatusService;
 ///
 /// - `{"status": "operational"}` clears the banner. It takes no message.
 /// - `{"status": "degraded", "message": "Search is slow to update."}`
-/// - `{"status": "major_outage", "message": "Macro is unavailable. We're on it."}`
+/// - `{"status": "major_outage", "message": "Quewd is unavailable. We're on it."}`
 ///
 /// Messages are trimmed and must be 1–500 characters. Every call is kept in
 /// the history, even when it repeats the current status.

@@ -1,5 +1,5 @@
 #![deny(missing_docs)]
-//! This crate provides types for entities and actions on those events that can occur in macro
+//! This crate provides types for entities and actions on those events that can occur in quewd
 //! Please avoid writing real business logic in this crate unless it is applicable specifically to only the
 //! types that exist inside this crate.
 
