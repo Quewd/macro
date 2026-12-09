@@ -1,8 +1,11 @@
+import { useOptionalGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { createUserScopedStorage } from '@core/util/userScopedStorage';
+import { notificationIsRead } from '@entity/utils/notification';
 import { readAgentSessionTurnState } from '@queries/agent-session/list-sync';
 import { makeEventListener } from '@solid-primitives/event-listener';
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
+import type { NotificationReadCheck } from '../core/conversation-filters';
 import {
   type AgentNotificationLike,
   DEFAULT_NUDGE_DELAY_MINUTES,
@@ -172,4 +175,17 @@ export async function sessionsInATurn(
   return new Set(
     sessionIds.filter((_, index) => IN_A_TURN.has(states[index] ?? ''))
   );
+}
+
+/**
+ * Read state with the app's local mark-read applied, so a session opened a
+ * moment ago leaves Stopped before the server confirms it.
+ */
+export function useLocalNotificationRead(): NotificationReadCheck {
+  const source = useOptionalGlobalNotificationSource();
+  return (notification) =>
+    notificationIsRead({
+      ...notification,
+      state: source?.withLocalState?.(notification) ?? notification.state,
+    });
 }

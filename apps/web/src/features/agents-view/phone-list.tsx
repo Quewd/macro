@@ -37,7 +37,10 @@ import type { AgentConversationEntity } from './core/recent-conversations';
 import type { RosterAgent } from './core/roster';
 import { createConversationList } from './primitives/conversation-list';
 import { useFavoriteConversationIdentities } from './primitives/favorite-conversations';
-import { createWaitingOnYouClock } from './primitives/session-nudges';
+import {
+  createWaitingOnYouClock,
+  useLocalNotificationRead,
+} from './primitives/session-nudges';
 import { PhoneListHeader } from './views/mobile/phone-list-header';
 import { ConversationContextMenu } from './views/shared/conversation-context-menu/conversation-context-menu';
 import { PhoneConversationRow } from './views/shared/phone-conversation-row/phone-conversation-row';
@@ -106,13 +109,15 @@ export function PhoneAgentsList(props: {
   );
   const identities = useFavoriteConversationIdentities();
   const waitingClock = createWaitingOnYouClock(() => props.ownerId);
+  const isRead = useLocalNotificationRead();
   const facts = (row: AgentConversationEntity) =>
     conversationFactsAt(
       row,
       props.modeForConversation(row),
       unreadFilterFn(row),
       waitingClock.now(),
-      waitingClock.delayMs()
+      waitingClock.delayMs(),
+      isRead
     );
   const listState = createConversationList({
     conversations: () => props.conversations,

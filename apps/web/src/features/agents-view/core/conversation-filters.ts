@@ -172,12 +172,18 @@ export function groupConversations<Item>(
   return onlyRecent ? ungrouped(items) : groups;
 }
 
+/** Whether a notification counts as read, with any local mark-read applied. */
+export type NotificationReadCheck = (
+  notification: Parameters<typeof notificationIsRead>[0]
+) => boolean;
+
 /** A conversation's attention state from its turn and attached notifications. */
 export function conversationAttention(
-  conversation: AgentConversationEntity
+  conversation: AgentConversationEntity,
+  isRead: NotificationReadCheck = notificationIsRead
 ): Attention {
   const notices = (conversation.notifications?.() ?? []).map((notification) =>
-    sessionNotice(notification, notificationIsRead(notification))
+    sessionNotice(notification, isRead(notification))
   );
   if (conversation.type !== 'agent_session')
     return sessionAttention({ notices });
@@ -194,12 +200,13 @@ export function conversationFactsAt(
   mode: AgentsMode,
   unread: boolean,
   now: number,
-  nudgeDelayMs: number
+  nudgeDelayMs: number,
+  isRead: NotificationReadCheck = notificationIsRead
 ): ConversationFacts {
   return {
     ...conversationFacts(conversation, mode, unread),
     waitingOnYou: isWaitingOnYou(
-      conversationAttention(conversation),
+      conversationAttention(conversation, isRead),
       now,
       nudgeDelayMs
     ),

@@ -36,7 +36,10 @@ import type { AgentsPage } from '../../core/pages';
 import type { AgentConversationEntity } from '../../core/recent-conversations';
 import { createConversationList } from '../../primitives/conversation-list';
 import { useFavoriteConversationIdentities } from '../../primitives/favorite-conversations';
-import { createWaitingOnYouClock } from '../../primitives/session-nudges';
+import {
+  createWaitingOnYouClock,
+  useLocalNotificationRead,
+} from '../../primitives/session-nudges';
 import { ConversationContextMenu } from '../shared/conversation-context-menu/conversation-context-menu';
 import { ConversationRow } from '../shared/conversation-row/conversation-row';
 import { focusConversationRow } from '../shared/conversation-row/focus-conversation-row';
@@ -81,13 +84,15 @@ export function DesktopAgentsSidebar(props: DesktopAgentsSidebarProps) {
   const favoriteIdentities = useFavoriteConversationIdentities();
   let searchInput: HTMLInputElement | undefined;
   const waitingClock = createWaitingOnYouClock(() => props.ownerId);
+  const isRead = useLocalNotificationRead();
   const factsOf = (row: AgentConversationEntity) =>
     conversationFactsAt(
       row,
       props.modeForConversation(row),
       unreadFilterFn(row),
       waitingClock.now(),
-      waitingClock.delayMs()
+      waitingClock.delayMs(),
+      isRead
     );
   const listState = createConversationList({
     conversations: () => props.conversations,

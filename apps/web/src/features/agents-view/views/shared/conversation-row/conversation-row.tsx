@@ -17,6 +17,7 @@ import { conversationState } from '../../../core/conversation-state';
 import { compactAge } from '../../../core/format-age';
 import type { AgentsMode } from '../../../core/mode';
 import type { AgentConversationEntity } from '../../../core/recent-conversations';
+import { useLocalNotificationRead } from '../../../primitives/session-nudges';
 import { conversationCodeDetails } from '../../../queries/conversation-code-details';
 import { ConversationCodeLink } from '../conversation-code-link/conversation-code-link';
 
@@ -29,6 +30,7 @@ export function ConversationRow(props: {
   actions: ConversationActions;
   onOpen: (event: MouseEvent) => void;
 }) {
+  const isRead = useLocalNotificationRead();
   const state = () =>
     props.conversation.type === 'agent_session'
       ? conversationState(
@@ -58,7 +60,7 @@ export function ConversationRow(props: {
       failed={failed()}
       unread={unreadFilterFn(props.conversation)}
       waiting={props.waiting}
-      attention={conversationAttention(props.conversation)}
+      attention={conversationAttention(props.conversation, isRead)}
       untitled={!props.conversation.name}
       active={props.active}
       onOpen={props.onOpen}

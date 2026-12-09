@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import type { ConversationFacts } from './conversation-filters';
+import {
+  type ConversationFacts,
+  conversationAttention,
+} from './conversation-filters';
 import { conversationSections } from './conversation-list';
+import type { AgentConversationEntity } from './recent-conversations';
 
 type Row = {
   type: 'agent_session' | 'chat';
@@ -105,5 +109,36 @@ describe('conversationSections', () => {
     ]);
     expect(sections.favorites.map((item) => item.id)).toEqual(['pin-old']);
     expect(sections.conversations.map((item) => item.id)).toEqual(['x']);
+  });
+});
+
+describe('conversationAttention read state', () => {
+  const session = {
+    type: 'agent_session',
+    id: 's',
+    name: 'S',
+    botId: 'bot',
+    turnState: 'idle',
+    createdAt: at(0),
+    updatedAt: at(5),
+    notifications: () => [
+      {
+        id: 'n1',
+        state: 'unseen',
+        created_at: at(5),
+        notification_metadata: {
+          tag: 'agent_session_settled',
+          content: { sessionId: 's', excerpt: 'Pushed.' },
+        },
+      },
+    ],
+  } as AgentConversationEntity;
+
+  it('a turn end the server still calls unseen is Stopped', () => {
+    expect(conversationAttention(session).state).toBe('stopped');
+  });
+
+  it('opened here a moment ago: the local mark-read makes it Done at once', () => {
+    expect(conversationAttention(session, () => true).state).toBe('done');
   });
 });
