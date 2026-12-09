@@ -7,10 +7,7 @@ import { compactAge } from '@app/features/agents-view/core/format-age';
 import { formatLocale, t } from '@app/lib/i18n';
 import { cn } from '@ui';
 import { createMemo, createSignal, For, Show } from 'solid-js';
-import {
-  type TerminalSession,
-  visibleSessions,
-} from '../core/bridge';
+import { type TerminalSession, visibleSessions } from '../core/bridge';
 import { createTerminalSessionList } from '../core/live';
 
 const SHOWN = 12;
@@ -78,9 +75,7 @@ export function TerminalSessionsSection(props: {
                 >
                   <ConversationRowStatus />
                   <ConversationRowTitle />
-                  <span
-                    class="pointer-events-none relative max-w-[35%] shrink-0 truncate text-xs text-ink-extra-muted"
-                  >
+                  <span class="pointer-events-none relative max-w-[35%] shrink-0 truncate text-xs text-ink-extra-muted">
                     {session.project}
                   </span>
                   <ConversationRowTrailing

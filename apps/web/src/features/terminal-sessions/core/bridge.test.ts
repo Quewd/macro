@@ -37,7 +37,9 @@ describe('bridge client', () => {
     }, 'http://bridge');
     await client.read('codex', 'x y', 7);
     expect(calls[0].url).toBe('http://bridge/sessions/codex/x%20y?after=7');
-    expect((calls[0].init.headers as Record<string, string>)[BRIDGE_HEADER]).toBe('1');
+    expect(
+      (calls[0].init.headers as Record<string, string>)[BRIDGE_HEADER]
+    ).toBe('1');
   });
 
   it('shows nothing when the bridge is not running', async () => {
@@ -66,15 +68,29 @@ describe('mirror', () => {
   });
 
   it('drops a page that answers an older offset, so nothing doubles', () => {
-    const first = appendPage(EMPTY_MIRROR, page([{ kind: 'user', text: 'hi' }], 10), 0);
-    const stale = appendPage(first, page([{ kind: 'user', text: 'hi' }], 10), 0);
+    const first = appendPage(
+      EMPTY_MIRROR,
+      page([{ kind: 'user', text: 'hi' }], 10),
+      0
+    );
+    const stale = appendPage(
+      first,
+      page([{ kind: 'user', text: 'hi' }], 10),
+      0
+    );
     expect(stale.items).toHaveLength(1);
-    const late = appendPage(first, page([{ kind: 'assistant', text: 'x' }], 30), 20);
+    const late = appendPage(
+      first,
+      page([{ kind: 'assistant', text: 'x' }], 30),
+      20
+    );
     expect(late).toBe(first);
   });
 
   it('lists the most recent sessions first', () => {
     const older = { ...session, id: 'old', lastActivityMs: 1 };
-    expect(visibleSessions([older, session], 1).map((s) => s.id)).toEqual(['abc']);
+    expect(visibleSessions([older, session], 1).map((s) => s.id)).toEqual([
+      'abc',
+    ]);
   });
 });

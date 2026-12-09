@@ -1,10 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import {
-  createSignal,
-  onCleanup,
-  untrack,
-  type Accessor,
-} from 'solid-js';
+import { createSignal, onCleanup, untrack, type Accessor } from 'solid-js';
 import {
   appendPage,
   type BridgeClient,
@@ -52,9 +47,7 @@ export function createTerminalMirror(
   client = bridgeClient()
 ) {
   const [mirror, setMirror] = createSignal<Mirror>(EMPTY_MIRROR);
-  const [latest, setLatest] = createSignal<TerminalSession>(
-    untrack(session)
-  );
+  const [latest, setLatest] = createSignal<TerminalSession>(untrack(session));
   const [loaded, setLoaded] = createSignal(false);
   let busy = false;
   let stopped = false;

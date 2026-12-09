@@ -135,5 +135,6 @@ export default {
   startedInClaudeApp: 'Claude app',
   startedInCodexApp: 'Codex app',
   continueHere: 'Continue here',
-  continueHereWorking: 'Continue here (makes a copy while it runs)',
+  continueHereWorking: 'Running in the terminal',
+  continueHereFailed: 'Couldn’t open it here. Try again.',
 };

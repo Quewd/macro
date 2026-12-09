@@ -137,7 +137,12 @@ export function startedInLabel(session: TerminalSession): string {
 }
 
 /** Tool results answer the call with the same id. */
-export type TerminalToolResult = { kind: 'toolResult'; id: string; text: string; isError: boolean };
+export type TerminalToolResult = {
+  kind: 'toolResult';
+  id: string;
+  text: string;
+  isError: boolean;
+};
 
 export function resultFor(
   items: TerminalItem[],

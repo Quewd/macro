@@ -111,7 +111,9 @@ import {
 } from './agents-sidebar/teammate-agents-section';
 import { ArchivedConversations } from './archived-conversations/archived-conversations';
 import type { TerminalSession } from '@app/features/terminal-sessions/core/bridge';
+import { ContinueHereButton } from '@app/features/terminal-sessions/components/ContinueHereButton';
 import { TerminalSessionPane } from '@app/features/terminal-sessions/components/TerminalSessionPane';
+import { createContinueHere } from '@app/features/terminal-sessions/primitives/continue-here';
 import {
   TerminalSessionsSection,
   terminalSessionKey,
@@ -549,6 +551,10 @@ function AgentsWorkspace(props: AgentsViewProps) {
       over: selected()?.activeConversationId,
       page: page(),
     });
+  const continueHere = createContinueHere((sessionId) => {
+    setTerminalPick(undefined);
+    openConversation({ id: sessionId, type: 'agent_session' });
+  });
   const openListedConversation = (
     conversation: AgentConversationEntity,
     event?: MouseEvent
@@ -795,6 +801,23 @@ function AgentsWorkspace(props: AgentsViewProps) {
                 <main class="main">
                   <TerminalSessionPane
                     session={session}
+                    continueAction={(live) => (
+                      <Show when={continueHere.agentFor(live)} keyed>
+                        {(found) => (
+                          <ContinueHereButton
+                            working={live.working}
+                            pending={continueHere.pending()}
+                            failed={continueHere.failed()}
+                            onContinue={() =>
+                              fireAndForget(
+                                continueHere.start(live, found.bot.id),
+                                'agents.continue-here'
+                              )
+                            }
+                          />
+                        )}
+                      </Show>
+                    )}
                     onBack={
                       mobileLayout()
                         ? () => setTerminalPick(undefined)

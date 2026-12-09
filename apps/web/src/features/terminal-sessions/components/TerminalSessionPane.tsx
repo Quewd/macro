@@ -2,15 +2,7 @@ import { Topbar } from '@app/features/agents-view/components/Topbar';
 import { relativeAge } from '@app/features/agents-view/core/format-age';
 import { WorkingDots } from '@app/features/block-agent/ui/WorkingDots';
 import { t } from '@app/lib/i18n';
-import {
-  createEffect,
-  For,
-  type JSX,
-  Match,
-  on,
-  Show,
-  Switch,
-} from 'solid-js';
+import { createEffect, For, type JSX, Match, on, Show, Switch } from 'solid-js';
 import {
   resultFor,
   startedInLabel,
@@ -28,8 +20,8 @@ const FILES_SHOWN = 30;
 export function TerminalSessionPane(props: {
   session: TerminalSession;
   onBack?: () => void;
-  /** Present once the session can be continued in the app. */
-  continueAction?: JSX.Element;
+  /** The "Continue here" control, given the session as last read. */
+  continueAction?: (session: TerminalSession) => JSX.Element;
 }) {
   const live = createTerminalMirror(() => props.session);
   const session = () => live.session();
@@ -48,9 +40,12 @@ export function TerminalSessionPane(props: {
   );
 
   return (
-    <div class="flex h-full min-h-0 flex-col" data-terminal-mirror={session().id}>
+    <div
+      class="flex h-full min-h-0 flex-col"
+      data-terminal-mirror={session().id}
+    >
       <Topbar title={session().title} onBack={props.onBack}>
-        {props.continueAction}
+        {props.continueAction?.(session())}
       </Topbar>
       <div class="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-edge-muted px-4 py-2 text-xs text-ink-muted">
         <span
@@ -62,18 +57,22 @@ export function TerminalSessionPane(props: {
         >
           <Show
             when={session().working}
-            fallback={<span class="size-2 rounded-full border-[1.5px] border-ink/30" />}
+            fallback={
+              <span class="size-2 rounded-full border-[1.5px] border-ink/30" />
+            }
           >
             <WorkingDots />
           </Show>
-          {session().working ? t('agentWork.mirrorWorking') : t('agentWork.mirrorIdle')}
+          {session().working
+            ? t('agentWork.mirrorWorking')
+            : t('agentWork.mirrorIdle')}
         </span>
         <span>{startedInLabel(session())}</span>
-        <span class="truncate font-mono">
-          {session().cwd}
-        </span>
+        <span class="truncate font-mono">{session().cwd}</span>
         <span>{relativeAge(session().lastActivityMs)}</span>
-        <span class="ml-auto text-ink-extra-muted">{t('agentWork.mirrorReadOnly')}</span>
+        <span class="ml-auto text-ink-extra-muted">
+          {t('agentWork.mirrorReadOnly')}
+        </span>
       </div>
       <Show when={live.mirror().files.length > 0}>
         <details class="shrink-0 border-b border-edge-muted px-4 py-2 text-xs">
@@ -83,10 +82,7 @@ export function TerminalSessionPane(props: {
           <ul class="mt-1.5 flex flex-wrap gap-1">
             <For each={live.mirror().files.slice(-FILES_SHOWN).reverse()}>
               {(file) => (
-                <li
-                  class="max-w-full truncate rounded-md bg-hover px-1.5 py-0.5 font-mono text-[11px] text-ink"
-                 
-                >
+                <li class="max-w-full truncate rounded-md bg-hover px-1.5 py-0.5 font-mono text-[11px] text-ink">
                   {file.split('/').slice(-2).join('/')}
                 </li>
               )}
@@ -105,7 +101,11 @@ export function TerminalSessionPane(props: {
         <div class="mx-auto flex max-w-3xl flex-col gap-3">
           <Show
             when={live.loaded()}
-            fallback={<p class="text-sm text-ink-muted">{t('agentWork.mirrorReading')}</p>}
+            fallback={
+              <p class="text-sm text-ink-muted">
+                {t('agentWork.mirrorReading')}
+              </p>
+            }
           >
             <For each={live.mirror().items}>
               {(item) => <MirrorItem item={item} items={live.mirror().items} />}
