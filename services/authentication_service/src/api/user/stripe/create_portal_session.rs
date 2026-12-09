@@ -33,6 +33,14 @@ pub async fn create_portal_session(
     authorization: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Json(req): Json<CreatePortalSessionRequest>,
 ) -> Result<Json<StripeSessionResponse>, StripeOperationError> {
+    // PayPal subscribers manage their payment method in PayPal's own
+    // automatic-payments page; cancelling is in Quewd (POST /user/paypal/cancel).
+    if ctx.paypal.is_some() {
+        return Ok(Json(StripeSessionResponse {
+            url: crate::api::user::paypal::manage_url()?,
+        }));
+    }
+
     // Get the stripe customer ID from the database
     let stripe_customer_id = macro_db_client::user::get::get_stripe_customer_id_by_user_id(
         &ctx.db,

@@ -15,7 +15,8 @@ use crate::service::subscription_checkout::{CheckoutError, CheckoutService};
 
 const USER: &str = "macro|buyer@example.com";
 const OTHER: &str = "macro|other@example.com";
-const TRIAL_WEBHOOK: &str = r#"{"event_type":"BILLING.SUBSCRIPTION.ACTIVATED","resource":{"id":"I-1"}}"#;
+const TRIAL_WEBHOOK: &str =
+    r#"{"event_type":"BILLING.SUBSCRIPTION.ACTIVATED","resource":{"id":"I-1"}}"#;
 
 #[derive(Debug, thiserror::Error)]
 #[error("fake failure")]
@@ -160,7 +161,12 @@ impl SubscriberAccess for Arc<FakeAccess> {
         Ok(())
     }
     async fn has_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<bool, FakeError> {
-        Ok(self.trialed.lock().unwrap().iter().any(|u| u == user.as_ref()))
+        Ok(self
+            .trialed
+            .lock()
+            .unwrap()
+            .iter()
+            .any(|u| u == user.as_ref()))
     }
 }
 
@@ -341,7 +347,10 @@ async fn return_sync_refuses_another_accounts_subscription() {
     assert!(h.access.effects.lock().unwrap().is_empty());
 
     // The buyer's own return applies it.
-    h.billing.sync(Some(&user(USER)), "I-1", now()).await.unwrap();
+    h.billing
+        .sync(Some(&user(USER)), "I-1", now())
+        .await
+        .unwrap();
     assert!(
         h.access
             .effects
@@ -360,7 +369,10 @@ async fn no_second_trial_and_no_second_subscription() {
         .await
         .unwrap();
     h.api.set(approved("I-1", USER, "P-TRIAL"));
-    h.billing.sync(Some(&user(USER)), "I-1", now()).await.unwrap();
+    h.billing
+        .sync(Some(&user(USER)), "I-1", now())
+        .await
+        .unwrap();
 
     let again = checkout_service
         .create(checkout(SeatPlan::Premium, false))
@@ -390,10 +402,13 @@ async fn paid_checkout_uses_the_plan_without_trial() {
 async fn team_checkout_is_refused() {
     let h = harness(true);
     let mut request = checkout(SeatPlan::Premium, false);
-    request
-        .metadata
-        .insert("team_id".into(), "00000000-0000-0000-0000-000000000000".into());
-    let result = CheckoutService::new(h.billing.clone()).create(request).await;
+    request.metadata.insert(
+        "team_id".into(),
+        "00000000-0000-0000-0000-000000000000".into(),
+    );
+    let result = CheckoutService::new(h.billing.clone())
+        .create(request)
+        .await;
     assert!(matches!(
         result,
         Err(CheckoutError::Gateway(PayPalBillingError::TeamUnsupported))
@@ -409,7 +424,10 @@ async fn cancel_keeps_premium_until_the_period_ends_then_revokes() {
         .await
         .unwrap();
     h.api.set(approved("I-1", USER, "P-TRIAL"));
-    h.billing.sync(Some(&user(USER)), "I-1", now()).await.unwrap();
+    h.billing
+        .sync(Some(&user(USER)), "I-1", now())
+        .await
+        .unwrap();
     h.access.effects.lock().unwrap().clear();
 
     let end = now() + Duration::days(30);
@@ -439,13 +457,11 @@ async fn cancel_keeps_premium_until_the_period_ends_then_revokes() {
     // After it: revoked once.
     assert_eq!(h.billing.end_cancelled(end).await.unwrap(), 1);
     assert_eq!(h.billing.end_cancelled(end).await.unwrap(), 0);
-    assert!(
-        h.access
-            .effects
-            .lock()
-            .unwrap()
-            .contains(&Effect::Revoke(USER.into(), RoleStatus::Canceled, premium()))
-    );
+    assert!(h.access.effects.lock().unwrap().contains(&Effect::Revoke(
+        USER.into(),
+        RoleStatus::Canceled,
+        premium()
+    )));
 }
 
 #[tokio::test]

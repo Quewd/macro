@@ -26,6 +26,7 @@ pub(in crate::api) mod profile_picture_change;
 pub(in crate::api) mod put_name;
 pub(in crate::api) mod put_profile_picture;
 pub(in crate::api) mod put_profile_picture_file;
+pub(in crate::api) mod paypal;
 pub(in crate::api) mod stripe;
 
 pub fn router(state: ApiContext) -> Router<ApiContext> {
@@ -84,6 +85,8 @@ fn router_with_auth(state: ApiContext) -> Router<ApiContext> {
             post(stripe::change_plan::change_plan)
                 .get(stripe::subscription_status::subscription_status),
         )
+        .route("/paypal/sync", post(paypal::sync))
+        .route("/paypal/cancel", post(paypal::cancel))
         .route(
             "/legacy_user_permissions",
             get(get_legacy_user_permissions::handler),

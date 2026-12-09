@@ -961,6 +961,44 @@ async fn run_server() -> anyhow::Result<()> {
         stripe_inbox_stop.clone(),
     ));
     stripe_inbox_tasks.close();
+    // PayPal bills personal plans when it is configured; Stripe otherwise.
+    let paypal = match config.paypal()? {
+        Some((credentials, plans)) => {
+            tracing::info!("personal plans are billed through PayPal");
+            let billing = Arc::new(crate::service::paypal_billing::PayPalBilling::new(
+                crate::outbound::paypal_api::HttpPayPalApi::new(credentials)?,
+                crate::outbound::paypal_store::PgPayPalStore::new(db.clone()),
+                crate::outbound::paypal_store::PgSubscriberAccess {
+                    roles: Arc::new(user_roles_and_permissions_service.clone()),
+                    teams: teams_service.clone(),
+                    identity: crate::outbound::stripe_identity::PgStripeIdentity::new(db.clone()),
+                    pool: db.clone(),
+                },
+                plans,
+            ));
+            // Revokes cancelled subscriptions once their kept access ends.
+            // Idempotent per round, so any replica may run it.
+            tokio::spawn({
+                let billing = billing.clone();
+                async move {
+                    let mut interval = tokio::time::interval(PAYPAL_ACCESS_END_INTERVAL);
+                    interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+                    loop {
+                        interval.tick().await;
+                        // The round's span records its count and any failure.
+                        let _ = billing.end_cancelled(chrono::Utc::now()).await;
+                    }
+                }
+            });
+            Some(crate::api::context::PayPal {
+                checkout: Arc::new(crate::service::subscription_checkout::CheckoutService::new(
+                    billing.clone(),
+                )),
+                billing,
+            })
+        }
+        None => None,
+    };
     let user_deletion = Arc::new(
         crate::outbound::user_deletion::UserDeletionAdapter::new(
             db.clone(),
@@ -1050,6 +1088,7 @@ async fn run_server() -> anyhow::Result<()> {
             macro_cache_client: Arc::new(macro_cache_client),
             stripe_client,
             subscription_checkout,
+            paypal,
             subscription_plan,
             subscription_status,
             document_storage_service_client,
@@ -1195,6 +1234,8 @@ const STRIPE_INBOX_DRAIN_TIMEOUT: Duration = Duration::from_secs(30);
 const STRIPE_INBOX_READS_PER_SECOND: u32 = 2;
 /// Stripe reads for the daily audit, which one replica runs.
 const STRIPE_AUDIT_READS_PER_SECOND: u32 = 5;
+/// How often cancelled PayPal subscriptions past their kept access are revoked.
+const PAYPAL_ACCESS_END_INTERVAL: Duration = Duration::from_secs(10 * 60);
 const MICROSOFT_GRANT_CLEANUP_INTERVAL: Duration = Duration::from_secs(5 * 60);
 const IDENTITY_LINK_RELEASE_INTERVAL: Duration = Duration::from_secs(5 * 60);
 /// PostHog's US ingestion origin, used when `POSTHOG_HOST` is unset.

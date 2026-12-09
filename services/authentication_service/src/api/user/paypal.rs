@@ -1,0 +1,114 @@
+//! The caller's PayPal subscription: apply it on return from PayPal's
+//! approval page, and cancel it.
+
+use axum::{Json, extract::State};
+use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use macro_service_urls::PayPalApiUrl;
+use model::response::ErrorResponse;
+use serde::{Deserialize, Serialize};
+use utoipa::ToSchema;
+
+use crate::api::context::{ApiContext, AuthorizationService};
+use crate::api::user::stripe::StripeOperationError;
+use crate::domain::paypal_subscriptions::Decision;
+use crate::service::paypal_billing::PayPalBillingError;
+
+/// PayPal's automatic-payments page, where a subscriber changes how they pay.
+pub(crate) fn manage_url() -> Result<String, StripeOperationError> {
+    let api = PayPalApiUrl::new().map_err(|_| StripeOperationError::UnexpectedStripeResponse)?;
+    let web = if api.as_ref().contains(".sandbox.") {
+        "https://www.sandbox.paypal.com/myaccount/autopay/"
+    } else {
+        "https://www.paypal.com/myaccount/autopay/"
+    };
+    Ok(web.to_owned())
+}
+
+/// The subscription PayPal's return URL named (`subscription_id`).
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PayPalSyncRequest {
+    /// `I-...`.
+    pub subscription_id: String,
+}
+
+/// Whether the caller's plan is live after the sync.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PayPalSyncResponse {
+    /// The plan is granted (live, or cancelled but still within its period).
+    pub active: bool,
+}
+
+fn active(decision: &Decision) -> bool {
+    matches!(
+        decision,
+        Decision::Grant { .. } | Decision::KeepUntil { .. }
+    )
+}
+
+fn paypal(ctx: &ApiContext) -> Result<&crate::api::context::PayPal, StripeOperationError> {
+    ctx.paypal.as_ref().ok_or(StripeOperationError::PayPal(
+        PayPalBillingError::NoSubscription,
+    ))
+}
+
+/// Read the caller's subscription back from PayPal and apply it. Called by
+/// the app when PayPal returns the buyer, so access does not wait on the
+/// webhook; the subscription must be one created for the caller.
+#[utoipa::path(
+    post,
+    path = "/user/paypal/sync",
+    operation_id = "sync_paypal_subscription",
+    request_body = PayPalSyncRequest,
+    responses(
+        (status = 200, body = PayPalSyncResponse),
+        (status = 403, body = ErrorResponse),
+        (status = 404, body = ErrorResponse),
+        (status = 502, body = ErrorResponse),
+    )
+)]
+#[tracing::instrument(skip_all, err)]
+pub(crate) async fn sync(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Json(req): Json<PayPalSyncRequest>,
+) -> Result<Json<PayPalSyncResponse>, StripeOperationError> {
+    let decision = paypal(&ctx)?
+        .billing
+        .sync(
+            Some(&user.authorization.user.macro_user_id),
+            &req.subscription_id,
+            chrono::Utc::now(),
+        )
+        .await?;
+    Ok(Json(PayPalSyncResponse {
+        active: active(&decision),
+    }))
+}
+
+/// Cancel the caller's PayPal subscription. The plan stays until the end of
+/// the period (or trial) already granted.
+#[utoipa::path(
+    post,
+    path = "/user/paypal/cancel",
+    operation_id = "cancel_paypal_subscription",
+    responses(
+        (status = 200, body = PayPalSyncResponse),
+        (status = 404, body = ErrorResponse),
+        (status = 502, body = ErrorResponse),
+    )
+)]
+#[tracing::instrument(skip_all, err)]
+pub(crate) async fn cancel(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+) -> Result<Json<PayPalSyncResponse>, StripeOperationError> {
+    let decision = paypal(&ctx)?
+        .billing
+        .cancel(&user.authorization.user.macro_user_id, chrono::Utc::now())
+        .await?;
+    Ok(Json(PayPalSyncResponse {
+        active: active(&decision),
+    }))
+}

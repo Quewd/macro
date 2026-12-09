@@ -68,9 +68,21 @@ async fn ended_lists_only_cancelled_rows_past_their_access(pool: PgPool) {
     account(&pool).await;
     let store = PgPayPalStore::new(pool);
     for (id, status, until) in [
-        ("I-1", PayPalStatus::Cancelled, Some(now() - Duration::hours(1))),
-        ("I-2", PayPalStatus::Cancelled, Some(now() + Duration::days(1))),
-        ("I-3", PayPalStatus::Active, Some(now() - Duration::hours(1))),
+        (
+            "I-1",
+            PayPalStatus::Cancelled,
+            Some(now() - Duration::hours(1)),
+        ),
+        (
+            "I-2",
+            PayPalStatus::Cancelled,
+            Some(now() + Duration::days(1)),
+        ),
+        (
+            "I-3",
+            PayPalStatus::Active,
+            Some(now() - Duration::hours(1)),
+        ),
         ("I-4", PayPalStatus::Cancelled, None),
     ] {
         store.insert(&row(id)).await.unwrap();

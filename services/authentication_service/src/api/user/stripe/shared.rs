@@ -1,3 +1,4 @@
+use crate::service::paypal_billing::PayPalBillingError;
 use crate::{
     outbound::subscription_checkout::StripeCheckoutError,
     service::subscription_checkout::CheckoutError,
@@ -138,6 +139,8 @@ pub enum StripeOperationError {
     TeamOwnerBills,
     #[error("Team plan change failed")]
     TeamPlanErr(#[from] SetTeamMemberPlanError),
+    #[error("{0}")]
+    PayPal(#[from] PayPalBillingError),
 }
 
 impl IntoResponse for StripeOperationError {
@@ -165,6 +168,15 @@ impl IntoResponse for StripeOperationError {
             StripeOperationError::AmbiguousSubscription => StatusCode::CONFLICT,
             StripeOperationError::NotTeamAdmin => StatusCode::FORBIDDEN,
             StripeOperationError::TeamOwnerBills => StatusCode::CONFLICT,
+            StripeOperationError::PayPal(e) => match e {
+                PayPalBillingError::TeamUnsupported => StatusCode::CONFLICT,
+                PayPalBillingError::PlanUnavailable => StatusCode::BAD_REQUEST,
+                PayPalBillingError::NoSubscription => StatusCode::NOT_FOUND,
+                PayPalBillingError::Refused(_) => StatusCode::FORBIDDEN,
+                PayPalBillingError::InvalidSignature => StatusCode::BAD_REQUEST,
+                PayPalBillingError::Upstream(_) => StatusCode::BAD_GATEWAY,
+                PayPalBillingError::Internal(_) => StatusCode::INTERNAL_SERVER_ERROR,
+            },
             StripeOperationError::TeamPlanErr(e) => match e {
                 SetTeamMemberPlanError::TeamNotPaying => StatusCode::PAYMENT_REQUIRED,
                 SetTeamMemberPlanError::SeatIncluded => StatusCode::CONFLICT,
@@ -212,6 +224,19 @@ impl From<CheckoutError<StripeCheckoutError>> for StripeOperationError {
             }
             CheckoutError::Gateway(StripeCheckoutError::CheckoutConflict) => Self::CheckoutConflict,
             CheckoutError::Gateway(error) => Self::CheckoutGateway(error),
+        }
+    }
+}
+
+impl From<CheckoutError<PayPalBillingError>> for StripeOperationError {
+    fn from(error: CheckoutError<PayPalBillingError>) -> Self {
+        match error {
+            CheckoutError::MissingCustomer => Self::MissingStripeId,
+            CheckoutError::AlreadySubscribed => Self::AlreadySubscribed,
+            CheckoutError::TrialUnavailable => Self::TrialUnavailable,
+            CheckoutError::PlanUnavailable => Self::PlanUnavailable,
+            CheckoutError::PromoCodeNotFound => Self::PromoCodeNotFound,
+            CheckoutError::Gateway(error) => Self::PayPal(error),
         }
     }
 }

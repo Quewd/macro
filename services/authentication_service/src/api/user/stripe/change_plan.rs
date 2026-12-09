@@ -54,6 +54,11 @@ pub async fn change_plan(
     Json(req): Json<ChangePlanRequest>,
 ) -> Result<Json<ChangePlanResponse>, StripeOperationError> {
     let user_id = &user.authorization.user.macro_user_id;
+    // Switching plans on a PayPal subscription is a new PayPal checkout:
+    // cancel, then subscribe to the other plan.
+    if ctx.paypal.is_some() {
+        return Err(StripeOperationError::PlanUnavailable);
+    }
 
     // A member of a team billed per seat is billed through the team: move
     // their seat. Nobody on a team pays for a plan of their own, so on a

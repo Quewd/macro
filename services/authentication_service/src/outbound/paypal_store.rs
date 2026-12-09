@@ -210,7 +210,10 @@ where
     }
 
     async fn mark_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<(), AccessError> {
-        self.identity.mark_has_trialed(user).await.map_err(AccessError)
+        self.identity
+            .mark_has_trialed(user)
+            .await
+            .map_err(AccessError)
     }
 
     async fn has_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<bool, AccessError> {

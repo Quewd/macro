@@ -3,6 +3,7 @@ use axum::{Router, routing::post};
 
 pub(in crate::api) mod create_user_webhook;
 mod delete_user_webhook;
+mod paypal_webhook;
 mod populate_jwt;
 mod stripe_webhook;
 mod update_name;
@@ -14,4 +15,5 @@ pub fn router() -> Router<ApiContext> {
         .route("/jwt", post(populate_jwt::handler))
         .route("/name", post(update_name::handler))
         .route("/stripe", post(stripe_webhook::handler))
+        .route("/paypal", post(paypal_webhook::handler))
 }

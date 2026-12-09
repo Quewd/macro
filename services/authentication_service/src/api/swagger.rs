@@ -172,6 +172,8 @@ use model::user::{
                 user::stripe::change_plan::change_plan,
                 user::stripe::subscription_status::subscription_status,
                 user::stripe::trial_eligibility::trial_eligibility,
+                user::paypal::sync,
+                user::paypal::cancel,
 
                 /// /ai-billing
                 ai_billing::inbound::axum_router::get_summary_handler::<crate::api::context::AiBillingServiceType, crate::api::context::AuthorizationService>,
@@ -441,6 +443,9 @@ use model::user::{
                         hosted_runtimes::domain::usage::ComputerUsage,
                         hosted_runtimes::domain::usage::UsagePoint,
                         crate::service::subscription_status::billing::BillingInterval,
+                        crate::service::subscription_status::BillingProvider,
+                        crate::api::user::paypal::PayPalSyncRequest,
+                        crate::api::user::paypal::PayPalSyncResponse,
                         hosted_runtimes::inbound::axum_router::PurchaseBody,
                         hosted_runtimes::inbound::axum_router::ComputerRollout,
                         hosted_runtimes::inbound::axum_router::Purchased,

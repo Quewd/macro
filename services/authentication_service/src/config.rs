@@ -100,6 +100,26 @@ maybe_env_vars! {
     /// Stripe price id of the annual Business seat ($80/month billed
     /// yearly). Until it is set, annual Business checkout answers 400.
     pub struct StripeBusinessYearlyPriceId;
+    /// PayPal REST app client id. With its secret, webhook id and both
+    /// Premium plans set, personal plans are paid through PayPal instead of
+    /// Stripe; with none of them set, Stripe stays in place.
+    pub struct PaypalClientId;
+    /// PayPal REST app secret.
+    pub struct PaypalClientSecret;
+    /// The PayPal webhook id our webhook events are signed for.
+    pub struct PaypalWebhookId;
+    /// PayPal plan: Premium monthly whose first 30-day cycle is a free trial.
+    pub struct PaypalPlanPremiumTrial;
+    /// PayPal plan: Premium monthly, billed from day one.
+    pub struct PaypalPlanPremiumMonthly;
+    /// PayPal plan: Business monthly. Unset: not sold through PayPal.
+    pub struct PaypalPlanBusinessMonthly;
+    /// PayPal plan: Business annual. Unset: not sold through PayPal.
+    pub struct PaypalPlanBusinessYearly;
+    /// PayPal plan: Max monthly. Unset: not sold through PayPal.
+    pub struct PaypalPlanMaxMonthly;
+    /// PayPal plan: Max annual. Unset: not sold through PayPal.
+    pub struct PaypalPlanMaxYearly;
 }
 
 /// The configuration parameters for the application.
@@ -169,6 +189,24 @@ pub struct Config {
     pub microsoft_tenant_id: MicrosoftTenantId,
     /// KMS key used to encrypt Microsoft refresh-token data keys.
     pub microsoft_token_kms_key_id: MicrosoftTokenKmsKeyId,
+    /// PayPal REST app client id (see [`PaypalClientId`]).
+    pub paypal_client_id: PaypalClientId,
+    /// PayPal REST app secret.
+    pub paypal_client_secret: PaypalClientSecret,
+    /// PayPal webhook id.
+    pub paypal_webhook_id: PaypalWebhookId,
+    /// PayPal Premium trial plan.
+    pub paypal_plan_premium_trial: PaypalPlanPremiumTrial,
+    /// PayPal Premium monthly plan.
+    pub paypal_plan_premium_monthly: PaypalPlanPremiumMonthly,
+    /// PayPal Business monthly plan.
+    pub paypal_plan_business_monthly: PaypalPlanBusinessMonthly,
+    /// PayPal Business annual plan.
+    pub paypal_plan_business_yearly: PaypalPlanBusinessYearly,
+    /// PayPal Max monthly plan.
+    pub paypal_plan_max_monthly: PaypalPlanMaxMonthly,
+    /// PayPal Max annual plan.
+    pub paypal_plan_max_yearly: PaypalPlanMaxYearly,
     /// KMS key used to encrypt users' Cursor API keys. Required in practice —
     /// read through [`Config::cursor_api_key_kms_key_id`], which refuses an
     /// absent or blank value at startup.
@@ -390,6 +428,53 @@ impl Config {
             &self.microsoft_tenant_id,
             &self.microsoft_token_kms_key_id,
         )
+    }
+
+    /// Resolves PayPal billing: `None` when no PayPal value is set (Stripe
+    /// bills), an error when only some of the required ones are.
+    pub(crate) fn paypal(
+        &self,
+    ) -> anyhow::Result<
+        Option<(
+            crate::outbound::paypal_api::PayPalCredentials,
+            crate::domain::paypal_subscriptions::PayPalPlans,
+        )>,
+    > {
+        let value = |value: Option<&str>| nonblank_value(value).map(str::to_owned);
+        let required = [
+            value(self.paypal_client_id.value()),
+            value(self.paypal_client_secret.value()),
+            value(self.paypal_webhook_id.value()),
+            value(self.paypal_plan_premium_trial.value()),
+            value(self.paypal_plan_premium_monthly.value()),
+        ];
+        match required {
+            [None, None, None, None, None] => Ok(None),
+            [
+                Some(client_id),
+                Some(client_secret),
+                Some(webhook_id),
+                Some(premium_trial),
+                Some(premium_monthly),
+            ] => Ok(Some((
+                crate::outbound::paypal_api::PayPalCredentials {
+                    client_id,
+                    client_secret,
+                    webhook_id,
+                },
+                crate::domain::paypal_subscriptions::PayPalPlans {
+                    premium_trial,
+                    premium_monthly,
+                    business_monthly: value(self.paypal_plan_business_monthly.value()),
+                    business_yearly: value(self.paypal_plan_business_yearly.value()),
+                    max_monthly: value(self.paypal_plan_max_monthly.value()),
+                    max_yearly: value(self.paypal_plan_max_yearly.value()),
+                },
+            ))),
+            _ => anyhow::bail!(
+                "PAYPAL_CLIENT_ID, PAYPAL_CLIENT_SECRET, PAYPAL_WEBHOOK_ID, PAYPAL_PLAN_PREMIUM_TRIAL and PAYPAL_PLAN_PREMIUM_MONTHLY must be set together"
+            ),
+        }
     }
 
     /// Resolves the signup policy for the configured environment.

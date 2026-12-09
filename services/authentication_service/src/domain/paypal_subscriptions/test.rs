@@ -57,7 +57,10 @@ fn trial_plan_is_premium_monthly_with_trial() {
         None,
         "a blank id is not sold"
     );
-    assert_eq!(plans.plan_id(SeatPlan::Max, BillingCadence::Month, false), None);
+    assert_eq!(
+        plans.plan_id(SeatPlan::Max, BillingCadence::Month, false),
+        None
+    );
 }
 
 #[test]
@@ -92,7 +95,12 @@ fn active_trial_grants_premium_and_uses_the_trial_once() {
 
 #[test]
 fn business_grants_its_own_tier() {
-    let decision = decide(&facts(PayPalStatus::Active, "P-BUSINESS"), None, &plans(), now());
+    let decision = decide(
+        &facts(PayPalStatus::Active, "P-BUSINESS"),
+        None,
+        &plans(),
+        now(),
+    );
     assert_eq!(
         decision,
         Ok(Decision::Grant {
@@ -120,7 +128,12 @@ fn pending_approval_grants_nothing() {
 #[test]
 fn unknown_plan_is_refused() {
     assert_eq!(
-        decide(&facts(PayPalStatus::Active, "P-OTHER"), None, &plans(), now()),
+        decide(
+            &facts(PayPalStatus::Active, "P-OTHER"),
+            None,
+            &plans(),
+            now()
+        ),
         Err(Refusal::UnknownPlan("I-1".into()))
     );
 }
@@ -128,7 +141,12 @@ fn unknown_plan_is_refused() {
 #[test]
 fn suspended_revokes_as_past_due() {
     assert_eq!(
-        decide(&facts(PayPalStatus::Suspended, "P-PREMIUM"), None, &plans(), now()),
+        decide(
+            &facts(PayPalStatus::Suspended, "P-PREMIUM"),
+            None,
+            &plans(),
+            now()
+        ),
         Ok(Decision::Revoke {
             status: RoleStatus::PastDue,
             tier: SeatPlan::Premium.product_tier()
@@ -185,7 +203,12 @@ fn cancel_without_any_period_revokes_now() {
 #[test]
 fn expired_revokes() {
     assert!(matches!(
-        decide(&facts(PayPalStatus::Expired, "P-PREMIUM"), None, &plans(), now()),
+        decide(
+            &facts(PayPalStatus::Expired, "P-PREMIUM"),
+            None,
+            &plans(),
+            now()
+        ),
         Ok(Decision::Revoke {
             status: RoleStatus::Canceled,
             ..
@@ -206,7 +229,10 @@ fn owner_is_the_stored_account_and_must_match_custom_id() {
     );
     let mut missing = mine;
     missing.custom_id = None;
-    assert_eq!(owner(&missing, None), Err(Refusal::WrongOwner("I-1".into())));
+    assert_eq!(
+        owner(&missing, None),
+        Err(Refusal::WrongOwner("I-1".into()))
+    );
 }
 
 #[test]

@@ -111,7 +111,10 @@ fn approve_url(links: &[Link]) -> Result<String, PayPalApiError> {
         .map(|link| link.href.as_str())
         .ok_or(PayPalApiError::Unexpected("no approve link"))?;
     let url = url::Url::parse(href).map_err(|_| PayPalApiError::Unexpected("bad approve link"))?;
-    if url.scheme() != "https" || !url.host_str().is_some_and(|host| APPROVAL_HOSTS.contains(&host))
+    if url.scheme() != "https"
+        || !url
+            .host_str()
+            .is_some_and(|host| APPROVAL_HOSTS.contains(&host))
     {
         return Err(PayPalApiError::Unexpected("approve link not on paypal"));
     }
@@ -130,7 +133,9 @@ fn facts(response: SubscriptionResponse) -> Result<PayPalSubscriptionFacts, PayP
             .and_then(PayPalStatus::parse)
             .ok_or(PayPalApiError::Unexpected("unknown status"))?,
         start_time: response.start_time,
-        next_billing_time: response.billing_info.and_then(|info| info.next_billing_time),
+        next_billing_time: response
+            .billing_info
+            .and_then(|info| info.next_billing_time),
         id: response.id,
     })
 }
@@ -272,7 +277,10 @@ impl PayPalApi for HttpPayPalApi {
         let response = self
             .request(
                 reqwest::Method::POST,
-                &format!("/v1/billing/subscriptions/{}/cancel", urlencoding::encode(id)),
+                &format!(
+                    "/v1/billing/subscriptions/{}/cancel",
+                    urlencoding::encode(id)
+                ),
             )
             .await?
             .json(&json!({ "reason": "Cancelled in Quewd settings" }))

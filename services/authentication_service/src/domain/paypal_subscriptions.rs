@@ -117,8 +117,16 @@ impl PayPalPlans {
             ),
         ];
         let optional = [
-            (&self.business_monthly, SeatPlan::Business, BillingCadence::Month),
-            (&self.business_yearly, SeatPlan::Business, BillingCadence::Year),
+            (
+                &self.business_monthly,
+                SeatPlan::Business,
+                BillingCadence::Month,
+            ),
+            (
+                &self.business_yearly,
+                SeatPlan::Business,
+                BillingCadence::Year,
+            ),
             (&self.max_monthly, SeatPlan::Max, BillingCadence::Month),
             (&self.max_yearly, SeatPlan::Max, BillingCadence::Year),
         ];
@@ -262,15 +270,13 @@ pub fn decide(
             status: RoleStatus::PastDue,
             tier,
         },
-        PayPalStatus::Cancelled => {
-            match access_until(facts, stored).filter(|until| *until > now) {
-                Some(until) => Decision::KeepUntil { tier, until },
-                None => Decision::Revoke {
-                    status: RoleStatus::Canceled,
-                    tier,
-                },
-            }
-        }
+        PayPalStatus::Cancelled => match access_until(facts, stored).filter(|until| *until > now) {
+            Some(until) => Decision::KeepUntil { tier, until },
+            None => Decision::Revoke {
+                status: RoleStatus::Canceled,
+                tier,
+            },
+        },
         PayPalStatus::Expired => Decision::Revoke {
             status: RoleStatus::Canceled,
             tier,
@@ -305,9 +311,10 @@ pub fn trial_end(
         return None;
     }
     let start = facts.start_time?;
-    let end = start + chrono::Duration::days(i64::from(
-        crate::service::subscription_checkout::ONBOARDING_TRIAL_DAYS,
-    ));
+    let end = start
+        + chrono::Duration::days(i64::from(
+            crate::service::subscription_checkout::ONBOARDING_TRIAL_DAYS,
+        ));
     (now < end).then_some(end)
 }
 

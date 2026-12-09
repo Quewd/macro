@@ -122,23 +122,26 @@ pub async fn create_checkout_session<Eas: EntityAccessService>(
         metadata.insert("fbc".to_string(), fbc);
     }
 
-    let checkout = ctx
-        .subscription_checkout
-        .create(CheckoutRequest {
-            user_id: user.authorization.user.macro_user_id.clone(),
-            plan: req.plan.unwrap_or(PaidPlan::Premium),
-            interval: match req.interval.unwrap_or(BillingInterval::Month) {
-                BillingInterval::Month => BillingCadence::Month,
-                BillingInterval::Year => BillingCadence::Year,
-            },
-            seats,
-            onboarding_trial: req.onboarding_trial,
-            success_url: req.success_url,
-            cancel_url: req.cancel_url,
-            discount: req.discount,
-            metadata,
-        })
-        .await?;
+    let request = CheckoutRequest {
+        user_id: user.authorization.user.macro_user_id.clone(),
+        plan: req.plan.unwrap_or(PaidPlan::Premium),
+        interval: match req.interval.unwrap_or(BillingInterval::Month) {
+            BillingInterval::Month => BillingCadence::Month,
+            BillingInterval::Year => BillingCadence::Year,
+        },
+        seats,
+        onboarding_trial: req.onboarding_trial,
+        success_url: req.success_url,
+        cancel_url: req.cancel_url,
+        discount: req.discount,
+        metadata,
+    };
+    // PayPal bills personal plans when configured; the same checkout rules
+    // (first-Premium trial, no second subscription) apply to both.
+    let checkout = match &ctx.paypal {
+        Some(paypal) => paypal.checkout.create(request).await?,
+        None => ctx.subscription_checkout.create(request).await?,
+    };
     Ok(Json(CheckoutSessionV2Response {
         url: checkout.url,
         trial_days: checkout.trial_days,

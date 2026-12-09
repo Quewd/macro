@@ -313,6 +313,8 @@ pub(crate) struct ApiContext {
             crate::outbound::subscription_checkout::StripeCheckoutGateway<GtmInviteServiceType>,
         >,
     >,
+    /// PayPal billing for personal plans; `None` while Stripe bills them.
+    pub paypal: Option<PayPal>,
     pub document_storage_service_client:
         Arc<document_storage_service_client::DocumentStorageServiceClient>,
     pub static_file_service_client: Arc<static_file_service_client::StaticFileServiceClient>,
@@ -381,6 +383,26 @@ pub(crate) struct ApiContext {
     pub google_authorization_url: url::Url,
     /// Signs and verifies the `state` on account-link OAuth round trips.
     pub account_link_state_key: AccountLinkStateKey,
+}
+
+/// PayPal billing over its HTTP API, MacroDB, and the roles and teams domains.
+pub(crate) type PayPalBillingType = crate::service::paypal_billing::PayPalBilling<
+    crate::outbound::paypal_api::HttpPayPalApi,
+    crate::outbound::paypal_store::PgPayPalStore,
+    crate::outbound::paypal_store::PgSubscriberAccess<
+        UserRolesAndPermissionsServiceImpl<MacroDB>,
+        TeamsServiceType,
+    >,
+>;
+
+/// PayPal billing and the checkout policy over it.
+#[derive(Clone)]
+pub(crate) struct PayPal {
+    /// Sync, cancel, status, webhook.
+    pub billing: Arc<PayPalBillingType>,
+    /// Eligibility and checkout, with the same rules as Stripe checkout.
+    pub checkout:
+        Arc<crate::service::subscription_checkout::CheckoutService<Arc<PayPalBillingType>>>,
 }
 
 env_var! {

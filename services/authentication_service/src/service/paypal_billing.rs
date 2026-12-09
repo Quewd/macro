@@ -15,8 +15,7 @@ use teams::domain::model::BillingCadence;
 use thiserror::Error;
 
 use crate::domain::paypal_subscriptions::{
-    self, Decision, PayPalPlans, PayPalStatus, PayPalSubscriptionFacts, Refusal,
-    StoredSubscription,
+    self, Decision, PayPalPlans, PayPalStatus, PayPalSubscriptionFacts, Refusal, StoredSubscription,
 };
 use crate::service::subscription_checkout::{
     CheckoutGateway, CheckoutRequest, CheckoutTerms, SubscriptionHistory,
@@ -307,12 +306,17 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
                 if *started_trial {
                     self.access.mark_trialed(user).await.map_err(internal)?;
                 }
-                self.access.grant(user, tier.clone()).await.map_err(internal)
+                self.access
+                    .grant(user, tier.clone())
+                    .await
+                    .map_err(internal)
             }
             // Still within what was paid for (or the trial): keep the tier.
-            Decision::KeepUntil { tier, .. } => {
-                self.access.grant(user, tier.clone()).await.map_err(internal)
-            }
+            Decision::KeepUntil { tier, .. } => self
+                .access
+                .grant(user, tier.clone())
+                .await
+                .map_err(internal),
             Decision::Revoke { status, tier } => self
                 .access
                 .revoke(user, status.clone(), tier.clone())
@@ -360,11 +364,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
         user: &MacroUserIdStr<'_>,
         now: DateTime<Utc>,
     ) -> Result<Option<StoredSubscription>, PayPalBillingError> {
-        let rows = self
-            .store
-            .for_user(user.as_ref())
-            .await
-            .map_err(internal)?;
+        let rows = self.store.for_user(user.as_ref()).await.map_err(internal)?;
         Ok(rows.into_iter().find(|row| match row.status {
             PayPalStatus::Active | PayPalStatus::Suspended => true,
             PayPalStatus::Cancelled => row.access_until.is_some_and(|until| until > now),
@@ -402,10 +402,13 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
         let Some(facts) = self.api.subscription(&row.id).await.map_err(upstream)? else {
             return Ok(SubscriptionStatus::default());
         };
-        let interval = self.plans.terms(&facts.plan_id).map(|terms| match terms.interval {
-            BillingCadence::Year => BillingInterval::Year,
-            _ => BillingInterval::Month,
-        });
+        let interval = self
+            .plans
+            .terms(&facts.plan_id)
+            .map(|terms| match terms.interval {
+                BillingCadence::Year => BillingInterval::Year,
+                _ => BillingInterval::Month,
+            });
         let cancelled = facts.status == PayPalStatus::Cancelled;
         Ok(SubscriptionStatus {
             renewal_date: if cancelled {
@@ -506,7 +509,11 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> CheckoutGateway
         }
         let plan_id = self
             .plans
-            .plan_id(request.plan, request.interval, terms == CheckoutTerms::Trial)
+            .plan_id(
+                request.plan,
+                request.interval,
+                terms == CheckoutTerms::Trial,
+            )
             .ok_or(PayPalBillingError::PlanUnavailable)?
             .to_owned();
         // A pending subscription bills nothing until the buyer approves it, so

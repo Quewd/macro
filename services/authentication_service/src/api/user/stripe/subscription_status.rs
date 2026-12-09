@@ -25,9 +25,9 @@ pub async fn subscription_status(
     State(ctx): State<ApiContext>,
     user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Json<SubscriptionStatus>, StripeOperationError> {
-    Ok(Json(
-        ctx.subscription_status
-            .status(&user.authorization.user.macro_user_id)
-            .await?,
-    ))
+    let user = &user.authorization.user.macro_user_id;
+    Ok(Json(match &ctx.paypal {
+        Some(paypal) => paypal.billing.status(user, chrono::Utc::now()).await?,
+        None => ctx.subscription_status.status(user).await?,
+    }))
 }

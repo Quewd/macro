@@ -25,9 +25,9 @@ pub async fn trial_eligibility(
     State(ctx): State<ApiContext>,
     user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> Result<Json<TrialEligibility>, StripeOperationError> {
-    Ok(Json(
-        ctx.subscription_checkout
-            .trial_eligibility(&user.authorization.user.macro_user_id)
-            .await?,
-    ))
+    let user = &user.authorization.user.macro_user_id;
+    Ok(Json(match &ctx.paypal {
+        Some(paypal) => paypal.checkout.trial_eligibility(user).await?,
+        None => ctx.subscription_checkout.trial_eligibility(user).await?,
+    }))
 }
