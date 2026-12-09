@@ -376,7 +376,7 @@ fn facts_that_are_not_news_to_people_plan_nothing() {
 }
 
 #[test]
-fn a_notify_becomes_a_realtime_and_push_request_with_its_own_id() {
+fn a_notify_becomes_a_realtime_request_with_its_own_id_and_no_phone_push() {
     let notify = one_settled(coder(&settled(identity(), 2)));
     let expected_id = notify.notification_id;
 
@@ -385,7 +385,10 @@ fn a_notify_becomes_a_realtime_and_push_request_with_its_own_id() {
 
     assert_eq!(value["uuid_to_write"], expected_id.to_string());
     assert_eq!(value["send_conn_gateway"], true);
-    assert!(value["build_apns"].is_object(), "push is built: {value:#}");
+    assert!(
+        value["build_apns"].is_null(),
+        "a turn that just ends never buzzes the phone: {value:#}"
+    );
     assert!(
         value["req"]["sender_id"].is_null(),
         "a bot is nobody's sender"
@@ -472,4 +475,76 @@ fn a_held_tool_call_a_bot_asked_for_says_so() {
         panic!("filed as waiting for input");
     };
     assert!(notify.metadata.question.starts_with("A bot asked it"));
+}
+
+fn settled_saying(excerpt: &str) -> AgentSessionLifecycleEvent {
+    let AgentSessionLifecycleEvent::Settled(mut metadata) = settled(identity(), 3) else {
+        unreachable!("settled builds a settled event")
+    };
+    if let Some(turn) = metadata.last_turn.as_mut() {
+        turn.excerpt = Some(excerpt.to_owned());
+    }
+    AgentSessionLifecycleEvent::Settled(metadata)
+}
+
+#[test]
+fn a_turn_ending_on_a_question_notifies_as_waiting_for_input() {
+    let actions = coder(&settled_saying("Tests pass.\n\nShould I open the PR?"));
+    let [PlannedNotification::WaitingForInput(notify)] = actions.as_slice() else {
+        panic!("expected one waiting notification, got {actions:#?}");
+    };
+    assert_eq!(notify.metadata.question, "Should I open the PR?");
+    assert_eq!(notify.metadata.turn, 3);
+    assert_eq!(
+        notify.notification_id,
+        question_notification_id(SESSION, TurnId(3))
+    );
+    assert_ne!(
+        notify.notification_id,
+        waiting_notification_id(SESSION, TurnId(3))
+    );
+    assert_eq!(
+        notify.recipients,
+        vec![owner(), user("alice@macro.com"), user("bob@macro.com")]
+    );
+}
+
+#[test]
+fn a_turn_ending_without_a_question_stays_settled() {
+    for excerpt in [
+        "Done. All 14 tests pass.",
+        "I renamed foo.ts and pushed the branch.",
+        "What changed: the header uses the new token.\nTests pass.",
+    ] {
+        one_settled(coder(&settled_saying(excerpt)));
+    }
+}
+
+#[test]
+fn question_rule_reads_the_last_sentence() {
+    for asks in [
+        "Done. Want me to open a PR?",
+        "I fixed the build.\n\nShould I also update the docs",
+        "Which option do you prefer: A or B?",
+        "All tests pass. Let me know if you want the migration too.",
+        "Here is the plan:\n```\nstep 1?\n```\nDo you want me to proceed?",
+        "Ready to deploy (staging or prod?)",
+        "Should I update foo.ts",
+        "If you'd like, I can open a PR.",
+        "Done. If you’d like, I can open a PR.",
+        "– Should I merge it",
+    ] {
+        assert!(question_to_user(asks).is_some(), "should ask: {asks}");
+    }
+    for quiet in [
+        "Done. All 14 tests pass.",
+        "Here is the plan:\n```\nwhat now?\n```\nStarted step 1.",
+        "Whichever works, it's merged.",
+        "When you're ready, run the migration.",
+        "Confirmed the fix on staging.",
+        "Done.\n```\nwhat now?",
+        "",
+    ] {
+        assert!(question_to_user(quiet).is_none(), "should not ask: {quiet}");
+    }
 }

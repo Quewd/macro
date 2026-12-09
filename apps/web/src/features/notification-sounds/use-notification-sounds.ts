@@ -1,3 +1,4 @@
+import { popsUpAtOnce } from '@app/features/agents-view/core/session-attention';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { NotificationSource } from '@notifications/notification-source';
 import type { UnifiedNotification } from '@notifications/types';
@@ -32,6 +33,8 @@ export function notificationSoundFor(
   userId: string | undefined
 ): { id: NotificationSoundId; volume: number } | null {
   if (!userId || notification.state !== 'unseen') return null;
+  // A quiet turn end makes no sound, as it makes no popup: its nudge comes later.
+  if (!popsUpAtOnce(notification)) return null;
   const settings = readNotificationSoundSettings(userId);
   const id = soundForNotification(
     notification.notification_metadata.tag,

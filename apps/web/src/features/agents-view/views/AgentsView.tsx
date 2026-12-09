@@ -950,6 +950,7 @@ function AgentsWorkspace(props: AgentsViewProps) {
             >
               <AgentsMobileList>
                 <PhoneAgentsList
+                  ownerId={userId()}
                   archived={page() === 'archived'}
                   conversations={
                     search() ? conversations() : partitioned().conversations

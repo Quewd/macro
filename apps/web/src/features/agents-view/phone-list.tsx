@@ -25,7 +25,7 @@ import { SessionStatusGlyph } from './components/session-status-glyph/session-st
 import type { ConversationActions } from './context/conversation-actions';
 import {
   type ConversationFilters,
-  conversationFacts,
+  conversationFactsAt,
 } from './core/conversation-filters';
 import { sortConversations } from './core/conversation-list';
 import type { AgentsMode } from './core/mode';
@@ -37,11 +37,17 @@ import type { AgentConversationEntity } from './core/recent-conversations';
 import type { RosterAgent } from './core/roster';
 import { createConversationList } from './primitives/conversation-list';
 import { useFavoriteConversationIdentities } from './primitives/favorite-conversations';
+import {
+  createWaitingOnYouClock,
+  useLocalNotificationRead,
+} from './primitives/session-nudges';
 import { PhoneListHeader } from './views/mobile/phone-list-header';
 import { ConversationContextMenu } from './views/shared/conversation-context-menu/conversation-context-menu';
 import { PhoneConversationRow } from './views/shared/phone-conversation-row/phone-conversation-row';
 
 export function PhoneAgentsList(props: {
+  /** The signed-in user, whose nudge delay decides Waiting on you. */
+  ownerId?: string;
   archived: boolean;
   conversations: AgentConversationEntity[];
   archivedRows: AgentConversationEntity[];
@@ -102,8 +108,17 @@ export function PhoneAgentsList(props: {
     )
   );
   const identities = useFavoriteConversationIdentities();
+  const waitingClock = createWaitingOnYouClock(() => props.ownerId);
+  const isRead = useLocalNotificationRead();
   const facts = (row: AgentConversationEntity) =>
-    conversationFacts(row, props.modeForConversation(row), unreadFilterFn(row));
+    conversationFactsAt(
+      row,
+      props.modeForConversation(row),
+      unreadFilterFn(row),
+      waitingClock.now(),
+      waitingClock.delayMs(),
+      isRead
+    );
   const listState = createConversationList({
     conversations: () => props.conversations,
     archived: () => props.archivedRows,

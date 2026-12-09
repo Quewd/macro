@@ -1,6 +1,7 @@
 import { createContext, type JSX, useContext } from 'solid-js';
 import type { ConversationState } from '../../core/conversation-state';
 import type { AgentsMode } from '../../core/mode';
+import type { Attention } from '../../core/session-attention';
 
 export type ConversationRowProps = {
   id: string;
@@ -11,6 +12,8 @@ export type ConversationRowProps = {
   unread?: boolean;
   failed?: boolean;
   waiting?: boolean;
+  /** Working, Needs you, Stopped or Done, with the unread count. */
+  attention?: Attention;
   untitled?: boolean;
   onOpen?: (event: MouseEvent) => void;
   children: JSX.Element;

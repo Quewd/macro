@@ -7,6 +7,10 @@ export function ConversationRowRoot(props: ConversationRowProps) {
   let titleElement: HTMLSpanElement | undefined;
   const description = () => {
     const labels: string[] = [];
+    if (props.attention?.state === 'needs_you')
+      labels.push(t('agentWork.rowNeedsYou'));
+    else if (props.attention?.state === 'stopped')
+      labels.push(t('agentWork.rowStopped'));
     if (props.failed) labels.push(t('agentWork.rowFailed'));
     else if (props.state === 'working' || props.state === 'starting')
       labels.push(t('agentWork.rowWorking'));

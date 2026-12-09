@@ -6,7 +6,7 @@ import {
 } from '../core/conversation-filters';
 import {
   type ConversationSort,
-  partitionPinnedConversations,
+  conversationSections,
   sortConversations,
 } from '../core/conversation-list';
 import { partitionOpenPullRequests } from '../core/open-pull-requests';
@@ -48,10 +48,11 @@ export function createConversationList<Item extends AgentConversationEntity>(
     )
   );
   const sections = createMemo(() => {
-    const { waiting, favorites, conversations } = partitionPinnedConversations(
+    const { waiting, favorites, conversations } = conversationSections(
       active(),
       source.factsOf,
-      source.favorites?.() ?? NO_FAVORITES
+      source.favorites?.() ?? NO_FAVORITES,
+      source.sort()
     );
     // A favorite with an open PR stays in Favorites.
     const remaining = partitionOpenPullRequests(

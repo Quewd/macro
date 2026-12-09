@@ -115,7 +115,9 @@ export function AgentSessionStatusIndicator(props: {
           'size-1.5 shrink-0 rounded-full',
           props.failed && 'bg-failure',
           !props.failed &&
-            (props.state === 'waiting' ? 'bg-warning' : 'bg-accent'),
+            (props.state === 'waiting'
+              ? 'bg-accent ring-2 ring-accent/30'
+              : 'bg-accent'),
           !props.failed &&
             (props.state === 'starting' || props.state === 'working') &&
             'motion-safe:animate-pulse'

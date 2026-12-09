@@ -28,7 +28,7 @@ import type { ConversationActions } from '../../context/conversation-actions';
 import type { AgentKind } from '../../core/agent-kind';
 import {
   activeFilterCount,
-  conversationFacts,
+  conversationFactsAt,
 } from '../../core/conversation-filters';
 import type { ConversationSort } from '../../core/conversation-list';
 import type { AgentsMode } from '../../core/mode';
@@ -36,6 +36,10 @@ import type { AgentsPage } from '../../core/pages';
 import type { AgentConversationEntity } from '../../core/recent-conversations';
 import { createConversationList } from '../../primitives/conversation-list';
 import { useFavoriteConversationIdentities } from '../../primitives/favorite-conversations';
+import {
+  createWaitingOnYouClock,
+  useLocalNotificationRead,
+} from '../../primitives/session-nudges';
 import { ConversationContextMenu } from '../shared/conversation-context-menu/conversation-context-menu';
 import { ConversationRow } from '../shared/conversation-row/conversation-row';
 import { focusConversationRow } from '../shared/conversation-row/focus-conversation-row';
@@ -79,8 +83,17 @@ export function DesktopAgentsSidebar(props: DesktopAgentsSidebarProps) {
   const [openPullRequestsOpen, setOpenPullRequestsOpen] = createSignal(true);
   const favoriteIdentities = useFavoriteConversationIdentities();
   let searchInput: HTMLInputElement | undefined;
+  const waitingClock = createWaitingOnYouClock(() => props.ownerId);
+  const isRead = useLocalNotificationRead();
   const factsOf = (row: AgentConversationEntity) =>
-    conversationFacts(row, props.modeForConversation(row), unreadFilterFn(row));
+    conversationFactsAt(
+      row,
+      props.modeForConversation(row),
+      unreadFilterFn(row),
+      waitingClock.now(),
+      waitingClock.delayMs(),
+      isRead
+    );
   const listState = createConversationList({
     conversations: () => props.conversations,
     archived: () => props.archived,

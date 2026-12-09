@@ -1316,7 +1316,7 @@ fn agent_session_settled_push_groups_with_the_thread_and_collapses_per_session()
         session: agent_session_ref(),
         turn: 0,
         actor: None,
-        stop_reason: "end_turn".to_string(),
+        stop_reason: AgentSessionSettledMetadata::NUDGE.to_string(),
         excerpt: Some("Done.".to_string()),
     };
     let entity = EntityType::Channel.with_entity_str("cccccccc-cccc-4ccc-8ccc-cccccccccccc");
@@ -1331,7 +1331,7 @@ fn agent_session_settled_push_groups_with_the_thread_and_collapses_per_session()
     assert!(matches!(
         apns.aps.alert,
         Some(Alert::Dictionary(AlertDictionary { title: Some(ref title), body: Some(ref body), .. }))
-            if title == "Quewd Coder finished" && body == "Done."
+            if title == "Quewd Coder is waiting on you" && body == "Done."
     ));
     assert_eq!(apns.push_notification_data.notification_id, notification_id);
 
@@ -1344,6 +1344,43 @@ fn agent_session_settled_push_groups_with_the_thread_and_collapses_per_session()
         next_turn.collapse_key(&entity).into_hashed().as_ref(),
         "one alert per session"
     );
+}
+
+#[test]
+fn a_turn_that_just_ends_does_not_buzz_the_phone() {
+    let entity = EntityType::Channel.with_entity_str("cccccccc-cccc-4ccc-8ccc-cccccccccccc");
+    let id = Uuid::parse_str("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee").unwrap();
+    for stop_reason in ["end_turn", "error", "cancelled"] {
+        let metadata = AgentSessionSettledMetadata {
+            session: agent_session_ref(),
+            turn: 2,
+            actor: None,
+            stop_reason: stop_reason.to_string(),
+            excerpt: Some("Done.".to_string()),
+        };
+        assert!(
+            metadata.as_apns(None, &entity, id).is_none(),
+            "{stop_reason}: in the app only; the phone hears once, later, from the nudge"
+        );
+    }
+}
+
+#[test]
+fn a_stalled_turn_buzzes_the_phone_once_saying_it_went_quiet() {
+    let entity = EntityType::Channel.with_entity_str("cccccccc-cccc-4ccc-8ccc-cccccccccccc");
+    let id = Uuid::parse_str("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee").unwrap();
+    let metadata = AgentSessionSettledMetadata {
+        session: agent_session_ref(),
+        turn: 2,
+        actor: None,
+        stop_reason: AgentSessionSettledMetadata::STALLED.to_string(),
+        excerpt: None,
+    };
+    assert_eq!(
+        metadata.format_title(None).unwrap(),
+        "Quewd Coder went quiet"
+    );
+    assert!(metadata.as_apns(None, &entity, id).is_some());
 }
 
 #[test]

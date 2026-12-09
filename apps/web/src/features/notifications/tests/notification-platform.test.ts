@@ -127,7 +127,8 @@ function createAgentSettledNotification(): UnifiedNotification {
         threadId: '01a00000-0000-7000-8000-000000000002',
         turn: 3,
         stopReason: 'end_turn',
-        excerpt: 'Done.',
+        // A turn that ends on a question pops up at once; one that just ends waits.
+        excerpt: 'Should I merge it?',
       },
     },
   });
@@ -375,7 +376,7 @@ describe('maybeHandlePlatformNotification', () => {
     expect(showNotification).toHaveBeenCalledWith(
       expect.objectContaining({
         title: 'Quewd Coder <Fix the flaky test>',
-        options: expect.objectContaining({ body: 'Done.' }),
+        options: expect.objectContaining({ body: 'Should I merge it?' }),
       })
     );
   });

@@ -51,10 +51,38 @@ export function partitionPinnedConversations<
   const pinned: Item[] = [];
   const conversations: Item[] = [];
   for (const item of items) {
-    if (factsOf(item).state === 'waiting') waiting.push(item);
+    const facts = factsOf(item);
+    if (facts.state === 'waiting' || facts.waitingOnYou) waiting.push(item);
     else if (favorites.has(favoriteConversationIdentity(item)))
       pinned.push(item);
     else conversations.push(item);
   }
   return { waiting, favorites: pinned, conversations };
+}
+
+/**
+ * The sidebar's sections. Waiting on you and Favorites always put the latest
+ * activity first, so a pinned session the agent just posted in moves up
+ * whatever the Conversations sort is; Conversations follows `sort`.
+ */
+export function conversationSections<
+  Item extends Pick<
+    AgentConversationEntity,
+    'type' | 'id' | 'updatedAt' | 'createdAt'
+  >,
+>(
+  items: readonly Item[],
+  factsOf: (item: Item) => ConversationFacts,
+  favorites: ReadonlySet<string>,
+  sort: ConversationSort
+): { waiting: Item[]; favorites: Item[]; conversations: Item[] } {
+  const pinned = partitionPinnedConversations(
+    sortConversations(items, 'updated'),
+    factsOf,
+    favorites
+  );
+  return {
+    ...pinned,
+    conversations: sortConversations(pinned.conversations, sort),
+  };
 }
