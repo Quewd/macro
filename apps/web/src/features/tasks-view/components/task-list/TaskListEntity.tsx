@@ -45,6 +45,8 @@ import { QuewCardLayout } from './QuewCardLayout';
 import { TaskGridLayout } from './TaskGridLayout';
 
 type TaskListEntityProps = Omit<BaseListEntityProps, 'entity'> & {
+  /** A card list's ring: the card the person clicked or moved to with the keyboard. */
+  ringed?: boolean;
   entity: TaskEntityWithProperties;
   calendar: Accessor<DateBucketBoundaries>;
   rowId?: string;
@@ -167,9 +169,7 @@ export function TaskListEntity(props: TaskListEntityProps) {
       // the selected and focused looks.
       data-quew-checked={cardClock() && props.checked ? 'true' : undefined}
       data-quew-highlighted={
-        cardClock() && props.highlighted && !isTouchDevice()
-          ? 'true'
-          : undefined
+        cardClock() && props.ringed && !isTouchDevice() ? 'true' : undefined
       }
       class={cn(
         'soup-list-entity @container/entity w-[calc(100%-0.5rem)] mr-1 relative group/narrow flex flex-col py-0.5 mobile:py-0 rounded-xl',

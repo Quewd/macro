@@ -1,6 +1,7 @@
 import { TaskTimerCount } from '@app/features/time-tracking/task-timer-count';
 import {
   Entity,
+  formatTimestamp,
   isProjectContainedEntity,
   MultiSelectCheckbox,
   OwnerLabel,
@@ -210,6 +211,10 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
     saveOther: (property, value) => saveOne(property, value),
   });
 
+  const updatedTitle = () => {
+    const updated = props.entity.sortTs ?? props.entity.updatedAt;
+    return updated ? `Updated ${formatTimestamp(updated)}` : undefined;
+  };
   const dueDateClass = () => {
     const due = propertyMap().get(TASK_DUE_DATE_COLUMN.defId);
     const urgency = taskDueDateUrgency(
@@ -291,7 +296,13 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
           />
         </Entity.Slot>
 
-        <Entity.Slot placement="due" class="quew-card-due ph-no-capture">
+        {/* The due date is the only date on the card face; the last update
+            (the list's Updated column) shows when the due date is hovered. */}
+        <Entity.Slot
+          placement="due"
+          class="quew-card-due ph-no-capture"
+          title={updatedTitle()}
+        >
           <ListPropertyValue
             entityId={props.entity.id}
             class={dueDateClass()}
@@ -352,11 +363,6 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
                     compact={false}
                   />
                 )}
-              </Show>
-              <Show when={!props.hasNotifications}>
-                <span class="task-updated-cell whitespace-nowrap">
-                  <Entity.Timestamp entity={props.entity} />
-                </span>
               </Show>
               <span class="task-creator-cell flex items-center">
                 <OwnerLabel

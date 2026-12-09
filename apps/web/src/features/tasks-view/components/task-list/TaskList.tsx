@@ -124,6 +124,12 @@ export function TaskList(props: TaskListProps) {
     filterByTag,
     filterByAssignee,
   } = useTasksView();
+  // The card ring marks the list cursor the person put there: the card they
+  // clicked or moved to with the keyboard. Hovering another card takes it
+  // off, so it never stays behind on a card nobody chose. The controller
+  // outlives this list, so a card focused before the list came back (the one
+  // just opened) keeps the ring; the first load's default focus does not.
+  const [ringKey, setRingKey] = createSignal(list.focus.requestedKey());
   const forceEmptyState = useDebugSetting(
     DEBUG_SETTING_KEYS.FORCE_EMPTY_STATES
   );
@@ -218,6 +224,8 @@ export function TaskList(props: TaskListProps) {
     // persisted focus only on a cold mount that has no live focus to preserve.
     if (current.focusKey === undefined && value.focusKey !== undefined) {
       list.focus.restore(value.focusKey, { reason: 'restore' });
+      // Coming back to the list: the card opened last keeps the ring.
+      setRingKey(value.focusKey);
     }
 
     scrollOffset = value.scrollOffset;
@@ -323,6 +331,7 @@ export function TaskList(props: TaskListProps) {
         );
       },
       onNavigate: (event) => {
+        if (event.result) setRingKey(event.result.key);
         if (event.kind !== 'move' || event.direction !== 1) return;
         if (source.isLoadingMore() || !source.hasMore()) {
           return;
@@ -662,6 +671,7 @@ export function TaskList(props: TaskListProps) {
                               viewContext={entityActionViewContext()}
                               onOpenChange={(open) => {
                                 if (!open) return;
+                                setRingKey(entityRow().id);
                                 list.focus.set(entityRow().id, {
                                   reason: 'pointer',
                                   force: true,
@@ -682,16 +692,23 @@ export function TaskList(props: TaskListProps) {
                                 highlighted={list.focus.isFocused(
                                   entityRow().id
                                 )}
+                                ringed={
+                                  ringKey() === entityRow().id &&
+                                  list.focus.isFocused(entityRow().id)
+                                }
                                 checked={list.selection.isSelected(
                                   entityRow().id
                                 )}
                                 onFilterByTag={filterByTag}
                                 onFilterByAssignee={filterByAssignee}
-                                onMouseMove={() =>
+                                onMouseMove={() => {
+                                  if (ringKey() !== entityRow().id) {
+                                    setRingKey(undefined);
+                                  }
                                   list.focus.set(entityRow().id, {
                                     reason: 'hover',
-                                  })
-                                }
+                                  });
+                                }}
                                 onClick={(event) => {
                                   if (
                                     event.metaKey ||
@@ -706,6 +723,7 @@ export function TaskList(props: TaskListProps) {
                                     return;
                                   }
 
+                                  setRingKey(entityRow().id);
                                   list.activate.key(entityRow().id, {
                                     reason: 'pointer',
                                     metadata: { event },
