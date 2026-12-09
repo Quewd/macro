@@ -89,7 +89,7 @@ export function MobileCreateMenu(props: {
         <Dialog.Trigger
           ref={triggerRef}
           aria-label={label()}
-          class="relative flex h-(--mobile-chrome-button-size) items-center justify-center gap-1.5 rounded-full pl-3 pr-4 text-base font-medium whitespace-nowrap"
+          class="quewd-glass-blue relative flex h-(--mobile-chrome-button-size) items-center justify-center gap-1.5 rounded-full pl-3 pr-4 text-base font-medium whitespace-nowrap"
         >
           <PlusIcon class="size-5.5 shrink-0" />
           <span>{label()}</span>
@@ -152,7 +152,7 @@ export function MobileCreateMenu(props: {
               <Dialog.CloseButton
                 aria-label={t('mobile.closeCreateMenu')}
                 style={{ width: `${position().width}px` }}
-                class="flex h-(--mobile-chrome-button-size) items-center justify-center gap-1.5 rounded-full pl-3 pr-4 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                class="quewd-glass-blue relative flex h-(--mobile-chrome-button-size) items-center justify-center gap-1.5 rounded-full pl-3 pr-4 text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <PlusIcon class="mobile-create-menu-plus size-5.5 shrink-0" />
                 <span>{label()}</span>

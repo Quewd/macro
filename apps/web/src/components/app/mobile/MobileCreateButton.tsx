@@ -15,7 +15,7 @@ export function MobileCreateButton(props: {
         aria-label={props.ariaLabel ?? props.label}
         disabled={props.disabled}
         onClick={props.onClick}
-        class="relative flex h-(--mobile-chrome-button-size) shrink-0 items-center justify-center gap-1.5 rounded-full pl-3 pr-4 text-base font-medium whitespace-nowrap disabled:opacity-50"
+        class="quewd-glass-blue relative flex h-(--mobile-chrome-button-size) shrink-0 items-center justify-center gap-1.5 rounded-full pl-3 pr-4 text-base font-medium whitespace-nowrap disabled:opacity-50"
       >
         <CreateIcon class="size-5.5 shrink-0" />
         <span>{props.label}</span>
