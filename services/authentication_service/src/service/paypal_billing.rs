@@ -71,7 +71,8 @@ pub struct WebhookSignature {
 }
 
 /// PayPal's REST API.
-pub trait PayPalApi: Send + Sync {
+/// Cloned into background tasks that must finish after a request ends.
+pub trait PayPalApi: Clone + Send + Sync + 'static {
     /// Adapter error retaining the original failure.
     type Error: std::error::Error + Send + Sync + 'static;
 
@@ -87,6 +88,10 @@ pub trait PayPalApi: Send + Sync {
     ) -> impl Future<Output = Result<Option<PayPalSubscriptionFacts>, Self::Error>> + Send;
     /// Cancel a subscription.
     fn cancel(&self, id: &str) -> impl Future<Output = Result<(), Self::Error>> + Send;
+    /// Refund in full every completed payment PayPal took for a
+    /// subscription. Payments already refunded are skipped. Returns how many
+    /// were refunded now.
+    fn refund_payments(&self, id: &str) -> impl Future<Output = Result<usize, Self::Error>> + Send;
     /// Ask PayPal to bill `quantity` units from now on. PayPal needs the
     /// buyer's consent for that: returns the page where they give it, or
     /// `None` when PayPal applied it without one.
@@ -106,7 +111,8 @@ pub trait PayPalApi: Send + Sync {
 }
 
 /// What we keep about each PayPal subscription.
-pub trait PayPalStore: Send + Sync {
+/// Cloned into background tasks that must finish after a request ends.
+pub trait PayPalStore: Clone + Send + Sync + 'static {
     /// Adapter error retaining the original failure.
     type Error: std::error::Error + Send + Sync + 'static;
 
@@ -131,9 +137,19 @@ pub trait PayPalStore: Send + Sync {
         team_id: &uuid::Uuid,
     ) -> impl Future<Output = Result<Vec<StoredSubscription>, Self::Error>> + Send;
     /// Live team subscriptions whose team was deleted: they pay for nothing.
-    fn orphaned(
+    fn orphaned(&self)
+    -> impl Future<Output = Result<Vec<StoredSubscription>, Self::Error>> + Send;
+    /// Subscriptions marked duplicate that are not yet cancelled: their
+    /// cancel and refund were cut off and are retried.
+    fn unsettled_duplicates(
         &self,
     ) -> impl Future<Output = Result<Vec<StoredSubscription>, Self::Error>> + Send;
+    /// Held while one account's PayPal state is read and changed.
+    type Guard: Send;
+    /// Wait for, then hold, the account's billing lock until the guard is
+    /// dropped: syncs, sweeps and cancels for one account run one at a time,
+    /// so none acts on what another is changing.
+    fn lock(&self, user_id: &str) -> impl Future<Output = Result<Self::Guard, Self::Error>> + Send;
     /// Save a subscription's latest state.
     fn save(
         &self,
@@ -321,10 +337,14 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
         tracing::Span::current().record("pending", pending.len());
         let mut granted = false;
         for row in pending {
+            // One failing row (a duplicate cancelled instead of granted, or
+            // PayPal slow on it) never hides the others.
             let decision = match self.sync(Some(caller), &row.id, now).await {
-                // A duplicate was cancelled instead of granted.
-                Err(PayPalBillingError::Refused(_)) => continue,
-                other => other?,
+                Ok(decision) => decision,
+                Err(error) => {
+                    tracing::warn!(subscription_id = %row.id, error = %error, "pending paypal subscription not applied");
+                    continue;
+                }
             };
             granted |= matches!(
                 decision,
@@ -345,7 +365,27 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
         subscription_id: &str,
         now: DateTime<Utc>,
     ) -> Result<Decision, PayPalBillingError> {
-        let stored = self.store.get(subscription_id).await.map_err(internal)?;
+        // Only subscriptions we created (and stored) grant anything.
+        let Some(known) = self.store.get(subscription_id).await.map_err(internal)? else {
+            return Err(Refusal::WrongOwner(subscription_id.to_owned()).into());
+        };
+        // Everything below reads and writes under the account's lock, and
+        // reads PayPal inside it: the webhook, the buyer's return and the
+        // sweeps never act on each other's half-applied state, and the
+        // latest PayPal state is the one saved.
+        let _guard = self.store.lock(&known.user_id).await.map_err(internal)?;
+        self.sync_locked(caller, known, now).await
+    }
+
+    /// [`Self::sync`] for a caller already holding the account's lock.
+    async fn sync_locked(
+        &self,
+        caller: Option<&MacroUserIdStr<'_>>,
+        known: StoredSubscription,
+        now: DateTime<Utc>,
+    ) -> Result<Decision, PayPalBillingError> {
+        let subscription_id = known.id.clone();
+        let subscription_id = subscription_id.as_str();
         let Some(facts) = self
             .api
             .subscription(subscription_id)
@@ -354,11 +394,13 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
         else {
             return Err(PayPalBillingError::NoSubscription);
         };
-        // Only subscriptions we created (and stored) grant anything, and only
-        // to the account whose payer id PayPal echoes back.
-        let Some(stored) = stored else {
-            return Err(Refusal::WrongOwner(facts.id).into());
-        };
+        let stored = self
+            .store
+            .get(subscription_id)
+            .await
+            .map_err(internal)?
+            .unwrap_or(known);
+        // Only to the account whose payer id PayPal echoes back.
         let owner = paypal_subscriptions::owner(&facts, &stored)?;
         if let Some(caller) = caller
             && caller.as_ref() != owner
@@ -367,27 +409,44 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
         }
         let user = MacroUserIdStr::parse_from_str(owner)
             .map_err(|_| Refusal::WrongOwner(facts.id.clone()))?;
-        let mut decision = paypal_subscriptions::decide(&facts, Some(&stored), &self.plans, now)?;
-        tracing::Span::current().record("decision", tracing::field::debug(&decision));
 
         let live = matches!(facts.status, PayPalStatus::Active | PayPalStatus::Suspended);
+        // Cancelled as a duplicate: it grants nothing, and anything PayPal
+        // took for it (a payment that landed after the cancel) goes back.
+        if stored.duplicate {
+            self.settle_duplicate(&facts.id, live).await?;
+            return Err(Refusal::Duplicate(facts.id).into());
+        }
         // Bought for a team that has since been deleted: it pays for nothing.
         if stored.for_team && stored.team_id.is_none() && live {
             self.api.cancel(&facts.id).await.map_err(upstream)?;
             self.save_ended(&stored, &facts).await?;
             return Ok(Decision::Ignore);
         }
+        let mut decision = paypal_subscriptions::decide(&facts, Some(&stored), &self.plans, now)?;
+        tracing::Span::current().record("decision", tracing::field::debug(&decision));
         if let Decision::Grant { started_trial, .. } = &decision
             && !stored.status.started()
         {
             // Two approved checkouts, or a second trial: never charge or
-            // grant twice. Cancel the newcomer at PayPal.
-            let duplicate = self.others_live(&stored, now).await?
-                || (*started_trial
-                    && self.access.has_trialed(&user).await.map_err(internal)?);
+            // grant twice. Cancel the newcomer and refund what PayPal took
+            // for it (a paid plan charges its first month on activation).
+            let duplicate = (*started_trial
+                && self.access.has_trialed(&user).await.map_err(internal)?)
+                || self.would_double_pay(&stored, now).await?;
             if duplicate {
-                self.api.cancel(&facts.id).await.map_err(upstream)?;
-                self.save_ended(&stored, &facts).await?;
+                // Marked first, so a cancel or refund cut off below is
+                // found and finished by the duplicates sweep.
+                self.store
+                    .save(&StoredSubscription {
+                        duplicate: true,
+                        plan_id: facts.plan_id.clone(),
+                        quantity: facts.quantity,
+                        ..stored.clone()
+                    })
+                    .await
+                    .map_err(internal)?;
+                self.settle_duplicate(&facts.id, live).await?;
                 return Err(Refusal::Duplicate(facts.id).into());
             }
         }
@@ -416,6 +475,74 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
         Ok(decision)
     }
 
+    /// Cancel a duplicate at PayPal, refund what it took and record it
+    /// cancelled. Runs as its own task: a request dropped mid-way (the
+    /// buyer closed the tab) never stops it half done.
+    async fn settle_duplicate(&self, id: &str, live: bool) -> Result<(), PayPalBillingError> {
+        let api = self.api.clone();
+        let store = self.store.clone();
+        let id = id.to_owned();
+        tokio::spawn(async move {
+            if live {
+                api.cancel(&id).await.map_err(upstream)?;
+            }
+            api.refund_payments(&id).await.map_err(upstream)?;
+            if let Some(row) = store.get(&id).await.map_err(internal)?
+                && row.status != PayPalStatus::Cancelled
+            {
+                store
+                    .save(&StoredSubscription {
+                        status: PayPalStatus::Cancelled,
+                        access_until: None,
+                        duplicate: true,
+                        ..row
+                    })
+                    .await
+                    .map_err(internal)?;
+            }
+            Ok::<(), PayPalBillingError>(())
+        })
+        .await
+        .map_err(internal)?
+    }
+
+    /// Finish duplicates whose cancel or refund was cut off. Returns how
+    /// many were settled; one that fails is logged and retried next round.
+    #[tracing::instrument(name = "billing.paypal.end_duplicates", skip_all, fields(ended = tracing::field::Empty), err)]
+    pub async fn end_duplicates(&self) -> Result<usize, PayPalBillingError> {
+        let rows = self.store.unsettled_duplicates().await.map_err(internal)?;
+        let mut ended = 0;
+        for row in rows {
+            let result = async {
+                let _guard = self.store.lock(&row.user_id).await.map_err(internal)?;
+                let Some(row) = self.store.get(&row.id).await.map_err(internal)? else {
+                    return Ok(false);
+                };
+                if !row.duplicate || row.status == PayPalStatus::Cancelled {
+                    return Ok(false);
+                }
+                let live = match self.api.subscription(&row.id).await.map_err(upstream)? {
+                    Some(facts) => {
+                        matches!(facts.status, PayPalStatus::Active | PayPalStatus::Suspended)
+                    }
+                    None => false,
+                };
+                self.settle_duplicate(&row.id, live).await?;
+                Ok::<bool, PayPalBillingError>(true)
+            }
+            .await;
+            match result {
+                Ok(true) => ended += 1,
+                Ok(false) => {}
+                Err(error) => {
+                    tracing::warn!(subscription_id = %row.id, error = %error, "duplicate paypal subscription not settled; retried next round");
+                }
+            }
+        }
+        tracing::Span::current().record("ended", ended);
+        Ok(ended)
+    }
+
     /// Record a subscription we cancelled without granting anything.
     async fn save_ended(
         &self,
@@ -432,6 +559,22 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
             })
             .await
             .map_err(internal)
+    }
+
+    /// Whether another live subscription already pays for this one's
+    /// account (its plan or a team seat including it) or team.
+    async fn would_double_pay(
+        &self,
+        row: &StoredSubscription,
+        now: DateTime<Utc>,
+    ) -> Result<bool, PayPalBillingError> {
+        let mut rows = self.store.for_user(&row.user_id).await.map_err(internal)?;
+        if let Some(team) = row.team_id.as_ref().filter(|_| row.for_team) {
+            rows.extend(self.store.for_team(team).await.map_err(internal)?);
+        }
+        Ok(rows
+            .iter()
+            .any(|other| other.id != row.id && row.would_double_pay(other) && other.is_live(now)))
     }
 
     /// Whether another subscription paying for the same thing (the same
@@ -562,8 +705,26 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
             .await?
             .filter(|row| row.status != PayPalStatus::Cancelled)
             .ok_or(PayPalBillingError::NoSubscription)?;
+        let _guard = self.store.lock(&row.user_id).await.map_err(internal)?;
+        let row = self
+            .store
+            .get(&row.id)
+            .await
+            .map_err(internal)?
+            .filter(|row| row.status != PayPalStatus::Cancelled)
+            .ok_or(PayPalBillingError::NoSubscription)?;
+        // Never cancel at PayPal what the sync after it would refuse.
+        let facts = self
+            .api
+            .subscription(&row.id)
+            .await
+            .map_err(upstream)?
+            .ok_or(PayPalBillingError::NoSubscription)?;
+        if paypal_subscriptions::owner(&facts, &row)? != user.as_ref() {
+            return Err(Refusal::WrongOwner(row.id).into());
+        }
         self.api.cancel(&row.id).await.map_err(upstream)?;
-        self.sync(Some(user), &row.id, now).await
+        self.sync_locked(Some(user), row, now).await
     }
 
     /// The caller's renewal date and trial end, for Settings → Billing.
@@ -608,63 +769,152 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
     }
 
     /// Revoke every cancelled subscription whose kept access has ended.
-    /// Returns how many were revoked.
+    /// Returns how many were revoked. A row that fails is logged and left
+    /// for the next round; the others still end.
     #[tracing::instrument(name = "billing.paypal.end_cancelled", skip_all, fields(ended = tracing::field::Empty), err)]
     pub async fn end_cancelled(&self, now: DateTime<Utc>) -> Result<usize, PayPalBillingError> {
         let rows = self.store.ended(now).await.map_err(internal)?;
         let mut ended = 0;
         for row in rows {
-            let Some(terms) = self.plans.terms(&row.plan_id) else {
-                continue;
-            };
-            let Ok(user) = MacroUserIdStr::parse_from_str(&row.user_id) else {
-                continue;
-            };
-            // Another live subscription still pays for it: keep the access.
-            if !self.others_live(&row, now).await? {
-                self.apply(
-                    &user,
-                    &row,
-                    &Decision::Revoke {
-                        status: RoleStatus::Canceled,
-                        tier: terms.plan.product_tier(),
-                    },
-                )
-                .await?;
+            match self.end_one(&row.id, &row.user_id, now).await {
+                Ok(true) => ended += 1,
+                Ok(false) => {}
+                Err(error) => {
+                    tracing::warn!(subscription_id = %row.id, error = %error, "paypal access end failed; retried next round");
+                }
             }
-            self.store
-                .save(&StoredSubscription {
-                    access_until: None,
-                    ..row
-                })
-                .await
-                .map_err(internal)?;
-            ended += 1;
         }
         tracing::Span::current().record("ended", ended);
         Ok(ended)
     }
 
+    /// End one cancelled subscription's kept access, under its account's
+    /// lock and from its current row. Returns whether it ended.
+    async fn end_one(
+        &self,
+        id: &str,
+        user_id: &str,
+        now: DateTime<Utc>,
+    ) -> Result<bool, PayPalBillingError> {
+        let _guard = self.store.lock(user_id).await.map_err(internal)?;
+        let Some(row) = self.store.get(id).await.map_err(internal)? else {
+            return Ok(false);
+        };
+        let ended = row.status == PayPalStatus::Cancelled
+            && row.access_until.is_some_and(|until| until <= now);
+        if !ended {
+            return Ok(false);
+        }
+        let (Some(terms), Ok(user)) = (
+            self.plans.terms(&row.plan_id),
+            MacroUserIdStr::parse_from_str(&row.user_id),
+        ) else {
+            return Ok(false);
+        };
+        // Another live subscription still pays for it: keep the access.
+        if !self.others_live(&row, now).await? {
+            self.apply(
+                &user,
+                &row,
+                &Decision::Revoke {
+                    status: RoleStatus::Canceled,
+                    tier: terms.plan.product_tier(),
+                },
+            )
+            .await?;
+        }
+        self.store
+            .save(&StoredSubscription {
+                access_until: None,
+                ..row
+            })
+            .await
+            .map_err(internal)?;
+        Ok(true)
+    }
+
     /// Cancel at PayPal every live subscription whose team was deleted, so
-    /// it stops charging. Returns how many were cancelled.
+    /// it stops charging. Returns how many were cancelled; one that fails is
+    /// logged and retried next round.
     #[tracing::instrument(name = "billing.paypal.end_orphaned", skip_all, fields(ended = tracing::field::Empty), err)]
     pub async fn end_orphaned(&self) -> Result<usize, PayPalBillingError> {
         let rows = self.store.orphaned().await.map_err(internal)?;
-        let mut ended = 0;
-        for row in rows {
-            self.api.cancel(&row.id).await.map_err(upstream)?;
-            self.store
-                .save(&StoredSubscription {
-                    status: PayPalStatus::Cancelled,
-                    access_until: None,
-                    ..row
-                })
-                .await
-                .map_err(internal)?;
-            ended += 1;
-        }
+        let ended = self
+            .end_orphans(rows.into_iter().map(|row| (row.id, row.user_id)).collect())
+            .await;
         tracing::Span::current().record("ended", ended);
         Ok(ended)
+    }
+
+    /// The owner's live team subscriptions, read before their team is
+    /// deleted: after the delete, [`Self::end_team_subscriptions`] cancels
+    /// these and no others.
+    pub async fn team_subscriptions(
+        &self,
+        owner: &MacroUserIdStr<'_>,
+    ) -> Result<Vec<(String, String)>, PayPalBillingError> {
+        Ok(self
+            .store
+            .for_user(owner.as_ref())
+            .await
+            .map_err(internal)?
+            .into_iter()
+            .filter(|row| {
+                row.for_team
+                    && row.team_id.is_some()
+                    && matches!(row.status, PayPalStatus::Active | PayPalStatus::Suspended)
+            })
+            .map(|row| (row.id, row.user_id))
+            .collect())
+    }
+
+    /// Cancel these subscriptions (`(id, user_id)`) where their team is now
+    /// gone. Returns how many were cancelled.
+    #[tracing::instrument(name = "billing.paypal.end_team_subscriptions", skip_all, fields(ended = tracing::field::Empty))]
+    pub async fn end_team_subscriptions(&self, ids: Vec<(String, String)>) -> usize {
+        let ended = self.end_orphans(ids).await;
+        tracing::Span::current().record("ended", ended);
+        ended
+    }
+
+    /// Cancel each subscription that, read again under its account's lock,
+    /// is still live and bought for a team that no longer exists. Saved
+    /// from that fresh row, so nothing written meanwhile is lost.
+    async fn end_orphans(&self, ids: Vec<(String, String)>) -> usize {
+        let mut ended = 0;
+        for (id, user_id) in ids {
+            let result = async {
+                let _guard = self.store.lock(&user_id).await.map_err(internal)?;
+                let Some(row) = self.store.get(&id).await.map_err(internal)? else {
+                    return Ok(false);
+                };
+                let orphaned = row.for_team
+                    && row.team_id.is_none()
+                    && matches!(row.status, PayPalStatus::Active | PayPalStatus::Suspended);
+                if !orphaned {
+                    return Ok(false);
+                }
+                self.api.cancel(&row.id).await.map_err(upstream)?;
+                self.store
+                    .save(&StoredSubscription {
+                        status: PayPalStatus::Cancelled,
+                        access_until: None,
+                        ..row
+                    })
+                    .await
+                    .map_err(internal)?;
+                Ok::<bool, PayPalBillingError>(true)
+            }
+            .await;
+            match result {
+                Ok(true) => ended += 1,
+                Ok(false) => {}
+                Err(error) => {
+                    tracing::warn!(subscription_id = %id, error = %error, "deleted team's paypal subscription not cancelled; retried next round");
+                }
+            }
+        }
+        ended
     }
 
     /// Bill the owner's team subscription for one seat per member, as Stripe
@@ -678,6 +928,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
         cancel_url: &str,
         now: DateTime<Utc>,
     ) -> Result<SeatSync, PayPalBillingError> {
+        let _guard = self.store.lock(owner.as_ref()).await.map_err(internal)?;
         let row = self
             .store
             .for_user(owner.as_ref())
@@ -801,7 +1052,9 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> CheckoutGateway
             .payer_id(&user)
             .await
             .map_err(internal)?
-            .ok_or_else(|| PayPalBillingError::Internal(anyhow::anyhow!("account has no macro_user")))?;
+            .ok_or_else(|| {
+                PayPalBillingError::Internal(anyhow::anyhow!("account has no macro_user"))
+            })?;
         let quantity = u32::try_from(request.seats.get())
             .map_err(|error| PayPalBillingError::Internal(error.into()))?;
         // A pending subscription bills nothing until the buyer approves it, so
@@ -830,6 +1083,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> CheckoutGateway
                 for_team: team_id.is_some(),
                 team_id,
                 quantity,
+                duplicate: false,
             })
             .await
             .map_err(internal)?;

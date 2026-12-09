@@ -27,6 +27,20 @@ const BRAND_NAME: &str = "Quewd";
 /// PayPal's approval pages; any other host in an approve link is refused.
 const APPROVAL_HOSTS: [&str; 2] = ["www.paypal.com", "www.sandbox.paypal.com"];
 
+/// `GET /v1/billing/subscriptions/{id}/transactions`.
+#[derive(Debug, Deserialize)]
+struct TransactionsResponse {
+    #[serde(default)]
+    transactions: Vec<Transaction>,
+}
+
+/// One payment of a subscription; its id is the sale id refunds take.
+#[derive(Debug, Deserialize)]
+struct Transaction {
+    id: String,
+    status: String,
+}
+
 /// A PayPal API failure.
 #[derive(Debug, thiserror::Error)]
 pub enum PayPalApiError {
@@ -62,12 +76,13 @@ impl std::fmt::Debug for PayPalCredentials {
     }
 }
 
-/// PayPal over HTTP.
+/// PayPal over HTTP. Clones share the client and the access token.
+#[derive(Clone)]
 pub struct HttpPayPalApi {
     client: reqwest::Client,
     base: String,
     credentials: PayPalCredentials,
-    token: Mutex<Option<(String, Instant)>>,
+    token: std::sync::Arc<Mutex<Option<(String, Instant)>>>,
 }
 
 #[derive(Deserialize)]
@@ -179,7 +194,7 @@ impl HttpPayPalApi {
             client: reqwest::Client::builder().timeout(TIMEOUT).build()?,
             base: base.trim_end_matches('/').to_owned(),
             credentials,
-            token: Mutex::new(None),
+            token: std::sync::Arc::new(Mutex::new(None)),
         })
     }
 
@@ -314,6 +329,86 @@ impl PayPalApi for HttpPayPalApi {
         Err(PayPalApiError::Status(response.status().as_u16()))
     }
 
+    #[tracing::instrument(name = "paypal.refund_subscription_payments", skip_all, fields(subscription_id = %id, refunded = tracing::field::Empty), err)]
+    async fn refund_payments(&self, id: &str) -> Result<usize, PayPalApiError> {
+        let now = Utc::now();
+        let response = self
+            .request(
+                reqwest::Method::GET,
+                &format!(
+                    "/v1/billing/subscriptions/{}/transactions",
+                    urlencoding::encode(id)
+                ),
+            )
+            .await?
+            .query(&[
+                (
+                    "start_time",
+                    (now - chrono::Duration::days(400))
+                        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+                ),
+                (
+                    "end_time",
+                    (now + chrono::Duration::days(1))
+                        .to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+                ),
+            ])
+            .send()
+            .await?;
+        if response.status() == reqwest::StatusCode::NOT_FOUND {
+            return Ok(0);
+        }
+        if !response.status().is_success() {
+            return Err(PayPalApiError::Status(response.status().as_u16()));
+        }
+        let listed: TransactionsResponse = response.json().await?;
+        let mut refunded = 0;
+        for transaction in listed
+            .transactions
+            .iter()
+            .filter(|t| t.status == "COMPLETED")
+        {
+            // An empty body refunds the whole sale.
+            let response = self
+                .request(
+                    reqwest::Method::POST,
+                    &format!(
+                        "/v1/payments/sale/{}/refund",
+                        urlencoding::encode(&transaction.id)
+                    ),
+                )
+                .await?
+                .header("PayPal-Request-Id", format!("refund-{}", transaction.id))
+                .json(&json!({}))
+                .send()
+                .await?;
+            let status = response.status();
+            if !status.is_success() {
+                // Already refunded (an earlier, cut-off try): nothing left to
+                // give back. Any other refusal is an error, retried later.
+                let body = response.text().await.unwrap_or_default();
+                if body.contains("TRANSACTION_ALREADY_REFUNDED") {
+                    continue;
+                }
+                tracing::warn!(sale_id = %transaction.id, status = status.as_u16(), body = %body, "paypal refused a refund");
+                return Err(PayPalApiError::Status(status.as_u16()));
+            }
+            // PayPal's refund record (no payer details), for the audit trail.
+            let refund: serde_json::Value = response.json().await.unwrap_or_default();
+            tracing::info!(
+                sale_id = %transaction.id,
+                refund_id = %refund["id"].as_str().unwrap_or_default(),
+                state = %refund["state"].as_str().unwrap_or_default(),
+                amount = %refund["amount"]["total"].as_str().unwrap_or_default(),
+                currency = %refund["amount"]["currency"].as_str().unwrap_or_default(),
+                "paypal refunded a sale"
+            );
+            refunded += 1;
+        }
+        tracing::Span::current().record("refunded", refunded);
+        Ok(refunded)
+    }
+
     #[tracing::instrument(name = "paypal.revise_subscription", skip_all, fields(subscription_id = %id, quantity = quantity.get()), err)]
     async fn revise_quantity(
         &self,
@@ -381,9 +476,13 @@ impl PayPalApi for HttpPayPalApi {
             }))
             .send()
             .await?;
-        // PayPal answers a malformed or forged transmission with a 4xx: that
-        // is a failed verification, not an outage.
-        if response.status().is_client_error() {
+        // PayPal answers a malformed or forged transmission with 400 or 422:
+        // a failed verification. Any other status (401 from bad or expired
+        // credentials) is an outage, so PayPal retries the webhook.
+        if matches!(
+            response.status(),
+            reqwest::StatusCode::BAD_REQUEST | reqwest::StatusCode::UNPROCESSABLE_ENTITY
+        ) {
             return Ok(false);
         }
         if !response.status().is_success() {

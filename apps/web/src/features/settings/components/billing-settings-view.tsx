@@ -26,9 +26,20 @@ export function BillingSettingsView(props: {
   state: BillingState;
   controls?: JSX.Element;
   renewalDate?: string;
+  /** While on the free trial: when it ends and the first charge comes. */
+  trialEnd?: string;
   scheduledChange?: { plan: PlanTier; effectiveAt: string };
   /** Billed through PayPal: cancelled in Quewd, payment method at PayPal. */
-  paypal?: { cancelsAt?: string; cancelling: boolean; onCancel: () => void };
+  paypal?: {
+    cancelsAt?: string;
+    cancelling: boolean;
+    onCancel: () => void;
+    /** Seats PayPal bills now, and seats the team has. */
+    billedSeats?: number;
+    teamSeats?: number;
+    syncingSeats?: boolean;
+    onSyncSeats?: () => void;
+  };
   subscriptionStatusFailed?: boolean;
   onRefreshStatus?: () => void;
   trialEligibilityFailed?: boolean;
@@ -181,7 +192,26 @@ export function BillingSettingsView(props: {
                   </Match>
                 </Switch>
                 <Show
-                  when={props.state.hasPaid && formatDate(props.renewalDate)}
+                  when={
+                    props.state.hasPaid &&
+                    !props.paypal?.cancelsAt &&
+                    formatDate(props.trialEnd)
+                  }
+                >
+                  {(date) => (
+                    <p class="text-xs text-ink-extra-muted">
+                      Free trial until {date()}. Then $
+                      {PLAN_BY_TIER[props.state.tier].price} per person per
+                      month.
+                    </p>
+                  )}
+                </Show>
+                <Show
+                  when={
+                    props.state.hasPaid &&
+                    !formatDate(props.trialEnd) &&
+                    formatDate(props.renewalDate)
+                  }
                 >
                   {(date) => (
                     <p class="text-xs text-ink-extra-muted">
@@ -244,6 +274,36 @@ export function BillingSettingsView(props: {
                 )}
               </Show>
             </header>
+            <Show
+              when={
+                props.state.canManageBilling &&
+                props.paypal &&
+                !props.paypal.cancelsAt &&
+                props.paypal.billedSeats !== undefined &&
+                props.paypal.teamSeats !== undefined &&
+                props.paypal.billedSeats !== props.paypal.teamSeats
+                  ? props.paypal
+                  : undefined
+              }
+            >
+              {(paypal) => (
+                <div class="flex items-center justify-between gap-3">
+                  <p role="status" class="text-sm text-ink-muted">
+                    Billed for {paypal().billedSeats}{' '}
+                    {paypal().billedSeats === 1 ? 'seat' : 'seats'}. Your team
+                    has {paypal().teamSeats}.
+                  </p>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    disabled={paypal().syncingSeats}
+                    onClick={() => paypal().onSyncSeats?.()}
+                  >
+                    Update seats
+                  </Button>
+                </div>
+              )}
+            </Show>
             <Show when={formatDate(props.paypal?.cancelsAt)}>
               {(date) => (
                 <p role="status" class="text-sm text-ink-muted">
@@ -341,7 +401,7 @@ export function BillingSettingsView(props: {
               role="alert"
               class="flex flex-wrap items-center gap-3 text-sm text-ink-muted"
             >
-              <p>Couldn't confirm your Pro offer. Please try again.</p>
+              <p>Couldn't confirm your Premium offer. Please try again.</p>
               <Button
                 variant="ghost"
                 size="sm"

@@ -179,7 +179,11 @@ fn api_router(state: ApiContext) -> Router<ApiContext> {
                     entity_access_service: state.entity_access_service.clone(),
                     authorization_state: state.authorization_state.clone(),
                 },
-            ),
+            )
+            .layer(axum::middleware::from_fn_with_state(
+                state.clone(),
+                user::paypal::end_deleted_team_subscription,
+            )),
         )
         .merge(hosted_runtimes::inbound::axum_router::team_router(
             computer_router_state(&state),

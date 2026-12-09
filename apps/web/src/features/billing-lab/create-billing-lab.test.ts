@@ -90,7 +90,7 @@ describe('billing lab actions', () => {
       expect(lab.surface()).toBe('usage');
       expect(lab.usage.summary()?.billingAccess).toBe('payer');
       expect(lab.billing.teamSeatDescription()).toBe(
-        '4 users • 3 Pro seats, 1 Max seat'
+        '4 users • 3 Premium seats, 1 Max seat'
       );
       const before = lab.state().creditBalanceCents;
       const spent = lab.state().reloadSpentCents;

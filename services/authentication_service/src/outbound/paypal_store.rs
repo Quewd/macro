@@ -32,16 +32,63 @@ pub enum PayPalStoreError {
     BadQuantity,
 }
 
+/// One account's billing lock: this process's lock for the account, then a
+/// transaction holding an advisory lock (for the other processes).
+/// Dropping it rolls the transaction back at once, which releases the lock
+/// (a merely dropped transaction would hold it until its connection is
+/// next used).
+pub struct AccountLock(
+    Option<sqlx::Transaction<'static, sqlx::Postgres>>,
+    #[allow(dead_code, reason = "held until the lock is dropped")] tokio::sync::OwnedMutexGuard<()>,
+);
+
+impl Drop for AccountLock {
+    fn drop(&mut self) {
+        if let Some(tx) = self.0.take()
+            && let Ok(runtime) = tokio::runtime::Handle::try_current()
+        {
+            runtime.spawn(async move {
+                if let Err(error) = tx.rollback().await {
+                    tracing::warn!(error = %error, "paypal account lock release failed");
+                }
+            });
+        }
+    }
+}
+
 /// `paypal_subscription` in MacroDB.
 #[derive(Clone)]
 pub struct PgPayPalStore {
     pool: PgPool,
+    /// Per-account locks within this process. Requests for one account
+    /// wait here, holding no pooled connection, so a burst of them never
+    /// starves the one holding the lock of the connection it needs.
+    accounts: std::sync::Arc<
+        std::sync::Mutex<std::collections::HashMap<String, std::sync::Arc<tokio::sync::Mutex<()>>>>,
+    >,
 }
+
+/// Past this many tracked accounts, unused locks are dropped.
+const TRACKED_ACCOUNT_LOCKS: usize = 1024;
+
+/// How long one request waits for another process's hold on an account.
+const ACCOUNT_LOCK_TIMEOUT: &str = "SET LOCAL lock_timeout = '15s'";
 
 impl PgPayPalStore {
     /// The store over `pool`.
     pub fn new(pool: PgPool) -> Self {
-        Self { pool }
+        Self {
+            pool,
+            accounts: Default::default(),
+        }
+    }
+
+    fn account_lock(&self, user_id: &str) -> std::sync::Arc<tokio::sync::Mutex<()>> {
+        let mut accounts = self.accounts.lock().unwrap_or_else(|e| e.into_inner());
+        if accounts.len() > TRACKED_ACCOUNT_LOCKS {
+            accounts.retain(|_, lock| std::sync::Arc::strong_count(lock) > 1);
+        }
+        accounts.entry(user_id.to_owned()).or_default().clone()
     }
 }
 
@@ -56,6 +103,7 @@ struct Row {
     for_team: bool,
     team_id: Option<uuid::Uuid>,
     quantity: i32,
+    duplicate: bool,
 }
 
 impl TryFrom<Row> for StoredSubscription {
@@ -73,6 +121,7 @@ impl TryFrom<Row> for StoredSubscription {
             for_team: row.for_team,
             team_id: row.team_id,
             quantity: u32::try_from(row.quantity).map_err(|_| PayPalStoreError::BadQuantity)?,
+            duplicate: row.duplicate,
         })
     }
 }
@@ -83,8 +132,8 @@ impl PayPalStore for PgPayPalStore {
     async fn insert(&self, row: &StoredSubscription) -> Result<(), PayPalStoreError> {
         sqlx::query!(
             r#"
-            INSERT INTO paypal_subscription (id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity)
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+            INSERT INTO paypal_subscription (id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
             ON CONFLICT (id) DO NOTHING
             "#,
             row.id,
@@ -97,6 +146,7 @@ impl PayPalStore for PgPayPalStore {
             row.for_team,
             row.team_id,
             i32::try_from(row.quantity).map_err(|_| PayPalStoreError::BadQuantity)?,
+            row.duplicate,
         )
         .execute(&self.pool)
         .await?;
@@ -107,7 +157,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate
             FROM paypal_subscription
             WHERE id = $1
             "#,
@@ -123,7 +173,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate
             FROM paypal_subscription
             WHERE user_id = $1
             ORDER BY created_at DESC
@@ -144,7 +194,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate
             FROM paypal_subscription
             WHERE team_id = $1
             ORDER BY created_at DESC
@@ -158,13 +208,14 @@ impl PayPalStore for PgPayPalStore {
         .collect()
     }
 
-    async fn orphaned(&self) -> Result<Vec<StoredSubscription>, PayPalStoreError> {
+    async fn unsettled_duplicates(&self) -> Result<Vec<StoredSubscription>, PayPalStoreError> {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate
             FROM paypal_subscription
-            WHERE for_team AND team_id IS NULL AND status IN ('ACTIVE', 'SUSPENDED')
+            WHERE duplicate AND status NOT IN ('CANCELLED', 'EXPIRED')
+            ORDER BY updated_at
             LIMIT 500
             "#,
         )
@@ -175,12 +226,47 @@ impl PayPalStore for PgPayPalStore {
         .collect()
     }
 
+    async fn orphaned(&self) -> Result<Vec<StoredSubscription>, PayPalStoreError> {
+        sqlx::query_as!(
+            Row,
+            r#"
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate
+            FROM paypal_subscription
+            WHERE for_team AND team_id IS NULL AND status IN ('ACTIVE', 'SUSPENDED')
+            ORDER BY updated_at
+            LIMIT 500
+            "#,
+        )
+        .fetch_all(&self.pool)
+        .await?
+        .into_iter()
+        .map(StoredSubscription::try_from)
+        .collect()
+    }
+
+    type Guard = AccountLock;
+
+    async fn lock(&self, user_id: &str) -> Result<Self::Guard, PayPalStoreError> {
+        // A transaction-scoped advisory lock: it is released when the guard
+        // commits or is dropped (rolled back), and never outlives it.
+        // This process's waiters queue without a connection; only the holder
+        // takes one.
+        let local = self.account_lock(user_id).lock_owned().await;
+        let mut tx = self.pool.begin().await?;
+        sqlx::query(ACCOUNT_LOCK_TIMEOUT).execute(&mut *tx).await?;
+        sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1, 0))")
+            .bind(format!("paypal:user:{user_id}"))
+            .execute(&mut *tx)
+            .await?;
+        Ok(AccountLock(Some(tx), local))
+    }
+
     async fn save(&self, row: &StoredSubscription) -> Result<(), PayPalStoreError> {
         // The owner and id are fixed at creation; only PayPal's state moves.
         sqlx::query!(
             r#"
             UPDATE paypal_subscription
-            SET plan_id = $2, status = $3, next_billing_time = $4, access_until = $5, quantity = $6, updated_at = now()
+            SET plan_id = $2, status = $3, next_billing_time = $4, access_until = $5, quantity = $6, duplicate = $7, updated_at = now()
             WHERE id = $1
             "#,
             row.id,
@@ -189,6 +275,7 @@ impl PayPalStore for PgPayPalStore {
             row.next_billing_time,
             row.access_until,
             i32::try_from(row.quantity).map_err(|_| PayPalStoreError::BadQuantity)?,
+            row.duplicate,
         )
         .execute(&self.pool)
         .await?;
@@ -199,7 +286,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate
             FROM paypal_subscription
             WHERE status = 'CANCELLED' AND access_until IS NOT NULL AND access_until <= $1
             ORDER BY access_until

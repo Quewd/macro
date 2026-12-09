@@ -8,6 +8,7 @@ import { PERMISSION_IDS } from '@core/constant/permissions';
 import { usePermissions, useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { lazyNamed } from '@core/util/lazyNamed';
+import { throwOnErr } from '@core/util/result';
 import {
   useAiBillingSummaryQuery,
   useCancelPayPalSubscriptionMutation,
@@ -15,14 +16,21 @@ import {
   useCreateBillingPortalMutation,
   useCreateCheckoutSessionMutation,
   useSubscriptionStatusQuery,
+  useSyncPayPalSeatsMutation,
   useTrialEligibilityQuery,
 } from '@queries/auth';
 import { useMacroComputersRollout } from '@queries/computers/computers';
 import { queryReadyGate } from '@queries/gate';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import type { PaidPlan } from '@service-auth/ai-billing-types';
+import { authServiceClient } from '@service-auth/client';
 import type { BillingInterval } from '@service-auth/generated/schemas/billingInterval';
-import { createMemo, type JSX, Show, Suspense } from 'solid-js';
+import { createMemo, type JSX, onMount, Show, Suspense } from 'solid-js';
+import {
+  billingReturnUrls,
+  paypalReturnNotice,
+  syncPayPalReturn,
+} from '../paywall/paypal-return';
 import { BillingSettingsView } from './components/billing-settings-view';
 import {
   getBillingState,
@@ -65,6 +73,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
   const checkout = useCreateCheckoutSessionMutation();
   const portal = useCreateBillingPortalMutation();
   const cancelPayPal = useCancelPayPalSubscriptionMutation();
+  const syncSeats = useSyncPayPalSeatsMutation();
   const effectiveHasPaid = () =>
     hasPaid() || (summary.isSuccess && summary.data.tier !== 'free');
   const trialEligibility = useTrialEligibilityQuery({
@@ -146,7 +155,14 @@ function LiveBilling(props: { controls?: JSX.Element }) {
         eligible === true,
         interval
       );
-      const url = await checkout.mutateAsync(request);
+      const url = await checkout.mutateAsync({
+        ...request,
+        ...billingReturnUrls(
+          window.location.origin,
+          plan,
+          request.onboardingTrial
+        ),
+      });
       analytics.track('subscription_start', {
         type: plan,
         interval: request.interval,
@@ -156,11 +172,38 @@ function LiveBilling(props: { controls?: JSX.Element }) {
       console.error(error);
       toast.failure(
         error instanceof Error
-          ? error.message.replace(/Premium/g, 'Pro')
+          ? error.message
           : "Couldn't start checkout. Please try again."
       );
     }
   };
+
+  // Back from a checkout started here: apply it at once and say how it went.
+  const handleCheckoutReturn = async () => {
+    const search = window.location.search;
+    const params = new URLSearchParams(search);
+    if (params.get('subscriptionSuccess') !== 'true') return;
+    // Confirm once: a reload does not repeat it.
+    window.history.replaceState(
+      window.history.state,
+      '',
+      window.location.pathname
+    );
+    const outcome = await syncPayPalReturn(
+      (args) =>
+        throwOnErr(() => authServiceClient.syncPayPalSubscription(args)),
+      search
+    );
+    const notice = paypalReturnNotice(outcome, {
+      trial: params.get('trial') === 'true',
+      plan: params.get('type'),
+    });
+    if (!notice) return;
+    if (notice.tone === 'success') toast.success(notice.text);
+    else toast.alert(notice.text);
+    if (effectiveHasPaid()) await subscriptionStatus.refetch();
+  };
+  onMount(() => fireAndForget(handleCheckoutReturn(), 'billing-settings'));
 
   const handleChangePlan = async (plan: PaidPlan) => {
     try {
@@ -186,6 +229,24 @@ function LiveBilling(props: { controls?: JSX.Element }) {
     }
   };
 
+  // The team's size changed: PayPal bills the new count once the owner
+  // approves it on PayPal's page, which returns here.
+  const handleSyncSeats = async () => {
+    try {
+      const result = await syncSeats.mutateAsync({
+        returnUrl: `${window.location.origin}/app/settings/billing`,
+      });
+      if (result.approveUrl) {
+        window.location.href = result.approveUrl;
+        return;
+      }
+      await subscriptionStatus.refetch();
+    } catch (error) {
+      console.error(error);
+      toast.failure("Couldn't update your seats. Please try again.");
+    }
+  };
+
   const handleManage = async () => {
     try {
       const url = await portal.mutateAsync({
@@ -207,6 +268,11 @@ function LiveBilling(props: { controls?: JSX.Element }) {
           ? (subscriptionStatus.data.renewalDate ?? undefined)
           : undefined
       }
+      trialEnd={
+        queryReadyGate(subscriptionStatus)
+          ? (subscriptionStatus.data.trialEnd ?? undefined)
+          : undefined
+      }
       paypal={
         queryReadyGate(subscriptionStatus) &&
         subscriptionStatus.data.provider === 'paypal'
@@ -214,6 +280,11 @@ function LiveBilling(props: { controls?: JSX.Element }) {
               cancelsAt: subscriptionStatus.data.cancelsAt ?? undefined,
               cancelling: cancelPayPal.isPending,
               onCancel: () => fireAndForget(handleCancel(), 'billing-settings'),
+              billedSeats: subscriptionStatus.data.billedSeats ?? undefined,
+              teamSeats: subscriptionStatus.data.teamSeats ?? undefined,
+              syncingSeats: syncSeats.isPending,
+              onSyncSeats: () =>
+                fireAndForget(handleSyncSeats(), 'billing-settings'),
             }
           : undefined
       }

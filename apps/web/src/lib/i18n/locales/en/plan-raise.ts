@@ -12,15 +12,15 @@ export default {
   seatConfirm: 'Move to {{plan}}',
   trialTitle: "This ends the team's free trial",
   trialSeat:
-    "{{name}} would be the team's first seat above Pro, which ends the free trial now. The team's card is charged today for every seat at full price, and the billing period restarts today.",
+    "{{name}} would be the team's first seat above Premium, which ends the free trial now. The team's card is charged today for every seat at full price, and the billing period restarts today.",
   trialSeatSelf:
-    "Your seat would be the team's first above Pro, which ends the free trial now. The team's card is charged today for every seat at full price, and the billing period restarts today.",
+    "Your seat would be the team's first above Premium, which ends the free trial now. The team's card is charged today for every seat at full price, and the billing period restarts today.",
   trialSeatPrice: "From then on, {{name}}'s seat is {{price}}.",
   trialSeatPriceSelf: 'From then on, your seat is {{price}}.',
   trialConfirm: 'End trial and move to {{plan}}',
   trialTitleSolo: 'Upgrading ends your free trial',
   trialSolo:
-    'Moving to {{plan}} ends your Pro trial now. Your card is charged {{price}} today at full price, and your billing period restarts today.',
+    'Moving to {{plan}} ends your Premium trial now. Your card is charged {{price}} today at full price, and your billing period restarts today.',
   trialOwner:
     "Moving your seat to {{plan}} ends the team's free trial now. The team's card is charged today for every seat at full price, and the billing period restarts today. Teammates' seats keep their plans.",
   trialUpgradeConfirm: 'End trial and upgrade',

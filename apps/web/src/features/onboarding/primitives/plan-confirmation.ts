@@ -1,5 +1,9 @@
-import { syncPayPalReturn } from '@app/features/paywall/paypal-return';
+import {
+  paypalReturnNotice,
+  syncPayPalReturn,
+} from '@app/features/paywall/paypal-return';
 import type { PaidPlanTier } from '@app/features/paywall/plans';
+import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { throwOnErr } from '@core/util/result';
 import { authServiceClient } from '@service-auth/client';
@@ -69,13 +73,25 @@ export function createPlanConfirmation(
 
   if (returned) {
     context.track('subscription_success', { type: tier });
-    // PayPal: apply the approved subscription alongside the license polling.
+    // PayPal: apply the approved subscription alongside the license
+    // polling, and say how it went.
+    const search = window.location.search;
     fireAndForget(
-      syncPayPalReturn(
-        (args) =>
-          throwOnErr(() => authServiceClient.syncPayPalSubscription(args)),
-        window.location.search
-      ),
+      (async () => {
+        const outcome = await syncPayPalReturn(
+          (args) =>
+            throwOnErr(() => authServiceClient.syncPayPalSubscription(args)),
+          search
+        );
+        const params = new URLSearchParams(search);
+        const notice = paypalReturnNotice(outcome, {
+          trial: params.get('trial') === 'true',
+          plan: params.get('type'),
+        });
+        if (disposed || !notice) return;
+        if (notice.tone === 'success') toast.success(notice.text);
+        else toast.alert(notice.text);
+      })(),
       'onboarding'
     );
   }

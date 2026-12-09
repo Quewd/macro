@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   track: vi.fn(),
   success: vi.fn(),
+  alert: vi.fn(),
   refetch: vi.fn(),
   syncPayPal: vi.fn(),
   setSearch: (_value: string) => {},
@@ -15,9 +16,10 @@ vi.mock('@app/lib/analytics/analytics-context', () => ({
   useAnalytics: () => ({ track: mocks.track }),
 }));
 vi.mock('@core/component/Toast/Toast', () => ({
-  toast: { success: mocks.success },
+  toast: { success: mocks.success, alert: mocks.alert },
 }));
-vi.mock('./paypal-return', () => ({
+vi.mock('./paypal-return', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./paypal-return')>()),
   syncPayPalReturn: mocks.syncPayPal,
 }));
 vi.mock('@queries/auth/user-info', () => ({
@@ -38,6 +40,9 @@ vi.mock('@solidjs/router', async () => {
         },
         get type() {
           return new URLSearchParams(search()).get('type');
+        },
+        get trial() {
+          return new URLSearchParams(search()).get('trial');
         },
         get tier() {
           return new URLSearchParams(search()).get('tier');
@@ -62,6 +67,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.setSearch('');
   mocks.refetch.mockResolvedValue({ data: { licenseStatus: 'active' } });
+  mocks.syncPayPal.mockResolvedValue('not-paypal');
 });
 afterEach(() => {
   dispose?.();
@@ -129,5 +135,39 @@ describe('checkout completion query changes', () => {
     dispose = undefined;
     await vi.advanceTimersByTimeAsync(1000);
     expect(mocks.refetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('back from PayPal', () => {
+  it('confirms Premium once PayPal applies the subscription', async () => {
+    mocks.syncPayPal.mockResolvedValue('active');
+    mocks.setSearch('?subscriptionSuccess=true&type=premium&trial=true');
+    mount();
+    await vi.waitFor(() =>
+      expect(mocks.success).toHaveBeenCalledWith(
+        "You're on Premium. Your 30-day free trial has started."
+      )
+    );
+    expect(mocks.success).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells the buyer a refused second checkout was refunded', async () => {
+    mocks.syncPayPal.mockResolvedValue('duplicate');
+    mocks.setSearch('?subscriptionSuccess=true&type=premium');
+    mount();
+    await vi.waitFor(() =>
+      expect(mocks.alert).toHaveBeenCalledWith(
+        'You already have a plan. The second payment was cancelled and refunded.'
+      )
+    );
+    expect(mocks.success).not.toHaveBeenCalled();
+  });
+
+  it('keeps the Stripe confirmation for a Stripe return', async () => {
+    mocks.setSearch('?subscriptionSuccess=true&type=premium');
+    mount();
+    await vi.waitFor(() =>
+      expect(mocks.success).toHaveBeenCalledWith('Your plan has been activated')
+    );
   });
 });

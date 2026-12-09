@@ -4,25 +4,40 @@
  * authentication_service
  * OpenAPI spec version: 0.1.0
  */
+import type { SubscriptionStatusBilledSeats } from './subscriptionStatusBilledSeats';
 import type { SubscriptionStatusBilling } from './subscriptionStatusBilling';
+import type { SubscriptionStatusCancelsAt } from './subscriptionStatusCancelsAt';
 import type { SubscriptionStatusInterval } from './subscriptionStatusInterval';
+import type { SubscriptionStatusProvider } from './subscriptionStatusProvider';
 import type { SubscriptionStatusRenewalDate } from './subscriptionStatusRenewalDate';
 import type { SubscriptionStatusScheduledChange } from './subscriptionStatusScheduledChange';
+import type { SubscriptionStatusTeamSeats } from './subscriptionStatusTeamSeats';
 import type { SubscriptionStatusTrialEnd } from './subscriptionStatusTrialEnd';
 
 /**
  * Current renewal and scheduled change; empty for accounts without a subscription.
  */
 export interface SubscriptionStatus {
+  /**
+   * Seats PayPal bills a team subscription for (PayPal only; Stripe
+reports them in `billing`).
+   * @minimum 0
+   */
+  billedSeats?: SubscriptionStatusBilledSeats;
   billing?: SubscriptionStatusBilling;
   /** A cancelled subscription keeps its plan until this, then ends. */
-  cancelsAt?: string | null;
+  cancelsAt?: SubscriptionStatusCancelsAt;
   interval?: SubscriptionStatusInterval;
-  /** Who takes the payments; absent means Stripe. */
-  provider?: 'stripe' | 'paypal' | null;
+  provider?: SubscriptionStatusProvider;
   /** Provider-confirmed subscription renewal date. */
   renewalDate?: SubscriptionStatusRenewalDate;
   scheduledChange?: SubscriptionStatusScheduledChange;
+  /**
+   * Seats the team has now; differs from `billed_seats` until the owner
+approves the new count at PayPal.
+   * @minimum 0
+   */
+  teamSeats?: SubscriptionStatusTeamSeats;
   /** When the free trial ends, while the subscription is still in it. Its
 first seat above Pro (Business or Max) ends the trial at once. */
   trialEnd?: SubscriptionStatusTrialEnd;

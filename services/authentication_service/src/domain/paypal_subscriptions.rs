@@ -201,6 +201,9 @@ pub struct StoredSubscription {
     pub team_id: Option<uuid::Uuid>,
     /// Units billed: one per seat for a team, else 1.
     pub quantity: u32,
+    /// Cancelled as a second charge or a second trial: every payment PayPal
+    /// takes for it is refunded.
+    pub duplicate: bool,
 }
 
 impl StoredSubscription {
@@ -211,6 +214,13 @@ impl StoredSubscription {
             PayPalStatus::Cancelled => self.access_until.is_some_and(|until| until > now),
             _ => false,
         }
+    }
+
+    /// Whether starting `other` alongside this one would make the same
+    /// account pay twice: the same team's seats, or anything the same
+    /// account pays for (its plan, or a team seat that includes its own).
+    pub fn would_double_pay(&self, other: &StoredSubscription) -> bool {
+        self.user_id == other.user_id || self.same_scope(other)
     }
 
     /// Whether `other` pays for the same thing: the same team's seats, or

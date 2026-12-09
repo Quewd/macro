@@ -64,7 +64,7 @@ export function PlanStep(props: {
               ? 'Manage your subscription.'
               : trialEligible()
                 ? 'Free Claude & GPT for 30 days.'
-                : 'Get more with Pro.'
+                : 'Get more with Premium.'
             : 'Your workspace is ready.'}
         </h1>
         <p class="mx-auto mt-6 max-w-[400px] text-sm leading-6 text-ink-muted text-balance sm:text-[15px]">
@@ -100,10 +100,10 @@ export function PlanStep(props: {
                   : trial.existingSubscription()
                     ? 'Manage subscription'
                     : trial.eligibility().t === 'loading'
-                      ? 'Loading your Pro offer…'
+                      ? 'Loading your Premium offer…'
                       : trialEligible()
                         ? 'Start 30 day trial'
-                        : 'Get Pro'
+                        : 'Get Premium'
             )}
           // Until the invite lookup settles, starting a trial could skip it.
           disabled={
@@ -146,7 +146,7 @@ export function PlanStep(props: {
         }
       >
         <div role="alert" class="mt-4 text-center text-sm text-ink-muted">
-          <p>Couldn't confirm your Pro offer.</p>
+          <p>Couldn't confirm your Premium offer.</p>
           <Button variant="ghost" size="sm" onClick={trial.retry}>
             Try again
           </Button>

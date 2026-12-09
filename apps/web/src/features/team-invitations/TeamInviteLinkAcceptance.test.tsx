@@ -180,16 +180,16 @@ describe('TeamInviteLinkAcceptance', () => {
 
       fireEvent.click(screen.getByRole('button', { name: 'Join Team' }));
       expect(
-        await screen.findByText('Joining ends your Pro plan')
+        await screen.findByText('Joining ends your Premium plan')
       ).toBeTruthy();
       expect(
-        screen.getByText(/When you join Acme, your personal Pro plan ends/)
+        screen.getByText(/When you join Acme, your personal Premium plan ends/)
       ).toBeTruthy();
       expect(state.join).not.toHaveBeenCalled();
 
       fireEvent.click(screen.getByRole('button', { name: choice }));
       await waitFor(() =>
-        expect(screen.queryByText('Joining ends your Pro plan')).toBeNull()
+        expect(screen.queryByText('Joining ends your Premium plan')).toBeNull()
       );
       await waitFor(() =>
         expect(state.join).toHaveBeenCalledTimes(joins ? 1 : 0)
@@ -215,12 +215,14 @@ describe('TeamInviteLinkAcceptance', () => {
     fireEvent.click(join);
     fireEvent.click(join);
     expect(
-      await screen.findAllByText('Joining ends your Pro plan')
+      await screen.findAllByText('Joining ends your Premium plan')
     ).toHaveLength(1);
 
     fireEvent.click(screen.getByRole('button', { name: 'Join team' }));
     await waitFor(() => expect(state.join).toHaveBeenCalledOnce());
-    expect(screen.queryAllByText('Joining ends your Pro plan')).toHaveLength(0);
+    expect(
+      screen.queryAllByText('Joining ends your Premium plan')
+    ).toHaveLength(0);
   });
 
   it('explains a link that was reset or turned off', () => {

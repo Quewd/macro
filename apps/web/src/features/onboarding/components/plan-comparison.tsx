@@ -39,7 +39,9 @@ export function PlanComparison(props: {
   return (
     <section class="mx-auto w-full max-w-5xl px-6 pb-20 pt-20 font-[Inter_Variable] text-sm leading-7 text-ink-muted sm:pb-28 sm:pt-24 sm:text-[15px]">
       <div class="mb-10 h-px w-12 bg-edge" aria-hidden="true" />
-      <p class="mb-4 text-xs text-ink-extra-muted">Free, Pro, Business & Max</p>
+      <p class="mb-4 text-xs text-ink-extra-muted">
+        Free, Premium, Business & Max
+      </p>
       <h2
         tabindex="-1"
         class="mb-7 text-2xl font-medium leading-8 tracking-tight text-ink outline-none sm:text-[28px] sm:leading-9"

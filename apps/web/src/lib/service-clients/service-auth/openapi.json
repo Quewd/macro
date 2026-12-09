@@ -3389,7 +3389,7 @@
       "post": {
         "tags": ["logout"],
         "summary": "Signs this device out and tries to end the user's single sign-on sessions.",
-        "description": "It needs no valid access token. A client usually signs out after its access\ntoken expired, and requiring one left both cookies, with a refresh token\nthat still worked, on the device. The cookies are always cleared. The SSO\nsessions end only for the FusionAuth user an access token FusionAuth issued\nfor this application names, expired or not: anyone can send a cookie, but\nonly FusionAuth can sign one. A browser request from a page outside\nMacro's origins is refused.",
+        "description": "It needs no valid access token. A client usually signs out after its access\ntoken expired, and requiring one left both cookies, with a refresh token\nthat still worked, on the device. The cookies are always cleared. The SSO\nsessions end only for the FusionAuth user an access token FusionAuth issued\nfor this application names, expired or not: anyone can send a cookie, but\nonly FusionAuth can sign one. A browser request from a page outside\nQuewd's origins is refused.",
         "operationId": "logout",
         "responses": {
           "200": {
@@ -6347,7 +6347,7 @@
       },
       "patch": {
         "tags": ["team-agents"],
-        "summary": "Change an agent teammate's name, picture or job description, at least\none; each is checked as at invite. The name and picture show wherever\nMacro shows the agent; the name and job description are also committed to\nits workspace repository, where the agent reads them. Requires a team\nadmin or owner. Answers with the agent as the list shows it.",
+        "summary": "Change an agent teammate's name, picture or job description, at least\none; each is checked as at invite. The name and picture show wherever\nQuewd shows the agent; the name and job description are also committed to\nits workspace repository, where the agent reads them. Requires a team\nadmin or owner. Answers with the agent as the list shows it.",
         "operationId": "update_team_agent",
         "parameters": [
           {
@@ -7916,6 +7916,163 @@
         }
       }
     },
+    "/user/paypal/cancel": {
+      "post": {
+        "tags": ["user::paypal"],
+        "summary": "Cancel the caller's PayPal subscription. The plan stays until the end of\nthe period (or trial) already granted.",
+        "operationId": "cancel_paypal_subscription",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalSyncResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/paypal/seats": {
+      "post": {
+        "tags": ["user::paypal"],
+        "summary": "Bill the caller's team subscription for one seat per member, as Stripe\ndoes on joins and removals. PayPal asks the owner to approve the change.",
+        "operationId": "sync_paypal_seats",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalSeatsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalSeatsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/paypal/sync": {
+      "post": {
+        "tags": ["user::paypal"],
+        "summary": "Read the caller's subscription back from PayPal and apply it. Called by\nthe app when PayPal returns the buyer, so access does not wait on the\nwebhook; the subscription must be one created for the caller.",
+        "operationId": "sync_paypal_subscription",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalSyncResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/user/profile_picture": {
       "put": {
         "tags": ["user::put_profile_picture"],
@@ -8777,6 +8934,11 @@
         "type": "string",
         "description": "How often a subscription bills.",
         "enum": ["month", "year"]
+      },
+      "BillingProvider": {
+        "type": "string",
+        "description": "The payment provider behind a subscription.",
+        "enum": ["stripe", "paypal"]
       },
       "BrowserCountry": {
         "type": "object",
@@ -11147,6 +11309,61 @@
           }
         }
       },
+      "PayPalSeatsRequest": {
+        "type": "object",
+        "description": "Where PayPal sends the owner back after the seat-count approval.",
+        "required": ["returnUrl"],
+        "properties": {
+          "returnUrl": {
+            "type": "string",
+            "description": "The billing settings page."
+          }
+        }
+      },
+      "PayPalSeatsResponse": {
+        "type": "object",
+        "description": "The team subscription's billed seats against the team's members.",
+        "required": ["billed", "members"],
+        "properties": {
+          "approveUrl": {
+            "type": ["string", "null"],
+            "description": "PayPal's page where the owner approves the new seat count; absent\nwhen nothing changes."
+          },
+          "billed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seats PayPal bills now.",
+            "minimum": 0
+          },
+          "members": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seats the team has.",
+            "minimum": 0
+          }
+        }
+      },
+      "PayPalSyncRequest": {
+        "type": "object",
+        "description": "The subscription PayPal's return URL named (`subscription_id`); without\none, the caller's subscriptions awaiting approval are synced.",
+        "properties": {
+          "subscriptionId": {
+            "type": ["string", "null"],
+            "description": "`I-...`."
+          }
+        }
+      },
+      "PayPalSyncResponse": {
+        "type": "object",
+        "description": "Whether the caller's plan is live after the sync.",
+        "required": ["active"],
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "The plan is granted (live, or cancelled but still within its period)."
+          }
+        }
+      },
       "Permission": {
         "type": "object",
         "required": ["id", "description"],
@@ -11325,7 +11542,7 @@
       },
       "ProxyCountry": {
         "type": "string",
-        "description": "A country a residential exit can be in: one of the ISO 3166-1 countries\nMacro buys exits in, as its alpha-2 code.",
+        "description": "A country a residential exit can be in: one of the ISO 3166-1 countries\nQuewd buys exits in, as its alpha-2 code.",
         "enum": [
           "AU",
           "BR",
@@ -11956,6 +12173,12 @@
         "type": "object",
         "description": "Current renewal and scheduled change; empty for accounts without a subscription.",
         "properties": {
+          "billedSeats": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "description": "Seats PayPal bills a team subscription for (PayPal only; Stripe\nreports them in `billing`).",
+            "minimum": 0
+          },
           "billing": {
             "oneOf": [
               {
@@ -11967,6 +12190,11 @@
               }
             ]
           },
+          "cancelsAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "A cancelled subscription keeps its plan until this, then ends."
+          },
           "interval": {
             "oneOf": [
               {
@@ -11975,6 +12203,17 @@
               {
                 "$ref": "#/components/schemas/BillingInterval",
                 "description": "How often the subscription bills. Plan changes keep it, so clients\nprice plan options at it; Pro is not sold annually."
+              }
+            ]
+          },
+          "provider": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BillingProvider",
+                "description": "Who takes the payments; absent means Stripe."
               }
             ]
           },
@@ -11993,6 +12232,12 @@
                 "description": "Future downgrade for the caller's seat, if still pending."
               }
             ]
+          },
+          "teamSeats": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "description": "Seats the team has now; differs from `billed_seats` until the owner\napproves the new count at PayPal.",
+            "minimum": 0
           },
           "trialEnd": {
             "type": ["string", "null"],

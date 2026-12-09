@@ -45,8 +45,10 @@ FusionAuth `user.create` webhook, not the precheck routes. Docs:
   claims still fail. Keep the provider's issuer discovery and verification setting.
 - Some older `"User"` ids keep capitals; only the profile delete matches them
   case-insensitively.
-- With every `PAYPAL_*` value set, personal plans bill through PayPal
-  Subscriptions (`src/service/paypal_billing.rs`); unset, Stripe. The webhook
-  and `POST /user/paypal/sync` re-read the subscription from PayPal; teams are
-  still Stripe-only (409).
+- With every `PAYPAL_*` value set, plans bill through PayPal Subscriptions
+  (`src/service/paypal_billing.rs`); unset, Stripe. A team owner's
+  subscription bills one unit per seat. The webhook and `POST /user/paypal/sync`
+  re-read the subscription from PayPal under the account's billing lock; a
+  second charge or trial is cancelled and refunded, and a deleted team's
+  subscription is cancelled.
 - Deploy server endpoints before the web clients that need them.

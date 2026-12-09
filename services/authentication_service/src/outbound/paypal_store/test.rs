@@ -45,6 +45,7 @@ fn row(id: &str) -> StoredSubscription {
         for_team: false,
         team_id: None,
         quantity: 1,
+        duplicate: false,
     }
 }
 
@@ -132,12 +133,98 @@ async fn the_payer_id_is_the_macro_user_and_quantity_round_trips(pool: PgPool) {
     };
     store.insert(&row).await.unwrap();
     assert_eq!(store.get("I-1").await.unwrap(), Some(row));
-    let found = sqlx::query_scalar!(
-        r#"SELECT macro_user_id FROM "User" WHERE id = $1"#,
-        USER
-    )
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let found = sqlx::query_scalar!(r#"SELECT macro_user_id FROM "User" WHERE id = $1"#, USER)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
     assert_eq!(found, PAYER);
+}
+
+/// One account's billing lock: a second holder waits until the first is
+/// dropped; another account is never blocked.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn the_account_lock_serializes_one_account_only(pool: PgPool) {
+    let store = PgPayPalStore::new(pool);
+    let first = store.lock(USER).await.unwrap();
+    // Another account goes straight through.
+    let other = tokio::time::timeout(
+        std::time::Duration::from_secs(2),
+        store.lock("macro|other@example.com"),
+    )
+    .await
+    .expect("another account is not blocked")
+    .unwrap();
+    drop(other);
+    // The same account waits while the first holds it...
+    assert!(
+        tokio::time::timeout(std::time::Duration::from_millis(300), store.lock(USER))
+            .await
+            .is_err()
+    );
+    // ...and gets it once the first is dropped.
+    drop(first);
+    let second = tokio::time::timeout(std::time::Duration::from_secs(5), store.lock(USER))
+        .await
+        .expect("released on drop")
+        .unwrap();
+    drop(second);
+}
+
+/// The duplicate mark survives a save and read back.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn the_duplicate_mark_is_saved(pool: PgPool) {
+    account(&pool).await;
+    let store = PgPayPalStore::new(pool);
+    store.insert(&row("I-1")).await.unwrap();
+    let marked = StoredSubscription {
+        status: PayPalStatus::Cancelled,
+        duplicate: true,
+        ..row("I-1")
+    };
+    store.save(&marked).await.unwrap();
+    assert_eq!(store.get("I-1").await.unwrap(), Some(marked));
+}
+
+/// R20 (second review 3): many requests waiting on one account's lock never
+/// take every pooled connection: the holder still gets one for its reads
+/// and saves, and the others then get the lock in turn.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn waiting_on_one_accounts_lock_leaves_connections_for_the_holder(
+    _options: sqlx::postgres::PgPoolOptions,
+    connect: sqlx::postgres::PgConnectOptions,
+) {
+    let small = sqlx::postgres::PgPoolOptions::new()
+        .max_connections(3)
+        .acquire_timeout(std::time::Duration::from_secs(3))
+        .connect_with(connect)
+        .await
+        .unwrap();
+    account(&small).await;
+    let store = PgPayPalStore::new(small);
+    store.insert(&row("I-1")).await.unwrap();
+    let holder = store.lock(USER).await.unwrap();
+    let waiters: Vec<_> = (0..6)
+        .map(|_| {
+            let store = store.clone();
+            tokio::spawn(async move {
+                let guard = store.lock(USER).await.unwrap();
+                store.get("I-1").await.unwrap();
+                drop(guard);
+            })
+        })
+        .collect();
+    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    // The holder still reads and saves while six requests wait.
+    store.get("I-1").await.expect("a connection for the holder");
+    store
+        .save(&row("I-1"))
+        .await
+        .expect("a connection for the holder");
+    drop(holder);
+    for waiter in waiters {
+        tokio::time::timeout(std::time::Duration::from_secs(10), waiter)
+            .await
+            .expect("each waiter gets the lock in turn")
+            .unwrap();
+    }
 }
