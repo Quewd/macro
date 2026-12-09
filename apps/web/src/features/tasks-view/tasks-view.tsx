@@ -259,7 +259,6 @@ function TasksViewRoot() {
         <ViewShell.Root
           contentLayout="collection"
           asidePreferenceKey="quew"
-          asideDefaultCollapsed
           resizable
           aside={{ preserveDuringResize: false }}
           main={{ preferredWidth: 640 }}
