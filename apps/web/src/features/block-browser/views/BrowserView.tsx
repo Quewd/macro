@@ -43,7 +43,7 @@ const OVERLAY_SELECTOR =
  * follows the split's size and hides whenever the split is hidden or an app
  * menu or dialog opens over it, since a native view always draws on top.
  */
-export function BrowserView(props: { url?: string }) {
+export function BrowserView(props: { url?: string; tabId?: string }) {
   const [available] = createResource(browserAvailable);
   const startUrl = () => (props.url && safeWebUrl(props.url)) || undefined;
 
@@ -52,7 +52,7 @@ export function BrowserView(props: { url?: string }) {
       <Switch>
         <Match when={available.loading}>{null}</Match>
         <Match when={available() === true}>
-          <BrowserTab url={startUrl()} />
+          <BrowserTab url={startUrl()} tabId={props.tabId} />
         </Match>
         <Match when={available() === false}>
           <BrowserUnavailable url={startUrl()} />
@@ -62,8 +62,9 @@ export function BrowserView(props: { url?: string }) {
   );
 }
 
-function BrowserTab(props: { url?: string }) {
-  const id = crypto.randomUUID();
+function BrowserTab(props: { url?: string; tabId?: string }) {
+  // An agent's tab arrives with the id its tool already named.
+  const id = props.tabId ?? crypto.randomUUID();
   const [page, setPage] = createSignal<BrowserPageState>({
     id,
     url: props.url ?? '',

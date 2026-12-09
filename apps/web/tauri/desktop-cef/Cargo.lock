@@ -4780,11 +4780,15 @@ name = "macro-desktop-cef"
 version = "0.1.0"
 dependencies = [
  "app",
+ "getrandom 0.3.4",
  "navigation_plugin",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tauri-runtime-cef",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]

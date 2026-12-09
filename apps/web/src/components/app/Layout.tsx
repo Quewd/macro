@@ -1,3 +1,4 @@
+import { installAgentBrowserTabs } from '@app/features/block-browser/primitives/agent-tabs';
 import { ViewSwitcherContext } from '@app/components/view-shell';
 import Banner from '@app/features/auth/banner/Banner';
 import { CalendarPermissionPrompt } from '@app/features/auth/CalendarPermissionPrompt';
@@ -188,6 +189,8 @@ export function RootFrame(props: ParentProps) {
   });
 
   mountGlobalFocusListener();
+  // An agent's browser tab opens as a split the person can watch.
+  installAgentBrowserTabs();
 
   attachGlobalDOMScope(document.body);
 
