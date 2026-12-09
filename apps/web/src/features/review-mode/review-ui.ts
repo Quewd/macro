@@ -7,7 +7,6 @@ import {
   type ReviewCommentInput,
 } from './types';
 
-const SESSION_KEY = 'review-mode-session-start';
 const SWALLOWED_MOUSE_EVENTS = [
   'pointerdown',
   'pointerup',
@@ -68,11 +67,6 @@ function h<K extends keyof HTMLElementTagNameMap>(
 export function mountReviewMode(): () => void {
   if (document.getElementById(REVIEW_HOST_ID)) return () => {};
 
-  if (!sessionStorage.getItem(SESSION_KEY)) {
-    sessionStorage.setItem(SESSION_KEY, new Date().toISOString());
-  }
-  const sessionStart = sessionStorage.getItem(SESSION_KEY) ?? '';
-
   const host = h('div');
   host.id = REVIEW_HOST_ID;
   const shadow = host.attachShadow({ mode: 'open' });
@@ -93,10 +87,10 @@ export function mountReviewMode(): () => void {
   let hovered: Element | null = null;
   let toast = '';
   let editingId: string | null = null;
+  let composerText = '';
 
   const inHost = (e: Event) => e.composedPath().includes(host);
-  const sessionComments = () =>
-    comments.filter((c) => c.createdAt >= sessionStart);
+  const sessionComments = () => comments;
   const picking = () => enabled && (pin || altHeld);
 
   async function api<T>(path: string, init?: RequestInit): Promise<T> {
@@ -124,7 +118,7 @@ export function mountReviewMode(): () => void {
     pill.textContent = enabled
       ? `Comment mode on (${sessionComments().length})`
       : 'Comment';
-    pill.title = 'Toggle review mode (Cmd+Shift+C)';
+    pill.title = 'Toggle review mode (Cmd+Option+Shift+C)';
     pill.onclick = () => setEnabled(!enabled);
     layer.append(pill);
 
@@ -236,6 +230,8 @@ export function mountReviewMode(): () => void {
     box.style.left = `${left}px`;
     box.style.top = `${Math.max(8, top)}px`;
     const ta = h('textarea');
+    ta.value = composerText;
+    composerText = '';
     ta.placeholder = 'What should change here?';
     ta.onkeydown = (e) => {
       e.stopPropagation();
@@ -261,11 +257,16 @@ export function mountReviewMode(): () => void {
     if (!d || !text.trim()) return;
     draft = null;
     render();
-    let png: string | null = null;
-    try {
-      png = await d.shot;
-    } catch {
-      png = null;
+    const png = await d.shot;
+    if (!png) {
+      // No PNG, no comment: keep the draft so Enter retries the capture.
+      draft = {
+        ...d,
+        shot: captureWithOutline(d.el, comments.length + 1).catch(() => null),
+      };
+      composerText = text;
+      flash('Screenshot failed, press Enter to retry');
+      return;
     }
     const body: ReviewCommentInput = {
       ...d.info,
@@ -279,7 +280,6 @@ export function mountReviewMode(): () => void {
         body: JSON.stringify(body),
       });
       comments = [...comments, saved];
-      if (!png) flash('Saved without screenshot');
     } catch (error) {
       flash(`Save failed: ${String(error).slice(0, 120)}`);
     }
@@ -337,12 +337,13 @@ export function mountReviewMode(): () => void {
   }
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Alt') {
+    if (e.key === 'Alt' && !altHeld) {
       altHeld = true;
-      render();
+      if (enabled) render();
     }
-    if (e.metaKey && e.shiftKey && e.key.toLowerCase() === 'c') {
-      // Cmd+Shift+C is also the email composer's Cc hotkey: leave it alone while typing.
+    // Cmd+Shift+C (and Alt-less variants) belong to the app's own hotkeys, so
+    // the toggle is Cmd+Option+Shift+C (`code`, as Option changes `key`).
+    if (e.metaKey && e.altKey && e.shiftKey && e.code === 'KeyC') {
       if (isEditable(e.target) && !inHost(e)) return;
       e.preventDefault();
       e.stopImmediatePropagation();

@@ -35,6 +35,15 @@ export async function captureWithOutline(
   freeze.textContent =
     '*,*::before,*::after{animation:none!important;transition:none!important}';
   document.head.append(freeze);
+  // The clone copies computed styles while it is built; once no node has been
+  // visited for a moment it is done, so give the live page its animations back.
+  let lastVisit = performance.now();
+  const release = setInterval(() => {
+    if (performance.now() - lastVisit > 150) {
+      freeze.remove();
+      clearInterval(release);
+    }
+  }, 40);
   let raw: string;
   try {
     raw = await toPng(document.documentElement, {
@@ -44,15 +53,20 @@ export async function captureWithOutline(
       cacheBust: false,
       backgroundColor: pageBackground(),
       // The clone renders with scripts off, so <noscript> fallbacks would show.
-      filter: (node) =>
-        !(node instanceof HTMLElement && node.id === REVIEW_HOST_ID) &&
-        !(node instanceof HTMLElement && node.tagName === 'NOSCRIPT'),
+      filter: (node) => {
+        lastVisit = performance.now();
+        return (
+          !(node instanceof HTMLElement && node.id === REVIEW_HOST_ID) &&
+          !(node instanceof HTMLElement && node.tagName === 'NOSCRIPT')
+        );
+      },
       style: {
         transform: `translate(${-window.scrollX}px, ${-window.scrollY}px)`,
         transformOrigin: 'top left',
       },
     });
   } finally {
+    clearInterval(release);
     freeze.remove();
   }
   const img = await loadImage(raw);

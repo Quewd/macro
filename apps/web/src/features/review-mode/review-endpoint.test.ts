@@ -1,6 +1,12 @@
 // @vitest-environment node
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { createServer, type Server } from 'node:http';
+import {
+  appendFileSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+} from 'node:fs';
+import { createServer, request as httpRequest, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -123,6 +129,35 @@ describe('review endpoint', () => {
     });
     expect(plain.status).toBe(403);
     expect(existsSync(join(dir, 'comments.jsonl'))).toBe(false);
+  });
+
+  it('survives a damaged line and keeps the other comments', async () => {
+    await post(INPUT);
+    appendFileSync(join(dir, 'comments.jsonl'), '{not json\n');
+    await post({ ...INPUT, text: 'second' });
+    const list = await (await fetch(`${base}/__review/comments`)).json();
+    expect(list.map((c: { text: string }) => c.text)).toEqual([
+      INPUT.text,
+      'second',
+    ]);
+  });
+
+  it('refuses a non-loopback Host header', async () => {
+    const res = await new Promise<number>((resolve, reject) => {
+      const port = (server.address() as AddressInfo).port;
+      const r = httpRequest(
+        {
+          host: '127.0.0.1',
+          port,
+          path: '/__review/comments',
+          headers: { host: 'lan-box.local' },
+        },
+        (resp) => resolve(resp.statusCode ?? 0)
+      );
+      r.on('error', reject);
+      r.end();
+    });
+    expect(res).toBe(403);
   });
 
   it('refuses path-traversal ids', async () => {

@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  renameSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
@@ -41,15 +42,25 @@ function paths(dir: string): Paths {
 export function readComments(dir: string): ReviewComment[] {
   const { jsonl } = paths(dir);
   if (!existsSync(jsonl)) return [];
-  return readFileSync(jsonl, 'utf8')
-    .split('\n')
-    .filter((line) => line.trim() !== '')
-    .map((line) => JSON.parse(line) as ReviewComment);
+  const out: ReviewComment[] = [];
+  for (const line of readFileSync(jsonl, 'utf8').split('\n')) {
+    if (line.trim() === '') continue;
+    try {
+      out.push(JSON.parse(line) as ReviewComment);
+    } catch {
+      // One damaged line must not take every other comment down with it.
+    }
+  }
+  return out;
 }
 
 function writeAll(dir: string, comments: ReviewComment[]) {
   const body = comments.map((c) => JSON.stringify(c)).join('\n');
-  writeFileSync(paths(dir).jsonl, comments.length ? `${body}\n` : '');
+  const { jsonl } = paths(dir);
+  // Write beside the target and rename: a crash never leaves a half file.
+  const tmp = `${jsonl}.${process.pid}.tmp`;
+  writeFileSync(tmp, comments.length ? `${body}\n` : '');
+  renameSync(tmp, jsonl);
 }
 
 function isNonEmptyString(value: unknown): value is string {
@@ -81,7 +92,7 @@ export function addComment(
   const { shots, jsonl } = paths(dir);
   mkdirSync(shots, { recursive: true });
   const id = randomUUID();
-  const { png, ...rest } = input;
+  const { png } = input;
   let screenshot: string | null = null;
   let screenshotPath: string | null = null;
   const match = png ? PNG_DATA_URL.exec(png) : null;
@@ -90,7 +101,24 @@ export function addComment(
     screenshotPath = join(dir, screenshot);
     writeFileSync(screenshotPath, Buffer.from(match[1], 'base64'));
   }
-  const comment: ReviewComment = { ...rest, id, screenshot, screenshotPath };
+  const comment: ReviewComment = {
+    id,
+    text: input.text.trim(),
+    route: input.route,
+    url: input.url,
+    pageTitle: input.pageTitle,
+    selector: input.selector,
+    testId: input.testId,
+    ariaLabel: input.ariaLabel,
+    elementText: input.elementText,
+    elementTag: input.elementTag,
+    bbox: input.bbox,
+    viewport: input.viewport,
+    theme: input.theme,
+    createdAt: input.createdAt,
+    screenshot,
+    screenshotPath,
+  };
   appendFileSync(jsonl, `${JSON.stringify(comment)}\n`);
   return comment;
 }
@@ -116,7 +144,7 @@ export function deleteComment(dir: string, id: string): boolean {
     dir,
     all.filter((c) => c.id !== id)
   );
-  if (found.screenshotPath) rmSync(found.screenshotPath, { force: true });
+  rmSync(join(dir, 'shots', `${id}.png`), { force: true });
   return true;
 }
 
@@ -152,19 +180,21 @@ export function reviewMiddleware(
     const isOne = pathname.startsWith(`${REVIEW_COMMENT_PATH}/`);
     const isAdd = pathname === REVIEW_COMMENT_PATH;
     if (!isList && !isOne && !isAdd) return next();
-    // The dev server listens on the LAN and any web page can fire requests at
-    // localhost: writes need a JSON content type (forces a CORS preflight that
-    // is never granted) and, when present, an Origin equal to this host.
-    if (req.method !== 'GET') {
-      const origin = req.headers.origin;
-      const sameOrigin =
-        origin === undefined || new URL(origin).host === req.headers.host;
-      const isJson = (req.headers['content-type'] ?? '').startsWith(
-        'application/json'
-      );
-      if (!sameOrigin || (req.method !== 'DELETE' && !isJson)) {
-        return send(res, 403, { error: 'forbidden' });
-      }
+    // The dev server listens on the LAN with CORS open and any web page can fire
+    // requests at localhost: only loopback Hosts, a same-host Origin (when sent)
+    // and, for writes, a JSON content type (forces a preflight) get through.
+    const host = (req.headers.host ?? '').replace(/:\d+$/, '');
+    const origin = req.headers.origin;
+    const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(host);
+    const sameOrigin =
+      origin === undefined || new URL(origin).host === req.headers.host;
+    const isJson = (req.headers['content-type'] ?? '').startsWith(
+      'application/json'
+    );
+    const writeNeedsJson =
+      (req.method === 'POST' || req.method === 'PUT') && !isJson;
+    if (!loopback || !sameOrigin || writeNeedsJson) {
+      return send(res, 403, { error: 'forbidden' });
     }
     try {
       if (isList && req.method === 'GET') {

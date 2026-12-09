@@ -139,8 +139,9 @@ async function main() {
     });
   }
 
-  // Local stack only: click-to-comment review overlay (never in a deployed build).
-  if (import.meta.env.VITE_LOCAL_STACK === 'true') {
+  // Local vite dev server only (its /__review middleware stores the comments):
+  // `import.meta.hot` is absent from every built bundle, so this is stripped.
+  if (import.meta.env.VITE_LOCAL_STACK === 'true' && import.meta.hot) {
     try {
       const { mountReviewMode } = await import(
         './features/review-mode/review-ui'
