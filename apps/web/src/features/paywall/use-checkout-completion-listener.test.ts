@@ -22,6 +22,10 @@ vi.mock('./paypal-return', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./paypal-return')>()),
   syncPayPalReturn: mocks.syncPayPal,
 }));
+vi.mock('@queries/auth/stripe-checkout', () => ({
+  useSyncPayPalSubscriptionMutation: () => ({ mutateAsync: vi.fn() }),
+  invalidateBillingQueries: vi.fn(async () => {}),
+}));
 vi.mock('@queries/auth/user-info', () => ({
   useUserInfoQuery: () => ({ refetch: mocks.refetch }),
 }));

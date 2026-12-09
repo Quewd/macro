@@ -1,3 +1,4 @@
+import { t } from '@app/lib/i18n';
 import { thrownResultErrorHasCode } from '@core/util/result';
 import { match } from 'ts-pattern';
 import { type PaidPlanTier, PLAN_BY_TIER } from './plans';
@@ -29,12 +30,15 @@ export async function syncPayPalReturn(
   sync: (args: { subscriptionId?: string }) => Promise<unknown>,
   search: string
 ): Promise<PayPalReturn> {
+  const subscriptionId = paypalSubscriptionId(search);
   try {
-    const result = await sync({ subscriptionId: paypalSubscriptionId(search) });
-    return (result as { active?: boolean } | undefined)?.active
-      ? 'active'
-      : 'unconfirmed';
+    const result = await sync({ subscriptionId });
+    if ((result as { active?: boolean } | undefined)?.active) return 'active';
+    // No PayPal id and nothing pending applied: a Stripe return (the server
+    // answers `active: false` when it has nothing to sync).
+    return subscriptionId ? 'unconfirmed' : 'not-paypal';
   } catch (error) {
+    if (!subscriptionId) return 'not-paypal';
     // 403: a duplicate of a live subscription or a used trial.
     if (thrownResultErrorHasCode(error, 'FORBIDDEN')) return 'duplicate';
     if (thrownResultErrorHasCode(error, 'NOT_FOUND')) return 'not-paypal';
@@ -57,39 +61,62 @@ function boughtPlanName(plan: string | null | undefined): string {
     : PLAN_BY_TIER.premium.name;
 }
 
-/** What to tell the buyer back from PayPal; nothing for a Stripe return. */
+/** What to tell the buyer back from a checkout, PayPal or Stripe. */
 export function paypalReturnNotice(
   outcome: PayPalReturn,
   terms: PayPalReturnTerms
-): PayPalReturnNotice | undefined {
-  const name = boughtPlanName(terms.plan);
+): PayPalReturnNotice {
+  const plan = boughtPlanName(terms.plan);
   return match(outcome)
     .with(
       'active',
       (): PayPalReturnNotice => ({
         tone: 'success',
         text: terms.trial
-          ? `You're on ${name}. Your 30-day free trial has started.`
-          : `You're on ${name}.`,
+          ? t('settingsBilling.returnTrial', { plan })
+          : t('settingsBilling.returnActive', { plan }),
       })
     )
     .with(
       'duplicate',
       (): PayPalReturnNotice => ({
         tone: 'alert',
-        text: 'You already have a plan. The second payment was cancelled and refunded.',
+        // A refused trial took no payment; a refused paid checkout is
+        // cancelled and refunded by the server.
+        text: terms.trial
+          ? t('settingsBilling.returnTrialUsed')
+          : t('settingsBilling.returnDuplicate'),
       })
     )
     .with(
       'unconfirmed',
       (): PayPalReturnNotice => ({
         tone: 'alert',
-        text: 'We could not confirm your payment yet. Billing will update shortly.',
+        text: t('settingsBilling.returnUnconfirmed'),
       })
     )
-    .with('not-paypal', () => undefined)
+    .with(
+      'not-paypal',
+      (): PayPalReturnNotice => ({
+        tone: 'success',
+        text: t('settingsBilling.returnActivated'),
+      })
+    )
     .exhaustive();
 }
+
+/**
+ * The query a checkout return carries to Billing (ours, plus PayPal's
+ * `subscription_id`). The settings route keeps these, or the router drops
+ * them before Billing reads them.
+ */
+export const CHECKOUT_RETURN_SEARCH = [
+  'subscriptionSuccess',
+  'subscriptionCancel',
+  'type',
+  'trial',
+  'subscription_id',
+] as const;
 
 /** Both legs of a checkout started in Settings > Billing return there. */
 export function billingReturnUrls(

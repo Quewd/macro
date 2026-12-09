@@ -507,6 +507,14 @@ impl TeamService for FakeTeamService {
         panic!("unexpected billable_seat_count call")
     }
 
+    async fn set_billable_seat_plans(
+        &self,
+        _team_id: &uuid::Uuid,
+        _plan: crate::domain::model::SeatPlan,
+    ) -> Result<(), crate::domain::model::RestorePermissionsForTeamMembersError> {
+        panic!("unexpected set_billable_seat_plans call")
+    }
+
     async fn restore_member_seat_roles(
         &self,
         _user_id: &MacroUserIdStr<'_>,

@@ -16,6 +16,7 @@ import {
   useAiBillingPlansQuery,
   useCreateBillingPortalMutation,
   useCreateCheckoutSessionMutation,
+  useSyncPayPalSubscriptionMutation,
   useTrialEligibilityQuery,
 } from '@queries/auth';
 import { useCompleteTutorialMutation } from '@queries/auth/tutorial';
@@ -174,6 +175,7 @@ export function createAppOnboardingContext(): OnboardingContext {
   const createTeam = useCreateTeamWithInvitesMutation();
   const joinTeam = useJoinTeamMutation();
   const checkout = useCreateCheckoutSessionMutation();
+  const syncPayPal = useSyncPayPalSubscriptionMutation();
   const billingPortal = useCreateBillingPortalMutation();
   const completeOnboarding = useCompleteOnboardingMutation();
   const completeTutorial = useCompleteTutorialMutation();
@@ -406,6 +408,7 @@ export function createAppOnboardingContext(): OnboardingContext {
       checkout.mutateAsync(
         onboardingCheckoutRequest(getWebOrigin(), tier, terms, interval)
       ),
+    syncPayPalSubscription: (args) => syncPayPal.mutateAsync(args),
     completeOnboarding: async ({ skipped }) => {
       // Finish the row before publishing tutorialComplete, which lets the
       // auth gate unmount onboarding. The tutorial mutation updates its cache

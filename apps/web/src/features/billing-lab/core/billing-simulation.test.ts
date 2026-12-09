@@ -19,7 +19,7 @@ const seatOf = (state: ReturnType<typeof createScenario>, userId: string) =>
   state.team?.find((member) => member.userId === userId);
 
 describe('billing-cycle UI fixtures', () => {
-  it('keeps Max and its usage until the scheduled Pro renewal', () => {
+  it('keeps Max and its usage until the scheduled Premium renewal', () => {
     const max = createScenario('max');
     const scheduled = changePlan(max, 'premium');
     expect(scheduled.tier).toBe('max');
@@ -42,7 +42,7 @@ describe('billing-cycle UI fixtures', () => {
     expect(canceled.periodEnd).toBe(before.periodEnd);
   });
 
-  it('upgrades Pro immediately and preserves the cycle and credits', () => {
+  it('upgrades Premium immediately and preserves the cycle and credits', () => {
     const before = createScenario('credits');
     const upgraded = changePlan(before, 'max');
     expect(upgraded.tier).toBe('max');
@@ -166,7 +166,7 @@ describe('billing-cycle UI fixtures', () => {
     ]);
   });
 
-  it("ends a team's trial at its first seat above Pro, and only then", () => {
+  it("ends a team's trial at its first seat above Premium, and only then", () => {
     const trial = createScenario('team-owner-trial');
     const proMove = moveSeat(trial, LEE, 'premium');
     expect(proMove.trialEnd).toBe(trial.trialEnd);
@@ -176,14 +176,14 @@ describe('billing-cycle UI fixtures', () => {
     expect(raised.periodStart).toBe(trial.now);
     expect(raised.periodEnd).toBe('2026-11-15T12:00:00.000Z');
     expect(seatOf(raised, LEE)?.plan).toBe('business');
-    // Three Pro seats at $40 and one Business seat at $90.
+    // Three Premium seats at $40 and one Business seat at $90.
     expect(fullPeriodCents(raised)).toBe(21_000);
 
     const again = moveSeat(raised, ADA, 'max');
     expect(again.periodStart).toBe(raised.periodStart);
   });
 
-  it('ends a solo Pro trial when its plan moves above Pro', () => {
+  it('ends a solo Premium trial when its plan moves above Premium', () => {
     const trial = createScenario('pro-trial');
     const upgraded = changePlan(trial, 'max');
     expect(upgraded.tier).toBe('max');
