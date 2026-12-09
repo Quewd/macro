@@ -3,6 +3,10 @@ import { MobileSearchInput } from '@app/features/command/mobile/MobileSearchInpu
 import { SearchState } from '@app/features/command/mobile/mobileSearchState';
 import { unreadLabel } from '@app/features/notifications-inbox/core/inbox-unread';
 import { t } from '@app/lib/i18n';
+import {
+  NAV_SECTIONS,
+  navSectionOf,
+} from '@components/app/sidebar-next/nav-map';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useUserId } from '@core/context/user';
 import { triggerFocusInput } from '@core/directive/focusInput';
@@ -201,7 +205,7 @@ function MobileNavigationDockRow(props: { vertical?: boolean }) {
   const navigate = useMobileNavNavigate();
   const foregroundView = useForegroundMobileView();
   // Projects keeps its create action but belongs to the Tasks dock destination.
-  const activeView = () =>
+  const shownView = () =>
     foregroundView() === 'projects' ? 'tasks' : foregroundView();
   const availableViews = useMobileDockViews();
   // The dock's bell is Home, and opens Notifications when that view is on.
@@ -227,6 +231,18 @@ function MobileNavigationDockRow(props: { vertical?: boolean }) {
     props.vertical
       ? dockVisibleCount(navSize.height, navSize.width, dockViews().length)
       : dockVisibleCount(navSize.width, navSize.height, dockViews().length);
+  // A view without its own button in the dock lights its section's (nav map).
+  const activeView = () => {
+    const view = shownView();
+    if (!view) return view;
+    const visible = dockViews()
+      .slice(0, visibleCount())
+      .map((button) => button.id);
+    if (visible.some((id) => id === view)) return view;
+    const section = navSectionOf(view);
+    const owner = NAV_SECTIONS.find((entry) => entry.id === section)?.railId;
+    return owner && visible.some((id) => id === owner) ? owner : view;
+  };
   const move = (from: number, to: number) => {
     const span = Telemetry.span('mobile.dock.reorder');
     try {

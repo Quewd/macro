@@ -55,6 +55,8 @@ export function MobileDockButton(props: MobileDockButtonProps) {
           ? (unreadDescription(local.unreadCount) ?? t('nav.unreadItems'))
           : undefined
       }
+      data-mobile-dock-button=""
+      data-active={local.active ? '' : undefined}
       data-unread={local.unread ? '' : undefined}
       data-unread-count={unreadLabel(local.unreadCount)}
       class={cn(

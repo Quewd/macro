@@ -18,7 +18,10 @@ export function HomePinnedNav(props: {
 }) {
   const layout = useSplitLayout();
   return (
-    <div data-home-pinned class="mx-(--sidebar-gutter) my-(--sidebar-row-gap) flex flex-col gap-(--sidebar-row-gap)">
+    <div
+      data-home-pinned
+      class="mx-(--sidebar-gutter) my-(--sidebar-row-gap) flex flex-col gap-(--sidebar-row-gap)"
+    >
       <ViewSidebar.Nav aria-label={t('nav.home')}>
         <ViewSidebar.Item
           data-home-pinned-item="quew"

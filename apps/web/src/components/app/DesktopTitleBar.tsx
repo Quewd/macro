@@ -2,6 +2,7 @@ import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
 import { defaultPageContent } from '@components/app/sidebar-next/default-page';
 import { splitBackInterceptor } from '@components/app/split-layout/back-interceptor';
+import { splitBackFallback } from '@components/app/split-layout/components/SplitBackButton';
 import { DesktopTabStrip } from '@components/app/tab-layout/DesktopTabStrip';
 import { TOKENS } from '@core/hotkey/tokens';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
@@ -12,6 +13,10 @@ import { Show } from 'solid-js';
 
 export function DesktopTitleBar() {
   const activeSplit = () => globalSplitManager()?.activeSplit();
+  const backFallback = () => {
+    const content = activeSplit()?.content();
+    return content ? splitBackFallback(content) : undefined;
+  };
 
   return (
     // `pt-1` centers the controls 22px down, on the traffic lights
@@ -30,10 +35,18 @@ export function DesktopTitleBar() {
           }}
           variant="ghost"
           size="icon-sm"
-          disabled={!activeSplit()?.canGoBack()}
+          disabled={!activeSplit()?.canGoBack() && !backFallback()}
           onClick={() => {
             if (splitBackInterceptor()?.()) return;
-            activeSplit()?.goBack();
+            const split = activeSplit();
+            if (!split) return;
+            if (split.canGoBack()) {
+              split.goBack();
+              return;
+            }
+            // A cold link to an item goes Back to its section (the nav map).
+            const next = backFallback();
+            if (next) split.replace({ next, mergeHistory: true });
           }}
         >
           <CaretLeftIcon class="size-4" />

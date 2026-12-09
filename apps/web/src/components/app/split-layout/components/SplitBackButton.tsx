@@ -5,6 +5,7 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import CaretLeft from '@icon/system/regular/caret-left.svg';
 import { Button } from '@ui';
 import { useContext } from 'solid-js';
+import { navBackTarget } from '../../sidebar-next/nav-map';
 import { runSplitBack } from '../back-interceptor';
 import { SplitPanelContext } from '../context';
 import type { SplitContent } from '../layoutManager';
@@ -19,7 +20,15 @@ export function splitBackFallback(
 ): SplitContent | undefined {
   if (content.type === 'agent' || (isTouchDevice() && content.type === 'chat'))
     return { type: 'component', id: 'agents' };
-  if (isTouchDevice()) return projectBackFallback(content);
+  if (isTouchDevice()) {
+    const project = projectBackFallback(content);
+    if (project) return project;
+  }
+  // A cold link to an item goes Back to its section's page (the nav map).
+  const back = navBackTarget(
+    content.type === 'component' ? content.id : content.type
+  );
+  return back ? { type: 'component', id: back } : undefined;
 }
 
 /** Shared shell navigation and glyph; a page callback retains draft guards or a cold-link fallback. */
