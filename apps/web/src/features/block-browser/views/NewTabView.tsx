@@ -15,7 +15,7 @@ import { createMemo, createSignal, For, onMount, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { parseAddressInput, webSearchUrl } from '../core/address';
 import { launcherTiles } from '../core/launcher';
-import { BROWSER_COMPONENT_ID } from '../core/routes';
+import { BROWSER_COMPONENT_ID, newTabContent } from '../core/routes';
 
 const RECENT_LIMIT = 8;
 
@@ -25,7 +25,13 @@ const RECENT_LIMIT = 8;
  * browser tab, and the rest of the create menu), and recent files. Each choice
  * replaces this page in the same split.
  */
-export function NewTabView() {
+export function NewTabView(props: {
+  /**
+   * Shown in a browser panel's new tab: web addresses open in that tab, and
+   * anything else opens in a split beside the panel and the tab closes.
+   */
+  inPanel?: { openUrl: (url?: string) => void; leave: () => void };
+}) {
   const panel = useSplitPanelOrThrow();
   const [text, setText] = createSignal('');
   const search = debouncedDependent(text, 120);
@@ -43,11 +49,24 @@ export function NewTabView() {
   const tiles = createMemo(() => launcherTiles(blocks()));
 
   onMount(() => {
-    panel.handle.setDisplayName(t('browserTab.newTab'));
+    if (!props.inPanel) panel.handle.setDisplayName(t('browserTab.newTab'));
     input.focus();
   });
 
-  const openBrowser = (url?: string) =>
+  // In a panel, the picked thing gets a split of its own beside it.
+  const besidePanel = () => {
+    if (!props.inPanel) return false;
+    globalSplitManager()?.openWithSplit(newTabContent(), {
+      preferNewSplit: true,
+      allowDuplicate: true,
+      activate: true,
+    });
+    props.inPanel.leave();
+    return true;
+  };
+
+  const openBrowser = (url?: string) => {
+    if (props.inPanel) return props.inPanel.openUrl(url);
     panel.handle.replace({
       next: {
         type: 'component',
@@ -55,17 +74,24 @@ export function NewTabView() {
         params: url ? { url } : {},
       },
     });
+  };
 
   const openFile = (item: EntityItem) => {
     if (item.data.type === 'foreign') return;
-    panel.handle.replace({
-      next: { type: itemToBlockName(item.data), id: item.id },
-    });
+    const next = { type: itemToBlockName(item.data), id: item.id };
+    if (props.inPanel) {
+      globalSplitManager()?.openWithSplit(next, {
+        preferNewSplit: true,
+        activate: true,
+      });
+      return props.inPanel.leave();
+    }
+    panel.handle.replace({ next });
   };
 
   // Creatables open in the active split, so this one becomes active first.
   const create = (block: CreatableBlock) => {
-    globalSplitManager()?.activateSplit(panel.handle.id);
+    if (!besidePanel()) globalSplitManager()?.activateSplit(panel.handle.id);
     block.keyDownHandler();
   };
 

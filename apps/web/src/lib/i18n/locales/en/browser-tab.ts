@@ -18,4 +18,12 @@ export default {
   launcherSearchWeb: 'Search the web for “{{query}}”',
   browser: 'Browser',
   newTab: 'New tab',
+  closeTab: 'Close tab',
+  closePanel: 'Close browser',
+  askQuewd: 'Ask Quewd',
+  capture: 'Copy a screenshot of the page',
+  captureCopied: 'Screenshot copied',
+  captureFailed: 'Could not copy a screenshot',
+  more: 'More',
+  copyLink: 'Copy link',
 };

@@ -342,12 +342,17 @@ registerComponent(
   NEW_TAB_COMPONENT_ID,
   withAuth(() => <NewTabView />)
 );
-registerComponent(BROWSER_COMPONENT_ID, (params) => (
-  <BrowserView
-    url={typeof params.url === 'string' ? params.url : undefined}
-    tabId={browserTabId(params.tabId)}
-  />
-));
+// The browser draws its own tab row at the top of the split.
+registerComponent(
+  BROWSER_COMPONENT_ID,
+  (params) => (
+    <BrowserView
+      url={typeof params.url === 'string' ? params.url : undefined}
+      tabId={browserTabId(params.tabId)}
+    />
+  ),
+  () => composableLayout()
+);
 registerComponent(
   'for-you',
   () => <ForYouRouteView />,

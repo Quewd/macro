@@ -300,7 +300,20 @@ pub const COMMANDS: &[&str] = &[
     "quewd_browser_navigate",
     "quewd_browser_action",
     "quewd_browser_close",
+    "quewd_browser_capture",
 ];
+
+/// A PNG of what tab `id` shows now, base64-encoded.
+#[tauri::command]
+pub async fn quewd_browser_capture(
+    app: AppHandle<AppRuntime>,
+    caller: Webview<AppRuntime>,
+    id: String,
+) -> CommandResult<String> {
+    require_app(&caller)?;
+    let webview = tab(&app, &id)?;
+    crate::browser_agent::capture(&webview).await
+}
 
 /// The browser's commands, for `app_lib::run_with_extensions`.
 pub fn commands() -> app_lib::ExtraCommands {
@@ -313,6 +326,7 @@ pub fn commands() -> app_lib::ExtraCommands {
             quewd_browser_navigate,
             quewd_browser_action,
             quewd_browser_close,
+            quewd_browser_capture,
         ]),
     }
 }

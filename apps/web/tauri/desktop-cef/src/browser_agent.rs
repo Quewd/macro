@@ -94,6 +94,20 @@ async fn cdp(webview: &Webview<AppRuntime>, method: &str, params: Value) -> Resu
     }
 }
 
+/// A PNG of what the tab shows now, base64-encoded.
+pub async fn capture(webview: &Webview<AppRuntime>) -> Result<String, String> {
+    let shot = cdp(
+        webview,
+        "Page.captureScreenshot",
+        json!({ "format": "png" }),
+    )
+    .await?;
+    shot.get("data")
+        .and_then(Value::as_str)
+        .map(str::to_string)
+        .ok_or_else(|| "no screenshot".to_string())
+}
+
 /// Runs `expression` in the tab's page and returns its JSON value.
 async fn evaluate(webview: &Webview<AppRuntime>, expression: &str) -> Result<Value, String> {
     let answer = cdp(
@@ -367,16 +381,7 @@ async fn call_tool(
         }
         "browser_screenshot" => {
             let webview = pick_tab(app, &args)?;
-            let shot = cdp(
-                &webview,
-                "Page.captureScreenshot",
-                json!({ "format": "png" }),
-            )
-            .await?;
-            let data = shot
-                .get("data")
-                .and_then(Value::as_str)
-                .ok_or_else(|| "no screenshot".to_string())?;
+            let data = capture(&webview).await?;
             Ok(vec![
                 json!({ "type": "image", "data": data, "mimeType": "image/png" }),
             ])

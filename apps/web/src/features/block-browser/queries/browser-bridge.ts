@@ -103,6 +103,13 @@ export function closeBrowser(
   return call('quewd_browser_close', { id });
 }
 
+/** A PNG of what browser `id` shows now, base64-encoded. */
+export function captureBrowser(
+  id: string
+): ResultAsync<string, BrowserBridgeError> {
+  return call('quewd_browser_capture', { id });
+}
+
 /** Follows the page shown in browser `id`: its address, title and history. */
 export async function watchBrowser(
   id: string,
