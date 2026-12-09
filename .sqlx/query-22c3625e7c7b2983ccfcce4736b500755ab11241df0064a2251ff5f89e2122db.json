@@ -1,0 +1,60 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT s.id AS \"id!\", s.name AS \"name!\", s.bot_id AS \"bot_id!\",\n                   b.name AS \"bot_name?\", s.owner_id AS \"owner!\",\n                   s.turn_action_id AS \"action?\", last.created_at AS \"last!\"\n            FROM agent_session s\n            LEFT JOIN bots b ON b.id = s.bot_id\n            CROSS JOIN LATERAL (\n                SELECT created_at\n                FROM agent_session_log l\n                WHERE l.agent_session_id = s.id\n                ORDER BY created_at DESC, id DESC\n                LIMIT 1\n            ) last\n            WHERE s.turn_state IN ('starting', 'running', 'stopping')\n              AND s.archived_by IS NULL\n              AND NOT s.is_archived\n              AND last.created_at <= now() - $1::interval\n              AND last.created_at > now() - $2::interval\n            LIMIT $3\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 1,
+        "name": "name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "bot_id!",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "bot_name?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "owner!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "action?",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 6,
+        "name": "last!",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Interval",
+        "Interval",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "22c3625e7c7b2983ccfcce4736b500755ab11241df0064a2251ff5f89e2122db"
+}

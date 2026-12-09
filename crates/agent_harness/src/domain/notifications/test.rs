@@ -376,7 +376,7 @@ fn facts_that_are_not_news_to_people_plan_nothing() {
 }
 
 #[test]
-fn a_notify_becomes_a_realtime_and_push_request_with_its_own_id() {
+fn a_notify_becomes_a_realtime_request_with_its_own_id_and_no_phone_push() {
     let notify = one_settled(coder(&settled(identity(), 2)));
     let expected_id = notify.notification_id;
 
@@ -385,7 +385,10 @@ fn a_notify_becomes_a_realtime_and_push_request_with_its_own_id() {
 
     assert_eq!(value["uuid_to_write"], expected_id.to_string());
     assert_eq!(value["send_conn_gateway"], true);
-    assert!(value["build_apns"].is_object(), "push is built: {value:#}");
+    assert!(
+        value["build_apns"].is_null(),
+        "a turn that just ends never buzzes the phone: {value:#}"
+    );
     assert!(
         value["req"]["sender_id"].is_null(),
         "a bot is nobody's sender"

@@ -2798,6 +2798,29 @@ pub async fn run() -> anyhow::Result<()> {
         }
     });
 
+    // One later reminder per quiet or stalled turn, on the phone too
+    // (agent_harness::domain::nudges). Every replica sweeps; a nudge's id is
+    // fixed per turn, so it is still delivered once.
+    let nudges = agent_harness::outbound::nudges::PgNudgeSource::new(pool.clone());
+    let nudge_notifier = IngressAgentSessionNotifier::new(Arc::clone(&notifications));
+    let nudge_stop = notification_cancel.clone();
+    notification_tasks.spawn(async move {
+        let mut ticker = tokio::time::interval(agent_harness::outbound::nudges::NUDGE_SWEEP_EVERY);
+        ticker.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        loop {
+            tokio::select! {
+                () = nudge_stop.cancelled() => break,
+                _ = ticker.tick() => {
+                    match nudges.sweep(&nudge_notifier).await {
+                        Ok(0) => {}
+                        Ok(sent) => tracing::info!(sent, "offered agent session nudges"),
+                        Err(error) => tracing::warn!(?error, "agent session nudge sweep failed"),
+                    }
+                }
+            }
+        }
+    });
+
     let runtime_gauge_cancel = tokio_util::sync::CancellationToken::new();
     let runtime_gauge_tasks = tokio_util::task::TaskTracker::new();
     let gauge_harness = harness.clone();

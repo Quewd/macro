@@ -20,6 +20,7 @@ pub mod github_repositories;
 pub mod local;
 pub(crate) mod managed_containers;
 pub mod notifications;
+pub mod nudges;
 pub(crate) mod provision;
 pub mod routing;
 pub mod runtime_registry;

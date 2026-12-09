@@ -337,6 +337,11 @@ fn derived_id(name: &str) -> Uuid {
     Uuid::new_v5(&NOTIFICATION_ID_NAMESPACE, name.as_bytes())
 }
 
+/// A notification id derived from `name` in this module's namespace.
+pub(crate) fn derived_notification_id(name: &str) -> Uuid {
+    derived_id(name)
+}
+
 /// The id of the "finished" notification for one turn of one session.
 #[must_use]
 pub fn settled_notification_id(session_id: Uuid, turn: TurnId) -> Uuid {

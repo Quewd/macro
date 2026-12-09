@@ -12,6 +12,7 @@ pub mod fanout;
 pub mod model;
 /// Which lifecycle facts become notifications for people, and for whom.
 pub mod notifications;
+pub mod nudges;
 /// Whose authority a system wake caused by the owner's own click runs with.
 pub mod owner_wakes;
 /// A shared record of sessions with a command admitted but not yet resolved,

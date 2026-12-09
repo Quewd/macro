@@ -88,8 +88,8 @@ async fn a_planned_notification_becomes_an_ingress_request() {
     );
     assert_eq!(sent[0]["send_conn_gateway"], true);
     assert!(
-        sent[0]["build_apns"].is_object(),
-        "push is built: {:#}",
+        sent[0]["build_apns"].is_null(),
+        "a turn that just ends stays off the phone: {:#}",
         sent[0]
     );
 }

@@ -2016,6 +2016,22 @@ impl Notification for AgentSessionSettledMetadata {
     const TYPE_NAME: &'static str = "agent_session_settled";
 }
 
+impl AgentSessionSettledMetadata {
+    /// The stop reason of the one later reminder about a turn that ended
+    /// quietly and was not looked at: the only settled alert that reaches a
+    /// phone, so a phone is never buzzed once per turn.
+    pub const NUDGE: &'static str = "nudge";
+    /// The stop reason of the one alert about a turn that is still running
+    /// but has gone quiet: no output for the quiet period.
+    pub const STALLED: &'static str = "stalled";
+
+    /// Whether this alert goes to the phone: only the nudges do.
+    #[must_use]
+    pub fn reaches_phone(&self) -> bool {
+        self.stop_reason == Self::NUDGE || self.stop_reason == Self::STALLED
+    }
+}
+
 impl Notification for AgentSessionWaitingForInputMetadata {
     const TYPE_NAME: &'static str = "agent_session_waiting_for_input";
 }
@@ -2043,7 +2059,12 @@ impl NotificationTitle for AgentSessionSettledMetadata {
         &self,
         _sender_id: Option<MacroUserIdStr<'_>>,
     ) -> Result<String, rootcause::Report> {
-        Ok(format!("{} finished", self.session.bot_name))
+        let bot = &self.session.bot_name;
+        Ok(match self.stop_reason.as_str() {
+            Self::NUDGE => format!("{bot} is waiting on you"),
+            Self::STALLED => format!("{bot} went quiet"),
+            _ => format!("{bot} finished"),
+        })
     }
 
     fn format_body(
@@ -2125,6 +2146,11 @@ impl NotificationExtIos for AgentSessionSettledMetadata {
         _entity: &Entity<'_>,
         notification_id: Uuid,
     ) -> Option<APNSPushNotification<Self::NotifData>> {
+        // A turn that just ends shows in the app; the phone hears about it
+        // once, later, and only if nobody looked (see `NUDGE`).
+        if !self.reaches_phone() {
+            return None;
+        }
         agent_session_apns(self, &self.session, sender_id, notification_id)
     }
 }
