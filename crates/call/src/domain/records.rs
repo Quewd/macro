@@ -57,7 +57,7 @@ pub enum CallCreatedVia {
 #[serde(rename_all = "snake_case")]
 #[strum(serialize_all = "snake_case")]
 pub enum CallProvider {
-    /// A Macro-native call or transcript.
+    /// A Quewd-native call or transcript.
     Macro,
     /// A call or transcript imported from Granola.
     Granola,
@@ -166,7 +166,7 @@ pub enum CallMediaType {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", content = "value", rename_all = "snake_case")]
 pub enum CallRecordingLocation {
-    /// Macro-managed object storage key, not a signed URL.
+    /// Quewd-managed object storage key, not a signed URL.
     StorageKey(String),
     /// External provider URL; never implies public access to the media.
     ExternalUrl(String),

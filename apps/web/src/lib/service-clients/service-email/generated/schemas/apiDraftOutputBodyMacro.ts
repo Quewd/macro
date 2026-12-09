@@ -6,6 +6,6 @@
  */
 
 /**
- * Macro body.
+ * Quewd body.
  */
 export type ApiDraftOutputBodyMacro = string | null;

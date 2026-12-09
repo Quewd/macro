@@ -319,7 +319,7 @@ function EmailCard() {
                 color: palette.text,
               }}
             >
-              MACRO
+              QUEWD
             </div>
           </div>
         </div>

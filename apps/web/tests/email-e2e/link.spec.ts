@@ -98,7 +98,7 @@ test.describe('connecting another account', () => {
       .poll(() => connectedInboxes(mailbox))
       .toEqual([mailbox.inbox.email, 'work@example.com'].sort());
     confirmed('F-004');
-    // Macro watching the new mailbox at Google is what a connect leaves
+    // Quewd watching the new mailbox at Google is what a connect leaves
     // there: without it no mail of that account ever arrives.
     await expect
       .poll(() => googleWatch(mailbox, 'work@example.com'))

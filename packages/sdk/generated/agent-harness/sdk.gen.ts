@@ -768,7 +768,7 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
-     * Tell Macro when this agent teammate next has something scheduled, so its
+     * Tell Quewd when this agent teammate next has something scheduled, so its
      * computer is awake for it.
      */
     public setAgentNextWake<ThrowOnError extends boolean = false>(options: Options<SetAgentNextWakeData, ThrowOnError>): RequestResult<SetAgentNextWakeResponses, SetAgentNextWakeErrors, ThrowOnError> {
@@ -825,7 +825,7 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
-     * Forget the computer's Claude credential and return it to Macro credits.
+     * Forget the computer's Claude credential and return it to Quewd credits.
      */
     public claudeSignOut<ThrowOnError extends boolean = false>(options: Options<ClaudeSignOutData, ThrowOnError>): RequestResult<ClaudeSignOutResponses, ClaudeSignOutErrors, ThrowOnError> {
         return (options.client ?? this.client).post<ClaudeSignOutResponses, ClaudeSignOutErrors, ThrowOnError>({ url: '/harnesses/{harness_id}/claude-sign-out', ...options });
@@ -844,7 +844,7 @@ export class Sdk extends HeyApiClient {
 
     /**
      * The computer reports its proxy failing, at the generation it ran on.
-     * Macro checks it at once; a failed check makes it bad and moves the agent
+     * Quewd checks it at once; a failed check makes it bad and moves the agent
      * to another proxy, which its next renewal sees. A report for a lease the
      * agent no longer holds is ignored.
      */

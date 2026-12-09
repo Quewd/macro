@@ -6,7 +6,7 @@
  */
 
 /**
- * Public bot name when the author is an agent rather than a Macro user.
+ * Public bot name when the author is an agent rather than a Quewd user.
  */
 export type RepliedToDocumentCommentThreadMetadataSenderDisplayName =
   | string

@@ -609,7 +609,7 @@
           install -Dm0644 /dev/stdin "$out/share/applications/macro.desktop" <<EOF
           [Desktop Entry]
           Type=Application
-          Name=Macro
+          Name=Quewd
           Exec=$out/bin/app %U
           Icon=macro
           Categories=Office;Utility;
@@ -1503,7 +1503,7 @@
             hdiutil create \
               -fs APFS \
               -size "$dmgSizeMiB"m \
-              -volname "Macro" \
+              -volname "Quewd" \
               -srcfolder "$dmgRoot" \
               -ov \
               -format UDZO \
@@ -1638,7 +1638,7 @@
         tauri-desktop = {
           type = "app";
           program = "${wrappedTauriDesktop}/bin/app";
-          meta.description = "Run the Macro Tauri desktop app";
+          meta.description = "Run the Quewd Tauri desktop app";
         };
       };
 

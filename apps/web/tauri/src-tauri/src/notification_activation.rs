@@ -2,7 +2,7 @@
 //! it as the notification's identifier; Windows puts it on the toast as its
 //! protocol launch URI. Either way it reaches the frontend through the deep-link
 //! bridge as a `navigate` to `/notification`, which opens the notification's
-//! item, whether the click started Macro or found it running.
+//! item, whether the click started Quewd or found it running.
 
 use url::Url;
 

@@ -224,7 +224,7 @@ impl NotificationTitle for ChannelInviteMetadata {
         &self,
         _sender_id: Option<MacroUserIdStr<'_>>,
     ) -> Result<String, rootcause::Report> {
-        Ok("Open macro to continue".to_string())
+        Ok("Open Quewd to continue".to_string())
     }
 }
 

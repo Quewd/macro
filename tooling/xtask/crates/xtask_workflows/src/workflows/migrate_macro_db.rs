@@ -1,4 +1,4 @@
-//! `Migrate Macro Database` — manually applies MacroDB's migrations to the dev
+//! `Migrate Quewd Database` — manually applies MacroDB's migrations to the dev
 //! or prod database from the in-VPC migrator runner, through the
 //! `migrate-cloud-storage-db` composite action.
 
@@ -10,7 +10,7 @@ use crate::workflows::runners;
 
 /// Build the workflow.
 pub fn migrate_macro_db() -> Workflow {
-    Workflow::new("Migrate Macro Database")
+    Workflow::new("Migrate Quewd Database")
         .on(Event::default().workflow_dispatch(
             WorkflowDispatch::default().add_input(
                 "environment",

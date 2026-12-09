@@ -1,6 +1,6 @@
 # computer-bench
 
-Benchmarks and guest checks for Macro computers on Firecracker hosts: Buy ->
+Benchmarks and guest checks for Quewd computers on Firecracker hosts: Buy ->
 running -> macrod connected -> first agent reply through a real control plane,
 and whether a guest works (packages, cargo, Docker, browsers, persistence
 across stop/start and hibernate). Not shipped; run by hand against bench

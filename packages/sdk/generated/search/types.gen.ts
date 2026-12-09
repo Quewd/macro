@@ -319,7 +319,7 @@ export type CallFilters = {
      */
     channel_ids?: Array<string>;
     /**
-     * Speaker macro user ids. Empty to include all.
+     * Speaker Quewd user ids. Empty to include all.
      */
     speaker_ids?: Array<string>;
     status?: null | CallStatus;

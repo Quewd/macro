@@ -15,7 +15,7 @@
     # release must be nixpkgs'; see nix/macro-box/AGENTS.md).
     home-manager.url = "github:nix-community/home-manager/3139deb8cafbe73b39b24451255b2fdd3426077e";
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
-    # The Macro computer's herdr and its official agent skill; see
+    # The Quewd computer's herdr and its official agent skill; see
     # nix/macro-box/AGENTS.md.
     herdr = {
       url = "github:herdrdev/herdr/v0.9.5";

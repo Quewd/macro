@@ -92,7 +92,7 @@ The glyph to display for the entity.
 """
 input AppearanceIconInput @oneOf {
 	"""
-	Icon name from the Macro catalog.
+	Icon name from the Quewd catalog.
 	"""
 	macro: String
 	"""
@@ -685,7 +685,7 @@ type CompleteMutationRoot {
 	inviteCalendarEventGuests(input: InviteCalendarEventGuestsInput!): GraphqlCalendarMutationPayload!
 	"""
 	Set the viewer's own color for one of their calendars, or clear it to
-	show the provider's color again. Macro keeps it; the provider never
+	show the provider's color again. Quewd keeps it; the provider never
 	sees it. Answers with the calendar as the viewer now sees it.
 	"""
 	setCalendarColor(input: SetCalendarColorInput!): GraphqlCalendar!
@@ -996,7 +996,7 @@ input CreateCalendarEventInput {
 	"""
 	conference: GraphqlCalendarConferenceChange
 	"""
-	Mint a Macro call and write its join link into the description and
+	Mint a Quewd call and write its join link into the description and
 	location before creating the event, so the invitation carries it.
 	Cannot be combined with `conference`.
 	"""
@@ -1359,7 +1359,7 @@ input CrmPipelineImportCellValue @oneOf {
 	"""
 	options: [CrmPipelineImportOptionRef!]
 	"""
-	Macro records assigned to the cell.
+	Quewd records assigned to the cell.
 	"""
 	entities: [CrmPipelineImportEntityInput!]
 	"""
@@ -1383,7 +1383,7 @@ input CrmPipelineImportDateRangeInput {
 }
 
 """
-A Macro record referenced by an imported cell.
+A Quewd record referenced by an imported cell.
 """
 input CrmPipelineImportEntityInput {
 	"""
@@ -2215,7 +2215,7 @@ enum EmailMessageOperationIssue {
 	"""
 	MOVE_CONFLICT
 	"""
-	The original was sent outside Macro.
+	The original was sent outside Quewd.
 	"""
 	MOVE_SOURCE_SENT
 	"""
@@ -2929,7 +2929,7 @@ type GraphqlActivityUnknownAction {
 }
 
 """
-The coding agent a Macro computer signs in to an account for.
+The coding agent a Quewd computer signs in to an account for.
 """
 enum GraphqlAgentProvider {
 	"""
@@ -3245,7 +3245,7 @@ type GraphqlAgentSessionWaitingForInputMetadata {
 }
 
 """
-Metadata for a Macro computer's agent sign-in running out.
+Metadata for a Quewd computer's agent sign-in running out.
 """
 type GraphqlAgentSignInExpiryMetadata {
 	"""
@@ -3271,7 +3271,7 @@ type GraphqlAgentSignInExpiryMetadata {
 }
 
 """
-How close a Macro computer's agent sign-in is to no longer working.
+How close a Quewd computer's agent sign-in is to no longer working.
 """
 enum GraphqlAgentSignInExpiryStage {
 	"""
@@ -3417,7 +3417,7 @@ A calendar visible to the viewer.
 """
 type GraphqlCalendar {
 	"""
-	Macro calendar identifier.
+	Quewd calendar identifier.
 	"""
 	id: ID!
 	"""
@@ -3546,7 +3546,7 @@ type GraphqlCalendarCapabilities {
 	"""
 	customRecurrence: Boolean!
 	"""
-	Whether email reminders are delivered by the provider or Macro.
+	Whether email reminders are delivered by the provider or Quewd.
 	"""
 	emailReminders: Boolean!
 	"""
@@ -3659,11 +3659,11 @@ A calendar event entity: the series content shared by every occurrence.
 """
 type GraphqlCalendarEvent {
 	"""
-	Macro event identifier.
+	Quewd event identifier.
 	"""
 	id: ID!
 	"""
-	Macro user who owns this event projection.
+	Quewd user who owns this event projection.
 	"""
 	ownerId: String!
 	"""
@@ -5011,7 +5011,7 @@ type GraphqlCommentedOnDocumentMetadata {
 }
 
 """
-Metadata for a Macro computer finishing, or failing, first-time setup.
+Metadata for a Quewd computer finishing, or failing, first-time setup.
 """
 type GraphqlComputerSetupMetadata {
 	"""
@@ -5027,7 +5027,7 @@ type GraphqlComputerSetupMetadata {
 	"""
 	computerName: String!
 	"""
-	The Macro user id of the agent teammate the computer runs; absent for
+	The Quewd user id of the agent teammate the computer runs; absent for
 	a plain computer.
 	"""
 	agentUserId: String
@@ -5047,7 +5047,7 @@ type GraphqlComputerSetupMetadata {
 }
 
 """
-How a Macro computer's first setup ended.
+How a Quewd computer's first setup ended.
 """
 enum GraphqlComputerSetupOutcome {
 	"""
@@ -5069,7 +5069,7 @@ type GraphqlContact {
 	"""
 	id: ID!
 	"""
-	Target user identifier, also used for people who have not joined Macro.
+	Target user identifier, also used for people who have not joined Quewd.
 	"""
 	userId: ID!
 	"""
@@ -5077,7 +5077,7 @@ type GraphqlContact {
 	"""
 	email: String!
 	"""
-	Macro profile name, then this viewer's address-book name; null means use email fallback.
+	Quewd profile name, then this viewer's address-book name; null means use email fallback.
 	"""
 	name: String
 	"""
@@ -5609,7 +5609,7 @@ input GraphqlDatabaseExpr @oneOf {
 }
 
 """
-GraphQL input for selecting Macro databases through Soup. Trashed
+GraphQL input for selecting Quewd databases through Soup. Trashed
 databases, and those behind a form kept out of Drive, are left out
 unless the filter names `trashed` or `hiddenInDrive`.
 """
@@ -6122,7 +6122,7 @@ type GraphqlEmailLink {
 	"""
 	id: ID!
 	"""
-	Macro user that owns the inbox.
+	Quewd user that owns the inbox.
 	"""
 	macroId: String!
 	"""
@@ -6818,15 +6818,15 @@ enum GraphqlEntityType {
 	"""
 	INITIATIVE
 	"""
-	Macro Database entity (a collection of user-defined tables).
+	Quewd Database entity (a collection of user-defined tables).
 	"""
 	DATABASE
 	"""
-	Row of a Macro Database table.
+	Row of a Quewd Database table.
 	"""
 	DATABASE_ROW
 	"""
-	Macro Form entity (a questionnaire answered into a database table).
+	Quewd Form entity (a questionnaire answered into a database table).
 	"""
 	FORM
 	"""
@@ -7048,7 +7048,7 @@ Who may respond to a form.
 """
 enum GraphqlFormAudience {
 	"""
-	Signed-in Macro users the form is shared with.
+	Signed-in Quewd users the form is shared with.
 	"""
 	MEMBERS
 	"""
@@ -7094,7 +7094,7 @@ input GraphqlFormExpr @oneOf {
 }
 
 """
-GraphQL input for selecting Macro forms through Soup. Trashed forms, and
+GraphQL input for selecting Quewd forms through Soup. Trashed forms, and
 forms kept out of Drive, are left out unless the filter names `trashed`
 or `hiddenInDrive`.
 """
@@ -8071,11 +8071,11 @@ type GraphqlMailDraftAggregate {
 	"""
 	hasCalendarAttachment: Boolean!
 	"""
-	Inbound or Macro-draft recency.
+	Inbound or Quewd-draft recency.
 	"""
 	latestInboundMessageTs: String
 	"""
-	Non-spam or Macro-draft recency.
+	Non-spam or Quewd-draft recency.
 	"""
 	latestNonSpamMessageTs: String
 	"""
@@ -8428,7 +8428,7 @@ bot id, or a team id depending on this discriminator.
 """
 enum GraphqlOwnerType {
 	"""
-	A Macro user.
+	A Quewd user.
 	"""
 	USER
 	"""
@@ -9060,7 +9060,7 @@ enum GraphqlPropertyTargetEntityType {
 	"""
 	CONTACT
 	"""
-	Row of a Macro database table.
+	Row of a Quewd database table.
 	"""
 	DATABASE_ROW
 	"""
@@ -9611,7 +9611,7 @@ enum GraphqlScheduledActionEventName {
 	"""
 	CALL_ENDED
 	"""
-	Macro's GitHub App received a delivery.
+	Quewd's GitHub App received a delivery.
 	"""
 	GITHUB
 }
@@ -9649,7 +9649,7 @@ type GraphqlScheduledActionGithubSelector {
 }
 
 """
-Any of several schedules and optional Macro event filters.
+Any of several schedules and optional Quewd event filters.
 """
 type GraphqlScheduledActionMultipleTrigger {
 	"""
@@ -10076,7 +10076,7 @@ type GraphqlSoupAgentSession implements GraphqlSoupEntity {
 	"""
 	pullRequestState: GraphqlAgentPullRequestState
 	"""
-	The linked pull request's Macro entity, when visible to the viewer.
+	The linked pull request's Quewd entity, when visible to the viewer.
 	"""
 	pullRequestId: ID
 	"""
@@ -10210,7 +10210,7 @@ type GraphqlSoupCalendarEvent implements GraphqlSoupEntity {
 	"""
 	metadata: GraphqlEntityMetadata!
 	"""
-	The owning Macro user.
+	The owning Quewd user.
 	"""
 	ownerId: String!
 	"""
@@ -11113,7 +11113,7 @@ type GraphqlSoupCrmContact implements GraphqlSoupEntity {
 }
 
 """
-A Macro database: the tables, columns and rows a user builds. Listed
+A Quewd database: the tables, columns and rows a user builds. Listed
 for the viewers who hold a grant on it, or reach it through a form over
 it; a poll's backing database is listed only when the filter asks for
 databases kept out of Drive.
@@ -11213,7 +11213,7 @@ type GraphqlSoupDatabase implements GraphqlSoupEntity {
 }
 
 """
-A row of a Macro database table. Its cells are its `properties`, keyed
+A row of a Quewd database table. Its cells are its `properties`, keyed
 by the columns' property definitions.
 """
 type GraphqlSoupDatabaseRow implements GraphqlSoupEntity {
@@ -11705,7 +11705,7 @@ type GraphqlSoupEmailMessage {
 	"""
 	bodyHtmlSanitized: String
 	"""
-	The message body in Macro's rich-text format.
+	The message body in Quewd's rich-text format.
 	"""
 	bodyMacro: String
 	"""
@@ -12215,15 +12215,15 @@ enum GraphqlSoupEntityType {
 	"""
 	AGENT_SESSION
 	"""
-	Row of a Macro database table.
+	Row of a Quewd database table.
 	"""
 	DATABASE_ROW
 	"""
-	Macro database: a collection of user-defined tables.
+	Quewd database: a collection of user-defined tables.
 	"""
 	DATABASE
 	"""
-	Macro form: a questionnaire answered into a database table.
+	Quewd form: a questionnaire answered into a database table.
 	"""
 	FORM
 	"""
@@ -12331,7 +12331,7 @@ type GraphqlSoupForeignEntity implements GraphqlSoupEntity {
 }
 
 """
-A form over a Macro database table: each response becomes a row.
+A form over a Quewd database table: each response becomes a row.
 Listed for the viewers who hold a grant on it; a form kept out of Drive,
 such as a channel poll, is listed only when the filter asks for it.
 """
@@ -13469,7 +13469,7 @@ type GraphqlUser {
 	"""
 	The viewer's contacts whom the text names, across the whole directory:
 	their whole name, or for one word their first name, equals it, or each
-	typed word starts a word of the name they are shown with (their Macro
+	typed word starts a word of the name they are shown with (their Quewd
 	profile name, else the viewer's address-book label, else their
 	address's local part). Ranked by contact list (interacted or invited,
 	then teammates, then connected inboxes, then anyone else; teammates,
@@ -14195,7 +14195,7 @@ input NotificationEntityInput {
 }
 
 """
-Who a row is from: a person, an agent, or Macro itself.
+Who a row is from: a person, an agent, or Quewd itself.
 """
 type NotificationInboxActor {
 	"""
@@ -14203,7 +14203,7 @@ type NotificationInboxActor {
 	"""
 	kind: NotificationInboxActorKind!
 	"""
-	The user id for a user, the bot id for an agent; absent for Macro.
+	The user id for a user, the bot id for an agent; absent for Quewd.
 	Not `id`: the client cache reads an `id` field as entity identity.
 	"""
 	principalId: String
@@ -14220,7 +14220,7 @@ you do not know without an author.
 """
 enum NotificationInboxActorKind {
 	"""
-	A Macro user.
+	A Quewd user.
 	"""
 	USER
 	"""
@@ -14228,7 +14228,7 @@ enum NotificationInboxActorKind {
 	"""
 	AGENT
 	"""
-	Macro itself.
+	Quewd itself.
 	"""
 	MACRO
 }
@@ -14458,7 +14458,7 @@ type NotificationInboxRow {
 	latestAt: String!
 	"""
 	Who the row is from, per its newest shown notification; absent when
-	that is no one in Macro (outside email senders, GitHub users).
+	that is no one in Quewd (outside email senders, GitHub users).
 	"""
 	actor: NotificationInboxActor
 	"""
@@ -14502,7 +14502,7 @@ type NotificationInboxRowAction {
 	"""
 	targetId: ID
 	"""
-	The page the action opens outside Macro, such as a pull request.
+	The page the action opens outside Quewd, such as a pull request.
 	"""
 	url: String
 }
@@ -14982,7 +14982,7 @@ type PasswordGrant {
 	"""
 	kind: PasswordGranteeKind!
 	"""
-	The person's Macro user id, or the team's id.
+	The person's Quewd user id, or the team's id.
 	"""
 	granteeId: ID!
 	"""
@@ -15000,7 +15000,7 @@ input PasswordGrantInput {
 	"""
 	kind: PasswordGranteeKind!
 	"""
-	The person's Macro user id, or the vault's team id.
+	The person's Quewd user id, or the vault's team id.
 	"""
 	granteeId: ID!
 	"""
@@ -15438,7 +15438,7 @@ Resolve exactly the message revision and provider version the user reviewed.
 """
 input ResolveEmailMessageOperationInput {
 	"""
-	Stable Macro message ID.
+	Stable Quewd message ID.
 	"""
 	messageId: ID!
 	"""
@@ -15622,7 +15622,7 @@ input SaveEmailDraftInput {
 	"""
 	bodyHtml: String
 	"""
-	Macro body.
+	Quewd body.
 	"""
 	bodyMacro: String
 	"""
@@ -16422,7 +16422,7 @@ type TeamAgentMailbox {
 	"""
 	setup: TeamAgentMailboxSetup!
 	"""
-	A page of its messages, newest first, from Macro's index of the
+	A page of its messages, newest first, from Quewd's index of the
 	mailbox: received mail, sent mail, and sends queued past a cap or
 	failed. `after` is the previous page's `nextCursor`.
 	"""
@@ -16446,7 +16446,7 @@ enum TeamAgentMailboxFailure {
 	"""
 	REJECTED
 	"""
-	The mail provider refused Macro's key.
+	The mail provider refused Quewd's key.
 	"""
 	KEY_REFUSED
 	"""
@@ -16454,7 +16454,7 @@ enum TeamAgentMailboxFailure {
 	"""
 	TEAMMATES_OFF
 	"""
-	Macro failed.
+	Quewd failed.
 	"""
 	INTERNAL
 }

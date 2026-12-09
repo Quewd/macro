@@ -295,7 +295,7 @@ impl<C, R, N, K> ChannelSideEffectService<C, R, N, K> {
     /// Create a channel side-effect service that drops broker events.
     ///
     /// Use [`Self::with_macro_event_broker`] to publish channel events to the
-    /// macro event broker.
+    /// Quewd event broker.
     pub fn new(context: C, realtime: R, notifications: N, contacts: K) -> Self {
         Self {
             context,
@@ -308,7 +308,7 @@ impl<C, R, N, K> ChannelSideEffectService<C, R, N, K> {
 }
 
 impl<C, R, N, K, B> ChannelSideEffectService<C, R, N, K, B> {
-    /// Configure a macro event broker to publish channel events to.
+    /// Configure a Quewd event broker to publish channel events to.
     pub fn with_macro_event_broker<B2: MacroEventBroker>(
         self,
         macro_event_broker: B2,

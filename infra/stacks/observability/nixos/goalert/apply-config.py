@@ -1,5 +1,5 @@
 """Migrate GoAlert's database, replace its config with the Nix-declared one,
-make Macro Workspace accounts admins, and create the `admin` login if it does
+make Quewd Workspace accounts admins, and create the `admin` login if it does
 not exist.
 
 GoAlert keeps application config only in Postgres. Running this before every

@@ -111,7 +111,7 @@ for (const provider of PROVIDERS) {
   });
 }
 
-// Gmail only: the discard fails on Macro's own read of the thread, before
+// Gmail only: the discard fails on Quewd's own read of the thread, before
 // anything reaches the provider.
 test.describe('a draft written on another device, in a Gmail inbox', () => {
   test.use({ provider: 'GMAIL' });

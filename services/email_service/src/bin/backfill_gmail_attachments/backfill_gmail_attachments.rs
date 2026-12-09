@@ -48,11 +48,11 @@ async fn main() -> anyhow::Result<()> {
         .map(|id| id.trim().to_string())
         .collect();
 
-    println!("Processing {} macro IDs: {:?}", macro_ids.len(), macro_ids);
+    println!("Processing {} Quewd IDs: {:?}", macro_ids.len(), macro_ids);
 
     for (index, macro_id) in macro_ids.iter().enumerate() {
         println!(
-            "\n=== Processing macro ID {} ({}/{}) ===",
+            "\n=== Processing Quewd ID {} ({}/{}) ===",
             macro_id,
             index + 1,
             macro_ids.len()
@@ -74,12 +74,12 @@ async fn main() -> anyhow::Result<()> {
                 );
             }
             Err(e) => {
-                println!("Failed to process macro ID {}: {:?}", macro_id, e);
-                // Continue with next macro ID instead of failing completely
+                println!("Failed to process Quewd ID {}: {:?}", macro_id, e);
+                // Continue with next Quewd ID instead of failing completely
             }
         }
     }
 
-    println!("\n=== All macro IDs processed ===");
+    println!("\n=== All Quewd IDs processed ===");
     Ok(())
 }

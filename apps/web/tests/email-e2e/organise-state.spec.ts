@@ -64,7 +64,7 @@ async function favorites(mailbox: Mailbox): Promise<string[]> {
 }
 
 /**
- * Makes the provider answer a route late, so a change Macro has accepted
+ * Makes the provider answer a route late, so a change Quewd has accepted
  * stays unconfirmed for that long.
  */
 async function delayProvider(
@@ -185,7 +185,7 @@ for (const provider of PROVIDERS) {
     test.beforeEach(({ page }) => loadAppSteadily(page));
 
     // When this fails, Unarchive on a done thread shows its notice (or
-    // nothing) and the thread stays out of the inbox, in Macro or at the
+    // nothing) and the thread stays out of the inbox, in Quewd or at the
     // provider.
     test('a done thread marked not done is back in the inbox', async ({
       page,
@@ -260,7 +260,7 @@ for (const provider of PROVIDERS) {
       ).toBeVisible();
       await expect(star).toHaveCount(0);
       saw('STL-036', 'F-074');
-      // The star is a Macro favorite: the storage service holds it.
+      // The star is a Quewd favorite: the storage service holds it.
       await expect.poll(() => favorites(mailbox)).toEqual([]);
       confirmed('F-074');
     });

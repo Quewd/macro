@@ -26,7 +26,7 @@ export const appWelcomeHealthCheck = new datadog.SyntheticsTest(
     locations: ['aws:ca-central-1', 'aws:us-east-1', 'gcp:us-west2'],
     requestDefinition: {
       method: 'GET',
-      url: 'https://macro.com/app/welcome',
+      url: 'https://quewd.com/app/welcome',
     },
     assertions: [
       { type: 'responseTime', operator: 'lessThan', target: '3000' },

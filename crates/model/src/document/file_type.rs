@@ -33,7 +33,7 @@ pub trait FileTypeExt {
     /// returns true if the file type is an image
     fn is_image(&self) -> bool;
 
-    /// returns true if the document cannot be modified in macro
+    /// returns true if the document cannot be modified in quewd
     fn is_static(&self) -> bool;
 
     /// the opposite of [FileTypeExt::is_static]

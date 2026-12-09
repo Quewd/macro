@@ -6,7 +6,7 @@ test.describe('a send from an Outlook inbox', () => {
   test.use({ provider: 'OUTLOOK' });
 
   // Class send-outlook-not-in-sent-until-sync: Outlook's own copy of a sent
-  // message reaches Macro with the next folder sync. When this fails the
+  // message reaches Quewd with the next folder sync. When this fails the
   // thread is missing from Sent until then, or the app warns about a send
   // that went through.
   test('is listed in Sent before the mailbox syncs, without a delivery warning', async ({

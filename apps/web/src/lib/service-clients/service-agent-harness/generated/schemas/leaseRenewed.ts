@@ -15,7 +15,7 @@ export interface LeaseRenewed {
   lease: LeaseRenewal;
   /**
    * For a kept lease, the seconds the proxy may still be used by its
-provider's expiry at Macro's clock, if it gave one.
+provider's expiry at Quewd's clock, if it gave one.
    * @minimum 0
    */
   validForSeconds?: LeaseRenewedValidForSeconds;

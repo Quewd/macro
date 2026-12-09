@@ -194,7 +194,7 @@ function Fixture() {
       <Switch>
         <Match when={page === 'landed'}>
           <main data-testid="landed" class="p-8 text-ink">
-            Entered Macro at {read<string>(FIXTURE_KEYS.landed)}
+            Entered Quewd at {read<string>(FIXTURE_KEYS.landed)}
           </main>
         </Match>
         <Match when={true}>

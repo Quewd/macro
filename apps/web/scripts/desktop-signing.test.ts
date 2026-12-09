@@ -12,11 +12,11 @@ afterEach(() => {
 });
 
 const FIXTURES = [
-  { platforms: 'macOS and Linux', targets: ['darwin-aarch64', 'linux-x86_64'], names: ['Macro-test.app.tar.gz', 'Macro-test.AppImage'] },
+  { platforms: 'macOS and Linux', targets: ['darwin-aarch64', 'linux-x86_64'], names: ['Quewd-test.app.tar.gz', 'Quewd-test.AppImage'] },
   {
     platforms: 'macOS, Linux and Windows',
     targets: ['darwin-aarch64', 'linux-x86_64', 'windows-x86_64'],
-    names: ['Macro-test.app.tar.gz', 'Macro-test.AppImage', 'Macro-test-x86_64-windows-setup.exe'],
+    names: ['Quewd-test.app.tar.gz', 'Quewd-test.AppImage', 'Quewd-test-x86_64-windows-setup.exe'],
   },
 ];
 
@@ -96,7 +96,7 @@ test('publication refuses a Windows installer without its release metadata', asy
   const artifacts = join(directory, 'release-artifacts');
   const bin = join(directory, 'bin');
   for (const path of [bin, artifacts]) mkdirSync(path);
-  for (const name of ['Macro-test.app.tar.gz', 'Macro-test.AppImage', 'Macro-test-x86_64-windows-setup.exe']) {
+  for (const name of ['Quewd-test.app.tar.gz', 'Quewd-test.AppImage', 'Quewd-test-x86_64-windows-setup.exe']) {
     writeFileSync(join(artifacts, name), 'package');
   }
   for (const target of ['darwin-aarch64', 'linux-x86_64']) {

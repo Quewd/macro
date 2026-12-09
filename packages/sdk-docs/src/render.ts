@@ -76,7 +76,7 @@ export async function renderSdkDocs(
     plugin: ['typedoc-plugin-markdown'],
     blockTags: [...OptionDefaults.blockTags, ...AGENT_TAGS, ...MCP_BLOCK_TAGS],
     modifierTags: [...OptionDefaults.modifierTags, ...MCP_MODIFIER_TAGS],
-    name: 'Macro SDK',
+    name: 'Quewd SDK',
     readme: join(root, 'packages/sdk-docs/pages/home.md'),
     exclude: ['**/*.test.ts', '**/*.spec.ts', '**/__tests__/**'],
     excludePrivate: true,

@@ -66,13 +66,13 @@ const passwordlessEmailTemplate = new FusionAuthEMail(
   'passwordless-email-template',
   {
     name: 'Passwordless Login',
-    defaultSubject: 'Log into Macro - ${code}',
+    defaultSubject: 'Log into Quewd - ${code}',
     defaultHtmlTemplate: fs.readFileSync(
       './templates/passwordless_email_template.html',
       'utf-8'
     ),
     defaultTextTemplate: 'Here is your temporary login code: ${code}',
-    defaultFromName: 'Macro',
+    defaultFromName: 'Quewd',
   },
   { provider: fusionAuthProvider }
 );
@@ -82,13 +82,13 @@ const emailVerificationTemplate = new FusionAuthEMail(
   'email-verification-template',
   {
     name: 'Email Verification',
-    defaultSubject: 'Verify your Macro email',
+    defaultSubject: 'Verify your Quewd email',
     defaultHtmlTemplate: fs
       .readFileSync('./templates/email_verification_template.html', 'utf-8')
       .replaceAll('{{AUTH_SERVICE_URL}}', AUTHENTICATION_SERVICE_DOMAIN),
     defaultTextTemplate:
       'Please verify your email by visiting: ${verificationId}',
-    defaultFromName: 'Macro',
+    defaultFromName: 'Quewd',
   },
   { provider: fusionAuthProvider }
 );
@@ -147,7 +147,7 @@ const defaultTenant = new FusionAuthTenant(
       password: SMTP_CREDENTIALS.password,
       security: 'TLS',
       defaultFromEmail: config.require('default-from-email'),
-      defaultFromName: 'Macro',
+      defaultFromName: 'Quewd',
       implicitEmailVerificationAllowed: true,
       passwordlessEmailTemplateId: passwordlessEmailTemplate.id,
       // Email Verification

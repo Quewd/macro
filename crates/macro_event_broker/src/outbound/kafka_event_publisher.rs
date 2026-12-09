@@ -1,7 +1,7 @@
 //! Kafka adapter for the [`EventPublisher`] port.
 //!
 //! The environment-aware Kafka producer transport lives in `kafka_util`; this
-//! adapter maps that transport onto the macro event broker's domain port.
+//! adapter maps that transport onto the quewd event broker's domain port.
 
 use kafka_util::{KafkaEventProducer, KafkaProducerError};
 use macro_event_topics::Topic;

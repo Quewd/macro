@@ -1,7 +1,7 @@
-# Agent Guide to the Macro App
+# Agent Guide to the Quewd App
 
 How an automated agent (driving a real browser via the chrome-devtools MCP server, or
-observing via the Grafana MCP server) should operate the Macro web app. Everything here was
+observing via the Grafana MCP server) should operate the Quewd web app. Everything here was
 verified live against a local stack (`just run_local`, which needs no terminal: see
 [Run without a terminal](../development/running-locally.md#run-without-a-terminal)).
 
@@ -64,10 +64,10 @@ route module delayed: prerendered content must remain until the page is ready.
 On mobile, the single hamburger opens and closes navigation; there is no separate
 caret. Check Escape focus return and keyboard wrapping inside the open menu.
 Standalone marketing dev/preview servers hand `/app/*` navigation to
-`VITE_APP_BASE_URL` (`https://macro.com` by default); verify that signup leaves the local website instead of
+`VITE_APP_BASE_URL` (`https://quewd.com` by default); verify that signup leaves the local website instead of
 showing an empty header. Click both the hero and header signup links and confirm a document request to `/app/signup`, not only a client-side URL change. Touch phones load `/app/signup` too. Use an `apps/web` preview for local signup testing.
 
-For the homepage, verify one opening section on desktop and mobile: the Macro
+For the homepage, verify one opening section on desktop and mobile: the Quewd
 logo surrounded by the 12 decorative app logos from the production welcome
 constellation, the unified-workspace H1 and supporting H2, signup action, and
 backing/security badges. Check visible keyboard focus on signup, sidebar, and
@@ -84,7 +84,7 @@ and Home navigation preserves the sidebar.
 ## Public website documentation
 
 For the public website preview, open `/docs` to read the integrated guides. Navigate Home → Chat → Home and use browser Back/Forward: the desktop sidebar must stay mounted and visible without a document reload.
-Desktop navigation is always open with a search icon at the left of the pinned search field. Command/Control+K or Command/Control+F focuses search (and opens the drawer on phones). Search matches titles and content across feature pages, setup guides, comparisons, and customer stories, with at most eight results. Check that changelogs, Tool Reference, engineering posts, legal pages, and company pages are excluded, and each feature appears only once. Check a typo such as `calednar`, a blog such as `Linear`, and a guide such as `Add Macro MCP`; results show an icon, title, and location. Use arrow keys and Enter to open a result. The clear button or Escape clears the query; a second Escape closes the mobile drawer and restores focus. Use Top features and More features to open a product page. Open Agents under Top features. Agent setup has two links, BYO agent and Add Macro MCP. Open BYO agent to find the Cursor, Claude, ChatGPT, and Hermes setup links. The current guide is highlighted. The desktop sidebar stays at a fixed 241px width with no collapse or resize controls. On phones, use the top-left menu button and close the full-screen drawer before reading. Escape closes the mobile drawer. Content is authored in `apps/docs`; rendering and navigation belong to `apps/marketing/src/features/documentation`.
+Desktop navigation is always open with a search icon at the left of the pinned search field. Command/Control+K or Command/Control+F focuses search (and opens the drawer on phones). Search matches titles and content across feature pages, setup guides, comparisons, and customer stories, with at most eight results. Check that changelogs, Tool Reference, engineering posts, legal pages, and company pages are excluded, and each feature appears only once. Check a typo such as `calednar`, a blog such as `Linear`, and a guide such as `Add Quewd MCP`; results show an icon, title, and location. Use arrow keys and Enter to open a result. The clear button or Escape clears the query; a second Escape closes the mobile drawer and restores focus. Use Top features and More features to open a product page. Open Agents under Top features. Agent setup has two links, BYO agent and Add Quewd MCP. Open BYO agent to find the Cursor, Claude, ChatGPT, and Hermes setup links. The current guide is highlighted. The desktop sidebar stays at a fixed 241px width with no collapse or resize controls. On phones, use the top-left menu button and close the full-screen drawer before reading. Escape closes the mobile drawer. Content is authored in `apps/docs`; rendering and navigation belong to `apps/marketing/src/features/documentation`.
 
 Feature links in the public website sidebar open the visual product overviews.
 Use the labeled documentation sections for standalone reference, or open Setup and reference

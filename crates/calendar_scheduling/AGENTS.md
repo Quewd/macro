@@ -1,6 +1,6 @@
 # calendar_scheduling
 
-Personal and Macro-team booking pages: event types, availability,
+Personal and Quewd-team booking pages: event types, availability,
 collective/round-robin hosts, booking limits and the booking lifecycle.
 [README](README.md) has product semantics, required migrations and web routes.
 The `CalendarEvent` entity and sync are `crates/calendar_events`.

@@ -8,10 +8,10 @@ import type { SoupDatabaseSoupPropertiesField } from './soupDatabaseSoupProperti
 import type { SoupItemOneOfTwonineTag } from './soupItemOneOfTwonineTag';
 
 /**
- * Macro database item.
+ * Quewd database item.
  */
 export type SoupItemOneOfTwonine = {
-  /** Macro database item. */
+  /** Quewd database item. */
   data: SoupDatabaseSoupPropertiesField;
   tag: SoupItemOneOfTwonineTag;
 };

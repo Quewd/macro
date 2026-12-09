@@ -53,7 +53,7 @@ Another host composes the same components its own way.
 
 Agent replies link code into the pane (`code-links.ts`, pure parsing in
 `core/code-reference.ts`). `AgentMessage` passes `createCodeLinkOpener` to
-`AgentReplyLinks` as `openOther`, so a link that is neither a Macro mention nor
+`AgentReplyLinks` as `openOther`, so a link that is neither a Quewd mention nor
 an app route is offered to it. Before the prose renders, `linkChangedCode` turns
 inline code naming a changed file into such a link, and rewrites links to a
 changed file that the markdown import would drop (`file://…`, `package.json:5`)

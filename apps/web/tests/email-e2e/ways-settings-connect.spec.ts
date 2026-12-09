@@ -2,7 +2,7 @@
 // connection: the "Email access required" prompt of a Google consent whose
 // mail permission was unchecked, the provider chooser it reopens, leaving the
 // return page while it is still finishing, and the "Admin approval required"
-// dialog of a Microsoft 365 account whose administrator has not approved Macro.
+// dialog of a Microsoft 365 account whose administrator has not approved Quewd.
 
 import type { Page } from '@playwright/test';
 import { loadAppSteadily } from './harness/drafts';

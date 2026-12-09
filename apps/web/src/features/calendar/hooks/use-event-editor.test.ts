@@ -739,7 +739,7 @@ describe('scheduling a Quewd call', () => {
     async (conferenceChoice) => {
       const event = {
         ...savedEvent,
-        description: `<p>Roadmap discussion</p><p>Join Macro call: <a href="${savedEvent.location}">${savedEvent.location}</a></p>`,
+        description: `<p>Roadmap discussion</p><p>Join Quewd call: <a href="${savedEvent.location}">${savedEvent.location}</a></p>`,
       };
       const [editor, dispose] = createRoot(
         (dispose) =>

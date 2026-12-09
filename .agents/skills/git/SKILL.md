@@ -65,7 +65,7 @@ test fixtures. Describe the code change and nothing else.
   products. Name a third-party product only when the code integrates with it
   (`Slack integration`), never as the source of a request or report.
 - Never cite support channels, tickets, chat channels or threads, calls,
-  meetings, emails, or links into support tools or Macro, of any kind (tasks
+  meetings, emails, or links into support tools or Quewd, of any kind (tasks
   and agent sessions included: name a task by its reference, e.g. MACRO-7029,
   or in plain words). Don't say who asked or where it was reported.
 - Never mention places tied to a person or customer (cities, offices, regions).
@@ -78,7 +78,7 @@ test fixtures. Describe the code change and nothing else.
   stays in the conversation; restate it as the general problem before writing.
 
 CI's `PR Privacy Check` fails a PR whose title, body, or commits contain
-emails, phone numbers, @mentions, chat-channel names, or support-tool and Macro
+emails, phone numbers, @mentions, chat-channel names, or support-tool and Quewd
 workspace links (Dependabot PRs are exempt). It cannot see names, so passing it
 is not enough: reread every title, body, and message against the list above.
 Run it locally before pushing or opening a PR:
@@ -139,7 +139,7 @@ order, and drop any that would be empty:
 ## Why
 
 The problem or goal, with the evidence: the bug and how it shows up, numbers
-measured. Link GitHub issues; name Macro tasks by reference (MACRO-7029), never
+measured. Link GitHub issues; name Quewd tasks by reference (MACRO-7029), never
 by URL. Follow the Privacy section above.
 
 ## How it works

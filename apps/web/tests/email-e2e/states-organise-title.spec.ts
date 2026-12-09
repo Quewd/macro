@@ -6,7 +6,7 @@
 // refuses the same way whichever mailbox the thread is in; what the mailbox
 // then holds is organise-state's concern. Gmail on the desktop, Outlook on
 // the phone, so each mailbox shows them once. Copy subject reads only the
-// subject Macro holds, the same whichever mailbox: Gmail on the desktop,
+// subject Quewd holds, the same whichever mailbox: Gmail on the desktop,
 // Outlook on the phone.
 
 import type { Locator } from '@playwright/test';

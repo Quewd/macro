@@ -48,7 +48,7 @@ pub async fn process_macro_id(pool: &sqlx::PgPool, macro_id: &str) -> anyhow::Re
     Ok(total_flagged)
 }
 
-/// Every macro ID that owns at least one email link. Connected secondary
+/// Every Quewd ID that owns at least one email link. Connected secondary
 /// mailboxes carry their own macro_id row in email_links, so iterating these
 /// covers every link exactly once.
 pub async fn fetch_all_macro_ids(pool: &sqlx::PgPool) -> anyhow::Result<Vec<String>> {

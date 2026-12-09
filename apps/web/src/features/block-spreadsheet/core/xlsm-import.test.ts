@@ -53,7 +53,7 @@ function budgetSheet(): WorkbookFileSheet {
 }
 
 /**
- * A Macro-written workbook turned into the package Excel saves as .xlsm: the
+ * A Quewd-written workbook turned into the package Excel saves as .xlsm: the
  * macro-enabled main content type, a VBA project and its signature, plus any
  * `extra` parts.
  */

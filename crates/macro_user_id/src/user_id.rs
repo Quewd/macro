@@ -34,7 +34,7 @@ fn macro_user_id(input: &str) -> IResult<&str, MacroUserId<ArcCowStr<'_>>> {
     ))
 }
 
-/// A structure that encapsulates a macro user id
+/// A structure that encapsulates a quewd user id
 #[derive(Clone, Copy)]
 pub struct MacroUserId<T> {
     email_part: Email<()>,

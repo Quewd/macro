@@ -43,7 +43,7 @@ function sendRow(panel: Locator, page: Page, status: string): Locator {
   });
 }
 
-/** Delivers a message from grace and returns its thread once Macro has it. */
+/** Delivers a message from grace and returns its thread once Quewd has it. */
 async function lunch(mailbox: Mailbox) {
   await mailbox.deliver({
     from: 'Grace <grace@example.com>',

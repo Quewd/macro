@@ -83,7 +83,7 @@ describe('app entry HTML title', () => {
       expect(fetchSpy).not.toHaveBeenCalled();
       expect(response.statusCode).toBe('200');
       expect(response.body).toContain(
-        '<title data-sm="">Macro - AI Workspace</title>'
+        '<title data-sm="">Quewd - AI Workspace</title>'
       );
     }
   );
@@ -99,7 +99,7 @@ describe('app entry HTML title', () => {
       requestContext: { http: { path: '/app/md/test-document' } },
     });
     expect(response.body).toBe(
-      '<html><head><title data-sm="">Macro - Q$\'s $&amp; plan</title></head><body>fixture</body></html>'
+      '<html><head><title data-sm="">Quewd - Q$\'s $&amp; plan</title></head><body>fixture</body></html>'
     );
   });
 

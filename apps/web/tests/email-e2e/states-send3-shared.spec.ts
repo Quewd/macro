@@ -167,7 +167,7 @@ for (const provider of PROVIDERS) {
           body_html_sanitized: expect.stringContaining('The second week.'),
           provider_id: provider === 'OUTLOOK' ? expect.any(String) : null,
         });
-        // Outlook sync binds its draft to a provider ID after the Macro save.
+        // Outlook sync binds its draft to a provider ID after the Quewd save.
         await expect
           .poll(() => threadMessages(mailbox, draft.id))
           .toEqual([savedDraft]);

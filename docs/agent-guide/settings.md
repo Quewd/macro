@@ -217,7 +217,7 @@ Cmd/Ctrl+K; Settings manages existing snoozes and mutes.
 
 Design references: [Slack notification pause/resume](https://slack.com/help/articles/214908388-Pause-your-Slack-notifications)
 and [Superhuman's keyboard-driven Remind Me picker](https://new.superhuman.com/remind-me-29124).
-Macro applies the temporary pause per entity and keeps the entity visible.
+Quewd applies the temporary pause per entity and keeps the entity visible.
 
 ### Calls
 
@@ -313,7 +313,7 @@ limit; re-inviting the address from **Invite** follows the same rule.
 #### Agent teammates
 
 **Team → Members** has **+ Invite Human** (the people invite dialog) and,
-behind `enable-agent-teammates` (on in dev) and the Macro computers rollout,
+behind `enable-agent-teammates` (on in dev) and the Quewd computers rollout,
 **+ Invite Agent** for owners and admins, beside **Copy invite link**; on a
 narrow page the two invite buttons wrap, together, onto their own line. The
 desktop settings sidebar lists **Invite agents** under **Invite your team** for
@@ -380,7 +380,7 @@ team." with **Try again**.
 
 An empty DM with an agent teammate that is not running yet shows its setup
 in the middle (`useTeamAgentDm` `Setup`) instead of the banner above the composer:
-**Setting up <name>** with the computer's stages (**Creating the computer**, **Starting up**, **Connecting to Macro**) and
+**Setting up <name>** with the computer's stages (**Creating the computer**, **Starting up**, **Connecting to Quewd**) and
 **Load agent brain**; the header chip reads **Setting up**. When the agent reports
 itself running the panel and chip go and its hello is the DM's first message.
 A failed setup shows "<name> didn't
@@ -402,7 +402,7 @@ accounts that aren't one of the team's agents keep the plain **Agent** tag.
 The new agent appears in **Team → Members** as its own row (name, **Agent**
 tag) with a status on the summary line where a person's role and plan are: **Setting up** with a spinner while its
 computer provisions, with the computer's setup step under it (**Creating the
-computer**, **Starting up**, **Connecting to Macro**), then **Starting**
+computer**, **Starting up**, **Connecting to Quewd**), then **Starting**
 (spinner; the computer is up and the agent hasn't reported online yet), then
 **Running**, **Paused**, **Not responding** (its computer stopped answering
 after setup, or crashed and is restarting; it comes back by itself),
@@ -439,7 +439,7 @@ message (see [Empty direct messages](channels.md#empty-direct-messages)). If it
 can't be opened, a "Couldn't open the conversation. Try again." toast says so,
 and the creator offers **Add agent** again to open it, without adding twice.
 The agent flow has no **Chat with <agent>**; that stays in
-the computer purchase flow. An agent teammate runs on Macro's model access
+the computer purchase flow. An agent teammate runs on Quewd's model access
 through the harness gateway, so it has no Claude sign-in: its row and notices
 offer none, and the harness's Claude routes (`claude-sign-in`, `-complete`,
 `claude-sign-out`, `claude-mode`) refuse its computer with 400.
@@ -532,7 +532,7 @@ sidebar matches Email and Tasks: a **Settings** title bar, a rounded
 **Search settings** field, a team action at the top of the list (hidden while
 searching): **Invite your team** with its icon and label in a soft pink-to-indigo gradient (opens the invite dialog;
 hidden for members when the team limits invites to admins), then, for owners
-and admins with agent teammates and Macro computers on, **Invite agents** in
+and admins with agent teammates and Quewd computers on, **Invite agents** in
 the same style (opens the agent creator), or, with no team,
 **Create a team** (opens the create-team dialog), then the grouped section
 pills. Above 720px, **Hide navigation** beside the title collapses the sidebar;
@@ -581,7 +581,7 @@ update also installs on normal app quit. Closing a window only triggers
 installation if it exits the app. Browser, mobile, and development builds do not
 show this native updater row.
 
-If installing fails, **Restart and update** reopens Macro on the version it
+If installing fails, **Restart and update** reopens Quewd on the version it
 had; a failed install on quit leaves the app closed. The next launch says the
 last update couldn't be installed, in the popover (**Couldn't install the
 desktop app update**) and on the Desktop App settings page. While the saved
@@ -617,7 +617,7 @@ Left nav (feature and platform gates still apply):
 
 **Downloads** (`/app/settings/downloads`; in a browser the old
 `/app/settings/mobile-app` and `/app/settings/desktop-app` links land on it)
-gets Macro onto other devices. In a desktop browser its **Desktop app (Alpha)** section offers
+gets Quewd onto other devices. In a desktop browser its **Desktop app (Alpha)** section offers
 **Download for Apple silicon**, **Download for Intel** and **Download for Linux**: the one for the browser's
 computer is primary and listed first, with that installer's system
 requirement under the row. On a Mac the two Mac installers sit side by side:
@@ -626,7 +626,7 @@ silicon is, with "Not sure? Apple menu → About This Mac shows your chip." unde
 the row. Off a Mac the Mac buttons read **Download for Mac (Apple silicon)**
 and **Download for Mac (Intel)**; on a computer with no installer (Windows,
 ChromeOS) all three are secondary under "Available for macOS and Linux." The links are the
-website's stable installer links, `https://macro.com/download/mac`,
+website's stable installer links, `https://quewd.com/download/mac`,
 `/download/mac-intel` and `/download/linux` (the same ones as the marketing
 `/download` page), which redirect to the current release's installers. The
 Intel installer is offered only while `apps/marketing/seo/download-redirects.json`
@@ -678,13 +678,13 @@ themes from the clipboard. The pencil beside a theme pill opens the inline theme
 editor under that row: a custom theme is edited in place, a default theme opens
 as a `<name> copy` fork.
 
-The default Macro Dark theme uses a neutral `#0E0E0E` outer background and
+The default Quewd Dark theme uses a neutral `#0E0E0E` outer background and
 `#121212` inset content panels. The app rail follows the outer background;
 text and accent colors retain their existing palette.
 
-Macro Light uses `#F5F5F5` outside `#FCFCFC` content panels, white controls,
+Quewd Light uses `#F5F5F5` outside `#FCFCFC` content panels, white controls,
 `#E4E4E4` frame borders, and `#EDEDED` button borders. Its controls use
-`#2E2E2E` ink. Macro Light and Macro Dark share the same muted blue accent
+`#2E2E2E` ink. Quewd Light and Quewd Dark share the same muted blue accent
 (`oklch(0.7 0.12 250deg)`); light mode does not switch the accent to orange.
 
 The theme editor's **Status** section exposes **Priority Urgent** separately
@@ -968,7 +968,7 @@ Pipedream catalog (results are `option` rows; picking one adds it) and a row per
 with a connected / not-connected dot for the *current viewer* plus an inline `Connect`
 that opens the Pipedream Connect flow inside the web page. Native apps open
 consent in the system browser, which returns to the waiting app on its own after
-authorization (**Return to Macro** is the fallback link). Unconnected picks never block
+authorization (**Return to Quewd** is the fallback link). Unconnected picks never block
 saving; each teammate connects their own account. An agent session that calls a picked
 but unconnected app gets a tool result saying so, and the agent's reply renders a
 `Connect <app>` chip that opens Agents → Connections for that app. The same page
@@ -993,7 +993,7 @@ Settings → Integrations is one searchable list
 styled like the Drive and Tasks lists, spanning nearly the full settings page
 width. Rows are separated by faint dividers and have Name (icon, name, an
 `mcp` or `native` badge, and a smaller, fainter second line on what it does in
-Macro or which accounts are connected), Category (tag pills like email tags; several per row, e.g. Email,
+Quewd or which accounts are connected), Category (tag pills like email tags; several per row, e.g. Email,
 Calendar), Status, and the row's actions. There is one row per integration; custom MCP
 servers come first, then integrations in use (connected, off, or needing
 attention), then the rest, then the app catalog. The columns follow the list's
@@ -1014,19 +1014,19 @@ than its whole width when it is shorter.
   opening the provider page and **Import** beside it. Slack's Import opens the
   Slack export importer for team admins with archive import enabled, otherwise
   the connector import dialog.
-- **Granola**, **Claude Code, Codex, and ChatGPT** (Macro MCP setup), and
+- **Granola**, **Claude Code, Codex, and ChatGPT** (Quewd MCP setup), and
   **Coding agents on your computer** (Claude Code, Codex, OpenCode, OpenClaw,
   Hermes; opens Machines within Integrations and follows the Machines
   availability gate; Back returns to Integrations).
 - Installed catalog apps and custom MCP servers, with their More menus.
 - The catalog: every app not yet held, tagged with its directory categories.
-  Apps Macro can import from show **Import** beside **Connect**; a held app
+  Apps Quewd can import from show **Import** beside **Connect**; a held app
   shows **Import** only when the server says its connection can be imported
   from (`importAvailable`).
 
 The search filters every row by name, description and category and also searches
 the catalog. **Add custom** sits beside it. Gmail, Google Calendar and Google
-Sheets are hidden from the catalog because Macro syncs email and calendars
+Sheets are hidden from the catalog because Quewd syncs email and calendars
 natively. LinkedIn never appears in the catalog or its search: the backend
 hides it. Scrolling toward the end loads the next catalog page; a failed page
 keeps loaded apps and offers Retry.
@@ -1050,7 +1050,7 @@ Connecting GitHub anywhere (its row, the chat connect card, the import
 dialog, the GitHub AI provider page) asks the server like any app. When
 GitHub's connection is the GitHub account link (the same GitHub App), the
 server answers with `/app/connect/github`, which starts the link and returns
-to Integrations; someone on Macro Connect gets Connect's consent page instead,
+to Integrations; someone on Quewd Connect gets Connect's consent page instead,
 and a linked account then reads Not connected. A link needing reauthorization
 reads as such, with **Reconnect** and, in its menu, **Disconnect** (needed to
 link a different account); disconnecting GitHub (`DELETE /connectors/app/github`)
@@ -1062,14 +1062,14 @@ access; channel import is a separate action where the user chooses channels.
 Provider Back returns to the combined integrations overview; navigation
 is local to each mounted Integrations page.
 
-Macro agents and external AI clients using Macro's MCP server can run
+Quewd agents and external AI clients using Quewd's MCP server can run
 `ImportNotionPage`, `ImportFromNotion`, `ImportFromLinear`, `ImportFromJira`,
 `ImportFromAsana` (with `enable-asana-import` on), `ImportFromClickup` (with
 `enable-clickup-import` on) and the shared import ledger tools against the user's
-connections saved in Macro.
+connections saved in Quewd.
 Verify a Notion import returns a document and a repeated import returns the
 existing document. For Linear/Jira/Asana/ClickUp workspace imports, verify planning writes no
-Macro tasks before approval, source-specific reviews show task/project totals,
+Quewd tasks before approval, source-specific reviews show task/project totals,
 and an approved import preserves task fields, comments, labels and relationships. These calls must not report that import tracking
 is unavailable.
 On hosts without Pipedream credentials, saved Pipedream accounts must not hide
@@ -1108,8 +1108,8 @@ mention picker; select text to open the formatting menu. Saved instructions
 retain mention identities using the shared editor's Markdown format and reopen
 with their formatting intact. Enter adds a new paragraph; use `Create agent` or
 `Save changes` to submit. The form also includes runtime selectors.
-Under `In Macro`, an Anthropic or OpenAI model shows an optional
-`<Provider> API key · Optional` row with `Add key`; the agent runs on Macro
+Under `In Quewd`, an Anthropic or OpenAI model shows an optional
+`<Provider> API key · Optional` row with `Add key`; the agent runs on Quewd
 usage without one. `Add key` reveals the write-only field (`Cancel` hides it
 again); a saved key starts expanded with `Remove`. On plans without agent keys
 the row only explains that keys are part of Premium and Max.
@@ -1120,9 +1120,9 @@ Under `Advanced`, `Answering a mention` chooses between `Coding agent` (a
 channel mention is answered with a magic chip that opens into the live session)
 and `Chat agent` (the agent replies in the thread, like `@macro`). It is the
 agent's own setting and always saved: a new form starts from the selected runtime
-- Macro's in-memory runtime as chat, every other runtime as coding - and picking a
+- Quewd's in-memory runtime as chat, every other runtime as coding - and picking a
 different runtime resets it to that default, but only the saved choice counts.
-The model list is loaded live and independently for Macro Agent, connected Cursor, and every
+The model list is loaded live and independently for Quewd Agent, connected Cursor, and every
 registered macrod harness. The selected harness stays selected when the list refreshes.
 A paired macrod connects on startup, so models can load before any agents are bound.
 A harness can show `Loading models…`, an unsupported message, or
@@ -1133,7 +1133,7 @@ New macrod sessions use the agent's saved model before sending the first prompt.
 Changing that default applies to new sessions; existing sessions keep their selected model.
 If the runtime rejects the saved model, the prompt fails instead of using a different model.
 
-The `Machines` section shows built-in Macro, Cursor, and Codex configuration (under `Built-in machines`), followed by paired macrod machines. Codex's card appears only within the agents and Codex rollouts. The Machines settings tab stays available in the desktop app even if the newer Agents view is disabled. The “Bring your own agent” card sits above the Agents / Machines navigation and is visible on both sections. It rotates Claude Code, OpenCode, OpenClaw, and Hermes; reduced motion keeps a static name. Its `New machine` action opens the full-page pairing flow from either section: enter the code, look up the request, review the machine, name, sharing and permission bypass, then Approve and Done. `Pending requests`, at the top and only while any wait, lists teammates' requests to use machines the viewer owns (`<person> requested to use <machine>`, with `Deny` and `Approve`) and the viewer's own requests on teammates' machines (`Your access: Requested`, whose `Requested` button cancels); the `Machines` entry in the settings sidebar and the phone settings sheet shows how many incoming requests wait. `Your machines` lists every machine the viewer owns, offline ones included. Each row shows a status dot before the name, then a meta line (`Private` or `Team machine`, the count of waiting access requests in accent ink, and the last connection), with `Share`, `Options`, `Rename` and `Remove` at the top right; on narrow rows the name wraps, the meta line sits under it and the actions get their own line. `Options` opens a small menu on desktop and a sheet on touch with one toggle, `Don't ask before acting` (the machine's permission bypass: turning it on asks for confirmation and applies from each session's next turn). Only the owner can change it; everyone else sees it disabled with its current value. A machine's name and this toggle are set only here, and its sharing through Share; macrod.toml holds only machine-local config, and macrod refuses a file that still sets `[identity]` or a credentials `scope`. Back/Cancel returns to the machine list. Destructive removal still requires confirmation. Every paired machine has one person as its owner; its `Team machine` or `Private` label says whether every teammate is a user of it. Everyone else on the team can see it and holds a role: No Access, Read (sees what is on it but cannot run agents), or User (can run agents); non-coding agents bound to it are Residents. `Share` opens the machine Share menu: the `Team machine` switch, the owner, residents, people with a `Read` or `User` role picker, access requests (each reads `Requested to use <machine>`) with `Approve` and `Deny`, and a filterable list of teammates to `Add` as users. It has no link, channel or outside sharing. Removing or lowering access a resident depends on first warns that it shuts the agent down. `Teammates' machines`, below, groups the team's other machines by owner. Each row uses the same layout: status dot and name, a meta line with `Online`/`Offline` and `Your access: None/Read/User/Requested`, `Request access` (or the pending `Requested`, which cancels) when the viewer cannot run agents on it, and the read-only `Options`; the team's owner also gets `Remove` on team machines. People never show machines: user cards, hover cards, drawers and chips list none. Agent cards and the agent session pane still show the machine an agent runs or lives on (`Runs on <machine>` / `Lives on <machine>`), with `Request access`, and so do the agent and routine pickers. When an agent's owner loses access to the machine it lives on, the agent stops: its session pane and DM header say `Stopped: no access to <machine>` with `Request access` for the owner, a prompt to it leaves a refusal line in the transcript instead of running, and the owner gets a notification ("<person> removed your access to <machine>" / "<agent> has stopped.") that opens this section with that machine pointed out. These notifications are filed under the machine and listed in Notifications (Access); clicking the row opens what its newest notification opens. An access-request notification ("requested to use <machine>") opens this section with that machine's row highlighted and its Share menu open; a grant notification highlights the row only. `/settings/runtimes` opens this section; legacy `/settings/harness?pair=…` links remain supported. A Macro computer is listed only under **Macro computers**, not here.
+The `Machines` section shows built-in Quewd, Cursor, and Codex configuration (under `Built-in machines`), followed by paired macrod machines. Codex's card appears only within the agents and Codex rollouts. The Machines settings tab stays available in the desktop app even if the newer Agents view is disabled. The “Bring your own agent” card sits above the Agents / Machines navigation and is visible on both sections. It rotates Claude Code, OpenCode, OpenClaw, and Hermes; reduced motion keeps a static name. Its `New machine` action opens the full-page pairing flow from either section: enter the code, look up the request, review the machine, name, sharing and permission bypass, then Approve and Done. `Pending requests`, at the top and only while any wait, lists teammates' requests to use machines the viewer owns (`<person> requested to use <machine>`, with `Deny` and `Approve`) and the viewer's own requests on teammates' machines (`Your access: Requested`, whose `Requested` button cancels); the `Machines` entry in the settings sidebar and the phone settings sheet shows how many incoming requests wait. `Your machines` lists every machine the viewer owns, offline ones included. Each row shows a status dot before the name, then a meta line (`Private` or `Team machine`, the count of waiting access requests in accent ink, and the last connection), with `Share`, `Options`, `Rename` and `Remove` at the top right; on narrow rows the name wraps, the meta line sits under it and the actions get their own line. `Options` opens a small menu on desktop and a sheet on touch with one toggle, `Don't ask before acting` (the machine's permission bypass: turning it on asks for confirmation and applies from each session's next turn). Only the owner can change it; everyone else sees it disabled with its current value. A machine's name and this toggle are set only here, and its sharing through Share; macrod.toml holds only machine-local config, and macrod refuses a file that still sets `[identity]` or a credentials `scope`. Back/Cancel returns to the machine list. Destructive removal still requires confirmation. Every paired machine has one person as its owner; its `Team machine` or `Private` label says whether every teammate is a user of it. Everyone else on the team can see it and holds a role: No Access, Read (sees what is on it but cannot run agents), or User (can run agents); non-coding agents bound to it are Residents. `Share` opens the machine Share menu: the `Team machine` switch, the owner, residents, people with a `Read` or `User` role picker, access requests (each reads `Requested to use <machine>`) with `Approve` and `Deny`, and a filterable list of teammates to `Add` as users. It has no link, channel or outside sharing. Removing or lowering access a resident depends on first warns that it shuts the agent down. `Teammates' machines`, below, groups the team's other machines by owner. Each row uses the same layout: status dot and name, a meta line with `Online`/`Offline` and `Your access: None/Read/User/Requested`, `Request access` (or the pending `Requested`, which cancels) when the viewer cannot run agents on it, and the read-only `Options`; the team's owner also gets `Remove` on team machines. People never show machines: user cards, hover cards, drawers and chips list none. Agent cards and the agent session pane still show the machine an agent runs or lives on (`Runs on <machine>` / `Lives on <machine>`), with `Request access`, and so do the agent and routine pickers. When an agent's owner loses access to the machine it lives on, the agent stops: its session pane and DM header say `Stopped: no access to <machine>` with `Request access` for the owner, a prompt to it leaves a refusal line in the transcript instead of running, and the owner gets a notification ("<person> removed your access to <machine>" / "<agent> has stopped.") that opens this section with that machine pointed out. These notifications are filed under the machine and listed in Notifications (Access); clicking the row opens what its newest notification opens. An access-request notification ("requested to use <machine>") opens this section with that machine's row highlighted and its Share menu open; a grant notification highlights the row only. `/settings/runtimes` opens this section; legacy `/settings/harness?pair=…` links remain supported. A Quewd computer is listed only under **Quewd computers**, not here.
 Connection chips in agent replies open this page, including before any account is connected. Cursor's default-model picker uses
 the same live model discovery and retains its existing save action. Beside it,
 the composer's labeled Effort control (the bottom sheet on touch) offers the
@@ -1145,7 +1145,7 @@ on the saved effort; an effort picked in the composer still overrides it.
 
 The Codex row uses the OpenAI logo and the same icon, button, and status styling
 as Cursor. Under **Codex**, choose **Connect with ChatGPT**, copy the displayed device code,
-and use **Continue to ChatGPT** to finish sign-in in the provider tab. The Macro
+and use **Continue to ChatGPT** to finish sign-in in the provider tab. The Quewd
 page displays pending, expired, failed, and retryable error states; **Cancel
 sign-in** cancels the attempt. After connecting, choose a **Cloud environment**
 and click **Save Codex settings** before using Codex. Options show their
@@ -1162,25 +1162,25 @@ The UI never asks for an
 OAuth token.
 
 The Codex section and its auth/config requests were exercised in Chromium with
-mocked backend responses on 2026-09-15. Provider login and a full deployed Macro
+mocked backend responses on 2026-09-15. Provider login and a full deployed Quewd
 session were not exercised by that UI check.
 
-### Macro computers
+### Quewd computers
 
-Macro computers are hosted machines a team gets for its agents, free for
+Quewd computers are hosted machines a team gets for its agents, free for
 teams on a paid plan. They never sleep. They sit in `Machines`, behind the
 `enable-macro-computers` flag for purchases and Claude account controls, and
 need a team: without one the page shows nothing about them. The web asks the
 backend (`GET /team/computers/rollout`), which evaluates the PostHog flag and,
 in dev only, `COMPUTERS_ROLLOUT_ALLOWLIST`. With the
-flag off, the computer UI is hidden (the Macro computers section, Agents and
+flag off, the computer UI is hidden (the Quewd computers section, Agents and
 settings search show nothing about computers; a team owner or admin still sees
 an existing computer under Your machines as an ordinary machine they can
 rename), while existing computers keep running. Turning the flag off is a
 purchase kill switch, not a way to manage computers. Team purchase and offers
 return 403 when the rollout is off, missing or unavailable.
 
-**Macro computers** lists every team computer once; its runtime is not listed
+**Quewd computers** lists every team computer once; its runtime is not listed
 again under **Your machines**. Each row uses the same layout as a Your machines
 row: status dot, name, one muted line, at most one action, and **⋯** (a sheet
 on touch) for the rest. The line is the resources recorded at
@@ -1190,7 +1190,7 @@ larger sizes keeps its own), then one state: setup progress
 host**), **Starting…** while a power-on runs, **Powered off**, **Not responding**
 (past setup but unreachable or restarting after a crash; it comes back by
 itself), a fault, or how
-Claude is paid for (`Claude: Macro credits`, `Signed in with Claude`,
+Claude is paid for (`Claude: Quewd credits`, `Signed in with Claude`,
 `Claude: not signed in`; a shimmer while the mode loads). A reservation not
 yet converted (`purchasing`) reads like the first setup step,
 `Setting up · Creating the computer · 0:12`. The list polls every 3 seconds while any
@@ -1219,7 +1219,7 @@ in order: **Don't ask before acting** (the computer's permission bypass, for
 the team's owner and admins; a computer belongs to its team, so it has no Share
 menu); **Retry** on a `failed` computer when the row does not already offer
 **Retry setup**; **Turn off** (confirm: agents on it stop
-until it is turned back on) or **Turn on**; **Switch to Macro credits** or
+until it is turned back on) or **Turn on**; **Switch to Quewd credits** or
 **Sign in with Claude** (confirm: it affects everyone on the team); and
 **Release now** last. A `purchasing` computer has neither power nor release
 (the server answers 409 until it is converted). Release asks for the
@@ -1230,27 +1230,27 @@ there are three or fewer). Team admins and owners get power and release; whoever
 To buy one as a team admin:
 
 1. Open `/app/settings/runtimes` (mobile: Settings sheet → Machines). The top
-   of the page, above every other section, is the **Get a Macro computer**
+   of the page, above every other section, is the **Get a Quewd computer**
    panel: "A hosted computer where your team's agents run.", three facts
-   (**Always on, never sleeps**, **Runs on your Claude plan or Macro
+   (**Always on, never sleeps**, **Runs on your Claude plan or Quewd
    credits**, **Included with your plan**), and a large primary **Get a computer** (full
    width on phones). It stays the same once the team has computers; a compact
    one-row variant (`variant="compact"`: "Hosted, always on" with a small
    **Get a computer**) exists for comparison. In **Settings →
-   Agents**, a team without a computer also sees **Run coding agents on a Macro
-   computer** in the agents list, and **Where it runs** ends with **New Macro
+   Agents**, a team without a computer also sees **Run coding agents on a Quewd
+   computer** in the agents list, and **Where it runs** ends with **New Quewd
    computer**. Computers are for paying teams: on a trialing subscription the
    panel instead reads "Computers can be added once your trial ends and your
    team is on a paid plan." and on a team with no paid plan (the offer
-   answers 422) "Computers need a paid Macro plan. Your team does not have one yet.",
+   answers 422) "Computers need a paid Quewd plan. Your team does not have one yet.",
    each with **Go to Billing**, and the Agents entries are hidden. The API
    answers 403 with `code: "team_on_trial"` to the offer and purchase.
    purchase. Showing the panel loads the offer (`GET /team/computers/offer`,
-   the one computer Macro sells), so the dialog opens with it already there.
+   the one computer Quewd sells), so the dialog opens with it already there.
 2. **Get a computer** opens the Buy dialog (a sheet on phones), titled **Get a
-   Macro computer**: one line with the computer's specs from the offer
+   Quewd computer**: one line with the computer's specs from the offer
    (`4 vCPU · 8 GB · 100 GB`), with no size to pick. A sold-out computer leaves the step showing only "No
-   computers are available right now." and "Macro's hosts have no room for a
+   computers are available right now." and "Quewd's hosts have no room for a
    new computer. Try again later.", with **Close** and no Name, heads-up or Buy. Otherwise: **Name**, prefilled "<first name>'s Agent Box"
    (**Agent Box** without a first name); "Included with your team plan. It stays
    until you release it."; and under **Buy** the
@@ -1266,14 +1266,14 @@ To buy one as a team admin:
    now. Try again later."), the plan check failing (502, "Couldn't check your
    team's plan. Try again in a moment."), a timeout
    ("Loading the computer took too long. Try again.") or a dropped
-   connection ("Couldn't reach Macro. Check your connection and try again."),
+   connection ("Couldn't reach Quewd. Check your connection and try again."),
    each with **Retry**.
 3. **Buy** gets it, then
    waits in the dialog, with one status on the button (**Getting your
    computer…**), reading
    `GET /team/computers` every 500 ms until the computer is ready (at most
    five seconds), then, in the same dialog and with no step bar, sets up the
-   computer's agent on Macro credits under its default name and ends on its
+   computer's agent on Quewd credits under its default name and ends on its
    Ready (**Chat with <agent>**, below). No toast. Each opening of the dialog
    makes one `purchaseKey`, sent again on every retry, so a retried Buy never
    charges twice. Every refusal means nothing was set up and stays in the
@@ -1297,9 +1297,9 @@ purchase; "Waiting for space on the host" while it waits for capacity; "Sign
 in to Claude", without a timer, once the computer is up). Pressing it
 (`aria-expanded`) opens the **Setup progress** list, which stays open across
 steps: the same phases the row shows (Creating the computer, Starting up,
-Connecting to Macro, Sign in to Claude; the same four on every step, the sign-in marked with a dash as "Sign in to Claude · skipped",
-"Not needed", once Macro credits is chosen), done stages with a check and
-worded as done (Computer created, Started up, Connected to Macro, Signed in
+Connecting to Quewd, Sign in to Claude; the same four on every step, the sign-in marked with a dash as "Sign in to Claude · skipped",
+"Not needed", once Quewd credits is chosen), done stages with a check and
+worded as done (Computer created, Started up, Connected to Quewd, Signed in
 to Claude), the current one a spinner and its time. A
 stopped setup replaces the line with one banner at the top of the dialog:
 `failed` says which stage failed and why on one line ("Couldn't create the
@@ -1313,10 +1313,10 @@ say why beside them (**Buy**: the computer loading; **Complete sign-in**: paste 
 code), except **Continue**, whose two fields sit right above it. The row in Machines shows the same live line, `Setting up ·
 Starting up (2 of 3) · 0:42`. The dialog closes at any time while setup
 carries on; the row's **Finish setup** reopens the same dialog where it left
-off. **Let's set up an agent on it** (no subtitle) names the agent Macro
+off. **Let's set up an agent on it** (no subtitle) names the agent Quewd
 creates on the computer ("<buyer first name>'s Agent", a coding agent that
 bypasses permission prompts) and asks **Which Claude should it use?** with a
-two-option segmented control, **Your Claude account** or **Macro credits**
+two-option segmented control, **Your Claude account** or **Quewd credits**
 (each option's hint is its description and desktop tooltip); nothing is
 preselected. Both options must stay reachable at any viewport height: the
 step's body scrolls above a footer that never covers it, and the buy-flow
@@ -1329,22 +1329,22 @@ Claude, then setup-complete.
   nothing of it can start before the computer connects: until then the step
   explains that, shows a live status line ("Preparing sign-in… Starting up ·
   0:42") instead of a greyed button, lists the sign-in as a later stage that
-  unlocks by itself, and offers only **Close** and **Use Macro credits
+  unlocks by itself, and offers only **Close** and **Use Quewd credits
   instead**. Once connected, the same two-step sign-in as **Sign in with
   Claude** appears (below); after **Open
-  claude.ai** the tab title becomes "● Paste your Claude code — Macro". Closed meanwhile, the setup notice
+  claude.ai** the tab title becomes "● Paste your Claude code — Quewd". Closed meanwhile, the setup notice
   (below) reopens the modal on that step. The code is pasted in the same modal.
-- **Macro credits** skips **Bring your AI**, shown muted with a dash as
+- **Quewd credits** skips **Bring your AI**, shown muted with a dash as
   "Bring your AI · skipped" (phones keep "Your AI" with the dash), never struck
-  through. Choosing **Use Macro credits instead** after opening **Bring your
-  AI** marks it done instead: a check and "Bring your AI · Macro credits".
+  through. Choosing **Use Quewd credits instead** after opening **Bring your
+  AI** marks it done instead: a check and "Bring your AI · Quewd credits".
 - A **failed** or stuck setup stops the **Bring your AI** step: it says setup
   stopped before the computer came up and to use the banner's **Retry setup**
   above, with
-  no spinner, no elapsed time, no shared-sign-in note and no **Use Macro
+  no spinner, no elapsed time, no shared-sign-in note and no **Use Quewd
   credits instead**.
 
-Macro creates that agent once, on the computer's first connection, with the
+Quewd creates that agent once, on the computer's first connection, with the
 handle `@<first-name>-s-agent` (`-2`, `-3`… when taken), on Claude Code's
 default model, all channels and the runner's connected apps. Deleting or moving
 it never brings it back; if creating it fails, setup still finishes and anyone
@@ -1355,7 +1355,7 @@ being destroyed, deletes every agent on it.
 **Create agent**, the last step, waits in the dialog while setup finishes
 (about three seconds: "Setting up <agent>", the button reading **Setting
 up…**), then shows "<agent> is ready". Finishing runs rename, the Claude
-sign-out (Macro credits only), setup-complete and a status refresh in order,
+sign-out (Quewd credits only), setup-complete and a status refresh in order,
 each with a 20-second deadline and its own span under
 `computers.setup.finish` (`setup.finish.step`, `setup.finish.outcome`). A step
 that fails or runs out stops there: "Couldn't finish setting up <agent>" with
@@ -1412,7 +1412,7 @@ after a code was sent the sign-in still waits, so the field stays open to
 paste the same code again. A bare 403 (no manage rights) reads "You can't
 change this computer. Ask a team owner or admin." with no action, and the
 link and code field are disabled. The footer's one action is
-**Keep using Macro credits** (closes), or **Switch to Macro credits** (a
+**Keep using Quewd credits** (closes), or **Switch to Quewd credits** (a
 confirmation, then sign-out) when the computer is signed in; closing while a
 code is checked lets it finish, with a toast either way.
 It is titled **Sign in with Claude**, with the computer's own small print
@@ -1421,8 +1421,8 @@ dialog with "Signed in with Claude", and the row reads
 **Signed in with Claude**: the computer holds a one-year Claude credential
 (no email or plan to show). Everyone on the team uses it on the computer.
 
-In **Settings → Agents**, agents on a computer read `On a Macro computer ·
-<name>`. The editor's **Where it runs** has its own **On a Macro computer**
+In **Settings → Agents**, agents on a computer read `On a Quewd computer ·
+<name>`. The editor's **Where it runs** has its own **On a Quewd computer**
 option with a computer picker; a computer that is off reads `<name> · Powered
 off`, its model list comes from the last-known catalog, and a computer never
 shows "Could not load models". New agents on a computer default to **Always
@@ -1437,28 +1437,28 @@ expires, **… expires today** within its last day, and **… expired** once it
 passes; the notification list
 row uses the same titles. Each goes out once per sign-in, a later stage
 replacing the earlier ones it overtook, and none arrive after switching to
-Macro credits. Opening one lands on this section, where **Sign in with Claude**
+Quewd credits. Opening one lands on this section, where **Sign in with Claude**
 starts over. People can turn them off under **Settings → Notifications →
 Computer Claude sign-ins**.
 
 ### GitHub reconnect recovery
 
 When GitHub reports that reauthentication is required, reconnect starts OAuth
-without first deleting the current Macro link. Cancelling OAuth preserves it.
+without first deleting the current Quewd link. Cancelling OAuth preserves it.
 Selecting a different GitHub account fails without changing the connection; use
 Disconnect first to switch accounts.
 A successful callback refreshes the grant; if its old FusionAuth identity was
-deleted, all Macro accounts sharing that GitHub account move to the new grant.
+deleted, all Quewd accounts sharing that GitHub account move to the new grant.
 Verify reconnect both as the original linker and as another sharing account,
 and verify an upstream outage leaves the current links intact and reports an error.
-The Macro link survives a failed reconnect, but replacing the FusionAuth grant
+The Quewd link survives a failed reconnect, but replacing the FusionAuth grant
 is not atomic. A crash or failed restoration may leave it missing; retry OAuth
 to recreate it after the provider recovers.
 
 ## Bots
 
 Open **Developer → Bots** to create an account for a program. The page explains
-how to add the bot to channels and use its token with the Macro SDK. **Create
+how to add the bot to channels and use its token with the Quewd SDK. **Create
 bot** keeps Profile and Channels visible. **Advanced** starts collapsed on both
 desktop and mobile and contains:
 

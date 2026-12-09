@@ -1,4 +1,4 @@
-// The composer as a user drives it, and what Macro holds of its drafts.
+// The composer as a user drives it, and what Quewd holds of its drafts.
 
 import {
   expect,
@@ -132,7 +132,7 @@ export async function attach(
   did('AC-024');
 }
 
-/** The threads Macro lists under Drafts for any of the user's inboxes. */
+/** The threads Quewd lists under Drafts for any of the user's inboxes. */
 export async function draftThreads(mailbox: Mailbox): Promise<ThreadPreview[]> {
   const response = await mailbox.api(
     '/email/email/threads/previews/cursor/drafts?limit=100'

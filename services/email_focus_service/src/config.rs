@@ -8,7 +8,7 @@ use macro_env_var::{env_vars, maybe_env_vars};
 env_vars! {
     /// The connection URL for the Quewd database.
     pub struct MacroDbUrl;
-    /// Comma-separated Kafka bootstrap servers for the macro event broker.
+    /// Comma-separated Kafka bootstrap servers for the Quewd event broker.
     pub struct KafkaBrokers;
     /// PostHog project key: names the project whose flag definitions the
     /// worker polls.

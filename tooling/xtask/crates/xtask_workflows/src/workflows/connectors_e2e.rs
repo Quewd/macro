@@ -1,6 +1,6 @@
-//! `Connectors end-to-end` — the `connectors_e2e` suite: Macro's connectors
+//! `Connectors end-to-end` — the `connectors_e2e` suite: Quewd's connectors
 //! on dev, driven through the public API and an agent session as two test
-//! accounts, against the real Pipedream, Macro Connect, a native MCP server
+//! accounts, against the real Pipedream, Quewd Connect, a native MCP server
 //! and the GitHub account link. Generated into `connectors_e2e.yml`.
 //!
 //! It runs nightly against what is deployed to dev, and by hand

@@ -84,7 +84,7 @@ pub(super) async fn thread_mail_projections_by_ids(
     // `entity_access` once per source, thousands of times for some viewers,
     // instead of once per requested thread.
     //
-    // The Macro-draft and received-mail rules restate `recompute_thread_metadata`
+    // The Quewd-draft and received-mail rules restate `recompute_thread_metadata`
     // (email_db_client threads/update.rs). Change both together.
     let rows = sqlx::query!(
         r#"
@@ -306,7 +306,7 @@ pub(super) async fn latest_content_message_rows(
     Ok(rows.into_iter().map(MessageRow::from).collect())
 }
 
-/// Find macro drafts that reply to any of the given messages but live in a
+/// Find Quewd drafts that reply to any of the given messages but live in a
 /// different thread within one of the accessible inboxes. This includes replies
 /// from a shared conversation and replies moved by switching the sender.
 pub(super) async fn cross_inbox_reply_drafts(
@@ -321,7 +321,7 @@ pub(super) async fn cross_inbox_reply_drafts(
         .await?;
 
     // Outlook assigns a provider ID to a Quewd draft. Its mailbox draft row
-    // still identifies it as Macro-authored, as in the thread's draft projection.
+    // still identifies it as Quewd-authored, as in the thread's draft projection.
     // Look up each inbox and parent pair together so the reply index can use
     // both keys. Check the draft marker only for rows from that bounded set.
     let rows = sqlx::query_as!(

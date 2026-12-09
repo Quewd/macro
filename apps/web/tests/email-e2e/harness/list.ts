@@ -245,7 +245,7 @@ export async function focusRow(page: Page, threadId: string): Promise<void> {
 
 /**
  * Puts a message in the mailbox that the provider sets aside from the
- * important mail, which is what Macro lists under Noise: Gmail's Promotions
+ * important mail, which is what Quewd lists under Noise: Gmail's Promotions
  * category, Outlook's Other inbox.
  */
 export async function deliverNoise(

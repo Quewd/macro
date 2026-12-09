@@ -23,7 +23,7 @@ outside development.
 
 The shared Rust `model_entity::EntityAppearance` contains an optional icon and
 an optional named key from the shared tag color palette. Icons are distinct
-original Macro SVG names or single native emoji. Emoji retain native colors.
+original Quewd SVG names or single native emoji. Emoji retain native colors.
 Each entity domain owns its nullable JSON field, eligibility, authorization,
 writes, and lifecycle.
 
@@ -48,7 +48,7 @@ configuration), replacing the template's or default look, but never a look the
 owner chose through the appearance endpoint (see `crates/scheduled_action/AGENTS.md`).
 Published routine templates retain snapshot semantics.
 A suggestion's generation session picks its look the same way (`appearance` on
-`suggest` and `rewrite`), from Macro icons only; a routine suggestion shows its
+`suggest` and `rewrite`), from Quewd icons only; a routine suggestion shows its
 drafted routine's (see `crates/suggestions/AGENTS.md`).
 
 Generate wire types from the Rust schemas, not hand-written frontend DTOs.

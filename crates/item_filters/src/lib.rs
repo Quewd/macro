@@ -526,7 +526,7 @@ pub struct CallFilters {
     /// Channel IDs to filter calls by. Empty to include all calls.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub channel_ids: Vec<String>,
-    /// Speaker macro user ids. Empty to include all.
+    /// Speaker Quewd user ids. Empty to include all.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub speaker_ids: Vec<String>,
     /// Filter by the requesting user's viewer-relative call status.

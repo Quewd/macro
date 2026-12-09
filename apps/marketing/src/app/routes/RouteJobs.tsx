@@ -4,7 +4,7 @@ import { SceneGlobe } from '../components/scenes/SceneGlobe';
 import { breakpoint, viewportWidth } from '../utils/utilBreakpoint';
 import { setPageSeo } from '../utils/utilSeo';
 
-const APPLY_EMAIL = 'jobs@macro.com';
+const APPLY_EMAIL = 'jobs@quewd.com';
 
 const eyebrowStyle = () =>
   ({
@@ -150,9 +150,9 @@ function JobCard(props: JobCardProps) {
 
 export const RouteJobs: Component = () => {
   setPageSeo({
-    title: 'Jobs at Macro',
+    title: 'Jobs at Quewd',
     description:
-      'Join the team building Macro, the unified workspace for messages, docs, tasks, calls, and email. Open roles in NYC and Toronto, including software engineering.',
+      'Join the team building Quewd, the unified workspace for messages, docs, tasks, calls, and email. Open roles in NYC and Toronto, including software engineering.',
     path: '/jobs',
   });
 

@@ -19,12 +19,12 @@ External shell (`features/external-view`).
 ## Gotchas
 
 - Received text is untrusted: `whatsappToMarkdown` escapes punctuation to
-  `&#NN;` so sender-typed Markdown, HTML, or Macro tags never execute; links in
+  `&#NN;` so sender-typed Markdown, HTML, or Quewd tags never execute; links in
   rich cards survive decoding only as `http(s)` (`webLink`).
 - Refresh timelines via `invalidateExternalChatMessages`: a plain refetch
   cancels an in-flight older page. Reads don't poll (gateway pushes plus one
   3 s fallback after open); only in-flight sends poll.
-- Viewing uses Macro entity sharing; sending uses the viewer's own connected
+- Viewing uses Quewd entity sharing; sending uses the viewer's own connected
   account (`sendReason` from DSS). Only a direct chat's owner may send.
 - Keep one idempotency key per draft until DSS records it, so quiet retries
   never duplicate messages.

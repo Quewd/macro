@@ -45,7 +45,7 @@ pub struct ParsedMessage {
     pub body_text: Option<String>,
     /// Sanitized HTML body.
     pub body_html_sanitized: Option<String>,
-    /// Macro-format body.
+    /// Quewd-format body.
     pub body_macro: Option<String>,
     /// Body with reply/forwarded content stripped.
     pub body_replyless: Option<String>,

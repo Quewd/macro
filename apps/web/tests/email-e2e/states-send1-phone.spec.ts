@@ -5,7 +5,7 @@
 // its way), and the message reopened for editing once Undo took a schedule
 // back.
 //
-// Gmail only: these are the composer's own words for a time Macro holds,
+// Gmail only: these are the composer's own words for a time Quewd holds,
 // the same code whatever the mailbox; the desktop specs see them on both.
 
 import type { Locator, Page } from '@playwright/test';

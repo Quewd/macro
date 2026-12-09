@@ -66,7 +66,7 @@ for (const provider of PROVIDERS) {
       await expect(scheduledNotice).toBeVisible();
       saw('STC-059');
 
-      // Macro holds it for tomorrow; nothing has reached Grace.
+      // Quewd holds it for tomorrow; nothing has reached Grace.
       await expect.poll(async () => (await scheduled()).length).toBe(1);
       confirmed('F-145');
       const [first] = await scheduled();
@@ -79,7 +79,7 @@ for (const provider of PROVIDERS) {
       const list = page.getByRole('main');
       await expect(list.getByText('Quarterly numbers')).toBeVisible();
 
-      // Rescheduled from its thread: Macro holds the new time.
+      // Rescheduled from its thread: Quewd holds the new time.
       await list.getByText('Quarterly numbers').click();
       did('AL-050');
       await pickSendTime(page, /^Scheduled for /, 'in 2 weeks');

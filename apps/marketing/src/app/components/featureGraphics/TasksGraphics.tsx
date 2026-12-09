@@ -66,7 +66,7 @@ function eyebrowStyle(): JSX.CSSProperties {
 }
 
 // ---------------------------------------------------------------------------
-// App-chrome icons (Macro product nav set)
+// App-chrome icons (Quewd product nav set)
 // ---------------------------------------------------------------------------
 
 const NAV_ICONS: Record<string, Component<{ style?: JSX.CSSProperties }>> = {
@@ -232,7 +232,7 @@ const STATUS_META: Record<StatusKind, { label: string; color: string }> = {
   canceled: { label: 'Canceled', color: 'var(--c4)' },
 };
 
-// Canonical Macro status circles (square-task-*-circle), tinted by status color.
+// Canonical Quewd status circles (square-task-*-circle), tinted by status color.
 const STATUS_ICON: Record<
   StatusKind,
   Component<{ style?: JSX.CSSProperties }>
@@ -271,7 +271,7 @@ const PRIORITY_META: Record<PriorityKind, { label: string }> = {
   urgent: { label: 'Urgent' },
 };
 
-// Canonical Macro priority bars (wide-priority-*). Neutral for low/med/high,
+// Canonical Quewd priority bars (wide-priority-*). Neutral for low/med/high,
 // accent for urgent; "none" falls back to a faint dashed circle.
 const PRIORITY_ICON: Partial<
   Record<PriorityKind, Component<{ style?: JSX.CSSProperties }>>
@@ -327,7 +327,7 @@ function PriorityIcon(props: { kind: PriorityKind; size?: number }) {
 
 const heroTabs = ['Assigned', 'Created', 'All'];
 
-// The green task icon prefixing every task row — the Macro app's tasks icon.
+// The green task icon prefixing every task row — the Quewd app's tasks icon.
 function TaskRowGlyph(props: { size?: number }) {
   const s = props.size ?? 15;
   return (
@@ -1021,7 +1021,7 @@ function TaskManagementPanel() {
               'white-space': 'nowrap',
             }}
           >
-            <span style={{ color: 'var(--c2)' }}>Macro</span> added the
+            <span style={{ color: 'var(--c2)' }}>Quewd</span> added the
             migration checklist
           </span>
           <span
@@ -2941,12 +2941,12 @@ export function KeyboardGraphic(props: { columns?: number } = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// Comparison table (Macro vs Linear vs Asana vs Jira vs ClickUp)
+// Comparison table (Quewd vs Linear vs Asana vs Jira vs ClickUp)
 // ---------------------------------------------------------------------------
 
 type Cell = boolean | 'partial' | string;
 
-const comparisonColumns = ['Macro', 'Linear', 'Asana', 'Jira', 'ClickUp'];
+const comparisonColumns = ['Quewd', 'Linear', 'Asana', 'Jira', 'ClickUp'];
 
 const comparisonRows: {
   feature: string;
@@ -3235,13 +3235,13 @@ function _ComparisonTable() {
 
 const faqItems: { q: string; a: JSX.Element }[] = [
   {
-    q: 'How is Macro Tasks different from Linear?',
+    q: 'How is Quewd Tasks different from Linear?',
     a: (
       <>
-        In building Macro Tasks we were heavily inspired by Linear: status,
+        In building Quewd Tasks we were heavily inspired by Linear: status,
         priority, assignee, keyboard-first, and a GitHub integration that moves
         a task to "In Review" and "Done" as you open a PR and merge it. The
-        difference is that Macro Tasks live in the same app as your email,
+        difference is that Quewd Tasks live in the same app as your email,
         channels, and docs. You can turn a message into a task in one click, and
         non-engineers see the work without needing a separate seat in a separate
         tool.
@@ -3312,12 +3312,12 @@ const faqItems: { q: string; a: JSX.Element }[] = [
     ),
   },
   {
-    q: 'Is Macro open source?',
+    q: 'Is Quewd open source?',
     a: (
       <>
         Yes, fully open source under the AGPLv3 (as of May 31 2026), not "open
-        core." To build on Macro under a different license, contact{' '}
-        <a href="mailto:licensing@macro.com">licensing@macro.com</a>.
+        core." To build on Quewd under a different license, contact{' '}
+        <a href="mailto:support@quewd.com">support@quewd.com</a>.
       </>
     ),
   },
@@ -4022,7 +4022,7 @@ export function TaskLifecycleGraphic() {
 
   return (
     <div
-      aria-label="How a task moves through Macro"
+      aria-label="How a task moves through Quewd"
       class="tasks-gfx-lc-root"
       style={{
         'box-sizing': 'border-box',
@@ -4864,7 +4864,7 @@ export function ChatTasksGraphic() {
 }
 
 // ---------------------------------------------------------------------------
-// Agent handoff graphic — @Macro is mentioned in a thread, picks the task up,
+// Agent handoff graphic — @Quewd is mentioned in a thread, picks the task up,
 // works it (status, description, comments), then hands it back. Static.
 // ---------------------------------------------------------------------------
 
@@ -4925,7 +4925,7 @@ export function AgentHandoffGraphic() {
         width: '100%',
       }}
     >
-      {/* The thread: a teammate hands the task to @Macro, the agent accepts */}
+      {/* The thread: a teammate hands the task to @Quewd, the agent accepts */}
       <div style={cardStyle}>
         <div
           style={{
@@ -4966,7 +4966,7 @@ export function AgentHandoffGraphic() {
             time="9:41 AM"
             compact={compact()}
           >
-            <PersonMentionInline label="Macro" /> can you take{' '}
+            <PersonMentionInline label="Quewd" /> can you take{' '}
             <TaskMentionInline
               label="Fix pricing-step drop-off"
               status="not-started"
@@ -5011,7 +5011,7 @@ export function AgentHandoffGraphic() {
                   'font-weight': '500',
                 }}
               >
-                Macro
+                Quewd
               </span>
               <span
                 style={{

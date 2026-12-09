@@ -131,7 +131,7 @@ export async function verifyProductPages(browser: Browser, origin: string) {
       await page.close();
     }
   }
-  // On the cream palette, every screen with a Macro Light frame shows it,
+  // On the cream palette, every screen with a Quewd Light frame shows it,
   // on desktop and on a phone (where narrow frames replace wide ones).
   for (const viewport of [
     { width: 1280, height: 900 },

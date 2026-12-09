@@ -399,7 +399,7 @@ enum GuestFrame { Hello(Hello), Progress { id, progress }, Outcome { id, outcome
 - **Nothing local.** The daemon serves no local socket or port, so the agent and its tools
   can't talk to it.
   - Its state and credential are under paths the agent sandbox masks.
-  - The agent's own channel to Macro stays its key from `agent.env`.
+  - The agent's own channel to Quewd stays its key from `agent.env`.
 - **As built (step 3, dark).**
   - The claim logic and storage live in `hosted_runtimes::domain::guest`. Both routes are
     served by `agent_harness_service` (`computers/guest.rs`).

@@ -1,4 +1,4 @@
-/// Creates a new macro user in the database
+/// Creates a new quewd user in the database
 #[tracing::instrument(skip(transaction))]
 pub async fn create_macro_user(
     transaction: &mut sqlx::Transaction<'_, sqlx::Postgres>,
@@ -33,7 +33,7 @@ pub struct MacroUser {
     pub stripe_customer_id: Option<String>,
 }
 
-/// Gets the macro user
+/// Gets the quewd user
 pub async fn get_macro_user(
     db: &sqlx::Pool<sqlx::Postgres>,
     id: &str,

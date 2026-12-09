@@ -79,7 +79,7 @@ pub async fn update_message_read_status(
 /// Update the read status of multiple messages at once.
 ///
 /// Scoped by `link_id` — the inbox that owns the messages — not by the calling user.
-/// A delegated or shared inbox is owned by a different macro/fusion user than the
+/// A delegated or shared inbox is owned by a different Quewd user than the
 /// caller acting on it, so scoping by the caller would match no rows.
 ///
 /// Returns the count of messages that were successfully updated.

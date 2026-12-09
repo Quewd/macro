@@ -10,7 +10,7 @@ import { GRACE } from './harness/ways-list1';
 import { storeView } from './harness/ways-saved-views';
 import { saw } from './ledger/record';
 
-// Gmail only: both spinners wait on Macro's own requests, whatever the
+// Gmail only: both spinners wait on Quewd's own requests, whatever the
 // mailbox.
 test.describe('the list of a Gmail inbox loading', () => {
   test.use({ provider: 'GMAIL' });

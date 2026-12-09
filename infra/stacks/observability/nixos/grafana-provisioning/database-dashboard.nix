@@ -25,7 +25,7 @@ let
   };
   dashboard = {
     uid = "macro-postgres";
-    title = "Macro PostgreSQL";
+    title = "Quewd PostgreSQL";
     schemaVersion = 39;
     version = 1;
     editable = false;

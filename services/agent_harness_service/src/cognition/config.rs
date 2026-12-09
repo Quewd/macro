@@ -25,7 +25,7 @@ env_vars!(
     pub struct DocumentStorageServiceCloudfrontSignerPrivateKey;
     pub struct McpCredentialsKeySecretName;
     pub struct DocumentPermissionJwt;
-    /// Comma-separated Kafka bootstrap servers for the macro event broker.
+    /// Comma-separated Kafka bootstrap servers for the Quewd event broker.
     pub struct KafkaBrokers;
 );
 
@@ -167,7 +167,7 @@ pub struct Config {
     pub ai_editing_worker_url: String,
     /// JWT secret for minting document permission tokens for the editing worker.
     pub document_permission_jwt: DocumentPermissionJwt,
-    /// Comma-separated Kafka bootstrap servers for the macro event broker.
+    /// Comma-separated Kafka bootstrap servers for the Quewd event broker.
     pub kafka_brokers: KafkaBrokers,
     /// Lets a team-scoped bot with no acting user own the chats it creates.
     pub enable_non_user_owners: EnableNonUserOwners,

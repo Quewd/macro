@@ -1508,7 +1508,7 @@ async fn test_static_starred_excludes_trashed(pool: Pool<Postgres>) -> anyhow::R
 }
 
 // Static drafts query should exclude trashed drafts (thread 9).
-// Note: drafts view only shows macro drafts (internal_date_ts IS NULL),
+// Note: drafts view only shows Quewd drafts (internal_date_ts IS NULL),
 // so thread 9 (which has internal_date_ts set) won't appear regardless.
 // Thread 3 and 8 have internal_date_ts set too, so the drafts view fixture
 // data doesn't have macro-style drafts with TRASH. This test verifies the

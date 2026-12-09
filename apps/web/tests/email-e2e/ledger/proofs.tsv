@@ -66,7 +66,7 @@ AC-064	The sync banner's Retry button in draft-sync-status.tsx no longer calls o
 AC-066	the Draft could not be synced banner's Keep editing does not save the draft again
 AC-068	The signature preview's expand toggle in signature-preview.tsx returns without flipping its expanded state, so the signature never unfolds.
 AC-069	The signature preview's remove button in signature-preview.tsx returns without calling onDismiss, so the signature stays on the message.
-AC-070	The Macro watermark button's click handler in quewd-signature-button.tsx returns without calling onUpgrade, so pressing the watermark opens no upgrade prompt.
+AC-070	The Quewd watermark button's click handler in quewd-signature-button.tsx returns without calling onUpgrade, so pressing the watermark opens no upgrade prompt.
 AC-071	The oversize-attachment offer in attachment-links.ts treats Share link as a cancel, so nothing is uploaded and no link is put into the body.
 AC-072	a file added while offline is attached anyway after the You're offline notice
 AC-073	clicking a reply's one-line recipient summary does not open its recipient fields
@@ -260,7 +260,7 @@ AL-125	the open thread's Previous item and Next item arrows do not move to anoth
 AL-126	the open thread's envelope button does not mark it unread
 AL-127	the open thread's check button does not mark it done
 AL-128	The thread header's "Remind me" bell in email-reminder-status.tsx no longer runs the create-reminder action, so clicking it opens no menu.
-AL-129	The header "Ask Macro" button (AskMacroButton in ChatWithAgentButton.tsx, which the email thread header renders) no longer calls openChatWithAgent.
+AL-129	The header "Ask Quewd" button (AskMacroButton in ChatWithAgentButton.tsx, which the email thread header renders) no longer calls openChatWithAgent.
 AL-130	The email thread header's "Create task" button in email-thread-parts.tsx no longer calls onCreateTask, so it opens no task composer.
 AL-131	The header "Share" button of ShareTrigger in ShareButton.tsx (which the email thread header renders) no longer opens the Share dialog on click; the cmd+s hotkey and the request-driven open are untouched.
 AL-132	The side panel's "Show details" / "Hide details" button in SidePanel.tsx (the one the email thread header renders) no longer toggles the panel.
@@ -318,7 +318,7 @@ AL-186	Clicking an option in the Remind me menu's list in email-reminder-form.ts
 AL-187	The Remind me menu's condition tabs in email-reminder-form.tsx ignore a change, so "Regardless" cannot be chosen.
 AL-188	The Remind me menu's "Remove reminder" button in email-reminder-form.tsx no longer calls onRemove, so it removes nothing.
 AL-189	The Remind me form's Cancel button (email-reminder-form.tsx) no longer calls onOpenChange(false), so the form stays open.
-AL-190	a confirmed Keep Macro version or Use mailbox version does not settle a conflicting draft
+AL-190	a confirmed Keep Quewd version or Use mailbox version does not settle a conflicting draft
 AL-191	the Retry under Unable to load this email does not load the thread again
 AL-192	A link to a message opens its thread without going to that message: EmailDetailRouteView in EmailDetailView.tsx drops the message id the router maps from email_message_id, so the thread opens with only its latest message unfolded.
 AL-193	A value picked in the property editor opened from a side panel's Add property (the editor has the section's add handler) is not saved in PropertyEditorModal.tsx; the editor opened any other way still saves.
@@ -624,7 +624,7 @@ F-163	a notification row opens nothing
 F-164	Mark done on Home does nothing
 F-165	New email on a contact's record does nothing, or sending from a manual contact's record creates a second team contact for the same address or changes the original contact's ID or Company
 F-166	The universal input builds its email (emailMessage in actions.ts) with an empty body, so the saved draft and the sent message lose their text: the send test fails at the provider's copy, the draft test at the opened draft's text.
-F-167	Create task on a thread opens no task composer, and Ask Macro opens a conversation without the thread attached
+F-167	Create task on a thread opens no task composer, and Ask Quewd opens a conversation without the thread attached
 F-168	the card of an email the assistant drafted sends the assistant's subject, not the one the user typed
 F-174	the refusal of a third inbox is not told
 F-177	Escape does not go back to the list
@@ -647,7 +647,7 @@ F-196	unblocking a sender does nothing
 STC-001	not shown as the row says (Loading draft skeleton in the composer frame): its rendering is switched off or changed in src/features/email-compose/views/email-compose.tsx, src/features/email-compose/views/reply-input.tsx
 STC-002	not shown as the row says (Unable to load this draft, with Retry): its rendering is switched off or changed in src/features/email-compose/views/email-compose.tsx
 STC-003	not shown as the row says (a reply's Unable to load this draft, with Retry): its rendering is switched off or changed in src/features/email-compose/views/reply-input.tsx
-STC-005	not shown as the row says (Macro users or email addresses): its rendering is switched off or changed in src/features/email-compose/views/compose-recipients.tsx
+STC-005	not shown as the row says (Quewd users or email addresses): its rendering is switched off or changed in src/features/email-compose/views/compose-recipients.tsx
 STC-006	not shown as the row says (From control reads Select sending inbox): its rendering is switched off or changed in src/features/email-compose/components/from-inbox-selector.tsx
 STC-007	not shown as the row says (Use `@` to reference files): its rendering is switched off or changed in src/features/email-compose/views/compose-body.tsx
 STC-008	not shown as the row says (Reply — @mention to share or cc people / Forward — @mention to share or cc people): its rendering is switched off or changed in src/features/email-compose/views/reply-input.tsx
@@ -729,7 +729,7 @@ STC-089	not shown as the row says (Draft could not be saved on this device — �
 STC-090	not shown as the row says (toast: Failed to save draft): its rendering is switched off or changed in src/lib/queries/email/draft-queue.ts
 STC-091	not shown as the row says (Draft options sheet: Delete Draft / Save Draft): its rendering is switched off or changed in src/features/email-compose/components/draft-back-menu.tsx
 STC-092	The signature bar's button in signature-preview.tsx reads "Your signature" instead of "Signature".
-STC-093	The watermark button in quewd-signature-button.tsx reads "Macro" instead of "-- Sent with Macro".
+STC-093	The watermark button in quewd-signature-button.tsx reads "Quewd" instead of "-- Sent with Quewd".
 STC-094	The collapsed reply envelope's summary says "Writing to <name>" instead of "Replying to <name>" / "Forwarding <name>" in reply-envelope.tsx.
 STC-095	The folded-original pill in reply-input.tsx says "Unfold forwarded message" instead of "Show forwarded message".
 STC-096	not shown as the row says (trash tooltip: Discard / Delete draft): its rendering is switched off or changed in src/features/email-compose/views/reply-input.tsx
@@ -818,12 +818,12 @@ STC-977	The same break as STC-105: the queued-sends panel labels the FAILED send
 STC-978	The new message's pill row in compose-body.tsx keeps rendering every attachment it ever listed, so a removed file's pill stays on screen while the draft drops it.
 STC-979	The composer's attachment media viewer never opens its dialog, though the picture is loaded, in attachment-viewer.tsx.
 STC-980	The reply editor in reply-input.tsx keeps its quote-collapsed class after the original is unfolded, so the quoted or forwarded message stays hidden in the editor.
-STC-981	The signature paywall's description in PaywallState.tsx reads "Upgrade to Pro." instead of saying it removes the Macro signature.
+STC-981	The signature paywall's description in PaywallState.tsx reads "Upgrade to Pro." instead of saying it removes the Quewd signature.
 STC-982	The composer's notice for a provider-rejected send (SEND_REJECTED) reads "This send needs attention." instead of "Your mail provider rejected this send…" in message-operation.ts.
 STC-983	Main projects the outbox-reserved working copy under its client draft ID while the thread lists the sent reply under a different server ID. After reload and a send-status check, the thread shows one sent reply and the test fails because one reply editor remains open.
 STC-984	The queued-sends panel drops the reason of a send whose draft changed in the mailbox and says only "Send failed before delivery. Cancel to recover this draft." in queued-send-status.tsx
 STC-985	The queued-sends panel drops the reason of a send Outlook refused and says only "Send failed before delivery. Cancel to recover this draft." in queued-send-status.tsx
-STC-986	The queued-sends panel drops the reason of a send whose draft Outlook no longer lets Macro write and says only "Send failed before delivery. Cancel to recover this draft." in queued-send-status.tsx
+STC-986	The queued-sends panel drops the reason of a send whose draft Outlook no longer lets Quewd write and says only "Send failed before delivery. Cancel to recover this draft." in queued-send-status.tsx
 STC-987	The queued-sends panel drops the reason of a send whose draft content Outlook refused and says only "Send failed before delivery. Cancel to recover this draft." in queued-send-status.tsx
 STL-001	not shown as the row says (spinner aria-label "Loading email" (lazy list fallback)): its rendering is switched off or changed in src/features/email-view/email-view.tsx
 STL-002	not shown as the row says (list loading spinner aria-label "Loading email"): its rendering is switched off or changed in src/features/email-view/components/EmailList.tsx
@@ -845,7 +845,7 @@ STL-019	not shown as the row says (You're caught up + "See the rest of your inbo
 STL-020	The empty Spam list's title "No spam" is replaced by "Nothing here" in EmailEmptyState.tsx.
 STL-021	the empty list's title "Trash is empty" is changed in src/features/email-view/components/EmailEmptyState.tsx
 STL-022	not shown as the row says (No email yet): its rendering is switched off or changed in src/features/email-view/components/EmailEmptyState.tsx
-STL-023	The mail list's `showsTutorial` condition is made false on the Signal tab in EmailList.tsx, so the "Learn how to use Macro Mail" row is not rendered above the list.
+STL-023	The mail list's `showsTutorial` condition is made false on the Signal tab in EmailList.tsx, so the "Learn how to use Quewd Mail" row is not rendered above the list.
 STL-024	not shown as the row says ("Load More" row; "Loading..." with aria-busy while a page loads): its rendering is switched off or changed in src/features/email-view/components/EmailList.tsx
 STL-025	The inbox selector in the Email sidebar (InboxAccountGroup in EmailInboxSelector.tsx) labels one chosen inbox "1 inbox" instead of its address.
 STL-026	The reading pane button's aria-label when the pane is on is "Reading pane" instead of "Hide reading pane" in EmailControls.tsx.
@@ -915,7 +915,7 @@ STL-092	A failed attachment download no longer raises its "Unable to download fi
 STL-093	not shown as the row says (toast "Attachment unavailable"): its rendering is switched off or changed in src/features/email-message/attachment-action-adapter.ts
 STL-094	A failed .eml download in eml-download-adapter.ts no longer raises its "Failed to download email. Please try again." toast.
 STL-095	The invitation card's RSVP control never marks the saved response as selected, in calendar-invite-card.tsx.
-STL-096	The invitation card's status line shown without a calendar ("Connect a calendar to respond from Macro.") is emptied in calendar-invite-card.tsx.
+STL-096	The invitation card's status line shown without a calendar ("Connect a calendar to respond from Quewd.") is emptied in calendar-invite-card.tsx.
 STL-097	not shown as the row says (notice "Calendar unavailable. Showing saved invitation details." / "…last-known details and response." with "Retry calendar"): its rendering is switched off or changed in src/features/email-thread/calendar-invitation.tsx
 STL-098	The invitation card's expanded guest list toggle label "Show fewer" is emptied in calendar-invite-card.tsx.
 STL-099	The "Added to your calendar" toast after Add to calendar succeeds is not raised, in calendar-invitation.tsx.
@@ -1000,7 +1000,7 @@ STL-902	The Gmail inbox sync's delete_message (crates/email/src/domain/mailbox/i
 STL-903	A draft's row in the mail list shows no snippet (the draft's text is emptied) in list-entity/email.tsx.
 STL-904	The Sent tab asks the service for the drafts view instead of the sent view (`emailViewForTab` in email-query.ts), so sent mail, such as mail sent from the provider's client, is not listed in Sent.
 STL-905	The thread's messages are sorted newest first instead of oldest first, in selectThreadMessages in thread-messages.ts.
-STL-906	The message body wrapper (HTML, plain text or Macro body) gets the hidden class, so no body shows, in email-message-body.tsx.
+STL-906	The message body wrapper (HTML, plain text or Quewd body) gets the hidden class, so no body shows, in email-message-body.tsx.
 STL-907	The email renderer gets no image proxy URL, so remote pictures are requested directly, in rendering-adapter.ts.
 STL-908	The Reminders tab's list query in email-collection.ts never goes stale or polls, so a reminder cancelled by a reply stays listed when the tab is reopened.
 STL-913	A downloaded attachment is saved without its first byte, in downloadEmailAttachment in attachment-action-adapter.ts.
@@ -1084,7 +1084,7 @@ STX-025	not shown as the row says (Multi-inbox paywall): its rendering is switch
 STX-026	The "Admin approval required" dialog's explanation reads "An administrator must approve this account." in AdminConsentRequiredDialog.tsx.
 STX-027	The toast after an administrator's approval reads "Tenant approved" instead of "Approved. Try connecting again." in EmailAuth.tsx.
 STX-028	The reconnect prompt's text reads "Sync paused for <address>." instead of "Sync stopped for <address>. Reconnect to restore … sync." in GmailReauthenticationPrompt.tsx.
-STX-030	not shown as the row says (Persistent toast "Email access required": "Macro connects an account's email and calendar together, so keep the email permissions checked. The account was not connected."): its rendering is switched off or changed in src/features/auth/EmailAuth.tsx
+STX-030	not shown as the row says (Persistent toast "Email access required": "Quewd connects an account's email and calendar together, so keep the email permissions checked. The account was not connected."): its rendering is switched off or changed in src/features/auth/EmailAuth.tsx
 STX-031	The sign-out dialog's title "Sign out and remove local drafts?" is shortened to "Sign out?" in logout.ts.
 STX-032	The rail item in sidebar-next/list-nav.tsx never sets data-unread on the Mail entry, so unread mail shows no mark on the Mail navigation item.
 STX-033	not shown as the row says (Validation line: "Choose Email", "Connect or choose an email account", "Choose a specific recipient for …", "Add a subject", "Attached context is supported for AI. Remove it or choose AI."; buttons disabled): its rendering is switched off or changed in src/features/universal-input/core/input.ts, src/features/universal-input/views/universal-composer.tsx, src/features/universal-input/actions.ts

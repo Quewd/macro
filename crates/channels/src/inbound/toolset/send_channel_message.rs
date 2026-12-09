@@ -19,9 +19,9 @@ use messages::domain::{
     description = "Send or reply to a channel on behalf of the user. Only use this when explicitly asked to send a message. To send an image or video, first upload it with CreateChannelMediaUpload (where available) and pass the returned attachment here; to attach a Quewd document, pass its document ID."
 )]
 pub struct SendChannelMessage {
-    /// macro markdown
+    /// Quewd markdown
     #[schemars(
-        description = "Message content in macro markdown format. This uses the same syntax as markdown documents. May be empty when attachments are sent."
+        description = "Message content in Quewd markdown format. This uses the same syntax as markdown documents. May be empty when attachments are sent."
     )]
     pub content: String,
     /// the channel to send to

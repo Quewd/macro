@@ -1,4 +1,4 @@
-// The local stack (`just run_local`) as the stack of a test: every Macro
+// The local stack (`just run_local`) as the stack of a test: every Quewd
 // service, the gateway socket, the authentication service and the proxy are
 // the real ones, and one instance serves every test. A test stays apart from
 // the others by its own user and its own mailboxes at the stack's emulators.
@@ -377,7 +377,7 @@ export class LocalStack implements EmailStack {
       if (subscriptions.some(({ mailbox }) => mailbox === address)) return;
       await new Promise((resolve) => setTimeout(resolve, 250));
     }
-    throw new Error(`Macro never subscribed to ${address}`);
+    throw new Error(`Quewd never subscribed to ${address}`);
   }
 
   private async synced(user: SignedInUser, linkId: string): Promise<void> {
@@ -442,7 +442,7 @@ export class LocalStack implements EmailStack {
   }
 
   failNextServiceRequest(): never {
-    return needsOwnStack('A failing Macro service');
+    return needsOwnStack('A failing Quewd service');
   }
 
   refuseQueueSends(): never {

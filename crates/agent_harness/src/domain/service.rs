@@ -697,7 +697,7 @@ where
 
     /// Fund session work with `funding`: an agent's own usable key, else the
     /// owner's allowance, whenever a session opens or accepts a turn. Until
-    /// it is set, Macro-funded work is unavailable. Configure before sharing
+    /// it is set, Quewd-funded work is unavailable. Configure before sharing
     /// the harness.
     pub fn with_session_funding(mut self, funding: agent_api_keys::domain::SessionFunding) -> Self {
         Arc::get_mut(&mut self.inner)

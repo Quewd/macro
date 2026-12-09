@@ -75,7 +75,7 @@ const DEV_SERVICE_URLS: ServiceUrlMap = {
  * Prod Service URLs
  */
 const PROD_SERVICE_URLS: ServiceUrlMap = {
-  [ServiceUrl.APP_SERVICE_URL]: 'https://macro.com',
+  [ServiceUrl.APP_SERVICE_URL]: 'https://quewd.com',
   [ServiceUrl.PREVIEW_GATEWAY_URL]: 'https://gateway.macro.com/preview',
   [ServiceUrl.SYNC_SERVICE_URL]:
     'https://sync-service-prod2.macroverse.workers.dev',

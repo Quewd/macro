@@ -30,7 +30,7 @@ the calls a service makes and `MicrosoftLoginPageUrl` for the pages.
 
 ## Teammate runtime bucket
 
-`TeammateRuntimeBucketUrl` is the S3 bucket Macro computers download teammate
+`TeammateRuntimeBucketUrl` is the S3 bucket Quewd computers download teammate
 runtime bundles from. In dev and prod it is the bucket's virtual-hosted origin;
 locally it is LocalStack's, path-style, over the
 `OVERRIDE_TEAMMATE_RUNTIME_BUCKET_URL` that `xtask_local` sets. It is the only

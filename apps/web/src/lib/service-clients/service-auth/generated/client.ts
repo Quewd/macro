@@ -2301,7 +2301,7 @@ export const setGithubPullRequestState = async (
 };
 
 /**
- * @summary Lists invite links, newest first. Macro staff only.
+ * @summary Lists invite links, newest first. Quewd staff only.
  */
 export type listGtmInviteLinksResponse200 = {
   data: GtmInviteLinkList;
@@ -2375,7 +2375,7 @@ export const listGtmInviteLinks = async (
 };
 
 /**
- * @summary Creates an invite link. Macro staff only.
+ * @summary Creates an invite link. Quewd staff only.
  */
 export type createGtmInviteLinkResponse200 = {
   data: GtmInviteLink;
@@ -2447,7 +2447,7 @@ export const createGtmInviteLink = async (
 };
 
 /**
- * @summary Revokes an invite link nobody has signed up through. Macro staff only.
+ * @summary Revokes an invite link nobody has signed up through. Quewd staff only.
  */
 export type revokeGtmInviteLinkResponse200 = {
   data: GtmInviteLink;
@@ -3798,7 +3798,7 @@ that still worked, on the device. The cookies are always cleared. The SSO
 sessions end only for the FusionAuth user an access token FusionAuth issued
 for this application names, expired or not: anyone can send a cookie, but
 only FusionAuth can sign one. A browser request from a page outside
-Macro's origins is refused.
+Quewd's origins is refused.
  * @summary Signs this device out and tries to end the user's single sign-on sessions.
  */
 export type logoutResponse200 = {
@@ -4639,17 +4639,17 @@ export const getSystemStatus = async (
 };
 
 /**
- * Authenticate with a Macro session, or from a script with a personal API
+ * Authenticate with a Quewd session, or from a script with a personal API
 key (Settings → API keys) in the `x-quewd-user-api-key` header. The body
 is the new status:
 
 - `{"status": "operational"}` clears the banner. It takes no message.
 - `{"status": "degraded", "message": "Search is slow to update."}`
-- `{"status": "major_outage", "message": "Macro is unavailable. We're on it."}`
+- `{"status": "major_outage", "message": "Quewd is unavailable. We're on it."}`
 
 Messages are trimmed and must be 1–500 characters. Every call is kept in
 the history, even when it repeats the current status.
- * @summary Sets the status every user sees and pushes it to every open app. Macro
+ * @summary Sets the status every user sees and pushes it to every open app. Quewd
 staff only.
  */
 export type setSystemStatusResponse200 = {
@@ -4719,7 +4719,7 @@ export const setSystemStatus = async (
 };
 
 /**
- * @summary Recent status updates, newest first, with who set each. Macro staff only.
+ * @summary Recent status updates, newest first, with who set each. Quewd staff only.
  */
 export type listSystemStatusHistoryResponse200 = {
   data: SystemStatusHistory;
@@ -5738,7 +5738,7 @@ export const patchTeamCrmSettings = async (
 
 /**
  * @summary Emails the caller's contacts on the team's auto-join domain that the team
-exists, so they can sign up and join. Contacts already on Macro, on the
+exists, so they can sign up and join. Contacts already on Quewd, on the
 team, invited, or emailed before are skipped, and a team emails at most 25
 people in total. Call it after sending the team's invites. Requires the
 caller to be an Admin or Owner of the team.
@@ -6957,7 +6957,7 @@ export const createTeamAgent = async (
 /**
  * @summary The calling agent changes its own name, picture (a drawn portrait's look
 or an uploaded image) or job description, with its own credential; each
-is checked as at invite, and the change shows wherever Macro shows the
+is checked as at invite, and the change shows wherever Quewd shows the
 agent, as an admin's edit does. Only its own record: 404 for an account
 that isn't an agent of its team. Answers with the agent as the list shows
 it.
@@ -7270,7 +7270,7 @@ export const deleteTeamAgent = async (
 /**
  * @summary Change an agent teammate's name, picture or job description, at least
 one; each is checked as at invite. The name and picture show wherever
-Macro shows the agent; the name and job description are also committed to
+Quewd shows the agent; the name and job description are also committed to
 its workspace repository, where the agent reads them. Requires a team
 admin or owner. Answers with the agent as the list shows it.
  */

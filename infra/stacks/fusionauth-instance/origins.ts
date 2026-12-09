@@ -71,7 +71,7 @@ export const ALLOWED_ORIGINS = () => {
       return [
         ...allowedOrigins,
         'https://gateway.macro.com',
-        'https://macro.com',
+        'https://quewd.com',
         'https://dashboard.macro.com',
         'https://staging.macro.com',
         'https://www.macro.com',

@@ -9,6 +9,6 @@
  * Whether it was recorded.
  */
 export interface NextWakeRecorded {
-  /** False when no Macro computer runs the caller as its agent. */
+  /** False when no Quewd computer runs the caller as its agent. */
   recorded: boolean;
 }

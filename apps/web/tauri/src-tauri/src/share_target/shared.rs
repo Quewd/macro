@@ -19,7 +19,7 @@ pub(super) fn sanitize_shared_filename(name: &str) -> Option<&str> {
 }
 
 /// How long a file the Share Extension saved stays claimable. A share that
-/// never reached the app (iOS refused to open it) shows the next time Macro is
+/// never reached the app (iOS refused to open it) shows the next time Quewd is
 /// opened within this window; anything older is deleted unseen.
 pub(super) const UNCLAIMED_SHARE_MAX_AGE: Duration = Duration::from_secs(24 * 60 * 60);
 

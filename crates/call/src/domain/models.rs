@@ -964,7 +964,7 @@ pub struct CallRecord {
     /// can still stop ringing via reconciliation; `false` in list contexts.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub viewer_has_declined: bool,
-    /// Macro-account participants (both active and historic).
+    /// Quewd-account participants (both active and historic).
     pub participants: Vec<CallRecordParticipant>,
     /// Non-account guests (both active and historic). Guests only ever exist
     /// on standalone meeting calls, never on channel calls.

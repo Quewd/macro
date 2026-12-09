@@ -30,7 +30,7 @@ jobs:
           # support-channel details. The rule lives in the git skill
           # (.agents/skills/git/SKILL.md, "Privacy"); this catches the patterns a
           # regex can see: emails, phone numbers, @mentions, chat-channel names, and
-          # links into support tools or Macro workspace content. Names of people and
+          # links into support tools or Quewd workspace content. Names of people and
           # customers can't be matched mechanically; reviewers own those.
           #
           # CI: PR_TITLE, PR_BODY, PR_NUMBER, GH_REPO, GH_TOKEN; commits come from the
@@ -68,7 +68,7 @@ jobs:
             # Links to workspace items (channels, documents, chats, emails). Tasks are
             # the issue tracker and may be linked like GitHub issues; agent sessions are
             # the provenance coding agents link from the pull requests they open.
-            report "$source" "Macro workspace link" "$(grep -oiE 'https?://([a-z0-9-]+\.)?macro\.com/app/[a-z-]+/[A-Za-z0-9-]+[^[:space:])>`]*' <<<"$text" \
+            report "$source" "Quewd workspace link" "$(grep -oiE 'https?://([a-z0-9-]+\.)?macro\.com/app/[a-z-]+/[A-Za-z0-9-]+[^[:space:])>`]*' <<<"$text" \
               | grep -viE '^https?://([a-z0-9-]+\.)?macro\.com/app/(tasks?|agent)/' || true)"
             # `@scope/package` names end in a slash and are not mentions.
             report "$source" "@mention" "$(grep -oE '(^|[[:space:](])@[A-Za-z0-9][A-Za-z0-9-]*/?' <<<"$prose" \

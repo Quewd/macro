@@ -4,7 +4,7 @@ use uuid::Uuid;
 
 use super::*;
 
-/// The fixture's users, by their macro user ids.
+/// The fixture's users, by their Quewd user ids.
 const OWNER_ID: &str = "a2222222-2222-2222-2222-222222222222";
 const OTHER_ID: &str = "a3333333-3333-3333-3333-333333333333";
 

@@ -22,7 +22,7 @@ export class MentionsEndpoint extends OpenAPIRoute {
   schema = {
     summary: 'Extract mentions from markdown',
     description:
-      'Parses a macro markdown string as Lexical editor state and returns the entity mentions it contains, in the shape channel messages track them.',
+      'Parses a Quewd markdown string as Lexical editor state and returns the entity mentions it contains, in the shape channel messages track them.',
     request: {
       body: {
         content: {

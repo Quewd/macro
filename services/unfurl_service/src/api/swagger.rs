@@ -8,7 +8,7 @@ use super::unfurl::get_unfurl::{self, GetUnfurlBulkBody, GetUnfurlBulkResponse};
 #[derive(OpenApi)]
 #[openapi(
         info(
-            terms_of_service = "https://macro.com/terms",
+            terms_of_service = "https://quewd.com/terms",
         ),
         paths(
             axum_router::get_unfurl_handler,
@@ -25,7 +25,7 @@ use super::unfurl::get_unfurl::{self, GetUnfurlBulkBody, GetUnfurlBulkResponse};
             ),
         ),
         tags(
-            (name = "macro unfurl service", description = "Unfurl Service")
+            (name = "quewd unfurl service", description = "Unfurl Service")
         )
     )]
 pub struct ApiDoc;

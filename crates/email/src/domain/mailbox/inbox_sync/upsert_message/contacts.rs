@@ -64,7 +64,7 @@ pub fn build_contact_connections<'a>(
             Err(_) => {
                 tracing::warn!(
                     %link_id,
-                    "skipping contact address that failed to parse as a macro user id"
+                    "skipping contact address that failed to parse as a Quewd user id"
                 );
                 None
             }

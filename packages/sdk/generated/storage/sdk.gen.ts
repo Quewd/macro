@@ -2420,7 +2420,7 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
-     * Start the team's new pipelines with Macro's default stages again; existing
+     * Start the team's new pipelines with Quewd's default stages again; existing
      * pipelines and companies keep theirs. Gated like `PUT /crm/stages`.
      */
     public resetCrmTeamStages<ThrowOnError extends boolean = false>(options?: Options<ResetCrmTeamStagesData, ThrowOnError>): RequestResult<ResetCrmTeamStagesResponses, ResetCrmTeamStagesErrors, ThrowOnError> {
@@ -2428,7 +2428,7 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
-     * The stages the team's new pipelines start with, Macro's when it has none
+     * The stages the team's new pipelines start with, Quewd's when it has none
      * of its own.
      */
     public getCrmTeamStages<ThrowOnError extends boolean = false>(options?: Options<GetCrmTeamStagesData, ThrowOnError>): RequestResult<GetCrmTeamStagesResponses, GetCrmTeamStagesErrors, ThrowOnError> {
@@ -3552,7 +3552,7 @@ export class Sdk extends HeyApiClient {
 
     /**
      * Read an uploaded Word document as it stands now, including edits made in
-     * Macro, with the caller's view access: every paragraph, table cell and
+     * Quewd, with the caller's view access: every paragraph, table cell and
      * content control with its stable id, style and text, tracked changes, and
      * Word comments. Long documents are paged.
      */
@@ -5861,7 +5861,7 @@ export class Sdk extends HeyApiClient {
 
     /**
      * The caller's WhatsApp chat list (groups and direct chats), newest
-     * activity first, with what can be added to Macro.
+     * activity first, with what can be added to Quewd.
      */
     public whatsappChats<ThrowOnError extends boolean = false>(options?: Options<WhatsappChatsData, ThrowOnError>): RequestResult<WhatsappChatsResponses, unknown, ThrowOnError> {
         return (options?.client ?? this.client).get<WhatsappChatsResponses, unknown, ThrowOnError>({ url: '/whatsapp/chats', ...options });

@@ -133,7 +133,7 @@ where
                     },
                 },
             ))
-            .inspect_err(|e| tracing::error!(error=?e, "failed to publish email macro event"));
+            .inspect_err(|e| tracing::error!(error=?e, "failed to publish email Quewd event"));
 
         // Mark the link as deleted in history table for tracking (best-effort)
         if let Err(e) = self
@@ -147,7 +147,7 @@ where
         // Delegation edges scoped to the deleted link were cascaded away by FK; no
         // manual pruning is needed.
 
-        // If the deleted link was a promoted shared mailbox, remove its minted macro user too
+        // If the deleted link was a promoted shared mailbox, remove its minted Quewd user too
         // (this also cascades its delegation edges and the promoted-mailbox marker). No-op for
         // ordinary inboxes; best-effort, since the link and its data are already gone.
         match self.repository.acquire().await {

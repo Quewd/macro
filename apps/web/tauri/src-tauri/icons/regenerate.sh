@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Rebuilds the Linux and Windows desktop icons: the ALPHA badge from the macOS
-# artwork, composited onto the bottom right of the Macro logo in app-icon.png.
+# artwork, composited onto the bottom right of the Quewd logo in app-icon.png.
 icon_dir="$(\cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 work_dir="$(mktemp -d)"
 trap 'rm -rf "$work_dir"' EXIT

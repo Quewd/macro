@@ -7,7 +7,7 @@ import { isoDay, localDay, seedFocus } from './states-list';
 
 /**
  * The owner's reply to a message, sent from Gmail's own client: in the
- * thread, labelled SENT, and announced to Macro. Gmail only.
+ * thread, labelled SENT, and announced to Quewd. Gmail only.
  */
 export async function replyAtGmail(
   mailbox: Mailbox,

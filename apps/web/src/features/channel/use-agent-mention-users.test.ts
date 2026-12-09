@@ -56,7 +56,7 @@ describe('useAgentMentionUsers', () => {
     });
   });
 
-  it('offers the agent bot as the only Macro entry', () => {
+  it('offers the agent bot as the only Quewd entry', () => {
     createRoot((dispose) => {
       const users = useAgentMentionUsers(() => []);
       expect(macroEntries(users())).toEqual([
@@ -71,13 +71,13 @@ describe('useAgentMentionUsers', () => {
     });
   });
 
-  it('keeps one Macro entry when the other Macro bot is already in the list', () => {
+  it('keeps one Quewd entry when the other Quewd bot is already in the list', () => {
     createRoot((dispose) => {
       const users = useAgentMentionUsers(() => [
         {
           id: MACRO_AGENT_PRINCIPAL_ID,
-          name: 'Macro',
-          email: 'Macro',
+          name: 'Quewd',
+          email: 'Quewd',
         },
         {
           id: MACRO_NEW_PRINCIPAL_ID,

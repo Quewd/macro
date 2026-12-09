@@ -1,5 +1,5 @@
 // The ways in that sit on the schedule notices and the schedule bar of a
-// message Macro already holds: Undo and View message on the corner notice,
+// message Quewd already holds: Undo and View message on the corner notice,
 // and the bar's Cancel change for a proposed new time.
 
 import { composeNew, draftThreads, loadAppSteadily } from './harness/drafts';
@@ -53,7 +53,7 @@ for (const provider of PROVIDERS) {
       };
       const tomorrow = morningIn(1).toString();
 
-      // Undo: Macro no longer holds it to send; it is a draft again.
+      // Undo: Quewd no longer holds it to send; it is a draft again.
       await schedule('Taken back');
       await expect.poll(() => scheduledTimes(mailbox)).toEqual([tomorrow]);
       await scheduledNotice(page).getByRole('button', { name: 'Undo' }).click();
@@ -87,7 +87,7 @@ for (const provider of PROVIDERS) {
       await expect(scheduledClock(page)).toBeVisible();
       confirmed('F-142');
 
-      // A new time proposed and given up: Macro still holds the first one.
+      // A new time proposed and given up: Quewd still holds the first one.
       await openPicker(page, scheduledClock(page));
       await preset(page, 'In 2 days').click();
       const update = page.getByRole('button', {

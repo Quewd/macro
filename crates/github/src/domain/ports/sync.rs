@@ -77,7 +77,7 @@ pub trait GithubSyncRepo: Send + Sync + 'static {
         github_logins: &[String],
     ) -> impl Future<Output = Result<std::collections::HashMap<String, Vec<String>>, Self::Err>> + Send;
 
-    /// Returns all team IDs the given macro user belongs to.
+    /// Returns all team IDs the given Quewd user belongs to.
     fn get_user_team_ids(
         &self,
         macro_id: &str,

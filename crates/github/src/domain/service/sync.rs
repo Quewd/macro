@@ -1304,7 +1304,7 @@ fn dedupe_task_ids(task_ids: Vec<MacroTaskId>) -> Vec<MacroTaskId> {
     deduped
 }
 
-/// Creates a macro task comment given the document name and id
+/// Creates a Quewd task comment given the document name and id
 fn create_macro_task_comment_link(name: &str, id: &str) -> String {
     let url = match macro_env::Environment::new_or_prod() {
         macro_env::Environment::Production => "https://macro.com/app/task",

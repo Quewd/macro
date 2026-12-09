@@ -703,7 +703,7 @@ impl AccessRepository for PgAccessRepository {
         )
     }
 
-    // A macro user id embeds the user's email, so it stays out of the span; the
+    // A Quewd user id embeds the user's email, so it stays out of the span; the
     // reminder id is what identifies the lookup anyway.
     #[tracing::instrument(err, skip(self, user_id))]
     async fn get_reminder_access(

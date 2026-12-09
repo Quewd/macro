@@ -111,7 +111,7 @@ for (const provider of PROVIDERS) {
   });
 }
 
-// The header's two controls open sheets over the thread Macro already holds:
+// The header's two controls open sheets over the thread Quewd already holds:
 // nothing about them depends on the mailbox. Gmail only.
 test.describe('the header of a thread on a phone', () => {
   test.use({ ...phone, provider: 'GMAIL' });

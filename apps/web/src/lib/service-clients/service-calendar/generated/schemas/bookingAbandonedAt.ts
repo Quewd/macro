@@ -6,7 +6,7 @@
  */
 
 /**
- * When Macro stopped trying to update the host's calendar for the
+ * When Quewd stopped trying to update the host's calendar for the
 booking's latest change. A failed booking with this set is not being
 retried, and cancelling it is the way to release its time.
  */

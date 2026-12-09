@@ -8,7 +8,7 @@
 
 /**
  * A kind of item an entity knob names: each kind the app's entity picker
-offers, which Macro's SDK has a handle for, and whole databases. Its
+offers, which Quewd's SDK has a handle for, and whole databases. Its
 name is the SDK's for the kind (`EntityReference`'s `type`, which the
 handle's `entityType` repeats), except `task`, a document that is a
 task.

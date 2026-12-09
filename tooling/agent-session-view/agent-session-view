@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a Macro agent session as a self-contained, interactive HTML page.
+"""Render a Quewd agent session as a self-contained, interactive HTML page.
 
 Reads agent_session + agent_session_log read-only. For prod it goes through the
 read replica over an SSM port-forward (opened and closed by this script); for

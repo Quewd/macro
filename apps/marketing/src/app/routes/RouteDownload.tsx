@@ -52,8 +52,8 @@ async function loadMacArchitecture(set: (answer: ChipAnswer) => void) {
 
 export function RouteDownload() {
   setPageSeo({
-    title: 'Download Macro Alpha',
-    description: 'Download the Macro alpha desktop app for macOS and Linux.',
+    title: 'Download Quewd Alpha',
+    description: 'Download the Quewd alpha desktop app for macOS and Linux.',
     path: '/download',
   });
 
@@ -82,11 +82,11 @@ export function RouteDownload() {
           </div>
           {/* Phones get the mobile apps, never the desktop installers. */}
           <h1>
-            Download Macro
+            Download Quewd
             <span class="downloads-desktop-only"> Alpha</span>
           </h1>
           <p class="downloads-desktop-only">Available for macOS and Linux</p>
-          <p class="downloads-phone-only">Get Macro on your phone.</p>
+          <p class="downloads-phone-only">Get Quewd on your phone.</p>
         </header>
 
         <ul
@@ -222,9 +222,9 @@ function VisitorInstaller(props: {
 }
 
 /**
- * Every installer as an equal choice, for a computer Macro has no installer
+ * Every installer as an equal choice, for a computer Quewd has no installer
  * for (Windows, ChromeOS) or one it can't detect, with the web app as the way
- * to use Macro there.
+ * to use Quewd there.
  */
 function AnyInstaller(props: {
   visitor: VisitorPlatform | undefined;
@@ -251,7 +251,7 @@ function AnyInstaller(props: {
             <>
               On another computer?{' '}
               <a href="/app" target="_self">
-                Use Macro in your browser
+                Use Quewd in your browser
               </a>
               .
             </>
@@ -259,7 +259,7 @@ function AnyInstaller(props: {
         >
           A native Windows app is on the way. Until then,{' '}
           <a href="/app" target="_self">
-            use Macro in your browser
+            use Quewd in your browser
           </a>
           .
         </Show>
@@ -283,7 +283,7 @@ function MobileQrCodes(props: { initial: PhonePlatform | undefined }) {
       aria-labelledby="mobile"
     >
       <h2 id="mobile">Mobile app</h2>
-      <p>Scan the code to get Macro on your phone.</p>
+      <p>Scan the code to get Quewd on your phone.</p>
       <Tabs
         aria-label="Phone"
         list={STORE_TABS}

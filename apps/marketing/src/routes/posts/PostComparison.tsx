@@ -87,7 +87,7 @@ export function ComparisonTable(props: {
                 <th />
                 <th class="mvn-macro-col">
                   <span class="mvn-th-brand">
-                    <MacroLogo /> Macro
+                    <MacroLogo /> Quewd
                   </span>
                 </th>
                 <th>

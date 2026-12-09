@@ -2233,7 +2233,7 @@
     "/import/notion/pages": {
       "post": {
         "tags": ["import"],
-        "summary": "Import one Notion page as a Macro document through the caller's Notion\nconnection, deduplicated against the ledger. Notion databases are not\nimported; a whole workspace goes through a reviewed import instead.",
+        "summary": "Import one Notion page as a Quewd document through the caller's Notion\nconnection, deduplicated against the ledger. Notion databases are not\nimported; a whole workspace goes through a reviewed import instead.",
         "operationId": "import_notion_page",
         "requestBody": {
           "content": {
@@ -2482,11 +2482,11 @@
     "/mcp/servers/auth/client-metadata": {
       "get": {
         "tags": ["connectors"],
-        "summary": "Macro's public OAuth Client ID Metadata Document.",
+        "summary": "Quewd's public OAuth Client ID Metadata Document.",
         "operationId": "connector_oauth_client_metadata",
         "responses": {
           "200": {
-            "description": "Macro's OAuth client metadata document"
+            "description": "Quewd's OAuth client metadata document"
           }
         }
       }
@@ -3215,7 +3215,7 @@
           {
             "name": "account",
             "in": "path",
-            "description": "The managed account's Macro user id.",
+            "description": "The managed account's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -3286,7 +3286,7 @@
           {
             "name": "account",
             "in": "path",
-            "description": "The managed account's Macro user id.",
+            "description": "The managed account's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -3376,7 +3376,7 @@
           {
             "name": "account",
             "in": "path",
-            "description": "The managed account's Macro user id.",
+            "description": "The managed account's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -3465,7 +3465,7 @@
           {
             "name": "account",
             "in": "path",
-            "description": "The managed account's Macro user id.",
+            "description": "The managed account's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -3566,7 +3566,7 @@
           {
             "name": "account",
             "in": "path",
-            "description": "The managed account's Macro user id.",
+            "description": "The managed account's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -3664,7 +3664,7 @@
           {
             "name": "account",
             "in": "path",
-            "description": "The managed account's Macro user id.",
+            "description": "The managed account's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -4971,7 +4971,7 @@
           },
           "importAvailable": {
             "type": "boolean",
-            "description": "Whether Macro can import from it through its connection."
+            "description": "Whether Quewd can import from it through its connection."
           },
           "key": {
             "type": "string",
@@ -5074,7 +5074,7 @@
       },
       "CrmLoss": {
         "type": "string",
-        "description": "Something a CRM import (HubSpot or Attio) cannot carry into Macro CRM,\ncounted on the review card and in the final report. The serialized names\nare stored on ledger rows: never rename one.",
+        "description": "Something a CRM import (HubSpot or Attio) cannot carry into Quewd CRM,\ncounted on the review card and in the final report. The serialized names\nare stored on ledger rows: never rename one.",
         "enum": [
           "owner_not_member",
           "deal_without_company",
@@ -5126,7 +5126,7 @@
           "alreadyImported": {
             "type": "integer",
             "format": "int32",
-            "description": "Records already in Macro from an earlier import, left as they are.",
+            "description": "Records already in Quewd from an earlier import, left as they are.",
             "minimum": 0
           },
           "companies": {
@@ -5188,7 +5188,7 @@
           "pipelines": {
             "type": "integer",
             "format": "int32",
-            "description": "Deal pipelines, each becoming a Macro pipeline.",
+            "description": "Deal pipelines, each becoming a Quewd pipeline.",
             "minimum": 0
           }
         }
@@ -5482,7 +5482,7 @@
           "alreadyImported": {
             "type": "integer",
             "format": "int32",
-            "description": "Items already in Macro from an earlier import, left as they are.",
+            "description": "Items already in Quewd from an earlier import, left as they are.",
             "minimum": 0
           },
           "bytes": {
@@ -5518,7 +5518,7 @@
           "folders": {
             "type": "integer",
             "format": "int32",
-            "description": "Folders, each becoming a Macro folder.",
+            "description": "Folders, each becoming a Quewd folder.",
             "minimum": 0
           },
           "losses": {
@@ -5556,7 +5556,7 @@
       },
       "Entity": {
         "type": "object",
-        "description": "The Entity describes the minimum amount of information required to describe a unique thing in Macro\nThis contains the type of the entity [EntityType] and the string id of that entity",
+        "description": "The Entity describes the minimum amount of information required to describe a unique thing in Quewd\nThis contains the type of the entity [EntityType] and the string id of that entity",
         "required": ["entity_type", "entity_id"],
         "properties": {
           "entity_id": {
@@ -5571,7 +5571,7 @@
       },
       "EntityType": {
         "type": "string",
-        "description": "The type of an entity in Macro",
+        "description": "The type of an entity in Quewd",
         "enum": [
           "user",
           "chat",
@@ -6128,7 +6128,7 @@
               "id": {
                 "type": "string",
                 "format": "uuid",
-                "description": "The Macro document ID."
+                "description": "The Quewd document ID."
               },
               "type": {
                 "type": "string",
@@ -6153,7 +6153,7 @@
             }
           }
         ],
-        "description": "A reference image already stored in Macro."
+        "description": "A reference image already stored in Quewd."
       },
       "GenerateImageRequest": {
         "type": "object",
@@ -6399,11 +6399,11 @@
           },
           "entity_id": {
             "type": ["string", "null"],
-            "description": "The Macro entity it became, once imported."
+            "description": "The Quewd entity it became, once imported."
           },
           "entity_type": {
             "type": ["string", "null"],
-            "description": "The Macro entity type (`task` | `md` | `channel`), once imported."
+            "description": "The Quewd entity type (`task` | `md` | `channel`), once imported."
           },
           "foreign_id": {
             "type": "string",
@@ -6875,7 +6875,7 @@
           },
           "entityId": {
             "type": "string",
-            "description": "The Macro entity it became."
+            "description": "The Quewd entity it became."
           },
           "entityType": {
             "type": "string",
@@ -6986,7 +6986,7 @@
             "items": {
               "$ref": "#/components/schemas/NotionImporter"
             },
-            "description": "Who imported the objects already in Macro, most first."
+            "description": "Who imported the objects already in Quewd, most first."
           },
           "alreadyInMacro": {
             "type": "integer",
@@ -7076,7 +7076,7 @@
           },
           "error": {
             "type": ["string", "null"],
-            "description": "Why the run failed or what it could not finish, in text Macro wrote\n(a canned reason, a reviewed object's title, or the sentence for its\nkind; never a provider's text): the report keeps it only when the run\nrecorded a kind. The agent's tool answers drop it and read\n`error_kind`."
+            "description": "Why the run failed or what it could not finish, in text Quewd wrote\n(a canned reason, a reviewed object's title, or the sentence for its\nkind; never a provider's text): the report keeps it only when the run\nrecorded a kind. The agent's tool answers drop it and read\n`error_kind`."
           },
           "errorKind": {
             "oneOf": [
@@ -7151,7 +7151,7 @@
           "projects": {
             "type": "integer",
             "format": "int32",
-            "description": "Tracker groups written as Macro projects.",
+            "description": "Tracker groups written as Quewd projects.",
             "minimum": 0
           },
           "reviewId": {
@@ -8125,7 +8125,7 @@
             "items": {
               "$ref": "#/components/schemas/SlackParticipant"
             },
-            "description": "Slack members matched to the Macro team roster when discovery resolved membership."
+            "description": "Slack members matched to the Quewd team roster when discovery resolved membership."
           },
           "purpose": {
             "type": ["string", "null"],
@@ -8659,7 +8659,7 @@
         "properties": {
           "entityId": {
             "type": ["string", "null"],
-            "description": "The Macro entity created from the item; required when `status` is\n`imported`."
+            "description": "The Quewd entity created from the item; required when `status` is\n`imported`."
           },
           "foreignId": {
             "type": "string",

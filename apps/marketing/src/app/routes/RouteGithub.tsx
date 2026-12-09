@@ -236,7 +236,7 @@ function GithubStarButton() {
 }
 
 // ---------------------------------------------------------------------------
-// App-chrome icons (Macro product nav set)
+// App-chrome icons (Quewd product nav set)
 // ---------------------------------------------------------------------------
 
 const NAV_ICONS: Record<string, Component<{ style?: JSX.CSSProperties }>> = {
@@ -617,7 +617,7 @@ function StatusPill(props: { state?: 'open' | 'merged' }) {
   );
 }
 
-// Gray repo/ref pill (e.g. "macro-inc/macro#4109").
+// Gray repo/ref pill (e.g. "quewd/quewd#4109").
 function RefPill(props: { label: string }) {
   return (
     <span
@@ -858,7 +858,7 @@ function HeroPrWindow(props: { fill?: boolean }) {
                 }}
               >
                 <StatusPill state="open" />
-                <RefPill label="macro-inc/macro#4109" />
+                <RefPill label="quewd/quewd#4109" />
                 {/* Diff chip only when the details rail (which shows Changes) is hidden. */}
                 <Show when={!showRail() || compact()}>
                   <span
@@ -2091,7 +2091,7 @@ function _MentionGraphic() {
                   }}
                 >
                   <StatusPill state="open" />
-                  <RefPill label="macro-inc/macro#4109" />
+                  <RefPill label="quewd/quewd#4109" />
                   <span
                     style={{
                       'align-items': 'center',
@@ -2170,7 +2170,7 @@ function _MentionGraphic() {
 }
 
 // ---------------------------------------------------------------------------
-// Synced comments — Macro comment ↔ GitHub
+// Synced comments — Quewd comment ↔ GitHub
 // ---------------------------------------------------------------------------
 
 function SyncedCommentsGraphic() {
@@ -2186,7 +2186,7 @@ function SyncedCommentsGraphic() {
         'max-width': '560px',
       }}
     >
-      {/* Comment written in Macro */}
+      {/* Comment written in Quewd */}
       <div
         style={{
           'background-color': '#0a0a0a',
@@ -2278,7 +2278,7 @@ function SyncedCommentsGraphic() {
                     'font-size': '11.5px',
                   }}
                 >
-                  commented in Macro
+                  commented in Quewd
                 </span>
               </div>
               <p
@@ -2662,7 +2662,7 @@ function _TaskLinkGraphic() {
               'white-space': 'nowrap',
             }}
           >
-            macro-inc/macro#4109
+            quewd/quewd#4109
           </span>
           <span style={{ flex: 'none' }}>
             <DiffStat add={6} del={20} size={12} />
@@ -2841,19 +2841,19 @@ const syncedBlock: LoopsFeatureBlock = {
     </>
   ),
   description:
-    'Comment in Macro and it posts to GitHub. Comment on GitHub and it shows up here. One thread.',
+    'Comment in Quewd and it posts to GitHub. Comment on GitHub and it shows up here. One thread.',
   href: '/github#guide',
   heroShot: SyncedCommentsSpotlight,
   heroBare: true,
 };
 
 // ---------------------------------------------------------------------------
-// Comparison table (Macro vs GitHub vs Linear vs Graphite)
+// Comparison table (Quewd vs GitHub vs Linear vs Graphite)
 // ---------------------------------------------------------------------------
 
 type Cell = boolean | 'partial' | string;
 
-const comparisonColumns = ['Macro', 'GitHub', 'Linear', 'Graphite'];
+const comparisonColumns = ['Quewd', 'GitHub', 'Linear', 'Graphite'];
 
 const comparisonRows: { feature: string; cells: [Cell, Cell, Cell, Cell] }[] = [
   {
@@ -3125,7 +3125,7 @@ function ComparisonSection() {
   const [expanded, setExpanded] = createSignal(false);
   return (
     <section
-      aria-label="How Macro Reviews compares"
+      aria-label="How Quewd Reviews compares"
       style={{
         'box-sizing': 'border-box',
         display: 'grid',
@@ -3169,7 +3169,7 @@ function ComparisonSection() {
             'max-width': '580px',
           }}
         >
-          Your code stays on GitHub. Macro brings the PRs into your inbox, next
+          Your code stays on GitHub. Quewd brings the PRs into your inbox, next
           to your tasks and chat.
         </p>
       </div>
@@ -3390,9 +3390,9 @@ const githubExtraSections: AppSection[] = [
 
 export const RouteGithub: Component = () => {
   setPageSeo({
-    title: 'Macro Reviews — Review PRs in Your Inbox',
+    title: 'Quewd Reviews — Review PRs in Your Inbox',
     description:
-      'Bring your GitHub pull requests into Macro — in your inbox alongside email and chat, @mentionable in messages and docs, with comments synced both ways, reliable notifications, tasks linked to PRs, and agents that read your PRs. Open source.',
+      'Bring your GitHub pull requests into Quewd — in your inbox alongside email and chat, @mentionable in messages and docs, with comments synced both ways, reliable notifications, tasks linked to PRs, and agents that read your PRs. Open source.',
     path: '/github',
   });
 
@@ -3466,7 +3466,7 @@ export const RouteGithub: Component = () => {
               width: '100%',
             }}
           >
-            <HeroEyebrow label="Macro Reviews" mobile={mobile} />
+            <HeroEyebrow label="Quewd Reviews" mobile={mobile} />
             <h1
               style={{
                 'font-family': 'display',

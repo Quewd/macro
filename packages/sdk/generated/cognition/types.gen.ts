@@ -630,7 +630,7 @@ export type Connector = {
      */
     connectable: boolean;
     /**
-     * Whether Macro can import from it through its connection.
+     * Whether Quewd can import from it through its connection.
      */
     importAvailable: boolean;
     /**
@@ -703,7 +703,7 @@ export type CreateChatRequest = {
 };
 
 /**
- * Something a CRM import (HubSpot or Attio) cannot carry into Macro CRM,
+ * Something a CRM import (HubSpot or Attio) cannot carry into Quewd CRM,
  * counted on the review card and in the final report. The serialized names
  * are stored on ledger rows: never rename one.
  */
@@ -728,7 +728,7 @@ export type CrmLossCount = {
  */
 export type CrmReport = {
     /**
-     * Records already in Macro from an earlier import, left as they are.
+     * Records already in Quewd from an earlier import, left as they are.
      */
     alreadyImported: number;
     /**
@@ -770,7 +770,7 @@ export type CrmReport = {
      */
     ownersMatched: number;
     /**
-     * Deal pipelines, each becoming a Macro pipeline.
+     * Deal pipelines, each becoming a Quewd pipeline.
      */
     pipelines: number;
 };
@@ -919,7 +919,7 @@ export type DriveLossCount = {
  */
 export type DriveReport = {
     /**
-     * Items already in Macro from an earlier import, left as they are.
+     * Items already in Quewd from an earlier import, left as they are.
      */
     alreadyImported: number;
     /**
@@ -945,7 +945,7 @@ export type DriveReport = {
      */
     files: number;
     /**
-     * Folders, each becoming a Macro folder.
+     * Folders, each becoming a Quewd folder.
      */
     folders: number;
     /**
@@ -978,7 +978,7 @@ export type DynamicSchema = {
 };
 
 /**
- * The Entity describes the minimum amount of information required to describe a unique thing in Macro
+ * The Entity describes the minimum amount of information required to describe a unique thing in Quewd
  * This contains the type of the entity [EntityType] and the string id of that entity
  */
 export type Entity = {
@@ -993,7 +993,7 @@ export type Entity = {
 };
 
 /**
- * The type of an entity in Macro
+ * The type of an entity in Quewd
  */
 export type EntityType = 'user' | 'chat' | 'channel' | 'channel_message' | 'document' | 'project' | 'email_thread' | 'calendar_event' | 'team' | 'call' | 'foreign_entity' | 'static_file' | 'crm_company' | 'crm_contact' | 'crm_pipeline' | 'reminder' | 'harness' | 'skill' | 'agent_session' | 'scheduled_action' | 'initiative' | 'database' | 'database_row' | 'form' | 'external_chat';
 
@@ -1087,11 +1087,11 @@ export type GenerateImageErrorBody = {
 };
 
 /**
- * A reference image already stored in Macro.
+ * A reference image already stored in Quewd.
  */
 export type GenerateImageReference = {
     /**
-     * The Macro document ID.
+     * The Quewd document ID.
      */
     id: string;
     type: 'document';
@@ -1259,11 +1259,11 @@ export type ImportEntity = {
      */
     created_at: string;
     /**
-     * The Macro entity it became, once imported.
+     * The Quewd entity it became, once imported.
      */
     entity_id?: string | null;
     /**
-     * The Macro entity type (`task` | `md` | `channel`), once imported.
+     * The Quewd entity type (`task` | `md` | `channel`), once imported.
      */
     entity_type?: string | null;
     /**
@@ -1575,7 +1575,7 @@ export type NotionAlreadyImported = {
      */
     by: string;
     /**
-     * The Macro entity it became.
+     * The Quewd entity it became.
      */
     entityId: string;
     /**
@@ -1650,7 +1650,7 @@ export type NotionDocMeta = {
  */
 export type NotionImportReport = {
     /**
-     * Who imported the objects already in Macro, most first.
+     * Who imported the objects already in Quewd, most first.
      */
     alreadyImportedBy?: Array<NotionImporter>;
     /**
@@ -1688,7 +1688,7 @@ export type NotionImportReport = {
     documents: number;
     drive?: null | DriveReport;
     /**
-     * Why the run failed or what it could not finish, in text Macro wrote
+     * Why the run failed or what it could not finish, in text Quewd wrote
      * (a canned reason, a reviewed object's title, or the sentence for its
      * kind; never a provider's text): the report keeps it only when the run
      * recorded a kind. The agent's tool answers drop it and read
@@ -1731,7 +1731,7 @@ export type NotionImportReport = {
      */
     pages: number;
     /**
-     * Tracker groups written as Macro projects.
+     * Tracker groups written as Quewd projects.
      */
     projects?: number;
     /**
@@ -2446,7 +2446,7 @@ export type SlackChannelMeta = {
      */
     name: string;
     /**
-     * Slack members matched to the Macro team roster when discovery resolved membership.
+     * Slack members matched to the Quewd team roster when discovery resolved membership.
      */
     participants?: Array<SlackParticipant>;
     /**
@@ -2696,7 +2696,7 @@ export type ToolSet = {
  */
 export type TrackImportEntityRequest = {
     /**
-     * The Macro entity created from the item; required when `status` is
+     * The Quewd entity created from the item; required when `status` is
      * `imported`.
      */
     entityId?: string | null;
@@ -4439,7 +4439,7 @@ export type ConnectorOauthClientMetadataData = {
 
 export type ConnectorOauthClientMetadataResponses = {
     /**
-     * Macro's OAuth client metadata document
+     * Quewd's OAuth client metadata document
      */
     200: unknown;
 };
@@ -4914,7 +4914,7 @@ export type ListManagedConnectorsData = {
     body?: never;
     path: {
         /**
-         * The managed account's Macro user id.
+         * The managed account's Quewd user id.
          */
         account: string;
     };
@@ -4944,7 +4944,7 @@ export type AddManagedConnectorServerData = {
     body: AddServerRequest;
     path: {
         /**
-         * The managed account's Macro user id.
+         * The managed account's Quewd user id.
          */
         account: string;
     };
@@ -4975,7 +4975,7 @@ export type RemoveManagedConnectorData = {
     body?: never;
     path: {
         /**
-         * The managed account's Macro user id.
+         * The managed account's Quewd user id.
          */
         account: string;
         /**
@@ -5014,7 +5014,7 @@ export type UpdateManagedConnectorData = {
     body: UpdateConnectorRequest;
     path: {
         /**
-         * The managed account's Macro user id.
+         * The managed account's Quewd user id.
          */
         account: string;
         /**
@@ -5053,7 +5053,7 @@ export type CompleteManagedConnectorConnectData = {
     body?: never;
     path: {
         /**
-         * The managed account's Macro user id.
+         * The managed account's Quewd user id.
          */
         account: string;
         /**
@@ -5095,7 +5095,7 @@ export type StartManagedConnectorConnectData = {
     body?: never;
     path: {
         /**
-         * The managed account's Macro user id.
+         * The managed account's Quewd user id.
          */
         account: string;
         /**

@@ -16,7 +16,7 @@ use secretsmanager_client::LocalOrRemoteSecret;
 mod test;
 
 env_vars! {
-    /// Comma-separated Kafka bootstrap servers for the macro event broker.
+    /// Comma-separated Kafka bootstrap servers for the Quewd event broker.
     pub struct KafkaBrokers;
     /// Required authentication service key for settlement requests.
     pub struct AuthenticationServiceSecretKey;

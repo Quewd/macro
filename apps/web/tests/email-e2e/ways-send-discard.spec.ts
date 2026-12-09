@@ -1,7 +1,7 @@
 // A discard the server never confirmed, from the banner of the draft it left
 // behind: Retry discard throws the draft away after all, and Keep editing
 // takes it back as a draft to go on with. For a Gmail and an Outlook inbox;
-// only an Outlook mailbox holds a copy of Macro's draft (see
+// only an Outlook mailbox holds a copy of Quewd's draft (see
 // harness/ways-send-more.ts), so only there is the mailbox checked too.
 
 import type { Page } from '@playwright/test';
@@ -104,7 +104,7 @@ for (const provider of PROVIDERS) {
     test.beforeEach(({ page }) => loadAppSteadily(page));
 
     // When this fails, Retry discard on a draft whose discard never went
-    // through does not discard it again: the draft stays in Macro's drafts,
+    // through does not discard it again: the draft stays in Quewd's drafts,
     // or in an Outlook mailbox.
     test('Retry discard throws the draft away', async ({ page, mailbox }) => {
       const recover = await discardUnconfirmed(page, mailbox);

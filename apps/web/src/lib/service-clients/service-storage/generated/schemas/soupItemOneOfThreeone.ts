@@ -8,10 +8,10 @@ import type { SoupFormSoupPropertiesField } from './soupFormSoupPropertiesField'
 import type { SoupItemOneOfThreeoneTag } from './soupItemOneOfThreeoneTag';
 
 /**
- * Macro form item.
+ * Quewd form item.
  */
 export type SoupItemOneOfThreeone = {
-  /** Macro form item. */
+  /** Quewd form item. */
   data: SoupFormSoupPropertiesField;
   tag: SoupItemOneOfThreeoneTag;
 };

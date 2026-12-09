@@ -39,7 +39,7 @@ cargo run -p contacts_service --bin contacts_backfill -- --report repair.json ba
   or after that time, and skips snapshots taken before that time. The inbox pass has no
   time index and always reads every legacy edge.
 - `--support-roster` overrides the signup support roster used to recognise
-  support channels (private, named `Macro Support x …`, holding a roster
+  support channels (private, named `Quewd Support x …`, holding a roster
   address). The default is every address the roster has held; add new ones
   to `SUPPORT_ROSTER` when `MACRO_SUPPORT_EMAILS` gains one.
 - `--page-size`, `--edge-page-size`, `--contact-page-size` and `--pause-ms`

@@ -13,7 +13,7 @@ teammates, Passwords and mail),
 [computer setup traces](computer-setup-traces.md),
 [overcommit](computer-overcommit.md),
 [agent teammates design](../design/agent-teammates.md),
-[Macro computers](../architecture/macro-computers.md).
+[Quewd computers](../architecture/macro-computers.md).
 
 ## Rules
 

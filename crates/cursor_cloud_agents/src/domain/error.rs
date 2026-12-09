@@ -8,7 +8,7 @@ use thiserror::Error;
 /// Why a session operation failed.
 #[derive(Debug, Error)]
 pub enum SessionError {
-    /// A Macro-funded hosted helper was refused; the owner's Cursor budget is unrelated.
+    /// A Quewd-funded hosted helper was refused; the owner's Cursor budget is unrelated.
     #[cfg(feature = "postgres")]
     #[error(transparent)]
     Admission(#[from] agent_session::domain::error::AiAdmissionError),
@@ -111,7 +111,7 @@ impl UsageLimitExceeded {
     /// person's plan (grok.com for The X Subscription, cursor.com for legacy
     /// plans), and the docs say which, so they can follow Cursor's moves
     /// without a deploy.
-    pub const HELP_URL: &'static str = "https://macro.com/docs/AI/cursor#cursor-usage-and-billing";
+    pub const HELP_URL: &'static str = "https://quewd.com/docs/AI/cursor#cursor-usage-and-billing";
 
     /// What to show the person who sent the prompt.
     #[must_use]

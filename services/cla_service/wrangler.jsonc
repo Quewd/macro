@@ -24,7 +24,7 @@
 	// store is unaffected.
 	"workers_dev": true,
 	"vars": {
-		// Client ID of the "Macro CLA" GitHub OAuth App (not a GitHub App).
+		// Client ID of the "Quewd CLA" GitHub OAuth App (not a GitHub App).
 		// Callback URL must be
 		// https://macro-cla.macroverse.workers.dev/cla/callback. The matching
 		// GITHUB_CLIENT_SECRET and CHECK_API_KEY are Worker secrets — see README.

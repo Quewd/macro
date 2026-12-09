@@ -45,7 +45,7 @@ export const taskTeams: TaskTeam[] = [
           who: { kind: 'agent' },
           body: (
             <>
-              <At>@Macro</At> pulled 12 interview notes into this list
+              <At>@Quewd</At> pulled 12 interview notes into this list
             </>
           ),
           time: '11:02 AM',
@@ -87,7 +87,7 @@ export const taskTeams: TaskTeam[] = [
           who: { kind: 'pr' },
           body: (
             <>
-              <At>@Macro</At> opened a fix PR:{' '}
+              <At>@Quewd</At> opened a fix PR:{' '}
               <PrRef>fix(db): bound the writer pool</PrRef>
             </>
           ),
@@ -131,7 +131,7 @@ export const taskTeams: TaskTeam[] = [
           who: { kind: 'agent' },
           body: (
             <>
-              <At>@Macro</At> drafted this from Tuesday's call
+              <At>@Quewd</At> drafted this from Tuesday's call
             </>
           ),
           time: '9:12 AM',

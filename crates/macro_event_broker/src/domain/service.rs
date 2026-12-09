@@ -83,7 +83,7 @@ fn wire_event_type(payload: &[u8]) -> Option<String> {
         .map(Cow::into_owned)
 }
 
-/// Receives transport messages associated with a declared macro event collection.
+/// Receives transport messages associated with a declared quewd event collection.
 pub struct MacroEventConsumerService<M, C>
 where
     M: MacroEventCollection,

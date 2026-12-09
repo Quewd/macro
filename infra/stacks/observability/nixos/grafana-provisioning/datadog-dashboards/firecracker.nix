@@ -39,7 +39,7 @@ in
     ])
   ];
   links = [
-    (l.dashboard "Macro computers fleet" "macro-computers-fleet")
+    (l.dashboard "Quewd computers fleet" "macro-computers-fleet")
     (l.dashboard "Firecracker hosts: capacity" "macro-firecracker-capacity")
     (l.traces "Host agent errors" ''{resource.service.name="firecracker-host" && resource.deployment.environment="$env" && status=error}'')
   ];

@@ -1,7 +1,7 @@
 # GoAlert on-call paging, its Postgres, and the Macro Alerts relay.
 #
 # Everything here runs in Ohio and talks only to loopback, so paging keeps
-# working while production or its database is down. Pages reach the Macro
+# working while production or its database is down. Pages reach the Quewd
 # Alerts channel through the relay; phone paging (Twilio) is not set up yet.
 {
   config,
@@ -24,7 +24,7 @@ let
   # GoAlert's config.Config, applied with `goalert set-config` before every
   # start. `@name@` strings are replaced with the credential of that name.
   goalertConfig = {
-    General.ApplicationName = "Macro On-Call";
+    General.ApplicationName = "Quewd On-Call";
     # Google login, with Grafana's OAuth client. GoAlert cannot restrict OIDC
     # logins to a domain; the client's Internal audience keeps them to Workspace
     # accounts. Basic auth stays on for the break-glass `admin` login, created

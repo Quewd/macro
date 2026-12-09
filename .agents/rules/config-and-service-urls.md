@@ -33,7 +33,7 @@ Reference lists: [service URLs](../../docs/development/service-urls.md).
   `Environment` to build a URL. Queue names do the same in `crates/macro_queues`.
 - Third-party hosts with a test double are typed there too, as the provider's
   host everywhere, with two types when a browser also opens one.
-  `TeammateRuntimeBucketUrl` is the only plain-http origin a Macro computer
+  `TeammateRuntimeBucketUrl` is the only plain-http origin a Quewd computer
   accepts, and only locally.
 - The only override is `OVERRIDE_<SNAKE_NAME>` from the process environment,
   not Doppler; in-network local overrides live in `xtask_local`'s `local_env.rs`.

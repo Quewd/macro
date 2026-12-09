@@ -234,11 +234,11 @@ describe('calendar mention preview card', () => {
   });
 });
 
-describe('calendar mention card for a Macro call', () => {
+describe('calendar mention card for a Quewd call', () => {
   const callUrl = 'https://macro.com/app/meet/join/abcdefghijklmnop';
   const call = {
     location: callUrl,
-    description: `<p>Agenda</p><p>Join Macro call: <a href="${callUrl}">${callUrl}</a></p>`,
+    description: `<p>Agenda</p><p>Join Quewd call: <a href="${callUrl}">${callUrl}</a></p>`,
   };
 
   it('joins from one row instead of printing the link', () => {

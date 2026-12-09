@@ -661,7 +661,7 @@
     "/email/attachments/{id}/document_id": {
       "get": {
         "tags": ["Attachments"],
-        "summary": "Get the Macro document id for an email attachment, uploading it if it doesn't already exist.",
+        "summary": "Get the Quewd document id for an email attachment, uploading it if it doesn't already exist.",
         "operationId": "get_attachment_document_id",
         "parameters": [
           {
@@ -1192,7 +1192,7 @@
     "/email/contacts/unblock": {
       "post": {
         "tags": ["Contacts"],
-        "summary": "Durably remove Macro-managed sender blocking in the selected inbox.",
+        "summary": "Durably remove Quewd-managed sender blocking in the selected inbox.",
         "operationId": "unblock_sender",
         "requestBody": {
           "content": {
@@ -4424,7 +4424,7 @@
     "/email/threads/{thread_id}/draft-reply/origins": {
       "get": {
         "tags": ["email"],
-        "summary": "The reply drafts Macro wrote in one of the caller's threads.",
+        "summary": "The reply drafts Quewd wrote in one of the caller's threads.",
         "operationId": "draft_reply_origins",
         "parameters": [
           {
@@ -5052,7 +5052,7 @@
           },
           "body_macro": {
             "type": ["string", "null"],
-            "description": "Macro body format."
+            "description": "Quewd body format."
           },
           "body_text": {
             "type": ["string", "null"],
@@ -5143,7 +5143,7 @@
           },
           "body_macro": {
             "type": ["string", "null"],
-            "description": "Macro body."
+            "description": "Quewd body."
           },
           "body_text": {
             "type": ["string", "null"],
@@ -6151,7 +6151,7 @@
       },
       "CalendarEvent": {
         "type": "object",
-        "description": "A stable, first-class Macro calendar event entity.\n\nContent fields hold the canonical source's values: the account's primary\ncalendar copy when one is synced, else the freshest remaining copy.",
+        "description": "A stable, first-class Quewd calendar event entity.\n\nContent fields hold the canonical source's values: the account's primary\ncalendar copy when one is synced, else the freshest remaining copy.",
         "required": [
           "id",
           "ownerId",
@@ -6231,7 +6231,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Macro entity identifier."
+            "description": "Quewd entity identifier."
           },
           "isReadOnly": {
             "type": "boolean",
@@ -6255,7 +6255,7 @@
           },
           "ownerId": {
             "type": "string",
-            "description": "Macro user who owns this event entity."
+            "description": "Quewd user who owns this event entity."
           },
           "recurrenceLines": {
             "type": "array",
@@ -6753,7 +6753,7 @@
       },
       "DraftReplyOrigin": {
         "type": "object",
-        "description": "A reply draft Macro wrote, as the thread shows it.",
+        "description": "A reply draft Quewd wrote, as the thread shows it.",
         "required": ["draft_id", "trigger"],
         "properties": {
           "draft_id": {
@@ -6769,7 +6769,7 @@
       },
       "DraftReplyOrigins": {
         "type": "object",
-        "description": "The reply drafts Macro wrote in a thread.",
+        "description": "The reply drafts Quewd wrote in a thread.",
         "required": ["origins"],
         "properties": {
           "origins": {
@@ -6880,7 +6880,7 @@
         "properties": {
           "method": {
             "type": "string",
-            "description": "Provider method, stored verbatim; only `popup` fires Macro\nnotifications."
+            "description": "Provider method, stored verbatim; only `popup` fires Quewd\nnotifications."
           },
           "minutes": {
             "type": "integer",
@@ -7577,7 +7577,7 @@
           },
           "has_calendar_data": {
             "type": "boolean",
-            "description": "Whether Macro holds calendar data for this inbox. Drives the turn-off\ncontrol on its own, so removing that data never depends on the recorded\nscopes still matching the set Macro requests today — a set that changes\nas the integration narrows, stranding data behind a capability check\nthat no longer recognizes an older grant."
+            "description": "Whether Quewd holds calendar data for this inbox. Drives the turn-off\ncontrol on its own, so removing that data never depends on the recorded\nscopes still matching the set Quewd requests today — a set that changes\nas the integration narrows, stranding data behind a capability check\nthat no longer recognizes an older grant."
           },
           "id": {
             "type": "string",
@@ -7585,7 +7585,7 @@
           },
           "is_own": {
             "type": "boolean",
-            "description": "Whether the caller owns this inbox. False for an inbox another account\nowns that the caller reaches through a delegation edge, the caller's\nown other Macro account's included."
+            "description": "Whether the caller owns this inbox. False for an inbox another account\nowns that the caller reaches through a delegation edge, the caller's\nown other Quewd account's included."
           },
           "is_primary": {
             "type": "boolean"
@@ -9259,7 +9259,7 @@
   "tags": [
     {
       "name": "Email Service",
-      "description": "Macro Email Service"
+      "description": "Quewd Email Service"
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Calendar scheduling
 
-Personal and Macro-team booking pages, event types, weekly schedules/date overrides,
+Personal and Quewd-team booking pages, event types, weekly schedules/date overrides,
 collective and round-robin hosts, booking limits/buffers, custom questions, host
 legacy approval management, cancellation, rescheduling, and recorded attendance. `domain::Service` owns
 authorization and booking policy. HTTP adapters expose public presentation types and authenticate

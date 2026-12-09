@@ -16,7 +16,7 @@ import {
 import { did, saw } from './ledger/record';
 
 // Gmail only: the tabs and the drawer are drawn by the same code whatever
-// the mailbox, and the tag filtered on is Macro's own.
+// the mailbox, and the tag filtered on is Quewd's own.
 test.describe('the phone list of a Gmail inbox', () => {
   test.use({ ...PHONE, provider: 'GMAIL' });
   test.beforeEach(({ page }) => loadAppSteadily(page));

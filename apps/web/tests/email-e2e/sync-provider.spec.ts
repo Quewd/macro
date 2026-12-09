@@ -1,5 +1,5 @@
 // What the app shows after something happened at the provider, outside
-// Macro: mail that was there before the inbox was connected, mail that
+// Quewd: mail that was there before the inbox was connected, mail that
 // arrives, changes and deletions made in the provider's own client, mail
 // sent from there, conversations, and the provider's own sorting of mail
 // into Signal and Noise. Each for a Gmail and an Outlook inbox.

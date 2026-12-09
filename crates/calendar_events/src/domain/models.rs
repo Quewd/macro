@@ -1246,7 +1246,7 @@ mod test;
 /// Provider identity for an event source.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProviderEventSource {
-    /// Explicit Macro-owned automatic invitation decline policy.
+    /// Explicit Quewd-owned automatic invitation decline policy.
     pub automatic_decline: Option<AutomaticDeclinePolicy>,
     /// Credential binding that authorized this echo (Microsoft only).
     pub binding: Option<CalendarGrantBinding>,

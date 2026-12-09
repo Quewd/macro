@@ -58,7 +58,7 @@ const GOOGLE_QUESTIONS: TrustQuestion[] = [
         account. Revoking access and deleting data already stored in Quewd are
         separate actions. You can request account and data deletion as described
         in our{' '}
-        <EvidenceLink href="https://macro.com/privacy/">
+        <EvidenceLink href="https://quewd.com/privacy/">
           Privacy Policy
         </EvidenceLink>
         .
@@ -139,7 +139,7 @@ const SECURITY_QUESTIONS: TrustQuestion[] = [
           Trust Center
         </EvidenceLink>{' '}
         for security information. Our{' '}
-        <EvidenceLink href="https://macro.com/dpa">
+        <EvidenceLink href="https://quewd.com/dpa">
           Data Processing Agreement
         </EvidenceLink>{' '}
         describes confidentiality, safeguards, subprocessors, and data return or
@@ -280,7 +280,7 @@ export function OnboardingTrustDetails(props: {
       </div>
       <p class="mt-8 text-xs leading-6 text-ink-extra-muted">
         More detail in our{' '}
-        <EvidenceLink href="https://macro.com/privacy/">
+        <EvidenceLink href="https://quewd.com/privacy/">
           Privacy Policy
         </EvidenceLink>{' '}
         and{' '}

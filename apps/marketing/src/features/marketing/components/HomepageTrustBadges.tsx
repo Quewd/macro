@@ -20,7 +20,7 @@ function GithubBadge() {
       href="https://github.com/macro-inc/macro"
       target="_blank"
       rel="noreferrer"
-      aria-label={`Macro on GitHub, ${stars()} stars, #1 trending in August`}
+      aria-label={`Quewd on GitHub, ${stars()} stars, #1 trending in August`}
     >
       <strong>
         <IconGithub aria-hidden="true" />

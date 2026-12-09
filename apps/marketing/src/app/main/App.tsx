@@ -196,7 +196,7 @@ const RouteMobileSignupRedirect = lazy(() =>
 );
 
 /*
-macro is
+quewd is
 mold to your business
 maybe self host
 mcp docs
@@ -321,7 +321,7 @@ export const App: Component<{
 }> = (props) => {
   // The animal clock now starts itself while animate() subscribers exist —
   // no unconditional global rAF loop.
-  applyTheme('Macro');
+  applyTheme('Quewd');
   utilFaviconEffect();
 
   return (

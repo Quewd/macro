@@ -24,7 +24,7 @@ pub trait CustomerRepository: Clone + Send + Sync + 'static {
         team_id: &uuid::Uuid,
     ) -> impl Future<Output = Result<Self::TeamBillingGuard, CustomerError>> + Send;
 
-    /// Read only this user's plan from an attached, Macro-owned schedule.
+    /// Read only this user's plan from an attached, Quewd-owned schedule.
     fn scheduled_seat_plan(
         &self,
         subscription: &stripe::SubscriptionId,
@@ -40,7 +40,7 @@ pub trait CustomerRepository: Clone + Send + Sync + 'static {
         user: &MacroUserIdStr<'_>,
     ) -> impl Future<Output = Result<Option<ScheduledSeatPlan>, CustomerError>> + Send;
 
-    /// Read all pending seat changes from the attached, Macro-owned schedule.
+    /// Read all pending seat changes from the attached, Quewd-owned schedule.
     /// Already applied phases do not count as pending changes.
     fn pending_seat_plans(
         &self,

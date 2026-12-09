@@ -101,7 +101,7 @@ pub enum ExpandErr {
     /// invalid uuid
     #[error("Invalid uuid string: {0}")]
     Uuid(#[from] uuid::Error),
-    /// invalid macro user id
+    /// invalid Quewd user id
     #[error(transparent)]
     MacroIdErr(#[from] macro_user_id::error::ParseErr),
     /// invalid owner principal

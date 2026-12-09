@@ -2,7 +2,7 @@
 //!
 //! Produces the required `cla` commit status. The check is a pure function of
 //! (author identity, org membership, signature store): bots pass, macro-inc
-//! org members pass (their CIIA assigns IP to CoParse Inc., superseding the
+//! org members pass (their CIIA assigns IP to Quewd LLC, superseding the
 //! CLA), everyone else needs a signature on file with the signing worker
 //! (`services/cla_service`). No labels, no stored state; re-runs are
 //! idempotent. If the worker is unreachable the check fails *closed* with an
@@ -207,7 +207,7 @@ fn script() -> String {
                 owner, repo, issue_number: prNumber,
                 body: [
                   `@${{pr.user.login}} — we'd like to merge this. Before we can, we need you to sign the`,
-                  'Macro CLA (one time, covers all future contributions):',
+                  'Quewd CLA (one time, covers all future contributions):',
                   `**${{SIGN_URL}}**`,
                   'Once signed, comment `/macro-cla check` here and the CLA check will go green.',
                 ].join('\n'),

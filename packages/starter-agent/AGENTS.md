@@ -22,7 +22,7 @@ package's `AGENTS.md` and `PROMPTS.md` before changing what it does.
    invite (data the teammate package words until it writes its identity);
    `config/mcp.json`, when present, lists remote MCP servers it added itself;
    `config/behavior.json` holds its behavior settings (`setMySetting`
-   commits it); `config/voice.json` is its call voice, which Macro commits
+   commits it); `config/voice.json` is its call voice, which Quewd commits
    when it changes it (`setVoice`).
 3. `capabilities/` holds the capabilities it wrote for itself (see its
    README): they join the package's in its catalog.

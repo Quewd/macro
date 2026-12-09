@@ -25,7 +25,7 @@ pub struct CommentOnText {
     pub document_id: Uuid,
 
     #[schemars(
-        description = "Comment content in macro markdown format. This uses the same syntax as markdown documents."
+        description = "Comment content in Quewd markdown format. This uses the same syntax as markdown documents."
     )]
     pub content: String,
 

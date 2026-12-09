@@ -29,7 +29,7 @@ for (const provider of PROVIDERS) {
 
     // When this fails, a step of an ordinary day does not reach the provider:
     // a reply or forward goes missing or loses the quote, a draft is lost or
-    // not deleted, Done or its undo stays in Macro, or filing loses the thread.
+    // not deleted, Done or its undo stays in Quewd, or filing loses the thread.
     test('list, open, reply, forward, draft and discard, done and undo, file in a folder', async ({
       page,
       mailbox,
@@ -134,8 +134,8 @@ for (const provider of PROVIDERS) {
       confirmed('F-110');
 
       // A new message is saved as a draft, survives a reload, and is thrown
-      // away: Macro lets go of it, and so does Outlook, where Macro writes its
-      // drafts into the mailbox (a Gmail inbox's drafts stay in Macro).
+      // away: Quewd lets go of it, and so does Outlook, where Quewd writes its
+      // drafts into the mailbox (a Gmail inbox's drafts stay in Quewd).
       await composeNew(page, mailbox, {
         to: zed,
         subject: 'Offsite plan',
@@ -189,7 +189,7 @@ for (const provider of PROVIDERS) {
         .toBe(true);
       confirmed('F-044');
 
-      // Filed in a new Macro folder: the folder lists it and not the others.
+      // Filed in a new Quewd folder: the folder lists it and not the others.
       await focusRow(page, contract.id);
       await page.keyboard.press('m');
       did('AL-197');

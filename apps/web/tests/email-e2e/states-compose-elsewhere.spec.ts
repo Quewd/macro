@@ -104,7 +104,7 @@ test.describe('a send queued in one browser', () => {
   // When this fails, a draft open in another browser can be sent a second
   // time once its send is queued here, or its Send is blocked without saying
   // why.
-  // The send queue is Macro's own, the same whatever the provider: Gmail
+  // The send queue is Quewd's own, the same whatever the provider: Gmail
   // only.
   test('a link to the draft opened in another browser blocks Send and says the send is queued', async ({
     page,
@@ -170,7 +170,7 @@ test.describe('a send queued in one browser', () => {
 // When this fails, a draft deleted in one browser stays editable and
 // sendable in another that has its link open: it never learns the draft is
 // gone.
-// The draft lifecycle is Macro's own: Gmail only.
+// The draft lifecycle is Quewd's own: Gmail only.
 test('a draft deleted in one browser says so in the other', async ({
   page,
   mailbox,

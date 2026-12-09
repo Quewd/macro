@@ -61,7 +61,7 @@ use utoipa::OpenApi;
 #[derive(OpenApi)]
 #[openapi(
     info(
-        terms_of_service = "https://macro.com/terms",
+        terms_of_service = "https://quewd.com/terms",
     ),
     paths(
         agent_mailbox::inbound::axum_router::get_own_mailbox,

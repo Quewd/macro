@@ -25,9 +25,9 @@ const HomepageScene = lazy(
 export default function RouteDemo() {
   const [params] = useSearchParams();
   setPageSeo({
-    title: 'Macro — Sample workspace',
+    title: 'Quewd — Sample workspace',
     description:
-      'Explore Macro with an interactive sample workspace. All changes stay in this browser session.',
+      'Explore Quewd with an interactive sample workspace. All changes stay in this browser session.',
     path: '/demo',
     noindex: true,
   });

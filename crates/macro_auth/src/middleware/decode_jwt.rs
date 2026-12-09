@@ -126,11 +126,11 @@ pub struct MacroAccessToken {
     pub email: String,
     /// The fusionauth id of the user
     pub fusion_user_id: String,
-    /// The macro user id of the user
+    /// The quewd user id of the user
     pub macro_user_id: String,
     /// The organization id for the user if they belong to one
     pub macro_organization_id: Option<i32>,
-    /// The root macro id. If provided, if None, use fusion_user_id
+    /// The root quewd id. If provided, if None, use fusion_user_id
     pub root_macro_id: Option<String>,
 }
 
@@ -152,7 +152,7 @@ pub fn validate_macro_access_token(
     )
 }
 
-/// Decodes a macro access token without validating expiry and the macro user id.
+/// Decodes a quewd access token without validating expiry and the quewd user id.
 /// This is useful for extracting the user ID from an expired token
 /// (e.g., for advisory lock acquisition during token refresh).
 /// The signature is still validated.

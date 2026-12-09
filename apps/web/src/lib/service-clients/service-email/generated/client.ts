@@ -789,7 +789,7 @@ export const getAttachment = async (
 };
 
 /**
- * @summary Get the Macro document id for an email attachment, uploading it if it doesn't already exist.
+ * @summary Get the Quewd document id for an email attachment, uploading it if it doesn't already exist.
  */
 export type getAttachmentDocumentIdResponse200 = {
   data: GetAttachmentDocumentIDResponse;
@@ -1389,7 +1389,7 @@ export const listBlockedSenders = async (
 };
 
 /**
- * @summary Durably remove Macro-managed sender blocking in the selected inbox.
+ * @summary Durably remove Quewd-managed sender blocking in the selected inbox.
  */
 export type unblockSenderResponse204 = {
   data: void;
@@ -4777,7 +4777,7 @@ export const draftReply = async (
 };
 
 /**
- * @summary The reply drafts Macro wrote in one of the caller's threads.
+ * @summary The reply drafts Quewd wrote in one of the caller's threads.
  */
 export type draftReplyOriginsResponse200 = {
   data: DraftReplyOrigins;

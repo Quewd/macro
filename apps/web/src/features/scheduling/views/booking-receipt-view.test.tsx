@@ -62,7 +62,7 @@ async function confirmCancel() {
   );
 }
 
-it('offers only Cancel on a booking Macro stopped retrying', async () => {
+it('offers only Cancel on a booking Quewd stopped retrying', async () => {
   const cancel = renderReceipt(receipt({ status: 'cancelled' }));
   expect(
     screen.getByRole('heading', { name: 'Not added to your host’s calendar' })

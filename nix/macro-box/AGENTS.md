@@ -1,6 +1,6 @@
 # nix/macro-box
 
-Macro computer guest: NixOS module (`_guest.nix`, `macro.box.*`) for Firecracker
+Quewd computer guest: NixOS module (`_guest.nix`, `macro.box.*`) for Firecracker
 snapshot microVMs (`_firecracker*.nix`, `files/macro-restore`) and dev DockerFleet.
 Docs: `docs/architecture/firecracker-computers.md`,
 `docs/runbooks/firecracker-computers-rollout.md`.

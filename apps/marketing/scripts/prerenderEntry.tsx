@@ -39,7 +39,7 @@ export const postDates: Record<string, string | undefined> = Object.fromEntries(
  * prerenderer bakes these into the static HTML to avoid a flash of unthemed
  * content before the bundle executes.
  */
-export function themeHtmlStyle(themeId = 'Macro'): string {
+export function themeHtmlStyle(themeId = 'Quewd'): string {
   const theme = themes().find((t) => t.id === themeId);
   if (!theme) throw new Error(`themeHtmlStyle: theme not found: ${themeId}`);
   const declarations = ['--transition: 0.2s'];
@@ -69,7 +69,7 @@ export function themeHtmlStyle(themeId = 'Macro'): string {
  * Keep in sync with src/app/main/index.css; the bundle still loads after this
  * and wins on conflicts, so these are duplicated values, never overrides.
  */
-export function criticalCss(themeId = 'Macro'): string {
+export function criticalCss(themeId = 'Quewd'): string {
   const theme = themes().find((t) => t.id === themeId);
   if (!theme) throw new Error(`criticalCss: theme not found: ${themeId}`);
 

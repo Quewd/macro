@@ -26,6 +26,6 @@ one before saving. Never ones the routine already requires. */
   /** The routine as saving would store it: code steps named and the SDK
 their code checks against stamped. */
   routine: ActionConfiguration;
-  /** Code steps that don't type-check against Macro's SDK. */
+  /** Code steps that don't type-check against Quewd's SDK. */
   steps: CheckedStepProblems[];
 }

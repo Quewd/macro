@@ -75,7 +75,7 @@ export const NATURAL_TIME_WASM = '**/natural_time_bg-*.wasm';
 
 /**
  * Delivers a message with no subject and answers the id of its thread once
- * Macro lists it (the list has no subject to find it by).
+ * Quewd lists it (the list has no subject to find it by).
  */
 export async function deliverWithoutSubject(
   mailbox: Mailbox,
@@ -99,7 +99,7 @@ export async function deliverWithoutSubject(
         id = items.find((item) => !item.name)?.id ?? '';
         return id;
       },
-      { message: 'Macro never listed the thread without a subject' }
+      { message: 'Quewd never listed the thread without a subject' }
     )
     .not.toBe('');
   return id;

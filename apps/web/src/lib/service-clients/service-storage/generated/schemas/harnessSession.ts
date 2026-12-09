@@ -26,8 +26,8 @@ export interface HarnessSession {
   name: string;
   /** The user the session belongs to. */
   owner_id: string;
-  /** The agent the daemon runs for the session still holds a Macro
-credential the session has since replaced, so its Macro calls fail
+  /** The agent the daemon runs for the session still holds a Quewd
+credential the session has since replaced, so its Quewd calls fail
 until the daemon relaunches it. Absent from older services. */
   runtime_credential_stale?: boolean;
   /** The session id. */

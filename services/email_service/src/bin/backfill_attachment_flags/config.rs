@@ -8,7 +8,7 @@ const DEFAULT_PAUSE_MS: u64 = 200;
 
 /// Holds all configuration loaded from environment variables.
 pub struct Config {
-    /// Comma-separated macro IDs to backfill, for a canary: each of their
+    /// Comma-separated Quewd IDs to backfill, for a canary: each of their
     /// mailboxes is flagged in one statement. When unset, the whole
     /// `email_attachments` table is walked in batches.
     pub macro_ids: Option<String>,

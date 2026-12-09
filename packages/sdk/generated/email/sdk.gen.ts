@@ -145,7 +145,7 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
-     * Get the Macro document id for an email attachment, uploading it if it doesn't already exist.
+     * Get the Quewd document id for an email attachment, uploading it if it doesn't already exist.
      */
     public getAttachmentDocumentId<ThrowOnError extends boolean = false>(options: Options<GetAttachmentDocumentIdData, ThrowOnError>): RequestResult<GetAttachmentDocumentIdResponses, GetAttachmentDocumentIdErrors, ThrowOnError> {
         return (options.client ?? this.client).get<GetAttachmentDocumentIdResponses, GetAttachmentDocumentIdErrors, ThrowOnError>({ url: '/email/attachments/{id}/document_id', ...options });
@@ -239,7 +239,7 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
-     * Durably remove Macro-managed sender blocking in the selected inbox.
+     * Durably remove Quewd-managed sender blocking in the selected inbox.
      */
     public unblockSender<ThrowOnError extends boolean = false>(options: Options<UnblockSenderData, ThrowOnError>): RequestResult<UnblockSenderResponses, UnblockSenderErrors, ThrowOnError> {
         return (options.client ?? this.client).post<UnblockSenderResponses, UnblockSenderErrors, ThrowOnError>({
@@ -716,7 +716,7 @@ export class Sdk extends HeyApiClient {
     }
 
     /**
-     * The reply drafts Macro wrote in one of the caller's threads.
+     * The reply drafts Quewd wrote in one of the caller's threads.
      */
     public draftReplyOrigins<ThrowOnError extends boolean = false>(options: Options<DraftReplyOriginsData, ThrowOnError>): RequestResult<DraftReplyOriginsResponses, DraftReplyOriginsErrors, ThrowOnError> {
         return (options.client ?? this.client).get<DraftReplyOriginsResponses, DraftReplyOriginsErrors, ThrowOnError>({ url: '/email/threads/{thread_id}/draft-reply/origins', ...options });

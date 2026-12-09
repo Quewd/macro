@@ -25,7 +25,7 @@ After `bun install` at the root and `bun run build` in `packages/sdk`:
   produced.
 - Credentials come only from `envFileCredentials` and `withheldCredentials`.
 - The code-mode tools are `RunCapabilityScript` and `DescribeCapabilities`,
-  never Macro's MCP tool names.
+  never Quewd's MCP tool names.
 - Overlapping typing in one channel goes through `typingIndicators`.
 - Agents import this library from source (no build), so changing an export
   breaks every agent. `apiLevel` in `package.json` and `api.json` record each

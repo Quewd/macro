@@ -197,7 +197,7 @@ export type ApiDraftInput = {
      */
     body_html?: string | null;
     /**
-     * Macro body format.
+     * Quewd body format.
      */
     body_macro?: string | null;
     /**
@@ -268,7 +268,7 @@ export type ApiDraftOutput = {
      */
     body_html?: string | null;
     /**
-     * Macro body.
+     * Quewd body.
      */
     body_macro?: string | null;
     /**
@@ -697,7 +697,7 @@ export type CalendarAttendee = {
 };
 
 /**
- * A stable, first-class Macro calendar event entity.
+ * A stable, first-class Quewd calendar event entity.
  *
  * Content fields hold the canonical source's values: the account's primary
  * calendar copy when one is synced, else the freshest remaining copy.
@@ -752,7 +752,7 @@ export type CalendarEvent = {
      */
     icalUid: string;
     /**
-     * Macro entity identifier.
+     * Quewd entity identifier.
      */
     id: string;
     /**
@@ -761,7 +761,7 @@ export type CalendarEvent = {
     isReadOnly: boolean;
     /**
      * Whether this is a snapshot of a meeting shared with the owner, which
-     * Macro added to their calendar as a private copy: the meeting's changes
+     * Quewd added to their calendar as a private copy: the meeting's changes
      * never reach it, and nothing done to it reaches the meeting.
      */
     isSnapshot: boolean;
@@ -778,7 +778,7 @@ export type CalendarEvent = {
      */
     organizerName?: string | null;
     /**
-     * Macro user who owns this event entity.
+     * Quewd user who owns this event entity.
      */
     ownerId: string;
     /**
@@ -1129,7 +1129,7 @@ export type DraftReplyErrorBody = {
 };
 
 /**
- * A reply draft Macro wrote, as the thread shows it.
+ * A reply draft Quewd wrote, as the thread shows it.
  */
 export type DraftReplyOrigin = {
     /**
@@ -1143,7 +1143,7 @@ export type DraftReplyOrigin = {
 };
 
 /**
- * The reply drafts Macro wrote in a thread.
+ * The reply drafts Quewd wrote in a thread.
  */
 export type DraftReplyOrigins = {
     origins: Array<DraftReplyOrigin>;
@@ -1227,7 +1227,7 @@ export type ErrorResponse = {
  */
 export type EventReminderOverride = {
     /**
-     * Provider method, stored verbatim; only `popup` fires Macro
+     * Provider method, stored verbatim; only `popup` fires Quewd
      * notifications.
      */
     method: string;
@@ -1456,7 +1456,7 @@ export type InitConflictResponse = {
      */
     existing_link_id: string;
     /**
-     * The email of the macro user who first connected the mailbox.
+     * The email of the Quewd user who first connected the mailbox.
      */
     existing_owner_email: string;
 } | {
@@ -1638,9 +1638,9 @@ export type Link = {
     email_address: string;
     fusionauth_user_id: string;
     /**
-     * Whether Macro holds calendar data for this inbox. Drives the turn-off
+     * Whether Quewd holds calendar data for this inbox. Drives the turn-off
      * control on its own, so removing that data never depends on the recorded
-     * scopes still matching the set Macro requests today — a set that changes
+     * scopes still matching the set Quewd requests today — a set that changes
      * as the integration narrows, stranding data behind a capability check
      * that no longer recognizes an older grant.
      */
@@ -1649,7 +1649,7 @@ export type Link = {
     /**
      * Whether the caller owns this inbox. False for an inbox another account
      * owns that the caller reaches through a delegation edge, the caller's
-     * own other Macro account's included.
+     * own other Quewd account's included.
      */
     is_own: boolean;
     is_primary: boolean;

@@ -408,7 +408,7 @@ export type ComputerStatus = {
      */
     poweredOn: boolean;
     /**
-     * The Macro user who bought it. The team's owner and admins, not the
+     * The Quewd user who bought it. The team's owner and admins, not the
      * buyer, finish its setup and manage its Claude account.
      */
     purchasedBy: string;
@@ -778,7 +778,7 @@ export type EmailConnectionProviders = {
      */
     outlook: boolean;
     /**
-     * Where a Microsoft 365 administrator approves Macro for their whole
+     * Where a Microsoft 365 administrator approves Quewd for their whole
      * directory. Present when Outlook is configured and the request named an
      * `original_url` for the administrator's browser to return to.
      */
@@ -1458,7 +1458,7 @@ export type GtmInviteLink = {
      */
     createdAt: string;
     /**
-     * The Macro user id of the staff member who created the link.
+     * The Quewd user id of the staff member who created the link.
      */
     createdBy: string;
     /**
@@ -1502,7 +1502,7 @@ export type GtmInviteLink = {
      */
     redeemedAt?: string | null;
     /**
-     * The Macro user id of the account that signed up through the link.
+     * The Quewd user id of the account that signed up through the link.
      */
     redeemedBy?: string | null;
     /**
@@ -1994,7 +1994,7 @@ export type ProfilePictures = {
 
 /**
  * A country a residential exit can be in: one of the ISO 3166-1 countries
- * Macro buys exits in, as its alpha-2 code.
+ * Quewd buys exits in, as its alpha-2 code.
  */
 export type ProxyCountry = 'AU' | 'BR' | 'CA' | 'DE' | 'ES' | 'FR' | 'GB' | 'IE' | 'IN' | 'IT' | 'JP' | 'MX' | 'NL' | 'SG' | 'US';
 
@@ -2554,13 +2554,13 @@ export type Team = {
 };
 
 /**
- * An agent teammate: an AI member of a team with its own Macro account and
- * its own Macro computer.
+ * An agent teammate: an AI member of a team with its own Quewd account and
+ * its own Quewd computer.
  */
 export type TeamAgent = {
     activity?: null | TeamAgentActivity;
     /**
-     * The agent's Macro computer, once bought.
+     * The agent's Quewd computer, once bought.
      */
     computerId?: string | null;
     /**
@@ -2593,7 +2593,7 @@ export type TeamAgent = {
      */
     teamId: string;
     /**
-     * The agent's Macro user id (`macro|<email>`).
+     * The agent's Quewd user id (`macro|<email>`).
      */
     userId: string;
 };
@@ -4427,7 +4427,7 @@ export type RefreshErrors = {
     400: string;
     401: string;
     /**
-     * Refresh already in progress for this user, or the access token lacks the Macro claims and was issued too recently to refresh
+     * Refresh already in progress for this user, or the access token lacks the Quewd claims and was issued too recently to refresh
      */
     429: string;
     500: string;
@@ -4779,7 +4779,7 @@ export type LogoutData = {
 
 export type LogoutErrors = {
     /**
-     * A browser request from an origin outside Macro's
+     * A browser request from an origin outside Quewd's
      */
     403: unknown;
 };
@@ -5873,7 +5873,7 @@ export type UpdateOwnTeamAgentErrors = {
     404: ErrorResponse;
     500: ErrorResponse;
     /**
-     * Saved for Macro, but the agent's repository did not take it; saving again finishes
+     * Saved for Quewd, but the agent's repository did not take it; saving again finishes
      */
     502: ErrorResponse;
 };
@@ -5934,7 +5934,7 @@ export type DeleteTeamAgentData = {
     body?: never;
     path: {
         /**
-         * The agent's Macro user id.
+         * The agent's Quewd user id.
          */
         agent_user_id: string;
     };
@@ -5963,7 +5963,7 @@ export type UpdateTeamAgentData = {
     body: UpdateTeamAgent;
     path: {
         /**
-         * The agent's Macro user id.
+         * The agent's Quewd user id.
          */
         agent_user_id: string;
     };
@@ -5978,7 +5978,7 @@ export type UpdateTeamAgentErrors = {
     404: ErrorResponse;
     500: ErrorResponse;
     /**
-     * Saved for Macro, but the agent's repository did not take it; saving again finishes
+     * Saved for Quewd, but the agent's repository did not take it; saving again finishes
      */
     502: ErrorResponse;
 };
@@ -5995,7 +5995,7 @@ export type GetTeamAgentBrowserCountryData = {
     body?: never;
     path: {
         /**
-         * The agent's Macro user id.
+         * The agent's Quewd user id.
          */
         agent_user_id: string;
     };
@@ -6023,7 +6023,7 @@ export type SetTeamAgentBrowserCountryData = {
     body: BrowserCountry;
     path: {
         /**
-         * The agent's Macro user id.
+         * The agent's Quewd user id.
          */
         agent_user_id: string;
     };
@@ -6051,7 +6051,7 @@ export type GetTeamAgentCostsData = {
     body?: never;
     path: {
         /**
-         * The agent's Macro user id.
+         * The agent's Quewd user id.
          */
         agent_user_id: string;
     };
@@ -6084,7 +6084,7 @@ export type GetTeamAgentMailboxData = {
     body?: never;
     path: {
         /**
-         * The agent's Macro user id.
+         * The agent's Quewd user id.
          */
         agent_user_id: string;
     };
@@ -6113,7 +6113,7 @@ export type ListTeamAgentMailData = {
     body?: never;
     path: {
         /**
-         * The agent's Macro user id.
+         * The agent's Quewd user id.
          */
         agent_user_id: string;
     };
@@ -6151,7 +6151,7 @@ export type GetTeamAgentMailMessageData = {
     body?: never;
     path: {
         /**
-         * The agent's Macro user id.
+         * The agent's Quewd user id.
          */
         agent_user_id: string;
         /**
@@ -6184,7 +6184,7 @@ export type GetTeamAgentVoiceData = {
     body?: never;
     path: {
         /**
-         * The agent's Macro user id.
+         * The agent's Quewd user id.
          */
         agent_user_id: string;
     };
@@ -6213,7 +6213,7 @@ export type SetTeamAgentVoiceData = {
     body: AgentVoice;
     path: {
         /**
-         * The agent's Macro user id.
+         * The agent's Quewd user id.
          */
         agent_user_id: string;
     };

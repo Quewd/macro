@@ -15,7 +15,7 @@ import type { BookingStatus } from './bookingStatus';
  * Public booking details, also visible to authorized profile members.
  */
 export interface Booking {
-  /** When Macro stopped trying to update the host's calendar for the
+  /** When Quewd stopped trying to update the host's calendar for the
 booking's latest change. A failed booking with this set is not being
 retried, and cancelling it is the way to release its time. */
   abandonedAt?: BookingAbandonedAt;
@@ -29,7 +29,7 @@ retried, and cancelling it is the way to release its time. */
   endsAt: string;
   /** Booking link identity. */
   eventTypeId: string;
-  /** Assigned hosts. Empty in responses to the booker, since a Macro user
+  /** Assigned hosts. Empty in responses to the booker, since a Quewd user
 identity carries the host's sign-in address. */
   hosts: string[];
   /** Booking identity. */

@@ -28,8 +28,8 @@ import livekit.org.webrtc.RendererCommon
 import kotlin.math.hypot
 
 /**
- * The iOS call thumbnail over Macro's WebView: tap reopens the drawer, drag snaps it to a corner, and
- * dragging it past a side tucks it into an edge tab. Leaving Macro turns this activity into the call's
+ * The iOS call thumbnail over Quewd's WebView: tap reopens the drawer, drag snaps it to a corner, and
+ * dragging it past a side tucks it into an edge tab. Leaving Quewd turns this activity into the call's
  * PiP window, the Android counterpart of iOS starting PiP from the inline thumbnail.
  */
 internal class CallMiniWindow(private val activity: Activity, private val webView: View) {
@@ -92,7 +92,7 @@ internal class CallMiniWindow(private val activity: Activity, private val webVie
 
     private fun pictureInPictureChanged(active: Boolean) {
         inPictureInPicture = active
-        // Hidden, the WebView keeps its size instead of re-laying out Macro at PiP size.
+        // Hidden, the WebView keeps its size instead of re-laying out Quewd at PiP size.
         webView.visibility = if (active) View.GONE else View.VISIBLE
         rendered = null
         render()

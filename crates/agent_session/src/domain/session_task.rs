@@ -22,7 +22,7 @@ mod test;
 pub enum SessionTaskError {
     /// The input names no task in a form this accepts.
     #[error(
-        "expected a Quewd task id, a MACRO-<id> reference, or a task link like https://macro.com/app/task/<id>"
+        "expected a Quewd task id, a MACRO-<id> reference, or a task link like https://quewd.com/app/task/<id>"
     )]
     InvalidTaskReference,
     /// The task does not exist, or the session owner cannot view it.

@@ -128,7 +128,7 @@ export function HomeIntroProof() {
         href={MACRO_REPO_URL}
         target="_blank"
         rel="noreferrer"
-        aria-label="Macro on GitHub"
+        aria-label="Quewd on GitHub"
         class="home-proof-signal"
         onClick={() => {
           analytics.track('app_redirect', {

@@ -218,13 +218,13 @@ impl IntoResponse for InitError {
 #[derive(Debug, serde::Serialize, serde::Deserialize, ToSchema)]
 #[serde(tag = "code", rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum InitConflictResponse {
-    /// Returned when a connect targets an external mailbox another macro user has
+    /// Returned when a connect targets an external mailbox another Quewd user has
     /// already connected. The client surfaces a confirmation; on confirm it retries
     /// `/email/init` with `force_share=true` to promote the mailbox to a shared inbox.
     SharedInboxConflict {
         /// The mailbox address that is already connected.
         email_address: String,
-        /// The email of the macro user who first connected the mailbox.
+        /// The email of the Quewd user who first connected the mailbox.
         existing_owner_email: String,
         /// The existing link that would be shared if the caller confirms.
         existing_link_id: Uuid,
@@ -262,7 +262,7 @@ pub struct InitParams {
     /// for the email recorded on the in_progress_user_link row instead of the JWT email.
     link_id: Option<Uuid>,
     /// When set, a connect that collides with a mailbox already connected by another
-    /// macro user promotes it to a shared inbox instead of returning a 409 conflict.
+    /// Quewd user promotes it to a shared inbox instead of returning a 409 conflict.
     #[serde(default)]
     force_share: bool,
 }

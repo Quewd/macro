@@ -44,14 +44,14 @@ secret!(SEGMENT_WRITE_KEY_PRODUCTION);
 /// [`super::alert_native_build_failures`] posts there too.
 pub const MACRO_BUILD_ALERT_WEBHOOK_URL: Var = Var("MACRO_BUILD_ALERT_WEBHOOK_URL");
 
-/// Webhook of the Macro channel the connectors end-to-end suite reports its
+/// Webhook of the Quewd channel the connectors end-to-end suite reports its
 /// failures to, a repo *variable*; it takes [`CONNECTORS_E2E_ALERT_BOT_TOKEN`]
 /// in an `x-quewd-channel-bot-token` header ([`super::connectors_e2e`]).
 pub const CONNECTORS_E2E_ALERT_WEBHOOK_URL: Var = Var("CONNECTORS_E2E_ALERT_WEBHOOK_URL");
 
 /// What the connectors suite's test accounts hold, repo *variables*
 /// (`crates/connectors_e2e/AGENTS.md`): an app the flagged account connected
-/// through Macro Connect, an app the unflagged account connected through
+/// through Quewd Connect, an app the unflagged account connected through
 /// Pipedream, whether the unflagged account linked GitHub, an MCP server that
 /// needs no sign-in, and a Notion page to import.
 pub const CONNECTORS_E2E_CONNECT_APP: Var = Var("CONNECTORS_E2E_CONNECT_APP");

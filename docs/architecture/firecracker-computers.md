@@ -1,10 +1,10 @@
 # Firecracker computers: the host agent
 
-Macro computers can run as Firecracker microVMs instead of Incus VMs, per
+Quewd computers can run as Firecracker microVMs instead of Incus VMs, per
 host. The control plane (`crates/hosted_runtimes`, `FirecrackerFleet`) drives
 one agent per Firecracker host, `services/firecracker_host_service`, over mTLS REST:
 the contract is `crates/firecracker_host_api`. Incus stays the default; see
-[Macro computers](macro-computers.md) for the lifecycle above the fleet. The
+[Quewd computers](macro-computers.md) for the lifecycle above the fleet. The
 isolation model and its threat analysis are in
 [Firecracker computers: security](firecracker-computers-security.md).
 
@@ -151,7 +151,7 @@ With `macro.firecrackerHost.alloy.enable`, Grafana Alloy on the host
 (`firecracker-host.alloy`) reads host metrics (CPU, memory, pressure, swap,
 KSM) and each computer's CPU, memory and disk IO from its VM's cgroup
 (`<unit>/vms/c-<id>`, labelled `computer_id`), and writes them every 30 s to
-Macro's Mimir in the observability cluster (`infra/k8s/observability`), where the **Macro
+Quewd's Mimir in the observability cluster (`infra/k8s/observability`), where the **Quewd
 computers fleet** dashboard shows capacity, noisy neighbours and overcommit
 in use, and **Firecracker hosts: capacity** shows how full each host is and
 its running VMs. Nothing runs in guests. The Datadog agent stays for the agent's

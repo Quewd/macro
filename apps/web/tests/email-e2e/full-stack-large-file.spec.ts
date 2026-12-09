@@ -1,5 +1,5 @@
 // A file too large to attach, on the local stack: the app uploads it to
-// Macro, puts a view-only link in the message, and the recipient's copy
+// Quewd, puts a view-only link in the message, and the recipient's copy
 // carries the link to a document the storage service holds.
 
 import { attach, composeNew, loadAppSteadily } from './harness/drafts';
@@ -33,9 +33,9 @@ for (const provider of PROVIDERS) {
     });
 
     // When this fails, a file over the provider's limit cannot be sent at
-    // all: the upload to Macro fails, the link is not put into the message,
+    // all: the upload to Quewd fails, the link is not put into the message,
     // or the recipient gets a link to nothing.
-    test('is uploaded to Macro and sent as a link the recipient can open', async ({
+    test('is uploaded to Quewd and sent as a link the recipient can open', async ({
       page,
       mailbox,
     }) => {

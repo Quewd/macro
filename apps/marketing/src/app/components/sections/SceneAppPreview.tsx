@@ -37,7 +37,7 @@ import {
 } from '../graphics/CreateMenuIcons';
 import { MacroMarkIcon } from '../graphics/MacroMarkIcon';
 
-// The homepage "app preview" — a clickable Macro window. The left rail mirrors
+// The homepage "app preview" — a clickable Quewd window. The left rail mirrors
 // the real product nav; selecting a section swaps the main panel to that
 // feature's hero graphic (the same windows shown at the top of each feature
 // page). Trimmed to the sections that have a hero, every item interactive.
@@ -72,12 +72,12 @@ const SECTIONS: AppSection[] = [
 ];
 
 // A second rail group below "Workspace": a few unread channels, mirroring the
-// macro app's "Unread" section. Decorative — each opens the Channels view.
+// quewd app's "Unread" section. Decorative — each opens the Channels view.
 const UNREAD_CHANNELS: { name: string; count: number }[] = [
   { name: 'bug-reports', count: 1 },
 ];
 
-// Shared row style for the rail's nav items — mirrors the macro SideNav NavRow:
+// Shared row style for the rail's nav items — mirrors the quewd SideNav NavRow:
 // rounded-md, gap-2, py-1 px-2, text-sm muted, bright when active.
 function navItemStyle(
   selected: boolean,
@@ -106,8 +106,8 @@ function navItemStyle(
   };
 }
 
-// Group heading in the rail — mirrors the macro SideNav.Group label (text-xs,
-// muted). `topGap` adds the inter-group spacing the macro nav gets from gap-2.
+// Group heading in the rail — mirrors the quewd SideNav.Group label (text-xs,
+// muted). `topGap` adds the inter-group spacing the quewd nav gets from gap-2.
 function NavGroupLabel(props: { topGap?: boolean; children: JSX.Element }) {
   return (
     <div
@@ -618,7 +618,7 @@ export function SceneAppPreview(props: {
           color: var(--c2);
         }
         @media (hover) {
-          /* Match the macro settings SideNav: hover adds only a faint ink/3
+          /* Match the quewd settings SideNav: hover adds only a faint ink/3
              wash (no text brighten); active is ink/6 + bright text. */
           .app-preview-nav:hover {
             background-color: color-mix(in srgb, var(--c1) 3%, transparent);
@@ -842,7 +842,7 @@ export function SceneAppPreview(props: {
             dropped and the window fills the whole card instead. */}
         <Show when={!mobile()}>
           <nav
-            aria-label="Macro sections"
+            aria-label="Quewd sections"
             class={mobile() ? 'no-scrollbar' : undefined}
             style={{
               'align-content': 'start',
@@ -868,7 +868,7 @@ export function SceneAppPreview(props: {
               width: mobile() ? undefined : collapsed() ? '46px' : '196px',
             }}
           >
-            {/* Header: Macro logo + sidebar toggle. When collapsed, only the
+            {/* Header: Quewd logo + sidebar toggle. When collapsed, only the
               toggle remains, taking the logo's place. */}
             <Show when={!mobile()}>
               <div
@@ -1006,7 +1006,7 @@ export function SceneAppPreview(props: {
               }}
             </For>
 
-            {/* Second group — a few unread channels, mirroring the macro app's
+            {/* Second group — a few unread channels, mirroring the quewd app's
               "Unread" rail section. Desktop only (the mobile rail is a flat
               horizontal strip). Brighter text + a count read as unread. */}
             <Show when={!mobile()}>

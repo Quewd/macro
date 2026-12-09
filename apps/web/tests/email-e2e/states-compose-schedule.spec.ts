@@ -101,7 +101,7 @@ test('a send time turns Send into Schedule send, says why it waits while the sch
 
 // When this fails, Send can be pressed, or is blocked without saying why,
 // while a file too large to attach is still uploading to be shared as a
-// link, or stays blocked once the upload ends. The upload goes to Macro,
+// link, or stays blocked once the upload ends. The upload goes to Quewd,
 // not to the provider: Gmail only.
 test('Send waits with Uploading files to share… while a file too large to attach uploads', async ({
   page,

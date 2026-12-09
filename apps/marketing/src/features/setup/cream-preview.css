@@ -86,7 +86,7 @@ html[data-palette='cream'] .benefit-graphic {
 }
 
 /* ---- App screens -------------------------------------------------------
-   A product-page screen with a Macro Light frame (`data-light`) shows it on a
+   A product-page screen with a Quewd Light frame (`data-light`) shows it on a
    light stage. A screen without one stays dark; its flat stage is translucent
    black, which reads as a deliberate mat on the dark page but as grey fog on
    cream, so make it solid here. */

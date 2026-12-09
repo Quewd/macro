@@ -69,7 +69,7 @@ export type CreateCalendarEvent_Deserialize =
       calendarId?: string | null;
       /**  Reminder configuration. */
       reminders?: EventRemindersInput | null;
-      /**  Whether to attach a Macro meeting link. */
+      /**  Whether to attach a Quewd meeting link. */
       addMacroCall?: boolean;
       /**  Kind of event to create. */
       eventType?: CalendarEventTypeInput;
@@ -104,7 +104,7 @@ export type CreateCalendarEvent_Serialize = {
   calendarId: string | null;
   /**  Reminder configuration. */
   reminders: EventRemindersInput | null;
-  /**  Whether to attach a Macro meeting link. */
+  /**  Whether to attach a Quewd meeting link. */
   addMacroCall: boolean;
   /**  Whether to attach the calendar provider's meeting conference. */
   addConference: boolean;
@@ -145,32 +145,32 @@ export type CreateReview_Serialize = {
 } & ReviewDrafts_Serialize;
 
 /**
- *  Something a CRM import (HubSpot or Attio) cannot carry into Macro CRM,
+ *  Something a CRM import (HubSpot or Attio) cannot carry into Quewd CRM,
  *  counted on the review card and in the final report. The serialized names
  *  are stored on ledger rows: never rename one.
  */
 export type CrmLoss =
   /**  A record's owner in the source is not a member of the team; it stays unassigned. */
   | 'owner_not_member'
-  /**  A deal with no company; Macro pipelines track companies, so it is not imported. */
+  /**  A deal with no company; Quewd pipelines track companies, so it is not imported. */
   | 'deal_without_company'
   /**  A deal in a pipeline that is archived or missing; it is not imported. */
   | 'deal_without_pipeline'
   /**  A contact or deal linked to more than one company; only its primary is kept. */
   | 'extra_company_links'
   /**
-   *  A company domain Macro does not key companies by (a personal email
+   *  A company domain Quewd does not key companies by (a personal email
    *  provider, or not a domain); the company is created by name only.
    */
   | 'domain_rejected'
   /**
-   *  A deal currency Macro does not support; the amount is left empty rather
+   *  A deal currency Quewd does not support; the amount is left empty rather
    *  than shown in another currency.
    */
   | 'unsupported_currency'
   /**  A company's further domains; only its primary domain is kept. */
   | 'additional_domains'
-  /**  A company's owner in the source; Macro companies have no owner. */
+  /**  A company's owner in the source; Quewd companies have no owner. */
   | 'company_owner'
   /**
    *  A company sharing its domain with another planned company; both become
@@ -187,7 +187,7 @@ export type CrmLoss =
    *  without one.
    */
   | 'contact_without_company'
-  /**  People linked to a deal; a Macro pipeline entry tracks its company only. */
+  /**  People linked to a deal; a Quewd pipeline entry tracks its company only. */
   | 'deal_people'
   /**  A deal in a stage the source archived; it is imported without a stage. */
   | 'archived_stage';
@@ -202,7 +202,7 @@ export type CrmLossCount = {
 
 /**  What a CRM plan (HubSpot or Attio) holds, for the review card. */
 export type CrmReport = {
-  /**  Deal pipelines, each becoming a Macro pipeline. */
+  /**  Deal pipelines, each becoming a Quewd pipeline. */
   pipelines: number;
   /**  Companies. */
   companies: number;
@@ -214,7 +214,7 @@ export type CrmReport = {
   owners: number;
   /**  Of those, owners matched to a team member by email. */
   ownersMatched: number;
-  /**  Records already in Macro from an earlier import, left as they are. */
+  /**  Records already in Quewd from an earlier import, left as they are. */
   alreadyImported: number;
   /**  Records this import created in the CRM. */
   created?: number;
@@ -258,7 +258,7 @@ export type DriveLoss =
    *  (`capabilities.canDownload` is false); it is not imported.
    */
   | 'restricted'
-  /**  A file whose type Macro cannot store; it is not imported. */
+  /**  A file whose type Quewd cannot store; it is not imported. */
   | 'unsupported_file_type'
   /**
    *  A Form, Drawing, Site, Map or other Google-native item with no file
@@ -278,7 +278,7 @@ export type DriveLossCount = {
 
 /**  What a Google Drive plan holds, for the review card. */
 export type DriveReport = {
-  /**  Folders, each becoming a Macro folder. */
+  /**  Folders, each becoming a Quewd folder. */
   folders: number;
   /**  Google Docs, each becoming a markdown document. */
   documents: number;
@@ -299,7 +299,7 @@ export type DriveReport = {
    *  but not added, or in shared drives): not imported.
    */
   outsideMyDrive: number;
-  /**  Items already in Macro from an earlier import, left as they are. */
+  /**  Items already in Quewd from an earlier import, left as they are. */
   alreadyImported: number;
   /**  The largest file the import downloads, in bytes. */
   fileLimit: number | null;
@@ -310,12 +310,12 @@ export type DriveReport = {
 /**  An address that passes [`is_valid_email`]; decoding rejects any other string. */
 export type EmailAddress = string;
 
-/**  A Macro document attached to an outgoing email as a file. */
+/**  A Quewd document attached to an outgoing email as a file. */
 export type EmailAttachment = {
   /**
-   *  The id of the Macro document to attach. It must be a stored file -
+   *  The id of the Quewd document to attach. It must be a stored file -
    *  an uploaded PDF, image, spreadsheet, Word document, or other upload -
-   *  that the user can view. A Macro-native document (one written in the
+   *  that the user can view. A Quewd-native document (one written in the
    *  editor) has no file to attach; link to it in the body instead.
    */
   documentId: string;
@@ -331,7 +331,7 @@ export type EmailRecipient = {
 
 /**  One reminder override supplied to a calendar tool. */
 export type EventReminderOverrideInput = {
-  /**  Provider reminder method. `popup` creates a Macro notification. */
+  /**  Provider reminder method. `popup` creates a Quewd notification. */
   method: string;
   /**  Minutes before the event start. */
   minutes: number;
@@ -569,7 +569,7 @@ export type NotionImportReport_Deserialize = {
   confirmed?: ConfirmedNotionWrites | null;
   /**  Tracker issues in the plan. */
   issues?: number;
-  /**  Tracker groups written as Macro projects. */
+  /**  Tracker groups written as Quewd projects. */
   projects?: number;
   /**
    *  The run's state: `running` while planning, `ready` once a plan is
@@ -578,7 +578,7 @@ export type NotionImportReport_Deserialize = {
    */
   status?: RunStatus | null;
   /**
-   *  Why the run failed or what it could not finish, in text Macro wrote
+   *  Why the run failed or what it could not finish, in text Quewd wrote
    *  (a canned reason, a reviewed object's title, or the sentence for its
    *  kind; never a provider's text): the report keeps it only when the run
    *  recorded a kind. The agent's tool answers drop it and read
@@ -640,7 +640,7 @@ export type NotionImportReport_Deserialize = {
    *  they link to that copy and are not counted as copies.
    */
   alreadyInMacro?: number;
-  /**  Who imported the objects already in Macro, most first. */
+  /**  Who imported the objects already in Quewd, most first. */
   alreadyImportedBy?: NotionImporter[];
   /**  The review the plan is tied to, once presented. */
   reviewId?: string | null;
@@ -668,7 +668,7 @@ export type NotionImportReport_Serialize = {
   confirmed?: ConfirmedNotionWrites | null;
   /**  Tracker issues in the plan. */
   issues: number;
-  /**  Tracker groups written as Macro projects. */
+  /**  Tracker groups written as Quewd projects. */
   projects: number;
   /**
    *  The run's state: `running` while planning, `ready` once a plan is
@@ -677,7 +677,7 @@ export type NotionImportReport_Serialize = {
    */
   status?: RunStatus | null;
   /**
-   *  Why the run failed or what it could not finish, in text Macro wrote
+   *  Why the run failed or what it could not finish, in text Quewd wrote
    *  (a canned reason, a reviewed object's title, or the sentence for its
    *  kind; never a provider's text): the report keeps it only when the run
    *  recorded a kind. The agent's tool answers drop it and read
@@ -739,7 +739,7 @@ export type NotionImportReport_Serialize = {
    *  they link to that copy and are not counted as copies.
    */
   alreadyInMacro: number;
-  /**  Who imported the objects already in Macro, most first. */
+  /**  Who imported the objects already in Quewd, most first. */
   alreadyImportedBy: NotionImporter[];
   /**  The review the plan is tied to, once presented. */
   reviewId?: string | null;
@@ -1229,7 +1229,7 @@ export type RunErrorKind =
   | 'not_connected'
   /**  The source kept rate limiting the import. */
   | 'rate_limited'
-  /**  Macro's daily quota with the source ran out; it resets the next day. */
+  /**  Quewd's daily quota with the source ran out; it resets the next day. */
   | 'project_quota'
   /**  The source could not be reached or answered with an error. */
   | 'unreachable'
@@ -1241,7 +1241,7 @@ export type RunErrorKind =
    */
   | 'interrupted'
   /**
-   *  Anything else, on Macro's side. A kind this build does not know (a
+   *  Anything else, on Quewd's side. A kind this build does not know (a
    *  newer writer's) reads as this one.
    */
   | 'internal';
@@ -1320,7 +1320,7 @@ export type SendEmail = {
    */
   includeSignature?: boolean | null;
   /**
-   *  Macro documents to attach as files (optional). Each must be an
+   *  Quewd documents to attach as files (optional). Each must be an
    *  uploaded file the user can view; together they may total 18 MB.
    */
   attachments?: EmailAttachment[];
@@ -1346,7 +1346,7 @@ export type SendEmailResponse =
 /**  A calendar event as returned by the create and update tools. */
 export type ToolCalendarEvent = {
   /**
-   *  Macro calendar event id, used by UpdateCalendarEvent and
+   *  Quewd calendar event id, used by UpdateCalendarEvent and
    *  DeleteCalendarEvent.
    */
   eventId: string;
@@ -1382,7 +1382,7 @@ export type ToolCalendarEvent = {
   /**  Conference join URL, when a conference is attached. */
   conferenceUrl: string | null;
   /**
-   *  Join URL of the event's Macro call, when CreateCalendarEvent or
+   *  Join URL of the event's Quewd call, when CreateCalendarEvent or
    *  UpdateCalendarEvent was asked for one.
    */
   macroCallUrl: string | null;

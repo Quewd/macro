@@ -45,7 +45,7 @@ pub struct ThreadPreviewCursorDbRow {
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     pub project_id: Option<String>,
-    /// The macro user ID of the thread owner, resolved from email_links.
+    /// The Quewd user ID of the thread owner, resolved from email_links.
     pub owner_id: String,
     /// The id of the email_link (inbox) this thread belongs to.
     pub link_id: Uuid,

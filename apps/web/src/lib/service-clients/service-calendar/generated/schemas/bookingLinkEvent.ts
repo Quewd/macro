@@ -50,7 +50,7 @@ account. `googleMeet` needs an account whose `videoMeetings` is true. */
    * @minimum 0
    */
   horizonDays: number;
-  /** Current Macro user identities selected as hosts. */
+  /** Current Quewd user identities selected as hosts. */
   hosts: string[];
   /**
    * Spacing of offered start times.
@@ -59,9 +59,9 @@ account. `googleMeet` needs an account whose `videoMeetings` is true. */
   intervalMinutes: number;
   /** Meeting location. */
   location: string;
-  /** Attach a Macro call when someone books. A join link is created for that
+  /** Attach a Quewd call when someone books. A join link is created for that
 booking and written onto the calendar invitation. Mutually exclusive
-with `googleMeet`. Set it when the user wants a Macro call; omit or false when
+with `googleMeet`. Set it when the user wants a Quewd call; omit or false when
 the link should use Google Meet or no video. False is omitted so drafts
 saved before this field still round-trip unchanged. */
   macroCall?: boolean;

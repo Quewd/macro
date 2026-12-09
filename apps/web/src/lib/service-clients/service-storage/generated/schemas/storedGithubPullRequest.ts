@@ -31,7 +31,7 @@ import type { StoredGithubPullRequestStatus } from './storedGithubPullRequestSta
 import type { StoredGithubPullRequestTitle } from './storedGithubPullRequestTitle';
 
 /**
- * A GitHub pull request as Macro stores it, read through one of the caller's records.
+ * A GitHub pull request as Quewd stores it, read through one of the caller's records.
  */
 export interface StoredGithubPullRequest {
   /**
@@ -77,7 +77,7 @@ convert it to a decimal string before comparing it with `authorGithubUserId`. */
   id: string;
   /** The pull request's labels. */
   labels: GithubPullRequestLabel[];
-  /** GitHub user ids linked to Macro users within the record's source, resolved at read time. */
+  /** GitHub user ids linked to Quewd users within the record's source, resolved at read time. */
   linkedMacroUsers?: StoredGithubPullRequestLinkedMacroUsers;
   /** When GitHub merged the pull request. */
   mergedAt?: StoredGithubPullRequestMergedAt;

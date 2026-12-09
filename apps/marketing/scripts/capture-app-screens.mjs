@@ -7,7 +7,7 @@
 // `focus` (capture pixels) also gets a 400x700 narrow pair for phones: the
 // element under the focus is measured again after the window narrows.
 //
-//   MACRO=<app checkout> ADS=<meta-ads checkout> \
+//   QUEWD=<app checkout> ADS=<meta-ads checkout> \
 //     node scripts/capture-app-screens.mjs <set> <scenes.mjs> [shot,shot...]
 //
 // Writes <set>-<shot>-{dark,light}.png and <set>-<shot>-narrow-{dark,light}.png
@@ -21,11 +21,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-if (!process.env.MACRO || !process.env.ADS) {
-  console.error('Set MACRO (app checkout) and ADS (meta-ads checkout).');
+if (!process.env.QUEWD || !process.env.ADS) {
+  console.error('Set QUEWD (app checkout) and ADS (meta-ads checkout).');
   process.exit(1);
 }
-const MACRO = path.resolve(process.env.MACRO);
+const QUEWD = path.resolve(process.env.QUEWD);
 const ADS = path.resolve(process.env.ADS);
 const [set, scenesFile, only] = process.argv.slice(2);
 const { chromium } = await import(process.env.PLAYWRIGHT || 'playwright');
@@ -36,7 +36,7 @@ const CLOCK = '2026-11-03T15:00:00Z';
 
 // Copy the set into the app so Vite resolves the app's own modules.
 const src = `${ADS}/tutorials/macro-${set}/set`;
-const dest = `${MACRO}/apps/web/src/.video-set/macro-${set}-${process.env.SUFFIX || 'screens'}`;
+const dest = `${QUEWD}/apps/web/src/.video-set/macro-${set}-${process.env.SUFFIX || 'screens'}`;
 // Start from a fresh copy: files from an earlier run must not linger.
 fs.rmSync(dest, { recursive: true, force: true });
 fs.mkdirSync(dest, { recursive: true });
@@ -55,7 +55,7 @@ const rewrite = (fn) => {
   }
 };
 // The sets were written in a checkout at /home/user/macro.
-rewrite((t) => t.replaceAll('/home/user/macro/', `${MACRO}/`));
+rewrite((t) => t.replaceAll('/home/user/macro/', `${QUEWD}/`));
 
 const scenes = await import(path.resolve(scenesFile));
 // A mistyped shot name would otherwise be skipped and the run would still pass.
@@ -79,8 +79,8 @@ edit('index.html', (s) =>
 );
 // Start in Quewd Dark and let the driver switch the same page to Quewd Light.
 edit('fixture.tsx', (s) =>
-  // Tutorial sets written before the rename still say 'Macro Dark'.
-  s.replace(/applyTheme\('(?:Macro|Quewd) Dark'\);/, "applyTheme('Quewd Dark');\n(window as any).__applyTheme = applyTheme;")
+  // Tutorial sets written before the rename still say 'Quewd Dark'.
+  s.replace(/applyTheme\('(?:Quewd|Quewd) Dark'\);/, "applyTheme('Quewd Dark');\n(window as any).__applyTheme = applyTheme;")
 );
 for (const [rel, fn] of Object.entries(scenes.patches || {})) edit(rel, fn);
 // The website keeps one name out of its demos: that person becomes Peter,
@@ -90,7 +90,7 @@ fs.rmSync(`${dest}/people/valentina.webp`, { force: true });
 rewrite((t) =>
   t
     .replaceAll('valentina.webp', 'peter.jpeg')
-    .replaceAll('valentina@macro.com', 'peter@macro.com')
+    .replaceAll('valentina@quewd.com', 'peter@quewd.com')
     .replaceAll('Valentina', 'Peter')
     .replaceAll('valentina', 'peter')
 );
@@ -105,7 +105,7 @@ await new Promise((resolve) => {
   });
   probe.listen(port, '127.0.0.1', () => probe.close(resolve));
 });
-const vite = spawn(process.execPath, [`${MACRO}/node_modules/vite/bin/vite.js`, '--config', `${dest}/vite.config.ts`, '--port', String(port), '--strictPort'], {
+const vite = spawn(process.execPath, [`${QUEWD}/node_modules/vite/bin/vite.js`, '--config', `${dest}/vite.config.ts`, '--port', String(port), '--strictPort'], {
   cwd: dest,
   stdio: ['ignore', 'pipe', 'pipe'],
 });

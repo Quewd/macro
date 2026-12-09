@@ -610,7 +610,7 @@ pub async fn run() -> anyhow::Result<()> {
         // else, an http URL refuses to boot.
         matches!(config.environment, Environment::Local),
     )
-    .context("the macro MCP upstream is misconfigured")?;
+    .context("the Quewd MCP upstream is misconfigured")?;
 
     // The egress proxy: one binary today, its own listener from the start.
     // Shared with the in-memory runtime, which calls it directly rather than

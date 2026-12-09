@@ -7,7 +7,7 @@
 
 /**
  * Why a computer runs its agent's browser directly though residential was
-wanted, as it tells Macro.
+wanted, as it tells Quewd.
  */
 export type FallbackReason =
   (typeof FallbackReason)[keyof typeof FallbackReason];

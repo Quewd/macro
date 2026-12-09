@@ -1,4 +1,4 @@
-# Macro App Frontend
+# Quewd App Frontend
 
 This is the root directory for the [solidjs](https://www.solidjs.com/) frontend application known as _Macro_
 
@@ -49,7 +49,7 @@ For Playwright UI mode, run:
 just local-e2e-ui
 ```
 
-## Tauri 🤝 Macro
+## Tauri 🤝 Quewd
 
 We are currently in the process of bundling the frontend javascript application as a [Tauri](https://tauri.app/) app.
 You will need the following dependencies installed on your system to develop in this environment.

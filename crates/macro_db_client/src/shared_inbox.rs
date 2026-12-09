@@ -1,7 +1,7 @@
-//! Promotes an externally-shared mailbox to its own macro user. When a second macro
-//! user connects a mailbox that is not itself a macro account, the connect flow would
+//! Promotes an externally-shared mailbox to its own quewd user. When a second quewd
+//! user connects a mailbox that is not itself a quewd account, the connect flow would
 //! otherwise create a duplicate `email_links` row and sync the same mailbox twice.
-//! Instead we mint a dedicated macro user for the mailbox, re-home the single existing
+//! Instead we mint a dedicated quewd user for the mailbox, re-home the single existing
 //! link onto it, and grant both connectors access via `macro_user_links` edges.
 
 use sqlx::types::Uuid;
@@ -9,7 +9,7 @@ use sqlx::types::Uuid;
 #[cfg(test)]
 mod test;
 
-/// Outcome of promoting a duplicated external mailbox to a shared macro user.
+/// Outcome of promoting a duplicated external mailbox to a shared quewd user.
 pub struct PromotedSharedInbox {
     /// The macro_id minted for the mailbox. The re-homed link and both edges point at it.
     pub mailbox_macro_id: String,
@@ -21,7 +21,7 @@ pub struct PromotedSharedInbox {
     pub link_id: Uuid,
 }
 
-/// Mints a dedicated macro user for `mailbox_email`, re-homes `existing_link_id` onto it,
+/// Mints a dedicated quewd user for `mailbox_email`, re-homes `existing_link_id` onto it,
 /// and grants both the original owner and the new connector access via `macro_user_links`
 /// edges. Because the minted macro_id embeds the mailbox email, the re-homed link's email
 /// matches its macro_id — i.e. it is no longer an inbox-only secondary but a shared user.
@@ -155,7 +155,7 @@ pub async fn is_promoted_shared_mailbox(
     Ok(exists)
 }
 
-/// Deletes the macro user minted for a promoted shared mailbox once its single link has
+/// Deletes the quewd user minted for a promoted shared mailbox once its single link has
 /// been torn down. Removing the `User` row cascades its `macro_user_links` edges and the
 /// `promoted_shared_mailboxes` marker; the backing `macro_user` row is removed explicitly.
 /// No-op (returning `None`) when `macro_id` is not a promoted mailbox; otherwise returns

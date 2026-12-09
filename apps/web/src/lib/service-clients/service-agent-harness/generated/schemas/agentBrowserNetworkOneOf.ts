@@ -14,7 +14,7 @@ import type { ProxyUpstream } from './proxyUpstream';
  * Through the forwarder to the proxy the agent leases.
  */
 export type AgentBrowserNetworkOneOf = {
-  /** Hosts the browser reaches directly: Macro's own, as the computer
+  /** Hosts the browser reaches directly: Quewd's own, as the computer
 addresses them. */
   bypass: string[];
   /** Where the exit is: the proxy's country. */
@@ -34,7 +34,7 @@ reports it failing. */
   upstream: ProxyUpstream;
   /**
    * Seconds the proxy may still be used, by its provider's expiry at
-Macro's clock; absent when the provider gave none. The computer
+Quewd's clock; absent when the provider gave none. The computer
 stops using it then, whatever the network does.
    * @minimum 0
    */

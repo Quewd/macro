@@ -62,7 +62,7 @@ for (const provider of PROVIDERS) {
   });
 }
 
-// Who may forward a thread is Macro's own sharing, the same whichever
+// Who may forward a thread is Quewd's own sharing, the same whichever
 // mailbox holds it. Gmail only.
 test.describe("a shared thread's message buttons", () => {
   test.use({ provider: 'GMAIL' });

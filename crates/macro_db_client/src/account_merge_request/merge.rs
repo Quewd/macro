@@ -9,7 +9,7 @@ pub async fn merge_accounts(
     let macro_user_id = macro_uuid::string_to_uuid(macro_user_id)?;
     let to_merge_macro_user_id = macro_uuid::string_to_uuid(to_merge_macro_user_id)?;
 
-    // Update the user profiles to point to the new macro user id
+    // Update the user profiles to point to the new quewd user id
     sqlx::query!(
         r#"
         UPDATE "User" SET "macro_user_id" = $1 WHERE "macro_user_id" = $2
@@ -31,7 +31,7 @@ pub async fn merge_accounts(
     .execute(transaction.as_mut())
     .await?;
 
-    // Delete the old macro user
+    // Delete the old quewd user
     sqlx::query!(
         r#"
         DELETE FROM "macro_user" WHERE "id" = $1

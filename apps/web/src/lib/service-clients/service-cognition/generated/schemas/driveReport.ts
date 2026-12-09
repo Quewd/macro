@@ -11,7 +11,7 @@ import type { DriveLossCount } from './driveLossCount';
  */
 export interface DriveReport {
   /**
-   * Items already in Macro from an earlier import, left as they are.
+   * Items already in Quewd from an earlier import, left as they are.
    * @minimum 0
    */
   alreadyImported: number;
@@ -43,7 +43,7 @@ are exported (not in `bytes`).
    */
   files: number;
   /**
-   * Folders, each becoming a Macro folder.
+   * Folders, each becoming a Quewd folder.
    * @minimum 0
    */
   folders: number;

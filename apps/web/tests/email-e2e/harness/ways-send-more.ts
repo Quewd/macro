@@ -1,10 +1,10 @@
 // More of what the send ways-in tests share, beside the frozen
 // `ways-send.ts`: a draft's copy in an Outlook mailbox, read and changed the
-// way Outlook's own client does, and the delivery state Macro holds for a
+// way Outlook's own client does, and the delivery state Quewd holds for a
 // scheduled message.
 //
-// Macro writes its drafts into the mailbox only for Outlook; a Gmail inbox's
-// drafts stay in Macro (crates/email/src/outbound/mailbox_pg/drafts.rs, the
+// Quewd writes its drafts into the mailbox only for Outlook; a Gmail inbox's
+// drafts stay in Quewd (crates/email/src/outbound/mailbox_pg/drafts.rs, the
 // `l.provider = 'OUTLOOK'` claim).
 
 import type { Browser, Page, Request } from '@playwright/test';
@@ -47,7 +47,7 @@ export async function anotherDevice(
 
 async function outlook(mailbox: Mailbox) {
   if (mailbox.inbox.provider !== 'OUTLOOK')
-    throw new Error('only an Outlook mailbox holds Macro’s drafts');
+    throw new Error('only an Outlook mailbox holds Quewd’s drafts');
   const base = mailbox.stack.info.outlookUrl;
   const email = encodeURIComponent(mailbox.inbox.email);
   const response = await fetch(
@@ -96,7 +96,7 @@ export async function draftAtProvider(
 
 /**
  * Rewrites the body of the Outlook draft with this subject, as Outlook's own
- * client does while Macro is not looking.
+ * client does while Quewd is not looking.
  */
 export async function editDraftAtProvider(
   mailbox: Mailbox,
@@ -115,7 +115,7 @@ export async function editDraftAtProvider(
     throw new Error(`Outlook refused the edit: ${await response.text()}`);
 }
 
-/** How many sends of the inbox Macro holds neither sent nor cancelled. */
+/** How many sends of the inbox Quewd holds neither sent nor cancelled. */
 export async function openSendAttempts(mailbox: Mailbox): Promise<number> {
   const rows = await mailbox.stack.sql(
     `SELECT attempt_id FROM email_send_attempts
@@ -125,7 +125,7 @@ export async function openSendAttempts(mailbox: Mailbox): Promise<number> {
 }
 
 /**
- * Sets whether Macro holds the inbox's one open send attempt as unconfirmed,
+ * Sets whether Quewd holds the inbox's one open send attempt as unconfirmed,
  * as the service leaves a send whose outcome it could not learn; cleared, it
  * is waiting for its time again.
  */
@@ -143,7 +143,7 @@ export async function setSendUnconfirmed(
 }
 
 /**
- * Sets what Macro holds about a scheduled message's delivery: `unconfirmed`
+ * Sets what Quewd holds about a scheduled message's delivery: `unconfirmed`
  * as a sweep leaves a send whose outcome it could not learn, `pending` as a
  * message still waiting for its time.
  */

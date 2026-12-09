@@ -781,7 +781,7 @@ export const thread = {
       surface: 'SL-44',
       fn: ['F-120', 'F-136', 'F-140'],
       action:
-        'resolve draft/message operation (Keep Macro version, Use mailbox version, Check again, Retry send, Keep original copy and continue), confirming where asked',
+        'resolve draft/message operation (Keep Quewd version, Use mailbox version, Check again, Retry send, Keep original copy and continue), confirming where asked',
       trigger: 'notice buttons, then the confirmation checkbox and button',
       source: [
         RECOVERY,
@@ -1229,7 +1229,7 @@ export const thread = {
       surface: 'SL-40',
       fn: ['F-153'],
       state:
-        'status texts: "On your calendar." / "Not on your calendar." / "Connect a calendar to add this event." / "Connect a calendar to respond from Macro." / "This invitation matches multiple accounts. Open your calendar to choose." / "Checking your connected calendar…" / "Saved invitation." / "Shared event."',
+        'status texts: "On your calendar." / "Not on your calendar." / "Connect a calendar to add this event." / "Connect a calendar to respond from Quewd." / "This invitation matches multiple accounts. Open your calendar to choose." / "Checking your connected calendar…" / "Saved invitation." / "Shared event."',
       trigger: 'calendar state per invitation',
       source: [CARD],
     },
@@ -1405,7 +1405,7 @@ export const thread = {
       surface: 'SL-44',
       fn: ['F-120', 'F-136', 'F-140'],
       state:
-        'recovery buttons: Keep Macro version / Use mailbox version / Check again / Retry send / Keep original copy and continue; "Working…" while pending',
+        'recovery buttons: Keep Quewd version / Use mailbox version / Check again / Retry send / Keep original copy and continue; "Working…" while pending',
       trigger: 'draft/send operation needs attention',
       source: [RECOVERY],
     },

@@ -50,7 +50,7 @@ export function PublicBookingLayout(
 export function PublicBookingBrand(props: { target?: '_blank' }) {
   return (
     <a
-      href="https://macro.com"
+      href="https://quewd.com"
       aria-label={t('bookingPage.brandLabel')}
       target={props.target}
       rel={props.target ? 'noopener noreferrer' : undefined}

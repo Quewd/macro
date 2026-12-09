@@ -223,7 +223,7 @@ test('a save refused because the scheduled email went out says the composer was 
 });
 
 /**
- * A reply holding a file Macro stores, opened again so the file is the
+ * A reply holding a file Quewd stores, opened again so the file is the
  * saved draft's, with the caret in its body. Gives the chip of the file.
  */
 async function replyWithFile(

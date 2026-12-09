@@ -44,7 +44,7 @@ When retiring a model, map it to its replacement in `RETIRED_MODELS`
 (`model_access.rs`) and in the web's `RETIRED_MODELS` (`model.ts`). The backend
 upgrades retired ids when a session opens, resumes or changes model, and when a
 chat message, structured completion or database question arrives; the web
-upgrades saved chats, drafts and the remembered agent model, and shows a Macro
+upgrades saved chats, drafts and the remembered agent model, and shows a Quewd
 agent, session or routine saved on a retired id as its replacement
 (`currentModelId`).
 Saved selections keep the retired id: routines (`scheduled_action.task`, both a

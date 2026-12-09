@@ -2,7 +2,7 @@
 
 ## AI editing
 
-Ask Macro in the Drive header and standalone title menu attaches the canvas to the agent composer.
+Ask Quewd in the Drive header and standalone title menu attaches the canvas to the agent composer.
 Documents owns `ReadCanvas` and `EditCanvas`, checked view/edit receipts, native
 file-type validation, scoped actor-bearing document tokens, AI admission and
 usage metering. Its existing tool context registers them for chat, agent
@@ -35,7 +35,7 @@ server-selected migration seed; tools report legacy migration requirements
 separately from transport and authorization failures. The scene overview is bounded to 300 items, with stable-ID filters
 for inspecting items beyond that overview.
 
-Canvas Next is the Macro host for a reusable graphics engine. The host owns
+Canvas Next is the Quewd host for a reusable graphics engine. The host owns
 product UI and services; `@macro-inc/graphics` owns the portable scene and editing
 model.
 
@@ -59,7 +59,7 @@ their own block and are unaffected.
 
 AI edits artifacts through the same CanvasEditor SDK, QuickJS validation and guarded
 commit as other items: `createArtifact`, `artifactSource`, `artifactEdit`,
-`defineStyle`, `defineComponent` and `presentOrder`. Macro's backend always sets the
+`defineStyle`, `defineComponent` and `presentOrder`. Quewd's backend always sets the
 optional `artifacts` field on `POST /canvas`. Without it, the worker rejects
 those operations before committing, ReadCanvas omits source and guide, and renders
 show titles only. Generic operations such as move still work on existing artifacts.
@@ -71,7 +71,7 @@ library edits share one Loro commit with its scene change.
 
 | Layer | Responsibility |
 | --- | --- |
-| Canvas Next | Toolbars, inspectors, Lexical, assets, permissions, persistence, migration, and Macro embeds |
+| Canvas Next | Toolbars, inspectors, Lexical, assets, permissions, persistence, migration, and Quewd embeds |
 | Graphics core | Immutable document tree, affine geometry, queries, commands, selection, and local history |
 | Browser adapter | Pointer, keyboard, clipboard, drag/drop, and capture behavior |
 | Solid adapter | Read-only rendering and editor overlays with stable component identity |
@@ -86,7 +86,7 @@ library edits share one Loro commit with its scene change.
 - Gestures preview transient state and commit one validated command when complete.
 
 Graphics treats rich text as opaque content and assets as stable references. It
-must not depend on Macro services, Lexical, the DOM, Solid, object URLs, or theme
+must not depend on Quewd services, Lexical, the DOM, Solid, object URLs, or theme
 variables. Canvas adapters resolve those concerns at the edge.
 
 JSON is the import/export boundary and original migration seed. Once initialized,

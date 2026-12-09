@@ -47,7 +47,7 @@ pub async fn complete_transaction_with_processing_error<T>(
 pub fn publish_email_event<B: MacroEventBroker>(broker: &B, event: &EmailMacroEvent) {
     let _ = broker
         .send_event(event)
-        .inspect_err(|e| tracing::error!(error=?e, "failed to publish email macro event"));
+        .inspect_err(|e| tracing::error!(error=?e, "failed to publish email Quewd event"));
 }
 
 /// Send message to connection gateway to trigger email refresh if user is active on FE

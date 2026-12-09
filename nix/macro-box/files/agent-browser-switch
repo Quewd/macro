@@ -2,7 +2,7 @@
 # agent's sandbox, restarts the agent's browser when what it should run on
 # (<published>, `agent-browser-net`'s) differs from what it started with
 # (<applied>, root's snapshot; `browser_key`, files/agent-browser-common).
-# A missing or invalid <published> is direct, Macro unreachable.
+# A missing or invalid <published> is direct, Quewd unreachable.
 #
 # It asks by writing <request>, which root's
 # `macro-agent-browser-switch.path` (`PathChanged`) answers by restarting

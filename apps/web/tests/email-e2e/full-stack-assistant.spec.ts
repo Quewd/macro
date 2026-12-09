@@ -1,4 +1,4 @@
-// What a thread hands to the rest of Macro, on the local stack: a task that
+// What a thread hands to the rest of Quewd, on the local stack: a task that
 // keeps the thread as its source, and a conversation with the assistant that
 // starts with the thread attached, drafts an email the user sends from its
 // card, and shows what the assistant did in the mailbox. The assistant's
@@ -37,7 +37,7 @@ async function openThread(page: Page, mailbox: Mailbox) {
  * stand-in (`harness/model.ts`): the message names the script that answers.
  */
 async function askMacro(page: Page, message: string) {
-  await page.getByRole('button', { name: 'Ask Macro' }).click();
+  await page.getByRole('button', { name: 'Ask Quewd' }).click();
   const composer = page.getByRole('textbox', { name: 'Message the agent' });
   await expect(composer.getByRole('link', { name: 'Lunch?' })).toBeVisible();
   await composer.click();
@@ -59,7 +59,7 @@ function taskSources(mailbox: Mailbox, name: string) {
 }
 
 for (const provider of PROVIDERS) {
-  test.describe(`a thread of ${anInbox(provider)} handed to the rest of Macro`, {
+  test.describe(`a thread of ${anInbox(provider)} handed to the rest of Quewd`, {
     tag: '@full-stack',
   }, () => {
     test.use({ provider });
@@ -100,16 +100,16 @@ for (const provider of PROVIDERS) {
       confirmed('F-167');
     });
 
-    // When this fails, "Ask Macro" on a thread opens no conversation with
+    // When this fails, "Ask Quewd" on a thread opens no conversation with
     // the assistant, or one that does not carry the thread: the user would
     // have to find and attach the email themselves.
-    test('Ask Macro opens a conversation with the thread attached', async ({
+    test('Ask Quewd opens a conversation with the thread attached', async ({
       page,
       mailbox,
     }) => {
       await openThread(page, mailbox);
 
-      await page.getByRole('button', { name: 'Ask Macro' }).click();
+      await page.getByRole('button', { name: 'Ask Quewd' }).click();
       did('AL-129');
       await expect(
         page

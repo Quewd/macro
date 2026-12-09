@@ -436,7 +436,7 @@ pub enum PollerErr {
     /// sqlx database error
     #[error(transparent)]
     Sqlx(#[from] sqlx::Error),
-    /// error parsing macro user id
+    /// error parsing Quewd user id
     #[error(transparent)]
     ParseErr(#[from] ParseErr),
     /// some other error

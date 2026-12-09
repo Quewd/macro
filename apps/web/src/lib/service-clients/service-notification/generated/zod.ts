@@ -649,7 +649,7 @@ export const unsubscribeItemsBody = zod.object({
           'form',
           'external_chat',
         ])
-        .describe('The type of an entity in Macro'),
+        .describe('The type of an entity in Quewd'),
     })
   ),
   snoozed_until: zod.iso
@@ -699,7 +699,7 @@ export const removeUnsubscribeItemsBody = zod.object({
           'form',
           'external_chat',
         ])
-        .describe('The type of an entity in Macro'),
+        .describe('The type of an entity in Quewd'),
     })
   ),
 });
@@ -817,10 +817,10 @@ export const listTypedNotificationsResponse = zod
                 'form',
                 'external_chat',
               ])
-              .describe('The type of an entity in Macro'),
+              .describe('The type of an entity in Quewd'),
           })
           .describe(
-            'The Entity describes the minimum amount of information required to describe a unique thing in Macro\nThis contains the type of the entity [EntityType] and the string id of that entity'
+            'The Entity describes the minimum amount of information required to describe a unique thing in Quewd\nThis contains the type of the entity [EntityType] and the string id of that entity'
           )
           .and(
             zod.object({
@@ -1004,7 +1004,7 @@ export const listTypedNotificationsResponse = zod
                             .string()
                             .nullish()
                             .describe(
-                              'Public bot name when the author is an agent rather than a Macro user.'
+                              'Public bot name when the author is an agent rather than a Quewd user.'
                             ),
                           senderProfilePictureUrl: zod.string().nullish(),
                           subType: zod
@@ -1090,7 +1090,7 @@ export const listTypedNotificationsResponse = zod
                             .string()
                             .nullish()
                             .describe(
-                              'Public bot name when the author is an agent rather than a Macro user.'
+                              'Public bot name when the author is an agent rather than a Quewd user.'
                             ),
                           senderProfilePictureUrl: zod.string().nullish(),
                           subType: zod
@@ -1178,7 +1178,7 @@ export const listTypedNotificationsResponse = zod
                             .string()
                             .nullish()
                             .describe(
-                              'Public bot name when the author is an agent rather than a Macro user.'
+                              'Public bot name when the author is an agent rather than a Quewd user.'
                             ),
                           senderProfilePictureUrl: zod.string().nullish(),
                           subType: zod
@@ -2918,12 +2918,12 @@ export const listTypedNotificationsResponse = zod
                             ),
                         })
                         .describe(
-                          "The account a team's Macro computer signed an agent in to is about to\nstop working, or has. Sent to whoever signed it in and to the team's\nadmins and owner, who can sign it in again from Settings → Machines."
+                          "The account a team's Quewd computer signed an agent in to is about to\nstop working, or has. Sent to whoever signed it in and to the team's\nadmins and owner, who can sign it in again from Settings → Machines."
                         ),
                       tag: zod.enum(['agent_sign_in_expiry']),
                     })
                     .describe(
-                      "An agent's sign-in on one of the team's Macro computers is about\nto expire, expired, or was rejected."
+                      "An agent's sign-in on one of the team's Quewd computers is about\nto expire, expired, or was rejected."
                     ),
                   zod
                     .object({
@@ -2940,7 +2940,7 @@ export const listTypedNotificationsResponse = zod
                                   userId: zod
                                     .string()
                                     .describe(
-                                      "The agent's Macro user id, to open a DM with it."
+                                      "The agent's Quewd user id, to open a DM with it."
                                     ),
                                 })
                                 .describe(
@@ -2993,12 +2993,12 @@ export const listTypedNotificationsResponse = zod
                             .describe("How a computer's first setup ended."),
                         })
                         .describe(
-                          "A team's Macro computer finished first-time setup, or could not be set\nup. Sent to its buyer, who continues (or retries) from the setup flow."
+                          "A team's Quewd computer finished first-time setup, or could not be set\nup. Sent to its buyer, who continues (or retries) from the setup flow."
                         ),
                       tag: zod.enum(['computer_setup']),
                     })
                     .describe(
-                      'A Macro computer the user bought finished first-time setup, or\ncould not be set up.'
+                      'A Quewd computer the user bought finished first-time setup, or\ncould not be set up.'
                     ),
                   zod
                     .object({
@@ -3274,10 +3274,10 @@ export const bulkGetTypedNotificationsByEventItemIdsResponse = zod
                 'form',
                 'external_chat',
               ])
-              .describe('The type of an entity in Macro'),
+              .describe('The type of an entity in Quewd'),
           })
           .describe(
-            'The Entity describes the minimum amount of information required to describe a unique thing in Macro\nThis contains the type of the entity [EntityType] and the string id of that entity'
+            'The Entity describes the minimum amount of information required to describe a unique thing in Quewd\nThis contains the type of the entity [EntityType] and the string id of that entity'
           )
           .and(
             zod.object({
@@ -3461,7 +3461,7 @@ export const bulkGetTypedNotificationsByEventItemIdsResponse = zod
                             .string()
                             .nullish()
                             .describe(
-                              'Public bot name when the author is an agent rather than a Macro user.'
+                              'Public bot name when the author is an agent rather than a Quewd user.'
                             ),
                           senderProfilePictureUrl: zod.string().nullish(),
                           subType: zod
@@ -3547,7 +3547,7 @@ export const bulkGetTypedNotificationsByEventItemIdsResponse = zod
                             .string()
                             .nullish()
                             .describe(
-                              'Public bot name when the author is an agent rather than a Macro user.'
+                              'Public bot name when the author is an agent rather than a Quewd user.'
                             ),
                           senderProfilePictureUrl: zod.string().nullish(),
                           subType: zod
@@ -3635,7 +3635,7 @@ export const bulkGetTypedNotificationsByEventItemIdsResponse = zod
                             .string()
                             .nullish()
                             .describe(
-                              'Public bot name when the author is an agent rather than a Macro user.'
+                              'Public bot name when the author is an agent rather than a Quewd user.'
                             ),
                           senderProfilePictureUrl: zod.string().nullish(),
                           subType: zod
@@ -5375,12 +5375,12 @@ export const bulkGetTypedNotificationsByEventItemIdsResponse = zod
                             ),
                         })
                         .describe(
-                          "The account a team's Macro computer signed an agent in to is about to\nstop working, or has. Sent to whoever signed it in and to the team's\nadmins and owner, who can sign it in again from Settings → Machines."
+                          "The account a team's Quewd computer signed an agent in to is about to\nstop working, or has. Sent to whoever signed it in and to the team's\nadmins and owner, who can sign it in again from Settings → Machines."
                         ),
                       tag: zod.enum(['agent_sign_in_expiry']),
                     })
                     .describe(
-                      "An agent's sign-in on one of the team's Macro computers is about\nto expire, expired, or was rejected."
+                      "An agent's sign-in on one of the team's Quewd computers is about\nto expire, expired, or was rejected."
                     ),
                   zod
                     .object({
@@ -5397,7 +5397,7 @@ export const bulkGetTypedNotificationsByEventItemIdsResponse = zod
                                   userId: zod
                                     .string()
                                     .describe(
-                                      "The agent's Macro user id, to open a DM with it."
+                                      "The agent's Quewd user id, to open a DM with it."
                                     ),
                                 })
                                 .describe(
@@ -5450,12 +5450,12 @@ export const bulkGetTypedNotificationsByEventItemIdsResponse = zod
                             .describe("How a computer's first setup ended."),
                         })
                         .describe(
-                          "A team's Macro computer finished first-time setup, or could not be set\nup. Sent to its buyer, who continues (or retries) from the setup flow."
+                          "A team's Quewd computer finished first-time setup, or could not be set\nup. Sent to its buyer, who continues (or retries) from the setup flow."
                         ),
                       tag: zod.enum(['computer_setup']),
                     })
                     .describe(
-                      'A Macro computer the user bought finished first-time setup, or\ncould not be set up.'
+                      'A Quewd computer the user bought finished first-time setup, or\ncould not be set up.'
                     ),
                   zod
                     .object({
@@ -5681,10 +5681,10 @@ export const getTypedNotificationsByEventItemIdResponse = zod
                 'form',
                 'external_chat',
               ])
-              .describe('The type of an entity in Macro'),
+              .describe('The type of an entity in Quewd'),
           })
           .describe(
-            'The Entity describes the minimum amount of information required to describe a unique thing in Macro\nThis contains the type of the entity [EntityType] and the string id of that entity'
+            'The Entity describes the minimum amount of information required to describe a unique thing in Quewd\nThis contains the type of the entity [EntityType] and the string id of that entity'
           )
           .and(
             zod.object({
@@ -5868,7 +5868,7 @@ export const getTypedNotificationsByEventItemIdResponse = zod
                             .string()
                             .nullish()
                             .describe(
-                              'Public bot name when the author is an agent rather than a Macro user.'
+                              'Public bot name when the author is an agent rather than a Quewd user.'
                             ),
                           senderProfilePictureUrl: zod.string().nullish(),
                           subType: zod
@@ -5954,7 +5954,7 @@ export const getTypedNotificationsByEventItemIdResponse = zod
                             .string()
                             .nullish()
                             .describe(
-                              'Public bot name when the author is an agent rather than a Macro user.'
+                              'Public bot name when the author is an agent rather than a Quewd user.'
                             ),
                           senderProfilePictureUrl: zod.string().nullish(),
                           subType: zod
@@ -6042,7 +6042,7 @@ export const getTypedNotificationsByEventItemIdResponse = zod
                             .string()
                             .nullish()
                             .describe(
-                              'Public bot name when the author is an agent rather than a Macro user.'
+                              'Public bot name when the author is an agent rather than a Quewd user.'
                             ),
                           senderProfilePictureUrl: zod.string().nullish(),
                           subType: zod
@@ -7782,12 +7782,12 @@ export const getTypedNotificationsByEventItemIdResponse = zod
                             ),
                         })
                         .describe(
-                          "The account a team's Macro computer signed an agent in to is about to\nstop working, or has. Sent to whoever signed it in and to the team's\nadmins and owner, who can sign it in again from Settings → Machines."
+                          "The account a team's Quewd computer signed an agent in to is about to\nstop working, or has. Sent to whoever signed it in and to the team's\nadmins and owner, who can sign it in again from Settings → Machines."
                         ),
                       tag: zod.enum(['agent_sign_in_expiry']),
                     })
                     .describe(
-                      "An agent's sign-in on one of the team's Macro computers is about\nto expire, expired, or was rejected."
+                      "An agent's sign-in on one of the team's Quewd computers is about\nto expire, expired, or was rejected."
                     ),
                   zod
                     .object({
@@ -7804,7 +7804,7 @@ export const getTypedNotificationsByEventItemIdResponse = zod
                                   userId: zod
                                     .string()
                                     .describe(
-                                      "The agent's Macro user id, to open a DM with it."
+                                      "The agent's Quewd user id, to open a DM with it."
                                     ),
                                 })
                                 .describe(
@@ -7857,12 +7857,12 @@ export const getTypedNotificationsByEventItemIdResponse = zod
                             .describe("How a computer's first setup ended."),
                         })
                         .describe(
-                          "A team's Macro computer finished first-time setup, or could not be set\nup. Sent to its buyer, who continues (or retries) from the setup flow."
+                          "A team's Quewd computer finished first-time setup, or could not be set\nup. Sent to its buyer, who continues (or retries) from the setup flow."
                         ),
                       tag: zod.enum(['computer_setup']),
                     })
                     .describe(
-                      'A Macro computer the user bought finished first-time setup, or\ncould not be set up.'
+                      'A Quewd computer the user bought finished first-time setup, or\ncould not be set up.'
                     ),
                   zod
                     .object({
@@ -8076,7 +8076,7 @@ export const sendPingBody = zod
             'form',
             'external_chat',
           ])
-          .describe('The type of an entity in Macro'),
+          .describe('The type of an entity in Quewd'),
       })
       .describe('What a ping opens.'),
     recipientIds: zod
@@ -8178,10 +8178,10 @@ export const getTypedNotificationByIdResponse = zod
         'form',
         'external_chat',
       ])
-      .describe('The type of an entity in Macro'),
+      .describe('The type of an entity in Quewd'),
   })
   .describe(
-    'The Entity describes the minimum amount of information required to describe a unique thing in Macro\nThis contains the type of the entity [EntityType] and the string id of that entity'
+    'The Entity describes the minimum amount of information required to describe a unique thing in Quewd\nThis contains the type of the entity [EntityType] and the string id of that entity'
   )
   .and(
     zod.object({
@@ -8353,7 +8353,7 @@ export const getTypedNotificationByIdResponse = zod
                     .string()
                     .nullish()
                     .describe(
-                      'Public bot name when the author is an agent rather than a Macro user.'
+                      'Public bot name when the author is an agent rather than a Quewd user.'
                     ),
                   senderProfilePictureUrl: zod.string().nullish(),
                   subType: zod
@@ -8431,7 +8431,7 @@ export const getTypedNotificationByIdResponse = zod
                     .string()
                     .nullish()
                     .describe(
-                      'Public bot name when the author is an agent rather than a Macro user.'
+                      'Public bot name when the author is an agent rather than a Quewd user.'
                     ),
                   senderProfilePictureUrl: zod.string().nullish(),
                   subType: zod
@@ -8511,7 +8511,7 @@ export const getTypedNotificationByIdResponse = zod
                     .string()
                     .nullish()
                     .describe(
-                      'Public bot name when the author is an agent rather than a Macro user.'
+                      'Public bot name when the author is an agent rather than a Quewd user.'
                     ),
                   senderProfilePictureUrl: zod.string().nullish(),
                   subType: zod
@@ -10108,12 +10108,12 @@ export const getTypedNotificationByIdResponse = zod
                     ),
                 })
                 .describe(
-                  "The account a team's Macro computer signed an agent in to is about to\nstop working, or has. Sent to whoever signed it in and to the team's\nadmins and owner, who can sign it in again from Settings → Machines."
+                  "The account a team's Quewd computer signed an agent in to is about to\nstop working, or has. Sent to whoever signed it in and to the team's\nadmins and owner, who can sign it in again from Settings → Machines."
                 ),
               tag: zod.enum(['agent_sign_in_expiry']),
             })
             .describe(
-              "An agent's sign-in on one of the team's Macro computers is about\nto expire, expired, or was rejected."
+              "An agent's sign-in on one of the team's Quewd computers is about\nto expire, expired, or was rejected."
             ),
           zod
             .object({
@@ -10128,7 +10128,7 @@ export const getTypedNotificationByIdResponse = zod
                           userId: zod
                             .string()
                             .describe(
-                              "The agent's Macro user id, to open a DM with it."
+                              "The agent's Quewd user id, to open a DM with it."
                             ),
                         })
                         .describe(
@@ -10179,12 +10179,12 @@ export const getTypedNotificationByIdResponse = zod
                     .describe("How a computer's first setup ended."),
                 })
                 .describe(
-                  "A team's Macro computer finished first-time setup, or could not be set\nup. Sent to its buyer, who continues (or retries) from the setup flow."
+                  "A team's Quewd computer finished first-time setup, or could not be set\nup. Sent to its buyer, who continues (or retries) from the setup flow."
                 ),
               tag: zod.enum(['computer_setup']),
             })
             .describe(
-              'A Macro computer the user bought finished first-time setup, or\ncould not be set up.'
+              'A Quewd computer the user bought finished first-time setup, or\ncould not be set up.'
             ),
           zod
             .object({

@@ -355,7 +355,7 @@ skip = [
   { crate = "mio", reason = "Different dependencies require different versions" },
   { crate = "nix", reason = "Different dependencies require different versions" },
   { crate = "nom", reason = "Parser combinator dependencies" },
-  { crate = "pastey", reason = "Macro dependencies version mismatch" },
+  { crate = "pastey", reason = "Quewd dependencies version mismatch" },
   { crate = "phf", reason = "Perfect hash function dependencies" },
   { crate = "phf_codegen", reason = "Perfect hash function dependencies" },
   { crate = "phf_generator", reason = "Perfect hash function dependencies" },

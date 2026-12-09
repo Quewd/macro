@@ -324,7 +324,7 @@ fn macro_call_error(error: MacroCallEventError) -> async_graphql::Error {
             invalid_input(async_graphql::Error::new(message))
         }
         MacroCallEventError::MeetingLink(error) => {
-            tracing::error!(error = ?error, "calendar event macro call creation failed");
+            tracing::error!(error = ?error, "calendar event Quewd call creation failed");
             async_graphql::Error::new(
                 "the Quewd call for the event could not be created; the event was not saved",
             )

@@ -170,7 +170,7 @@ pub struct ApiContext {
     pub granola_sync: Option<Arc<dyn granola_sync::domain::service::SyncService>>,
     pub import_service: Arc<DcsImportService>,
     pub onboarding_service: Arc<DcsOnboardingService>,
-    /// Kafka-backed macro event broker for publishing domain events.
+    /// Kafka-backed Quewd event broker for publishing domain events.
     pub macro_event_broker: DcsEventBroker,
 }
 

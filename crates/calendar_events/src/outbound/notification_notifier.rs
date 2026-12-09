@@ -33,7 +33,7 @@ impl<I: NotificationIngress> CalendarReminderNotifier for NotificationCalendarRe
     #[tracing::instrument(err, skip_all, fields(event_id = %due.firing.event_id))]
     async fn notify(&self, due: &DueCalendarReminder) -> Result<(), Report> {
         let owner_id = MacroUserIdStr::parse_from_str(&due.owner_id).map_err(|error| {
-            rootcause::report!("calendar reminder owner is not a macro user id: {error}")
+            rootcause::report!("calendar reminder owner is not a Quewd user id: {error}")
                 .into_dynamic()
         })?;
         let (starts_at, ends_at, start_date) = match due.time {
@@ -120,7 +120,7 @@ impl<I: NotificationIngress> CalendarJoinRequestNotifier
             MacroUserIdStr::parse_from_str(sharer_id),
             MacroUserIdStr::parse_from_str(&request.requester_id),
         ) else {
-            tracing::error!("calendar join request parties are not macro user ids");
+            tracing::error!("calendar join request parties are not Quewd user ids");
             return;
         };
         let notification = SendNotificationRequestBuilder {

@@ -1,4 +1,4 @@
-// Host and per-computer metrics of a Firecracker host, written to Macro's
+// Host and per-computer metrics of a Firecracker host, written to Quewd's
 // Prometheus. Nothing here runs in a guest: a computer's numbers are its
 // VM's cgroup under the host agent's unit, read on the host.
 //

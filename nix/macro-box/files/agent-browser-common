@@ -44,7 +44,7 @@ known_failure() {
 # - `browser_valid`: a browser part that can be used as it is.
 # - `browser_part`: the browser part of a setting or of a published one.
 # - `browser_key`: what the running browser must match, or be restarted.
-# - `setting_valid`: a whole residential setting from Macro.
+# - `setting_valid`: a whole residential setting from Quewd.
 # shellcheck disable=SC2016
 browser_jq='
 def browser_valid:

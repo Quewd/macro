@@ -25,7 +25,7 @@ vi.mock('./queries/public', () => ({
   })),
   createPublicBookingSource: vi.fn(),
   createPublicProfileSource: vi.fn(() => ({
-    profile: () => ({ id: 'team', name: 'Macro', eventTypes: [] }),
+    profile: () => ({ id: 'team', name: 'Quewd', eventTypes: [] }),
     failure: () => undefined,
     retry: vi.fn(),
   })),

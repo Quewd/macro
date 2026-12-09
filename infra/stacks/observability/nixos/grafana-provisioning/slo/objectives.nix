@@ -192,7 +192,7 @@
     }
     {
       service = "macro-connect";
-      title = "Macro Connect";
+      title = "Quewd Connect";
       alb = {
         loadBalancer = "app/macro-connect-prod-alb-6b22a57/41074eb7b1361a9b";
         targetGroup = "targetgroup/prod-ee37c85f29753d2f3cb06a429b/2c6a8e802915b53a";

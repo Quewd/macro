@@ -4,12 +4,12 @@
 //! ends the process itself with `std::process::exit`, which skips
 //! `RunEvent::Exit` (window state, macrod, the native cache), and in passive
 //! mode it always passes `/R`. Quitting with an update ready, which on Windows
-//! includes closing the last window, would then open Macro again once the
+//! includes closing the last window, would then open Quewd again once the
 //! installer finished. Here the app starts the installer and exits normally;
 //! `/R` is passed only when the person chose Restart.
 
 /// `/P` shows only a progress bar, `/UPDATE` keeps the installed app's
-/// shortcuts, and `/R` opens Macro once the install finishes.
+/// shortcuts, and `/R` opens Quewd once the install finishes.
 pub(super) fn installer_args(reopen: bool) -> &'static [&'static str] {
     if reopen {
         &["/P", "/UPDATE", "/R"]
@@ -20,7 +20,7 @@ pub(super) fn installer_args(reopen: bool) -> &'static [&'static str] {
 
 /// Writes the installer to a new temporary directory and starts it. The
 /// per-user installer runs without elevation, so a plain process spawn
-/// suffices. Its own check for a running Macro waits for (or ends) this
+/// suffices. Its own check for a running Quewd waits for (or ends) this
 /// process before it replaces any file.
 #[cfg(windows)]
 pub(super) fn launch(

@@ -1,6 +1,6 @@
 # Code-mode SDK bundle
 
-Packages the public Macro SDK and Handlebars for restricted Deno execution and
+Packages the public Quewd SDK and Handlebars for restricted Deno execution and
 builds the agent documentation catalog; `crates/code_mode_assets` runs
 `scripts/generate.ts` at build time. TypeDoc rendering belongs to
 `packages/sdk-docs`.

@@ -55,7 +55,7 @@ test.describe('thread state from the keyboard', () => {
   });
 
   // Class state-mark-read-skipped-on-cached-open: when this fails, stepping
-  // onto an unread thread the app already holds left it unread, in Macro and
+  // onto an unread thread the app already holds left it unread, in Quewd and
   // at the provider: the reader stays mounted beside the list and marked
   // only the thread it first showed.
   test('each thread stepped onto in the reading pane is marked read, a cached one too', async ({

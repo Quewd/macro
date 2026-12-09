@@ -155,7 +155,7 @@ CRM supplies row/header/empty state slots, filter context, and its own
 collection state to the shared collection renderer. Shared collection code must not acquire CRM hooks or
 CRM-specific state again.
 
-A record's top bar holds Ask Macro, then Share with Copy link, each its own
+A record's top bar holds Ask Quewd, then Share with Copy link, each its own
 island; Email and Task sit beside the name (`views/record-actions.tsx`), and
 Recent emails, the newest five threads of the Emails list, sits above the
 discussion. `RecordLayout` opens the details panel beside the record in a pane

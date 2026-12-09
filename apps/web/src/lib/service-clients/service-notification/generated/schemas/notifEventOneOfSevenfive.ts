@@ -8,11 +8,11 @@ import type { ComputerSetupMetadata } from './computerSetupMetadata';
 import type { NotifEventOneOfSevenfiveTag } from './notifEventOneOfSevenfiveTag';
 
 /**
- * A Macro computer the user bought finished first-time setup, or
+ * A Quewd computer the user bought finished first-time setup, or
 could not be set up.
  */
 export type NotifEventOneOfSevenfive = {
-  /** A Macro computer the user bought finished first-time setup, or
+  /** A Quewd computer the user bought finished first-time setup, or
 could not be set up. */
   content: ComputerSetupMetadata;
   tag: NotifEventOneOfSevenfiveTag;

@@ -18,7 +18,7 @@ import type { EventName } from './eventName';
  * An event name AND an entity ID must match within the same filter. A
 condition further requires the event's content to answer it with yes.
 
-`github` comes from outside Macro and carries its payload: it stands
+`github` comes from outside Quewd and carries its payload: it stands
 alone in its filter, takes no ids, and may require
 exact payload values with `match`. A `github` filter narrows deliveries
 with its `github` selector.

@@ -1,6 +1,6 @@
 # Computer capacity
 
-Macro computers are sold in units (8 GiB or 4 vCPUs, whichever needs more) on
+Quewd computers are sold in units (8 GiB or 4 vCPUs, whichever needs more) on
 bare-metal hosts. A host sells `awake capacity × oversell factor` units,
 and a computer holds its units from reservation until it is released, whether
 it is running or stopped. A purchase that no host can fit is refused ("No

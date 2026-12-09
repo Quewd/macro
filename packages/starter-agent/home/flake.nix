@@ -5,7 +5,7 @@
 #   home-manager switch --flake ~/workspace/home
 #
 # The `home-manager` guide has the rest. The inputs are your computer
-# image's own nixpkgs and Home Manager, and Macro's defaults (`macro-base`,
+# image's own nixpkgs and Home Manager, and Quewd's defaults (`macro-base`,
 # which you can override), so a switch downloads only packages, and after
 # an image update builds against the new image's.
 {

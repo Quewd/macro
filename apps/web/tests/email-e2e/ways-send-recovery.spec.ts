@@ -1,12 +1,12 @@
-// A draft changed in the mailbox (by the provider's own client) while Macro
+// A draft changed in the mailbox (by the provider's own client) while Quewd
 // was saving it: the notice above the composer asks which version to keep.
-// Keep Macro version writes Macro's copy over the mailbox's; Use mailbox
+// Keep Quewd version writes Quewd's copy over the mailbox's; Use mailbox
 // version takes the mailbox's, and Reload draft shows it.
 //
-// Outlook only: Macro writes its drafts into the mailbox only for Outlook
+// Outlook only: Quewd writes its drafts into the mailbox only for Outlook
 // (crates/email/src/outbound/mailbox_pg/drafts.rs, the `l.provider =
-// 'OUTLOOK'` claim); a Gmail inbox's drafts stay in Macro, so its mailbox
-// has no copy of Macro's draft to change.
+// 'OUTLOOK'` claim); a Gmail inbox's drafts stay in Quewd, so its mailbox
+// has no copy of Quewd's draft to change.
 
 import type { Page } from '@playwright/test';
 import {
@@ -21,7 +21,7 @@ import { did } from './ledger/record';
 
 const CONFLICT = 'This draft changed in your mailbox.';
 
-/** A saved draft edited in the mailbox and then in Macro, until they conflict. */
+/** A saved draft edited in the mailbox and then in Quewd, until they conflict. */
 async function conflicted(page: Page, mailbox: Mailbox, subject: string) {
   await composeNew(page, mailbox, {
     to: 'grace@example.com',
@@ -41,23 +41,23 @@ async function conflicted(page: Page, mailbox: Mailbox, subject: string) {
   return notice;
 }
 
-test.describe('a draft changed in the mailbox while Macro saved it, in an Outlook inbox', () => {
+test.describe('a draft changed in the mailbox while Quewd saved it, in an Outlook inbox', () => {
   test.use({ provider: 'OUTLOOK' });
   test.beforeEach(({ page }) => loadAppSteadily(page));
 
-  // When this fails, confirming Keep Macro version leaves the mailbox's copy
+  // When this fails, confirming Keep Quewd version leaves the mailbox's copy
   // at the provider (or the conflict notice on screen) instead of writing
-  // Macro's copy over it.
-  test('Keep Macro version, confirmed, writes Macro’s copy to the mailbox', async ({
+  // Quewd's copy over it.
+  test('Keep Quewd version, confirmed, writes Quewd’s copy to the mailbox', async ({
     page,
     mailbox,
   }) => {
     const notice = await conflicted(page, mailbox, 'Offsite plan');
     await notice
-      .getByRole('button', { name: 'Keep Macro version', exact: true })
+      .getByRole('button', { name: 'Keep Quewd version', exact: true })
       .click();
     await expect(notice).toContainText(
-      'Replace the mailbox draft with the saved Macro version?'
+      'Replace the mailbox draft with the saved Quewd version?'
     );
     await notice.getByRole('button', { name: 'Confirm', exact: true }).click();
     did('AL-190', 'F-120');
@@ -71,7 +71,7 @@ test.describe('a draft changed in the mailbox while Macro saved it, in an Outloo
   });
 
   // When this fails, after Use mailbox version the notice never offers Reload
-  // draft, or Reload draft leaves Macro's text in the composer instead of the
+  // draft, or Reload draft leaves Quewd's text in the composer instead of the
   // mailbox's.
   test('Use mailbox version, confirmed, and Reload draft shows the mailbox’s copy', async ({
     page,
@@ -82,7 +82,7 @@ test.describe('a draft changed in the mailbox while Macro saved it, in an Outloo
       .getByRole('button', { name: 'Use mailbox version', exact: true })
       .click();
     await expect(notice).toContainText(
-      'Replace the saved Macro draft with the mailbox version?'
+      'Replace the saved Quewd draft with the mailbox version?'
     );
     await notice.getByRole('button', { name: 'Confirm', exact: true }).click();
     did('AL-190', 'F-120');

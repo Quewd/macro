@@ -16,7 +16,7 @@ export interface Connector {
   api: boolean;
   /** Whether the user can connect it from here. */
   connectable: boolean;
-  /** Whether Macro can import from it through its connection. */
+  /** Whether Quewd can import from it through its connection. */
   importAvailable: boolean;
   /** The stable key, also its path under `/connectors/`. */
   key: string;

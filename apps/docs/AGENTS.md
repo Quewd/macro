@@ -1,6 +1,6 @@
 # docs
 
-Customer-facing reference for feature pages and `macro.com/docs`, built and styled by
+Customer-facing reference for feature pages and `quewd.com/docs`, built and styled by
 `apps/marketing` (`src/features/documentation`). Keep one content source here; never
 duplicate guides in the website.
 
@@ -9,7 +9,7 @@ duplicate guides in the website.
 - Navigation is `docs.json`; pages are MDX with YAML frontmatter. `README.md` covers
   publication and the ordered host cutover.
 - Rename, move or remove a page or heading: update app links to
-  `https://docs.macro.com/<page>#<heading>` in the same change.
+  `https://docs.quewd.com/<page>#<heading>` in the same change.
 - Consolidate a page: keep its useful details, add permanent redirects to `docs.json` and
   `apps/marketing/seo/page-redirects.json`, and run the redirect check.
 
@@ -29,7 +29,7 @@ links, assets and prerendered pages); `bun run check:docs-redirects`.
 - Document only the hosted product (self-hosting only briefly in Security); no internal
   tooling, infrastructure, unreleased features or placeholder pages.
 - Keep Security brief: the three badges (`SecurityBadges`), a link to
-  `https://security.macro.com`, and the reporting and self-hosting contacts.
+  `https://security.quewd.com`, and the reporting and self-hosting contacts.
 
 ## Style
 
@@ -39,7 +39,7 @@ links, assets and prerendered pages); `bun run check:docs-redirects`.
   owners write them.
 - Active voice, second person, one idea per sentence, sentence-case headings.
 - Bold UI elements, code-format files, commands and paths, and `<kbd>` for keys.
-- Tutorial videos embed from `https://macro.com/video/tutorials/<id>.mp4` with
+- Tutorial videos embed from `https://quewd.com/video/tutorials/<id>.mp4` with
   `<id>-poster.jpg`, published from `apps/marketing/public/video/tutorials/`.
 - Illustrate with `<GuideGraphic kind="…" label="…" />` from the registered feature-page
   scenes, never product screenshots; existing external-service captures and diagrams may
