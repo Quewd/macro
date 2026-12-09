@@ -36,7 +36,17 @@ function Fixture() {
           class="flex w-[55%] min-w-0 flex-col border-l border-edge-muted bg-surface"
         >
           <SplitPanelContext.Provider value={panel}>
-            <BrowserView url={params.get('url') ?? undefined} />
+            <BrowserView
+              url={params.get('url') ?? undefined}
+              docked={
+                params.has('docked')
+                  ? {
+                      onClose: () => setOpen(false),
+                      end: <span data-panel-toggle>toggle</span>,
+                    }
+                  : undefined
+              }
+            />
           </SplitPanelContext.Provider>
         </section>
       </Show>

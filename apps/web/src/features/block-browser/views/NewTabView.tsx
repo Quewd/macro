@@ -2,7 +2,7 @@ import { useCreateMenuBlocks } from '@app/features/command/Launcher';
 import type { CreatableBlock } from '@app/features/command/types';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
-import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
+import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { itemToBlockName } from '@core/constant/allBlocks';
 import { useQuickAccess } from '@core/context/quickAccess';
 import type { EntityItem } from '@core/context/quickAccess/types';
@@ -32,7 +32,8 @@ export function NewTabView(props: {
    */
   inPanel?: { openUrl: (url?: string) => void; leave: () => void };
 }) {
-  const panel = useSplitPanelOrThrow();
+  // Absent in the window's right panel, which is not a split.
+  const panel = useSplitPanel();
   const [text, setText] = createSignal('');
   const search = debouncedDependent(text, 120);
   let input!: HTMLInputElement;
@@ -49,7 +50,7 @@ export function NewTabView(props: {
   const tiles = createMemo(() => launcherTiles(blocks()));
 
   onMount(() => {
-    if (!props.inPanel) panel.handle.setDisplayName(t('browserTab.newTab'));
+    if (!props.inPanel) panel?.handle.setDisplayName(t('browserTab.newTab'));
     input.focus();
   });
 
@@ -67,7 +68,7 @@ export function NewTabView(props: {
 
   const openBrowser = (url?: string) => {
     if (props.inPanel) return props.inPanel.openUrl(url);
-    panel.handle.replace({
+    panel?.handle.replace({
       next: {
         type: 'component',
         id: BROWSER_COMPONENT_ID,
@@ -86,12 +87,13 @@ export function NewTabView(props: {
       });
       return props.inPanel.leave();
     }
-    panel.handle.replace({ next });
+    panel?.handle.replace({ next });
   };
 
   // Creatables open in the active split, so this one becomes active first.
   const create = (block: CreatableBlock) => {
-    if (!besidePanel()) globalSplitManager()?.activateSplit(panel.handle.id);
+    if (!besidePanel() && panel)
+      globalSplitManager()?.activateSplit(panel.handle.id);
     block.keyDownHandler();
   };
 

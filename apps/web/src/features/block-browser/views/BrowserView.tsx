@@ -1,7 +1,7 @@
 import { openAgentComposer } from '@app/features/agents-view/primitives/open-composer';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
-import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
+import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
@@ -76,7 +76,16 @@ const OVERLAY_SELECTOR =
  * it, since a native view always draws on top. "+" adds a tab that shows the
  * launcher until something is picked.
  */
-export function BrowserView(props: { url?: string; tabId?: string }) {
+export function BrowserView(props: {
+  url?: string;
+  tabId?: string;
+  /**
+   * Set when the browser fills the window's docked right panel instead of a
+   * split: its tab row is the panel's top row, level with the window
+   * buttons, and `end` (the panel's own toggle) closes it.
+   */
+  docked?: { onClose: () => void; end: JSX.Element };
+}) {
   const [available] = createResource(browserAvailable);
   const startUrl = () => (props.url && safeWebUrl(props.url)) || undefined;
 
@@ -87,6 +96,7 @@ export function BrowserView(props: { url?: string; tabId?: string }) {
           url={startUrl()}
           tabId={props.tabId}
           native={available() === true}
+          docked={props.docked}
         />
       </Show>
     </div>
@@ -97,8 +107,14 @@ function BrowserPanel(props: {
   url?: string;
   tabId?: string;
   native: boolean;
+  docked?: { onClose: () => void; end: JSX.Element };
 }) {
-  const panel = useSplitPanelOrThrow();
+  // Absent in the docked right panel, which is not a split.
+  const split = useSplitPanel();
+  const closePanel = () => {
+    if (props.docked) return props.docked.onClose();
+    split?.handle.close();
+  };
   // An agent's tab arrives with the id its tool already named.
   const first = webTab(props.tabId ?? crypto.randomUUID(), props.url ?? '');
   const [tabs, setTabs] = createSignal<PanelTabs>(startTabs(first));
@@ -112,14 +128,14 @@ function BrowserPanel(props: {
 
   createEffect(() => {
     const tab = shown();
-    panel.handle.setDisplayName(
+    split?.handle.setDisplayName(
       (tab && tabLabel(tab)) || t('browserTab.newTab')
     );
   });
 
   const close = (key: string) => {
     const next = closeTab(tabs(), key);
-    if (!next) return panel.handle.close();
+    if (!next) return closePanel();
     setTabs(next);
   };
 
@@ -135,7 +151,12 @@ function BrowserPanel(props: {
     <>
       <div
         data-browser-tabs
-        class="flex h-10 shrink-0 items-center gap-0.5 border-b border-edge-muted pr-1.5 pl-2"
+        data-tauri-drag-region
+        class={cn(
+          'flex shrink-0',
+          props.docked ? 'h-12' : 'h-10',
+          'items-center gap-0.5 border-b border-edge-muted pr-1.5 pl-2'
+        )}
       >
         <div class="flex min-w-0 flex-1 items-center gap-0.5 overflow-hidden">
           <For each={keys()}>
@@ -175,15 +196,22 @@ function BrowserPanel(props: {
         >
           <ArrowSquareOutIcon class="size-4" />
         </Button>
-        <Button
-          aria-label={t('browserTab.closePanel')}
-          tooltip={t('browserTab.closePanel')}
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => panel.handle.close()}
+        <Show
+          when={props.docked}
+          fallback={
+            <Button
+              aria-label={t('browserTab.closePanel')}
+              tooltip={t('browserTab.closePanel')}
+              variant="ghost"
+              size="icon-sm"
+              onClick={closePanel}
+            >
+              <SidebarSimpleIcon class="size-4 -scale-x-100" />
+            </Button>
+          }
         >
-          <SidebarSimpleIcon class="size-4 -scale-x-100" />
-        </Button>
+          {(docked) => docked().end}
+        </Show>
       </div>
       {/* Keyed by tab, so a page that changes its title keeps its view. */}
       <For each={keys()}>
