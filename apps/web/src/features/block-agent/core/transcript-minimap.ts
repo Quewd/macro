@@ -3,6 +3,7 @@
  * edge. A prompt's dash is longer than a reply's, the messages on screen are
  * the current position, and each dash names its message's first line.
  */
+import { stripAgentContext } from '@macro-inc/lexical-core/utils/parsers';
 import type { FoldedMessage } from '@service-agent-fold/generated/types';
 
 export type MinimapMark = {
@@ -25,7 +26,7 @@ function firstLine(message: FoldedMessage): string {
     )
     .join('\n');
   const line =
-    text
+    stripAgentContext(text)
       .replace(/```[\s\S]*?```/g, ' ')
       .split('\n')
       .map((part) => part.replace(/[*_`#>]+/g, '').trim())
@@ -36,12 +37,13 @@ function firstLine(message: FoldedMessage): string {
 }
 
 /**
- * Dashes for `messages` in transcript order. `visible` is the first and last
- * row on screen; without it the newest message is the current position.
+ * Dashes for `messages` in transcript order. `onScreen` holds the row ids
+ * on screen (event rows included); without any, the newest message is the
+ * current position.
  */
 export function minimapMarks(
   messages: readonly FoldedMessage[],
-  visible: { first: string; last: string } | undefined
+  onScreen: ReadonlySet<string> | undefined
 ): MinimapMark[] {
   const ordered = messages
     .map((message, index) => ({ message, index }))
@@ -50,15 +52,13 @@ export function minimapMarks(
   const ids = ordered.map(
     (message) => `${message.agentSessionId}:${message.key}`
   );
-  const first = visible ? ids.indexOf(visible.first) : -1;
-  const last = visible ? ids.indexOf(visible.last) : -1;
-  const known = first !== -1 && last !== -1;
+  const known = ids.some((id) => onScreen?.has(id));
   return ordered.map((message, index) => ({
     id: ids[index] ?? '',
     kind: message.author.kind === 'user' ? 'user' : 'agent',
     label: firstLine(message),
     active: known
-      ? index >= first && index <= last
+      ? onScreen?.has(ids[index] ?? '') === true
       : index === ordered.length - 1,
   }));
 }

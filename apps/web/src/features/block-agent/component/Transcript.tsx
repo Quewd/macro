@@ -112,6 +112,16 @@ export function Transcript(props: { searchTarget?: AgentMessageTarget }) {
       ...(runtimeRefusal() ? [refusalKey()] : []),
     ];
   });
+  // Rows from the first to the last on screen: the minimap's current position.
+  const onScreen = createMemo(() => {
+    const range = scrollState()?.visibleRange;
+    if (!range) return undefined;
+    const rows = keys();
+    const first = rows.indexOf(range.first);
+    const last = rows.indexOf(range.last);
+    if (first < 0 || last < first) return undefined;
+    return new Set(rows.slice(first, last + 1));
+  });
   let positionedTarget: AgentMessageTarget | undefined;
   // Navigation is an external effect. Wait for both log hydration and the
   // virtual list's layout; subsequent live folds must not repeat the jump.
@@ -222,11 +232,10 @@ export function Transcript(props: { searchTarget?: AgentMessageTarget }) {
         )}
       </ThreadList>
       <TranscriptMinimap
-        marks={minimapMarks(messages(), scrollState()?.visibleRange)}
-        onJump={(id) => {
-          if (navigation()?.scrollToMessage(id, { align: 'start' }))
-            setHighlightedId(id);
-        }}
+        marks={minimapMarks(messages(), onScreen())}
+        // Scroll only: setting `targetId` mid-session re-pins the list to the
+        // end. The blue dash already shows where the reader is.
+        onJump={(id) => navigation()?.scrollToMessage(id, { align: 'start' })}
       />
       <ScrollToBottomOverlay
         scrollState={scrollState}

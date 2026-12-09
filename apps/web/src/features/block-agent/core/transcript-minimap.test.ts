@@ -54,13 +54,25 @@ describe('the transcript minimap', () => {
   });
 
   it('marks the messages on screen as the current position', () => {
-    const marks = minimapMarks(chat, { first: 's:0:agent', last: 's:1:user' });
+    const marks = minimapMarks(
+      chat,
+      new Set(['notification:n1', 's:0:agent', 's:1:user'])
+    );
     expect(marks.map((mark) => mark.active)).toEqual([
       false,
       true,
       true,
       false,
     ]);
+  });
+
+  it('hides the agent context a prompt carries', () => {
+    const wrapped = message(
+      2,
+      'user',
+      '<m-agent-context>{"version":1,"text":"<instructions>be brief</instructions>"}</m-agent-context>\nWhat changed?'
+    );
+    expect(minimapMarks([wrapped], undefined)[0]?.label).toBe('What changed?');
   });
 
   it('with nothing known on screen, the newest message is current', () => {
