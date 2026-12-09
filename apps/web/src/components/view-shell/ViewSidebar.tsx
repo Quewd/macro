@@ -11,10 +11,7 @@ import { CollapseTransition } from '@ui/components/CollapseTransition';
 import type { Component, JSX } from 'solid-js';
 import {
   createContext,
-  createEffect,
   createSignal,
-  on,
-  onCleanup,
   Show,
   splitProps,
   useContext,
@@ -34,6 +31,7 @@ import {
   ViewSidebarCloseButton,
   ViewSidebarToggle,
 } from './ViewNavigationControls';
+import { useViewFilterOpener } from './view-filter-opener';
 import { ViewShellContext } from './view-shell-context';
 
 const SidebarViewContext = createContext<{ view: () => string | undefined }>();
@@ -102,24 +100,7 @@ function Header(
     isTouchDevice() && !!ws && !ws.aside.isSheet() && !ws.aside.isOverlay();
   const [open, setOpen] = createSignal(false);
   const searchOpen = () => local.searchOpen ?? open();
-  const [pageFilter, setPageFilter] = createSignal<HTMLElement>();
-  createEffect(
-    on(
-      () => ws?.root(),
-      (root) => {
-        if (!root || isTouchDevice()) return;
-        const find = () =>
-          setPageFilter(
-            root.querySelector<HTMLElement>('[data-view-filter-trigger]') ??
-              undefined
-          );
-        find();
-        const observer = new MutationObserver(find);
-        observer.observe(root, { childList: true, subtree: true });
-        onCleanup(() => observer.disconnect());
-      }
-    )
-  );
+  const pageFilter = useViewFilterOpener();
   let searchArea: HTMLDivElement | undefined;
   let searchButton: HTMLButtonElement | undefined;
   const closeSearch = () => {
@@ -156,21 +137,12 @@ function Header(
             {local.actions}
             {/* Without its own controls, the header offers the page's
                 filter and the search palette, on this page. */}
-            <Show when={!isTouchDevice() && !local.actions && pageFilter()}>
-              {(trigger) => (
+            <Show when={!isTouchDevice() && !local.actions && pageFilter?.()}>
+              {(open) => (
                 <Control
                   aria-label={t('viewMenus.filterList')}
                   data-view-sidebar-filter=""
-                  onClick={() => {
-                    // Menu triggers open on a primary pointer press.
-                    trigger().dispatchEvent(
-                      new PointerEvent('pointerdown', {
-                        bubbles: true,
-                        button: 0,
-                        pointerType: 'mouse',
-                      })
-                    );
-                  }}
+                  onClick={() => open()()}
                 >
                   <QuewdFilterIcon class="size-4" />
                 </Control>

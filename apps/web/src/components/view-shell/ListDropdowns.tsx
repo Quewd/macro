@@ -29,6 +29,7 @@ import {
   Show,
 } from 'solid-js';
 import { AiFilterInput, type AiFilterInputProps } from './AiFilterInput';
+import { registerViewFilter } from './view-filter-opener';
 
 export type ListControlOption<TId extends string> = {
   id: TId;
@@ -319,6 +320,8 @@ export function ListFilterDropdown<
     props.onOpenChange?.(open);
     if (props.open === undefined) setInternalOpen(open);
   };
+  // The navigation header's Filter opens this menu.
+  if (!props.customTrigger) registerViewFilter(() => setOpen(true));
   const triggerSize = () => {
     if (props.size) return props.size;
     if (props.activeCount) return props.grouped ? 'sm' : 'md';
@@ -393,8 +396,6 @@ export function ListFilterDropdown<
             variant="ghost"
             size={triggerSize()}
             class={props.class}
-            // The navigation header's Filter opens this one.
-            data-view-filter-trigger=""
           >
             <FilterIcon class="size-4 shrink-0" />
             <CountBadge count={props.activeCount ?? 0} />

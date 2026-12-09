@@ -52,6 +52,10 @@ import {
 } from './touch-top-bar';
 import { ViewNavigationControls } from './ViewNavigationControls';
 import {
+  createViewFilterOpener,
+  ViewFilterOpenerContext,
+} from './view-filter-opener';
+import {
   useViewShellInternal,
   ViewShellContext,
   type ViewShellInternal,
@@ -526,27 +530,32 @@ function Root(props: ViewShellRootProps) {
     });
   }
 
+  const filterOpener = createViewFilterOpener();
   return (
     <ViewShellContext.Provider value={value}>
-      <div
-        {...rest}
-        ref={setRoot}
-        class={cn(
-          '@container/view-shell relative size-full min-h-0 min-w-0',
-          local.class
-        )}
-        data-view-shell=""
-        data-view-shell-layout={atLayoutBreakpoint() ? layoutKey() : undefined}
-      >
-        <Resize.Zone
-          direction="horizontal"
-          gutter={RESIZE_GUTTER}
-          showTouchDividers={isTouchDevice() && !atLayoutBreakpoint()}
-          resizable={resizable()}
+      <ViewFilterOpenerContext.Provider value={filterOpener}>
+        <div
+          {...rest}
+          ref={setRoot}
+          class={cn(
+            '@container/view-shell relative size-full min-h-0 min-w-0',
+            local.class
+          )}
+          data-view-shell=""
+          data-view-shell-layout={
+            atLayoutBreakpoint() ? layoutKey() : undefined
+          }
         >
-          {local.children}
-        </Resize.Zone>
-      </div>
+          <Resize.Zone
+            direction="horizontal"
+            gutter={RESIZE_GUTTER}
+            showTouchDividers={isTouchDevice() && !atLayoutBreakpoint()}
+            resizable={resizable()}
+          >
+            {local.children}
+          </Resize.Zone>
+        </div>
+      </ViewFilterOpenerContext.Provider>
     </ViewShellContext.Provider>
   );
 }
