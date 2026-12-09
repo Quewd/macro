@@ -15,6 +15,7 @@ import {
   useContext,
 } from 'solid-js';
 import { createStore } from 'solid-js/store';
+import { TitleRowExtrasSlot } from './title-row-actions';
 
 /**
  * On touch a pane's top bar floats over its full-frame content as islands,
@@ -170,7 +171,9 @@ export function TopBarActions(props: ParentProps<{ class?: string }>) {
         props.class
       )}
     >
-      <HeaderIsland class="px-1">{props.children}</HeaderIsland>
+      <TitleRowExtrasSlot>
+        <HeaderIsland class="px-1">{props.children}</HeaderIsland>
+      </TitleRowExtrasSlot>
     </div>
   );
 }

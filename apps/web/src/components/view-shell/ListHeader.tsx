@@ -2,6 +2,7 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { Button, cn } from '@ui';
 import {
+  children,
   createEffect,
   createSignal,
   type JSX,
@@ -16,6 +17,7 @@ import {
 } from './list-search-keys';
 import { SearchBar } from './SearchBar';
 import type { SearchTextPart } from './search-operator-text';
+import { TitleRowExtrasSlot } from './title-row-actions';
 import { ViewShell } from './ViewShell';
 
 export function ListHeader(props: {
@@ -25,16 +27,21 @@ export function ListHeader(props: {
   /** The row the actions sit in, for a view that makes room when they overflow it. */
   actionsRef?: (element: HTMLDivElement) => void;
 }) {
+  const actions = children(() => props.children);
   return (
     <ViewShell.TopBar class="gap-2 pr-4">
       {/* Reserve title width before actions; padding keeps focus rings unclipped. */}
       <div class="-m-1 min-w-0 flex-initial truncate p-1">{props.title}</div>
-      <div
-        ref={props.actionsRef}
-        class="-m-1 flex min-w-0 max-w-full flex-1 items-center justify-end-safe gap-2 overflow-x-auto p-1 [scrollbar-width:none]"
-      >
-        {props.children}
-      </div>
+      <Show when={actions.toArray().length > 0}>
+        <TitleRowExtrasSlot>
+          <div
+            ref={props.actionsRef}
+            class="-m-1 flex min-w-0 max-w-full flex-1 items-center justify-end-safe gap-2 overflow-x-auto p-1 [scrollbar-width:none]"
+          >
+            {actions()}
+          </div>
+        </TitleRowExtrasSlot>
+      </Show>
     </ViewShell.TopBar>
   );
 }
