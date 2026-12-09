@@ -19,7 +19,7 @@ import { sidebarOpen } from './stubs/view-shell';
 
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 const theme = new URLSearchParams(location.search).get('theme');
-if (theme) applyTheme(theme === 'dark' ? 'Macro Dark' : 'Macro Light');
+if (theme) applyTheme(theme === 'dark' ? 'Quewd Dark' : 'Quewd Light');
 
 // The phone sidebar's other rows navigate; nothing here follows them.
 const ROUTER = {

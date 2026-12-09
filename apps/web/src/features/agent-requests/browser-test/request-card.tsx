@@ -33,7 +33,7 @@ declare global {
 const params = new URLSearchParams(location.search);
 const touch = isTouchDevice();
 document.documentElement.dataset.touchDevice = String(touch);
-applyTheme(params.get('theme') === 'light' ? 'Macro Light' : 'Macro Dark');
+applyTheme(params.get('theme') === 'light' ? 'Quewd Light' : 'Quewd Dark');
 
 const NOW = Date.parse('2026-12-03T15:00:00Z');
 const AGENT = 'macro|research-agent@example.com';

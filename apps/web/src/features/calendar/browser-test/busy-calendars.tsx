@@ -21,7 +21,7 @@ import type { CalendarSource } from '../types';
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 const params = new URLSearchParams(location.search);
 const theme = params.get('theme');
-if (theme) applyTheme(theme === 'dark' ? 'Macro Dark' : 'Macro Light');
+if (theme) applyTheme(theme === 'dark' ? 'Quewd Dark' : 'Quewd Light');
 // `?prompt` shows Enable notifications above a dock as tall as the app's,
 // over a third account's calendars, so the list runs under the prompt.
 const withPrompt = params.has('prompt');

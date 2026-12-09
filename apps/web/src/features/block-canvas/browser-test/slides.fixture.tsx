@@ -124,7 +124,7 @@ window.slidesFixture = {
   offerDecks: setDecks,
 };
 
-applyTheme('Macro Light');
+applyTheme('Quewd Light');
 
 /** The app's hotkey engine, which the Slides view's keys go through. */
 function HotkeyRoot(props: { children: JSX.Element }) {

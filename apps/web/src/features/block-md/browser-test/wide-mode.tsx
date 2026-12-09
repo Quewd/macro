@@ -226,7 +226,7 @@ function Providers(props: ParentProps) {
   );
 }
 
-applyTheme(PARAMS.get('theme') === 'dark' ? 'Macro Dark' : 'Macro Light');
+applyTheme(PARAMS.get('theme') === 'dark' ? 'Quewd Dark' : 'Quewd Light');
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 
 render(

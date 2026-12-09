@@ -15,7 +15,7 @@ import '@fontsource-variable/inter';
 import '../../../index.css';
 
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
-applyTheme('Macro Dark');
+applyTheme('Quewd Dark');
 
 function item(
   kind: MediaItem['kind'],

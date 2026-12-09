@@ -1,9 +1,9 @@
 import type { ThemeV3 } from '../types/themeTypes';
 
-/** Quewd dark: near-black surfaces with the Quewd cyan accent. The id stays
- *  'Macro Dark' because saved preferences point at it; only the name is shown. */
+/** Quewd dark: near-black surfaces with the Quewd cyan accent. Preferences
+ *  saved as 'Macro Dark' are read as this theme (`currentThemeIdFor`). */
 export const macroDarkTheme = {
-  id: 'Macro Dark',
+  id: 'Quewd Dark',
   name: 'Quewd Dark',
   version: 3,
   mode: 'dark',

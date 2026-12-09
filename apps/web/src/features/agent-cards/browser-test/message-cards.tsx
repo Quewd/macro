@@ -34,8 +34,8 @@ import { MessageEntityCard } from '../views/message-card';
 const params = new URLSearchParams(location.search);
 applyTheme(
   matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'Macro Dark'
-    : 'Macro Light'
+    ? 'Quewd Dark'
+    : 'Quewd Light'
 );
 document.documentElement.dataset.touchDevice = String(
   matchMedia('(pointer: coarse)').matches

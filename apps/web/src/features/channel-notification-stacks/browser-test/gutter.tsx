@@ -18,7 +18,7 @@ import '../../../index.css';
 
 const params = new URLSearchParams(location.search);
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
-applyTheme(params.get('theme') === 'light' ? 'Macro Light' : 'Macro Dark');
+applyTheme(params.get('theme') === 'light' ? 'Quewd Light' : 'Quewd Dark');
 
 // `?names=long` gives senders long unbroken addresses and a long multi-word
 // name, to check the list's rows wrap them inside the card.

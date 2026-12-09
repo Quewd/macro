@@ -55,7 +55,7 @@ import {
 
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 const params = new URLSearchParams(location.search);
-applyTheme(params.get('theme') === 'light' ? 'Macro Light' : 'Macro Dark');
+applyTheme(params.get('theme') === 'light' ? 'Quewd Light' : 'Quewd Dark');
 const kind = params.get('kind') === 'company' ? 'company' : 'contact';
 const selectorType: EntityType | EntityType[] | null | undefined = match(
   params.get('selector')

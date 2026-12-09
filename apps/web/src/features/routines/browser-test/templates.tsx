@@ -39,7 +39,7 @@ const AGENT_NAMES: Record<string, string> = {
 document.documentElement.dataset.touchDevice = String(
   matchMedia('(pointer: coarse)').matches
 );
-applyTheme(params.get('theme') === 'dark' ? 'Macro Dark' : 'Macro Light');
+applyTheme(params.get('theme') === 'dark' ? 'Quewd Dark' : 'Quewd Light');
 
 const NOW = new Date('2026-12-03T15:00:00Z');
 

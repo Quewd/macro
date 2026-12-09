@@ -1,6 +1,7 @@
 import { makePersisted } from '@solid-primitives/storage';
 import { createMemo, createRoot, createSignal } from 'solid-js';
 import {
+  currentThemeIdFor,
   DEFAULT_DARK_THEME,
   DEFAULT_LIGHT_THEME,
   DEFAULT_THEMES,
@@ -21,6 +22,11 @@ import {
 import { isThemeV2, isThemeV3 } from '../utils/themeValidation';
 
 export const [isThemeSaved, setIsThemeSaved] = createSignal<boolean>(true);
+
+/** A saved theme id, with ids saved before the rename read as their new id. */
+function readSavedThemeId(raw: string): string {
+  return currentThemeIdFor(JSON.parse(raw));
+}
 
 /** Resolved semantic colors used by index.html before the app loads. */
 export const [htmlColor, setHtmlColor] = makePersisted(
@@ -66,7 +72,7 @@ setUserThemes(
 
 export const [currentThemeId, setCurrentThemeId] = makePersisted(
   createSignal<string>(DEFAULT_DARK_THEME),
-  { name: 'macro-selected-theme' }
+  { name: 'macro-selected-theme', deserialize: readSavedThemeId }
 );
 
 export const themes = createRoot(() =>
@@ -97,12 +103,12 @@ export const [committedThemeAccent, setCommittedThemeAccent] =
 // 'dark' (or 'system' + OS dark).
 export const [lightModeTheme, setLightModeTheme] = makePersisted(
   createSignal<string>(DEFAULT_LIGHT_THEME),
-  { name: 'macro-light-mode-theme' }
+  { name: 'macro-light-mode-theme', deserialize: readSavedThemeId }
 );
 
 export const [darkModeTheme, setDarkModeTheme] = makePersisted(
   createSignal<string>(DEFAULT_DARK_THEME),
-  { name: 'macro-dark-mode-theme' }
+  { name: 'macro-dark-mode-theme', deserialize: readSavedThemeId }
 );
 
 /** The "Active theme" mode: pin a fixed light or dark theme, or follow the OS

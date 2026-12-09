@@ -76,7 +76,7 @@ const LABELS = inboxLabelsOf(
 );
 
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
-applyTheme('Macro Dark');
+applyTheme('Quewd Dark');
 
 function Sidebar(props: { testId: string; picked?: string[] }) {
   const [active, setActive] = createSignal<readonly string[]>([]);

@@ -129,8 +129,8 @@ function Fixture() {
 
 applyTheme(
   new URLSearchParams(location.search).get('theme') === 'light'
-    ? 'Macro Light'
-    : 'Macro Dark'
+    ? 'Quewd Light'
+    : 'Quewd Dark'
 );
 const root = document.getElementById('root');
 if (root) render(() => <Fixture />, root);

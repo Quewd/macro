@@ -35,7 +35,7 @@ import { MergeDialog } from '../views/merge-dialog';
 // tells namesakes apart; people also differ in Title, so the review names the
 // one whose title is dropped. `Announced` shows what the app's toast says.
 const params = new URLSearchParams(location.search);
-applyTheme(params.get('theme') === 'dark' ? 'Macro Dark' : 'Macro Light');
+applyTheme(params.get('theme') === 'dark' ? 'Quewd Dark' : 'Quewd Light');
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 const recordType: MergeRecordType =
   params.get('kind') === 'contact' ? 'contact' : 'company';

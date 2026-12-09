@@ -12,7 +12,7 @@ import '@fontsource-variable/inter';
 import '../../../index.css';
 
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
-applyTheme('Macro Dark');
+applyTheme('Quewd Dark');
 
 const DOCUMENTS = (
   new URLSearchParams(location.search).get('docs') ?? 'mark.svg,mark-256.png'

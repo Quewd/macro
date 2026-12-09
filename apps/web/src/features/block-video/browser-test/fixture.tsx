@@ -37,7 +37,7 @@ import sampleUrl from './sample.webm?url';
 const params = new URLSearchParams(location.search);
 const touchPane = params.has('pane');
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
-applyTheme(params.get('theme') === 'light' ? 'Macro Light' : 'Macro Dark');
+applyTheme(params.get('theme') === 'light' ? 'Quewd Light' : 'Quewd Dark');
 initializeLexical();
 
 // The signed-in person, as the app's identity query would answer.

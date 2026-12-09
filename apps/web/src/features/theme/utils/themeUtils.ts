@@ -1,7 +1,11 @@
 import { toast } from '@core/component/Toast/Toast';
 import { Telemetry } from '@macro-inc/observability';
 import { batch, createEffect, on } from 'solid-js';
-import { DEFAULT_DARK_THEME, DEFAULT_LIGHT_THEME } from '../constants';
+import {
+  currentThemeIdFor,
+  DEFAULT_DARK_THEME,
+  DEFAULT_LIGHT_THEME,
+} from '../constants';
 import {
   currentThemeId,
   darkModeTheme,
@@ -168,7 +172,8 @@ let previewSnapshot: {
 } | null = null;
 let previewEndVersion = 0;
 
-export function applyTheme(id: string): void {
+export function applyTheme(savedId: string): void {
+  const id = currentThemeIdFor(savedId);
   let theme = themes().find((t) => t.id === id);
   if (!theme) {
     console.error(`theme not found: ${id}`);

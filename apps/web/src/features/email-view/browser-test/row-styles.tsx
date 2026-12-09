@@ -43,7 +43,7 @@ queryClient.setQueryData(authKeys.userInfo.queryKey, {
 
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 const search = new URLSearchParams(window.location.search);
-applyTheme(search.get('theme') === 'light' ? 'Macro Light' : 'Macro Dark');
+applyTheme(search.get('theme') === 'light' ? 'Quewd Light' : 'Quewd Dark');
 const chosenStyle = parseEmailRowStyle(search.get('style'));
 const showsSettings = search.get('view') === 'settings';
 if (showsSettings) setEmailRowStyle(chosenStyle);

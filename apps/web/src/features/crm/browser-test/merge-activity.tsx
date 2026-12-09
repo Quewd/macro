@@ -29,7 +29,7 @@ import { applyTheme } from '../../theme/utils/themeUtils';
 // that names the company, then the same screen in a narrow split, then as an
 // AI tool card lists them, without the actor. The records come in as the
 // service sends them, so the screen names them only if it reads their types.
-applyTheme('Macro Light');
+applyTheme('Quewd Light');
 
 const person = decodeEntityType('CRM_CONTACT');
 const company = decodeEntityType('CRM_COMPANY');

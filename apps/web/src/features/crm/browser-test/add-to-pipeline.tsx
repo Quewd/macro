@@ -38,7 +38,7 @@ import { ContactHeader } from '../views/contact-header';
 // source: the team's pipelines, the record's rows, and row writes are signals,
 // with made-up companies, people and pipelines.
 const params = new URLSearchParams(location.search);
-applyTheme(params.get('theme') === 'dark' ? 'Macro Dark' : 'Macro Light');
+applyTheme(params.get('theme') === 'dark' ? 'Quewd Dark' : 'Quewd Light');
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 const kind = params.get('kind') === 'contact' ? 'contact' : 'company';
 const empty = params.get('empty') === 'true';

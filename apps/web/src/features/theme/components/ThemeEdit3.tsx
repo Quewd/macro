@@ -8,7 +8,7 @@ import type { CollectionNode } from '@kobalte/core';
 import { Select } from '@kobalte/core/select';
 import { CopyButton, Layer } from '@ui';
 import { createEffect, createSignal, onMount } from 'solid-js';
-import { DEFAULT_THEMES } from '../constants';
+import { currentThemeIdFor, DEFAULT_THEMES } from '../constants';
 import {
   currentThemeId,
   liveThemeMode,
@@ -84,7 +84,9 @@ export default function ThemeEdit3() {
   onMount(() => {
     const stored = readStoredDraft();
     const source = stored
-      ? DEFAULT_THEMES.find((theme) => theme.id === stored.sourceThemeId)
+      ? DEFAULT_THEMES.find(
+          (theme) => theme.id === currentThemeIdFor(stored.sourceThemeId)
+        )
       : undefined;
 
     if (stored && source) {

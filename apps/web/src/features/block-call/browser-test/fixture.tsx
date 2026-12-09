@@ -40,7 +40,7 @@ import { createRecordingTimeline } from '../primitives/recording-timeline';
 
 const params = new URLSearchParams(location.search);
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
-applyTheme(params.get('theme') === 'light' ? 'Macro Light' : 'Macro Dark');
+applyTheme(params.get('theme') === 'light' ? 'Quewd Light' : 'Quewd Dark');
 initializeLexical();
 
 const ME = 'macro|owner@example.com';

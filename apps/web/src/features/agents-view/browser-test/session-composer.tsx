@@ -129,7 +129,7 @@ function Fixture() {
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 // `?light` shows the light theme; otherwise the default dark one.
 if (new URLSearchParams(location.search).has('light'))
-  applyTheme('Macro Light');
+  applyTheme('Quewd Light');
 const root = document.getElementById('root');
 if (!root) throw new Error('Fixture root missing');
 client.setDefaultOptions({ queries: { retry: false } });

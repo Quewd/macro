@@ -18,7 +18,7 @@ queryClient.setQueryData(authKeys.userInfo.queryKey, {
   authenticated: true,
 });
 
-applyTheme('Macro Dark');
+applyTheme('Quewd Dark');
 
 function Fixture() {
   const startAddInbox = useAddInboxFlow();

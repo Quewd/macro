@@ -58,8 +58,8 @@ function SeedVolume() {
 applyTheme(
   new URLSearchParams(location.search).get('themeId') ??
     (new URLSearchParams(location.search).get('theme') === 'light'
-      ? 'Macro Light'
-      : 'Macro Dark')
+      ? 'Quewd Light'
+      : 'Quewd Dark')
 );
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 queryClient.setQueryData(authKeys.userInfo.queryKey, {

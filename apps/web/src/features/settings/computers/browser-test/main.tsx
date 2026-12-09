@@ -25,7 +25,7 @@ import {
 
 // `?theme=dark|light` for screenshots; unset keeps the fixture's default.
 const theme = new URLSearchParams(location.search).get('theme');
-if (theme) applyTheme(theme === 'dark' ? 'Macro Dark' : 'Macro Light');
+if (theme) applyTheme(theme === 'dark' ? 'Quewd Dark' : 'Quewd Light');
 
 // The fixture uses the same touch variant switch as the app entry point.
 document.documentElement.dataset.touchDevice = String(isTouchDevice());

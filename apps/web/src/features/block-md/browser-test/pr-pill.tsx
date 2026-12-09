@@ -19,7 +19,7 @@ const PULL_REQUEST: GithubPullRequest = {
   url: 'https://github.com/example-org/example-repo/pull/1234',
 };
 
-applyTheme('Macro Light');
+applyTheme('Quewd Light');
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 
 render(

@@ -77,7 +77,7 @@ queryClient.setQueryData(emailKeys.userLabels(VIEWER_ID).queryKey, {
 });
 
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
-applyTheme('Macro Dark');
+applyTheme('Quewd Dark');
 
 type Thread = Extract<
   EmailFocusQuery['user']['emailFocus'][number],

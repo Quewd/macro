@@ -10,7 +10,7 @@ import { TaskResultRow } from '../widgets/TaskResultRow';
 const params = new URLSearchParams(location.search);
 // `?theme=dark|light` for screenshots; unset keeps the fixture's default.
 const theme = params.get('theme');
-if (theme) applyTheme(theme === 'dark' ? 'Macro Dark' : 'Macro Light');
+if (theme) applyTheme(theme === 'dark' ? 'Quewd Dark' : 'Quewd Light');
 document.documentElement.dataset.touchDevice = String(isTouchDevice());
 const root = document.getElementById('root');
 if (!root) throw new Error('Fixture root missing');
