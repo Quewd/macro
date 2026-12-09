@@ -43,9 +43,13 @@ use super::{
 };
 
 /// How long the ACP handshake has to finish before the session is declared dead.
-const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(60);
-/// How long one caller's action has to reach the runtime.
-const COMMAND_DELIVERY_TIMEOUT: Duration = Duration::from_secs(60);
+/// Generous: a person's own Claude Code or Codex (Quewd Desktop) resuming a
+/// conversation after a restart starts every MCP server in their setup first,
+/// which was measured at about a minute.
+const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(180);
+/// How long one caller's action has to reach the runtime. Covers the same
+/// resume, since a follow-up message waits behind it.
+const COMMAND_DELIVERY_TIMEOUT: Duration = Duration::from_secs(180);
 /// How long the session's MCP servers have to list their tools for telemetry
 /// before the listing is given up on. Off the actor's own path, so generous.
 const TOOL_LISTING_TIMEOUT: Duration = Duration::from_secs(60);
