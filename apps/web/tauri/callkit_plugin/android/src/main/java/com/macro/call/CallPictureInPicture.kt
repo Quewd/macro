@@ -17,7 +17,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import io.livekit.android.room.track.VideoTrack
 
-/** Shared by the drawer's PiP (CallActivity) and the mini-window's PiP (Macro's main activity). */
+/** Shared by the drawer's PiP (CallActivity) and the mini-window's PiP (Quewd's main activity). */
 internal object CallPictureInPicture {
     private val dark = Color.rgb(15, 15, 15)
 

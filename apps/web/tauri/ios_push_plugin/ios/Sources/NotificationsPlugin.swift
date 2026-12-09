@@ -52,7 +52,7 @@ final class NotificationsPlugin: Plugin, UNUserNotificationCenterDelegate {
         }
         let center = UNUserNotificationCenter.current()
         center.delegate = self
-        // Provisional (quiet) delivery needs no prompt and lists Macro under
+        // Provisional (quiet) delivery needs no prompt and lists Quewd under
         // iOS Settings → Notifications, where users can turn on full alerts.
         launchAuthorization.enter()
         center.getNotificationSettings { [launchAuthorization] settings in

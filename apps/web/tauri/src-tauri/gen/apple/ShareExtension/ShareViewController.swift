@@ -10,7 +10,7 @@ class ShareViewController: UIViewController {
 
     private let appGroupId = "group.com.macro.app.prod"
     private let appURLScheme = "quewd"
-    /// How long to wait for iOS to report whether it opened Macro before
+    /// How long to wait for iOS to report whether it opened Quewd before
     /// telling the person to open it themselves.
     private let openResultTimeout: TimeInterval = 5
     /// Files are written here first and get their `share_` name in the
@@ -33,7 +33,7 @@ class ShareViewController: UIViewController {
         // before it has a chance to do anything. Use a near-transparent scrim instead.
         view.backgroundColor = UIColor.black.withAlphaComponent(0.01)
 
-        // The host app goes to the background when Macro takes the foreground.
+        // The host app goes to the background when Quewd takes the foreground.
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(hostDidEnterBackground),
@@ -282,13 +282,13 @@ class ShareViewController: UIViewController {
         }
     }
 
-    /// The files stay in the App Group container, so when iOS won't open Macro
+    /// The files stay in the App Group container, so when iOS won't open Quewd
     /// the share still appears the next time the person opens it.
     private func finishOpening(opened reportedOpened: Bool, via route: String) {
         guard !didFinishOpening else { return }
         didFinishOpening = true
-        // Without an answer, Macro still counts as opened when the host app
-        // went to the background or Macro already took the files: a card here
+        // Without an answer, Quewd still counts as opened when the host app
+        // went to the background or Quewd already took the files: a card here
         // would sit over the share sheet saying the opposite.
         let opened = reportedOpened || hostEnteredBackground || macroTookFiles()
         log.info(
@@ -309,7 +309,7 @@ class ShareViewController: UIViewController {
     // MARK: - Message
 
     /// A small card over the host app, for when the extension can't hand the
-    /// share to Macro by itself. It replaces the silent dismissal that looked
+    /// share to Quewd by itself. It replaces the silent dismissal that looked
     /// like nothing happened.
     private func showMessage(_ text: String) {
         timeoutWorkItem?.cancel()

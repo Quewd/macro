@@ -2,11 +2,11 @@
 //!
 //! The notification plugin's toasts carry no launch arguments, so a click
 //! reaches nothing. These toasts use protocol activation instead: a click,
-//! from the banner or from Action Center after Macro has quit, makes Windows
+//! from the banner or from Action Center after Quewd has quit, makes Windows
 //! open the toast's `macro://` launch URI through the scheme handler the
-//! installer registers (`"Macro.exe" "%1"`). A Macro that is not running starts
+//! installer registers (`"Macro.exe" "%1"`). A Quewd that is not running starts
 //! with the URI and the deep-link plugin keeps it for the frontend; a second
-//! Macro hands it to the running one through the single-instance plugin, which
+//! Quewd hands it to the running one through the single-instance plugin, which
 //! brings the window forward. Both reach the frontend as a `navigate`
 //! (`notification_activation`).
 
@@ -120,11 +120,11 @@ fn toast(
     ToastNotification::CreateToastNotification(&xml)
 }
 
-/// A toast click starts a second Macro that hands its URI to the running one
+/// A toast click starts a second Quewd that hands its URI to the running one
 /// and exits. Windows lets only the process the click started take the
-/// foreground, so the running Macro's window would only flash in the taskbar;
+/// foreground, so the running Quewd's window would only flash in the taskbar;
 /// pass the right on before the hand-over, as Chromium does for its own
-/// single-instance hand-off. Harmless when this Macro is the first one.
+/// single-instance hand-off. Harmless when this Quewd is the first one.
 pub fn allow_activated_instance_to_take_foreground() {
     let link_prefixes = [crate::APP_SCHEME, crate::LEGACY_APP_SCHEME].map(|scheme| format!("{scheme}:"));
     let opened_with_link = std::env::args()
