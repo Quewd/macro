@@ -1,0 +1,34 @@
+[package]
+name = "import_quewd"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+ai_toolset = { path = "../ai_toolset", optional = true }
+async-trait = { workspace = true }
+axum = { workspace = true, optional = true }
+macro_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
+tracing = { workspace = true, optional = true }
+connectors = { path = "../connectors", optional = true }
+macro_user_id = { path = "../macro_user_id", optional = true }
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sqlx = { workspace = true, features = ["json"], optional = true }
+thiserror = { workspace = true }
+uuid = { workspace = true }
+workspace-hack = { version = "0.1", path = "../workspace-hack" }
+
+[features]
+pg = ["dep:sqlx"]
+mcp = ["dep:connectors", "dep:ai_toolset", "dep:macro_user_id"]
+mcp-test = ["mcp", "connectors/test-fakes"]
+axum = ["mcp", "pg", "dep:axum", "dep:macro_authorization", "dep:tracing"]
+
+[dev-dependencies]
+http = { workspace = true }
+model_user = { path = "../model_user" }
+rootcause = { workspace = true }
+tower = { workspace = true }
+sqlx = { workspace = true, features = ["json"] }
+tokio = { workspace = true, features = ["test-util", "macros"] }

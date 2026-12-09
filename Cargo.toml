@@ -155,6 +155,8 @@ members = [
   "crates/import_attio",
   "crates/import_clickup",
   "crates/import_drive",
+  "crates/import_quewd",
+  "crates/unique_names",
   "crates/import_jira",
   "crates/import_asana",
   "crates/initiative",

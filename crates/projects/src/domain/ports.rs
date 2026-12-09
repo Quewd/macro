@@ -141,6 +141,18 @@ pub trait ProjectRepo: Send + Sync + 'static {
         owner: &Owner,
     ) -> impl Future<Output = Result<Option<TeamLinkShareDefault>, Self::Err>> + Send;
 
+    /// Whether `owner` already has a live folder with this name directly under
+    /// `parent_id` (`None` is the top level). Names compare by
+    /// `unique_names::normalize_name`: case, spacing and edge whitespace do not
+    /// make a second folder. `except_id` is the folder being renamed or moved.
+    fn project_name_taken(
+        &self,
+        owner: &Owner,
+        parent_id: Option<String>,
+        normalized_name: String,
+        except_id: Option<String>,
+    ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
+
     /// Atomically create a project and its permission, history, and owner-access rows.
     fn create_project(
         &self,

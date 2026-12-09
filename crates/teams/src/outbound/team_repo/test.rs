@@ -264,6 +264,38 @@ async fn test_create_team_rejects_a_user_already_on_a_team(
     Ok(())
 }
 
+/// A work-email domain can auto-join only one team. A second owner on the same
+/// domain still gets a team; it just does not claim the domain.
+#[sqlx::test(
+    migrator = "MACRO_DB_MIGRATIONS",
+    fixtures(path = "../../../fixtures", scripts("teams"))
+)]
+async fn create_team_on_a_claimed_domain_succeeds_without_claiming_it(
+    pool: Pool<Postgres>,
+) -> anyhow::Result<()> {
+    // team2 already claims the domain; user3 is on no team.
+    sqlx::query("UPDATE team SET auto_join_domain = 'claimed.example' WHERE name = 'team2'")
+        .execute(&pool)
+        .await?;
+    let team_repo = TeamRepositoryImpl::new(pool);
+    let user = MacroUserIdStr::parse_from_str("macro|user3@user.com")?;
+
+    let team = team_repo
+        .create_team(
+            &user,
+            "Late Colleague",
+            "LATE_COLLEAGUE",
+            None,
+            SeatPlan::Premium,
+            Some("claimed.example"),
+        )
+        .await
+        .expect("a second owner on a claimed domain must still get a team");
+    assert_eq!(team.auto_join_domain(), None);
+
+    Ok(())
+}
+
 #[sqlx::test(
     migrator = "MACRO_DB_MIGRATIONS",
     fixtures(path = "../../../fixtures", scripts("teams"))

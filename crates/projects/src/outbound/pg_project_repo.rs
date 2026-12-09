@@ -7,6 +7,8 @@ mod edit;
 mod revert_delete;
 mod share;
 mod team_share;
+#[cfg(test)]
+mod name_taken_test;
 mod tree;
 mod upload_folder;
 
@@ -89,6 +91,36 @@ fn map_project(
 
 impl<B: BotFacts + 'static> ProjectRepo for PgProjectRepo<B> {
     type Err = sqlx::Error;
+
+    #[tracing::instrument(err, skip(self))]
+    async fn project_name_taken(
+        &self,
+        owner: &Owner,
+        parent_id: Option<String>,
+        normalized_name: String,
+        except_id: Option<String>,
+    ) -> Result<bool, Self::Err> {
+        // Runtime query: the comparison form is `unique_names::normalize_name`
+        // spelled in SQL (collapse whitespace, trim, lower).
+        sqlx::query_scalar(
+            r#"
+            SELECT EXISTS (
+                SELECT 1 FROM "Project"
+                WHERE "userId" = $1
+                  AND "parentId" IS NOT DISTINCT FROM $2
+                  AND "deletedAt" IS NULL
+                  AND lower(btrim(regexp_replace(name, '\s+', ' ', 'g'))) = $3
+                  AND ($4::text IS NULL OR id <> $4)
+            )
+            "#,
+        )
+        .bind(owner.principal_id())
+        .bind(parent_id)
+        .bind(normalized_name)
+        .bind(except_id)
+        .fetch_one(&self.pool)
+        .await
+    }
 
     #[tracing::instrument(err, skip(self))]
     async fn get_team_default_link_share(

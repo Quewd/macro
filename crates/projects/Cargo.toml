@@ -44,6 +44,7 @@ ports = ["dep:tokio"]
 service = ["dep:entity_access_management", "dep:shared_entity_registry", "ports"]
 
 [dependencies]
+unique_names = { path = "../unique_names" }
 activity = { path = "../activity", default-features = false }
 agent_correlation = { path = "../agent_correlation", optional = true }
 # Core

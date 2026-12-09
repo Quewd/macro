@@ -760,6 +760,7 @@ dependencies = [
  "import_jira",
  "import_linear",
  "import_notion",
+ "import_quewd",
  "initiative",
  "jev",
  "jsonwebtoken 10.3.0",
@@ -12075,6 +12076,30 @@ dependencies = [
  "tracing-subscriber",
  "url",
  "urlencoding",
+ "uuid",
+ "workspace-hack",
+]
+
+[[package]]
+name = "import_quewd"
+version = "0.1.0"
+dependencies = [
+ "ai_toolset",
+ "async-trait",
+ "axum",
+ "connectors",
+ "http 1.4.0",
+ "macro_authorization",
+ "macro_user_id",
+ "model_user",
+ "rootcause",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "thiserror 2.0.18",
+ "tokio",
+ "tower 0.5.3",
+ "tracing",
  "uuid",
  "workspace-hack",
 ]

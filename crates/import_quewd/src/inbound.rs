@@ -1,0 +1,211 @@
+//! `/quewd/sync` and `/quewd/items`: the app's own routes over the link rows.
+//! The signed-in person's own Quewd connection is the only way in; rows are
+//! filed under their user id. Nothing here writes to quewd.com.
+
+use crate::ids::SOURCE;
+use crate::mcp::McpQuewdSource;
+use crate::pg::PgLinkStore;
+use crate::reader::QuewdReader;
+use crate::source::SourceError;
+use crate::sync::{sync_once, SyncError};
+use axum::{
+    extract::{FromRef, Query, State},
+    http::StatusCode,
+    response::{IntoResponse, Response},
+    routing::{get, post},
+    Json, Router,
+};
+use connectors::McpConnectionsService;
+use macro_authorization::{
+    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use sqlx::{PgPool, Row};
+use std::sync::Arc;
+
+/// What the routes run on.
+pub struct QuewdRouterState<S, Auth> {
+    pub connections: Arc<S>,
+    pub db: PgPool,
+    pub authorization_state: MacroAuthorizationState<Auth>,
+}
+
+impl<S, Auth> Clone for QuewdRouterState<S, Auth> {
+    fn clone(&self) -> Self {
+        Self {
+            connections: self.connections.clone(),
+            db: self.db.clone(),
+            authorization_state: self.authorization_state.clone(),
+        }
+    }
+}
+
+impl<S, Auth> FromRef<QuewdRouterState<S, Auth>> for MacroAuthorizationState<Auth> {
+    fn from_ref(state: &QuewdRouterState<S, Auth>) -> Self {
+        state.authorization_state.clone()
+    }
+}
+
+/// The routes, mounted by the service next to `/connectors`.
+pub fn quewd_router<S, Auth, Global>(state: QuewdRouterState<S, Auth>) -> Router<Global>
+where
+    S: McpConnectionsService,
+    Auth: MacroAuthorizationService,
+    Global: Send + Sync,
+{
+    Router::new()
+        .route("/quewd/sync", post(sync_handler::<S, Auth>))
+        .route("/quewd/items", get(items_handler::<S, Auth>))
+        .route("/quewd/file-url", get(file_url_handler::<S, Auth>))
+        .with_state(state)
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SyncResponse {
+    pub created: usize,
+    pub updated: usize,
+    pub unchanged: usize,
+    pub removed: usize,
+}
+
+#[derive(Deserialize)]
+pub struct ItemsQuery {
+    /// brand | project | folder | file | task
+    pub kind: String,
+}
+
+#[derive(Serialize)]
+pub struct ItemsResponse {
+    pub items: Vec<ItemResponse>,
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ItemResponse {
+    pub quewd_id: String,
+    pub kind: String,
+    pub metadata: Value,
+}
+
+enum Error {
+    NotConnected,
+    Busy,
+    Failed,
+    BadKind,
+}
+
+impl IntoResponse for Error {
+    fn into_response(self) -> Response {
+        let (code, text) = match self {
+            Error::NotConnected => (StatusCode::CONFLICT, "quewd is not connected"),
+            Error::Busy => (StatusCode::TOO_MANY_REQUESTS, "quewd is rate limiting; try again shortly"),
+            Error::Failed => (StatusCode::BAD_GATEWAY, "quewd could not be read; nothing was changed"),
+            Error::BadKind => (StatusCode::BAD_REQUEST, "unknown kind"),
+        };
+        (code, text).into_response()
+    }
+}
+
+fn user_key<Auth: MacroAuthorizationService>(a: &MacroAuthorizationExtractor<Auth, UserOrInternal>) -> String {
+    a.authorization.user.macro_user_id.as_ref().to_owned()
+}
+
+#[tracing::instrument(skip_all)]
+async fn sync_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+    State(state): State<QuewdRouterState<S, Auth>>,
+    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+) -> Result<Json<SyncResponse>, Error> {
+    let user = authorization.authorization.user.macro_user_id.clone();
+    let owner = user_key(&authorization);
+    let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user));
+    let store = PgLinkStore::new(state.db.clone());
+    match sync_once(&reader, &store, &owner).await {
+        Ok(r) => Ok(Json(SyncResponse { created: r.created, updated: r.updated, unchanged: r.unchanged, removed: r.removed })),
+        Err(SyncError::Source(SourceError::NotConnected)) => Err(Error::NotConnected),
+        Err(SyncError::Source(SourceError::RateLimited)) => Err(Error::Busy),
+        Err(error) => {
+            tracing::warn!(error = %error, "quewd sync stopped; no rows changed");
+            Err(Error::Failed)
+        }
+    }
+}
+
+#[tracing::instrument(skip_all)]
+async fn items_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+    State(state): State<QuewdRouterState<S, Auth>>,
+    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    Query(q): Query<ItemsQuery>,
+) -> Result<Json<ItemsResponse>, Error> {
+    if !matches!(q.kind.as_str(), "brand" | "project" | "folder" | "file" | "task") {
+        return Err(Error::BadKind);
+    }
+    let rows = sqlx::query(
+        "SELECT foreign_entity_id, metadata FROM foreign_entity \
+         WHERE foreign_entity_source = $1 AND stored_for_id = $2 AND stored_for_auth_entity = 'user' \
+         AND foreign_entity_id LIKE $3 ORDER BY foreign_entity_id",
+    )
+    .bind(SOURCE)
+    .bind(user_key(&authorization))
+    .bind(format!("{}:%", q.kind))
+    .fetch_all(&state.db)
+    .await
+    .map_err(|_| Error::Failed)?;
+    Ok(Json(ItemsResponse {
+        items: rows
+            .into_iter()
+            .map(|r| {
+                let id: String = r.get("foreign_entity_id");
+                ItemResponse {
+                    quewd_id: id.split_once(':').map(|(_, i)| i.to_owned()).unwrap_or(id),
+                    kind: q.kind.clone(),
+                    metadata: r.get("metadata"),
+                }
+            })
+            .collect(),
+    }))
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FileUrlQuery {
+    pub file_id: String,
+}
+
+#[derive(Serialize)]
+pub struct FileUrlResponse {
+    /// Short-lived signed URL; fetched on open, never stored.
+    pub url: String,
+}
+
+/// A fresh signed URL for one linked file. Only files this person's link rows
+/// hold are signed; quewd.com still checks the person's own access.
+#[tracing::instrument(skip_all)]
+async fn file_url_handler<S: McpConnectionsService, Auth: MacroAuthorizationService>(
+    State(state): State<QuewdRouterState<S, Auth>>,
+    authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+    Query(q): Query<FileUrlQuery>,
+) -> Result<Json<FileUrlResponse>, Error> {
+    let owner = user_key(&authorization);
+    let linked: Option<i64> = sqlx::query_scalar(
+        "SELECT 1::bigint FROM foreign_entity WHERE foreign_entity_source = $1 AND stored_for_id = $2 AND foreign_entity_id = $3",
+    )
+    .bind(SOURCE)
+    .bind(&owner)
+    .bind(crate::ids::foreign_id("file", &q.file_id))
+    .fetch_optional(&state.db)
+    .await
+    .map_err(|_| Error::Failed)?;
+    if linked.is_none() {
+        return Err(Error::BadKind);
+    }
+    let user = authorization.authorization.user.macro_user_id.clone();
+    let reader = QuewdReader::new(McpQuewdSource::new(state.connections.clone(), user));
+    match reader.signed_url(&q.file_id).await {
+        Ok(url) => Ok(Json(FileUrlResponse { url })),
+        Err(SourceError::NotConnected) => Err(Error::NotConnected),
+        Err(SourceError::RateLimited) => Err(Error::Busy),
+        Err(_) => Err(Error::Failed),
+    }
+}

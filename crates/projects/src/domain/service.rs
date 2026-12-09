@@ -170,6 +170,30 @@ where
 
     /// Create a project. With `updated_at` it starts last edited then and
     /// leaves its parent's last-edit time alone; otherwise both take now.
+    /// Refuse a name the owner already uses under this parent (see
+    /// `unique_names::normalize_name`). Checked before the write; a rare
+    /// simultaneous double submit can still race it.
+    async fn refuse_taken_name(
+        &self,
+        owner: &model_owner::Owner,
+        parent_id: Option<String>,
+        name: &str,
+        except_id: Option<String>,
+    ) -> Result<(), ProjectError> {
+        let taken = self
+            .repo
+            .project_name_taken(owner, parent_id, unique_names::normalize_name(name), except_id)
+            .await
+            .map_err(|error| internal_error(error, "unable to check for a folder with this name"))?;
+        if taken {
+            return Err(ProjectError::Conflict(format!(
+                "a folder named \"{}\" already exists here",
+                name.trim()
+            )));
+        }
+        Ok(())
+    }
+
     async fn insert_project(
         &self,
         principal: &CreationPrincipal,
@@ -189,6 +213,8 @@ where
             .map_err(|error| internal_error(error, "unable to resolve team default link share"))?;
 
         let parent_id = args.project_parent_id.map(|id| id.to_string());
+        self.refuse_taken_name(&owner, parent_id.clone(), &args.name, None)
+            .await?;
         let project = self
             .repo
             .create_project(CreateProjectArgs {
@@ -633,6 +659,24 @@ where
         let new_parent_uuid = new_parent_id
             .map(|id| parse_request_uuid(id, "project parent ID"))
             .transpose()?;
+
+        // A rename, or a move next to a sibling of the same name, must not
+        // leave two folders with one name under one parent.
+        if args.name.is_some() || moving {
+            let effective_parent = if moving {
+                new_parent_id.map(str::to_string)
+            } else {
+                project.parent_id.clone()
+            };
+            let effective_name = args.name.as_deref().unwrap_or(&project.name);
+            self.refuse_taken_name(
+                &project.user_id,
+                effective_parent,
+                effective_name,
+                Some(project.id.clone()),
+            )
+            .await?;
+        }
 
         self.repo
             .edit_project(EditProjectArgs {

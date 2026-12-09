@@ -91,7 +91,15 @@ impl TeamRepositoryImpl {
             INSERT INTO team (
                 id, name, slug, owner_id, seat_count, subscription_id, paying, auto_join_domain
             )
-            VALUES ($1, $2, $3, $4, 1, $5, $6, $7)
+            VALUES (
+                $1, $2, $3, $4, 1, $5, $6,
+                -- A domain auto-joins one team only; a later owner on the same
+                -- domain still gets a team, it just does not claim the domain.
+                CASE
+                    WHEN EXISTS (SELECT 1 FROM team WHERE auto_join_domain = $7::text) THEN NULL
+                    ELSE $7::text
+                END
+            )
             RETURNING id, name, slug, owner_id, enterprise, allow_non_admin_invites,
                 auto_join_domain,
                 default_link_share as "default_link_share: LinkShare",
