@@ -8,7 +8,7 @@ fn main() {
     println!("cargo:rerun-if-changed={MIGRATIONS}");
 
     // sccache keys this crate on its compiler arguments, not on the files the
-    // quewd reads, so a renamed or added migration could reuse a stale build.
+    // macro reads, so a renamed or added migration could reuse a stale build.
     // Fingerprinting the migrations into a cfg puts them in that key.
     let mut entries: Vec<_> = std::fs::read_dir(MIGRATIONS)
         .expect("the migrations directory sits beside this crate")
