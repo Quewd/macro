@@ -50,9 +50,12 @@ afterEach(async () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+const JSON_HEADERS = { 'content-type': 'application/json' };
+
 const post = (body: unknown) =>
   fetch(`${base}/__review/comment`, {
     method: 'POST',
+    headers: JSON_HEADERS,
     body: JSON.stringify(body),
   });
 
@@ -90,6 +93,7 @@ describe('review endpoint', () => {
     const saved = await (await post(INPUT)).json();
     const put = await fetch(`${base}/__review/comment/${saved.id}`, {
       method: 'PUT',
+      headers: JSON_HEADERS,
       body: JSON.stringify({ text: 'changed' }),
     });
     expect((await put.json()).text).toBe('changed');
@@ -103,6 +107,22 @@ describe('review endpoint', () => {
     expect(del.status).toBe(200);
     expect(readFileSync(join(dir, 'comments.jsonl'), 'utf8')).toBe('');
     expect(existsSync(join(dir, saved.screenshot))).toBe(false);
+  });
+
+  it('refuses cross-origin and non-json writes', async () => {
+    const cross = await fetch(`${base}/__review/comment`, {
+      method: 'POST',
+      headers: { ...JSON_HEADERS, origin: 'http://evil.example' },
+      body: JSON.stringify(INPUT),
+    });
+    expect(cross.status).toBe(403);
+    const plain = await fetch(`${base}/__review/comment`, {
+      method: 'POST',
+      headers: { 'content-type': 'text/plain' },
+      body: JSON.stringify(INPUT),
+    });
+    expect(plain.status).toBe(403);
+    expect(existsSync(join(dir, 'comments.jsonl'))).toBe(false);
   });
 
   it('refuses path-traversal ids', async () => {

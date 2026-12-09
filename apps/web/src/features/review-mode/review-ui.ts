@@ -100,7 +100,10 @@ export function mountReviewMode(): () => void {
   const picking = () => enabled && (pin || altHeld);
 
   async function api<T>(path: string, init?: RequestInit): Promise<T> {
-    const res = await fetch(path, init);
+    const res = await fetch(path, {
+      ...init,
+      headers: { 'content-type': 'application/json' },
+    });
     if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
     return (await res.json()) as T;
   }

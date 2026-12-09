@@ -152,6 +152,20 @@ export function reviewMiddleware(
     const isOne = pathname.startsWith(`${REVIEW_COMMENT_PATH}/`);
     const isAdd = pathname === REVIEW_COMMENT_PATH;
     if (!isList && !isOne && !isAdd) return next();
+    // The dev server listens on the LAN and any web page can fire requests at
+    // localhost: writes need a JSON content type (forces a CORS preflight that
+    // is never granted) and, when present, an Origin equal to this host.
+    if (req.method !== 'GET') {
+      const origin = req.headers.origin;
+      const sameOrigin =
+        origin === undefined || new URL(origin).host === req.headers.host;
+      const isJson = (req.headers['content-type'] ?? '').startsWith(
+        'application/json'
+      );
+      if (!sameOrigin || (req.method !== 'DELETE' && !isJson)) {
+        return send(res, 403, { error: 'forbidden' });
+      }
+    }
     try {
       if (isList && req.method === 'GET') {
         return send(res, 200, readComments(dir));
