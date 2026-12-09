@@ -4,6 +4,7 @@ import {
   cleanup,
   fireEvent,
   screen,
+  within,
 } from '@solidjs/testing-library';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { err, ok } from 'neverthrow';
@@ -24,7 +25,7 @@ vi.mock('@app/features/access-requests/access-requests', async (original) => ({
     typeof import('@app/features/access-requests/access-requests')
   >()),
   useShareRequests: () => ({
-    state: () => undefined,
+    state: () => mocks.requestState,
     grants: () => [],
     loading: () => false,
     notFound: () => false,
@@ -101,6 +102,9 @@ const mocks = vi.hoisted(() => ({
   inBlock: true,
   blockId: 'launcher-placeholder',
   pendingRequests: 0,
+  requestState: undefined as
+    | { canReview: boolean; pendingCount: number; requests: string[] }
+    | undefined,
 }));
 vi.mock('@app/features/crm/sharing-adapter', () => ({
   fetchPipelineSharePermissions: mocks.getPipelinePermissions,
@@ -446,6 +450,7 @@ beforeEach(() => {
   mocks.inBlock = true;
   mocks.blockId = 'launcher-placeholder';
   mocks.pendingRequests = 0;
+  mocks.requestState = undefined;
   mocks.getBatchChannelPreviews.mockResolvedValue(ok({ previews: [] }));
   mocks.getDocumentPermissions.mockResolvedValue(
     ok({ channelSharePermissions: [] })
@@ -785,17 +790,12 @@ describe('agent session sharing', () => {
         await screen.findByRole('button', { name: 'Select channel' })
       ).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Share' })).toBeTruthy();
-      if (mobile) {
-        expect(screen.getByRole('tab', { name: 'People' })).toBeTruthy();
-        expect(screen.getByRole('tab', { name: 'Link' })).toBeTruthy();
-      } else {
-        expect(
-          screen.getByText('People with access to this agent session')
-        ).toBeTruthy();
+      expect(screen.getByRole('tab', { name: 'People' })).toBeTruthy();
+      expect(screen.getByRole('tab', { name: 'Link' })).toBeTruthy();
+      if (!mobile)
         expect(
           await screen.findByRole('group', { name: 'Link sharing scope' })
         ).toBeTruthy();
-      }
       expect(
         screen.queryByText(
           'Recipients can view and control this agent session.'
@@ -910,9 +910,7 @@ describe('agent session sharing', () => {
   });
   it('shares the persisted session instead of its enclosing launcher identity', async () => {
     const { onOpenChange } = mountShare(true);
-    expect(
-      screen.getByText('People with access to this agent session')
-    ).toBeTruthy();
+    expect(screen.getByRole('tab', { name: /People|Owner/ })).toBeTruthy();
     expect(mocks.blockPermissionsRead).not.toHaveBeenCalled();
     expect(mocks.getDocumentPermissions).not.toHaveBeenCalled();
     expect(mocks.getChatPermissions).not.toHaveBeenCalled();
@@ -964,15 +962,8 @@ describe('agent session sharing', () => {
     (mobile) => {
       mocks.mobile = mobile;
       mountShare(false);
-      if (mobile) {
-        expect(screen.getByRole('tab', { name: 'Owner' })).toBeTruthy();
-        expect(screen.queryByRole('tab', { name: 'People' })).toBeNull();
-      } else {
-        expect(screen.getAllByText('Owner').length).toBeGreaterThan(0);
-        expect(
-          screen.queryByText('People with access to this agent session')
-        ).toBeNull();
-      }
+      expect(screen.getByRole('tab', { name: 'Owner' })).toBeTruthy();
+      expect(screen.queryByRole('tab', { name: 'People' })).toBeNull();
     }
   );
 
@@ -990,16 +981,9 @@ describe('agent session sharing', () => {
         })
       );
       mountShare(false);
-      if (mobile)
-        await vi.waitFor(() =>
-          expect(screen.getByRole('tab', { name: 'People' })).toBeTruthy()
-        );
-      else
-        await vi.waitFor(() =>
-          expect(
-            screen.getByText('People with access to this agent session')
-          ).toBeTruthy()
-        );
+      await vi.waitFor(() =>
+        expect(screen.getByRole('tab', { name: 'People' })).toBeTruthy()
+      );
     }
   );
 
@@ -1556,11 +1540,7 @@ describe('native project sharing', () => {
         people: () => <div>Collaborator row</div>,
         hasDirectShares: true,
       });
-      if (mobile) fireEvent.click(screen.getByRole('tab', { name: 'People' }));
-      else
-        expect(
-          screen.getByText('People with access to this project')
-        ).toBeTruthy();
+      fireEvent.click(screen.getByRole('tab', { name: 'People' }));
       expect(screen.getByText('Collaborator row')).toBeTruthy();
       if (mobile) fireEvent.click(screen.getByRole('tab', { name: 'Link' }));
       expect(await screen.findByText('Shared')).toBeTruthy();
@@ -2010,5 +1990,220 @@ describe('form share roles', () => {
     expect(
       screen.getByRole('button', { name: 'Set option edit' })
     ).toBeTruthy();
+  });
+});
+
+describe('the Share panel (desktop)', () => {
+  const mountDocument = async () => {
+    mocks.mobile = false;
+    mocks.inBlock = false;
+    mocks.getDocumentPermissions.mockResolvedValue(
+      ok({
+        linkShare: 'PUBLIC',
+        linkShareAccessLevel: 'view',
+        channelSharePermissions: [
+          { channel_id: 'channel-1', access_level: 'edit' },
+        ],
+      })
+    );
+    const onCopy = mocks.copyLink;
+    render(() => (
+      <ShareModal
+        id="panel-doc"
+        name="Launch plan"
+        owner={ME}
+        itemType="document"
+        blockAlias="md"
+        userPermissions={Permissions.OWNER}
+        open
+        onOpenChange={vi.fn()}
+      />
+    ));
+    await screen.findByRole('group', { name: 'Link sharing scope' });
+    return onCopy;
+  };
+  const panel = (name: string) => screen.getByRole('tabpanel', { name });
+  const mountDocumentWithPending = async (withRecipient = false) => {
+    mocks.mobile = false;
+    mocks.inBlock = false;
+    mocks.getDocumentPermissions.mockResolvedValue(
+      ok({ channelSharePermissions: [] })
+    );
+    render(() => (
+      <ShareModal
+        id="panel-doc"
+        name="Launch plan"
+        owner={SOMEONE_ELSE}
+        itemType="document"
+        blockAlias="md"
+        userPermissions={Permissions.OWNER}
+        initialRecipients={
+          withRecipient
+            ? [
+                {
+                  kind: 'custom',
+                  id: 'macro|ada@example.com',
+                  data: {
+                    id: 'macro|ada@example.com',
+                    email: 'ada@example.com',
+                    invalid: false,
+                  },
+                },
+              ]
+            : undefined
+        }
+        open
+        onOpenChange={vi.fn()}
+      />
+    ));
+    await screen.findByRole('tablist');
+  };
+  const isShown = (name: string) => !panel(name).classList.contains('hidden');
+
+  it('is one panel with a Share / People / Link tab strip, not a stack of cards', async () => {
+    await mountDocument();
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual([
+      'Share',
+      'People',
+      'Link',
+    ]);
+    expect(document.querySelectorAll('[data-share-panel]')).toHaveLength(1);
+  });
+
+  it('offers People, opened first, to a reviewer with requests waiting and nobody else listed', async () => {
+    mocks.requestState = { canReview: true, pendingCount: 2, requests: [] };
+    await mountDocumentWithPending();
+    const people = screen.getByRole('tab', { name: /People|Owner/ });
+    expect(people.getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('keeps Share first when someone to send to was filled in', async () => {
+    mocks.requestState = { canReview: true, pendingCount: 2, requests: [] };
+    await mountDocumentWithPending(true);
+    expect(
+      screen.getByRole('tab', { name: 'Share' }).getAttribute('aria-selected')
+    ).toBe('true');
+  });
+
+  it('opens on Share, the form that sends to people', async () => {
+    await mountDocument();
+    expect(isShown('Share')).toBe(true);
+    expect(isShown('People')).toBe(false);
+    expect(isShown('Link')).toBe(false);
+  });
+
+  it('keeps link scope, access level and Copy Link in the Link tab', async () => {
+    const onCopy = await mountDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'Link' }));
+    expect(isShown('Link')).toBe(true);
+    const link = within(panel('Link'));
+    expect(
+      link.getByRole('group', { name: 'Link sharing scope' })
+    ).toBeTruthy();
+    expect(link.getByRole('button', { name: 'Set option view' })).toBeTruthy();
+    fireEvent.click(link.getByRole('button', { name: 'Copy Link' }));
+    expect(onCopy).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows Copy Link in the Link tab even while the link is off', async () => {
+    mocks.mobile = false;
+    mocks.inBlock = false;
+    mocks.getDocumentPermissions.mockResolvedValue(
+      ok({
+        linkShare: null,
+        linkShareAccessLevel: null,
+        channelSharePermissions: [],
+      })
+    );
+    render(() => (
+      <ShareModal
+        id="private-doc"
+        name="Private"
+        owner={ME}
+        itemType="document"
+        blockAlias="md"
+        userPermissions={Permissions.OWNER}
+        open
+        onOpenChange={vi.fn()}
+      />
+    ));
+    await screen.findByRole('group', { name: 'Link sharing scope' });
+    expect(
+      within(panel('Link')).getByRole('button', { name: 'Copy Link' })
+    ).toBeTruthy();
+  });
+
+  it('lists who has access, with each level control, in the People tab', async () => {
+    await mountDocument();
+    fireEvent.click(screen.getByRole('tab', { name: 'People' }));
+    expect(isShown('People')).toBe(true);
+    const people = within(panel('People'));
+    expect(
+      await people.findByRole('button', { name: 'Set option edit' })
+    ).toBeTruthy();
+    expect(
+      people.queryByRole('group', { name: 'Link sharing scope' })
+    ).toBeNull();
+  });
+
+  it('is dark-token styled: no hardcoded light colours', async () => {
+    await mountDocument();
+    const html = (document.querySelector('[data-share-panel]') as HTMLElement)
+      .innerHTML;
+    expect(html).not.toMatch(/bg-white|text-black|#fff\b|bg-\[#/i);
+  });
+
+  // The one thing that must not break: moving the controls into tabs must not
+  // change which permission call each control makes, or who ends up with access.
+  it('every access control in the panel makes the same permission call as before', async () => {
+    mocks.mobile = false;
+    mocks.getAgentPermissions.mockResolvedValue(
+      ok({
+        id: 'session-permissions',
+        owner: ME,
+        linkShare: null,
+        linkShareAccessLevel: null,
+        channelSharePermissions: [
+          { channel_id: 'shared-channel', access_level: 'view' },
+        ],
+      })
+    );
+    mountShare(true);
+
+    // People tab: a person's level.
+    fireEvent.click(screen.getByRole('tab', { name: 'People' }));
+    const people = within(panel('People'));
+    fireEvent.click(
+      await people.findByRole('button', { name: 'Set option edit' })
+    );
+    await vi.waitFor(() =>
+      expect(mocks.updateAgentPermissions).toHaveBeenCalledWith(
+        'persisted-session',
+        {
+          channelSharePermissions: [
+            {
+              operation: 'replace',
+              accessLevel: 'edit',
+              channelId: 'shared-channel',
+            },
+          ],
+        }
+      )
+    );
+
+    // Link tab: scope, then level, then Copy Link.
+    fireEvent.click(screen.getByRole('tab', { name: 'Link' }));
+    const link = within(panel('Link'));
+    fireEvent.click(
+      await link.findByRole('button', { name: 'Set link PUBLIC' })
+    );
+    await vi.waitFor(() =>
+      expect(mocks.updateAgentPermissions).toHaveBeenCalledWith(
+        'persisted-session',
+        { linkShare: 'PUBLIC', linkShareAccessLevel: 'view' }
+      )
+    );
+    fireEvent.click(link.getByRole('button', { name: 'Copy Link' }));
+    expect(mocks.copyLink).toHaveBeenCalledTimes(1);
   });
 });

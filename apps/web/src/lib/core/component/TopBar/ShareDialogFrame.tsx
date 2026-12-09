@@ -11,7 +11,12 @@ import { Show } from 'solid-js';
  * desktop, one drawer on phones.
  */
 export function ShareDialogFrame(
-  props: ParentProps<{ open: boolean; onOpenChange(open: boolean): void }>
+  props: ParentProps<{
+    open: boolean;
+    onOpenChange(open: boolean): void;
+    /** Panel width on desktop; a column of cards is wider than one panel. */
+    width?: string;
+  }>
 ) {
   return (
     <Show
@@ -29,7 +34,7 @@ export function ShareDialogFrame(
           <div class="z-modal fixed inset-0">
             <KobalteDialog.Content
               class="max-w-[calc(100vw-16px)] mt-20 sm:mt-40 mx-auto overflow-y-auto scrollbar-hidden portal-scope isolate flex flex-col gap-2 *:max-h-[75vh]"
-              style={{ width: '800px' }}
+              style={{ width: props.width ?? '800px' }}
             >
               {props.children}
             </KobalteDialog.Content>

@@ -14,6 +14,7 @@ import {
   updatePipelineSharePermissions,
   updatePipelineTeamShare,
 } from '@app/features/crm/sharing-adapter';
+import { SharePanel } from '@app/features/sharing/share-panel/SharePanel';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { useChannelParticipants } from '@channel/use-channel-participants';
 import { HeaderActionButton } from '@components/app/HeaderActionButton';
@@ -110,7 +111,6 @@ import {
   cn,
   Dropdown,
   type ManagedDialogProps,
-  Panel,
   Tabs,
   Tooltip,
 } from '@ui';
@@ -118,6 +118,7 @@ import type { Result } from 'neverthrow';
 import {
   type Component,
   type ComponentProps,
+  createEffect,
   createMemo,
   createSignal,
   For,
@@ -577,9 +578,9 @@ function LinkSharingControls(props: LinkSharingControlsProps) {
             />
           </div>
           <p class="text-sm text-ink-muted">{scopeCopy().description}</p>
-          <Show when={scope() !== 'NONE'}>
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div class="flex items-center gap-2 text-ink-muted">
+          <div class="flex flex-wrap items-center justify-end gap-3">
+            <Show when={scope() !== 'NONE'}>
+              <div class="mr-auto flex items-center gap-2 text-ink-muted">
                 <span>Access level</span>
                 <ShareOptions
                   editPermissionEnabled={props.editPermissionEnabled}
@@ -589,15 +590,15 @@ function LinkSharingControls(props: LinkSharingControlsProps) {
                   setPermissions={props.setLinkShareAccessLevel}
                 />
               </div>
-              <CopyButton
-                variant="secondary"
-                onClick={() => props.copyLink()}
-                icon={<CopyIcon class="size-4" />}
-              >
-                <span>Copy Link</span>
-              </CopyButton>
-            </div>
-          </Show>
+            </Show>
+            <CopyButton
+              variant="secondary"
+              onClick={() => props.copyLink()}
+              icon={<CopyIcon class="size-4" />}
+            >
+              <span>Copy Link</span>
+            </CopyButton>
+          </div>
           <Show when={props.teamShare}>
             {(teamShare) => (
               <div class="border-t border-edge-muted pt-3">
@@ -1232,6 +1233,36 @@ export function ShareModal(props: ShareModalProps) {
     (recipients()?.length ?? 0) === 0 &&
     !props.hasDirectShares;
 
+  // The desktop panel's tabs, as on the phone drawer: a tab appears only
+  // when it has something to show.
+  const hasReviewablePending = () =>
+    !!requests.state()?.canReview && (requests.state()?.pendingCount ?? 0) > 0;
+  const hasPeopleTab = () =>
+    (recipients()?.length ?? 0) > 0 ||
+    !!(props.owner ?? requests.state()?.owner) ||
+    permissionsLoading() ||
+    hasReviewablePending();
+  const hasLinkTab = () =>
+    !!props.linkSharing ||
+    (userPermissions() === Permissions.OWNER &&
+      !isLinkSharingDisabledForItem(props.itemType));
+  const teamOnOwnTab = () =>
+    teamShareOnOwnCard(props.itemType, teamShareControls());
+  const [chosenPanelTab, setPanelTab] = createSignal<string>();
+  // The opening tab is decided once, when the review state is first known, so
+  // the tab never jumps while someone types in the Share form. Someone to
+  // send to was filled in, so Share comes first even with requests waiting.
+  const [openingTab, setOpeningTab] = createSignal('share');
+  let openingTabDecided = false;
+  createEffect(() => {
+    if (openingTabDecided || requests.state() === undefined) return;
+    openingTabDecided = true;
+    if (!props.initialRecipients?.length && hasReviewablePending()) {
+      setOpeningTab('people');
+    }
+  });
+  const panelTab = () => chosenPanelTab() ?? openingTab();
+
   // Function to navigate to a channel
   const navigateToChannel = createCallback((channelId: string) => {
     navigate(`/channel/${channelId}`);
@@ -1621,14 +1652,13 @@ export function ShareModal(props: ShareModalProps) {
         />
       }
     >
-      <ShareDialogFrame open={props.open} onOpenChange={props.onOpenChange}>
-        {/* Card 1: Share form — gradient border */}
-        <Panel
-          depth={2}
-          hideBorder
-          class="elevated-surface rounded-[24px] bg-dialog"
-        >
-          <Panel.Header class="px-4">
+      <ShareDialogFrame
+        open={props.open}
+        onOpenChange={props.onOpenChange}
+        width="520px"
+      >
+        <SharePanel
+          title={
             <ShareDialogTitle
               icon={
                 <EntityIcon
@@ -1639,324 +1669,305 @@ export function ShareModal(props: ShareModalProps) {
               }
               name={props.name}
             />
-          </Panel.Header>
-          <Panel.Body>
-            <Show when={!canForward() && !directSharingOwner()}>
-              <p class="px-4 py-3 text-sm text-ink-muted">
-                {RESTRICTED_SHARE_DESCRIPTIONS[props.itemType]}
-              </p>
-            </Show>
-            <Show when={directSharingOwner()}>
-              <DirectAccessInvite
-                source={requests}
-                description="Invite someone to read this conversation. Sending requires their own connected account."
-              />
-            </Show>
-            <Show when={canForward()}>
-              <AfterFirstPaint fallback={<ShareFormSkeleton />}>
-                <ForwardToChannel
-                  {...forwardTarget(
-                    props.blockAlias,
-                    props.id,
-                    setChannelPermissions
-                  )}
-                  editPermissionEnabled={editPermissionEnabled()}
-                  submitPermissionInfo={{
-                    setChannelPermissions: (id, accessLevel) =>
-                      setChannelPermissions(id, accessLevel),
-                    userPermissions: recipientPermissions(),
-                    channelSharePermissions: recipients(),
-                  }}
-                  onSubmit={() => props.onOpenChange(false)}
-                  onCancel={() => props.onOpenChange(false)}
-                  refetch={refetch}
-                  name={props.name}
-                  initialRecipients={props.initialRecipients}
-                  initialAccessLevel={
-                    props.itemType === 'email' ? 'edit' : null
-                  }
-                  allowedAccessLevels={shareLevelsFor(
-                    props.itemType,
-                    props.blockAlias
-                  )}
-                />
-              </AfterFirstPaint>
-            </Show>
-            <Show when={!canForward()}>
-              <div class="flex justify-end px-4 py-3">
-                <CopyButton
-                  variant="secondary"
-                  onClick={() => copyLink()}
-                  icon={<CopyIcon class="size-4" />}
-                >
-                  <span>Copy Link</span>
-                </CopyButton>
-              </div>
-            </Show>
-          </Panel.Body>
-        </Panel>
-
-        <AccessRequestError source={requests} />
-        <Show
-          when={
-            requests.state()?.canReview &&
-            (requests.state()?.pendingCount ?? 0) > 0
           }
-        >
-          <Panel
-            depth={2}
-            hideBorder
-            class="elevated-surface rounded-[24px] bg-dialog"
-          >
-            <Panel.Body>
-              <PermissionRequestsView source={requests} />
-            </Panel.Body>
-          </Panel>
-        </Show>
-
-        {/* Card 2: Recipients — plain border */}
-        <Show
-          when={
-            (recipients()?.length ?? 0) > 0 ||
-            !!(props.owner ?? requests.state()?.owner) ||
-            permissionsLoading()
-          }
-        >
-          <Panel
-            depth={2}
-            hideBorder
-            class="elevated-surface rounded-[24px] bg-dialog"
-          >
-            <Panel.Header class="px-4">
-              <span class="text-sm font-medium">
-                <Show when={!ownerOnlyRoster()} fallback="Owner">
-                  People with access to this {getShareItemNoun(props.itemType)}
-                </Show>
-              </span>
-            </Panel.Header>
-            <Panel.Body class="text-ink">
-              <Show
-                when={
-                  props.itemType === 'call' &&
-                  props.userPermissions === Permissions.OWNER &&
-                  (recipients()?.length ?? 0) > 0
-                }
-              >
-                <CallChannelAccessNote />
-              </Show>
-              <div class="relative">
-                <ScrollIndicators
-                  scrollRef={recipientScrollRef}
-                  noBorderStart
-                  noBorderEnd
-                />
-                <CustomScrollbar scrollContainer={recipientScrollRef} />
-                <div
-                  class="overflow-y-auto scrollbar-hidden max-h-[calc(27vh-40px)]"
-                  ref={setRecipientScrollRef}
-                >
-                  <div class="grid gap-3 text-ink text-sm select-none p-4">
-                    <Show when={props.owner ?? requests.state()?.owner}>
-                      <div class="flex justify-between">
-                        <div class="flex items-center gap-2 overflow-hidden font-medium">
-                          <OwnerLabel
-                            ownerId={
-                              props.owner ??
-                              requests.state()?.owner ??
-                              undefined
-                            }
-                            viewerLabel="Me"
-                          />
-                        </div>
-                        <div class="flex items-center">
-                          <div class="font-medium text-ink-muted text-xs">
-                            Owner
-                          </div>
-                        </div>
-                      </div>
-                    </Show>
-                    <RequestAccessView
+          value={panelTab()}
+          onChange={setPanelTab}
+          notice={<AccessRequestError source={requests} />}
+          tabs={[
+            {
+              value: 'share',
+              label: 'Share',
+              content: () => (
+                <>
+                  <Show when={!canForward() && !directSharingOwner()}>
+                    <p class="px-4 py-3 text-sm text-ink-muted">
+                      {RESTRICTED_SHARE_DESCRIPTIONS[props.itemType]}
+                    </p>
+                  </Show>
+                  <Show when={directSharingOwner()}>
+                    <DirectAccessInvite
                       source={requests}
-                      allowedLevels={requestLevels()}
+                      description="Invite someone to read this conversation. Sending requires their own connected account."
                     />
-                    <DirectAccessView
-                      source={requests}
-                      exclude={props.directPeopleIds}
-                    />
-                    <Dynamic component={props.people} />
-                    <Show when={permissionsLoading()}>
-                      <RecipientsSkeleton />
-                    </Show>
-                    <Show when={permissionsError()}>
-                      <SharePermissionsError
-                        retry={refetch}
-                        cached={!permissionsUnavailable()}
+                  </Show>
+                  <Show when={canForward()}>
+                    <AfterFirstPaint fallback={<ShareFormSkeleton />}>
+                      <ForwardToChannel
+                        {...forwardTarget(
+                          props.blockAlias,
+                          props.id,
+                          setChannelPermissions
+                        )}
+                        editPermissionEnabled={editPermissionEnabled()}
+                        submitPermissionInfo={{
+                          setChannelPermissions: (id, accessLevel) =>
+                            setChannelPermissions(id, accessLevel),
+                          userPermissions: recipientPermissions(),
+                          channelSharePermissions: recipients(),
+                        }}
+                        onSubmit={() => props.onOpenChange(false)}
+                        onCancel={() => props.onOpenChange(false)}
+                        refetch={refetch}
+                        name={props.name}
+                        initialRecipients={props.initialRecipients}
+                        initialAccessLevel={
+                          props.itemType === 'email' ? 'edit' : null
+                        }
+                        allowedAccessLevels={shareLevelsFor(
+                          props.itemType,
+                          props.blockAlias
+                        )}
                       />
-                    </Show>
-                    <For each={recipients() || []}>
-                      {(recipient) => (
-                        <div class="flex justify-between">
-                          <div
-                            class="flex items-center gap-2 overflow-hidden"
-                            onClick={() =>
-                              navigateToChannel(recipient.channel_id)
-                            }
-                          >
-                            <Switch
-                              fallback={<UsersIcon class="shrink-0 size-4" />}
-                            >
-                              <Match
-                                when={
-                                  channelNameMap().get(recipient.channel_id)
-                                    ?.type === 'direct_message'
-                                }
-                              >
-                                <DmRecipientIcon
-                                  channelId={recipient.channel_id}
-                                />
-                              </Match>
-                              <Match
-                                when={channelNameMap().get(
-                                  recipient.channel_id
-                                )}
-                              >
-                                <UsersIcon class="shrink-0 size-4" />
-                              </Match>
-                            </Switch>
-                            <div class="font-medium truncate">
-                              <Show
-                                when={
-                                  props.itemType === 'email'
-                                    ? !channelNameMap().get(
-                                        recipient.channel_id
-                                      )?.name
-                                    : channelNameMap().get(recipient.channel_id)
-                                        ?.type !== 'direct_message'
-                                }
-                                fallback={
-                                  channelNameMap().get(recipient.channel_id)
-                                    ?.name || 'Conversation'
-                                }
-                              >
-                                <GroupChannelLabel
-                                  channelId={recipient.channel_id}
-                                  fallbackName={
-                                    channelNameMap().get(recipient.channel_id)
-                                      ?.name || 'Conversation'
-                                  }
-                                />
-                              </Show>
-                            </div>
-                            <Show when={props.itemType === 'form'}>
-                              <span class="shrink-0 text-xs text-ink-muted">
-                                Can respond (channel)
-                              </span>
-                            </Show>
-                          </div>
-                          <div class="flex items-center">
-                            <ShareOptions
-                              editPermissionEnabled={editPermissionEnabled()}
-                              allowedAccessLevels={shareLevelsFor(
-                                props.itemType,
-                                props.blockAlias
-                              )}
-                              disabled={
-                                recipientPermissions() !== Permissions.OWNER
-                              }
-                              permissions={recipient.access_level}
-                              setPermissions={(accessLevel) => {
-                                if (accessLevel === null) {
-                                  fireAndForget(
-                                    removeChannelAccess(recipient.channel_id),
-                                    'share-modal'
-                                  );
-                                } else if (
-                                  accessLevel !== recipient.access_level
-                                ) {
-                                  fireAndForget(
-                                    setChannelPermissions(
-                                      recipient.channel_id,
-                                      accessLevel
-                                    ),
-                                    'share-modal'
-                                  );
-                                }
-                              }}
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </For>
-                  </div>
-                </div>
-              </div>
-            </Panel.Body>
-          </Panel>
-        </Show>
-
-        {/* Card 3: Link sharing — plain border */}
-        <Show
-          when={
-            props.linkSharing ||
-            (userPermissions() === Permissions.OWNER &&
-              !isLinkSharingDisabledForItem(props.itemType))
-          }
-        >
-          <Panel
-            depth={2}
-            hideBorder
-            class="elevated-surface rounded-[24px] bg-dialog"
-          >
-            <Panel.Body>
-              <Show
-                when={props.linkSharing}
-                fallback={
-                  <LinkSharingControls
-                    allowedAccessLevels={shareLevelsFor(
-                      props.itemType,
-                      props.blockAlias
-                    )}
-                    loading={permissionsLoading()}
-                    unavailable={permissionsUnavailable()}
-                    error={permissionsError()}
-                    retry={refetch}
-                    editPermissionEnabled={editPermissionEnabled()}
-                    linkShare={linkShare()}
-                    linkShareAccessLevel={linkShareAccessLevel()}
-                    hasExplicitShares={
-                      (recipients()?.length ?? 0) > 0 ||
-                      !!props.hasDirectShares ||
-                      requests.grants().length > 0
+                    </AfterFirstPaint>
+                  </Show>
+                  <Show when={!canForward()}>
+                    <div class="flex justify-end px-4 py-3">
+                      <CopyButton
+                        variant="secondary"
+                        onClick={() => copyLink()}
+                        icon={<CopyIcon class="size-4" />}
+                      >
+                        <span>Copy Link</span>
+                      </CopyButton>
+                    </div>
+                  </Show>
+                </>
+              ),
+            },
+            {
+              value: 'people',
+              label: () => (ownerOnlyRoster() ? 'Owner' : 'People'),
+              show: hasPeopleTab,
+              content: () => (
+                <>
+                  <Show
+                    when={
+                      requests.state()?.canReview &&
+                      (requests.state()?.pendingCount ?? 0) > 0
                     }
-                    setLinkShareScope={setLinkShareScope}
-                    setLinkShareAccessLevel={setLinkShareAccessLevel}
-                    copyLink={copyLink}
-                    teamShare={teamShareControls()}
-                  />
-                }
-              >
-                <div class="p-4">
-                  <Dynamic component={props.linkSharing} />
-                </div>
-              </Show>
-            </Panel.Body>
-          </Panel>
-        </Show>
-        <Show when={teamShareOnOwnCard(props.itemType, teamShareControls())}>
-          {(teamShare) => (
-            <Panel
-              depth={2}
-              hideBorder
-              class="elevated-surface rounded-[24px] bg-dialog"
-            >
-              <Panel.Body>
-                <div class="p-4 text-sm text-ink">
-                  <TeamAccessSection teamShare={teamShare()} />
-                </div>
-              </Panel.Body>
-            </Panel>
-          )}
-        </Show>
+                  >
+                    <PermissionRequestsView source={requests} />
+                  </Show>
+                  <Show
+                    when={
+                      props.itemType === 'call' &&
+                      props.userPermissions === Permissions.OWNER &&
+                      (recipients()?.length ?? 0) > 0
+                    }
+                  >
+                    <CallChannelAccessNote />
+                  </Show>
+                  <div class="relative">
+                    <ScrollIndicators
+                      scrollRef={recipientScrollRef}
+                      noBorderStart
+                      noBorderEnd
+                    />
+                    <CustomScrollbar scrollContainer={recipientScrollRef} />
+                    <div
+                      class="overflow-y-auto scrollbar-hidden max-h-[calc(27vh-40px)]"
+                      ref={setRecipientScrollRef}
+                    >
+                      <div class="grid gap-3 text-ink text-sm select-none p-4">
+                        <Show when={props.owner ?? requests.state()?.owner}>
+                          <div class="flex justify-between">
+                            <div class="flex items-center gap-2 overflow-hidden font-medium">
+                              <OwnerLabel
+                                ownerId={
+                                  props.owner ??
+                                  requests.state()?.owner ??
+                                  undefined
+                                }
+                                viewerLabel="Me"
+                              />
+                            </div>
+                            <div class="flex items-center">
+                              <div class="font-medium text-ink-muted text-xs">
+                                Owner
+                              </div>
+                            </div>
+                          </div>
+                        </Show>
+                        <RequestAccessView
+                          source={requests}
+                          allowedLevels={requestLevels()}
+                        />
+                        <DirectAccessView
+                          source={requests}
+                          exclude={props.directPeopleIds}
+                        />
+                        <Dynamic component={props.people} />
+                        <Show when={permissionsLoading()}>
+                          <RecipientsSkeleton />
+                        </Show>
+                        <Show when={permissionsError()}>
+                          <SharePermissionsError
+                            retry={refetch}
+                            cached={!permissionsUnavailable()}
+                          />
+                        </Show>
+                        <For each={recipients() || []}>
+                          {(recipient) => (
+                            <div class="flex justify-between">
+                              <div
+                                class="flex items-center gap-2 overflow-hidden"
+                                onClick={() =>
+                                  navigateToChannel(recipient.channel_id)
+                                }
+                              >
+                                <Switch
+                                  fallback={
+                                    <UsersIcon class="shrink-0 size-4" />
+                                  }
+                                >
+                                  <Match
+                                    when={
+                                      channelNameMap().get(recipient.channel_id)
+                                        ?.type === 'direct_message'
+                                    }
+                                  >
+                                    <DmRecipientIcon
+                                      channelId={recipient.channel_id}
+                                    />
+                                  </Match>
+                                  <Match
+                                    when={channelNameMap().get(
+                                      recipient.channel_id
+                                    )}
+                                  >
+                                    <UsersIcon class="shrink-0 size-4" />
+                                  </Match>
+                                </Switch>
+                                <div class="font-medium truncate">
+                                  <Show
+                                    when={
+                                      props.itemType === 'email'
+                                        ? !channelNameMap().get(
+                                            recipient.channel_id
+                                          )?.name
+                                        : channelNameMap().get(
+                                            recipient.channel_id
+                                          )?.type !== 'direct_message'
+                                    }
+                                    fallback={
+                                      channelNameMap().get(recipient.channel_id)
+                                        ?.name || 'Conversation'
+                                    }
+                                  >
+                                    <GroupChannelLabel
+                                      channelId={recipient.channel_id}
+                                      fallbackName={
+                                        channelNameMap().get(
+                                          recipient.channel_id
+                                        )?.name || 'Conversation'
+                                      }
+                                    />
+                                  </Show>
+                                </div>
+                                <Show when={props.itemType === 'form'}>
+                                  <span class="shrink-0 text-xs text-ink-muted">
+                                    Can respond (channel)
+                                  </span>
+                                </Show>
+                              </div>
+                              <div class="flex items-center">
+                                <ShareOptions
+                                  editPermissionEnabled={editPermissionEnabled()}
+                                  allowedAccessLevels={shareLevelsFor(
+                                    props.itemType,
+                                    props.blockAlias
+                                  )}
+                                  disabled={
+                                    recipientPermissions() !== Permissions.OWNER
+                                  }
+                                  permissions={recipient.access_level}
+                                  setPermissions={(accessLevel) => {
+                                    if (accessLevel === null) {
+                                      fireAndForget(
+                                        removeChannelAccess(
+                                          recipient.channel_id
+                                        ),
+                                        'share-modal'
+                                      );
+                                    } else if (
+                                      accessLevel !== recipient.access_level
+                                    ) {
+                                      fireAndForget(
+                                        setChannelPermissions(
+                                          recipient.channel_id,
+                                          accessLevel
+                                        ),
+                                        'share-modal'
+                                      );
+                                    }
+                                  }}
+                                />
+                              </div>
+                            </div>
+                          )}
+                        </For>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ),
+            },
+            {
+              value: 'link',
+              label: 'Link',
+              show: hasLinkTab,
+              content: () => (
+                <>
+                  <Show
+                    when={props.linkSharing}
+                    fallback={
+                      <LinkSharingControls
+                        allowedAccessLevels={shareLevelsFor(
+                          props.itemType,
+                          props.blockAlias
+                        )}
+                        loading={permissionsLoading()}
+                        unavailable={permissionsUnavailable()}
+                        error={permissionsError()}
+                        retry={refetch}
+                        editPermissionEnabled={editPermissionEnabled()}
+                        linkShare={linkShare()}
+                        linkShareAccessLevel={linkShareAccessLevel()}
+                        hasExplicitShares={
+                          (recipients()?.length ?? 0) > 0 ||
+                          !!props.hasDirectShares ||
+                          requests.grants().length > 0
+                        }
+                        setLinkShareScope={setLinkShareScope}
+                        setLinkShareAccessLevel={setLinkShareAccessLevel}
+                        copyLink={copyLink}
+                        teamShare={teamShareControls()}
+                      />
+                    }
+                  >
+                    <div class="p-4">
+                      <Dynamic component={props.linkSharing} />
+                    </div>
+                  </Show>
+                </>
+              ),
+            },
+            {
+              value: 'team',
+              label: 'Team',
+              show: () => !!teamOnOwnTab(),
+              content: () => (
+                <Show when={teamOnOwnTab()}>
+                  {(teamShare) => (
+                    <div class="p-4 text-sm text-ink">
+                      <TeamAccessSection teamShare={teamShare()} />
+                    </div>
+                  )}
+                </Show>
+              ),
+            },
+          ]}
+        />
       </ShareDialogFrame>
     </Show>
   );
