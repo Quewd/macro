@@ -23,6 +23,12 @@ export type SessionNotice = {
   createdAt: number;
   /** The agent's last prose (settled) or its question (waiting). */
   text?: string | null;
+  /**
+   * The server's reminders, filed as settled: `nudge` (a later reminder about
+   * an unread turn end, for the phone) and `stalled` (a running turn with no
+   * output for a while).
+   */
+  stopReason?: string | null;
 };
 
 export type AttentionInput = {
@@ -42,6 +48,8 @@ export type Attention = {
 };
 
 const SETTLED = 'agent_session_settled';
+const NUDGE = 'nudge';
+const STALLED = 'stalled';
 const WAITING = 'agent_session_waiting_for_input';
 const AGENT_TAGS: ReadonlySet<string> = new Set([
   SETTLED,
@@ -80,12 +88,20 @@ export function asksUser(text: string | null | undefined): boolean {
 
 /** The one attention state of a conversation. */
 export function sessionAttention(input: AttentionInput): Attention {
+  // A nudge repeats a turn end already here; it neither restarts the wait
+  // nor counts again.
   const unreadNotices = input.notices
-    .filter((notice) => AGENT_TAGS.has(notice.tag) && !notice.read)
+    .filter(
+      (notice) =>
+        AGENT_TAGS.has(notice.tag) &&
+        !notice.read &&
+        notice.stopReason !== NUDGE
+    )
     .toSorted((a, b) => b.createdAt - a.createdAt);
   const unread = unreadNotices.length;
   if (input.archived) return { state: 'done', unread, since: 0 };
   const turn = input.turnState;
+  const stalled = unreadNotices.find((notice) => notice.stopReason === STALLED);
   if (turn === 'blocked') {
     const waiting = unreadNotices.find((notice) => notice.tag === WAITING);
     return {
@@ -95,8 +111,17 @@ export function sessionAttention(input: AttentionInput): Attention {
       noticeId: waiting?.id,
     };
   }
-  if (turn === 'running' || turn === 'stopping' || turn === 'starting')
+  if (turn === 'running' || turn === 'stopping' || turn === 'starting') {
+    // The server saw no output for a while: still open, but not moving.
+    if (stalled && stalled === unreadNotices[0])
+      return {
+        state: 'stopped',
+        unread,
+        since: stalled.createdAt,
+        noticeId: stalled.id,
+      };
     return { state: 'working', unread, since: 0 };
+  }
 
   const newest = unreadNotices.find(
     (notice) => notice.tag === SETTLED || notice.tag === WAITING
@@ -224,6 +249,7 @@ export function sessionNotice(
       tag === WAITING
         ? stringField(content, 'question')
         : stringField(content, 'excerpt'),
+    stopReason: stringField(content, 'stopReason'),
   };
 }
 
@@ -279,6 +305,10 @@ export function popsUpAtOnce(
 ): boolean {
   const { tag, content } = notification.notification_metadata;
   if (tag !== SETTLED) return true;
+  const stopReason = stringField(content, 'stopReason');
+  // The desktop nudges on its own schedule; the server's nudge is for the phone.
+  if (stopReason === NUDGE) return false;
+  if (stopReason === STALLED) return true;
   return asksUser(stringField(content, 'excerpt'));
 }
 

@@ -389,3 +389,69 @@ describe('nudgeCandidates from the notification feed', () => {
     ]);
   });
 });
+
+describe('server reminders (nudge and stalled)', () => {
+  const reminder = (
+    id: string,
+    createdAt: number,
+    stopReason: 'nudge' | 'stalled'
+  ): SessionNotice => ({
+    ...settled(id, createdAt, 'Done.'),
+    stopReason,
+  });
+
+  it('a phone nudge does not restart the wait or add to the unread count', () => {
+    const attention = sessionAttention({
+      turnState: 'idle',
+      notices: [
+        settled('turn', 0, 'Pushed.'),
+        reminder('nudge', 30 * MIN, 'nudge'),
+      ],
+    });
+    expect(attention).toEqual({
+      state: 'stopped',
+      unread: 1,
+      since: 0,
+      noticeId: 'turn',
+    });
+  });
+
+  it('a turn the server found stalled is Stopped even though it still says running', () => {
+    const attention = sessionAttention({
+      turnState: 'running',
+      notices: [reminder('stall', 40 * MIN, 'stalled')],
+    });
+    expect(attention.state).toBe('stopped');
+    expect(attention.noticeId).toBe('stall');
+    expect(attention.since).toBe(40 * MIN);
+  });
+
+  it('a stalled alert pops up at once; a phone nudge does not pop up on the desktop again', () => {
+    expect(
+      popsUpAtOnce(
+        feed('n', 'agent_session_settled', 's', 0, { stopReason: 'stalled' })
+      )
+    ).toBe(true);
+    expect(
+      popsUpAtOnce(
+        feed('n', 'agent_session_settled', 's', 0, {
+          stopReason: 'nudge',
+          excerpt: 'Should I merge it?',
+        })
+      )
+    ).toBe(false);
+  });
+
+  it('the feed reads the stop reason', () => {
+    const [candidate] = nudgeCandidates(
+      [
+        feed('a', 'agent_session_settled', 's', 0, { excerpt: 'Pushed.' }),
+        feed('b', 'agent_session_settled', 's', 30, { stopReason: 'nudge' }),
+      ],
+      () => false,
+      () => false
+    );
+    expect(candidate.attention.noticeId).toBe('a');
+    expect(candidate.attention.unread).toBe(1);
+  });
+});
