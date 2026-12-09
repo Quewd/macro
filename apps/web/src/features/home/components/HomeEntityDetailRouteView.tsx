@@ -355,6 +355,7 @@ function HomeEntityDetailBody(props: {
       : undefined;
   };
   const openShare = useDocumentShareModal(documentShareTarget);
+  const isTask = () => documentShareTarget()?.blockAlias === 'task';
   // The list beside the detail registers the same entity keys on the split's
   // scope, so the detail keeps its own in a child scope, as Mail's reading
   // pane does; one registration would otherwise replace the other.
@@ -371,7 +372,8 @@ function HomeEntityDetailBody(props: {
               </ViewShell.TopBarTitle>
               <ViewShell.TopBarActions>
                 <SidePanel.HeaderActionsOutlet />
-                <Show when={documentShareTarget()}>
+                {/* A task's share and panel icons are in its own icon row. */}
+                <Show when={!isTask() && documentShareTarget()}>
                   {(target) => (
                     <ShareTrigger
                       onClick={openShare}
@@ -381,7 +383,9 @@ function HomeEntityDetailBody(props: {
                     />
                   )}
                 </Show>
-                <SidePanel.Toggle />
+                <Show when={!isTask()}>
+                  <SidePanel.Toggle />
+                </Show>
               </ViewShell.TopBarActions>
             </ViewShell.TopBar>
           </Show>
