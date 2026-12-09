@@ -12083,7 +12083,10 @@ dependencies = [
 name = "import_quewd"
 version = "0.1.0"
 dependencies = [
+ "ai_toolset",
  "async-trait",
+ "connectors",
+ "macro_user_id",
  "serde",
  "serde_json",
  "sqlx",

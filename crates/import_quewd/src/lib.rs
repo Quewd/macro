@@ -1,6 +1,8 @@
 //! Read quewd.com through MCP and link its items into the app without copying them.
 
 pub mod ids;
+#[cfg(feature = "mcp")]
+pub mod mcp;
 pub mod models;
 #[cfg(feature = "pg")]
 pub mod pg;
