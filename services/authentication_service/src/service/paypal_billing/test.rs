@@ -122,6 +122,8 @@ enum Effect {
     Grant(String, ProductTier),
     Revoke(String, RoleStatus, ProductTier),
     Trialed(String),
+    GrantTeam(uuid::Uuid),
+    RevokeTeam(uuid::Uuid),
 }
 
 #[derive(Default)]
@@ -150,6 +152,20 @@ impl SubscriberAccess for Arc<FakeAccess> {
             .lock()
             .unwrap()
             .push(Effect::Revoke(user.as_ref().to_owned(), status, tier));
+        Ok(())
+    }
+    async fn grant_team(&self, team_id: &uuid::Uuid) -> Result<(), FakeError> {
+        self.effects
+            .lock()
+            .unwrap()
+            .push(Effect::GrantTeam(*team_id));
+        Ok(())
+    }
+    async fn revoke_team(&self, team_id: &uuid::Uuid) -> Result<(), FakeError> {
+        self.effects
+            .lock()
+            .unwrap()
+            .push(Effect::RevokeTeam(*team_id));
         Ok(())
     }
     async fn mark_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<(), FakeError> {
@@ -399,21 +415,39 @@ async fn paid_checkout_uses_the_plan_without_trial() {
 }
 
 #[tokio::test]
-async fn team_checkout_is_refused() {
+async fn a_team_owners_trial_pays_for_every_seat_then_ends_with_the_team() {
     let h = harness(true);
-    let mut request = checkout(SeatPlan::Premium, false);
-    request.metadata.insert(
-        "team_id".into(),
-        "00000000-0000-0000-0000-000000000000".into(),
-    );
+    let team = uuid::Uuid::from_u128(7);
+    let mut request = checkout(SeatPlan::Premium, true);
+    request.metadata.insert("team_id".into(), team.to_string());
+    request.seats = NonZeroU64::new(3).unwrap();
     let result = CheckoutService::new(h.billing.clone())
         .create(request)
-        .await;
-    assert!(matches!(
-        result,
-        Err(CheckoutError::Gateway(PayPalBillingError::TeamUnsupported))
-    ));
-    assert!(h.api.created.lock().unwrap().is_empty());
+        .await
+        .unwrap();
+    assert_eq!(result.trial_days, Some(30));
+    {
+        let created = h.api.created.lock().unwrap();
+        assert_eq!(created[0].plan_id, "P-TRIAL");
+        assert_eq!(created[0].quantity.get(), 3);
+    }
+    // Approved: the owner's trial is used and the team's seats are stamped,
+    // not a personal plan.
+    h.api.set(approved("I-1", USER, "P-TRIAL"));
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    assert_eq!(
+        *h.access.effects.lock().unwrap(),
+        vec![Effect::Trialed(USER.into()), Effect::GrantTeam(team)]
+    );
+    // Expired: the team stops paying.
+    let mut expired = approved("I-1", USER, "P-TRIAL");
+    expired.status = PayPalStatus::Expired;
+    h.api.set(expired);
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    assert_eq!(
+        h.access.effects.lock().unwrap().last(),
+        Some(&Effect::RevokeTeam(team))
+    );
 }
 
 #[tokio::test]

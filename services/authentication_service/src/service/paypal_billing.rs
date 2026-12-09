@@ -146,6 +146,16 @@ pub trait SubscriberAccess: Send + Sync {
         status: RoleStatus,
         tier: ProductTier,
     ) -> impl Future<Output = Result<(), Self::Error>> + Send;
+    /// Mark the team paying and stamp every member's seat roles.
+    fn grant_team(
+        &self,
+        team_id: &uuid::Uuid,
+    ) -> impl Future<Output = Result<(), Self::Error>> + Send;
+    /// Remove the team's seat roles and mark it not paying.
+    fn revoke_team(
+        &self,
+        team_id: &uuid::Uuid,
+    ) -> impl Future<Output = Result<(), Self::Error>> + Send;
     /// Record that the account used its introductory trial.
     fn mark_trialed(
         &self,
@@ -161,9 +171,6 @@ pub trait SubscriberAccess: Send + Sync {
 /// What can go wrong; callers tell these apart.
 #[derive(Debug, Error)]
 pub enum PayPalBillingError {
-    /// Team plans are billed through the team, not through PayPal.
-    #[error("Team plans can't be bought with PayPal yet")]
-    TeamUnsupported,
     /// The plan is not sold at that interval through PayPal.
     #[error("This plan is not available yet")]
     PlanUnavailable,
@@ -312,7 +319,8 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
         tracing::Span::current().record("decision", tracing::field::debug(&decision));
         let user = MacroUserIdStr::parse_from_str(&owner)
             .map_err(|_| Refusal::WrongOwner(facts.id.clone()))?;
-        self.apply(&user, &decision).await?;
+        self.apply(&user, stored.team_id.as_ref(), &decision)
+            .await?;
         let access_until = match &decision {
             Decision::KeepUntil { until, .. } => Some(*until),
             _ => stored.access_until,
@@ -325,6 +333,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
                 status: facts.status,
                 next_billing_time: facts.next_billing_time.or(stored.next_billing_time),
                 access_until,
+                team_id: stored.team_id,
             })
             .await
             .map_err(internal)?;
@@ -334,8 +343,23 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
     async fn apply(
         &self,
         user: &MacroUserIdStr<'_>,
+        team: Option<&uuid::Uuid>,
         decision: &Decision,
     ) -> Result<(), PayPalBillingError> {
+        // A team owner's subscription pays for the team's seats.
+        if let Some(team) = team {
+            return match decision {
+                Decision::Ignore => Ok(()),
+                Decision::Grant { started_trial, .. } => {
+                    if *started_trial {
+                        self.access.mark_trialed(user).await.map_err(internal)?;
+                    }
+                    self.access.grant_team(team).await.map_err(internal)
+                }
+                Decision::KeepUntil { .. } => self.access.grant_team(team).await.map_err(internal),
+                Decision::Revoke { .. } => self.access.revoke_team(team).await.map_err(internal),
+            };
+        }
         match decision {
             Decision::Ignore => Ok(()),
             Decision::Grant {
@@ -477,10 +501,14 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
             let Ok(user) = MacroUserIdStr::parse_from_str(&row.user_id) else {
                 continue;
             };
-            self.access
-                .revoke(&user, RoleStatus::Canceled, terms.plan.product_tier())
-                .await
-                .map_err(internal)?;
+            match row.team_id.as_ref() {
+                Some(team) => self.access.revoke_team(team).await.map_err(internal)?,
+                None => self
+                    .access
+                    .revoke(&user, RoleStatus::Canceled, terms.plan.product_tier())
+                    .await
+                    .map_err(internal)?,
+            }
             self.store
                 .save(&StoredSubscription {
                     access_until: None,
@@ -543,9 +571,13 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> CheckoutGateway
         terms: CheckoutTerms,
         _promotion: Option<Self::Promotion>,
     ) -> Result<String, Self::Error> {
-        if request.metadata.contains_key("team_id") {
-            return Err(PayPalBillingError::TeamUnsupported);
-        }
+        // A team owner buys one seat per member; the team is applied on grant.
+        let team_id = request
+            .metadata
+            .get("team_id")
+            .map(|team| uuid::Uuid::parse_str(team))
+            .transpose()
+            .map_err(|error| PayPalBillingError::Internal(error.into()))?;
         let plan_id = self
             .plans
             .plan_id(
@@ -577,6 +609,7 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> CheckoutGateway
                 status: PayPalStatus::ApprovalPending,
                 next_billing_time: None,
                 access_until: None,
+                team_id,
             })
             .await
             .map_err(internal)?;

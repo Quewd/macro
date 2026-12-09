@@ -169,7 +169,6 @@ impl IntoResponse for StripeOperationError {
             StripeOperationError::NotTeamAdmin => StatusCode::FORBIDDEN,
             StripeOperationError::TeamOwnerBills => StatusCode::CONFLICT,
             StripeOperationError::PayPal(e) => match e {
-                PayPalBillingError::TeamUnsupported => StatusCode::CONFLICT,
                 PayPalBillingError::PlanUnavailable => StatusCode::BAD_REQUEST,
                 PayPalBillingError::NoSubscription => StatusCode::NOT_FOUND,
                 PayPalBillingError::Refused(_) => StatusCode::FORBIDDEN,

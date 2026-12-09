@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT id, user_id, plan_id, status, next_billing_time, access_until\n            FROM paypal_subscription\n            WHERE status = 'CANCELLED' AND access_until IS NOT NULL AND access_until <= $1\n            ORDER BY access_until\n            LIMIT 500\n            ",
+  "query": "\n            SELECT id, user_id, plan_id, status, next_billing_time, access_until, team_id\n            FROM paypal_subscription\n            WHERE user_id = $1\n            ORDER BY created_at DESC\n            ",
   "describe": {
     "columns": [
       {
@@ -32,11 +32,16 @@
         "ordinal": 5,
         "name": "access_until",
         "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "team_id",
+        "type_info": "Uuid"
       }
     ],
     "parameters": {
       "Left": [
-        "Timestamptz"
+        "Text"
       ]
     },
     "nullable": [
@@ -45,8 +50,9 @@
       false,
       false,
       true,
+      true,
       true
     ]
   },
-  "hash": "c34aafef8bacaef2644c816b72be31cf87d097efb1240127968c61ebe5fae333"
+  "hash": "c5eed3583ec5815b8a3eceec90bfe433e54aec9f988a6794854cd399572fd730"
 }

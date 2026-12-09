@@ -189,6 +189,8 @@ pub struct StoredSubscription {
     pub next_billing_time: Option<DateTime<Utc>>,
     /// Access lasts until this, after a cancel.
     pub access_until: Option<DateTime<Utc>>,
+    /// The team whose seats it pays for, when a team owner bought it.
+    pub team_id: Option<uuid::Uuid>,
 }
 
 /// The subscription does not belong to the account it was matched to, or

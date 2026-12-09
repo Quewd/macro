@@ -48,6 +48,7 @@ struct Row {
     status: String,
     next_billing_time: Option<DateTime<Utc>>,
     access_until: Option<DateTime<Utc>>,
+    team_id: Option<uuid::Uuid>,
 }
 
 impl TryFrom<Row> for StoredSubscription {
@@ -61,6 +62,7 @@ impl TryFrom<Row> for StoredSubscription {
             plan_id: row.plan_id,
             next_billing_time: row.next_billing_time,
             access_until: row.access_until,
+            team_id: row.team_id,
         })
     }
 }
@@ -71,8 +73,8 @@ impl PayPalStore for PgPayPalStore {
     async fn insert(&self, row: &StoredSubscription) -> Result<(), PayPalStoreError> {
         sqlx::query!(
             r#"
-            INSERT INTO paypal_subscription (id, user_id, plan_id, status, next_billing_time, access_until)
-            VALUES ($1, $2, $3, $4, $5, $6)
+            INSERT INTO paypal_subscription (id, user_id, plan_id, status, next_billing_time, access_until, team_id)
+            VALUES ($1, $2, $3, $4, $5, $6, $7)
             ON CONFLICT (id) DO NOTHING
             "#,
             row.id,
@@ -81,6 +83,7 @@ impl PayPalStore for PgPayPalStore {
             row.status.as_str(),
             row.next_billing_time,
             row.access_until,
+            row.team_id,
         )
         .execute(&self.pool)
         .await?;
@@ -91,7 +94,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, team_id
             FROM paypal_subscription
             WHERE id = $1
             "#,
@@ -107,7 +110,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, team_id
             FROM paypal_subscription
             WHERE user_id = $1
             ORDER BY created_at DESC
@@ -144,7 +147,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, team_id
             FROM paypal_subscription
             WHERE status = 'CANCELLED' AND access_until IS NOT NULL AND access_until <= $1
             ORDER BY access_until
@@ -205,6 +208,29 @@ where
         // as the Stripe personal-plan consumer does.
         self.teams
             .restore_member_seat_roles(user)
+            .await
+            .map_err(|error| AccessError(anyhow::Error::new(error)))
+    }
+
+    async fn grant_team(&self, team_id: &uuid::Uuid) -> Result<(), AccessError> {
+        // Paying first: restoring stamps seats only on a paying team.
+        self.teams
+            .patch_team_payment_status(team_id, true)
+            .await
+            .map_err(|error| AccessError(anyhow::Error::new(error)))?;
+        self.teams
+            .restore_permissions_for_team_members(team_id, None)
+            .await
+            .map_err(|error| AccessError(anyhow::Error::new(error)))
+    }
+
+    async fn revoke_team(&self, team_id: &uuid::Uuid) -> Result<(), AccessError> {
+        self.teams
+            .revoke_permissions_for_team_members(team_id)
+            .await
+            .map_err(|error| AccessError(anyhow::Error::new(error)))?;
+        self.teams
+            .patch_team_payment_status(team_id, false)
             .await
             .map_err(|error| AccessError(anyhow::Error::new(error)))
     }

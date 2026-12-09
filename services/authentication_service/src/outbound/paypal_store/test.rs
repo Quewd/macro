@@ -40,6 +40,7 @@ fn row(id: &str) -> StoredSubscription {
         status: PayPalStatus::ApprovalPending,
         next_billing_time: None,
         access_until: None,
+        team_id: None,
     }
 }
 

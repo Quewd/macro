@@ -38,6 +38,7 @@ fn stored(status: PayPalStatus) -> StoredSubscription {
         status,
         next_billing_time: Some(now() + Duration::days(30)),
         access_until: None,
+        team_id: None,
     }
 }
 
