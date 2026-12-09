@@ -1609,7 +1609,8 @@ where
             owner: user_id.clone().into_owned(),
             enterprise: team.enterprise(),
             paid: subscription_id.is_some(),
-            auto_join_domain,
+            // What was stored: a domain another team already claimed is dropped.
+            auto_join_domain: team.auto_join_domain().map(str::to_owned),
         }));
 
         Ok(team)

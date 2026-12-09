@@ -444,7 +444,9 @@ impl TeamRepository for MockTeamRepository {
             .lock()
             .unwrap()
             .push(auto_join_domain.map(str::to_owned));
-        let team = self.created_team.clone();
+        // Like the real repo: the team carries the domain that was stored.
+        let mut team = self.created_team.clone();
+        team.auto_join_domain = auto_join_domain.map(str::to_owned);
         async move { Ok(team) }
     }
 
