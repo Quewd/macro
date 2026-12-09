@@ -126,8 +126,9 @@ export function BillingSettingsView(props: {
         <h2 class="text-base font-medium text-ink">Subscription</h2>
         <SettingsCard>
           <section class="flex flex-col gap-4 p-5">
-            <header class="flex items-center gap-2">
-              <div class="flex flex-col gap-1">
+            {/* Narrow screens wrap the actions under the plan text. */}
+            <header class="flex flex-wrap items-center gap-2">
+              <div class="flex min-w-0 flex-1 basis-56 flex-col gap-1">
                 <div class="flex items-center gap-2">
                   <h3 class="text-lg font-medium text-ink">
                     {PLAN_BY_TIER[props.state.tier].name} plan
