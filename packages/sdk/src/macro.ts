@@ -865,9 +865,9 @@ export type {
   WorkspaceType,
 } from './entities/workspace/types';
 
-/** The SDK's previous name. Kept so existing `new Macro(...)` code keeps working. */
+/** @hidden The SDK's previous name. Kept so existing `new Macro(...)` code keeps working. */
 export const Macro = Quewd;
-/** The SDK's previous name. Kept so existing `Macro<...>` types keep working. */
+/** @hidden The SDK's previous name. Kept so existing `Macro<...>` types keep working. */
 export type Macro<T extends MacroOpts = MacroOpts> = Quewd<T>;
 /** Options for {@link Quewd}. */
 export type QuewdOpts = MacroOpts;
