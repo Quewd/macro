@@ -76,6 +76,11 @@ fn prefixed_openapi() -> utoipa::openapi::OpenApi {
 
 fn api_router(api_context: ApiContext) -> Router {
     let memory_service = api_context.memory_service.clone();
+    let lessons_service = api_context
+        .tool_service_context
+        .lessons_tool_context
+        .service
+        .clone();
     let usage_service = api_context.usage_service.clone();
     let import_service = api_context.import_service.clone();
     let onboarding_service = api_context.onboarding_service.clone();
@@ -150,6 +155,12 @@ fn api_router(api_context: ApiContext) -> Router {
         .merge(memory::inbound::axum_router::memory_router(
             memory::inbound::axum_router::MemoryRouterState {
                 service: memory_service,
+                authorization_state: authorization_state.clone(),
+            },
+        ))
+        .merge(lessons::inbound::axum_router::lessons_router(
+            lessons::inbound::axum_router::LessonsRouterState {
+                service: lessons_service,
                 authorization_state: authorization_state.clone(),
             },
         ))

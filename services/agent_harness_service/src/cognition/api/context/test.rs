@@ -529,6 +529,7 @@ pub async fn test_api_context(pool: sqlx::Pool<sqlx::Postgres>) -> std::sync::Ar
             pool.clone(),
             recorder.clone(),
         ),
+        lessons_tool_context: ai_tools::lessons::build_lessons_tool_context(pool.clone()),
         cognition_tool_context: Default::default(),
         connector_tool_context: ai_tools::build_connector_tool_context(Some(&composed)),
         search_service_client: search_service_client.clone(),

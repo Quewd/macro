@@ -22,6 +22,7 @@ mod import_jobs;
 mod import_trackers;
 mod import_workspace;
 pub use import_workspace::NotionLinkEditor;
+pub mod lessons;
 mod mcp_app_catalog;
 pub mod memory;
 mod schemas;
@@ -247,6 +248,7 @@ pub const EAGER_TOOLS: &[&str] = &[
     "DisplayResults",
     "DiscoverConnectors",
     "EditDocument",
+    "GetLessons",
     "GetThread",
     "ListEntities",
     "ListSkills",
@@ -258,7 +260,9 @@ pub const EAGER_TOOLS: &[&str] = &[
     "ReadChannelThread",
     "ReadContent",
     "ReadMetadata",
+    "RateLesson",
     "ReadSkill",
+    "RecordLesson",
     "SearchSkills",
     "SearchTools",
     "SelfKnowledge",
@@ -289,6 +293,9 @@ pub fn code_mode_tools() -> Arc<AiToolSet> {
 fn tools_for_inner(host: AiHost, code_mode_direct: bool) -> ToolSetWithPrompt {
     let toolset = base_toolset()
         .add_subtoolset::<memory::ToolMemoryContext>(::memory::inbound::toolset::memory_toolset())
+        .add_subtoolset::<lessons::ToolLessonsContext>(
+            ::lessons::inbound::toolset::lessons_toolset(),
+        )
         .add_subtoolset::<ToolBookingManagementToolContext>(booking_management_toolset())
         .add_subtoolset::<ToolNotificationToolContext>(notification_toolset())
         .add_subtoolset::<ToolItemNotificationPreferenceToolContext>(

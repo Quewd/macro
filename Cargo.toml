@@ -161,6 +161,7 @@ members = [
   "crates/initiative_description",
   "crates/item_filter_index",
   "crates/integration_tests/local_e2e",
+  "crates/lessons",
   "crates/loops_client",
   "crates/macro_authorization",
   "crates/macro_config",

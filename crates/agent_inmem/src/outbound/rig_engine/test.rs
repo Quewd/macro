@@ -205,6 +205,7 @@ fn instructions_are_a_delimited_section_after_the_standing_prompt() {
         None,
         Some("be terse"),
         None,
+        None,
     )
     .to_string();
 
@@ -246,6 +247,7 @@ fn an_unseen_turn_reads_its_own_short_prompt() {
         Some(&identity),
         Some("be terse"),
         Some("prefers Rust"),
+        None,
     );
     let text = prompt.to_string();
 
@@ -273,6 +275,7 @@ fn an_unseen_turn_caches_its_instructions_with_the_shared_block() {
         None,
         Some("draft routines"),
         Some("prefers Rust"),
+        None,
     );
 
     assert_eq!(
@@ -295,6 +298,7 @@ fn an_unseen_turn_caches_its_instructions_with_the_shared_block() {
         ReplyDelivery::Unseen,
         None,
         Some("draft routines"),
+        None,
         None,
     );
     assert_eq!(other.shared(), prompt.shared());
@@ -354,6 +358,7 @@ fn identity_opens_the_session_part_and_does_not_need_instructions() {
         Some(&identity),
         None,
         None,
+        None,
     );
     let identity_section = prompt::agent_identity::render("Grunk", "grunk");
 
@@ -377,6 +382,7 @@ fn memory_follows_instructions_rather_than_preceding_them() {
         None,
         Some("be terse"),
         Some("prefers Rust"),
+        None,
     )
     .to_string();
 
@@ -406,6 +412,7 @@ fn sessions_share_everything_before_their_identity() {
         Some(&identity),
         Some("task A"),
         Some("prefers Rust"),
+        None,
     );
     let second = system_prompt(
         &TOOLS,
@@ -413,6 +420,7 @@ fn sessions_share_everything_before_their_identity() {
         ReplyDelivery::Streamed,
         None,
         Some("task B"),
+        None,
         None,
     );
 
@@ -451,6 +459,7 @@ fn no_instructions_means_no_section() {
         None,
         None,
         Some("prefers Rust"),
+        None,
     )
     .to_string();
 
@@ -470,6 +479,7 @@ fn empty_instructions_add_no_section() {
         None,
         Some(""),
         None,
+        None,
     )
     .to_string();
 
@@ -481,8 +491,24 @@ fn empty_instructions_add_no_section() {
 #[test]
 fn a_whole_reply_is_told_no_opening_line_was_shown_without_splitting_the_cache() {
     let session = AgentSessionId::new();
-    let streamed = system_prompt(&TOOLS, session, ReplyDelivery::Streamed, None, None, None);
-    let whole = system_prompt(&TOOLS, session, ReplyDelivery::Whole, None, None, None);
+    let streamed = system_prompt(
+        &TOOLS,
+        session,
+        ReplyDelivery::Streamed,
+        None,
+        None,
+        None,
+        None,
+    );
+    let whole = system_prompt(
+        &TOOLS,
+        session,
+        ReplyDelivery::Whole,
+        None,
+        None,
+        None,
+        None,
+    );
 
     assert_eq!(streamed.shared(), whole.shared());
     assert!(!streamed.to_string().contains(opener::NOT_OPENED));
@@ -520,7 +546,15 @@ fn a_custom_agent_with_instructions_gets_no_opening_line() {
     assert!(!opens_replies(ReplyDelivery::Unseen, None, None));
 
     let prompt = |identity, instructions| {
-        system_prompt(&TOOLS, session, streamed, identity, instructions, None)
+        system_prompt(
+            &TOOLS,
+            session,
+            streamed,
+            identity,
+            instructions,
+            None,
+            None,
+        )
     };
     let plain = prompt(Some(&custom), None);
     let blank = prompt(Some(&custom), Some("  \n"));

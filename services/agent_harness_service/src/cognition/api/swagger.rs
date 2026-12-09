@@ -102,6 +102,8 @@ use utoipa::OpenApi;
             memory_api::get_explicit_memory_handler,
             memory_api::update_explicit_memory_handler,
             memory_api::get_user_activity_handler,
+            lessons::inbound::axum_router::list_lessons_handler,
+            lessons::inbound::axum_router::delete_lesson_handler,
             activity::inbound::axum_router::read_activity_handler,
             import_api::get_state_handler,
             import_api::run_import_handler,
@@ -243,6 +245,12 @@ use utoipa::OpenApi;
                 memory::domain::models::ActivityReports,
                 memory::domain::models::Activity,
                 memory::domain::models::Granularity,
+                // Lessons
+                lessons::inbound::axum_router::LessonsResponse,
+                lessons::inbound::axum_router::LessonsErrorBody,
+                lessons::domain::Lesson,
+                lessons::domain::LessonSource,
+                lessons::domain::LessonStatus,
                 // Activity
                 activity::domain::activity_range::ReadActivityResponse,
                 activity::domain::activity_range::ToolActivityEvent,

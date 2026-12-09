@@ -1,4 +1,5 @@
 import { McpSetupCards } from '@core/component/AI/component/McpSetupCards';
+import { AgentLessons } from './AgentLessons';
 import { SettingsPage, SettingsSection } from './primitives';
 
 /**
@@ -16,6 +17,7 @@ export function Agent() {
       <SettingsSection title="Connect a client">
         <McpSetupCards class="max-w-none" />
       </SettingsSection>
+      <AgentLessons />
     </SettingsPage>
   );
 }

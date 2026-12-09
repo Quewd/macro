@@ -5,9 +5,11 @@ use crate::public_mcp::markdown_images::MarkdownImageResolver;
 use crate::public_mcp::tool_response::tool_result_with_media;
 use agent_code_mode::{domain::UserCodeMode, inbound::toolset::UserCodeModeToolContext};
 use agent_inmem::domain::tool_mode::ToolMode;
+use ai_tools::lessons::{PgLessonsService, ToolLessonsContext};
 use ai_toolset::ToolCaller;
 use ai_toolset::{AsyncToolCollection, RequestContext, ToolSet};
 use cognition::domain::Cognition;
+use lessons::inbound::toolset::{MCP_INSTRUCTIONS as LESSONS_INSTRUCTIONS, lessons_toolset};
 use macro_user_id::user_id::MacroUserIdStr;
 use mcp_auth_proxy::inbound::middleware::McpCallerIds;
 use rmcp::{
@@ -96,6 +98,15 @@ pub struct AuthenticatedToolService<Context> {
     code_mode: Option<Arc<CodeModeSurface>>,
     /// Records sessions and tool calls to product analytics.
     analytics: McpAnalytics,
+    /// The lessons every agent shares: its tools are listed in every mode and
+    /// a failed call is remembered. Absent where there is no database.
+    lessons: Option<Lessons>,
+}
+
+/// What an MCP server needs to serve lessons.
+struct Lessons {
+    service: PgLessonsService,
+    tools: AsyncToolCollection<ToolLessonsContext>,
 }
 
 impl<Context> AuthenticatedToolService<Context> {
@@ -114,7 +125,18 @@ impl<Context> AuthenticatedToolService<Context> {
             static_file_base_url,
             code_mode: None,
             analytics,
+            lessons: None,
         }
+    }
+
+    /// Serve the shared lessons: list their tools in every mode, and record
+    /// what fails for the caller.
+    pub fn with_lessons(mut self, service: PgLessonsService) -> Self {
+        self.lessons = Some(Lessons {
+            service,
+            tools: lessons_toolset(),
+        });
+        self
     }
 
     /// Offer code mode to every client that accepts it.
@@ -127,14 +149,25 @@ impl<Context> AuthenticatedToolService<Context> {
         definitions(&self.toolset).collect()
     }
 
+    /// The lessons tools, when this server serves them and the mode's own
+    /// listing does not already carry them.
+    fn lessons_definitions(&self, mode: ToolMode) -> Vec<Tool> {
+        match (&self.lessons, mode, &self.code_mode) {
+            (Some(lessons), ToolMode::Code, Some(_)) => definitions(&lessons.tools).collect(),
+            _ => Vec::new(),
+        }
+    }
+
     /// Tools listed for a mode. Code mode lists only its own tools
     /// (`ExecuteCode`, `DescribeCodeTools`, `ReadCodeDocs`), and only those
     /// can be called in it.
     fn tool_definitions_for(&self, mode: ToolMode) -> Vec<Tool> {
-        match (mode, &self.code_mode) {
+        let mut tools = match (mode, &self.code_mode) {
             (ToolMode::Code, Some(code_mode)) => definitions(&code_mode.tools).collect(),
             _ => self.tool_definitions(),
-        }
+        };
+        tools.extend(self.lessons_definitions(mode));
+        tools
     }
 
     /// The mode for one request: code mode wherever this deployment can run
@@ -159,7 +192,16 @@ impl<Context> AuthenticatedToolService<Context> {
             (ToolMode::Code, Some(_)) => include_str!("code_mode_instructions.md"),
             _ => include_str!("direct_tools_instructions.md"),
         };
-        format!("{}\n\n{}", surface.trim(), mcp_instructions(base_url))
+        let lessons = if self.lessons.is_some() {
+            format!("\n\n{LESSONS_INSTRUCTIONS}")
+        } else {
+            String::new()
+        };
+        format!(
+            "{}{lessons}\n\n{}",
+            surface.trim(),
+            mcp_instructions(base_url)
+        )
     }
 
     fn authenticated_user_id(
@@ -381,6 +423,7 @@ where
         let started = Instant::now();
         // Bounded: an unknown tool's name is whatever the client sent.
         let tool_name: String = request.name.chars().take(128).collect();
+        let arguments = serde_json::Value::Object(request.arguments.clone().unwrap_or_default());
 
         let span = tool_call_span(
             &tool_name,
@@ -392,6 +435,25 @@ where
             .instrument(span.clone())
             .await;
         span.record("mcp.outcome", outcome.as_str());
+        if outcome == ToolCallOutcome::ToolError
+            && let (Some(lessons), Ok(failed)) = (&self.lessons, &result)
+        {
+            // The caller's agent: Claude Code, Codex or another MCP client.
+            let agent = Self::client_signals(&context.extensions).agent_label();
+            let error = failed
+                .content
+                .iter()
+                .filter_map(|block| block.as_text().map(|text| text.text.as_str()))
+                .collect::<Vec<_>>()
+                .join(" ");
+            if let Err(error) = lessons
+                .service
+                .record_tool_failure(user_id.as_ref(), &agent, &tool_name, &arguments, &error)
+                .await
+            {
+                tracing::warn!(error = ?error, tool = %tool_name, "could not record a lesson from a failed MCP call");
+            }
+        }
 
         self.analytics.record(
             user_id,
@@ -437,6 +499,45 @@ where
         }
 
         let mode = self.tool_mode(&context.extensions);
+        // The lessons tools are served beside code mode's own three.
+        if mode == ToolMode::Code
+            && let Some(lessons) = &self.lessons
+            && lessons.tools.tools.contains_key(request.name.as_ref())
+        {
+            let Some(arguments) = request.arguments.map(serde_json::Value::Object) else {
+                return (
+                    ToolCallOutcome::InvalidRequest,
+                    Err(rmcp::ErrorData::invalid_params("No params provided", None)),
+                );
+            };
+            return match lessons
+                .tools
+                .try_tool_call(
+                    ToolLessonsContext {
+                        service: lessons.service.clone(),
+                    },
+                    request_context,
+                    &request.name,
+                    &arguments,
+                )
+                .await
+            {
+                Ok(Ok(value)) => (
+                    ToolCallOutcome::Success,
+                    Ok(CallToolResult::structured(value)),
+                ),
+                Ok(Err(error)) => (
+                    ToolCallOutcome::ToolError,
+                    Ok(CallToolResult::error(vec![ContentBlock::text(
+                        error.description,
+                    )])),
+                ),
+                Err(error) => (
+                    ToolCallOutcome::InvalidRequest,
+                    Err(rmcp::ErrorData::invalid_params(error.to_string(), None)),
+                ),
+            };
+        }
         if mode == ToolMode::Code
             && !self
                 .code_mode
