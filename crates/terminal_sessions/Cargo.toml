@@ -17,7 +17,7 @@ serde = { workspace = true }
 secret_masking = { path = "../secret_masking" }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
-tokio = { workspace = true, features = ["net", "fs", "signal"] }
+tokio = { workspace = true, features = ["net", "fs", "signal", "process", "io-util", "sync", "time", "macros", "rt-multi-thread"] }
 
 [dev-dependencies]
 tempfile = { workspace = true }

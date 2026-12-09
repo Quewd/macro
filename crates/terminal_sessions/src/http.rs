@@ -16,6 +16,7 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use serde::{Deserialize, Serialize};
 
+use crate::hermes::{Hermes, HermesConversation, HermesError, HermesMessage};
 use crate::{Item, Page, SessionSummary, Source, discover, files_touched, find, read_page};
 
 /// The header every request must send.
@@ -26,13 +27,31 @@ pub const DEFAULT_PORT: u16 = 47616;
 #[derive(Clone)]
 struct Home(Arc<PathBuf>);
 
-/// The bridge's routes, reading sessions under `home`.
-pub fn router(home: PathBuf) -> Router {
+#[derive(Clone)]
+struct Bridge {
+    home: Home,
+    hermes: Arc<Hermes>,
+}
+
+impl axum::extract::FromRef<Bridge> for Home {
+    fn from_ref(bridge: &Bridge) -> Self {
+        bridge.home.clone()
+    }
+}
+
+/// The bridge's routes, reading sessions under `home` and Hermes
+/// conversations through `hermes`.
+pub fn router(home: PathBuf, hermes: Arc<Hermes>) -> Router {
     Router::new()
         .route("/sessions", get(list))
         .route("/sessions/{source}/{id}", get(read))
+        .route("/hermes/conversations", get(hermes_conversations))
+        .route("/hermes/messages", get(hermes_messages))
         .layer(middleware::from_fn(guard))
-        .with_state(Home(Arc::new(home)))
+        .with_state(Bridge {
+            home: Home(Arc::new(home)),
+            hermes,
+        })
 }
 
 /// Origins the app runs at: its dev servers, and the desktop shell.
@@ -66,11 +85,10 @@ async fn guard(request: Request, next: Next) -> Response {
         .get(header::ORIGIN)
         .and_then(|o| o.to_str().ok())
         .map(str::to_owned);
-    if let Some(origin) = &origin {
-        if !allowed_origin(origin) {
+    if let Some(origin) = &origin
+        && !allowed_origin(origin) {
             return StatusCode::FORBIDDEN.into_response();
         }
-    }
     if request.method() == Method::OPTIONS {
         return with_cors(StatusCode::NO_CONTENT.into_response(), origin.as_deref());
     }
@@ -158,6 +176,47 @@ async fn read(
         Ok(None) => StatusCode::NOT_FOUND.into_response(),
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
+}
+
+#[derive(Serialize)]
+struct ConversationsResponse {
+    conversations: Vec<HermesConversation>,
+}
+
+async fn hermes_conversations(State(bridge): State<Bridge>) -> Response {
+    match bridge.hermes.conversations().await {
+        Ok(conversations) => axum::Json(ConversationsResponse { conversations }).into_response(),
+        Err(error) => hermes_error(error),
+    }
+}
+
+#[derive(Deserialize)]
+struct MessagesQuery {
+    key: String,
+}
+
+#[derive(Serialize)]
+struct MessagesResponse {
+    messages: Vec<HermesMessage>,
+}
+
+async fn hermes_messages(
+    State(bridge): State<Bridge>,
+    Query(query): Query<MessagesQuery>,
+) -> Response {
+    match bridge.hermes.messages(&query.key).await {
+        Ok(messages) => axum::Json(MessagesResponse { messages }).into_response(),
+        Err(error) => hermes_error(error),
+    }
+}
+
+fn hermes_error(error: HermesError) -> Response {
+    match error {
+        HermesError::NotFound => StatusCode::NOT_FOUND,
+        HermesError::NotAllowed(_) => StatusCode::FORBIDDEN,
+        HermesError::Unavailable(_) | HermesError::Protocol => StatusCode::SERVICE_UNAVAILABLE,
+    }
+    .into_response()
 }
 
 #[cfg(test)]

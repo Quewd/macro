@@ -17,6 +17,7 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 
+pub mod hermes;
 pub mod http;
 use serde_json::Value;
 
@@ -99,7 +100,11 @@ pub enum Item {
         at: Option<String>,
     },
     /// What a tool answered.
-    ToolResult { id: String, text: String, is_error: bool },
+    ToolResult {
+        id: String,
+        text: String,
+        is_error: bool,
+    },
 }
 
 /// One slice of a transcript, from `offset` up to the last whole line.
@@ -223,11 +228,10 @@ fn codex_names(home: &Path) -> std::collections::HashMap<String, String> {
         if let (Some(id), Some(name)) = (
             record.get("id").and_then(Value::as_str),
             record.get("thread_name").and_then(Value::as_str),
-        ) {
-            if !name.trim().is_empty() {
+        )
+            && !name.trim().is_empty() {
                 names.insert(id.to_owned(), name.to_owned());
             }
-        }
     }
     names
 }
@@ -264,7 +268,9 @@ fn codex_files(home: &Path) -> Vec<PathBuf> {
         };
         for entry in entries.flatten() {
             let path = entry.path();
-            let Ok(kind) = entry.file_type() else { continue };
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
             if kind.is_dir() {
                 dirs.push(path);
             } else if kind.is_file()
@@ -357,7 +363,8 @@ struct Info {
 }
 
 fn records(text: &str) -> impl DoubleEndedIterator<Item = Value> + '_ {
-    text.lines().filter_map(|line| serde_json::from_str(line).ok())
+    text.lines()
+        .filter_map(|line| serde_json::from_str(line).ok())
 }
 
 fn claude_info(head: &str, tail: &str) -> Option<Info> {
@@ -369,19 +376,29 @@ fn claude_info(head: &str, tail: &str) -> Option<Info> {
             cwd = record.get("cwd").and_then(Value::as_str).map(str::to_owned);
         }
         if entrypoint.is_none() {
-            entrypoint = record.get("entrypoint").and_then(Value::as_str).map(str::to_owned);
+            entrypoint = record
+                .get("entrypoint")
+                .and_then(Value::as_str)
+                .map(str::to_owned);
         }
         if first_prompt.is_none() && is_claude_prompt(&record) {
             first_prompt = claude_user_text(&record);
         }
     }
-    let ai_title = records(tail).rev().find_map(|record| {
-        match record.get("type").and_then(Value::as_str) {
-            Some("ai-title") => record.get("aiTitle").and_then(Value::as_str).map(str::to_owned),
-            Some("summary") => record.get("summary").and_then(Value::as_str).map(str::to_owned),
-            _ => None,
-        }
-    });
+    let ai_title =
+        records(tail)
+            .rev()
+            .find_map(|record| match record.get("type").and_then(Value::as_str) {
+                Some("ai-title") => record
+                    .get("aiTitle")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
+                Some("summary") => record
+                    .get("summary")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned),
+                _ => None,
+            });
     let cwd = cwd.or_else(|| {
         records(tail).find_map(|r| r.get("cwd").and_then(Value::as_str).map(str::to_owned))
     })?;
@@ -415,16 +432,17 @@ fn codex_info(head: &str, tail: &str) -> Option<Info> {
                     .and_then(Value::as_str)
                     .map(str::to_owned);
                 // A thread another thread spawned names its parent there.
-                subagent = payload.and_then(|p| p.get("source")).is_some_and(Value::is_object);
+                subagent = payload
+                    .and_then(|p| p.get("source"))
+                    .is_some_and(Value::is_object);
             }
             Some("response_item") if first_prompt.is_none() => {
-                if let Some(p) = payload {
-                    if p.get("type").and_then(Value::as_str) == Some("message")
+                if let Some(p) = payload
+                    && p.get("type").and_then(Value::as_str) == Some("message")
                         && p.get("role").and_then(Value::as_str) == Some("user")
                     {
                         first_prompt = codex_text(p).filter(|t| is_codex_prompt(t));
                     }
-                }
             }
             _ => {}
         }
@@ -480,7 +498,10 @@ pub fn claude_items(text: &str) -> Vec<Item> {
         if record.get("isSidechain").and_then(Value::as_bool) == Some(true) {
             continue;
         }
-        let at = record.get("timestamp").and_then(Value::as_str).map(str::to_owned);
+        let at = record
+            .get("timestamp")
+            .and_then(Value::as_str)
+            .map(str::to_owned);
         match record.get("type").and_then(Value::as_str) {
             Some("user") => {
                 if record.get("isMeta").and_then(Value::as_bool) == Some(true) {
@@ -495,16 +516,19 @@ pub fn claude_items(text: &str) -> Vec<Item> {
                             items.push(Item::ToolResult {
                                 id: str_field(part, "tool_use_id"),
                                 text: clip(&result_text(part.get("content")), TEXT_LIMIT),
-                                is_error: part.get("is_error").and_then(Value::as_bool) == Some(true),
+                                is_error: part.get("is_error").and_then(Value::as_bool)
+                                    == Some(true),
                             });
                         }
                     }
                 }
-                if is_claude_prompt(&record) {
-                    if let Some(text) = claude_user_text(&record) {
-                        items.push(Item::User { text: clip(&text, TEXT_LIMIT), at });
+                if is_claude_prompt(&record)
+                    && let Some(text) = claude_user_text(&record) {
+                        items.push(Item::User {
+                            text: clip(&text, TEXT_LIMIT),
+                            at,
+                        });
                     }
-                }
             }
             Some("assistant") => {
                 let Some(parts) = record
@@ -519,7 +543,10 @@ pub fn claude_items(text: &str) -> Vec<Item> {
                         Some("text") => {
                             let text = str_field(part, "text");
                             if !text.trim().is_empty() {
-                                items.push(Item::Assistant { text: clip(&text, TEXT_LIMIT), at: at.clone() });
+                                items.push(Item::Assistant {
+                                    text: clip(&text, TEXT_LIMIT),
+                                    at: at.clone(),
+                                });
                             }
                         }
                         Some("tool_use") => {
@@ -550,18 +577,25 @@ pub fn codex_items(text: &str) -> Vec<Item> {
         if record.get("type").and_then(Value::as_str) != Some("response_item") {
             continue;
         }
-        let at = record.get("timestamp").and_then(Value::as_str).map(str::to_owned);
-        let Some(p) = record.get("payload") else { continue };
+        let at = record
+            .get("timestamp")
+            .and_then(Value::as_str)
+            .map(str::to_owned);
+        let Some(p) = record.get("payload") else {
+            continue;
+        };
         match p.get("type").and_then(Value::as_str) {
             Some("message") => {
                 let Some(text) = codex_text(p) else { continue };
                 match p.get("role").and_then(Value::as_str) {
-                    Some("user") if is_codex_prompt(&text) => {
-                        items.push(Item::User { text: clip(&text, TEXT_LIMIT), at })
-                    }
-                    Some("assistant") => {
-                        items.push(Item::Assistant { text: clip(&text, TEXT_LIMIT), at })
-                    }
+                    Some("user") if is_codex_prompt(&text) => items.push(Item::User {
+                        text: clip(&text, TEXT_LIMIT),
+                        at,
+                    }),
+                    Some("assistant") => items.push(Item::Assistant {
+                        text: clip(&text, TEXT_LIMIT),
+                        at,
+                    }),
                     _ => {}
                 }
             }
@@ -572,7 +606,8 @@ pub fn codex_items(text: &str) -> Vec<Item> {
                     .or_else(|| p.get("input"))
                     .and_then(Value::as_str)
                     .unwrap_or_default();
-                let input = serde_json::from_str(raw).unwrap_or_else(|_| Value::String(raw.to_owned()));
+                let input =
+                    serde_json::from_str(raw).unwrap_or_else(|_| Value::String(raw.to_owned()));
                 items.push(Item::ToolCall {
                     id: str_field(p, "call_id"),
                     summary: tool_summary(&name, &input),
@@ -633,16 +668,30 @@ fn tool_files(input: &Value) -> Vec<String> {
 }
 
 fn tool_summary(name: &str, input: &Value) -> String {
-    let pick = ["command", "cmd", "file_path", "path", "pattern", "query", "url", "description", "prompt"]
-        .iter()
-        .find_map(|key| match input.get(*key) {
-            Some(Value::String(s)) => Some(s.clone()),
-            Some(Value::Array(parts)) => Some(
-                parts.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" "),
-            ),
-            _ => None,
-        })
-        .or_else(|| input.as_str().map(str::to_owned));
+    let pick = [
+        "command",
+        "cmd",
+        "file_path",
+        "path",
+        "pattern",
+        "query",
+        "url",
+        "description",
+        "prompt",
+    ]
+    .iter()
+    .find_map(|key| match input.get(*key) {
+        Some(Value::String(s)) => Some(s.clone()),
+        Some(Value::Array(parts)) => Some(
+            parts
+                .iter()
+                .filter_map(Value::as_str)
+                .collect::<Vec<_>>()
+                .join(" "),
+        ),
+        _ => None,
+    })
+    .or_else(|| input.as_str().map(str::to_owned));
     match pick {
         Some(text) => format!("{name}: {}", clip(&first_line(&text), 200)),
         None => name.to_owned(),
@@ -650,17 +699,28 @@ fn tool_summary(name: &str, input: &Value) -> String {
 }
 
 fn str_field(value: &Value, key: &str) -> String {
-    value.get(key).and_then(Value::as_str).unwrap_or_default().to_owned()
+    value
+        .get(key)
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_owned()
 }
 
 fn first_line(text: &str) -> String {
-    text.lines().map(str::trim).find(|l| !l.is_empty()).unwrap_or_default().to_owned()
+    text.lines()
+        .map(str::trim)
+        .find(|l| !l.is_empty())
+        .unwrap_or_default()
+        .to_owned()
 }
 
 /// Trims, masks secrets (a transcript quotes tool output, which can hold
 /// tokens) and shortens to `limit` characters.
 fn clip(text: &str, limit: usize) -> String {
-    let masked = secret_masking::Masker::default().mask(text.trim()).text.into_owned();
+    let masked = secret_masking::Masker::default()
+        .mask(text.trim())
+        .text
+        .into_owned();
     let text = masked.as_str();
     if text.chars().count() <= limit {
         return text.to_owned();

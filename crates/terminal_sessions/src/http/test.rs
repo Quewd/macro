@@ -35,8 +35,19 @@ fn get(uri: &str, origin: Option<&str>, bridge: bool) -> Request<Body> {
     request.body(Body::empty()).unwrap()
 }
 
-async fn send(home: &tempfile::TempDir, request: Request<Body>) -> (StatusCode, axum::http::HeaderMap, String) {
-    let response = router(home.path().to_owned()).oneshot(request).await.unwrap();
+async fn send(
+    home: &tempfile::TempDir,
+    request: Request<Body>,
+) -> (StatusCode, axum::http::HeaderMap, String) {
+    let response = router(
+        home.path().to_owned(),
+        std::sync::Arc::new(crate::hermes::Hermes::new(std::sync::Arc::new(|| {
+            Err(std::io::Error::other("no hermes here"))
+        }))),
+    )
+    .oneshot(request)
+    .await
+    .unwrap();
     let status = response.status();
     let headers = response.headers().clone();
     let body = response.into_body().collect().await.unwrap().to_bytes();
@@ -46,19 +57,30 @@ async fn send(home: &tempfile::TempDir, request: Request<Body>) -> (StatusCode, 
 #[tokio::test]
 async fn the_app_lists_and_reads_sessions() {
     let home = home();
-    let (status, headers, body) = send(&home, get("/sessions", Some("http://localhost:3002"), true)).await;
+    let (status, headers, body) =
+        send(&home, get("/sessions", Some("http://localhost:3002"), true)).await;
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(headers["access-control-allow-origin"], "http://localhost:3002");
+    assert_eq!(
+        headers["access-control-allow-origin"],
+        "http://localhost:3002"
+    );
     assert!(body.contains(ID) && body.contains("hello there"), "{body}");
     assert!(!body.contains(".jsonl"), "file paths stay private: {body}");
 
     let (status, _, body) = send(
         &home,
-        get(&format!("/sessions/claude-code/{ID}?after=0"), Some("tauri://localhost"), true),
+        get(
+            &format!("/sessions/claude-code/{ID}?after=0"),
+            Some("tauri://localhost"),
+            true,
+        ),
     )
     .await;
     assert_eq!(status, StatusCode::OK);
-    assert!(body.contains(r#""kind":"assistant""#) && body.contains("nextOffset"), "{body}");
+    assert!(
+        body.contains(r#""kind":"assistant""#) && body.contains("nextOffset"),
+        "{body}"
+    );
 }
 
 #[tokio::test]
@@ -92,6 +114,29 @@ async fn nothing_but_reads() {
         .body(Body::empty())
         .unwrap();
     assert_ne!(send(&home, post).await.0, StatusCode::OK);
-    let (status, ..) = send(&home, get("/sessions/claude-code/..%2F..%2Fetc", None, true)).await;
+    let (status, ..) = send(
+        &home,
+        get("/sessions/claude-code/..%2F..%2Fetc", None, true),
+    )
+    .await;
     assert_eq!(status, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn hermes_without_hermes_says_unavailable_and_is_guarded() {
+    let home = home();
+    let (status, _, _) = send(
+        &home,
+        get("/hermes/conversations", Some("http://localhost:3002"), true),
+    )
+    .await;
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+    let (status, _, _) = send(
+        &home,
+        get("/hermes/conversations", Some("https://evil.example"), true),
+    )
+    .await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
+    let (status, _, _) = send(&home, get("/hermes/messages?key=x", None, false)).await;
+    assert_eq!(status, StatusCode::FORBIDDEN);
 }

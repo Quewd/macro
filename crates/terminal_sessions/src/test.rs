@@ -40,9 +40,17 @@ fn home() -> tempfile::TempDir {
     let home = tempfile::tempdir().unwrap();
     let project = home.path().join(".claude/projects/-Users-me-QUEWD-app");
     std::fs::create_dir_all(project.join(CLAUDE_ID).join("subagents")).unwrap();
-    std::fs::write(project.join(format!("{CLAUDE_ID}.jsonl")), claude_transcript()).unwrap();
+    std::fs::write(
+        project.join(format!("{CLAUDE_ID}.jsonl")),
+        claude_transcript(),
+    )
+    .unwrap();
     // Subagent transcripts are not sessions of their own.
-    std::fs::write(project.join(CLAUDE_ID).join("subagents/agent-1.jsonl"), claude_transcript()).unwrap();
+    std::fs::write(
+        project.join(CLAUDE_ID).join("subagents/agent-1.jsonl"),
+        claude_transcript(),
+    )
+    .unwrap();
     let day = home.path().join(".codex/sessions/2026/12/09");
     std::fs::create_dir_all(&day).unwrap();
     std::fs::write(
@@ -77,7 +85,10 @@ fn lists_claude_and_codex_sessions_with_title_project_and_state() {
     let sessions = discover(home.path(), SystemTime::now());
     assert_eq!(sessions.len(), 2, "{sessions:?}");
 
-    let claude = sessions.iter().find(|s| s.source == Source::ClaudeCode).unwrap();
+    let claude = sessions
+        .iter()
+        .find(|s| s.source == Source::ClaudeCode)
+        .unwrap();
     assert_eq!(claude.id, CLAUDE_ID);
     assert_eq!(claude.title, "Fix login bug");
     assert_eq!(claude.project, "app");
@@ -107,7 +118,10 @@ fn codex_uses_its_own_thread_name_and_hides_spawned_threads() {
     )
     .unwrap();
     let sessions = discover(home.path(), SystemTime::now());
-    let codex: Vec<_> = sessions.iter().filter(|s| s.source == Source::Codex).collect();
+    let codex: Vec<_> = sessions
+        .iter()
+        .filter(|s| s.source == Source::Codex)
+        .collect();
     assert_eq!(codex.len(), 1, "{codex:?}");
     assert_eq!(codex[0].title, "Blue header");
 }
@@ -129,27 +143,42 @@ fn claude_mirror_has_messages_tool_calls_and_files_read() {
             at: Some("2026-12-09T10:00:00Z".into())
         }
     );
-    assert!(matches!(&items[1], Item::Assistant { text, .. } if text == "Looking at the login code."));
+    assert!(
+        matches!(&items[1], Item::Assistant { text, .. } if text == "Looking at the login code.")
+    );
     assert!(matches!(&items[2], Item::ToolCall { name, summary, .. }
         if name == "Read" && summary == "Read: /Users/me/QUEWD/app/login.ts"));
-    assert!(matches!(&items[3], Item::ToolResult { id, text, .. } if id == "t1" && text.contains("login()")));
     assert!(
-        !items.iter().any(|i| matches!(i, Item::Assistant { text, .. } if text.contains("subagent"))),
+        matches!(&items[3], Item::ToolResult { id, text, .. } if id == "t1" && text.contains("login()"))
+    );
+    assert!(
+        !items
+            .iter()
+            .any(|i| matches!(i, Item::Assistant { text, .. } if text.contains("subagent"))),
         "sidechain hidden"
     );
     assert!(
-        !items.iter().any(|i| matches!(i, Item::User { text, .. } if text.contains("/clear"))),
+        !items
+            .iter()
+            .any(|i| matches!(i, Item::User { text, .. } if text.contains("/clear"))),
         "meta hidden"
     );
-    assert_eq!(files_touched(&items), vec!["/Users/me/QUEWD/app/login.ts".to_owned()]);
+    assert_eq!(
+        files_touched(&items),
+        vec!["/Users/me/QUEWD/app/login.ts".to_owned()]
+    );
 }
 
 #[test]
 fn codex_mirror_has_messages_and_commands() {
     let items = codex_items(&codex_transcript());
     assert_eq!(items.len(), 4, "{items:?}");
-    assert!(matches!(&items[0], Item::User { text, .. } if text.starts_with("Make the header blue")));
-    assert!(matches!(&items[1], Item::ToolCall { summary, .. } if summary == "shell: cat header.css"));
+    assert!(
+        matches!(&items[0], Item::User { text, .. } if text.starts_with("Make the header blue"))
+    );
+    assert!(
+        matches!(&items[1], Item::ToolCall { summary, .. } if summary == "shell: cat header.css")
+    );
     assert!(matches!(&items[2], Item::ToolResult { text, .. } if text.contains("red")));
     assert!(matches!(&items[3], Item::Assistant { text, .. } if text.contains("blue")));
 }
@@ -157,12 +186,21 @@ fn codex_mirror_has_messages_and_commands() {
 #[test]
 fn reading_pages_tails_only_new_whole_lines() {
     let home = home();
-    let session = find(home.path(), Source::ClaudeCode, CLAUDE_ID, SystemTime::now()).unwrap();
+    let session = find(
+        home.path(),
+        Source::ClaudeCode,
+        CLAUDE_ID,
+        SystemTime::now(),
+    )
+    .unwrap();
     let first = read_page(&session, 0).unwrap();
     assert_eq!(first.next_offset, claude_transcript().len() as u64);
 
     // A half-written line is left for the next read.
-    let mut file = std::fs::OpenOptions::new().append(true).open(&session.path).unwrap();
+    let mut file = std::fs::OpenOptions::new()
+        .append(true)
+        .open(&session.path)
+        .unwrap();
     std::io::Write::write_all(
         &mut file,
         br#"{"type":"assistant","message":{"content":[{"type":"text","text":"Fixed it."}]}}"#,
@@ -180,12 +218,21 @@ fn reading_pages_tails_only_new_whole_lines() {
 #[test]
 fn a_long_transcript_first_reads_its_end_from_a_line_start() {
     let home = home();
-    let session = find(home.path(), Source::ClaudeCode, CLAUDE_ID, SystemTime::now()).unwrap();
+    let session = find(
+        home.path(),
+        Source::ClaudeCode,
+        CLAUDE_ID,
+        SystemTime::now(),
+    )
+    .unwrap();
     let filler = format!(
         "{}\n",
         r#"{"type":"assistant","message":{"content":[{"type":"text","text":"old"}]}}"#
     );
-    let mut file = std::fs::OpenOptions::new().append(true).open(&session.path).unwrap();
+    let mut file = std::fs::OpenOptions::new()
+        .append(true)
+        .open(&session.path)
+        .unwrap();
     for _ in 0..(FIRST_READ_BYTES as usize / filler.len() + 10) {
         std::io::Write::write_all(&mut file, filler.as_bytes()).unwrap();
     }
@@ -197,14 +244,20 @@ fn a_long_transcript_first_reads_its_end_from_a_line_start() {
     let page = read_page(&session, 0).unwrap();
     assert!(page.items.len() as u64 <= FIRST_READ_BYTES / filler.len() as u64 + 1);
     assert!(matches!(page.items.last(), Some(Item::Assistant { text, .. }) if text == "newest"));
-    assert!(!page.items.iter().any(|i| matches!(i, Item::User { .. })), "the start was left out");
+    assert!(
+        !page.items.iter().any(|i| matches!(i, Item::User { .. })),
+        "the start was left out"
+    );
 }
 
 #[test]
 fn ids_never_become_paths() {
     let home = home();
     for id in ["../../etc/passwd", "..", "a/b", "", CODEX_ID] {
-        assert!(find(home.path(), Source::ClaudeCode, id, SystemTime::now()).is_none(), "{id}");
+        assert!(
+            find(home.path(), Source::ClaudeCode, id, SystemTime::now()).is_none(),
+            "{id}"
+        );
     }
     assert!(find(home.path(), Source::Codex, CODEX_ID, SystemTime::now()).is_some());
 }
@@ -216,7 +269,9 @@ fn secrets_in_transcripts_are_masked() {
         r#"{{"type":"user","message":{{"content":[{{"type":"tool_result","tool_use_id":"t","content":"GITHUB_TOKEN={token}"}}]}}}}"#
     );
     let items = claude_items(&format!("{line}\n"));
-    let Item::ToolResult { text, .. } = &items[0] else { panic!("{items:?}") };
+    let Item::ToolResult { text, .. } = &items[0] else {
+        panic!("{items:?}")
+    };
     assert!(!text.contains(token), "{text}");
 }
 
