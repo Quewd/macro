@@ -1,10 +1,16 @@
 import { t } from '@app/lib/i18n';
+import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, type ButtonProps, cn } from '@ui';
 import { createSignal, Show, splitProps } from 'solid-js';
 import { ViewSidebar } from './ViewSidebar';
+
+async function openCreatePalette() {
+  const { setCreateMenuOpen } = await import('@app/features/command/Launcher');
+  setCreateMenuOpen(true);
+}
 
 /**
  * Shared desktop New action, including polymorphic dropdown triggers. Inside
@@ -52,9 +58,28 @@ export function ViewCreateButton(
     };
   };
 
+  // The navigation's New opens the app-wide create palette (the same one as
+  // C), centred on screen, rather than the view's own menu; each view keeps
+  // its menu on the New in its title row.
+  const sidebarRest = () => {
+    const {
+      onClick: _click,
+      onPointerDown: _pointerDown,
+      onKeyDown: _keyDown,
+      ...others
+    } = rest as typeof rest & Record<string, unknown>;
+    return others;
+  };
+
   return (
     <Button
-      {...rest}
+      {...(sidebar() ? sidebarRest() : rest)}
+      onClick={
+        sidebar()
+          ? () => fireAndForget(openCreatePalette(), 'view-sidebar-new')
+          : (rest.onClick as ButtonProps['onClick'])
+      }
+      aria-haspopup={sidebar() ? 'dialog' : rest['aria-haspopup']}
       variant="primary"
       size={local.iconOnly ? 'icon-md' : 'md'}
       aria-label={label()}
@@ -87,12 +112,8 @@ export function ViewCreateButton(
           {t('create.new')}
         </span>
       </Show>
-      <Show when={local.menu && !local.iconOnly}>
-        <Show when={sidebar()} fallback={<CaretDownIcon class="size-3" />}>
-          <ViewSidebar.Trailing>
-            <CaretDownIcon class="size-3" />
-          </ViewSidebar.Trailing>
-        </Show>
+      <Show when={local.menu && !local.iconOnly && !sidebar()}>
+        <CaretDownIcon class="size-3" />
       </Show>
     </Button>
   );
