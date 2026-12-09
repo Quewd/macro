@@ -45,3 +45,16 @@ describe('nav map', () => {
     expect(navSectionOf('notifications')).toBe('messages');
   });
 });
+
+describe('nav map items', () => {
+  it('keeps Drive folders in Assets and task projects in Quew', () => {
+    expect(navPage('project')).toMatchObject({
+      section: 'assets',
+      back: 'documents',
+    });
+    expect(navPage('initiative')).toMatchObject({
+      section: 'quew',
+      back: 'tasks',
+    });
+  });
+});

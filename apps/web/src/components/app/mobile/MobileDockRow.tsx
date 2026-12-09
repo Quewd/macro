@@ -101,14 +101,14 @@ function MoreViewsDrawer(props: {
                 <div class="mx-3 flex flex-col gap-1 px-1">
                   <MobileDrawer.Close
                     as={MobileDrawer.Item}
-                    aria-label={t('nav.settings')}
+                    aria-label={t('nav.profile')}
                     aria-current={settingsOpen() ? 'page' : undefined}
                     onClick={() => {
                       toggleSettings();
                     }}
                   >
                     <IconGear class="size-4 shrink-0" />
-                    <span>{t('nav.settings')}</span>
+                    <span>{t('nav.profile')}</span>
                   </MobileDrawer.Close>
                   <MobileDrawer.Item
                     ref={customizeButton}
@@ -121,7 +121,12 @@ function MoreViewsDrawer(props: {
                   <Show when={props.views.length > props.visibleCount}>
                     <div class="-mx-1 h-px shrink-0 bg-edge" />
                   </Show>
-                  <For each={props.views.slice(props.visibleCount)}>
+                  <For
+                    each={props.views
+                      .slice(props.visibleCount)
+                      // Profile is the drawer's first row already.
+                      .filter((view) => view.id !== 'settings')}
+                  >
                     {(view) => (
                       <MobileDrawer.Close
                         as={MobileDrawer.Item}
@@ -232,7 +237,11 @@ function MobileNavigationDockRow(props: { vertical?: boolean }) {
       ? dockVisibleCount(navSize.height, navSize.width, dockViews().length)
       : dockVisibleCount(navSize.width, navSize.height, dockViews().length);
   // A view without its own button in the dock lights its section's (nav map).
+  const { settingsOpen } = useSettingsState();
   const activeView = () => {
+    // Profile opens settings over the page; it lights while they are open.
+    if (settingsOpen() && dockViews().some((view) => view.id === 'settings'))
+      return 'settings';
     const view = shownView();
     if (!view) return view;
     const visible = dockViews()

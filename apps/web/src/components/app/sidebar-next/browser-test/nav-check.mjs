@@ -16,10 +16,9 @@ const SHOTS = process.env.NAV_SHOTS;
 const PAGES = [
   ['/app/home', 'home', 'Home'],
   ['/app/agents', 'home', 'Home'],
-  // Calendar has its own phone dock button, which lights instead of Home's.
-  ['/app/calendar', 'home', 'Calendar'],
+  ['/app/calendar', 'home', 'Home'],
   ['/app/tasks', 'tasks', 'Quew'],
-  ['/app/explore', 'explore', null],
+  ['/app/explore', 'explore', 'Explore'],
   ['/app/channels', 'channels', 'Messages'],
   ['/app/notifications', 'channels', null],
   ['/app/mail', 'channels', null],
@@ -127,7 +126,7 @@ async function phone() {
     els.map((el) => el.getAttribute('aria-label'))
   );
   record(dock.length > 0, `phone dock buttons: ${dock.join(', ')}`);
-  const expected = ['Home', 'Quew', 'Messages', 'Assets'];
+  const expected = ['Home', 'Quew', 'Explore', 'Messages', 'Assets'];
   record(
     JSON.stringify(dock.slice(0, expected.length)) === JSON.stringify(expected),
     `phone dock leads with ${expected.join(', ')}`

@@ -122,7 +122,9 @@ export const NAV_SECTIONS: readonly NavSection[] = [
 /** Items opened inside a section: their panel, and where Back goes. */
 export const NAV_ITEM_PAGES: Readonly<Record<string, NavPage>> = {
   task: { section: 'quew', panel: 'details-sticky', back: 'tasks' },
-  project: { section: 'quew', panel: 'details', back: 'tasks' },
+  // Task projects are initiatives; `project` is Macro's legacy Drive folder.
+  initiative: { section: 'quew', panel: 'details', back: 'tasks' },
+  project: { section: 'assets', panel: 'details', back: 'documents' },
   md: { section: 'assets', panel: 'details', back: 'documents' },
   document: { section: 'assets', panel: 'details', back: 'documents' },
   channel: { section: 'messages', panel: 'none', back: 'channels' },

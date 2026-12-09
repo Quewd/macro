@@ -27,6 +27,7 @@ export type MobileDockNavId =
   | 'reviews'
   | 'booking-links'
   | 'external'
+  | 'explore'
   | 'passwords'
   | 'settings';
 
