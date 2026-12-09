@@ -129,7 +129,11 @@ function BrowserTab(props: { url?: string; tabId?: string }) {
   });
 
   const unlisten = watchBrowser(id, (state) => {
-    setPage(state);
+    setPage((before) => ({
+      ...state,
+      title: state.title ?? before.title,
+      loading: state.loading ?? before.loading,
+    }));
     if (!editing()) setAddress(state.url);
   });
 

@@ -34,8 +34,12 @@ type CommandResult<T = ()> = Result<T, String>;
 struct PageState {
     id: String,
     url: String,
-    title: String,
-    loading: bool,
+    /// Sent only when it changed.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    title: Option<String>,
+    /// Sent only by page loads.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    loading: Option<bool>,
     can_go_back: bool,
     can_go_forward: bool,
 }
@@ -91,18 +95,25 @@ fn tab(app: &AppHandle<AppRuntime>, id: &str) -> CommandResult<Webview<AppRuntim
 }
 
 /// Tells the web UI what `webview` shows now.
-fn report(webview: &Webview<AppRuntime>, loading: bool, title: Option<String>) {
-    let state = PageState {
-        id: tab_id(webview),
-        url: webview.url().map(|url| url.to_string()).unwrap_or_default(),
-        title: title.unwrap_or_default(),
-        loading,
-        can_go_back: webview.can_go_back().unwrap_or(false),
-        can_go_forward: webview.can_go_forward().unwrap_or(false),
-    };
-    let _ = webview
-        .app_handle()
-        .emit_to(EventTarget::webview(MAIN), STATE_EVENT, state);
+///
+/// Page callbacks run on the main thread, and reading a webview's address or
+/// history waits for the main thread: read them from a task instead, or the
+/// app freezes.
+fn report(webview: &Webview<AppRuntime>, loading: Option<bool>, title: Option<String>) {
+    let webview = webview.clone();
+    tauri::async_runtime::spawn(async move {
+        let state = PageState {
+            id: tab_id(&webview),
+            url: webview.url().map(|url| url.to_string()).unwrap_or_default(),
+            title,
+            loading,
+            can_go_back: webview.can_go_back().unwrap_or(false),
+            can_go_forward: webview.can_go_forward().unwrap_or(false),
+        };
+        let _ = webview
+            .app_handle()
+            .emit_to(EventTarget::webview(MAIN), STATE_EVENT, state);
+    });
 }
 
 #[tauri::command]
@@ -148,11 +159,11 @@ pub fn quewd_browser_open(
         .on_page_load(|webview, payload| {
             report(
                 &webview,
-                matches!(payload.event(), PageLoadEvent::Started),
+                Some(matches!(payload.event(), PageLoadEvent::Started)),
                 None,
             );
         })
-        .on_document_title_changed(|webview, title| report(&webview, false, Some(title)));
+        .on_document_title_changed(|webview, title| report(&webview, None, Some(title)));
     // Links that ask for a new window open in the same tab, like a pinned
     // tab: the browser split shows one page at a time.
     let opener = app.clone();
