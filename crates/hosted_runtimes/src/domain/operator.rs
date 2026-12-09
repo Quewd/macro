@@ -466,7 +466,7 @@ pub enum MacrodConnected {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ComputerSetup {
     /// An agent teammate's computer: the teammate flow sets it up, and the
-    /// agent runs on Macro's model access, never a Claude sign-in.
+    /// agent runs on Quewd's model access, never a Claude sign-in.
     AgentTeammate,
     /// The team has not finished the guided setup yet.
     Unfinished,

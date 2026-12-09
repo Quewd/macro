@@ -204,7 +204,7 @@ where
             self.check_crm_access(user).await?;
             NotionSharing::Team
         } else if self.workspace_source == ImportSource::GoogleDrive {
-            // v1 imports into the user's own Macro; sharing is per document
+            // v1 imports into the user's own Quewd; sharing is per document
             // afterwards.
             self.check_drive_ready(user).await?;
             NotionSharing::Personal
@@ -509,7 +509,7 @@ where
         )
         .await?;
         self.notify(user).await;
-        // Objects already in Macro need no decision, so they cost no model call.
+        // Objects already in Quewd need no decision, so they cost no model call.
         let items = tree.triage_items(&already_imported);
         let usage = ai_usage::UsageContext::new(ai_usage::AiFeature::Import, user.clone());
         let batches = triage::decide(
@@ -1162,7 +1162,7 @@ fn tracker_failure_kind(error: &import_tracker::domain::model::TrackerError) -> 
     }
 }
 
-/// A write failure whose text Macro wrote: a canned reason and the title of
+/// A write failure whose text Quewd wrote: a canned reason and the title of
 /// the reviewed object it stopped at, never a provider's text. The run's
 /// report keeps it; anything else reads from the failure's kind.
 #[derive(Debug, thiserror::Error)]
@@ -1203,7 +1203,7 @@ pub(super) fn failure_text(error: &ImportError, source: ImportSource) -> String 
     }
 }
 
-/// Copy for a Notion failure, written by Macro and never the provider's
+/// Copy for a Notion failure, written by Quewd and never the provider's
 /// text; `None` where the failure's kind says it better.
 fn notion_failure_text(error: &NotionError) -> Option<&'static str> {
     Some(match error {
@@ -1217,7 +1217,7 @@ fn notion_failure_text(error: &NotionError) -> Option<&'static str> {
         NotionError::Upstream {
             status: 400 | 422, ..
         } => "Notion couldn’t return this item’s content.",
-        NotionError::Decode(_) => "Notion returned data Macro couldn’t read.",
+        NotionError::Decode(_) => "Notion returned data Quewd couldn’t read.",
         NotionError::IncompleteViewList => "Notion only returned part of the database’s tab list.",
         NotionError::Transport { .. } | NotionError::Upstream { .. } => {
             "Notion couldn’t complete the request."

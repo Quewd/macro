@@ -1,6 +1,6 @@
 # harnessd
 
-The agent sign-in daemon baked into the Macro computer image: owns each agent's
+The agent sign-in daemon baked into the Quewd computer image: owns each agent's
 sign-in on the computer (today Claude, through `claude setup-token`) and
 answers the JSONL protocol of `crates/harnessd_protocol`. Tokens stay on the
 computer. The image, unit and `claude` wrapper are `nix/macro-box`.
@@ -37,7 +37,7 @@ computer. The image, unit and `claude` wrapper are `nix/macro-box`.
 - The CLI runs in a 500-column PTY. Read screens through the `vt100` emulator,
   never by stripping escapes: the CLI uses cursor moves (`ESC[1C`) for spaces.
 - The credential is stored atomically at `<state>/claude/credential.json`
-  (0600, directory 0700). The image's `claude` wrapper drops the Macro gateway
+  (0600, directory 0700). The image's `claude` wrapper drops the Quewd gateway
   env and sets `CLAUDE_CODE_OAUTH_TOKEN` only when the file has a token; an
   unreadable or empty file keeps the gateway env and warns on stderr. Never
   write Claude's own `~/.claude/.credentials.json`.

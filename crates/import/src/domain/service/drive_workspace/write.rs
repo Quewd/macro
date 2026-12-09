@@ -56,7 +56,7 @@ where
         let ids: Vec<Uuid> = todo.iter().map(|row| row.id).collect();
         let mut state = WriteState {
             by_id,
-            // Folders already in Macro, by ledger row; each write adds its own.
+            // Folders already in Quewd, by ledger row; each write adds its own.
             folders: rows
                 .iter()
                 .filter(|row| {
@@ -126,7 +126,7 @@ where
                                     ImportError::Drive(_) | ImportError::NotReady(_)
                                 )
                             {
-                                // Macro's own failure; Drive's are typed and textless.
+                                // Quewd's own failure; Drive's are typed and textless.
                                 tracing::warn!(error = %error, "a Drive item could not be written");
                             }
                             // Marked in one transaction with the attempt
@@ -525,7 +525,7 @@ where
         Err(ImportError::NotReady(COPY_CHANGED))
     }
 
-    /// Where `row` is filed. Its folder when that folder is in Macro, kept
+    /// Where `row` is filed. Its folder when that folder is in Quewd, kept
     /// owner-only; at the top when the owner left the folder out (or it is
     /// the import's root); deferred when its folder failed in this write.
     async fn destination(
@@ -552,7 +552,7 @@ where
         }
     }
 
-    /// `folder` (Drive folder row `row`'s Macro folder) when no one but the
+    /// `folder` (Drive folder row `row`'s Quewd folder) when no one but the
     /// owner can reach it, else its private twin: a personal folder of the
     /// same name, kept on the row as the latest `private_twin:<generation>`
     /// marker and reused while it is live and private, so an import never
@@ -793,7 +793,7 @@ where
         }
     }
 
-    /// Mark `row` imported as `id`, whose copy is in Macro. A failure here is
+    /// Mark `row` imported as `id`, whose copy is in Quewd. A failure here is
     /// [`ImportError::CopyNotRecorded`], never a failed save: the copy stays
     /// and the next run settles it.
     async fn settle(
@@ -817,7 +817,7 @@ where
 pub(super) struct WriteState<'a> {
     /// Every row of the user's Drive ledger, by id.
     by_id: HashMap<Uuid, &'a ImportEntity>,
-    /// Macro folders of folder rows, imported before or in this write.
+    /// Quewd folders of folder rows, imported before or in this write.
     folders: HashMap<Uuid, Uuid>,
     /// Folders a stopped write made before its row was marked.
     earlier: HashMap<Uuid, Uuid>,
@@ -835,7 +835,7 @@ pub(super) struct WriteState<'a> {
 
 /// Where a row is filed.
 pub(super) enum Destination {
-    /// In this Macro folder, or at the top.
+    /// In this Quewd folder, or at the top.
     Folder(Option<Uuid>),
     /// Not now: its folder failed in this write.
     Deferred,
@@ -878,7 +878,7 @@ pub(super) fn parent_first<'a>(
 
 /// Why every further read would fail, when `error` says so: the user's
 /// Google Drive connection stopped working (it is gone, needs
-/// reauthorization, or lost its grant or scope), or Macro's daily project
+/// reauthorization, or lost its grant or scope), or Quewd's daily project
 /// quota ran out.
 pub(super) fn stops_the_write(error: &ImportError) -> Option<DriveError> {
     match error {
@@ -947,21 +947,21 @@ const MAX_RESERVATIONS: usize = 8;
 
 /// The reason a row whose copy changed while it was being settled waits.
 pub(super) const COPY_CHANGED: &str =
-    "Its copy in Macro changed while it was being saved; plan again to retry it.";
+    "Its copy in Quewd changed while it was being saved; plan again to retry it.";
 /// A write that found another process holding its run; never shown, the
 /// job stops as handed over.
 pub(super) const SUPERSEDED: &str = "Another process is finishing this import.";
 /// A Doc or file row reached the write without a copy target.
-pub(super) const NO_TARGET: &str = "Macro could not save this item; plan again to retry it.";
+pub(super) const NO_TARGET: &str = "Quewd could not save this item; plan again to retry it.";
 
 /// The reason a row whose copy was made could not be marked imported.
 pub(in crate::domain::service) const COPY_NOT_RECORDED: &str =
-    "Its copy is in Macro, but Macro could not record it yet; the next run settles it.";
+    "Its copy is in Quewd, but Quewd could not record it yet; the next run settles it.";
 /// The reason a row waits on a copy in the user's trash.
 pub(super) const IN_TRASH: &str =
     "Its earlier copy is in your trash; restore it, or empty the trash and plan again.";
 
-/// What a failed row shows: Macro's own words for each kind of failure,
+/// What a failed row shows: Quewd's own words for each kind of failure,
 /// never Drive's text or a file's name.
 pub(super) fn write_failure(error: &ImportError, row: &ImportEntity) -> &'static str {
     let ImportError::Drive(error) = error else {
@@ -971,7 +971,7 @@ pub(super) fn write_failure(error: &ImportError, row: &ImportEntity) -> &'static
                 "The Google Drive import is not turned on for this account."
             }
             ImportError::CopyNotRecorded => COPY_NOT_RECORDED,
-            _ => "Macro could not save this item; plan again to retry it.",
+            _ => "Quewd could not save this item; plan again to retry it.",
         };
     };
     let export = serde_json::from_value::<DriveMeta>(row.metadata.clone())
@@ -1004,7 +1004,7 @@ pub(super) fn write_failure(error: &ImportError, row: &ImportEntity) -> &'static
             "The Google Drive connection stopped working; reconnect it and plan again."
         }
         DriveError::ProjectQuota => {
-            "Macro's daily Google Drive quota is used up; try again tomorrow."
+            "Quewd's daily Google Drive quota is used up; try again tomorrow."
         }
         DriveError::InvalidValue { .. } | DriveError::ListingIncomplete => {
             "Google Drive could not list this item; plan again."

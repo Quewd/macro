@@ -32,7 +32,7 @@ pub enum Harness {
     Codex,
     /// Cursor cloud agents, through this repository's `cursor_cloud_agents`.
     Cursor,
-    /// Macro's own in-process agent, `agent_inmem`.
+    /// Quewd's own in-process agent, `agent_inmem`.
     Macro,
     /// Nous Research's Hermes agent.
     Hermes,

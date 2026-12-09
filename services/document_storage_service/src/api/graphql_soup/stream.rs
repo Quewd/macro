@@ -202,7 +202,7 @@ pub(super) async fn sync_stream_handler(
         budget: StreamBudget::new(budget, acting_user.macro_user_id.clone(), admission),
         _open: open,
     };
-    // The opaque account id, never the email-bearing Macro user id.
+    // The opaque account id, never the email-bearing Quewd user id.
     let plan = plan.with_viewer_id(viewer_id.map(|id| id.to_string()));
     let lines = soup_sync_stream::ndjson_stream(plan, executor).map(Ok::<_, Infallible>);
     (

@@ -32,7 +32,7 @@ impl FusionAuthClient {
 
     /// Ends every SSO session the user has, so the next `/oauth2/authorize`
     /// in any browser asks them to sign in again. Their application refresh
-    /// tokens, which keep each device signed in to Macro, are left alone.
+    /// tokens, which keep each device signed in to Quewd, are left alone.
     /// Returns how many sessions it ended. Stops at the first failure.
     #[tracing::instrument(skip(self), err, fields(application_id=%self.client_id, fusion_auth_base_url=%self.fusion_auth_base_url, sso_sessions = tracing::field::Empty))]
     pub async fn end_sso_sessions(&self, user_id: &str) -> Result<usize> {

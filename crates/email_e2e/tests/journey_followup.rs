@@ -30,7 +30,7 @@ const REMIND_IN: Duration = Duration::from_secs(5);
 const ANSWER_AFTER: Duration = Duration::from_secs(1);
 
 /// Delivers a mail from Grace with this `Message-ID` and returns the
-/// thread's id in Macro and the message's id at the provider.
+/// thread's id in Quewd and the message's id at the provider.
 async fn receive(
     inbox: &Inbox,
     subject: &str,
@@ -121,7 +121,7 @@ fn notifies(notifications: &[Value], reminder_id: &str) -> bool {
 /// Remind me if no reply: Ada sets a reminder on two threads from Grace,
 /// and both leave the inbox here and at the provider. Grace answers one of
 /// them. When the time comes, the unanswered thread is back in the inbox
-/// (in Macro and at the provider) and Ada is notified about it; the
+/// (in Quewd and at the provider) and Ada is notified about it; the
 /// answered one's reminder is cancelled and it sends no notification.
 ///
 /// When it fails, a thread put away with a reminder never comes back, comes
@@ -275,7 +275,7 @@ fn remind_at(followup: &Value) -> Option<i64> {
 
 /// A reminder can be moved to another time and then removed: the edit
 /// names the revision it replaces and is answered with the new time, and
-/// removing brings the thread back to the inbox, in Macro and at the
+/// removing brings the thread back to the inbox, in Quewd and at the
 /// provider.
 ///
 /// When it fails, a reminder keeps its old time after an edit, or a thread

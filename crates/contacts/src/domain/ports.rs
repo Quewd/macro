@@ -123,7 +123,7 @@ pub trait ContactListReader: Send + Sync + 'static {
     ) -> impl Future<Output = Result<ContactIdPage, Report>> + Send;
 
     /// Match `needle` (lowercase, at least two characters) against the email
-    /// and Macro profile name of everyone in the viewer's directory. Rank
+    /// and Quewd profile name of everyone in the viewer's directory. Rank
     /// teammates first, then `interacted` and `invited`, then inbox contacts,
     /// then anyone else (the viewer without a team); within a group, prefix
     /// matches first. Each match carries its lists. Return at most `limit`.
@@ -208,7 +208,7 @@ pub trait ContactsPageService: Send + Sync + 'static {
 /// One bounded, ranked read of the people a viewer may search for.
 pub trait PeopleSearchRepository: Send + Sync + 'static {
     /// Match `needle` (lowercase, at least two characters) against the email and
-    /// Macro profile name of the viewer's contacts, self, and current teammates.
+    /// Quewd profile name of the viewer's contacts, self, and current teammates.
     /// Rank teammates first, then prefix matches, and return at most `limit`.
     fn search_people(
         &self,
@@ -283,7 +283,7 @@ pub trait CorrespondentsService: Send + Sync + 'static {
 
 /// Resolves names only for the authorized, bounded IDs selected by the directory.
 pub trait ContactNameReader: Send + Sync + 'static {
-    /// Resolve at most MAX_CONTACT_PAGE_SIZE IDs with Macro profile names taking
+    /// Resolve at most MAX_CONTACT_PAGE_SIZE IDs with Quewd profile names taking
     /// precedence over this viewer's address book. Missing names are not errors.
     fn contact_names(
         &self,
@@ -487,7 +487,7 @@ pub trait LegacyDirectorySource: Send + Sync + 'static {
         limit: i64,
     ) -> impl Future<Output = Result<Vec<ChannelRecord>, Report>> + Send;
 
-    /// The Macro members of these channels, without bots or deleted accounts.
+    /// The Quewd members of these channels, without bots or deleted accounts.
     fn channel_members(
         &self,
         channels: &[Uuid],

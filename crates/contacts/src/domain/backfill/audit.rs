@@ -46,7 +46,7 @@ pub enum DirectionClass {
     /// rows were deleted after the snapshot, ex-teammates who never shared a
     /// channel, referral adds without a referral record.
     NoSurvivingRecord,
-    /// An end is not a valid Macro user id.
+    /// An end is not a valid Quewd user id.
     InvalidId,
 }
 
@@ -224,7 +224,7 @@ const LARGEST_CHANNELS: usize = 20;
 /// Projected `interacted` rows from one bucket of channel sizes.
 #[derive(Clone, Debug, Default, Eq, PartialEq, Serialize)]
 pub struct SizeBucket {
-    /// The bucket, by Macro members (`"3-5"`, `"5001+"`).
+    /// The bucket, by Quewd members (`"3-5"`, `"5001+"`).
     pub members: String,
     /// Shared channels in it.
     pub channels: u64,
@@ -241,7 +241,7 @@ pub struct LargeChannel {
     pub channel_id: String,
     /// Its type.
     pub channel_type: String,
-    /// Macro members.
+    /// Quewd members.
     pub members: u64,
     /// Rows its participants produce.
     pub rows: u64,

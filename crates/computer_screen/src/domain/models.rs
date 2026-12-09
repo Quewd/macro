@@ -172,7 +172,7 @@ impl std::fmt::Display for SessionId {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Driver {
-    /// Their Macro user id.
+    /// Their Quewd user id.
     pub user_id: MacroUserIdStr<'static>,
     /// Their name, when their profile has one.
     pub name: Option<String>,
@@ -247,7 +247,7 @@ pub enum Access {
     Denied,
     /// There is no such harness.
     NotFound,
-    /// The harness is not a Macro computer's.
+    /// The harness is not a Quewd computer's.
     NotAComputer,
 }
 

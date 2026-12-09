@@ -1,9 +1,9 @@
-//! The owner keeps using Gmail or Outlook itself next to Macro: a flag,
-//! an archive, junk, a delete or a label made there shows in Macro, and a
-//! star made in Macro can be taken off there.
+//! The owner keeps using Gmail or Outlook itself next to Quewd: a flag,
+//! an archive, junk, a delete or a label made there shows in Quewd, and a
+//! star made in Quewd can be taken off there.
 //!
 //! Each change is made on the emulator, as the provider's own client makes
-//! it, and checked in Macro's views and threads.
+//! it, and checked in Quewd's views and threads.
 
 use std::time::Duration;
 
@@ -17,7 +17,7 @@ use serde_json::json;
 /// looks, 30 s and 60 s apart, with room to spare.
 const DELETION_SETTLES: Duration = Duration::from_secs(240);
 
-/// Delivers a mail from Grace and returns the thread's id in Macro and the
+/// Delivers a mail from Grace and returns the thread's id in Quewd and the
 /// message at the provider.
 async fn receive(inbox: &Inbox, subject: &str) -> Result<(String, ProviderMessage), Report> {
     let message = inbox.deliver(&Mail::new("Grace <grace@example.com>", subject, "Hello."))?;
@@ -120,12 +120,12 @@ fn change_at_provider(
     Ok(())
 }
 
-/// A flag both ways: Ada stars a thread in Macro and the provider flags
-/// it; she takes the flag off in Gmail or Outlook and Macro's Starred view
-/// drops it; a flag she puts on another thread there shows in Macro.
+/// A flag both ways: Ada stars a thread in Quewd and the provider flags
+/// it; she takes the flag off in Gmail or Outlook and Quewd's Starred view
+/// drops it; a flag she puts on another thread there shows in Quewd.
 ///
 /// When it fails, a star made on one side never reaches the other, or
-/// Macro keeps showing a flag the owner took off at the provider.
+/// Quewd keeps showing a flag the owner took off at the provider.
 async fn flag_both_ways(provider: Provider) -> Result<(), Report> {
     let stack = Stack::start().await?;
     let ada = stack.user("ada").await?;
@@ -149,7 +149,7 @@ async fn flag_both_ways(provider: Provider) -> Result<(), Report> {
 
     change_at_provider(&stack, &inbox, &contract_message.id, Change::Flag(false))?;
     inbox
-        .wait_for_thread(&contract, "the flag off in Macro", |thread| {
+        .wait_for_thread(&contract, "the flag off in Quewd", |thread| {
             thread["messages"]
                 .as_array()
                 .into_iter()
@@ -170,8 +170,8 @@ async fn flag_both_ways(provider: Provider) -> Result<(), Report> {
 }
 
 /// Gmail's label sync takes STARRED on or off a message's labels but
-/// leaves its starred state, which Macro's views and thread read: a flag
-/// changed in Gmail never shows in Macro.
+/// leaves its starred state, which Quewd's views and thread read: a flag
+/// changed in Gmail never shows in Quewd.
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "known bug: labels-starred-removed-flag-kept"]
 async fn gmail_flag_both_ways() -> Result<(), Report> {
@@ -184,11 +184,11 @@ async fn outlook_flag_both_ways() -> Result<(), Report> {
 }
 
 /// Filing in the provider's own client: Ada archives a thread there and
-/// Macro's inbox drops it, moves it back and Macro lists it again, sends
-/// another to junk and Macro lists it under Spam, and deletes a third for
-/// good and Macro forgets it. A thread she left alone stays in the inbox.
+/// Quewd's inbox drops it, moves it back and Quewd lists it again, sends
+/// another to junk and Quewd lists it under Spam, and deletes a third for
+/// good and Quewd forgets it. A thread she left alone stays in the inbox.
 ///
-/// When it fails, Macro's inbox keeps mail the owner filed away in Gmail
+/// When it fails, Quewd's inbox keeps mail the owner filed away in Gmail
 /// or Outlook, misses mail she moved back, or keeps a thread she deleted.
 async fn filing_at_the_provider(provider: Provider) -> Result<(), Report> {
     let stack = Stack::start().await?;
@@ -246,7 +246,7 @@ async fn outlook_filing_at_the_provider() -> Result<(), Report> {
     filing_at_the_provider(Provider::Outlook).await
 }
 
-/// The names of the labels on a thread's messages, as Macro answers them.
+/// The names of the labels on a thread's messages, as Quewd answers them.
 async fn thread_label_names(inbox: &Inbox, thread_id: &str) -> Result<Vec<String>, Report> {
     let thread = inbox.thread(thread_id).await?;
     Ok(thread["messages"]
@@ -259,12 +259,12 @@ async fn thread_label_names(inbox: &Inbox, thread_id: &str) -> Result<Vec<String
 }
 
 /// A label made in the provider's own client: Ada makes "Clients" in Gmail
-/// (a label) or Outlook (a category) and puts it on a message there. Macro
+/// (a label) or Outlook (a category) and puts it on a message there. Quewd
 /// shows it on the thread and among the labels Ada can pick; when she takes
 /// it off there, the thread no longer carries it.
 ///
 /// When it fails, a label the owner uses in Gmail or Outlook never shows in
-/// Macro, or stays on a thread after she took it off.
+/// Quewd, or stays on a thread after she took it off.
 async fn label_made_at_the_provider(provider: Provider) -> Result<(), Report> {
     let stack = Stack::start().await?;
     let ada = stack.user("ada").await?;
@@ -273,7 +273,7 @@ async fn label_made_at_the_provider(provider: Provider) -> Result<(), Report> {
     let label = stack.make_provider_label(&inbox, "Clients").await?;
 
     change_at_provider(&stack, &inbox, &message.id, Change::Label(&label, true))?;
-    eventually("the label on Macro's thread", DEFAULT_TIMEOUT, async || {
+    eventually("the label on Quewd's thread", DEFAULT_TIMEOUT, async || {
         let names = thread_label_names(&inbox, &thread).await?;
         Ok(names.iter().any(|name| name == "Clients").then_some(()))
     })
@@ -284,11 +284,11 @@ async fn label_made_at_the_provider(provider: Provider) -> Result<(), Report> {
         .into_iter()
         .flatten()
         .any(|label| label["name"] == "Clients" && label["linkId"] == inbox.link_id().to_string());
-    assert!(pickable, "Ada cannot pick the label in Macro: {listed}");
+    assert!(pickable, "Ada cannot pick the label in Quewd: {listed}");
 
     change_at_provider(&stack, &inbox, &message.id, Change::Label(&label, false))?;
     eventually(
-        "the label off Macro's thread",
+        "the label off Quewd's thread",
         DEFAULT_TIMEOUT,
         async || {
             let names = thread_label_names(&inbox, &thread).await?;

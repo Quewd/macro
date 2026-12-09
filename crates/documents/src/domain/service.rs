@@ -113,7 +113,7 @@ pub struct DocumentServiceImpl<
     pub entity_access_management_service: Eam,
     /// Foreign entity service
     pub foreign_entity_service: F,
-    /// Macro event broker for publishing document lifecycle events
+    /// Quewd event broker for publishing document lifecycle events
     pub macro_event_broker: B,
     /// Who can see a document, read around a sharing change to name the users
     /// it left out; without it, `updated` events name no one.

@@ -10,7 +10,7 @@ use model_owner::Owner;
 mod test;
 
 /// Fund a new turn of `model` for the trusted session owner, never client
-/// metadata: the agent's own key, or Macro usage admitted as `feature`.
+/// metadata: the agent's own key, or Quewd usage admitted as `feature`.
 /// Non-user owners cannot run this runtime's user-scoped tools or be billed;
 /// fail closed rather than substituting a system identity.
 /// `feature` is the session's ([`session_feature`]), set by whoever opened it.

@@ -230,7 +230,7 @@ async fn a_custom_server_the_owner_cannot_use_is_unknown() {
     }
 }
 
-/// Macro's own server is layered on by `WithMacroMcp`; reaching here for it
+/// Quewd's own server is layered on by `WithMacroMcp`; reaching here for it
 /// is a wiring mistake, not a permission question.
 #[tokio::test]
 async fn macros_own_server_is_not_resolved_here() {

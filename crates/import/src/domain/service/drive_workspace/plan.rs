@@ -94,7 +94,7 @@ where
             }
             Err(error) => return Err(error),
         }
-        // Items of this Drive still in Macro: staging checked each earlier
+        // Items of this Drive still in Quewd: staging checked each earlier
         // copy and renewed the deleted ones, so what stays imported is live.
         let listed: HashSet<&str> = found.items.iter().map(|item| item.id.as_str()).collect();
         let already = self
@@ -133,7 +133,7 @@ where
     }
 }
 
-/// `value` as a Macro name: trimmed, cut to `limit` graphemes (what the
+/// `value` as a Quewd name: trimmed, cut to `limit` graphemes (what the
 /// destination takes), never empty. Returns Drive's name too when it had to
 /// be cut.
 pub(super) fn title(value: &str, limit: usize) -> (String, Option<String>) {
@@ -178,7 +178,7 @@ pub(super) fn plan_item(
         rows: None,
         sample_titles: Vec::new(),
         task_fields: None,
-        // Imported into the user's own Macro; they share it from there.
+        // Imported into the user's own Quewd; they share it from there.
         shared: false,
         shared_reason: None,
         shareable: false,
@@ -323,7 +323,7 @@ pub(super) fn skip_reason(loss: DriveLoss) -> &'static str {
         DriveLoss::TooLarge => "Larger than the 50 MB import limit.",
         DriveLoss::UnknownSize => "Google Drive does not say how large this file is.",
         DriveLoss::Restricted => "Its owner does not allow downloading it.",
-        DriveLoss::UnsupportedFileType => "Macro cannot store this file type.",
+        DriveLoss::UnsupportedFileType => "Quewd cannot store this file type.",
         DriveLoss::UnsupportedGoogleType => "This Google file type has nothing to import.",
         DriveLoss::Shortcut => "A shortcut; what it points to is imported where it lives.",
     }

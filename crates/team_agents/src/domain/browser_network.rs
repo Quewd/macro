@@ -1,5 +1,5 @@
 //! How an agent teammate's browser reaches the web: through a residential
-//! proxy leased to it from Macro's pool (`browser_proxies`), exiting in its
+//! proxy leased to it from Quewd's pool (`browser_proxies`), exiting in its
 //! country where the pool has one free, or directly from its computer, in
 //! plain sight, while the pool has none free.
 
@@ -19,7 +19,7 @@ pub mod key;
 mod test;
 
 /// A country a residential exit can be in: one of the ISO 3166-1 countries
-/// Macro buys exits in, with the time zone and language the browser takes
+/// Quewd buys exits in, with the time zone and language the browser takes
 /// there, so the page sees one consistent place. Its string form is the
 /// alpha-2 code (`US`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -127,7 +127,7 @@ pub enum ProxyCountryError {
     /// Not an upper-case ISO 3166-1 alpha-2 code.
     #[error("not an ISO 3166-1 alpha-2 country code")]
     NotACountry,
-    /// A country Macro buys no residential exits in.
+    /// A country Quewd buys no residential exits in.
     #[error("{} is not a country agent browsers can exit in", .0.alpha2())]
     Unsupported(CountryCode),
 }
@@ -172,7 +172,7 @@ impl utoipa::PartialSchema for ProxyCountry {
             .schema_type(utoipa::openapi::schema::Type::String)
             .description(Some(
                 "A country a residential exit can be in: one of the ISO 3166-1 countries\n\
-                 Macro buys exits in, as its alpha-2 code.",
+                 Quewd buys exits in, as its alpha-2 code.",
             ))
             .enum_values(Some(Self::ALL.map(|supported| supported.country.alpha2())))
             .build();
@@ -359,11 +359,11 @@ pub enum AgentBrowserNetwork {
         locale: String,
         /// Where the forwarder connects.
         upstream: ProxyUpstream,
-        /// Hosts the browser reaches directly: Macro's own, as the computer
+        /// Hosts the browser reaches directly: Quewd's own, as the computer
         /// addresses them.
         bypass: Vec<String>,
         /// Seconds the proxy may still be used, by its provider's expiry at
-        /// Macro's clock; absent when the provider gave none. The computer
+        /// Quewd's clock; absent when the provider gave none. The computer
         /// stops using it then, whatever the network does.
         #[serde(skip_serializing_if = "Option::is_none")]
         valid_for_seconds: Option<u32>,
@@ -435,7 +435,7 @@ pub struct LeaseRenewed {
     /// What the renewal found.
     pub lease: LeaseRenewal,
     /// For a kept lease, the seconds the proxy may still be used by its
-    /// provider's expiry at Macro's clock, if it gave one.
+    /// provider's expiry at Quewd's clock, if it gave one.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub valid_for_seconds: Option<u32>,
 }
@@ -482,7 +482,7 @@ impl From<FailureReason> for FallbackReason {
 }
 
 /// Why a computer runs its agent's browser directly though residential was
-/// wanted, as it tells Macro.
+/// wanted, as it tells Quewd.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, strum::Display, strum::EnumString,
 )]
@@ -490,7 +490,7 @@ impl From<FailureReason> for FallbackReason {
 #[serde(rename_all = "camelCase")]
 #[strum(serialize_all = "snake_case")]
 pub enum FallbackReason {
-    /// It couldn't reach Macro for its network, or its setting was
+    /// It couldn't reach Quewd for its network, or its setting was
     /// unreadable.
     Unreachable,
     /// Its probe through the proxy failed.

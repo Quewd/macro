@@ -94,7 +94,7 @@ pub fn new_kind(request: &NewSuggestion, problems: &mut Vec<String>) -> Option<N
     }
 }
 
-/// A suggestion's icon and colour: a Macro icon from the catalog, never an
+/// A suggestion's icon and colour: a Quewd icon from the catalog, never an
 /// emoji, so the feed keeps the app's look.
 pub fn appearance(
     appearance: EntityAppearance,
@@ -103,14 +103,14 @@ pub fn appearance(
     match &appearance.icon {
         Some(AppearanceIcon::Emoji { .. }) => {
             problems.push(
-                "`appearance.icon` is a Macro icon, `{ kind: 'macro', name }`, never an emoji"
+                "`appearance.icon` is a Quewd icon, `{ kind: 'macro', name }`, never an emoji"
                     .to_owned(),
             );
             None
         }
         Some(AppearanceIcon::Macro { name }) if appearance.validate().is_err() => {
             problems.push(format!(
-                "`appearance.icon` {name:?} is not a Macro icon; use one of: {}",
+                "`appearance.icon` {name:?} is not a Quewd icon; use one of: {}",
                 model_entity::macro_icon_names().join(", ")
             ));
             None

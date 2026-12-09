@@ -60,7 +60,7 @@ impl JwtValidationArgs {
         })
     }
 
-    /// Build an isolated Macro JWT verifier with fixture keys.
+    /// Build an isolated Quewd JWT verifier with fixture keys.
     #[cfg(feature = "testing")]
     pub fn testing_macro_token(issuer: &'static str, public_key: &'static str) -> Self {
         Self {
@@ -191,7 +191,7 @@ struct FusionAuthAccessToken {
 }
 
 /// Decodes a token FusionAuth issued for this application (signature, audience and issuer),
-/// expired or not, without the Macro claims.
+/// expired or not, without the Quewd claims.
 fn decode_fusionauth_access_token_allow_expired(
     access_token: &str,
     args: &JwtValidationArgs,
@@ -214,7 +214,7 @@ fn decode_fusionauth_access_token_allow_expired(
 }
 
 /// Checks that a token was issued by FusionAuth for this application (signature, audience and
-/// issuer) without checking expiry or the Macro claims, and returns when it was issued.
+/// issuer) without checking expiry or the Quewd claims, and returns when it was issued.
 /// FusionAuth still issues an access token when the JWT populate lambda fails, just without
 /// those claims.
 pub fn validate_fusionauth_access_token_allow_expired(

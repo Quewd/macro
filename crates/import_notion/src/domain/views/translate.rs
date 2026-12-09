@@ -10,7 +10,7 @@ use crate::domain::macro_cells::{ColumnPlan, capped_name};
 use crate::domain::model::{NotionDataSource, NotionPropertyKind};
 
 /// Bind stable ids and original names using the columns/cells the importer
-/// actually writes. The title column is created separately by Macro.
+/// actually writes. The title column is created separately by Quewd.
 pub fn bindings(
     source: &NotionDataSource,
     plan: &ColumnPlan,
@@ -145,7 +145,7 @@ fn translate_view(view: &NotionView, lookup: &ColumnLookup<'_>) -> TranslatedVie
                 &mut losses,
                 setting_kind(key),
                 key,
-                "View setting has no Macro equivalent",
+                "View setting has no Quewd equivalent",
             );
         }
     }

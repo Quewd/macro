@@ -66,7 +66,7 @@ const IMPORTED_TYPE_BYTES: usize = 8 * 1024;
 /// Where the SDK declares its entities.
 const ENTITY_DECLARATIONS: &str = "src/entities/";
 
-const REWRITE_INSTRUCTIONS: &str = "You maintain TypeScript that a Macro routine runs against Macro's SDK. Macro's SDK has changed and the code no longer type-checks. Rewrite it so it type-checks against the declarations you are given, changing only what the type checker's errors require. Keep exactly what it does: the same reads, the same changes, the same decisions and the same return value. Keep the module's shape, `export async function main(...: StepContext)` with no imports, and keep reading the step's settings from `knobs` as it did. If a call it made no longer exists, use the declarations' replacement for it.";
+const REWRITE_INSTRUCTIONS: &str = "You maintain TypeScript that a Quewd routine runs against Quewd's SDK. Quewd's SDK has changed and the code no longer type-checks. Rewrite it so it type-checks against the declarations you are given, changing only what the type checker's errors require. Keep exactly what it does: the same reads, the same changes, the same decisions and the same return value. Keep the module's shape, `export async function main(...: StepContext)` with no imports, and keep reading the step's settings from `knobs` as it did. If a call it made no longer exists, use the declarations' replacement for it.";
 
 /// Mints the short-lived token a routine's code acts as its owner with.
 pub trait RoutineCredentials: Send + Sync + 'static {
@@ -127,7 +127,7 @@ pub(crate) fn current_run() -> Option<ai_usage::RoutineUsage> {
 }
 
 /// The agent and scope a routine step's token signs. The owner's access
-/// either way: as the agent, writes are attributed to Macro acting for them,
+/// either way: as the agent, writes are attributed to Quewd acting for them,
 /// as an agent step's are; as the owner, they look like the owner's own. A
 /// dry run is held back in its process too, but code written to get past
 /// that must still not write, so its token signs `dry_run`, which every
@@ -328,7 +328,7 @@ impl<Credentials: RoutineCredentials> RoutineCode for SdkRoutineCode<Credentials
             tracing::Span::current().record("outcome", "busy");
             return CodeOutcome {
                 result: Err(format!(
-                    "Macro was busy running other routines; this run waited {} minutes for a turn.",
+                    "Quewd was busy running other routines; this run waited {} minutes for a turn.",
                     SLOT_WAIT.as_secs() / 60
                 )),
                 calls: Vec::new(),
@@ -516,7 +516,7 @@ impl<Credentials> SdkRoutineCode<Credentials> {
                 }),
             },
             self.recorder.as_ref(),
-            // Macro rewrites the code because its SDK changed, so the owner
+            // Quewd rewrites the code because its SDK changed, so the owner
             // isn't billed; it is still the routine's, and the run's.
             ai_usage::UsageContext::new(ai_usage::AiFeature::RoutineCodeUpgrade, owner.clone())
                 .with_routine(run),
@@ -595,7 +595,7 @@ fn symbol_references(symbols: &[String], shown: &str, budget: usize) -> String {
     }
     if !missing.is_empty() {
         output.push_str(&format!(
-            "Macro's SDK has none of these; use what the indexes and references name instead: {}\n",
+            "Quewd's SDK has none of these; use what the indexes and references name instead: {}\n",
             missing
                 .iter()
                 .map(|name| format!("`{name}`"))

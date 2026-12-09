@@ -1,4 +1,4 @@
-//! The one reader of the Macro Connect rollout flag.
+//! The one reader of the Quewd Connect rollout flag.
 //!
 //! This is the only Rust file that names the flag. Every answer goes through
 //! one per-user cache, held by the one [`CachedMacroConnectEnabledFlag`] each process
@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 #[cfg(test)]
 mod test;
 
-/// The PostHog flag that puts a user on Macro Connect. The web reads the
+/// The PostHog flag that puts a user on Quewd Connect. The web reads the
 /// same key.
 const MACRO_CONNECT_ENABLED_FLAG_KEY: &str = "macro-connect";
 

@@ -1,7 +1,7 @@
 # agent_harness_service
 
 The single deployed agent backend: sessions, completions, public workspace
-MCP, routines, teammates' brain gateways, Macro computers and previews all run
+MCP, routines, teammates' brain gateways, Quewd computers and previews all run
 in this process, which only wires domain crates together (`src/lib.rs`
 `run()`). Domain logic lives in those crates; never query `crates/import`'s
 tables here.
@@ -14,7 +14,7 @@ tables here.
   sandbox, `@macro` (`INMEM_BOT_ID`) in-process. Check which a bug is about.
 - Public MCP calls act as the `ToolCaller` that `mcp_auth_proxy` attached;
   never read a bot id or client name from the request. Spans carry opaque ids
-  and tool name/outcome only, never the Macro user id (an email) or arguments.
+  and tool name/outcome only, never the Quewd user id (an email) or arguments.
 - Before raising `NEWEST_PROTOCOL_VERSION`, teach
   `every_handshake_describes_the_listed_tools` the new handshake. A new SDK
   host must say how it holds a scoped session's credential. `user_programs.rs`

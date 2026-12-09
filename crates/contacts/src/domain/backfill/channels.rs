@@ -1,4 +1,4 @@
-//! Every channel's Macro members, held in memory so the audit can ask whether
+//! Every channel's Quewd members, held in memory so the audit can ask whether
 //! two people share a channel without a join per legacy edge, and so each
 //! channel's `interacted` pairs can be planned. Participant rows number in the
 //! hundreds of thousands, so this fits in memory comfortably.
@@ -102,7 +102,7 @@ pub struct ChannelProjection {
     pub channel_id: Uuid,
     /// Its type.
     pub channel_type: ChannelType,
-    /// Macro members with a participant row.
+    /// Quewd members with a participant row.
     pub members: u64,
     /// Rows its participants produce: members × (members − 1).
     pub rows: u64,
@@ -110,7 +110,7 @@ pub struct ChannelProjection {
     pub snapshot_rows: u64,
 }
 
-/// Every channel's Macro members and the April 2026 snapshot. Built by
+/// Every channel's Quewd members and the April 2026 snapshot. Built by
 /// [`ChannelLoader`].
 #[derive(Default)]
 pub struct ChannelDirectory {

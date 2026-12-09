@@ -753,7 +753,7 @@ async fn an_imported_task_keeps_user_emails_out_of_traces(pool: PgPool) -> anyho
     let users = users(&pool).await?;
     let host = host::host(&pool).await;
     let captured = Captured::default();
-    // Production records INFO; Macro's own crates are captured to DEBUG too.
+    // Production records INFO; Quewd's own crates are captured to DEBUG too.
     let subscriber = tracing_subscriber::fmt()
         .with_writer(captured.clone())
         .with_env_filter(tracing_subscriber::EnvFilter::new(

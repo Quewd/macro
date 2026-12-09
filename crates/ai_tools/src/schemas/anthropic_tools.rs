@@ -1,4 +1,4 @@
-//! Schemas for the Anthropic code-execution tools Macro agents no longer
+//! Schemas for the Anthropic code-execution tools Quewd agents no longer
 //! offer. Saved transcripts still hold their calls, so typegen keeps them.
 use ai_toolset::schema::PhantomTool;
 use anthropic::types::response::code_execution::{

@@ -36,7 +36,7 @@ fn mention_bot_id(entity_id: &str) -> Option<BotId> {
 
 /// Whether a `user`-tagged mention actually targets a bot (and so must not be
 /// treated as a user recipient). Real user ids are `macro|<email>` strings,
-/// never `bot|<uuid>` principals, so this only matches the Macro AI bot
+/// never `bot|<uuid>` principals, so this only matches the Quewd AI bot
 /// surfaced through the user-mention UI.
 fn is_bot_user_mention(mention: &SimpleMention) -> bool {
     mention.entity_type == "user"
@@ -707,7 +707,7 @@ where
             (Vec::new(), Vec::new()),
             |(mut users, mut docs), mention| {
                 match mention.entity_type.as_str() {
-                    // The Macro AI bot is mentioned via the user-mention UI; it
+                    // The Quewd AI bot is mentioned via the user-mention UI; it
                     // is handled as a bot trigger, not a user notification.
                     "user" if !is_bot_user_mention(&mention) => users.push(mention.entity_id),
                     "document" => docs.push(mention.entity_id),
@@ -1217,7 +1217,7 @@ fn contact_sync_users_for_event(event: &ChannelEvent) -> Option<HashSet<MacroUse
     }
 }
 
-/// People who gained each other as "interacted on Macro" contacts: every user
+/// People who gained each other as "interacted on Quewd" contacts: every user
 /// with every peer, both ways.
 #[derive(Debug, PartialEq, Eq)]
 struct Interactions {
@@ -1238,14 +1238,14 @@ impl Interactions {
     }
 }
 
-/// Who the event makes "interacted on Macro" contacts.
+/// Who the event makes "interacted on Quewd" contacts.
 ///
 /// Sharing a channel counts from the moment two people are both in it, so
 /// creation pairs everyone and each later arrival pairs the newcomers with
 /// the active members, who are already paired with each other. A DM counts
-/// only once a person posts in it: Macro opens DMs on its own (teammates,
+/// only once a person posts in it: Quewd opens DMs on its own (teammates,
 /// inbox contacts), so an empty one is never something two people did
-/// together. The Macro system bot's channels (the signup support channel)
+/// together. The Quewd system bot's channels (the signup support channel)
 /// never count. Bots, call guests and other non-person ids never become
 /// contacts.
 fn interactions_for_event(event: &ChannelEvent) -> Option<Interactions> {

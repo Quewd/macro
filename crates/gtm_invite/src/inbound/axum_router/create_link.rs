@@ -10,7 +10,7 @@ use super::gtm_macro_staff::GtmMacroStaffExtractor;
 use crate::domain::models::GtmInviteError;
 use crate::domain::ports::GtmInviteService;
 
-/// Creates an invite link. Macro staff only.
+/// Creates an invite link. Quewd staff only.
 #[utoipa::path(
     tag = "gtm_invite",
     post,

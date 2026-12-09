@@ -110,7 +110,7 @@ pub enum Widget {
     },
     /// A bar or line chart of numbers you worked out, such as a count per day
     /// or a total per person, drawn in the conversation: each series gives
-    /// one value per label. Chart a Macro database's rows with a saved query
+    /// one value per label. Chart a Quewd database's rows with a saved query
     /// instead, which stays live.
     Chart {
         /// "bar" compares amounts, a few dozen at most; "line" shows a trend

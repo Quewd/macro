@@ -1,5 +1,5 @@
 #![deny(missing_docs)]
-//! Message author identities: Macro users, bots, and call-scoped guests.
+//! Message author identities: Quewd users, bots, and call-scoped guests.
 
 use bot_id::{BotId, BotIdStr, cowlike::CowLike};
 use macro_user_id::{error::ParseErr, user_id::MacroUserIdStr};

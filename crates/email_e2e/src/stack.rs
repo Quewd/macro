@@ -136,7 +136,7 @@ pub struct StackOptions {
     /// keep them in `tests/focus.rs`.
     pub focus: bool,
     /// Turns the Outlook import live pass on: the email services read
-    /// `enable-outlook-import-live-pass` from the Macro services stand-in,
+    /// `enable-outlook-import-live-pass` from the Quewd services stand-in,
     /// which answers it on, and the stack starts once the workers have read
     /// it. Off by default, as in production.
     pub outlook_import_live_pass: bool,
@@ -560,7 +560,7 @@ impl Stack {
 
     /// Whether `email_focus_worker` is done with the thread and left it
     /// unclassified because nobody whose tab shows it is in the rollout: has
-    /// the Focus flag and has used Macro in the last week. Nothing else the
+    /// the Focus flag and has used Quewd in the last week. Nothing else the
     /// worker does shows that, so the stack has it log the threads it leaves
     /// at debug.
     pub fn focus_skipped_without_flag(&self, thread_id: &str) -> bool {
@@ -695,12 +695,12 @@ impl Stack {
         &self.outlook
     }
 
-    /// Creates the Macro user `<name>@example.com`.
+    /// Creates the Quewd user `<name>@example.com`.
     pub async fn user(&self, name: &str) -> Result<User, Report> {
         User::create(self, &format!("{name}@example.com")).await
     }
 
-    /// Creates a Macro user `<name>-<unique>@example.com` that no other
+    /// Creates a Quewd user `<name>-<unique>@example.com` that no other
     /// scenario and no earlier run has: for what is kept outside the
     /// scenario's own database, such as the search index.
     pub async fn unique_user(&self, name: &str) -> Result<User, Report> {
@@ -766,7 +766,7 @@ impl Stack {
             .unwrap_or_default()
     }
 
-    /// The base URL the email services call a Macro service stand-in at.
+    /// The base URL the email services call a Quewd service stand-in at.
     pub fn service_url(&self, service: &str) -> String {
         self.macro_services
             .as_ref()
@@ -803,7 +803,7 @@ impl Stack {
     }
 
     /// Hands the real `email_suppression_handler` one notification of the
-    /// mail-sending service about mail Macro sent (a bounce or a complaint,
+    /// mail-sending service about mail Quewd sent (a bounce or a complaint,
     /// in that service's JSON), wrapped in the event its topic delivers.
     pub async fn notify_of_mail_feedback(
         &self,
@@ -879,13 +879,13 @@ impl Stack {
         ran
     }
 
-    /// A Macro user with exactly this address, for scenarios where the
+    /// A Quewd user with exactly this address, for scenarios where the
     /// address matters (a staff domain, a second address at one provider).
     pub async fn user_at(&self, address: &str) -> Result<User, Report> {
         User::create(self, address).await
     }
 
-    /// Makes one of the Macro service stand-ins answer an error once: the
+    /// Makes one of the Quewd service stand-ins answer an error once: the
     /// next request to `service` (`static-files`, `document-storage` or
     /// `connection-gateway`) with this method whose path within the service
     /// starts with `path_prefix` answers `status`. The request is still
@@ -924,7 +924,7 @@ impl Stack {
         }
     }
 
-    /// Keeps the next request to a Macro service stand-in waiting (matched
+    /// Keeps the next request to a Quewd service stand-in waiting (matched
     /// as in [`Stack::fail_next_service_request`]) until the scenario
     /// releases it, so the scenario can change things between a service's
     /// request and its answer. The request is recorded when it arrives.

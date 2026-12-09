@@ -15,11 +15,11 @@ use crate::ContactsGraphqlContext;
 pub struct GraphqlContact {
     /// Stable identity of the viewer/person pair. Names do not affect this key.
     id: ID,
-    /// Target user identifier, also used for people who have not joined Macro.
+    /// Target user identifier, also used for people who have not joined Quewd.
     user_id: ID,
     /// Email address derived from the target user identifier.
     email: String,
-    /// Macro profile name, then this viewer's address-book name; null means use email fallback.
+    /// Quewd profile name, then this viewer's address-book name; null means use email fallback.
     name: Option<String>,
     /// Keys of the viewer's lists this person is in (`teammates`, `interacted`,
     /// `invited`, `gmail`, `outlook`; more may be added), each once. Empty for
@@ -157,7 +157,7 @@ impl GraphqlContactsQuery {
 
     /// The viewer's contacts whom the text names, across the whole directory:
     /// their whole name, or for one word their first name, equals it, or each
-    /// typed word starts a word of the name they are shown with (their Macro
+    /// typed word starts a word of the name they are shown with (their Quewd
     /// profile name, else the viewer's address-book label, else their
     /// address's local part). Ranked by contact list (interacted or invited,
     /// then teammates, then connected inboxes, then anyone else; teammates,

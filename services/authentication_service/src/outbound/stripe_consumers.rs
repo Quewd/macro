@@ -150,7 +150,7 @@ where
     Reader: StripeReader,
 {
     /// Whether Stripe deleted the customer; its subscriptions change
-    /// nothing in Macro.
+    /// nothing in Quewd.
     async fn customer_deleted(&self, customer: &CustomerId) -> Result<bool, ApplyError> {
         Ok(self
             .customers
@@ -159,7 +159,7 @@ where
             .is_some_and(|customer| customer.deleted))
     }
 
-    /// The Macro account of a Stripe customer: by its stored customer id;
+    /// The Quewd account of a Stripe customer: by its stored customer id;
     /// only a customer no account names is read from Stripe once and matched
     /// by its email.
     async fn customer_user(
@@ -608,7 +608,7 @@ where
         Ok(())
     }
 
-    /// Macro's own one-off invoices: AI overage chunks and automatic credit
+    /// Quewd's own one-off invoices: AI overage chunks and automatic credit
     /// reloads. Their outcome decides whether the payer keeps overage or
     /// automatic reloads; they never touch plan roles.
     #[tracing::instrument(skip_all, fields(invoice_id = %invoice.id, paid = invoice.paid, purpose), err)]

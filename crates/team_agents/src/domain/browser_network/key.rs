@@ -2,7 +2,7 @@
 //! `/team_agents/me/browser_network` routes take. It is issued with each
 //! enrollment beside the agent's own key, but the guest installs it apart
 //! from the agent's environment, for its browser network unit alone, so the
-//! agent (which can read its own key) never gets a proxy's sign-in. Macro
+//! agent (which can read its own key) never gets a proxy's sign-in. Quewd
 //! keeps only its SHA-256 (`team_agents.browser_network_key_hash`); a new
 //! enrollment replaces it, and releasing the computer or removing the agent
 //! clears it.
@@ -27,7 +27,7 @@ const KEY_BYTES: usize = 32;
 #[derive(Clone, PartialEq, Eq)]
 pub struct BrowserNetworkKey(Zeroizing<String>);
 
-/// A key's SHA-256: what Macro stores and looks it up by.
+/// A key's SHA-256: what Quewd stores and looks it up by.
 pub type BrowserNetworkKeyHash = [u8; 32];
 
 impl BrowserNetworkKey {

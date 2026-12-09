@@ -98,7 +98,7 @@ async fn assert_draft_lives_in(
     assert_eq!(id_of(&edited), new_id, "the next save made another draft");
     wait_until_in_mailbox(new, new_id, subject).await?;
 
-    // Nothing of it is left in the old inbox, in Macro or at the provider.
+    // Nothing of it is left in the old inbox, in Quewd or at the provider.
     wait_for_no_draft_preview(old, subject).await?;
     wait_for_no_provider_draft(old).await?;
     let old_thread = old_draft["thread_db_id"].as_str().unwrap_or_default();
@@ -269,7 +269,7 @@ async fn outlook_draft_moves_to_the_gmail_inbox_chosen_in_from() -> Result<(), R
 }
 
 /// A draft the user wrote in Gmail itself and then moved to their Outlook
-/// inbox by changing From: Macro cannot take the original out of Gmail, so
+/// inbox by changing From: Quewd cannot take the original out of Gmail, so
 /// the moved draft reports that the original remains instead of leaving
 /// two drafts unannounced, and the user's choice to keep both settles it.
 /// The draft is then an ordinary one in the new inbox, and Gmail still
@@ -283,7 +283,7 @@ async fn gmail_draft_written_in_gmail_and_moved_is_settled_by_keeping_the_origin
     let stack = Stack::start().await?;
     let ada = stack.user("ada").await?;
     let subject = "Written in Gmail";
-    // The draft is in Gmail before Macro is: the first import brings it in.
+    // The draft is in Gmail before Quewd is: the first import brings it in.
     stack.gmail().add_mailbox(&gmail_emulator::SeedMailbox {
         email: ada.email().to_owned(),
         messages: vec![gmail_emulator::NewMessage {

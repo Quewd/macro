@@ -55,7 +55,7 @@ async fn server_instructions_describe_available_workflows() {
         .expect("server should provide MCP instructions");
 
     for expected_text in [
-        "Macro workspace",
+        "Quewd workspace",
         "ContentSearch",
         "NameSearch",
         "ReadContent",
@@ -266,7 +266,7 @@ fn the_caller_is_the_authenticated_one_not_one_the_request_names() {
 }
 
 /// With no authenticated caller there is nothing to write as, so the call
-/// fails instead of falling back to the Macro bot.
+/// fails instead of falling back to the Quewd bot.
 #[test]
 fn a_call_without_a_caller_is_refused() {
     let error = caller(&call_extensions(None, &[])).expect_err("no caller");
@@ -865,7 +865,7 @@ mod code_mode {
 
     /// Every public tool call, in either mode, has a span tying it to its
     /// caller by opaque ids alone: the FusionAuth id, the OAuth client's id
-    /// and registered name. The Macro user id, an email, is never on it.
+    /// and registered name. The Quewd user id, an email, is never on it.
     #[tokio::test]
     async fn a_tool_call_span_names_its_caller_by_opaque_ids() {
         use opentelemetry::{Key, Value};
@@ -1206,7 +1206,7 @@ mod code_mode {
         let error = receipt["error"].as_str().unwrap();
         assert!(error.contains("doesn't type-check"), "{failed}");
         assert!(
-            error.contains("Property 'noSuchEntity' does not exist on type 'Macro"),
+            error.contains("Property 'noSuchEntity' does not exist on type 'Quewd"),
             "{failed}"
         );
         assert!(error.contains("at main.ts:1:"), "{failed}");

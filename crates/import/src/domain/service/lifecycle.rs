@@ -1,4 +1,4 @@
-//! Finished import generations deduplicate only physical, live Macro copies.
+//! Finished import generations deduplicate only physical, live Quewd copies.
 
 use futures::{StreamExt, TryStreamExt, stream};
 use macro_user_id::user_id::MacroUserIdStr;

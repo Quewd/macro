@@ -1671,7 +1671,7 @@ async fn an_api_key_search_runs_when_its_allowance_cannot_be_read() {
 }
 
 /// Only a user API key draws on the allowance: the app, agents, routines,
-/// services, Macro API tokens and account managers never ask the bucket.
+/// services, Quewd API tokens and account managers never ask the bucket.
 #[tokio::test(start_paused = true)]
 async fn only_user_api_key_searches_draw_on_the_allowance() {
     use macro_authorization::{AccountManagerCredential, CredentialOrigin};

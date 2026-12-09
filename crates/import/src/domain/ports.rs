@@ -49,7 +49,7 @@ pub enum DatabaseWriteFailure {
 }
 
 impl DatabaseWriteFailure {
-    /// Untyped Macro service errors are run-wide; explicit destination errors retain scope.
+    /// Untyped Quewd service errors are run-wide; explicit destination errors retain scope.
     pub fn from_backend(error: anyhow::Error) -> Self {
         error.downcast::<Self>().unwrap_or(Self::Unavailable)
     }
@@ -71,7 +71,7 @@ pub enum ImportError {
     /// for this user (see [`ImportRollout`]).
     #[error("the {} import is not turned on for this account yet", .0.label())]
     NotRolledOut(crate::domain::models::ImportSource),
-    /// An item's copy is in Macro, but recording it in the ledger failed;
+    /// An item's copy is in Quewd, but recording it in the ledger failed;
     /// the next run settles it. A Doc (its content stored) is published in
     /// place while its folder still reaches only the owner, and a file the
     /// upload finalizer made Ready is settled as it is, neither copied
@@ -93,9 +93,9 @@ pub enum ImportError {
     #[error("your team changed since this import was planned; plan it again")]
     CrmTeamChanged,
     /// The CRM record an earlier write of this object made was deleted in
-    /// Macro since, or the user can no longer see it; it is not made again.
+    /// Quewd since, or the user can no longer see it; it is not made again.
     #[error(
-        "an earlier import made this record, and it was deleted in Macro since or you can no longer see it, so it is not made again"
+        "an earlier import made this record, and it was deleted in Quewd since or you can no longer see it, so it is not made again"
     )]
     CrmRecordUnavailable,
     /// A fenced ledger write could not take its rows within its lock or
@@ -144,7 +144,7 @@ pub enum ImportError {
     /// The import is not in a state that allows this; the message says why.
     #[error("{0}")]
     NotReady(&'static str),
-    /// The caller cannot see the Macro entity they asked to record as an import.
+    /// The caller cannot see the Quewd entity they asked to record as an import.
     #[error("you cannot access entity {0}, so it cannot be recorded as imported")]
     EntityNotAccessible(String),
     /// A running import holds the ledger row; recording now would overwrite its work.
@@ -441,7 +441,7 @@ pub trait ImportRepo: Send + Sync + 'static {
         user: &MacroUserIdStr<'static>,
     ) -> impl Future<Output = Result<Option<Uuid>>> + Send;
 
-    /// IDs of the team's members. Macro user IDs encode emails, so this is
+    /// IDs of the team's members. Quewd user IDs encode emails, so this is
     /// the roster the import domain matches Slack emails against.
     fn team_members(
         &self,
@@ -551,13 +551,13 @@ pub trait ImportTargetReader: Send + Sync + 'static {
 }
 
 /// System properties to set on an imported task, already normalized to
-/// Macro's vocabulary by the import service (the creator applies them
+/// Quewd's vocabulary by the import service (the creator applies them
 /// best-effort — a property that fails to apply never fails the import).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ImportedTaskProperties {
-    /// Macro status display label (`Not Started` … `Canceled`).
+    /// Quewd status display label (`Not Started` … `Canceled`).
     pub status: Option<String>,
-    /// Macro priority display label (`Low` … `Urgent`).
+    /// Quewd priority display label (`Low` … `Urgent`).
     pub priority: Option<String>,
     /// Due date as an ISO date (`YYYY-MM-DD`).
     pub due_date: Option<String>,
@@ -585,7 +585,7 @@ impl From<&NotionPage> for SourceDates {
 }
 
 /// Properties recovered from a Notion page and attached to the imported
-/// Macro document. The creator applies these best-effort after the document
+/// Quewd document. The creator applies these best-effort after the document
 /// exists, so unsupported or invalid values never prevent the body import.
 #[derive(
     Debug, Clone, Default, PartialEq, serde::Serialize, serde::Deserialize, schemars::JsonSchema,
@@ -595,7 +595,7 @@ pub struct ImportedDocumentProperties {
     /// Ordinary Notion database properties.
     #[serde(default)]
     pub values: Vec<ImportedDocumentProperty>,
-    /// Notion tag/label values, mapped onto Macro's personal tag set.
+    /// Notion tag/label values, mapped onto Quewd's personal tag set.
     #[serde(default)]
     pub tags: Vec<String>,
 }
@@ -610,7 +610,7 @@ pub struct ImportedDocumentProperty {
     pub value: ImportedDocumentPropertyValue,
 }
 
-/// Portable property values that have direct Macro property equivalents.
+/// Portable property values that have direct Quewd property equivalents.
 #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case", tag = "type")]
 pub enum ImportedDocumentPropertyValue {
@@ -650,15 +650,15 @@ pub enum ImportedDocumentPropertyValue {
     },
 }
 
-/// What a Notion page's references point to in Macro, so the page converts
+/// What a Notion page's references point to in Quewd, so the page converts
 /// with live mentions instead of links back to Notion.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct NotionLinks {
     /// Page-local database placements, counted per container.
     pub databases: Vec<NotionDatabaseOccurrence>,
-    /// Notion page → the Macro document it becomes.
+    /// Notion page → the Quewd document it becomes.
     pub pages: HashMap<NotionId, NotionPageLink>,
-    /// Notion person → the Macro user they are.
+    /// Notion person → the Quewd user they are.
     pub users: HashMap<NotionId, NotionUserLink>,
 }
 
@@ -745,7 +745,7 @@ pub enum NotionDatabaseFallback {
     Unresolved,
 }
 
-/// The Macro document a Notion page becomes.
+/// The Quewd document a Notion page becomes.
 #[derive(Debug, Clone, PartialEq)]
 pub struct NotionPageLink {
     /// The document id, minted before the document exists.
@@ -754,16 +754,16 @@ pub struct NotionPageLink {
     pub name: String,
 }
 
-/// The Macro user a Notion person is.
+/// The Quewd user a Notion person is.
 #[derive(Debug, Clone, PartialEq)]
 pub struct NotionUserLink {
-    /// The Macro user id.
+    /// The Quewd user id.
     pub user_id: MacroUserIdStr<'static>,
     /// Their email, lowercase.
     pub email: String,
 }
 
-/// Creates the Macro entities imports become, and checks the caller can see
+/// Creates the Quewd entities imports become, and checks the caller can see
 /// an existing one before it is recorded as an import. Implemented by the
 /// host service against its real document/channel and entity-access
 /// services; the fixed
@@ -863,7 +863,7 @@ pub enum SharedEntity {
 /// A team member a Notion person can be matched to, by email.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TeamMember {
-    /// The member's Macro user id.
+    /// The member's Quewd user id.
     pub user_id: MacroUserIdStr<'static>,
     /// Their email, lowercase.
     pub email: String,
@@ -1027,7 +1027,7 @@ pub trait ImportedTargetReader: Send + Sync + 'static {
 /// Creates workspace folders, documents, tasks and databases through their
 /// owning services, with the same permissions, search and sync as ordinary writes.
 pub trait WorkspaceWriter: ImportedTargetReader {
-    /// Idempotently create a Macro project (initiative) with the ledger's
+    /// Idempotently create a Quewd project (initiative) with the ledger's
     /// stable id and the approved visibility, using attributed creation.
     fn create_tracker_project(
         &self,
@@ -1238,9 +1238,9 @@ pub trait WorkspaceWriter: ImportedTargetReader {
 /// Stable task/project relationships resolved from a reviewed tracker plan.
 #[derive(Debug, Clone, Default)]
 pub struct TrackerTaskRelations {
-    /// Macro project (initiative) containing this task.
+    /// Quewd project (initiative) containing this task.
     pub project: Option<Uuid>,
-    /// Macro parent task, if it was imported successfully.
+    /// Quewd parent task, if it was imported successfully.
     pub parent: Option<Uuid>,
     /// Source labels, mapped to personal tags.
     pub labels: Vec<String>,
@@ -2267,7 +2267,7 @@ pub enum DriveTarget {
     Unfinished,
 }
 
-/// Writes a Google Drive import into the user's own Macro through the
+/// Writes a Google Drive import into the user's own Quewd through the
 /// project and document services, with the importing user's permissions.
 /// Object-safe so the import service holds it without a type parameter.
 /// Documents and files take the ledger-derived `id`; before reading Drive
@@ -2288,8 +2288,8 @@ pub trait DriveImportWriter: Send + Sync + 'static {
     /// file. Recorded in the copy's fingerprint.
     fn copy_name(&self, name: &str, file_type: Option<model_file_type::FileType>) -> String;
 
-    /// The Macro file type a Drive file with this name is stored as, or
-    /// `None` when Macro cannot store it (markdown included: Docs are the
+    /// The Quewd file type a Drive file with this name is stored as, or
+    /// `None` when Quewd cannot store it (markdown included: Docs are the
     /// only markdown an import makes).
     fn file_type(&self, name: &str) -> Option<model_file_type::FileType>;
 
@@ -2372,7 +2372,7 @@ pub struct CrmTeam {
 pub struct CrmMember {
     /// Login email, lowercased; matched against the owner's email.
     pub email: String,
-    /// The Macro user id the matched owner is stored as.
+    /// The Quewd user id the matched owner is stored as.
     pub user_id: String,
 }
 
@@ -2412,11 +2412,11 @@ pub struct NewDealEntry {
     pub outcome: DealOutcome,
     /// Amount.
     pub amount: Option<f64>,
-    /// ISO 4217 code Macro supports, for `amount`.
+    /// ISO 4217 code Quewd supports, for `amount`.
     pub currency: Option<String>,
     /// Close date, `YYYY-MM-DD`.
     pub close_date: Option<String>,
-    /// The owning team member's Macro user id.
+    /// The owning team member's Quewd user id.
     pub owner: Option<String>,
     /// The deal's URL in its source; unique per deal, so it is the entry's
     /// identity on resume.

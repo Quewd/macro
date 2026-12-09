@@ -270,7 +270,7 @@ async fn receipts(sender: &Inbox, thread_id: &str) -> Result<Vec<Value>, Report>
 }
 
 /// Receives a mail from the sender and returns its message id in the
-/// recipient's Macro.
+/// recipient's Quewd.
 async fn received_message(recipient: &Inbox, subject: &str) -> Result<String, Report> {
     let preview = recipient.wait_for_preview("inbox", subject).await?;
     let thread = recipient

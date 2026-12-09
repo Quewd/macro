@@ -1,7 +1,7 @@
 # external_chat
 
 The provider-neutral part of external chats: a chat from another messaging service
-(WhatsApp is the one provider) added to Macro as an independently shared `ExternalChat`
+(WhatsApp is the one provider) added to Quewd as an independently shared `ExternalChat`
 entity, over the `external_chat*` tables. A provider (`crates/whatsapp_linked`)
 implements `ChatProvider`; DSS composes `ExternalChatService<WhatsAppProvider>` and drains
 the notification and attachment outboxes (`effects.rs`, `media.rs`). This crate never

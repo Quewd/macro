@@ -1,6 +1,6 @@
 # brain_gateway
 
-Agent teammates' model gateway for providers other than Anthropic, on Macro credits billed
+Agent teammates' model gateway for providers other than Anthropic, on Quewd credits billed
 as the agent creator's AI usage (`BrainCaller::payer`): `/brain/openai/v1/responses` and
 `/brain/google/v1beta/models/{model}:generateContent|streamGenerateContent`.
 `/brain/anthropic` is `services/agent_harness_service/src/anthropic_gateway.rs`.
@@ -35,8 +35,8 @@ as the agent creator's AI usage (`BrainCaller::payer`): `/brain/openai/v1/respon
   ([contract/README.md](contract/README.md)).
 - OpenAI calls are forced to `store: false` and `service_tier: default`; stored state
   (`previous_response_id`, `conversation`, item references, `file_id`), `background` and
-  hosted tools are refused: they reach Macro's shared account or bill outside the meter.
-- Gemini runs on Macro's paid keys only: a `key` query is refused, never forwarded.
+  hosted tools are refused: they reach Quewd's shared account or bill outside the meter.
+- Gemini runs on Quewd's paid keys only: a `key` query is refused, never forwarded.
   `cachedContent`, Google's own tools and `candidateCount > 1` are refused; other bodies
   pass unchanged, `thoughtSignature` parts included.
 - Notices never follow a final `compaction_trigger` item; they wait for the next request.

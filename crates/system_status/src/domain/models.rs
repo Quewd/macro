@@ -11,8 +11,8 @@ pub const MAX_MESSAGE_LENGTH: usize = 500;
 /// Errors returned by the system status service.
 #[derive(Debug, thiserror::Error)]
 pub enum SystemStatusError {
-    /// The caller is not Macro staff.
-    #[error("only Macro staff can manage the system status")]
+    /// The caller is not Quewd staff.
+    #[error("only Quewd staff can manage the system status")]
     Forbidden,
     /// An internal error occurred.
     #[error("internal error")]
@@ -83,7 +83,7 @@ pub enum SystemStatus {
         #[cfg_attr(feature = "inbound", schema(value_type = String))]
         message: StatusMessage,
     },
-    /// Macro is largely unavailable.
+    /// Quewd is largely unavailable.
     MajorOutage {
         /// What users should know.
         #[cfg_attr(feature = "inbound", schema(value_type = String))]

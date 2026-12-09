@@ -6,10 +6,10 @@ use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use uuid::Uuid;
 
-/// A draft created for one stable Macro message, with a searchable correlation ID.
+/// A draft created for one stable Quewd message, with a searchable correlation ID.
 #[derive(Debug, Clone)]
 pub struct DraftRequest {
-    /// Stable Macro message identity, scoped by the mailbox credential.
+    /// Stable Quewd message identity, scoped by the mailbox credential.
     pub correlation: Uuid,
     /// Monotonic local revision, stamped atomically with editable content.
     pub revision: u64,
@@ -30,7 +30,7 @@ pub struct ProviderDraft {
     pub version: Option<String>,
     /// False means another client submitted the draft.
     pub is_draft: bool,
-    /// Last Macro content revision observed on the provider, if any.
+    /// Last Quewd content revision observed on the provider, if any.
     pub app_revision: Option<u64>,
     /// Digest of provider-normalized content, excluding mutable attachment metadata.
     /// A missing digest forbids advancing through an attachment edit to delivery.

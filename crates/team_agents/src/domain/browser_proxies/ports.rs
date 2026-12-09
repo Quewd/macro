@@ -216,9 +216,9 @@ pub enum ProbeVerdict {
     Inconclusive,
 }
 
-/// Checks a proxy from Macro's side.
+/// Checks a proxy from Quewd's side.
 pub trait ProxyProber: Send + Sync + 'static {
-    /// Whether a tunnel through `upstream` reaches Macro's gateway, or
+    /// Whether a tunnel through `upstream` reaches Quewd's gateway, or
     /// inconclusive when the gateway can't be reached without it either.
     /// Bounded in time.
     fn probe(&self, upstream: &ProxyUpstream) -> impl Future<Output = ProbeVerdict> + Send;

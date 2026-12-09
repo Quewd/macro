@@ -638,7 +638,7 @@ async fn the_counted_slack_connection_opens_with_its_channel_tools() {
         Err(SlackSourceError::ToolsUnavailable(_))
     ));
 
-    // A user on Macro Connect reads Slack through Connect.
+    // A user on Quewd Connect reads Slack through Connect.
     let flagged = FakeConnectors::new()
         .with_connect_app("slack", true)
         .with_macro_connect_enabled(&user())

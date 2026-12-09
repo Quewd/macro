@@ -64,13 +64,13 @@ async fn a_disappearing_group_is_kept_in_macro_and_macro_sends_disappear(pool: P
     assert_eq!(
         world.timeline(&binding, &gone).await,
         ["this vanishes on phones"],
-        "Macro keeps it"
+        "Quewd keeps it"
     );
 
-    let send = world.send(ALICE, &binding, "kept in Macro").await;
+    let send = world.send(ALICE, &binding, "kept in Quewd").await;
     let received = world
         .customer
-        .wait_for_message(TIMEOUT, |message| message.text() == Some("kept in Macro"))
+        .wait_for_message(TIMEOUT, |message| message.text() == Some("kept in Quewd"))
         .await
         .expect("the customer's phone receives Alice's message");
     assert_eq!(
@@ -82,7 +82,7 @@ async fn a_disappearing_group_is_kept_in_macro_and_macro_sends_disappear(pool: P
         .wait_send(send, &["accepted", "sent", "delivered", "read"])
         .await;
 
-    // Turning it off reaches Macro live, and sends stop carrying a timer.
+    // Turning it off reaches Quewd live, and sends stop carrying a timer.
     world.whatsapp.change_group(
         &world.group,
         Some(&world.customer),

@@ -1,6 +1,6 @@
 //! The `pipedream_mcp_connections` table, shared by the two hosted sources.
 //!
-//! Pipedream and Macro Connect keep their connections in one table keyed by
+//! Pipedream and Quewd Connect keep their connections in one table keyed by
 //! `(user_id, app_slug)`, told apart by `provider`. Each source reads and
 //! writes through a [`HostedRepo`] bound to its own provider, so neither can
 //! see or change the other's rows. The one exception is
@@ -52,7 +52,7 @@ impl Revocation {
 pub(crate) enum Provider {
     /// Pipedream Connect: `account_id` is a Pipedream account (`apn_...`).
     Pipedream,
-    /// Macro Connect: `account_id` is the Connect app id.
+    /// Quewd Connect: `account_id` is the Connect app id.
     Connect,
 }
 

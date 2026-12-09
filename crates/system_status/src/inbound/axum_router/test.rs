@@ -100,14 +100,14 @@ async fn anyone_reads_the_status_staff_set() {
         .clone()
         .oneshot(post(
             Some(STAFF_JWT),
-            json!({ "status": "major_outage", "message": "Macro is down" }),
+            json!({ "status": "major_outage", "message": "Quewd is down" }),
         ))
         .await
         .unwrap();
     assert_eq!(set.status(), StatusCode::OK);
     let update = read_json(set).await;
     assert_eq!(update["status"], "major_outage");
-    assert_eq!(update["message"], "Macro is down");
+    assert_eq!(update["message"], "Quewd is down");
     assert_eq!(update["userId"], STAFF_USER_ID);
 
     let current = app.oneshot(get("/", None)).await.unwrap();
@@ -117,7 +117,7 @@ async fn anyone_reads_the_status_staff_set() {
         current,
         json!({
             "status": "major_outage",
-            "message": "Macro is down",
+            "message": "Quewd is down",
             "id": update["id"],
             "updatedAt": update["createdAt"],
         })

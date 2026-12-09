@@ -1,7 +1,7 @@
 # slack_integration
 
 Browser-staged Slack export imports: parse an export (`src/domain/slack/`), map
-it onto Macro channels, messages and users (`src/domain/importer/targets.rs`),
+it onto Quewd channels, messages and users (`src/domain/importer/targets.rs`),
 and run the import as a job (`src/inbound/worker.rs`). Channel and message
 storage belong to `channels` and `chat`.
 

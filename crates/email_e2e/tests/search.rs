@@ -309,7 +309,7 @@ async fn outlook_an_odd_message_does_not_keep_its_thread_out_of_search() -> Resu
     an_odd_message_does_not_keep_its_thread_out_of_search(Provider::Outlook).await
 }
 
-/// A thread trashed or reported as junk from Macro leaves search, as the
+/// A thread trashed or reported as junk from Quewd leaves search, as the
 /// thread menu does it: Outlook keeps that state as folder facts, not labels.
 /// When this fails, mail the user threw away is still found.
 async fn a_thread_trashed_or_junked_in_macro_leaves_search(
@@ -701,7 +701,7 @@ async fn indexed_mail(inbox: &Inbox, ada: &User, subject: &str) -> Result<Provid
     Ok(delivered)
 }
 
-/// A label put on a thread, in Macro or at the provider, finds it, and one
+/// A label put on a thread, in Quewd or at the provider, finds it, and one
 /// taken off stops finding it.
 ///
 /// When this fails: a label the user just put on mail finds nothing, or the
@@ -722,7 +722,7 @@ async fn a_label_put_on_and_taken_off_changes_what_it_finds(
     label_at_provider(&stack, &inbox, &mail.id, &label, false)?;
     wait_for_found(&ada, query, &[""; 0]).await?;
 
-    // In Macro, as the label picker does.
+    // In Quewd, as the label picker does.
     let labels = ada.get("/email/labels").await?.ok()?;
     let macro_label = labels["labels"]
         .as_array()
@@ -730,7 +730,7 @@ async fn a_label_put_on_and_taken_off_changes_what_it_finds(
         .flatten()
         .find(|candidate| candidate["name"] == CLIENTS)
         .and_then(|label| label["id"].as_str())
-        .ok_or_else(|| rootcause::report!("Macro has no label {CLIENTS}: {labels}"))?
+        .ok_or_else(|| rootcause::report!("Quewd has no label {CLIENTS}: {labels}"))?
         .to_owned();
     let thread = inbox.wait_for_preview("inbox", "Quarterly numbers").await?["id"]
         .as_str()
@@ -804,7 +804,7 @@ async fn gmail_a_label_that_arrives_with_a_message_upsert_finds_it() -> Result<(
     let label = stack.make_provider_label(&inbox, CLIENTS).await?;
     let mail = indexed_mail(&inbox, &ada, "Quarterly numbers").await?;
 
-    // Gmail tells Macro nothing of this change by itself.
+    // Gmail tells Quewd nothing of this change by itself.
     stack.gmail().set_push(None);
     label_at_provider(&stack, &inbox, &mail.id, &label, true)?;
     stack
@@ -865,11 +865,11 @@ async fn gmail_a_renamed_label_finds_its_mail_under_the_new_name() -> Result<(),
     stack.finish().await
 }
 
-/// Mail sent from Macro is found by the labels Gmail gives it as it files
+/// Mail sent from Quewd is found by the labels Gmail gives it as it files
 /// the message.
 ///
 /// When this fails: a search for sent mail leaves out what was sent from
-/// Macro, and one that leaves sent mail out keeps it.
+/// Quewd, and one that leaves sent mail out keeps it.
 #[tokio::test(flavor = "multi_thread")]
 async fn gmail_mail_sent_from_macro_is_found_by_its_sent_label() -> Result<(), Report> {
     let stack = search_stack().await?;

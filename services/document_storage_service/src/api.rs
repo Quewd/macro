@@ -155,7 +155,7 @@ fn refuse_programs<S: Clone + Send + Sync + 'static>(
     ))
 }
 
-/// A program reads Macro's own sign-in emails in workspace items and search
+/// A program reads Quewd's own sign-in emails in workspace items and search
 /// results only redacted: one that read the code could sign in as the user.
 fn hide_sign_in_emails_from_programs<S: Clone + Send + Sync + 'static>(
     router: Router<S>,

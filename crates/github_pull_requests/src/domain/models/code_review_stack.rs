@@ -42,7 +42,7 @@ pub enum CodeReviewStackStatus {
 #[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct CodeReviewStackItem {
-    /// Stable opaque provider identity; never use this as a Macro navigation ID.
+    /// Stable opaque provider identity; never use this as a Quewd navigation ID.
     pub provider_id: String,
     /// A visible record in the anchor's source; absent for unindexed or inaccessible records.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -53,7 +53,7 @@ pub struct CodeReviewStackItem {
     pub title: String,
     /// Normalized review state.
     pub status: CodeReviewStackStatus,
-    /// Provider URL, including for members without a Macro record.
+    /// Provider URL, including for members without a Quewd record.
     pub url: String,
 }
 
@@ -77,7 +77,7 @@ pub struct CodeReviewStack {
 pub struct GithubPullRequestStackUpdate {
     /// The existing pull request row to update.
     pub github_key: String,
-    /// Canonical stack data, without source-specific Macro record IDs.
+    /// Canonical stack data, without source-specific Quewd record IDs.
     pub stack: Option<CodeReviewStack>,
 }
 

@@ -1,4 +1,4 @@
-//! Additive date defaults and calendar arithmetic for Macro entity templates.
+//! Additive date defaults and calendar arithmetic for Quewd entity templates.
 use chrono::NaiveDate;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;

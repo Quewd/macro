@@ -29,7 +29,7 @@ maybe_env_var! {
         PipedreamApiUrl,
         /// Base URL of the Pipedream MCP server.
         PipedreamMcpUrl,
-        /// Macro's customer key for the Macro Connect API.
+        /// Quewd's customer key for the Quewd Connect API.
         ConnectCustomerKey,
         /// PostHog project token.
         PosthogApiKey,
@@ -157,7 +157,7 @@ pub fn pipedream_settings(
     })
 }
 
-/// Macro Connect for `customer_key`, or `None` without a key (Connect off).
+/// Quewd Connect for `customer_key`, or `None` without a key (Connect off).
 /// Connect sends consent back to the cognition service's callback page,
 /// whichever host builds it.
 pub fn connect_config(customer_key: Option<&str>) -> anyhow::Result<Option<ConnectConfig>> {
@@ -171,7 +171,7 @@ pub fn connect_config(customer_key: Option<&str>) -> anyhow::Result<Option<Conne
     }))
 }
 
-/// Where Macro Connect sends the browser after consent.
+/// Where Quewd Connect sends the browser after consent.
 fn connect_callback_url() -> anyhow::Result<url::Url> {
     let public_url = macro_service_urls::CognitionPublicUrl::new()?;
     url::Url::parse(&format!(
@@ -181,7 +181,7 @@ fn connect_callback_url() -> anyhow::Result<url::Url> {
     .context("Connect callback is not a URL")
 }
 
-/// The OAuth client Macro signs in to users' MCP servers as: its metadata
+/// The OAuth client Quewd signs in to users' MCP servers as: its metadata
 /// document and callback are served by cognition's public origin.
 pub fn mcp_oauth_client() -> anyhow::Result<OAuthClientMetadata> {
     let public_url = macro_service_urls::CognitionPublicUrl::new()?;
@@ -198,7 +198,7 @@ pub fn app_origin() -> anyhow::Result<url::Url> {
     url::Url::parse(origin.as_str()).context("the app origin is not a URL")
 }
 
-/// The MCP servers Macro holds a registered OAuth client for. A host without
+/// The MCP servers Quewd holds a registered OAuth client for. A host without
 /// their credentials signs in to none of them with one.
 pub fn pre_registered_providers() -> PreRegisteredProviders {
     PreRegisteredProviders::from_env().unwrap_or_else(|error| {
@@ -208,7 +208,7 @@ pub fn pre_registered_providers() -> PreRegisteredProviders {
 }
 
 /// The PostHog project the rollout flag is read from, or `None` without a
-/// project token: nobody is on Macro Connect.
+/// project token: nobody is on Quewd Connect.
 pub fn feature_flags_config(
     api_key: Option<&str>,
     host: Option<&str>,

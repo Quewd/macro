@@ -24,7 +24,7 @@ const PAGE_SIZE: u16 = 2000;
 /// The account state that means the last sync finished.
 const READY: &str = "ready";
 
-/// The calendar of one Macro user, across their inboxes.
+/// The calendar of one Quewd user, across their inboxes.
 ///
 /// Changes go to `calendar_service` at the address the gateway gives it
 /// (`/calendar/...`); reads go to the routes `document_storage_service` hosts
@@ -189,7 +189,7 @@ impl Calendar {
     /// change at Google and the next.
     ///
     /// An account that is idle passes at once, so call it after the change
-    /// has been seen in Macro (`wait_for_event`, `wait_until_gone`): a push
+    /// has been seen in Quewd (`wait_for_event`, `wait_until_gone`): a push
     /// that has not arrived yet has started no round to wait for.
     pub async fn wait_until_synced(&self, address: &str) -> Result<(), Report> {
         let mut last_seen = String::new();

@@ -87,7 +87,7 @@ fn deliver_bulk(stack: &Stack, inbox: &Inbox, from: &str, subject: &str) -> Resu
     Ok(())
 }
 
-/// Whether Macro counts the thread as signal.
+/// Whether Quewd counts the thread as signal.
 async fn is_signal(stack: &Stack, preview: &Value) -> Result<bool, Report> {
     let id: Uuid = preview["id"]
         .as_str()
@@ -229,10 +229,10 @@ async fn outlook_only_signal_mail_is_announced() -> Result<(), Report> {
     only_signal_mail_is_announced(Provider::Outlook).await
 }
 
-/// The mail Macro itself sends about notifications is neither signal nor
+/// The mail Quewd itself sends about notifications is neither signal nor
 /// announced again.
 ///
-/// When it fails: every notification email from Macro shows up as signal
+/// When it fails: every notification email from Quewd shows up as signal
 /// and raises a notification of its own.
 async fn macros_own_notification_mail_is_not_signal(provider: Provider) -> Result<(), Report> {
     let stack = Stack::start().await?;
@@ -240,12 +240,12 @@ async fn macros_own_notification_mail_is_not_signal(provider: Provider) -> Resul
     let inbox = ada.link(provider, ada.email()).await?;
     take_new_mail(&stack).await?;
 
-    // The domain every notification mail of Macro is sent from.
-    let sender = format!("Macro <no-reply@{}>", "notification.macro.com");
+    // The domain every notification mail of Quewd is sent from.
+    let sender = format!("Quewd <no-reply@{}>", "notification.macro.com");
     inbox.deliver(&Mail::new(
         &sender,
         "Grace mentioned you",
-        "Open Macro to reply.",
+        "Open Quewd to reply.",
     ))?;
     let own = inbox.wait_for_preview("all", "Grace mentioned you").await?;
     inbox.deliver(&Mail::new(
@@ -261,7 +261,7 @@ async fn macros_own_notification_mail_is_not_signal(provider: Provider) -> Resul
     assert_eq!(
         others,
         Vec::<Value>::new(),
-        "Macro's own mail was not announced"
+        "Quewd's own mail was not announced"
     );
 
     stack.finish().await

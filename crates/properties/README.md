@@ -20,12 +20,12 @@ The events below use schema version 1 and are published to the
 ```
 
 The Kafka record key is not part of this JSON envelope. Every metadata object
-includes `actor_user_id`, which is a nullable Macro user ID. It identifies the
+includes `actor_user_id`, which is a nullable Quewd user ID. It identifies the
 authenticated user responsible for the mutation and is `null` for internal,
 machine, bot, or unauthenticated callers. In particular, document-deletion
 cleanup is an internal call and produces `entity_properties.cleared` with a null
 actor. A task status change from a linked GitHub pull request (opened, edited,
-commented on, merged, or closed) credits the Macro user linked to the GitHub
+commented on, merged, or closed) credits the Quewd user linked to the GitHub
 account that caused it when that user can edit the task, and is internal
 otherwise; either way its `source` names the pull request and GitHub account.
 Optional metadata fields are serialized as `null` unless their reused
@@ -97,7 +97,7 @@ Payloads intentionally contain property metadata and complete property values.
 Property display names, string option values, string property values, and link
 values can contain user-authored text. `actor_user_id`, user-scoped
 `owner.user_id`, and user entity references such as task assignees can contain
-Macro user IDs serialized as `macro|<email address>` and must be handled as
+Quewd user IDs serialized as `macro|<email address>` and must be handled as
 personal data.
 
 The producer does not redact those contract fields. Its sanitization boundary

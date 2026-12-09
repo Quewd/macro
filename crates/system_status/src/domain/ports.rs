@@ -47,13 +47,13 @@ pub trait SystemStatusService: Send + Sync + 'static {
         &self,
     ) -> impl Future<Output = Result<CurrentSystemStatus, SystemStatusError>> + Send;
 
-    /// Recent updates, newest first. Macro staff only.
+    /// Recent updates, newest first. Quewd staff only.
     fn history(
         &self,
         caller: &MacroUserIdStr<'_>,
     ) -> impl Future<Output = Result<Vec<StatusUpdate>, SystemStatusError>> + Send;
 
-    /// Sets the current status and pushes it to every open app. Macro staff
+    /// Sets the current status and pushes it to every open app. Quewd staff
     /// only.
     fn set_status(
         &self,

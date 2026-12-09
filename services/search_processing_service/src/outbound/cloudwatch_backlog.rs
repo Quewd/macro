@@ -22,7 +22,7 @@ mod test;
 use crate::domain::backlog::{BacklogSink, LaneBacklog};
 
 /// Where the readings live; the task role may write only here.
-pub(crate) const NAMESPACE: &str = "Macro/SearchProcessing";
+pub(crate) const NAMESPACE: &str = "Quewd/SearchProcessing";
 /// Seconds since the oldest record not yet processed on a lane was recorded.
 pub(crate) const OLDEST_PENDING: &str = "OldestPendingSeconds";
 const ENVIRONMENT_DIMENSION: &str = "Environment";

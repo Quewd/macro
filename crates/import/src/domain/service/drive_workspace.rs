@@ -1,7 +1,7 @@
 //! Google Drive planning and writes. Deterministic: there is no decision
 //! model; My Drive's folders become folders, Docs become markdown documents,
 //! and files (with Sheets and Slides exported) become file documents. What
-//! Macro cannot hold is skipped with a typed loss. The shared workspace
+//! Quewd cannot hold is skipped with a typed loss. The shared workspace
 //! engine owns jobs, leases, approval, cancellation, adoption and session
 //! notifications.
 
@@ -65,7 +65,7 @@ pub(in crate::domain::service) enum DriveObject {
     /// A file document of `file_type`: an upload downloaded as it is, or a
     /// Sheet or Slides deck exported.
     File {
-        /// The Macro file type.
+        /// The Quewd file type.
         file_type: FileType,
         /// The export, for Sheets and Slides.
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -87,7 +87,7 @@ pub(in crate::domain::service) enum DriveObject {
 pub(in crate::domain::service) struct PlanSummary {
     /// Items the account sees outside My Drive.
     pub outside_my_drive: u32,
-    /// Items of this inventory already in Macro from an earlier import.
+    /// Items of this inventory already in Quewd from an earlier import.
     #[serde(default)]
     pub already_imported: u32,
 }
@@ -99,9 +99,9 @@ pub(in crate::domain::service) struct PlanSummary {
 pub(in crate::domain::service) struct DriveMeta {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub warnings: Vec<String>,
-    /// The Macro name, cut to what Macro takes.
+    /// The Quewd name, cut to what Quewd takes.
     pub title: String,
-    /// Drive's own name, when the Macro name had to be cut.
+    /// Drive's own name, when the Quewd name had to be cut.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub source_title: Option<String>,
     pub url: Option<String>,

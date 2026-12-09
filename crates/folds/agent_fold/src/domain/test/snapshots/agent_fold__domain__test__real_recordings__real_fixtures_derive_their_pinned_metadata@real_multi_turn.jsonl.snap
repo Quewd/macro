@@ -263,7 +263,7 @@ SessionMetadata {
                         value: "ticket-builder",
                         name: "ticket-builder",
                         description: Some(
-                            "Implements a SINGLE Macro ticket end-to-end — sets up a jj worktree, makes the change, opens a PR on the task's branch with a one-sentence description, and cleans up. Invoked by ticket-manager (one builder per ticket). Use directly only when doing exactly one ticket.",
+                            "Implements a SINGLE Quewd ticket end-to-end — sets up a jj worktree, makes the change, opens a PR on the task's branch with a one-sentence description, and cleans up. Invoked by ticket-manager (one builder per ticket). Use directly only when doing exactly one ticket.",
                         ),
                         group: None,
                     },
@@ -312,7 +312,7 @@ SessionMetadata {
         },
         AvailableCommand {
             name: "do-tickets",
-            description: "Do a set of Macro tickets. Two modes — with no args, interactively select from the user's tasks and fan out ticket-builder subagents two at a time; with a single named/linked task, implement that one ticket yourself inline (no subagent). Use when the user wants to work through Macro tickets/tasks. (user)",
+            description: "Do a set of Quewd tickets. Two modes — with no args, interactively select from the user's tasks and fan out ticket-builder subagents two at a time; with a single named/linked task, implement that one ticket yourself inline (no subagent). Use when the user wants to work through Quewd tickets/tasks. (user)",
             input_hint: None,
         },
         AvailableCommand {

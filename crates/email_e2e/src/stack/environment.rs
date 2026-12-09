@@ -18,7 +18,7 @@ const ATTACHMENT_BUCKET: &str = "email-attachments";
 /// The bucket the static file and document storage stand-ins hand out
 /// upload addresses in.
 pub(crate) const UPLOADS_BUCKET: &str = "uploads";
-/// The local stack's public key for Macro API tokens. The services only
+/// The local stack's public key for Quewd API tokens. The services only
 /// parse it when such a token arrives.
 const MACRO_API_TOKEN_PUBLIC_KEY: &str = include_str!(
     "../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.public.pem"
@@ -194,7 +194,7 @@ pub(crate) fn service_env(addresses: &Addresses<'_>) -> BTreeMap<String, String>
             "OVERRIDE_MICROSOFT_LOGIN_URL",
             addresses.outlook.login_url(),
         ),
-        // The other Macro services.
+        // The other Quewd services.
         ("OVERRIDE_AUTH_SERVICE_URL", services.authentication_url()),
         (
             "OVERRIDE_STATIC_FILE_SERVICE_URL",

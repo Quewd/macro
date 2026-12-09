@@ -742,7 +742,7 @@ fn contact_review(targets: &MergeTargets, facts: &ContactFacts) -> Review {
     }
 }
 
-/// Each id as stored references may spell it: lowercase, as Macro writes
+/// Each id as stored references may spell it: lowercase, as Quewd writes
 /// them, and uppercase, as a client may send them.
 fn spellings(ids: &[Uuid]) -> Vec<String> {
     ids.iter()
@@ -873,7 +873,7 @@ async fn pipeline_cells(
 }
 
 /// The cells outside any pipeline that reference one of `records`: company
-/// columns of ordinary Macro databases. Their writers serialize on the
+/// columns of ordinary Quewd databases. Their writers serialize on the
 /// table row the database write path locks, so no lock is taken here.
 async fn database_cells(
     conn: &mut PgConnection,

@@ -1,5 +1,5 @@
 //! CRM imports' writes, through the CRM's own record and
-//! pipeline services as Macro AI acting for the importing user.
+//! pipeline services as Quewd AI acting for the importing user.
 
 use std::sync::Arc;
 

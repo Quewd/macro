@@ -101,7 +101,7 @@ async fn outlook_sent_attachment_arrives() -> Result<(), Report> {
 }
 
 /// An attachment on a draft opens: a draft with a PDF, written in the
-/// provider's own composer, lists the file in Macro and the file downloads
+/// provider's own composer, lists the file in Quewd and the file downloads
 /// with the bytes that were attached, while the message is still a draft.
 /// When this fails, a file on a draft cannot be previewed before sending.
 async fn attachment_on_a_draft_downloads(provider: Provider) -> Result<(), Report> {

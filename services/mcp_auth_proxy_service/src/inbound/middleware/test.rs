@@ -127,7 +127,7 @@ async fn a_scoped_code_mode_credential_is_refused() {
     }
 }
 
-/// A Macro API token leaves the caller's opaque ids for the MCP route's
+/// A Quewd API token leaves the caller's opaque ids for the MCP route's
 /// spans: the root FusionAuth id it was signed for, and no OAuth client.
 #[tokio::test]
 async fn an_api_token_carries_the_callers_opaque_ids() {

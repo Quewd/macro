@@ -781,7 +781,7 @@ pub struct CallChannelInfo {
     /// The share permission ID for this call.
     pub share_permission_id: String,
     /// Whether the call was imported from another provider (Granola and
-    /// others) rather than held in Macro.
+    /// others) rather than held in Quewd.
     pub imported: bool,
 }
 
@@ -795,7 +795,7 @@ impl CallChannelInfo {
 /// Which grants put a call in a viewer's call list.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CallListReach {
-    /// A standalone Macro call: only the viewer's own user grant lists it.
+    /// A standalone Quewd call: only the viewer's own user grant lists it.
     OwnGrant,
     /// A channel or imported call: any grant the viewer holds lists it,
     /// directly or through a team or channel.

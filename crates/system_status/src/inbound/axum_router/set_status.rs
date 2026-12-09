@@ -7,10 +7,10 @@ use super::SystemStatusRouterState;
 use crate::domain::models::{StatusUpdate, SystemStatus, SystemStatusError};
 use crate::domain::ports::SystemStatusService;
 
-/// Sets the status every user sees and pushes it to every open app. Macro
+/// Sets the status every user sees and pushes it to every open app. Quewd
 /// staff only.
 ///
-/// Authenticate with a Macro session, or from a script with a personal API
+/// Authenticate with a Quewd session, or from a script with a personal API
 /// key (Settings → API keys) in the `x-macro-user-api-key` header. The body
 /// is the new status:
 ///

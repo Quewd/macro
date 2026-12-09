@@ -16,12 +16,12 @@ use uuid::Uuid;
 
 /// The scope every Gmail inbox is linked with.
 const GMAIL_SCOPE: &str = "https://www.googleapis.com/auth/gmail.modify";
-/// The two scopes that together are Macro's calendar capability.
+/// The two scopes that together are Quewd's calendar capability.
 const CALENDAR_SCOPES: [&str; 2] = [
     "https://www.googleapis.com/auth/calendar.events",
     "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
 ];
-/// The single broad calendar scope Macro asked for before it narrowed to the
+/// The single broad calendar scope Quewd asked for before it narrowed to the
 /// two above.
 const LEGACY_CALENDAR_SCOPE: &str = "https://www.googleapis.com/auth/calendar";
 /// The queue the link jobs (delete, refresh) travel on.
@@ -319,7 +319,7 @@ async fn wait_until_link_jobs_are_done(stack: &Stack) -> Result<(), Report> {
     .await
 }
 
-/// Whether the provider still announces changes of a mailbox to Macro: the
+/// Whether the provider still announces changes of a mailbox to Quewd: the
 /// Gmail watch, or a Graph subscription.
 fn provider_announces_changes(stack: &Stack, provider: Provider, address: &str) -> bool {
     match provider {
@@ -535,7 +535,7 @@ async fn unlinking_removes_only_that_inbox(provider: Provider) -> Result<(), Rep
     };
     assert_eq!((stopped, other_stopped), (1, 0));
     if provider == Provider::Outlook {
-        // Macro gives the removed mailbox's grant back; the other one's stays.
+        // Quewd gives the removed mailbox's grant back; the other one's stays.
         let revoked: Vec<(String, bool)> = stack
             .outlook()
             .mailboxes()
@@ -889,7 +889,7 @@ async fn a_gmail_mailbox_with_aliases_is_one_inbox() -> Result<(), Report> {
     stack.finish().await
 }
 
-/// A mailbox that is an inbox on one Macro account, linked by another user:
+/// A mailbox that is an inbox on one Quewd account, linked by another user:
 /// the API answers a conflict that names the mailbox and the inbox that
 /// holds it (the client asks whether to share it), not a server error; the
 /// second user gets no inbox and no link row is made; and the first user's
@@ -1052,7 +1052,7 @@ async fn granting_calendar_to_a_linked_inbox_clears_the_calendar_prompt() -> Res
     stack.finish().await
 }
 
-/// An inbox whose calendar was synced under the broad calendar scope Macro
+/// An inbox whose calendar was synced under the broad calendar scope Quewd
 /// used to request no longer passes the scope check, but still has calendar
 /// data: the API reports both, so settings can offer to turn the calendar
 /// off. When this fails, such an inbox shows only "Enable calendar" and its

@@ -1,6 +1,6 @@
-//! End-to-end tests of connectors on dev: Macro's public HTTP API
+//! End-to-end tests of connectors on dev: Quewd's public HTTP API
 //! (`/connectors`, an import) and an agent session, driven as two test
-//! accounts against the real Pipedream, Macro Connect, a native MCP server
+//! accounts against the real Pipedream, Quewd Connect, a native MCP server
 //! and the GitHub account link.
 //!
 //! A scenario starts with [`Suite::from_env`], which reads the accounts'

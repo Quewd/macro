@@ -222,7 +222,7 @@ async fn purge_removes_only_that_entitys_activities(pool: PgPool) {
     assert_eq!(remaining, vec!["doc-kept".to_string()]);
 }
 
-/// Adds `email` as a Macro user in `team`.
+/// Adds `email` as a Quewd user in `team`.
 async fn join_team(pool: &PgPool, team: Uuid, email: &str) {
     let macro_user_id = Uuid::now_v7();
     let user_id = format!("macro|{email}");

@@ -1,6 +1,6 @@
 # macro_service_urls
 
-Typed per-environment URLs for every Macro service and gateway
+Typed per-environment URLs for every Quewd service and gateway
 (`service_url!` in `src/lib.rs`), with an `OVERRIDE_<NAME>` escape hatch. The
 table is hand-copied to TypeScript; follow
 [the config rule](../../.agents/rules/config-and-service-urls.md) for every

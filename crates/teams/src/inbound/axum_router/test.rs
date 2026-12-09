@@ -765,7 +765,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         jwt: &str,
     ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
-        // `agent` and `routine` stand for a Macro API JWT signed for an agent
+        // `agent` and `routine` stand for a Quewd API JWT signed for an agent
         // or a routine run, acting as the same user as `valid`.
         let (credential, agent, routine) = match jwt {
             "agent" => ("valid", Some(bot_id::MACRO_AI_BOT_ID), None),

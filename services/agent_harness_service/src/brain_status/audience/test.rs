@@ -130,7 +130,7 @@ async fn watched_computer(pool: &PgPool) {
 async fn a_changed_line_reaches_the_people_viewing_its_dm_and_never_the_agent(pool: PgPool) {
     agent_with_a_dm(&pool).await;
     let gateway = MockServer::start().await;
-    // The gateway names viewers by their Macro user id, the agent included
+    // The gateway names viewers by their Quewd user id, the agent included
     // when its own process tracks the channel.
     Mock::given(method("GET"))
         .and(path(format!("/track/channel/{WITH_ADA}")))

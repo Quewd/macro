@@ -1,4 +1,4 @@
-//! Which channel events make people "interacted on Macro" contacts.
+//! Which channel events make people "interacted on Quewd" contacts.
 
 use super::*;
 

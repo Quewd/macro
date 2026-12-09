@@ -962,7 +962,7 @@ async fn bulk_archive_rejects_more_threads_than_one_request_may_change(
     Ok(())
 }
 
-/// Gmail's sync drops INBOX from mail archived or trashed outside Macro and
+/// Gmail's sync drops INBOX from mail archived or trashed outside Quewd and
 /// its recompute clears the thread's inbound time, which every inbox list
 /// sorts by; moving the thread back to the inbox must set it again.
 #[sqlx::test(

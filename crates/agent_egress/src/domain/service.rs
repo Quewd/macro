@@ -61,7 +61,7 @@ pub trait SessionMcpExchange: Send + Sync {
 
 /// MCP exchanges for an account acting for itself, outside any session: an
 /// agent teammate, whose scripts call with its own key. It reaches every app
-/// and custom server it has connected, and nothing else: no Macro server, no
+/// and custom server it has connected, and nothing else: no Quewd server, no
 /// preview, nobody else's connections. Nothing is held for approval, since
 /// the account spends only its own access.
 pub trait AccountMcpExchange: Send + Sync {

@@ -61,16 +61,16 @@ pub struct EmailContent {
     #[serde(default)]
     pub text: Option<String>,
     /// The person the email is sent on behalf of. The sender shows it as the From display
-    /// name, marked as sent via Macro, while the address stays Macro's.
+    /// name, marked as sent via Quewd, while the address stays Quewd's.
     #[serde(default)]
     pub from_name: Option<String>,
-    /// The address replies go to instead of Macro's no-reply sender.
+    /// The address replies go to instead of Quewd's no-reply sender.
     #[serde(default)]
     pub reply_to: Option<EmailStr<'static>>,
 }
 
 impl EmailContent {
-    /// An HTML-only email from Macro itself.
+    /// An HTML-only email from Quewd itself.
     pub fn new(subject: String, body: String) -> Self {
         Self {
             subject,

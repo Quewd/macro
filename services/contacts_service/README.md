@@ -28,7 +28,7 @@ cargo run -p contacts_service --bin contacts_backfill -- --report repair.json ba
   rows naming someone with none (account deletion removes rows only once
   `contacts-list-writes` is on, and referral invites wrote `invited` rows
   before that; invited and inbox contacts may be addresses without an
-  account, so those rows stay); `channels` pairs every two Macro members of each channel that is not a DM
+  account, so those rows stay); `channels` pairs every two Quewd members of each channel that is not a DM
   or a signup support channel, plus the people the April 2026 snapshot
   (`contacts_backfill_outbox`) lists together; `direct-messages` pairs the two
   people of each DM with a message from one of them; `inbox` writes each
@@ -44,7 +44,7 @@ cargo run -p contacts_service --bin contacts_backfill -- --report repair.json ba
   to `SUPPORT_ROSTER` when `MACRO_SUPPORT_EMAILS` gains one.
 - `--page-size`, `--edge-page-size`, `--contact-page-size` and `--pause-ms`
   bound each read and pace the run. Every statement has a 60 s timeout.
-- The run holds every channel's Macro members in memory (hundreds of
+- The run holds every channel's Quewd members in memory (hundreds of
   thousands of rows).
 
 Order: turn `contacts-list-writes` on, then `audit`, then `backfill

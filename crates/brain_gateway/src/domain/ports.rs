@@ -37,7 +37,7 @@ pub enum CallerRefusal {
 }
 
 /// Checks the agent behind a bearer key: the key, the agent teammates
-/// rollout, admission to spend Macro credits, and the hold while a person
+/// rollout, admission to spend Quewd credits, and the hold while a person
 /// drives its computer.
 pub trait BrainCallers: Send + Sync + 'static {
     /// The agent `key` belongs to, if it may call its brain now.
@@ -125,7 +125,7 @@ pub struct WireResponse {
     pub body: BoxStream<'static, Result<Bytes, WireError>>,
 }
 
-/// A provider's API, called with Macro's key.
+/// A provider's API, called with Quewd's key.
 pub trait ProviderWire: Send + Sync + 'static {
     /// The provider it calls.
     fn provider(&self) -> Provider;

@@ -14,7 +14,7 @@ use super::gtm_macro_staff::GtmMacroStaffExtractor;
 use crate::domain::models::GtmInviteError;
 use crate::domain::ports::GtmInviteService;
 
-/// Revokes an invite link nobody has signed up through. Macro staff only.
+/// Revokes an invite link nobody has signed up through. Quewd staff only.
 #[utoipa::path(
     tag = "gtm_invite",
     delete,

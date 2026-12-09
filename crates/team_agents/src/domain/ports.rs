@@ -162,9 +162,9 @@ pub trait TeamMembership: Send + Sync + 'static {
     ) -> impl Future<Output = Result<(), TeamAgentError>> + Send;
 }
 
-/// The agent's own Macro API key.
+/// The agent's own Quewd API key.
 pub trait AgentApiKeys: Send + Sync + 'static {
-    /// Revoke every key the agent has; it can't call Macro afterwards.
+    /// Revoke every key the agent has; it can't call Quewd afterwards.
     fn revoke_all(
         &self,
         agent: &MacroUserIdStr<'_>,
@@ -257,7 +257,7 @@ pub trait AgentRepos: Send + Sync + 'static {
         team_id: Uuid,
     ) -> impl Future<Output = Result<Option<VoiceModel>, TeamAgentError>> + Send;
 
-    /// Commit a voice to the agent's repository as Macro.
+    /// Commit a voice to the agent's repository as Quewd.
     fn set_voice(
         &self,
         agent: &MacroUserIdStr<'_>,
@@ -266,7 +266,7 @@ pub trait AgentRepos: Send + Sync + 'static {
     ) -> impl Future<Output = Result<(), TeamAgentError>> + Send;
 
     /// Commit an admin's rename or job description change to the agent's
-    /// repository as Macro, keeping everything else the agent wrote there.
+    /// repository as Quewd, keeping everything else the agent wrote there.
     /// An agent with no repository yet is success: its repository is created
     /// from the persona seed, which already carries the change.
     fn set_profile(
@@ -286,7 +286,7 @@ pub trait AgentPictureEvents: Send + Sync + 'static {
     fn picture_changed(&self, agent: &MacroUserIdStr<'_>, url: Option<&str>);
 }
 
-/// The agent's Macro computer, through hosted_runtimes.
+/// The agent's Quewd computer, through hosted_runtimes.
 pub trait Computers: Send + Sync + 'static {
     /// Buy a computer for the agent through the normal purchase path.
     fn purchase(

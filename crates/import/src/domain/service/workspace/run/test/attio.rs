@@ -187,7 +187,7 @@ async fn imports_the_stand_in_workspace_into_the_crm_and_reruns_add_nothing(pool
         .clone();
     assert_eq!(pilot.outcome, DealOutcome::Open);
     assert_eq!(pilot.stage.as_deref(), Some("In Progress"));
-    // The owner is stored as the matched member's Macro user id.
+    // The owner is stored as the matched member's Quewd user id.
     assert_eq!(pilot.owner.as_deref(), Some(owner.as_ref()));
     assert!(
         won.link

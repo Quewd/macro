@@ -31,7 +31,7 @@ changeset/diff path (`changes`). GitHub App auth, webhooks and account linking â
 - Stack reads use the unique repository-id/PR-number index and verify repository names
   case-insensitively; writes lock exact-key rows, then publish every case-variant copy
   through the lowercase-key index. Identity is never inferred from casing. Detail and
-  Soup reads attach source-authorized Macro record ids from `stack_pr_ids`, never
+  Soup reads attach source-authorized Quewd record ids from `stack_pr_ids`, never
   provider ids. Native facts stay out of shared metadata.
 - Listing hydrates review and stack metadata only after pagination, in batches of at most
   100, caching member-id maps per stack and source across the page; stacks are hidden
@@ -41,6 +41,6 @@ changeset/diff path (`changes`). GitHub App auth, webhooks and account linking â
 - `linkedMacroUsers` comes from current GitHub links in one lookup scoped to the record's
   source (`linked_macro_users.sql`, fenced against stale statistics). Outsiders get no
   team identities, personal records only their owner; the viewer wins a shared GitHub
-  account, else the lowest Macro id. Spans record counts, never Macro ids.
+  account, else the lowest Quewd id. Spans record counts, never Quewd ids.
 
 Rules: `.agents/rules/rust/db.md`.

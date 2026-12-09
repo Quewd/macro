@@ -819,7 +819,7 @@ fn with_the_finding_flag_a_surface_shows_more_drafted_routines_only() {
     // Today's cap: three, all drafted.
     let today = fill(&me, &stored, &[], &[], Some(Surface::Email), PER_SURFACE);
     assert_eq!(today.len(), PER_SURFACE);
-    // Raised: drafted routines to their own cap; the catalog pick and Macro's
+    // Raised: drafted routines to their own cap; the catalog pick and Quewd's
     // templates still stop at three, so neither takes a place.
     let raised = fill(
         &me,
@@ -947,7 +947,7 @@ async fn dismissing_a_suggestion_or_a_template_removes_it_for_good_everywhere() 
                 .all(|s| s.id != mine.id && s.id != template.id)
         );
     }
-    // A dismissed catalog pick never comes back as Macro's template either,
+    // A dismissed catalog pick never comes back as Quewd's template either,
     // nor as a suggestion.
     let all = h.read(None).await;
     assert!(all.suggestions.iter().all(|suggestion| !matches!(

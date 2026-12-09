@@ -1,4 +1,4 @@
-//! Checks a residential proxy from Macro's side: a request to Macro's
+//! Checks a residential proxy from Quewd's side: a request to Quewd's
 //! gateway through it. An answer from the gateway passes, whatever its
 //! status; a refused sign-in, an unreachable proxy or a timeout fails. To an
 //! `http://` gateway (local stacks) the request goes to the proxy as a plain
@@ -8,7 +8,7 @@
 //! already an error, and any status comes from the gateway through the
 //! tunnel, so a gateway outage doesn't mark the whole pool bad. A check
 //! that fails asks the gateway directly too: if that fails as well, the
-//! gateway (or Macro's own network) is down for everyone, and the check is
+//! gateway (or Quewd's own network) is down for everyone, and the check is
 //! inconclusive rather than a strike against the proxy.
 //!
 //! reqwest sets proxies per client, not per request, so each check builds a
@@ -41,7 +41,7 @@ pub enum HttpProxyProberError {
     Client(#[source] reqwest::Error),
 }
 
-/// [`ProxyProber`] over HTTP to Macro's gateway.
+/// [`ProxyProber`] over HTTP to Quewd's gateway.
 #[derive(Clone)]
 pub struct HttpProxyProber {
     gateway: Url,
@@ -51,7 +51,7 @@ pub struct HttpProxyProber {
 }
 
 impl HttpProxyProber {
-    /// Check against Macro's gateway, resolved now.
+    /// Check against Quewd's gateway, resolved now.
     pub fn new() -> Result<Self, HttpProxyProberError> {
         let gateway = ApiGatewayUrl::new()
             .map_err(|_| HttpProxyProberError::GatewayUrl)?

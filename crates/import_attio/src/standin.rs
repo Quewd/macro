@@ -8,7 +8,7 @@
 //! a `created_at` comparison or equality filter, as Attio's filtering and sorting guide
 //! describes them. Records can be added or deleted between requests, to test a
 //! read against a workspace that changes under it. Other crates' tests answer
-//! the connectors fake with [`AttioStandin::respond`]. It proves Macro's side
+//! the connectors fake with [`AttioStandin::respond`]. It proves Quewd's side
 //! end to end, never compatibility with Attio itself.
 
 use std::collections::HashMap;

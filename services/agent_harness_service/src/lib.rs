@@ -592,7 +592,7 @@ pub async fn run() -> anyhow::Result<()> {
     let mcp_address_policy =
         connectors::guarded_http::AddressPolicy::for_environment(config.environment);
 
-    // Every session's MCP servers: Macro's own under the reserved `macro`
+    // Every session's MCP servers: Quewd's own under the reserved `macro`
     // slug, then the owner's connections as the connectors decide them. The
     // `macro` credential is signed inline with the same key
     // authentication_service holds; what this process hands out is always
@@ -907,7 +907,7 @@ pub async fn run() -> anyhow::Result<()> {
     )
     .await
     .context("failed to compose public MCP")?;
-    // Session tasks are read as the owner through the same services Macro's own tools use.
+    // Session tasks are read as the owner through the same services Quewd's own tools use.
     let task_directory = agent_harness::outbound::session_tasks::DocumentTaskDirectory::new(
         tool_context.document_tool_context.service.clone(),
         tool_context
@@ -1152,7 +1152,7 @@ pub async fn run() -> anyhow::Result<()> {
     // role already decrypts with. Decrypt-only for the same reason as Cursor
     // keys: saving them is the authentication service's job. Only agents
     // whose owner is on a paid plan run on them. Session work runs on an
-    // agent's usable key, else Macro usage admitted against the owner's
+    // agent's usable key, else Quewd usage admitted against the owner's
     // allowance: one decision for the harness and the in-memory runtime.
     let session_funding = agent_api_keys::domain::SessionFunding::new(
         Arc::new(agent_api_keys::domain::AgentKeyService::new(
@@ -1253,7 +1253,7 @@ pub async fn run() -> anyhow::Result<()> {
     )
     // Cursor's own artifact links expire in fifteen minutes, so a
     // walkthrough's screenshots and recordings are re-hosted where every
-    // other user-visible blob in Macro lives.
+    // other user-visible blob in Quewd lives.
     .with_artifact_store(
         cursor_cloud_agents::outbound::static_file_artifacts::StaticFileArtifactStore::new(
             static_file_service_client::StaticFileServiceClient::new(
@@ -1499,7 +1499,7 @@ pub async fn run() -> anyhow::Result<()> {
     // Each dial also reports which sessions its runtime still serves, which
     // the harness loads once it exists below.
     let (live_sessions, mut live_session_reports) = tokio::sync::mpsc::unbounded_channel();
-    // Macro computers: the fleet operator (when this deployment drives a
+    // Quewd computers: the fleet operator (when this deployment drives a
     // fleet) and presence that turns macrod connects into lifecycle events.
     let computer_operator = computers::operator(
         &config,

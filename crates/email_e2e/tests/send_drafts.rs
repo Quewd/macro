@@ -1,7 +1,7 @@
 //! Drafts: saving, updating, discarding and moving them, and what the
 //! provider and the thread show of them.
 //!
-//! A Gmail draft lives in Macro only. An Outlook draft is also written to
+//! A Gmail draft lives in Quewd only. An Outlook draft is also written to
 //! the mailbox by the draft worker, so the Outlook scenarios check the
 //! provider's Drafts folder as well.
 
@@ -202,7 +202,7 @@ async fn removed_and_moved_recipients_are_what_is_sent(provider: Provider) -> Re
         "the removed recipient got the message"
     );
     let sent = email_e2e::eventually(
-        "Macro to show the message as sent",
+        "Quewd to show the message as sent",
         email_e2e::DEFAULT_TIMEOUT,
         async || {
             let message = reopened(&from, &draft).await?;
@@ -760,18 +760,18 @@ async fn rewrite_in_outlook(
         .ok_or_else(|| report!("Outlook named no version for the rewritten draft: {written}"))
 }
 
-/// Which version of a draft the user keeps when Macro and Outlook disagree.
+/// Which version of a draft the user keeps when Quewd and Outlook disagree.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Keep {
     Mine,
     Outlooks,
 }
 
-/// A draft changed in Macro and, before that change reached the mailbox,
-/// rewritten in Outlook as well: Macro reports the conflict instead of
+/// A draft changed in Quewd and, before that change reached the mailbox,
+/// rewritten in Outlook as well: Quewd reports the conflict instead of
 /// overwriting either side, and the user's choice settles it. "Keep mine"
-/// writes Macro's text over the item in Outlook's Drafts; "use Outlook's"
-/// brings the mailbox's text into Macro. Either way one draft is left,
+/// writes Quewd's text over the item in Outlook's Drafts; "use Outlook's"
+/// brings the mailbox's text into Quewd. Either way one draft is left,
 /// the same on both sides, and synchronized again.
 ///
 /// When it fails, an edit made in the other client is silently lost, the
@@ -799,7 +799,7 @@ async fn conflicting_draft_is_resolved(keep: Keep) -> Result<(), Report> {
     let in_drafts = wait_for_provider_draft(&inbox, "Offer").await?.id;
 
     // Outlook refuses the worker's next write once, so the edit made in
-    // Macro is still on its way when the draft is rewritten in Outlook.
+    // Quewd is still on its way when the draft is rewritten in Outlook.
     stack.outlook().inject_fault(Fault {
         mailbox: Some(inbox.email().to_owned()),
         route: Some(Route::MessagesUpdate),
@@ -812,10 +812,10 @@ async fn conflicting_draft_is_resolved(keep: Keep) -> Result<(), Report> {
         .save_draft(&json!({
             "db_id": id,
             "draft_generation": generation_of(&draft),
-            "subject": "Offer from Macro",
+            "subject": "Offer from Quewd",
             "to": [{ "email": "grace@example.com", "name": "Grace" }],
-            "body_text": "Worded in Macro.",
-            "body_html": html("<html><body><div>Worded in Macro.</div></body></html>"),
+            "body_text": "Worded in Quewd.",
+            "body_html": html("<html><body><div>Worded in Quewd.</div></body></html>"),
         }))
         .await?;
     eventually(
@@ -840,7 +840,7 @@ async fn conflicting_draft_is_resolved(keep: Keep) -> Result<(), Report> {
     )
     .await?;
 
-    // The conflict is reported once Macro has seen Outlook's version, and
+    // The conflict is reported once Quewd has seen Outlook's version, and
     // neither side has been overwritten.
     let conflict = eventually(
         "the draft to be reported as conflicting with Outlook's version",
@@ -855,7 +855,7 @@ async fn conflicting_draft_is_resolved(keep: Keep) -> Result<(), Report> {
     .await?;
     assert_eq!(conflict["issue"], "DRAFT_CONFLICT", "{conflict}");
     let read = reopened(&inbox, &mine).await?;
-    assert_eq!(read["subject"], "Offer from Macro", "{read}");
+    assert_eq!(read["subject"], "Offer from Quewd", "{read}");
     assert_eq!(
         wire(&stack, &inbox, &in_drafts).await?.subject,
         "Offer from Outlook"
@@ -883,16 +883,16 @@ async fn conflicting_draft_is_resolved(keep: Keep) -> Result<(), Report> {
     );
 
     let (subject, text, other) = match keep {
-        Keep::Mine => ("Offer from Macro", "Worded in Macro.", "Worded in Outlook."),
+        Keep::Mine => ("Offer from Quewd", "Worded in Quewd.", "Worded in Outlook."),
         Keep::Outlooks => (
             "Offer from Outlook",
             "Worded in Outlook.",
-            "Worded in Macro.",
+            "Worded in Quewd.",
         ),
     };
-    // Macro shows the kept version.
+    // Quewd shows the kept version.
     let read = eventually(
-        &format!("the draft to read {subject:?} in Macro"),
+        &format!("the draft to read {subject:?} in Quewd"),
         DEFAULT_TIMEOUT,
         async || {
             let read = reopened(&inbox, &mine).await?;
@@ -933,7 +933,7 @@ async fn outlook_taking_outlooks_version_of_a_conflicting_draft_brings_it_into_m
     conflicting_draft_is_resolved(Keep::Outlooks).await
 }
 
-/// HTML written in Macro passes the sanitizer before it is stored, for a
+/// HTML written in Quewd passes the sanitizer before it is stored, for a
 /// draft and for a sent message alike: scripts, event handlers and script
 /// links are gone, the text stays. The stored body is put into the page of
 /// everyone the thread is shared with; if this fails, a draft is stored XSS.
@@ -1073,7 +1073,7 @@ async fn discarded_reply_draft_leaves_the_thread(provider: Provider) -> Result<(
 }
 
 /// A composer still holding a draft that was sent from another tab saves it
-/// again. That save is refused and creates nothing: no draft in Macro, none
+/// again. That save is refused and creates nothing: no draft in Quewd, none
 /// in the mailbox, one copy delivered. If this fails, sent mail comes back
 /// as a draft.
 async fn save_for_a_sent_draft_is_refused(provider: Provider) -> Result<(), Report> {

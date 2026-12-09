@@ -183,7 +183,7 @@ pub struct Config {
     /// The environment we are in
     #[macro_config_default(Environment::new_or_prod())]
     pub environment: Environment,
-    /// Dev only: comma-separated Macro user ids that get computers without the
+    /// Dev only: comma-separated Quewd user ids that get computers without the
     /// PostHog flag. Refused in production.
     pub computers_rollout_allowlist: Option<String>,
     /// The internal auth key used by other services
@@ -211,7 +211,7 @@ pub struct Config {
     pub posthog_api_key: PosthogApiKey,
     /// PostHog host (optional)
     pub posthog_host: PosthogHost,
-    /// Loops API key (optional). When set, Macro sign-ups are added to our
+    /// Loops API key (optional). When set, Quewd sign-ups are added to our
     /// Loops audience.
     pub loops_api_key: LoopsApiKey,
     /// JSON array of exact non-Macro email addresses allowed to sign up in Develop.

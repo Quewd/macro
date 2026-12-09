@@ -1,5 +1,5 @@
 //! Native MCP servers: users connect remote MCP servers directly by URL,
-//! signed in to with Macro's own OAuth client, and dialed in process.
+//! signed in to with Quewd's own OAuth client, and dialed in process.
 //! [`NativeSource`] is the source; the rest is what it is built from.
 
 pub(crate) mod models;

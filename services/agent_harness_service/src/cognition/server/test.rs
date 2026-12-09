@@ -94,7 +94,7 @@ async fn listed(owner: &MacroUserIdStr<'static>, connectors: &FakeConnectors) ->
 
 /// Attio's import checks, before staging, that it still reads the account
 /// it planned from, so only a connection naming its vendor credential
-/// (Pipedream's) offers Import. A Macro Connect grant provides the REST API
+/// (Pipedream's) offers Import. A Quewd Connect grant provides the REST API
 /// too, but the import would refuse it, so it offers none.
 #[tokio::test]
 async fn attio_offers_import_only_through_a_connection_that_names_its_account() {

@@ -2,7 +2,7 @@
 
 `ExecuteCode` accepts a TypeScript ES module exporting `main`. The agent harness
 type-checks it against the SDK, then starts a fresh Deno 2.9.6 child for each
-execution; there is no separate runner service. Macro SDK and Handlebars
+execution; there is no separate runner service. Quewd SDK and Handlebars
 imports are bundled ahead of time, with no per-run package download; Deno
 strips the types.
 

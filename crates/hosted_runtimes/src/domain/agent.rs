@@ -111,7 +111,7 @@ impl Drop for AgentEnv {
 /// What macrod needs to run the agent a computer was bought for.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AgentEnrollment {
-    /// The agent's Macro account.
+    /// The agent's Quewd account.
     pub agent_user_id: MacroUserIdStr<'static>,
     /// The environment the guest's brain runs with. Never the computer's
     /// browser network key: a caller that forwards it whole hands it to the

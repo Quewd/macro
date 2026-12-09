@@ -24,7 +24,7 @@ use uuid::Uuid;
 /// The runtimes an agent can be moved onto.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, JsonSchema)]
 pub enum AgentHarnessOption {
-    /// Macro's built-in chat agent; needs no connected account.
+    /// Quewd's built-in chat agent; needs no connected account.
     #[serde(rename = "in-memory")]
     InMemory,
     /// A Cursor cloud agent on the session owner's Cursor account.

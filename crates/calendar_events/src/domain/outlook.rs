@@ -119,7 +119,7 @@ impl OutlookCalendarsChange {
 pub struct OutlookDiscovery {
     /// The account's calendars, each in the mailbox's time zone.
     pub calendars: Vec<OutlookCalendar>,
-    /// The mailbox time zone Microsoft named when Macro cannot map it to an
+    /// The mailbox time zone Microsoft named when Quewd cannot map it to an
     /// IANA zone. The calendars then carry no time zone rather than failing
     /// discovery, and every reader treats it as unknown, as it does a Google
     /// calendar zone it cannot read.
@@ -133,7 +133,7 @@ pub struct OutlookPageMember {
     pub provider_id: String,
     /// Normalized master/single ID.
     pub master_id: String,
-    /// Its start and end, when the listing carries a time Macro can read.
+    /// Its start and end, when the listing carries a time Quewd can read.
     pub occurs: Option<(chrono::DateTime<chrono::Utc>, chrono::DateTime<chrono::Utc>)>,
 }
 
@@ -190,7 +190,7 @@ pub enum OutlookCalendarProgress {
         /// Whether the current provider event still exists.
         exists: bool,
     },
-    /// The event exists but Macro cannot read it. Retire any copy stored
+    /// The event exists but Quewd cannot read it. Retire any copy stored
     /// before, which would show a version Microsoft no longer has, but keep
     /// the event's page membership so later tombstones still resolve. A
     /// reader of a later revision reads it again on its next delta round.
@@ -226,18 +226,18 @@ pub enum OutlookEventRefresh {
     Refreshed {
         /// What the calendar stores.
         upsert: Box<CalendarEventUpsert>,
-        /// Occurrences of the series Macro could not read and left out, as
+        /// Occurrences of the series Quewd could not read and left out, as
         /// Google sync never shows what it cannot normalize. The rest of the
         /// series is still imported.
         skipped: Vec<SkippedOccurrence>,
     },
     /// Microsoft no longer has the event on this calendar.
     Gone,
-    /// Microsoft has the event, but Macro cannot represent it. The sync skips
+    /// Microsoft has the event, but Quewd cannot represent it. The sync skips
     /// it and retires any copy stored before, so the calendar never shows an
-    /// event Macro could not read, as Google sync never shows one.
+    /// event Quewd could not read, as Google sync never shows one.
     Unreadable {
-        /// Path of the Graph property Macro rejected, such as
+        /// Path of the Graph property Quewd rejected, such as
         /// `recurrence.range.endDate` or `instances.start.dateTime`.
         field: String,
     },
@@ -248,14 +248,14 @@ pub enum OutlookEventRefresh {
 pub struct SkippedOccurrence {
     /// Graph's id of the occurrence.
     pub provider_id: String,
-    /// Path of the Graph property Macro rejected, such as
+    /// Path of the Graph property Quewd rejected, such as
     /// `instances.originalStart.missing`.
     pub field: String,
 }
 
 /// Provider reads with normalized results and no persistence policy.
 pub trait OutlookCalendarReader: Send + Sync + 'static {
-    /// Revision of the normalization. Raise it with a change that lets Macro
+    /// Revision of the normalization. Raise it with a change that lets Quewd
     /// read events an older revision skipped: each delta calendar then reads
     /// those events again once, on its next round.
     const READER_REVISION: i16;
@@ -329,7 +329,7 @@ pub trait OutlookCalendarRepository: CalendarRepository {
         kind: CalendarProviderErrorKind,
     ) -> impl Future<Output = Result<bool, Report>> + Send;
     /// Release a matching lease to retry after `delay`, recording no failure:
-    /// Macro's own request admission refused a call, so nothing reached
+    /// Quewd's own request admission refused a call, so nothing reached
     /// Microsoft.
     fn defer_outlook_calendar(
         &self,
@@ -528,7 +528,7 @@ impl<
                             skipped,
                         } => {
                             span.record("outcome", "refreshed");
-                            // A series without an occurrence Macro could not
+                            // A series without an occurrence Quewd could not
                             // read is not the calendar's whole snapshot of
                             // it. Stored under no role, it stays out of team
                             // reads, which would take the gap for free time,
@@ -546,7 +546,7 @@ impl<
                                     provider_event_id = %id,
                                     occurrence_id = %occurrence.provider_id,
                                     rejected_field = %occurrence.field,
-                                    "skipping an Outlook occurrence Macro cannot read"
+                                    "skipping an Outlook occurrence Quewd cannot read"
                                 );
                             }
                             self.repository
@@ -569,7 +569,7 @@ impl<
                                 calendar_id = %target.calendar_id,
                                 provider_event_id = %id,
                                 rejected_field = %field,
-                                "skipping an Outlook event Macro cannot read"
+                                "skipping an Outlook event Quewd cannot read"
                             );
                             OutlookCalendarProgress::Unreadable { id }
                         }
@@ -608,7 +608,7 @@ impl<
                     {
                         Ok(page) => {
                             if lease.near_window {
-                                // Members without a time Macro can read are
+                                // Members without a time Quewd can read are
                                 // read last, so a rising count means the
                                 // near window lost its order.
                                 span.record(
@@ -658,7 +658,7 @@ impl<
                     tracing::warn!(
                         account_id = %lease.account_id,
                         unmapped_time_zone = %zone,
-                        "ignoring an Outlook mailbox time zone Macro cannot map"
+                        "ignoring an Outlook mailbox time zone Quewd cannot map"
                     );
                 }
                 let change = self

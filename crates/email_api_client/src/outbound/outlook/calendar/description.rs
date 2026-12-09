@@ -110,7 +110,7 @@ const LINE_TAGS: &[&str] = &[
 /// The body to send Outlook for a description. Outlook reads a body as HTML,
 /// where a line break in the text is only a space, while a description keeps
 /// Google's reading: its line breaks show, whether it is plain text or plain
-/// lines before markup (a booking's text before its Macro call paragraph).
+/// lines before markup (a booking's text before its Quewd call paragraph).
 /// A whole HTML document is Exchange's own body coming back through an edit
 /// or a booking's relabel, whose line breaks only lay out the source.
 pub(super) fn html_body(description: &str) -> Cow<'_, str> {

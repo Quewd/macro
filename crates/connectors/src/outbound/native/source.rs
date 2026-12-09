@@ -1,5 +1,5 @@
 //! The native source: MCP servers a user connects to directly by URL, held
-//! in `mcp_servers` and dialed with Macro's own OAuth client.
+//! in `mcp_servers` and dialed with Quewd's own OAuth client.
 //!
 //! Every row reports the server's address, never an app: whether a URL is an
 //! overlaid app's server is the resolver's call (rule 5). GitHub's server is

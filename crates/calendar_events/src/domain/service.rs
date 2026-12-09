@@ -279,7 +279,7 @@ where
     }
 
     /// Store the requester's time zone settings and return them as they now
-    /// read. Macro's own value: no provider calendar changes zone.
+    /// read. Quewd's own value: no provider calendar changes zone.
     #[tracing::instrument(skip(self, requester_id), fields(source = tracing::field::Empty), err)]
     pub async fn set_time_zone_settings(
         &self,
@@ -681,7 +681,7 @@ pub enum GoogleCalendarBackfillRunError {
 pub enum GoogleBackfillOutcome {
     /// Every calendar synced this round.
     Complete,
-    /// Macro's per-inbox request limit stopped the round. The calendars it
+    /// Quewd's per-inbox request limit stopped the round. The calendars it
     /// synced keep their progress, and the next delivery, after
     /// `retry_after`, resumes with the ones it did not reach.
     Deferred {
@@ -738,7 +738,7 @@ where
     /// `report` accumulates durable progress and remains meaningful on
     /// failure: per-calendar commits that landed before the error survive
     /// the retry, so callers should act on the report either way. A round
-    /// Macro's per-inbox request limit stopped releases its lease and
+    /// Quewd's per-inbox request limit stopped releases its lease and
     /// returns [`GoogleBackfillOutcome::Deferred`] for a later delivery.
     #[tracing::instrument(skip(self, owner_id, access_token, range, report), fields(job_id = %key.job_id), err)]
     pub async fn run(
@@ -1036,7 +1036,7 @@ where
     /// fails the run: those commits survive the retry, whose quiet re-run
     /// would never report them again.
     ///
-    /// Macro's per-inbox request gate refuses every call once the inbox's
+    /// Quewd's per-inbox request gate refuses every call once the inbox's
     /// window is spent, so the first refusal ends the walk and defers the
     /// round. A later delivery of the same round (`round_started_at`) skips
     /// the calendars it already synced, so an inbox with more calendars than
@@ -1414,7 +1414,7 @@ impl Walk {
     }
 }
 
-/// End a round at Macro's per-inbox request limit, recording how far its walk
+/// End a round at Quewd's per-inbox request limit, recording how far its walk
 /// got (`None` when the calendar list itself was refused) and when the next
 /// delivery may resume it.
 fn defer_round(error: &CalendarProviderError, walk: Option<&Walk>) -> GoogleBackfillOutcome {

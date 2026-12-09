@@ -55,7 +55,7 @@ fn token_served(stack: &Stack, inbox: &Inbox, mark: u64) -> bool {
 /// two minutes after which Outlook's own poll would meet the provider anyway.
 const HEALTH_CHECK_TIMEOUT: Duration = Duration::from_secs(60);
 
-/// Whether Macro has asked for a new access token for the Outlook mailbox,
+/// Whether Quewd has asked for a new access token for the Outlook mailbox,
 /// not the cached one, since the provider had answered `since` requests.
 fn forced_refresh_since(stack: &Stack, inbox: &Inbox, since: usize) -> bool {
     stack
@@ -71,7 +71,7 @@ fn forced_refresh_since(stack: &Stack, inbox: &Inbox, since: usize) -> bool {
         })
 }
 
-/// The thread's id in Macro once the inbox lists it.
+/// The thread's id in Quewd once the inbox lists it.
 async fn receive(inbox: &Inbox, from: &str, subject: &str) -> Result<String, Report> {
     inbox.deliver(&Mail::new(from, subject, "Hello."))?;
     let preview = inbox.wait_for_preview("inbox", subject).await?;
@@ -144,12 +144,12 @@ async fn outlook_health_check_tells_healthy_from_revoked() -> Result<(), Report>
     health_check_tells_healthy_from_revoked(Provider::Outlook).await
 }
 
-/// Resync: a thread Macro lost (its rows are gone, the provider still has
+/// Resync: a thread Quewd lost (its rows are gone, the provider still has
 /// it) comes back when the user resyncs the inbox, once, next to the
-/// threads Macro kept.
+/// threads Quewd kept.
 ///
 /// When it fails, resync answers but does not fetch the mailbox again, or
-/// fetches it again and duplicates what Macro kept.
+/// fetches it again and duplicates what Quewd kept.
 async fn resync_brings_back_a_lost_thread(provider: Provider) -> Result<(), Report> {
     let stack = Stack::start().await?;
     let ada = stack.user("ada").await?;
@@ -339,7 +339,7 @@ async fn outlook_correspondents_and_settings() -> Result<(), Report> {
     correspondents_and_settings(Provider::Outlook).await
 }
 
-/// How many rows of the inbox are left in Macro's database.
+/// How many rows of the inbox are left in Quewd's database.
 async fn rows_left(stack: &Stack, link_id: Uuid) -> Result<i64, Report> {
     let left: i64 = sqlx::query_scalar(
         "SELECT (SELECT count(*) FROM email_links WHERE id = $1) \
@@ -354,7 +354,7 @@ async fn rows_left(stack: &Stack, link_id: Uuid) -> Result<i64, Report> {
     Ok(left)
 }
 
-/// Whether the provider still announces the mailbox's changes to Macro: a
+/// Whether the provider still announces the mailbox's changes to Quewd: a
 /// Gmail watch, or an Outlook subscription.
 fn provider_still_announces(stack: &Stack, inbox: &Inbox) -> bool {
     match inbox.provider() {
@@ -372,12 +372,12 @@ fn provider_still_announces(stack: &Stack, inbox: &Inbox) -> bool {
 }
 
 /// Turning sync off: the owner of an inbox turns its sync off, and nothing
-/// of it is left in Macro: not the connection, its threads, messages,
-/// labels or contacts. The provider stops announcing its changes, Macro
+/// of it is left in Quewd: not the connection, its threads, messages,
+/// labels or contacts. The provider stops announcing its changes, Quewd
 /// gives back an Outlook grant, and the mail itself stays at the provider,
 /// so linking a Gmail inbox again brings it back.
 ///
-/// When it fails, a disconnected inbox keeps its mail in Macro, keeps a
+/// When it fails, a disconnected inbox keeps its mail in Quewd, keeps a
 /// watch, subscription or grant open at the provider, or cannot be linked
 /// again.
 async fn owner_turns_sync_off(provider: Provider) -> Result<(), Report> {
@@ -393,7 +393,7 @@ async fn owner_turns_sync_off(provider: Provider) -> Result<(), Report> {
 
     let link_id = inbox.link_id();
     eventually(
-        "the inbox to be gone from Macro",
+        "the inbox to be gone from Quewd",
         DEFAULT_TIMEOUT,
         async || {
             let links = ada.get("/email/links").await?.ok()?;
@@ -420,11 +420,11 @@ async fn owner_turns_sync_off(provider: Provider) -> Result<(), Report> {
     assert_eq!(inbox.provider_messages()?.len(), at_provider);
 
     if provider == Provider::Outlook {
-        // Macro gives its Microsoft grant back. The emulator keeps a mailbox
+        // Quewd gives its Microsoft grant back. The emulator keeps a mailbox
         // revoked once its last grant is released, and signing in again
         // does not restore it, so linking again is checked on Gmail only.
         eventually(
-            "Macro to release its Microsoft grant",
+            "Quewd to release its Microsoft grant",
             DEFAULT_TIMEOUT,
             async || {
                 let released = stack

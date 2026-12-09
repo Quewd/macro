@@ -2789,7 +2789,7 @@ async fn standalone_call_team_memory_can_be_explicitly_cleared_live_and_archived
 }
 
 /// An imported call (Granola and others) has no channel either, but it is its
-/// importer's to share: the team-memory refusal is for standalone Macro calls.
+/// importer's to share: the team-memory refusal is for standalone Quewd calls.
 fn imported_record() -> CallRecord {
     let mut record = standalone_record(false);
     record.imported = true;
@@ -4488,7 +4488,7 @@ async fn guest_webhook_events_reconcile_join_and_leave() {
 
 #[tokio::test]
 async fn mixed_call_archives_only_after_both_users_and_guests_leave() {
-    // Last Macro user leaves while a guest is still connected: the call must
+    // Last Quewd user leaves while a guest is still connected: the call must
     // stay open. The guest's later departure archives it.
     let mut active = active_call_for_archived_event(ARCHIVED_EVENT_CREATOR, None);
     active.channel_id = None;

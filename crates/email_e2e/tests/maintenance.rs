@@ -1,6 +1,6 @@
 //! What the maintenance Lambdas do: the daily sweep of unfinished sign-ins,
 //! the daily cleanup of stored attachment files, the recording of bounces
-//! and complaints about mail Macro sent, and the hourly link maintenance.
+//! and complaints about mail Quewd sent, and the hourly link maintenance.
 
 #![expect(
     clippy::disallowed_methods,
@@ -31,7 +31,7 @@ const PNG: &[u8] = &[
 ];
 
 /// Records a sign-in at the provider for `address` that the user began
-/// `hours_ago` and has not finished in Macro, the way the authentication
+/// `hours_ago` and has not finished in Quewd, the way the authentication
 /// service records it, and returns the attempt's id: what the client would
 /// pass to `POST /email/init`. The provider holds the mailbox and the grant,
 /// so the attempt could still be finished.
@@ -290,7 +290,7 @@ async fn remove_image_in_outlook(stack: &Stack, inbox: &Inbox, draft: &str) -> R
     Ok(())
 }
 
-/// Waits until Macro has stored the image of the draft named `subject` for
+/// Waits until Quewd has stored the image of the draft named `subject` for
 /// the app, and returns the draft's thread and the id the static file
 /// service knows the copy by.
 async fn stored_image(inbox: &Inbox, subject: &str) -> Result<(String, String), Report> {
@@ -343,7 +343,7 @@ enum Dropped {
     Image,
 }
 
-/// The image Macro stored for a draft is deleted from file storage by the
+/// The image Quewd stored for a draft is deleted from file storage by the
 /// daily cleanup once the draft no longer holds it, and the image of
 /// another draft is left alone. When this fails, the files of discarded
 /// drafts stay in storage for ever, or the cleanup deletes a file a draft
@@ -447,7 +447,7 @@ fn bounce(kind: &str, sub_kind: &str, address: &str) -> Value {
 }
 
 /// The mail-sending service's notice that the reader at `address` reported
-/// mail from Macro, with the kind of report the reader's provider gave.
+/// mail from Quewd, with the kind of report the reader's provider gave.
 fn complaint(kind: &str, address: &str) -> Value {
     json!({
         "notificationType": "Complaint",
@@ -460,7 +460,7 @@ fn complaint(kind: &str, address: &str) -> Value {
     })
 }
 
-/// The addresses Macro no longer sends its own mail to, sorted.
+/// The addresses Quewd no longer sends its own mail to, sorted.
 async fn suppressed(stack: &Stack) -> Result<Vec<String>, Report> {
     let addresses: Vec<String> =
         sqlx::query_scalar(r#"SELECT email FROM "BlockedEmail" ORDER BY email"#)
@@ -469,11 +469,11 @@ async fn suppressed(stack: &Stack) -> Result<Vec<String>, Report> {
     Ok(addresses)
 }
 
-/// An address whose mail from Macro bounced for good, and one whose reader
-/// reported that mail as abuse, are put on the list of addresses Macro does
+/// An address whose mail from Quewd bounced for good, and one whose reader
+/// reported that mail as abuse, are put on the list of addresses Quewd does
 /// not send to, in lower case and once; a full mailbox and a "not spam"
 /// report put nobody on it, and the inbox at the bounced address goes on
-/// working. When this fails, Macro keeps sending to dead addresses and to
+/// working. When this fails, Quewd keeps sending to dead addresses and to
 /// readers who complained, or stops sending to an address over a passing
 /// fault.
 async fn bounced_and_reported_addresses_are_suppressed(provider: Provider) -> Result<(), Report> {
@@ -507,7 +507,7 @@ async fn bounced_and_reported_addresses_are_suppressed(provider: Provider) -> Re
     expected.sort();
     assert_eq!(suppressed(&stack).await?, expected);
 
-    // The list is about mail Macro sends; the user's own inbox is not on hold.
+    // The list is about mail Quewd sends; the user's own inbox is not on hold.
     inbox.deliver(&Mail::new(
         "Grace <grace@example.com>",
         "After the bounce",

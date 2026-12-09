@@ -1,5 +1,5 @@
 //! A Google Drive import against the real ledger, a scripted Drive and an
-//! in-memory Macro. This module holds the fixtures; each child module holds
+//! in-memory Quewd. This module holds the fixtures; each child module holds
 //! the tests of one behaviour.
 
 mod access;
@@ -365,8 +365,8 @@ impl Pause {
     }
 }
 
-/// The user's Macro in memory. Documents and files are keyed by id, and
-/// creating one under a taken id fails, as Macro's does. Each document also
+/// The user's Quewd in memory. Documents and files are keyed by id, and
+/// creating one under a taken id fails, as Quewd's does. Each document also
 /// gets a row in the test database's documents table, created Pending, which
 /// the import's fenced repo statements publish or remove; [`Macro::refresh`]
 /// reads that back.
@@ -523,7 +523,7 @@ impl Macro {
             .clone()
     }
 
-    /// Use `pool` as Macro's documents table.
+    /// Use `pool` as Quewd's documents table.
     fn attach(&self, pool: &PgPool) {
         let _ = self.pool.set(pool.clone());
     }
@@ -531,7 +531,7 @@ impl Macro {
     fn pool(&self) -> &PgPool {
         self.pool
             .get()
-            .expect("the fake Macro is attached to the test database")
+            .expect("the fake Quewd is attached to the test database")
     }
 
     /// Read back what the import's statements did to the documents table:

@@ -1,4 +1,4 @@
-//! The operator's entrypoint for moving a Macro computer to another host
+//! The operator's entrypoint for moving a Quewd computer to another host
 //! (`hosted_runtimes::domain::moves`) and retrying one that gave up:
 //! internal callers only (the internal API key), for an on-call operator or
 //! a host-draining script.

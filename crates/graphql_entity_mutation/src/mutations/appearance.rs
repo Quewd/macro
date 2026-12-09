@@ -36,7 +36,7 @@ enum GraphqlAppearanceColor {
 /// The glyph to display for the entity.
 #[derive(OneofObject)]
 enum AppearanceIconInput {
-    /// Icon name from the Macro catalog.
+    /// Icon name from the Quewd catalog.
     Macro(String),
     /// A single native emoji.
     Emoji(String),

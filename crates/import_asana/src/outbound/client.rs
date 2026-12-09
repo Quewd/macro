@@ -268,7 +268,7 @@ struct Losses {
     multi_homed: usize,
     /// Tasks whose response left out a requested field.
     degraded: usize,
-    /// Tasks due at a time of day: Macro's Due property keeps the date.
+    /// Tasks due at a time of day: Quewd's Due property keeps the date.
     timed_deadlines: usize,
     /// Tasks whose deadline was not a date or a time.
     unreadable_deadlines: usize,
@@ -357,8 +357,8 @@ impl Losses {
         if self.unreadable_deadlines > 0 {
             warnings.push(tasks(
                 self.unreadable_deadlines,
-                "had a deadline Macro could not read; it was left off.",
-                "had deadlines Macro could not read; they were left off.",
+                "had a deadline Quewd could not read; it was left off.",
+                "had deadlines Quewd could not read; they were left off.",
             ));
         }
         if self.timed_deadlines > 0 {

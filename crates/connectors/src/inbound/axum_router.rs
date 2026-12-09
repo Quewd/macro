@@ -131,7 +131,7 @@ where
         }
     }
 
-    /// The apps Macro can import from, which each listed connector reports
+    /// The apps Quewd can import from, which each listed connector reports
     /// as `importAvailable` when its connection provides what the import
     /// reads.
     pub fn with_importable(mut self, importable: Importable) -> Self {
@@ -227,7 +227,7 @@ pub enum ConnectorsHttpError {
     #[error("this account's connections are managed by its owner")]
     ManagedElsewhere,
     /// Only a person in the app manages someone else's connections.
-    #[error("only a person in Macro can manage this account's connections")]
+    #[error("only a person in Quewd can manage this account's connections")]
     NotAPerson,
 }
 

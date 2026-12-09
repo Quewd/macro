@@ -1,4 +1,4 @@
-//! Macro Connect as a [`Source`].
+//! Quewd Connect as a [`Source`].
 
 use crate::domain::catalog;
 use crate::domain::models::{
@@ -27,7 +27,7 @@ const ACCESS_MCP: &str = "mcp";
 /// The access method Connect's catalog lists for the app's own API.
 const ACCESS_API: &str = "api";
 
-/// The slugs Macro addresses a Connect app by: the Pipedream slugs it
+/// The slugs Quewd addresses a Connect app by: the Pipedream slugs it
 /// replaces, or its Connect id when it replaces none.
 fn macro_slugs(entry: &wire::CatalogEntry) -> &[String] {
     if entry.pipedream_app_slugs.is_empty() {
@@ -37,7 +37,7 @@ fn macro_slugs(entry: &wire::CatalogEntry) -> &[String] {
     }
 }
 
-/// Whether Macro addresses `entry` as `app`.
+/// Whether Quewd addresses `entry` as `app`.
 fn serves(entry: &wire::CatalogEntry, app: &ConnectorId) -> bool {
     macro_slugs(entry)
         .iter()
@@ -64,7 +64,7 @@ fn refusal(refusal: SourceRefusal) -> Report {
     Report::new(refusal).into_dynamic()
 }
 
-/// Macro Connect as a [`Source`].
+/// Quewd Connect as a [`Source`].
 pub(crate) struct ConnectSource {
     vendor: Arc<dyn ConnectVendor>,
     repo: HostedRepo,
@@ -87,7 +87,7 @@ impl ConnectSource {
         }
     }
 
-    /// The catalog entry Macro addresses as `app`.
+    /// The catalog entry Quewd addresses as `app`.
     async fn entry(&self, app: &ConnectorId) -> Result<Option<wire::CatalogEntry>, Report> {
         Ok(self
             .vendor

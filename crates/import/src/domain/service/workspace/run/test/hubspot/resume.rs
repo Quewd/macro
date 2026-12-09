@@ -218,7 +218,7 @@ async fn a_record_deleted_in_crm_after_a_stop_is_not_made_again(pool: PgPool) {
     let owner = teammate(&pool, "hubspot-deleted", team).await;
     let crm = crm_for(team, &[&owner]);
     // CRM makes the company, then the process stops before the ledger records
-    // it; the user deletes it in Macro meanwhile.
+    // it; the user deletes it in Quewd meanwhile.
     crm.crash_after_create
         .lock()
         .unwrap()

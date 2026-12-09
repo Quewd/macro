@@ -26,7 +26,7 @@ use std::collections::BTreeMap;
 #[cfg(test)]
 mod test;
 
-/// The Macro Connect rollout flag, as the rules see it.
+/// The Quewd Connect rollout flag, as the rules see it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum MacroConnectEnabledFlag {
     On,

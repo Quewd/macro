@@ -1,4 +1,4 @@
-//! The Macro credential an external runtime's running agent holds.
+//! The Quewd credential an external runtime's running agent holds.
 //!
 //! An external runtime (macrod) launches a native agent with the session's
 //! MCP servers, each carrying the session's egress token, and that agent keeps
@@ -90,7 +90,7 @@ impl fmt::Debug for PresentedCredential {
 pub const SESSION_CREDENTIAL_STALE_METHOD: &str = "_session/credential_stale";
 
 /// Whether the agent a runtime runs for a session still holds a credential the
-/// session has since replaced, so its Macro calls are rejected until the
+/// session has since replaced, so its Quewd calls are rejected until the
 /// runtime relaunches it.
 ///
 /// Sent after the session loads, and again when the runtime relaunches the

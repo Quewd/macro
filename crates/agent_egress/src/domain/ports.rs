@@ -49,9 +49,9 @@ pub trait SessionAuthority: Send + Sync {
 pub trait McpCredentials: Send + Sync {
     /// The upstream and credential for `destination`, on behalf of `owner`,
     /// for a caller that may reach `selection`.
-    /// A session `caller`'s bound agent is signed into Macro's own server's
+    /// A session `caller`'s bound agent is signed into Quewd's own server's
     /// credential so tool writes are attributed to it; connected and custom
-    /// servers ignore it. An [`McpCaller::Account`] reaches no Macro server:
+    /// servers ignore it. An [`McpCaller::Account`] reaches no Quewd server:
     /// [`EgressError::Unroutable`].
     ///
     /// Resolution is scoped to `owner`: a slug that names somebody else's

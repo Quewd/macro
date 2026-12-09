@@ -19,7 +19,7 @@ pub(crate) struct DocumentStorage<'a> {
     pub(crate) port: u16,
     /// The scenario database, under the names this service reads.
     pub(crate) database_url: String,
-    /// The base URL of the Macro services stand-in's search cluster.
+    /// The base URL of the Quewd services stand-in's search cluster.
     pub(crate) search_url: String,
     /// What the email services run with.
     pub(crate) email_env: &'a BTreeMap<String, String>,

@@ -87,9 +87,9 @@ pub enum MailboxError {
     /// every worker that claims it) and its lease expired.
     #[error("the message's last {0} claims ended without an outcome")]
     ClaimsUnfinished(i32),
-    /// The draft was edited outside Macro, or may have been, so neither copy
+    /// The draft was edited outside Quewd, or may have been, so neither copy
     /// overwrites the other.
-    #[error("the draft changed outside Macro")]
+    #[error("the draft changed outside Quewd")]
     DraftChanged(drafts::models::DraftChange),
 }
 
@@ -882,10 +882,10 @@ impl<R: MailboxSyncRepository, P: MailboxGateway, I: MailboxIngest> MailboxSyncS
                     self.ingest.ingest(lease, snapshot).await?;
                     "imported"
                 }
-                // Live work follows a change Graph or Macro just made, which
+                // Live work follows a change Graph or Quewd just made, which
                 // Graph's message read can briefly miss, so its 404 is read
                 // again. Import work lists what a folder already held, or
-                // rechecks mail Macro stored before: its 404 means the message
+                // rechecks mail Quewd stored before: its 404 means the message
                 // has left the mailbox, or the entry is one Graph lists but
                 // never serves as a message (Deleted Items holds them). Ids
                 // are immutable, so a message moved meanwhile still reads,

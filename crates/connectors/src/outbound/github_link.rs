@@ -1,5 +1,5 @@
 //! The GitHub account link as a source: a user who linked GitHub to their
-//! Macro account has GitHub connected, through GitHub's own MCP server.
+//! Quewd account has GitHub connected, through GitHub's own MCP server.
 //!
 //! The account link and GitHub's MCP server use the same GitHub App, so the
 //! link's token is a valid bearer there and the user never authorizes GitHub
@@ -37,7 +37,7 @@ mod test;
 /// The name GitHub goes by until the user renames it.
 const GITHUB_NAME: &str = "GitHub";
 
-/// The web page that starts linking GitHub to the user's Macro account,
+/// The web page that starts linking GitHub to the user's Quewd account,
 /// under the app's origin. Connecting GitHub through this source opens it,
 /// so the web opens what the server answers for every app, GitHub included.
 const LINK_PAGE_PATH: &str = "/app/connect/github";

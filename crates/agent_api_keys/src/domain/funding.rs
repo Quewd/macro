@@ -1,5 +1,5 @@
 //! Who pays for an agent session's model work: the agent's own key, or the
-//! owner's Macro allowance.
+//! owner's Quewd allowance.
 //!
 //! This is the only place that decides it. The harness asks [`SessionFunding::admit`]
 //! before it opens a session or accepts a turn, and the in-memory runtime asks
@@ -21,7 +21,7 @@ use super::models::{AgentKeyError, ModelProvider, UsableAgentKey};
 use super::ports::{AgentKeys, NoAgentKeys};
 
 /// Decides, for agent session work, whether it runs on the agent's own key or
-/// is admitted against the session owner's Macro allowance.
+/// is admitted against the session owner's Quewd allowance.
 ///
 /// Holds the session features' only admission service: hosts hand it the
 /// billing admission and the agent keys together, so neither can be wired
@@ -61,7 +61,7 @@ impl AiAdmissionService for Unconfigured {
 pub enum Funder {
     /// The agent's own key, for this provider. The allowance was not asked.
     AgentKey(ModelProvider),
-    /// Macro usage, admitted against the owner's allowance.
+    /// Quewd usage, admitted against the owner's allowance.
     Macro,
 }
 
@@ -82,7 +82,7 @@ impl std::fmt::Debug for TurnFunding {
 }
 
 impl TurnFunding {
-    /// The key the turn runs on, or `None` when Macro usage admitted it.
+    /// The key the turn runs on, or `None` when Quewd usage admitted it.
     #[must_use]
     pub fn agent_key(&self) -> Option<&UsableAgentKey> {
         self.key.as_deref()
@@ -94,7 +94,7 @@ impl TurnFunding {
         self.key.as_ref().map(|key| key.key.provider())
     }
 
-    /// Whether the turn may call `model`: any model on Macro usage, only the
+    /// Whether the turn may call `model`: any model on Quewd usage, only the
     /// key's provider's models on a key.
     #[must_use]
     pub fn serves(&self, model: &str) -> bool {
@@ -120,7 +120,7 @@ pub enum TurnFundingError {
 }
 
 impl SessionFunding {
-    /// Decide with `keys` and admit Macro usage with `admission`. For a
+    /// Decide with `keys` and admit Quewd usage with `admission`. For a
     /// host's composition root and tests only.
     #[must_use]
     pub fn new(keys: Arc<dyn AgentKeys>, admission: Arc<dyn AiAdmissionService>) -> Self {
@@ -160,7 +160,7 @@ impl SessionFunding {
     }
 
     /// Fund one turn of `model` for a session of `agent` owned by `owner`:
-    /// the agent's key, decrypted for this turn, or Macro usage admitted as
+    /// the agent's key, decrypted for this turn, or Quewd usage admitted as
     /// `feature`.
     pub async fn fund_turn(
         &self,

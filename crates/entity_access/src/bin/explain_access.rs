@@ -18,7 +18,7 @@ enum OutputFormat {
 #[derive(Debug, Parser)]
 #[command(version, about = "Explain how a user has access to an entity")]
 struct Args {
-    /// Macro user id, for example `macro|alice@example.com`.
+    /// Quewd user id, for example `macro|alice@example.com`.
     #[arg(long)]
     user: String,
 

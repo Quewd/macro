@@ -31,7 +31,7 @@ fn starts_at(item: &Value) -> Option<DateTime<Utc>> {
         .and_then(|at| at.parse().ok())
 }
 
-/// An Outlook event Macro cannot read (here a series repeating every zero
+/// An Outlook event Quewd cannot read (here a series repeating every zero
 /// days, as imported calendars hold) is left out, and everything else on
 /// the calendar syncs, on the first import and afterwards. Fails when one
 /// such event fails the whole calendar: it never finishes syncing and
@@ -80,7 +80,7 @@ async fn an_unreadable_outlook_event_does_not_block_its_calendar() -> Result<(),
     stack.finish().await
 }
 
-/// A mailbox whose time zone is one Macro has no name for (a customised
+/// A mailbox whose time zone is one Quewd has no name for (a customised
 /// zone) still has its calendars found and its events imported. Fails when
 /// the unknown zone fails calendar discovery: the user's Outlook calendar
 /// stays empty. (cal-outlook-one-bad-item-blocks-sync)

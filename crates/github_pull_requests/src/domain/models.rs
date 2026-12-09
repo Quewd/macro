@@ -404,12 +404,12 @@ pub enum GithubPullRequestSortDirection {
     Desc,
 }
 
-/// A GitHub pull request as Macro stores it, read through one of the caller's records.
+/// A GitHub pull request as Quewd stores it, read through one of the caller's records.
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct StoredGithubPullRequest {
-    /// Stored canonical stack with source-authorized Macro IDs; absent when standalone or unknown.
+    /// Stored canonical stack with source-authorized Quewd IDs; absent when standalone or unknown.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub stack: Option<CodeReviewStack>,
     /// The caller's record for the pull request.
@@ -470,7 +470,7 @@ pub struct StoredGithubPullRequest {
     /// The base repository's default branch, when known.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub default_branch: Option<String>,
-    /// GitHub user ids linked to Macro users within the record's source, resolved at read time.
+    /// GitHub user ids linked to Quewd users within the record's source, resolved at read time.
     #[serde(default)]
     pub linked_macro_users: std::collections::BTreeMap<String, String>,
     /// The branch and commit the pull request merges into, when known.

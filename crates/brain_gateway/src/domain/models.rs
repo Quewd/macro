@@ -28,7 +28,7 @@ impl Provider {
     }
 }
 
-/// A model on Macro credits. The list is closed: a model is added here, with
+/// A model on Quewd credits. The list is closed: a model is added here, with
 /// its `ai_pricing` rows, before a brain can use it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::EnumIter)]
 pub enum BrainModel {
@@ -38,7 +38,7 @@ pub enum BrainModel {
     Gpt62Sol,
     /// OpenAI GPT-6 Luna.
     Gpt6Luna,
-    /// Google Gemini 4 Hydrogen, on Macro's shared Gemini key.
+    /// Google Gemini 4 Hydrogen, on Quewd's shared Gemini key.
     Gemini4Hydrogen,
     /// Google Gemini 4 Neon, on the dedicated Gemini 4 key, only where that
     /// catalog is on.
@@ -66,7 +66,7 @@ impl BrainModel {
     }
 
     /// Whether its thoughts and its provider's error text stay inside
-    /// Macro, as the product's own Gemini 4 Neon path keeps them.
+    /// Quewd, as the product's own Gemini 4 Neon path keeps them.
     pub fn keeps_thoughts_private(self) -> bool {
         match self {
             Self::Gemini4Neon => true,
@@ -97,7 +97,7 @@ impl BrainModel {
     }
 }
 
-/// An agent teammate whose brain may spend Macro credits.
+/// An agent teammate whose brain may spend Quewd credits.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct BrainCaller {
     /// The agent account; its usage is kept per agent.

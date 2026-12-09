@@ -1,12 +1,12 @@
 //! The import pipeline: tracking external items (Linear issues, Notion
 //! pages, Slack channels) as they are discovered, accepted, and copied into
-//! Macro entities.
+//! Quewd entities.
 //!
 //! Not to be confused with the `foreign_entity` crate: foreign entities are
 //! live references to items that STAY in the external system (e.g. a synced
 //! GitHub PR). An [`domain::models::ImportEntity`] is a ledger row for an
-//! item being COPIED into Macro — it tracks the item from `staged`
-//! (discovered, not yet accepted) through `importing` to `imported` (a Macro
+//! item being COPIED into Quewd — it tracks the item from `staged`
+//! (discovered, not yet accepted) through `importing` to `imported` (a Quewd
 //! entity now exists), or `discarded` (the user declined it). Each row also
 //! records what the item is in its source (`kind`), the row it was imported
 //! under (`parent_id`), and the review that approved it (`review_id`).

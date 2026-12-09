@@ -4,7 +4,7 @@
 //!
 //! - `PUT /computers/agents/me/next-wake` `{"at": "<RFC 3339>" | null}`, as
 //!   the agent itself (its API key). Answers `{"recorded": bool}`: false when
-//!   no Macro computer runs it (an agent on a computer of its own).
+//!   no Quewd computer runs it (an agent on a computer of its own).
 
 #[cfg(test)]
 mod test;
@@ -83,11 +83,11 @@ pub struct NextWakeRequest {
 /// Whether it was recorded.
 #[derive(Debug, Serialize, Deserialize, ToSchema)]
 pub struct NextWakeRecorded {
-    /// False when no Macro computer runs the caller as its agent.
+    /// False when no Quewd computer runs the caller as its agent.
     pub recorded: bool,
 }
 
-/// Tell Macro when this agent teammate next has something scheduled, so its
+/// Tell Quewd when this agent teammate next has something scheduled, so its
 /// computer is awake for it.
 #[utoipa::path(
     put,

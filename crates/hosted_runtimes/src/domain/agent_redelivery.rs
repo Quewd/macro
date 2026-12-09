@@ -10,7 +10,7 @@
 //!
 //! The agent's current API key keeps working until the agent reports online
 //! with the new one (`team_agents`' online report retires the keys it
-//! replaced), so a redelivery that never reaches the agent leaves its Macro
+//! replaced), so a redelivery that never reaches the agent leaves its Quewd
 //! access as it was. Its repository token and the computer's browser network
 //! key are single credentials, replaced when issued.
 

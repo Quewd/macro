@@ -1,6 +1,6 @@
 # agent_git
 
-One bare git repo per agent teammate, served over smart HTTP behind Macro auth.
+One bare git repo per agent teammate, served over smart HTTP behind Quewd auth.
 Create seeds it from `packages/starter-agent/` (embedded by `build.rs`). Brain
 migrations are only indexed here after each push, never run; operator CLI:
 `cargo run -p agent_git --features cli --bin brain-migrations`.
@@ -15,7 +15,7 @@ migrations are only indexed here after each push, never run; operator CLI:
 ## Gotchas
 
 - Credentials: Basic password = repo token (read and push, own repo) or a
-  single-use 10-minute clone token (read); else a team admin's Macro
+  single-use 10-minute clone token (read); else a team admin's Quewd
   credential reads only. Every refusal is the same 401; an admin's push is 403.
 - Clone tokens are protocol v0, spent at the first upload-pack: shallow or
   partial clones fail. Token rows are the audit trail and outlive the repo.

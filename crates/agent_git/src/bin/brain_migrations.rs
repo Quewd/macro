@@ -24,7 +24,7 @@ struct Args {
 enum Command {
     /// One teammate's answers.
     Status {
-        /// The teammate's Macro user.
+        /// The teammate's Quewd user.
         agent: String,
     },
     /// Teammates that haven't answered a migration.
@@ -50,7 +50,7 @@ async fn main() -> Result<(), Report> {
     match args.command {
         Command::Status { agent } => {
             let agent =
-                MacroUserIdStr::try_from(agent).map_err(|_| report!("not a Macro user id"))?;
+                MacroUserIdStr::try_from(agent).map_err(|_| report!("not a Quewd user id"))?;
             let rows = client.migrations(&agent).await?;
             println!("{}", serde_json::to_string_pretty(&rows)?);
         }

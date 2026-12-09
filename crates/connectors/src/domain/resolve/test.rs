@@ -969,7 +969,7 @@ fn clickup_native_only_grant_is_a_url_server_after_the_hand_back() {
 }
 
 /// After the hand-back, an existing Pipedream ClickUp grant counts again and
-/// gives the importer ClickUp's API, beside any native sign-in. Macro Connect
+/// gives the importer ClickUp's API, beside any native sign-in. Quewd Connect
 /// does not list ClickUp, so a flagged user is served by Pipedream too.
 #[test]
 fn clickup_pipedream_grant_counts_with_api_after_the_hand_back() {
@@ -995,7 +995,7 @@ fn clickup_pipedream_grant_counts_with_api_after_the_hand_back() {
     }
 }
 
-/// If Macro Connect lists ClickUp, a flagged user's Connect grant is the
+/// If Quewd Connect lists ClickUp, a flagged user's Connect grant is the
 /// one that counts, and its API only where Connect's catalog offers one.
 #[test]
 fn clickup_listed_by_macro_connect_counts_connect_for_a_flagged_user() {

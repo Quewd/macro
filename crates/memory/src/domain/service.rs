@@ -126,7 +126,7 @@ const PASS_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(240);
 /// A day is generated only this long after it ends, so activity still on its way
 /// into the activity log is counted before the day is judged inactive.
 const ACTIVITY_SETTLE: Duration = Duration::hours(1);
-/// A user who has not used Macro themselves for this long is away: each day that
+/// A user who has not used Quewd themselves for this long is away: each day that
 /// comes due commits without a report, even when their agents worked that day.
 /// Skipped days are not caught up when they come back.
 pub const AWAY_AFTER: Duration = Duration::days(14);
@@ -359,7 +359,7 @@ impl<R: ComposedMemoryRepo> MemoryServiceImpl<R> {
         self.pass(claim, ClaimOutcome::GaveUp).await
     }
 
-    /// Whether the user used Macro within [`AWAY_AFTER`]. A failed read counts
+    /// Whether the user used Quewd within [`AWAY_AFTER`]. A failed read counts
     /// as around, so generation runs as it did before the check; the day's own
     /// activity check still applies.
     async fn around(&self, user: &MacroUserIdStr<'static>) -> bool {

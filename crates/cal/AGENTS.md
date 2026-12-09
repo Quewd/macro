@@ -1,6 +1,6 @@
 # cal
 
-Receives cal.com booking webhooks and fires analytics events. Macro's own
+Receives cal.com booking webhooks and fires analytics events. Quewd's own
 calendar and booking domain lives in `crates/calendar_events` and
 `crates/calendar_scheduling`.
 

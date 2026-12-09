@@ -3,7 +3,7 @@
 //! read and Done state, and throw away a second draft. Then a new message to
 //! several people with a signature, through the same path.
 //!
-//! Every step is checked twice: as Macro answers it (GraphQL, as the app
+//! Every step is checked twice: as Quewd answers it (GraphQL, as the app
 //! reads it) and at the provider, where the user's other mail clients see it.
 
 use base64::Engine;
@@ -172,7 +172,7 @@ async fn reply_from_the_composer_round_trip(provider: Provider) -> Result<(), Re
         .and_then(|message| message["id"].as_str().map(str::to_owned))
         .ok_or_else(|| rootcause::report!("the thread has no message: {opened}"))?;
 
-    // Opening the thread marks it seen, in Macro and at the provider.
+    // Opening the thread marks it seen, in Quewd and at the provider.
     let seen = thread_mutation(
         &inbox,
         "markEmailThreadSeen",
@@ -243,7 +243,7 @@ async fn reply_from_the_composer_round_trip(provider: Provider) -> Result<(), Re
     assert_eq!(draft_entries[0]["id"], drafts[0]["id"], "{with_draft}");
     assert_eq!(draft_entries[0]["macroDraft"], true, "{with_draft}");
     if provider == Provider::Outlook {
-        // Outlook keeps Macro's drafts in its Drafts folder.
+        // Outlook keeps Quewd's drafts in its Drafts folder.
         inbox
             .wait_for_provider_message("the reply draft in Outlook", |message| {
                 message.subject == "Re: Venue for the offsite" && is_draft(message)
@@ -393,7 +393,7 @@ async fn reply_from_the_composer_round_trip(provider: Provider) -> Result<(), Re
         "the discarded draft is still under Drafts"
     );
     match provider {
-        // Gmail drafts live only in Macro: the draft-only thread goes at once.
+        // Gmail drafts live only in Quewd: the draft-only thread goes at once.
         Provider::Gmail => {
             assert_eq!(deleted["threadDeleted"], true, "{deleted}");
             assert!(thread(&inbox, &second_thread).await?.is_null());

@@ -1,4 +1,4 @@
-//! Seen times: when a person had a signed-in Macro client open, which the
+//! Seen times: when a person had a signed-in Quewd client open, which the
 //! activity check (`activity::UserActivity`) counts as them being around.
 //!
 //! A connection marks its user when it opens and every hour it stays open.

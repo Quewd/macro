@@ -279,7 +279,7 @@ async fn a_program_with_type_errors_never_runs() {
     assert_eq!(error.code, FailureCode::Compile);
     assert!(
         error.message.starts_with(
-            "The program wasn't run: it doesn't type-check against the Macro SDK. Fix these errors and run it again.\n\nTS2339 [ERROR]: Property 'classify' does not exist on type 'AiNamespace'.\n  await macro.ai.classify({ input: 'x' });\n                 ~~~~~~~~\n    at main.ts:2:18\n  AiNamespace has: "
+            "The program wasn't run: it doesn't type-check against the Quewd SDK. Fix these errors and run it again.\n\nTS2339 [ERROR]: Property 'classify' does not exist on type 'AiNamespace'.\n  await macro.ai.classify({ input: 'x' });\n                 ~~~~~~~~\n    at main.ts:2:18\n  AiNamespace has: "
         ) && error.message.contains("decide"),
         "{}",
         error.message
@@ -332,7 +332,7 @@ async fn an_unavailable_checker_fails_the_run_instead_of_running_it_unchecked() 
         (
             (|| Err(CheckError::Busy)) as fn() -> Result<Vec<Diagnostic>, CheckError>,
             FailureCode::Limit,
-            "The program wasn't run: Macro is busy type-checking other programs. Run it again shortly.",
+            "The program wasn't run: Quewd is busy type-checking other programs. Run it again shortly.",
         ),
         (
             || Err(CheckError::Internal),
@@ -510,7 +510,7 @@ fn a_missing_context_field_or_sdk_type_says_where_it_comes_from() {
     let class = type_errors(
         &[Diagnostic {
             file: Some("main.ts".into()),
-            message: "TS2304 [ERROR]: Cannot find name 'Macro'.\n    at main.ts:2:15".into(),
+            message: "TS2304 [ERROR]: Cannot find name 'Quewd'.\n    at main.ts:2:15".into(),
         }],
         IN_SESSION,
     );

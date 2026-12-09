@@ -1,6 +1,6 @@
 # macro_event_broker
 
-Typed publish and consume over Macro's Kafka event topics, ports and adapters
+Typed publish and consume over Quewd's Kafka event topics, ports and adapters
 (`src/lib.rs` maps the crate; `examples/` run). Topics are defined in
 `macro_event_topics`; payload shapes in each producing crate.
 

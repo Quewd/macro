@@ -86,7 +86,7 @@ impl CommunityReference {
     }
 }
 
-/// Why a chat can't be added to Macro; the app words it from the code.
+/// Why a chat can't be added to Quewd; the app words it from the code.
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq, thiserror::Error)]
 #[serde(rename_all = "snake_case")]
 #[cfg_attr(feature = "schema", derive(utoipa::ToSchema))]
@@ -99,7 +99,7 @@ pub enum CannotAdd {
     #[error("a community has no messages of its own; add one of its groups")]
     Community,
     /// The chat with yourself.
-    #[error("your chat with yourself can't be added to Macro")]
+    #[error("your chat with yourself can't be added to Quewd")]
     OwnChat,
     /// A direct chat that is not in the account's chat list.
     #[error("this chat is not in your WhatsApp chat list")]
@@ -323,7 +323,7 @@ pub enum MediaKind {
     Document,
 }
 
-/// Every MIME type Macro sends to WhatsApp, with its category.
+/// Every MIME type Quewd sends to WhatsApp, with its category.
 pub const SENDABLE_MEDIA: [(&str, MediaKind); 10] = [
     ("image/jpeg", MediaKind::Image),
     ("image/png", MediaKind::Image),
@@ -413,7 +413,7 @@ pub enum AttachmentState {
     Ready,
     /// Download or import failed for good.
     Unavailable,
-    /// A file type Macro does not import.
+    /// A file type Quewd does not import.
     Unsupported,
 }
 
@@ -549,7 +549,7 @@ pub enum ExternalChatError {
     /// Invalid input with actionable detail.
     #[error("{0}")]
     Invalid(&'static str),
-    /// The chat can't be added to Macro.
+    /// The chat can't be added to Quewd.
     #[error("{0}")]
     CannotAdd(CannotAdd),
     /// Absent or outside the caller's authorized scope.

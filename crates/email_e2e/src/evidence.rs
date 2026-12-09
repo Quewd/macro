@@ -7,7 +7,7 @@
 //! messages the workers took and finished (the SQS traffic through
 //! [`crate::aws`]), the Lambda runs, the tool calls, the provider calls the
 //! emulators received, the events published to Kafka and the requests the
-//! Macro service stand-ins got.
+//! Quewd service stand-ins got.
 //!
 //! The recorder knows nothing about the list of entry points. It keeps what
 //! it saw, reduced to shapes ([`shape`]) so that mail and addresses stay out
@@ -385,7 +385,7 @@ pub(crate) struct Collected {
     pub(crate) provider: Vec<Value>,
     /// The events of the scenario's inboxes: `{topic, event, count}`.
     pub(crate) kafka: Vec<Value>,
-    /// The requests to the Macro service stand-ins:
+    /// The requests to the Quewd service stand-ins:
     /// `{service, method, path, body, count}`.
     pub(crate) services: Vec<Value>,
 }

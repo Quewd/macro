@@ -1,6 +1,6 @@
 # convert_service
 
-Converts uploaded Office documents (docx, xlsx, legacy formats) into Macro
+Converts uploaded Office documents (docx, xlsx, legacy formats) into Quewd
 documents with LibreOfficeKit, synchronously over HTTP or from SQS
 (`src/process/runner.rs` receives only for free slots and drains up to the
 120 s `stopTimeout` on SIGTERM).

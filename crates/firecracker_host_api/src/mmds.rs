@@ -35,7 +35,7 @@ pub const ENROLLMENT_POINTER: &str = "/macro/enrollment";
 /// The whole document.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct Document {
-    /// Everything Macro puts there.
+    /// Everything Quewd puts there.
     #[serde(rename = "macro")]
     pub macro_data: MacroData,
 }

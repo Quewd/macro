@@ -597,7 +597,7 @@ async fn resync_without_gmail_labels_removes_stored_labels_except_pending_ones(
     let message_id = first_sync.db_id;
     insert_message(&pool, thread_db_id, &mut first_sync, link_id, true, None).await?;
 
-    // Marked unread in Macro, not yet in Gmail.
+    // Marked unread in Quewd, not yet in Gmail.
     let mut tx = pool.begin().await?;
     labels::insert::insert_message_labels_batch(&mut *tx, &vec![message_id], "UNREAD", link_id)
         .await?;
@@ -663,7 +663,7 @@ async fn resync_keeps_labels_with_a_pending_gmail_write(
     let message_id = first_sync.db_id;
     insert_message(&pool, thread_db_id, &mut first_sync, link_id, true, None).await?;
 
-    // Archived and marked unread in Macro; Gmail has not applied either yet.
+    // Archived and marked unread in Quewd; Gmail has not applied either yet.
     let write_id = Uuid::now_v7();
     let mut tx = pool.begin().await?;
     labels::delete::delete_message_labels_batch(&mut *tx, &vec![message_id], "INBOX", link_id)

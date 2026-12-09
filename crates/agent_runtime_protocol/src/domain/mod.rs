@@ -10,7 +10,7 @@ pub mod channel;
 pub mod connection;
 /// The log frame an agent leaves when it summarizes its own context.
 pub mod context;
-/// The Macro credential an external runtime's running agent holds.
+/// The Quewd credential an external runtime's running agent holds.
 pub mod credential;
 /// The physical transport port.
 pub mod ports;

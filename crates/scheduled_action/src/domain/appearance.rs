@@ -73,7 +73,7 @@ impl ChangeAppearance {
 }
 
 /// Refuse an agent's pick saving would refuse, saying why for the agent that
-/// made it: an icon name not in Macro's catalog comes with the names it may
+/// made it: an icon name not in Quewd's catalog comes with the names it may
 /// use.
 pub fn check_pick(pick: &EntityAppearance) -> Result<(), ActionPolicyError> {
     let Err(problem) = pick.validate() else {
@@ -81,7 +81,7 @@ pub fn check_pick(pick: &EntityAppearance) -> Result<(), ActionPolicyError> {
     };
     let problem = match &pick.icon {
         Some(AppearanceIcon::Macro { name }) => format!(
-            "The appearance's icon {name:?} is not a Macro icon. Use one of: {}.",
+            "The appearance's icon {name:?} is not a Quewd icon. Use one of: {}.",
             model_entity::macro_icon_names().join(", ")
         ),
         _ => format!("The appearance's icon is not one emoji: {problem}."),

@@ -53,7 +53,7 @@ type AgentComputers = HostedRuntimesComputers<
     PgComputerRepo,
 >;
 
-/// The pool over Postgres, KMS and Macro's own gateway checks.
+/// The pool over Postgres, KMS and Quewd's own gateway checks.
 pub(crate) type BrowserProxies = BrowserProxyServiceImpl<
     PgBrowserProxyStore,
     KmsProxyCredentials<AwsKmsCiphertexts>,

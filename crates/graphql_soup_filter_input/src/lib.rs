@@ -180,7 +180,7 @@ fn parse_id(id: ID, field: &str) -> InputResult<Uuid> {
         .map_err(|err| InputError::new(format!("invalid {field} UUID `{value}`: {err}")))
 }
 
-/// Parse a Macro user id with a field-specific error.
+/// Parse a Quewd user id with a field-specific error.
 fn parse_macro_user_id(value: String, field: &str) -> InputResult<MacroUserIdStr<'static>> {
     MacroUserIdStr::parse_from_str(&value)
         .map(CowLike::into_owned)
@@ -1823,7 +1823,7 @@ filter_expr_input!(
     "DatabaseFilterExpr"
 );
 
-/// GraphQL input for selecting Macro databases through Soup. Trashed
+/// GraphQL input for selecting Quewd databases through Soup. Trashed
 /// databases, and those behind a form kept out of Drive, are left out
 /// unless the filter names `trashed` or `hiddenInDrive`.
 #[cfg_attr(feature = "server", derive(async_graphql::OneofObject))]
@@ -1879,7 +1879,7 @@ filter_expr_input!(
     "FormFilterExpr"
 );
 
-/// GraphQL input for selecting Macro forms through Soup. Trashed forms, and
+/// GraphQL input for selecting Quewd forms through Soup. Trashed forms, and
 /// forms kept out of Drive, are left out unless the filter names `trashed`
 /// or `hiddenInDrive`.
 #[cfg_attr(feature = "server", derive(async_graphql::OneofObject))]

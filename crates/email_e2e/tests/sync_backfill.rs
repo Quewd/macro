@@ -303,7 +303,7 @@ fn release_import(stack: &Stack, provider: Provider, fault: u64) {
     };
 }
 
-/// Asserts the lived-in mailbox is in Macro as the provider holds it.
+/// Asserts the lived-in mailbox is in Quewd as the provider holds it.
 async fn assert_lived_in_mailbox_imported(inbox: &Inbox) -> Result<(), Report> {
     let in_inbox = inbox.previews("inbox").await?;
     let sent = inbox.previews("sent").await?;
@@ -378,7 +378,7 @@ async fn assert_lived_in_mailbox_imported(inbox: &Inbox) -> Result<(), Report> {
     Ok(())
 }
 
-/// Mail a mailbox held before it was linked is all in Macro once the link
+/// Mail a mailbox held before it was linked is all in Quewd once the link
 /// reports up to date: every thread once, in the right views, with the read
 /// state and the attachment the provider holds. When it fails, a first
 /// import lost, duplicated or misfiled mail.
@@ -417,7 +417,7 @@ async fn outlook_mail_present_before_linking_is_imported() -> Result<(), Report>
     mail_present_before_linking_is_imported(Provider::Outlook).await
 }
 
-/// Mail that arrives while the first import is still running is in Macro
+/// Mail that arrives while the first import is still running is in Quewd
 /// once, next to everything the import brought. When it fails, the import
 /// and the live sync lost a message between them or both stored it.
 async fn mail_arriving_during_the_import_is_kept_once(provider: Provider) -> Result<(), Report> {
@@ -477,7 +477,7 @@ async fn outlook_mail_arriving_during_the_import_is_kept_once() -> Result<(), Re
 }
 
 /// Mail that reaches an Outlook inbox while the inbox's import round is
-/// still being read shows in Macro before that import ends, once, with the
+/// still being read shows in Quewd before that import ends, once, with the
 /// import live pass on. When it fails, new mail waits until the whole of its
 /// folder is imported, and a large mailbox looks as if it stopped syncing
 /// after linking.

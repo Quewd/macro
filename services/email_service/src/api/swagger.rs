@@ -239,7 +239,7 @@ use utoipa::OpenApi;
         ),
     ),
     tags(
-            (name = "Email Service", description = "Macro Email Service")
+            (name = "Email Service", description = "Quewd Email Service")
     )
 )]
 pub struct ApiDoc;

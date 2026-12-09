@@ -843,7 +843,7 @@ async fn removing_calendar_scope_disables_sources_and_fences_the_running_job(poo
     );
 }
 
-/// A grant from before Macro narrowed its calendar scopes keeps only the broad
+/// A grant from before Quewd narrowed its calendar scopes keeps only the broad
 /// scope, which never counts as the capability, so nothing syncs it again.
 /// Maintenance turns it off as a grant that loses calendar would, leaves
 /// current grants alone, and a new grant re-imports it.
@@ -933,7 +933,7 @@ async fn a_broad_scope_only_grant_is_turned_off_and_a_new_grant_reimports(pool: 
         .unwrap()
         .event_id;
     // The shape such a grant left behind: a ready account whose stored grant
-    // holds the broad scope and not the two Macro requests today.
+    // holds the broad scope and not the two Quewd requests today.
     sqlx::query!(
         r#"
         UPDATE email_link_google_scopes
@@ -4515,7 +4515,7 @@ async fn upsert_materializes_popup_reminder_firings(pool: PgPool) {
             10,
             starts_at - Duration::minutes(10)
         )],
-        "only popup reminders fire Macro notifications"
+        "only popup reminders fire Quewd notifications"
     );
 
     // Removing the overrides (back to empty defaults) clears the schedule.
@@ -5008,7 +5008,7 @@ async fn reminder_decline_follows_owner_inbox_not_calendar_self(pool: PgPool) {
 }
 
 /// The provider classification has to survive the write and come back on the
-/// read path: it is what tells the product a conference is one Macro may
+/// read path: it is what tells the product a conference is one Quewd may
 /// detach, so losing it in persistence would put a third-party conference at
 /// risk of being destroyed by an edit.
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
@@ -5367,7 +5367,7 @@ async fn mention_previews_resolve_through_the_shared_uid(pool: PgPool) {
         author_link,
         author_provider,
         "meeting@example.com",
-        "Smart Macro Discussion",
+        "Smart Quewd Discussion",
         1,
     );
     let author_event_id = author_copy.event.id;
@@ -5377,7 +5377,7 @@ async fn mention_previews_resolve_through_the_shared_uid(pool: PgPool) {
         attendee_link,
         attendee_provider,
         "meeting@example.com",
-        "Smart Macro Discussion",
+        "Smart Quewd Discussion",
         1,
     );
     let attendee_event_id = attendee_copy.event.id;
@@ -5422,7 +5422,7 @@ async fn mention_previews_resolve_through_the_shared_uid(pool: PgPool) {
         panic!("author preview should be accessible: {:?}", previews[0]);
     };
     assert_eq!(own.viewer_event_id, Some(author_event_id));
-    assert_eq!(own.title, "Smart Macro Discussion");
+    assert_eq!(own.title, "Smart Quewd Discussion");
     assert!(own.is_recurring);
     assert_eq!(own.attendee_count, 1);
     assert_eq!(previews[1], CalendarMentionPreview::DoesNotExist);
@@ -6225,7 +6225,7 @@ async fn insert_shared_calendar(
         account_id,
         ProviderCalendar {
             provider_calendar_id: "c_shared@group.calendar.google.com".to_string(),
-            name: "Macro Vacation".to_string(),
+            name: "Quewd Vacation".to_string(),
             description: None,
             time_zone: Some("UTC".to_string()),
             color: None,
@@ -7662,7 +7662,7 @@ async fn a_writable_copy_outranks_a_fresher_copy_whose_calendar_role_is_unknown(
             account_id,
             ProviderCalendar {
                 provider_calendar_id: "c_shared@group.calendar.google.com".to_string(),
-                name: "Macro Vacation".to_string(),
+                name: "Quewd Vacation".to_string(),
                 description: None,
                 time_zone: Some("UTC".to_string()),
                 color: None,

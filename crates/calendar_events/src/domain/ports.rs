@@ -49,7 +49,7 @@ pub enum CalendarProviderErrorKind {
     /// The provider will not open push channels for this resource; only
     /// polling can keep it in sync.
     PushUnsupported,
-    /// Macro's own per-mailbox request admission refused the call, so nothing
+    /// Quewd's own per-mailbox request admission refused the call, so nothing
     /// reached the provider. A sync retries after
     /// [`CalendarProviderError::retry_after`] without counting a failure.
     Deferred,
@@ -76,7 +76,7 @@ impl CalendarProviderError {
         }
     }
 
-    /// A call Macro's own request admission refused before sending it, to
+    /// A call Quewd's own request admission refused before sending it, to
     /// retry after `retry_after` when the admission names a delay.
     pub fn deferred(retry_after: Option<std::time::Duration>, message: impl Into<String>) -> Self {
         Self {
@@ -351,7 +351,7 @@ pub trait CalendarMutationProvider: Send + Sync + 'static {
     /// Imports nothing when the calendar already holds a live event with
     /// that UID ([`ProviderImportOutcome::AlreadyHeld`]). Google's import
     /// updates such an event in place, which would strip the guests and join
-    /// link of an invitation Macro has not synced yet.
+    /// link of an invitation Quewd has not synced yet.
     fn import_event(
         &self,
         access_token: &str,
@@ -642,7 +642,7 @@ pub struct CalendarEventWriteOutcome {
     pub change: CalendarEventChange,
     /// A changed source was or is OOO; it may revoke a teammate's status/title.
     pub team_ooo_changed: bool,
-    /// Guest copies of the same meeting, in any inbox Macro holds, whose
+    /// Guest copies of the same meeting, in any inbox Quewd holds, whose
     /// guest policy changed to follow this copy's organizer. Their viewers
     /// need a refresh too.
     pub aligned_copies: Vec<AlignedGuestCopy>,
@@ -1156,7 +1156,7 @@ pub trait CalendarMutationService: Send + Sync + 'static {
     ) -> impl Future<Output = Result<Vec<VisibleCalendar>, CalendarMutationError>> + Send;
 
     /// Set the requester's own color for a calendar they can see, or go back
-    /// to the provider's with `None`. Macro keeps it; the provider never
+    /// to the provider's with `None`. Quewd keeps it; the provider never
     /// sees it. [`CalendarMutationError::NotFound`] when the calendar is not
     /// one of theirs.
     fn set_calendar_color(
@@ -1280,7 +1280,7 @@ pub trait CalendarEventForwardSource: Send + Sync + 'static {
     ) -> impl Future<Output = Result<Option<CalendarEventForward>, Report>> + Send;
 }
 
-/// Inbound service port writing events that carry a Macro call.
+/// Inbound service port writing events that carry a Quewd call.
 ///
 /// The meeting is minted before the calendar write, so the one invitation or
 /// update attendees receive already names the call, and its join link travels
@@ -1290,7 +1290,7 @@ pub trait CalendarEventForwardSource: Send + Sync + 'static {
 /// [`super::meeting_links::update_event_with_macro_call`]; hosts that are not
 /// the calendar write authority forward the request to the calendar service.
 pub trait CalendarMacroCallService: Send + Sync + 'static {
-    /// Mint a Macro call for `draft` and create the event carrying its link.
+    /// Mint a Quewd call for `draft` and create the event carrying its link.
     fn create_event_with_macro_call(
         &self,
         requester_id: &str,
@@ -1299,7 +1299,7 @@ pub trait CalendarMacroCallService: Send + Sync + 'static {
         draft: CalendarEventDraft,
     ) -> impl Future<Output = Result<CalendarEvent, MacroCallEventError>> + Send;
 
-    /// Switch an event to a Macro call, applying `patch` in the same write.
+    /// Switch an event to a Quewd call, applying `patch` in the same write.
     fn update_event_with_macro_call(
         &self,
         requester_id: &str,
@@ -1310,7 +1310,7 @@ pub trait CalendarMacroCallService: Send + Sync + 'static {
     ) -> impl Future<Output = Result<CalendarEvent, MacroCallEventError>> + Send;
 }
 
-/// Outbound port minting Macro meetings for calendar events.
+/// Outbound port minting Quewd meetings for calendar events.
 ///
 /// Implementations act as the requester: the meeting is owned by the user
 /// whose event carries it, so only they can later edit or cancel it.
@@ -1333,7 +1333,7 @@ pub trait MeetingLinkProvider: Send + Sync + 'static {
 
 /// Unwired meeting-link port for hosts that expose calendar operations but
 /// have no call service. Every method fails with
-/// [`MeetingLinkError::Unavailable`], so an event asking for a Macro call
+/// [`MeetingLinkError::Unavailable`], so an event asking for a Quewd call
 /// is refused before anything reaches the calendar.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct UnavailableMeetingLinks;
@@ -1471,7 +1471,7 @@ pub trait GoogleCalendarSyncRepository: Send + Sync + 'static {
     ) -> impl Future<Output = Result<usize, Report>> + Send;
 
     /// Turn calendar off for Google accounts whose current grant lacks
-    /// Macro's calendar capability, as a grant that loses it does: the
+    /// Quewd's calendar capability, as a grant that loses it does: the
     /// account is disabled and its local copy removed, and a new grant
     /// re-imports it. Returns how many accounts were turned off.
     fn disable_google_accounts_without_calendar_capability(
@@ -1527,7 +1527,7 @@ pub trait CalendarBackfillRepository: Send + Sync + 'static {
         message: &str,
     ) -> impl Future<Output = Result<CalendarBackfillFailureOutcome, Report>> + Send;
 
-    /// Release the lease of a round Macro's own request admission stopped,
+    /// Release the lease of a round Quewd's own request admission stopped,
     /// returning the job to pending with its round start kept and recording
     /// no failure on the job or the account: nothing reached Google.
     fn defer_google_backfill(

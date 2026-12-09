@@ -126,7 +126,7 @@ pub enum RootExport {
 /// The names the SDK's root exports: its `export { … }` and
 /// `export type { … }` lists, under the names it exports them as, and the
 /// classes, interfaces and types it declares itself (`export declare class
-/// Macro`).
+/// Quewd`).
 static ROOT_EXPORTS: LazyLock<Vec<(&'static str, RootExport)>> = LazyLock::new(|| {
     use nom::Parser as _;
     use nom::branch::alt;

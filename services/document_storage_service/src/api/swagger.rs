@@ -1509,7 +1509,7 @@ use email_policy::EmailPolicySchemas;
         ),
     ),
     tags(
-            (name = "macro cloud storage service", description = "Macro Cloud Storage Service")
+            (name = "macro cloud storage service", description = "Quewd Cloud Storage Service")
     )
 )]
 pub struct ApiDoc;

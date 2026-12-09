@@ -91,7 +91,7 @@ pub async fn operation(inbox: &Inbox, id: &str) -> Result<Value, Report> {
     Ok(read["operation"].clone())
 }
 
-/// Waits until the mailbox holds the draft as Macro has it. A Gmail draft is
+/// Waits until the mailbox holds the draft as Quewd has it. A Gmail draft is
 /// not written to the mailbox, so there is nothing to wait for.
 pub async fn wait_until_in_mailbox(inbox: &Inbox, id: &str, subject: &str) -> Result<(), Report> {
     if inbox.provider() == Provider::Gmail {

@@ -1,6 +1,6 @@
 //! Warning a team before its computer's Claude sign-in runs out.
 //!
-//! A computer whose Claude Code runs on an account signed in through Macro
+//! A computer whose Claude Code runs on an account signed in through Quewd
 //! stops working when that sign-in expires or Claude rejects it. The control
 //! plane checks every such computer each pass and tells whoever signed it in,
 //! plus the team's admins and owner: [`ClaudeSignInStage::ExpiresSoon`]
@@ -53,7 +53,7 @@ pub struct ClaudeSignInNotice {
     pub expires_at: Option<DateTime<Utc>>,
 }
 
-/// A computer whose Claude Code runs on an account signed in through Macro:
+/// A computer whose Claude Code runs on an account signed in through Quewd:
 /// its active Claude login.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ClaudeSignIn {
@@ -67,7 +67,7 @@ pub struct ClaudeSignIn {
     pub team_id: Uuid,
     /// The computer's name as the team sees it.
     pub computer_name: String,
-    /// Who signed Claude in through Macro; `None` once that user is deleted.
+    /// Who signed Claude in through Quewd; `None` once that user is deleted.
     pub signed_in_by: Option<MacroUserIdStr<'static>>,
     /// When the sign-in was recorded.
     pub signed_in_at: DateTime<Utc>,
@@ -134,7 +134,7 @@ pub trait ClaudeSignIns: Send + Sync + 'static {
     type Err: std::error::Error + Send + Sync + 'static;
 
     /// Every live computer whose Claude Code runs on an account signed in
-    /// through Macro.
+    /// through Quewd.
     fn signed_in(&self) -> impl Future<Output = Result<Vec<ClaudeSignIn>, Self::Err>> + Send;
 
     /// Remember that `notice` went out for the login `login_id`.

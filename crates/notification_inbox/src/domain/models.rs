@@ -121,10 +121,10 @@ impl InboxRowId {
     }
 }
 
-/// Who a row is from: a person, an agent, or Macro itself.
+/// Who a row is from: a person, an agent, or Quewd itself.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum InboxActor {
-    /// A Macro user.
+    /// A Quewd user.
     User(MacroUserIdStr<'static>),
     /// An agent, by the bot it runs as.
     Agent {
@@ -133,7 +133,7 @@ pub enum InboxActor {
         /// The bot's display name.
         name: String,
     },
-    /// Macro itself: reminders and AI chat responses.
+    /// Quewd itself: reminders and AI chat responses.
     Macro,
 }
 
@@ -167,7 +167,7 @@ pub struct InboxRowAction {
     /// What the action acts on when it is not the row's group: an access or
     /// join request.
     pub target_id: Option<String>,
-    /// The page the action opens outside Macro, such as a pull request.
+    /// The page the action opens outside Quewd, such as a pull request.
     pub url: Option<String>,
 }
 
@@ -187,7 +187,7 @@ pub struct InboxRow {
     /// For a thread row, the channel root message or discussion root comment.
     pub thread_id: Option<String>,
     /// Who the row is from, per its newest shown notification; `None` when
-    /// that is no one in Macro (outside email senders, GitHub users).
+    /// that is no one in Quewd (outside email senders, GitHub users).
     pub actor: Option<InboxActor>,
     /// What the viewer can do from the row, in presentation order.
     pub actions: Vec<InboxRowAction>,

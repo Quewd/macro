@@ -157,7 +157,7 @@ fn app_of(key: &ConnectorKey) -> Result<&ConnectorId, Report> {
 pub(crate) struct PipedreamSource {
     vendor: Arc<dyn PipedreamVendor>,
     repo: HostedRepo,
-    /// Revokes a Macro Connect grant a completed Pipedream connection
+    /// Revokes a Quewd Connect grant a completed Pipedream connection
     /// replaced; `None` where Connect is not configured.
     connect_grants: Option<Arc<dyn RevokeGrant>>,
 }

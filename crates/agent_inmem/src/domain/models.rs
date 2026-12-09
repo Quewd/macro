@@ -1,9 +1,9 @@
-//! Models the in-memory Macro agent advertises over ACP.
+//! Models the in-memory Quewd agent advertises over ACP.
 
 use agent::{GEMINI_4_CARBON, GEMINI_4_NEON};
 use chat::domain::models::CHAT_MODELS;
 
-/// Picker entry that lets Macro choose the model. Turns run on
+/// Picker entry that lets Quewd choose the model. Turns run on
 /// [`AUTO_TARGET`]; [`resolve`] maps it before routing.
 pub const AUTO_MODEL: &str = "auto";
 
@@ -71,7 +71,7 @@ pub fn advertised_models(gemini_4_models: &[&'static str]) -> Vec<&'static str> 
     models
 }
 
-/// Image input support for the models in Macro's catalog.
+/// Image input support for the models in Quewd's catalog.
 ///
 /// This is model-specific, not provider-specific. Sources (2026-10-08):
 /// https://fireworks.ai/models (Vision versus LLM classification) and
@@ -101,8 +101,8 @@ pub fn supports_images(id: &str) -> Option<bool> {
     }
 }
 
-/// How many tokens of context each model in Macro's catalog takes, as the
-/// provider Macro routes it to serves it, which can be less than the model
+/// How many tokens of context each model in Quewd's catalog takes, as the
+/// provider Quewd routes it to serves it, which can be less than the model
 /// itself reads: Fireworks serves MiniMax M3 at 512k of its native 1M.
 ///
 /// Sources (2026-10-10, Haiku 5.5, GPT-6.2 Sol and GPT-6 Luna 2026-11-24,

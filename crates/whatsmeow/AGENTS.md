@@ -34,7 +34,7 @@ business, bots and the SQL store are not ported.
   private builders, not the setters, so they don't race.
 - A test patch must not set one index twice: Go's `EncodePatch` doesn't look
   for an earlier SET of the same index.
-- `no_disconnect_retry`, `media_base_url` and `ClientConfig::dialer` are Macro
+- `no_disconnect_retry`, `media_base_url` and `ClientConfig::dialer` are Quewd
   additions for services and tests.
 
 ## Checks

@@ -101,7 +101,7 @@ pub struct DeleteUserApiKeyParams {
 /// Why an agent's program may not create an API key: the key is a full
 /// credential for the account that would reach the model, without the
 /// program's agent claims.
-const PROGRAM_KEY_REFUSAL: &str = "An agent's program cannot create an API key: the key would reach you. Tell the user to create one in Macro's settings.";
+const PROGRAM_KEY_REFUSAL: &str = "An agent's program cannot create an API key: the key would reach you. Tell the user to create one in Quewd's settings.";
 
 /// Mint a new API key for the caller.
 #[utoipa::path(

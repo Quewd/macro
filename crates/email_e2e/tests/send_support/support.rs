@@ -4,7 +4,7 @@
 //!
 //! The scenarios assert on what a recipient's mail client would be given, so
 //! they read the provider's own API with the mailbox's access token rather
-//! than Macro's view of the message.
+//! than Quewd's view of the message.
 
 #![expect(
     dead_code,

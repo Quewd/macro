@@ -674,7 +674,7 @@ async fn a_run_that_keeps_stopping_is_given_up_with_its_rows_back_in_staged(pool
     assert_eq!(report.waiting, 2, "both can be imported again");
 }
 
-/// A Macro user on `team`, which is made on first use.
+/// A Quewd user on `team`, which is made on first use.
 async fn teammate(pool: &PgPool, label: &str, team: Uuid) -> MacroUserIdStr<'static> {
     let id = Uuid::now_v7();
     let email = format!("{label}@example.com");
@@ -1272,7 +1272,7 @@ fn a_failure_reads_from_its_kind_never_the_providers_text() {
         }),
         ImportSource::Notion,
     );
-    // Notion's own failures keep Macro's finer copy (from #11655).
+    // Notion's own failures keep Quewd's finer copy (from #11655).
     assert_eq!(text, "Notion couldn’t return this item’s content.");
     assert!(!text.contains("provider-secret-body"));
     // A lost connection reads from its kind, which says how to fix it.
@@ -1280,7 +1280,7 @@ fn a_failure_reads_from_its_kind_never_the_providers_text() {
         &ImportError::Notion(NotionError::AccessLost),
         ImportSource::Notion,
     );
-    assert!(lost.contains("Notion no longer accepts Macro"), "{lost}");
+    assert!(lost.contains("Notion no longer accepts Quewd"), "{lost}");
 }
 
 /// A yes the chat sends while the plan is being made approves nothing, and

@@ -46,7 +46,7 @@ pub struct ImageGenerationRequest {
 /// A saved image the caller wants to use as a reference.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ImageReference {
-    /// A Macro document, read with the caller's document permissions.
+    /// A Quewd document, read with the caller's document permissions.
     Document(uuid::Uuid),
     /// An uploaded static file, identified by its public capability ID.
     StaticFile(uuid::Uuid),
@@ -103,7 +103,7 @@ pub struct GeneratedImage {
 }
 
 impl GeneratedImage {
-    /// The Macro file type for `mime_type`; `None` for a media type Macro
+    /// The Quewd file type for `mime_type`; `None` for a media type Quewd
     /// does not know as an image.
     pub fn file_type(&self) -> Option<FileType> {
         match self.mime_type.as_str() {
@@ -221,7 +221,7 @@ impl GenerateImageError {
                 "the image was saved but its channel markup could not be composed".to_string()
             }
             Self::Storage(_) => {
-                "the image was generated but could not be saved to Macro".to_string()
+                "the image was generated but could not be saved to Quewd".to_string()
             }
             Self::Admission(error) => error.to_string(),
             Self::UserRequired => self.to_string(),

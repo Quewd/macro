@@ -103,7 +103,7 @@ async fn only_the_computers_browser_network_key_gets_through() {
         extract(&key, &[("x-macro-browser-network-key", key.expose())]).await,
         Ok(ada())
     );
-    // The agent's own Macro key, as its scripts send it, is refused.
+    // The agent's own Quewd key, as its scripts send it, is refused.
     assert_eq!(
         extract(&key, &[("x-macro-user-api-key", "macro_agent_key")]).await,
         Err(StatusCode::FORBIDDEN)

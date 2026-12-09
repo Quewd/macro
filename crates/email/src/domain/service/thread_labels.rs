@@ -189,7 +189,7 @@ where
     /// Items folders; the folder label alone would leave reported mail in the
     /// inbox and bring rescued or restored mail back archived. Gmail takes mail
     /// out of the inbox as it gains TRASH, so taking it out here too keeps
-    /// Macro's copy in step before Gmail's sync arrives. Each label is its own
+    /// Quewd's copy in step before Gmail's sync arrives. Each label is its own
     /// write, decided and staged under the thread's label-write lock (see
     /// [`GmailFolderMove::label_writes`]) and sent in order. The number of
     /// messages the folder write covers.

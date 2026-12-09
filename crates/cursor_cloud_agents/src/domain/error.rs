@@ -51,7 +51,7 @@ impl From<rootcause::Report> for SessionError {
 /// `message` is the `session/prompt` error's message and is always present.
 /// `notice` is the same refusal in the shape a reader renders as an
 /// instruction with somewhere to go; it exists only for the refusals a
-/// person can resolve outside Macro, and travels as the error's `data`.
+/// person can resolve outside Quewd, and travels as the error's `data`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PromptRefusal {
     /// One plain sentence or two, no report decorations.
@@ -105,7 +105,7 @@ impl UsageLimitExceeded {
     /// wording (and the dollar figure in it) is theirs to change.
     pub const CODES: [&'static str; 1] = ["usage_limit_exceeded"];
 
-    /// Macro's docs on what to change in Cursor, for each kind of Cursor plan.
+    /// Quewd's docs on what to change in Cursor, for each kind of Cursor plan.
     ///
     /// Not a Cursor dashboard: where credit and limits live depends on the
     /// person's plan (grok.com for The X Subscription, cursor.com for legacy
@@ -225,7 +225,7 @@ pub struct PromptRejected(pub String);
 /// repository.
 ///
 /// A distinct context because it is the one rejection the user can act on,
-/// and acting on it happens outside Macro. `detail` keeps Cursor's own body
+/// and acting on it happens outside Quewd. `detail` keeps Cursor's own body
 /// for the logs; [`Self::user_message`] is what a person should read.
 #[derive(Debug, Error)]
 #[error("cursor cannot use {repo} ({reason}): {detail}")]

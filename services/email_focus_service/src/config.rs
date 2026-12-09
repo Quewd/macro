@@ -6,7 +6,7 @@ pub use macro_env::Environment;
 use macro_env_var::{env_vars, maybe_env_vars};
 
 env_vars! {
-    /// The connection URL for the Macro database.
+    /// The connection URL for the Quewd database.
     pub struct MacroDbUrl;
     /// Comma-separated Kafka bootstrap servers for the macro event broker.
     pub struct KafkaBrokers;
@@ -31,7 +31,7 @@ pub struct Config {
     /// The environment we are in.
     #[macro_config_default(Environment::new_or_prod())]
     pub environment: Environment,
-    /// The connection URL for the Macro database.
+    /// The connection URL for the Quewd database.
     pub macro_db_url: MacroDbUrl,
     /// Kafka bootstrap servers; the worker reads `macro.email`.
     pub kafka_brokers: KafkaBrokers,
@@ -53,7 +53,7 @@ pub struct Config {
     /// Days of mail the backfill and the sweep cover, at most 90.
     #[macro_config_default(30)]
     pub focus_window_days: u16,
-    /// Days a person in the rollout may go without using Macro before Focus
+    /// Days a person in the rollout may go without using Quewd before Focus
     /// stops working the inboxes their tab shows.
     #[macro_config_default(7)]
     pub focus_active_days: u16,

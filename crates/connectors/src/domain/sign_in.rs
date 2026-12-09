@@ -1,5 +1,5 @@
 //! Finishing a sign-in to a server by URL, when its authorization server
-//! redirects the browser back to Macro.
+//! redirects the browser back to Quewd.
 //!
 //! The answer names what the user connected the way the rules do: a server
 //! at an overlaid app's address is that app (every app overlaid there), and
@@ -47,7 +47,7 @@ pub(crate) trait ServerAuthorization: Send + Sync {
         state: &str,
     ) -> Result<(MacroUserIdStr<'static>, ServerUrl), rootcause::Report>;
 
-    /// Macro's public OAuth client metadata document, which authorization
+    /// Quewd's public OAuth client metadata document, which authorization
     /// servers fetch by the client id URL.
     fn client_metadata(&self) -> serde_json::Value;
 }
@@ -75,7 +75,7 @@ pub trait ServerSignInService: Send + Sync + 'static {
         state: &str,
     ) -> impl Future<Output = Result<SignedIn>> + Send;
 
-    /// Macro's public OAuth client metadata document.
+    /// Quewd's public OAuth client metadata document.
     fn client_metadata(&self) -> serde_json::Value;
 }
 

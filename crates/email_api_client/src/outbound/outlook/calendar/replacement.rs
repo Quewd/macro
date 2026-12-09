@@ -71,7 +71,7 @@ fn key_date(key: &str) -> Result<NaiveDate, CalendarProviderError> {
         .map_err(|_| invalid())
 }
 
-/// Copy writable fields, preserving provider-native content beyond Macro's normalized subset.
+/// Copy writable fields, preserving provider-native content beyond Quewd's normalized subset.
 fn copy_body(event: &Value, remove_conference: bool) -> Result<Value, CalendarProviderError> {
     if event["hasAttachments"].as_bool() == Some(true) {
         return Err(unsupported(
@@ -189,7 +189,7 @@ const INHERITED_FIELDS: [&str; 6] = [
     "showAs",
 ];
 
-/// Outlook's reminder and the Macro reminder settings kept beside it, which
+/// Outlook's reminder and the Quewd reminder settings kept beside it, which
 /// read together: an occurrence takes the series' edit of them only all at
 /// once, when it still holds all of the saved series' values.
 const REMINDER_FIELDS: [&str; 3] = [
@@ -364,7 +364,7 @@ fn inherit_changes(occurrence: &mut Value, saved: &Value, edited: &Value) {
     }
 }
 
-/// The replacement's guests: its attendees but the organizer, whom Macro lists
+/// The replacement's guests: its attendees but the organizer, whom Quewd lists
 /// among an Outlook event's attendees as accepted.
 fn guest_count(body: &Value, source: &Value) -> usize {
     let organizer = source["organizer"]["emailAddress"]["address"].as_str();

@@ -2,7 +2,7 @@
 
 use email_e2e::{Mail, Report, Stack};
 
-/// New mail reaches Macro through Gmail's push notification and is readable
+/// New mail reaches Quewd through Gmail's push notification and is readable
 /// through the API, in its thread.
 #[tokio::test(flavor = "multi_thread")]
 async fn new_mail_arrives_through_push() -> Result<(), Report> {

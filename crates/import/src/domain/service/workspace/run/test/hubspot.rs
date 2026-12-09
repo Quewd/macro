@@ -129,7 +129,7 @@ fn portal(owner_email: &str) -> Inventory {
         }],
         companies: vec![
             company("10", "Acme", Some("acme.example")),
-            // Same domain: one Macro company.
+            // Same domain: one Quewd company.
             company("11", "Acme EU", Some("ACME.example")),
             // A personal provider: created by name only.
             company("12", "Gmail person", Some("gmail.com")),
@@ -808,7 +808,7 @@ async fn writes_a_portal_into_the_crm_and_reruns_add_nothing(pool: PgPool) {
     assert_eq!(won.amount, Some(100.0));
     assert_eq!(won.currency.as_deref(), Some("USD"));
     assert_eq!(won.close_date.as_deref(), Some("2026-03-01"));
-    // The owner is stored as the member's Macro user id.
+    // The owner is stored as the member's Quewd user id.
     assert_eq!(won.owner.as_deref(), Some(owner.as_ref()));
     assert_eq!(
         won.link,

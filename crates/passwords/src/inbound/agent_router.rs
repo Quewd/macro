@@ -50,7 +50,7 @@ const BODY_LIMIT: usize = 256 * 1024;
 pub struct AgentRouterState<A> {
     /// Agent vault use cases; owns every policy decision.
     pub service: Arc<AgentVaultService>,
-    /// Shared Macro credential-validation boundary.
+    /// Shared Quewd credential-validation boundary.
     pub authorization: MacroAuthorizationState<A>,
 }
 impl<A> Clone for AgentRouterState<A> {

@@ -20,7 +20,7 @@ async fn migration_normalizes_macro_bot_user_ids_in_message_content(
         r#"
         INSERT INTO comms_messages (id, content)
         VALUES
-            ('bare-macro', '<m-user-mention>{"userId":"00000000-0000-0000-0000-00000000a1a1","label":"Macro"}</m-user-mention>'),
+            ('bare-macro', '<m-user-mention>{"userId":"00000000-0000-0000-0000-00000000a1a1","label":"Quewd"}</m-user-mention>'),
             ('spaced-uppercase-key', '<m-user-mention>{"USERID"  :  "00000000-0000-0000-0000-00000000a1a1"}</m-user-mention>'),
             ('already-normalized', '<m-user-mention>{"userId":"bot|00000000-0000-0000-0000-00000000a1a1"}</m-user-mention>'),
             ('other-user', '<m-user-mention>{"userId":"11111111-1111-1111-1111-111111111111"}</m-user-mention>')
@@ -50,7 +50,7 @@ async fn migration_normalizes_macro_bot_user_ids_in_message_content(
             (
                 "bare-macro".to_owned(),
                 format!(
-                    r#"<m-user-mention>{{"userId":"{NORMALIZED_MACRO_BOT_ID}","label":"Macro"}}</m-user-mention>"#
+                    r#"<m-user-mention>{{"userId":"{NORMALIZED_MACRO_BOT_ID}","label":"Quewd"}}</m-user-mention>"#
                 ),
             ),
             (

@@ -14,10 +14,10 @@ use macro_authorization::{
 use crate::domain::models::{CloneToken, GitCredential, RepoToken};
 
 /// Realm git shows when it asks for credentials.
-pub(crate) const BASIC_CHALLENGE: &str = "Basic realm=\"Macro agent workspace\"";
+pub(crate) const BASIC_CHALLENGE: &str = "Basic realm=\"Quewd agent workspace\"";
 
 /// HTTP Basic (password = repo token or clone token, username ignored),
-/// else a Macro user
+/// else a Quewd user
 /// credential (session cookie, bearer JWT, or `x-macro-user-api-key`).
 pub struct GitCredentialExtractor<Auth> {
     /// The caller.
@@ -29,7 +29,7 @@ pub struct GitCredentialExtractor<Auth> {
 pub enum GitCredentialRejection {
     /// Nothing presented: challenge so git asks for credentials.
     Missing,
-    /// A Macro credential failed.
+    /// A Quewd credential failed.
     Macro(MacroAuthorizationRejection),
 }
 

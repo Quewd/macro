@@ -20,8 +20,8 @@ First, make sure the serve is running with something like `just run`, then:
 $ just unfurl https://macro.com
 {
   "url": "https://macro.com",
-  "title": "Macro | Home",
-  "description": "Macro - the next generation productivity suite",
+  "title": "Quewd | Home",
+  "description": "Quewd - the next generation productivity suite",
   "image_url": "https://macro.com/logo.png",
   "favicon_url": "https://macro.com/favicon.ico"
 }

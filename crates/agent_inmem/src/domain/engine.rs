@@ -22,7 +22,7 @@ use super::user_input::SharedUserInputRequester;
 /// who it is; the id and name also make the turn's tools act as that bot, so
 /// what the agent writes is attributed to it - and presented under its name
 /// wherever a reader sees the write happen, such as the cursor the editing
-/// worker draws - rather than to Macro.
+/// worker draws - rather than to Quewd.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct AgentIdentity {
     /// The bot the session belongs to.
@@ -74,7 +74,7 @@ pub struct TurnRequest {
     /// answered.
     pub messages: Vec<ChatMessage>,
     /// Tools of the MCP servers the session was handed, composed next to the
-    /// native Macro tools. `None` when the session has none.
+    /// native Quewd tools. `None` when the session has none.
     pub mcp_tools: Option<RemoteMcpToolSet>,
     /// Cancelling this token stops the turn; the stream ends after the
     /// engine has drained cooperatively.
@@ -88,7 +88,7 @@ pub struct TurnRequest {
     /// reason as `user_input`; a pending call then stays pending.
     pub reviewer: Option<Arc<dyn UserToolReviewer>>,
     /// What the turn's model calls run on: the agent's own key, with their
-    /// usage recorded against it rather than the owner's allowance, or Macro
+    /// usage recorded against it rather than the owner's allowance, or Quewd
     /// usage already admitted. Only `SessionFunding` makes one, so no turn
     /// runs unadmitted or charges the allowance of an agent on its key.
     pub funding: TurnFunding,

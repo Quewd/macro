@@ -207,7 +207,7 @@ impl Inbox {
         &self.email
     }
 
-    /// The inbox's id in Macro (`email_links.id`).
+    /// The inbox's id in Quewd (`email_links.id`).
     pub fn link_id(&self) -> Uuid {
         self.link_id
     }
@@ -609,7 +609,7 @@ impl Inbox {
     // -- the provider's side --
 
     /// Puts a message in the mailbox at the provider, as if it had just
-    /// arrived, and returns it. The provider then notifies Macro as it
+    /// arrived, and returns it. The provider then notifies Quewd as it
     /// would: Gmail pushes, Outlook calls the subscription.
     pub fn deliver(&self, mail: &Mail) -> Result<ProviderMessage, Report> {
         let id = match &self.provider {
@@ -667,7 +667,7 @@ impl Inbox {
     }
 
     /// Waits until a message at the provider satisfies `condition`, and
-    /// returns it: how a scenario sees that a change made in Macro reached
+    /// returns it: how a scenario sees that a change made in Quewd reached
     /// the provider, or that a sent message arrived.
     pub async fn wait_for_provider_message(
         &self,
@@ -720,7 +720,7 @@ impl Inbox {
         }
     }
 
-    /// Revokes the user's grant at the provider, as removing Macro's access
+    /// Revokes the user's grant at the provider, as removing Quewd's access
     /// in the provider's account settings does.
     pub fn revoke_grant(&self) -> Result<(), Report> {
         match &self.provider {

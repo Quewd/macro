@@ -519,7 +519,7 @@ impl<R: MailboxProjectionRepository, E: MailboxProjectionEffects> MailboxProject
                 labels_gained,
                 ..
             } => {
-                // A category Macro wrote reports what the thread gained on its
+                // A category Quewd wrote reports what the thread gained on its
                 // own event; one first seen confirming that write, on a label
                 // event of the provider's.
                 if let (Some(actor), Some(action)) = (actor, action) {
@@ -789,7 +789,7 @@ fn live_event(
     }
 }
 
-/// Only live mail new to Macro and new by `notifies_as_new_mail` (unread, and
+/// Only live mail new to Quewd and new by `notifies_as_new_mail` (unread, and
 /// not dated long before it was stored) notifies.
 fn should_notify(import: bool, is_new: bool, current: &ProjectedMessage) -> bool {
     let message = &current.message;

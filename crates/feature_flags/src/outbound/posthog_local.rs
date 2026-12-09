@@ -79,7 +79,7 @@ impl PostHogLocalFeatureFlags {
     /// `keys` names the flags to evaluate. `timeout` bounds each poll.
     ///
     /// Each load evaluates with the person properties `distinct_id` (the
-    /// exact Macro user ID), `email` (the address in that ID, which the web
+    /// exact Quewd user ID), `email` (the address in that ID, which the web
     /// client also sets) and `environment` (`prod`, `dev` or `local`). A
     /// condition on any other property can't be evaluated.
     pub fn new(

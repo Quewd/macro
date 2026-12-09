@@ -112,7 +112,7 @@ impl<S: EntityAccessService, P: KnownPeople, L: LiveItems> KnobEntities
             EntityKind::CrmCompany => self.viewable(owner, id, EntityType::CrmCompany).await,
             EntityKind::CrmContact => self.viewable(owner, id, EntityType::CrmContact).await,
             EntityKind::Initiative => self.viewable(owner, id, EntityType::Initiative).await,
-            // People aren't access-controlled: anyone who is a Macro user.
+            // People aren't access-controlled: anyone who is a Quewd user.
             EntityKind::User => match MacroUserIdStr::parse_from_str(id) {
                 Ok(user) => self.people.exists(&user).await,
                 Err(_) => Ok(false),

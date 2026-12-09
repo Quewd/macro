@@ -55,9 +55,9 @@ macro_env_var::env_vars!(
 );
 
 macro_env_var::maybe_env_vars!(
-    /// Macro's OpenAI key; unset leaves `/brain/openai` unmounted.
+    /// Quewd's OpenAI key; unset leaves `/brain/openai` unmounted.
     struct OpenaiApiKey;
-    /// Macro's shared Gemini key; unset leaves `/brain/google` unmounted.
+    /// Quewd's shared Gemini key; unset leaves `/brain/google` unmounted.
     struct GoogleGenerativeAiApiKey;
     /// The dedicated Gemini 4 key, for Gemini 4 Neon.
     struct GoogleGeminiFrontierApiKey;
@@ -164,7 +164,7 @@ pub fn run() -> impl std::future::Future<Output = anyhow::Result<()>> {
 async fn serve() -> anyhow::Result<()> {
     let args = Args::parse();
     let agent = MacroUserIdStr::parse_from_str(&args.agent)
-        .map_err(|error| anyhow::anyhow!("--agent is not a Macro user id: {error:?}"))?
+        .map_err(|error| anyhow::anyhow!("--agent is not a Quewd user id: {error:?}"))?
         .into_owned();
     let pool = sqlx::postgres::PgPoolOptions::new()
         .max_connections(4)

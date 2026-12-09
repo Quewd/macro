@@ -98,7 +98,7 @@ impl EmailTools {
         input: &Value,
     ) -> Result<Result<Value, String>, Report> {
         let user_id = MacroUserIdStr::try_from(user.macro_id().to_owned())
-            .map_err(|error| report!("{} is not a Macro user id: {error}", user.macro_id()))?;
+            .map_err(|error| report!("{} is not a Quewd user id: {error}", user.macro_id()))?;
         let result = email_toolset::<Service, NoOpGmailTokenProvider, Access>()
             .try_tool_call(
                 self.context.clone(),

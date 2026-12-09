@@ -82,7 +82,7 @@ where
             }
             McpDestination::Macro | McpDestination::Preview => {
                 Err(EgressError::Internal(rootcause::report!(
-                    "the connectors resolver was asked for Macro's own or a preview MCP server; \
+                    "the connectors resolver was asked for Quewd's own or a preview MCP server; \
                      the composition root did not layer WithMacroMcp"
                 )))
             }

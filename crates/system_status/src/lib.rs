@@ -1,7 +1,7 @@
-//! Platform status: the banner every Macro user sees while the platform is
+//! Platform status: the banner every Quewd user sees while the platform is
 //! degraded or down.
 //!
-//! Macro staff set the status (operational, degraded, or major outage, with a
+//! Quewd staff set the status (operational, degraded, or major outage, with a
 //! message for the latter two). Every update is kept as history; the newest is
 //! the current status, and setting it is broadcast to every open app over the
 //! connection gateway.

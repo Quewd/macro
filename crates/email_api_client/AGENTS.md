@@ -2,7 +2,7 @@
 
 Provider-neutral contracts for email providers (sync, send, tokens, rate
 limits) plus the Gmail and Outlook (Microsoft Graph) adapters, including
-Outlook calendar. Macro's email domain is `crates/email`; storage is
+Outlook calendar. Quewd's email domain is `crates/email`; storage is
 `crates/email_db_client`.
 
 ## Gotchas

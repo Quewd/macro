@@ -307,7 +307,7 @@ async fn gmail_a_delegate_is_told_of_new_mail_and_can_open_it() -> Result<(), Re
 }
 
 /// A delegate marking shared mail read and starred changes the messages
-/// in Macro and at the provider, for the owner as well.
+/// in Quewd and at the provider, for the owner as well.
 ///
 /// When it fails: read and star by a delegate change the thread's row but
 /// not its messages, so the mail shows as unread again and never reaches
@@ -459,7 +459,7 @@ async fn gmail_linking_a_colleagues_mailbox_first_creates_it_as_theirs() -> Resu
 /// after they reconnect the mailbox with a new grant.
 ///
 /// When it fails: reconnecting an Outlook inbox silently drops the read,
-/// archive and move changes that were waiting, so Macro and Outlook
+/// archive and move changes that were waiting, so Quewd and Outlook
 /// disagree from then on.
 #[tokio::test(flavor = "multi_thread")]
 async fn outlook_a_waiting_change_survives_a_reconnect() -> Result<(), Report> {

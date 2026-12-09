@@ -1,5 +1,5 @@
 //! Measures prompt-cache reads and writes per model call, against the real
-//! Anthropic and OpenAI APIs, with Macro's real tools and system prompt
+//! Anthropic and OpenAI APIs, with Quewd's real tools and system prompt
 //! routed through the production agent loop. Tool calls other than
 //! `LoadTools` answer `ok` without running, so nothing touches a workspace.
 //!
@@ -91,7 +91,7 @@ async fn turn(
     let identity = AgentIdentity {
         bot: bot_id::BotId::TEST_A,
         // Unique per run, so every run starts from a cold cache.
-        name: format!("Macro {run}"),
+        name: format!("Quewd {run}"),
         handle: "macro".to_owned(),
     };
     let system_prompt = system_prompt(
@@ -198,7 +198,7 @@ async fn measure_sessions(model: &str) {
         .to_string();
     let task = |id: &str| {
         format!(
-            "You've been assigned the original Macro task linked below. Carry out its requested work.\n\
+            "You've been assigned the original Quewd task linked below. Carry out its requested work.\n\
              <m-document-mention>{{\"documentId\":\"{id}\",\"documentName\":\"Original assigned task\"}}</m-document-mention>"
         )
     };
@@ -259,7 +259,7 @@ async fn measure_turns(model: &str) {
         .to_string();
     let identity = AgentIdentity {
         bot: bot_id::BotId::TEST_A,
-        name: format!("Macro {run}-turns"),
+        name: format!("Quewd {run}-turns"),
         handle: "macro".to_owned(),
     };
     let session_id = agent_session::domain::model::AgentSessionId::new();

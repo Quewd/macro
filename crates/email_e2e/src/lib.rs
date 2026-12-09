@@ -5,7 +5,7 @@
 //! A scenario starts a [`Stack`], creates a [`User`], links an [`Inbox`] and
 //! then acts on both sides: at the provider through the inbox's provider
 //! methods or the emulators themselves ([`Stack::gmail`],
-//! [`Stack::outlook`]), and in Macro through the email API. It observes the
+//! [`Stack::outlook`]), and in Quewd through the email API. It observes the
 //! outcome the same way, waiting with the inbox's `wait_for_*` methods or
 //! [`eventually`]. `AGENTS.md` shows how to write one.
 #![deny(missing_docs)]

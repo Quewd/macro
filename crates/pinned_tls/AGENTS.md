@@ -1,6 +1,6 @@
 # pinned_tls
 
-mTLS between the Macro computers control plane and each Firecracker host
+mTLS between the Quewd computers control plane and each Firecracker host
 agent, both with self-signed certificates. `client_config` trusts exactly one
 pinned agent certificate; `server_config` accepts only pinned control-plane
 certificates.

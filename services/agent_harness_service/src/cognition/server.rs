@@ -1073,7 +1073,7 @@ pub async fn build(
     })
 }
 
-/// The apps Macro imports from, and what each import reads: Linear, Jira,
+/// The apps Quewd imports from, and what each import reads: Linear, Jira,
 /// ClickUp, Asana and Notion through the app's REST API, Slack's channels and
 /// the agent-led imports (the web's connector-import catalog) through the
 /// app's MCP tools. Asana is a Pipedream connection, which offers both, so it

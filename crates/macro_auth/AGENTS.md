@@ -1,6 +1,6 @@
 # macro_auth
 
-Low-level JWT and internal-credential primitives: decoding Macro API tokens,
+Low-level JWT and internal-credential primitives: decoding Quewd API tokens,
 validating the internal API key, and the Axum JWT-decode middleware. Deciding
 whether a request is authorized belongs to `macro_authorization`: no
 principals, policies or 403s here. Check: `cargo test -p macro_auth`.

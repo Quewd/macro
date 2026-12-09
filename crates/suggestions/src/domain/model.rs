@@ -632,7 +632,7 @@ pub struct NewSuggestion {
     #[serde(default)]
     #[schema(value_type = Option<String>)]
     pub topic: TopicChange,
-    /// Its icon and colour: a Macro icon (`{ kind: 'macro', name }`) and a
+    /// Its icon and colour: a Quewd icon (`{ kind: 'macro', name }`) and a
     /// palette colour. Left out, a suggestion that exists keeps the one it
     /// has.
     #[serde(default)]

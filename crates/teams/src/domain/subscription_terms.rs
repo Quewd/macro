@@ -1,6 +1,6 @@
 //! A team subscription's terms: its period, interval and whether it is
 //! trialing, read by callers outside seat accounting (whether a team may
-//! buy a Macro computer).
+//! buy a Quewd computer).
 
 use crate::domain::model::{CustomerError, SubscriptionTerms, TeamError};
 

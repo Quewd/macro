@@ -1,4 +1,4 @@
-//! Macro's pool of residential proxies and the leases agents' browsers hold
+//! Quewd's pool of residential proxies and the leases agents' browsers hold
 //! on them.
 //!
 //! Each proxy is one exit IP the provider sold. An agent's computer leases
@@ -109,7 +109,7 @@ pub trait BrowserProxyService: Send + Sync + 'static {
         renewal: RenewLease,
     ) -> impl Future<Output = Result<LeaseRenewed, TeamAgentError>> + Send;
 
-    /// The computer reports its proxy failing: Macro checks it at once, and
+    /// The computer reports its proxy failing: Quewd checks it at once, and
     /// a failed check makes it bad and moves the agent to another proxy. The
     /// agent alone can't make a proxy bad, and a report for a lease it no
     /// longer holds (another proxy or generation) is ignored.
@@ -686,7 +686,7 @@ where
     /// Check the proxies due, a few at a time, then record what was
     /// learned: nothing from a probe that couldn't reach the gateway
     /// directly either, and no failure from a batch that failed as a whole
-    /// ([`lease::shared_outage`]: Macro's own path to the pool is down).
+    /// ([`lease::shared_outage`]: Quewd's own path to the pool is down).
     async fn run_checks(&self, report: &mut RoundReport) -> Result<(), TeamAgentError> {
         let claimed = self
             .store
@@ -980,7 +980,7 @@ where
         )
         .await?;
 
-        // Only the agent's own current lease, and only Macro's own check
+        // Only the agent's own current lease, and only Quewd's own check
         // decides; the check counts only if the lease is unchanged when it
         // is recorded.
         let Some(lease) = self

@@ -90,7 +90,7 @@ pub enum AiFeature {
     /// Checking an event routine's trigger condition before it runs.
     RoutineCondition,
     /// Rewriting a routine's code for a newer SDK before it runs: upkeep
-    /// Macro owes the user, so it is recorded and never billed.
+    /// Quewd owes the user, so it is recorded and never billed.
     RoutineCodeUpgrade,
     /// A reply draft written by a model the person chose from their plan.
     EmailDraftReply,
@@ -282,7 +282,7 @@ pub struct CompletionUsage {
     pub user: MacroUserIdStr<'static>,
     /// The entity the completion related to, if any.
     pub entity: Option<Uuid>,
-    /// The agent's own API key that paid for the completion, if Macro
+    /// The agent's own API key that paid for the completion, if Quewd
     /// did not. Such usage is recorded but never counted toward a quota.
     pub agent_api_key_id: Option<Uuid>,
     /// The agent session whose work made the completion, if any.
@@ -384,7 +384,7 @@ pub struct UsageContext {
     pub user: MacroUserIdStr<'static>,
     /// The entity the completion relates to, if any.
     pub entity: Option<Uuid>,
-    /// The agent's own API key the completion runs on, when Macro is
+    /// The agent's own API key the completion runs on, when Quewd is
     /// not paying for it.
     pub agent_api_key_id: Option<Uuid>,
     /// The agent session whose work the completion is part of: its turns,
@@ -451,7 +451,7 @@ impl UsageContext {
 
     /// Attribute the completion to an agent's own API key. Only for calls
     /// that actually authenticate with that key: the usage is not counted
-    /// toward the user's Macro allowance.
+    /// toward the user's Quewd allowance.
     pub fn with_agent_api_key(mut self, agent_api_key_id: Uuid) -> Self {
         self.agent_api_key_id = Some(agent_api_key_id);
         self

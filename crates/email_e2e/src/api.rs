@@ -84,7 +84,7 @@ impl ApiClient {
 
     /// Makes one request as the user, on the inbox `link` when given.
     ///
-    /// The services accept a user through the internal headers the Macro
+    /// The services accept a user through the internal headers the Quewd
     /// gateway services use among themselves; the request is authorized as
     /// that user exactly as a session token's would be.
     pub(crate) async fn request(

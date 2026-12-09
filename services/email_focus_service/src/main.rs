@@ -4,7 +4,7 @@
 //! Reads `macro.email` for new and sent messages, asks Jev about each signal
 //! thread and key mail in an inbox in the Focus rollout (the
 //! `enable-email-focus` flag of its owner or of a user it is linked to, for
-//! someone who used Macro in the last week) with the owner's stored memory
+//! someone who used Quewd in the last week) with the owner's stored memory
 //! as context, asks the agent harness for the day a thread that can be in
 //! Focus is due, stores both in `email_thread_focus`, and tells the inbox's
 //! readers through the connection gateway. When new mail's thread needs a

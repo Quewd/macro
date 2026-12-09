@@ -87,7 +87,7 @@ async fn reconcile<G: GithubPullRequestService, C: GithubSyncClient>(
             Some(mut stack) => {
                 validate(&stack, number)?;
                 for item in &mut stack.items {
-                    // Provider values never grant access to a Macro record.
+                    // Provider values never grant access to a Quewd record.
                     item.macro_pr_id = None;
                 }
                 let keys = stack

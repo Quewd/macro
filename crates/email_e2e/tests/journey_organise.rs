@@ -3,7 +3,7 @@
 //! of the user's own from creation to deletion, and a thread filed in a
 //! project.
 //!
-//! Each change is checked in Macro's lists and at the provider, where the
+//! Each change is checked in Quewd's lists and at the provider, where the
 //! user's other mail clients see it.
 
 use email_e2e::{
@@ -59,7 +59,7 @@ fn in_inbox_view(message: &ProviderMessage, provider: Provider) -> bool {
             && (is_in(message, provider, TRASH) || is_in(message, provider, JUNK)))
 }
 
-/// Delivers a mail from Grace and returns the thread's id in Macro and the
+/// Delivers a mail from Grace and returns the thread's id in Quewd and the
 /// message at the provider.
 async fn receive(inbox: &Inbox, subject: &str) -> Result<(String, ProviderMessage), Report> {
     let message = inbox.deliver(&Mail::new("Grace <grace@example.com>", subject, "Hello."))?;
@@ -120,7 +120,7 @@ async fn set_state(inbox: &Inbox, thread_id: &str, field: &str, value: bool) -> 
     Ok(())
 }
 
-/// The ids of the labels on a thread's messages, as Macro answers them.
+/// The ids of the labels on a thread's messages, as Quewd answers them.
 async fn thread_label_ids(inbox: &Inbox, thread_id: &str) -> Result<Vec<String>, Report> {
     let thread = inbox.thread(thread_id).await?;
     Ok(thread["messages"]
@@ -133,10 +133,10 @@ async fn thread_label_ids(inbox: &Inbox, thread_id: &str) -> Result<Vec<String>,
 }
 
 /// Star, trash and restore: the thread toolbar's actions on three
-/// threads reach the provider and move the threads between Macro's views,
+/// threads reach the provider and move the threads between Quewd's views,
 /// and the threads left alone stay where they were.
 ///
-/// When it fails, a toolbar action changes only Macro's copy (Gmail or
+/// When it fails, a toolbar action changes only Quewd's copy (Gmail or
 /// Outlook still shows the thread where it was) or the views list a thread
 /// in the wrong place.
 async fn star_trash_and_restore(provider: Provider) -> Result<(), Report> {
@@ -223,7 +223,7 @@ async fn outlook_star_trash_and_restore() -> Result<(), Report> {
 }
 
 /// Mark as junk: the thread goes to the provider's junk (Gmail's Spam, the
-/// Outlook Junk Email folder), Macro lists it under Spam and no longer in
+/// Outlook Junk Email folder), Quewd lists it under Spam and no longer in
 /// the inbox, the one the web app shows included; the thread left alone
 /// stays in the inbox.
 ///
@@ -269,11 +269,11 @@ async fn outlook_junk_leaves_the_inbox() -> Result<(), Report> {
     junk_leaves_the_inbox(Provider::Outlook).await
 }
 
-/// Report spam: the message is filed under Gmail's Spam and Macro lists the
-/// thread under Spam, and the thread Macro answers carries the Spam label.
+/// Report spam: the message is filed under Gmail's Spam and Quewd lists the
+/// thread under Spam, and the thread Quewd answers carries the Spam label.
 ///
 /// When it fails, a thread the user called spam is not spam in Gmail, or
-/// Macro's Spam view does not show it.
+/// Quewd's Spam view does not show it.
 #[tokio::test(flavor = "multi_thread")]
 async fn gmail_junk_is_filed_under_spam() -> Result<(), Report> {
     let stack = stack_with_graphql().await?;
@@ -294,7 +294,7 @@ async fn gmail_junk_is_filed_under_spam() -> Result<(), Report> {
             .await?
             .iter()
             .any(|label| label == JUNK.gmail),
-        "the thread Macro answers has no Spam label"
+        "the thread Quewd answers has no Spam label"
     );
     assert!(!lists(&inbox, "spam", &kept).await?);
     let kept_now = inbox.provider_message(&kept_message.id)?;
@@ -308,10 +308,10 @@ async fn gmail_junk_is_filed_under_spam() -> Result<(), Report> {
 
 /// Not spam: a thread reported as junk and then reported as not junk leaves
 /// the provider's junk (Gmail's Spam, the Outlook Junk Email folder) for
-/// the inbox, and Macro lists it in the inbox and no longer under Spam.
+/// the inbox, and Quewd lists it in the inbox and no longer under Spam.
 ///
 /// When it fails, a thread the user rescued from spam stays in spam at
-/// Gmail or Outlook, or stays in Macro's Spam view and out of the inbox.
+/// Gmail or Outlook, or stays in Quewd's Spam view and out of the inbox.
 async fn not_junk_returns_to_the_inbox(provider: Provider) -> Result<(), Report> {
     let stack = stack_with_graphql().await?;
     let ada = stack.user("ada").await?;
@@ -357,7 +357,7 @@ async fn outlook_not_junk_returns_to_the_inbox() -> Result<(), Report> {
 /// Spam and Trash for a selection: `setEmailThreadFolderStates` moves two of
 /// three threads into Spam and back out, then into Trash and back out. Each
 /// move answers one acknowledgement per thread, with the thread it changed
-/// as `effect`, out of the inbox after a move in and back after a move out; the provider files both messages where Macro lists them, and
+/// as `effect`, out of the inbox after a move in and back after a move out; the provider files both messages where Quewd lists them, and
 /// the third thread stays in the inbox throughout.
 ///
 /// When it fails, a bulk move to Spam or Trash reaches only some of the
@@ -468,7 +468,7 @@ async fn outlook_spam_and_trash_for_several_threads_at_once() -> Result<(), Repo
 }
 
 /// Done for a selection: `setEmailThreadsArchived` on two of three threads
-/// takes both out of the inbox at the provider and in Macro, leaves the
+/// takes both out of the inbox at the provider and in Quewd, leaves the
 /// third, and Undo (archived false) brings both back.
 ///
 /// When it fails, a bulk Done reaches only some of the threads, touches one
@@ -544,13 +544,13 @@ async fn outlook_done_for_several_threads_at_once() -> Result<(), Report> {
     done_for_several_threads_at_once(Provider::Outlook).await
 }
 
-/// A label of the user's own, from start to end: created in Macro it
+/// A label of the user's own, from start to end: created in Quewd it
 /// appears at the provider (a Gmail label, an Outlook category), put on a
 /// thread it shows on the message there, taken off (the GraphQL mutation)
-/// it leaves, and deleted it is gone from the provider and from Macro's
+/// it leaves, and deleted it is gone from the provider and from Quewd's
 /// label list.
 ///
-/// When it fails, a label made in Macro never reaches Gmail or Outlook,
+/// When it fails, a label made in Quewd never reaches Gmail or Outlook,
 /// labelling a thread stays local, or a deleted label lingers.
 async fn own_label_from_creation_to_deletion(provider: Provider) -> Result<(), Report> {
     let stack = stack_with_graphql().await?;
@@ -579,9 +579,9 @@ async fn own_label_from_creation_to_deletion(provider: Provider) -> Result<(), R
         },
     )
     .await?;
-    // The provider's id for it, once Macro has learned it.
+    // The provider's id for it, once Quewd has learned it.
     let provider_label = eventually(
-        "Macro to know the provider's label",
+        "Quewd to know the provider's label",
         DEFAULT_TIMEOUT,
         async || {
             let labels = ada.get("/email/labels").await?.ok()?;
@@ -667,7 +667,7 @@ async fn own_label_from_creation_to_deletion(provider: Provider) -> Result<(), R
     )
     .await?;
     eventually(
-        "the label to leave Macro's list",
+        "the label to leave Quewd's list",
         DEFAULT_TIMEOUT,
         async || {
             let labels = ada.get("/email/labels").await?.ok()?;
@@ -794,7 +794,7 @@ async fn property_value(inbox: &Inbox, thread_id: &str, property: &str) -> Resul
 /// A property the user made is set on a mail thread from the side panel:
 /// the thread's properties then hold the value, a change replaces it, and
 /// another thread of the inbox holds none. The mail at the provider is
-/// left as it was: properties are Macro's own.
+/// left as it was: properties are Quewd's own.
 ///
 /// When it fails, a value typed in the side panel is gone after a reload,
 /// or shows on a thread it was not set on.

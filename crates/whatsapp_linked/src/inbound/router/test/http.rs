@@ -51,7 +51,7 @@ const CUSTOMER_JID: &str = "15558880001@s.whatsapp.net";
 const ALICE_SESSION: &str = "alice-session";
 const BOB_SESSION: &str = "bob-session";
 const ALICE_API_JWT: &str = "alice-api-jwt";
-/// Macro API JWTs signed for an agent and for a routine run, as Alice.
+/// Quewd API JWTs signed for an agent and for a routine run, as Alice.
 const ALICE_AGENT_JWT: &str = "alice-agent-jwt";
 const ALICE_ROUTINE_JWT: &str = "alice-routine-jwt";
 const ALICE_API_KEY: &str = "alice-api-key";

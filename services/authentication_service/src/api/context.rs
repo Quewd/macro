@@ -189,7 +189,7 @@ pub(crate) type GithubLinkServiceType = GithubLinkServiceImpl<
 
 pub(crate) type EntityAccessServiceType = EntityAccessServiceImpl<PgAccessRepository>;
 
-/// Gives paying teams Macro computers and manages them.
+/// Gives paying teams Quewd computers and manages them.
 pub(crate) type ComputerServiceType = hosted_runtimes::domain::service::ComputerService<
     hosted_runtimes::outbound::pg::PgComputerRepo,
     crate::outbound::paid_plan::TeamPaidPlan<TeamsServiceType>,
@@ -214,7 +214,7 @@ pub(crate) type StripeInboxType = stripe_inbox::domain::service::InboxService<
     StripeConsumersType,
 >;
 
-/// Agent teammates on the team's Macro computers.
+/// Agent teammates on the team's Quewd computers.
 pub(crate) type TeamAgentsServiceType = team_agents::domain::service::TeamAgentServiceImpl<
     team_agents::outbound::pg_team_agents_repo::PgTeamAgentsRepo,
     team_agents::outbound::team_membership::TeamsMembership<TeamsServiceType>,
@@ -355,7 +355,7 @@ pub(crate) struct ApiContext {
     pub event_broker: AuthenticationEventBroker,
     /// The stripe price ids for each paid plan's seat
     pub stripe_prices: crate::api::user::stripe::StripePrices,
-    /// Gives paying teams Macro computers and manages them.
+    /// Gives paying teams Quewd computers and manages them.
     pub computer_service: Arc<ComputerServiceType>,
     /// Stores verified Stripe events for the inbox's consumers to apply.
     pub stripe_inbox: Arc<StripeInboxType>,

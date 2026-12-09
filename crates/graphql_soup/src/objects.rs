@@ -566,7 +566,7 @@ pub enum GraphqlSoupEntity<E: SoupEntityEdges> {
     AgentSession(GraphqlSoupAgentSession<E>),
     /// Database row entity.
     DatabaseRow(GraphqlSoupDatabaseRow<E>),
-    /// Macro database entity.
+    /// Quewd database entity.
     Database(GraphqlSoupDatabase<E>),
     /// Form entity.
     Form(GraphqlSoupForm<E>),
@@ -826,7 +826,7 @@ where
         }
     }
 
-    /// The owning Macro user.
+    /// The owning Quewd user.
     async fn owner_id(&self) -> &str {
         &self.0.owner_id
     }
@@ -1262,7 +1262,7 @@ impl<E: SoupEntityEdges> GraphqlSoupInitiative<E> {
 /// GraphQL database row entity.
 pub struct GraphqlSoupDatabaseRow<E: SoupEntityEdges>(SoupDatabaseRow<()>, E, Option<f64>);
 
-/// A row of a Macro database table. Its cells are its `properties`, keyed
+/// A row of a Quewd database table. Its cells are its `properties`, keyed
 /// by the columns' property definitions.
 #[Object(name = "GraphqlSoupDatabaseRow")]
 impl<E: SoupEntityEdges> GraphqlSoupDatabaseRow<E> {
@@ -1347,10 +1347,10 @@ impl<E: SoupEntityEdges> GraphqlSoupDatabaseRow<E> {
     }
 }
 
-/// GraphQL Macro database entity.
+/// GraphQL Quewd database entity.
 pub struct GraphqlSoupDatabase<E: SoupEntityEdges>(SoupDatabase<()>, E, Option<f64>);
 
-/// A Macro database: the tables, columns and rows a user builds. Listed
+/// A Quewd database: the tables, columns and rows a user builds. Listed
 /// for the viewers who hold a grant on it, or reach it through a form over
 /// it; a poll's backing database is listed only when the filter asks for
 /// databases kept out of Drive.
@@ -1473,7 +1473,7 @@ impl From<FormStatus> for GraphqlFormStatus {
 #[derive(async_graphql::Enum, Clone, Copy, PartialEq, Eq, Debug)]
 #[graphql(name = "GraphqlFormAudience")]
 pub enum GraphqlFormAudience {
-    /// Signed-in Macro users the form is shared with.
+    /// Signed-in Quewd users the form is shared with.
     Members,
     /// Anyone with the link.
     Public,
@@ -1491,7 +1491,7 @@ impl From<Audience> for GraphqlFormAudience {
 /// GraphQL form entity.
 pub struct GraphqlSoupForm<E: SoupEntityEdges>(SoupForm<()>, E, Option<f64>);
 
-/// A form over a Macro database table: each response becomes a row.
+/// A form over a Quewd database table: each response becomes a row.
 /// Listed for the viewers who hold a grant on it; a form kept out of Drive,
 /// such as a channel poll, is listed only when the filter asks for it.
 #[Object(name = "GraphqlSoupForm")]
@@ -1919,7 +1919,7 @@ where
         self.0.pull_request_state.map(Into::into)
     }
 
-    /// The linked pull request's Macro entity, when visible to the viewer.
+    /// The linked pull request's Quewd entity, when visible to the viewer.
     async fn pull_request_id(&self) -> Option<ID> {
         self.0.pull_request_id.map(|id| ID(id.to_string()))
     }

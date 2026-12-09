@@ -91,7 +91,7 @@ pub(crate) async fn insert_message(
 }
 
 /// Hold the replied-to message's lock for the rest of the transaction: the
-/// lock Macro's reply writes claim a message under and save their draft under.
+/// lock Quewd's reply writes claim a message under and save their draft under.
 async fn lock_replied_message(
     tx: &mut sqlx::Transaction<'_, sqlx::Postgres>,
     replying_to_id: Uuid,
@@ -105,7 +105,7 @@ async fn lock_replied_message(
     Ok(())
 }
 
-/// Claim a replied-to message for one of Macro's reply writes, as
+/// Claim a replied-to message for one of Quewd's reply writes, as
 /// `DraftReplyStore::claim_write` describes. A draft written ahead of time
 /// takes the person's cap lock first, then the message's lock: always in that
 /// order. The save takes the message's lock, then (ahead of time) its
@@ -131,7 +131,7 @@ pub(crate) async fn claim_macro_reply_write(
     {
         return Ok(ClaimedWrite::Existing(Some(draft.db_id)));
     }
-    // A reply of Macro's on its way out still answers the message; one that
+    // A reply of Quewd's on its way out still answers the message; one that
     // was discarded doesn't.
     let sending = sqlx::query_scalar!(
         r#"
@@ -212,7 +212,7 @@ pub(crate) async fn claim_macro_reply_write(
     Ok(ClaimedWrite::Claimed(write_id))
 }
 
-/// End one of Macro's reply writes; the row stays for the daily cap.
+/// End one of Quewd's reply writes; the row stays for the daily cap.
 pub(crate) async fn finish_macro_reply_write(
     pool: &PgPool,
     write_id: Uuid,
@@ -226,7 +226,7 @@ pub(crate) async fn finish_macro_reply_write(
     Ok(())
 }
 
-/// Insert a reply draft Macro wrote, with its origin row, unless the message
+/// Insert a reply draft Quewd wrote, with its origin row, unless the message
 /// already has an unsent reply draft in the inbox, or, for a draft written
 /// ahead of time, the thread has any unsent draft. Runs under the replied-to
 /// message's lock, and the draft lookups run again under it, so a person's
@@ -287,7 +287,7 @@ pub(crate) async fn insert_macro_reply_draft(
             return Ok(MacroDraftInsert::ThreadHasDraft);
         }
     }
-    // A draft of Macro's to this message that was discarded (a provider
+    // A draft of Quewd's to this message that was discarded (a provider
     // tombstone, or a delete on its way) frees the message for this one.
     sqlx::query!(
         r#"
@@ -335,7 +335,7 @@ pub(crate) async fn insert_macro_reply_draft(
     .await
     .map_err(anyhow::Error::from)?;
     if recorded.is_none() {
-        // Macro already wrote a reply to this message that is no longer an
+        // Quewd already wrote a reply to this message that is no longer an
         // unsent draft (sending it is still on its way): write no second one.
         let earlier = sqlx::query_scalar!(
             "SELECT draft_id FROM email_draft_reply_origins WHERE replying_to_id = $1",

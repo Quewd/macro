@@ -1,8 +1,8 @@
 //! `/brain/fireworks/v1/chat/completions`: Kimi K3 on Fireworks for agent
-//! teammates' CAPTCHA runs, on Macro's key.
+//! teammates' CAPTCHA runs, on Quewd's key.
 //!
 //! The agent's OpenCode run points its OpenAI-compatible provider here with
-//! the agent's own Macro API key and its solver run's id
+//! the agent's own Quewd API key and its solver run's id
 //! (`x-macro-solver-run`). The gateway authenticates and admits the agent,
 //! takes one model call from the run ([`crate::solver_runs`]), pins the
 //! model and the output cap, forwards the request with `FIREWORK_API_KEY`,
@@ -141,7 +141,7 @@ async fn unsupported() -> Response {
         kind: "not_found_error",
         code: None,
         outcome: "unsupported_endpoint",
-        message: "Macro's Fireworks gateway serves only /v1/chat/completions".into(),
+        message: "Quewd's Fireworks gateway serves only /v1/chat/completions".into(),
         retry_after: None,
         refusal: None,
     }
@@ -615,13 +615,13 @@ impl Rejection {
                     "authentication_error",
                     None,
                     "unauthenticated",
-                    "send the agent teammate's Macro API key as `Authorization: Bearer`".into(),
+                    "send the agent teammate's Quewd API key as `Authorization: Bearer`".into(),
                 ),
                 BrainRefusal::Forbidden => (
                     "permission_error",
                     None,
                     "forbidden",
-                    "this agent may not spend Macro credits on Fireworks".into(),
+                    "this agent may not spend Quewd credits on Fireworks".into(),
                 ),
                 BrainRefusal::OutOfAiCredits(reason) => (
                     "permission_error",
@@ -679,7 +679,7 @@ impl Rejection {
             kind: "invalid_request_error",
             code: None,
             outcome: "model_not_allowed",
-            message: format!("only `{KIMI_K3}` is available on Macro credits").into(),
+            message: format!("only `{KIMI_K3}` is available on Quewd credits").into(),
             retry_after: None,
             refusal: None,
         }

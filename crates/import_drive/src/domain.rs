@@ -157,7 +157,7 @@ impl ExportFormat {
 }
 
 /// Reading a Drive failed. Nothing partial is returned. Every variant's text
-/// is Macro's own: no file name, id or Google message is ever carried, so the
+/// is Quewd's own: no file name, id or Google message is ever carried, so the
 /// error is safe in rows, spans and logs.
 #[derive(Debug, thiserror::Error)]
 pub enum DriveError {
@@ -180,9 +180,9 @@ pub enum DriveError {
         /// `Some(false)` elsewhere, `None` unsaid.
         page_token: Option<bool>,
     },
-    /// Google's daily quota for Macro's project ran out
+    /// Google's daily quota for Quewd's project ran out
     /// (`dailyLimitExceeded`); it resets the next day.
-    #[error("Macro's daily Google Drive quota is used up; try again tomorrow")]
+    #[error("Quewd's daily Google Drive quota is used up; try again tomorrow")]
     ProjectQuota,
     /// The listing could not be completed: Google kept rejecting its paging
     /// token or marking pages incomplete after every fresh start.

@@ -2,7 +2,7 @@
 
 The Stripe event inbox: the webhook stores each verified event; per-consumer cursors
 apply them in order per Stripe customer, with retries and dead-lettering; a daily audit
-compares Stripe with what Macro holds. Hosted by `services/authentication_service`
+compares Stripe with what Quewd holds. Hosted by `services/authentication_service`
 (webhook, worker, audit, `POST /internal/stripe_inbox/replay`), which implements
 `EventConsumers` in its `src/outbound/stripe_consumers.rs`. Docs:
 [design](../../docs/architecture/stripe-event-inbox.md),

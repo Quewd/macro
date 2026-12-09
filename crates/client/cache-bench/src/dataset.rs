@@ -155,7 +155,7 @@ fn specs(rng: &mut Rng, typename: &str, count: usize, span_days: i64) -> Vec<Ite
 pub fn entities(tier: &Tier, seed: u64) -> (Identity, Entities) {
     let mut rng = Rng::new(seed);
     let identity = Identity {
-        // Macro user ids are `macro|<email>`; the people engine refuses anything else.
+        // Quewd user ids are `macro|<email>`; the people engine refuses anything else.
         viewer_id: format!("macro|{}@example.com", rng.uuid()),
         link_ids: vec![rng.uuid(), rng.uuid()],
     };

@@ -1,4 +1,4 @@
-//! Shared field defaults for templates that create Macro entities.
+//! Shared field defaults for templates that create Quewd entities.
 
 use crate::dates::TemplateDates;
 use models_properties::api::SetPropertyValue;

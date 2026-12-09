@@ -55,7 +55,7 @@ impl<S, A> FromRef<CalendarTimeZoneRouterState<S, A>> for MacroAuthorizationStat
     }
 }
 
-/// `GET` and `PUT /time-zone`. Macro's own value: nothing here changes a
+/// `GET` and `PUT /time-zone`. Quewd's own value: nothing here changes a
 /// Google or Outlook calendar's zone.
 pub fn time_zone_router<
     S: CalendarTimeZoneService,

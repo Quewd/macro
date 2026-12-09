@@ -78,7 +78,7 @@ Matching rules:
 
 ## GTM invite links
 
-Macro staff (any `@macro.com` account) mint personal, 48-hour signup links from
+Quewd staff (any `@macro.com` account) mint personal, 48-hour signup links from
 `/app/internal/invite-links`. The recipient opens `/app/invite?token=…`, signs up,
 and the account is attributed to the staff member who created the link. At the
 plan step of onboarding the account sees a free-month offer instead of the plan

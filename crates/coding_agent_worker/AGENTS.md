@@ -1,6 +1,6 @@
 # coding_agent_worker
 
-`macrod`, the harness daemon on an operator's machine or a Macro computer: it
+`macrod`, the harness daemon on an operator's machine or a Quewd computer: it
 serves a registered harness's agent sessions, bridges the local ACP process,
 drives native herdr sessions (`README.md` is their behavior contract) and
 shows them in a terminal panel. See `docs/architecture/macro-computers.md`.

@@ -192,7 +192,7 @@ impl WireRecord {
     }
 
     /// Attio's page for the record, when it is an `https` link on Attio's
-    /// app host; any other link is not carried into Macro.
+    /// app host; any other link is not carried into Quewd.
     fn web_url(&self) -> Option<String> {
         let url = url::Url::parse(&self.web_url).ok()?;
         (url.scheme() == "https" && url.host_str() == Some(APP_HOST)).then(|| url.into())

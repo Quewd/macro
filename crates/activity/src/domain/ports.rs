@@ -197,14 +197,14 @@ pub trait SubjectActivityPresence {
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 }
 
-/// Whether a person has been using Macro themselves: the check a per-user
+/// Whether a person has been using Quewd themselves: the check a per-user
 /// background job asks before it spends work on someone who is away.
 ///
 /// A person is active in a window when either holds:
-/// - **Seen**: a signed-in Macro client of theirs (web, desktop or mobile)
+/// - **Seen**: a signed-in Quewd client of theirs (web, desktop or mobile)
 ///   was open. The connection gateway records it ([`SeenLog`]) when the
 ///   client connects and every hour it stays connected, so a seen time is
-///   at most an hour old while Macro is open.
+///   at most an hour old while Quewd is open.
 /// - **Acted**: they changed something themselves: an activity whose actor
 ///   is them and that no code-mode invocation made. Views and appearance
 ///   changes ([`NON_TOUCH_ACTION_TAGS`]) do not count.
@@ -229,14 +229,14 @@ pub trait UserActivity {
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 }
 
-/// Records that people had a signed-in Macro client open, which
+/// Records that people had a signed-in Quewd client open, which
 /// [`UserActivity`] counts as seen.
 pub trait SeenLog {
     /// The adapter's error type.
     type Err: std::error::Error + Send + Sync + 'static;
 
     /// Records `users` as seen at `at`. A later time already recorded for a
-    /// user is kept, and an id with no Macro user is passed over.
+    /// user is kept, and an id with no Quewd user is passed over.
     fn record_seen(
         &self,
         users: &[MacroUserIdStr<'static>],

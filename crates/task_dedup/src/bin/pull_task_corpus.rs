@@ -2,7 +2,7 @@
 //! evaluation suite.
 //!
 //! This is read-only against the source database. It selects tasks created by
-//! Macro employees (owner `macro|…@macro.com`) — internal dogfooding data,
+//! Quewd employees (owner `macro|…@macro.com`) — internal dogfooding data,
 //! deliberately excluding customer tasks — and emits **two** corpora:
 //!
 //! - a *title-only* set (tasks whose lexical body is empty), and

@@ -2111,7 +2111,7 @@ impl crate::domain::ports::CodeUpgrades for Rewritten {
     }
 }
 
-/// A model's rewrite saved unreviewed while the routine wrote as Macro
+/// A model's rewrite saved unreviewed while the routine wrote as Quewd
 /// must not start writing as its owner: switching it to their identity is
 /// refused until its code changes. Other edits still save.
 #[tokio::test]

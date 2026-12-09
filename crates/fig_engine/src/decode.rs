@@ -1097,7 +1097,7 @@ fn library_link(m: &MsgRef) -> Option<LibraryLink> {
     (!link.is_empty()).then_some(link)
 }
 
-/// Macro's `pluginData` entries (other plugins' are left in the record).
+/// Quewd's `pluginData` entries (other plugins' are left in the record).
 fn macro_data(m: &MsgRef) -> Option<library::MacroData> {
     if !m.has("pluginData") {
         return None;

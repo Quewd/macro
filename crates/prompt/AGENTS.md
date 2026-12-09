@@ -11,7 +11,7 @@ context, live in `agent` and `agent_harness`. Check: `cargo test -p prompt`.
   `pub static PROMPT: StaticPrompt` → `pub mod` in `src/lib.rs` → compose it
   where the caller builds its prompt.
 - Only cross-cutting rules live here. Guidance for one tool goes in its
-  description; how an area of Macro works goes in its SDK namespace's `@agent`
+  description; how an area of Quewd works goes in its SDK namespace's `@agent`
   TSDoc block, which `ai_tools` inlines and routed turns load per entity.
   `code_mode.rs` is only the general code-mode section.
 

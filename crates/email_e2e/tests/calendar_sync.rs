@@ -1,4 +1,4 @@
-//! Calendar sync: what is on a provider's calendar reaches the Macro
+//! Calendar sync: what is on a provider's calendar reaches the Quewd
 //! calendar, on first import and as it changes.
 
 #![expect(
@@ -260,7 +260,7 @@ async fn a_zero_length_google_event_is_imported() -> Result<(), Report> {
 
 /// An Outlook event that starts and ends at the same instant is imported
 /// like any other. Fails when the reader skips it as unreadable, so a
-/// deadline the user put in Outlook is missing from Macro.
+/// deadline the user put in Outlook is missing from Quewd.
 /// (cal-zero-length-event)
 #[tokio::test(flavor = "multi_thread")]
 async fn a_zero_length_outlook_event_is_imported() -> Result<(), Report> {

@@ -86,7 +86,7 @@ fn speed_label(speed: ModelSpeed) -> &'static str {
     }
 }
 
-/// ACP id for Macro's portable reasoning-effort selector.
+/// ACP id for Quewd's portable reasoning-effort selector.
 pub const REASONING_EFFORT_CONFIG_ID: &str = "reasoning_effort";
 
 /// Build the effort option at its current value.

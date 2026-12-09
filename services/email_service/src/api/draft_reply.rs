@@ -1,5 +1,5 @@
 //! Draft reply: write a reply draft to a thread's latest message, read which
-//! drafts Macro wrote, and the person's settings.
+//! drafts Quewd wrote, and the person's settings.
 use super::context::{ApiContext, AuthorizationService};
 use axum::{
     Json,
@@ -62,7 +62,7 @@ impl From<DraftReplyOutcome> for DraftReplyResponse {
     }
 }
 
-/// The reply drafts Macro wrote in a thread.
+/// The reply drafts Quewd wrote in a thread.
 #[derive(Debug, serde::Serialize, ToSchema)]
 pub(crate) struct DraftReplyOrigins {
     origins: Vec<DraftReplyOrigin>,
@@ -157,7 +157,7 @@ pub(crate) async fn draft(
     Ok(Json(outcome.into()))
 }
 
-/// The reply drafts Macro wrote in one of the caller's threads.
+/// The reply drafts Quewd wrote in one of the caller's threads.
 #[utoipa::path(get, path = "/email/threads/{thread_id}/draft-reply/origins", tag = "email",
     operation_id = "draft_reply_origins",
     params(("thread_id" = Uuid, Path, description = "A thread in one of the caller's own inboxes")),

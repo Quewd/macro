@@ -309,7 +309,7 @@ impl TeamAgentRepository for PgTeamAgentsRepo {
             return Ok(false);
         }
 
-        // Where Macro reads a person's name, as the invite wrote it.
+        // Where Quewd reads a person's name, as the invite wrote it.
         if let Some(name) = name {
             sqlx::query!(
                 r#"

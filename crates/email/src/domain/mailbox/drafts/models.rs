@@ -63,7 +63,7 @@ pub struct DraftCheckpoint {
     pub prepared: PreparedDraft,
     pub stage: DraftStage,
     pub stage_started_at: DateTime<Utc>,
-    /// True only after Macro atomically claims a requested delivery.
+    /// True only after Quewd atomically claims a requested delivery.
     #[serde(default)]
     pub submission_started: bool,
     pub draft: Option<ProviderDraft>,
@@ -97,7 +97,7 @@ pub struct DraftLease {
     pub checkpoint: Option<DraftCheckpoint>,
 }
 
-/// How a draft differs from the one Macro last read or wrote. Names only, so it
+/// How a draft differs from the one Quewd last read or wrote. Names only, so it
 /// can be logged.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DraftChange {
@@ -109,7 +109,7 @@ pub enum DraftChange {
 
 impl DraftChange {
     /// What `observed` changed since `prior`, or `None` when nobody edited it. A
-    /// mailbox stamps drafts on its own (an add-in, a label policy) and Macro's
+    /// mailbox stamps drafts on its own (an add-in, a label policy) and Quewd's
     /// own archive moves them: both change only the version. An edit also
     /// changes the content, which the fingerprint covers. Attachments are not
     /// in it.

@@ -197,7 +197,7 @@ pub(super) fn describe_email_event(event: &EmailTopicEvent) -> EmailEventDescrip
             event_type: "email.message_draft_synced",
         },
         EmailTopicEvent::MessageSent(metadata) => EmailEventDescription {
-            // Only a send made in Macro can move an existing message to
+            // Only a send made in Quewd can move an existing message to
             // another thread; a sent message synced from the provider is a
             // new row with no older copy to clean up.
             action: match metadata.origin {

@@ -106,7 +106,7 @@ fn graphql_response(result: async_graphql::Response) -> Response {
 }
 
 /// The span records the account the socket is authenticated as, by its opaque
-/// id. The client's identity check compares Macro user ids and records only a
+/// id. The client's identity check compares Quewd user ids and records only a
 /// SHA-256 of the signed-in one (`user.id_hash`), so matching a mismatched
 /// socket to its upgrade goes through `macro_user`, which holds both ids.
 #[tracing::instrument(
@@ -165,7 +165,7 @@ fn passwords_viewer(
 }
 
 /// The viewer's opaque account id (`macro_user.id`, the FusionAuth user id),
-/// logged in place of the email-bearing Macro user id.
+/// logged in place of the email-bearing Quewd user id.
 fn opaque_viewer_id(user: &MacroUserAuthentication) -> Option<Uuid> {
     Uuid::parse_str(&user.user_context.fusion_user_id).ok()
 }

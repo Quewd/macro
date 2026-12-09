@@ -1,10 +1,10 @@
-//! Fills the list-aware directory from what Macro already knows, and audits
+//! Fills the list-aware directory from what Quewd already knows, and audits
 //! the legacy graph it replaces.
 //!
 //! - Inbox lists: each legacy edge direction whose owner has an inbox that
 //!   knows the contact becomes a row for that inbox. The reverse direction of
 //!   an import is not copied.
-//! - Interacted: every two Macro members of a shared channel (not a DM, not a
+//! - Interacted: every two Quewd members of a shared channel (not a DM, not a
 //!   signup support channel) whose memberships overlapped, the people the
 //!   April 2026 snapshot (`contacts_backfill_outbox`) lists together, and the
 //!   two people of every DM with a message from one of them.
@@ -107,7 +107,7 @@ pub struct LoadedChannels {
     pub direct_messages: u64,
     /// DMs with a message from a person (since `after`, in a backfill).
     pub direct_messages_with_message: u64,
-    /// Macro participant rows.
+    /// Quewd participant rows.
     pub participant_rows: u64,
     /// Snapshot rows for shared channels.
     pub snapshot_rows: u64,
@@ -186,7 +186,7 @@ pub struct InboxCounts {
     pub owners: u64,
     /// Their inboxes.
     pub inboxes: u64,
-    /// Owners whose id is not a Macro user id.
+    /// Owners whose id is not a Quewd user id.
     pub invalid_owners: u64,
     /// Legacy contacts read, both directions.
     pub legacy_contacts: u64,
@@ -236,7 +236,7 @@ where
         }
     }
 
-    /// Load every channel's Macro members, the snapshot, and which DMs have
+    /// Load every channel's Quewd members, the snapshot, and which DMs have
     /// a message from a person (sent at or after `since`).
     async fn load_channels(
         &self,

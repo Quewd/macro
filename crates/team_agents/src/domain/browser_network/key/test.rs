@@ -12,7 +12,7 @@ fn a_minted_key_parses_back_and_hashes_the_same() {
 
 #[test]
 fn only_a_keys_shape_parses() {
-    // An agent's Macro API key, an empty header, a short or uppercase key.
+    // An agent's Quewd API key, an empty header, a short or uppercase key.
     for value in [
         "macro_api_key_123",
         "",

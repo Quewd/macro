@@ -1,4 +1,4 @@
-//! Macro form clauses for the flat and grouped Soup queries. A form is
+//! Quewd form clauses for the flat and grouped Soup queries. A form is
 //! visible when the viewer holds a grant on it, as the forms catalog lists
 //! them: a public form the viewer holds no grant on is not listed. Trashed
 //! forms, and forms kept out of Drive, stay out unless the filter names

@@ -69,7 +69,7 @@ where
     }
 }
 
-/// The request's Macro API tokens whose signatures verify, as
+/// The request's Quewd API tokens whose signatures verify, as
 /// [`macro_auth::credential::request_credential`] reads them: the one the
 /// request authenticates with, if it is one, and every other the request
 /// carries. A request is held to every scope any of them is in, so sending
@@ -96,7 +96,7 @@ fn verified_api_tokens(
     };
     let mut users: Vec<String> = Vec::new();
     // Authentication remains the route's responsibility. Public webhooks and
-    // non-Macro credentials may share the listener; only a verified Macro
+    // non-Macro credentials may share the listener; only a verified Quewd
     // JWT can introduce attribution, never an unsigned header or claim. A
     // token that doesn't verify (expired, or another kind of bearer) signs
     // nothing.
@@ -403,7 +403,7 @@ async fn enforce_signed_scope_request(
 /// For a service no session scope may reach at all, such as one that fetches
 /// whatever its caller names: refuse every request carrying a verified token
 /// that signs a scope, a newer one included, before any handler runs.
-/// Requests with no Macro API token are the route's own to authenticate.
+/// Requests with no Quewd API token are the route's own to authenticate.
 pub fn refuse_signed_scopes(
     state: State<JwtValidationArgs>,
     request: Request,

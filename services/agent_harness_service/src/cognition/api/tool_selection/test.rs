@@ -179,7 +179,7 @@ async fn chat_loads_the_tools_of_usable_connections_only() {
     );
 }
 
-/// A flagged user's app that Macro Connect serves loads through Connect; an
+/// A flagged user's app that Quewd Connect serves loads through Connect; an
 /// unflagged user holding the same app through Pipedream loads it too. Each
 /// gets the connection the rules count for them, and nothing else.
 #[tokio::test]

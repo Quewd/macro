@@ -2,7 +2,7 @@
 
 use email_e2e::{Mail, Report, Stack};
 
-/// New mail reaches Macro through Graph's change notification and the
+/// New mail reaches Quewd through Graph's change notification and the
 /// mailbox sync that follows, and is readable through the API, in its thread.
 #[tokio::test(flavor = "multi_thread")]
 async fn new_mail_arrives_through_sync() -> Result<(), Report> {

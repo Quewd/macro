@@ -52,7 +52,7 @@ pub async fn fetch_link_by_macro_id(
     macro_id: &str,
 ) -> anyhow::Result<Option<link::Link>> {
     if macro_id.is_empty() {
-        anyhow::bail!("Macro ID cannot be empty");
+        anyhow::bail!("Quewd ID cannot be empty");
     }
 
     let db_link = sqlx::query_as!(
@@ -88,7 +88,7 @@ pub async fn fetch_link_by_macro_id_and_email_address(
     email_address: &str,
 ) -> anyhow::Result<Option<link::Link>> {
     if macro_id.is_empty() {
-        anyhow::bail!("Macro ID cannot be empty");
+        anyhow::bail!("Quewd ID cannot be empty");
     }
     if email_address.is_empty() {
         anyhow::bail!("Email address cannot be empty");
@@ -223,9 +223,9 @@ pub struct InboxDetails {
     /// Distinguishes a deliberate opt-out from a grant that never carried the
     /// calendar scopes, which read identically from the scopes alone.
     pub calendar_disabled: bool,
-    /// Whether the inbox has a calendar account in Macro, i.e. whether there
+    /// Whether the inbox has a calendar account in Quewd, i.e. whether there
     /// is calendar data to remove. Independent of the recorded scopes, which
-    /// stop satisfying the capability check whenever Macro changes the scope
+    /// stop satisfying the capability check whenever Quewd changes the scope
     /// set it requests.
     pub has_calendar_data: bool,
     /// Whether folder discovery found that the provider serves no mailbox

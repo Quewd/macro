@@ -478,7 +478,7 @@ async fn a_user_without_drive_is_not_connected() {
 
 #[tokio::test]
 async fn a_drive_connection_that_cannot_download_files_is_not_connected() {
-    // A flagged user's Macro Connect Drive gives API access, but its API
+    // A flagged user's Quewd Connect Drive gives API access, but its API
     // cannot download file contents: a plan through it could be approved
     // and then copy no file.
     let service = Arc::new(

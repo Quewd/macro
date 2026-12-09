@@ -1078,7 +1078,7 @@ impl CalendarRepository for PgCalendarRepository {
 
         // Content follows the canonical copy. The schedule follows whichever
         // copy last wrote it: the canonical copy takes it when that copy is
-        // new to Macro, advanced its own sequence, or is at least as fresh as
+        // new to Quewd, advanced its own sequence, or is at least as fresh as
         // the write it replaces, a user edit through another copy lands when
         // it is at least that fresh, and the copy that wrote the schedule
         // keeps writing it until then. The meeting's content (title,
@@ -1122,7 +1122,7 @@ impl CalendarRepository for PgCalendarRepository {
             tracing::Span::current().record("meeting_content", meeting_content);
         }
         // A canonical copy older than a pending edit through the organizer's
-        // copy leaves the schedule to it too, even when new to Macro or
+        // copy leaves the schedule to it too, even when new to Quewd or
         // advanced: that edit's guests and time are the newer ones.
         let owns_schedule = schedule.source_id == Some(source_id);
         let as_fresh = upsert.event.updated_at >= schedule.updated_at;
@@ -1433,7 +1433,7 @@ impl CalendarRepository for PgCalendarRepository {
                 viewer_event.inbox_organizes AS "inbox_organizes?",
                 viewer_event.inbox_attends AS "inbox_attends?",
                 COALESCE(occurrence_override.title, viewer_event.title) AS "title?",
-                -- A channel share is capped after its Macro call comes out,
+                -- A channel share is capped after its Quewd call comes out,
                 -- since the join line closes the description.
                 CASE
                     WHEN viewer_event.is_channel_shared
@@ -3119,7 +3119,7 @@ impl GoogleCalendarSyncRepository for PgCalendarRepository {
     #[tracing::instrument(skip(self), err)]
     async fn disable_google_accounts_without_calendar_capability(&self) -> Result<usize, Report> {
         let required_scopes = GOOGLE_CALENDAR_SCOPES.map(str::to_owned);
-        // A grant from before Macro narrowed its calendar scopes still
+        // A grant from before Quewd narrowed its calendar scopes still
         // reports the broad scope, which never counts as the capability, so
         // nothing syncs the account; Outlook's claim maintenance treats the
         // same gap this way. Each account gets its own transaction, since
@@ -5496,7 +5496,7 @@ fn event_visibility(value: &str) -> EventVisibility {
 
 /// Parse the stored provider, treating an unknown value as a third-party
 /// conference so a row written by a newer deployment stays joinable and is
-/// never mistaken for one Macro may detach.
+/// never mistaken for one Quewd may detach.
 fn conference_provider(value: &str) -> ConferenceProvider {
     if value == "microsoft_teams" {
         ConferenceProvider::MicrosoftTeams

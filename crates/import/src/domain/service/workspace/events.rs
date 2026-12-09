@@ -335,7 +335,7 @@ fn settlement(
         source: workspace(source)?,
         outcome,
         // A failed write says why from its kind; a cancelled or partial one
-        // keeps Macro's own sentence. Never the importer's raw error.
+        // keeps Quewd's own sentence. Never the importer's raw error.
         error: match run.status {
             RunStatus::Failed => Some(bounded(&explain_failure(error_kind, source))),
             _ => run.error.as_deref().map(bounded),

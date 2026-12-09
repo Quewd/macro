@@ -42,7 +42,7 @@ fn removal(mut cookie: Cookie<'static>) -> Cookie<'static> {
     cookie
 }
 
-/// The origins of Macro's own webviews, which the native HTTP plugin sends as
+/// The origins of Quewd's own webviews, which the native HTTP plugin sends as
 /// `Origin`: iOS and macOS (WKWebView), macOS on CEF, and Android and Windows,
 /// which serve the app over https.
 const NATIVE_APP_ORIGINS: [&str; 3] = [
@@ -55,7 +55,7 @@ const NATIVE_APP_ORIGINS: [&str; 3] = [
 /// forgery. Without this, any site could sign a visitor out with a form post,
 /// since signing out needs no valid access token. Browsers send `Origin` on
 /// every POST; one that sends none but says the request is cross-site is
-/// refused too. Allowed: Macro's web origins (`macro_cors`), its native
+/// refused too. Allowed: Quewd's web origins (`macro_cors`), its native
 /// webviews, a page served from this request's own host (a local stack's
 /// proxy or a tunnel to it), and callers that are not browsers.
 fn forged_origin(headers: &HeaderMap, uri: &Uri) -> bool {
@@ -92,14 +92,14 @@ fn forged_origin(headers: &HeaderMap, uri: &Uri) -> bool {
 /// sessions end only for the FusionAuth user an access token FusionAuth issued
 /// for this application names, expired or not: anyone can send a cookie, but
 /// only FusionAuth can sign one. A browser request from a page outside
-/// Macro's origins is refused.
+/// Quewd's origins is refused.
 #[utoipa::path(
         post,
         operation_id = "logout",
         path = "/logout",
         responses(
             (status = 200, body= EmptyResponse),
-            (status = 403, description = "A browser request from an origin outside Macro's"),
+            (status = 403, description = "A browser request from an origin outside Quewd's"),
         )
     )]
 #[tracing::instrument(

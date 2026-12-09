@@ -179,7 +179,7 @@ impl Identity {
     }
 }
 
-/// Current remote participant; Macro access is a separate grant.
+/// Current remote participant; Quewd access is a separate grant.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct Participant {
@@ -204,7 +204,7 @@ pub struct GroupInfo {
     pub participants: Vec<Participant>,
     /// Only admins may post.
     pub announce: bool,
-    /// Disappearing-messages timer in seconds while it is on. Macro keeps the
+    /// Disappearing-messages timer in seconds while it is on. Quewd keeps the
     /// messages; its sends carry the timer so phones treat them like their own.
     #[serde(default)]
     pub disappearing_seconds: Option<u32>,
@@ -243,7 +243,7 @@ pub struct SharedChatReference {
     pub id: Uuid,
     /// Display name, following WhatsApp.
     pub name: String,
-    /// Macro user who added the chat and shared it.
+    /// Quewd user who added the chat and shared it.
     pub owner_id: String,
 }
 
@@ -333,7 +333,7 @@ pub struct Chat {
     /// Someone else's external chat for this chat shared with the caller,
     /// when the caller has not added their own.
     pub shared: Option<SharedChatReference>,
-    /// "Add to Macro" works now.
+    /// "Add to Quewd" works now.
     pub can_add: bool,
     /// Why it can't be added, when it is neither added, shared nor addable.
     pub cannot_add_reason: Option<CannotAdd>,

@@ -1,4 +1,4 @@
-//! Attachments as Macro documents, through the real document storage.
+//! Attachments as Quewd documents, through the real document storage.
 
 #![expect(
     clippy::disallowed_methods,
@@ -16,10 +16,10 @@ use tokio::task::JoinSet;
 
 const REPORT: &[u8] = b"%PDF-1.4 the quarterly report";
 
-/// A received attachment becomes one Macro document, created by the real
+/// A received attachment becomes one Quewd document, created by the real
 /// document storage service.
 ///
-/// When it fails: opening an attachment in Macro errors.
+/// When it fails: opening an attachment in Quewd errors.
 async fn received_attachment_becomes_a_document(provider: Provider) -> Result<(), Report> {
     let stack = Stack::start_with(StackOptions {
         document_storage: true,
@@ -350,7 +350,7 @@ async fn gmail_attachment_of_a_replaced_draft_is_not_found() -> Result<(), Repor
         save_in_gmail(&stack, inbox.email(), Some(&draft)).await?;
         let first: uuid::Uuid = id.parse()?;
         eventually(
-            "the first revision's attachment to leave Macro",
+            "the first revision's attachment to leave Quewd",
             DEFAULT_TIMEOUT,
             async || {
                 let left: i64 =

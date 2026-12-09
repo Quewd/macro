@@ -1,5 +1,5 @@
 //! Recent mail across a user's own mailboxes, read straight from Gmail and
-//! Outlook before Macro has synchronized them: the newest inbox messages or
+//! Outlook before Quewd has synchronized them: the newest inbox messages or
 //! the last days of inbox or sent mail, with text for only the newest.
 
 use std::future::Future;

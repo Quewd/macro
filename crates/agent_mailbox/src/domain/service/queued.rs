@@ -38,7 +38,7 @@ pub enum QueuedSendOutcome {
     Retried,
     /// Refused for good.
     Failed,
-    /// Macro failed; retried once the lease runs out.
+    /// Quewd failed; retried once the lease runs out.
     Errored,
 }
 

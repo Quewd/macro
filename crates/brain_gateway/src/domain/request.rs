@@ -59,7 +59,7 @@ pub struct Checked {
     pub streaming: bool,
 }
 
-/// OpenAI Responses fields that read or write state on Macro's OpenAI
+/// OpenAI Responses fields that read or write state on Quewd's OpenAI
 /// account (another caller's stored responses, conversations or prompts),
 /// or run outside the request: refused.
 const OPENAI_REFUSED_FIELDS: &[&str] = &["previous_response_id", "conversation", "prompt"];
@@ -72,7 +72,7 @@ const OPENAI_ITEM_REFERENCE: &str = "item_reference";
 const ITEM_REFERENCE_REFUSAL: &str = "item references are not available; send each item whole";
 /// A reasoning input item, resolved by id unless it carries its content.
 const OPENAI_REASONING_ITEM: &str = "reasoning";
-/// A file uploaded to Macro's OpenAI account.
+/// A file uploaded to Quewd's OpenAI account.
 const OPENAI_FILE_ID: &str = "file_id";
 /// The tier every OpenAI call runs at, so its price is known.
 const OPENAI_SERVICE_TIER: &str = "default";
@@ -165,7 +165,7 @@ fn openai_responses(
         }
     }
     body.insert("service_tier".to_owned(), Value::from(OPENAI_SERVICE_TIER));
-    // Nothing is kept on Macro's account for anyone to read back.
+    // Nothing is kept on Quewd's account for anyone to read back.
     body.insert("store".to_owned(), Value::Bool(false));
 
     let streaming = match body.get("stream") {
@@ -213,14 +213,14 @@ fn gemini(
     )
     .ok_or(Rejection::new(
         RejectionKind::UnsupportedEndpoint,
-        "Macro's Gemini gateway serves only models/{model}:generateContent and :streamGenerateContent",
+        "Quewd's Gemini gateway serves only models/{model}:generateContent and :streamGenerateContent",
     ))?;
     let operation = if method == "streamGenerateContent" {
         Operation::StreamGenerateContent
     } else {
         Operation::GenerateContent
     };
-    // Macro's paid keys are the only credential: a key in the URL (a free
+    // Quewd's paid keys are the only credential: a key in the URL (a free
     // tier one, say) is refused, never forwarded.
     match (operation, query.filter(|query| !query.is_empty())) {
         (Operation::StreamGenerateContent, Some(GEMINI_SSE_QUERY))
@@ -296,7 +296,7 @@ fn gemini_field<'body>(object: &'body Value, camel: &str, proto: &str) -> Option
     object.get(camel).or_else(|| object.get(proto))
 }
 
-/// Refuse parts Gemini would read from files uploaded to Macro's Google
+/// Refuse parts Gemini would read from files uploaded to Quewd's Google
 /// project, and inline media other than images and, for a model that bills
 /// audio as text, audio: other media bill at rates the token meter doesn't
 /// know.
@@ -328,7 +328,7 @@ fn gemini_parts(contents: &[Value], model: BrainModel) -> Result<(), Rejection> 
     Ok(())
 }
 
-/// Refuse input items OpenAI would resolve from state stored on Macro's
+/// Refuse input items OpenAI would resolve from state stored on Quewd's
 /// account rather than from the request: a reference to a stored item
 /// (named, or an untyped item that is not a message), a reasoning item
 /// without its encrypted content (OpenAI looks it up by id), and any

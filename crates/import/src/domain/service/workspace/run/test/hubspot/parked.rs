@@ -124,7 +124,7 @@ async fn a_parked_member_is_not_linked_to_a_company_hidden_from_them(pool: PgPoo
     let unavailable = ImportError::CrmRecordUnavailable.to_string();
     assert_eq!(row.last_error.as_deref(), Some(unavailable.as_str()));
     // The review reports the refusal as a failure, not as a copy already in
-    // Macro, though the plan found the teammate's copy.
+    // Quewd, though the plan found the teammate's copy.
     assert_eq!(report.already_in_macro, 0, "{report:?}");
     assert_eq!(report.hubspot.as_ref().unwrap().already_imported, 0);
     assert!(report.failure_count >= 1, "{report:?}");

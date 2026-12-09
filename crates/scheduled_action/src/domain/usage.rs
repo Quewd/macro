@@ -120,7 +120,7 @@ pub enum UsageSource {
     Code,
     /// An event trigger's condition check.
     Condition,
-    /// Macro rewriting the routine's code for a new SDK. Never billed.
+    /// Quewd rewriting the routine's code for a new SDK. Never billed.
     SdkUpgrade,
 }
 

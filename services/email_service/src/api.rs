@@ -68,7 +68,7 @@ pub(crate) fn app(state: ApiContext) -> Router {
     mount_at_root_and_prefix(traced_api.merge(health)).merge(swagger_ui())
 }
 
-/// A program reads Macro's own sign-in emails only redacted: one that read
+/// A program reads Quewd's own sign-in emails only redacted: one that read
 /// the code could sign in as the user. A person's responses pass unchanged.
 fn hide_sign_in_emails_from_programs<S: Clone + Send + Sync + 'static>(
     router: Router<S>,

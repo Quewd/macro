@@ -1,16 +1,16 @@
-//! Macro's own MCP server, answered on its own route.
+//! Quewd's own MCP server, answered on its own route.
 //!
 //! Unlike the owner's connected apps, this destination is not resolved from
 //! their rows - every session gets it, because every session's owner is a
-//! Macro user. What has to be resolved per owner is the credential:
+//! Quewd user. What has to be resolved per owner is the credential:
 //! `mcp_service` authenticates a *user*, so the proxy exchanges the session
-//! owner's identity for a short-lived Macro API token and stamps that. The
+//! owner's identity for a short-lived Quewd API token and stamps that. The
 //! token also carries the session's bound agent as its signed `agent_id`
-//! claim, so the tools write as that agent rather than the generic Macro bot.
+//! claim, so the tools write as that agent rather than the generic Quewd bot.
 //!
 //! The exchange is local signing with the same RS256 key
 //! `authentication_service` uses - this process holds a key that can
-//! impersonate any user at every service accepting Macro API tokens. That
+//! impersonate any user at every service accepting Quewd API tokens. That
 //! custody is the cost of not putting a mint-for-anyone endpoint on the
 //! network; what limits the blast radius is that every token minted here is
 //! single-user, scoped to the session's owner, and minutes from expiry.
@@ -37,7 +37,7 @@ mod test;
 /// can stream for a while, and a token that expires mid-call fails it.
 const EXPIRY_MARGIN_MINUTES: i64 = 5;
 
-/// Exchange a session owner's identity for a short-lived Macro API token.
+/// Exchange a session owner's identity for a short-lived Quewd API token.
 ///
 /// Implementations own the whole exchange - including finding whatever else
 /// the minting side needs to know about the owner beyond their id.
@@ -51,7 +51,7 @@ pub trait MacroApiTokens: Send + Sync {
     ) -> impl Future<Output = Result<String, EgressError>> + Send;
 }
 
-/// Layers Macro's own MCP destination over another resolver.
+/// Layers Quewd's own MCP destination over another resolver.
 ///
 /// [`McpDestination::Macro`] is answered here; everything else passes
 /// straight through to `Inner`. The two destinations arrive from different
@@ -168,7 +168,7 @@ where
         selection: &Selection,
         destination: &McpDestination,
     ) -> Result<McpResolution, EgressError> {
-        // Macro's own server is every session's, whatever its agent selected.
+        // Quewd's own server is every session's, whatever its agent selected.
         if *destination != McpDestination::Macro {
             return self
                 .inner
@@ -186,7 +186,7 @@ where
     Inner: McpCredentials,
     Tokens: MacroApiTokens,
 {
-    /// Macro's own server, for a session's agent.
+    /// Quewd's own server, for a session's agent.
     async fn resolve_macro(
         &self,
         owner: &MacroUserIdStr<'static>,
@@ -194,12 +194,12 @@ where
     ) -> Result<McpResolution, EgressError> {
         let McpCaller::Session { agent, session } = caller else {
             return Err(EgressError::Unroutable(
-                "Macro's own MCP server is reached only from an agent session".into(),
+                "Quewd's own MCP server is reached only from an agent session".into(),
             ));
         };
 
         let token = BearerToken::new(self.token(owner, agent, session.as_uuid()).await?);
-        // Every session has Macro's own server; there is no grant to lack.
+        // Every session has Quewd's own server; there is no grant to lack.
         let call = if self.local_cleartext && self.url.scheme() != "https" {
             UpstreamCall::bearer_over_local_cleartext(self.url.clone(), token)
         } else {
@@ -227,7 +227,7 @@ fn token_expiry(token: &str) -> Result<DateTime<Utc>, EgressError> {
 
     let unreadable = |detail: &str| {
         EgressError::Upstream(rootcause::report!(
-            "minted Macro API token is unreadable: {detail}"
+            "minted Quewd API token is unreadable: {detail}"
         ))
     };
 
@@ -260,7 +260,7 @@ fn token_expiry(token: &str) -> Result<DateTime<Utc>, EgressError> {
 /// document-permission JWT follows the same pattern), and this process is
 /// already the credential concentrator - it holds the GitHub App key and the
 /// Pipedream project token on the same terms. The key can act as any user
-/// wherever Macro API tokens are accepted, which is why everything minted
+/// wherever Quewd API tokens are accepted, which is why everything minted
 /// here is short-lived and names only the one owner the grant did.
 pub struct MacroApiTokenSigner {
     pool: sqlx::PgPool,
@@ -364,7 +364,7 @@ impl MacroApiTokenSigner {
             )));
         }
         // The claims name the owner three ways - the FusionAuth root id, the
-        // Macro user id, and their organization - and the session row only
+        // Quewd user id, and their organization - and the session row only
         // carries the second, so the rest is read off their `User` row. An
         // owner with no row is a session created wrong, which is ours to fix,
         // not something the sandbox can retry its way out of.
@@ -400,7 +400,7 @@ impl MacroApiTokenSigner {
         ))
         .map_err(|error| {
             EgressError::Internal(rootcause::report!(
-                "could not sign a Macro API token: {error}"
+                "could not sign a Quewd API token: {error}"
             ))
         })
     }

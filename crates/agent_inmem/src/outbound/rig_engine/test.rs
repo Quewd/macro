@@ -216,7 +216,7 @@ fn instructions_are_a_delimited_section_after_the_standing_prompt() {
         prompt.contains(&format!(
             "{TOOLS}\n<session_instructions>\nbe terse\n</session_instructions>"
         )),
-        "the static Macro prompt sits immediately before session instructions"
+        "the static Quewd prompt sits immediately before session instructions"
     );
     assert!(prompt.ends_with(&format!(
         "\n<session_instructions>\nbe terse\n</session_instructions>\n<agent_session>\nThis \
@@ -389,7 +389,7 @@ fn memory_follows_instructions_rather_than_preceding_them() {
     assert!(instructions < memory);
 }
 
-/// Sessions of every agent differ only after the static Macro prompt, so
+/// Sessions of every agent differ only after the static Quewd prompt, so
 /// the part before it is cached once for all of them.
 #[test]
 fn sessions_share_everything_before_their_identity() {
@@ -492,13 +492,13 @@ fn a_whole_reply_is_told_no_opening_line_was_shown_without_splitting_the_cache()
 /// The opening line's model never reads a session's instructions, so a
 /// custom agent with its own (a persona such as "you can only say grungus")
 /// gets no opening line it would contradict, and its model is told none is
-/// shown. Macro's own agent keeps the line: the instructions the app gives
+/// shown. Quewd's own agent keeps the line: the instructions the app gives
 /// it are context, not a voice.
 #[test]
 fn a_custom_agent_with_instructions_gets_no_opening_line() {
     let session = AgentSessionId::new();
     let persona = Some("you can only say grungus");
-    let context = Some("The user opened this agent session from Macro Drive.");
+    let context = Some("The user opened this agent session from Quewd Drive.");
     let custom = AgentIdentity {
         bot: bot_id::BotId::TEST_A,
         name: "grungus".to_owned(),

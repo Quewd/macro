@@ -299,7 +299,7 @@ pub struct MessageReconcile {
     /// The thread the event names; the message may have moved since.
     pub thread_id: Uuid,
     /// Delete the message's documents under other threads as well: a send
-    /// from Macro can move a draft to another thread, and nothing else removes
+    /// from Quewd can move a draft to another thread, and nothing else removes
     /// its old copy.
     pub remove_moved_copies: bool,
     pub writer: EmailWriter,

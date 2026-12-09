@@ -1,5 +1,5 @@
 //! Focus works only for people who are around. Someone in the rollout who
-//! has not used Macro within the window (the activity crate's check: a
+//! has not used Quewd within the window (the activity crate's check: a
 //! signed-in client of theirs open, or a change they made themselves) counts
 //! as out of it, so the inboxes their tab shows get no classification, no
 //! backfill and no sweep. The look for inboxes joining the rollout finds

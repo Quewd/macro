@@ -355,7 +355,7 @@ async fn with_the_flag_off_a_plan_still_reports_and_cancels_but_reads_as_unavail
 async fn the_daily_quota_running_out_mid_write_stops_it_as_project_quota(pool: PgPool) {
     let owner = teammate(&pool, "drive-quota-mid-write", Uuid::now_v7()).await;
     let mut reader = reader();
-    // The Doc is exported, then Macro's daily quota is gone.
+    // The Doc is exported, then Quewd's daily quota is gone.
     reader.lost_after = Some(1);
     reader.lost_with = || DriveError::ProjectQuota;
     let reader = Arc::new(reader);

@@ -242,7 +242,7 @@ mod bytes {
     /// A PDF header, then bytes that are not UTF-8: `text()` would replace them.
     const FILE: &[u8] = b"%PDF-1.7\n\xff\xfe\x00\x80\xc3\x28 end";
 
-    /// The Connect proxy as Macro calls it: the upstream URL base64url in the
+    /// The Connect proxy as Quewd calls it: the upstream URL base64url in the
     /// path, the user and account in the query, upstream headers prefixed.
     async fn proxy(
         Path((project, encoded)): Path<(String, String)>,

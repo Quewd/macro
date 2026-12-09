@@ -1,7 +1,7 @@
 # import
 
 The import ledger behind AI chat and Settings imports: Notion, Linear, Jira, Asana,
-ClickUp, HubSpot, Attio and Slack items are staged, reviewed and copied into Macro. An
+ClickUp, HubSpot, Attio and Slack items are staged, reviewed and copied into Quewd. An
 `ImportEntity` moves `staged` → `importing` → `imported` (or `discarded`); a workspace
 import also keeps an `import_run`. Live links → `crates/foreign_entity`; source readers
 → `crates/import_<source>`; CRM records → `crates/crm`.

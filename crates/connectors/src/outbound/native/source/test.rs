@@ -308,7 +308,7 @@ async fn adding_a_held_url_keeps_its_grant() {
     assert_eq!(rows[0].url, format!("{WIKI}/"));
 }
 
-/// Macro connects to what an agent adds, so an agent may only add public
+/// Quewd connects to what an agent adds, so an agent may only add public
 /// `https` servers.
 #[tokio::test]
 async fn an_agent_may_only_add_public_https() {

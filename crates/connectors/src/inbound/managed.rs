@@ -131,7 +131,7 @@ async fn managed_account<S, C, Auth>(
 #[derive(Clone, Debug, serde::Deserialize, utoipa::IntoParams)]
 #[into_params(parameter_in = Path)]
 pub struct ManagedAccountPath {
-    /// The managed account's Macro user id.
+    /// The managed account's Quewd user id.
     account: String,
 }
 

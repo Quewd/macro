@@ -42,7 +42,7 @@ async fn wait_for_inbox_state(inbox: &Inbox, thread_id: &str, listed: bool) -> R
 }
 
 /// A received thread that was archived, and whose archive the provider has
-/// since reported back, can be restored to the inbox, at Macro and at the
+/// since reported back, can be restored to the inbox, at Quewd and at the
 /// provider.
 ///
 /// When it fails: "undo done" answers an error or leaves the thread out of
@@ -292,7 +292,7 @@ async fn outlook_a_trashed_or_junk_thread_opens_by_id() -> Result<(), Report> {
 }
 
 /// Archiving in an Outlook mailbox that has no Archive folder makes a folder
-/// for Macro's archive there and moves the mail into it.
+/// for Quewd's archive there and moves the mail into it.
 ///
 /// When it fails: "done" does nothing for a user whose Outlook mailbox
 /// never archived, or the mail is moved somewhere they cannot find it.
@@ -327,8 +327,8 @@ async fn outlook_archiving_without_an_archive_folder_makes_one() -> Result<(), R
         archived
             .labels
             .first()
-            .is_some_and(|folder| folder.starts_with("Macro Archive")),
-        "the mail is not in a folder made for Macro's archive: {archived:?}"
+            .is_some_and(|folder| folder.starts_with("Quewd Archive")),
+        "the mail is not in a folder made for Quewd's archive: {archived:?}"
     );
 
     stack.finish().await
@@ -339,7 +339,7 @@ async fn outlook_archiving_without_an_archive_folder_makes_one() -> Result<(), R
 const BATCH_OF_MESSAGES: usize = 10;
 
 /// With batched label writes on, "done" for ten threads at once reaches
-/// Gmail: every one of them leaves the inbox there and in Macro.
+/// Gmail: every one of them leaves the inbox there and in Quewd.
 ///
 /// When it fails: marking a large selection done is answered as done but
 /// some or all of the mail stays in the Gmail inbox.

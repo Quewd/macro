@@ -1,4 +1,4 @@
-//! Macro's public API through the gateway, authenticated as the probe user
+//! Quewd's public API through the gateway, authenticated as the probe user
 //! with a user API key, the way an SDK client reaches it.
 
 use std::time::Duration;

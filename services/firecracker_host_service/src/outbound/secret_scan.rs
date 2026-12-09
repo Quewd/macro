@@ -39,7 +39,7 @@ pub const SECRET_PATTERNS: [&str; 6] = [
         "OPENSSH PRIVATE KEY",
         "-----\nb3BlbnNzaC1rZXktdjE"
     ),
-    // Macro API keys (`mak_…`) in an environment file.
+    // Quewd API keys (`mak_…`) in an environment file.
     "MACRO_API_KEY=\"mak_",
 ];
 

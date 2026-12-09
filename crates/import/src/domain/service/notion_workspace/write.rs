@@ -3,7 +3,7 @@
 //!
 //! A write can stop part way (a crash, a deploy) and resume in another
 //! process, so it never creates the same thing twice: documents and tasks
-//! get ids derived from their ledger row and Notion object, which Macro
+//! get ids derived from their ledger row and Notion object, which Quewd
 //! refuses to create twice, and everything else is recorded as it is made
 //! ([`Progress`]) and reused when the write resumes.
 
@@ -558,7 +558,7 @@ pub(super) async fn folder_once<Writer: WorkspaceWriter, Store: WrittenObjects>(
     Ok(folder)
 }
 
-/// Write a task list: a folder of Macro tasks, one per row, shared with the
+/// Write a task list: a folder of Quewd tasks, one per row, shared with the
 /// team with `share`. Returns the folder id. Rows an earlier attempt already
 /// wrote keep their contents; Shared retries reapply their assignees.
 #[expect(

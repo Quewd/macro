@@ -1,4 +1,4 @@
-//! Macro database clauses for the flat and grouped Soup queries. A database
+//! Quewd database clauses for the flat and grouped Soup queries. A database
 //! is visible when the viewer holds a grant on it, edits a live form over
 //! it, or views a live form over it that shares its responses: the access
 //! the databases catalog lists. Trashed databases, and those behind a form

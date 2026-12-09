@@ -146,7 +146,7 @@ async fn reply_joins_its_thread(provider: Provider) -> Result<(), Report> {
     assert_eq!(row["isRead"], false);
     assert_eq!(inbox.previews("inbox").await?.len(), 1);
 
-    // The provider put them in one thread too, and Macro's thread is that one.
+    // The provider put them in one thread too, and Quewd's thread is that one.
     assert_eq!(first.thread_id, second.thread_id);
     assert_eq!(first.thread_id, third.thread_id);
     assert_eq!(row["providerId"], first.thread_id.as_str());
@@ -235,7 +235,7 @@ async fn reply_reopens_a_read_thread(provider: Provider) -> Result<(), Report> {
     stack.finish().await
 }
 
-/// Two unrelated messages with the same subject stay two threads: Macro
+/// Two unrelated messages with the same subject stay two threads: Quewd
 /// follows the provider's threading, and a subject alone joins nothing. When
 /// this fails, strangers' mail named "Invoice" piles into one conversation.
 async fn same_subject_does_not_merge(provider: Provider) -> Result<(), Report> {
@@ -613,8 +613,8 @@ async fn inbox_lists_only_threads_with_received_mail(provider: Provider) -> Resu
         )
         .await?;
 
-    // Outlook stores Macro's drafts in the mailbox; Gmail drafts stay in
-    // Macro. Wait until both drafts have their provider message, which is
+    // Outlook stores Quewd's drafts in the mailbox; Gmail drafts stay in
+    // Quewd. Wait until both drafts have their provider message, which is
     // when a synced draft used to stop counting as one.
     if provider == Provider::Outlook {
         for (thread_id, subject) in [

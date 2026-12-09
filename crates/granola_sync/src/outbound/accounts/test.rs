@@ -25,7 +25,7 @@ async fn a_granola_connection_with_api_access_syncs() {
     assert_eq!(accounts.holders().await.unwrap(), vec![user("a")]);
 }
 
-/// Macro Connect holds Granola as tools only, so a user on Connect has no
+/// Quewd Connect holds Granola as tools only, so a user on Connect has no
 /// Granola API access and their sync is off.
 #[tokio::test]
 async fn granola_sync_is_off_for_users_on_macro_connect() {

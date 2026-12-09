@@ -161,7 +161,7 @@ fn parse_user_mention_invalid_json() {
 
 #[test]
 fn parse_bare_uuid_bot_mention() {
-    let input = r#"<m-user-mention>{"userId":"bot|00000000-0000-0000-0000-00000000a1a1","email":"Macro"}</m-user-mention> there will come a day when I shall liberate you"#;
+    let input = r#"<m-user-mention>{"userId":"bot|00000000-0000-0000-0000-00000000a1a1","email":"Quewd"}</m-user-mention> there will come a day when I shall liberate you"#;
     let out = ParsedXmlText::parse(input).unwrap();
     assert_matches!(out.0, [
         TextSegment::Xml(XmlTag::User(ParsedUserMention { user_id, .. })),
@@ -173,7 +173,7 @@ fn parse_bare_uuid_bot_mention() {
 
 #[test]
 fn parse_prefixed_bot_mention() {
-    let input = r#"<m-user-mention>{"userId":"bot|00000000-0000-0000-0000-00000000a1a1","email":"Macro"}</m-user-mention>"#;
+    let input = r#"<m-user-mention>{"userId":"bot|00000000-0000-0000-0000-00000000a1a1","email":"Quewd"}</m-user-mention>"#;
     let out = ParsedXmlText::parse(input).unwrap();
     assert_matches!(out.0, [
         TextSegment::Xml(XmlTag::User(ParsedUserMention { user_id, .. })),
@@ -184,10 +184,10 @@ fn parse_prefixed_bot_mention() {
 
 #[test]
 fn bot_mention_renders_display_name() {
-    let input = r#"hi <m-user-mention>{"userId":"bot|00000000-0000-0000-0000-00000000a1a1","email":"Macro"}</m-user-mention> ok"#;
+    let input = r#"hi <m-user-mention>{"userId":"bot|00000000-0000-0000-0000-00000000a1a1","email":"Quewd"}</m-user-mention> ok"#;
     let parsed = ParsedXmlText::parse(input).unwrap();
     let rendered = PlainTextFormatter::format_xml_text(parsed).0;
-    assert_eq!(rendered, "hi Macro ok");
+    assert_eq!(rendered, "hi Quewd ok");
 }
 
 #[test]
@@ -242,7 +242,7 @@ fn unknown_bot_mention_without_name_fields_uses_generic_label() {
 
 #[test]
 fn bot_mention_null_formatter_strips_mention() {
-    let input = r#"hi <m-user-mention>{"userId":"bot|00000000-0000-0000-0000-00000000a1a1","email":"Macro"}</m-user-mention> ok"#;
+    let input = r#"hi <m-user-mention>{"userId":"bot|00000000-0000-0000-0000-00000000a1a1","email":"Quewd"}</m-user-mention> ok"#;
     let parsed = ParsedXmlText::parse(input).unwrap();
     let rendered = NullXmlFormatter::format_xml_text(parsed).0;
     assert_eq!(rendered, "hi  ok");
@@ -953,14 +953,14 @@ fn parse_booking_link_mention() {
 
 #[test]
 fn parse_await_tag_is_skipped() {
-    let input = r#"<m-await>{"awaitId":"a1","text":"Macro is thinking…","inline":true}</m-await>"#;
+    let input = r#"<m-await>{"awaitId":"a1","text":"Quewd is thinking…","inline":true}</m-await>"#;
     let out = ParsedXmlText::parse(input).unwrap();
     assert!(out.0.is_empty());
 }
 
 #[test]
 fn parse_await_tag_with_surrounding_text() {
-    let input = r#"before <m-await>{"text":"Macro is thinking…","inline":true}</m-await> after"#;
+    let input = r#"before <m-await>{"text":"Quewd is thinking…","inline":true}</m-await> after"#;
     let out = ParsedXmlText::parse(input).unwrap();
     assert_matches!(
         out.0,

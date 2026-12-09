@@ -1,4 +1,4 @@
-//! Google's Gemini API, on Macro's paid keys.
+//! Google's Gemini API, on Quewd's paid keys.
 
 use std::time::Duration;
 
@@ -14,7 +14,7 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 const REQUEST_ID: &str = "x-goog-request-id";
 const API_KEY: &str = "x-goog-api-key";
 
-/// Forwards to Gemini with Macro's keys: the shared key for Gemini 4
+/// Forwards to Gemini with Quewd's keys: the shared key for Gemini 4
 /// Hydrogen, and the dedicated Gemini 4 key for Neon when that catalog is
 /// on.
 pub struct GoogleWire {
@@ -53,7 +53,7 @@ fn key(value: &str) -> Result<HeaderValue, GoogleWireError> {
 
 impl GoogleWire {
     /// An adapter for `base_url` (`GoogleGenerativeAiApiUrl`, which a local
-    /// stack points at `model_emulator`) with Macro's `shared_key` and, when
+    /// stack points at `model_emulator`) with Quewd's `shared_key` and, when
     /// the Gemini 4 catalog is on, its key and the host it may go to (Google's
     /// own, as the product's Gemini 4 client pins it).
     pub fn new(

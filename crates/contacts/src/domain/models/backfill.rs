@@ -34,7 +34,7 @@ pub struct ChannelRecord {
     pub support_name: bool,
 }
 
-/// A Macro user's participant row in a channel. Bots and deleted accounts are
+/// A Quewd user's participant row in a channel. Bots and deleted accounts are
 /// never read.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct ChannelMember {
@@ -59,7 +59,7 @@ pub struct ChannelSnapshot {
     pub channel_id: Uuid,
     /// When the snapshot was taken.
     pub taken_at: DateTime<Utc>,
-    /// The Macro users it lists that still have an account.
+    /// The Quewd users it lists that still have an account.
     pub users: Vec<MacroUserIdStr<'static>>,
 }
 
@@ -118,7 +118,7 @@ pub struct LegacyEdge {
     pub user1_disconnected_inbox: bool,
     /// `user2` once had an inbox that is now disconnected.
     pub user2_disconnected_inbox: bool,
-    /// One referred the other to Macro.
+    /// One referred the other to Quewd.
     pub referral: bool,
 }
 

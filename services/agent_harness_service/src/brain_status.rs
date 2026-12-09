@@ -2,7 +2,7 @@
 //! learns whether anyone sees it (its screen, or a 1:1 direct message with
 //! it), so it composes a line only for someone watching.
 //!
-//! Authenticated by the agent's own Macro API key and served only with
+//! Authenticated by the agent's own Quewd API key and served only with
 //! `enable-agent-teammates` on for its creator, like every `/brain/*`
 //! route, but neither held while a person drives the agent's computer nor
 //! admitted to spend credits: the report is free and its line is what the

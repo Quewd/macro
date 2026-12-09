@@ -99,7 +99,7 @@ fn address_book_contacts(link: &Link, contacts: &[Contact]) -> Vec<MacroUserIdSt
 
 /// Connects the link's owner to everyone in their synced address book, so the
 /// people they know, not only the people they have emailed, show up wherever
-/// Macro suggests or @mentions a contact: the legacy connections, and the
+/// Quewd suggests or @mentions a contact: the legacy connections, and the
 /// owner's Gmail list for this inbox once list writes are on.
 async fn connect_address_book<I: ContactsIngress + ContactListIngress>(
     contacts_ingress: &I,

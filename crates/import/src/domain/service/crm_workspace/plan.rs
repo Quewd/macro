@@ -1,5 +1,5 @@
 //! Turn a source-neutral CRM inventory into decided plan rows: what each
-//! object becomes in Macro CRM, what it links to, and what it loses. Each
+//! object becomes in Quewd CRM, what it links to, and what it loses. Each
 //! source converts its own read into a [`CrmInventory`] first, computing
 //! ledger keys, record URLs and source-specific losses there.
 
@@ -483,7 +483,7 @@ fn deal_row<'a>(
             losses.push(CrmLoss::DealWithoutCompany);
             (
                 NotionDecision::Skip,
-                Some("It has no company, and Macro pipelines track companies."),
+                Some("It has no company, and Quewd pipelines track companies."),
             )
         }
         _ => (NotionDecision::Copy, None),

@@ -1,4 +1,4 @@
-//! A scripted stand-in for the model behind Macro's assistant.
+//! A scripted stand-in for the model behind Quewd's assistant.
 //!
 //! [`ModelEmulator::start`] listens on a `127.0.0.1` port and serves:
 //!

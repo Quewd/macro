@@ -13,8 +13,8 @@ use utoipa::ToSchema;
 #[cfg(test)]
 mod test;
 
-/// Why a program may not mint a Macro API token.
-const PROGRAM_TOKEN_REFUSAL: &str = "An agent's program cannot mint a Macro API token: it would reach you and outlive the run. Use the credential the run already has; for a lasting key, tell the user to create one in Macro's settings.";
+/// Why a program may not mint a Quewd API token.
+const PROGRAM_TOKEN_REFUSAL: &str = "An agent's program cannot mint a Quewd API token: it would reach you and outlive the run. Use the credential the run already has; for a lasting key, tell the user to create one in Quewd's settings.";
 
 #[derive(serde::Serialize, serde::Deserialize, Debug, ToSchema)]
 pub struct MacroApiTokenResponse {
@@ -59,7 +59,7 @@ pub async fn handler(
     // were given.
     let attribution = authorization.authorization.user.attribution();
     if is_program_run(attribution, &headers) {
-        tracing::warn!(?attribution, "refused a Macro API token to a program");
+        tracing::warn!(?attribution, "refused a Quewd API token to a program");
         return Err((StatusCode::FORBIDDEN, PROGRAM_TOKEN_REFUSAL).into_response());
     }
     let user_context = &authorization.authorization.user.user_context;

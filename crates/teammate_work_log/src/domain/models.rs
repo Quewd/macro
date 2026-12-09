@@ -44,7 +44,7 @@ pub enum WorkLogKind {
     /// wrote this.
     SelfChange,
     /// Someone on the teammate's team asked to revert one of its self
-    /// changes; Macro wrote this, and the teammate acts on it.
+    /// changes; Quewd wrote this, and the teammate acts on it.
     RevertRequested,
     /// A landing's tests: how many passed and failed, or why it was
     /// untested; its runtime wrote this.
@@ -54,7 +54,7 @@ pub enum WorkLogKind {
 impl WorkLogKind {
     /// Whether the teammate's runtime may write rows of this kind: its notes,
     /// the CAPTCHAs and sign-ins its code saw, its self changes and its
-    /// landings' tests. The rest are Macro's.
+    /// landings' tests. The rest are Quewd's.
     pub fn runtime_writes(self) -> bool {
         matches!(
             self,
@@ -327,7 +327,7 @@ pub struct EntityLink {
 /// span, and the id may be someone's private entity.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum RefusedLink {
-    /// The `taskId`: a Macro task (a document), never a job of the runtime.
+    /// The `taskId`: a Quewd task (a document), never a job of the runtime.
     Task,
     /// A link of this type.
     Entity(EntityType),

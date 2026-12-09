@@ -85,7 +85,7 @@ async fn register<I: InflightAuthStore + 'static>(
         }
         Err(RegisterClientError::ReservedClientName) => (
             axum::http::StatusCode::BAD_REQUEST,
-            "client_name may not be Macro's own name",
+            "client_name may not be Quewd's own name",
         )
             .into_response(),
         Err(RegisterClientError::ClientRegistrationStore(error)) => {
@@ -410,7 +410,7 @@ fn email_code_refusal(error: &EmailSignInError) -> Option<&'static str> {
 
     match error {
         EmailCodeError::InvalidEmail => Some("Enter a valid email address."),
-        EmailCodeError::NotAllowed => Some("That email address can't sign in to Macro."),
+        EmailCodeError::NotAllowed => Some("That email address can't sign in to Quewd."),
         EmailCodeError::InvalidCode => Some("That code isn't right, or it has expired."),
         EmailCodeError::RateLimited => Some("Too many attempts. Wait a minute and try again."),
         EmailCodeError::Unavailable(_) => None,
@@ -565,8 +565,8 @@ fn start_authorization_error_response(error: StartAuthorizationError) -> Respons
             .into_response(),
         StartAuthorizationError::UnknownClient => (
             axum::http::StatusCode::BAD_REQUEST,
-            "Your Macro connection needs to be reconnected. In the app you are connecting from, \
-             remove the Macro MCP connection, add it again, and sign in to Macro. \
+            "Your Quewd connection needs to be reconnected. In the app you are connecting from, \
+             remove the Quewd MCP connection, add it again, and sign in to Quewd. \
              Signing in again without removing the connection may reuse the old registration.",
         )
             .into_response(),
@@ -910,7 +910,7 @@ fn oauth_routes<I: InflightAuthStore + 'static>(auth_proxy: McpAuthProxyServiceI
 
 /// Refuse the broker to a program: one that drives the email sign-in and
 /// reads the code from the user's inbox would hold an MCP grant for the
-/// account. These routes take no Macro credential; a program shows by
+/// account. These routes take no Quewd credential; a program shows by
 /// `x-macro-code-execution`, which the code-mode runtime sets on requests to
 /// SDK origins. The broker shares the gateway origin in dev and prod, and is
 /// not a host a program may reach locally.

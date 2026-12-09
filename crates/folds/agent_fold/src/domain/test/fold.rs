@@ -962,7 +962,7 @@ fn a_generic_prompt_error_carries_the_detail_in_its_data() {
     }
 }
 
-/// A native Herdr turn stopped while a Macro prompt waited behind it: the
+/// A native Herdr turn stopped while a Quewd prompt waited behind it: the
 /// native turn's own `cancelled` end arrives first and must not close the
 /// prompt's turn, so the prompt's not-delivered error is what the reader sees.
 #[test]

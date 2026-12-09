@@ -1,4 +1,4 @@
-//! One adapter per provider, each forwarding with Macro's key.
+//! One adapter per provider, each forwarding with Quewd's key.
 
 pub mod google;
 pub mod openai;

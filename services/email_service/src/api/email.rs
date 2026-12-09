@@ -35,7 +35,7 @@ pub fn router(state: ApiContext) -> Router<ApiContext> {
                 state.agent_mailbox_router_state(),
             ),
         )
-        // The provider's signed webhook: no Macro credential.
+        // The provider's signed webhook: no Quewd credential.
         .nest(
             "/agent-mailbox/webhooks/deadsimple",
             agent_mailbox::inbound::webhook::webhook_router(state.agent_mail_webhook_state()),

@@ -468,7 +468,7 @@ async fn unsaved_changes_ride_in_the_preview_and_the_new_invitation_without_the_
         ends_at: "2026-11-23T18:30:00Z".parse().unwrap(),
         time_zone: Some("America/New_York".into()),
     };
-    // The description as Macro's editor exports it, the Teams block flattened.
+    // The description as Quewd's editor exports it, the Teams block flattened.
     let changes = CalendarEventPatch {
         title: Some("Q4 design review".into()),
         description: Some("<p>New agenda</p><p>Microsoft Teams meeting</p><p><a href=\"https://teams.microsoft.com/meet/old?a=1&amp;b=2\">Join the meeting now</a></p><p>Meeting ID: 456</p>".into()),

@@ -191,7 +191,7 @@ impl FakeConnectors {
         self
     }
 
-    /// Macro Connect serves `slug`, with API access when `api`.
+    /// Quewd Connect serves `slug`, with API access when `api`.
     pub fn with_connect_app(mut self, slug: &str, api: bool) -> Self {
         self.connect_apps
             .insert(app(slug), Surfaces::new(true, api));
@@ -204,7 +204,7 @@ impl FakeConnectors {
         self
     }
 
-    /// The Macro Connect rollout is on for `user`.
+    /// The Quewd Connect rollout is on for `user`.
     pub fn with_macro_connect_enabled(mut self, user: &MacroUserIdStr<'static>) -> Self {
         self.flags.insert(user.clone(), Ok(true));
         self

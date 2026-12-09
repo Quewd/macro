@@ -1,7 +1,7 @@
 //! Synthesizes a GraphQL response for any of the app's documents from the
 //! schema: every selected field gets a value of its declared type, abstract
 //! types resolve to a concrete member, and field names steer sizes and shapes
-//! (bodies, subjects, timestamps) towards what real Macro data looks like.
+//! (bodies, subjects, timestamps) towards what real Quewd data looks like.
 
 use crate::rng::{Rng, html, mix, prose, words};
 use apollo_compiler::executable::{Field, Selection, SelectionSet};

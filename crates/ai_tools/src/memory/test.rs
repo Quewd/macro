@@ -1,5 +1,5 @@
 //! Daily memory against the real activity log: a user whose agents work every
-//! day but who has not used Macro is passed over; one who has is generated for.
+//! day but who has not used Quewd is passed over; one who has is generated for.
 use super::*;
 use activity::{Activity, Actor, CommonAction, EntityType, SeenLog};
 use chrono::{Duration, NaiveTime, Utc};
@@ -93,7 +93,7 @@ async fn an_away_user_with_daily_agent_work_gets_no_memory_and_an_active_one_doe
     )
     .await
     .unwrap();
-    // Bea had Macro open an hour ago; Ada was last seen three weeks ago.
+    // Bea had Quewd open an hour ago; Ada was last seen three weeks ago.
     log.record_seen(&[user(ADA)], Utc::now() - Duration::days(21))
         .await
         .unwrap();

@@ -243,7 +243,7 @@ async fn a_session_untouched_for_a_week_with_nothing_waiting_is_dormant(pool: Pg
         INSERT INTO agent_session_tool_approval
             (id, agent_session_id, turn_action_id, request_id, owner_id, server_slug,
              server_name, tool_name, arguments)
-        VALUES ($1, $2, $3, '1', $4, 'macro', 'Macro', 'ReadDocument', '{}')
+        VALUES ($1, $2, $3, '1', $4, 'macro', 'Quewd', 'ReadDocument', '{}')
         "#,
         macro_uuid::generate_uuid_v7(),
         approval.as_uuid(),

@@ -1,4 +1,4 @@
-//! OpenAI's Responses API, on Macro's key.
+//! OpenAI's Responses API, on Quewd's key.
 
 use std::time::Duration;
 
@@ -16,7 +16,7 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(10);
 /// OpenAI's request id header.
 const REQUEST_ID: &str = "x-request-id";
 
-/// Forwards to OpenAI with Macro's key.
+/// Forwards to OpenAI with Quewd's key.
 pub struct OpenaiWire {
     client: reqwest::Client,
     base_url: String,
@@ -36,7 +36,7 @@ pub enum OpenaiWireError {
 
 impl OpenaiWire {
     /// An adapter for `base_url` (OpenAI's root, or a test double's) with
-    /// Macro's `api_key`.
+    /// Quewd's `api_key`.
     pub fn new(base_url: &str, api_key: &str) -> Result<Self, OpenaiWireError> {
         let api_key = api_key.trim();
         if api_key.is_empty() {

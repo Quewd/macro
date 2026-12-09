@@ -33,11 +33,11 @@ pub enum GraphqlSoupEntityType {
     CalendarEvent,
     /// AI coding agent session entity.
     AgentSession,
-    /// Row of a Macro database table.
+    /// Row of a Quewd database table.
     DatabaseRow,
-    /// Macro database: a collection of user-defined tables.
+    /// Quewd database: a collection of user-defined tables.
     Database,
-    /// Macro form: a questionnaire answered into a database table.
+    /// Quewd form: a questionnaire answered into a database table.
     Form,
     /// A paired runtime, listed only by attention feeds.
     Harness,
@@ -95,11 +95,11 @@ pub enum GraphqlEntityType {
     ScheduledAction,
     /// Initiative entity.
     Initiative,
-    /// Macro Database entity (a collection of user-defined tables).
+    /// Quewd Database entity (a collection of user-defined tables).
     Database,
-    /// Row of a Macro Database table.
+    /// Row of a Quewd Database table.
     DatabaseRow,
-    /// Macro Form entity (a questionnaire answered into a database table).
+    /// Quewd Form entity (a questionnaire answered into a database table).
     Form,
     /// Independently shared external chat.
     #[graphql(name = "EXTERNAL_CHAT")]

@@ -290,7 +290,7 @@ async fn a_step_waits_for_a_free_slot_before_its_credential_and_gives_up_after_f
     assert_eq!(
         busy.result,
         Err(
-            "Macro was busy running other routines; this run waited 5 minutes for a turn."
+            "Quewd was busy running other routines; this run waited 5 minutes for a turn."
                 .to_owned()
         )
     );
@@ -1303,7 +1303,7 @@ fn a_draft_reads_the_symbols_it_names_then_the_types_they_name() {
     assert!(properties.contains("## `EntityPropertyWithDefinition`\n"));
     assert!(properties.contains("## `properties.PropertyValue`\n"));
     assert!(reference.ends_with(
-        "Macro's SDK has none of these; use what the indexes and references name instead: `UserNamespace.list`\n"
+        "Quewd's SDK has none of these; use what the indexes and references name instead: `UserNamespace.list`\n"
     ));
     assert!(reference.len() <= DRAFT_REFERENCE_BYTES + 256);
     assert_eq!(symbol_references(&[], "", DRAFT_REFERENCE_BYTES), "");

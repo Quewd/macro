@@ -174,7 +174,7 @@ mod creation_by_programs {
     use tower::ServiceExt;
 
     /// `valid` is a person's session; `agent` and `routine` stand for a
-    /// Macro API JWT signed for an agent or a routine run, as the same user.
+    /// Quewd API JWT signed for an agent or a routine run, as the same user.
     #[derive(Clone, Default)]
     struct FakeAuthorization;
 

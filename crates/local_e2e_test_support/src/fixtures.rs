@@ -65,7 +65,7 @@ pub struct SeedUser {
     pub macro_user_id: String,
     /// Stable FusionAuth id used in locally generated JWTs.
     pub fusion_user_id: String,
-    /// Macro auth user id, e.g. `macro|e2e@macro.local`.
+    /// Quewd auth user id, e.g. `macro|e2e@macro.local`.
     pub user_id: String,
     /// Display username.
     pub username: String,

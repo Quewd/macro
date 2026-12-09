@@ -147,7 +147,7 @@ impl TeamAgentService for Reached {
     }
 }
 
-/// `valid` is a person's session; `agent` and `routine` stand for a Macro
+/// `valid` is a person's session; `agent` and `routine` stand for a Quewd
 /// API JWT signed for an agent or a routine run, as the same user.
 #[derive(Clone, Default)]
 struct FakeAuthorization;

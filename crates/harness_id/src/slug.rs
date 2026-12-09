@@ -18,9 +18,9 @@ pub enum HarnessSlug {
     Cursor,
     /// `codex-cloud`: a Codex cloud conversation.
     CodexCloud,
-    /// `in-memory`: Macro's in-process agent, as agents store it.
+    /// `in-memory`: Quewd's in-process agent, as agents store it.
     InMemory,
-    /// `macro-inmem`: Macro's in-process agent, as the in-memory bot's
+    /// `macro-inmem`: Quewd's in-process agent, as the in-memory bot's
     /// sessions are stamped.
     MacroInMemory,
     /// `macrod`: a registered harness; the agent's `harness_id` names it.

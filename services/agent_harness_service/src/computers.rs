@@ -1,4 +1,4 @@
-//! Macro computers' control plane in this process: the fleet operator and
+//! Quewd computers' control plane in this process: the fleet operator and
 //! its loops, and macrod presence → lifecycle events.
 //!
 //! Purchases and the team routes live in authentication_service; both share
@@ -460,7 +460,7 @@ impl Pass {
 
 /// The Claude sign-in watch's ports.
 pub struct ClaudeSignInWatch<Ingress> {
-    /// Computers signed in to Claude through Macro.
+    /// Computers signed in to Claude through Quewd.
     pub sign_ins: hosted_runtimes::outbound::pg_sign_ins::PgClaudeSignIns,
     /// Their notices.
     pub notices: claude_expiry::IngressClaudeSignInNotices<Ingress>,

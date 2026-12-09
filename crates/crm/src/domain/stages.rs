@@ -28,7 +28,7 @@ pub const MAX_STAGES: usize = 50;
 /// Maximum stage label length.
 pub const MAX_STAGE_LABEL_CHARS: usize = 100;
 
-/// Macro's default stages, in order; a team without its own uses these.
+/// Quewd's default stages, in order; a team without its own uses these.
 const MACRO_STAGES: [StageOption; 7] = [
     StageOption::Lead,
     StageOption::Qualified,
@@ -42,14 +42,14 @@ const MACRO_STAGES: [StageOption; 7] = [
 /// A team's default stages, in pipeline order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DefaultStages {
-    /// Whether the team chose its own; otherwise these are Macro's.
+    /// Whether the team chose its own; otherwise these are Quewd's.
     pub customized: bool,
     /// Stages first to last.
     pub stages: Vec<TeamStage>,
 }
 
 impl DefaultStages {
-    /// The default stages a team stored, Macro's when it stored none.
+    /// The default stages a team stored, Quewd's when it stored none.
     pub fn from_stored(stored: Option<Vec<TeamStage>>) -> Self {
         match stored {
             Some(stages) => Self {
@@ -69,7 +69,7 @@ impl DefaultStages {
     }
 }
 
-/// Macro's default stages, identified by the system Stage options.
+/// Quewd's default stages, identified by the system Stage options.
 fn macro_stages() -> Vec<TeamStage> {
     MACRO_STAGES
         .iter()
@@ -91,7 +91,7 @@ pub struct StageInput {
 
 /// Outbound port over the stages a team's new pipelines start with.
 pub trait DefaultStageStore: Send + Sync + 'static {
-    /// The team's default stages, `None` while it uses Macro's.
+    /// The team's default stages, `None` while it uses Quewd's.
     fn default_stages(
         &self,
         access: &CrmTeamReceipt<MemberTeamRole>,
@@ -117,7 +117,7 @@ pub trait TeamSettingsStore: Send + Sync + 'static + super::auth::CrmMemberAcces
 /// A team's default stages: read by any member with CRM access, changed
 /// under the team's `edit_stages_role`.
 pub trait CrmStageService: Send + Sync + 'static {
-    /// The team's default stages, Macro's when it has none of its own.
+    /// The team's default stages, Quewd's when it has none of its own.
     fn default_stages(
         &self,
         access: &CrmTeamReceipt<MemberTeamRole>,
@@ -130,7 +130,7 @@ pub trait CrmStageService: Send + Sync + 'static {
         stages: Vec<StageInput>,
     ) -> impl Future<Output = Result<DefaultStages, CrmError>> + Send;
 
-    /// Go back to Macro's default stages.
+    /// Go back to Quewd's default stages.
     fn reset_stages(
         &self,
         access: &CrmTeamReceipt<MemberTeamRole>,
@@ -272,7 +272,7 @@ impl<TS: TeamSettingsStore> CrmStageService for CrmStageServiceImpl<TS> {
                     label: stage.label,
                 })
                 .collect();
-            // Closed ids named Macro's stages, which the team no longer uses.
+            // Closed ids named Quewd's stages, which the team no longer uses.
             self.write_stage_settings(access, &settings, Some(stages.clone()), None)
                 .await?;
             return Ok(DefaultStages {

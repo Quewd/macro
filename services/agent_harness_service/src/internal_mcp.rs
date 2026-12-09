@@ -1,4 +1,4 @@
-//! Macro Internal MCP: session tools served by the harness, separate from workspace MCP.
+//! Quewd Internal MCP: session tools served by the harness, separate from workspace MCP.
 
 use agent_code_mode::{domain::SessionCodeMode, inbound::toolset::CodeModeToolContext};
 use agent_code_mode::{domain::reviews::ReviewService, inbound::reviews::ReviewToolContext};
@@ -95,7 +95,7 @@ pub(super) struct InternalTools {
     pub(super) cognition: Option<Arc<dyn Cognition>>,
     pub(super) reviews: Arc<OnceLock<ReviewService>>,
     pub(super) gate: Arc<dyn agent_inmem::domain::tool_gate::NativeToolGate>,
-    /// Macro app origin, for links back to the calling session.
+    /// Quewd app origin, for links back to the calling session.
     pub(super) app_url: Arc<str>,
 }
 
@@ -106,7 +106,7 @@ impl ServerHandler for InternalTools {
             agent_harness::domain::model::INTERNAL_MCP_NAME,
             env!("CARGO_PKG_VERSION"),
         )
-        .with_title("Macro Internal MCP");
+        .with_title("Quewd Internal MCP");
         info.instructions = Some(prompt::pull_requests::internal_mcp_instructions());
         info.instructions.as_mut().expect("instructions are set").push_str(
             " macro_internal.PresentReview presents editable email/calendar draft stacks or questions through the shared session stream. It completes immediately as Presented to the user and never waits for approval. Later account-holder decisions deliver typed review.decided and review.settled system events. GetReview reads saved drafts and outcomes by reviewId. DecideReview uses the same claim/execute path and requires a real request from the review’s account holder in the current turn; system notifications never authorize decisions. After presenting an import plan that is ready, ask \"Should I kick it off?\"; when the review’s account holder says yes, submit it with macro_internal.DecideReview. While it is still being made, do not ask: say they approve it on the card once it is ready.",
@@ -451,7 +451,7 @@ fn names_list(text: &str) -> bool {
         })
 }
 
-/// The receipt as structured content, which Macro's own agent reads with its
+/// The receipt as structured content, which Quewd's own agent reads with its
 /// `modelMedia`; other clients read the text and image blocks, so the pixels
 /// reach them as images rather than base64 text.
 fn code_result(value: serde_json::Value) -> CallToolResult {

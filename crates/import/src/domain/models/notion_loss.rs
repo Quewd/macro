@@ -36,7 +36,7 @@ pub enum ReferenceLossReason {
     Unresolved,
     /// No selected tab was supplied, so Notion's first tab was assumed.
     DefaultTabAssumed,
-    /// Its selected tab was unavailable, so the Macro default view was used.
+    /// Its selected tab was unavailable, so the Quewd default view was used.
     DefaultView,
 }
 
@@ -149,7 +149,7 @@ pub enum FidelityWarning {
         /// Formula or rollup.
         kind: PropertySnapshotKind,
     },
-    /// A source property without an importable Macro representation.
+    /// A source property without an importable Quewd representation.
     PropertyOmitted {
         /// Source identity, never printed.
         source_id: NotionId,
@@ -420,7 +420,7 @@ impl FidelityWarning {
                     ("people assignments", "were")
                 };
                 format!(
-                    "{count} {noun} in database “{source}”, property “{property}”, could not be matched to Macro users and {verb} omitted."
+                    "{count} {noun} in database “{source}”, property “{property}”, could not be matched to Quewd users and {verb} omitted."
                 )
             }
             Self::OmittedOptions {

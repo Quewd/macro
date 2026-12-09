@@ -1,6 +1,6 @@
 //! An agent teammate's own connected apps, outside any session.
 //!
-//! A teammate is a Macro user of its own, whose scripts call Macro with its
+//! A teammate is a Quewd user of its own, whose scripts call Quewd with its
 //! own key. Its owner connects apps and custom MCP servers for it, stored
 //! under its account like anyone's, and its scripts list and call them here.
 //! It acts on its own judgement: it spends only its own connections, so no

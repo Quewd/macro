@@ -2,7 +2,7 @@
 
 The apps and MCP servers a user connects, which connection counts for each app,
 and how chat, agents, the sandbox proxy, imports and the web reach them. No
-other crate may name a source (native, GitHub link, Pipedream, Macro Connect)
+other crate may name a source (native, GitHub link, Pipedream, Quewd Connect)
 or tell which one holds a connection.
 
 ## Checks
@@ -28,7 +28,7 @@ or tell which one holds a connection.
   managers, scoped runs and programs never do, and anyone else's account is
   404. `remove_all` serves internal callers only.
 - Revalidate a REST credential after an async fetch with
-  `ApiHandle::uses_same_credential`; Macro Connect names no account, so callers
+  `ApiHandle::uses_same_credential`; Quewd Connect names no account, so callers
   that must revalidate refuse that route up front.
 - `pipedream_mcp_connections` is keyed `(user_id, app_slug)` for both hosted
   providers: completing through one replaces and revokes the other's row.

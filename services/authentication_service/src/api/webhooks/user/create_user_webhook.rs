@@ -45,7 +45,7 @@ use model_entity::EntityType;
 use teams::domain::team_repo::TeamService;
 use tracing::Instrument;
 
-/// Macro team members added to every new user's support channel.
+/// Quewd team members added to every new user's support channel.
 const MACRO_SUPPORT_EMAILS: [&str; 15] = [
     "jacob@macro.com",
     "julia@macro.com",
@@ -614,10 +614,10 @@ fn spawn_human_signup_content(ctx: &ApiContext, user_id: &str, email: &str) {
         .in_current_span()
     });
 
-    // Seed the starter documents (the "Macro how to guide" and the starter
+    // Seed the starter documents (the "Quewd how to guide" and the starter
     // tasks it links to, with the guide pinned to the new user's sidebar
     // favorites), then create a private support channel connecting the new
-    // user with the Macro support team and post the welcome script — which
+    // user with the Quewd support team and post the welcome script — which
     // mentions the guide, so seeding runs first. Fire-and-forget: neither a
     // failed seeding (retried, then skipped) nor a failed channel creation
     // may block user creation.
@@ -669,18 +669,18 @@ fn spawn_human_signup_content(ctx: &ApiContext, user_id: &str, email: &str) {
             {
                 Ok(channel) => channel,
                 Err(e) => {
-                    tracing::error!(error=?e, "failed to create Macro support channel");
+                    tracing::error!(error=?e, "failed to create Quewd support channel");
                     return;
                 }
             };
-            tracing::info!(channel_id=%channel.id, participant_count=participants_count, "created Macro support channel");
+            tracing::info!(channel_id=%channel.id, participant_count=participants_count, "created Quewd support channel");
 
             let channel_entity = EntityType::Channel.with_entity_str(&channel.id);
             if let Err(e) = favorites_service
                 .add_favorite_with_established_access(&owner_id, &channel_entity)
                 .await
             {
-                tracing::error!(error=?e, channel_id=%channel.id, "failed to favorite Macro support channel");
+                tracing::error!(error=?e, channel_id=%channel.id, "failed to favorite Quewd support channel");
             }
 
             let welcome_gateway =
@@ -688,10 +688,10 @@ fn spawn_human_signup_content(ctx: &ApiContext, user_id: &str, email: &str) {
             let _ = post_support_channel_welcome(&welcome_gateway, &channel.id, owner_id)
                 .await
                 .inspect(|_| {
-                    tracing::info!(channel_id=%channel.id, "posted Macro support welcome message");
+                    tracing::info!(channel_id=%channel.id, "posted Quewd support welcome message");
                 })
                 .inspect_err(|e| {
-                    tracing::error!(error=?e, channel_id=%channel.id, "failed to post Macro support welcome message");
+                    tracing::error!(error=?e, channel_id=%channel.id, "failed to post Quewd support welcome message");
                 });
         }
         .in_current_span()

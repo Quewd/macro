@@ -638,7 +638,7 @@ fn also_listed_as(
 }
 
 /// Who a notification is from: the agent for agent session events and
-/// agent-sent pings, Macro for reminders and AI chat
+/// agent-sent pings, Quewd for reminders and AI chat
 /// responses, otherwise the user who sent it.
 fn actor(notification: &FeedNotification) -> Option<InboxActor> {
     let agent = |session: &AgentSessionNotificationRef| InboxActor::Agent {

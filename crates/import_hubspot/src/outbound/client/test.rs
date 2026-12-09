@@ -437,7 +437,7 @@ async fn no_connection_is_not_connected() {
 
 #[test]
 fn bodies_never_reach_errors() {
-    // The transport keeps no provider text, so the error carries Macro's.
+    // The transport keeps no provider text, so the error carries Quewd's.
     let error = map_error(
         HubspotRead::Objects(ObjectType::Contact),
         TrackerError::Upstream {

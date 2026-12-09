@@ -361,7 +361,7 @@ async fn computer_route_access(
     tasks.wait().await;
 }
 
-/// An agent teammate runs on Macro's model access: no route signs its
+/// An agent teammate runs on Quewd's model access: no route signs its
 /// computer in to Claude, out of it, or reads a Claude mode for it.
 #[tokio::test]
 async fn an_agent_teammates_computer_has_no_claude_sign_in() {

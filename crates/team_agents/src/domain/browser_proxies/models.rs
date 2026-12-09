@@ -124,7 +124,7 @@ pub enum ImportWrite {
 pub enum ProxyStatus {
     /// May be leased.
     Healthy,
-    /// Failed Macro's checks.
+    /// Failed Quewd's checks.
     Bad,
     /// Past its provider's expiry.
     Lapsed,
@@ -217,7 +217,7 @@ pub enum BrowserNetworkEventKind {
 pub enum BrowserNetworkEventReason {
     /// The pool had no healthy proxy free.
     NoneFree,
-    /// The computer couldn't reach Macro for its network (or its setting was
+    /// The computer couldn't reach Quewd for its network (or its setting was
     /// unreadable), so its browser ran directly.
     Unreachable,
     /// The computer's probe through its proxy failed, so its browser ran
@@ -228,7 +228,7 @@ pub enum BrowserNetworkEventReason {
     ForwarderExited,
     /// Moved to a proxy in the agent's own country.
     Country,
-    /// Its proxy failed Macro's checks.
+    /// Its proxy failed Quewd's checks.
     Bad,
     /// Its proxy passed the provider's expiry.
     Lapsed,

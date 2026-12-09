@@ -10,7 +10,7 @@ This document describes the custom URL parsing functionality added to the unfurl
 - **Pattern**: `notion.so/[workspace]/[title-with-dashes]-[uuid]` or `notion.so/[title-with-dashes]-[uuid]`
 - **Examples**:
   - `https://www.notion.so/macrocom/Enterprise-Product-Bottlenecks-5acb869109a747c1a1a92bbf1891ff2d` → "Enterprise Product Bottlenecks"
-  - `https://www.notion.so/Macro-Work-Thoughts-e52b32630b2e45fab665b3e5c566cf3b` → "Macro Work Thoughts"
+  - `https://www.notion.so/Macro-Work-Thoughts-e52b32630b2e45fab665b3e5c566cf3b` → "Quewd Work Thoughts"
   - `https://www.notion.so/craft-ventures/Craft-Ventures-Operating-Playbooks-9db7bdccfc0f47be96076c122513691c` → "Craft Ventures Operating Playbooks"
 - **Fallback**: Returns "Notion" if URL parsing fails
 
@@ -25,7 +25,7 @@ This document describes the custom URL parsing functionality added to the unfurl
 - **Pattern**: `linear.app/[team]/issue/[ticket-id]/[title-with-dashes]`
 - **Examples**:
   - `https://linear.app/macro-eng/issue/M-3586/ability-to-archive-emails` → "Ability To Archive Emails"
-  - `https://linear.app/macro-eng/issue/M-3421/add-macro-permissions-to-jwt-token` → "Add Macro Permissions To Jwt Token"
+  - `https://linear.app/macro-eng/issue/M-3421/add-macro-permissions-to-jwt-token` → "Add Quewd Permissions To Jwt Token"
 - **Fallback**: Returns "Linear" if URL parsing fails
 
 ### Video Embed Support

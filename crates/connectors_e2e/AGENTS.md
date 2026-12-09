@@ -1,8 +1,8 @@
 # connectors_e2e
 
-End-to-end suite for integrations (`crates/connectors`): Macro on dev, driven
+End-to-end suite for integrations (`crates/connectors`): Quewd on dev, driven
 through its public API and an agent session, as two test accounts, against the
-real Pipedream, Macro Connect, a native MCP server and the GitHub link.
+real Pipedream, Quewd Connect, a native MCP server and the GitHub link.
 `tests/connectors.rs` holds the scenarios. An agent check ends its turn with a
 `CONNECTORS-E2E <nonce> tools=… called=… ok=…` line and archives the session.
 

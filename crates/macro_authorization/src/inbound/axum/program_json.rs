@@ -11,10 +11,10 @@ use crate::MacroAuthorizationService;
 use crate::is_program_run;
 
 /// Whether a request is a program's ([`is_program_run`]): the code-mode
-/// runtime's header, or a Macro API JWT signed for an agent or a routine
+/// runtime's header, or a Quewd API JWT signed for an agent or a routine
 /// run.
 ///
-/// Only a Macro API JWT carries those signed claims, so this reads the
+/// Only a Quewd API JWT carries those signed claims, so this reads the
 /// request's credential once, through the cached
 /// [`macro_auth::credential::request_credential`] the route's own
 /// authentication uses, and checks the signature of the user token it

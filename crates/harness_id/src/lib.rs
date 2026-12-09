@@ -3,7 +3,7 @@
 //! Harness identity primitives.
 //!
 //! A harness is a user-run agent runtime (a macrod daemon) registered with
-//! Macro. Its id is shared by the registration API, the authorization layer,
+//! Quewd. Its id is shared by the registration API, the authorization layer,
 //! and the runtime gateway, so the newtype lives in this leaf crate the way
 //! [`bot_id`](https://docs.rs) does for bots, keeping those crates decoupled.
 

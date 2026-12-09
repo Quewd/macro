@@ -100,7 +100,7 @@ pub trait BotDirectory: Send + Sync + 'static {
     ) -> impl Future<Output = Result<bool>> + Send;
 }
 
-/// A persona selected for a session started from Macro, by whoever runs it.
+/// A persona selected for a session started from Quewd, by whoever runs it.
 #[derive(Debug, Clone)]
 pub enum SelectedPersona {
     /// This deployment provisions the runtime.
@@ -965,7 +965,7 @@ pub struct SessionToolDefinition {
 /// Best-effort by contract: a listing that fails, or takes too long, costs
 /// a span its tool definitions and nothing else. The one production
 /// implementation dials the same egress-proxy URLs the agent is handed, in
-/// process, so what it lists is what the agent sees - Macro's own tools and
+/// process, so what it lists is what the agent sees - Quewd's own tools and
 /// the owner's connected apps alike. A harness's built-in tools (its shell,
 /// its file editor) are not on any server and are not listed; the
 /// convention does not require them.
@@ -1208,7 +1208,7 @@ pub trait SessionTurnObserver: Send + Sync + 'static {
     fn runtime_closed(&self, id: AgentSessionId);
 
     /// The runtime reported, with `_session/credential_stale`, whether the
-    /// agent backing this session still holds a Macro credential the session
+    /// agent backing this session still holds a Quewd credential the session
     /// has since replaced. Told after each load and again when it changes.
     fn runtime_credential(&self, id: AgentSessionId, stale: bool);
 }
@@ -1599,7 +1599,7 @@ pub trait RuntimeSessionLookup: Send + Sync {
         dormant_before: chrono::DateTime<chrono::Utc>,
     ) -> impl Future<Output = std::result::Result<Vec<RuntimeSession>, Self::Err>> + Send;
     /// Which of `bots` have a session with work under way: a turn not yet
-    /// ended or prompts queued. A Macro computer running one is in use.
+    /// ended or prompts queued. A Quewd computer running one is in use.
     fn bots_with_live_work(
         &self,
         bots: &[BotId],

@@ -76,7 +76,7 @@ impl KnobEntities for NoKnobEntities {
     }
 }
 
-/// Whether a person is a Macro user, for entity knobs that name a person.
+/// Whether a person is a Quewd user, for entity knobs that name a person.
 pub trait KnownPeople: Send + Sync + 'static {
     fn exists(
         &self,
@@ -447,7 +447,7 @@ pub trait ScheduledActionService: Send + Sync + 'static {
         receipt: EntityAccessReceipt<ViewAccessLevel>,
     ) -> impl Future<Output = Result<Vec<ListedRun>>> + Send;
 
-    /// Macro's catalog routines with schedules in `timezone`, without code
+    /// Quewd's catalog routines with schedules in `timezone`, without code
     /// steps on hosts where code can't be saved.
     fn catalog(&self, timezone: chrono_tz::Tz) -> Vec<super::catalog::CatalogEntry>;
 

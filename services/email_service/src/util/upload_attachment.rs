@@ -283,11 +283,11 @@ fn calculate_hashes(data: &[u8]) -> (String, String) {
 
 /// Determines the document name and file type (extension) from the payload.
 ///
-/// The name is the filename without a Macro file type's extension, as uploads
+/// The name is the filename without a Quewd file type's extension, as uploads
 /// name documents, or the whole filename without one. That extension is also
-/// the file type unless the MIME type names a different Macro file type: mail
+/// the file type unless the MIME type names a different Quewd file type: mail
 /// clients send many files as `application/octet-stream`, and the first
-/// extension `mime_guess` lists for a broad MIME type is often not a Macro
+/// extension `mime_guess` lists for a broad MIME type is often not a Quewd
 /// type at all (`text/plain` gives `asm`), but a specific MIME type such as
 /// `application/pdf` describes the content better than a mismatched name.
 /// Without such an extension the MIME type decides.
@@ -337,7 +337,7 @@ const GENERIC_MIME_TYPES: [&str; 3] = [
     "application/x-zip-compressed",
 ];
 
-/// Whether `mime_type` names a Macro file type other than `file_type`: its
+/// Whether `mime_type` names a Quewd file type other than `file_type`: its
 /// first `mime_guess` extension is one, the MIME type is not generic or
 /// `file_type`'s own, and `mime_guess` does not list `file_type`'s extension
 /// for it.
@@ -475,7 +475,7 @@ async fn set_email_attachment_properties(
 
 /// Builds the attachment's properties from its message.
 ///
-/// Header addresses are stored as Gmail sent them, so some are not valid Macro
+/// Header addresses are stored as Gmail sent them, so some are not valid Quewd
 /// user ids. Those are left out rather than dropping every property.
 fn email_attachment_property(p: &AttachmentUploadArgs) -> EmailAttachmentProperty<'static> {
     EmailAttachmentProperty {
@@ -508,7 +508,7 @@ fn macro_user_id(p: &AttachmentUploadArgs, email: &str) -> Option<MacroUserId<Lo
         Err(_) => {
             tracing::warn!(
                 message_id = %p.attachment_metadata.message_db_id,
-                "Leaving an address that is not a valid Macro user id out of attachment properties"
+                "Leaving an address that is not a valid Quewd user id out of attachment properties"
             );
             None
         }

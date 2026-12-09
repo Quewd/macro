@@ -60,9 +60,9 @@ pub enum SoupItem<T = ()> {
     AgentSession(SoupAgentSession<T>),
     /// Database row item.
     DatabaseRow(SoupDatabaseRow<T>),
-    /// Macro database item.
+    /// Quewd database item.
     Database(SoupDatabase<T>),
-    /// Macro form item.
+    /// Quewd form item.
     Form(SoupForm<T>),
     /// Paired runtime, listed only by attention feeds.
     Harness(SoupHarness),

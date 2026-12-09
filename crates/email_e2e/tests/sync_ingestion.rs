@@ -1,4 +1,4 @@
-//! Ingestion: a provider message becoming a stored Macro message.
+//! Ingestion: a provider message becoming a stored Quewd message.
 
 #![expect(
     clippy::disallowed_methods,
@@ -724,11 +724,11 @@ async fn gmail_oversized_headers_do_not_block_the_first_sync() -> Result<(), Rep
 
 // -- ingest-address-rejected-by-user-id-parser --
 
-/// An address mail systems accept and Macro's user-id parser does not: its
+/// An address mail systems accept and Quewd's user-id parser does not: its
 /// local part is not ASCII.
 const ODD_ADDRESS: &str = "josé.núñez@example.com";
 
-/// Mail from an address that cannot be a Macro user id is stored and
+/// Mail from an address that cannot be a Quewd user id is stored and
 /// announced like any other: the client is told to refresh and the
 /// new-mail notification is sent. When this fails such mail arrives
 /// silently: stored, but nothing tells the user or the open app.
@@ -837,7 +837,7 @@ async fn gmail_odd_recipient_does_not_cost_the_other_contacts() -> Result<(), Re
 
 /// An attachment on mail that names an odd address still gets its document
 /// properties: where it came from, and the people of the message that can
-/// be Macro users. When this fails the attachment's document has no source
+/// be Quewd users. When this fails the attachment's document has no source
 /// thread, sender or recipients, and never gets them.
 #[tokio::test(flavor = "multi_thread")]
 async fn gmail_attachment_keeps_its_properties_next_to_an_odd_address() -> Result<(), Report> {
@@ -1300,7 +1300,7 @@ async fn hold_contact(
 
 /// A reply whose thread is deleted while the reply is being stored is
 /// stored all the same, on the next delivery of its queue message. When
-/// this fails the reply is dropped for good: the provider has it and Macro
+/// this fails the reply is dropped for good: the provider has it and Quewd
 /// never shows it.
 ///
 /// The scenario holds the reply's storing still at its first write (the
@@ -1934,10 +1934,10 @@ async fn outlook_new_mail_tells_the_open_app_to_refresh() -> Result<(), Report> 
     stack.finish().await
 }
 
-/// A draft the user writes in Outlook itself, not in Macro, shows in
-/// Macro's Drafts with what it says, and an edit made in Outlook reaches
-/// Macro's copy. When this fails a draft begun in Outlook is missing from
-/// Macro, or Macro keeps showing its first wording.
+/// A draft the user writes in Outlook itself, not in Quewd, shows in
+/// Quewd's Drafts with what it says, and an edit made in Outlook reaches
+/// Quewd's copy. When this fails a draft begun in Outlook is missing from
+/// Quewd, or Quewd keeps showing its first wording.
 #[tokio::test(flavor = "multi_thread")]
 async fn outlook_draft_written_in_outlook_shows_and_follows_its_edits() -> Result<(), Report> {
     let stack = Stack::start().await?;

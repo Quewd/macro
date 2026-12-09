@@ -14,24 +14,24 @@ use crate::parse_markdown::check_response;
 pub struct NotionSnapshotRequest<'a> {
     /// The page in Notion's enhanced markdown.
     pub markdown: &'a str,
-    /// Where its page and people references point in Macro.
+    /// Where its page and people references point in Quewd.
     pub links: NotionSnapshotLinks,
 }
 
-/// Notion ids (dashless, lowercase) mapped to the Macro objects they became.
+/// Notion ids (dashless, lowercase) mapped to the Quewd objects they became.
 #[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
 pub struct NotionSnapshotLinks {
     /// Page-local database card placements.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub databases: Vec<NotionSnapshotDatabaseOccurrence>,
 
-    /// Notion page id → the Macro document it became.
+    /// Notion page id → the Quewd document it became.
     pub pages: HashMap<String, NotionSnapshotPage>,
-    /// Notion user id → the Macro user they are.
+    /// Notion user id → the Quewd user they are.
     pub users: HashMap<String, NotionSnapshotUser>,
 }
 
-/// The Macro document a Notion page became.
+/// The Quewd document a Notion page became.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NotionSnapshotPage {
@@ -41,11 +41,11 @@ pub struct NotionSnapshotPage {
     pub name: String,
 }
 
-/// The Macro user a Notion person is.
+/// The Quewd user a Notion person is.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct NotionSnapshotUser {
-    /// The Macro user id.
+    /// The Quewd user id.
     pub user_id: String,
     /// Their email.
     pub email: String,
@@ -56,7 +56,7 @@ pub struct NotionSnapshotUser {
 pub struct NotionSnapshot {
     /// The new document's Loro snapshot.
     pub snapshot: Vec<u8>,
-    /// The same content as Macro markdown.
+    /// The same content as Quewd markdown.
     pub markdown: String,
 }
 
@@ -77,7 +77,7 @@ pub struct NotionLinkReference {
     pub view_id: Option<String>,
 }
 
-/// A verified Macro destination.
+/// A verified Quewd destination.
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(
     tag = "type",
@@ -108,7 +108,7 @@ pub struct NotionLinkReplacement {
     /// The exact Notion reference.
     #[serde(flatten)]
     pub source: NotionLinkReference,
-    /// The confirmed Macro target.
+    /// The confirmed Quewd target.
     pub destination: NotionLinkDestination,
 }
 

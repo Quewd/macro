@@ -1,4 +1,4 @@
-//! One HTTP server standing in for the other Macro services the email
+//! One HTTP server standing in for the other Quewd services the email
 //! services call.
 //!
 //! The authentication service's token routes are answered by the provider
@@ -41,7 +41,7 @@ const BODY_LIMIT: usize = 32 * 1024 * 1024;
 /// `email_service::outlook_flags::LIVE_IMPORT_PASS_FLAG` names it.
 const LIVE_IMPORT_PASS_FLAG: &str = "enable-outlook-import-live-pass";
 
-/// A request one of the email services made to another Macro service.
+/// A request one of the email services made to another Quewd service.
 #[derive(Clone, Debug)]
 pub struct ServiceRequest {
     /// The service called: `static-files`, `document-storage`
@@ -166,7 +166,7 @@ struct Hold {
 
 type Holds = Arc<Mutex<Vec<Hold>>>;
 
-/// A request to another Macro service that waits until the scenario lets
+/// A request to another Quewd service that waits until the scenario lets
 /// it go: what the scenario does meanwhile happens between the caller's
 /// request and its answer. Dropping it lets the request go as well.
 pub struct HeldRequest {
@@ -236,7 +236,7 @@ impl MacroServices {
 
         let listener = crate::host::local_listener()
             .await
-            .context("could not bind the Macro services stand-in")?;
+            .context("could not bind the Quewd services stand-in")?;
         let address = listener.local_addr()?;
         let app = Router::new()
             .route("/flags/", axum::routing::post(flags))
@@ -250,7 +250,7 @@ impl MacroServices {
                 .with_graceful_shutdown(async move { stopped.cancelled().await })
                 .await;
             if let Err(error) = served {
-                tracing::error!(error = ?error, "the Macro services stand-in stopped");
+                tracing::error!(error = ?error, "the Quewd services stand-in stopped");
             }
         });
 

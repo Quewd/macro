@@ -216,7 +216,7 @@ pub struct IndexedJob {
     pub blocker_text: Option<String>,
     /// Its latest report.
     pub last_report: Option<LastReport>,
-    /// The Macro task that tracks it.
+    /// The Quewd task that tracks it.
     pub macro_task_id: Option<String>,
     /// What its runs cost so far.
     pub cost_usd: Option<f64>,

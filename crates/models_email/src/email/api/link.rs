@@ -115,9 +115,9 @@ pub struct Link {
     /// this is what separates "never granted" from "deliberately off" —
     /// unprompted calendar nags must stay quiet for the latter.
     pub calendar_disabled: bool,
-    /// Whether Macro holds calendar data for this inbox. Drives the turn-off
+    /// Whether Quewd holds calendar data for this inbox. Drives the turn-off
     /// control on its own, so removing that data never depends on the recorded
-    /// scopes still matching the set Macro requests today — a set that changes
+    /// scopes still matching the set Quewd requests today — a set that changes
     /// as the integration narrows, stranding data behind a capability check
     /// that no longer recognizes an older grant.
     pub has_calendar_data: bool,
@@ -125,7 +125,7 @@ pub struct Link {
     pub is_primary: bool,
     /// Whether the caller owns this inbox. False for an inbox another account
     /// owns that the caller reaches through a delegation edge, the caller's
-    /// own other Macro account's included.
+    /// own other Quewd account's included.
     pub is_own: bool,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,

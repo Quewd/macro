@@ -1,4 +1,4 @@
-//! Senders, recipients and the contacts Macro derives from mail.
+//! Senders, recipients and the contacts Quewd derives from mail.
 
 use std::collections::BTreeSet;
 
@@ -323,13 +323,13 @@ async fn wait_for_picker_name(inbox: &Inbox, address: &str) -> Result<String, Re
     .await
 }
 
-/// The provider's address book reaches Macro: the people saved there
+/// The provider's address book reaches Quewd: the people saved there
 /// before the inbox was linked, and one saved later, at the next refresh.
 /// Someone the user then writes to by a bare address is listed by the
 /// recipient picker under the name the address book gives them.
 ///
 /// When it fails: the address book is read and thrown away, so people the
-/// user saved at the provider have no name in Macro until they write
+/// user saved at the provider have no name in Quewd until they write
 /// themselves, or contacts saved after linking never arrive.
 async fn address_book_names_the_people_the_user_writes_to(
     provider: Provider,
@@ -353,7 +353,7 @@ async fn address_book_names_the_people_the_user_writes_to(
     };
     for route in routes {
         email_e2e::eventually(
-            &format!("Macro to ask the provider for {route}"),
+            &format!("Quewd to ask the provider for {route}"),
             email_e2e::DEFAULT_TIMEOUT,
             async || Ok((provider_calls(&stack, provider, ada.email(), route) > 0).then_some(())),
         )
@@ -430,8 +430,8 @@ fn photo_pushes(stack: &Stack, inbox: &Inbox) -> usize {
         .count()
 }
 
-/// The photo the owner has at Outlook becomes the inbox's photo in Macro:
-/// it is read from Outlook, kept with Macro's static files, shown on the
+/// The photo the owner has at Outlook becomes the inbox's photo in Quewd:
+/// it is read from Outlook, kept with Quewd's static files, shown on the
 /// inbox, and the open app is told to read it.
 ///
 /// When it fails: an Outlook inbox never gets its owner's picture, or gets
@@ -482,7 +482,7 @@ async fn outlook_the_owners_photo_becomes_the_inboxs() -> Result<(), Report> {
     stack.finish().await
 }
 
-/// The photo Macro keeps for an address of the inbox's contacts, as
+/// The photo Quewd keeps for an address of the inbox's contacts, as
 /// `GET /email/contacts` answers it; none while the contact is not listed
 /// or has no photo.
 async fn contact_photo_url(inbox: &Inbox, address: &str) -> Result<Option<String>, Report> {
@@ -496,7 +496,7 @@ async fn contact_photo_url(inbox: &Inbox, address: &str) -> Result<Option<String
         .map(str::to_owned))
 }
 
-/// How many files the services have put with Macro's static files.
+/// How many files the services have put with Quewd's static files.
 fn stored_files(stack: &Stack) -> usize {
     stack
         .service_requests()
@@ -506,11 +506,11 @@ fn stored_files(stack: &Stack) -> usize {
 }
 
 /// A person saved in the Outlook address book with a photo shows that photo
-/// in Macro: it is read from Outlook and kept with Macro's static files.
+/// in Quewd: it is read from Outlook and kept with Quewd's static files.
 /// A person saved without one gets none.
 ///
 /// When it fails: the people of an Outlook address book never get their
-/// pictures in Macro, or a picture lands on the wrong person.
+/// pictures in Quewd, or a picture lands on the wrong person.
 #[tokio::test(flavor = "multi_thread")]
 async fn outlook_a_contacts_photo_shows_in_macro() -> Result<(), Report> {
     use email_e2e::outlook_emulator::{Route, SeedContact, SeedPhoto};
@@ -540,7 +540,7 @@ async fn outlook_a_contacts_photo_shows_in_macro() -> Result<(), Report> {
         },
     )?;
     let inbox = ada.link_outlook().await?;
-    // Macro lists the people the user has written to.
+    // Quewd lists the people the user has written to.
     inbox
         .send(&json!({
             "subject": "Compiler notes",
@@ -550,7 +550,7 @@ async fn outlook_a_contacts_photo_shows_in_macro() -> Result<(), Report> {
         .await?;
 
     let photo_url = email_e2e::eventually(
-        "Grace to have her photo in Macro",
+        "Grace to have her photo in Quewd",
         email_e2e::DEFAULT_TIMEOUT,
         async || contact_photo_url(&inbox, "grace@example.com").await,
     )
@@ -564,7 +564,7 @@ async fn outlook_a_contacts_photo_shows_in_macro() -> Result<(), Report> {
 
     // Outlook was asked for Alan's photo as well and has none.
     email_e2e::eventually(
-        "Macro to ask Outlook for the photo Alan does not have",
+        "Quewd to ask Outlook for the photo Alan does not have",
         email_e2e::DEFAULT_TIMEOUT,
         async || {
             Ok(stack

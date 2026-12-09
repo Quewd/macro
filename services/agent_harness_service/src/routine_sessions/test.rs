@@ -51,7 +51,7 @@ async fn usable_app_connections_are_connected() {
     assert_eq!(connected, [app("figma"), app("github"), app("linear")]);
 }
 
-/// A flagged owner's connection through Macro Connect counts; an unflagged
+/// A flagged owner's connection through Quewd Connect counts; an unflagged
 /// owner's would not, which the services decide.
 #[tokio::test]
 async fn a_flagged_owners_connect_connection_is_connected() {

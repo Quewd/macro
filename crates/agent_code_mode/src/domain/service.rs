@@ -276,7 +276,7 @@ impl CodeModeService {
     }
 }
 
-/// Tools whose operations have an equivalent in the public Macro SDK.
+/// Tools whose operations have an equivalent in the public Quewd SDK.
 /// Keep unsupported capabilities discoverable rather than assuming every native
 /// tool can be called through a dynamic proxy (there is no such proxy anymore).
 pub fn covered_by_code_sdk(name: &str, user_tool: bool) -> bool {
@@ -381,7 +381,7 @@ pub fn covered_by_code_sdk(name: &str, user_tool: bool) -> bool {
                 | "ReadSkill"
                 | "Decide"
                 | "GenerateObject"
-                // macro.documents.upload(), which sends the bytes through Macro.
+                // macro.documents.upload(), which sends the bytes through Quewd.
                 | "UploadFile"
                 // macro.search, macro.workspace and macro.chats.
                 | "ContentSearch"

@@ -248,7 +248,7 @@ async fn connecting_starts_sync_and_disconnecting_stops_it_without_leaking_deliv
     ));
 }
 
-/// Macro Connect holds Granola as tools only, so a user on it gets no sync:
+/// Quewd Connect holds Granola as tools only, so a user on it gets no sync:
 /// reconciling registers nothing and calls nothing.
 #[sqlx::test(
     migrator = "MACRO_DB_MIGRATIONS",

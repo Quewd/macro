@@ -107,7 +107,7 @@ pub enum GraphqlPasswordGranteeKind {
 pub struct GraphqlPasswordGrant {
     /// Whether it names a person or the team.
     pub kind: GraphqlPasswordGranteeKind,
-    /// The person's Macro user id, or the team's id.
+    /// The person's Quewd user id, or the team's id.
     pub grantee_id: ID,
     /// What it allows.
     pub permission: GraphqlPasswordPermission,

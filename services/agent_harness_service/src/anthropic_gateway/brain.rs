@@ -1,4 +1,4 @@
-//! Agent teammates' brains call the gateway with the agent's own Macro API
+//! Agent teammates' brains call the gateway with the agent's own Quewd API
 //! key under `/brain/anthropic/*`; usage is billed to the agent's creator,
 //! kept per agent.
 
@@ -171,7 +171,7 @@ impl BrainRollout {
 
 /// What the brain routes outside `/brain/anthropic` check before serving an
 /// agent: its key, `enable-agent-teammates` for its creator, and admission to
-/// spend Macro credits, whose refusal for credits pauses the teammate.
+/// spend Quewd credits, whose refusal for credits pauses the teammate.
 #[derive(Clone)]
 pub(crate) struct BrainAccess {
     pub(crate) brains: Arc<dyn BrainAuthenticator>,

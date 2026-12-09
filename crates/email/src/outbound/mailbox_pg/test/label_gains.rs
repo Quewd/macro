@@ -117,7 +117,7 @@ impl Mailbox {
         .unwrap()
     }
 
-    /// Put a category on the whole thread in Macro.
+    /// Put a category on the whole thread in Quewd.
     async fn categorize(&self, name: &str) {
         sqlx::query!(
             "INSERT INTO email_labels(id,link_id,provider_label_id,name,type) VALUES($1,$2,$3::text,$3::text,'User') ON CONFLICT DO NOTHING",

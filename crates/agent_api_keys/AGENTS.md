@@ -1,7 +1,7 @@
 # agent_api_keys
 
 An in-memory agent's own Anthropic or OpenAI API key: while it fits, every turn runs on it
-instead of Macro's allowance (crate doc in `src/lib.rs`).
+instead of Quewd's allowance (crate doc in `src/lib.rs`).
 
 ## Scope
 
@@ -25,7 +25,7 @@ instead of Macro's allowance (crate doc in `src/lib.rs`).
   turn. A turn's background summaries run on that turn's `TurnFunding`, so they may finish
   on its key shortly after it ends.
 - A key counts only while the agent is in-memory, its model's provider is the key's, and
-  its owner's plan includes keys. Otherwise the agent runs on Macro usage and the key stays
+  its owner's plan includes keys. Otherwise the agent runs on Quewd usage and the key stays
   stored (shown and removable).
 - Admit agent session work only through `SessionFunding` (ast-grep
   `rust-agent-session-funding-admits`, `rust-agent-session-runtimes-hold-no-admission`,

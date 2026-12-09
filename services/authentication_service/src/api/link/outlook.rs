@@ -196,7 +196,7 @@ pub struct EmailConnectionProviders {
     /// Whether this user may start a new Outlook connection: the deployment
     /// switch and their `enable-outlook` flag.
     pub outlook: bool,
-    /// Where a Microsoft 365 administrator approves Macro for their whole
+    /// Where a Microsoft 365 administrator approves Quewd for their whole
     /// directory. Present when Outlook is configured and the request named an
     /// `original_url` for the administrator's browser to return to.
     #[serde(skip_serializing_if = "Option::is_none")]

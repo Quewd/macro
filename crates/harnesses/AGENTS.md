@@ -1,7 +1,7 @@
 # harnesses
 
 Registration for user-run agent harnesses (macrod; "machines" in the product)
-and hosted Macro computers: device-code pairing, the usable list and teammate
+and hosted Quewd computers: device-code pairing, the usable list and teammate
 directory, team access, revocation, provider account logins, and the
 bound-agent list the daemon reconciles from. Direct grants and access requests
 are `crates/access_requests` (`ShareEntityType::Harness`); other services

@@ -54,7 +54,7 @@ impl<R: WorkLogRepo, V: EntityVisibility, T: TeamMembership> WorkLogService<R, V
     pub async fn write_from_runtime(&self, row: NewWorkLog) -> Result<WriteOutcome, WorkLogError> {
         if !row.event.kind().runtime_writes() {
             return Err(WorkLogError::InvalidInput(
-                "take-overs and revert requests are recorded by Macro, not the teammate"
+                "take-overs and revert requests are recorded by Quewd, not the teammate"
                     .to_string(),
             ));
         }
@@ -76,7 +76,7 @@ impl<R: WorkLogRepo, V: EntityVisibility, T: TeamMembership> WorkLogService<R, V
         self.store(&row).await
     }
 
-    /// Write a row Macro itself observed, such as a take-over.
+    /// Write a row Quewd itself observed, such as a take-over.
     #[tracing::instrument(
         name = "teammate.work_log.write_system",
         skip_all,

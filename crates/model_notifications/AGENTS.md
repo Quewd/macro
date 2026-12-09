@@ -1,6 +1,6 @@
 # model_notifications
 
-Wire models for every notification kind Macro sends: one metadata struct per
+Wire models for every notification kind Quewd sends: one metadata struct per
 kind under `src/metadata/`, the digest state machine, and device and
 unsubscribe types. Who gets notified and delivery belong to `notification`
 and `notification_service`. `src/lib.rs`'s re-exports list every kind;

@@ -107,11 +107,11 @@ pub enum GraphqlTeamAgentMailboxFailure {
     ProviderUnavailable,
     /// The mail provider refused the request.
     Rejected,
-    /// The mail provider refused Macro's key.
+    /// The mail provider refused Quewd's key.
     KeyRefused,
     /// Agent teammates are off for the agent's creator.
     TeammatesOff,
-    /// Macro failed.
+    /// Quewd failed.
     Internal,
 }
 
@@ -207,7 +207,7 @@ impl GraphqlTeamAgentMailbox {
         self.mailbox.setup.clone().into()
     }
 
-    /// A page of its messages, newest first, from Macro's index of the
+    /// A page of its messages, newest first, from Quewd's index of the
     /// mailbox: received mail, sent mail, and sends queued past a cap or
     /// failed. `after` is the previous page's `nextCursor`.
     async fn messages(

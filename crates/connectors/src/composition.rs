@@ -61,18 +61,18 @@ pub struct ConnectorsConfig {
     pub app_origin: Url,
     /// The key native servers' credentials are encrypted with.
     pub mcp_credentials_key: AesKey,
-    /// The OAuth client Macro signs in to native servers as.
+    /// The OAuth client Quewd signs in to native servers as.
     pub mcp_oauth_client: OAuthClientMetadata,
-    /// Native servers that take Macro's registered client instead of
+    /// Native servers that take Quewd's registered client instead of
     /// registering one on the fly.
     #[cfg(feature = "providers")]
     pub mcp_pre_registered: PreRegisteredProviders,
     /// Pipedream, when this process has its credentials.
     pub pipedream: Option<PipedreamSettings>,
-    /// Macro Connect, when this process has its key.
+    /// Quewd Connect, when this process has its key.
     pub connect: Option<ConnectConfig>,
     /// The flag provider, when this process has its key. Without one,
-    /// nobody is on Macro Connect.
+    /// nobody is on Quewd Connect.
     pub feature_flags: Option<FeatureFlagsConfig>,
 }
 
@@ -115,7 +115,7 @@ pub struct Composed {
 /// The connection services over every source this process is configured
 /// for.
 ///
-/// Native servers and the GitHub link are always on; Pipedream and Macro
+/// Native servers and the GitHub link are always on; Pipedream and Quewd
 /// Connect only with their credentials.
 pub fn build(
     config: ConnectorsConfig,
@@ -139,7 +139,7 @@ pub fn compose(
     let http =
         McpHttp::new(AddressPolicy::for_environment(config.environment)).map_err(Report::new)?;
 
-    // Native servers, signed in to with Macro's own OAuth client. GitHub's
+    // Native servers, signed in to with Quewd's own OAuth client. GitHub's
     // row only keeps the link's toggle and name; the link source owns it.
     let servers = PgServerRepo::new(pool.clone(), config.mcp_credentials_key);
     let oauth = Arc::new(OAuthService::new(

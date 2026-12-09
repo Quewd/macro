@@ -1,6 +1,6 @@
 # firecracker_guest_agent
 
-The root daemon inside a Firecracker Macro computer that runs programs for the
+The root daemon inside a Firecracker Quewd computer that runs programs for the
 host agent (`services/firecracker_host_service`) over vsock port 1024, the
 role `incus exec` plays for Incus guests. Protocol: `firecracker_host_api::exec`.
 

@@ -27,7 +27,7 @@ async fn audit_sustained_success_between_failures_restarts_the_window(pool: PgPo
     let fail = Arc::new(std::sync::atomic::AtomicBool::new(true));
     let clock = Arc::new(std::sync::atomic::AtomicI64::new(0));
     // Keep the source pending after its healthy Notion reservation, without
-    // turning a Macro row-write outage into a Notion failure observation.
+    // turning a Quewd row-write outage into a Notion failure observation.
     let mut service = service(
         &pool,
         Writer {

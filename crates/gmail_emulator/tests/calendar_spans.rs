@@ -94,7 +94,7 @@ fn planning() -> CalendarEventDraft {
 }
 
 /// A primary calendar's Google id is its owner's address, so the adapter's
-/// spans and logs name the calendar by Macro's id. Fails while a sync, a
+/// spans and logs name the calendar by Quewd's id. Fails while a sync, a
 /// watch or a write records the provider id.
 #[tokio::test]
 async fn google_calendar_spans_name_a_primary_calendar_by_macros_id() {

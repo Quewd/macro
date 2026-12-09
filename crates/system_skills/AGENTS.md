@@ -1,6 +1,6 @@
 # system_skills
 
-Macro's built-in agent skills: static text composed with the `prompt` crate, not documents,
+Quewd's built-in agent skills: static text composed with the `prompt` crate, not documents,
 so no one can open or edit them; each id is derived from its slug. `src/lib.rs` holds
 `SystemSkill` and the `SYSTEM_SKILLS` registry; `src/compose_routines.rs` composes Compose
 Routines from `src/compose_routines/*.md`. Docs: `docs/architecture/agent-skills.md`.

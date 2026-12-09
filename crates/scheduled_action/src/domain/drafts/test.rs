@@ -513,7 +513,7 @@ async fn a_draft_runs_in_a_hidden_read_only_session_and_hands_back_its_last_chec
         "{prompt}"
     );
     assert!(prompt.contains("You can't ask them anything"), "{prompt}");
-    // Macro's code routines are its worked examples.
+    // Quewd's code routines are its worked examples.
     let inbox = routine_program::CATALOG
         .iter()
         .find(|routine| routine.key == "inbox")
@@ -882,7 +882,7 @@ pub(super) fn app(slug: &str, name: &str) -> AgentMcpServer {
 /// The apps its owner connected, as the harness lists them, or a failure.
 pub(super) struct Connected(pub(super) Option<Vec<AgentMcpServer>>);
 
-/// An app Macro reaches through its own MCP server, which no routine can
+/// An app Quewd reaches through its own MCP server, which no routine can
 /// require.
 const NATIVE_APP: &str = "sentry";
 
@@ -1205,8 +1205,8 @@ async fn a_draft_stops_its_session_once_a_check_passes() {
     assert_eq!(sessions.cancelled.lock().unwrap().len(), 1);
 }
 
-/// A draft keeps the look AI picked from Macro's icons, and drops a pick
-/// naming an icon Macro doesn't have.
+/// A draft keeps the look AI picked from Quewd's icons, and drops a pick
+/// naming an icon Quewd doesn't have.
 #[tokio::test(start_paused = true)]
 async fn a_draft_keeps_the_look_ai_picked_from_macros_icons() {
     for (icon, kept) in [("bug", true), ("not-an-icon", false)] {

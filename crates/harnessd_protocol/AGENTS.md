@@ -1,6 +1,6 @@
 # harnessd_protocol
 
-The wire types of `harnessd`, the agent sign-in daemon on a Macro computer: JSON
+The wire types of `harnessd`, the agent sign-in daemon on a Quewd computer: JSON
 lines the control plane writes to it over `Fleet::exec`, and the lines it
 answers with. Also the one `AgentProvider` enum, which `harnesses`,
 `model_notifications` and the control plane re-use. The daemon is

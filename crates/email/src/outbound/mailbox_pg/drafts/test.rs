@@ -395,7 +395,7 @@ async fn inbox_state(db: &PgPool, thread: Uuid) -> (bool, Option<chrono::DateTim
     (row.inbox_visible, row.latest_inbound_message_ts)
 }
 
-/// Outlook accepts the Macro draft as provider draft "a", and sync reads it back.
+/// Outlook accepts the Quewd draft as provider draft "a", and sync reads it back.
 async fn sync_draft(sync: &PgMailboxSync, link: Uuid) {
     let lease = sync
         .claim_draft(
@@ -868,7 +868,7 @@ async fn draft_organization_waits_for_binding_and_rebases_queued_edits(db: PgPoo
     let retained=sqlx::query!("SELECT base_version,checkpoint->'draft'->>'version' AS checkpoint_version,base_content->>'version' AS content_version FROM email_mailbox_drafts WHERE message_id=$1",input.db_id).fetch_one(&db).await.unwrap();
     assert_eq!(retained.base_version.as_deref(), Some("v3"));
     assert_eq!(retained.checkpoint_version.as_deref(), Some("v3"));
-    // Macro's own move keeps the content, so its baseline moves with it.
+    // Quewd's own move keeps the content, so its baseline moves with it.
     assert_eq!(retained.content_version.as_deref(), Some("v3"));
     // A local content edit accepted during organization keeps the verified
     // provider baseline, even before the ordinary mailbox read catches up.
@@ -1094,7 +1094,7 @@ async fn native_draft_first_edit_adopts_proven_organization_versions_before_proj
         Some("v1")
     );
     let mut edited = input.clone();
-    edited.subject = "First Macro edit".into();
+    edited.subject = "First Quewd edit".into();
     repo.insert_message(
         &edited,
         &UpsertedContacts {

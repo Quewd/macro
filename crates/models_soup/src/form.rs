@@ -4,7 +4,7 @@ pub use models_forms::{Audience, FormStatus};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-/// A Macro form in the Soup feed: a questionnaire whose answers land as rows
+/// A Quewd form in the Soup feed: a questionnaire whose answers land as rows
 /// of one database table. Forms have no view history.
 #[derive(Serialize, Clone, Deserialize, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

@@ -222,10 +222,10 @@ impl fmt::Debug for UpstreamCredential {
     }
 }
 
-/// The email domain Macro staff live under.
+/// The email domain Quewd staff live under.
 const STAFF_EMAIL_DOMAIN: &str = "macro.com";
 
-/// Whether a user belongs to the Macro staff domain.
+/// Whether a user belongs to the Quewd staff domain.
 ///
 /// The proxy is staff-only for now: every credential it stamps spends real
 /// upstream access on the owner's behalf, and until that has earned broader
@@ -250,7 +250,7 @@ pub struct SessionGrant {
     pub session: AgentSessionId,
     /// Whose connected servers it may reach.
     pub owner: MacroUserIdStr<'static>,
-    /// The agent the session is bound to. Macro's own tools write as it,
+    /// The agent the session is bound to. Quewd's own tools write as it,
     /// never as a bot the sandbox names.
     pub agent: bot_id::BotId,
     /// The repository git egress is pinned to, if this session chose one.
@@ -358,7 +358,7 @@ pub struct CustomMcpServerListing {
 /// Who an MCP exchange is for, which decides what it may reach and whose
 /// upstream state it shares.
 ///
-/// A session's sandbox or in-process caller reaches Macro's own server too,
+/// A session's sandbox or in-process caller reaches Quewd's own server too,
 /// which signs the session's agent into its token, and keeps an upstream MCP
 /// session of its own. An account acting for itself (an agent teammate, whose
 /// scripts call with its own key) reaches only its own connected apps and
@@ -924,7 +924,7 @@ impl EgressTarget {
 
 /// Which MCP server a request names.
 ///
-/// Macro's own server, the owner's connected apps, and the owner's custom
+/// Quewd's own server, the owner's connected apps, and the owner's custom
 /// servers live on different routes (`/mcp-macro`, `/mcp/{slug}`,
 /// `/mcp-custom/{key}`), so they can never collide: there is no reserved
 /// word to shadow, and no connected app a name could hide.
@@ -932,16 +932,16 @@ impl EgressTarget {
 pub enum McpDestination {
     /// Internal, session-scoped live preview tools.
     Preview,
-    /// Macro's own MCP server, available to every session.
+    /// Quewd's own MCP server, available to every session.
     Macro,
     /// A catalog app, by its app slug.
     Connected(McpServerSlug),
-    /// One of the owner's custom MCP servers - added by URL, with Macro's
+    /// One of the owner's custom MCP servers - added by URL, with Quewd's
     /// own OAuth client holding the grant.
     Custom(CustomMcpServerKey),
 }
 
-/// The route Macro's own MCP server is served on.
+/// The route Quewd's own MCP server is served on.
 pub const MACRO_MCP_PATH: &str = "/mcp-macro";
 
 /// The route prefix a connected app's slug follows.
@@ -994,7 +994,7 @@ impl UpstreamCall {
     /// A call authorized by a bearer token, permitted over cleartext http.
     ///
     /// The one sanctioned exception to the https rule, for a destination that
-    /// never leaves the machine: a local dev stack's own Macro MCP server,
+    /// never leaves the machine: a local dev stack's own Quewd MCP server,
     /// dialed across the compose bridge. TLS there would be theater - the
     /// bytes never touch a wire anyone else can see - and the alternative,
     /// looping through a public tunnel for a same-host hop, only *adds* an

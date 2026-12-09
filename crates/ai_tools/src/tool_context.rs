@@ -501,7 +501,7 @@ pub type ToolCalendarReadService = calendar_events::domain::service::CalendarSer
 pub type ToolCalendarMutationService =
     calendar_events::outbound::calendar_service_mutations::CalendarServiceMutations;
 
-/// Type alias for the meeting-link provider used by AI tools. Macro calls
+/// Type alias for the meeting-link provider used by AI tools. Quewd calls
 /// attached to events are minted through the same call service the call
 /// tools run on, owned by the requesting user.
 pub type ToolCalendarMeetingLinks =
@@ -537,7 +537,7 @@ pub fn build_team_calendar_tool_context(
 
 /// Build the calendar AI tool context: reads query the local occurrence
 /// projections from `pool`; mutations call the calendar service at
-/// `calendar_service_url` with the shared internal API key; Macro calls
+/// `calendar_service_url` with the shared internal API key; Quewd calls
 /// attached to new events are minted through `call_service` and linked on
 /// `app_url`, the browser origin users open meetings on.
 /// `shared_event_copies` lets the agent add copies of channel-shared events.
@@ -759,7 +759,7 @@ pub fn build_merge_tool_context(
 }
 
 /// CRM CSV imports and exports over the pipeline workflows, the CRM's
-/// records and Macro documents.
+/// records and Quewd documents.
 pub type ToolCrmTransferService = crm::domain::crm_transfer::CrmTransferServiceImpl<
     ToolPipelineWorkflows,
     crm::domain::crm_transfer::CrmTransferRecords<ToolCrmService, ToolEntityAccessService>,
@@ -1710,13 +1710,13 @@ pub type ToolChatToolContext = ChatToolContext<ToolChatService, ToolEntityAccess
 
 /// What an imported document holds.
 pub(crate) enum ImportedContent {
-    /// Macro markdown.
+    /// Quewd markdown.
     Markdown(String),
     /// A Notion page, converted by lexical-service.
     Notion(documents::domain::notion_markdown::NotionMarkdown),
 }
 
-/// Creates the Macro entities the import pipeline's fixed mapping calls for
+/// Creates the Quewd entities the import pipeline's fixed mapping calls for
 /// (linear → task, notion → md, slack → channel), reusing the same document
 /// creator and channel service the other AI tools run on. Task system
 /// properties (status, priority, due date, assignee) and channel teammate
@@ -2469,7 +2469,7 @@ impl FromRef<ToolServiceContext> for ToolDocumentToolContext {
 
 impl ToolServiceContext {
     /// Run the mutating tools as `actor`, delegated for the requesting user,
-    /// instead of the default Macro AI bot. Hosts running a specific agent
+    /// instead of the default Quewd AI bot. Hosts running a specific agent
     /// call this once when they build the context for that agent's session.
     pub fn with_actor(mut self, actor: bot_id::BotId) -> Self {
         self.document_tool_context = self.document_tool_context.with_actor(actor);
@@ -2489,8 +2489,8 @@ impl ToolServiceContext {
 
     /// Run the tools for `caller`, as the public MCP authenticated it: an
     /// agent writes as itself, under its own name; an MCP client writes as the
-    /// Macro bot with its name on the post, shown as the author ("Claude Code ·
-    /// Agent"); a pasted API key writes as the Macro bot.
+    /// Quewd bot with its name on the post, shown as the author ("Claude Code ·
+    /// Agent"); a pasted API key writes as the Quewd bot.
     pub async fn for_caller(self, caller: &ai_toolset::ToolCaller) -> Self {
         match caller {
             ai_toolset::ToolCaller::Agent(agent) => {

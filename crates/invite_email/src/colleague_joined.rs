@@ -8,7 +8,7 @@ use super::*;
 pub struct ColleagueJoinedMacro {
     /// The team the recipient joins automatically when they sign up.
     pub team_name: String,
-    /// The colleague who joined Macro.
+    /// The colleague who joined Quewd.
     pub joined_by: MacroUserIdStr<'static>,
     /// The colleague's display name from an untrusted source. It is shown on one line, capped,
     /// and escaped.

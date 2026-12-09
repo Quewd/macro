@@ -442,7 +442,7 @@ mod tests {
         let notion_url2 =
             "https://www.notion.so/Macro-Work-Thoughts-e52b32630b2e45fab665b3e5c566cf3b";
         let title2 = GetUnfurlResponse::get_title(notion_url2, &empty_tags);
-        assert_eq!(title2, "Macro Work Thoughts");
+        assert_eq!(title2, "Quewd Work Thoughts");
 
         let notion_url3 = "https://www.notion.so/craft-ventures/Craft-Ventures-Operating-Playbooks-9db7bdccfc0f47be96076c122513691c";
         let title3 = GetUnfurlResponse::get_title(notion_url3, &empty_tags);
@@ -485,7 +485,7 @@ mod tests {
         let linear_url2 =
             "https://linear.app/macro-eng/issue/M-3421/add-macro-permissions-to-jwt-token";
         let title2 = GetUnfurlResponse::get_title(linear_url2, &empty_tags);
-        assert_eq!(title2, "Add Macro Permissions To Jwt Token");
+        assert_eq!(title2, "Add Quewd Permissions To Jwt Token");
 
         // Test fallback for invalid Linear URL
         let linear_fallback = "https://linear.app";

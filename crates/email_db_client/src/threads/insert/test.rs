@@ -667,7 +667,7 @@ async fn whole_thread_resync_recomputes_thread_state_from_stored_labels(
     let message_id = first_sync.messages[0].db_id;
     let thread_id = insert_thread_and_messages(&pool, first_sync, link_id).await?;
 
-    // Archived in Macro; Gmail has not applied it yet.
+    // Archived in Quewd; Gmail has not applied it yet.
     let mut tx = pool.begin().await?;
     crate::labels::delete::delete_message_labels_batch(
         &mut *tx,

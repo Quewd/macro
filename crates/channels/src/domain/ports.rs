@@ -1008,7 +1008,7 @@ pub trait ChannelContactsDispatcher: Send + Sync + 'static {
         users: HashSet<MacroUserIdStr<'static>>,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
-    /// Record that every user and every peer have interacted on Macro, so
+    /// Record that every user and every peer have interacted on Quewd, so
     /// each gains the other in their directory.
     fn record_interactions(
         &self,

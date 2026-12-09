@@ -647,11 +647,11 @@ where
             None => {
                 let description = match kind {
                     CreditReloadKind::Automatic => format!(
-                        "Macro AI credits, automatic reload of {}",
+                        "Quewd AI credits, automatic reload of {}",
                         dollars(reload.amount_cents)
                     ),
                     CreditReloadKind::Purchase => {
-                        format!("Macro AI credits, {}", dollars(reload.amount_cents))
+                        format!("Quewd AI credits, {}", dollars(reload.amount_cents))
                     }
                 };
                 match self

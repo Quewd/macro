@@ -389,7 +389,7 @@ async fn a_listing_carries_each_members_time_when_macro_can_read_it() {
             ("series", Some((at(20, 9, 0), at(20, 9, 30)))),
             ("unzoned", None),
         ],
-        "a time Macro cannot read leaves the member untimed rather than failing the page"
+        "a time Quewd cannot read leaves the member untimed rather than failing the page"
     );
 }
 
@@ -639,7 +639,7 @@ fn local_times_use_the_zones_2026_rules() {
     }
 }
 
-/// Graph applies its own current rules to the local time Macro sends, so a
+/// Graph applies its own current rules to the local time Quewd sends, so a
 /// write computed with stale rules lands an hour off for every attendee.
 #[test]
 fn writes_send_local_times_in_the_zones_2026_rules() {
@@ -1097,7 +1097,7 @@ fn until_before_the_daily_start_excludes_that_whole_date() {
 fn a_new_events_description_keeps_its_line_breaks() {
     let body = patch_body(
         &CalendarEventPatch {
-            description: Some("Agenda\nNotes\n\nManage this booking: https://macro.example/booking/1\n<p>Join Macro call: <a href=\"https://macro.example/meet/1\">https://macro.example/meet/1</a></p>".into()),
+            description: Some("Agenda\nNotes\n\nManage this booking: https://macro.example/booking/1\n<p>Join Quewd call: <a href=\"https://macro.example/meet/1\">https://macro.example/meet/1</a></p>".into()),
             ..Default::default()
         },
         None,
@@ -1106,7 +1106,7 @@ fn a_new_events_description_keeps_its_line_breaks() {
 
     assert_eq!(
         body["body"],
-        json!({"contentType":"html","content":"Agenda<br>Notes<br><br>Manage this booking: https://macro.example/booking/1\n<p>Join Macro call: <a href=\"https://macro.example/meet/1\">https://macro.example/meet/1</a></p>"})
+        json!({"contentType":"html","content":"Agenda<br>Notes<br><br>Manage this booking: https://macro.example/booking/1\n<p>Join Quewd call: <a href=\"https://macro.example/meet/1\">https://macro.example/meet/1</a></p>"})
     );
 }
 
@@ -1132,7 +1132,7 @@ fn a_description_edit_in_macro_writes_outlooks_own_meeting_block_back() {
     let join = "https://teams.example/join?a=1&b=2";
     let blob = "<div class=\"me-email-text\"><div><span>Microsoft Teams meeting</span></div><div><a href=\"https://teams.example/join?a=1&amp;b=2\">Join the meeting now</a></div><div><span>Meeting ID: 123<br>Passcode: abc</span></div></div>";
     let current = json!({"isOnlineMeeting":true,"onlineMeeting":{"joinUrl":join},"body":{"content":format!("<html><body><p>Old description</p>{blob}</body></html>")}});
-    // The description as Macro's editor exports it after an edit.
+    // The description as Quewd's editor exports it after an edit.
     let edited = "<p>New description</p><p>Microsoft Teams meeting</p><p><a href=\"https://teams.example/join?a=1&amp;b=2\">Join the meeting now</a></p><p>Meeting ID: 123<br>Passcode: abc</p>";
 
     let body = patch_body(

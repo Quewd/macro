@@ -6,7 +6,7 @@
 //! The tools run in the test process on the scenario's database and
 //! queues; the scenario's workers carry out what they stage, so each
 //! outcome is checked where the user would see it: the recipient's
-//! mailbox, Macro's lists and the provider.
+//! mailbox, Quewd's lists and the provider.
 
 #![recursion_limit = "256"]
 

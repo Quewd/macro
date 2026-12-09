@@ -38,7 +38,7 @@ pub struct PropertiesToolContext<T: PropertiesService, A: EntityAccessService> {
     /// The canonical service used to mint entity access receipts.
     pub entity_access_service: Arc<A>,
     /// The bot these tools act as, on behalf of the requesting user. Defaults
-    /// to Macro AI; hosts running a specific agent set it with [`Self::with_actor`].
+    /// to Quewd AI; hosts running a specific agent set it with [`Self::with_actor`].
     pub actor: BotId,
     /// Whether the requesting user writes whole days as 00:00 UTC of the day
     /// they name. Off unless a host sets it with [`Self::with_whole_day_dates`].

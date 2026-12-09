@@ -434,7 +434,7 @@ fn a_fallback_is_written_once_by_its_id_and_a_return_to_residential_once() {
             resumed
         );
     }
-    // Macro's own direct ends with a lease, not a return.
+    // Quewd's own direct ends with a lease, not a return.
     assert_eq!(
         observation_event(
             direct(BrowserNetworkEventReason::NoneFree),

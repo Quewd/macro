@@ -98,12 +98,12 @@ pub struct EventType {
     pub duration_minutes: u16,
     /// Meeting location.
     pub location: String,
-    /// Generate a Macro call and attach its join link when someone books.
+    /// Generate a Quewd call and attach its join link when someone books.
     /// Mutually exclusive with Google Meet. Omitted on links saved before
-    /// Macro calls were a booking option, which keep their previous conference.
+    /// Quewd calls were a booking option, which keep their previous conference.
     #[serde(default)]
     pub macro_call: bool,
-    /// Generate a Google Meet conference. Mutually exclusive with a Macro call.
+    /// Generate a Google Meet conference. Mutually exclusive with a Quewd call.
     pub google_meet: bool,
     /// Connected inbox whose primary calendar takes this link's bookings, so
     /// the event lands there and its invitation comes from that address.
@@ -117,7 +117,7 @@ pub struct EventType {
     pub schedule_id: Uuid,
     /// Host assignment policy.
     pub mode: SchedulingMode,
-    /// Current Macro user identities selected as hosts.
+    /// Current Quewd user identities selected as hosts.
     pub hosts: Vec<String>,
     /// Protected time before a meeting.
     pub before_minutes: u16,
@@ -161,9 +161,9 @@ pub struct Profile {
 /// A profile's private ownership boundary.
 #[derive(Clone, Debug)]
 pub struct OwnedProfile {
-    /// Owning Macro user, absent for team profiles.
+    /// Owning Quewd user, absent for team profiles.
     pub user_id: Option<String>,
-    /// Owning Macro team, absent for personal profiles.
+    /// Owning Quewd team, absent for personal profiles.
     pub team_id: Option<Uuid>,
     /// Editable/public configuration.
     pub profile: Profile,
@@ -225,7 +225,7 @@ pub struct Booking {
     #[cfg_attr(feature = "ai_tools", schemars(with = "String"))]
     #[cfg_attr(feature = "schema", schema(value_type = String))]
     pub time_zone: chrono_tz::Tz,
-    /// Assigned hosts. Empty in responses to the booker, since a Macro user
+    /// Assigned hosts. Empty in responses to the booker, since a Quewd user
     /// identity carries the host's sign-in address.
     pub hosts: Vec<String>,
     /// Current lifecycle state.
@@ -239,7 +239,7 @@ pub struct Booking {
     /// When the most recent successful reschedule completed.
     #[serde(default)]
     pub rescheduled_at: Option<DateTime<Utc>>,
-    /// When Macro stopped trying to update the host's calendar for the
+    /// When Quewd stopped trying to update the host's calendar for the
     /// booking's latest change. A failed booking with this set is not being
     /// retried, and cancelling it is the way to release its time.
     #[serde(default)]
@@ -284,7 +284,7 @@ pub struct BookingRecord {
     /// Latest occupied instant including buffer.
     pub busy_end: DateTime<Utc>,
     /// Interface language of the page the guest last booked or moved the
-    /// booking on, which Macro's line in the calendar event is written in.
+    /// booking on, which Quewd's line in the calendar event is written in.
     #[serde(default, deserialize_with = "known_language")]
     pub language: Option<Language>,
 }
@@ -342,7 +342,7 @@ pub struct Slot {
 /// Membership facts from the owning teams domain.
 #[derive(Clone, Debug)]
 pub struct TeamMember {
-    /// Macro user identity.
+    /// Quewd user identity.
     pub user_id: String,
     /// Whether this member is a team owner or admin, who may manage any host's bookings.
     pub admin: bool,
@@ -406,7 +406,7 @@ pub struct PublicEvent {
     pub duration_minutes: u16,
     /// Location shared by the host.
     pub location: String,
-    /// Whether a Macro call will be created for the booking.
+    /// Whether a Quewd call will be created for the booking.
     pub macro_call: bool,
     /// Whether a Google Meet will be created.
     pub google_meet: bool,

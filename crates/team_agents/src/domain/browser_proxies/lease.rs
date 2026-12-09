@@ -191,7 +191,7 @@ pub fn fell_back(newest: Option<NewestEvent>) -> bool {
     })
 }
 
-/// Failed checks in one batch, with none passing, that read as Macro's own
+/// Failed checks in one batch, with none passing, that read as Quewd's own
 /// path to the pool being down rather than each proxy failing.
 pub const SHARED_OUTAGE_FAILURES: usize = 3;
 
@@ -202,7 +202,7 @@ pub fn shared_outage(passed: usize, failed: usize) -> bool {
     passed == 0 && failed >= SHARED_OUTAGE_FAILURES
 }
 
-/// Whether `reason` is one a computer falls back for (not Macro's own).
+/// Whether `reason` is one a computer falls back for (not Quewd's own).
 fn is_fallback_reason(reason: BrowserNetworkEventReason) -> bool {
     match reason {
         BrowserNetworkEventReason::Unreachable

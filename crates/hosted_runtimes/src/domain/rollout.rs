@@ -11,9 +11,9 @@ pub const ENABLE_MACRO_COMPUTERS: &str = "enable-macro-computers";
 type Evaluate =
     dyn Fn(MacroUserIdStr<'static>) -> Pin<Box<dyn Future<Output = bool> + Send>> + Send + Sync;
 
-/// Macro users who get computers whatever the flag says, for testing a
+/// Quewd users who get computers whatever the flag says, for testing a
 /// deployment before its PostHog targeting exists (`COMPUTERS_ROLLOUT_ALLOWLIST`,
-/// comma-separated Macro user ids). Never allowed in production.
+/// comma-separated Quewd user ids). Never allowed in production.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RolloutAllowlist(Vec<MacroUserIdStr<'static>>);
 
@@ -23,8 +23,8 @@ pub enum RolloutAllowlistError {
     /// Production rolls computers out through PostHog only.
     #[error("COMPUTERS_ROLLOUT_ALLOWLIST must not be set in production")]
     Production,
-    /// An entry is not a Macro user id.
-    #[error("COMPUTERS_ROLLOUT_ALLOWLIST entry {0} is not a Macro user id")]
+    /// An entry is not a Quewd user id.
+    #[error("COMPUTERS_ROLLOUT_ALLOWLIST entry {0} is not a Quewd user id")]
     InvalidEntry(usize),
 }
 
@@ -90,7 +90,7 @@ impl ComputerRollout {
         self
     }
 
-    /// Evaluate the authenticated Macro user, never a team or derived identity.
+    /// Evaluate the authenticated Quewd user, never a team or derived identity.
     #[tracing::instrument(skip_all)]
     pub async fn enabled(&self, user_id: &MacroUserIdStr<'static>) -> bool {
         if self.allowlist.contains(user_id) {

@@ -11,7 +11,7 @@ use std::collections::{HashMap, HashSet};
 /// it left out cannot be checked for the meeting link, and writing the rest
 /// back would cut the description short.
 const TOO_LARGE: &str =
-    "This event's description is too large to edit in Macro. Edit the event in Outlook instead.";
+    "This event's description is too large to edit in Quewd. Edit the event in Outlook instead.";
 
 /// Split a recognized meeting block from user content. Never infer ownership from
 /// aggregate text: an ordinary wrapper may also contain the user's trailing notes.
@@ -50,7 +50,7 @@ pub(super) fn split(content: &str, join: &str) -> Result<(String, String), Calen
     Ok((description, meeting))
 }
 
-/// The person's text of a description edited in Macro, without the old
+/// The person's text of a description edited in Quewd, without the old
 /// meeting's block. The editor keeps the block's text but drops the
 /// `me-email*` markers [`split`] finds it by, laying each of its parts out as
 /// a top-level paragraph. So the block is the run of top-level elements
@@ -82,7 +82,7 @@ pub(super) fn without_meeting(
     replace_rewritten_block(parsed.html, saved, join, "")
 }
 
-/// `edited` with Outlook's own meeting block from `saved` where Macro's editor
+/// `edited` with Outlook's own meeting block from `saved` where Quewd's editor
 /// left its rewritten copy, found as [`without_meeting`] finds it; a block
 /// still carrying its markers is kept as it is. Refused when the block cannot
 /// be separated or a body is too large to parse whole.
@@ -109,7 +109,7 @@ pub(super) fn with_saved_meeting(
 /// Stands in for the removed run until `replacement` takes its place.
 const RUN_MARKER: &str = "\u{E000}macro-meeting-block\u{E000}";
 
-/// Replace the top-level run of `document` that is Macro's rewrite of the
+/// Replace the top-level run of `document` that is Quewd's rewrite of the
 /// meeting block in `saved` with `replacement`, at the run's position.
 fn replace_rewritten_block(
     document: Html,

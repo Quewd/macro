@@ -1,6 +1,6 @@
 //! The public routes vendors and authorization servers call: the OAuth
 //! callback and client metadata document for servers signed in to by URL,
-//! Macro Connect's consent page, and Pipedream's webhook.
+//! Quewd Connect's consent page, and Pipedream's webhook.
 //!
 //! Their paths are registered with third parties, so they never change.
 //! None is authenticated as a user: the OAuth callback trusts only its
@@ -26,9 +26,9 @@ mod test;
 
 /// The OAuth callback route's path, registered as the redirect URI.
 pub const OAUTH_CALLBACK_PATH: &str = "/mcp/servers/auth/callback";
-/// The client metadata document's path, Macro's OAuth client id.
+/// The client metadata document's path, Quewd's OAuth client id.
 pub const CLIENT_METADATA_PATH: &str = "/mcp/servers/auth/client-metadata";
-/// The page Macro Connect sends the browser to after consent.
+/// The page Quewd Connect sends the browser to after consent.
 pub const CONSENT_CALLBACK_PATH: &str = "/pipedream/mcp/connect/callback";
 /// Where Pipedream posts connect-flow outcomes.
 pub const WEBHOOK_PATH: &str = "/pipedream/mcp/webhook";
@@ -207,25 +207,25 @@ pub async fn oauth_callback<G: ServerSignInService>(
     tag = "connectors",
     operation_id = "connector_oauth_client_metadata",
     responses(
-        (status = 200, description = "Macro's OAuth client metadata document"),
+        (status = 200, description = "Quewd's OAuth client metadata document"),
     )
 )]
-/// Macro's public OAuth Client ID Metadata Document.
+/// Quewd's public OAuth Client ID Metadata Document.
 pub async fn client_metadata<G: ServerSignInService>(
     State(state): State<CallbacksState<G>>,
 ) -> Json<serde_json::Value> {
     Json(state.sign_ins.client_metadata())
 }
 
-/// Query Macro Connect appends to the consent callback.
+/// Query Quewd Connect appends to the consent callback.
 #[derive(Debug, Deserialize)]
 struct ConsentCallbackQuery {
     /// `connected` or `error`.
     status: Option<String>,
 }
 
-const CONSENT_CONNECTED: &str = "<!doctype html><meta charset=utf-8><title>Connected</title><p>Connected. You can close this window and return to Macro.</p><script>window.close()</script>";
-const CONSENT_FAILED: &str = "<!doctype html><meta charset=utf-8><title>Not connected</title><p>The connection did not finish. Close this window and try again in Macro.</p>";
+const CONSENT_CONNECTED: &str = "<!doctype html><meta charset=utf-8><title>Connected</title><p>Connected. You can close this window and return to Quewd.</p><script>window.close()</script>";
+const CONSENT_FAILED: &str = "<!doctype html><meta charset=utf-8><title>Not connected</title><p>The connection did not finish. Close this window and try again in Quewd.</p>";
 
 /// The page Connect sends the browser to after consent. It records nothing:
 /// the app, polling `POST /connectors/{kind}/{id}/complete`, records the

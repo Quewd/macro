@@ -1,4 +1,4 @@
-//! A program reads Macro's sign-in emails redacted; a person reads them whole.
+//! A program reads Quewd's sign-in emails redacted; a person reads them whole.
 
 use super::context::AuthorizationService;
 use super::hide_sign_in_emails_from_programs;
@@ -22,7 +22,7 @@ const PUBLIC: &str = include_str!(
     "../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.public.pem"
 );
 
-/// A message route answering with one of Macro's sign-in emails.
+/// A message route answering with one of Quewd's sign-in emails.
 fn router() -> Router {
     let db = sqlx::postgres::PgPoolOptions::new()
         .acquire_timeout(std::time::Duration::from_millis(200))
@@ -43,7 +43,7 @@ fn router() -> Router {
             get(|| async {
                 Json(serde_json::json!({
                     "db_id": "m1",
-                    "subject": "Log into Macro - 482913",
+                    "subject": "Log into Quewd - 482913",
                     "from": {"email": "auth@macro.com", "name": "Macro"},
                     "body_text": "Here is your temporary login code: 482913",
                 }))

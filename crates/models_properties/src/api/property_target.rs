@@ -21,7 +21,7 @@ pub enum PropertyTargetEntityType {
     Company,
     /// CRM contact.
     Contact,
-    /// Row of a Macro database table.
+    /// Row of a Quewd database table.
     DatabaseRow,
     /// Document, including tasks and snippets.
     Document,

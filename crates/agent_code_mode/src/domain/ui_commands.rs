@@ -1,5 +1,5 @@
 //! A running program showing the person who prompted its turn something in
-//! the Macro app tab they typed in (`macro.ui.open`).
+//! the Quewd app tab they typed in (`macro.ui.open`).
 //!
 //! Only a turn a person prompted from a tab can do this, and only that
 //! person's tab: the command is addressed to the tab the prompt came from and
@@ -66,7 +66,7 @@ pub struct OpenInApp {
     /// current turn.
     pub execution_id: ExecutionId,
     /// An app path, such as `/md/<id>` or `/channels/<id>?s0.channels.messageId=<id>`:
-    /// what follows `/app` in a Macro link. Never an origin.
+    /// what follows `/app` in a Quewd link. Never an origin.
     pub path: String,
     /// Where to put it; beside the agent by default.
     #[serde(default)]

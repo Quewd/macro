@@ -182,7 +182,7 @@ async fn mail_the_model_wants_is_in_focus_and_other_mail_is_not(
         "the push is not for the inbox's owner: {push}"
     );
 
-    // Classifying is Macro's own: the mailbox is as it was delivered.
+    // Classifying is Quewd's own: the mailbox is as it was delivered.
     let at_provider = inbox.provider_messages()?;
     assert_eq!(at_provider.len(), 2, "{at_provider:?}");
     assert!(
@@ -343,7 +343,7 @@ async fn owner_of(user: &User, inbox: &Inbox) -> Result<Value, Report> {
 }
 
 /// A linked inbox follows the Focus flag of the person whose tab lists it.
-/// Ada has the flag and links Bob's mailbox. Bob has a Macro account and no
+/// Ada has the flag and links Bob's mailbox. Bob has a Quewd account and no
 /// flag, so the inbox stays Bob's. Mail to it is classified, listed on
 /// Ada's Home, and Ada's app is told. Carol, without the flag, links Dan's
 /// mailbox, and Dan lacks it too: that mail never reaches the model.
@@ -435,16 +435,16 @@ async fn wait_for_logged(
     .await
 }
 
-/// Focus works an inbox only while someone whose tab shows it uses Macro.
-/// Bob had Macro open a week and a day ago and not since: mail arriving in
+/// Focus works an inbox only while someone whose tab shows it uses Quewd.
+/// Bob had Quewd open a week and a day ago and not since: mail arriving in
 /// Bob's inbox is not shown to the model, the sweeps leave the inbox though
 /// it holds Focus, and the minute's look no longer counts it in the
-/// rollout, so it forgets the inbox. Once Bob opens Macro again the next
+/// rollout, so it forgets the inbox. Once Bob opens Quewd again the next
 /// sweep classifies the mail that came in the meantime, and the next look
 /// finds the inbox joining and backfills it, whichever runs first.
 ///
 /// When it fails: the worker spends the model on the mail of people who
-/// stopped using Macro, or someone who comes back never has the mail of
+/// stopped using Quewd, or someone who comes back never has the mail of
 /// their time away classified.
 #[tokio::test(flavor = "multi_thread")]
 async fn gmail_an_owner_away_from_macro_gets_no_focus_until_they_come_back() -> Result<(), Report> {
@@ -467,7 +467,7 @@ async fn gmail_an_owner_away_from_macro_gets_no_focus_until_they_come_back() -> 
     let inbox = bob.link(Provider::Gmail, bob.email()).await?;
     let link_id = inbox.link_id().to_string();
 
-    // While Bob uses Macro the mail is classified, and the look finds the
+    // While Bob uses Quewd the mail is classified, and the look finds the
     // inbox and fills it in its two passes.
     let march = arrives(&inbox, MALLORY, "Contract renewal in March").await?;
     wait_until_classified(&bob, &march).await?;

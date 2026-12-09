@@ -7,7 +7,7 @@ use super::{SystemStatusHistory, SystemStatusRouterState};
 use crate::domain::models::SystemStatusError;
 use crate::domain::ports::SystemStatusService;
 
-/// Recent status updates, newest first, with who set each. Macro staff only.
+/// Recent status updates, newest first, with who set each. Quewd staff only.
 #[utoipa::path(
     tag = "system_status",
     get,

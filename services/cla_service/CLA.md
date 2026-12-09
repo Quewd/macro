@@ -1,11 +1,11 @@
-# Macro Contributor License Agreement
+# Quewd Contributor License Agreement
 
 **Version: 2026-08-19**
 
 You (the contributor) are entering into an agreement with CoParse Inc., the
-company behind Macro.
+company behind Quewd.
 
-- You're giving Macro permission to use, modify, sublicense, and share your
+- You're giving Quewd permission to use, modify, sublicense, and share your
   contributions.
 - You keep ownership of your contributions — this is a license, not a
   transfer.
@@ -16,7 +16,7 @@ company behind Macro.
 - If you ever notice an error or change in the details you've given us, you
   agree to let us know.
 
-In short, this agreement covers the terms for your contributions to Macro's
+In short, this agreement covers the terms for your contributions to Quewd's
 projects. It does not change your rights to use your own Contributions for
 any other purpose.
 
@@ -24,7 +24,7 @@ any other purpose.
 
 **Legally binding section follows:**
 
-By submitting a Contribution to CoParse Inc., doing business as Macro
+By submitting a Contribution to CoParse Inc., doing business as Quewd
 ("Company"), you hereby accept and agree to the terms and conditions set
 forth in this Contributor License Agreement (the "Agreement") for Your
 present and future Contributions submitted to Company. Except for the

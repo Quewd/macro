@@ -113,7 +113,7 @@ pub enum RunErrorKind {
     NotConnected,
     /// The source kept rate limiting the import.
     RateLimited,
-    /// Macro's daily quota with the source ran out; it resets the next day.
+    /// Quewd's daily quota with the source ran out; it resets the next day.
     ProjectQuota,
     /// The source could not be reached or answered with an error.
     Unreachable,
@@ -122,7 +122,7 @@ pub enum RunErrorKind {
     /// The run stopped before it finished (its process went away too
     /// often); starting it again picks up what is left.
     Interrupted,
-    /// Anything else, on Macro's side. A kind this build does not know (a
+    /// Anything else, on Quewd's side. A kind this build does not know (a
     /// newer writer's) reads as this one.
     Internal,
 }
@@ -155,7 +155,7 @@ pub struct ImportSettlement {
     /// Why it failed, when it did and the kind was recorded.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub error_kind: Option<RunErrorKind>,
-    /// Objects written into Macro.
+    /// Objects written into Quewd.
     pub imported: u32,
     /// Objects the plan copies: as they are or as task lists from Notion,
     /// projects and issues from Linear or Jira.
@@ -183,7 +183,7 @@ pub struct ImportSettlement {
     pub already_in_macro: u32,
     /// Objects a teammate is writing at the same time, linked once written.
     pub waiting_on_teammates: u32,
-    /// The Macro folder the import writes into.
+    /// The Quewd folder the import writes into.
     #[serde(skip_serializing_if = "Option::is_none")]
     #[specta(type = Option<String>)]
     pub root_folder_id: Option<Uuid>,

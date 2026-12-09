@@ -631,7 +631,7 @@ impl<
     }
 
     /// Create or refresh foreign entity rows for a pull request, scoped to the
-    /// Macro source (team or user) associated with the GitHub App installation.
+    /// Quewd source (team or user) associated with the GitHub App installation.
     #[tracing::instrument(
         name = "github.pull_request.sync",
         skip_all,
@@ -673,7 +673,7 @@ impl<
                         .and_then(|repository| repository.get("id"))
                         .and_then(|value| value.as_u64()),
                     pull_number = event.pull_number(),
-                    "no Macro team or user is associated with this GitHub App installation, so this event does not store its pull request"
+                    "no Quewd team or user is associated with this GitHub App installation, so this event does not store its pull request"
                 );
                 return None;
             }
@@ -939,7 +939,7 @@ impl<
             .ok();
     }
 
-    /// Update task statuses for all resolved task doc IDs, crediting the Macro
+    /// Update task statuses for all resolved task doc IDs, crediting the Quewd
     /// user linked to the webhook sender (for a merge, the person who merged).
     #[tracing::instrument(skip(self, event, doc_ids))]
     async fn update_task_statuses(
@@ -1217,7 +1217,7 @@ impl<
 
         // The state is a bearer token carried through GitHub in a URL, so it
         // must not be honored on signature and expiry alone: require the
-        // GitHub account completing the flow to be linked to the Macro user
+        // GitHub account completing the flow to be linked to the Quewd user
         // the state was minted for. This stops a leaked or attacker-minted
         // state from binding someone else's installation to a foreign source.
         let github_user_id = self

@@ -48,7 +48,7 @@ impl ConnectorId {
         Ok(Self(catalog::canonical_slug(slug).to_owned()))
     }
 
-    /// GitHub, the one app a Macro account link can connect.
+    /// GitHub, the one app a Quewd account link can connect.
     pub(crate) fn github() -> Self {
         Self(catalog::GITHUB_SLUG.to_owned())
     }
@@ -168,14 +168,14 @@ impl Surfaces {
     }
 
     /// The same surfaces, their API connection naming the vendor account it
-    /// reads when `names` (Pipedream's does; Macro Connect's does not).
+    /// reads when `names` (Pipedream's does; Quewd Connect's does not).
     pub(crate) const fn naming_account(mut self, names: bool) -> Self {
         self.api_names_account = self.api && names;
         self
     }
 
     /// The same surfaces, their API connection downloading file contents
-    /// byte for byte when `downloads` (Pipedream's does; Macro Connect's
+    /// byte for byte when `downloads` (Pipedream's does; Quewd Connect's
     /// does not).
     pub(crate) const fn downloading(mut self, downloads: bool) -> Self {
         self.api_downloads = self.api && downloads;
@@ -237,7 +237,7 @@ pub enum ConnectingFor {
 pub enum AddedBy {
     /// The user, in settings.
     User,
-    /// An agent acting for the user. Macro later connects to the URL, so an
+    /// An agent acting for the user. Quewd later connects to the URL, so an
     /// agent may only add public `https` destinations.
     Agent,
 }
@@ -416,7 +416,7 @@ impl ApiHandle {
     }
 
     /// Whether the source names the vendor credential, so a later resolution
-    /// can be compared with [`Self::uses_same_credential`]. Macro Connect does
+    /// can be compared with [`Self::uses_same_credential`]. Quewd Connect does
     /// not: two resolutions of one Connect grant never compare equal.
     pub fn has_credential_identity(&self) -> bool {
         self.connection.credential_identity().is_some()
@@ -424,7 +424,7 @@ impl ApiHandle {
 
     /// Whether the connection downloads file contents byte for byte
     /// ([`ApiConnectionsService::call_bytes`](crate::ApiConnectionsService::call_bytes));
-    /// Macro Connect's does not.
+    /// Quewd Connect's does not.
     pub fn downloads_bytes(&self) -> bool {
         self.connection.downloads_bytes()
     }
@@ -850,7 +850,7 @@ pub enum ConnectorsError {
     #[error("`{0}` is not a public https URL")]
     NonPublicServer(ServerUrl),
     /// A server an owner adds for their agent teammate must be `https`:
-    /// the teammate's calls carry its credentials, which Macro never sends in
+    /// the teammate's calls carry its credentials, which Quewd never sends in
     /// cleartext, so a plain `http` server could never be called.
     #[error("`{0}` is not an https URL; MCP servers are reached over https only")]
     NotHttps(ServerUrl),

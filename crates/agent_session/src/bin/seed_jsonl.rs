@@ -105,7 +105,7 @@ enum SeedError {
         #[source]
         source: serde_json::Error,
     },
-    /// The owner was not a valid Macro user id.
+    /// The owner was not a valid Quewd user id.
     #[error("invalid owner id")]
     Owner(#[source] anyhow::Error),
     /// Postgres could not be reached.
@@ -199,7 +199,7 @@ fn parse_line(
         .transpose()
         .map_err(|_| SeedError::Frame {
             line: line_number,
-            source: serde::de::Error::custom("user_id is not a Macro user id"),
+            source: serde::de::Error::custom("user_id is not a Quewd user id"),
         })?;
     Ok(AgentSessionLog {
         agent_session_id: session,

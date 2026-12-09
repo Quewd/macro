@@ -46,7 +46,7 @@ pub struct CrmStageResponse {
 /// The stages the team's new pipelines start with.
 #[derive(Debug, Serialize, ToSchema)]
 pub struct CrmStagesResponse {
-    /// Whether the team chose its own; otherwise these are Macro's.
+    /// Whether the team chose its own; otherwise these are Quewd's.
     pub customized: bool,
     /// Stages in pipeline order.
     pub stages: Vec<CrmStageResponse>,
@@ -68,7 +68,7 @@ impl From<DefaultStages> for CrmStagesResponse {
     }
 }
 
-/// The stages the team's new pipelines start with, Macro's when it has none
+/// The stages the team's new pipelines start with, Quewd's when it has none
 /// of its own.
 #[utoipa::path(
     get,
@@ -135,7 +135,7 @@ pub async fn replace_handler<
     Ok(Json(set.into()))
 }
 
-/// Start the team's new pipelines with Macro's default stages again; existing
+/// Start the team's new pipelines with Quewd's default stages again; existing
 /// pipelines and companies keep theirs. Gated like `PUT /crm/stages`.
 #[utoipa::path(
     delete,

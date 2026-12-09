@@ -61,7 +61,7 @@ pub enum ClassifyOutcome {
     /// being key mail right now.
     NotSignal,
     /// Nobody whose Focus tab shows the inbox is in the rollout (which leaves
-    /// out people away from Macro), so nothing left the system.
+    /// out people away from Quewd), so nothing left the system.
     NotEnabled,
     /// The classifier was unavailable; a later sweep retries.
     Unavailable,

@@ -18,13 +18,13 @@ use std::sync::Arc;
 /// Which source holds a connection. Only the resolver reads it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) enum SourceKind {
-    /// Servers dialed directly with Macro's own OAuth client (`mcp_servers`).
+    /// Servers dialed directly with Quewd's own OAuth client (`mcp_servers`).
     Native,
-    /// GitHub, authorized by the user's Macro account link.
+    /// GitHub, authorized by the user's Quewd account link.
     GithubLink,
     /// Pipedream Connect (`pipedream_mcp_connections`, provider `pipedream`).
     Pipedream,
-    /// Macro Connect (`pipedream_mcp_connections`, provider `connect`).
+    /// Quewd Connect (`pipedream_mcp_connections`, provider `connect`).
     Connect,
 }
 
@@ -226,7 +226,7 @@ pub(crate) trait ApiConnection: Send + Sync {
     }
 
     /// Whether [`call_bytes`](Self::call_bytes) can carry a raw body. A
-    /// source that cannot (Macro Connect) keeps the default refusal.
+    /// source that cannot (Quewd Connect) keeps the default refusal.
     fn downloads_bytes(&self) -> bool {
         false
     }
@@ -250,7 +250,7 @@ pub(crate) trait ApiConnection: Send + Sync {
     }
 }
 
-/// The Macro Connect rollout flag for a user. Read in one place only, through one
+/// The Quewd Connect rollout flag for a user. Read in one place only, through one
 /// cache; the resolver counts a failed read as off (rule 9).
 pub(crate) trait MacroConnectEnabledFlagReader: Send + Sync + 'static {
     /// Whether the flag is on for `user`.

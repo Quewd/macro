@@ -3,7 +3,7 @@ use model_owner::Owner;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-/// A Macro database in the Soup feed: a collection of tables, shared and
+/// A Quewd database in the Soup feed: a collection of tables, shared and
 /// filed into folders like a document. Databases have no view history.
 #[derive(Serialize, Clone, Deserialize, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

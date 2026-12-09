@@ -848,7 +848,7 @@ impl<Rpo: ScheduledActionRepo, Exe, Grants, Targets, Github, Code, Upgrades, Rol
 
     /// Refuse saving a routine that writes as its owner while any of its
     /// code steps holds code a model wrote in an upgrade (a step the rewrite
-    /// changed, saved while the routine wrote as Macro, however many releases
+    /// changed, saved while the routine wrote as Quewd, however many releases
     /// ago) that the owner hasn't changed since: that code would act under
     /// their name. Checked on every save, not only the one that switches the
     /// identity, so restoring the model's code later is refused too.

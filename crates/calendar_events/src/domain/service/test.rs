@@ -568,9 +568,9 @@ fn complete_scope_capability_requires_every_requested_scope() {
     }
 }
 
-/// An inbox connected before Macro narrowed its request reports only the broad
+/// An inbox connected before Quewd narrowed its request reports only the broad
 /// scope. It deliberately does not read as the capability — the user re-grants
-/// through the normal prompt, which records the scopes Macro asks for today.
+/// through the normal prompt, which records the scopes Quewd asks for today.
 #[test]
 fn broad_calendar_grant_no_longer_reads_as_the_capability() {
     let broad = GoogleScopeSet::parse(GOOGLE_CALENDAR_FULL_SCOPE);
@@ -1184,7 +1184,7 @@ async fn one_failed_calendar_is_isolated_and_the_account_completes() {
 /// How long the fake per-inbox gate asks a refused caller to wait.
 const INBOX_GATE_WINDOW: std::time::Duration = std::time::Duration::from_secs(60);
 
-/// Google behind Macro's per-inbox request gate: it admits `admitted` more
+/// Google behind Quewd's per-inbox request gate: it admits `admitted` more
 /// calls, then refuses every call the way the calendar service's gate does.
 #[derive(Clone)]
 struct GatedGoogleProvider {
@@ -1278,7 +1278,7 @@ impl GoogleCalendarProvider for GatedGoogleProvider {
     }
 }
 
-/// Once Macro's per-inbox request gate refuses a call, it refuses every call
+/// Once Quewd's per-inbox request gate refuses a call, it refuses every call
 /// until its window frees, so walking on only meets it again at each
 /// remaining calendar. The round stops at the first refusal and defers,
 /// recording no failure for a calendar it never reached and retiring
@@ -1714,7 +1714,7 @@ async fn retiring_a_regular_meeting_leaves_team_ooo_rows_alone() {
             deleted: true,
             team_ooo_changed: false,
         }],
-        // A tombstone for something Macro never stored changes nothing.
+        // A tombstone for something Quewd never stored changes nothing.
         Vec::new(),
     ] {
         let retires = !sync_retirements.is_empty();
@@ -1743,14 +1743,14 @@ async fn retiring_a_regular_meeting_leaves_team_ooo_rows_alone() {
             .await
             .unwrap();
 
-        // The sync after a delete through Macro reads back a tombstone for a
+        // The sync after a delete through Quewd reads back a tombstone for a
         // source the delete already removed; viewers have nothing to refetch.
         assert_eq!(report.changed(), retires);
         assert!(!report.team_ooo_changed);
     }
 }
 
-/// The sync after a write through Macro reads back the event that write
+/// The sync after a write through Quewd reads back the event that write
 /// stored. Every viewer of the inbox and every teammate was told when the
 /// write landed, so an echo that changes nothing tells no one again.
 #[tokio::test]
@@ -2555,7 +2555,7 @@ async fn event_forward_falls_back_to_the_event_file_without_evidence_of_an_outsi
             },
         ),
         (
-            "a snapshot Macro imported",
+            "a snapshot Quewd imported",
             exchange.clone(),
             crate::domain::ics::ForwardedCopy {
                 is_snapshot: true,

@@ -235,7 +235,7 @@ async fn agents_handing_a_thread_back_and_forth_stop_at_the_hop_limit() {
         (messages::domain::agent_hops::MAX_AGENT_HOPS, true),
         (messages::domain::agent_hops::MAX_AGENT_HOPS + 1, false),
     ] {
-        // Cursor posts hop `hop`; Macro and Cursor alternate before it.
+        // Cursor posts hop `hop`; Quewd and Cursor alternate before it.
         let mut replies: Vec<_> = (1..hop)
             .map(|n| {
                 let bot = if (hop - n) % 2 == 0 {
@@ -272,7 +272,7 @@ async fn an_agents_follow_up_is_inferred_for_macro_and_labelled_by_its_name() {
     let root = message(1, None, "question");
     let mut answer = message(2, Some(root.id), "previous answer");
     answer.sender_id = channel_sender::ChannelSender::new_from_bot(bot_id::MACRO_AI_BOT_ID);
-    let mut trigger = message(3, Some(root.id), "Macro, can you double-check this?");
+    let mut trigger = message(3, Some(root.id), "Quewd, can you double-check this?");
     trigger.sender_id = channel_sender::ChannelSender::new_from_bot(bot_id::CURSOR_BOT_ID);
     trigger.triggered_by = Some(user().to_string());
     trigger.bot_profile = Some(messages::domain::models::BotSenderProfile {
@@ -305,7 +305,7 @@ async fn an_agents_follow_up_is_inferred_for_macro_and_labelled_by_its_name() {
     assert!(!judged.from_agent);
 }
 
-/// A comment an agent posted through an MCP client, sent as Macro AI's bot.
+/// A comment an agent posted through an MCP client, sent as Quewd AI's bot.
 fn client_comment(id: u128, thread: Option<Uuid>) -> Message {
     let mut comment = message(id, thread, "Verified on dev.");
     comment.sender_id = channel_sender::ChannelSender::new_from_bot(bot_id::MACRO_AI_BOT_ID);
@@ -412,7 +412,7 @@ async fn macro_never_infers_a_reply_to_its_own_message() {
 
 #[tokio::test]
 async fn an_unattributed_agent_follow_up_infers_nothing() {
-    let mut trigger = message(3, Some(Uuid::from_u128(1)), "Macro, thoughts?");
+    let mut trigger = message(3, Some(Uuid::from_u128(1)), "Quewd, thoughts?");
     trigger.sender_id = channel_sender::ChannelSender::new_from_bot(bot_id::CURSOR_BOT_ID);
     let classifier = classifier(Ok(true));
     let detector = MentionOrInferredDetector::new(
@@ -434,7 +434,7 @@ async fn an_inferred_agent_chain_stops_at_the_hop_limit_before_classifying() {
         reply.triggered_by = Some(user().to_string());
         reply
     };
-    // Cursor posts the hop past the limit; Macro and Cursor alternate before it.
+    // Cursor posts the hop past the limit; Quewd and Cursor alternate before it.
     let mut replies: Vec<_> = (1..hop)
         .map(|n| {
             let bot = if (hop - n) % 2 == 0 {

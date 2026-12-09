@@ -6,7 +6,7 @@
 //! records its answer in its repository as `.migrations/<NN>/MIGRATION.md`
 //! (YAML frontmatter). This service never runs or asks for them: after every
 //! accepted push it re-reads the records whose blob changed into
-//! `teammate_repo_migration`, so Macro can see who answered what.
+//! `teammate_repo_migration`, so Quewd can see who answered what.
 
 pub mod service;
 

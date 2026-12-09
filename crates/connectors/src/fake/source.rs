@@ -143,7 +143,7 @@ impl FakeSource {
                 response: row.response.clone(),
                 in_turn: row.in_turn.clone(),
                 responder: row.responder.clone(),
-                // Macro Connect names no credential, as `ConnectApp` does not.
+                // Quewd Connect names no credential, as `ConnectApp` does not.
                 account: (row.source != SourceKind::Connect).then(|| row.account.clone()),
                 // Nor does it carry raw bodies.
                 downloads: row.source != SourceKind::Connect,

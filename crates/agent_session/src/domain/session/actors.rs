@@ -606,7 +606,7 @@ where
                     if stale {
                         tracing::warn!(
                             id = %self.machine.id(),
-                            "the runtime's agent holds a replaced Macro credential until it is relaunched"
+                            "the runtime's agent holds a replaced Quewd credential until it is relaunched"
                         );
                     }
                     self.turn_observer

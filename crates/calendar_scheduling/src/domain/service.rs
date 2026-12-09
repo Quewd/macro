@@ -275,7 +275,7 @@ impl<R: Repository, C, D: Directory> Service<R, C, D> {
                 })?;
             if event.google_meet && !account.video_meetings {
                 return Err(Error::Invalid(format!(
-                    "{} can't add video meetings. Choose a Macro call or a custom location.",
+                    "{} can't add video meetings. Choose a Quewd call or a custom location.",
                     account.email_address
                 )));
             }
@@ -994,7 +994,7 @@ impl<R: Repository, C: Calendars, D: Directory> Service<R, C, D> {
     }
     /// Move a booking while retaining both reservations until the calendar
     /// accepts the change. A guest moving it from a page in `language` has
-    /// the calendar event's Macro line rewritten in it; `None` keeps the
+    /// the calendar event's Quewd line rewritten in it; `None` keeps the
     /// language the booking has.
     pub async fn reschedule(
         &self,

@@ -3,7 +3,7 @@
 /// Tool presentation for one request.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToolMode {
-    /// The direct Macro tools.
+    /// The direct Quewd tools.
     Standard,
     /// Code mode: the SDK replaces every direct tool it covers.
     Code,

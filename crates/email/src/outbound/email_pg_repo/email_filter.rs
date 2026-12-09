@@ -123,7 +123,7 @@ pub async fn delete_email_filter(
 /// email_filters change, since the override feeds the signal heuristic.
 /// The recompute mirrors sync_thread_signal_flag (thread.rs) / the
 /// Importance(true) predicate in the dynamic query builder, including the
-/// unconditional exclusion of Macro's own notification sender (`$4` domain).
+/// unconditional exclusion of Quewd's own notification sender (`$4` domain).
 #[tracing::instrument(skip_all, err)]
 pub async fn resync_signal_flags_for_sender(
     conn: &mut sqlx::PgConnection,

@@ -338,7 +338,7 @@ pub async fn backfill_link_attachment_kind_flags(
 /// Recomputes the denormalized `email_threads.is_signal` flag: true iff the
 /// thread has a non-TRASH message matching the importance heuristic. Mirrors
 /// the Importance(true) predicate in the email crate's dynamic query builder.
-/// Macro's own notification emails (`$2` domain) never count as signal,
+/// Quewd's own notification emails (`$2` domain) never count as signal,
 /// regardless of labels or sender overrides.
 #[tracing::instrument(skip(tx), err)]
 pub async fn sync_thread_signal_flag(
@@ -350,7 +350,7 @@ pub async fn sync_thread_signal_flag(
 }
 
 /// Recomputes importance from normalized provider evidence and sender overrides.
-/// Exact address policy overrides domain policy; trash and Macro notification
+/// Exact address policy overrides domain policy; trash and Quewd notification
 /// senders remain excluded for both providers.
 pub async fn recompute_signal(
     tx: &mut sqlx::PgConnection,
@@ -402,7 +402,7 @@ pub async fn sync_thread_received_mail(
     Ok(())
 }
 
-/// Shared thread projection for Gmail labels, Outlook folders, and Macro drafts.
+/// Shared thread projection for Gmail labels, Outlook folders, and Quewd drafts.
 pub async fn recompute_thread_metadata(
     tx: &mut sqlx::PgConnection,
     thread_id: Uuid,
@@ -414,7 +414,7 @@ pub async fn recompute_thread_metadata(
     sqlx::query!(r#"
         WITH facts AS (
             SELECT m.*, f.in_inbox,f.in_trash,f.in_junk,f.in_sent,
-                -- Outlook drafts composed in Macro gain a provider id once synced; their shadow row keeps them Macro drafts.
+                -- Outlook drafts composed in Quewd gain a provider id once synced; their shadow row keeps them Quewd drafts.
                 m.is_draft AND (m.provider_id IS NULL OR EXISTS (
                     SELECT 1 FROM email_mailbox_drafts d WHERE d.message_id = m.id AND NOT d.delete_requested
                 )) AS macro_draft,
@@ -432,7 +432,7 @@ pub async fn recompute_thread_metadata(
                 greatest(max(COALESCE(internal_date_ts, CASE WHEN is_draft THEN created_at END)) FILTER (WHERE NOT in_trash AND NOT in_junk),max(updated_at) FILTER (WHERE macro_draft AND NOT in_trash AND NOT in_junk)) AS all_ts
             FROM facts
         ), effective AS (
-            -- A Macro draft brings a thread back to the inbox only as a reply to received mail.
+            -- A Quewd draft brings a thread back to the inbox only as a reply to received mail.
             SELECT a.*, a.mailbox_visible OR (t.has_received_mail AND a.has_macro_draft)
                     OR (t.reminder_returned_at IS NOT NULL AND a.has_inbox) AS visible,
                 greatest(a.received_ts, CASE WHEN t.has_received_mail THEN a.draft_ts END) AS inbound_ts

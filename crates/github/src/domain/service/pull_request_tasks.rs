@@ -1,4 +1,4 @@
-//! Linking a pull request to a Macro task from outside the webhook.
+//! Linking a pull request to a Quewd task from outside the webhook.
 //!
 //! The webhook links a pull request to the tasks its text references; a coding
 //! session that knows both its task and its pull request links them directly.
@@ -6,7 +6,7 @@
 //! events (merge, close) reach the task either way.
 //!
 //! The webhook also stores the pull request's record, which lets a task open
-//! the pull request in Macro, but only when GitHub sends it an event. So a
+//! the pull request in Quewd, but only when GitHub sends it an event. So a
 //! direct link stores that record too, fetched through the App's installation
 //! on the repository, when the session's owner has a claim to it and has no
 //! record yet by [`WEBHOOK_GRACE`] after the link.
@@ -337,7 +337,7 @@ where
     }
 
     /// Whether a record is already stored for `owner` or one of their teams,
-    /// so they can open the pull request in Macro.
+    /// so they can open the pull request in Quewd.
     async fn owner_has_record(
         &self,
         owner: &MacroUserIdStr<'_>,

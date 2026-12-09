@@ -723,7 +723,7 @@ fn push_page_head(
     }
 
     // Provider attention is evidence. The Importance filter separately uses
-    // Macro Signal, including the user's overrides.
+    // Quewd Signal, including the user's overrides.
     builder.push(
         r#"
             t.project_id,

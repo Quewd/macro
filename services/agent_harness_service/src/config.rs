@@ -24,11 +24,11 @@ macro_env_var::env_vars!(
     pub struct KafkaBrokers;
     /// PEM private key of the GitHub App installation tokens are minted with.
     pub struct GithubSyncAppPemSecretKey;
-    /// RSA key Macro API tokens are signed with - the same one
+    /// RSA key Quewd API tokens are signed with - the same one
     /// `authentication_service` signs with. The egress proxy mints
     /// short-lived tokens for session owners inline.
     pub struct MacroApiTokenPrivateSecretKey;
-    /// Issuer stamped into minted Macro API tokens; must match what the
+    /// Issuer stamped into minted Quewd API tokens; must match what the
     /// validators expect.
     pub struct MacroApiTokenIssuer;
     /// Dedicated KMS key the public MCP OAuth broker encrypts the upstream
@@ -49,11 +49,11 @@ macro_env_var::env_vars!(
     /// calls with (Doppler `shared_ai`); never leaves the gateway. Required
     /// and non-blank: the CAPTCHA run's model.
     pub struct FireworkApiKey;
-    /// Macro's OpenAI key, which `/brain/openai` forwards agent teammates'
+    /// Quewd's OpenAI key, which `/brain/openai` forwards agent teammates'
     /// Responses calls with (the same key `crates/agent` runs OpenAI
     /// models on); never leaves the gateway.
     pub struct OpenaiApiKey;
-    /// Macro's shared Gemini key, which `/brain/google` forwards agent
+    /// Quewd's shared Gemini key, which `/brain/google` forwards agent
     /// teammates' Gemini 4 Hydrogen calls with (the same key `crates/agent`
     /// runs Gemini on); never leaves the gateway.
     pub struct GoogleGenerativeAiApiKey;
@@ -172,7 +172,7 @@ pub struct Config {
     pub environment: Environment,
     /// Optional physical fleet selection; absence attaches no computer fleet.
     pub computers_fleet: Option<ComputerFleetKind>,
-    /// Dev only: comma-separated Macro user ids that get computers without the
+    /// Dev only: comma-separated Quewd user ids that get computers without the
     /// PostHog flag. Refused in production.
     pub computers_rollout_allowlist: Option<String>,
     /// Dedicated OAuth encryption key; absent deployments keep Codex unavailable.
@@ -296,9 +296,9 @@ pub struct Config {
     pub egress_port: u16,
     /// Optional host-reachable egress origin for external runtimes in local stacks.
     pub external_egress_base_url: Option<String>,
-    /// RSA key Macro API tokens are signed with.
+    /// RSA key Quewd API tokens are signed with.
     pub macro_api_token_private_secret_key: LocalOrRemoteSecret<MacroApiTokenPrivateSecretKey>,
-    /// Issuer stamped into minted Macro API tokens.
+    /// Issuer stamped into minted Quewd API tokens.
     pub macro_api_token_issuer: MacroApiTokenIssuer,
     /// S3 bucket the Changes pane's patches are stored in, one object per
     /// capture under `agent-sessions/{session}/changes/`. Required: a

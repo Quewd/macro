@@ -51,7 +51,7 @@ fn completed_reports_only_hide_the_summary_when_failures_are_itemized() {
     run.error = Some(partial_write_error(1));
     assert_eq!(report(Some(&run), rows).error, None);
 
-    // Text the run kept without a kind may predate Macro writing it
+    // Text the run kept without a kind may predate Quewd writing it
     // (a provider's text), so the report leaves it out.
     run.error = Some("Notion stopped responding".into());
     assert_eq!(report(Some(&run), rows).error, None);
@@ -982,8 +982,8 @@ fn typed_people_counts_from_identically_named_sources_stay_distinct() {
     assert_eq!(
         report.warnings,
         vec![
-            "2 people assignments in database “Tasks”, property “Owner”, could not be matched to Macro users and were omitted.",
-            "2 people assignments in database “Tasks”, property “Owner”, could not be matched to Macro users and were omitted.",
+            "2 people assignments in database “Tasks”, property “Owner”, could not be matched to Quewd users and were omitted.",
+            "2 people assignments in database “Tasks”, property “Owner”, could not be matched to Quewd users and were omitted.",
         ]
     );
 }

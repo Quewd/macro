@@ -73,11 +73,11 @@ pub enum TeamAgentMailboxFailure {
     ProviderUnavailable,
     /// The mail provider refused the request.
     Rejected,
-    /// The mail provider refused Macro's key.
+    /// The mail provider refused Quewd's key.
     KeyRefused,
     /// Agent teammates are off for the agent's creator.
     TeammatesOff,
-    /// Macro failed.
+    /// Quewd failed.
     Internal,
 }
 

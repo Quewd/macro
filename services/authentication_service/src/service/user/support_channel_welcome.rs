@@ -67,14 +67,14 @@ impl<A: EntityAccessService> SupportChannelMessageGateway for AuthorizedSupportC
         self.messages
             .post(access, request)
             .await
-            .context("failed to post Macro support welcome message")?;
+            .context("failed to post Quewd support welcome message")?;
         Ok(())
     }
 }
 
 fn support_user(email: &str) -> Result<MacroUserIdStr<'static>, Report> {
     Ok(MacroUserIdStr::try_from_email(email)
-        .context_with(|| format!("invalid Macro support user email: {email}"))?)
+        .context_with(|| format!("invalid Quewd support user email: {email}"))?)
 }
 
 /// Post Julia's welcome message in a newly created support channel.
@@ -94,7 +94,7 @@ pub async fn post_support_channel_welcome(
     let welcome = format!(
         "Hey {new_user_mention},\n\
 \n\
-Welcome to Macro, we're excited for you to try it out.\n\
+Welcome to Quewd, we're excited for you to try it out.\n\
 \n\
 This is your own personal support Channel, with {} (ceo) and {} (cto) and me (julia).\n\
 \n\

@@ -1,14 +1,14 @@
-//! Agent teammates' brains on Macro credits, for providers other than
+//! Agent teammates' brains on Quewd credits, for providers other than
 //! Anthropic: `/brain/openai/*` (OpenAI Responses) and `/brain/google/*`
 //! (Gemini).
 //!
 //! A teammate's brain (Pi, in `@macro-inc/teammate`) calls these routes
-//! through its relay with the agent's own Macro API key. The gateway checks
+//! through its relay with the agent's own Quewd API key. The gateway checks
 //! the agent ([`domain::ports::BrainCallers`]: key, rollout, admission, held
 //! while a person drives its computer), holds the request to a closed model
 //! allowlist and a reviewed set of request fields
 //! ([`domain::request`]), hands the agent's screen notices to its main loop
-//! ([`domain::notices`]), forwards the request with Macro's key
+//! ([`domain::notices`]), forwards the request with Quewd's key
 //! ([`domain::ports::ProviderWire`]), and streams the answer back unchanged
 //! while its usage is read with `crates/agent`'s metering parser and
 //! billed to the agent's creator, kept per agent ([`domain::metering`]). A caller that hangs

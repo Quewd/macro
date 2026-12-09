@@ -58,9 +58,9 @@
       "
     >
       {% if is_direct_message %}
-      {{ sender_display() }} sent you a message on Macro.
+      {{ sender_display() }} sent you a message on Quewd.
       {% else %}
-      An invitation to join a channel on Macro.
+      An invitation to join a channel on Quewd.
       {% endif %}
     </div>
     <table
@@ -111,7 +111,7 @@
                           src="https://static-file-service.macro.com/file/b911aba9-94a6-435c-aa16-8404739f13b0"
                           width="54"
                           height="36"
-                          alt="Macro"
+                          alt="Quewd"
                           style="
                             display: block;
                             border: 0;
@@ -169,10 +169,10 @@
                   "
                 >
                   {% if is_direct_message %}
-                  {{ sender_display() }} sent you a message on Macro.
+                  {{ sender_display() }} sent you a message on Quewd.
                   {% else %}
                   {{ sender_display() }} has invited you to join
-                  <strong>#{{ channel_name }}</strong> on Macro.
+                  <strong>#{{ channel_name }}</strong> on Quewd.
                   {% endif %}
                 </p>
                 {% if let Some(content) = self.message_text() %}

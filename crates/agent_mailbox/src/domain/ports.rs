@@ -15,9 +15,9 @@ use crate::domain::models::{
 /// How a provider call failed, in the terms the service decides on.
 #[derive(Debug, thiserror::Error)]
 pub enum ProviderError {
-    /// The provider refused Macro's key: revoked, wrong, or it asked for
+    /// The provider refused Quewd's key: revoked, wrong, or it asked for
     /// payment. A deployment fault, not the caller's.
-    #[error("the provider refused Macro's key")]
+    #[error("the provider refused Quewd's key")]
     KeyRefused,
     /// The requested address is taken.
     #[error("address taken")]
@@ -95,7 +95,7 @@ pub trait MailProvider: Send + Sync + 'static {
     ) -> impl Future<Output = Result<SentMessage, ProviderError>> + Send;
 }
 
-/// Facts about Macro accounts.
+/// Facts about Quewd accounts.
 pub trait AgentDirectory: Send + Sync + 'static {
     /// The error type.
     type Err: std::error::Error + Send + Sync + 'static;

@@ -79,7 +79,7 @@ fn every_configured_sign_in_sender_is_recognised() {
     for sender in &senders {
         assert!(is_macro_sign_in_sender(sender), "{sender}");
         assert!(
-            is_macro_sign_in_sender(&format!("Macro <{sender}>")),
+            is_macro_sign_in_sender(&format!("Quewd <{sender}>")),
             "{sender}"
         );
     }
@@ -101,24 +101,24 @@ fn every_rendered_sign_in_template_is_hidden() {
 fn mail_from_anyone_else_is_not_a_sign_in() {
     assert!(!is_macro_sign_in_sender("someone@example.com"));
     assert!(!is_macro_sign_in_sender(
-        "Macro <auth@macro.com.example.com>"
+        "Quewd <auth@macro.com.example.com>"
     ));
     let mut message =
-        json!({"subject": "Log into Macro - 482913", "from": {"email": "someone@example.com"}});
+        json!({"subject": "Log into Quewd - 482913", "from": {"email": "someone@example.com"}});
     hide_sign_in_emails(&mut message);
-    assert_eq!(message["subject"], "Log into Macro - 482913");
+    assert_eq!(message["subject"], "Log into Quewd - 482913");
 }
 
 #[test]
 fn a_parsed_message_loses_its_subject_text_and_headers() {
     let mut message = json!({
         "db_id": "m1",
-        "subject": "Log into Macro - 482913",
+        "subject": "Log into Quewd - 482913",
         "from": {"email": "auth@macro.com", "name": "Macro"},
-        "snippet": "Your temporary code to log in to Macro. 482913",
+        "snippet": "Your temporary code to log in to Quewd. 482913",
         "body_text": "Here is your temporary login code: 482913",
         "body_html_sanitized": "<p>482913</p>",
-        "headers_json": {"Subject": "Log into Macro - 482913"},
+        "headers_json": {"Subject": "Log into Quewd - 482913"},
     });
 
     hide_sign_in_emails(&mut message);
@@ -132,7 +132,7 @@ fn a_parsed_message_loses_its_subject_text_and_headers() {
 fn a_thread_hides_only_its_sign_in_messages() {
     let mut thread = json!({
         "messages": [
-            {"subject": "Log into Macro - 482913", "from": {"email": "auth@macro.com"}, "body_text": "482913"},
+            {"subject": "Log into Quewd - 482913", "from": {"email": "auth@macro.com"}, "body_text": "482913"},
             {"subject": "Lunch?", "from": {"email": "friend@example.com"}, "body_text": "noon"},
         ],
     });
@@ -147,13 +147,13 @@ fn a_thread_hides_only_its_sign_in_messages() {
 fn a_workspace_preview_and_a_search_result_are_hidden() {
     let mut workspace = json!([{
         "id": "t1",
-        "name": "Log into Macro - 482913",
+        "name": "Log into Quewd - 482913",
         "snippet": "482913",
         "senderEmail": "auth@macro.com",
     }]);
     let mut search = json!([{
-        "subject": "Log into Macro - 482913",
-        "name": "Log into Macro - 482913",
+        "subject": "Log into Quewd - 482913",
+        "name": "Log into Quewd - 482913",
         "snippet": "482913",
         "participants": [{"email": "auth@macro.com", "name": "Macro"}],
         "email_message_search_results": [
@@ -171,8 +171,8 @@ fn a_workspace_preview_and_a_search_result_are_hidden() {
 
 #[test]
 fn a_raw_sign_in_message_is_recognised_by_its_headers() {
-    let sign_in = b"From: Macro <auth@macro.com>\r\nSubject: Log into Macro - 482913\r\n\r\nHere is your temporary login code: 482913";
-    let other = b"From: Friend <friend@example.com>\r\nSubject: Log into Macro - 482913\r\n\r\nhi";
+    let sign_in = b"From: Quewd <auth@macro.com>\r\nSubject: Log into Quewd - 482913\r\n\r\nHere is your temporary login code: 482913";
+    let other = b"From: Friend <friend@example.com>\r\nSubject: Log into Quewd - 482913\r\n\r\nhi";
 
     assert!(is_macro_sign_in_eml(sign_in));
     assert!(!is_macro_sign_in_eml(other));

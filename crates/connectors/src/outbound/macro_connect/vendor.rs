@@ -1,4 +1,4 @@
-//! Macro Connect over `connect_client`: the catalog, the connect session,
+//! Quewd Connect over `connect_client`: the catalog, the connect session,
 //! the user's connections, the MCP gateway and exported access tokens.
 
 use crate::domain::models::{ApiRequest, ApiResponse, Upstream};
@@ -22,12 +22,12 @@ const CATALOG_TTL: Duration = Duration::from_secs(5 * 60);
 /// How long one call to a connected app's API may take.
 const API_TIMEOUT: Duration = Duration::from_secs(30);
 
-/// Configuration for Macro Connect.
+/// Configuration for Quewd Connect.
 #[derive(Clone)]
 pub struct ConnectConfig {
     /// Connect API base URL, e.g. `https://connect-dev.macro.com`.
     pub api_url: String,
-    /// Macro's customer key for the Connect API.
+    /// Quewd's customer key for the Connect API.
     pub customer_key: String,
     /// Where Connect sends the browser after consent.
     pub callback_url: Url,
@@ -44,7 +44,7 @@ impl std::fmt::Debug for ConnectConfig {
     }
 }
 
-/// What the Connect source needs from Macro Connect.
+/// What the Connect source needs from Quewd Connect.
 ///
 /// `#[async_trait]` because the source and every connection it hands out
 /// share one `Arc<dyn ConnectVendor>`.
@@ -53,7 +53,7 @@ pub(crate) trait ConnectVendor: RevokeGrant {
     /// Connect's catalog, cached.
     async fn catalog(&self) -> Result<Arc<Vec<wire::CatalogEntry>>, Report>;
 
-    /// Start a browser connect session for the user to `app_id`; Macro asks
+    /// Start a browser connect session for the user to `app_id`; Quewd asks
     /// for it as `app_slug`. Returns the page to open.
     async fn connect_url(
         &self,

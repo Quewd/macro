@@ -13,7 +13,7 @@ pub struct CallChannelRow {
     pub channel_id: Option<Uuid>,
     /// The share permission ID for this call.
     pub share_permission_id: String,
-    /// Whether the call was imported rather than held in Macro.
+    /// Whether the call was imported rather than held in Quewd.
     pub imported: bool,
 }
 

@@ -309,7 +309,7 @@ pub enum GraphqlPropertyTargetEntityType {
     Company,
     /// CRM contact target.
     Contact,
-    /// Row of a Macro database table.
+    /// Row of a Quewd database table.
     DatabaseRow,
     /// Document target, including tasks and snippets.
     Document,

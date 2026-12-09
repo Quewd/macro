@@ -1,4 +1,4 @@
-//! Shared policy, field configuration, and calendar rules for Macro entity templates.
+//! Shared policy, field configuration, and calendar rules for Quewd entity templates.
 #![deny(missing_docs)]
 
 pub mod configuration;

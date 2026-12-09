@@ -43,7 +43,7 @@ fn status(app_id: &str, status: wire::ConnectionStatus) -> wire::Connection {
     }
 }
 
-/// Macro Connect as far as the source needs it: its catalog, the user's
+/// Quewd Connect as far as the source needs it: its catalog, the user's
 /// connections there, and the grants revoked through it.
 struct FakeConnect {
     catalog: Arc<Vec<wire::CatalogEntry>>,

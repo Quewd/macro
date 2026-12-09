@@ -488,7 +488,7 @@ pub async fn get_or_create_call_handler<
 
 /// Why a program may not get a call token: it would reach the model and the
 /// transcript, and it outlives the run and cannot be revoked.
-const PROGRAM_TOKEN_REFUSAL: &str = "An agent's program cannot get a call token: it would reach you and outlive the run. Tell the user to start or join the call in Macro.";
+const PROGRAM_TOKEN_REFUSAL: &str = "An agent's program cannot get a call token: it would reach you and outlive the run. Tell the user to start or join the call in Quewd.";
 
 /// Refuse a call token to any program ([`is_program_run`]): its credential's
 /// signed agent or routine claim, which a program cannot shed, or the
@@ -526,7 +526,7 @@ fn credential_is_program(origin: &CredentialOrigin) -> bool {
 /// A new meeting link for a call lets anyone holding it join as a guest, so
 /// an agent's program (a credential signed for an agent or a routine run, or
 /// the code-mode header) or a bot never mints one; a person shares the call
-/// from Macro. A credential that does not verify is rejected here.
+/// from Quewd. A credential that does not verify is rejected here.
 async fn refuse_program_link<Auth: MacroAuthorizationService>(
     State(authorization): State<MacroAuthorizationState<Auth>>,
     request: axum::extract::Request,
@@ -553,7 +553,7 @@ async fn refuse_program_link<Auth: MacroAuthorizationService>(
     if program {
         tracing::warn!("refused a meeting link to a program");
         return CallError::Forbidden(
-            "An agent's program cannot make a meeting link for a call: anyone holding it can join as a guest. Tell the user to share the call from Macro.".to_string(),
+            "An agent's program cannot make a meeting link for a call: anyone holding it can join as a guest. Tell the user to share the call from Quewd.".to_string(),
         )
         .into_response();
     }

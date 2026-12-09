@@ -244,7 +244,7 @@ pub struct CreatedDraft {
     pub body_text: Option<String>,
     /// HTML body (decoded).
     pub body_html: Option<String>,
-    /// Macro body.
+    /// Quewd body.
     pub body_macro: Option<String>,
     /// Headers JSON.
     pub headers_json: Option<JsonValue>,

@@ -1,6 +1,6 @@
 # granola_sync
 
-Imports Granola meeting notes as private Macro calls, following the user's
+Imports Granola meeting notes as private Quewd calls, following the user's
 Granola connection as `connectors` counts it; no user controls or routes. The
 worker reconciles every 30 s: each API-connection holder gets one webhook at the
 widest scope the key accepts (`All`, else `Workspace`). Signed events are stored,
@@ -27,6 +27,6 @@ the key already sees is gated by `enable-granola-backfill`.
   `enable-granola-backfill` targeted.
 - Deleted notes are skipped; private scratch notes are never imported. Store
   the canonical response id, whatever casing the request used.
-- Users on Macro Connect hold Granola as MCP only, so they are not holders.
+- Users on Quewd Connect hold Granola as MCP only, so they are not holders.
 - Reconcile can't see a reconnect to another Granola account; the connect
   hook's restart moves the webhook.

@@ -28,7 +28,7 @@ pub mod user_tools;
 
 pub use types::{ComposedPrompt, Section, StaticPrompt};
 
-/// The base prompt: tone, math, citations, mentions, do-not rules, and Macro
+/// The base prompt: tone, math, citations, mentions, do-not rules, and Quewd
 /// terms. Contains no tool use instructions.
 pub static BASE_PROMPT: ComposedPrompt = tone::PROMPT
     .compose(&math::PROMPT)
@@ -47,7 +47,7 @@ static SESSION_BASE_PROMPT: ComposedPrompt = math::PROMPT
 
 /// The tool-enabled prompt for hosts whose tools all execute directly in the
 /// agent loop (the channel-mention bot, the MCP server): [`BASE_PROMPT`] with
-/// the skill-following rules appended. How each area of Macro works is the
+/// the skill-following rules appended. How each area of Quewd works is the
 /// SDK's `@agent` guidance, which `ai_tools` composes after this. Says nothing about
 /// composer-confirmed user tools — those hosts' toolsets execute
 /// `CreateCalendarEvent` directly and have no `SendEmail` at all.
@@ -86,7 +86,7 @@ pub static DATABASE_READ_ONLY_TOOL_USE_PROMPT: ComposedPrompt =
 ///
 /// Deliberately omits the in-app [`mentions`] section (MCP clients cannot render
 /// `<m-document-mention>` tags in a chat reply) as well as chat tone/style and
-/// general tool-use instructions, which belong to the host client, not to Macro.
+/// general tool-use instructions, which belong to the host client, not to Quewd.
 /// The areas MCP clients write into (databases, CRM, document content) are the
 /// SDK's `@agent` guidance, which the MCP server appends.
 static MCP_STATIC_INSTRUCTIONS: ComposedPrompt = citations::PROMPT
@@ -97,15 +97,15 @@ static MCP_STATIC_INSTRUCTIONS: ComposedPrompt = citations::PROMPT
 /// Builds the instructions surfaced to external MCP clients via the server
 /// `instructions` field.
 ///
-/// Carries the formatting/correctness rules Macro features depend on so that AI
+/// Carries the formatting/correctness rules Quewd features depend on so that AI
 /// used through MCP produces valid output. Item links in the model's own chat
 /// replies are rendered as plain Markdown URLs (built from `base_url`, the
 /// runtime `APP_BASE_URL` value) and lists of items as Markdown tables — NOT
 /// the in-app `<m-document-mention>` markup, which MCP clients cannot render.
-/// Content the model writes *into* a Macro document via `CreateDocument` or
+/// Content the model writes *into* a Quewd document via `CreateDocument` or
 /// `EditDocument` is the opposite: it must still use `<m-document-mention>`
 /// tags (`DocumentNamespace`'s `@agent` guidance, which the MCP server
-/// appends), since the Macro app renders that
+/// appends), since the Quewd app renders that
 /// content regardless of which surface created it. `base_url` should already
 /// have any trailing slash trimmed.
 pub fn mcp_instructions(base_url: &str) -> String {

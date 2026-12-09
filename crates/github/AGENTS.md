@@ -23,7 +23,7 @@ live config); every verified delivery is published to `macro.github_webhooks`.
 - OAuth grant writes hold the user guard, then the GitHub account guard,
   through grant and DB changes; disconnect uses the same order. Bound lock and
   advisory waits at 5 s.
-- Grant replacement is unlink and relink; keep Macro links so a later verified
+- Grant replacement is unlink and relink; keep Quewd links so a later verified
   OAuth attempt can recreate a lost grant. Missing identities or grants need
   reauthentication; infrastructure errors stay errors.
 - Accepted link tokens are reused for 60 s per process; rejected ones never.

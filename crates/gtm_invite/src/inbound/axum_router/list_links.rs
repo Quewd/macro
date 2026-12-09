@@ -13,7 +13,7 @@ use super::gtm_macro_staff::GtmMacroStaffExtractor;
 use crate::domain::models::GtmInviteError;
 use crate::domain::ports::GtmInviteService;
 
-/// Lists invite links, newest first. Macro staff only.
+/// Lists invite links, newest first. Quewd staff only.
 #[utoipa::path(
     tag = "gtm_invite",
     get,

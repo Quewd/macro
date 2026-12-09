@@ -207,7 +207,7 @@ impl NativeToolGate for ScopedToolGate {
         Box::pin(async move {
             match self.scopes.scope(session.as_uuid()).await {
                 Ok(Some(_)) => Some(format!(
-                    "This session can't use {tool}; it reaches no app outside Macro."
+                    "This session can't use {tool}; it reaches no app outside Quewd."
                 )),
                 Ok(None) => self.inner.refuse_remote_mcp(session, tool).await,
                 Err(error) => {
@@ -281,7 +281,7 @@ impl ExecutionCredentials for RunCredentials {
 
 /// Credentials for public MCP runs: the signed-in user, with no session, and
 /// the agent the run's posts are attributed to: an agent caller (a self-hosted
-/// agent's call through egress) as itself, any other caller as the Macro bot,
+/// agent's call through egress) as itself, any other caller as the Quewd bot,
 /// labelled with the MCP client's name - the same attribution the direct MCP
 /// tools give. The MCP client asks the user before each tool call, so there is
 /// no owner gate.

@@ -402,7 +402,7 @@ fn build_thread_literal_predicate(
             }
         )),
         // A message of the thread carries the label, read through the effective
-        // view so a label changed in Macro counts before the provider confirms
+        // view so a label changed in Quewd counts before the provider confirms
         // it. A label lives in one inbox, so requiring the thread's inbox to be
         // the viewer's own or managed one keeps the inbox a thread was shared
         // from from matching.
@@ -1062,7 +1062,7 @@ pub(super) fn build_label_superset(
     labels.sort_unstable();
     labels.dedup();
     // Two branches a label, its provider rows and the labels just put on in
-    // Macro, each read by the label: the effective-labels view can't take a
+    // Quewd, each read by the label: the effective-labels view can't take a
     // label predicate, since its pending side computes the label per row.
     // One predicate on the message's inbox: two `ANY`s on the same column
     // leave the planner guessing an inbox of a few thousand messages, so it

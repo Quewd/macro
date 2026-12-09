@@ -1,5 +1,5 @@
 //! AI drafts a routine, or one step of one, from a person's words. The draft
-//! runs in an ordinary hidden agent session of the in-process Macro agent,
+//! runs in an ordinary hidden agent session of the in-process Quewd agent,
 //! as the person, with its usual tools. The brief has it find the items the
 //! words name itself (searching, paging and refining), create only what the
 //! routine must reference (such as the database it writes to), never do the
@@ -88,7 +88,7 @@ const TIMED_OUT: &str = "Drafting took too long. Try again, or describe the rout
 const INTERRUPTED: &str = "Drafting stopped before it finished. Please try again.";
 const HAS_AGENT: &str = "This routine already has its Ask AI step. Change that one instead.";
 const NO_CODE: &str = "Code steps can’t be written here right now.";
-/// How a routine's draft may use apps outside Macro, with `{apps}`, the ones
+/// How a routine's draft may use apps outside Quewd, with `{apps}`, the ones
 /// its owner connected.
 const APPS: &str = include_str!("drafts/apps.md");
 
@@ -192,12 +192,12 @@ pub struct DraftedRoutine {
     /// What AI created while drafting, such as the database the routine
     /// writes to. These exist whether or not the routine is saved.
     pub created: Vec<DraftCreated>,
-    /// The icon and colour AI picked for it from Macro's icons; absent when
-    /// it picked none, or one Macro doesn't have.
+    /// The icon and colour AI picked for it from Quewd's icons; absent when
+    /// it picked none, or one Quewd doesn't have.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     #[schema(nullable = false)]
     pub appearance: Option<model_entity::EntityAppearance>,
-    /// Apps outside Macro its Ask AI step uses that its owner connected,
+    /// Apps outside Quewd its Ask AI step uses that its owner connected,
     /// which the routine requires (its task's `mcp_servers`).
     #[serde(default)]
     pub apps: Vec<AgentMcpServer>,
@@ -265,7 +265,7 @@ pub struct InvalidDraft(pub String);
 /// run on (`DraftContext::agent_model`), which their plan allows.
 #[derive(Debug, Clone)]
 pub struct DraftAgent {
-    /// The in-process Macro agent.
+    /// The in-process Quewd agent.
     pub bot: BotId,
     /// How to write a routine: the SDK's routines guide, the same text every
     /// code-mode session reads (`agent_code_mode::entity_guide("routines")`).
@@ -1129,7 +1129,7 @@ impl From<String> for Brief {
     }
 }
 
-/// How a routine's draft may use apps outside Macro, after the `connected`
+/// How a routine's draft may use apps outside Quewd, after the `connected`
 /// ones, for the end of its prompt. Each is listed as the routine requires
 /// it, its slug and name quoted as data.
 fn apps_section(connected: &[AgentMcpServer]) -> String {
@@ -1253,7 +1253,7 @@ fn task(request: &DraftRequest, program: &[Step], code: bool) -> Result<String, 
     })
 }
 
-/// Macro's catalog routines marked `example`, as worked examples of whole
+/// Quewd's catalog routines marked `example`, as worked examples of whole
 /// routines: what someone asked for, and the trigger and step that do it.
 /// Their code type-checks against the SDK (the harness's real-Deno tests).
 fn catalog_examples(conditions: bool) -> String {
@@ -1273,7 +1273,7 @@ fn catalog_examples(conditions: bool) -> String {
         })
         .collect();
     format!(
-        "Macro's own routines that are code, as worked examples (a cron trigger here leaves out its `timezone`; yours needs one):\n{examples}"
+        "Quewd's own routines that are code, as worked examples (a cron trigger here leaves out its `timezone`; yours needs one):\n{examples}"
     )
 }
 

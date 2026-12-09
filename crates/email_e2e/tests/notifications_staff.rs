@@ -1,4 +1,4 @@
-//! The phone push of new-mail notifications for Macro staff.
+//! The phone push of new-mail notifications for Quewd staff.
 
 use email_e2e::{
     DEFAULT_TIMEOUT, Inbox, Mail, Provider, Report, Stack, eventually, gmail_emulator,
@@ -90,7 +90,7 @@ fn has_push(request: &Value) -> bool {
     !request["build_apns"].is_null()
 }
 
-/// A Macro staff inbox gets a phone push only for signal mail.
+/// A Quewd staff inbox gets a phone push only for signal mail.
 ///
 /// When it fails: staff phones buzz for newsletters.
 async fn staff_get_a_push_only_for_signal_mail(provider: Provider) -> Result<(), Report> {

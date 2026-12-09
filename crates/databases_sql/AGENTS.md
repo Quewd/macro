@@ -1,6 +1,6 @@
 # databases_sql
 
-Runs the `database_sql` engine over live Macro databases for agents
+Runs the `database_sql` engine over live Quewd databases for agents
 (`QueryDatabase`, `SaveDatabaseQuery`) and HTTP (`POST /databases/query`,
 `POST /databases/queries`). Reads go through Soup and contacts
 (`src/row_source.rs`), writes through `databases`' typed ops

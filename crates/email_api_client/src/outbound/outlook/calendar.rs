@@ -22,8 +22,8 @@ use std::collections::BTreeSet;
 use url::Url;
 use uuid::Uuid;
 
-// Named MAPI property owned by Macro. Email and extra popup reminders are dispatched by
-// Macro; Graph's single native reminder remains the nearest one to the start.
+// Named MAPI property owned by Quewd. Email and extra popup reminders are dispatched by
+// Quewd; Graph's single native reminder remains the nearest one to the start.
 const CREATION_ID: &str =
     "String {81f532e3-7ace-4e0b-bae9-312ce0d50c8c} Name MacroCalendarCreation";
 const APPOINTMENT_SEQUENCE_ID: &str = "Integer {00062002-0000-0000-C000-000000000046} Id 0x8201";
@@ -85,7 +85,7 @@ fn invalid() -> CalendarProviderError {
         "Microsoft returned an invalid calendar response",
     )
 }
-/// A Graph event property Macro cannot represent, named by its path in the
+/// A Graph event property Quewd cannot represent, named by its path in the
 /// event, such as `recurrence.range.endDate`. Paths are built only from
 /// literals, so a log of one never carries event content.
 #[derive(Debug, PartialEq, Eq)]
@@ -107,7 +107,7 @@ fn unsupported(message: &str) -> CalendarProviderError {
     CalendarProviderError::new(CalendarProviderErrorKind::Permanent, message)
 }
 fn error(error: EmailApiError) -> CalendarProviderError {
-    // Macro's own admission sent nothing, so a sync retries it shortly
+    // Quewd's own admission sent nothing, so a sync retries it shortly
     // instead of counting a failure.
     if let EmailApiError::RateLimited {
         retry_after,
@@ -195,7 +195,7 @@ impl OutlookApiClientRepository {
                 .is_some_and(|ps| ps.iter().any(|p| p.as_str() == Some("teamsForBusiness")))
             {
                 return Err(unsupported(
-                    "This Microsoft calendar cannot create Teams meetings. Use a Macro call or an existing meeting link.",
+                    "This Microsoft calendar cannot create Teams meetings. Use a Quewd call or an existing meeting link.",
                 ));
             }
         }
@@ -325,7 +325,7 @@ impl OutlookApiClientRepository {
             mut upsert,
             skipped,
         } = normalize::projection(target, master, instances)?;
-        // An edit's echo of a series missing an occurrence Macro could not
+        // An edit's echo of a series missing an occurrence Quewd could not
         // read is stored under no role, as the sync stores that series.
         if !skipped.is_empty() {
             upsert.source.details_mut().observed_access_role = None;
@@ -524,7 +524,7 @@ impl OutlookCalendarReader for OutlookApiClientRepository {
                 members.push(OutlookPageMember {
                     provider_id: id.to_owned(),
                     master_id: event["seriesMasterId"].as_str().unwrap_or(id).to_owned(),
-                    // Only orders a first import's reads, so a time Macro
+                    // Only orders a first import's reads, so a time Quewd
                     // cannot read is left out rather than failing the page.
                     occurs: normalize::instant(&event["start"])
                         .ok()
@@ -587,7 +587,7 @@ fn preserve_meeting_details(
         let (_, meeting) = conference_body::split(existing, join)?;
         return Ok(format!("{description}{meeting}"));
     }
-    // Macro's editor shows the block and hands it back as plain paragraphs,
+    // Quewd's editor shows the block and hands it back as plain paragraphs,
     // without the markers that let a later edit or a replacement separate it:
     // Outlook's own block from the current body takes their place. A
     // description the block cannot be separated from (one an earlier save
@@ -599,7 +599,7 @@ fn preserve_meeting_details(
         Err(_) => {
             tracing::warn!(
                 body_bytes = description.len(),
-                "kept an edited Outlook meeting description whose meeting block Macro cannot separate"
+                "kept an edited Outlook meeting description whose meeting block Quewd cannot separate"
             );
             Ok(description.into())
         }
@@ -688,7 +688,7 @@ fn patch_body(
         {
             return Err(unsupported("Choose an email or notification reminder."));
         }
-        // Graph exposes no per-calendar default reminder setting. Macro's
+        // Graph exposes no per-calendar default reminder setting. Quewd's
         // Outlook default is an explicit 15-minute notification, also published
         // in the calendar catalog so the editor and delivery worker agree.
         let minutes = if reminders.use_default {

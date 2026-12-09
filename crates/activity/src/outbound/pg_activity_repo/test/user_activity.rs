@@ -1,4 +1,4 @@
-//! The activity check: what counts as a person using Macro, and what work
+//! The activity check: what counts as a person using Quewd, and what work
 //! done for them does not.
 
 use chrono::{DateTime, Duration};
@@ -87,7 +87,7 @@ async fn recording_keeps_the_latest_visit_and_passes_over_unknown_ids(pool: PgPo
     let latest = Utc::now() - Duration::hours(1);
 
     repo.record_seen(&[user(ADA)], latest).await.unwrap();
-    // A gateway whose batch is older, a repeated id, and an id with no Macro
+    // A gateway whose batch is older, a repeated id, and an id with no Quewd
     // user: the batch is written, the visit not moved back, the stranger left
     // out.
     repo.record_seen(

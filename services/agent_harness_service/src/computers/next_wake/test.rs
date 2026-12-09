@@ -13,7 +13,7 @@ use tower::ServiceExt as _;
 
 use super::{NextWakes, router};
 
-/// "agent" signs in as an agent teammate with a Macro computer, "person"
+/// "agent" signs in as an agent teammate with a Quewd computer, "person"
 /// as someone without one.
 #[derive(Clone)]
 struct TestIdentity;
@@ -50,7 +50,7 @@ impl macro_authorization::JwtValidator for TestIdentity {
     }
 }
 
-/// Records each next wake; only Ada runs on a Macro computer.
+/// Records each next wake; only Ada runs on a Quewd computer.
 #[derive(Default)]
 struct FakeWakes {
     recorded: Mutex<Vec<(String, Option<DateTime<Utc>>)>>,

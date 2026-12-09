@@ -87,7 +87,7 @@ pub struct CodeModeSurface {
 pub struct AuthenticatedToolService<Context> {
     toolset: Arc<AsyncToolCollection<Context>>,
     context: Context,
-    /// Base URL of the Macro web app used to build links to Macro items in MCP
+    /// Base URL of the Quewd web app used to build links to Quewd items in MCP
     /// responses (e.g. `https://macro.com`). Resolved at startup from `AppServiceUrl`.
     item_base_url: String,
     /// Static file CDN used for attachments returned by authorized channel reads.
@@ -192,7 +192,7 @@ fn caller(extensions: &rmcp::model::Extensions) -> Result<ToolCaller, rmcp::Erro
 
 /// The span over one public MCP tool call, with the opaque ids that tie it to
 /// its caller: the user's FusionAuth id, the OAuth client's id and registered
-/// name, or the agent a credential was signed for. Never the Macro user id,
+/// name, or the agent a credential was signed for. Never the Quewd user id,
 /// which is an email.
 fn tool_call_span(
     tool_name: &str,
@@ -272,10 +272,10 @@ where
         info.server_info = rmcp::model::Implementation::new(SERVER_NAME, env!("CARGO_PKG_VERSION"))
             .with_title("Macro")
             .with_description(
-                "Search, read, and create content across documents, emails, and messages in Macro.",
+                "Search, read, and create content across documents, emails, and messages in Quewd.",
             )
             // The same icon the web app's <link rel="icon"> points at, so the
-            // server shows up in MCP clients with the Macro favicon.
+            // server shows up in MCP clients with the Quewd favicon.
             .with_icons(vec![
                 Icon::new(format!("{base_url}/app/macro-favicon.svg"))
                     .with_mime_type("image/svg+xml")

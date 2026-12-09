@@ -1,6 +1,6 @@
 use super::*;
 
-/// A Macro write to an Outlook event reaches its viewers only through the
+/// A Quewd write to an Outlook event reaches its viewers only through the
 /// projection relay, so pausing Outlook sync must not stop the relay while
 /// writes stay on.
 #[test]

@@ -2,7 +2,7 @@
 
 Attributes work to the code-mode invocation (agent session) or routine run
 that caused it. A correlation is validated against its session; a routine id
-is a signed Macro API token claim (`routine_id`). Neither grants access or
+is a signed Quewd API token claim (`routine_id`). Neither grants access or
 changes the acting user. A signed `agent_scope` (`SessionScope`: `generation`,
 `no_send`, `dry_run`; request lists in `src/scope.rs`) makes every service
 refuse requests outside it (403) in code, not in the prompt.

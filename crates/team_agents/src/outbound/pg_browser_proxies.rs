@@ -8,7 +8,7 @@
 //! and writes. Lapsing expired proxies comes first, so each decision sees
 //! everything committed before it and no replica's clock matters. Events
 //! are stamped `clock_timestamp()` as they are written, so they sort in the
-//! order they happened. The pool is a finite list Macro bought (tens to
+//! order they happened. The pool is a finite list Quewd bought (tens to
 //! hundreds of proxies), so it is read whole under the lock; the waiting
 //! line and events are reached through their indexes.
 

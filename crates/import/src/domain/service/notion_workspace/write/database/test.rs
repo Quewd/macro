@@ -154,7 +154,7 @@ struct WrittenDocument {
     visibility: crate::domain::ports::ImportVisibility,
 }
 
-/// Records what the import asks Macro to create. `fail_at_batch` makes that
+/// Records what the import asks Quewd to create. `fail_at_batch` makes that
 /// database write (counting from 0) fail, the way a crash part way would
 /// leave it.
 #[derive(Default)]
@@ -278,7 +278,7 @@ impl WorkspaceWriter for FakeWriter {
         visibility: crate::domain::ports::ImportVisibility,
     ) -> anyhow::Result<crate::domain::ports::CreatedImportDocument> {
         let mut documents = self.documents.lock().unwrap();
-        // Like Macro: a document id already in use is the earlier attempt's.
+        // Like Quewd: a document id already in use is the earlier attempt's.
         if !documents.iter().any(|document| document.id == id) {
             documents.push(WrittenDocument {
                 id,

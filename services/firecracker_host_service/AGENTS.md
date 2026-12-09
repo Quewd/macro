@@ -1,6 +1,6 @@
 # firecracker_host
 
-The agent on each Firecracker host for Macro computers: restores computers from
+The agent on each Firecracker host for Quewd computers: restores computers from
 golden snapshots into jailed Firecracker processes and serves
 `crates/firecracker_host_api` over mTLS to `FirecrackerFleet`
 ([hosted_runtimes](../../crates/hosted_runtimes/AGENTS.md)). Incus hosts don't

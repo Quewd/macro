@@ -154,7 +154,7 @@ impl<B> MakeSpan<B> for MakeHttpRequestSpan {
 
 /// Path parameters that carry a bearer credential (a sign-in session code, a
 /// one-time login or merge code, a meeting join or read-receipt token) or
-/// personal data (a Macro user id, which holds the user's email address).
+/// personal data (a Quewd user id, which holds the user's email address).
 /// `url.path` shows the route's placeholder in their place.
 const REDACTED_PATH_PARAMS: &[&str] = &["{session_code}", "{code}", "{token}", "{user_id}"];
 

@@ -60,7 +60,7 @@ impl SlackImportKey {
         Ok(key)
     }
 
-    /// Owning Macro team.
+    /// Owning Quewd team.
     pub fn team(&self) -> Uuid {
         self.team
     }

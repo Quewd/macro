@@ -30,7 +30,7 @@ pub enum AgentMailboxErrorCode {
     ProviderRejected,
     /// The provider is unavailable; retry with the same key. `503`.
     ProviderUnavailable,
-    /// Macro failed. `500`.
+    /// Quewd failed. `500`.
     Internal,
 }
 

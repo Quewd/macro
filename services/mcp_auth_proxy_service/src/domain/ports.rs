@@ -137,13 +137,13 @@ pub struct MintedAccessToken {
     pub lifetime: Duration,
 }
 
-/// Mints the token a resource that hands its bearer straight to Macro's APIs
+/// Mints the token a resource that hands its bearer straight to Quewd's APIs
 /// gets in place of the upstream access token. Those APIs cannot look up which
 /// client a token went to, so the token carries the attribution, signed.
 pub trait MacroApiTokenMinter: Send + Sync {
-    /// A Macro API token for the user `upstream` names, valid for at most
+    /// A Quewd API token for the user `upstream` names, valid for at most
     /// `lifetime`,
-    /// acting as the Macro bot via the client named `client_name` (`None` when
+    /// acting as the Quewd bot via the client named `client_name` (`None` when
     /// its registration has lapsed).
     fn mint<'a>(
         &'a self,

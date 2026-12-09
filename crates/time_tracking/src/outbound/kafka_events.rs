@@ -1,4 +1,4 @@
-//! Time entry events on Macro's shared event broker.
+//! Time entry events on Quewd's shared event broker.
 
 #[cfg(test)]
 mod test;

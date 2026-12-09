@@ -69,7 +69,7 @@ impl<S, Eas, Auth> FromRef<BrowserNetworkRouterState<S, Eas, Auth>>
 
 /// The calling computer, from its browser network key
 /// ([`BROWSER_NETWORK_KEY_HEADER`]): 403 for a missing or unknown key and
-/// for any other credential, the agent's own Macro key among them.
+/// for any other credential, the agent's own Quewd key among them.
 pub struct BrowserNetworkComputer(pub ComputerCaller);
 
 impl<S, Eas, Auth> FromRequestParts<BrowserNetworkRouterState<S, Eas, Auth>>
@@ -197,7 +197,7 @@ where
 }
 
 /// The computer reports its proxy failing, at the generation it ran on.
-/// Macro checks it at once; a failed check makes it bad and moves the agent
+/// Quewd checks it at once; a failed check makes it bad and moves the agent
 /// to another proxy, which its next renewal sees. A report for a lease the
 /// agent no longer holds is ignored.
 #[utoipa::path(

@@ -160,7 +160,7 @@ pub trait RepoStore: Send + Sync + 'static {
         blob_sha: &str,
     ) -> impl Future<Output = Result<Vec<u8>, Self::Err>> + Send;
 
-    /// Commit `contents` to `path` on `main` as Macro, keeping every other
+    /// Commit `contents` to `path` on `main` as Quewd, keeping every other
     /// file and any concurrent push. Unchanged contents commit nothing.
     fn commit_file(
         &self,

@@ -108,7 +108,7 @@ pub trait ProfileSource: Send + Sync + 'static {
 }
 
 /// Who is in the Focus rollout. The worker counts someone in only while they
-/// use Macro (`email_focus_worker`'s `ActiveEnrollment`), so nobody away
+/// use Quewd (`email_focus_worker`'s `ActiveEnrollment`), so nobody away
 /// has mail classified, backfilled or swept.
 pub trait FocusEnrollment: Send + Sync + 'static {
     /// Whether `user` is in the rollout, which classifies every inbox whose

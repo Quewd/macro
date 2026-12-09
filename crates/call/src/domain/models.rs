@@ -88,7 +88,7 @@ pub struct ArchivedCall {
     /// Whether the recorder had already finished and its file was stored
     /// before the call was archived, e.g. because its owner stopped it.
     pub recording_ready: bool,
-    /// Macro accounts that joined the call over its lifetime, once each.
+    /// Quewd accounts that joined the call over its lifetime, once each.
     pub participants: Vec<String>,
     /// Whether the call's discussion is a thread in its channel.
     pub channel_thread: bool,
@@ -97,7 +97,7 @@ pub struct ArchivedCall {
 /// The people known to have been on, or invited to, an archived call.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CallPeople {
-    /// Macro accounts that joined the call, plus the owner of its meeting link.
+    /// Quewd accounts that joined the call, plus the owner of its meeting link.
     pub user_ids: Vec<MacroUserIdStr<'static>>,
     /// Email addresses invited to the calendar event carrying the call's
     /// meeting link. External guests join without an account, so this is the
@@ -449,7 +449,7 @@ pub struct LiveCallParticipant {
     pub display_name: String,
     /// User or guest.
     pub kind: LiveParticipantKind,
-    /// Macro account identifier, if this is a user.
+    /// Quewd account identifier, if this is a user.
     pub user_id: Option<String>,
     /// Whether the caller is a program.
     pub is_program: bool,
@@ -529,7 +529,7 @@ pub struct RingStatusResponse {
 /// Identity and room grant extracted from a verified RTC access token.
 #[derive(Debug, Clone)]
 pub struct VerifiedRingToken {
-    /// The participant identity the token was minted for (a Macro user id string).
+    /// The participant identity the token was minted for (a Quewd user id string).
     pub identity: String,
     /// The room the token grants access to, if any.
     pub room: Option<String>,
@@ -538,7 +538,7 @@ pub struct VerifiedRingToken {
 /// An RTC room that currently exists on the provider.
 #[derive(Debug, Clone)]
 pub struct RtcRoom {
-    /// The room name; Macro names rooms after their call id.
+    /// The room name; Quewd names rooms after their call id.
     pub name: String,
     /// When the provider created the room.
     pub created_at: DateTime<Utc>,
@@ -632,7 +632,7 @@ pub struct CallWebhookEvent {
     pub participant_identity: Option<MacroUserIdStr<'static>>,
     /// Bot identity, classified separately so it never becomes attendance.
     pub bot_identity: Option<bot_id::BotId>,
-    /// Non-account guest identity, classified separately from Macro users.
+    /// Non-account guest identity, classified separately from Quewd users.
     pub guest_identity: Option<super::meetings::GuestId>,
     /// Egress ID associated with the event, if any.
     pub egress_id: Option<String>,
@@ -783,7 +783,7 @@ pub struct CustomSpeakerAssignment {
     /// The diarization label whose rows this assignment targets.
     pub diarized_speaker_id: String,
     #[cfg_attr(feature = "inbound", schema(value_type = String))]
-    /// Macro user id to attribute matching rows to, or `None` to clear.
+    /// Quewd user id to attribute matching rows to, or `None` to clear.
     pub custom_speaker: Option<MacroUserIdStr<'static>>,
 }
 
@@ -832,7 +832,7 @@ pub struct CallRecordTranscriptSegment {
 #[cfg_attr(feature = "inbound", derive(utoipa::ToSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct CallRecordParticipant {
-    /// The Macro user id.
+    /// The Quewd user id.
     pub user_id: String,
     /// When the user joined the call.
     pub joined_at: DateTime<Utc>,
@@ -972,10 +972,10 @@ pub struct CallRecord {
     /// Transcript segments ordered by `sequence_num`.
     pub transcript: Vec<CallRecordTranscriptSegment>,
     /// External provenance for calls imported from another provider; `None`
-    /// for calls recorded in Macro.
+    /// for calls recorded in Quewd.
     pub source: Option<CallRecordSource>,
     /// Whether the call was imported from another provider (Granola and
-    /// others). Imports have no channel, yet unlike a standalone Macro call
+    /// others). Imports have no channel, yet unlike a standalone Quewd call
     /// their owner may share them with the team.
     #[serde(skip)]
     pub imported: bool,
@@ -983,7 +983,7 @@ pub struct CallRecord {
 
 impl CallRecord {
     /// Whether the call may be shared with its creator's team: channel calls
-    /// and imported calls may; standalone Macro calls never enter team memory.
+    /// and imported calls may; standalone Quewd calls never enter team memory.
     pub fn team_shareable(&self) -> bool {
         self.channel_id.is_some() || self.imported
     }

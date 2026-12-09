@@ -1,8 +1,8 @@
 # connect_client
 
-A pinned copy of Macro Connect's public Rust client from its private upstream
-repository, at commit `0814a61`. Macro reaches Connect only through this crate;
-how Macro uses it lives in `pipedream_mcp` (`outbound/connect.rs`).
+A pinned copy of Quewd Connect's public Rust client from its private upstream
+repository, at commit `0814a61`. Quewd reaches Connect only through this crate;
+how Quewd uses it lives in `pipedream_mcp` (`outbound/connect.rs`).
 
 - Do not edit it here. Change it upstream, copy `src/` over again and update
   the commit above. The one local difference: trace headers are injected with

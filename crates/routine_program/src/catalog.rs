@@ -1,4 +1,4 @@
-//! The routine catalog: Macro's checked routines, offered as templates when
+//! The routine catalog: Quewd's checked routines, offered as templates when
 //! someone creates a routine, shown to the routine drafter as worked
 //! examples, and the only routines suggestions may pick from. The harness's
 //! real-Deno tests type-check every code step against the SDK.
@@ -52,7 +52,7 @@ pub enum NamedItemKind {
     Label,
 }
 
-/// A routine Macro offers: what it does, when it runs, and its step.
+/// A routine Quewd offers: what it does, when it runs, and its step.
 #[derive(Debug, Clone, PartialEq)]
 pub struct CatalogRoutine {
     /// Names it for clients and suggestions, e.g. `inbox`.
@@ -90,7 +90,7 @@ pub struct CatalogRoutine {
     /// Offered among the templates when someone creates a routine; otherwise
     /// only the drafter and suggestions see it.
     pub template: bool,
-    /// Offered as a suggestion from Macro, unpicked, to fill a surface's
+    /// Offered as a suggestion from Quewd, unpicked, to fill a surface's
     /// suggestions; otherwise only AI may suggest it, with its knobs filled.
     pub suggest: bool,
     /// Its code step is one of the drafter's worked examples. Each one
@@ -834,7 +834,7 @@ pub static CATALOG: LazyLock<Vec<CatalogRoutine>> = LazyLock::new(|| {
             trigger: events("call.ended"),
             code: Some(code_step(
                 "Draft the follow-up",
-                "Reads the call\u{2019}s transcript and, when you owe a follow-up, drafts one email addressed to the others who joined with a Macro account.",
+                "Reads the call\u{2019}s transcript and, when you owe a follow-up, drafts one email addressed to the others who joined with a Quewd account.",
                 include_str!("catalog/call_followups.ts"),
                 json!([
                     { "type": "question", "name": "needsFollowup", "label": "I said I'd follow up or send something", "value": "Did I say I would follow up, send something or get back to someone?" },

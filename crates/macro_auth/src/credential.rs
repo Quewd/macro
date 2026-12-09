@@ -61,7 +61,7 @@ pub enum TokenSource {
 pub enum CredentialKind {
     /// No credential.
     None,
-    /// A user token (a session or a Macro API token, or something else in
+    /// A user token (a session or a Quewd API token, or something else in
     /// a bearer that the route reads itself), the first of query parameter,
     /// bearer and cookie.
     UserToken {

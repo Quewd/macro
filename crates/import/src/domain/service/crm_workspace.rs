@@ -1,7 +1,7 @@
 //! CRM planning and writes, shared by the HubSpot and Attio importers. Each
 //! source reads its own inventory and converts it into a [`plan::CrmInventory`];
 //! from there planning and writing are the same. Deterministic: there is no
-//! decision model; every object Macro CRM can hold is copied, and what it
+//! decision model; every object Quewd CRM can hold is copied, and what it
 //! cannot hold is counted as a loss. The shared workspace engine owns jobs,
 //! leases, approval, cancellation, adoption and session notifications.
 
@@ -104,7 +104,7 @@ pub(in crate::domain::service) enum CrmObject {
 }
 
 impl CrmObject {
-    /// The Macro entity type the object becomes, as the ledger records it.
+    /// The Quewd entity type the object becomes, as the ledger records it.
     fn entity_type(&self) -> &'static str {
         match self {
             Self::Pipeline { .. } => "crm_pipeline",
@@ -133,7 +133,7 @@ pub(in crate::domain::service) struct DealPlan {
     pub currency: Option<String>,
     /// `YYYY-MM-DD`.
     pub close_date: Option<String>,
-    /// The owning team member's Macro user id.
+    /// The owning team member's Quewd user id.
     pub owner: Option<String>,
 }
 

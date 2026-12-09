@@ -1,6 +1,6 @@
 //! The Google Drive import's writes: folders through the project service,
 //! Docs as markdown documents and files as file documents through the
-//! document creator, as Macro AI acting for the importing user.
+//! document creator, as Quewd AI acting for the importing user.
 //!
 //! Every filing runs under a scope that may not share
 //! ([`agent_correlation::scope::SessionScope::NoSend`]), so the filing guard
@@ -184,7 +184,7 @@ fn earlier(
     }
 }
 
-/// `name` without a trailing `.extension`, which Macro keeps as the file type.
+/// `name` without a trailing `.extension`, which Quewd keeps as the file type.
 fn without_extension<'a>(name: &'a str, extension: &str) -> &'a str {
     name.len()
         .checked_sub(extension.len() + 1)
@@ -238,7 +238,7 @@ impl DriveImportWriter for DriveDocumentWriter {
         let (_, extension) = name.rsplit_once('.')?;
         let file_type = FileType::from_str(extension).ok()?;
         match file_type {
-            // A Doc is exported to markdown; Macro only stores markdown as a
+            // A Doc is exported to markdown; Quewd only stores markdown as a
             // document, not as an uploaded file.
             FileType::Md
             // Native workbooks are created blank, never from uploaded bytes.

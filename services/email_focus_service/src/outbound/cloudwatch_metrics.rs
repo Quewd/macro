@@ -19,7 +19,7 @@ use crate::metrics::{Batch, MetricSink, Unit, distinct_values};
 mod test;
 
 /// Where the worker's metrics live; the task role may write only here.
-pub const NAMESPACE: &str = "Macro/EmailFocus";
+pub const NAMESPACE: &str = "Quewd/EmailFocus";
 /// The dimension that keeps dev's numbers apart from prod's.
 const ENVIRONMENT_DIMENSION: &str = "Environment";
 /// Most distinct values CloudWatch takes in one datum.

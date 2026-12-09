@@ -1,5 +1,5 @@
 //! Starting a chat with someone never written to: their number looked up,
-//! the chat added and messaged first from Macro, and their answer by LID
+//! the chat added and messaged first from Quewd, and their answer by LID
 //! landing in the same chat.
 
 use whatsapp_linked::domain::models::{Lookup, LookupState};

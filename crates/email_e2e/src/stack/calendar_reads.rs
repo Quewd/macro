@@ -40,20 +40,20 @@ use uuid::Uuid;
 pub enum CalendarSignal {
     /// The sharer was notified of a new request to join their event.
     JoinRequestNotification {
-        /// The Macro id of the user who shared the event.
+        /// The Quewd id of the user who shared the event.
         sharer_id: String,
         /// The request.
         request_id: Uuid,
         /// The sharer's copy of the event.
         event_id: Uuid,
-        /// The Macro id of the user asking.
+        /// The Quewd id of the user asking.
         requester_id: String,
         /// The event's title, as the notification shows it.
         event_title: String,
     },
     /// Open clients of an inbox were told its calendar changed.
     CalendarChanged {
-        /// The Macro id of the inbox's owner.
+        /// The Quewd id of the inbox's owner.
         owner_id: String,
         /// The inbox.
         email_link_id: Uuid,
@@ -62,7 +62,7 @@ pub enum CalendarSignal {
     },
     /// A requester's open clients were told their request was answered.
     JoinRequestAnswered {
-        /// The Macro id of the user who asked.
+        /// The Quewd id of the user who asked.
         requester_id: String,
         /// The event they asked to join.
         event_id: Uuid,

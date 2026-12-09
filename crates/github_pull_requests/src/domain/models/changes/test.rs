@@ -31,5 +31,5 @@ fn patch_keys_name_the_pull_request_and_both_commits() {
         changeset_patch_key(&pull_request("Macro"), "base", "head"),
         "pull-requests/macro/app/7/base...head.patch"
     );
-    assert_eq!(github_key_of(&pull_request("Macro")), "Macro/App/pull/7");
+    assert_eq!(github_key_of(&pull_request("Macro")), "Quewd/App/pull/7");
 }

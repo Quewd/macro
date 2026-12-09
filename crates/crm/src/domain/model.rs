@@ -438,7 +438,7 @@ pub struct CrmTeamSettings {
     /// System stage option id to team stage option id for seeded stages.
     /// Entries may outlive their stage; readers check membership in the set.
     pub legacy_stage_ids: BTreeMap<uuid::Uuid, uuid::Uuid>,
-    /// The stages the team's new pipelines start with; `None` = Macro's.
+    /// The stages the team's new pipelines start with; `None` = Quewd's.
     pub default_stages: Option<Vec<TeamStage>>,
     /// Team saved views — an opaque JSON array owned by the frontend.
     pub team_views: Value,
@@ -490,7 +490,7 @@ pub struct CrmTeamSettingsPatch {
     pub closed_stage_ids: Option<Option<Vec<uuid::Uuid>>>,
     /// Replacement `legacy_stage_ids` map.
     pub legacy_stage_ids: Option<BTreeMap<uuid::Uuid, uuid::Uuid>>,
-    /// New `default_stages`; `Some(None)` goes back to Macro's.
+    /// New `default_stages`; `Some(None)` goes back to Quewd's.
     pub default_stages: Option<Option<Vec<TeamStage>>>,
     /// Replacement `team_views` array.
     pub team_views: Option<Value>,

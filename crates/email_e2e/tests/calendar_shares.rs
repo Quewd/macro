@@ -300,7 +300,7 @@ fn imports(stack: &Stack, user: &User) -> usize {
 }
 
 /// Copying an event shared in a channel puts a copy on the copier's own
-/// Google calendar, with the copier as its only guest, and Macro shows it
+/// Google calendar, with the copier as its only guest, and Quewd shows it
 /// as a copy rather than an invitation. Fails when the copy is written
 /// without the copier as a guest: Google refuses it and nothing is copied.
 /// (cal-snapshot-and-join-requests)
@@ -503,13 +503,13 @@ async fn answering_a_request_to_join_removes_its_notification() -> Result<(), Re
     stack.finish().await
 }
 
-/// The join link of the Macro call an event's organizer attached.
+/// The join link of the Quewd call an event's organizer attached.
 const CALL_URL: &str = "https://macro.com/app/meet/join/0123456789abcdef0123456789abcdef";
 
-/// A Google event with a Macro call attached, as Macro writes it.
+/// A Google event with a Quewd call attached, as Quewd writes it.
 fn event_with_call(title: &str) -> email_e2e::gmail_emulator::NewEvent {
     let description = format!(
-        "<p>Bring the budget draft</p>\n<p>Join Macro call: <a href=\"{CALL_URL}\">{CALL_URL}</a></p>"
+        "<p>Bring the budget draft</p>\n<p>Join Quewd call: <a href=\"{CALL_URL}\">{CALL_URL}</a></p>"
     );
     events::google_with(
         title,
@@ -518,7 +518,7 @@ fn event_with_call(title: &str) -> email_e2e::gmail_emulator::NewEvent {
     )
 }
 
-/// The calendar file of an event leaves out its Macro call link: the file
+/// The calendar file of an event leaves out its Quewd call link: the file
 /// is for people outside the meeting, and the link lets anyone in. The
 /// rest of the description stays. Fails when the exported file carries the
 /// join link. (cal-invitation-mail)
@@ -555,7 +555,7 @@ async fn an_exported_event_file_leaves_out_the_macro_call_link() -> Result<(), R
 }
 
 /// The chip of an event shared in a channel shows channel members who are
-/// not invited the event without its Macro call link; its owner still sees
+/// not invited the event without its Quewd call link; its owner still sees
 /// the link. Fails when sharing an event in a channel hands every member
 /// the way into the call. (cal-invitation-mail)
 #[tokio::test(flavor = "multi_thread")]
@@ -684,7 +684,7 @@ fn shared_event_file(uid: &str, title: &str, start: DateTime<Utc>, organizer: &s
 /// an event's file arrives in an inbox at `provider`, and the reader adds
 /// the event to their Google calendar from the mail. The copy is on that
 /// calendar at Google under the meeting's own UID, the answer is the copy,
-/// and Macro's calendar shows it. A reader whose mail is in Outlook picks
+/// and Quewd's calendar shows it. A reader whose mail is in Outlook picks
 /// the Google calendar of their other inbox, since only Google takes an
 /// event under another meeting's UID.
 ///
@@ -869,7 +869,7 @@ async fn outlook_a_forwarded_event_is_refused_for_an_outlook_calendar() -> Resul
     let shown = calendar.occurrences().await?;
     assert!(
         !json!(shown).to_string().contains("Offsite"),
-        "Macro's calendar shows the event: {shown:?}"
+        "Quewd's calendar shows the event: {shown:?}"
     );
 
     stack.finish().await
@@ -926,7 +926,7 @@ async fn provider_file_names(
 /// An event forwarded by email arrives with its file: Ada forwards an
 /// event on her calendar to Ben, who is not a guest. The mail leaves from
 /// the inbox that holds her copy, and reaches Ben's mailbox at the
-/// provider carrying the event's file, which Macro lists on the mail and
+/// provider carrying the event's file, which Quewd lists on the mail and
 /// which publishes the event without naming guests.
 ///
 /// When it fails, forwarding an event sends nothing, or sends a mail

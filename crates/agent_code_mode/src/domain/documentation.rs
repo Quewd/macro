@@ -18,7 +18,7 @@ pub struct SdkDocumentation {
     pub name: String,
     /// When to use the entity: its `@routing` sentence, "Use when …; not …".
     pub description: String,
-    /// How this area of Macro works: the entity's `@agent` guidance, when it
+    /// How this area of Quewd works: the entity's `@agent` guidance, when it
     /// has some; omitted in a compact catalog.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub guide: Option<String>,
@@ -172,7 +172,7 @@ pub fn mcp_guides() -> &'static str {
         MCP_GUIDES
             .iter()
             .filter_map(|name| {
-                entity_guide(name).map(|guide| format!("\n# Macro {name}\n{guide}\n"))
+                entity_guide(name).map(|guide| format!("\n# Quewd {name}\n{guide}\n"))
             })
             .collect()
     });
@@ -205,7 +205,7 @@ pub fn inline_guides(host: GuideHost) -> &'static str {
             .filter(|doc| host == GuideHost::Code || !SDK_ONLY_GUIDES.contains(&doc.name.as_str()))
             .filter_map(|doc| {
                 guide_with_skill(doc, host)
-                    .map(|guide| format!("\n# Macro {}\n{guide}\n", doc.name))
+                    .map(|guide| format!("\n# Quewd {}\n{guide}\n", doc.name))
             })
             .collect()
     }
@@ -375,7 +375,7 @@ pub async fn select_documentation(
 ) -> SelectedDocumentation {
     let docs = sdk_documentation();
     let mut catalog = String::from(
-        "Use the real Macro SDK in ExecuteCode. Entity indexes below list each class, method and type by symbol, with method signatures. Read the symbols a program needs with ReadCodeDocs for their parameters, options and return types, all together in one call, unless their reference is already in context. Use DescribeCodeTools for the index of an entity not loaded here.\nAvailable entities:\n",
+        "Use the real Quewd SDK in ExecuteCode. Entity indexes below list each class, method and type by symbol, with method signatures. Read the symbols a program needs with ReadCodeDocs for their parameters, options and return types, all together in one call, unless their reference is already in context. Use DescribeCodeTools for the index of an entity not loaded here.\nAvailable entities:\n",
     );
     for doc in docs {
         catalog.push_str(&format!("{}: {}\n", doc.name, doc.description));

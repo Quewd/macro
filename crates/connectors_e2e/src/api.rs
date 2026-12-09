@@ -1,4 +1,4 @@
-//! Macro's public HTTP API on dev, as one test account: the gateway, with
+//! Quewd's public HTTP API on dev, as one test account: the gateway, with
 //! the account's user API key, the way an SDK client reaches it.
 
 use std::time::Duration;

@@ -91,7 +91,7 @@ enum CrmPipelineImportCellValue {
     Links(Vec<String>),
     /// Option IDs or labels assigned to the cell.
     Options(Vec<CrmPipelineImportOptionRef>),
-    /// Macro records assigned to the cell.
+    /// Quewd records assigned to the cell.
     Entities(Vec<CrmPipelineImportEntityInput>),
     /// Related database rows assigned to the cell.
     RowIds(Vec<ID>),
@@ -115,7 +115,7 @@ enum CrmPipelineImportOptionRef {
     Label(String),
 }
 
-/// A Macro record referenced by an imported cell.
+/// A Quewd record referenced by an imported cell.
 #[derive(InputObject)]
 struct CrmPipelineImportEntityInput {
     /// The kind of record.

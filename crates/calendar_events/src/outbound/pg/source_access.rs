@@ -28,7 +28,7 @@ pub(super) async fn invalidate_account_freshness(
 /// before its provider request still matches this account's calendar role.
 /// A delayed response must never upgrade itself to a newer stored role.
 /// One read under no role withdraws the stored role, as a changed read
-/// stores none: an Outlook series read without an occurrence Macro could not
+/// stores none: an Outlook series read without an occurrence Quewd could not
 /// read compares equal to a copy an older build stored under a role.
 pub(super) async fn verify_source_access(
     tx: &mut Transaction<'_, Postgres>,

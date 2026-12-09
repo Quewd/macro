@@ -1,4 +1,4 @@
-//! What `email_focus_worker` asks outside Macro's own database, stood in
+//! What `email_focus_worker` asks outside Quewd's own database, stood in
 //! for: the model that answers the Focus questions about a thread, the
 //! agent harness route that reads the day a thread is due and the day of
 //! the meeting it is about, and PostHog,

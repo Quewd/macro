@@ -383,7 +383,7 @@ where
 /// Record a dial with presence, and when that bound an agent, tell the
 /// runtime to re-read its agents.
 ///
-/// A Macro computer gets its first agent on its first connect. Told now
+/// A Quewd computer gets its first agent on its first connect. Told now
 /// rather than at its next poll, the runtime covers that agent at once, so a
 /// session requested the moment the computer is ready reaches it. Only a
 /// runtime that said it accepts the message gets it: an older one would log

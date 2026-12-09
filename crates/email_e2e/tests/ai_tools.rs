@@ -17,7 +17,7 @@ fn composed(html: &str) -> String {
 
 /// A user with a primary and a second inbox, and a correspondent whose
 /// mail to the second inbox is synced. Returns the thread and the message
-/// received there, as Macro knows them.
+/// received there, as Quewd knows them.
 async fn second_inbox_with_mail(
     stack: &Stack,
     provider: Provider,

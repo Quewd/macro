@@ -3,7 +3,7 @@
 /// Minting a scoped GitHub App installation credential.
 pub mod github_tokens;
 
-/// Answering the reserved `macro` slug with Macro's own MCP server.
+/// Answering the reserved `macro` slug with Quewd's own MCP server.
 pub mod macro_mcp;
 
 /// Resolving an owner's connected apps and custom servers, within what the

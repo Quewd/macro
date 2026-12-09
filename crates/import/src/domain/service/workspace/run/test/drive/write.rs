@@ -44,7 +44,7 @@ async fn writes_my_drive_into_folders_documents_and_files_and_reruns_add_nothing
     assert_eq!(budget.body, b"PK\x03\x04sheet");
     assert_eq!(writer.documents.lock().unwrap().len(), 3);
 
-    // Everything goes to the user's own Macro.
+    // Everything goes to the user's own Quewd.
     assert!(
         writer
             .visibilities

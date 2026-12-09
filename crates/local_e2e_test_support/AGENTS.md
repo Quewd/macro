@@ -1,7 +1,7 @@
 # local_e2e_test_support
 
 Test-only helpers for the Rust local end-to-end tests in
-`crates/integration_tests/local_e2e`: local service URLs, local Macro API JWTs,
+`crates/integration_tests/local_e2e`: local service URLs, local Quewd API JWTs,
 the xtask instance env file (`LOCAL_E2E_ENV_FILE`, falling back to `.env`), and
 fixtures from `tooling/seed_cli/seed`. Never used by production services.
 

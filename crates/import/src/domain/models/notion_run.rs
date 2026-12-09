@@ -186,7 +186,7 @@ pub enum WrittenKind {
 }
 
 /// One durable identity or planning fact: `kind` for ledger row `import_id` (and, for
-/// per-row kinds, the Notion `object` it stands for) is Macro's `macro_id`.
+/// per-row kinds, the Notion `object` it stands for) is Quewd's `macro_id`.
 /// Structural folders may also name a visibility branch in `object`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WrittenObject {
@@ -196,7 +196,7 @@ pub struct WrittenObject {
     pub kind: WrittenKind,
     /// The Notion row/property, folder branch, or typed task-notice JSON; empty for an own object.
     pub object: String,
-    /// The Macro id.
+    /// The Quewd id.
     pub macro_id: Uuid,
 }
 

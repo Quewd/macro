@@ -35,7 +35,7 @@ pub struct MacroCalendars<O, M, L = UnavailableMeetingLinks> {
     management_origin: Option<String>,
 }
 impl<O, M> MacroCalendars<O, M, UnavailableMeetingLinks> {
-    /// Wire the host's calendar domain capabilities without Macro call creation.
+    /// Wire the host's calendar domain capabilities without Quewd call creation.
     pub fn new(occurrences: Arc<O>, mutations: Arc<M>, management_origin: Option<String>) -> Self {
         Self::with_meeting_links(
             occurrences,
@@ -46,7 +46,7 @@ impl<O, M> MacroCalendars<O, M, UnavailableMeetingLinks> {
     }
 }
 impl<O, M, L> MacroCalendars<O, M, L> {
-    /// Wire calendar capabilities and the meeting service that mints Macro calls.
+    /// Wire calendar capabilities and the meeting service that mints Quewd calls.
     pub fn with_meeting_links(
         occurrences: Arc<O>,
         mutations: Arc<M>,
@@ -403,7 +403,7 @@ where
         };
         if event.macro_call {
             if event.google_meet {
-                tracing::error!("booking link requested both a Macro call and Google Meet");
+                tracing::error!("booking link requested both a Quewd call and Google Meet");
                 return Err(Error::CalendarRejected);
             }
             return self

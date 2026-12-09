@@ -1,4 +1,4 @@
-//! The owner's stored Macro memory and calendar time zone as Focus context.
+//! The owner's stored Quewd memory and calendar time zone as Focus context.
 
 use calendar_events::domain::ports::CalendarOccurrenceService;
 use email::domain::focus::ProfileSource;

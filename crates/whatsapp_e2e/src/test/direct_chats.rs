@@ -1,5 +1,5 @@
 //! Direct chats end to end: added from the chat list, earlier messages
-//! imported from the phone, both sides live, sends from Macro, addressing by
+//! imported from the phone, both sides live, sends from Quewd, addressing by
 //! phone number or LID landing in the same chat, and shared viewers reading
 //! without sending.
 
@@ -142,7 +142,7 @@ async fn a_direct_chat_imports_its_history_and_works_both_ways(pool: PgPool) {
         "Alice's own message is hers"
     );
 
-    // From Macro.
+    // From Quewd.
     let send = world.send(ALICE, &binding, "it ships tomorrow").await;
     world
         .customer

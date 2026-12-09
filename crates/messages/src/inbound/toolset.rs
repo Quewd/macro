@@ -43,7 +43,7 @@ pub struct MessageToolContext<ESvc: EntityAccessService> {
     /// Mints the capabilities the message service requires.
     pub entity_access_service: Arc<ESvc>,
     /// The bot these tools post as, on behalf of the requesting user.
-    /// Defaults to Macro AI; hosts running a specific agent set it with
+    /// Defaults to Quewd AI; hosts running a specific agent set it with
     /// [`Self::with_actor`].
     pub actor: BotId,
     /// The client the requesting user works through, labelled on posts.
@@ -62,7 +62,7 @@ impl<ESvc: EntityAccessService> Clone for MessageToolContext<ESvc> {
 }
 
 impl<ESvc: EntityAccessService> MessageToolContext<ESvc> {
-    /// Create a discussion tool context acting as Macro AI.
+    /// Create a discussion tool context acting as Quewd AI.
     pub fn new(messages: Arc<dyn MessageServiceApi>, entity_access_service: Arc<ESvc>) -> Self {
         Self {
             messages,

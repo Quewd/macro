@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //
 // Vendored from libsignal v0.74.1 rust/protocol/src/consts.rs and modified by
-// Macro: the unacknowledged-session age limit is gone, as go.mau.fi/libsignal
+// Quewd: the unacknowledged-session age limit is gone, as go.mau.fi/libsignal
 // has none. See NOTICE.
 
 pub(crate) const MAX_FORWARD_JUMPS: usize = 25_000;

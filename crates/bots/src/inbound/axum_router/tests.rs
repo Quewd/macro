@@ -444,7 +444,7 @@ impl JwtValidator for FakeJwtValidator {
             return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
         }
 
-        // A prefix stands for a Macro API JWT signed for an agent or a
+        // A prefix stands for a Quewd API JWT signed for an agent or a
         // routine run.
         let agent = jwt.strip_prefix(AGENT_BEARER_PREFIX);
         let routine = jwt.strip_prefix(ROUTINE_BEARER_PREFIX);

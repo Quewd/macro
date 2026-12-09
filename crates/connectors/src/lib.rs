@@ -1,12 +1,12 @@
 #![deny(missing_docs)]
-//! Macro's integrations: the apps and MCP servers a user connects, and how
+//! Quewd's integrations: the apps and MCP servers a user connects, and how
 //! agents, the sandbox proxy, imports and the web reach them.
 //!
 //! The three service traits ([`McpConnectionsService`],
 //! [`ApiConnectionsService`], [`ConnectionManagementService`]) are the only
 //! way in, and [`Connectors`], built once per process by [`composition`], is
 //! their one implementation. Which source holds a connection (native servers,
-//! the GitHub account link, Pipedream, Macro Connect) stays inside the crate:
+//! the GitHub account link, Pipedream, Quewd Connect) stays inside the crate:
 //! no public type names one.
 
 pub mod composition;

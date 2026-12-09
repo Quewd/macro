@@ -44,7 +44,7 @@ pub(in crate::domain::service) fn report(
 
     let mut report = NotionImportReport {
         status: run.map(|run| run.status),
-        // Only text written with a kind is Macro's; anything else may be a
+        // Only text written with a kind is Quewd's; anything else may be a
         // provider's text from before kinds were recorded, so the card
         // shows its generic copy instead (a completed run's summary is
         // rebuilt below).

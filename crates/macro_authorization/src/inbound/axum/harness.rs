@@ -13,7 +13,7 @@ use super::{
 
 /// Header carrying a harness authentication token.
 pub use macro_auth::credential::HARNESS_TOKEN_HEADER;
-/// Header carrying the Macro user ID a harness claims to act for.
+/// Header carrying the Quewd user ID a harness claims to act for.
 pub const HARNESS_FOR_MACRO_USER_ID_HEADER: &str = "x-macro-harness-for-macro-user-id";
 
 pub(super) async fn authorize_optional_harness_request<S, Svc>(

@@ -22,7 +22,7 @@ pub(super) mod scan;
 /// Source-independent entry points for reviewed workspace imports: Notion,
 /// the issue trackers and the CRMs.
 pub trait WorkspaceImporter: NotionWorkspaceImporter {
-    /// Read a connected workspace and stage a plan. No Macro entities are
+    /// Read a connected workspace and stage a plan. No Quewd entities are
     /// created until the owner approves the resulting review.
     fn prepare_workspace_import(
         &self,

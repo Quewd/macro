@@ -1,6 +1,6 @@
 //! The agent side of ACP, served over an in-process channel.
 //!
-//! One agent task serves one Macro session ([`RuntimeAttachment::solo`] on
+//! One agent task serves one Quewd session ([`RuntimeAttachment::solo`] on
 //! the harness side), so the surface is small: `initialize`, `session/new`
 //! or `session/resume`, `session/prompt`, `session/set_config_option`, and
 //! `session/cancel`. Prompts run through the [`TurnEngine`] and stream back
@@ -145,7 +145,7 @@ struct TurnInput {
 
 /// Everything one agent task serves its session from.
 pub struct AgentState {
-    /// The Macro session this agent runs.
+    /// The Quewd session this agent runs.
     pub session_id: AgentSessionId,
     /// The session's owner; turns run on their behalf.
     pub owner: Owner,
@@ -156,7 +156,7 @@ pub struct AgentState {
     /// Runs the actual turns.
     pub engine: Arc<dyn TurnEngine>,
     /// What every provider-backed turn runs on, including direct ACP
-    /// requests: the agent's own key, else Macro usage admitted against the
+    /// requests: the agent's own key, else Quewd usage admitted against the
     /// owner's allowance.
     pub funding: SessionFunding,
     /// Current model permissions for the trusted session owner.
@@ -345,9 +345,9 @@ impl AgentState {
     }
 
     /// What this turn of `model` runs on: the agent's own key, decrypted
-    /// for it, or Macro usage admitted against the owner's allowance. A key
+    /// for it, or Quewd usage admitted against the owner's allowance. A key
     /// for a provider other than `model`'s refuses the turn rather than
-    /// quietly billing Macro.
+    /// quietly billing Quewd.
     async fn turn_funding(&self, model: &str) -> Result<TurnFunding, AcpError> {
         fund_turn(
             &self.funding,
@@ -481,7 +481,7 @@ struct AcpUserInputRequester {
 }
 
 /// The key under `_meta.macro` naming the user tool an elicitation reviews,
-/// so a Macro client can render the tool's own composer instead of the form.
+/// so a Quewd client can render the tool's own composer instead of the form.
 const USER_TOOL_META_KEY: &str = "userTool";
 
 /// The custom property type carrying the whole edited draft as a JSON string
@@ -494,7 +494,7 @@ impl UserToolReviewer for AcpUserInputRequester {
         let _waiting = self.awaiting.begin();
         let scope = ElicitationSessionScope::new(self.session_id.clone())
             .tool_call_id(ToolCallId::new(request.tool_call_id.as_str()));
-        // The name lets a Macro client pick the tool's composer; the draft
+        // The name lets a Quewd client pick the tool's composer; the draft
         // rides along so the fold has it even when the call the review is
         // scoped to is not one it opened.
         let mut ours = serde_json::Map::new();
@@ -540,7 +540,7 @@ impl UserToolReviewer for AcpUserInputRequester {
 
 /// A review form as ACP's restricted schema. Fields are the draft's flat
 /// arguments with their current values as defaults; the draft field is the
-/// `_macro/json` extension a Macro client fills from its own composer.
+/// `_macro/json` extension a Quewd client fills from its own composer.
 fn review_form_schema(form: &ReviewForm) -> ElicitationSchema {
     let mut schema = ElicitationSchema::new().title(form.title.clone());
     for field in &form.fields {
@@ -1070,7 +1070,7 @@ async fn run_turn(
         None
     };
     // An agent with its own usable key runs every turn on it, never on the
-    // owner's allowance; one without runs on Macro usage, admitted here, at
+    // owner's allowance; one without runs on Quewd usage, admitted here, at
     // execution time, not enqueue time. Cancellation stays responsive even
     // if billing is slow, and neither denial nor cancellation adds history.
     let funding = tokio::select! {
@@ -1159,7 +1159,7 @@ async fn run_turn(
             .data(serde_json::to_value(notice).expect("failure notice is serializable")));
     }
     // Kept for a failure notice: the request takes the model, and only a turn
-    // on Macro's key can be failed by Macro's provider account. Auto picks
+    // on Quewd's key can be failed by Quewd's provider account. Auto picks
     // its model per turn, and closed chat models have no house name here, so
     // those are not named rather than named wrongly or by their raw id.
     let model_name = (model != super::models::AUTO_MODEL)
@@ -1336,10 +1336,10 @@ async fn run_turn(
     result
 }
 
-/// The notice for a turn the provider refused because Macro's account with it
+/// The notice for a turn the provider refused because Quewd's account with it
 /// is suspended or out of credit: every turn on that provider fails until
 /// someone fixes billing, so the person is told to pick another model rather
-/// than shown a generic error. The provider's own text names Macro's account
+/// than shown a generic error. The provider's own text names Quewd's account
 /// and its billing page, so none of it reaches them.
 fn model_unavailable_notice(
     error: &agent::AgentError,
@@ -1724,7 +1724,7 @@ fn tool_title(name: &str, mcp: Option<&McpInfo>) -> String {
         .unwrap_or_else(|| name.to_owned())
 }
 
-/// A coarse [`ToolKind`] for a Macro tool name, for client iconography only.
+/// A coarse [`ToolKind`] for a Quewd tool name, for client iconography only.
 fn tool_kind(name: &str) -> ToolKind {
     let name = name.to_ascii_lowercase();
     if name.contains("search") {

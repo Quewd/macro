@@ -19,7 +19,7 @@ pub use external_chat::{ExternalChatKind, ExternalChatProvider};
 mod appearance;
 pub use appearance::{AppearanceColor, AppearanceIcon, EntityAppearance, macro_icon_names};
 
-/// The type of an entity in Macro
+/// The type of an entity in Quewd
 #[derive(
     Debug,
     Clone,
@@ -83,16 +83,16 @@ pub enum EntityType {
     ScheduledAction,
     /// The entity is an initiative (a named grouping of tasks)
     Initiative,
-    /// The entity is a Macro Database: a collection of user-defined tables
+    /// The entity is a Quewd Database: a collection of user-defined tables
     /// (see the `databases` crate)
     Database,
-    /// The entity is a row of a table in a Macro Database
+    /// The entity is a row of a table in a Quewd Database
     DatabaseRow,
-    /// The entity is a Macro Form: a questionnaire whose answers land as rows
+    /// The entity is a Quewd Form: a questionnaire whose answers land as rows
     /// of one database table (see the `forms` crate)
     Form,
     /// A chat from another messaging service (see [`ExternalChatProvider`])
-    /// a person added to Macro as an independently shared entity.
+    /// a person added to Quewd as an independently shared entity.
     ExternalChat,
 }
 
@@ -179,7 +179,7 @@ impl TryFrom<String> for EntityType {
     }
 }
 
-/// The Entity describes the minimum amount of information required to describe a unique thing in Macro
+/// The Entity describes the minimum amount of information required to describe a unique thing in Quewd
 /// This contains the type of the entity [EntityType] and the string id of that entity
 #[non_exhaustive]
 #[derive(serde::Serialize, serde::Deserialize, Debug, Clone, ToSchema, Hash, PartialEq, Eq)]

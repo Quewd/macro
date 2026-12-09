@@ -2,7 +2,7 @@
 //!
 //! A gateway that forwards a caller's request to a provider and its answer
 //! back reads the answer with the same parser [`super::MeteredHttpClient`]
-//! meters Macro's own calls with, so both bill a provider's counters the
+//! meters Quewd's own calls with, so both bill a provider's counters the
 //! same way. Only usage, identity and stop facts are read; content never is.
 
 use ai_usage::financial::{ProviderOutcome, ProviderRequestId, UnresolvedReason, UsageEvidence};

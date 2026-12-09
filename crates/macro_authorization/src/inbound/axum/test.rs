@@ -43,7 +43,7 @@ const VALID_USER_API_KEY: &str = "mak_valid";
 const MANAGER_API_KEY: &str = "mak_manager";
 const AGENT_API_KEY: &str = "mak_agent";
 const AGENT_USER_ID: &str = "macro|proof-1a2b3c@agents.macro.invalid";
-/// A Macro API token that signs an agent session's scope.
+/// A Quewd API token that signs an agent session's scope.
 const SCOPED_JWT: &str = "scoped";
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -127,7 +127,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
                 account_manager: Some(AccountManagerCredential {
                     grant_id: Uuid::nil(),
                     manager_user_id: MacroUserIdStr::parse_from_str("macro|agent@example.com")
-                        .expect("valid Macro user id")
+                        .expect("valid Quewd user id")
                         .into_owned(),
                 }),
             }),
@@ -2076,7 +2076,7 @@ fn macro_user_authentication(user_id: &str) -> MacroUserAuthentication {
         agent_id: None,
         agent_via: None,
         routine_id: None,
-        macro_user_id: MacroUserIdStr::try_from(user_id.to_owned()).expect("valid Macro user ID"),
+        macro_user_id: MacroUserIdStr::try_from(user_id.to_owned()).expect("valid Quewd user ID"),
         user_context: user_context(user_id, None),
     }
 }
@@ -2399,7 +2399,7 @@ fn every_credential_origin_has_a_stable_kind() {
     let manager = AccountManagerCredential {
         grant_id: Uuid::nil(),
         manager_user_id: MacroUserIdStr::parse_from_str("macro|agent@example.com")
-            .expect("valid Macro user id")
+            .expect("valid Quewd user id")
             .into_owned(),
     };
     assert_eq!(

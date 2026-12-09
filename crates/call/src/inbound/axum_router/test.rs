@@ -312,7 +312,7 @@ mod authenticated_join_routes {
                     "agent-session" => {
                         credential.identity.agent_id = Some(bot_id::MACRO_NEW_BOT_ID);
                     }
-                    // What a code-mode run carries: a Macro API JWT signed for
+                    // What a code-mode run carries: a Quewd API JWT signed for
                     // an agent, or for a routine run as its owner.
                     "agent-jwt" => {
                         credential.origin = CredentialOrigin::MacroApiJwt;
@@ -945,7 +945,7 @@ mod call_record_urls {
 
     /// A presigned recording URL is a bearer secret for as long as it lasts:
     /// a program reads the call without it and fetches the bytes through
-    /// Macro's recording route instead.
+    /// Quewd's recording route instead.
     #[test]
     fn a_program_reads_a_call_record_without_presigned_urls() {
         let mut code_mode = axum::http::HeaderMap::new();
@@ -1016,7 +1016,7 @@ mod meeting_links {
     }
 
     /// A new meeting link for a call lets anyone holding it join as a guest,
-    /// so a program never mints one; a person shares the call from Macro.
+    /// so a program never mints one; a person shares the call from Quewd.
     #[tokio::test]
     async fn a_program_cannot_mint_a_link_for_a_call() {
         for (program, bearer, code_execution) in [

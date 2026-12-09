@@ -1,7 +1,7 @@
 //! PostgreSQL text cannot hold U+0000: a `text` value with one fails with
 //! SQLSTATE 22021 and a `jsonb` string with 22P05, however often the write is
 //! retried. Provider events carry one now and then, in their text or in a
-//! field of the raw payload Macro keeps, and the providers pass it through.
+//! field of the raw payload Quewd keeps, and the providers pass it through.
 //! The Outlook sync retries the same event first after an error, so a write
 //! that keeps failing holds back its whole calendar.
 //!

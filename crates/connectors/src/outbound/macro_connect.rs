@@ -1,6 +1,6 @@
-//! Macro Connect as a source of connections: the rows with `provider =
+//! Quewd Connect as a source of connections: the rows with `provider =
 //! 'connect'`, served through `connect_client`. Connect owns the consent
-//! flow, the grants and their refresh; Macro owns the OAuth apps.
+//! flow, the grants and their refresh; Quewd owns the OAuth apps.
 //!
 //! Connect's apps are addressed by the Pipedream slug they replace, or by
 //! Connect's own id where they replace none.

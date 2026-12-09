@@ -1,6 +1,6 @@
 # models_databases
 
-The typed write vocabulary of Macro Databases: ops, cell/column/view types, the
+The typed write vocabulary of Quewd Databases: ops, cell/column/view types, the
 cast rule, view evaluation and fractional-index position keys, shared by the SQL
 engine (also in the browser via wasm), the HTTP API and the domain.
 

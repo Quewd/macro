@@ -1,4 +1,4 @@
-//! Saved Notion views translated to Macro with explicit fidelity losses.
+//! Saved Notion views translated to Quewd with explicit fidelity losses.
 mod filter;
 mod layout;
 mod model;

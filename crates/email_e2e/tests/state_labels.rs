@@ -9,7 +9,7 @@ fn id_of(preview: &Value) -> String {
     preview["id"].as_str().unwrap_or_default().to_owned()
 }
 
-/// The provider label ids on the thread's first message, as Macro has them.
+/// The provider label ids on the thread's first message, as Quewd has them.
 fn first_message_labels(thread: &Value) -> Vec<String> {
     thread["messages"][0]["labels"]
         .as_array()
@@ -27,7 +27,7 @@ async fn sync_barrier(inbox: &Inbox, subject: &str) -> Result<(), Report> {
     Ok(())
 }
 
-/// An archive Macro has not yet delivered to Gmail survives a sync that
+/// An archive Quewd has not yet delivered to Gmail survives a sync that
 /// brings in another label change made at Gmail in the meantime.
 ///
 /// When it fails: a thread the user marked done jumps back into the inbox
@@ -109,10 +109,10 @@ async fn gmail_a_sync_keeps_an_archive_that_is_still_pending() -> Result<(), Rep
     stack.finish().await
 }
 
-/// A star removed at Gmail is removed in Macro.
+/// A star removed at Gmail is removed in Quewd.
 ///
 /// When it fails: a thread unstarred in another mail client stays starred,
-/// and stays in the Starred list, in Macro.
+/// and stays in the Starred list, in Quewd.
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "known bug: labels-starred-removed-flag-kept"]
 async fn gmail_a_star_removed_at_gmail_is_removed_in_macro() -> Result<(), Report> {
@@ -166,21 +166,21 @@ async fn gmail_a_star_removed_at_gmail_is_removed_in_macro() -> Result<(), Repor
     stack.finish().await
 }
 
-/// A star set in Macro reaches the provider (Gmail's star, Outlook's flag)
-/// and the Starred list; unstarring in Macro removes it from both.
+/// A star set in Quewd reaches the provider (Gmail's star, Outlook's flag)
+/// and the Starred list; unstarring in Quewd removes it from both.
 ///
-/// When it fails: a star set in Macro is missing in Gmail or Outlook, or a
-/// thread unstarred in Macro stays starred there.
+/// When it fails: a star set in Quewd is missing in Gmail or Outlook, or a
+/// thread unstarred in Quewd stays starred there.
 async fn a_star_set_in_macro_reaches_the_provider(provider: Provider) -> Result<(), Report> {
     let stack = Stack::start().await?;
     let ada = stack.user("ada").await?;
     let inbox = ada.link(provider, ada.email()).await?;
     let second = inbox.deliver(&Mail::new(
         "Alan <alan@example.com>",
-        "Star in Macro",
+        "Star in Quewd",
         "Two.",
     ))?;
-    let second_id = id_of(&inbox.wait_for_preview("inbox", "Star in Macro").await?);
+    let second_id = id_of(&inbox.wait_for_preview("inbox", "Star in Quewd").await?);
 
     let set_star = async |value: bool| -> Result<(), Report> {
         inbox
@@ -198,7 +198,7 @@ async fn a_star_set_in_macro_reaches_the_provider(provider: Provider) -> Result<
             message.id == second.id && message.starred
         })
         .await?;
-    inbox.wait_for_preview("starred", "Star in Macro").await?;
+    inbox.wait_for_preview("starred", "Star in Quewd").await?;
     if provider == Provider::Gmail {
         // What the open thread asks while a change is on its way: the star
         // went through, so nothing is reported as failed.
@@ -436,10 +436,10 @@ async fn gmail_a_label_is_not_applied_across_inboxes() -> Result<(), Report> {
     stack.finish().await
 }
 
-/// A star set at Gmail on mail Macro already has shows in Macro.
+/// A star set at Gmail on mail Quewd already has shows in Quewd.
 ///
 /// When it fails: a thread starred in another mail client is not starred,
-/// and not in the Starred list, in Macro.
+/// and not in the Starred list, in Quewd.
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "known bug: labels-starred-removed-flag-kept"]
 async fn gmail_a_star_set_at_gmail_shows_in_macro() -> Result<(), Report> {
@@ -479,7 +479,7 @@ async fn gmail_a_star_set_at_gmail_shows_in_macro() -> Result<(), Report> {
     stack.finish().await
 }
 
-/// The inbox's label and sender changes Macro has accepted and the
+/// The inbox's label and sender changes Quewd has accepted and the
 /// provider has not yet confirmed, as the settings screen asks for them.
 async fn waiting_settings_changes(inbox: &Inbox) -> Result<Vec<Value>, Report> {
     let operations = inbox.get("/email/settings/operations").await?.ok()?;
@@ -502,7 +502,7 @@ async fn a_refused_label_deletion_is_reported_until_it_goes_through(
     let ada = stack.user("ada").await?;
     let inbox = ada.link(provider, ada.email()).await?;
     let label_id = create_label(&inbox, "Clients").await?;
-    // Outlook gets the category after Macro has answered: only then is
+    // Outlook gets the category after Quewd has answered: only then is
     // nothing waiting.
     eventually(
         "the label to exist at the provider with nothing waiting",
@@ -615,7 +615,7 @@ async fn outlook_a_refused_label_deletion_is_reported_until_it_goes_through() ->
 
 /// A label put on one message of an Outlook inbox, the way an agent files a
 /// single message, shows as a category on that message at Outlook and on
-/// the message in Macro.
+/// the message in Quewd.
 ///
 /// When it fails: labelling one message of an Outlook inbox is answered as
 /// done and never reaches Outlook, so the category is missing there and in
@@ -644,7 +644,7 @@ async fn outlook_a_label_on_one_message_reaches_outlook() -> Result<(), Report> 
 
     let label_id = create_label(&inbox, "Clients").await?;
     assert!(!label_id.is_empty(), "the new label is listed");
-    // Outlook gets the category after Macro has answered.
+    // Outlook gets the category after Quewd has answered.
     eventually(
         "the category to exist at Outlook with nothing waiting",
         DEFAULT_TIMEOUT,
@@ -667,7 +667,7 @@ async fn outlook_a_label_on_one_message_reaches_outlook() -> Result<(), Report> 
         .and_then(|label| label["providerLabelId"].as_str())
         .unwrap_or_default()
         .to_owned();
-    assert!(!provider_label.is_empty(), "Macro knows the category");
+    assert!(!provider_label.is_empty(), "Quewd knows the category");
 
     let filed = inbox
         .patch(
@@ -694,14 +694,14 @@ async fn outlook_a_label_on_one_message_reaches_outlook() -> Result<(), Report> 
     let thread = inbox.thread(&thread_id).await?;
     assert!(
         first_message_labels(&thread).contains(&provider_label),
-        "the message carries the label in Macro: {thread}"
+        "the message carries the label in Quewd: {thread}"
     );
 
     stack.finish().await
 }
 
-/// Gmail pushes sync on the labels Macro has stored, and read Gmail's
-/// labels only for one Macro lacks: pushes of plain mail read none, and a
+/// Gmail pushes sync on the labels Quewd has stored, and read Gmail's
+/// labels only for one Quewd lacks: pushes of plain mail read none, and a
 /// label made in Gmail and put on a message is read once and shows on it.
 ///
 /// When this fails: every push reads the whole label list again, which
@@ -817,7 +817,7 @@ async fn gmail_a_label_write_turned_away_twice_reaches_gmail_within_seconds() ->
             .await?
             .iter()
             .any(|preview| preview["id"] == thread_id.as_str()),
-        "the thread is archived in Macro too"
+        "the thread is archived in Quewd too"
     );
 
     stack.finish().await

@@ -320,7 +320,7 @@ pub(super) async fn cross_inbox_reply_drafts(
         .execute(&mut *tx)
         .await?;
 
-    // Outlook assigns a provider ID to a Macro draft. Its mailbox draft row
+    // Outlook assigns a provider ID to a Quewd draft. Its mailbox draft row
     // still identifies it as Macro-authored, as in the thread's draft projection.
     // Look up each inbox and parent pair together so the reply index can use
     // both keys. Check the draft marker only for rows from that bounded set.

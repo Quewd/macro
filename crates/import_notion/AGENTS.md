@@ -2,7 +2,7 @@
 
 Reads a user's Notion workspace (pages, data sources and rows, members, page
 bodies as markdown) over REST (`Notion-Version: 2026-03-11`, data sources API)
-for `crates/import`, and maps a data source and its saved views onto Macro
+for `crates/import`, and maps a data source and its saved views onto Quewd
 database columns, cells and views (`src/domain/macro_cells.rs`,
 `src/domain/views/`).
 
@@ -31,5 +31,5 @@ database columns, cells and views (`src/domain/macro_cells.rs`,
   when one exists. Callers report `option_losses`.
 - A view listing that cannot reach its last page is
   `NotionError::IncompleteViewList`; never cache it as complete.
-- View translation omits what Macro can't express and reports it as a loss;
+- View translation omits what Quewd can't express and reports it as a loss;
   approximations must keep a superset of the source rows and be labelled.

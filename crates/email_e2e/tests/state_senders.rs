@@ -10,7 +10,7 @@ use rootcause::prelude::*;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-/// Whether Macro counts the thread as signal (the list of mail that matters).
+/// Whether Quewd counts the thread as signal (the list of mail that matters).
 async fn is_signal(stack: &Stack, preview: &Value) -> Result<bool, Report> {
     let id: Uuid = preview["id"]
         .as_str()

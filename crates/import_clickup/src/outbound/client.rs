@@ -585,7 +585,7 @@ fn issue(task: WireTask, list: &ObjectId, members: &Members, comments: Vec<Comme
             Priority::Low => "low".to_owned(),
             Priority::Unknown(label) => label,
         }),
-        // A Macro task has one assignee: the first one with an email,
+        // A Quewd task has one assignee: the first one with an email,
         // ClickUp's own or the Workspace member's with that id.
         assignee_email: task
             .assignees

@@ -1,6 +1,6 @@
 # model_owner
 
-Typed owner references for Macro entities (`Owner`/`OwnerType`: a user, bot or
+Typed owner references for Quewd entities (`Owner`/`OwnerType`: a user, bot or
 team principal) and `CreationPrincipal`, kept separate from the acting user.
 Whether an owner has access lives in `models_permissions` and `entity_access`.
 

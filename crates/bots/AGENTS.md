@@ -20,7 +20,7 @@ Sessions and channel triggers live in `crates/agent_session` and
 - Create and update hold the chosen harness's row `FOR SHARE` and refuse a
   deleted one (`HarnessRemoved`) or an agent teammate's computer
   (`AgentTeammateComputer`).
-- Soft-deleting a harness unbinds its agents; a Macro computer's release deletes
+- Soft-deleting a harness unbinds its agents; a Quewd computer's release deletes
   them through the trusted `HarnessAgentDeletion::delete_harness_agents`, which
   has no caller check and must never become a route.
 - Token-minting routes (`POST /bots/{id}/tokens`,

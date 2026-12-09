@@ -89,9 +89,9 @@ pub enum GithubError {
     /// The installation is not visible to the GitHub user who completed setup.
     #[error("GitHub installation is not owned by the setup user")]
     InstallationNotOwned,
-    /// The GitHub account completing setup is not linked to the Macro user the
+    /// The GitHub account completing setup is not linked to the Quewd user the
     /// setup state was minted for.
-    #[error("GitHub account is not linked to the Macro user who started setup")]
+    #[error("GitHub account is not linked to the Quewd user who started setup")]
     SetupUserNotLinked,
     /// Our App has no installation covering the requested repository, or the
     /// installation it has belongs to neither the requesting user nor any team

@@ -1,4 +1,4 @@
-//! A Macro user: the one who links inboxes and calls the API.
+//! A Quewd user: the one who links inboxes and calls the API.
 
 #![expect(
     clippy::disallowed_methods,
@@ -27,7 +27,7 @@ const GOOGLE_CALENDAR_SCOPES: [&str; 2] = [
     "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
 ];
 
-/// A Macro user of a [`Stack`].
+/// A Quewd user of a [`Stack`].
 #[derive(Clone)]
 pub struct User {
     email: String,
@@ -54,14 +54,14 @@ impl User {
         .bind(format!("cus_{}", fusion_user_id.simple()))
         .execute(&db)
         .await
-        .context("could not create the Macro user")?;
+        .context("could not create the Quewd user")?;
         sqlx::query(r#"INSERT INTO "User" (id, email, macro_user_id) VALUES ($1, $2, $3)"#)
             .bind(&macro_user_id)
             .bind(email)
             .bind(fusion_user_id)
             .execute(&db)
             .await
-            .context("could not create the Macro user's profile")?;
+            .context("could not create the Quewd user's profile")?;
 
         let user = Self {
             email: email.to_owned(),
@@ -78,7 +78,7 @@ impl User {
             outlook: stack.outlook().clone(),
             calendar_urls: stack.calendar_urls(),
         };
-        // Everyone a scenario makes is using Macro, as a person with the app
+        // Everyone a scenario makes is using Quewd, as a person with the app
         // open is: the Focus worker works only the inboxes of such people.
         user.opens_macro().await?;
         Ok(user)
@@ -96,7 +96,7 @@ impl User {
         &self.email
     }
 
-    /// The user's Macro id, `macro|<email>`.
+    /// The user's Quewd id, `macro|<email>`.
     pub fn macro_id(&self) -> &str {
         &self.api.macro_user_id
     }
@@ -106,21 +106,21 @@ impl User {
         self.api.fusion_user_id
     }
 
-    /// The user opens Macro: what the connection gateway records when a
+    /// The user opens Quewd: what the connection gateway records when a
     /// signed-in tab of theirs connects, so jobs that ask whether someone
-    /// uses Macro (`activity::UserActivity`) count them in again.
+    /// uses Quewd (`activity::UserActivity`) count them in again.
     pub async fn opens_macro(&self) -> Result<(), Report> {
         let id = MacroUserIdStr::try_from_email(&self.email)
             .map_err(|error| report!("{error}"))
-            .context("the user's address makes no Macro id")?;
+            .context("the user's address makes no Quewd id")?;
         PgActivityRepo::new(self.db.clone())
             .record_seen(&[id], Utc::now())
             .await
-            .context("could not record that the user has Macro open")?;
+            .context("could not record that the user has Quewd open")?;
         Ok(())
     }
 
-    /// The user last had Macro open `ago` and has done nothing in it since,
+    /// The user last had Quewd open `ago` and has done nothing in it since,
     /// for a scenario about someone who stopped using it. This rewrites the
     /// time the gateway records, which recording itself only moves forward.
     pub async fn away_for(&self, ago: chrono::Duration) -> Result<(), Report> {
@@ -129,9 +129,9 @@ impl User {
             .bind(Utc::now() - ago)
             .execute(&self.db)
             .await
-            .context("could not move back when the user last had Macro open")?;
+            .context("could not move back when the user last had Quewd open")?;
         if updated.rows_affected() != 1 {
-            bail!("the user was never seen with Macro open");
+            bail!("the user was never seen with Quewd open");
         }
         Ok(())
     }
@@ -299,7 +299,7 @@ impl User {
     }
 
     /// Links the mailbox of the user's own address the way signing in with
-    /// Google does: `POST /email/init` with no sign-in attempt, so Macro
+    /// Google does: `POST /email/init` with no sign-in attempt, so Quewd
     /// asks Google which scopes the mailbox's token carries. Waits for the
     /// first sync. The mailbox is created at the emulator unless the
     /// scenario added it already (with the scopes it wants the grant to

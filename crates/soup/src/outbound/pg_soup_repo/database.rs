@@ -1,4 +1,4 @@
-//! Macro database hydration for Soup's ID-based query modes. Cursor pages
+//! Quewd database hydration for Soup's ID-based query modes. Cursor pages
 //! read databases through the dynamic query's `database` arm.
 
 #[cfg(test)]

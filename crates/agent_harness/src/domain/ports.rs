@@ -33,7 +33,7 @@ pub enum CommandTarget {
     Harness(HarnessId),
 }
 
-/// The repositories a user can reach through Macro's GitHub App.
+/// The repositories a user can reach through Quewd's GitHub App.
 ///
 /// A port rather than the `github` crate's service directly, so the harness
 /// states what it needs - each repository's url and default branch, for one
@@ -161,7 +161,7 @@ pub use agent_session::domain::connection::RuntimeConnectionId;
 pub enum ConnectionRecorded {
     /// The harness's agents are as they were.
     AgentsUnchanged,
-    /// An agent was bound to the harness (a Macro computer's first agent).
+    /// An agent was bound to the harness (a Quewd computer's first agent).
     AgentBound,
 }
 
@@ -411,7 +411,7 @@ pub trait RuntimeConnections: Send + Sync + 'static {
         session: AgentSessionId,
     ) -> impl Future<Output = Option<RuntimeAttachment<Self::Connector>>> + Send;
 
-    /// The Macro credential the agent `bot`'s runtime runs for the ACP session
+    /// The Quewd credential the agent `bot`'s runtime runs for the ACP session
     /// `session` was launched with, while that agent still runs.
     ///
     /// Asked before binding a session that has run on the runtime before, so a

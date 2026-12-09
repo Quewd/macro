@@ -18,7 +18,7 @@ async fn reads_the_overlay_table(pool: PgPool) {
     );
 }
 
-/// Apps whose vendor refuses Macro's client (registration or metadata
+/// Apps whose vendor refuses Quewd's client (registration or metadata
 /// document), checked 2026-11-22: they are served by Pipedream, not overlaid.
 const REFUSE_MACRO: &[&str] = &[
     "air",
@@ -94,7 +94,7 @@ const REFUSE_MACRO: &[&str] = &[
     "writesonic",
 ];
 
-/// An app whose vendor refuses Macro's client is not overlaid: an overlay row
+/// An app whose vendor refuses Quewd's client is not overlaid: an overlay row
 /// made it unconnectable and hid its Pipedream connections. Figma's server
 /// goes with it, so nothing at that URL is an app.
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]

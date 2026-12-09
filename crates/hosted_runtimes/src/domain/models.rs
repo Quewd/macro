@@ -77,7 +77,7 @@ pub struct Computer {
     pub harness_id: Option<HarnessId>,
     /// Last guest creation begun by the fleet; retries keep the same generation.
     pub enrollment_generation: crate::domain::enrollment::EnrollmentGeneration,
-    /// Macro user who purchased the computer.
+    /// Quewd user who purchased the computer.
     pub created_by: MacroUserIdStr<'static>,
     /// Time the computer was reserved.
     pub created_at: DateTime<Utc>,
@@ -131,7 +131,7 @@ pub struct ComputerDisplayMetadata {
     pub catalog_entry: String,
     /// Reservation timestamp.
     pub created_at: DateTime<Utc>,
-    /// The Macro user who bought it.
+    /// The Quewd user who bought it.
     pub purchased_by: String,
 }
 
@@ -255,7 +255,7 @@ pub struct NewReservation {
     pub resources: ComputerResources,
     /// Versioned catalog entry saved at purchase.
     pub catalog_entry: CatalogEntryId,
-    /// Macro user who purchased the computer.
+    /// Quewd user who purchased the computer.
     pub created_by: MacroUserIdStr<'static>,
     /// The purchase's trace context, carried to the computer.
     pub provision_traceparent: Option<String>,
@@ -282,7 +282,7 @@ pub struct Reservation {
     pub resources: ComputerResources,
     /// Versioned catalog entry saved at purchase.
     pub catalog_entry: CatalogEntryId,
-    /// Macro user who purchased the computer.
+    /// Quewd user who purchased the computer.
     pub created_by: MacroUserIdStr<'static>,
     /// The purchase's trace context, carried to the computer.
     pub provision_traceparent: Option<String>,
@@ -371,7 +371,7 @@ pub struct PurchaseRequest {
     pub team_id: Uuid,
     /// The admin or owner buying it.
     pub created_by: MacroUserIdStr<'static>,
-    /// Display name; defaults to "Macro computer".
+    /// Display name; defaults to "Quewd computer".
     pub name: Option<String>,
 }
 
@@ -531,7 +531,7 @@ pub struct ComputerStatus {
     pub harness_id: Option<HarnessId>,
     /// Time the computer was reserved.
     pub created_at: DateTime<Utc>,
-    /// The Macro user who bought it. The team's owner and admins, not the
+    /// The Quewd user who bought it. The team's owner and admins, not the
     /// buyer, finish its setup and manage its Claude account.
     pub purchased_by: String,
     /// When the team finished the guided setup; null while it is unfinished.

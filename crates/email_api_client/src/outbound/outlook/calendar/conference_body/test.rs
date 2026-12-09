@@ -70,7 +70,7 @@ fn a_teams_invitation_keeps_its_meeting_block_and_the_notes_around_it() {
     );
 }
 
-/// The Teams block as Macro's description editor exports it: each part a
+/// The Teams block as Quewd's description editor exports it: each part a
 /// paragraph of its own, without the `me-email*` markers.
 fn rewritten_block() -> String {
     let href = JOIN.replace('&', "&amp;");

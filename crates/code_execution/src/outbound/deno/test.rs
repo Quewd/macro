@@ -783,14 +783,14 @@ async fn reports_a_rejection_nothing_handled_yet() {
     // Started first and awaited last: it rejects while the program waits on a
     // request, which ends Deno before the program reaches its `await`.
     let source = "export async function main({ hosts }) {
-        const early = Promise.reject(new Error('Macro API error 422: The page could not be read'));
+        const early = Promise.reject(new Error('Quewd API error 422: The page could not be read'));
         await fetch(hosts.cognition);
         return await early;
     }";
     let outcome = run_in_session(&service, source, &host, Some(&hanging), 5000).await;
     assert!(
         matches!(&outcome, Outcome::Failed { error } if error.code == FailureCode::Runtime
-            && error.message.contains("Macro API error 422: The page could not be read")
+            && error.message.contains("Quewd API error 422: The page could not be read")
             && error.message.contains("Promise.allSettled")
             && error.message.contains("may have taken effect")),
         "{outcome:?}"

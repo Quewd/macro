@@ -1,6 +1,6 @@
 # opensearch_client
 
-The typed client for Macro's OpenSearch indices: each entity's document
+The typed client for Quewd's OpenSearch indices: each entity's document
 shape, upserts, deletes and the unified search. What to index and when belongs
 to `crates/search_service` and `services/search_processing_service`.
 

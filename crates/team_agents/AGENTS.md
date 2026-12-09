@@ -1,6 +1,6 @@
 # team_agents
 
-Agent teammates: AI team members, each a real Macro account with its own Macro
+Agent teammates: AI team members, each a real Quewd account with its own Quewd
 computer, workspace repository and mailbox, behind `enable-agent-teammates`.
 Served at `/team_agents` by authentication_service; browser network and proxy
 pool routes run in agent_harness_service. Computer lifecycle is
@@ -26,7 +26,7 @@ pool routes run in agent_harness_service. Computer lifecycle is
   `agent_credentials::telemetry_id`. Proxy spans record ids and generations,
   never hosts or sign-ins.
 - Browser network routes accept only the computer's browser network key, never
-  the agent's Macro key (403), so the agent can't read a proxy's sign-in.
+  the agent's Quewd key (403), so the agent can't read a proxy's sign-in.
 - Every proxy lease or line change is one transaction under `POOL_LOCK` that
   reads the database clock; keep decisions in `browser_proxies/lease.rs` pure.
   An empty pool is expected: agents browse directly.

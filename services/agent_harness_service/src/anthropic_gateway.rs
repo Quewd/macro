@@ -1,10 +1,10 @@
-//! `/anthropic/v1/*`: the Anthropic Messages API for agent sessions on Macro credits.
+//! `/anthropic/v1/*`: the Anthropic Messages API for agent sessions on Quewd credits.
 //!
-//! A runtime (Claude Code on a Macro computer) points `ANTHROPIC_BASE_URL` here
+//! A runtime (Claude Code on a Quewd computer) points `ANTHROPIC_BASE_URL` here
 //! and sends its session's egress token as `ANTHROPIC_AUTH_TOKEN`. The request
-//! is forwarded unchanged with Macro's key; the response streams back
+//! is forwarded unchanged with Quewd's key; the response streams back
 //! unchanged while its `usage` is read and recorded against the session owner.
-//! Only sessions whose bot runs on a Macro computer are served.
+//! Only sessions whose bot runs on a Quewd computer are served.
 
 use std::future::Future;
 use std::pin::Pin;
@@ -120,7 +120,7 @@ const RETURNED_RESPONSE_HEADERS: &[&str] = &[
 const MESSAGES_PATH: &str = "/v1/messages";
 const COUNT_TOKENS_PATH: &str = "/v1/messages/count_tokens";
 
-/// Which Macro computer serves a bot right now, if any.
+/// Which Quewd computer serves a bot right now, if any.
 pub(super) trait BotComputers: Send + Sync + 'static {
     fn computer_for(
         &self,
@@ -325,7 +325,7 @@ async fn unsupported() -> Response {
         outcome: "unsupported_endpoint",
         retry_after_seconds: None,
         refusal: None,
-        message: "Macro's Anthropic gateway serves only /v1/messages and /v1/messages/count_tokens"
+        message: "Quewd's Anthropic gateway serves only /v1/messages and /v1/messages/count_tokens"
             .into(),
     }
     .into_response()
@@ -402,7 +402,7 @@ async fn forward<Sessions: AgentSessionRepo, Computers: BotComputers>(
         span.record("agent.harness", session.harness.as_str());
         let owner = session
             .owner_user()
-            .map_err(|_| Rejection::permission("this session's owner cannot spend Macro credits"))?
+            .map_err(|_| Rejection::permission("this session's owner cannot spend Quewd credits"))?
             .clone();
         // The computer is the gate: the rollout limits selling computers, not
         // using them, so a teammate outside it, or anyone once it is off, still
@@ -880,7 +880,7 @@ impl Rejection {
         retry_after_seconds: None,
         refusal: None,
         message: std::borrow::Cow::Borrowed(
-            "send the agent teammate's Macro API key as `Authorization: Bearer`",
+            "send the agent teammate's Quewd API key as `Authorization: Bearer`",
         ),
     };
 
@@ -891,7 +891,7 @@ impl Rejection {
         retry_after_seconds: None,
         refusal: None,
         message: std::borrow::Cow::Borrowed(
-            "send the agent session's Macro token as `Authorization: Bearer`",
+            "send the agent session's Quewd token as `Authorization: Bearer`",
         ),
     };
 
@@ -906,7 +906,7 @@ impl Rejection {
         message: std::borrow::Cow::Borrowed("agent teammates are not enabled for this agent"),
     };
 
-    /// Fails closed: the session is not on a Macro computer, or its lookup
+    /// Fails closed: the session is not on a Quewd computer, or its lookup
     /// failed.
     const NOT_ON_A_COMPUTER: Self = Self {
         status: StatusCode::FORBIDDEN,
@@ -915,7 +915,7 @@ impl Rejection {
         retry_after_seconds: None,
         refusal: None,
         message: std::borrow::Cow::Borrowed(
-            "Macro's Anthropic gateway serves only sessions on a Macro computer",
+            "Quewd's Anthropic gateway serves only sessions on a Quewd computer",
         ),
     };
 
@@ -925,7 +925,7 @@ impl Rejection {
         outcome: "not_configured",
         retry_after_seconds: None,
         refusal: None,
-        message: std::borrow::Cow::Borrowed("Macro's Anthropic gateway has no API key configured"),
+        message: std::borrow::Cow::Borrowed("Quewd's Anthropic gateway has no API key configured"),
     };
 
     const UPSTREAM_UNREACHABLE: Self = Self {
@@ -974,7 +974,7 @@ impl Rejection {
             retry_after_seconds: None,
             refusal: None,
             message: format!(
-                "model `{model}` is not available on Macro credits; use one of: {}",
+                "model `{model}` is not available on Quewd credits; use one of: {}",
                 allowed.join(", ")
             )
             .into(),

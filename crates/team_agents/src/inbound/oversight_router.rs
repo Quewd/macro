@@ -199,7 +199,7 @@ where
 #[derive(Debug, Deserialize, utoipa::IntoParams)]
 #[into_params(parameter_in = Path)]
 pub struct AgentMailPath {
-    /// The agent's Macro user id.
+    /// The agent's Quewd user id.
     pub agent_user_id: String,
     /// The message's id, from the list.
     pub message_id: String,

@@ -11,7 +11,7 @@ pub const MAX_HOSTS: usize = 5;
 const MAX_HOST_LENGTH: usize = 253;
 const MAX_HEADER_LENGTH: usize = 64;
 
-/// Headers that frame or route a request, or that Macro owns; never a
+/// Headers that frame or route a request, or that Quewd owns; never a
 /// credential header.
 const FORBIDDEN_HEADERS: [&str; 12] = [
     "host",

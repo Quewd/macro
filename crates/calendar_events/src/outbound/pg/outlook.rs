@@ -287,7 +287,7 @@ impl OutlookCalendarRepository for PgCalendarRepository {
                     // The update above withdrew the certificate (the
                     // database trigger). As on Google, a full scan earns it
                     // and a delta round keeps one the calendar had, but never
-                    // while an event the scan listed is missing because Macro
+                    // while an event the scan listed is missing because Quewd
                     // could not read it: Google fails such a calendar's sync,
                     // and team availability would read the gap as free time.
                     if (previously_verified || state.full_scan)
@@ -774,7 +774,7 @@ async fn remove_pending(
 }
 
 /// Whether an event the calendar's listing holds has no stored copy, which
-/// after its read means Macro could not read it
+/// after its read means Quewd could not read it
 /// (`OutlookCalendarProgress::Unreadable`): gone events leave the listing.
 async fn has_unreadable_events(
     tx: &mut Transaction<'_, Postgres>,
@@ -831,7 +831,7 @@ async fn holds_stale_role(
 /// change, whose earlier reads carry the old role, or the calendar's removal)
 /// discards a scan in progress. Otherwise a scan already in progress
 /// certifies the calendar when it finishes, and a calendar holding an event
-/// Macro cannot read gets none, since no scan would certify it and its
+/// Quewd cannot read gets none, since no scan would certify it and its
 /// discovery would start one every few minutes.
 async fn rescan_for_verification(
     tx: &mut Transaction<'_, Postgres>,

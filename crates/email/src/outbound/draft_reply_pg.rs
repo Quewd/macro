@@ -1,4 +1,4 @@
-//! Draft reply storage on the Macro database.
+//! Draft reply storage on the Quewd database.
 use crate::domain::draft_reply::{
     CONTEXT_MESSAGES, ClaimedWrite, DraftModelId, DraftReplyOrigin, DraftReplySettings,
     DraftReplyStore, DraftReplyTrigger, ReplyAddress, ReplyThread, ReplyThreadMessage, WriteClaim,

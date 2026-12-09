@@ -224,7 +224,7 @@ where
     if macro_authorization::is_program_run(attribution, &headers) {
         tracing::warn!(?attribution, "refused creating a team agent to a program");
         return Err(TeamAgentError::Forbidden(
-            "An agent's program cannot add an agent teammate: it adds a team member and buys a computer. Tell the user to add one in Macro, under Settings, Agents.",
+            "An agent's program cannot add an agent teammate: it adds a team member and buys a computer. Tell the user to add one in Quewd, under Settings, Agents.",
         ));
     }
     let agent = state
@@ -305,7 +305,7 @@ where
 
 /// The calling agent changes its own name, picture (a drawn portrait's look
 /// or an uploaded image) or job description, with its own credential; each
-/// is checked as at invite, and the change shows wherever Macro shows the
+/// is checked as at invite, and the change shows wherever Quewd shows the
 /// agent, as an admin's edit does. Only its own record: 404 for an account
 /// that isn't an agent of its team. Answers with the agent as the list shows
 /// it.
@@ -322,7 +322,7 @@ where
         (status = 403, body = ErrorResponse),
         (status = 404, body = ErrorResponse),
         (status = 500, body = ErrorResponse),
-        (status = 502, body = ErrorResponse, description = "Saved for Macro, but the agent's repository did not take it; saving again finishes"),
+        (status = 502, body = ErrorResponse, description = "Saved for Quewd, but the agent's repository did not take it; saving again finishes"),
     )
 )]
 #[tracing::instrument(err, skip_all)]
@@ -348,13 +348,13 @@ where
 #[derive(Debug, Deserialize, utoipa::IntoParams)]
 #[into_params(parameter_in = Path)]
 pub struct AgentPath {
-    /// The agent's Macro user id.
+    /// The agent's Quewd user id.
     pub agent_user_id: String,
 }
 
 /// Change an agent teammate's name, picture or job description, at least
 /// one; each is checked as at invite. The name and picture show wherever
-/// Macro shows the agent; the name and job description are also committed to
+/// Quewd shows the agent; the name and job description are also committed to
 /// its workspace repository, where the agent reads them. Requires a team
 /// admin or owner. Answers with the agent as the list shows it.
 #[utoipa::path(
@@ -371,7 +371,7 @@ pub struct AgentPath {
         (status = 403, body = ErrorResponse),
         (status = 404, body = ErrorResponse),
         (status = 500, body = ErrorResponse),
-        (status = 502, body = ErrorResponse, description = "Saved for Macro, but the agent's repository did not take it; saving again finishes"),
+        (status = 502, body = ErrorResponse, description = "Saved for Quewd, but the agent's repository did not take it; saving again finishes"),
     )
 )]
 #[tracing::instrument(err, skip_all)]

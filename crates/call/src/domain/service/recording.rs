@@ -418,8 +418,8 @@ impl<R: CallRepository + Clone, C: CallRtcClient, Cn: ConnectionService> Recordi
             .ok_or_else(|| CallError::NotFound("call".to_string()))
     }
 
-    /// Tell the room, which guests and Macro participants alike follow, and
-    /// the Macro participants' own connections that the recording stopped,
+    /// Tell the room, which guests and Quewd participants alike follow, and
+    /// the Quewd participants' own connections that the recording stopped,
     /// and whether it stopped because a resume failed, which the owner is
     /// told. A failure to tell is logged: the stop is stored either way.
     async fn announce_stopped(&self, stopped_at: DateTime<Utc>, resume_failed: bool) {
@@ -589,10 +589,10 @@ impl<R: CallRepository + Clone, C: CallRtcClient, Cn: ConnectionService> Recordi
         .await
     }
 
-    /// Store the resume in a new part, tell the room, then the Macro
+    /// Store the resume in a new part, tell the room, then the Quewd
     /// participants, and answer the owner; only then start the part's
     /// recorder and transcription agent. Tell the room before anything
-    /// captures it: guests and Macro participants alike learn it from the
+    /// captures it: guests and Quewd participants alike learn it from the
     /// room's metadata, and someone who never agreed must know to unpublish
     /// first, while the recorder and agent take seconds to join. A room that
     /// never heard of the resume, or media that would not start, puts the
@@ -813,11 +813,11 @@ async fn start_part_recorder<R: CallRepository, C: CallRtcClient>(
     Ok("refused")
 }
 
-/// The participant event that tells a live call's Macro participants its
+/// The participant event that tells a live call's Quewd participants its
 /// recording stopped. Guests learn it from the RTC room.
 pub(super) const RECORDING_STOPPED_EVENT: &str = "call_recording_stopped";
 
-/// The participant event that tells a live call's Macro participants its
+/// The participant event that tells a live call's Quewd participants its
 /// recording resumed, and whether those who never agreed must agree first.
 pub(super) const RECORDING_RESUMED_EVENT: &str = "call_recording_resumed";
 

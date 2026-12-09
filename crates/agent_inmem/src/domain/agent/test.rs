@@ -2025,7 +2025,7 @@ async fn serve_with_mcp(
 }
 
 /// The servers `session/new` carries are dialed in the background, minus
-/// Macro's own, whose tools this runtime already has natively.
+/// Quewd's own, whose tools this runtime already has natively.
 #[tokio::test]
 async fn session_new_dials_the_advertised_servers_except_macros_own() {
     use agent_client_protocol::schema::v1::{HttpHeader, McpServer as AcpMcpServer, McpServerHttp};
@@ -2783,7 +2783,7 @@ impl TurnEngine for ReviewingEngine {
 }
 
 /// A user tool's review goes out as a tool-call-scoped form elicitation the
-/// fold and a Macro client can recognize: the draft's flat fields with their
+/// fold and a Quewd client can recognize: the draft's flat fields with their
 /// values as defaults, the `_macro/json` draft field, and `_meta.macro.userTool`
 /// naming the tool. The accepted content comes back as submitted.
 #[tokio::test]
@@ -2844,7 +2844,7 @@ async fn a_user_tool_review_is_a_tool_scoped_form_elicitation_naming_the_tool() 
     assert_eq!(
         user_tool.get("name").and_then(|name| name.as_str()),
         Some("CreateCalendarEvent"),
-        "a Macro client learns which tool's composer to show"
+        "a Quewd client learns which tool's composer to show"
     );
     assert_eq!(
         user_tool.get("draft"),
@@ -2934,7 +2934,7 @@ async fn a_withheld_turn_that_fails_returns_none_of_the_model_text() {
 }
 
 /// An engine whose provider answers every turn the way Fireworks does when
-/// Macro's account there is suspended.
+/// Quewd's account there is suspended.
 struct SuspendedProviderEngine;
 
 /// Fireworks' 412 body for a suspended account, as it arrived in production.
@@ -2968,9 +2968,9 @@ impl TurnEngine for SuspendedProviderEngine {
     }
 }
 
-/// A turn on Macro's key that the provider refuses because Macro's account
+/// A turn on Quewd's key that the provider refuses because Quewd's account
 /// is suspended tells the person the model is unavailable and to pick
-/// another, not the provider's text about Macro's account and billing. Only a
+/// another, not the provider's text about Quewd's account and billing. Only a
 /// model with a house name is named: Auto picks its model per turn, and a
 /// closed chat model's id is not a name.
 #[tokio::test]
@@ -3018,7 +3018,7 @@ async fn a_turn_refused_for_macros_suspended_provider_account_says_the_model_is_
 }
 
 /// An agent's own key being suspended is its owner's billing, not a model
-/// Macro can't serve: the turn fails as before, with no notice.
+/// Quewd can't serve: the turn fails as before, with no notice.
 #[tokio::test]
 async fn a_turn_on_an_agents_own_suspended_key_gets_no_model_unavailable_notice() {
     let bot = bot_id::BotId::new_from_uuid(macro_uuid::generate_uuid_v7());

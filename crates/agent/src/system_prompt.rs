@@ -25,7 +25,7 @@ pub struct SystemPrompt {
 pub enum PromptSection {
     /// The agent-session preamble.
     Preamble,
-    /// The static Macro prompt that comes with the toolset.
+    /// The static Quewd prompt that comes with the toolset.
     MacroPrompt,
     /// The named agent's identity.
     Identity,

@@ -76,7 +76,7 @@ impl IntoResponse for Failed {
 /// - `POST /stacks` (`{"env": {..}}`) starts a stack and answers
 ///   its id and where its services and emulators listen. A stack without an
 ///   environment of its own comes from the pool when one is ready there.
-/// - `POST /stacks/{id}/users` (`{"email": ..}`) creates a Macro user.
+/// - `POST /stacks/{id}/users` (`{"email": ..}`) creates a Quewd user.
 /// - `POST /stacks/{id}/inboxes` (`{"user": .., "provider": "GMAIL" |
 ///   "OUTLOOK", "address": ..}`) links a mailbox and waits for its first sync.
 /// - `POST /stacks/{id}/inboxes/{address}/messages` (`{"from": .., "subject":
@@ -85,9 +85,9 @@ impl IntoResponse for Failed {
 ///   the mailbox at the provider, as if it had just arrived; `GET` lists what
 ///   the provider holds.
 /// - `GET /stacks/{id}/service-requests` lists what the email services asked
-///   the other Macro services.
+///   the other Quewd services.
 /// - `POST /stacks/{id}/service-failures` (`{"service", "method",
-///   "pathPrefix", "status", "body"}`) makes a Macro service stand-in answer
+///   "pathPrefix", "status", "body"}`) makes a Quewd service stand-in answer
 ///   an error once; `POST /stacks/{id}/queue-refusals` (`{"queue", "times"}`)
 ///   refuses the services' next sends to a queue.
 /// - `GET /stacks/{id}/stored-objects` lists what the services stored

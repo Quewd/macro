@@ -1,9 +1,9 @@
 //! Composition root for the production turn engine: the shared rig agent loop
-//! over the Macro product toolset.
+//! over the Quewd product toolset.
 //!
 //! Consumption mirrors the scheduled-action executor
 //! (`crates/scheduled_action/src/outbound/inprocess_executor/agent_task.rs`):
-//! the full static toolset, the agent-session preamble, the static Macro
+//! the full static toolset, the agent-session preamble, the static Quewd
 //! prompt, the agent's name and handle, any session instructions, and the
 //! owner's memory, with usage recorded per turn against the session owner.
 //!
@@ -118,14 +118,14 @@ impl RigTurnEngine {
         }
     }
 
-    /// Ask `gate` before each of Macro's own tools runs.
+    /// Ask `gate` before each of Quewd's own tools runs.
     #[must_use]
     pub fn with_gate(mut self, gate: Arc<dyn NativeToolGate>) -> Self {
         self.gate = gate;
         self
     }
 
-    /// Offer Gemini 4 in the paid Macro model catalog using its dedicated client.
+    /// Offer Gemini 4 in the paid Quewd model catalog using its dedicated client.
     #[must_use]
     pub fn with_gemini_4_client(mut self, client: Gemini4Client) -> Self {
         self.supported_models = crate::domain::models::advertised_models(client.models());
@@ -153,7 +153,7 @@ impl RigTurnEngine {
 /// turn already got, spend nobody's access.
 const UNGATED_NATIVE_TOOLS: [&str; 4] = ["AskUser", "SearchTools", "LoadTools", "ReadToolResult"];
 
-/// A turn's tools, each call to one of Macro's own asked of the gate first,
+/// A turn's tools, each call to one of Quewd's own asked of the gate first,
 /// those that use nobody's access included. A remote MCP tool's account and
 /// approvals are the egress proxy's; the gate only says whether the session
 /// may call it at all.
@@ -206,7 +206,7 @@ where
             let native = !UNGATED_NATIVE_TOOLS.contains(&tool_name)
                 && !tool_name.starts_with(mcp_toolset::MANGLED_PREFIX);
             let arguments = if native {
-                // A tool that uses nobody's access (the web, Macro's help)
+                // A tool that uses nobody's access (the web, Quewd's help)
                 // takes no account and waits for nobody, but still asks the
                 // gate: a scoped session's gate refuses it.
                 let spends_owner_access =
@@ -675,7 +675,7 @@ async fn drive_turn(
             "the agent's API key does not serve {model}"
         )));
     }
-    // The opening line runs on Macro's own fast model, so a turn the agent's
+    // The opening line runs on Quewd's own fast model, so a turn the agent's
     // key pays for goes without one; so does a reply read only once it is
     // finished, which gains nothing from it, and a custom agent's session
     // with instructions, which the fast model never reads (`opens_replies`).
@@ -841,7 +841,7 @@ async fn drive_turn(
     tool_context.recorder =
         ai_usage::for_agent_session(base_context.recorder.clone(), session_id.as_uuid());
     // The tools act as the session's bot, delegated for the owner: its writes
-    // are attributed to it and presented under its name, not Macro's.
+    // are attributed to it and presented under its name, not Quewd's.
     if let Some(identity) = &identity {
         tool_context = tool_context
             .with_actor(identity.bot)
@@ -878,7 +878,7 @@ async fn drive_turn(
     }
     // Only the loop's own model calls run on the agent's key, so only they are
     // recorded against it; tools keep `usage_ctx`, since they call models on
-    // Macro's keys.
+    // Quewd's keys.
     let loop_usage = match funding.agent_key() {
         Some(key) => {
             agent_loop = agent_loop.with_provider_api_key(key.key.expose())?;
@@ -951,7 +951,7 @@ async fn drive_turn(
     // their final reviewed arguments. Remote MCP tools are first put to the
     // gate's `refuse_remote_mcp`, then to the egress proxy's.
     // Keep remote MCP tools alongside the native and AskUser tools. The
-    // finisher above reviews only Macro's native user tools.
+    // finisher above reviews only Quewd's native user tools.
     let mcp_tools = mcp_tools.filter(|_| !summarizing);
     let remote = mcp_tools.clone();
     let toolset: Arc<dyn AiToolSet<_> + Send + Sync> = match mcp_tools {
@@ -965,7 +965,7 @@ async fn drive_turn(
         ),
         None => toolset,
     };
-    // Most of Macro's tools go out by name only; the model loads the rest.
+    // Most of Quewd's tools go out by name only; the model loads the rest.
     let toolset: Arc<dyn AiToolSet<_> + Send + Sync> =
         Arc::new(DeferredToolSet::new(toolset, deferred));
     let toolset: Arc<dyn AiToolSet<_> + Send + Sync> = Arc::new(GatedToolSet {
@@ -1137,7 +1137,7 @@ fn elapsed_ms(since: tokio::time::Instant) -> u64 {
 /// The turn's system prompt, ordered so the longest possible prefix is
 /// cached: the agent-session preamble (which notes that an opening line may
 /// already be out, see [`opener`]; a session whose replies never get one, see
-/// [`opens_replies`], is told otherwise in its own part) and the static Macro
+/// [`opens_replies`], is told otherwise in its own part) and the static Quewd
 /// prompt (how to use the product: mentions, tools, terminology), which are
 /// the same for every session of every agent; then the agent's identity, the
 /// session's own instructions when there are any, which session this is, and
@@ -1145,7 +1145,7 @@ fn elapsed_ms(since: tokio::time::Instant) -> u64 {
 /// turn is not here: it rides on the turn's request
 /// ([`crate::domain::turn_docs`]).
 ///
-/// The prompt is split after the static Macro prompt, so every session reads
+/// The prompt is split after the static Quewd prompt, so every session reads
 /// it back from the cache whatever its agent or instructions. Identity opens
 /// the session's part so a named agent (even one with no instructions) knows
 /// who it is before its instructions, and `<session_instructions>` follows
@@ -1236,7 +1236,7 @@ fn system_prompt(
 /// it out): only a streamed reply, and never a custom agent's session with
 /// instructions. The fast model never reads them, so an agent told to speak a
 /// certain way (a persona, a fixed reply, a language) would open with a line
-/// its own reply contradicts. Macro's own agent keeps the line: the
+/// its own reply contradicts. Quewd's own agent keeps the line: the
 /// instructions the app gives it (where the session was opened from, what a
 /// database or booking page is about) are context, not a voice. Agent and
 /// instructions are fixed for the session's life, so the prompt's note on it

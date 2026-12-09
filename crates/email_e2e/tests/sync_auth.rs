@@ -271,7 +271,7 @@ async fn outlook_sync_and_actions_survive_token_expiry() -> Result<(), Report> {
     sync_and_actions_survive_token_expiry(Provider::Outlook).await
 }
 
-/// When the user removes Macro's access at the provider, the next sync
+/// When the user removes Quewd's access at the provider, the next sync
 /// notices: the inbox reports `NEEDS_REAUTH` (for Gmail this takes a second
 /// call with a fresh token after the cached one is refused), and no job is
 /// dead-lettered over it. Consenting again and linking the same address
@@ -423,7 +423,7 @@ async fn outlook_health_check_finds_a_revoked_grant() -> Result<(), Report> {
     health_check_finds_a_revoked_grant(Provider::Outlook).await
 }
 
-/// Whether the provider still announces changes of a mailbox to Macro: the
+/// Whether the provider still announces changes of a mailbox to Quewd: the
 /// Gmail watch, or a Graph subscription.
 fn provider_announces_changes(stack: &Stack, inbox: &Inbox) -> bool {
     match inbox.provider() {
@@ -575,7 +575,7 @@ async fn an_outlook_and_a_gmail_inbox_of_a_user_each_use_their_own_grant() -> Re
     each_inbox_of_a_user_uses_its_own_grant(Provider::Outlook, Provider::Gmail).await
 }
 
-/// The change subscription Outlook holds for the mailbox, once Macro has
+/// The change subscription Outlook holds for the mailbox, once Quewd has
 /// made one that `known` does not name.
 async fn wait_for_subscription(
     stack: &Stack,
@@ -583,7 +583,7 @@ async fn wait_for_subscription(
     known: Option<&str>,
 ) -> Result<email_e2e::outlook_emulator::SubscriptionSummary, Report> {
     eventually(
-        "Macro to subscribe to the mailbox's changes",
+        "Quewd to subscribe to the mailbox's changes",
         DEFAULT_TIMEOUT,
         async || {
             Ok(stack
@@ -598,10 +598,10 @@ async fn wait_for_subscription(
     .await
 }
 
-/// Outlook asks Macro to renew its change subscription (the
-/// `reauthorizationRequired` lifecycle event): Macro extends the
-/// subscription it has, without opening another. When Outlook tells Macro
-/// it removed the subscription, Macro opens a new one, and mail still
+/// Outlook asks Quewd to renew its change subscription (the
+/// `reauthorizationRequired` lifecycle event): Quewd extends the
+/// subscription it has, without opening another. When Outlook tells Quewd
+/// it removed the subscription, Quewd opens a new one, and mail still
 /// arrives. When this fails the subscription lapses or stays gone, and new
 /// mail only shows at the next poll.
 #[tokio::test(flavor = "multi_thread")]
@@ -619,7 +619,7 @@ async fn outlook_subscription_is_renewed_when_outlook_asks() -> Result<(), Repor
         .outlook()
         .send_lifecycle(&subscription.id, LifecycleEvent::ReauthorizationRequired)?;
     eventually(
-        "Macro to renew the subscription Outlook asked it to renew",
+        "Quewd to renew the subscription Outlook asked it to renew",
         DEFAULT_TIMEOUT,
         async || {
             Ok((answered(&stack, &inbox, "subscriptions.update") > renewed_before).then_some(()))

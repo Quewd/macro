@@ -87,7 +87,7 @@ pub enum RoutineTrigger {
         /// IANA time zone, e.g. America/New_York.
         timezone: String,
     },
-    /// Run when matching activity happens in Macro. Only people's actions
+    /// Run when matching activity happens in Quewd. Only people's actions
     /// trigger routines, changes made by routines and agents never do, and
     /// so does a task's date arriving, whoever set it.
     Event {
@@ -193,7 +193,7 @@ pub struct RoutineConfiguration {
     /// user, with no agent badge, as if the user wrote them. Set it only
     /// when the user explicitly asks for the routine to act, send or post as
     /// them; never infer it. By default, and when false, code steps' writes
-    /// are attributed to Macro's agent acting for the user. Ask AI steps are
+    /// are attributed to Quewd's agent acting for the user. Ask AI steps are
     /// always attributed to their agent. On update, omit it to keep the
     /// routine's current setting.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -268,13 +268,13 @@ mod steps_json {
 }
 
 /// A saved routine whose configuration these tools can't express without
-/// losing part of it, so it is only edited on its page in Macro.
+/// losing part of it, so it is only edited on its page in Quewd.
 #[derive(Debug, Clone)]
 pub struct NotEditableHere(String);
 
 impl std::fmt::Display for NotEditableHere {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "{} Edit it on the routine's page in Macro.", self.0)
+        write!(f, "{} Edit it on the routine's page in Quewd.", self.0)
     }
 }
 
@@ -540,7 +540,7 @@ pub struct RoutineInfo {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub configuration: Option<RoutineConfiguration>,
     /// Why `configuration` is absent: part of this routine can only be
-    /// edited on its page in Macro, so UpdateRoutine refuses to replace it.
+    /// edited on its page in Quewd, so UpdateRoutine refuses to replace it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub not_editable_here: Option<String>,
     /// Next scheduled firing, absent after a one-off completes.

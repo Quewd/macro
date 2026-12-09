@@ -1,6 +1,6 @@
-//! Draft reply: Macro writes the reply a person would send to the latest message
+//! Draft reply: Quewd writes the reply a person would send to the latest message
 //! of one of their own email threads, and saves it as an ordinary unsent reply
-//! draft, recorded as Macro's. A click in Mail asks for one; the Focus worker
+//! draft, recorded as Quewd's. A click in Mail asks for one; the Focus worker
 //! asks ahead of time for threads that need a reply, when the person turned
 //! that on. A draft that already exists is never replaced or edited.
 
@@ -103,7 +103,7 @@ pub struct DraftReplySettings {
     pub ahead_model: Option<DraftModelId>,
 }
 
-/// A reply draft Macro wrote, as the thread shows it.
+/// A reply draft Quewd wrote, as the thread shows it.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[cfg_attr(feature = "axum", derive(utoipa::ToSchema))]
 pub struct DraftReplyOrigin {
@@ -234,7 +234,7 @@ pub trait ReplyWriter: Send + Sync + 'static {
     ) -> impl Future<Output = Result<WrittenReply, ReplyWriteError>> + Send;
 }
 
-/// A reply draft to save for a person, recorded as Macro's.
+/// A reply draft to save for a person, recorded as Quewd's.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MacroReplyDraft {
     /// The inbox it is saved in.
@@ -282,7 +282,7 @@ pub enum SaveReplyDraftError {
 }
 
 /// Saves a reply draft only when the message has none, with the record that
-/// Macro wrote it, in one transaction.
+/// Quewd wrote it, in one transaction.
 pub trait ReplyDraftSaver: Send + Sync + 'static {
     /// Save `draft` in `owner`'s inbox.
     fn save_reply_draft(
@@ -302,7 +302,7 @@ impl<T: ReplyDraftSaver> ReplyDraftSaver for std::sync::Arc<T> {
     }
 }
 
-/// What the repository records with a reply draft Macro wrote.
+/// What the repository records with a reply draft Quewd wrote.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MacroDraftOrigin {
     /// The message it answers.
@@ -350,10 +350,10 @@ pub trait DraftReplyStore: Send + Sync + 'static {
         thread_id: Uuid,
     ) -> impl Future<Output = Result<Option<ReplyThread>, Report>> + Send;
     /// Claim the replied-to message for one write, before the model runs,
-    /// unless it already has a reply draft (or a reply of Macro's on its way
+    /// unless it already has a reply draft (or a reply of Quewd's on its way
     /// out), another write for it started within [`WRITE_CLAIM_SECONDS`], or,
     /// ahead of time, the person's writes in the day before `now` reached
-    /// [`AHEAD_DRAFTS_PER_DAY`]. A draft of Macro's that was discarded no
+    /// [`AHEAD_DRAFTS_PER_DAY`]. A draft of Quewd's that was discarded no
     /// longer counts. The claim is kept after its draft goes, so the cap
     /// counts it.
     fn claim_write(
@@ -363,7 +363,7 @@ pub trait DraftReplyStore: Send + Sync + 'static {
     ) -> impl Future<Output = Result<ClaimedWrite, Report>> + Send;
     /// End a claimed write, whether or not it saved a draft.
     fn finish_write(&self, write_id: Uuid) -> impl Future<Output = Result<(), Report>> + Send;
-    /// The reply drafts Macro wrote in one of the person's threads.
+    /// The reply drafts Quewd wrote in one of the person's threads.
     fn origins(
         &self,
         user: &MacroUserIdStr<'_>,
@@ -668,7 +668,7 @@ where
         Ok(settings)
     }
 
-    /// The reply drafts Macro wrote in one of the person's threads.
+    /// The reply drafts Quewd wrote in one of the person's threads.
     pub async fn origins(
         &self,
         user: &MacroUserIdStr<'static>,

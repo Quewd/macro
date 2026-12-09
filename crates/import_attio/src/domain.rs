@@ -162,7 +162,7 @@ pub struct Deal {
     pub owner: Option<DealOwner>,
     /// The company it is with.
     pub company: Option<RecordId>,
-    /// People linked to it; Macro pipeline entries cannot hold them.
+    /// People linked to it; Quewd pipeline entries cannot hold them.
     pub people: Vec<RecordId>,
 }
 
@@ -284,7 +284,7 @@ pub enum AttioError {
     /// found, so the deals cannot be imported with their stages.
     #[error("Attio's deal stages were not found while deals are turned on")]
     DealStagesNotFound,
-    /// The counted Attio connection names no vendor credential (Macro
+    /// The counted Attio connection names no vendor credential (Quewd
     /// Connect), so a read through it could not be checked against an
     /// account switch; nothing is read.
     #[error("This Attio connection cannot be used for an import yet")]

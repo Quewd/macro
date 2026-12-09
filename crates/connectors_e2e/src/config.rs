@@ -6,11 +6,11 @@ use crate::Report;
 use crate::api::{Account, AccountKind};
 
 /// The API key of the `@macro.com` test account, on the Connect
-/// rollout: a Macro user API key (`mak_…`). A secret.
+/// rollout: a Quewd user API key (`mak_…`). A secret.
 pub const FLAGGED_API_KEY: &str = "CONNECTORS_E2E_FLAGGED_API_KEY";
 /// The API key of the test account off the rollout. A secret.
 pub const UNFLAGGED_API_KEY: &str = "CONNECTORS_E2E_UNFLAGGED_API_KEY";
-/// An app the flagged account connected through Macro Connect.
+/// An app the flagged account connected through Quewd Connect.
 pub const CONNECT_APP: &str = "CONNECTORS_E2E_CONNECT_APP";
 /// An app the unflagged account connected through Pipedream.
 pub const PIPEDREAM_APP: &str = "CONNECTORS_E2E_PIPEDREAM_APP";
@@ -35,7 +35,7 @@ pub struct Suite {
 /// that needs one skips when it is not set.
 #[derive(Debug, Clone, Default)]
 pub struct Fixtures {
-    /// An app slug the flagged account connected through Macro Connect, one
+    /// An app slug the flagged account connected through Quewd Connect, one
     /// Connect supports.
     pub connect_app: Option<String>,
     /// An app slug the unflagged account connected through Pipedream.

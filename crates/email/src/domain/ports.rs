@@ -433,7 +433,7 @@ pub trait EmailRepo: Send + Sync + 'static {
         is_draft: bool,
     ) -> impl Future<Output = Result<Option<SettledDraftIds>, EmailErr>> + Send;
 
-    /// Insert a reply draft Macro wrote, with the record that it did, only
+    /// Insert a reply draft Quewd wrote, with the record that it did, only
     /// when the message has no unsent reply draft in the inbox. The check and
     /// the insert hold one lock per replied-to message, so two such inserts
     /// never both write.
@@ -1094,7 +1094,7 @@ impl GmailTokenProvider for NoOpGmailTokenProvider {
     }
 }
 
-/// Port for turning a Macro document the caller may view into the file an
+/// Port for turning a Quewd document the caller may view into the file an
 /// outgoing email attaches. The email domain never reads document storage
 /// itself; a composition root implements this over the documents domain.
 pub trait DraftAttachmentSource: Send + Sync + 'static {
@@ -1260,7 +1260,7 @@ pub trait EmailFileSendService: Send + Sync + 'static {
     ) -> impl Future<Output = Result<CreatedDraft, EmailErr>> + Send;
 }
 
-/// Use case: send a message carrying Macro documents as attachments.
+/// Use case: send a message carrying Quewd documents as attachments.
 ///
 /// Object-safe (boxed future) so a tool context can hold any implementation
 /// behind one `Arc<dyn _>`, and hosts without attachment infrastructure can

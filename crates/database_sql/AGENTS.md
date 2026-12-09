@@ -1,6 +1,6 @@
 # database_sql
 
-The SQL subset agents and the console use on Macro databases: a pure parse →
+The SQL subset agents and the console use on Quewd databases: a pure parse →
 resolve → split → engine → fold pipeline (diagram in `src/lib.rs`), native and
 `wasm32` (the browser SQL editor uses it directly). Storage and the ops API →
 `crates/databases`; the agent adapter → `crates/databases_sql`.

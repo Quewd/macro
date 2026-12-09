@@ -51,7 +51,7 @@
     {
       "id": "x1",
       "what": "Morning brief of the day's meetings and tasks",
-      "why": "Dispatchly already emails him the day's job schedule every morning, and nothing in his mail shows meetings or tasks in a calendar Macro sees.",
+      "why": "Dispatchly already emails him the day's job schedule every morning, and nothing in his mail shows meetings or tasks in a calendar Quewd sees.",
       "catalog": ["brief", "meeting_brief"]
     },
     {

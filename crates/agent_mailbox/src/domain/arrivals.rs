@@ -143,7 +143,7 @@ where
             }
             Err(ProviderError::KeyRefused) => {
                 return Err(AgentMailboxError::Internal(rootcause::report!(
-                    "the mail provider refused Macro's key"
+                    "the mail provider refused Quewd's key"
                 )));
             }
             Err(

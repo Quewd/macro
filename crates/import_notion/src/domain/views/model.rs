@@ -130,7 +130,7 @@ impl std::fmt::Display for ViewLossKind {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ViewSetting {
-    /// A Notion column is hidden but the Macro table shows all its columns.
+    /// A Notion column is hidden but the Quewd table shows all its columns.
     HiddenColumn,
     /// Column visibility.
     ColumnVisibility,
@@ -185,7 +185,7 @@ pub struct ViewLoss {
 pub struct TranslatedView {
     /// Source identity used to map occurrences to the newly stored view id.
     pub source_view_id: NotionId,
-    /// Macro creation payload; the writer supplies its table and view identity.
+    /// Quewd creation payload; the writer supplies its table and view identity.
     pub view: NewView,
     /// Every unsupported semantic/presentation setting encountered.
     pub losses: Vec<ViewLoss>,

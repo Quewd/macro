@@ -39,7 +39,7 @@ pub struct HarnessAccountLogin {
     pub harness_id: HarnessId,
     /// The account.
     pub account: ProviderAccount,
-    /// Who signed it in through Macro; `None` once that user is deleted.
+    /// Who signed it in through Quewd; `None` once that user is deleted.
     pub signed_in_by: Option<MacroUserIdStr<'static>>,
     /// When the sign-in was recorded.
     pub signed_in_at: DateTime<Utc>,
@@ -63,7 +63,7 @@ pub enum AccountLoginChange {
         /// When the machine's credential stops working.
         expires_at: Option<DateTime<Utc>>,
         /// The person whose request completed the sign-in; `None` when the
-        /// machine reported a sign-in nobody made through Macro.
+        /// machine reported a sign-in nobody made through Quewd.
         signed_in_by: Option<MacroUserIdStr<'static>>,
     },
     /// The provider's active login on the machine was signed out.
@@ -107,7 +107,7 @@ pub struct AccountLoginNotice {
     pub expires_at: Option<DateTime<Utc>>,
 }
 
-/// An active login on a Macro computer's harness, with the notice last sent
+/// An active login on a Quewd computer's harness, with the notice last sent
 /// for it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ComputerAccountLogin {

@@ -76,7 +76,7 @@ pub enum Egress {
     Proxied,
 }
 
-/// The deployment's Macro SDK targets, so a program's requests and links stay
+/// The deployment's Quewd SDK targets, so a program's requests and links stay
 /// in the environment it runs in.
 #[derive(Clone, Serialize, Default)]
 #[serde(rename_all = "camelCase")]

@@ -1,4 +1,4 @@
-//! The mail events the email services publish for the rest of Macro:
+//! The mail events the email services publish for the rest of Quewd:
 //! activity, routines and suggestions hear of mail through them, and Email
 //! labeled routines of the labels a thread gains.
 
@@ -35,7 +35,7 @@ async fn wait_for_event(stack: &Stack, inbox: &Inbox, kind: &str) -> Result<Valu
 }
 
 /// Mail that arrives is published once as received, naming the thread the
-/// inbox lists it under, and mail sent from Macro once as sent by the
+/// inbox lists it under, and mail sent from Quewd once as sent by the
 /// user's own action, on both sides of the exchange.
 ///
 /// When it fails: the activity feed, routines triggered by mail and reply
@@ -111,7 +111,7 @@ async fn outlook_received_and_sent_mail_is_published_once() -> Result<(), Report
     received_and_sent_mail_is_published_once(Provider::Outlook).await
 }
 
-/// A label of the inbox owner's own, made in Macro: its Macro id, and how the
+/// A label of the inbox owner's own, made in Quewd: its Quewd id, and how the
 /// provider names it on a message (a Gmail label id, an Outlook category).
 async fn own_label(user: &User, inbox: &Inbox, name: &str) -> Result<(String, String), Report> {
     let created = inbox
@@ -123,7 +123,7 @@ async fn own_label(user: &User, inbox: &Inbox, name: &str) -> Result<(String, St
         .unwrap_or_default()
         .to_owned();
     let at_provider = eventually(
-        "Macro to know the provider's label",
+        "Quewd to know the provider's label",
         DEFAULT_TIMEOUT,
         async || {
             let labels = user.get("/email/labels").await?.ok()?;
@@ -311,7 +311,7 @@ async fn outlook_mail_that_arrives_labeled_is_published_with_its_labels() -> Res
     mail_that_arrives_labeled_is_published_with_its_labels(Provider::Outlook).await
 }
 
-/// A category the owner puts on in Macro is published as theirs; the same
+/// A category the owner puts on in Quewd is published as theirs; the same
 /// category put on by an agent's tool is marked automated, so it starts no
 /// routine. Outlook only: there the mailbox workers publish the write from
 /// the outbox, while a Gmail write is published by the process that made it,

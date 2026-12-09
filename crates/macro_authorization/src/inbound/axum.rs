@@ -69,7 +69,7 @@ pub enum ActingEntity<'a> {
     Bot(BotId),
     /// A directly authenticated harness.
     Harness(HarnessId),
-    /// A directly authenticated Macro user.
+    /// A directly authenticated Quewd user.
     User(&'a str),
     /// An authenticated internal service.
     Internal,
@@ -167,7 +167,7 @@ pub(super) fn authenticated_user(
 pub const CREDENTIAL_ATTRIBUTE: &str = "auth.credential";
 /// Span attribute holding the verified account's FusionAuth id, an opaque
 /// UUID. Unset when the credential carries none (an internal caller without
-/// the FusionAuth header). Never the Macro user id, which carries an email.
+/// the FusionAuth header). Never the Quewd user id, which carries an email.
 pub const PRINCIPAL_ATTRIBUTE: &str = "auth.principal_id";
 /// Span attribute set only when the verified account is an agent teammate:
 /// the first 16 hex digits of `agent_credentials::telemetry_id`, the same

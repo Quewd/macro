@@ -274,7 +274,7 @@ fn condition(
         },
     };
     if kind == "status" && operator == "does_not_equal" {
-        // Macro's negative set test includes blank cells. Notion does not
+        // Quewd's negative set test includes blank cells. Notion does not
         // specify the blank case for this operator, so keep the superset.
         loss(
             losses,
@@ -317,7 +317,7 @@ fn date(column: models_databases::ColumnId, operator: &str, raw: &str) -> Option
         ("after", false) => test(DateOperator::After, instant),
         ("on_or_before", false) => test(DateOperator::OnOrBefore, instant),
         ("on_or_after", _) => test(DateOperator::OnOrAfter, instant),
-        // Notion timestamp equality has millisecond granularity, whereas Macro
+        // Notion timestamp equality has millisecond granularity, whereas Quewd
         // stores microseconds. Relative dates also require Notion's timezone.
         _ => return None,
     })

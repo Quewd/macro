@@ -1,4 +1,4 @@
-//! Provider sync: what Macro does with the changes, failures and expiries a
+//! Provider sync: what Quewd does with the changes, failures and expiries a
 //! provider hands it.
 
 #![expect(
@@ -10,7 +10,7 @@ use email_e2e::{DEFAULT_TIMEOUT, Inbox, Mail, Provider, Report, Stack, eventuall
 use email_e2e::{gmail_emulator, outlook_emulator};
 use serde_json::json;
 
-/// How often Macro reads a message the provider keeps refusing, or that is
+/// How often Quewd reads a message the provider keeps refusing, or that is
 /// gone, before it stops.
 const MESSAGE_READS: usize = 3;
 
@@ -95,7 +95,7 @@ fn count_answered(stack: &Stack, inbox: &Inbox, route: &str, status: u16) -> usi
 
 /// Makes Outlook's per-message retries due now.
 ///
-/// Macro retries a message 30 s, then 60 s, later (10 minutes for one the
+/// Quewd retries a message 30 s, then 60 s, later (10 minutes for one the
 /// provider refuses outright), and the stack has no clock to move for it. A
 /// wait that calls this on every check stands in for that time passing: the
 /// number of attempts and what each one does stay the service's own.
@@ -173,7 +173,7 @@ fn fail_next_message_read(stack: &Stack, inbox: &Inbox, failure: Failure) {
 
 // -- ordinary behaviour --
 
-/// Several messages that arrive at once all reach Macro, each exactly once:
+/// Several messages that arrive at once all reach Quewd, each exactly once:
 /// none is lost between notifications that overlap, and none is stored twice.
 async fn a_burst_of_mail_arrives_exactly_once(provider: Provider) -> Result<(), Report> {
     let stack = Stack::start().await?;
@@ -224,7 +224,7 @@ async fn outlook_a_burst_of_mail_arrives_exactly_once() -> Result<(), Report> {
 }
 
 /// A message its owner deletes for good at the provider disappears from
-/// Macro, and the rest of the mailbox stays.
+/// Quewd, and the rest of the mailbox stays.
 ///
 /// Outlook settles a missing message on its third read (30 s and 60 s after
 /// the first), which this scenario does not wait out: see
@@ -305,8 +305,8 @@ async fn outlook_mail_trashed_at_the_provider_leaves_the_inbox() -> Result<(), R
     mail_trashed_at_the_provider_leaves_the_inbox(Provider::Outlook).await
 }
 
-/// When the provider no longer knows the point Macro last synced from (Gmail
-/// forgot the history id, Graph expired the delta token), Macro starts over
+/// When the provider no longer knows the point Quewd last synced from (Gmail
+/// forgot the history id, Graph expired the delta token), Quewd starts over
 /// from the mailbox as it is: the mail that arrived around the expiry is
 /// there, nothing is stored twice, and later mail keeps arriving.
 async fn sync_recovers_from_an_expired_cursor(provider: Provider) -> Result<(), Report> {
@@ -447,7 +447,7 @@ async fn gmail_history_pages_wait_out_a_cooldown_that_starts_between_them() -> R
     let starred_often = inbox.deliver(&mail("Starred often"))?;
     let preview = inbox.wait_for_preview("inbox", "Starred often").await?;
 
-    // More than a page of history that Macro has not heard of.
+    // More than a page of history that Quewd has not heard of.
     let push = stack.gmail().push_config();
     stack.gmail().set_push(None);
     let star = ["STARRED".to_owned()];
@@ -559,7 +559,7 @@ async fn gmail_history_pages_wait_out_a_cooldown_that_starts_between_them() -> R
     stack.finish().await
 }
 
-/// Grants the mailbox's Gmail access to Macro again, as its owner does on
+/// Grants the mailbox's Gmail access to Quewd again, as its owner does on
 /// Google's consent screen.
 async fn consent_again(stack: &Stack, inbox: &Inbox) -> Result<(), Report> {
     const SCOPE: &str = "https://www.googleapis.com/auth/gmail.modify";
@@ -617,7 +617,7 @@ async fn gmail_pushes_for_an_inbox_that_needs_reauth_are_not_synced() -> Result<
         .wait_for_preview("inbox", "Before the revocation")
         .await?;
 
-    // The first push after the revocation is how Macro learns of it.
+    // The first push after the revocation is how Quewd learns of it.
     inbox.revoke_grant()?;
     inbox.deliver(&mail("Missed 1"))?;
     inbox
@@ -701,7 +701,7 @@ END:VEVENT\r\nEND:VCALENDAR\r\n";
 /// 500 for some invitations, every time) still arrives as a message, after a
 /// bounded number of tries for the source, and mail after it arrives too.
 ///
-/// When this fails, the invitation never shows in Macro and its read is
+/// When this fails, the invitation never shows in Quewd and its read is
 /// retried without end.
 #[tokio::test(flavor = "multi_thread")]
 async fn outlook_invitation_arrives_when_its_calendar_source_cannot_be_read() -> Result<(), Report>
@@ -825,11 +825,11 @@ async fn outlook_message_the_provider_forbids_is_given_up_on() -> Result<(), Rep
 }
 
 /// A message deleted at the provider just before Graph expires the folder's
-/// delta token is still removed from Macro: the resync that follows finds the
-/// message Macro holds missing, reads it (404) and, on the third read,
+/// delta token is still removed from Quewd: the resync that follows finds the
+/// message Quewd holds missing, reads it (404) and, on the third read,
 /// settles that it is gone. It is not read again after that.
 ///
-/// When this fails, the deleted message stays in Macro's inbox, or its read
+/// When this fails, the deleted message stays in Quewd's inbox, or its read
 /// is repeated long after the provider said it does not exist.
 #[tokio::test(flavor = "multi_thread")]
 async fn outlook_message_deleted_before_a_delta_resync_is_settled() -> Result<(), Report> {
@@ -894,12 +894,12 @@ async fn outlook_message_deleted_before_a_delta_resync_is_settled() -> Result<()
     stack.finish().await
 }
 
-/// What the user does in Macro right after Graph throttled a background read
+/// What the user does in Quewd right after Graph throttled a background read
 /// of the same mailbox is accepted and done: marking a thread read reaches
 /// the provider and a message sent leaves, once the mailbox's cooldown is
 /// over.
 ///
-/// One Graph 429 makes Macro hold every request for the mailbox until the
+/// One Graph 429 makes Quewd hold every request for the mailbox until the
 /// `Retry-After` has passed, the user's writes included. Whether a user's
 /// write should wait behind a background read's throttle, or go to Graph at
 /// once, is a product decision that is still open; this scenario pins what
@@ -976,17 +976,17 @@ async fn outlook_user_writes_made_while_the_mailbox_cools_down_are_not_refused()
     stack.finish().await
 }
 
-/// How soon Macro reads a mailbox's changes once Outlook reports missed
+/// How soon Quewd reads a mailbox's changes once Outlook reports missed
 /// notifications: well under the two minutes after which its poll would
 /// read them anyway.
 const MISSED_NOTIFICATIONS_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(45);
 
-/// Waits until Macro has no read of the mailbox's folders under way or due:
+/// Waits until Quewd has no read of the mailbox's folders under way or due:
 /// from then on the next one is its two-minute poll, unless something asks
 /// for one sooner.
 async fn wait_until_no_folder_read_is_due(stack: &Stack, inbox: &Inbox) -> Result<(), Report> {
     eventually(
-        "Macro to have read the mailbox's folders",
+        "Quewd to have read the mailbox's folders",
         DEFAULT_TIMEOUT,
         async || {
             let busy: i64 = sqlx::query_scalar(
@@ -1003,8 +1003,8 @@ async fn wait_until_no_folder_read_is_due(stack: &Stack, inbox: &Inbox) -> Resul
     .await
 }
 
-/// Outlook tells Macro that it dropped change notifications for the mailbox
-/// (the `missed` lifecycle event). Macro does not wait for its poll: it reads
+/// Outlook tells Quewd that it dropped change notifications for the mailbox
+/// (the `missed` lifecycle event). Quewd does not wait for its poll: it reads
 /// the folders' changes at once, and the mailbox goes on syncing with
 /// nothing listed twice. When this fails, mail whose notification Outlook
 /// dropped only shows up to two minutes later, at the next poll.
@@ -1016,7 +1016,7 @@ async fn outlook_missed_notifications_are_made_up_for_at_once() -> Result<(), Re
     inbox.deliver(&mail("Before the gap"))?;
     inbox.wait_for_preview("inbox", "Before the gap").await?;
     let subscription = eventually(
-        "Macro to subscribe to the mailbox's changes",
+        "Quewd to subscribe to the mailbox's changes",
         DEFAULT_TIMEOUT,
         async || {
             Ok(stack
@@ -1034,7 +1034,7 @@ async fn outlook_missed_notifications_are_made_up_for_at_once() -> Result<(), Re
         .outlook()
         .send_lifecycle(&subscription.id, outlook_emulator::LifecycleEvent::Missed)?;
     eventually(
-        "Macro to read the folders' changes after Outlook reported missed notifications",
+        "Quewd to read the folders' changes after Outlook reported missed notifications",
         MISSED_NOTIFICATIONS_TIMEOUT,
         async || {
             let read = answered(&stack, &inbox, "messages.delta");

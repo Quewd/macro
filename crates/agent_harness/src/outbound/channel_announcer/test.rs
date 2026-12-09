@@ -209,7 +209,7 @@ fn a_resumed_reply_is_the_pending_reply_again() {
 }
 
 /// A held call names the tool, and the app it belongs to when that is not
-/// Macro, and asks nothing of the thread: only the owner can approve it.
+/// Quewd, and asks nothing of the thread: only the owner can approve it.
 #[test]
 fn a_held_call_names_its_tool_while_it_waits() {
     let held = |server_slug: &str, server_name: &str, tool_name: &str| {

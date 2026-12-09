@@ -1,4 +1,4 @@
-//! Signing in to a server by URL over Macro's own OAuth client: the
+//! Signing in to a server by URL over Quewd's own OAuth client: the
 //! completion the OAuth callback route drives.
 
 use crate::domain::models::ServerUrl;
@@ -20,7 +20,7 @@ pub(crate) struct OAuthSignIn<O> {
 }
 
 impl<O> OAuthSignIn<O> {
-    /// Sign-ins through `oauth`, publishing `metadata` as Macro's client
+    /// Sign-ins through `oauth`, publishing `metadata` as Quewd's client
     /// metadata document.
     pub(crate) fn new(oauth: Arc<O>, metadata: &OAuthClientMetadata) -> Result<Self, Report> {
         Ok(Self {

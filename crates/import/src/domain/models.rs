@@ -56,13 +56,13 @@ mod test;
 #[serde(rename_all = "snake_case")]
 #[strum(serialize_all = "snake_case")]
 pub enum ImportSource {
-    /// Linear issues, imported as Macro tasks.
+    /// Linear issues, imported as Quewd tasks.
     Linear,
     /// Jira Cloud issues and projects.
     Jira,
-    /// Notion pages, imported as Macro markdown documents.
+    /// Notion pages, imported as Quewd markdown documents.
     Notion,
-    /// Slack channels, recreated as Macro channels.
+    /// Slack channels, recreated as Quewd channels.
     Slack,
     /// HubSpot CRM companies, contacts, deals and deal pipelines.
     Hubspot,
@@ -177,7 +177,7 @@ impl ImportSource {
         }
     }
 
-    /// The Macro entity type items from this source become. The mapping is
+    /// The Quewd entity type items from this source become. The mapping is
     /// fixed — importers have latitude on content, never on shape.
     pub fn entity_type(self) -> &'static str {
         match self {
@@ -367,7 +367,7 @@ pub enum ImportStatus {
     Staged,
     /// Accepted; an import job is copying it in.
     Importing,
-    /// A Macro entity exists for it (`entity_id`/`entity_type` are set).
+    /// A Quewd entity exists for it (`entity_id`/`entity_type` are set).
     Imported,
     /// The user declined it. Remembered so later discovery doesn't re-stage it.
     Discarded,
@@ -445,16 +445,16 @@ pub fn explain_failure(kind: Option<RunErrorKind>, source: ImportSource) -> Stri
     let name = source.label();
     match kind {
         Some(RunErrorKind::NotFound) => format!(
-            "{name} said something the import needs is missing or isn't shared with Macro's connection"
+            "{name} said something the import needs is missing or isn't shared with Quewd's connection"
         ),
         Some(RunErrorKind::Forbidden) => {
-            format!("{name} doesn't let Macro's connection read part of the workspace")
+            format!("{name} doesn't let Quewd's connection read part of the workspace")
         }
         Some(RunErrorKind::AccessLost) => format!(
-            "{name} no longer accepts Macro's connection (it was revoked or expired), so the user needs to reconnect {name}"
+            "{name} no longer accepts Quewd's connection (it was revoked or expired), so the user needs to reconnect {name}"
         ),
         Some(RunErrorKind::ConnectionUnavailable) => format!(
-            "Macro couldn't use the user's {name} connection, so the user needs to reconnect {name}"
+            "Quewd couldn't use the user's {name} connection, so the user needs to reconnect {name}"
         ),
         Some(RunErrorKind::NotConnected) => {
             format!("{name} isn't connected, so the user needs to connect it")
@@ -463,7 +463,7 @@ pub fn explain_failure(kind: Option<RunErrorKind>, source: ImportSource) -> Stri
             format!("{name} kept rate limiting the import; it can be tried again later")
         }
         Some(RunErrorKind::ProjectQuota) => {
-            format!("Macro's daily {name} quota is used up; it can be tried again tomorrow")
+            format!("Quewd's daily {name} quota is used up; it can be tried again tomorrow")
         }
         Some(RunErrorKind::Unreachable) => format!("{name} couldn't be reached"),
         Some(RunErrorKind::UsageRefused) => {
@@ -472,7 +472,7 @@ pub fn explain_failure(kind: Option<RunErrorKind>, source: ImportSource) -> Stri
         Some(RunErrorKind::Interrupted) => {
             "it stopped before it finished; starting it again picks up what is left".to_string()
         }
-        Some(RunErrorKind::Internal) | None => "something went wrong on Macro's side".to_string(),
+        Some(RunErrorKind::Internal) | None => "something went wrong on Quewd's side".to_string(),
     }
 }
 
@@ -528,7 +528,7 @@ pub struct SlackConversation {
     pub id: SlackConversationId,
     /// Conversation name.
     pub name: String,
-    /// Source conversation kind, independent of the Macro target kind.
+    /// Source conversation kind, independent of the Quewd target kind.
     pub kind: SlackConversationKind,
     /// Whether Slack has archived this conversation.
     pub archived: bool,
@@ -604,7 +604,7 @@ fn valid_slack_id(value: &str, prefixes: &[u8]) -> bool {
             .all(|byte| byte.is_ascii_uppercase() || byte.is_ascii_digit())
 }
 
-/// Durable single-workspace binding for a Macro team. Absence of this row means unbound.
+/// Durable single-workspace binding for a Quewd team. Absence of this row means unbound.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImportSourceBinding {
     /// Known workspace, if the source supplied identity.
@@ -679,7 +679,7 @@ const MAX_TEXT: usize = 300;
 const MAX_LONG_TEXT: usize = 4_000;
 /// Cap for summaries and purposes.
 const MAX_SUMMARY: usize = 600;
-/// Cap on matched Slack participants, bounded by Macro team size, not channel size.
+/// Cap on matched Slack participants, bounded by Quewd team size, not channel size.
 const MAX_PARTICIPANTS: usize = 100;
 
 /// Truncate to a character boundary at most `max` bytes in.
@@ -792,7 +792,7 @@ pub enum NotionDecision {
     /// Bring it over as it is: a page becomes a document, a data source a
     /// database.
     Copy,
-    /// A data source that is really a task list: its rows become Macro tasks.
+    /// A data source that is really a task list: its rows become Quewd tasks.
     Tasks,
     /// Leave it in Notion.
     Skip,
@@ -913,7 +913,7 @@ pub struct SlackChannelMeta {
     pub channel_id: Option<String>,
     /// The channel's purpose/topic, when set.
     pub purpose: Option<String>,
-    /// Slack members matched to the Macro team roster when discovery resolved membership.
+    /// Slack members matched to the Quewd team roster when discovery resolved membership.
     #[serde(default)]
     pub participants: Vec<SlackParticipant>,
     /// Total human members in the Slack channel.
@@ -1061,9 +1061,9 @@ pub struct ImportEntity {
     /// Per-source metadata (shape depends on `source`; see
     /// [`LinearIssueMeta`], [`NotionDocMeta`], [`SlackChannelMeta`]).
     pub metadata: serde_json::Value,
-    /// The Macro entity it became, once imported.
+    /// The Quewd entity it became, once imported.
     pub entity_id: Option<String>,
-    /// The Macro entity type (`task` | `md` | `channel`), once imported.
+    /// The Quewd entity type (`task` | `md` | `channel`), once imported.
     pub entity_type: Option<String>,
     /// Failure detail from the last import attempt, when one failed.
     pub last_error: Option<String>,
@@ -1165,7 +1165,7 @@ pub struct NotionReportItem {
     pub reason: Option<String>,
 }
 
-/// Something a CRM import (HubSpot or Attio) cannot carry into Macro CRM,
+/// Something a CRM import (HubSpot or Attio) cannot carry into Quewd CRM,
 /// counted on the review card and in the final report. The serialized names
 /// are stored on ledger rows: never rename one.
 #[derive(
@@ -1188,21 +1188,21 @@ pub struct NotionReportItem {
 pub enum CrmLoss {
     /// A record's owner in the source is not a member of the team; it stays unassigned.
     OwnerNotMember,
-    /// A deal with no company; Macro pipelines track companies, so it is not imported.
+    /// A deal with no company; Quewd pipelines track companies, so it is not imported.
     DealWithoutCompany,
     /// A deal in a pipeline that is archived or missing; it is not imported.
     DealWithoutPipeline,
     /// A contact or deal linked to more than one company; only its primary is kept.
     ExtraCompanyLinks,
-    /// A company domain Macro does not key companies by (a personal email
+    /// A company domain Quewd does not key companies by (a personal email
     /// provider, or not a domain); the company is created by name only.
     DomainRejected,
-    /// A deal currency Macro does not support; the amount is left empty rather
+    /// A deal currency Quewd does not support; the amount is left empty rather
     /// than shown in another currency.
     UnsupportedCurrency,
     /// A company's further domains; only its primary domain is kept.
     AdditionalDomains,
-    /// A company's owner in the source; Macro companies have no owner.
+    /// A company's owner in the source; Quewd companies have no owner.
     CompanyOwner,
     /// A company sharing its domain with another planned company; both become
     /// one CRM company.
@@ -1213,7 +1213,7 @@ pub enum CrmLoss {
     /// A contact whose company was left out of the import; it is created
     /// without one.
     ContactWithoutCompany,
-    /// People linked to a deal; a Macro pipeline entry tracks its company only.
+    /// People linked to a deal; a Quewd pipeline entry tracks its company only.
     DealPeople,
     /// A deal in a stage the source archived; it is imported without a stage.
     ArchivedStage,
@@ -1237,7 +1237,7 @@ pub struct CrmLossCount {
 )]
 #[serde(rename_all = "camelCase")]
 pub struct CrmReport {
-    /// Deal pipelines, each becoming a Macro pipeline.
+    /// Deal pipelines, each becoming a Quewd pipeline.
     pub pipelines: u32,
     /// Companies.
     pub companies: u32,
@@ -1249,7 +1249,7 @@ pub struct CrmReport {
     pub owners: u32,
     /// Of those, owners matched to a team member by email.
     pub owners_matched: u32,
-    /// Records already in Macro from an earlier import, left as they are.
+    /// Records already in Quewd from an earlier import, left as they are.
     pub already_imported: u32,
     /// Records this import created in the CRM.
     #[serde(default)]
@@ -1292,7 +1292,7 @@ pub enum DriveLoss {
     /// An item whose owner turned off downloading and copying
     /// (`capabilities.canDownload` is false); it is not imported.
     Restricted,
-    /// A file whose type Macro cannot store; it is not imported.
+    /// A file whose type Quewd cannot store; it is not imported.
     UnsupportedFileType,
     /// A Form, Drawing, Site, Map or other Google-native item with no file
     /// to import; it is not imported.
@@ -1319,7 +1319,7 @@ pub struct DriveLossCount {
 )]
 #[serde(rename_all = "camelCase")]
 pub struct DriveReport {
-    /// Folders, each becoming a Macro folder.
+    /// Folders, each becoming a Quewd folder.
     pub folders: u32,
     /// Google Docs, each becoming a markdown document.
     pub documents: u32,
@@ -1336,7 +1336,7 @@ pub struct DriveReport {
     /// Items the Drive account sees outside My Drive (shared with the user
     /// but not added, or in shared drives): not imported.
     pub outside_my_drive: u32,
-    /// Items already in Macro from an earlier import, left as they are.
+    /// Items already in Quewd from an earlier import, left as they are.
     pub already_imported: u32,
     /// The largest file the import downloads, in bytes.
     #[specta(type = f64)]
@@ -1363,7 +1363,7 @@ pub struct NotionImportReport {
     /// Tracker issues in the plan.
     #[serde(default)]
     pub issues: u32,
-    /// Tracker groups written as Macro projects.
+    /// Tracker groups written as Quewd projects.
     #[serde(default)]
     pub projects: u32,
     /// The run's state: `running` while planning, `ready` once a plan is
@@ -1371,7 +1371,7 @@ pub struct NotionImportReport {
     /// `dismissed` when cancelled. Absent before the first run.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub status: Option<RunStatus>,
-    /// Why the run failed or what it could not finish, in text Macro wrote
+    /// Why the run failed or what it could not finish, in text Quewd wrote
     /// (a canned reason, a reviewed object's title, or the sentence for its
     /// kind; never a provider's text): the report keeps it only when the run
     /// recorded a kind. The agent's tool answers drop it and read
@@ -1430,7 +1430,7 @@ pub struct NotionImportReport {
     /// they link to that copy and are not counted as copies.
     #[serde(default)]
     pub already_in_macro: u32,
-    /// Who imported the objects already in Macro, most first.
+    /// Who imported the objects already in Quewd, most first.
     #[serde(default)]
     pub already_imported_by: Vec<NotionImporter>,
     /// The review the plan is tied to, once presented.

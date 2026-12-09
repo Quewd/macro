@@ -65,7 +65,7 @@ pub enum ScreenError {
     #[error("an agent cannot watch or drive a computer's screen")]
     AgentRefused,
     /// The computer rollout doesn't admit the caller.
-    #[error("Macro computers are not enabled for this user")]
+    #[error("Quewd computers are not enabled for this user")]
     RolloutDisabled,
     /// The caller may not use this harness's screen.
     #[error("you cannot do that on this computer")]
@@ -73,8 +73,8 @@ pub enum ScreenError {
     /// No such harness.
     #[error("no such runtime")]
     NotFound,
-    /// The harness is not a Macro computer's.
-    #[error("this runtime is not a Macro computer")]
+    /// The harness is not a Quewd computer's.
+    #[error("this runtime is not a Quewd computer")]
     NotAComputer,
     /// Too many tickets in a short time.
     #[error("too many screen tickets; try again in a minute")]

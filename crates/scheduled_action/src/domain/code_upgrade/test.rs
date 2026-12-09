@@ -377,7 +377,7 @@ async fn a_rewrite_holding_a_nul_pauses_the_routine_without_keeping_it() {
     let NeedsUpdate(reason) = error.downcast_ref::<NeedsUpdate>().unwrap().clone();
     assert_eq!(
         reason,
-        "The routine's code was updated for Macro's current SDK, but the update can't be saved: \
+        "The routine's code was updated for Quewd's current SDK, but the update can't be saved: \
          the code of step 1 contains a NUL character (U+0000)"
     );
     // Neither saved nor kept for review: the store can't hold it.
@@ -459,7 +459,7 @@ async fn a_rewritten_later_step_is_checked_but_not_dry_run() {
 
 /// Code that writes as its owner is never rewritten by a model, so nothing
 /// unreviewed runs under their name: the routine is paused for them with its
-/// code as it was. Code that writes as Macro still upgrades
+/// code as it was. Code that writes as Quewd still upgrades
 /// (`failing_code_is_rewritten_checked_dry_run_and_saved_once`).
 #[tokio::test]
 async fn code_that_writes_as_its_owner_is_paused_for_them_not_rewritten() {
@@ -470,7 +470,7 @@ async fn code_that_writes_as_its_owner_is_paused_for_them_not_rewritten() {
     let NeedsUpdate(reason) = error.downcast_ref::<NeedsUpdate>().unwrap().clone();
     assert_eq!(
         reason,
-        "\"File invoices\" doesn't work with Macro's current SDK, and it writes as you, so Macro doesn't rewrite it:\nTS2339 [ERROR]: Property 'create' does not exist on type 'TaskNamespace'."
+        "\"File invoices\" doesn't work with Quewd's current SDK, and it writes as you, so Quewd doesn't rewrite it:\nTS2339 [ERROR]: Property 'create' does not exist on type 'TaskNamespace'."
     );
     assert!(code.rewrites.lock().unwrap().is_empty());
     assert!(code.dry_runs.lock().unwrap().is_empty());
@@ -498,7 +498,7 @@ async fn a_paused_owner_routine_says_why_on_its_next_run() {
     let NeedsUpdate(reason) = error.downcast_ref::<NeedsUpdate>().unwrap().clone();
     assert_eq!(
         reason,
-        "\"File invoices\" doesn't work with Macro's current SDK, and it writes as you, so Macro doesn't rewrite it:\nTS2339 [ERROR]: Property 'create' does not exist on type 'TaskNamespace'."
+        "\"File invoices\" doesn't work with Quewd's current SDK, and it writes as you, so Quewd doesn't rewrite it:\nTS2339 [ERROR]: Property 'create' does not exist on type 'TaskNamespace'."
     );
     assert!(code.rewrites.lock().unwrap().is_empty());
     assert_eq!(

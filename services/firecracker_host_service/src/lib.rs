@@ -1,4 +1,4 @@
-//! The Firecracker host agent for Macro computers: restores computers from
+//! The Firecracker host agent for Quewd computers: restores computers from
 //! golden snapshots in jailed Firecracker processes, one netns each, and
 //! serves the `firecracker_host_api` contract over mTLS.
 

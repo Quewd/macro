@@ -957,7 +957,7 @@ async fn edit_token_carries_the_context_actor() {
     );
 }
 
-/// The default actor is Macro AI, a first-party bot whose name is a constant,
+/// The default actor is Quewd AI, a first-party bot whose name is a constant,
 /// so the cursor readers watch is labelled `Macro` without any host wiring.
 #[tokio::test]
 async fn edit_is_presented_as_the_default_actor_by_name() {
@@ -971,7 +971,7 @@ async fn edit_is_presented_as_the_default_actor_by_name() {
 }
 
 /// A host running a named agent hands its name over with the actor, and that
-/// is the name the edit is presented under - not Macro's, not a pooled one.
+/// is the name the edit is presented under - not Quewd's, not a pooled one.
 #[tokio::test]
 async fn edit_is_presented_as_the_named_actor() {
     let (result, editing) = call_edit_document_in("md", false, |context| {

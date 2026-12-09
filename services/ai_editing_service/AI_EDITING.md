@@ -196,7 +196,7 @@ thread anchored to it, removing the mark again if the post fails.
 `POST /canvas` reads an initialized Canvas room or performs a natural-language
 edit. Documents' `ReadCanvas`, `RenderCanvas`, `ApplyCanvasEdits` and `EditCanvas` tools authorize native canvas
 documents, mint view/edit tokens naming the actor, and apply existing AI
-admission and usage metering. The app's **Ask Macro** action in the standalone toolbar and Drive detail header attaches
+admission and usage metering. The app's **Ask Quewd** action in the standalone toolbar and Drive detail header attaches
 the canvas to that tool-enabled conversation on desktop and mobile.
 
 The model calls the ergonomic `CanvasEditor` SDK through `runCode`. QuickJS has
@@ -296,7 +296,7 @@ issuing another mutation.
 
 ### Canvas artifacts
 
-The optional `artifacts` body field, which Macro's backend always sets, adds `artifact-prompt.md` to the system prompt and to ReadCanvas as
+The optional `artifacts` body field, which Quewd's backend always sets, adds `artifact-prompt.md` to the system prompt and to ReadCanvas as
 `artifactGuide`, shows artifact source when items are named, and allows the artifact
 SDK operations. Without it those operations fail before committing, and renders show
 artifact titles only. See [Canvas architecture](../../docs/architecture/canvas.md#artifacts).

@@ -1,4 +1,4 @@
-//! The inbox's signature on mail sent from Macro, as recipients receive it.
+//! The inbox's signature on mail sent from Quewd, as recipients receive it.
 
 #[path = "send_support/support.rs"]
 mod support;
@@ -82,7 +82,7 @@ async fn new_message_carries_the_signature(provider: Provider) -> Result<(), Rep
     stack.finish().await
 }
 
-/// A reply to a message that itself carries a Macro signature still gets
+/// A reply to a message that itself carries a Quewd signature still gets
 /// the sender's signature, once, above the quoted thread. The signature in
 /// the quote is the other person's: taking it for the sender's own leaves
 /// the reply unsigned.

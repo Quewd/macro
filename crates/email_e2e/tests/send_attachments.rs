@@ -1,6 +1,6 @@
 //! Attachments on drafts and forwards, and what becomes of a received
 //! attachment when it is opened: as the recipient's provider is handed them
-//! and as the other Macro services are asked to store them.
+//! and as the other Quewd services are asked to store them.
 
 #![expect(
     clippy::disallowed_methods,

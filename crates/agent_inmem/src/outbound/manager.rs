@@ -118,7 +118,7 @@ impl InMemAgentManager {
     }
 
     /// Fund every new turn with the host's `funding`: an agent's own usable
-    /// key, else Macro usage admitted against the owner's allowance.
+    /// key, else Quewd usage admitted against the owner's allowance.
     /// Hosts must set this; until they do, no turn is funded.
     #[must_use]
     pub fn with_session_funding(mut self, funding: SessionFunding) -> Self {

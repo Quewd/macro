@@ -142,7 +142,7 @@ where
 }
 
 /// `POST /clone-tokens`: a team admin's single-use, read-only clone URL for
-/// an agent's repo (Macro user credential). Apart from [`agent_git_router`]
+/// an agent's repo (Quewd user credential). Apart from [`agent_git_router`]
 /// because the web app calls it: the composition root adds CORS to it, and
 /// not to git's endpoints.
 pub fn clone_token_router<Service, Auth, Outer>(

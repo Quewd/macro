@@ -1,5 +1,5 @@
 //! App identity: the slug aliases (rule 4), the overlay lookup that decides
-//! when a native server is an app (rule 5), and which apps Macro Connect
+//! when a native server is an app (rule 5), and which apps Quewd Connect
 //! serves.
 
 use crate::domain::models::{ConnectorId, ServerUrl, Surfaces};
@@ -8,7 +8,7 @@ use std::collections::{BTreeSet, HashMap};
 #[cfg(test)]
 mod test;
 
-/// GitHub's slug, the app the Macro account link connects.
+/// GitHub's slug, the app the Quewd account link connects.
 pub(crate) const GITHUB_SLUG: &str = "github";
 
 /// Pipedream slugs that name the same app as another slug, with the slug
@@ -73,7 +73,7 @@ impl Overlays {
     }
 }
 
-/// The apps Macro Connect serves, with the surfaces its catalog lists for
+/// The apps Quewd Connect serves, with the surfaces its catalog lists for
 /// each. An app missing here is one Connect does not support.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct ConnectSupport {

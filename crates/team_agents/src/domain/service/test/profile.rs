@@ -234,7 +234,7 @@ async fn another_teams_agent_or_the_rollout_off_changes_nothing() {
     assert_eq!(journal.entries().len(), before);
 }
 
-/// A repository that doesn't answer fails the edit with Macro's copy already
+/// A repository that doesn't answer fails the edit with Quewd's copy already
 /// changed, and saving again still reaches the repository, though the
 /// account has nothing left to change.
 #[tokio::test]

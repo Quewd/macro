@@ -41,7 +41,7 @@ impl ProviderMessageId {
 
 /// Role and staff names no agent may take as is: RFC 2142 roles, the
 /// addresses a certificate authority mails to prove control of a domain, and
-/// names that would pass for Macro staff.
+/// names that would pass for Quewd staff.
 pub const RESERVED_LOCAL_PARTS: &[&str] = &[
     "abuse",
     "admin",
@@ -73,7 +73,7 @@ pub const RESERVED_LOCAL_PARTS: &[&str] = &[
     "www",
 ];
 
-/// The longest local part Macro asks for, leaving room for a suffix.
+/// The longest local part Quewd asks for, leaving room for a suffix.
 pub const MAX_LOCAL_PART_LENGTH: usize = 40;
 
 /// A mailbox local part: lowercase ASCII letters, digits and single `-`
@@ -124,12 +124,12 @@ impl LocalPart {
     }
 }
 
-/// An agent's mailbox as Macro records it. A row without a provider mailbox
+/// An agent's mailbox as Quewd records it. A row without a provider mailbox
 /// is one whose create has not been recorded yet; one not ready still needs
 /// its hourly cap.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AgentMailbox {
-    /// The agent's own Macro account, which alone may use the mailbox.
+    /// The agent's own Quewd account, which alone may use the mailbox.
     pub agent: MacroUserIdStr<'static>,
     /// The provider idempotency key of this mailbox's create; every attempt
     /// to create it uses it, and the provider keys of its sends derive from it.
@@ -158,7 +158,7 @@ pub struct MailboxAddress {
     pub address: String,
 }
 
-/// What Macro asks a provider to create.
+/// What Quewd asks a provider to create.
 #[derive(Clone, Debug)]
 pub struct CreateMailbox {
     /// Replays of the same key return the same mailbox.
@@ -235,7 +235,7 @@ pub struct OverseenMailMessage {
     /// The message, without its HTML body.
     #[cfg_attr(feature = "wire", serde(flatten))]
     pub message: MailMessage,
-    /// The HTML body, sanitized as every email body Macro shows is.
+    /// The HTML body, sanitized as every email body Quewd shows is.
     pub html_body: Option<String>,
     /// [`Self::html_body`] with the quoted thread cut off, as the email
     /// view's replyless body is.
@@ -571,8 +571,8 @@ pub enum AgentMailboxError {
     /// The provider account has no mailbox left: its plan's cap is full.
     #[error("the mail provider has no mailbox left for this account")]
     MailboxLimit,
-    /// The provider refused Macro's key: a deployment fault.
-    #[error("the mail provider refused Macro's key")]
+    /// The provider refused Quewd's key: a deployment fault.
+    #[error("the mail provider refused Quewd's key")]
     KeyRefused,
     /// The provider is unreachable or throttled; the same request can be retried.
     #[error("the mail provider is unavailable; retry with the same idempotency key")]
@@ -826,11 +826,11 @@ pub enum ProvisionFailure {
     ProviderUnavailable,
     /// The provider refused the request.
     Rejected,
-    /// The provider refused Macro's key: a deployment fault.
+    /// The provider refused Quewd's key: a deployment fault.
     KeyRefused,
     /// Agent teammates are off for the agent's creator.
     TeammatesOff,
-    /// Macro failed.
+    /// Quewd failed.
     Internal,
 }
 

@@ -1,6 +1,6 @@
 # slack_import_worker
 
-Imports Slack archive exports into Macro channels as a durable, resumable
+Imports Slack archive exports into Quewd channels as a durable, resumable
 process, and reconciles cross-message references afterwards. It sends no
 emails or notifications. Export parsing and the job ledger live in
 `crates/import`; Slack types in `crates/slack_integration`.

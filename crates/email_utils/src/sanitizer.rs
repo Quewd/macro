@@ -3,7 +3,7 @@
 //! Every HTML body that reaches the `body_html_sanitized` column must pass
 //! through one of these entry points: [`sanitize_email_html`] for
 //! provider-fetched messages, [`sanitize_authored_html`] for bodies composed in
-//! Macro, and [`sanitize_html_fragment`] for standalone fragments such as
+//! Quewd, and [`sanitize_html_fragment`] for standalone fragments such as
 //! signatures.
 
 use crate::bounded_html;
@@ -73,7 +73,7 @@ pub fn sanitize_html_fragment(raw_html: &str) -> String {
     sanitize_style_blocks(&CLEANER.clean(raw_html).to_string())
 }
 
-/// Sanitizes an HTML body composed inside Macro (draft save / send).
+/// Sanitizes an HTML body composed inside Quewd (draft save / send).
 ///
 /// Same allowlist as provider-fetched mail, plus the editor's own round-trip
 /// markers (`data-*` attributes, `<li value>`, checklist tags) so reopening a

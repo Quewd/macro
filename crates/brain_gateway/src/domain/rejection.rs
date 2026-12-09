@@ -44,7 +44,7 @@ pub enum RejectionKind {
     OutOfAiCredits,
     /// The request breaks the gateway's policy: 400.
     InvalidRequest,
-    /// The model is not on Macro credits here: 400.
+    /// The model is not on Quewd credits here: 400.
     ModelNotAllowed,
     /// The path is not one the gateway serves: 404.
     UnsupportedEndpoint,
@@ -55,7 +55,7 @@ pub enum RejectionKind {
     /// The provider could not be reached, or its answer broke before it
     /// could be passed on: 503.
     UpstreamUnreachable,
-    /// The provider refused a call whose error text stays inside Macro: its
+    /// The provider refused a call whose error text stays inside Quewd: its
     /// own status, with none of its words.
     ProviderRefused(u16),
 }
@@ -120,7 +120,7 @@ impl Rejection {
         "the provider could not be reached",
     );
 
-    /// The provider refused with `status`; its words stay inside Macro.
+    /// The provider refused with `status`; its words stay inside Quewd.
     pub fn provider_refused(status: u16, retry_after: Option<Duration>) -> Self {
         Self {
             kind: RejectionKind::ProviderRefused(status),
@@ -129,12 +129,12 @@ impl Rejection {
         }
     }
 
-    /// `requested` is not on Macro credits; `allowed` are.
+    /// `requested` is not on Quewd credits; `allowed` are.
     pub fn model_not_allowed(requested: &str, allowed: &[String]) -> Self {
         Self {
             kind: RejectionKind::ModelNotAllowed,
             message: format!(
-                "model `{requested}` is not available on Macro credits; use one of: {}",
+                "model `{requested}` is not available on Quewd credits; use one of: {}",
                 allowed.join(", ")
             )
             .into(),
@@ -148,11 +148,11 @@ impl From<CallerRefusal> for Rejection {
         match refusal {
             CallerRefusal::Unauthenticated => Self::new(
                 RejectionKind::Unauthenticated,
-                "send the agent teammate's Macro API key as `Authorization: Bearer`",
+                "send the agent teammate's Quewd API key as `Authorization: Bearer`",
             ),
             CallerRefusal::Forbidden => Self::new(
                 RejectionKind::Forbidden,
-                "this agent may not spend Macro credits on its brain",
+                "this agent may not spend Quewd credits on its brain",
             ),
             CallerRefusal::OutOfAiCredits { message } => Self {
                 kind: RejectionKind::OutOfAiCredits,

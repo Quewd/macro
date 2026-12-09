@@ -1,7 +1,7 @@
 # fusionauth
 
 Typed FusionAuth API client for identity-provider login, users, JWTs and
-password flows. Macro's own sessions, cookies and routes belong to
+password flows. Quewd's own sessions, cookies and routes belong to
 `authentication_service`. Google and Microsoft hosts come from
 `macro_service_urls`, so a local stack can point them at
 `crates/gmail_emulator` and `crates/outlook_emulator`; Microsoft ID tokens are

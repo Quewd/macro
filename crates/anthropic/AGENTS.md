@@ -12,7 +12,7 @@ web search and fetch are vendor-neutral tools in `crates/web_search`.
 
 ## Gotchas
 
-- Macro agents offer no Anthropic server tools: the bash and text-editor
+- Quewd agents offer no Anthropic server tools: the bash and text-editor
   code-execution tools were removed, and only their response wire types remain
   so saved transcripts still render.
 - Their old schemas live in `crates/ai_tools/src/schemas/anthropic_tools.rs` as

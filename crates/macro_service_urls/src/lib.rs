@@ -1,6 +1,6 @@
 #![deny(missing_docs)]
 
-//! Macro service URL values with per-environment defaults and environment
+//! Quewd service URL values with per-environment defaults and environment
 //! variable overrides.
 //!
 //! Use [`service_url!`] to define a newtype whose default value is selected
@@ -492,7 +492,7 @@ macro_rules! service_url {
 }
 
 service_url! {
-    /// Common service URLs used by Macro services.
+    /// Common service URLs used by Quewd services.
     pub struct ServiceUrls {
         /// Main app URL.
         pub AppServiceUrl {
@@ -565,7 +565,7 @@ service_url! {
         },
         /// Public API gateway origin: every service's API under its path
         /// prefix (`/auth`, `/dss`, `/cognition`, `/agent-harness`, ...), as
-        /// clients off Macro's network reach them. Locally this is the stack's
+        /// clients off Quewd's network reach them. Locally this is the stack's
         /// proxy, which mirrors the gateway's prefixes.
         pub ApiGatewayUrl {
             local: "https://localhost:8090",
@@ -593,15 +593,15 @@ service_url! {
             dev: "https://dev-gateway.macro.com/agent-harness-egress",
             prod: "https://gateway.macro.com/agent-harness-egress",
         },
-        /// OTLP/HTTP intake base for telemetry from outside Macro's network
-        /// (Macro computers, desktop): the analytics proxy, which adds the
+        /// OTLP/HTTP intake base for telemetry from outside Quewd's network
+        /// (Quewd computers, desktop): the analytics proxy, which adds the
         /// Datadog key. Append `/v1/traces`. Locally, the OTLP collector.
         pub TelemetryIntakeUrl {
             local: "http://localhost:4318",
             dev: "https://macro-prox-dev.macroverse.workers.dev/i/otlp",
             prod: "https://macro-prox-prod.macroverse.workers.dev/i/otlp",
         },
-        /// Macro MCP service base URL. Append `/mcp` for its transport endpoint.
+        /// Quewd MCP service base URL. Append `/mcp` for its transport endpoint.
         pub McpServiceUrl {
             local: "http://localhost:8101",
             dev: "https://dev-gateway.macro.com/mcp",
@@ -615,7 +615,7 @@ service_url! {
         },
         /// ChatGPT MCP server base URL (a Cloudflare Worker). Append `/mcp` for
         /// its transport endpoint, which is also its RFC 8707 resource: the
-        /// `McpPublicUrl` broker issues it Macro API tokens.
+        /// `McpPublicUrl` broker issues it Quewd API tokens.
         pub McpChatgptServiceUrl {
             local: "http://localhost:8103",
             dev: "https://mcp-chatgpt-worker-dev.macroverse.workers.dev",
@@ -627,7 +627,7 @@ service_url! {
             dev: "https://document-cognition-dev.macro.com",
             prod: "https://document-cognition.macro.com",
         },
-        /// Macro Connect API base URL: Macro's OAuth broker for MCP connectors.
+        /// Quewd Connect API base URL: Quewd's OAuth broker for MCP connectors.
         pub ConnectApiUrl {
             local: "http://localhost:8080",
             dev: "https://connect-dev.macro.com",
@@ -860,7 +860,7 @@ service_url! {
 }
 
 service_url! {
-    /// The bucket a Macro computer downloads teammate runtime bundles from,
+    /// The bucket a Quewd computer downloads teammate runtime bundles from,
     /// as the presigned URLs the control plane hands it name it: below this
     /// origin, `agent-runtime-bundles/<version>/runtime.tar.zst`. Dev and
     /// prod read `TEAMMATE_RUNTIME_BUCKET` (`macro-nix-cache`, us-east-1),

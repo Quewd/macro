@@ -87,7 +87,7 @@ to `https://api.clickup.com` and adds the OAuth token. Every request is a
     `include_markdown_description=true`"), else `description`, else the
     plain-text `text_content`, the first that is not blank.
   - `status.status` (name) and `status.type`. Status types are `open`,
-    `custom`, `done` and `closed`: Macro maps `open` to Not Started, `custom`
+    `custom`, `done` and `closed`: Quewd maps `open` to Not Started, `custom`
     to In Progress, and `done` and `closed` to Completed. An unknown type
     keeps its label and maps by the status name, as Linear's do.
   - `priority` (nullable object) `.priority`: `urgent`, `high`, `normal`,
@@ -96,7 +96,7 @@ to `https://api.clickup.com` and adds the OAuth token. Every request is a
   - `assignees[]`: users. Get Tasks' schema types the items as strings while
     Get Task's are user objects; both are read. The assignee's email is the
     user object's, else the email of the Workspace member with that user id
-    (a bare string id is resolved the same way). A Macro task has one
+    (a bare string id is resolved the same way). A Quewd task has one
     assignee: the first with an email.
   - `tags[]`: Get Task's `{name, ...}` objects; Get Tasks' schema types them
     as strings; both are read.
@@ -172,5 +172,5 @@ nothing:
 Archived Spaces, Folders, Lists and tasks; threaded comment replies (Get
 Threaded Comments); custom fields, checklists, attachments, dependencies,
 linked tasks, time tracking and start dates. ClickUp's own URLs for Spaces,
-Folders and Lists are not in these responses, so their Macro projects link
+Folders and Lists are not in these responses, so their Quewd projects link
 nowhere; tasks keep their `url`.

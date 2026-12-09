@@ -1,7 +1,7 @@
 //! Connecting a Gmail account by signing in with Google, and turning an
 //! inbox's calendar off.
 //!
-//! Signing in leaves Macro with no record of what the user granted, so it
+//! Signing in leaves Quewd with no record of what the user granted, so it
 //! asks Google which scopes the mailbox's token carries and records the
 //! grant from the answer. Outlook connects only through the consent flow,
 //! which records the grant it asked for, so sign-in has no Outlook
@@ -10,7 +10,7 @@
 use email_e2e::gmail_emulator::{Route, SeedMailbox};
 use email_e2e::{Inbox, Mail, Provider, Report, Stack, StackOptions, events};
 
-/// The scopes Macro asks Google for, without the calendar ones.
+/// The scopes Quewd asks Google for, without the calendar ones.
 const MAIL_ONLY: [&str; 7] = [
     "openid",
     "https://www.googleapis.com/auth/userinfo.email",
@@ -21,7 +21,7 @@ const MAIL_ONLY: [&str; 7] = [
     "https://www.googleapis.com/auth/contacts.other.readonly",
 ];
 
-/// Signs Ada in with Google, her Gmail grant holding `scopes` (all Macro
+/// Signs Ada in with Google, her Gmail grant holding `scopes` (all Quewd
 /// asks for when `None`), and returns her inbox once it has synced.
 async fn sign_in(stack: &Stack, scopes: Option<&[&str]>) -> Result<Inbox, Report> {
     let ada = stack.user("ada").await?;
@@ -33,7 +33,7 @@ async fn sign_in(stack: &Stack, scopes: Option<&[&str]>) -> Result<Inbox, Report
     ada.link_gmail_through_sign_in().await
 }
 
-/// Whether Macro asked Google which scopes the mailbox's token carries.
+/// Whether Quewd asked Google which scopes the mailbox's token carries.
 fn asked_google_for_scopes(stack: &Stack) -> bool {
     stack
         .gmail()
@@ -54,11 +54,11 @@ async fn mail_arrives(inbox: &Inbox) -> Result<(), Report> {
 }
 
 /// Every scope granted: Ada signs in with Google and allows everything.
-/// Macro learns from Google that her grant covers the calendar, so her
+/// Quewd learns from Google that her grant covers the calendar, so her
 /// inbox does not ask for calendar access, and her mail syncs.
 ///
 /// When it fails, a user who granted the calendar on sign-in is asked for
-/// it again and gets no calendar sync, because Macro never found out what
+/// it again and gets no calendar sync, because Quewd never found out what
 /// she granted.
 #[tokio::test(flavor = "multi_thread")]
 async fn signing_in_with_every_scope_records_the_calendar_grant() -> Result<(), Report> {
@@ -67,7 +67,7 @@ async fn signing_in_with_every_scope_records_the_calendar_grant() -> Result<(), 
 
     assert!(
         asked_google_for_scopes(&stack),
-        "Macro never asked Google for the token's scopes"
+        "Quewd never asked Google for the token's scopes"
     );
     let link = inbox.link().await?;
     assert_eq!(link["needs_calendar_permission"], false, "{link}");
@@ -80,7 +80,7 @@ async fn signing_in_with_every_scope_records_the_calendar_grant() -> Result<(), 
 /// The calendar left out: Ada signs in with Google but does not allow the
 /// calendar. Her mail syncs, and her inbox asks for calendar access.
 ///
-/// When it fails, Macro takes a grant without the calendar for one with
+/// When it fails, Quewd takes a grant without the calendar for one with
 /// it (and its calendar sync fails at Google), or refuses an inbox it can
 /// sync.
 #[tokio::test(flavor = "multi_thread")]
@@ -90,7 +90,7 @@ async fn signing_in_without_the_calendar_asks_for_it() -> Result<(), Report> {
 
     assert!(
         asked_google_for_scopes(&stack),
-        "Macro never asked Google for the token's scopes"
+        "Quewd never asked Google for the token's scopes"
     );
     let link = inbox.link().await?;
     assert_eq!(link["needs_calendar_permission"], true, "{link}");
@@ -163,12 +163,12 @@ fn calendar_channels_stopped(stack: &Stack, address: &str) -> usize {
 
 /// Turning off a calendar that is syncing: Ada's Gmail inbox holds its
 /// calendar and Google pushes its changes. Once she turns the calendar
-/// off, Macro has closed its push channel at Google, her events are gone
+/// off, Quewd has closed its push channel at Google, her events are gone
 /// from the calendar, the inbox asks for calendar access again, and a
 /// later change at Google reaches nothing while her mail keeps arriving.
 ///
 /// When it fails, the calendar stays on after the user turned it off, or
-/// Google keeps pushing the changes of a calendar Macro no longer shows.
+/// Google keeps pushing the changes of a calendar Quewd no longer shows.
 #[tokio::test(flavor = "multi_thread")]
 async fn gmail_turning_a_syncing_calendar_off_stops_googles_pushes() -> Result<(), Report> {
     let stack = Stack::start_with(StackOptions {
@@ -201,7 +201,7 @@ async fn gmail_turning_a_syncing_calendar_off_stops_googles_pushes() -> Result<(
     assert_eq!(link["needs_reauth"], false, "{link}");
     assert!(
         calendar_channels_stopped(&stack, ada.email()) > 0,
-        "Macro left the calendar's push channel open at Google"
+        "Quewd left the calendar's push channel open at Google"
     );
     calendar.wait_until_gone("Standup").await?;
 

@@ -64,7 +64,7 @@ pub struct ConnectorPath {
 #[derive(Clone, Debug, Deserialize, IntoParams)]
 #[into_params(parameter_in = Path)]
 pub struct ManagedConnectorPath {
-    /// The managed account's Macro user id.
+    /// The managed account's Quewd user id.
     pub(crate) account: String,
     /// `app` or `server`.
     kind: ConnectorKind,
@@ -195,7 +195,7 @@ pub enum ImportSurface {
     DownloadApi,
 }
 
-/// The apps Macro can import from, as the host declares them.
+/// The apps Quewd can import from, as the host declares them.
 #[derive(Clone, Debug, Default)]
 pub struct Importable {
     apps: HashMap<ConnectorId, ImportSurface>,
@@ -288,7 +288,7 @@ pub struct ConnectorResponse {
     pub mcp: bool,
     /// Whether its connection provides the app's REST API.
     pub api: bool,
-    /// Whether Macro can import from it through its connection.
+    /// Whether Quewd can import from it through its connection.
     pub import_available: bool,
 }
 

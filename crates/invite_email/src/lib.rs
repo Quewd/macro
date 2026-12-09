@@ -124,9 +124,9 @@ impl NotificationExtEmail for InviteToMacro {
             .sender_name
             .as_deref()
             .or(self.sender_email.as_deref())
-            .unwrap_or("A Macro user");
+            .unwrap_or("A Quewd user");
         EmailContent::new(
-            format!("{} has invited you to join Macro", sender),
+            format!("{} has invited you to join Quewd", sender),
             self.render()
                 .expect("InviteToMacro template render failed in format_email"),
         )
@@ -232,7 +232,7 @@ impl NotificationExtEmail for ChannelInviteMetadata {
     fn format_email(&self) -> EmailContent {
         let sender = self.sender_display();
         let subject = if self.is_direct_message {
-            format!("{sender} sent you a message on Macro")
+            format!("{sender} sent you a message on Quewd")
         } else {
             format!("{sender} has invited you to join #{}", self.channel_name)
         };
@@ -355,7 +355,7 @@ pub struct InviteToTeamMetadata {
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq, ToSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum InviteePlan {
-    /// Macro's free plan. Invites sent before the plan was recorded read as
+    /// Quewd's free plan. Invites sent before the plan was recorded read as
     /// this, which stays true: joining a team never costs the invitee anything.
     #[default]
     Free,
@@ -410,13 +410,13 @@ impl InviteToTeamMetadata {
                 "Pro is included: {team} covers your seat, so you get every AI model and agent at no cost to you."
             ),
             InviteePlan::Free => format!(
-                "Free to join: there's nothing to pay. Accept the invite to start working with {team} in Macro."
+                "Free to join: there's nothing to pay. Accept the invite to start working with {team} in Quewd."
             ),
         };
         let url = self.invite_url();
 
         format!(
-            "{inviter} invited you to the {team} team on Macro. Macro brings your documents, \
+            "{inviter} invited you to the {team} team on Quewd. Quewd brings your documents, \
              tasks, and conversations together in one place.\n\n\
              {plan}\n\n\
              Accept the invite by signing in or signing up with this email address:\n\
@@ -443,7 +443,7 @@ impl NotificationExtEmail for InviteToTeamMetadata {
     fn format_email(&self) -> EmailContent {
         EmailContent {
             subject: format!(
-                "{}{} invited you to join {} on Macro",
+                "{}{} invited you to join {} on Quewd",
                 if self.reminder { "Reminder: " } else { "" },
                 self.inviter(),
                 self.team_name
@@ -453,7 +453,7 @@ impl NotificationExtEmail for InviteToTeamMetadata {
                 .expect("InviteToTeamMetadata template render failed in format_email"),
             text: Some(self.text_body()),
             // An address as a display name reads as spoofing to mail filters, so an inviter
-            // without a name leaves Macro's own sender name in place.
+            // without a name leaves Quewd's own sender name in place.
             from_name: self.inviter_display_name(),
             reply_to: Some(EmailStr(self.invited_by.email_part()).into_owned()),
         }

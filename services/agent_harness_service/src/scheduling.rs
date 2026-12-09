@@ -484,7 +484,7 @@ where
     }
 }
 
-/// People an entity knob may name: Macro users, as notifications find them.
+/// People an entity knob may name: Quewd users, as notifications find them.
 struct RoutinePeople(notification::outbound::user_existence_checker::DbUserExistenceChecker);
 
 impl KnownPeople for RoutinePeople {
@@ -929,7 +929,7 @@ where
         .with_github_links(PgGithubInstallationClaims::new(db.clone()))
         .with_code(code, upgrades),
     );
-    // AI drafts routines in a hidden session of the in-process Macro agent.
+    // AI drafts routines in a hidden session of the in-process Quewd agent.
     // Before it starts, a fast call names the items the request refers to and
     // the SDK areas it needs, and the existing name search finds those of
     // the kinds it covers, so the session is given them and the reference
@@ -999,7 +999,7 @@ where
             }
         });
     }
-    // Generations: hidden sessions of the in-process Macro agent on the free
+    // Generations: hidden sessions of the in-process Quewd agent on the free
     // tier's model, at onboarding and in each person's night, opened
     // non-billable (`SessionBilling::NonBillable`), so their usage is
     // recorded, never billed. Suggestions sessions write through `macro.suggestions.*`;
@@ -1067,7 +1067,7 @@ where
             routine_flags.clone(),
         )
         // Accepting a background prompt suggestion runs it in a hidden session of the
-        // in-process Macro agent, as the person, billed as their agent usage.
+        // in-process Quewd agent, as the person, billed as their agent usage.
         .with_runs(
             Arc::new(SuggestionRunSessions {
                 sessions: Arc::clone(&sessions),

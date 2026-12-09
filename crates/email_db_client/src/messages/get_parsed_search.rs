@@ -308,7 +308,7 @@ pub async fn get_parsed_search_messages_page_by_thread_id(
 
 /// Message ids search leaves out, by their mailbox facts: in Trash or Junk, or
 /// gone at the provider. The facts read Gmail labels, Outlook folder state and
-/// pending organization commands alike, so an Outlook move made in Macro
+/// pending organization commands alike, so an Outlook move made in Quewd
 /// counts as soon as it is accepted. Every stored message has a facts row, so
 /// an id without one was deleted after the loader read it and is left out too.
 pub(super) async fn fetch_excluded_from_search<'e, E>(

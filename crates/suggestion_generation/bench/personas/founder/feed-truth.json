@@ -50,7 +50,7 @@
     },
     {
       "id": "p5",
-      "what": "The spend doc shows overlapping or unused tools: Huddle ($175/mo, 14 seats, only #eng still uses it, 2 seats belong to people who left) duplicates Macro channels; Minutely ($150/mo) duplicates Callwise and only Priya has used it since July; Figwork has 9 editor seats ($1,080/mo) with 4 active, and it renews Nov 21.",
+      "what": "The spend doc shows overlapping or unused tools: Huddle ($175/mo, 14 seats, only #eng still uses it, 2 seats belong to people who left) duplicates Quewd channels; Minutely ($150/mo) duplicates Callwise and only Priya has used it since July; Figwork has 9 editor seats ($1,080/mo) with 4 active, and it renews Nov 21.",
       "evidence": [
         "document:saas-spend",
         "channel:eng"

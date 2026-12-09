@@ -1,10 +1,10 @@
-//! Sending mail from Macro.
+//! Sending mail from Quewd.
 
 use email_e2e::{Provider, Report, Stack};
 use serde_json::json;
 
 /// A message sent through the API leaves through the provider, reaches the
-/// recipient's mailbox there, and both sides see it in Macro: the sender in
+/// recipient's mailbox there, and both sides see it in Quewd: the sender in
 /// Sent, the recipient in their inbox.
 async fn send_reaches_the_other_mailbox(provider: Provider) -> Result<(), Report> {
     let stack = Stack::start().await?;

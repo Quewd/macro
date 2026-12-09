@@ -1,4 +1,4 @@
-//! Storing a pull request's record for each Macro source of its installation.
+//! Storing a pull request's record for each Quewd source of its installation.
 //!
 //! The webhook stores a record whenever GitHub sends an event about a pull
 //! request; a pull request linked to a task from a coding session stores the
@@ -115,7 +115,7 @@ async fn publish_pull_request<R: GithubSyncRepo, P: GithubSyncRealtime>(
     tracing::Span::current().record("outcome", outcome);
 }
 
-/// The Macro users a source stands for: a user source's user, or a team source's members.
+/// The Quewd users a source stands for: a user source's user, or a team source's members.
 pub(crate) async fn source_member_ids<R: GithubSyncRepo>(
     repo: &R,
     source: &GithubAppInstallationSource,

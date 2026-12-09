@@ -537,7 +537,7 @@ pub(crate) struct SolveLimits {
     pub(crate) recognize_concurrent: u8,
     /// Whether a solved task is charged to the agent's user. Off: CapSolver's
     /// terms forbid reselling its service without its written approval, so
-    /// until then Macro absorbs the cost and every solve is only observed in
+    /// until then Quewd absorbs the cost and every solve is only observed in
     /// the tracking journal (with CapSolver's task id).
     pub(crate) charge_users: bool,
 }

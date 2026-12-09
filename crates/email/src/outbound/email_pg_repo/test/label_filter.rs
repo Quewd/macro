@@ -421,7 +421,7 @@ async fn a_label_follows_changes_made_in_macro_before_the_provider_confirms_them
     .execute(&pool)
     .await?;
 
-    // Put on in Macro: thread 5's message carries Work before Gmail says so.
+    // Put on in Quewd: thread 5's message carries Work before Gmail says so.
     sqlx::query!(
         "INSERT INTO email_pending_mailbox_state (message_id, attribute, command_id, desired) VALUES ('30000005-0000-0000-0000-000000000005', 'tag:Label_Work', $1, 'true'::jsonb)",
         command,
@@ -431,7 +431,7 @@ async fn a_label_follows_changes_made_in_macro_before_the_provider_confirms_them
     let both = HashSet::from([thread(5), thread(6)]);
     assert_eq!(lists(pool.clone()).await?, (both.clone(), both));
 
-    // Taken off in Macro: thread 6 no longer carries it.
+    // Taken off in Quewd: thread 6 no longer carries it.
     sqlx::query!(
         "INSERT INTO email_pending_mailbox_state (message_id, attribute, command_id, desired) VALUES ('30000006-0000-0000-0000-000000000006', 'tag:Label_Work', $1, 'false'::jsonb)",
         command,

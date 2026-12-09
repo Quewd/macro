@@ -210,11 +210,11 @@ fn in_provider_inbox(message: &ProviderMessage, provider: Provider) -> bool {
 }
 
 /// Blocking a sender: Ada blocks Mallory. The provider holds the block,
-/// so Mallory's next mail is filed away from the inbox there and Macro's
+/// so Mallory's next mail is filed away from the inbox there and Quewd's
 /// inbox does not list it, while other mail still arrives. Unblocking lets
 /// Mallory's mail into the inbox again.
 ///
-/// When it fails, the block is only in Macro (other mail clients still
+/// When it fails, the block is only in Quewd (other mail clients still
 /// show Mallory's mail), the blocked list does not show it, or unblocking
 /// leaves the provider filtering Mallory's mail.
 async fn block_and_unblock_a_sender(provider: Provider) -> Result<(), Report> {
@@ -239,7 +239,7 @@ async fn block_and_unblock_a_sender(provider: Provider) -> Result<(), Report> {
         !in_provider_inbox(&filtered, provider),
         "the provider put the blocked sender's mail in the inbox: {filtered:?}"
     );
-    // Macro files it where the provider did, and mail from someone else
+    // Quewd files it where the provider did, and mail from someone else
     // still arrives.
     eventually(
         "the blocked sender's mail in Trash or Spam",

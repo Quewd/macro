@@ -63,7 +63,7 @@ async fn take_fleet_slot(pool: &PgPool) -> PgConnection {
 struct Allow;
 
 /// The database, the DSS-side domain service and the fake WhatsApp world:
-/// Alice and Bob (Macro users with their own WhatsApp) and a customer who is
+/// Alice and Bob (Quewd users with their own WhatsApp) and a customer who is
 /// only on WhatsApp, all in one group.
 struct World {
     /// Holds the fleet lock until the scenario ends (see [`take_fleet_slot`]).
@@ -482,7 +482,7 @@ async fn pair_adopt_receive_once_and_send_from_your_own_number(pool: PgPool) {
         1
     );
 
-    // Alice replies from Macro; the customer gets it from Alice's number.
+    // Alice replies from Quewd; the customer gets it from Alice's number.
     let send = world.send(ALICE, &binding, "sorry, on it").await;
     let received = world
         .customer
@@ -770,7 +770,7 @@ async fn a_macro_attachment_reaches_the_group_intact(pool: PgPool) {
     let replica = world.replica().await;
     let (_, binding) = world.alice_adopted().await;
 
-    let photo = b"a photo attached in Macro".repeat(40);
+    let photo = b"a photo attached in Quewd".repeat(40);
     let uploaded = world
         .external
         .upload_attachment(
@@ -902,7 +902,7 @@ async fn group_renames_and_removals_in_whatsapp_reach_macro_live(pool: PgPool) {
     })
     .await;
     world
-        .expect(renamed, "the Macro group follows the WhatsApp rename")
+        .expect(renamed, "the Quewd group follows the WhatsApp rename")
         .await;
     // WhatsApp did not say who renamed it: a system line without an actor.
     let line = wait_for_rows(&world.pool, TIMEOUT, || async {

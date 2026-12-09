@@ -1,10 +1,10 @@
-//! Read state travelling between Macro and the provider.
+//! Read state travelling between Quewd and the provider.
 
 use email_e2e::{Mail, Provider, Report, Stack};
 use serde_json::json;
 
-/// Marking a thread read in Macro marks its message read at the provider,
-/// and a message read at the provider shows as read in Macro.
+/// Marking a thread read in Quewd marks its message read at the provider,
+/// and a message read at the provider shows as read in Quewd.
 async fn read_state_travels_both_ways(provider: Provider) -> Result<(), Report> {
     let stack = Stack::start().await?;
     let ada = stack.user("ada").await?;
@@ -25,7 +25,7 @@ async fn read_state_travels_both_ways(provider: Provider) -> Result<(), Report> 
     assert_eq!(budget_preview["isRead"], false);
     assert_eq!(offsite_preview["isRead"], false);
 
-    // Macro to the provider.
+    // Quewd to the provider.
     let budget_thread = budget_preview["id"].as_str().unwrap_or_default();
     inbox
         .patch(
@@ -40,7 +40,7 @@ async fn read_state_travels_both_ways(provider: Provider) -> Result<(), Report> 
         })
         .await?;
 
-    // The other thread stayed unread, in Macro and at the provider.
+    // The other thread stayed unread, in Quewd and at the provider.
     let untouched = inbox.provider_message(&offsite.id)?;
     assert!(untouched.is_some_and(|message| !message.read));
     let previews = inbox.previews("inbox").await?;
@@ -52,7 +52,7 @@ async fn read_state_travels_both_ways(provider: Provider) -> Result<(), Report> 
         Some(&json!(false))
     );
 
-    // The provider to Macro.
+    // The provider to Quewd.
     inbox.set_read_at_provider(&offsite.id, true)?;
     inbox
         .wait_for_preview_where("inbox", "the thread read at the provider", |preview| {
@@ -64,13 +64,13 @@ async fn read_state_travels_both_ways(provider: Provider) -> Result<(), Report> 
     let offsite_at_provider = inbox.provider_message(&offsite.id)?;
     assert!(offsite_at_provider.is_some_and(|message| message.read));
     let budget_now = inbox
-        .wait_for_preview_where("inbox", "the thread read in Macro", |preview| {
+        .wait_for_preview_where("inbox", "the thread read in Quewd", |preview| {
             preview["id"] == budget_preview["id"]
         })
         .await?;
     assert_eq!(budget_now["isRead"], true);
 
-    // Opening a thread tells Macro it was seen, which reads it at the
+    // Opening a thread tells Quewd it was seen, which reads it at the
     // provider too.
     let minutes = inbox.deliver(&Mail::new(
         "Joan <joan@example.com>",
@@ -92,7 +92,7 @@ async fn read_state_travels_both_ways(provider: Provider) -> Result<(), Report> 
     inbox
         .wait_for_preview_where(
             "inbox",
-            "the opened thread to be read in Macro",
+            "the opened thread to be read in Quewd",
             |preview| preview["id"] == minutes_preview["id"] && preview["isRead"] == true,
         )
         .await?;

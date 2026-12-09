@@ -1,6 +1,6 @@
 //! The mail provider's `message.received` webhook, mounted at
 //! [`WEBHOOK_PATH`]: verified against the signing secret and its 5-minute
-//! replay window, then handed to the arrivals use case as a hint. No Macro
+//! replay window, then handed to the arrivals use case as a hint. No Quewd
 //! credential: the signature is the only authentication, and nothing in the
 //! body is trusted beyond which mailbox and message to read back.
 
@@ -69,7 +69,7 @@ enum Delivery {
     Arrived(Arrival),
     /// The provider could not be read; it redelivers (`503`).
     Unavailable,
-    /// Macro failed (`500`).
+    /// Quewd failed (`500`).
     Failed,
 }
 
@@ -184,7 +184,7 @@ pub fn verify(
         .map_err(|_| Refusal::BadSignature)
 }
 
-/// Why a `message.received` delivery names no mail Macro can read back.
+/// Why a `message.received` delivery names no mail Quewd can read back.
 #[derive(Debug, PartialEq, Eq, strum::IntoStaticStr)]
 #[strum(serialize_all = "snake_case")]
 pub enum MalformedNotice {
@@ -234,7 +234,7 @@ where
 /// One delivery. `204` once handled (recorded, a duplicate, an unknown
 /// mailbox, another event), `401` when refused, `400` when it is not JSON
 /// or a `message.received` names no readable mail, `503` when the provider
-/// can't be read so it redelivers later, `500` when Macro failed.
+/// can't be read so it redelivers later, `500` when Quewd failed.
 ///
 /// The provider account and its account-wide webhook are shared by every
 /// environment, so each one is told of every environment's mail. A mailbox

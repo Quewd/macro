@@ -350,10 +350,10 @@ async fn test_cross_inbox_reply_drafts(pool: Pool<Postgres>) -> anyhow::Result<(
         repo.cross_inbox_reply_drafts(&[msg1], &[own_link, alt_link], thread1)
             .await?
             .is_empty(),
-        "a provider draft without a Macro draft record is excluded"
+        "a provider draft without a Quewd draft record is excluded"
     );
 
-    // Outlook binds the same Macro message and thread when it creates the copy.
+    // Outlook binds the same Quewd message and thread when it creates the copy.
     sqlx::query!(
         "UPDATE email_threads SET provider_id = 'outlook-moved-thread' WHERE id = $1",
         alt_thread,

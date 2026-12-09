@@ -318,7 +318,7 @@ struct SummaryJob {
     covered: Vec<HistoryEntry>,
     /// The last turn it covers.
     through: RequestId,
-    /// The funding of the turn that started it: Macro usage, or the agent's
+    /// The funding of the turn that started it: Quewd usage, or the agent's
     /// own key.
     funding: TurnFunding,
 }
@@ -607,7 +607,7 @@ fn transcript(covered: &[HistoryEntry], descriptions: &HashMap<String, String>) 
     result
 }
 
-/// The model a summary runs on: Macro's [`SUMMARY_MODEL`] on Macro usage;
+/// The model a summary runs on: Quewd's [`SUMMARY_MODEL`] on Quewd usage;
 /// on the agent's own key, the session's model, which the key serves.
 fn summary_model(state: &AgentState, funding: &TurnFunding) -> String {
     if funding.agent_key().is_none() {

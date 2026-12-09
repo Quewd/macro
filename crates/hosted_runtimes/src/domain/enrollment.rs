@@ -1,4 +1,4 @@
-//! What a computer reads at first boot to join Macro.
+//! What a computer reads at first boot to join Quewd.
 //!
 //! The control plane hands one [`Enrollment`] as JSON to the Firecracker host,
 //! which serves it to the guest through MMDS, or writes it into a file for
@@ -26,7 +26,7 @@ pub struct Enrollment {
     pub device_secret: DeviceSecret,
     /// Display name the harness shows in Settings → Runtimes.
     pub name: ComputerName,
-    /// The Macro deployment macrod joins, resolved when this enrollment was
+    /// The Quewd deployment macrod joins, resolved when this enrollment was
     /// issued.
     pub deployment: Deployment,
     /// W3C context of the setup trace, so macrod's enrollment, claim and first

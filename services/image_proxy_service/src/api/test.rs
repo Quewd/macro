@@ -459,7 +459,7 @@ const MACRO_API_PUBLIC_KEY: &str = include_str!(
     "../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.public.pem"
 );
 
-/// An agent run's Macro API credential, signing `scope` if any.
+/// An agent run's Quewd API credential, signing `scope` if any.
 fn agent_credential(scope: Option<&str>) -> String {
     macro_auth::macro_api_token::encode_macro_api_token(
         macro_auth::macro_api_token::EncodeMacroApiTokenArgs {

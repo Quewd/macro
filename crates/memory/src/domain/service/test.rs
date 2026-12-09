@@ -640,7 +640,7 @@ fn due_yesterday(repo: &Repo) -> (MacroUserIdStr<'static>, NaiveDate) {
 async fn an_away_user_is_not_generated_for_even_when_their_agents_worked() {
     let repo = Repo::default();
     let (_, date) = due_yesterday(&repo);
-    // The day has activity (their routines ran), but they have not used Macro.
+    // The day has activity (their routines ran), but they have not used Quewd.
     let activity = Active::new(true, Some(false));
     let generator = Arc::new(Generator::default());
     let judge = Arc::new(Judge::default());

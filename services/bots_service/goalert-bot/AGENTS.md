@@ -1,7 +1,7 @@
 # goalert-bot
 
-A Cloudflare Worker that turns GoAlert outgoing webhooks into Macro Alerts
-channel posts, one thread per alert, through the Macro SDK (KV map
+A Cloudflare Worker that turns GoAlert outgoing webhooks into Quewd Alerts
+channel posts, one thread per alert, through the Quewd SDK (KV map
 `alert:<AlertID>` → posted message). `README.md` has the payload → channel
 effect table, auth and setup. Which alerts page lives in `infra/stacks/monitoring`
 (Datadog) and the observability stack.

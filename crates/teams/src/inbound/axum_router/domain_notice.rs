@@ -74,7 +74,7 @@ where
 }
 
 /// Emails the caller's contacts on the team's auto-join domain that the team
-/// exists, so they can sign up and join. Contacts already on Macro, on the
+/// exists, so they can sign up and join. Contacts already on Quewd, on the
 /// team, invited, or emailed before are skipped, and a team emails at most 25
 /// people in total. Call it after sending the team's invites. Requires the
 /// caller to be an Admin or Owner of the team.

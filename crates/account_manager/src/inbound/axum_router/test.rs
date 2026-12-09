@@ -85,7 +85,7 @@ impl AccountManagerService for Reached {
     }
 }
 
-/// A bearer `agent:` or `routine:` stands for a Macro API JWT signed for an
+/// A bearer `agent:` or `routine:` stands for a Quewd API JWT signed for an
 /// agent or a routine run; any other bearer is a person's session.
 #[derive(Clone)]
 struct Validator;

@@ -29,7 +29,7 @@ pub struct PasswordItemFilter {
 pub struct PasswordGrantInput {
     /// A person or the team.
     pub kind: GraphqlPasswordGranteeKind,
-    /// The person's Macro user id, or the vault's team id.
+    /// The person's Quewd user id, or the vault's team id.
     pub grantee_id: ID,
     /// What it allows.
     pub permission: GraphqlPasswordPermission,

@@ -19,7 +19,7 @@ live in `crates/import`.
 - Session user-tool finishers authorize the final edited arguments after review;
   never approve one draft and execute a changed one.
 - `DisplayResults` readers render the decoded result, never the arguments.
-- Import writers act as Macro AI for the user through each owning domain
+- Import writers act as Quewd AI for the user through each owning domain
   service, never another crate's repository. Personal imports get an exact
   sharing override before insertion and omit teammate assignees, with the same
   verdict on every retry.

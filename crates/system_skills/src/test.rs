@@ -95,7 +95,7 @@ fn compose_routines_finds_items_with_the_sdk_and_ends_with_the_code_step_text() 
     assert!(!direct.contains("ExecuteCode"));
 }
 
-/// The skill's routine looks list Macro's icons and colors, as saving takes
+/// The skill's routine looks list Quewd's icons and colors, as saving takes
 /// them.
 #[test]
 fn compose_routines_lists_macros_icons_and_colors() {

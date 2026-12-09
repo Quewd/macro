@@ -57,7 +57,7 @@ pub async fn handler(
         .download(&authorization.authorization.user.macro_user_id, id)
         .await?;
     tracing::Span::current().record("eml_bytes", source.bytes.len());
-    // The raw message carries the code itself; a program reads Macro's
+    // The raw message carries the code itself; a program reads Quewd's
     // sign-in emails only redacted, through the JSON message routes.
     if macro_authorization::is_program_run(authorization.authorization.user.attribution(), &headers)
         && models_email::sign_in_email::is_macro_sign_in_eml(&source.bytes)

@@ -80,7 +80,7 @@ fn origin_by(replying_to: &str, trigger: DraftReplyTrigger) -> MacroDraftOrigin 
     }
 }
 
-/// The owner as a Macro user, whom writes and settings belong to.
+/// The owner as a Quewd user, whom writes and settings belong to.
 async fn create_owner(pool: &Pool<Postgres>) {
     sqlx::query!(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id)

@@ -1,4 +1,4 @@
-//! The create-only save behind Draft reply: a reply draft Macro wrote, saved in
+//! The create-only save behind Draft reply: a reply draft Quewd wrote, saved in
 //! the person's own inbox only when the message it answers has none, through
 //! the same preparation as any draft save.
 use super::EmailServiceImpl;

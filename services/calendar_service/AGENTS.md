@@ -28,7 +28,7 @@ round's rules) and `crates/calendar_scheduling`. Without a Google account, use
   each in `armed_at` order (`created_at` once starved first imports). Keep
   `ROUND_LIMIT` well above what re-syncs arm per interval.
 - The Outlook projection relay is the only topic publish and viewer refresh for
-  Outlook changes, Macro writes included: it runs while Outlook sync or writes
+  Outlook changes, Quewd writes included: it runs while Outlook sync or writes
   are on. `OUTLOOK_SYNC_LOOPS` is a constant, safe at any count.
 - One inbox refresh is one gateway request (`GatewayCalendarRefresh`) that also
   reaches teammates; never fan out per teammate. Google syncs nudge viewers only

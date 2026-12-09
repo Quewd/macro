@@ -84,7 +84,7 @@ async fn every_list_follows_the_shared_rules() -> Result<(), Report> {
     Ok(())
 }
 
-/// Macro Connect, for the flagged account: an app it connected through
+/// Quewd Connect, for the flagged account: an app it connected through
 /// Connect is connected and usable, and its catalog entry and connect step
 /// answer.
 #[tokio::test(flavor = "multi_thread")]

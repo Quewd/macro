@@ -177,7 +177,7 @@ enum Answer {
     BrokenStream(Arc<tokio::sync::Notify>),
     /// Half a JSON body, then a broken connection.
     BrokenBody,
-    /// A whole JSON answer served at a tier Macro has no price for.
+    /// A whole JSON answer served at a tier Quewd has no price for.
     Flex,
     /// Half a JSON body; `headed` fires when the rest is asked for, which
     /// comes once `release` fires.
@@ -1058,7 +1058,7 @@ async fn hydrogen_runs_on_the_shared_key_and_neon_needs_the_gemini_4_catalog() {
     assert_eq!(body["error"]["code"], 400);
     assert_eq!(
         body["error"]["message"],
-        "model `gemini-4-neon` is not available on Macro credits; use one of: gemini-4-hydrogen"
+        "model `gemini-4-neon` is not available on Quewd credits; use one of: gemini-4-hydrogen"
     );
     assert_eq!(rig.seen.lock().unwrap().len(), 1);
 }

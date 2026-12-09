@@ -26,7 +26,7 @@ database and SQS queues. `src/stack_server.rs` serves stacks to the
   short `Retry-After`; other Gmail fault scenarios take about a minute.
 - `stack.provider_labels(&inbox)` and `stack.make_provider_label(&inbox, name)`
   read and make labels through the provider's API (`tests/journey_parity.rs`).
-  Gmail pushes read labels only for one Macro lacks, else once in a
+  Gmail pushes read labels only for one Quewd lacks, else once in a
   five-minute window; `stack.end_label_catalog_window(&inbox)` ends it, so a
   Gmail rename or deletion lands with the next push and unlisted ids are
   forgotten. `stack.gmail().unlist_label(email, id)` unlists a label but

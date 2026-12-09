@@ -1,5 +1,5 @@
 //! An edit of an agent's name, picture and job description, by a team admin
-//! or by the agent itself, checked as an invite's are. Macro shows the name
+//! or by the agent itself, checked as an invite's are. Quewd shows the name
 //! and picture from the agent's account, as it does a person's; the agent
 //! itself reads its name and job from its repository, which the persona seed
 //! creates.
@@ -120,7 +120,7 @@ where
     }
 
     /// An authorized, checked change: the account and seed first, in one
-    /// transaction, so Macro shows the change at once and an agent whose
+    /// transaction, so Quewd shows the change at once and an agent whose
     /// repository doesn't exist yet gets it from the seed; then the picture
     /// event; then the repository (name, job, then voice). A failed
     /// repository commit fails the

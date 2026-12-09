@@ -8,7 +8,7 @@ use super::{
     share_source::ShareSource,
 };
 
-/// A Macro database filter literal. Databases are off by default: only a
+/// A Quewd database filter literal. Databases are off by default: only a
 /// positive literal outside a `NOT` opts a query into them.
 ///
 /// Trashed databases, and databases behind a form kept out of Drive (such

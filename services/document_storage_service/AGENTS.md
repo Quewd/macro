@@ -12,10 +12,10 @@ lives in each mounted crate; DSS only composes. Document content lives in
   the calendar feed and CRM-scoped reads (consent, exclusions, member
   revocation) use the primary. A read is never retried on the primary.
 - GraphQL refuses programs and every agent-session scope; REST `/items` and
-  `/search` hide Macro sign-in emails from programs. A new sharing field must
+  `/search` hide Quewd sign-in emails from programs. A new sharing field must
   join `agent_correlation::context::refuse_sharing`.
 - PR detail and Soup reads hydrate sync-owned native stacks from PostgreSQL,
-  resolving optional Macro record IDs within the source; never call GitHub to
+  resolving optional Quewd record IDs within the source; never call GitHub to
   populate a stack during a read.
 - PostHog gates fail closed (`enable-time-tracking`, `enable-passwords-v1`,
   `enable-programmatic-calls`, `enable-crm-thread-exclusions` on writes); a

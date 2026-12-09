@@ -1,4 +1,4 @@
-//! Calendar events changed from Macro: what reaches the provider, and what
+//! Calendar events changed from Quewd: what reaches the provider, and what
 //! the calendar shows afterwards.
 
 use email_e2e::chrono::{DateTime, Duration, Utc};
@@ -359,7 +359,7 @@ async fn adding_a_google_guest_keeps_the_guests_already_invited() -> Result<(), 
 
 /// Replacing a Google meeting's guest list keeps the answers of the guests
 /// who stay, adds the new ones and drops the ones left out. Fails when the
-/// new list is written without the answers Macro holds: everyone who had
+/// new list is written without the answers Quewd holds: everyone who had
 /// accepted is back to "not answered". (cal-attendee-writes)
 #[tokio::test(flavor = "multi_thread")]
 async fn replacing_the_google_guest_list_keeps_the_answers_of_those_who_stay() -> Result<(), Report>
@@ -392,7 +392,7 @@ async fn replacing_the_google_guest_list_keeps_the_answers_of_those_who_stay() -
     stack.finish().await
 }
 
-/// A meeting created in Macro with guests lists its organizer as a guest
+/// A meeting created in Quewd with guests lists its organizer as a guest
 /// who accepted, as Google Calendar itself does. Fails when the organizer
 /// is left off the list: guests see a meeting nobody is hosting, and the
 /// organizer cannot answer it. (cal-attendee-writes)
@@ -512,7 +512,7 @@ async fn adding_an_outlook_guest_keeps_the_guests_already_invited() -> Result<()
 
 /// Deleting "this and the following" occurrences of a series that was
 /// meanwhile deleted at Google succeeds and takes the series off the
-/// calendar: there is nothing left to shorten. Fails when Macro tries to
+/// calendar: there is nothing left to shorten. Fails when Quewd tries to
 /// shorten the deleted series, Google refuses, and the user is left with a
 /// series they cannot delete. (cal-split-series-comes-back)
 #[tokio::test(flavor = "multi_thread")]
@@ -526,7 +526,7 @@ async fn deleting_the_rest_of_a_series_already_deleted_at_google_succeeds() -> R
     let third = recurrence_id(&occurrences[2]).to_owned();
     calendar.wait_until_synced(ada.email()).await?;
 
-    // Sync is held back, so Macro still shows the series Google deleted.
+    // Sync is held back, so Quewd still shows the series Google deleted.
     stack.gmail().inject_fault(Fault {
         mailbox: Some(ada.email().to_owned()),
         route: Some(Route::EventsList),
@@ -549,7 +549,7 @@ async fn deleting_the_rest_of_a_series_already_deleted_at_google_succeeds() -> R
         .into_iter()
         .filter(|request| request.route == Some(Route::EventsPatch))
         .collect();
-    assert_eq!(refused, [], "Macro tried to change the deleted series");
+    assert_eq!(refused, [], "Quewd tried to change the deleted series");
     calendar.wait_until_gone("Standup").await?;
 
     stack.gmail().clear_faults();

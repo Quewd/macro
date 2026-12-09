@@ -1,7 +1,7 @@
 //! Drafts that change in Outlook, driven through the real Outlook adapter
 //! against the Outlook emulator. A mailbox stamps drafts on its own (an add-in,
 //! a label policy), which moves the version and leaves the content: such a
-//! draft still syncs and sends. An edit also changes the content, and Macro
+//! draft still syncs and sends. An edit also changes the content, and Quewd
 //! neither overwrites nor sends it.
 
 use super::*;
@@ -490,7 +490,7 @@ async fn an_edit_sync_read_is_the_new_baseline(db: PgPool) {
     world.edit("Edited in Outlook");
     world.read_back().await;
 
-    // Macro edits on top of what sync read: known, so it is written.
+    // Quewd edits on top of what sync read: known, so it is written.
     world.save("Edited after reading it", false).await;
     world.work().await;
     assert_eq!(world.state().await, ("synced".into(), None));

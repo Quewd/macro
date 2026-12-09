@@ -1,4 +1,4 @@
-//! The line Macro writes into a booking's calendar event so its guest can
+//! The line Quewd writes into a booking's calendar event so its guest can
 //! move or cancel it, in the language they booked in.
 use model_user::Language;
 use strum::IntoEnumIterator;

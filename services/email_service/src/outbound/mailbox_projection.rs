@@ -1,4 +1,4 @@
-//! Adapters from durable email projections to existing Macro services.
+//! Adapters from durable email projections to existing Quewd services.
 
 use crate::outbound::inbox_source::inbox_provider;
 use chrono::{DateTime, Utc};

@@ -106,7 +106,7 @@ impl EgressError {
     /// `HEAD`, a last reconnect after its session closed, a server its owner
     /// removed), so they are logged at INFO and leave the span's status alone.
     /// Everything else (an unreachable or misconfigured upstream, a 429 we
-    /// could not ride out, our own breakage, a repository Macro's GitHub App
+    /// could not ride out, our own breakage, a repository Quewd's GitHub App
     /// cannot reach) stays an error.
     pub fn is_refusal(&self) -> bool {
         match self {

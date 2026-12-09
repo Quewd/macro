@@ -85,7 +85,7 @@ fn outlook_event(lease: &OutlookCalendarLease, uid: &str) -> Option<CalendarEven
 }
 
 /// Runs the claimed round to its end: one page listing `uids`, each event
-/// read through `read` (`None` when Macro cannot read it), then the finish.
+/// read through `read` (`None` when Quewd cannot read it), then the finish.
 async fn round(
     repo: &PgCalendarRepository,
     lease: OutlookCalendarLease,
@@ -350,7 +350,7 @@ async fn an_event_macro_cannot_read_keeps_the_calendar_uncertified_without_resca
     assert_eq!(
         team_view(&repo, &owner).await,
         unavailable(),
-        "teammates would read the event Macro could not read as free time"
+        "teammates would read the event Quewd could not read as free time"
     );
     let before = scan(&repo, whole.id).await;
     discover(&repo, vec![discovered_calendar("primary")]).await;

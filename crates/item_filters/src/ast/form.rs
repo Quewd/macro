@@ -8,7 +8,7 @@ use super::{
     share_source::ShareSource,
 };
 
-/// A Macro form filter literal. Forms are off by default: only a positive
+/// A Quewd form filter literal. Forms are off by default: only a positive
 /// literal outside a `NOT` opts a query into them.
 ///
 /// Trashed forms, and forms kept out of Drive (such as channel polls), are

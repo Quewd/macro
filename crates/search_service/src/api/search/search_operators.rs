@@ -25,7 +25,7 @@
 //! an address, or a person's name, which names the people it names in the
 //! caller's directory once the search has its turn. On a calendar event,
 //! `from:` and `author:` name its organizer, by address: an address as
-//! typed, a person by their Macro address, and `me` by the address of each
+//! typed, a person by their Quewd address, and `me` by the address of each
 //! of the caller's own inboxes, as Mail's `from:me` reads it, and by each
 //! Google group calendar those inboxes can write for the events the caller
 //! created there, since Google names the calendar as their organizer.

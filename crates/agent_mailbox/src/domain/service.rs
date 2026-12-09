@@ -33,10 +33,10 @@ use crate::domain::ports::{
     TeammatesRollout,
 };
 
-/// Most sends a mailbox makes in an hour, counted by Macro and held by the
+/// Most sends a mailbox makes in an hour, counted by Quewd and held by the
 /// provider as its guardrail too.
 pub const SENDS_PER_HOUR: u32 = 10;
-/// Most sends a mailbox makes in 24 hours, counted by Macro.
+/// Most sends a mailbox makes in 24 hours, counted by Quewd.
 pub const SENDS_PER_DAY: u32 = 40;
 /// Most sends a mailbox holds queued past the caps.
 pub const MAX_QUEUED_SENDS: u32 = 100;
@@ -67,7 +67,7 @@ pub const WALK_LEASE: chrono::Duration = chrono::Duration::minutes(5);
 const RELEASE_ROUNDS: u8 = 3;
 
 /// Words a From display name may not contain, so an agent can't pass for
-/// Macro or a domain's administrator.
+/// Quewd or a domain's administrator.
 const RESERVED_DISPLAY_WORDS: &[&str] = &[
     "abuse",
     "admin",
@@ -632,9 +632,9 @@ where
         answered(record)
     }
 
-    /// When the provider's hourly cap fits a send again, as Macro counts the
+    /// When the provider's hourly cap fits a send again, as Quewd counts the
     /// hour: when the oldest send counted in it leaves it. The send it
-    /// refused was counted, so one is, unless Macro counted it over an hour
+    /// refused was counted, so one is, unless Quewd counted it over an hour
     /// ago; then the provider's window is unknown, and a whole one is waited.
     async fn provider_retry_at(
         &self,

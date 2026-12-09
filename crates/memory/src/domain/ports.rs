@@ -189,7 +189,7 @@ pub trait MemoryActivity: Send + Sync {
     /// not count. A day without it needs no research.
     async fn acted_on(&self, user: &MacroUserIdStr<'_>, date: NaiveDate) -> Result<bool>;
 
-    /// Whether the user used Macro themselves at or after `since`: a signed-in
+    /// Whether the user used Quewd themselves at or after `since`: a signed-in
     /// client of theirs was open, or they changed something. Work an agent, a
     /// bot or a code-mode run did for them does not count.
     async fn used_since(&self, user: &MacroUserIdStr<'_>, since: DateTime<Utc>) -> Result<bool>;

@@ -18,11 +18,11 @@ use crate::domain::models::queue_message::EmailContent;
 use crate::domain::models::signing::sign_unsubscribe_placeholders;
 use crate::domain::ports::EmailSender;
 
-/// Longest sender name shown before the "via Macro" suffix.
+/// Longest sender name shown before the "via Quewd" suffix.
 const FROM_NAME_MAX_CHARS: usize = 64;
 
-/// Marks a display name as someone Macro sends for, so it never reads as Macro's own mail.
-const FROM_NAME_SUFFIX: &str = " (via Macro)";
+/// Marks a display name as someone Quewd sends for, so it never reads as Quewd's own mail.
+const FROM_NAME_SUFFIX: &str = " (via Quewd)";
 
 /// RFC 2047 caps an encoded word at 75 characters; `=?UTF-8?Q?` and `?=` take 12 of them.
 const ENCODED_WORD_MAX_TEXT_LEN: usize = 63;
@@ -67,7 +67,7 @@ pub struct DeliveryTracking<'a> {
 /// One email, ready for the email service.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OutgoingEmail<'a> {
-    /// The From header: Macro's address, with the sender's name when there is one.
+    /// The From header: Quewd's address, with the sender's name when there is one.
     pub from: String,
     /// The recipient's address.
     pub to: &'a str,
@@ -191,7 +191,7 @@ fn encoded_words(text: &str) -> String {
         .join(" ")
 }
 
-/// The From header for `from_email`, naming the person Macro sends for when there is one.
+/// The From header for `from_email`, naming the person Quewd sends for when there is one.
 fn from_header(from_email: &str, from_name: Option<&str>) -> String {
     let Some(name) = from_name.and_then(sanitize_from_name) else {
         return from_email.to_owned();

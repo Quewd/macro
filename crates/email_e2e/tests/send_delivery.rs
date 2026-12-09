@@ -1,4 +1,4 @@
-//! Delivery of a message sent from Macro: it leaves through the provider
+//! Delivery of a message sent from Quewd: it leaves through the provider
 //! once, arrives as it was written, and its sender can see what became of it.
 
 #![expect(
@@ -59,10 +59,10 @@ async fn in_senders_thread(inbox: &Inbox, sent: &Value) -> Result<Value, Report>
     message_in_thread(inbox, text(sent, "thread_db_id")?, text(sent, "db_id")?).await
 }
 
-/// Waits until Macro shows the message as sent.
+/// Waits until Quewd shows the message as sent.
 async fn wait_until_sent(inbox: &Inbox, sent: &Value) -> Result<Value, Report> {
     eventually(
-        "Macro to show the message as sent",
+        "Quewd to show the message as sent",
         DEFAULT_TIMEOUT,
         async || {
             let message = in_senders_thread(inbox, sent).await?;
@@ -82,7 +82,7 @@ async fn operation(inbox: &Inbox, sent: &Value) -> Result<Value, Report> {
     Ok(read["operation"].clone())
 }
 
-/// Puts a message from `from` in `inbox` at the provider, waits for Macro to
+/// Puts a message from `from` in `inbox` at the provider, waits for Quewd to
 /// show it, and returns it as the thread view does: what a reply names.
 async fn received(inbox: &Inbox, from: &str, subject: &str, body: &str) -> Result<Value, Report> {
     inbox.deliver(&Mail {
@@ -111,7 +111,7 @@ async fn send_and_lose_the_queue_message(
     Ok(draft)
 }
 
-/// A reply sent from Macro joins the conversation on both sides: the
+/// A reply sent from Quewd joins the conversation on both sides: the
 /// recipient sees it under the message it answers, not as a new thread, and
 /// so does the sender. If this fails, a reply starts a conversation of
 /// its own for one of them.
@@ -413,7 +413,7 @@ async fn outlook_send_is_in_sent_before_the_mailbox_syncs() -> Result<(), Report
     let to = grace.link_outlook().await?;
 
     // From here on the sender's mailbox cannot be read for changes: what
-    // Macro shows of the send is what it knows from sending it.
+    // Quewd shows of the send is what it knows from sending it.
     stack.outlook().inject_fault(OutlookFault {
         mailbox: Some(ada.email().to_owned()),
         route: Some(OutlookRoute::MessagesDelta),
@@ -460,7 +460,7 @@ async fn outlook_send_is_in_sent_before_the_mailbox_syncs() -> Result<(), Report
 
 /// Gmail answers a send, and its worker stops before it marks the send sent.
 /// The ids Gmail answered with were kept on the way, so the next worker marks
-/// it sent without searching Gmail (which replaced the `Message-ID` Macro
+/// it sent without searching Gmail (which replaced the `Message-ID` Quewd
 /// wrote), and nothing is sent twice.
 #[tokio::test(flavor = "multi_thread")]
 async fn gmail_send_whose_worker_stopped_after_gmail_answered_is_marked_sent() -> Result<(), Report>

@@ -1,4 +1,4 @@
-//! The port team deletion uses to release a team's Macro computers.
+//! The port team deletion uses to release a team's Quewd computers.
 
 /// Releases a team's computers ahead of its deletion.
 #[async_trait::async_trait]

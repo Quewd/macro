@@ -31,7 +31,7 @@ const SENT_NOTE_CHARS: i32 = 2_000;
 /// sent mail once instead: a mailing list is on every message through it.
 const ADDRESSED_PROBE_LIMIT: i64 = 200;
 
-/// Focus storage on the Macro database.
+/// Focus storage on the Quewd database.
 #[derive(Clone)]
 pub struct FocusPgRepository(pub PgPool);
 
@@ -916,7 +916,7 @@ impl FocusStore for FocusPgRepository {
 /// The users other than its owner inbox `link_id` is linked to, sorted, each
 /// once: a user can reach an inbox through more than one account. A malformed id
 /// is left out, so one bad row never fails a read of many inboxes, and is never
-/// quoted: a Macro user id holds an address.
+/// quoted: a Quewd user id holds an address.
 fn delegates(link_id: Uuid, mut ids: Vec<String>) -> Vec<MacroUserIdStr<'static>> {
     ids.sort_unstable();
     ids.dedup();

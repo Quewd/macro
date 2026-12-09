@@ -529,7 +529,7 @@ async fn outlook_mailbox_states_report_the_messages_they_change(
     Ok(())
 }
 
-/// Search leaves out an Outlook thread trashed in Macro before the
+/// Search leaves out an Outlook thread trashed in Quewd before the
 /// projection worker publishes the trash, as it leaves out a Gmail thread
 /// whose latest message carries TRASH, and brings it back on a restore.
 #[sqlx::test(
@@ -677,7 +677,7 @@ async fn gmail_restore_from_trash_keeps_own_sent_mail_out_of_the_inbox(
     Ok(())
 }
 
-/// Trash takes the thread out of the inbox in Macro at once, as Gmail does
+/// Trash takes the thread out of the inbox in Quewd at once, as Gmail does
 /// at Gmail, so an Undo made before Gmail's sync arrives still has an INBOX
 /// write to send and brings the thread back to the inbox, not to Archived.
 #[sqlx::test(
@@ -875,7 +875,7 @@ async fn folder_thread_state(
 
 /// Trash or Report spam, and its Undo sent while the first is still running:
 /// the Undo decides from what the whole move left, so the thread comes back
-/// to the inbox in Macro and at Gmail instead of ending in neither.
+/// to the inbox in Quewd and at Gmail instead of ending in neither.
 async fn undo_sent_while_a_gmail_move_runs(
     pool: Pool<Postgres>,
     folder: &'static str,
