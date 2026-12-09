@@ -18,7 +18,7 @@ occurrences, mutations, reminders and team availability. Scheduling lives in
   (`OccurrenceRange::historical_sync`).
 - Guests never replace attendees: use `invite_guests`. Organizer-only changes
   write the organizer's copy (`mutations/organizer_copy.rs`), whose guest policy
-  every Macro-held copy mirrors (`outbound/pg/guest_policy.rs`).
+  every Quewd-held copy mirrors (`outbound/pg/guest_policy.rs`).
 - `viewer_can` is viewer-relative: resolve it per read, never store it. Caches
   refetch only what the change log lists, so a capability or label-resolution
   change ships a migration logging every affected row, merged only after the

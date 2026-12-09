@@ -577,7 +577,7 @@ pub enum AgentMailboxError {
     /// The provider is unreachable or throttled; the same request can be retried.
     #[error("the mail provider is unavailable; retry with the same idempotency key")]
     Unavailable,
-    /// Something Macro-side failed.
+    /// Something Quewd-side failed.
     #[error("internal error")]
     Internal(rootcause::Report),
 }

@@ -268,7 +268,7 @@ pub(in crate::outbound::pg_access_repo) async fn get_entity_users(
             .map(|macro_id| {
                 MacroUserIdStr::parse_from_str(macro_id.as_str())
                     .map(|u| u.into_owned())
-                    .context("macro user id should be valid")
+                    .context("Quewd user id should be valid")
             })
             .collect::<anyhow::Result<Vec<_>>>()?
     } else {

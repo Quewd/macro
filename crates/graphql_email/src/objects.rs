@@ -788,9 +788,9 @@ pub struct GraphqlMailDraftAggregate {
     is_signal: bool,
     /// Any message has a calendar attachment.
     has_calendar_attachment: bool,
-    /// Inbound or Macro-draft recency.
+    /// Inbound or Quewd-draft recency.
     latest_inbound_message_ts: Option<String>,
-    /// Non-spam or Macro-draft recency.
+    /// Non-spam or Quewd-draft recency.
     latest_non_spam_message_ts: Option<String>,
     /// Outbound recency.
     latest_outbound_message_ts: Option<String>,

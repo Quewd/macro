@@ -54,7 +54,7 @@ fn decode_error(message: impl std::fmt::Display) -> sqlx::Error {
 fn parse_user_id(raw: &str) -> Result<MacroUserIdStr<'static>, sqlx::Error> {
     MacroUserIdStr::parse_from_str(raw)
         .map(CowLike::into_owned)
-        .map_err(|e| decode_error(format!("stored macro user id is invalid: {e:?}")))
+        .map_err(|e| decode_error(format!("stored Quewd user id is invalid: {e:?}")))
 }
 
 impl TryFrom<InviteLinkRow> for InviteLink {

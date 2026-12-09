@@ -14,7 +14,7 @@
 //! consumers of reindex notifications, must read back through the API.
 //!
 //! Each variant documents its owning emission site: a logical change is
-//! published from the point closest to the committed Macro-DB write.
+//! published from the point closest to the committed Quewd-DB write.
 //! Changes initiated in Quewd are emitted with
 //! [`EmailEventOrigin::UserAction`] from the mutating handler or domain
 //! service; the same change echoing back through Gmail history sync finds no

@@ -1,4 +1,4 @@
-# Two Macro users' Gmail mailboxes and Google calendars, and one outside
+# Two Quewd users' Gmail mailboxes and Google calendars, and one outside
 # correspondent's. The calendars hold repeating events, so they have something
 # on them whenever the emulator runs.
 mailboxes:

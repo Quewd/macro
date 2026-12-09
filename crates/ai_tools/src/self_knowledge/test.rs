@@ -20,7 +20,7 @@ fn macrod_section_gives_the_current_setup_steps() {
         "**On your machine** under **Where it runs**",
         "dials out to Quewd",
         "On a cloud server",
-        "https://macro.com/docs/AI/bring-your-own",
+        "https://quewd.com/docs/AI/bring-your-own",
     ] {
         assert!(ABOUT_MACRO.contains(step), "about page is missing {step:?}");
     }
@@ -55,6 +55,6 @@ fn about_page_reads_docs_from_the_canonical_host() {
         .collect();
     assert!(
         stale_links.is_empty(),
-        "docs.macro.com only redirects to macro.com/docs, and fetched copies of it are stale: {stale_links:?}"
+        "docs.macro.com only redirects to quewd.com/docs, and fetched copies of it are stale: {stale_links:?}"
     );
 }

@@ -344,7 +344,7 @@ where
                 automated,
             );
             let _ = self.broker.send_event(&event).inspect_err(|e| {
-                tracing::error!(error=?e, "failed to publish email macro event");
+                tracing::error!(error=?e, "failed to publish email Quewd event");
             });
         }
 
@@ -391,7 +391,7 @@ where
                     *thread_id,
                 );
                 let _ = self.broker.send_event(&event).inspect_err(|e| {
-                    tracing::error!(error=?e, "failed to publish email macro event");
+                    tracing::error!(error=?e, "failed to publish email Quewd event");
                 });
             }
         }

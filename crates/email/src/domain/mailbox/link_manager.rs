@@ -162,7 +162,7 @@ where
                     observed_at: link.last_sync_error_at.unwrap_or_else(chrono::Utc::now),
                 },
             ))
-            .inspect_err(|e| tracing::error!(error=?e, "failed to publish email macro event"));
+            .inspect_err(|e| tracing::error!(error=?e, "failed to publish email Quewd event"));
         Ok(())
     }
 }

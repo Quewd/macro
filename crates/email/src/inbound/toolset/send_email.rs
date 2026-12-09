@@ -44,7 +44,7 @@ impl From<EmailRecipient> for ContactInfo {
 pub struct EmailAttachment {
     /// The id of the Quewd document to attach. It must be a stored file -
     /// an uploaded PDF, image, spreadsheet, Word document, or other upload -
-    /// that the user can view. A Macro-native document (one written in the
+    /// that the user can view. A Quewd-native document (one written in the
     /// editor) has no file to attach; link to it in the body instead.
     pub document_id: Uuid,
 }

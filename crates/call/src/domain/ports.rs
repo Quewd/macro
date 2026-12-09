@@ -522,7 +522,7 @@ pub trait CallRepository: Send + Sync + 'static {
 
     /// Insert a transcript segment for the live session in `room_name`. When
     /// `voice_id` is `Some`, it's stored on the row so the call-finished
-    /// pipeline can resolve the speaker to a macro user. A segment whose
+    /// pipeline can resolve the speaker to a Quewd user. A segment whose
     /// session has ended is dropped.
     fn create_transcript_segment(
         &self,
@@ -1480,7 +1480,7 @@ impl CallRecordQueryService for NoOpCallRecordQueryService {
 }
 
 /// Repository port for persisting speaker voice embeddings and their
-/// association with macro users.
+/// association with Quewd users.
 ///
 /// `voice` stores a row per distinct speaker fingerprint (a `vector(N)`
 /// embedding produced by the LiveKit agent's speaker-embedding model).
@@ -1501,7 +1501,7 @@ pub trait VoiceRepository: Send + Sync + 'static {
         embedding: &[f32],
     ) -> impl Future<Output = Result<Uuid, Self::Err>> + Send;
 
-    /// Link a `voice` row to a macro user. Idempotent on the composite
+    /// Link a `voice` row to a Quewd user. Idempotent on the composite
     /// primary key `(macro_user_id, voice_id)`.
     fn link_user_voice(
         &self,
@@ -1509,20 +1509,20 @@ pub trait VoiceRepository: Send + Sync + 'static {
         voice_id: &Uuid,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 
-    /// All voice ids currently linked to a macro user.
+    /// All voice ids currently linked to a Quewd user.
     fn get_user_voices(
         &self,
         macro_user_id: &Uuid,
     ) -> impl Future<Output = Result<Vec<Uuid>, Self::Err>> + Send;
 
-    /// Resolve a `voice_id` back to its linked macro user, if any. Uses the
+    /// Resolve a `voice_id` back to its linked Quewd user, if any. Uses the
     /// `macro_user_voice` join — does not perform similarity search.
     fn find_user_by_voice(
         &self,
         voice_id: &Uuid,
     ) -> impl Future<Output = Result<Option<Uuid>, Self::Err>> + Send;
 
-    /// Find the macro user whose enrolled voice embedding is closest to
+    /// Find the Quewd user whose enrolled voice embedding is closest to
     /// `embedding`, provided the cosine distance is `<= threshold`. Returns
     /// `None` when no enrolled voice is within the threshold.
     fn find_nearest_user(

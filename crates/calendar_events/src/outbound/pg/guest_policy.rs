@@ -1,4 +1,4 @@
-//! Keep every Macro-held copy of a Google meeting on the guest policy of the
+//! Keep every Quewd-held copy of a Google meeting on the guest policy of the
 //! organizer's own copy, when Quewd holds that copy.
 //!
 //! Google takes 4 to 12 seconds to carry an organizer's policy change to its

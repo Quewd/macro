@@ -660,7 +660,7 @@ where
             Ok(text) if !text.trim().is_empty() => text,
             Ok(_) => EMPTY_RESPONSE_FALLBACK.to_string(),
             Err(err) => {
-                tracing::error!(error=?err, "macro ai responder failed");
+                tracing::error!(error=?err, "Quewd ai responder failed");
                 ERROR_FALLBACK.to_string()
             }
         };

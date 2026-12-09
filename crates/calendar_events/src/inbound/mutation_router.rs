@@ -645,7 +645,7 @@ impl From<MacroCallEventError> for CalendarMutationApiError {
                 status: StatusCode::BAD_REQUEST,
             },
             MacroCallEventError::MeetingLink(error) => {
-                tracing::error!(error = ?error, "calendar event macro call creation failed");
+                tracing::error!(error = ?error, "calendar event Quewd call creation failed");
                 Self {
                     code: CalendarMutationErrorCode::MacroCallFailed,
                     message: "the Quewd call for the event could not be created; the event was \

@@ -260,7 +260,7 @@ pub trait EmailRepo: Send + Sync + 'static {
         thread_ids: &[Uuid],
     ) -> impl Future<Output = Result<Vec<MessageRow>, Self::Err>> + Send;
 
-    /// Find macro reply drafts (across the given inboxes) that reply to any of
+    /// Find Quewd reply drafts (across the given inboxes) that reply to any of
     /// `replying_to_ids` but live in a thread other than `exclude_thread_id` —
     /// i.e. a reply moved to another inbox by switching the sender.
     fn cross_inbox_reply_drafts(
@@ -511,7 +511,7 @@ pub trait EmailRepo: Send + Sync + 'static {
     /// `provider_message_ids` go back to the state Gmail will end up with:
     /// that of the newest older write still on its way, or the one before
     /// this write; a newer write keeps its own. `local_message_ids`
-    /// (Macro-only drafts) lose the change. The thread's state is derived
+    /// (Quewd-only drafts) lose the change. The thread's state is derived
     /// again, all while holding the thread's label-write lock.
     #[expect(clippy::too_many_arguments, reason = "the parts of one staged change")]
     fn revert_staged_label_change(

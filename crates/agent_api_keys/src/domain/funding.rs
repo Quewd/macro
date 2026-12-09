@@ -4,7 +4,7 @@
 //! This is the only place that decides it. The harness asks [`SessionFunding::admit`]
 //! before it opens a session or accepts a turn, and the in-memory runtime asks
 //! [`SessionFunding::fund_turn`] before each turn. A turn can only run with the
-//! [`TurnFunding`] this returns, so no path can run Macro-funded work without
+//! [`TurnFunding`] this returns, so no path can run Quewd-funded work without
 //! admission, or charge the allowance of an agent that runs on its key.
 
 #[cfg(test)]

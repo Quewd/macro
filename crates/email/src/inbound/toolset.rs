@@ -34,7 +34,7 @@ pub use update_thread_labels::{UpdateThreadLabels, UpdateThreadLabelsResponse};
 
 /// The caller's default inbox: the primary link they own. Falls back to any
 /// link they own, then any accessible inbox. `caller_macro_id` is the caller's
-/// own macro id (e.g. `macro|user@example.com`).
+/// own Quewd id (e.g. `macro|user@example.com`).
 pub fn caller_primary_inbox<'a>(inboxes: &'a [Link], caller_macro_id: &str) -> Option<&'a Link> {
     inboxes
         .iter()
@@ -102,7 +102,7 @@ pub struct EmailToolContext<
     pub entity_access_service: Arc<E>,
     /// Renders model-authored markdown into the HTML an email body carries.
     pub lexical_client: Arc<lexical_client::LexicalClient>,
-    /// Sends a `SendEmail` call, staging its Macro-document attachments
+    /// Sends a `SendEmail` call, staging its Quewd-document attachments
     /// first. [`new`](Self::new) installs a sender that refuses attachments;
     /// hosts with attachment infrastructure swap in a real one through
     /// [`with_attachment_sender`](Self::with_attachment_sender).

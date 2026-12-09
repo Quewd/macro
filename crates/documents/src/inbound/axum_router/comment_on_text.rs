@@ -34,7 +34,7 @@ use model_error_response::ErrorResponse;
 #[derive(Debug, serde::Deserialize, utoipa::ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct CommentOnTextRequest {
-    /// Comment body in macro markdown.
+    /// Comment body in Quewd markdown.
     pub content: String,
     /// The people and items the body mentions, notified as in any comment.
     #[serde(default)]

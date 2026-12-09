@@ -367,7 +367,7 @@ async fn update_message_read_status_batch_marks_messages_read(
     Ok(())
 }
 
-/// The inbox that owns a thread is not always owned by the macro user acting on it:
+/// The inbox that owns a thread is not always owned by the Quewd user acting on it:
 /// shared and delegated inboxes are owned by a separate fusion user. Scoping this
 /// update by anything other than the link silently matched zero rows, leaving
 /// `is_read` diverged from the labels and the denormalized thread flag.

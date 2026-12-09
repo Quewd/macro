@@ -103,11 +103,11 @@ reason = "served by the emulator, never called by the product: every Graph call 
 
 [[entry_point]]
 entry = "provider gmail:drafts.get"
-reason = "served by the emulator, never called by the product: gmail_client has no drafts call; a Gmail draft lives in Macro until it is sent"
+reason = "served by the emulator, never called by the product: gmail_client has no drafts call; a Gmail draft lives in Quewd until it is sent"
 
 [[entry_point]]
 entry = "provider gmail:drafts.list"
-reason = "served by the emulator, never called by the product: gmail_client has no drafts call; a Gmail draft lives in Macro until it is sent"
+reason = "served by the emulator, never called by the product: gmail_client has no drafts call; a Gmail draft lives in Quewd until it is sent"
 
 [[entry_point]]
 entry = "provider gmail:drafts.send"
@@ -205,11 +205,11 @@ reason = "an agent teammate's own mailbox at the mail vendor (crates/agent_mailb
 
 [[entry_point]]
 entry = "http GET /internal/agent-mailboxes/user/{user_id}/index"
-reason = "an agent teammate's own mailbox, read from Macro's index of the mail it sends and receives at the mail vendor (crates/agent_mailbox, whose router and index have their own tests), not a function of a user's Gmail or Outlook inbox; the stack starts no double of the vendor"
+reason = "an agent teammate's own mailbox, read from Quewd's index of the mail it sends and receives at the mail vendor (crates/agent_mailbox, whose router and index have their own tests), not a function of a user's Gmail or Outlook inbox; the stack starts no double of the vendor"
 
 [[entry_point]]
 entry = "http GET /internal/agent-mailboxes/user/{user_id}/index/{message_id}"
-reason = "an agent teammate's own mailbox, read from Macro's index of the mail it sends and receives at the mail vendor (crates/agent_mailbox, whose router and index have their own tests), not a function of a user's Gmail or Outlook inbox; the stack starts no double of the vendor"
+reason = "an agent teammate's own mailbox, read from Quewd's index of the mail it sends and receives at the mail vendor (crates/agent_mailbox, whose router and index have their own tests), not a function of a user's Gmail or Outlook inbox; the stack starts no double of the vendor"
 
 # ------------------------------------------------------- not reached yet
 #

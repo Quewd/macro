@@ -288,7 +288,7 @@ pub fn build_notification_recipients(
             // of the log.
             Err(_) => {
                 tracing::warn!(
-                    "skipping delegated primary that failed to parse as a macro user id"
+                    "skipping delegated primary that failed to parse as a Quewd user id"
                 );
             }
         }

@@ -1178,7 +1178,7 @@ pub(super) fn failure_text(error: &ImportError, source: ImportSource) -> String 
     {
         return named.0.clone();
     }
-    // Notion's own failures keep their finer, Macro-written copy; a lost or
+    // Notion's own failures keep their finer, Quewd-written copy; a lost or
     // unusable connection reads from its kind, which says how to fix it.
     let notion = match error {
         ImportError::Notion(error) => Some(error),

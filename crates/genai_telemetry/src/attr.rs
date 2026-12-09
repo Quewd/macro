@@ -62,32 +62,32 @@ pub const ERROR_TYPE: &str = "error.type";
 /// The processing tier an OpenAI request asked for (`service_tier`).
 pub const OPENAI_REQUEST_SERVICE_TIER: &str = "openai.request.service_tier";
 
-/// Macro-specific: the reasoning effort the provider request carried
+/// Quewd-specific: the reasoning effort the provider request carried
 /// (OpenAI `reasoning.effort`/`reasoning_effort`, Anthropic
 /// `output_config.effort`). Absent when the request left it to the provider.
 pub const MACRO_REQUEST_REASONING_EFFORT: &str = "macro.genai.request.reasoning_effort";
-/// Macro-specific: the Anthropic inference speed the request asked for.
+/// Quewd-specific: the Anthropic inference speed the request asked for.
 pub const MACRO_REQUEST_SPEED: &str = "macro.genai.request.speed";
-/// Macro-specific: Gemini model messages a request replayed with their
+/// Quewd-specific: Gemini model messages a request replayed with their
 /// original parts and thought signatures.
 pub const MACRO_GEMINI_REPLAY_RESTORED: &str = "macro.genai.gemini.replay.restored";
-/// Macro-specific: Gemini model messages a request replayed unsigned, because
+/// Quewd-specific: Gemini model messages a request replayed unsigned, because
 /// no valid replay state matched them.
 pub const MACRO_GEMINI_REPLAY_UNSIGNED: &str = "macro.genai.gemini.replay.unsigned";
 
-/// Macro-specific: how many of the oldest messages were dropped from
+/// Quewd-specific: how many of the oldest messages were dropped from
 /// [`INPUT_MESSAGES`] to fit the size budget (see [`crate::Limits`]).
 pub const MACRO_INPUT_MESSAGES_OMITTED: &str = "macro.genai.input_messages_omitted";
-/// Macro-specific: `true` when any content attribute on the span was cut to fit
+/// Quewd-specific: `true` when any content attribute on the span was cut to fit
 /// the size budget (see [`crate::Limits`]).
 pub const MACRO_CONTENT_TRUNCATED: &str = "macro.genai.content_truncated";
-/// Macro-specific: tokens in the agent's context window after a turn, as the
+/// Quewd-specific: tokens in the agent's context window after a turn, as the
 /// harness reported it (ACP `usage_update.used`).
 pub const MACRO_CONTEXT_USED_TOKENS: &str = "macro.genai.context.used_tokens";
-/// Macro-specific: the agent's context window size in tokens (ACP
+/// Quewd-specific: the agent's context window size in tokens (ACP
 /// `usage_update.size`).
 pub const MACRO_CONTEXT_SIZE_TOKENS: &str = "macro.genai.context.size_tokens";
-/// Macro-specific: milliseconds from sending `session/prompt` to the first
+/// Quewd-specific: milliseconds from sending `session/prompt` to the first
 /// output the harness streamed back (prose, reasoning or a tool call), as the
 /// session actor observed it. Absent when the turn ended without output.
 pub const MACRO_TIME_TO_FIRST_OUTPUT_MS: &str = "macro.genai.turn.time_to_first_output_ms";
@@ -100,47 +100,47 @@ pub const MACRO_TIME_TO_FIRST_TEXT_MS: &str = "macro.genai.turn.time_to_first_te
 pub const MACRO_TIME_TO_FIRST_REASONING_MS: &str = "macro.genai.turn.time_to_first_reasoning_ms";
 /// Milliseconds from sending `session/prompt` to the first tool call.
 pub const MACRO_TIME_TO_FIRST_TOOL_CALL_MS: &str = "macro.genai.turn.time_to_first_tool_call_ms";
-/// Macro-specific: milliseconds from a model call's request to the first chunk
+/// Quewd-specific: milliseconds from a model call's request to the first chunk
 /// it streamed back (text, reasoning or a tool call), on its `chat` span. The
 /// call's duration includes generation; this is the provider's latency alone.
 pub const MACRO_CHAT_TIME_TO_FIRST_CHUNK_MS: &str = "macro.genai.chat.time_to_first_chunk_ms";
-/// Macro-specific: what a model call streamed first: `text`, `reasoning` or
+/// Quewd-specific: what a model call streamed first: `text`, `reasoning` or
 /// `tool_call`.
 pub const MACRO_CHAT_FIRST_CHUNK_KIND: &str = "macro.genai.chat.first_chunk_kind";
-/// Macro-specific: how many tools a model call offered upfront.
+/// Quewd-specific: how many tools a model call offered upfront.
 pub const MACRO_PROMPT_TOOLS_EAGER_COUNT: &str = "macro.genai.prompt.tools.eager.count";
-/// Macro-specific: the bytes of the schemas a model call offered upfront.
+/// Quewd-specific: the bytes of the schemas a model call offered upfront.
 pub const MACRO_PROMPT_TOOLS_EAGER_BYTES: &str = "macro.genai.prompt.tools.eager.bytes";
-/// Macro-specific: a short hash of the schemas a model call offered upfront.
+/// Quewd-specific: a short hash of the schemas a model call offered upfront.
 pub const MACRO_PROMPT_TOOLS_EAGER_HASH: &str = "macro.genai.prompt.tools.eager.hash";
-/// Macro-specific: how many tools found by tool search a model call offered.
+/// Quewd-specific: how many tools found by tool search a model call offered.
 pub const MACRO_PROMPT_TOOLS_LOADED_COUNT: &str = "macro.genai.prompt.tools.loaded.count";
-/// Macro-specific: the bytes of the schemas of tools found by tool search.
+/// Quewd-specific: the bytes of the schemas of tools found by tool search.
 pub const MACRO_PROMPT_TOOLS_LOADED_BYTES: &str = "macro.genai.prompt.tools.loaded.bytes";
-/// Macro-specific: a short hash of the schemas of tools found by tool search.
+/// Quewd-specific: a short hash of the schemas of tools found by tool search.
 pub const MACRO_PROMPT_TOOLS_LOADED_HASH: &str = "macro.genai.prompt.tools.loaded.hash";
-/// Macro-specific: how many conversation messages a model call sent.
+/// Quewd-specific: how many conversation messages a model call sent.
 pub const MACRO_PROMPT_MESSAGES: &str = "macro.genai.prompt.messages";
-/// Macro-specific: the bytes of a model call's conversation, tool results
+/// Quewd-specific: the bytes of a model call's conversation, tool results
 /// excepted.
 pub const MACRO_PROMPT_HISTORY_BYTES: &str = "macro.genai.prompt.history.bytes";
-/// Macro-specific: how many tool results a model call sent.
+/// Quewd-specific: how many tool results a model call sent.
 pub const MACRO_PROMPT_TOOL_RESULTS: &str = "macro.genai.prompt.tool_results.count";
-/// Macro-specific: the bytes of the tool results a model call sent.
+/// Quewd-specific: the bytes of the tool results a model call sent.
 pub const MACRO_PROMPT_TOOL_RESULTS_BYTES: &str = "macro.genai.prompt.tool_results.bytes";
 
-/// Macro-specific: the coarse ACP tool kind (`execute`, `edit`, `read`, …).
+/// Quewd-specific: the coarse ACP tool kind (`execute`, `edit`, `read`, …).
 pub const MACRO_TOOL_KIND: &str = "macro.genai.tool.kind";
-/// Macro-specific: the human-readable title the harness gave a tool call.
+/// Quewd-specific: the human-readable title the harness gave a tool call.
 pub const MACRO_TOOL_TITLE: &str = "macro.genai.tool.title";
-/// Macro-specific: the size of a tool's whole result in bytes (a string
+/// Quewd-specific: the size of a tool's whole result in bytes (a string
 /// result's text, anything else's JSON), recorded whether or not content is,
 /// so an oversized result shows without the result itself.
 pub const MACRO_TOOL_RESULT_BYTES: &str = "macro.genai.tool.result_bytes";
-/// Macro-specific: whether the model read only the beginning of a tool's
+/// Quewd-specific: whether the model read only the beginning of a tool's
 /// result because the whole of it was too long.
 pub const MACRO_TOOL_RESULT_CUT: &str = "macro.genai.tool.result_cut";
-/// Macro-specific: the MCP server a tool was reached through, when it was.
+/// Quewd-specific: the MCP server a tool was reached through, when it was.
 pub const MACRO_MCP_SERVER: &str = "macro.genai.mcp.server";
 
 /// Well-known [`OPERATION_NAME`] values.

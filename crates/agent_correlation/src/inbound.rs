@@ -96,7 +96,7 @@ fn verified_api_tokens(
     };
     let mut users: Vec<String> = Vec::new();
     // Authentication remains the route's responsibility. Public webhooks and
-    // non-Macro credentials may share the listener; only a verified Quewd
+    // non-Quewd credentials may share the listener; only a verified Quewd
     // JWT can introduce attribution, never an unsigned header or claim. A
     // token that doesn't verify (expired, or another kind of bearer) signs
     // nothing.

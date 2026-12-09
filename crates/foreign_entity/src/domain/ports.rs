@@ -42,7 +42,7 @@ pub trait ForeignEntityRepository: Send + Sync + 'static {
 
     /// List foreign entities visible through the supplied source identifiers.
     ///
-    /// `requesting_user` is the macro user id notification-state filters are scoped to; when
+    /// `requesting_user` is the Quewd user id notification-state filters are scoped to; when
     /// `None`, they match nothing. [`ForeignEntityLiteral::IncludesMe`] never matches here.
     fn get_foreign_entities_for_user(
         &self,
@@ -106,7 +106,7 @@ pub trait ForeignEntityService: Send + Sync + 'static {
 
     /// List foreign entities visible through the supplied source identifiers.
     ///
-    /// `requesting_user` is the macro user id notification-state filters are scoped to; when
+    /// `requesting_user` is the Quewd user id notification-state filters are scoped to; when
     /// `None`, they match nothing. [`ForeignEntityLiteral::IncludesMe`] never matches here.
     fn get_foreign_entities_for_user(
         &self,

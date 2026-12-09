@@ -628,7 +628,7 @@ gmail = ["provider gmail:messages.modify"]
 outlook = ["provider outlook:messages.update"]
 also = ["queue gmail-ops:ModifyMessageLabels", "kafka macro.email:ThreadLabelsUpdated"]
 
-[F-087]  # Move a thread to a folder or project in Macro
+[F-087]  # Move a thread to a folder or project in Quewd
 by = ["http PATCH /email/threads/{thread_id}/project"]
 also = ["kafka macro.email:ThreadProjectChanged"]
 
@@ -816,7 +816,7 @@ outside = "the event is created by the calendar service"
 # ----------------------------------------------------------------- drafts
 
 [F-115]  # Save a draft automatically while typing
-# A Gmail draft stays in Macro; an Outlook draft is copied to the mailbox.
+# A Gmail draft stays in Quewd; an Outlook draft is copied to the mailbox.
 by = ["http POST /email/drafts", "graphql CompleteMutationRoot.saveEmailDraft"]
 outlook = ["provider outlook:messages.create"]
 also = [
@@ -1196,7 +1196,7 @@ ui = "no request leaves the browser"
 [F-185]  # Open and preview an attachment on a draft
 by = ["http GET /email/attachments/{id}"]
 
-[F-186]  # See the Macro watermark without a paid plan and open the upgrade prompt
+[F-186]  # See the Quewd watermark without a paid plan and open the upgrade prompt
 ui = "the watermark is drawn by the composer; no email request"
 
 [F-187]  # Copy a thread's ID
@@ -1272,7 +1272,7 @@ also = ["graphql EmailThreadFolderOutcome.effect"]
 "http GET /internal/agent-mailboxes/user/{user_id}/index" = "an agent teammate's own mailbox at the mail vendor, not a user's inbox"
 "http GET /internal/agent-mailboxes/user/{user_id}/index/{message_id}" = "an agent teammate's own mailbox at the mail vendor, not a user's inbox"
 
-[F-198]  # Draft a reply to a thread's latest message with Macro, on a click or ahead of time
+[F-198]  # Draft a reply to a thread's latest message with Quewd, on a click or ahead of time
 outside = "the agent harness writes the reply text with a model; the stack runs neither"
 also = [
   "http POST /email/threads/{thread_id}/draft-reply",

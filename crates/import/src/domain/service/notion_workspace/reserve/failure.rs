@@ -91,7 +91,7 @@ pub(super) fn named(item: &write::WriteItem, error: ImportError) -> ImportError 
     } else {
         &item.title
     };
-    // Typed, so the run's report keeps this Macro-written text instead of
+    // Typed, so the run's report keeps this Quewd-written text instead of
     // a sentence from the failure's kind.
     let punctuation = if reason.ends_with(['.', '!', '?']) {
         ""

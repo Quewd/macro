@@ -42,7 +42,7 @@ where
             .map_err(|error| {
                 database(
                     error,
-                    "Failed to look up existing macro user by linked_email",
+                    "Failed to look up existing Quewd user by linked_email",
                 )
             })?;
         if let Some(child_macro_id) = existing_owner.as_deref()
@@ -89,7 +89,7 @@ where
                         "Failed to look up child's fusion id for self-link bootstrap",
                     )
                 })?
-                .context("child macro user disappeared before self-link bootstrap")?
+                .context("child Quewd user disappeared before self-link bootstrap")?
                 .to_string();
             let provisional =
                 new_gmail_link(child_fusion_id, child_macro_id_owned, linked_email.clone())?;
