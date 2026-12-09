@@ -84,7 +84,7 @@ type UseUsersMentionResult = {
   isLoading: Accessor<boolean>;
   /** Whether the menu lists only the rows that lead the people still loading. */
   waitingForPeople: Accessor<boolean>;
-  /** Whether the people still loading join rows already placed (Macro, or
+  /** Whether the people still loading join rows already placed (Quewd, or
    * agents held back until they can be placed after the people). */
   holdsRows: Accessor<boolean>;
   /** Whether the rows held for the people still loading show as loading yet. */
@@ -306,7 +306,7 @@ export function useUsersMention(
       membersFailed() ||
       ((awaitingDirectory() || membersPending()) && !waitingForPeople()));
 
-  // Macro leads, then people come before the other agents and bots, as in
+  // Quewd leads, then people come before the other agents and bots, as in
   // assignee menus. The directory's personal window keeps its own order among
   // people: its rows take the slots the ranking gives people, and search ranks
   // only the rows outside it. While its people load, only the rows that lead

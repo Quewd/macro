@@ -38,7 +38,7 @@ export function addressedPeople(
 }
 
 /**
- * Looks up the Macro account of a complete address the picker does not list.
+ * Looks up the Quewd account of a complete address the picker does not list.
  * A complete address is an identity, so it names that exact person wherever
  * they are; names and partial addresses search only the listed people.
  */

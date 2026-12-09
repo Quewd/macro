@@ -1,7 +1,7 @@
 import { PIPEDREAM_CALLBACK_PATH } from './connect-callback';
 import { openPipedreamConnectUI } from './connect-ui';
 
-/** Standalone browser handoff; no Macro browser login is needed. */
+/** Standalone browser handoff; no Quewd browser login is needed. */
 export function mountPipedreamBrowserConnect(
   root: HTMLElement,
   returnToApp: (href: string) => void = (href) => window.location.assign(href)

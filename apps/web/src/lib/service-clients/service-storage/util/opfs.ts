@@ -39,7 +39,7 @@ interface OPFSDocumentStore {
   remove: (documentID: string) => Promise<void>;
 }
 
-/** Abstraction around a Macro DSS Document that exists in OPFS */
+/** Abstraction around a Quewd DSS Document that exists in OPFS */
 class OPFSDocument {
   private readonly opfsDocumentDirHandle: FileSystemDirectoryHandle;
   readonly documentID: string;

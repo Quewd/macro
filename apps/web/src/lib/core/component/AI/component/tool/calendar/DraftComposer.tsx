@@ -78,7 +78,7 @@ export type CalendarDraftComposerProps = {
   previewKey: string;
   /** Show the calendar preview under the form. On by default. */
   showPreview?: boolean;
-  /** The Macro event this draft created, once the create is confirmed. */
+  /** The Quewd event this draft created, once the create is confirmed. */
   createdEventId?: string;
 };
 
@@ -154,7 +154,7 @@ function CalendarDraftComposerContent(props: CalendarDraftComposerProps) {
   const requestedNeedsAccess = () =>
     requestedInbox()?.needs_reauth ||
     requestedInbox()?.needs_calendar_permission;
-  // The tool mints the Macro call when it executes, so the composer offers the
+  // The tool mints the Quewd call when it executes, so the composer offers the
   // choice under the same flag as the calendar's own event composer.
   // Guest permissions roll out with guest invites.
   const guestInvitesEnabled = useCalendarGuestInvitesFlag();

@@ -13,7 +13,7 @@ export function EmailMessageBody(props: EmailMessageBodyProps) {
   const { showFullHTML, setShowFullHTML, host, hasHiddenReplyStructure } =
     createEmailMessageBody(props, useEmailRenderingContext());
   // Thread refreshes replace message objects. Read the plain-text body by
-  // value, as the HTML path and the Macro body's Match do: re-parsing equal
+  // value, as the HTML path and the Quewd body's Match do: re-parsing equal
   // markdown rebuilds the body and drops the reader's text selection.
   const bodyText = createMemo(() => props.message.body_text ?? '');
   return (

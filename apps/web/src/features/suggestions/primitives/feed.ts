@@ -337,7 +337,7 @@ export function createSuggestionsFeed(
     stop: (suggestion: Suggestion) =>
       act(suggestion, 'stop', () => source.stop(suggestion.id)),
     /**
-     * Look at work Macro would do without taking it up: a routine's draft, a
+     * Look at work Quewd would do without taking it up: a routine's draft, a
      * run's session while it is under way, else its prompt in the composer,
      * to read or edit. A routine that can't be opened marks the row failed.
      */

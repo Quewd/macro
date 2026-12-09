@@ -57,7 +57,7 @@ type LivekitJsCallControllerOptions = {
   playSound: (event: 'join' | 'leave') => void;
 };
 
-/** Room options: the user's devices plus Macro's media quality settings. */
+/** Room options: the user's devices plus Quewd's media quality settings. */
 function callRoomOptions(
   microphoneCapture: AudioCaptureOptions,
   preferences?: CallSessionConnectMetadata

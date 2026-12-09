@@ -708,7 +708,7 @@ export function createQuickAccessValue(): QuickAccessContextValue {
   });
 
   // CRM contacts (live CRM list, most recently interacted first). They are
-  // not Macro users, so they stay out of the 'person' bucket.
+  // not Quewd users, so they stay out of the 'person' bucket.
   const crmContactEntries = createLazyMemo(() => {
     if (!crmAccessAllowed()) return [];
     const allEntries: IndexEntry[] = [];

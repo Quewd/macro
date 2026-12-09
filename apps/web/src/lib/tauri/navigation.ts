@@ -24,14 +24,14 @@ export function useTauriNavigationEffect() {
 
   createEffect(() => {
     // Send side of the same `navigate` bridge as the listener below: route
-    // Macro `/app` links opened via `openExternalUrl` in-app instead of the
+    // Quewd `/app` links opened via `openExternalUrl` in-app instead of the
     // system browser.
     const unregisterInterceptor = registerMacroLinkInterceptor();
 
     const unlisten = listen<NavigateEvent>('navigate', (ev) => {
       if (handlePipedreamCallback(ev.payload.path, ev.payload.query)) return;
       if (handleGithubLinkCallback(ev.payload.path)) return;
-      // A second click on the browser page's Return to Macro only brings the
+      // A second click on the browser page's Return to Quewd only brings the
       // app forward; running the callback again would report a false failure.
       if (isRepeatedInboxLinkCallback(ev.payload.path, ev.payload.query))
         return;

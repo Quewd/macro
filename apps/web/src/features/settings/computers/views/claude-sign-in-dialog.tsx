@@ -12,7 +12,7 @@ import { ClaudeSignInFlow } from './claude-sign-in-flow';
 
 /**
  * Sign in with Claude from a computer's row, outside guided setup.
- * Its one secondary action is Macro credits: on credits already, it only
+ * Its one secondary action is Quewd credits: on credits already, it only
  * closes; signed in (or expired), it signs the computer out first.
  */
 export function ClaudeSignInDialog(props: {

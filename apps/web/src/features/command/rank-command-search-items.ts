@@ -118,7 +118,7 @@ function isPeopleItem(item: CommandMenuItem) {
   );
 }
 
-/** Within each run of adjacent people in one relationship group, Macro users
+/** Within each run of adjacent people in one relationship group, Quewd users
  * and DMs lead CRM contacts. Each keeps its order, and no person moves past
  * another result or into a better group. */
 function prioritizeInternalPeople<T extends CommandMenuItem>(
@@ -174,7 +174,7 @@ function isPersonRow(item: CommandMenuItem, viewerId: string | undefined) {
   );
 }
 
-/** The Macro user a person row stands for: the person, the user a CRM
+/** The Quewd user a person row stands for: the person, the user a CRM
  * contact's email names, or the other person in a one-to-one DM. */
 function rowPersonId(item: CommandMenuItem, viewerId: string | undefined) {
   if (item.kind === 'user') return item.id;
@@ -192,7 +192,7 @@ function isTeammateRow(item: CommandMenuItem, team: TeamScope) {
 }
 
 /** A person row for someone outside the viewer's team: an email contact, a
- * CRM contact, a Macro user from elsewhere, or a one-to-one DM with them. */
+ * CRM contact, a Quewd user from elsewhere, or a one-to-one DM with them. */
 function isOutsidePerson(item: CommandMenuItem, team: TeamScope) {
   if (!team.teammateIds?.size) return false;
   return isPersonRow(item, team.viewerId) && !isTeammateRow(item, team);
@@ -378,7 +378,7 @@ export function rankCommandSearchItems<T extends CommandMenuItem>(
     return teamOffset + (stranger ? 1 : 2);
   };
   // Match quality decides next. Among equally good matches, teammates and
-  // conversations with them lead, then other Macro users and DMs, then
+  // conversations with them lead, then other Quewd users and DMs, then
   // documents and channels.
   const scored = search(eligible, query)
     .map((result) => {

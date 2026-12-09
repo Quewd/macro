@@ -94,10 +94,10 @@ export type AppEvents = {
   /** The last step's list settled: AI finished, or the wait ran out. */
   onboarding_v4_routines_shown: {
     shown: number;
-    /** Suggested by AI for the person, not Macro's templates. */
+    /** Suggested by AI for the person, not Quewd's templates. */
     for_you: number;
     on_by_default: number;
-    /** AI gave none in time, so only Macro's templates showed. */
+    /** AI gave none in time, so only Quewd's templates showed. */
     fallback: boolean;
     /** The wait ran out before AI finished. */
     waited_out: boolean;
@@ -139,7 +139,7 @@ export type AppEvents = {
   /** A @macro.com account used the staff Bypass button; `step` is where. */
   onboarding_v4_bypassed: { step: string };
   /**
-   * A phone-browser user reached the last screen, "Macro is better on
+   * A phone-browser user reached the last screen, "Quewd is better on
    * desktop", and chose how to go on: `viewed`, then `download_app` (store
    * link) or `continue_in_browser`.
    */
@@ -555,7 +555,7 @@ type RoutineSuggestionEvent = {
   /** The sidebar's surface, or the suggestion's main one on the Routines page. */
   surface: string;
   placement: 'sidebar' | 'routines' | 'forYou';
-  /** `for_you` from AI, `macro` for Macro's templates. */
+  /** `for_you` from AI, `macro` for Quewd's templates. */
   from: 'for_you' | 'macro';
   /** A catalog routine with AI's values, or a routine AI drafted. */
   kind: 'catalog' | 'routine';

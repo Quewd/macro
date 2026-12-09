@@ -1,6 +1,6 @@
 /**
  * A `PeopleSource` held in memory, standing in for the agent's own records
- * until a teammate exposes them to Macro. The people are invented; dates are
+ * until a teammate exposes them to Quewd. The people are invented; dates are
  * relative to when the source is made, so the pane always looks current.
  *
  * It does on read what the agent does: works the feeling and its history

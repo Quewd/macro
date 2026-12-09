@@ -18,8 +18,8 @@ export interface SpreadsheetHeaderProps {
   openShare: () => void;
   download: (format: 'xlsx' | 'csv') => void;
   /**
-   * The open sheet and selection, for Ask Macro; undefined until the workbook
-   * has synced, so Ask Macro then asks about the whole spreadsheet.
+   * The open sheet and selection, for Ask Quewd; undefined until the workbook
+   * has synced, so Ask Quewd then asks about the whole spreadsheet.
    */
   chatContext: () => Record<string, string> | undefined;
 }

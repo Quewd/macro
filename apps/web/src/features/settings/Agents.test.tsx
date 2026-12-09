@@ -633,7 +633,7 @@ describe('Agents', () => {
 
     const list = screen.getByRole('region', { name: 'Your agents' });
 
-    // Macro first, then team agents, then private agents.
+    // Quewd first, then team agents, then private agents.
     expect(
       within(list)
         .getAllByText(/^@/)
@@ -1854,7 +1854,7 @@ describe('Agents', () => {
       target: { value: 'Chatty' },
     });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Show' }));
-    // Macro's in-memory runtime chats; a macrod harness codes.
+    // Quewd's in-memory runtime chats; a macrod harness codes.
     expect(within(dialog).getByLabelText('Chat agent')).toHaveProperty(
       'checked',
       true

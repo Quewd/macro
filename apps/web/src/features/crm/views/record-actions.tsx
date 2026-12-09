@@ -57,7 +57,7 @@ function TaskAction(props: { record: CrmTaskRecord }) {
   );
 }
 
-/** Ask Macro, labelled as a document's header has it. */
+/** Ask Quewd, labelled as a document's header has it. */
 function AskMacroAction(props: { onClick: () => void; disabled?: boolean }) {
   return (
     <HeaderActionButton
@@ -122,7 +122,7 @@ export function ContactHeadingActions(props: { contact: CrmContact }) {
 }
 
 /**
- * A company's top-bar actions: ask Macro about it, and share it to a channel
+ * A company's top-bar actions: ask Quewd about it, and share it to a channel
  * or a DM. Email and Task sit beside its name; people are added from Team.
  */
 export function CompanyRecordActions(props: { companyId: string }) {
@@ -165,7 +165,7 @@ export function CompanyRecordActions(props: { companyId: string }) {
 }
 
 /**
- * A person's top-bar actions: ask Macro about them, and share them to a
+ * A person's top-bar actions: ask Quewd about them, and share them to a
  * channel or a DM. Email and Task sit beside their name.
  */
 export function ContactRecordActions(props: { contactId: string }) {

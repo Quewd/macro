@@ -16,7 +16,7 @@ import { outOfOfficeNoticeFor } from './out-of-office';
 
 export interface EventFormProps {
   controller: CalendarEventFormController;
-  /** Whether this host can create and attach Macro call links. */
+  /** Whether this host can create and attach Quewd call links. */
   macroCallsEnabled: boolean;
   isEdit?: boolean;
   disabledFields?: EventEditorDisabledFields;

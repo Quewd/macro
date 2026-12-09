@@ -10,7 +10,7 @@ import { PdfSplitToolbar } from '../../component/PdfSplitToolbar';
 import { usePdfHeaderTools } from '../shared/pdf-header-parts';
 
 /**
- * The PDF block's header on touch: the title with its menu, Ask Macro, and
+ * The PDF block's header on touch: the title with its menu, Ask Quewd, and
  * Info, over the page toolbar.
  */
 export function MobilePdfHeader() {

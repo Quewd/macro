@@ -6,7 +6,7 @@
  * Fields and decisions are separate components over one draft so a surface
  * can place them apart: `QuestionCard` puts them in an `ElicitationCard`'s
  * body and footer for the session and a channel reply's live tail, and
- * `LiveQuestionCard` stacks them on a plain row (agent updates). A Macro
+ * `LiveQuestionCard` stacks them on a plain row (agent updates). A Quewd
  * user tool under review opens in the tool's own composer
  * (`UserToolComposer`); a draft the tool's schema rejects, or a tool with no
  * composer here, falls back to the flat form the agent also sent, through
@@ -346,7 +346,7 @@ export type UserToolRequest = Extract<
   { kind: 'user_tool' }
 >;
 
-/** A drafted Macro user tool, as its schema reads it. */
+/** A drafted Quewd user tool, as its schema reads it. */
 export type DraftedTool = { name: string; data: unknown };
 
 /** What a review needs to know to act: the session's or the chip's answer. */
@@ -410,7 +410,7 @@ export function composableDraft(
 }
 
 /**
- * A drafted Macro user tool in the tool's own composer: the calendar event
+ * A drafted Quewd user tool in the tool's own composer: the calendar event
  * form for `CreateCalendarEvent`, the email compose for `SendEmail`. The
  * composer's Create/Send accepts the review with the whole edited draft; its
  * Cancel, where it has one, declines. The email composer has only Send, so

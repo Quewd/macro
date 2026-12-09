@@ -45,7 +45,7 @@ function wasStarted(): boolean {
 
 /**
  * Where GitHub's connect step lands (`/app/connect/github`): GitHub's
- * connection is the Macro GitHub account link, which only the app can start.
+ * connection is the Quewd GitHub account link, which only the app can start.
  * The page starts it, and once the account is linked returns to Settings →
  * Integrations. On the web the page leaves for GitHub and comes back here; a
  * return without a link (the user declined) offers a retry rather than

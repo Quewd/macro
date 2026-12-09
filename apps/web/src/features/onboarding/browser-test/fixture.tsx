@@ -121,7 +121,7 @@ window.onboardingFixture = {
     }),
 };
 
-// `?handoff`: a phone browser's last screen, "Macro is better on desktop";
+// `?handoff`: a phone browser's last screen, "Quewd is better on desktop";
 // `?handoff=android` shows the Google Play button. Kept in sessionStorage so
 // it survives the simulated Stripe round-trip.
 if (params.handoff !== undefined) {

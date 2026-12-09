@@ -168,7 +168,7 @@ interface CalendarToolEventPreviewProps {
   /** Optional controls aligned to the right in place of built-in navigation. */
   navigationControls?: JSX.Element;
   class?: string;
-  /** The Macro event the draft became, shown in the draft's place once loaded. */
+  /** The Quewd event the draft became, shown in the draft's place once loaded. */
   createdEventId?: string;
 }
 

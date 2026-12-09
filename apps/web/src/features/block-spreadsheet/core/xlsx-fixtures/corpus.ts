@@ -154,7 +154,7 @@ function sameResult(
 }
 
 export type CalculationFidelity = {
-  /** Formula cells with a cached Excel result that Macro recalculated. */
+  /** Formula cells with a cached Excel result that Quewd recalculated. */
   compared: number;
   matched: number;
   /** Formulas using volatile or environment-dependent functions. */
@@ -164,7 +164,7 @@ export type CalculationFidelity = {
   examples: string[];
 };
 
-/** Compare Macro's recalculation with the results Excel saved in the file. */
+/** Compare Quewd's recalculation with the results Excel saved in the file. */
 export function calculationFidelity(
   bytes: Uint8Array,
   workbook: WorkbookFileData,

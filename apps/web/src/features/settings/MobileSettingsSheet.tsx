@@ -37,7 +37,7 @@ type MobileSettingsSheetProps = {
   emailRowStyle?: boolean;
   /** Whether search lists the Outlook connection; see `searchSettings`. */
   outlook?: boolean;
-  /** Whether search lists Macro computer settings; see `searchSettings`. */
+  /** Whether search lists Quewd computer settings; see `searchSettings`. */
   macroComputers?: boolean;
   /** Whether search lists the Agent pings setting; see `searchSettings`. */
   agentNotifications?: boolean;

@@ -4,7 +4,7 @@ import type { Component, JSX } from 'solid-js';
 
 export type ImportIcon = Component<JSX.SvgSVGAttributes<SVGSVGElement>>;
 
-/** The Macro surface an import fills: Drive, Tasks, the CRM, or Channels. */
+/** The Quewd surface an import fills: Drive, Tasks, the CRM, or Channels. */
 export type ImportCategory = 'files' | 'tasks' | 'crm' | 'channels';
 
 export type ImportProvider = {
@@ -47,5 +47,5 @@ export type ImportCategoryConfig = ImportCategoryCopy & {
   providers: readonly ImportProvider[];
 };
 
-/** Shown on every card and dialog; grounded in Macro's security page. */
+/** Shown on every card and dialog; grounded in Quewd's security page. */
 export const IMPORT_SECURITY_NOTE = 'Encrypted in transit and at rest.';

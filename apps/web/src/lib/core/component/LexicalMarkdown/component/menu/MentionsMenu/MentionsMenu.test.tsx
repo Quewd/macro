@@ -998,7 +998,7 @@ it('lists nothing below Macro on phones until the people it pins arrive, at the 
 
 it('keeps the highlighted row while people land above it', () => {
   const onPick = vi.fn();
-  // Macro holds the letter but not at the start: it waits with Codex, so
+  // Quewd holds the letter but not at the start: it waits with Codex, so
   // People lists nobody yet and the first contact is highlighted.
   const people = openWhilePeopleLoad({
     agents: [codex, macroAgent],

@@ -11,7 +11,7 @@ export type SetupStageState =
   | 'current'
   | 'upcoming'
   | 'failed'
-  /** Not needed: the agent runs on Macro credits. */
+  /** Not needed: the agent runs on Quewd credits. */
   | 'skipped';
 
 export type SetupStage = {
@@ -134,7 +134,7 @@ export function setupFailureReason(
 /**
  * Where a failed setup stopped, from the server's failure kind: the stage
  * that gave up, or `agent` when the computer came up and its agent teammate
- * didn't start on it (the step after Connected to Macro). Undefined when
+ * didn't start on it (the step after Connected to Quewd). Undefined when
  * the computer hasn't failed or the kind is unknown.
  */
 export function failedSetupStage(
@@ -180,7 +180,7 @@ export type SignInPlan = 'needed' | 'skipped' | 'undecided';
 /**
  * The stages from purchase to a working agent, the same list on every
  * step: the three provisioning phases the API reports,
- * then the Claude sign-in, struck through when the agent runs on Macro's
+ * then the Claude sign-in, struck through when the agent runs on Quewd's
  * Claude.
  */
 export function setupStages(

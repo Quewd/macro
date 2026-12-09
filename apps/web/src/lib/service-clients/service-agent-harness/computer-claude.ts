@@ -93,7 +93,7 @@ const claudeError: ErrorResponseHandler<ClaudeErrorCode> = async (response) => {
   return known ?? statusError(response.status);
 };
 
-/** Claude Code sign-in on a Macro computer's runtime. Changes need manage rights. */
+/** Claude Code sign-in on a Quewd computer's runtime. Changes need manage rights. */
 export const computerClaudeClient = {
   mode: (harnessId: string) =>
     fetchWithToken<ClaudeModeResponse>(

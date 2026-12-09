@@ -45,7 +45,7 @@ export type PersonCard = PersonSummary & {
 
 /**
  * Who an agent teammate knows, read from the agent's own computer: the
- * records never live in Macro, and Macro only reads them. Reads return what
+ * records never live in Quewd, and Quewd only reads them. Reads return what
  * the agent works out at that moment, the feeling included.
  */
 export type PeopleSource = {

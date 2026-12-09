@@ -421,7 +421,7 @@ export interface EmailComposePresentation {
   scheduleEnabled: boolean;
 }
 
-/** A file stored as a Macro document, as a body link names it. */
+/** A file stored as a Quewd document, as a body link names it. */
 export interface UploadedDocument {
   documentId: string;
   name: string;

@@ -23,7 +23,7 @@ export type DriveSelectionToolbarProps = {
 };
 
 /**
- * Floating multi-select action bar built on Macro's canonical `Toolbar`
+ * Floating multi-select action bar built on Quewd's canonical `Toolbar`
  * surface (`menu-surface`, concentric ghost buttons, hairline dividers).
  */
 export function DriveSelectionToolbar(props: DriveSelectionToolbarProps) {

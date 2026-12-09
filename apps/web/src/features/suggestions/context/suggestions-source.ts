@@ -88,7 +88,7 @@ export type SuggestionItemParts = {
 
 /** The person's routines, as the For you page links to and switches them. */
 export type RoutinesSource = {
-  /** Routine ideas Macro drafted for them; undefined until known. */
+  /** Routine ideas Quewd drafted for them; undefined until known. */
   ideas: Accessor<number | undefined>;
   /** Their saved routines; undefined until known. */
   routines: Accessor<number | undefined>;

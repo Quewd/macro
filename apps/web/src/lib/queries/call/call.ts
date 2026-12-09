@@ -266,7 +266,7 @@ export function fetchCallRecord(
 /**
  * Whether a call can be shared with its creator's team: channel calls and
  * calls imported from another provider (Granola and others) can; standalone
- * Macro calls never enter team memory.
+ * Quewd calls never enter team memory.
  */
 export function isCallTeamShareable(record: CallRecord): boolean {
   return record.channelId != null || record.source != null;

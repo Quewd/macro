@@ -210,7 +210,7 @@ describe('inbox consent return', () => {
     );
     await waitFor(() => expect(window.location.hash).toBe('#/home'));
 
-    // The browser page's Return to Macro, clicked after the app opened.
+    // The browser page's Return to Quewd, clicked after the app opened.
     deliver(callback);
 
     await view.findByText('Home');

@@ -150,7 +150,7 @@ const calendarColorMutationOptions = {
 
 /**
  * Sets the viewer's own color for a calendar, or clears it to show the
- * provider's color again. Macro keeps it for the account, so it follows the
+ * provider's color again. Quewd keeps it for the account, so it follows the
  * person to every device; the provider never sees it.
  */
 export function useSetCalendarColorMutation() {

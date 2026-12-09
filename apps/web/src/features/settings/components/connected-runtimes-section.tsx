@@ -114,7 +114,7 @@ function MachineName(props: { dot?: JSX.Element; name: string }) {
 /**
  * The machine row every section of Machines uses: dot and name, one muted
  * meta line, and actions top-right that drop onto their own line on narrow
- * rows. A row that is not a machine (Get a Macro computer) has no dot.
+ * rows. A row that is not a machine (Get a Quewd computer) has no dot.
  */
 export function MachineRow(props: {
   dot?: JSX.Element;
@@ -232,7 +232,7 @@ function PairedRuntimeRow(props: {
   onSharingChange: (open: boolean) => void;
 }) {
   const isOwner = () => props.harness.access === 'owner';
-  // A Macro computer belongs to its team: it is never shared or removed here.
+  // A Quewd computer belongs to its team: it is never shared or removed here.
   const isComputer = () => Boolean(props.harness.computer_id);
   const requests = useShareRequests(
     () => shareEntity('harness', props.harness.id),

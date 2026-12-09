@@ -89,7 +89,7 @@ function SpreadsheetBlockContent(props: { share?: string }) {
     return value?.__block === 'spreadsheet' ? value : undefined;
   };
   const sheetDownload = createSpreadsheetDownload();
-  // The open sheet's store, so the header's Ask Macro sends the selection
+  // The open sheet's store, so the header's Ask Quewd sends the selection
   // the editor's button does.
   const [sheetStore, setSheetStore] = createSignal<SpreadsheetStore>();
   const chatContext = () => {

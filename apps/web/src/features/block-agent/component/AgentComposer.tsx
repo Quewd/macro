@@ -151,7 +151,7 @@ export function AgentComposer(props: {
         ? defaultCapabilities.data.configOptions
         : []
     )?.currentValue;
-  /** Macro's tier option, when the current model offers more than standard.
+  /** Quewd's tier option, when the current model offers more than standard.
    * Other harnesses' speed values are theirs to interpret, so they are left alone. */
   const speedOption = () => {
     if (!isMacroHarness(session()?.harness)) return;

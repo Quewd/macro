@@ -209,7 +209,7 @@ export function Harness(
               harnesses={
                 harnessesQuery.isSuccess
                   ? harnessesQuery.data.filter(
-                      // A Macro computer is listed once, under Macro computers;
+                      // A Quewd computer is listed once, under Quewd computers;
                       // with that section off it stays an ordinary machine.
                       // An agent teammate's computer is never one: people
                       // message the agent instead.

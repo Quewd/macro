@@ -126,7 +126,7 @@ type AgentSummary = {
   tag: string;
   avatarUrl?: string;
   instructions: string;
-  /** "In Macro", "In Cursor", … for the row's subtitle. */
+  /** "In Quewd", "In Cursor", … for the row's subtitle. */
   whereItRuns: string;
   defaultModel: string;
   channelSummary: string;
@@ -142,7 +142,7 @@ type ConnectedHarness = {
   allowPermissionBypass: boolean;
   target: AgentModelTarget;
   connected?: boolean;
-  /** A team's Macro computer rather than a machine someone paired. */
+  /** A team's Quewd computer rather than a machine someone paired. */
   computer?: boolean;
 };
 
@@ -159,7 +159,7 @@ const IN_MEMORY_HARNESS: ConnectedHarness = {
   target: { harness: 'in-memory' },
 };
 
-/** Macro's own row, its labels in the interface language. */
+/** Quewd's own row, its labels in the interface language. */
 function macroAgentSummary(): AgentSummary {
   return {
     id: MACRO_AGENT_BOT_ID,
@@ -197,7 +197,7 @@ export function Agents(props: {
   const [creating, setCreating] = createSignal(
     pendingCreate?.type === 'create'
   );
-  // A machine chosen elsewhere, such as a Macro computer just set up.
+  // A machine chosen elsewhere, such as a Quewd computer just set up.
   const [createHarnessId, setCreateHarnessId] = createSignal(
     pendingCreate?.type === 'create' ? pendingCreate.harnessId : undefined
   );
@@ -587,7 +587,7 @@ function summarizeAgent(
   };
 }
 
-/** An agent's saved model. A Macro agent saved on a retired model runs on its
+/** An agent's saved model. A Quewd agent saved on a retired model runs on its
  * replacement, so it is shown and edited as that replacement. */
 function savedModelId(agent: AgentWithHarnessId): string {
   const harness = agent.harness_id ?? agent.harness;
@@ -917,7 +917,7 @@ function AgentEditorPage(props: {
     rememberedMcpServers = servers;
     setMcp({ scope: 'selected', servers });
   };
-  // A Macro computer is the team's own sandbox, so its agents bypass
+  // A Quewd computer is the team's own sandbox, so its agents bypass
   // permission prompts unless someone chooses otherwise.
   const [autoAcceptPick, setAutoAcceptChoice] = createSignal<boolean>();
   const autoAcceptChoice = () =>
@@ -1090,8 +1090,8 @@ function AgentEditorPage(props: {
   );
   const modelField = () => <div class="max-w-[280px]">{modelPicker()}</div>;
 
-  // An agent that runs in Macro on an Anthropic or OpenAI model can run on
-  // its own API key instead of Macro usage. The key is write-only: a saved
+  // An agent that runs in Quewd on an Anthropic or OpenAI model can run on
+  // its own API key instead of Quewd usage. The key is write-only: a saved
   // one shows masked, and is replaced by typing a new one.
   const apiKey = useAgentApiKeyQuery(() => props.agent?.bot.id);
   const [apiKeyDraft, setApiKeyDraft] = createSignal('');

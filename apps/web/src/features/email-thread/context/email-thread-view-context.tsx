@@ -17,7 +17,7 @@ export interface EmailThreadOrganizationStatus {
   announceRead: Accessor<boolean>;
 }
 
-/** Macro writing a reply draft to the thread's latest message. */
+/** Quewd writing a reply draft to the thread's latest message. */
 export interface EmailThreadDraftReply {
   /** Whether the person can ask for one here: their own inbox, with the feature on. */
   available: Accessor<boolean>;

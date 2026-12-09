@@ -215,7 +215,7 @@ export const NO_GMAIL_GRANT_CODE = 'NO_GMAIL_GRANT' as const;
 
 /**
  * Error code `init` returns (HTTP 400) when the inbox is still being removed
- * from Macro, after its account was deleted or it was disconnected. Adding it
+ * from Quewd, after its account was deleted or it was disconnected. Adding it
  * again works once that removal finishes.
  */
 export const INBOX_BEING_REMOVED_CODE = 'INBOX_BEING_REMOVED' as const;

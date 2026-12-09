@@ -15,7 +15,7 @@ import { PdfSplitToolbar } from '../component/PdfSplitToolbar';
 import { usePdfHeaderTools } from './shared/pdf-header-parts';
 
 /**
- * The PDF block's header on desktop. Ask Macro sits among the side panel's
+ * The PDF block's header on desktop. Ask Quewd sits among the side panel's
  * header actions.
  */
 export function PdfHeader() {

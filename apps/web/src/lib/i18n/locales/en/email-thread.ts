@@ -8,7 +8,7 @@ export default {
   nextEmail: 'Next email',
   markDone: 'Mark done',
   markNotDone: 'Mark as not done',
-  // Draft reply: Macro writes a reply to the latest message as a saved draft.
+  // Draft reply: Quewd writes a reply to the latest message as a saved draft.
   draftReply: 'Draft reply',
   writingReply: 'Writing a reply…',
   draftReplyFailed: 'Failed to draft a reply',

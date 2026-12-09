@@ -12,7 +12,7 @@ import {
 
 /**
  * The slides block's header on touch: the title with its menu, and who
- * else is viewing. Ask Macro is in the title menu.
+ * else is viewing. Ask Quewd is in the title menu.
  */
 export function MobilePptxHeader(props: PptxHeaderProps) {
   const entityKind = useBlockAliasedName();

@@ -1,5 +1,5 @@
 /**
- * The channel name a query asks for when it is written the way Macro writes
+ * The channel name a query asks for when it is written the way Quewd writes
  * channels (`#launch`, as `in:#` and the channel header do), or undefined.
  * `#` alone asks for channels with no name yet, so it lists recent ones.
  */

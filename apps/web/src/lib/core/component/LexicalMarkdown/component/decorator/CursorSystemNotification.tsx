@@ -159,7 +159,7 @@ export function decodeNotificationText(text: string): string {
  * A GitHub body as markdown: GitHub markdown, cleaned as the PR block cleans
  * comments (HTML comments dropped, `<details>` kept, images and links turned
  * into markdown). Other sources' bodies stay plain text: Slack's mrkdwn is not
- * markdown, and a third party's text should not become Macro chips.
+ * markdown, and a third party's text should not become Quewd chips.
  */
 export function notificationMarkdown(text: string): string {
   return normalizeGithubMarkdown(decodeNotificationText(text));

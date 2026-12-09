@@ -23,7 +23,7 @@ export type Capability = {
   status: CapabilityStatus;
   /** Its connector key, `app/{provider}`. */
   key: string;
-  /** Whether Macro can import from the app through this connection. */
+  /** Whether Quewd can import from the app through this connection. */
   importAvailable: boolean;
 };
 

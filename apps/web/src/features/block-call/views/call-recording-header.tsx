@@ -14,7 +14,7 @@ import type { CallRecord } from '@service-call/client';
 import { useCallRecordingHeaderTools } from './shared/call-recording-header-parts';
 
 /**
- * The call recording block's header on desktop. Call again and Ask Macro
+ * The call recording block's header on desktop. Call again and Ask Quewd
  * arrive through the side panel's header actions from the recording body.
  */
 export function CallRecordingHeader(props: { record: CallRecord }) {

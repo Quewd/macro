@@ -1,6 +1,6 @@
 /**
  * The video review as the app mounts it, in the video block and in Drive's
- * detail pane: Macro comments on the document, and a Comments toggle in the
+ * detail pane: Quewd comments on the document, and a Comments toggle in the
  * header after Download.
  */
 

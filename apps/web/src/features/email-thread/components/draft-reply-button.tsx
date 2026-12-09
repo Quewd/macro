@@ -7,7 +7,7 @@ import type { EmailThreadDraftReply } from '../context/email-thread-view-context
 /**
  * Draft reply's button at the end of the thread's last message: at the right
  * of the Reply… bar on desktop, alone where the draft's card would be on
- * touch. A spinner and Writing a reply… while Macro writes.
+ * touch. A spinner and Writing a reply… while Quewd writes.
  */
 export function DraftReplyButton(props: {
   draftReply: EmailThreadDraftReply;

@@ -27,7 +27,7 @@ import { useChannelAskMacroEntity } from './channel-ask-quewd';
 import { useChannelEntity } from './channel-entity';
 import type { ChannelTabId } from './channel-tabs';
 
-/** The conversation's entity, its action list, and its Ask Macro seed. */
+/** The conversation's entity, its action list, and its Ask Quewd seed. */
 function useChannelTitleActions(channelId: () => string) {
   const notificationSource = useGlobalNotificationSource();
   const channel = useChannelEntity(channelId);
@@ -68,7 +68,7 @@ const DEFAULT_TRIGGER_PROPS = {
  * The conversation's entity actions behind the same ellipsis a document's
  * title menu uses. The actions match the channel's row in the rail, so
  * favoriting, muting or renaming a conversation does not depend on finding
- * that row. It also offers Ask Macro, as a document's title menu does.
+ * that row. It also offers Ask Quewd, as a document's title menu does.
  *
  * Owned by the channel top bar rather than by each of its hosts: the menu
  * resolves the conversation from its id, so a surface that opens a channel

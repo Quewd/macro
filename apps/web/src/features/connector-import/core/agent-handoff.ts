@@ -44,7 +44,7 @@ function ledgerSteps(provider: ImportProvider): string[] {
 }
 
 /**
- * Notion runs Macro's workspace importer: the agent asks who should see the
+ * Notion runs Quewd's workspace importer: the agent asks who should see the
  * import, plans it with ImportFromNotion, and presents the plan for review.
  */
 const NOTION_WORKSPACE_HANDOFF: AgentImportHandoff = {
@@ -57,7 +57,7 @@ const NOTION_WORKSPACE_HANDOFF: AgentImportHandoff = {
 };
 
 /**
- * HubSpot runs Macro's CRM importer: companies, contacts, deal pipelines and
+ * HubSpot runs Quewd's CRM importer: companies, contacts, deal pipelines and
  * deals, planned with ImportFromHubspot and presented for review.
  */
 const HUBSPOT_HANDOFF: AgentImportHandoff = {
@@ -83,7 +83,7 @@ const ATTIO_HANDOFF: AgentImportHandoff = {
 };
 
 /**
- * Google Drive runs Macro's Drive importer: My Drive's folders, Docs and
+ * Google Drive runs Quewd's Drive importer: My Drive's folders, Docs and
  * files, planned with ImportFromGoogleDrive and presented for review.
  */
 const GOOGLE_DRIVE_HANDOFF: AgentImportHandoff = {
@@ -112,7 +112,7 @@ export function agentImportHandoff(
     .exhaustive();
 }
 
-/** A tracker runs Macro's workspace importer through its own tool. */
+/** A tracker runs Quewd's workspace importer through its own tool. */
 function trackerHandoff(
   provider: ImportProvider,
   tool: string

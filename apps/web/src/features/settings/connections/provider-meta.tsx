@@ -22,7 +22,7 @@ export const CATALOG_HIDDEN_SLUGS: ReadonlySet<string> = new Set([
   'slack',
   GRANOLA_APP_SLUG,
   'cursor',
-  // Macro syncs email and calendars natively (Settings → Integrations → Email).
+  // Quewd syncs email and calendars natively (Settings → Integrations → Email).
   'gmail',
   'google_calendar',
   'google_sheets',

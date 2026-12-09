@@ -27,7 +27,7 @@ export function speedsForModel(model: string): readonly ModelSpeed[] {
 }
 
 /**
- * The tiers of a runtime's `speed` option, when it is Macro's own (standard
+ * The tiers of a runtime's `speed` option, when it is Quewd's own (standard
  * plus known tiers). Another harness's option of the same id stays opaque.
  */
 export function nativeSpeeds(

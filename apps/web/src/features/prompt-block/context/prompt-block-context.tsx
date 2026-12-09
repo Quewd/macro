@@ -4,7 +4,7 @@ import { type Accessor, createContext, type JSX, useContext } from 'solid-js';
 /** What running a prompt block starts: a new agent session with the prompt as its first message. */
 export type PromptRun = {
   prompt: string;
-  /** Bot to run; omitted for Macro's default agent. */
+  /** Bot to run; omitted for Quewd's default agent. */
   botId?: string;
 };
 

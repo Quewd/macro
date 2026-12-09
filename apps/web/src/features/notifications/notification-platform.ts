@@ -37,7 +37,7 @@ export interface PlatformNotificationHandle {
 }
 
 export interface PlatformNotificationSender {
-  /** The sender's Macro user id, or the agent's name when it has none. */
+  /** The sender's Quewd user id, or the agent's name when it has none. */
   id: string;
   name: string;
   avatarUrl?: string;

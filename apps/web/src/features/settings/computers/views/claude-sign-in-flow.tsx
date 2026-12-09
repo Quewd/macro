@@ -132,7 +132,7 @@ export function ClaudeSignInFlow(props: {
   footnote?: string;
   /** Guided setup's step header and progress, above the title. */
   header?: JSX.Element;
-  /** The secondary way out, e.g. "Keep using Macro credits". */
+  /** The secondary way out, e.g. "Keep using Quewd credits". */
   secondary?: { label: string; pending?: boolean; onClick: () => void };
 }) {
   const start = useClaudeSignInMutation();
@@ -197,7 +197,7 @@ export function ClaudeSignInFlow(props: {
   };
   fireAndForget(begin(), 'computer-claude');
 
-  // A user who went to claude.ai sees in the tab strip that Macro waits
+  // A user who went to claude.ai sees in the tab strip that Quewd waits
   // for the code.
   const pageTitle = document.title;
   const markTab = (waiting: boolean) => {

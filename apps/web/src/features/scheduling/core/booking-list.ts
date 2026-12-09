@@ -175,7 +175,7 @@ export function bookingIsPast(booking: Booking, now: number): boolean {
   return new Date(booking.endsAt).getTime() <= now;
 }
 
-/** A failed booking Macro stopped retrying; only cancelling releases it. */
+/** A failed booking Quewd stopped retrying; only cancelling releases it. */
 export function bookingAbandoned(booking: Booking): boolean {
   return booking.status === 'failed' && !!booking.abandonedAt;
 }

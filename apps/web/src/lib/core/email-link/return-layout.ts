@@ -110,7 +110,7 @@ function readHandledLinks(): string[] {
 
 /**
  * Record that the callback for `linkId` ran. A desktop consent's browser page
- * keeps its Return to Macro link after opening the app, so the same callback
+ * keeps its Return to Quewd link after opening the app, so the same callback
  * can arrive again; {@link isRepeatedInboxLinkCallback} drops it then.
  */
 export function markInboxLinkHandled(linkId: string): void {

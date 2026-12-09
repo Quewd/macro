@@ -1,5 +1,5 @@
 /**
- * A video's comments as Macro comments: document discussions
+ * A video's comments as Quewd comments: document discussions
  * (`/dss/messages/document/<id>`), the store markdown, PDF, spreadsheet, and
  * design comments share. A thread at a moment carries `{ type: 'video', timeMs, region }`, the `video`
  * variant of the storage service's thread anchors (accepted only on a

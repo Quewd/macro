@@ -141,7 +141,7 @@ for (const ending of ["Chat with Maya's Agent", 'Add another agent'] as const)
     });
 
     await page.goto('/?after=guided');
-    // Get a Macro computer leads Machines, with its facts.
+    // Get a Quewd computer leads Machines, with its facts.
     const entry = page.locator('[data-settings-target="get-macro-computer"]');
     await expect(
       entry.getByRole('heading', { name: 'Get a Quewd computer' })
@@ -743,7 +743,7 @@ test('Buy is one dialog with no steps: it gets the computer, sets up its agent, 
     },
     [harness] as const
   );
-  // The same dialog finishes setup on Macro credits, with no steps.
+  // The same dialog finishes setup on Quewd credits, with no steps.
   await expect(
     dialog(page).getByRole('heading', { name: "Maya's Agent is ready" })
   ).toBeVisible({ timeout: 10_000 });

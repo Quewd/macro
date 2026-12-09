@@ -278,7 +278,7 @@ export type EmailSearchPerson = { id: string; email: string; name?: string };
 export const canMailAddress = (email: string) =>
   EmailValidator.validate(email) && !/\.invalid$/i.test(email);
 
-/** A mailbox label or a Macro tag that `label:` and `in:` can name. */
+/** A mailbox label or a Quewd tag that `label:` and `in:` can name. */
 export type EmailSearchLabel = { name: string; kind: 'label' | 'tag' };
 
 /** The value being typed after an operator that names someone or a label. */

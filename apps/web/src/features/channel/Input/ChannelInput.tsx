@@ -118,12 +118,12 @@ import { hasSendableInputContent } from './utils/sendable-content';
  */
 type ChannelInputFeatures = {
   /**
-   * `@` mentions of people, agents and Macro items, including Ask Macro.
+   * `@` mentions of people, agents and Quewd items, including Ask Quewd.
    * `'participants'` offers only the `participants` prop: no agents, items,
    * `@here` or mention tracking (a WhatsApp group's own members).
    */
   mentions: boolean | 'participants';
-  /** Creating Macro items from the composer: tasks, documents, polls, forms. */
+  /** Creating Quewd items from the composer: tasks, documents, polls, forms. */
   createItems: boolean;
   gifs: boolean;
   /** Blocks plain-text hosts can't carry: headings, checklists, tables, math, embeds. */
@@ -132,7 +132,7 @@ type ChannelInputFeatures = {
   dictation: boolean;
   /**
    * Recording a voice memo from the microphone, attached as a `static/audio`
-   * file. Needs `attachments` and Macro's own static uploads; off by default,
+   * file. Needs `attachments` and Quewd's own static uploads; off by default,
    * on for channel messages and thread replies.
    */
   voiceMemos: boolean;
@@ -197,7 +197,7 @@ export type ChannelInputProps = InputCallbacks & {
   collapsible?: boolean;
   /** Defaults to every feature; calls are offered through `onStartCall`. */
   features?: Partial<ChannelInputFeatures>;
-  /** Uploads one picked or dropped file. Defaults to Macro's chat upload. */
+  /** Uploads one picked or dropped file. Defaults to Quewd's chat upload. */
   uploadAttachment?: (file: File) => Promise<UploadResult>;
   /** File picker filter. Defaults to the media and documents channels accept. */
   fileAccept?: string;
@@ -506,7 +506,7 @@ export function ChannelInput(props: ChannelInputProps) {
     );
     editor.dispatchCommand(TYPE_AT_SYMBOL_COMMAND, undefined);
   };
-  // Whichever Macro the `@macro` typeahead offers: the classic chat reply or
+  // Whichever Quewd the `@macro` typeahead offers: the classic chat reply or
   // the agent-session bot, depending on rollout.
   const macroUser = () =>
     (transformUsers

@@ -23,9 +23,9 @@ const FONT_FILES_ORIGIN = 'https://fonts.gstatic.com';
 
 /**
  * The iframe's `sandbox` gives the document an opaque origin, so it cannot reach
- * Macro's cookies, storage or DOM. This policy keeps it off the network but for
+ * Quewd's cookies, storage or DOM. This policy keeps it off the network but for
  * two kinds of request: web fonts from the font catalog, and images from the
- * origins the host names, which are where Macro keeps uploaded images. Scripts
+ * origins the host names, which are where Quewd keeps uploaded images. Scripts
  * and styles must be inline, and nothing can be fetched, posted or framed.
  */
 export const artifactCsp = (imageOrigins: readonly string[] = []) =>
@@ -53,7 +53,7 @@ const THEME_TOKENS = [
   '--color-edge-muted',
 ];
 
-/** Macro's resolved theme colors, for artifacts that want to match the app. */
+/** Quewd's resolved theme colors, for artifacts that want to match the app. */
 export function artifactThemeTokens(element: Element): Record<string, string> {
   const style = getComputedStyle(element);
   return Object.fromEntries(

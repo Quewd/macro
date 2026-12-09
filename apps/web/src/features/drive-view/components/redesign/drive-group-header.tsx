@@ -3,7 +3,7 @@ import { cn, Layer } from '@ui';
 import { type JSX, Show } from 'solid-js';
 
 /**
- * Canonical Macro group header modeled on Tasks' `TaskGroupHeader` /
+ * Canonical Quewd group header modeled on Tasks' `TaskGroupHeader` /
  * `SoupSectionHeader`: raised `<Layer depth={2}>` surface pill with a
  * collapsible disclosure chevron, optional icon, label, count badge, and hint.
  */

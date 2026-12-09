@@ -13,7 +13,7 @@ import {
 import { createEffect, on, onMount } from 'solid-js';
 
 /**
- * Opens a task's Share with an address that has no Macro account as its
+ * Opens a task's Share with an address that has no Quewd account as its
  * recipient, so sending invites them as Share does, and reports when the
  * invite is over: Share has closed (or opened, in a hover card), or can't
  * open. Rendered beside the picker, since the picker closes first.

@@ -169,7 +169,7 @@ export function useEmailItems(
 /**
  * One GitHub row for the account link (pull requests, reviews, repositories)
  * and the agent tools, which are managed from its menu. Whether GitHub is
- * connected is the connectors list's answer: for someone on Macro Connect a
+ * connected is the connectors list's answer: for someone on Quewd Connect a
  * linked account does not count. The link supplies only the username and
  * the GitHub App setup.
  */
@@ -346,7 +346,7 @@ const AGENT_PROVIDER_CATEGORIES: Record<CuratedAiProvider, string[]> = {
   slack: ['Chat', 'Agent tools'],
 };
 
-/** Slack, Linear and Notion: agent tools with Macro's importer beside them. */
+/** Slack, Linear and Notion: agent tools with Quewd's importer beside them. */
 export function useAgentProviderItem(
   model: Accessor<ConnectionsModel>,
   provider: Exclude<CuratedAiProvider, 'github'>
@@ -471,7 +471,7 @@ export function useGranolaItem(): IntegrationItem {
   };
 }
 
-/** Macro MCP setup for AI apps, and local coding agents when available. */
+/** Quewd MCP setup for AI apps, and local coding agents when available. */
 export function aiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
   const items: IntegrationItem[] = [
     {

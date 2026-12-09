@@ -5,7 +5,7 @@ import { Show } from 'solid-js';
 
 /**
  * The session's agent, running on the person's own computer (macrod), still
- * holds a Macro credential the session has replaced, so its Macro tools are
+ * holds a Quewd credential the session has replaced, so its Quewd tools are
  * refused until macrod restarts it, which it does before a prompt that finds
  * the agent idle. The live region stays mounted above the composer so the
  * notice is announced when it appears, and uses `sr-only` while empty so it

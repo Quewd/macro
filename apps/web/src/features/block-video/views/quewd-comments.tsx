@@ -1,5 +1,5 @@
 /**
- * The video's comment store in the app: Macro comments, shown and written
+ * The video's comment store in the app: Quewd comments, shown and written
  * with the shared message thread and the discussion composer that markdown,
  * PDF, spreadsheet, and design comments use (replies, reactions, edits, mentions,
  * attachments, and copied links). A `comment_id` link opens its comment.

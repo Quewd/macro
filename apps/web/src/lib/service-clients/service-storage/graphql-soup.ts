@@ -650,7 +650,7 @@ let sessionAccountSwitches = 0;
 const liveWebsockets = new Set<GraphqlSoupWebSocket>();
 
 /**
- * Records the signed-in account's Macro user id, once the app has read it.
+ * Records the signed-in account's Quewd user id, once the app has read it.
  * The websockets are keyed on it, like the connection gateway's: a login as
  * another account, which can replace a session without a sign-out, closes
  * them so they reopen with the new account's cookies. A new account under an

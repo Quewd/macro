@@ -64,12 +64,12 @@ type EntityEditorBodyProps = EntityEditorProps & {
    * opens belongs to it.
    */
   dialogOwner: Owner | null;
-  /** Invites an address with no Macro account to the item through Share. */
+  /** Invites an address with no Quewd account to the item through Share. */
   invite?: (email: string) => void;
 };
 
 /**
- * Share's invite for an address with no Macro account, offered while the
+ * Share's invite for an address with no Quewd account, offered while the
  * editor is on a task that exists. Its Share opens beside the picker once
  * the picker has closed (a popover saves first), and a hover card showing
  * the task stays open until Share opens, since the invite belongs to it.

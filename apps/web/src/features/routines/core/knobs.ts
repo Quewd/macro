@@ -107,7 +107,7 @@ export function entityNoun(type: KnobEntityType): string {
       .with('chat', () => 'chat')
       .with('crm_company', () => 'company')
       .with('crm_contact', () => 'contact')
-      // The app calls an initiative a project; a Macro project is a folder.
+      // The app calls an initiative a project; a Quewd project is a folder.
       .with('initiative', () => 'project')
       .exhaustive()
   );

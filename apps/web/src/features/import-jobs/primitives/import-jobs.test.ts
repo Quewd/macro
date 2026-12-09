@@ -137,7 +137,7 @@ it('keeps an import that finished with failures until it is dismissed', () => {
   vi.advanceTimersByTime(60_000);
   expect(jobs().map((job) => job.phase)).toEqual([
     { kind: 'completed', outcome: { kind: 'some', problems: null } },
-    // An unknown kind still lists, read as Macro's side.
+    // An unknown kind still lists, read as Quewd's side.
     { kind: 'failed', errorKind: 'internal' },
   ]);
   dispose();

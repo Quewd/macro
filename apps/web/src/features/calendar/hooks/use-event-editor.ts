@@ -80,10 +80,10 @@ const DETAIL_FIELDS = {
 } satisfies EventEditorDisabledFields;
 
 /**
- * Whether the editor addresses the copy whose reminders Macro's alerts
- * follow and whose guests and conferencing Macro records. Another copy's
+ * Whether the editor addresses the copy whose reminders Quewd's alerts
+ * follow and whose guests and conferencing Quewd records. Another copy's
  * reminders are Google's own and never fire here, and guests or a Meet link
- * written onto another copy never reach the event Macro shows.
+ * written onto another copy never reach the event Quewd shows.
  */
 function editsPrimaryCopy(event: CalendarEvent) {
   return reminderCalendarIdOf(event) === event.calendarId;
@@ -115,7 +115,7 @@ function hasTimeChanged(
 }
 
 /**
- * How a save treats the event's Macro call and provider conferencing: the
+ * How a save treats the event's Quewd call and provider conferencing: the
  * values without a generated call link, and the conference change to send.
  */
 function callPlan(
@@ -130,7 +130,7 @@ function callPlan(
     event?.eventType !== 'out_of_office';
   const canManageCall =
     !event || (editsPrimaryCopy(event) && viewerReplacesGuests(event));
-  // Older events can carry both a generated Macro link and provider
+  // Older events can carry both a generated Quewd link and provider
   // conferencing. Use the saved provider state when clearing either choice.
   const conference =
     values.conference ??
@@ -254,7 +254,7 @@ export function useEventEditor(props: UseEventEditorProps) {
 
   /**
    * How an edit may change the guest list. Guests written onto a copy other
-   * than the primary one never reach the event Macro shows.
+   * than the primary one never reach the event Quewd shows.
    */
   const guestEditing = createMemo<EventGuestEditing>(() => {
     const event = props.event();
@@ -573,7 +573,7 @@ export function useEventEditor(props: UseEventEditorProps) {
       );
       const updates = Object.keys(updateArgs.patch).length > 0;
       const invites = invitedEmails.length > 0;
-      // A new Macro call is minted by its own request and linked by a second
+      // A new Quewd call is minted by its own request and linked by a second
       // update, so that save waits for the server to finish.
       const addsCall = needsCall() && canManageCall && !existingMeetingUrl;
       const lastWrite = addsCall ? undefined : invites ? 'invite' : 'update';

@@ -3,7 +3,7 @@ import type { BillingInterval } from '@service-auth/generated/schemas/billingInt
 /** API tier identifiers remain stable; `premium` is displayed as Pro. */
 export type PlanTier = 'free' | 'premium' | 'business' | 'max';
 /** Pro is bought and run by the customer; Business and Max get onboarding and
- * a contact from the Macro team. */
+ * a contact from the Quewd team. */
 export type PlanService = 'self-serve' | 'white-glove';
 export type Plan = {
   tier: PlanTier;

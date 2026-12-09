@@ -52,7 +52,7 @@ export function docxHeaderTools(props: DocxHeaderProps) {
   return { ops, actions: { askMacro, share } };
 }
 
-/** The Word file as the entity Ask Macro starts a chat about. */
+/** The Word file as the entity Ask Quewd starts a chat about. */
 export function chatEntity(props: DocxHeaderProps) {
   return {
     type: 'document' as const,

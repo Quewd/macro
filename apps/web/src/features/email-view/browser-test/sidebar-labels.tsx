@@ -21,7 +21,7 @@ queryClient.setQueryData(authKeys.userInfo.queryKey, {
   authenticated: true,
 });
 
-// The second inbox's own account photo, which no Macro user has.
+// The second inbox's own account photo, which no Quewd user has.
 const HOME_INBOX_PHOTO =
   'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"%3E%3Crect width="16" height="16" fill="%23e8913a"/%3E%3C/svg%3E';
 

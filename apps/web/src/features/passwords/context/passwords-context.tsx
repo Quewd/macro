@@ -31,7 +31,7 @@ import type {
 } from '../core/types';
 
 /**
- * `unreachable`: no answer from Macro (offline, or a gateway that could not
+ * `unreachable`: no answer from Quewd (offline, or a gateway that could not
  * reach it). `serviceUnavailable`: the service answered 503.
  * `notProvisioned`: the team's vault was never set up, so no action on its values can work.
  * `settingUp`: the team's vault is still being set up after the request's own retries.

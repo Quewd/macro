@@ -76,7 +76,7 @@ type EmailInitError =
   | { tag: 'NoGmailGrant' }
   /** The mailbox is already connected by another user; confirm to share it. */
   | { tag: 'SharedInboxConflict'; emailAddress: string; ownerEmail: string }
-  /** The mailbox is still being removed from Macro; retry once that finishes. */
+  /** The mailbox is still being removed from Quewd; retry once that finishes. */
   | { tag: 'InboxBeingRemoved' }
   /** The Microsoft mailbox signed in at consent is not the one an inbox at that address syncs. */
   | { tag: 'IdentityConflict' }
@@ -292,7 +292,7 @@ type AddInboxOptions = {
  * shared-inbox conflict is surfaced through `requestShareInboxConfirmation`,
  * rendered by the globally mounted dialog.
  *
- * Desktop opens consent in the system browser, which ends on a Macro page that
+ * Desktop opens consent in the system browser, which ends on a Quewd page that
  * hands a macro:/// deep link to the app; web navigates the page. Both stash the current layout against the
  * new link id so the callback restores it. Native mobile needs no stash: its
  * layout never unmounts.

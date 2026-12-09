@@ -478,7 +478,7 @@ const [composerDraft, setComposerDraft] = createSignal('');
 state.draft.read = composerDraft;
 state.draft.write = setComposerDraft;
 
-/** The Agents entry an Ask Macro action opens, seeding the composer with `draft`. */
+/** The Agents entry an Ask Quewd action opens, seeding the composer with `draft`. */
 function composerEntry(request: string, draft: string): FakeEntry {
   return {
     content: {

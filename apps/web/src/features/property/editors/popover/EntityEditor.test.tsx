@@ -32,7 +32,7 @@ const userId = 'macro|alice@example.com';
 const TEAM = ['macro|alice@example.com', 'macro|teammate@example.com'];
 // `null` is an account without a team: `GET /team` answers 204.
 const team = vi.hoisted(() => ({ members: [] as string[] | null }));
-// Names of the people with a Macro account, by user ID.
+// Names of the people with a Quewd account, by user ID.
 const accounts = vi.hoisted(() => new Map<string, string>());
 // User IDs whose account lookup fails.
 const failedLookups = vi.hoisted(() => new Set<string>());

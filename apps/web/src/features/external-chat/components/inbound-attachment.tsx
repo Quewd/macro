@@ -46,7 +46,7 @@ export function AttachmentChip(props: {
 
 /**
  * A WhatsApp file that isn't stored yet (still importing, failed, or of a
- * kind Macro can't keep), or one whose file can't be fetched. Every state is
+ * kind Quewd can't keep), or one whose file can't be fetched. Every state is
  * the same height, so the channel doesn't jump when it resolves.
  */
 export function InboundAttachmentPlaceholder(props: {

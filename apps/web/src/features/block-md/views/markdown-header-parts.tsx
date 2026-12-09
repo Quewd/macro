@@ -8,7 +8,7 @@ import { useMarkdownName } from '../component/MarkdownNameProvider';
 import { useMarkdownDocument } from '../context/markdown-document-context';
 
 /**
- * Dispatch Agent and Start timer, on a task, and Ask Macro, shown before Share
+ * Dispatch Agent and Start timer, on a task, and Ask Quewd, shown before Share
  * in a desktop document header.
  */
 export function MarkdownHeaderActions() {

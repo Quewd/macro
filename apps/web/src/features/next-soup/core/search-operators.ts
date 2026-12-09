@@ -472,7 +472,7 @@ const NAME_AND_VALUE = /^([A-Za-z_]+):(.*)$/s;
 
 const ATOM = "[A-Za-z0-9!#%&'*+/=?^_`{|}~-]+";
 const LABEL = '[A-Za-z0-9-]+';
-/** An address as Macro's user ids take one. */
+/** An address as Quewd's user ids take one. */
 const ADDRESS = new RegExp(`^${ATOM}(?:\\.${ATOM})*@${LABEL}(?:\\.${LABEL})+$`);
 /** Something, `@`, something: the address `inbox:` takes. */
 const INBOX_ADDRESS = /^[^@\s]+@[^@\s]+$/;

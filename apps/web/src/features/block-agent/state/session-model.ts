@@ -3,7 +3,7 @@ import { uniqueByKey } from '@core/util/compareUtils';
 import { isMacroHarness } from '../../agents-view/core/agent-kind';
 
 /**
- * The model a session shows. A Macro session last run on a retired model moves
+ * The model a session shows. A Quewd session last run on a retired model moves
  * to its replacement when it next opens, so it shows as that replacement.
  * Other runtimes keep their own model ids.
  */

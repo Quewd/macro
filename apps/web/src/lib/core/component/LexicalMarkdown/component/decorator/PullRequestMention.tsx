@@ -466,9 +466,9 @@ function mentionFallbackLabel(
 }
 
 /**
- * Resolve a GitHub-URL-only mention (one an agent wrote without the Macro id)
+ * Resolve a GitHub-URL-only mention (one an agent wrote without the Quewd id)
  * to its synced pull request. Settles to `undefined` while loading and when
- * Macro has not synced the PR, without suspending.
+ * Quewd has not synced the PR, without suspending.
  */
 function useGithubUrlMentionEntity(
   props: Pick<PullRequestMentionDecoratorProps, 'id' | 'url'>,
@@ -481,7 +481,7 @@ function useGithubUrlMentionEntity(
   return () => (query.isSuccess ? (query.data ?? undefined) : undefined);
 }
 
-/** Hover preview for a GitHub URL mention Macro has not synced. */
+/** Hover preview for a GitHub URL mention Quewd has not synced. */
 export function UnsyncedPullRequestPreviewCard(props: {
   label: string;
   url?: string;

@@ -87,7 +87,7 @@ export type AgentRequest = { agentId: string; request: string };
 export type StartConversation = {
   prompt: string;
   attachments?: PromptAttachment[];
-  /** Persisted or first-party bot to run; omitted for Macro's default. */
+  /** Persisted or first-party bot to run; omitted for Quewd's default. */
   botId?: string;
   repoUrl?: string;
   repoBranch?: string;
@@ -121,7 +121,7 @@ export function NewChatPage(props: {
   mode?: ComposerMode;
   onModeChange?: (mode: ComposerMode) => void;
   /**
-   * An agent to select, e.g. one just set up on a Macro computer. Each
+   * An agent to select, e.g. one just set up on a Quewd computer. Each
    * request selects it again, also after the user picked another; one not in
    * the roster yet is selected once it arrives.
    */
@@ -213,10 +213,10 @@ export function NewChatPage(props: {
     repository: string;
     branch: string;
   }>();
-  /** The picked agent, else the person's own machine chat agent, else the last one used, else Macro, else any that can start. */
+  /** The picked agent, else the person's own machine chat agent, else the last one used, else Quewd, else any that can start. */
   const preferredAgent = (kind: AgentsMode, picked?: string) => {
     const options = optionsFor(kind);
-    // Falling back to Macro before availability is known would open the
+    // Falling back to Quewd before availability is known would open the
     // compact composer, then swap to the last agent's layout once it settles.
     const settling = props.rosterLoading || props.availabilityLoading;
     const recent = recentAgents()
@@ -306,7 +306,7 @@ export function NewChatPage(props: {
     effortConfigOption(
       capabilities.isSuccess ? capabilities.data.configOptions : []
     );
-  /** The selected model's tier option, when Macro's agent offers more than standard. */
+  /** The selected model's tier option, when Quewd's agent offers more than standard. */
   const speedOption = () => {
     if (capabilityTarget()?.harness !== 'in-memory') return;
     const option = selectConfigOption(
@@ -555,7 +555,7 @@ export function NewChatPage(props: {
     setAgentId(agent.id);
     if (agent.id === MACRO_PERSONA_ID) {
       if (model) preferredInmem().remember(model);
-      // Still set the override so the trigger updates when Macro was
+      // Still set the override so the trigger updates when Quewd was
       // already selected (agent id unchanged would otherwise skip a render).
       setModelOverride(model);
     } else {

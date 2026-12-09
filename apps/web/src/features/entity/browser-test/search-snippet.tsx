@@ -62,7 +62,7 @@ setGlobalSplitManager({
 /** A message found by a word inside the link it shares: the highlight splits
  * the URL, so markdown would link only the part before it. Its sender is a
  * guest, labelled about as wide as a first name; the fixture has no user
- * records, so a Macro sender would show as a whole email. */
+ * records, so a Quewd sender would show as a whole email. */
 const message: WithSearch<ChannelMessageEntity> = {
   id: 'channel-1',
   type: 'channel_message',
@@ -134,7 +134,7 @@ const farMatchAfterMention = farMatchMessage(
   `${MENTION} asked whether the second draft of the quarterly <macro_em>roadmap</macro_em> covers hiring`
 );
 
-/** A message from a Macro user, whose picture can open a DM with them. */
+/** A message from a Quewd user, whose picture can open a DM with them. */
 const authorMessage: WithSearch<ChannelMessageEntity> = {
   ...message,
   id: 'message-author',
@@ -299,7 +299,7 @@ function FixtureRow(props: FixtureRowProps) {
 
 /** Search rows for the message, the document, the calls (one found in its
  * recording) and calendar events, wide, narrow and single line, a content hit
- * row, messages matched far into their text, and a message from a Macro user,
+ * row, messages matched far into their text, and a message from a Quewd user,
  * each recording what a press opened. */
 function Fixture() {
   // Under 512px rows are narrow; phone search lists single-line rows edge to

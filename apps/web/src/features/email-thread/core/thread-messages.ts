@@ -68,7 +68,7 @@ export function selectEmlMessage(thread: EmailThread) {
 }
 
 /**
- * When a message happened, falling back to when Macro first saw it. A send
+ * When a message happened, falling back to when Quewd first saw it. A send
  * still in its undo window counts from when it goes out, about the time its
  * delivery will date it, so it doesn't move past mail that arrives meanwhile
  * or past the next reply sent before it goes out.

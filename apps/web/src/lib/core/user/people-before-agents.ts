@@ -10,7 +10,7 @@ export type MenuOrder = {
   /** The signed-in user, listed before everyone else who is a person. */
   viewerId?: string;
   /**
-   * @ menus list Macro first, because mentioning Macro is how people call the
+   * @ menus list Quewd first, because mentioning Quewd is how people call the
    * agent. Assignee menus leave it first among the agents.
    */
   mention?: boolean;
@@ -22,7 +22,7 @@ function isMacro(id: string): boolean {
 
 /**
  * Whether a row leads every person in the menu, wherever the people land:
- * Macro in @ menus while browsing (no `rank`), or while its name starts with
+ * Quewd in @ menus while browsing (no `rank`), or while its name starts with
  * the query.
  */
 export function leadsPeople(
@@ -45,7 +45,7 @@ function browseGroup(id: string, order: MenuOrder): number {
 /**
  * Menus that offer people and agents together (assignee pickers and filters,
  * @ mentions) list the viewer, then everyone else who is a person, then agents
- * and bots with Macro first; @ menus lift Macro above the viewer. Rows keep
+ * and bots with Quewd first; @ menus lift Quewd above the viewer. Rows keep
  * their order within each group.
  */
 export function peopleBeforeAgents<T>(
@@ -79,7 +79,7 @@ export function capPeople<T>(
  * The same menus while a query is typed: people keep the order they were
  * ranked in, and each matching agent goes after the last person whose name
  * matches at least as well (a `rank` as high or higher), so it can lead only
- * people it matches better than. In @ menus, Macro leads every row while its
+ * people it matches better than. In @ menus, Quewd leads every row while its
  * name starts with the query.
  */
 export function placeAgentsAfterPeople<T>(

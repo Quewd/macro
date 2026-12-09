@@ -204,7 +204,7 @@ export function nudgesOf(act: ActName): Nudge[] {
 export type PersonSummary = {
   readonly id: string;
   readonly name: string;
-  /** Their address in Macro. */
+  /** Their address in Quewd. */
   readonly handle: string;
   readonly feeling: Feeling;
   readonly status: PeopleStatus;

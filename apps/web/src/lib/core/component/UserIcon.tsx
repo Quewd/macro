@@ -34,7 +34,7 @@ export type UserIconProps = {
   suppressClick?: boolean;
   showTooltip?: boolean;
   class?: string;
-  /** Fallback image (e.g. an email contact photo) shown when the user has no Macro profile picture. */
+  /** Fallback image (e.g. an email contact photo) shown when the user has no Quewd profile picture. */
   photoUrl?: string;
   /** Shown in place of the initials worked out from the name (an agent's one letter). */
   initials?: string;
@@ -78,7 +78,7 @@ function ProfileImage(props: {
 
   const [profilePicUrl] = useProfilePictureUrl(props.id);
 
-  // Macro profile picture wins; fall back to a contact photo before initials.
+  // Quewd profile picture wins; fall back to a contact photo before initials.
   const imageUrl = () => profilePicUrl() || props.photoUrl;
 
   return (

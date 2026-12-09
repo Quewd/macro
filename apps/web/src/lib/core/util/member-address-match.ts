@@ -3,7 +3,7 @@ const QUOTES = /^["“”„]+|["“”„]+$/g;
 
 /**
  * The addresses of a channel's members other than the viewer, from its
- * participant ids, as the server's channel name search reads them: Macro
+ * participant ids, as the server's channel name search reads them: Quewd
  * users only, lowercased, and none for a channel the viewer isn't in.
  */
 export function otherMemberAddresses(

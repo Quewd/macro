@@ -83,7 +83,7 @@ function ResumingStep(props: {
 
 /**
  * What Buy goes on to once the computer is bought: `ready`, in the same
- * dialog with no steps, finishes setup on Macro credits with the default
+ * dialog with no steps, finishes setup on Quewd credits with the default
  * agent and ends on Chat with it (its own Claude account is brought later,
  * from the row); `guided` goes through Configure agent → Bring your AI →
  * Create agent.
@@ -145,7 +145,7 @@ export function ComputerBuyFlow(props: {
     if (step() === 'claude') setSignInVisited(true);
   });
 
-  // No steps: the default agent on Macro credits, straight to Ready.
+  // No steps: the default agent on Quewd credits, straight to Ready.
   const finishOnCredits = () => {
     setChoice('macro_credits');
     setStep('ready');
@@ -190,7 +190,7 @@ export function ComputerBuyFlow(props: {
 
   // Resuming starts where a setup link points (a link for another computer
   // than the one shown moves there too); otherwise on the agent step when
-  // guided, or on Ready with the default agent on Macro credits.
+  // guided, or on Ready with the default agent on Quewd credits.
   createEffect(
     on(
       () => [props.open, props.computerId, props.resumeStep] as const,

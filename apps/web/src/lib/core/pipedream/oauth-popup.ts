@@ -4,7 +4,7 @@ import { openExternalUrl } from '@core/util/url';
 type ReserveOauthPopupOptions = {
   /**
    * Leave the tab linked to this one, so this one can still navigate or close
-   * it once it shows another origin. Only for pages Macro chose: a linked
+   * it once it shows another origin. Only for pages Quewd chose: a linked
    * page can also navigate this tab.
    */
   keepOpener?: boolean;

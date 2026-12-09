@@ -96,7 +96,7 @@ export function mergeCommandPeople<T extends CommandMenuItem>(
 }
 
 /**
- * One People row per discovered contact email. A contact who is a Macro user
+ * One People row per discovered contact email. A contact who is a Quewd user
  * becomes that person's direct message: the existing conversation when the
  * viewer has one, else the user, whose selection opens one. The contact's
  * name stays searchable on that row so a CRM-only alias still ranks it.

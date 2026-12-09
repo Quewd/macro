@@ -12,7 +12,7 @@ interface EmailUserTooltipProps {
   recipient?: Recipient | null;
   children: JSX.Element;
   bold?: boolean;
-  /** Fallback photo (e.g. a synced contact photo) when there's no Macro profile picture. */
+  /** Fallback photo (e.g. a synced contact photo) when there's no Quewd profile picture. */
   photoUrl?: string;
   /** Class for the trigger wrapping `children`. */
   triggerClass?: string;

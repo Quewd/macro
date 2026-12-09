@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  *
- * A Macro app link in an agent's reply, in its session or in a channel, opens
+ * A Quewd app link in an agent's reply, in its session or in a channel, opens
  * in the app in a new split, the way the reply's mention chips do; other links
  * and people's messages still open a browser tab.
  */

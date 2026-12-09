@@ -29,7 +29,7 @@ export function editorTable(table: TableDetail): DatabaseTableSchema {
   };
 }
 
-/** The Macro app's implementation of the same API an embedded host supplies. */
+/** The Quewd app's implementation of the same API an embedded host supplies. */
 export function createMacroDatabaseApi(
   databaseId: string,
   client: QueryClient

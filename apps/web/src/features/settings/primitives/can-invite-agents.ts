@@ -5,7 +5,7 @@ import { useMacroComputersRollout } from '@queries/computers/computers';
 /**
  * Whether the viewer may invite an agent teammate: `allowed` for team admins
  * and owners with agent teammates on and, because adding one buys its
- * computer, Macro computers too; `loading` while a flag is still loading.
+ * computer, Quewd computers too; `loading` while a flag is still loading.
  */
 export type InviteAgentsAccess =
   | 'loading'

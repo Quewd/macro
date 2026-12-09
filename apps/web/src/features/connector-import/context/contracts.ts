@@ -7,7 +7,7 @@ export type ConnectOutcome = 'connected' | 'closed';
 /** The user's connected apps; `ready` is false until the answer is known. */
 type ConnectionsSource = {
   connected: Accessor<ReadonlySet<string>>;
-  /** Connected apps whose connection provides what Macro's import reads. */
+  /** Connected apps whose connection provides what Quewd's import reads. */
   importable: Accessor<ReadonlySet<string>>;
   ready: Accessor<boolean>;
 };

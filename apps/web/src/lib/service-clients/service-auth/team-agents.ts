@@ -127,7 +127,7 @@ export const teamAgentsClient = {
   /**
    * Changes the agent's name, picture (`null` removes it) or job
    * description; leave out what stays. Team admins only. A
-   * `REPOSITORY_FAILED` answer saved the change for Macro but not yet for
+   * `REPOSITORY_FAILED` answer saved the change for Quewd but not yet for
    * the agent: saving again finishes it.
    */
   update: (agentUserId: string, request: UpdateTeamAgent) =>

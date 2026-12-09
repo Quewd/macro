@@ -13,7 +13,7 @@ import { type BannerStatus, STATUS_LABELS } from '../core/status';
 const keepKeyboard = (event: MouseEvent) => event.preventDefault();
 
 /**
- * The full-width bar across the top of the app while Macro is degraded or
+ * The full-width bar across the top of the app while Quewd is degraded or
  * down. On touch devices it sits under the status bar, so it pads itself by
  * the top safe area. With `onDismiss`, it shows a close button on the right.
  */

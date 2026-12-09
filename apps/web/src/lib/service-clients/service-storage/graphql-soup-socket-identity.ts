@@ -113,7 +113,7 @@ export function createGraphqlSoupSocketIdentityGate({
   timeoutMs = SOCKET_IDENTITY_TIMEOUT_MS,
 }: {
   /**
-   * The signed-in account's Macro user id, once the session knows it: a socket
+   * The signed-in account's Quewd user id, once the session knows it: a socket
    * can connect before the app has read who signed in.
    */
   signedInUserId: (signal: AbortSignal) => Promise<string>;
@@ -127,7 +127,7 @@ export function createGraphqlSoupSocketIdentityGate({
   replacing?: boolean;
   /**
    * An opaque stand-in for the signed-in account, recorded on the check's
-   * span: the Macro user id can contain an email address.
+   * span: the Quewd user id can contain an email address.
    */
   hashAccount?: (account: string) => Promise<string>;
   timeoutMs?: number;

@@ -36,7 +36,7 @@ export type {
 export const TEAM_ON_TRIAL = 'TEAM_ON_TRIAL';
 type TeamOnTrialErrorCode = typeof TEAM_ON_TRIAL;
 
-/** The team has no paid Macro plan, which a computer needs (422). */
+/** The team has no paid Quewd plan, which a computer needs (422). */
 export const NO_PAID_PLAN = 'NO_PAID_PLAN';
 
 /** Computers are not rolled out to this team (a 403 without a code). */
@@ -45,7 +45,7 @@ export const ROLLOUT_DISABLED = 'ROLLOUT_DISABLED';
 /** Computers aren't available here right now: no host is attached (503). */
 export const COMPUTERS_UNAVAILABLE = 'COMPUTERS_UNAVAILABLE';
 
-/** Reading the team's plan from Macro's billing provider failed (502);
+/** Reading the team's plan from Quewd's billing provider failed (502);
  *  trying again usually works. */
 export const BILLING_PROVIDER_FAILED = 'BILLING_PROVIDER_FAILED';
 
@@ -217,7 +217,7 @@ async function releaseError(
 }
 
 /**
- * The caller's current team's Macro computers. Writes need team admin. Every
+ * The caller's current team's Quewd computers. Writes need team admin. Every
  * request gives up after {@link REQUEST_TIMEOUT_MS} with `TIMED_OUT`.
  */
 export const computersClient = {

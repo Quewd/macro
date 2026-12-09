@@ -25,7 +25,7 @@ const ConnectorImportDialogHost = lazyNamed(
 type ImportSource = { config: ImportCategoryConfig; provider: ImportProvider };
 
 /**
- * Where Macro can import the app's data for this person: a row behind a
+ * Where Quewd can import the app's data for this person: a row behind a
  * rollout flag waits for it, and a CRM import is withheld once their CRM
  * access is proven off.
  */
@@ -39,8 +39,8 @@ function availableImportSource(
 }
 
 /**
- * Offers Macro's importer beside Connect for apps it can import from: the
- * importer copies the app's data into Macro, while Connect only gives agents
+ * Offers Quewd's importer beside Connect for apps it can import from: the
+ * importer copies the app's data into Quewd, while Connect only gives agents
  * the app's tools.
  */
 export function ImportAction(props: { appSlug: string; name: string }) {
@@ -111,7 +111,7 @@ function OfferedImport(props: {
   );
 }
 
-/** One line on what connecting an app does in Macro, not what the app is. */
+/** One line on what connecting an app does in Quewd, not what the app is. */
 export function connectorDescription(
   appSlug: string,
   name: string,

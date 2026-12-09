@@ -10,7 +10,7 @@ export const EMAIL_DIGEST_NOTIFICATION_TYPE =
   'email-digest-notification' as const;
 
 /**
- * Turned off, WhatsApp messages stop pushing to the Macro mobile app. Desktop
+ * Turned off, WhatsApp messages stop pushing to the Quewd mobile app. Desktop
  * notifications and the Inbox are unchanged. Matches the backend's
  * `MobilePushPreference::WhatsappMobileNotification`.
  */
@@ -280,7 +280,7 @@ export const NOTIFICATION_EVENT_GROUPS: readonly NotificationEventGroup[] = [
 
 /**
  * The events of `group` a person can set. Agent pings are left out while
- * `enable-agent-notifications` is off for them, and Macro computer events
+ * `enable-agent-notifications` is off for them, and Quewd computer events
  * while `enable-macro-computers` is.
  */
 export function listedNotificationEvents(

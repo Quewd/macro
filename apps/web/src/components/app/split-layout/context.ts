@@ -54,7 +54,7 @@ export type SplitFileMenuActionGroups = {
   sender: SplitFileMenuAction[];
   /** Share, Copy Link, Copy ID, and friends. */
   sharing: SplitFileMenuAction[];
-  /** Macro platform features: Favorite, Mute, Remind me, Add tag. */
+  /** Quewd platform features: Favorite, Mute, Remind me, Add tag. */
   macro: SplitFileMenuAction[];
   /** Mute and Notification Settings, together when a channel has both. */
   notifications: SplitFileMenuAction[];

@@ -307,7 +307,7 @@ function ManagedComputerRow(props: {
 }
 
 /**
- * The team's Macro computers on Settings → Machines: every member sees the
+ * The team's Quewd computers on Settings → Machines: every member sees the
  * list; team admins also get the call to get one and the power and release
  * controls; whoever may manage a computer's Claude gets those.
  */

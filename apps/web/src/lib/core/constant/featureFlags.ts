@@ -159,7 +159,7 @@ export const enableDesktopTabs = defineFlag({
 
 /**
  * Agent teammates: team admins invite an AI agent, with its own account and
- * Macro computer, from Settings → Team → Members.
+ * Quewd computer, from Settings → Team → Members.
  */
 export const enableAgentTeammates = defineFlag({
   key: 'enable-agent-teammates',
@@ -178,7 +178,7 @@ export const ENABLE_TEAMMATE_PEOPLE = defineFlag({
 
 /**
  * Auto in the agent composer's mode switch: the agent harness picks Chat or
- * Code per prompt. Macro employees only; the backend checks the same key.
+ * Code per prompt. Quewd employees only; the backend checks the same key.
  */
 export const enableComposerAutoMode = defineFlag({
   key: 'enable-composer-auto-mode',
@@ -478,7 +478,7 @@ export const ENABLE_GRAPHQL_BACKFILL = defineFlag({
 export const ENABLE_CALLS = true;
 
 // Emergency stop for CRM contact results in @ mentions and Command K/mobile
-// name searches. Companies and Macro users remain searchable. Off until
+// name searches. Companies and Quewd users remain searchable. Off until
 // PostHog enables it; override with VITE_DISABLE_CRM_CONTACT_SEARCH.
 export const disableCrmContactSearch = defineFlag({
   key: 'disable-crm-contact-search',
@@ -848,7 +848,7 @@ export const enableChatSidebarSectionResize = defineFlag({
 
 // Desktop channel gutter: a bell toggle opening a list of what was unread when
 // the channel opened, each entry held until it is marked done.
-// On in development; deployed environments defer to PostHog (Macro staff
+// On in development; deployed environments defer to PostHog (Quewd staff
 // first).
 export const enableChannelNotificationGutter = defineFlag({
   key: 'enable-channel-notification-gutter',
@@ -972,7 +972,7 @@ export const enableCodexAgents = defineFlag({
   env: 'ENABLE_CODEX_AGENTS',
 });
 
-// Macro's built-in routine templates (Sort my inbox, Morning brief, ...): the
+// Quewd's built-in routine templates (Sort my inbox, Morning brief, ...): the
 // strip above the routines list and New routine's Templates section. Not
 // shared templates, which follow enable-routine-sharing.
 export const enableRoutineStarterTemplates = defineFlag({
@@ -1016,7 +1016,7 @@ export const enableRoutineSharing = defineFlag({
   env: 'ENABLE_ROUTINE_SHARING',
 });
 
-// Event triggers (Macro and GitHub events). The server checks the same key per
+// Event triggers (Quewd and GitHub events). The server checks the same key per
 // routine owner, on save and before each run, so follow PostHog even in
 // development.
 export const enableEventRoutines = defineFlag({
@@ -1120,7 +1120,7 @@ export const enableInAppTours = defineFlag({
 
 /**
  * Personal WhatsApp linked devices: the External tab, pairing, adding chats
- * to Macro and sharing them by mention in channels. The only rollout gate;
+ * to Quewd and sharing them by mention in channels. The only rollout gate;
  * the backend always serves the routes. Follows PostHog everywhere; override
  * locally with VITE_ENABLE_WHATSAPP_LINKED=true.
  */

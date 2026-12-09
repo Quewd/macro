@@ -147,7 +147,7 @@ async function loadMacArchitecture(
  * On a Mac, once the Intel installer is published, Apple silicon and Intel
  * sit side by side: the browser's own architecture leads when it says, and
  * Apple silicon with a hint on finding the chip when it doesn't. A computer
- * Macro has no installer for (Windows, ChromeOS) gets them all as equals.
+ * Quewd has no installer for (Windows, ChromeOS) gets them all as equals.
  */
 function DesktopDownload() {
   const analytics = useAnalytics();

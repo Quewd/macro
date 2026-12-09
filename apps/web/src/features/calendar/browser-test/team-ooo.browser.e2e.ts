@@ -518,7 +518,7 @@ for (const { locale, messages } of [
     });
 
     // Class web-cal-interface-language: when this fails, a teammate's card
-    // opened from a time-off row says "Shared in Macro · Read only" and
+    // opened from a time-off row says "Shared in Quewd · Read only" and
     // "All day" in English beside its dates in the interface language.
     test('speaks the interface language', async ({ page }) => {
       await routeTeam(page);

@@ -71,7 +71,7 @@ function FeedSkeleton() {
   );
 }
 
-/** Nothing in Today waits on the person or is offered by Macro. */
+/** Nothing in Today waits on the person or is offered by Quewd. */
 function CaughtUp(props: {
   done: number;
   /** Nothing settled here is held below it, so it fills the page. */
@@ -160,7 +160,7 @@ export function ForYouView(props: {
     props.list === 'today' &&
     !topic() &&
     (view().kind === 'empty' || props.feed.counts()?.today === 0);
-  // A routine Macro proposed since the last visit waits in Suggestions.
+  // A routine Quewd proposed since the last visit waits in Suggestions.
   const newIdea = () => {
     const offered = props.feed.view('suggestions');
     return (

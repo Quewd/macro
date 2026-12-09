@@ -19,7 +19,7 @@ import {
 } from './agent-kind';
 
 /**
- * Macro's own chat agent: the deployment's managed default. Started without a
+ * Quewd's own chat agent: the deployment's managed default. Started without a
  * `botId`, so the server picks the runtime it is configured to run it on.
  */
 export const MACRO_PERSONA_ID = 'macro';
@@ -52,7 +52,7 @@ export type RuntimeLike = {
   name: string;
   connected: boolean;
   access?: 'owner' | 'user' | 'read' | 'none';
-  /** Set for a team's Macro computer, which is powered off when away. */
+  /** Set for a team's Quewd computer, which is powered off when away. */
   computer_id?: string | null;
 };
 
@@ -60,9 +60,9 @@ type RosterShare = 'system' | 'team' | 'private';
 
 /** One agent or coder as the composer, carousel, and roster page show it. */
 export type RosterAgent = {
-  /** Persona id: the bot id, or `MACRO_PERSONA_ID` for Macro's default. */
+  /** Persona id: the bot id, or `MACRO_PERSONA_ID` for Quewd's default. */
   id: string;
-  /** Bot to start sessions for; absent for Macro's default persona. */
+  /** Bot to start sessions for; absent for Quewd's default persona. */
   botId?: string;
   kind: AgentKind;
   name: string;
@@ -84,7 +84,7 @@ export type RosterAgent = {
    * so surfaces mark it "Offline" rather than offering a connect flow.
    */
   offline?: boolean;
-  /** Its Macro computer is turned off; it starts again from the ⋯ menu. */
+  /** Its Quewd computer is turned off; it starts again from the ⋯ menu. */
   poweredOff?: boolean;
   /** An unavailable agent with a setup action stays clickable. */
   connectLabel?: string;
@@ -218,7 +218,7 @@ function persistedAgent(
     avatarUrl: agent.bot.avatar_url ?? undefined,
     harness: agent.harness,
     harnessId,
-    // A Macro agent saved on a retired model runs on its replacement.
+    // A Quewd agent saved on a retired model runs on its replacement.
     defaultModel: isMacroHarness(agent.harness)
       ? currentModelId(agent.default_model)
       : agent.default_model,
@@ -299,7 +299,7 @@ export function ownMachineAgentId(
   )?.id;
 }
 
-/** Every agent belongs in the picker; Macro is represented by model choices. */
+/** Every agent belongs in the picker; Quewd is represented by model choices. */
 export function rosterForAgentPicker(
   roster: readonly RosterAgent[]
 ): RosterAgent[] {
@@ -329,15 +329,15 @@ export function kindForBot(
 
 /**
  * The roster agent a mention names: mentions carry the `bot|<uuid>` principal,
- * and Macro's mention stands for the default persona, which has no bot id.
+ * and Quewd's mention stands for the default persona, which has no bot id.
  */
 export function rosterAgentForMention(
   roster: readonly RosterAgent[],
   mentionedId: string
 ): RosterAgent | undefined {
   if (!mentionedId.startsWith('bot|')) return undefined;
-  // The @ menu mentions Macro as the agent-session bot (`macroMentionUser`);
-  // older content uses the classic chat bot. Both are Macro's persona.
+  // The @ menu mentions Quewd as the agent-session bot (`macroMentionUser`);
+  // older content uses the classic chat bot. Both are Quewd's persona.
   if (isMacroNewId(mentionedId) || isMacroAgentId(mentionedId)) {
     return roster.find((agent) => agent.id === MACRO_PERSONA_ID);
   }

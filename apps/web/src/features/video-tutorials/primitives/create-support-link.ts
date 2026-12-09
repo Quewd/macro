@@ -5,7 +5,7 @@ import { createMemo } from 'solid-js';
 import { findSupportChannelId } from '../core/support-channel';
 
 /**
- * The person's support channel with the Macro team, and how to open it.
+ * The person's support channel with the Quewd team, and how to open it.
  * Unknown until the channel directory is complete; absent when they are in
  * none.
  */

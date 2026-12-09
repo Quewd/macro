@@ -3,7 +3,7 @@
  * together, so a renderer can key each section by its source and re-render
  * only the sections that changed.
  *
- * Markdown here is read by Lexical's line-based importer with Macro's
+ * Markdown here is read by Lexical's line-based importer with Quewd's
  * transformers, not by a CommonMark parser, so blocks are found by the
  * importer's own rules:
  *

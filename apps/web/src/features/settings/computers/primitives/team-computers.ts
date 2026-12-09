@@ -7,7 +7,7 @@ import { useCurrentTeamQuery } from '@queries/team/teams';
 import type { ComputerStatus } from '@service-auth/computers';
 
 /**
- * The current team's live (not released) Macro computers. Computers are
+ * The current team's live (not released) Quewd computers. Computers are
  * team-only and behind `enable-macro-computers`: with the flag off nothing is
  * fetched or shown, so Settings and Billing look as they do without them.
  */

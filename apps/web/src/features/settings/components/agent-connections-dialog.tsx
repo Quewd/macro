@@ -228,7 +228,7 @@ function AddServer(props: { agent: TeamAgent }) {
   const submit = (event: SubmitEvent) => {
     event.preventDefault();
     if (!canAdd()) return;
-    // Macro reaches servers over https only; the server refuses anything else.
+    // Quewd reaches servers over https only; the server refuses anything else.
     if (!url().trim().toLowerCase().startsWith('https://')) {
       toast.failure(t('teamAgents.addServerNeedsHttps'));
       return;

@@ -132,7 +132,7 @@ export function Content(props: ContentProps) {
             </Show>
           }
         >
-          {/* An agent's links to Macro open in the app, as its mention chips do. */}
+          {/* An agent's links to Quewd open in the app, as its mention chips do. */}
           <AgentReplyLinks>{shownBody()}</AgentReplyLinks>
         </Show>
       </div>

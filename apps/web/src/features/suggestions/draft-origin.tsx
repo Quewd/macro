@@ -13,7 +13,7 @@ import { SUGGESTION_ITEM_PARTS } from './suggestion-items';
 const REWRITE_REQUEST =
   'Rewrite my draft reply in this thread, keeping it a draft: ';
 
-/** Hand a reply draft in `thread` to Ask Macro to rewrite, for the person to finish. */
+/** Hand a reply draft in `thread` to Ask Quewd to rewrite, for the person to finish. */
 export function rewriteDraftReply(thread: { id: string; name: string }) {
   fireAndForget(
     openChatWithAgent(

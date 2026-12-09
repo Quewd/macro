@@ -16,7 +16,7 @@ export type PromptRunOutcome = 'started' | 'empty' | 'busy' | 'unavailable';
 
 /**
  * The agent a prompt block runs with and the run itself. The choice starts
- * on Auto, as the new chat composer does, or on Macro where Auto is off.
+ * on Auto, as the new chat composer does, or on Quewd where Auto is off.
  */
 export function createPromptRunner(context: PromptBlockContext) {
   const [picked, setPicked] = createSignal<string>();

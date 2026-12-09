@@ -448,7 +448,7 @@ export function NativeShareSheet() {
   };
 
   // Pick up a share that never reached the app through its link (iOS did not
-  // let the Share Extension open Macro). This sheet mounts only when signed
+  // let the Share Extension open Quewd). This sheet mounts only when signed
   // in, so files aren't taken out of the native layer on the sign-in page.
   onMount(() => {
     const pickUp = () =>

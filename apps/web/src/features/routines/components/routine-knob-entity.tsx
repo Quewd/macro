@@ -110,7 +110,7 @@ function ItemName(props: { name: string }) {
 
 /**
  * The items an entity knob can take, to pick one into a draft: the app's
- * entity picker, or the databases Macro knows the owner has. Picking never
+ * entity picker, or the databases Quewd knows the owner has. Picking never
  * saves, Enter included; the editor around it saves.
  */
 export function KnobEntityPicker(props: {

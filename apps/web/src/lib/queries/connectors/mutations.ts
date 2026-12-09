@@ -119,7 +119,7 @@ async function settleRemove(
 
 /**
  * Remove a connection, revoking its grant. Removing the viewer's GitHub
- * unlinks their Macro GitHub account.
+ * unlinks their Quewd GitHub account.
  */
 export function useRemoveConnectorMutation() {
   return useMutation(() => ({

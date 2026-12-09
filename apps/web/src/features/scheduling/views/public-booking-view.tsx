@@ -13,7 +13,7 @@ export function PublicBookingView(props: {
   source: BookingSource;
   onEvent: (slug: string) => void;
   onReceipt: (r: BookingReceipt) => void;
-  /** Shown inside another Macro page, which already carries the Macro name. */
+  /** Shown inside another Quewd page, which already carries the Quewd name. */
   embedded?: boolean;
 }) {
   const language = useBookingLanguage();

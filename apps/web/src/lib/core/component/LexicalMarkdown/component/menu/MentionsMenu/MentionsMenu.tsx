@@ -133,7 +133,7 @@ type MentionsMenuProps = {
   documentBuckets?: EntityBucket[];
   /** Scalar person fields cannot store group mentions. Defaults to true. */
   includeGroups?: boolean;
-  /** Disable CRM references for fields that only store Macro user identities. */
+  /** Disable CRM references for fields that only store Quewd user identities. */
   includeContacts?: boolean;
   /** Repeated cell editing opens immediately instead of animating each picker. */
   animate?: boolean;
@@ -546,7 +546,7 @@ function MentionsMenuInner(props: MentionsMenuProps) {
     }
 
     // Booking links arrive from the network after the menu opens; listed below
-    // People they never push down the row Macro leads with. Phones pin People
+    // People they never push down the row Quewd leads with. Phones pin People
     // rows above the rest of their one ranked list instead.
     const buckets: BucketConfig[] = [
       {

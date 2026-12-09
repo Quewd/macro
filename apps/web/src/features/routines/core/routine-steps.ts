@@ -12,7 +12,7 @@ import {
 } from './routine-target';
 import type { RoutineTriggerDraft } from './routine-triggers';
 
-/** TypeScript against Macro's SDK, written by the AI that built the routine. */
+/** TypeScript against Quewd's SDK, written by the AI that built the routine. */
 export type CodeStepDraft = {
   id: string;
   kind: 'code';

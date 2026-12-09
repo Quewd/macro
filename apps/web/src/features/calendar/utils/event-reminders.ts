@@ -4,7 +4,7 @@ import type { EventReminders } from '@service-storage/generated/schemas/eventRem
 import type { EventType } from '@service-storage/generated/schemas/eventType';
 import { daysInWeek, minutesInDay, minutesInHour } from 'date-fns/constants';
 
-/** The reminder method that fires Macro notifications. */
+/** The reminder method that fires Quewd notifications. */
 export const REMINDER_METHOD_POPUP = 'popup';
 
 /** Google caps an event at five reminders. */

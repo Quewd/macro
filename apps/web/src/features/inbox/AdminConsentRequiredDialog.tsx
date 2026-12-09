@@ -5,7 +5,7 @@ import { Show } from 'solid-js';
 
 /**
  * Shown when a Microsoft 365 tenant lets only an administrator consent to
- * Macro's permissions. The user cannot finish on their own: they copy the
+ * Quewd's permissions. The user cannot finish on their own: they copy the
  * tenant-wide approval link for IT, or connect a different account instead.
  */
 export function AdminConsentRequiredDialog(props: {

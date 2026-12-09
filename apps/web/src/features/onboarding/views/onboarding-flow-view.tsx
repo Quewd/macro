@@ -142,7 +142,7 @@ export function OnboardingFlowView(props: {
   // Someone who already joined a team is welcomed to it instead of being asked
   // to create a workspace. The welcome waits for the team list so it never
   // flashes the creation copy first. When the list can't be read (offline, or
-  // the read failed) it welcomes them to Macro, promising neither, rather
+  // the read failed) it welcomes them to Quewd, promising neither, rather
   // than holding up setup.
   const welcome = (): Welcome => {
     const teams = teamDirectory.teams();

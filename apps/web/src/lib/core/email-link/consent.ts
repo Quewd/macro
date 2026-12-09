@@ -19,7 +19,7 @@ export function reconnectScopes(link: CalendarAccess): ConsentScopes {
 
 /**
  * A calendar that used to sync and lost its calendar capability. The inbox
- * keeps its calendar account once it has had one — Macro only creates it from
+ * keeps its calendar account once it has had one — Quewd only creates it from
  * a grant with the capability, and a grant without it turns the account off
  * rather than deleting it — so calendar data alongside missing calendar
  * permission tells it apart from a calendar that was never connected. A

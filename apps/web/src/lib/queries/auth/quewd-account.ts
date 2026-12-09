@@ -5,7 +5,7 @@ import { queryOptions, useQuery } from '@tanstack/solid-query';
 import type { Accessor } from 'solid-js';
 import { authKeys } from './keys';
 
-/** A person's Macro account, found by their exact user ID. */
+/** A person's Quewd account, found by their exact user ID. */
 export type MacroAccount = { id: string; name: string };
 
 const ACCOUNT_STALE_MS = 60_000;
@@ -35,7 +35,7 @@ function macroAccountQueryOptions(userId: string) {
 }
 
 /**
- * The Macro account a lowercase user ID belongs to, `null` when nobody has
+ * The Quewd account a lowercase user ID belongs to, `null` when nobody has
  * one; disabled while `userId` is undefined.
  */
 export function useMacroAccountQuery(userId: Accessor<string | undefined>) {

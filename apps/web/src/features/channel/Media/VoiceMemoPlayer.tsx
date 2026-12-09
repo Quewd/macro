@@ -8,7 +8,7 @@ import { Button, cn, Slider } from '@ui';
 import { createSignal, type JSX, Show } from 'solid-js';
 
 /**
- * A voice memo as a Macro chip: play/pause, a seek track and the time, over a
+ * A voice memo as a Quewd chip: play/pause, a seek track and the time, over a
  * hidden `<audio>`, so it looks the same in every engine and theme.
  */
 export function VoiceMemoPlayer(props: {

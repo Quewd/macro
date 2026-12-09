@@ -82,7 +82,7 @@ export function createDraftReplyAdapter(options: {
   };
 
   /**
-   * The footer for a reply draft Macro wrote, else `fallback`. Its Rewrite
+   * The footer for a reply draft Quewd wrote, else `fallback`. Its Rewrite
    * calls `actions.onRewrite` first, so the reply follows the agent session.
    */
   const renderOrigin = (

@@ -108,7 +108,7 @@ export function ForYouSidebar(props: {
   list?: ForYouList;
   counts?: ListCounts;
   onSelect(list: ForYouList): void;
-  /** Routine ideas Macro drafted; undefined until known. */
+  /** Routine ideas Quewd drafted; undefined until known. */
   ideas?: number;
   /** One of the suggestions in the feed is a routine proposed since the last visit. */
   newIdea: boolean;

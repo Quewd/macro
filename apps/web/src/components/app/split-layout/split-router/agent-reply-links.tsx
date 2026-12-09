@@ -28,7 +28,7 @@ import { upgradeLegacyPath } from './legacy-route';
 import { createMacroMentionLinkResolver } from './mention-links';
 
 /**
- * The location a Macro app link shows in its last pane, as the router would
+ * The location a Quewd app link shows in its last pane, as the router would
  * read the URL. Undefined when a pane matches no route.
  */
 function appLinkLocation(
@@ -59,7 +59,7 @@ function appLinkLocation(
 }
 
 /**
- * Opens a Macro app link from an agent's reply in a new split, as the reply's
+ * Opens a Quewd app link from an agent's reply in a new split, as the reply's
  * mention chips do (in place on touch, a new pane when panes stack). Entity
  * links take the mention path, so an open entity is reused and its location
  * applied; any other app route opens at its full location.
@@ -97,7 +97,7 @@ function useAgentReplyLinkOpener(
 }
 
 /**
- * Macro app links inside open in the app, in a new split, instead of a browser
+ * Quewd app links inside open in the app, in a new split, instead of a browser
  * tab; a link to an agent's screen is drawn as a chip that opens it to watch. `openOther` is offered every other link first, such as a link to code,
  * and `describeOther` names those links in their hover cards.
  */

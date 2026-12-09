@@ -94,7 +94,7 @@ export type CallShareWithTeamToggledEvent = {
 };
 
 /**
- * The call's owner stopped its recording. Sent to the Macro participants in
+ * The call's owner stopped its recording. Sent to the Quewd participants in
  * the call; guests learn it from the RTC room.
  */
 export type CallRecordingStoppedEvent = {
@@ -105,7 +105,7 @@ export type CallRecordingStoppedEvent = {
 };
 
 /**
- * The call's owner resumed its stopped recording. Sent to the Macro
+ * The call's owner resumed its stopped recording. Sent to the Quewd
  * participants in the call; guests learn it from the RTC room.
  * `consentRequired`: whoever never agreed to be recorded in this call must
  * agree before anything of theirs is published again.

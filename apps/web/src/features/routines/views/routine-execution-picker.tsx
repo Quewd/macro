@@ -78,7 +78,7 @@ export function RoutineExecutionPickerView(props: Props): JSX.Element {
     }
     return props.roster.find((agent) => agent.botId === target.agentId);
   };
-  // A routine saved on a retired Macro model runs on its replacement, so it
+  // A routine saved on a retired Quewd model runs on its replacement, so it
   // shows as that replacement.
   const model = (): string | undefined => {
     const target = props.target;

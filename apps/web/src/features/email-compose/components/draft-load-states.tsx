@@ -84,7 +84,7 @@ export function PendingReply(props: {
 /**
  * Shimmer where a reply's recipients and text appear once its draft loads, at
  * the height the loaded reply takes, including the free plan's "Sent with
- * Macro" line under the text (`watermark`).
+ * Quewd" line under the text (`watermark`).
  */
 export function ReplyDraftSkeleton(props: {
   mobile: boolean;

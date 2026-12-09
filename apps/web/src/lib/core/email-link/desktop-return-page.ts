@@ -34,7 +34,7 @@ function errorText(error: string): string {
 }
 
 /**
- * Standalone browser page for a desktop inbox connect; no Macro browser login
+ * Standalone browser page for a desktop inbox connect; no Quewd browser login
  * is needed. The provider's consent ends here instead of on a `macro://`
  * redirect, which would leave the provider's last page on screen: the page
  * says how the connect ended and hands the callback to the app.

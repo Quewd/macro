@@ -400,7 +400,7 @@ describe('rendersOwnView', () => {
     expect(rendersOwnView(undefined)).toBe(false);
   });
 
-  // A harness tool that happens to share the name is not Macro's: the fold
+  // A harness tool that happens to share the name is not Quewd's: the fold
   // decides whose shape a call is in, and only a `macro` detail carries the
   // tool's own arguments.
   it('is false for a same-named call the fold did not read as a Macro tool', () => {

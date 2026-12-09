@@ -217,7 +217,7 @@ it('lists only the rows that lead the people until the directory first answers',
   const ids = () => directory.users().map((item) => item.id);
 
   // Codex will follow the people, who have not arrived: it waits rather
-  // than take a row a person is about to take. Macro's People rows wait for
+  // than take a row a person is about to take. Quewd's People rows wait for
   // the people whether or not other agents do.
   expect(ids()).toEqual([macroAgent.id]);
   expect(directory.holdsRows()).toBe(true);
@@ -436,7 +436,7 @@ it('keeps Macro first while its name starts with the query', () => {
     const ids = (mention: typeof scoped) =>
       mention.users().map((item) => item.id);
 
-    // Mac Ito's first name is the query itself, a closer match than Macro's.
+    // Mac Ito's first name is the query itself, a closer match than Quewd's.
     for (const term of ['m', 'ma', 'mac', 'macr', 'macro']) {
       setSearchTerm(term);
       expect(ids(scoped)).toEqual([macroAgent.id, ...ids(peopleOnly)]);

@@ -62,7 +62,7 @@ export type ImportedCopy = {
   /** The teammate's email. */
   by: string;
   entityId: string;
-  /** A Macro entity type, e.g. `md`, `project`, or `database`. */
+  /** A Quewd entity type, e.g. `md`, `project`, or `database`. */
   entityType: string;
 };
 
@@ -146,7 +146,7 @@ export type ImportProgress = {
     | null;
   /** Why the run failed, when it did and the server recorded the kind. */
   errorKind: RunErrorKind | null;
-  /** The run's report text, written by Macro (never a provider's text). */
+  /** The run's report text, written by Quewd (never a provider's text). */
   error: string | null;
   /** What planning has found in Notion so far, while it reads it. */
   scanned: { pages: number; databases: number } | null;
@@ -184,7 +184,7 @@ export type DrivePlanReport = {
   bytes: number;
   /** Sheets and Slides, whose size is known only once exported. */
   exports: number;
-  /** Items of this Drive still in Macro from an earlier import. */
+  /** Items of this Drive still in Quewd from an earlier import. */
   alreadyImported: number;
   losses: { loss: DriveLoss; count: number }[];
 };
@@ -255,13 +255,13 @@ export function canCopySkippedPage(
   );
 }
 
-/** Whether an entry becomes a new Macro object when the plan is approved. */
+/** Whether an entry becomes a new Quewd object when the plan is approved. */
 function isNew(entry: ImportPlanEntry): boolean {
   return isWritten(entry.decision) && entry.alreadyImported === null;
 }
 
 /**
- * The entries the plan tree shows: everything not already in Macro. A child
+ * The entries the plan tree shows: everything not already in Quewd. A child
  * of an already-imported entry moves up to its nearest ancestor still shown.
  */
 export function planTreeEntries(entries: ImportPlanEntry[]): ImportPlanEntry[] {
@@ -494,7 +494,7 @@ export function sharingSummary(
     .join(' · ');
 }
 
-/** e.g. "4 already in Macro (imported by ana@acme.com, bo@acme.com)". */
+/** e.g. "4 already in Quewd (imported by ana@acme.com, bo@acme.com)". */
 export function alreadyInMacroSummary(entries: ImportPlanEntry[]): string {
   const copies = alreadyInMacro(entries);
   if (copies.length === 0) return '';

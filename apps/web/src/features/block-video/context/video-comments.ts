@@ -1,6 +1,6 @@
 /**
  * Where a video's comments live and how they are written and shown, injected
- * by the host (Macro comments in the app, an in-memory store in the browser
+ * by the host (Quewd comments in the app, an in-memory store in the browser
  * fixture), so the player has no app dependencies. The player owns the
  * timeline, the list, and which thread is open; the store supplies the thread
  * and the composer inside them.

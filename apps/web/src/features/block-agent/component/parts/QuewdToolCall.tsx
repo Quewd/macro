@@ -1,6 +1,6 @@
 /**
- * A Macro tool the fold recognized by name — reached over Macro's MCP
- * server, or called natively by Macro's own agent.
+ * A Quewd tool the fold recognized by name — reached over Quewd's MCP
+ * server, or called natively by Quewd's own agent.
  *
  * Successful calls reuse their registered result renderer and its disclosure.
  * Running, failed, and stopped calls reuse the same renderer without a result,

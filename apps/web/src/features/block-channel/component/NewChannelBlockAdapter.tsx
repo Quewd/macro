@@ -323,7 +323,7 @@ function NewTop(props: { channelId: string }) {
       <AgentDmRuntimeStatus botId={channel()?.agentDm?.botId} />
       <Show when={!isActivePhoneCall()}>
         <SplitHeaderRight>
-          {/* Desktop only: phones keep Ask Macro in the title drawer. Shares
+          {/* Desktop only: phones keep Ask Quewd in the title drawer. Shares
               Invite's contribution so it always lands before Invite. */}
           <Show when={!isMobile() && askMacroEntity()}>
             <HeaderIsland class="px-1">

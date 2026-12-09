@@ -1064,7 +1064,7 @@ test("an agent's row offers no Claude sign-in, even to an admin", async ({
 
   const agentRow = page.locator('[data-member-kind="agent"]');
   await expect(agentRow).toBeVisible();
-  // An agent runs on Macro's model access: no Claude plan to connect.
+  // An agent runs on Quewd's model access: no Claude plan to connect.
   await expect(agentRow).not.toContainText('Claude');
   await expect(agentRow.locator('[data-agent-claude]')).toHaveCount(0);
   await screenshot(page, testInfo, 'agent-row-no-claude');

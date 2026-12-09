@@ -591,7 +591,7 @@ export function PropertyEntitySelector(props: EntityInputProps) {
   }
 
   // The row after the listed people for a typed address: a calendar guest
-  // to add, or someone without a Macro account to invite instead.
+  // to add, or someone without a Quewd account to invite instead.
   const addressRow = createMemo((): AddressRow | undefined => {
     const email = customEmail();
     if (email) {

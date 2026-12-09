@@ -111,7 +111,7 @@ const draftReplyOriginsOptions = (threadId: string, enabled: boolean) =>
   });
 
 /**
- * The reply drafts Macro wrote in a thread. Read once per open thread and
+ * The reply drafts Quewd wrote in a thread. Read once per open thread and
  * after a draft is written; it never polls.
  */
 export function useDraftReplyOriginsQuery(

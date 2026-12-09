@@ -11,7 +11,7 @@
  * answer; viewers see the same live card with inert controls.
  *
  * The form, URL consent, and unrecognized-request controls are the
- * `LiveElicitation` ones a channel reply's live tail shares; a Macro user
+ * `LiveElicitation` ones a channel reply's live tail shares; a Quewd user
  * tool under review opens the tool's own composer in the card.
  */
 
@@ -122,7 +122,7 @@ export function ElicitationPart(props: {
 }
 
 /**
- * A Macro user tool under review, in the tool's own composer. A draft the
+ * A Quewd user tool under review, in the tool's own composer. A draft the
  * tool's schema rejects, or a tool with no composer here, falls back to the
  * flat form the agent also sent. The email composer has only Send, so the
  * card adds a Cancel: without it the turn could only be refused from the

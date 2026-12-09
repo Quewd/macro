@@ -13,7 +13,7 @@ export const FOR_YOU_LISTS: readonly ForYouList[] = [
 
 /**
  * How a row reads:
- * - `open`, `running`, `failed`: it waits on the person, or Macro offers it,
+ * - `open`, `running`, `failed`: it waits on the person, or Quewd offers it,
  *   or its run is under way or failed, as the server says.
  * - `markedDone`: the person finished it during this visit.
  * - `finished`: its run finished during this visit.

@@ -16,7 +16,7 @@ import {
 } from './shared/spreadsheet-header-parts';
 
 /**
- * The spreadsheet block's header on desktop. Ask Macro and Comments come
+ * The spreadsheet block's header on desktop. Ask Quewd and Comments come
  * from the editor, which needs the sheet's store.
  */
 export function SpreadsheetHeader(props: SpreadsheetHeaderProps) {

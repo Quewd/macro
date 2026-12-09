@@ -43,7 +43,7 @@ export type SuggestionRowProps = {
    * they approved, even if the feed changed while the dialog closed.
    */
   onAccept(suggestion: Suggestion): void;
-  /** Look at what Macro would do, or is doing, without taking it up. */
+  /** Look at what Quewd would do, or is doing, without taking it up. */
   onLook(): void;
   /** Open what a settled one left. */
   onOpen(): void;
@@ -358,7 +358,7 @@ function routineWhen(suggestion: Suggestion): string | undefined {
   return suggestion.kind === 'routine' ? suggestion.routine?.when : undefined;
 }
 
-/** What pressing an open or failed Macro row's button is called. */
+/** What pressing an open or failed Quewd row's button is called. */
 function acceptLabel(entry: FeedEntry): string {
   const suggestion = entry.suggestion;
   if (suggestion.kind === 'routine') return t('suggestions.turnOn');

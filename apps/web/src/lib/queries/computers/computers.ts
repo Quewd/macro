@@ -123,7 +123,7 @@ function refreshOnChange(
   );
 }
 
-/** The current team's Macro computers; any team member can read them. */
+/** The current team's Quewd computers; any team member can read them. */
 /**
  * The team's computers read now, past the cache's freshness, for a caller
  * waiting on one of them; the list query shows the same answer.

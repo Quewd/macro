@@ -133,7 +133,7 @@ export const IMPORT_CATEGORIES: Record<ImportCategory, ImportCategoryConfig> = {
         name: 'GitHub',
         detail: 'Issues',
         icon: IconGithub as ImportIcon,
-        // Connects through the Macro GitHub account link.
+        // Connects through the Quewd GitHub account link.
       },
       {
         appSlug: 'trello',
@@ -173,7 +173,7 @@ export const IMPORT_CATEGORIES: Record<ImportCategory, ImportCategoryConfig> = {
         ledger: 'attio',
         // Off until the REST reader is proved against a real Attio workspace.
         flag: enableAttioImport,
-        // No Attio logo in the icon set yet: Macro's address-book glyph.
+        // No Attio logo in the icon set yet: Quewd's address-book glyph.
         icon: IconAddressBook as ImportIcon,
       },
       {
@@ -243,7 +243,7 @@ export function offeredCategory(
   };
 }
 
-/** Where Macro can import an app's data from, if it can. */
+/** Where Quewd can import an app's data from, if it can. */
 export function importSourceFor(
   appSlug: string,
   flagOn: FlagOn

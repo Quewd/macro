@@ -17,7 +17,7 @@ import { useCallRecordingHeaderTools } from '../shared/call-recording-header-par
 
 /**
  * The call recording block's header on touch: the title with its menu, who
- * else is viewing, Call again (tablets, for an ended call) and Ask Macro, and
+ * else is viewing, Call again (tablets, for an ended call) and Ask Quewd, and
  * Info.
  */
 export function MobileCallRecordingHeader(props: {

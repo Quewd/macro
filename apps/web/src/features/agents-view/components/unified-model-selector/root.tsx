@@ -11,7 +11,7 @@ export type SelectorActionResult = void | boolean | Promise<void | boolean>;
 export type UnifiedModelSelectorState = {
   model?: string;
   models: CatalogModelOption[];
-  /** Macro's catalog remains available while a custom agent is selected. */
+  /** Quewd's catalog remains available while a custom agent is selected. */
   suggestedModels: CatalogModelOption[];
   suggestedDisabled?: boolean;
   suggestedSelected?: boolean;

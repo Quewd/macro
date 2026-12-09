@@ -275,7 +275,7 @@ describe('rosterAgentForMention', () => {
     expect(rosterAgentForMention(roster, `bot|${MACRO_AGENT_BOT_ID}`)?.id).toBe(
       MACRO_PERSONA_ID
     );
-    // The @ menu's Macro is the agent-session bot.
+    // The @ menu's Quewd is the agent-session bot.
     expect(rosterAgentForMention(roster, `bot|${MACRO_NEW_BOT_ID}`)?.id).toBe(
       MACRO_PERSONA_ID
     );

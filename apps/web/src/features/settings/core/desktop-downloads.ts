@@ -2,7 +2,7 @@ import downloadRedirects from '@download-redirects';
 import { ResultAsync } from 'neverthrow';
 import { match } from 'ts-pattern';
 
-/** A computer Macro ships a desktop app for. */
+/** A computer Quewd ships a desktop app for. */
 export type DesktopSystem = 'macos' | 'linux';
 
 /** A desktop installer: one per system, and one per Mac architecture. */
@@ -31,7 +31,7 @@ export function intelMacPublished(
 }
 
 /**
- * The desktop system this browser runs on, or undefined for one Macro has
+ * The desktop system this browser runs on, or undefined for one Quewd has
  * no installer for (Windows, ChromeOS, phones).
  */
 export function detectDesktopPlatform(

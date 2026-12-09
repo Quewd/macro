@@ -15,7 +15,7 @@ import {
 /**
  * The spreadsheet block's header on touch: the title with its menu (and the
  * Beta badge on tablets), and who else is viewing. While it owns the header,
- * the editor's Ask Macro and Comments buttons don't reach it; Ask Macro
+ * the editor's Ask Quewd and Comments buttons don't reach it; Ask Quewd
  * is in the title menu.
  */
 export function MobileSpreadsheetHeader(props: SpreadsheetHeaderProps) {

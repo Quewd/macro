@@ -85,7 +85,7 @@ export async function connectConnector(
   // consent, the vendor it sends to, the app's own GitHub link page) keeps
   // the link to this tab, so `finishTab` can still retire it from another
   // origin; a server added by URL picks its own authorization page, which
-  // must not be able to navigate Macro.
+  // must not be able to navigate Quewd.
   const popup = reserveOauthPopup({ keepOpener: isAppKey(args.key) });
   return await Telemetry.span('connector.connect', async (span) => {
     // An app's slug is public catalog data; a server's key holds its URL.
@@ -193,7 +193,7 @@ async function pollCompletion(
  * Take the consent tab off the vendor's page: send it to the page that closes
  * itself or tells the user to. The browser allows this from another origin
  * only while this tab is the consent tab's opener, so a server's tab, whose
- * opener was cut, stays where it is once it has left Macro's origins.
+ * opener was cut, stays where it is once it has left Quewd's origins.
  */
 function finishTab(
   tab: Window | null,

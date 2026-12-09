@@ -198,7 +198,7 @@ export function createVault(options: { entry?: PasswordListViewEntry } = {}) {
       fireAndForget(loadUsername(item), 'passwords');
   }
   /**
-   * No answer from Macro, or a service that answered it can't serve the vault
+   * No answer from Quewd, or a service that answered it can't serve the vault
    * right now: the last request for the selected item, or the latest list
    * reload. The list on screen may be out of date until it answers.
    */

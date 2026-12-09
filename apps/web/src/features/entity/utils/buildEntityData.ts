@@ -212,7 +212,7 @@ export function buildEntityData(
         'initiative',
         (): undefined => undefined
       )
-      // PRs are virtual blocks backed by GitHub, not Macro entities.
+      // PRs are virtual blocks backed by GitHub, not Quewd entities.
       .with('pr', (): undefined => undefined)
       .with('agent', (): EntityData | undefined =>
         args.botId

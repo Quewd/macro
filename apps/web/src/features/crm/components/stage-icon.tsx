@@ -1,6 +1,6 @@
 /**
  * Stage icon: a colored dot with a tint picked from a small palette by the
- * stage's position, so Macro's default stages keep their familiar colors.
+ * stage's position, so Quewd's default stages keep their familiar colors.
  */
 
 import { twMerge } from 'tailwind-merge';

@@ -5,7 +5,7 @@ import { useChannel } from '@core/context/channels';
 import { type Accessor, Show } from 'solid-js';
 
 /**
- * Seed for "Ask Macro": a new chat with this channel @mentioned, so the user
+ * Seed for "Ask Quewd": a new chat with this channel @mentioned, so the user
  * does not have to create an agent and mention the channel by hand.
  * `fallbackName` names a channel that has no name of its own.
  */
@@ -27,7 +27,7 @@ export function useChannelAskMacroEntity(
 }
 
 /**
- * The desktop channel header's Ask Macro button: the same button a document
+ * The desktop channel header's Ask Quewd button: the same button a document
  * header shows before Share, here before Invite.
  */
 export function ChannelAskMacroButton(props: {

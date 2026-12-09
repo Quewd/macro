@@ -1,6 +1,6 @@
 /**
  * Comments kept in memory for the browser fixture: the `VideoCommentStore`
- * contract the app fulfils with Macro comments. Threads render with the
+ * contract the app fulfils with Quewd comments. Threads render with the
  * app's shared message thread and the composer is the app's channel
  * composer, so the fixture looks as the app does; only where the comments
  * are kept differs. `follow` opens a thread as a comment link does.

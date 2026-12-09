@@ -56,7 +56,7 @@ export function appendAttachmentLinks(
 }
 
 /**
- * Offers to share files that exceed the delivery limit as Macro links. Each
+ * Offers to share files that exceed the delivery limit as Quewd links. Each
  * confirmed file is uploaded as a document, opened to anyone with the link,
  * and linked from the body, as a file dropped into the body would be. A send
  * must wait for `uploading`, and a composer that moves to another draft calls

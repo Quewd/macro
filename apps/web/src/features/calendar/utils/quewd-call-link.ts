@@ -4,7 +4,7 @@ interface CalendarCallContent {
   description?: string | null;
 }
 
-/** Accept only Macro meeting links, including local development links. */
+/** Accept only Quewd meeting links, including local development links. */
 export function macroCallUrl(value: string): string | undefined {
   try {
     const url = new URL(value);
@@ -81,7 +81,7 @@ export function removeCalendarMacroCall(
   };
 }
 
-/** The location event details show: empty when it is only the meeting's Macro call link. */
+/** The location event details show: empty when it is only the meeting's Quewd call link. */
 export function calendarEventLocation(event: CalendarCallContent) {
   return removeCalendarMacroCall(
     { location: event.location },

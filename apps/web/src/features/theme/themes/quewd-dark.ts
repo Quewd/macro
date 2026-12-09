@@ -1,7 +1,7 @@
 import type { ThemeV3 } from '../types/themeTypes';
 
 /** Quewd dark: near-black surfaces with the Quewd cyan accent. Preferences
- *  saved as 'Macro Dark' are read as this theme (`currentThemeIdFor`). */
+ *  saved as 'Quewd Dark' are read as this theme (`currentThemeIdFor`). */
 export const macroDarkTheme = {
   id: 'Quewd Dark',
   name: 'Quewd Dark',

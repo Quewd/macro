@@ -51,7 +51,7 @@ export function pptxHeaderTools(props: PptxHeaderProps) {
   return { ops, actions: { askMacro, share } };
 }
 
-/** The slides file as the entity Ask Macro starts a chat about. */
+/** The slides file as the entity Ask Quewd starts a chat about. */
 export function chatEntity(props: PptxHeaderProps) {
   return {
     type: 'document' as const,

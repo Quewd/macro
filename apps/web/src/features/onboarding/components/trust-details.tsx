@@ -161,7 +161,7 @@ const SECURITY_QUESTIONS: TrustQuestion[] = [
   },
 ];
 
-/** Optional reading, grounded in Macro's privacy policy, DPA, and security material. */
+/** Optional reading, grounded in Quewd's privacy policy, DPA, and security material. */
 export function OnboardingTrustDetails(props: {
   topic: 'security' | 'google';
   /**

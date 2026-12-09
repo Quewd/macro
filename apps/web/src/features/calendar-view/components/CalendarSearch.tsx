@@ -74,7 +74,7 @@ const searchEventKey = (eventId: string, occurrenceKey?: string) =>
 type CalendarMeetingLink = {
   url: string;
   kind: 'macro' | 'google' | 'other';
-  /** Another product's name; a Macro call and another conference link have none. */
+  /** Another product's name; a Quewd call and another conference link have none. */
   label?: string;
 };
 

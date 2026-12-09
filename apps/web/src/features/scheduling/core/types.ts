@@ -31,7 +31,7 @@ export type EventType = {
   description: string;
   durationMinutes: number;
   location: string;
-  /** Create a Macro call and attach its join link when someone books. */
+  /** Create a Quewd call and attach its join link when someone books. */
   macroCall: boolean;
   googleMeet: boolean;
   /**
@@ -141,7 +141,7 @@ export type Booking = {
   attendance: BookingAttendance;
   rescheduleCount: number;
   rescheduledAt: string | null;
-  /** Set when Macro stopped trying to update the host's calendar. */
+  /** Set when Quewd stopped trying to update the host's calendar. */
   abandonedAt?: string | null;
   location: string;
   answers: Record<string, string>;

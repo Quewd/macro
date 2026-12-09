@@ -13,7 +13,7 @@ import { SettingsCard } from '../primitives';
 import { RuntimeName } from './connected-runtimes-section';
 import { canChangeRuntimeOptions, RuntimeOptions } from './runtime-options';
 
-/** A Macro computer belongs to its team and is listed under Macro computers. */
+/** A Quewd computer belongs to its team and is listed under Quewd computers. */
 function ownerId(harness: RegisteredHarness): string | undefined {
   if (harness.computer_id) return undefined;
   return harness.owner.type === 'user' ? harness.owner.user_id : undefined;

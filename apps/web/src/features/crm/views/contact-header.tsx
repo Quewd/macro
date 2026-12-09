@@ -44,7 +44,7 @@ function TitleEditor(props: { contact: CrmContactResponse }) {
  * Contact overview header laid out like a project: the name, then the
  * contact's facts as pills beneath it.
  */
-/** The profile photo of the Macro user with this address, when there is one. */
+/** The profile photo of the Quewd user with this address, when there is one. */
 function ContactPhoto(props: { email: string }) {
   const photo = useCrmContext().createContactPhoto?.(props.email);
   return (

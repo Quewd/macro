@@ -7,7 +7,7 @@ const DATABASES = [
   },
 ];
 
-/** The databases Macro knows the owner has. */
+/** The databases Quewd knows the owner has. */
 export function useQuickAccess() {
   return { useList: () => ({ items: () => DATABASES }) };
 }

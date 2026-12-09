@@ -11,7 +11,7 @@ export function emailDomain(address: string | undefined): string | undefined {
   return address.slice(at + 1).toLowerCase();
 }
 
-/** "macro.com" → "Macro": the domain root, capitalized. Whether a domain
+/** "macro.com" → "Quewd": the domain root, capitalized. Whether a domain
  * deserves a team suggestion at all is judged server-side
  * (`suggestedTeamDomain`) — no domain list lives here. */
 export function deriveTeamName(domain: string): string {
@@ -69,7 +69,7 @@ export function validInviteEmails(
 /**
  * How the first step greets the viewer: welcomed to a team someone else owns
  * that they joined, asked to create their workspace, or, when their teams
- * could not be read, welcomed to Macro without promising either.
+ * could not be read, welcomed to Quewd without promising either.
  */
 export type Welcome =
   | { t: 'team'; name: string }
