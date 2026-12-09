@@ -124,7 +124,7 @@ macro_rules! generate_file_types {
         }
 
 
-        /// the possible content types that are associated with macro
+        /// the possible content types that are associated with quewd
         #[derive(serde::Serialize, serde::Deserialize, Eq, PartialEq, Debug, Clone)]
         pub enum ContentType {
             $(

@@ -37,7 +37,7 @@ pub struct NotifyError;
 impl<I: NotificationIngress> ReminderNotifier for NotificationReminderNotifier<I> {
     type Err = NotifyError;
 
-    // `DueReminder` carries both the owner's macro user id — which embeds their
+    // `DueReminder` carries both the owner's quewd user id — which embeds their
     // email — and the private email subject. Only the
     // reminder id is safe to put in a span.
     #[tracing::instrument(err, skip_all, fields(reminder_id = %due.reminder_id))]

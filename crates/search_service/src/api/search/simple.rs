@@ -30,7 +30,7 @@ pub enum SearchError {
     /// The endpoint only accepts internal service authentication.
     #[error("internal access required")]
     InternalAccessRequired,
-    /// Invalid macro user id. The id stays out of the message, which error
+    /// Invalid quewd user id. The id stays out of the message, which error
     /// events record: a user id is an email address.
     #[error("invalid macro user id")]
     InvalidUserId,

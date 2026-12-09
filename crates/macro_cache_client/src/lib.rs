@@ -1,4 +1,4 @@
-//! A crate used for common operations on the macro cache.
+//! A crate used for common operations on the quewd cache.
 
 #[cfg(feature = "auth")]
 pub mod auth;

@@ -83,7 +83,7 @@ mod tests {
 
     #[sqlx::test]
     async fn test_upsert(pool: Pool<Postgres>) -> anyhow::Result<()> {
-        // create macro user
+        // create quewd user
         sqlx::query!(
             r#"
             INSERT INTO "macro_user" ("id", "email", "stripe_customer_id", "username")

@@ -90,13 +90,13 @@ impl<E: TopicEvent> Event<E> {
     }
 }
 
-/// Domain event that can be routed through the macro event broker.
+/// Domain event that can be routed through the quewd event broker.
 ///
 /// Application code should define concrete types implementing this trait. Those
 /// types own the broker key plus the typed [`Event`] envelope, keeping Kafka
 /// routing metadata separate from the serialized payload.
 pub trait MacroEvent: Send + Sync {
-    /// Topic-specific event enum carried by this macro event.
+    /// Topic-specific event enum carried by this quewd event.
     type EventPayload: TopicEvent;
 
     /// Broker topic this event should be published to.
@@ -110,12 +110,12 @@ pub trait MacroEvent: Send + Sync {
     /// Serializable event envelope to publish.
     fn event(&self) -> &Event<Self::EventPayload>;
 
-    /// Build this macro event from the Kafka message key and deserialized event envelope.
+    /// Build this quewd event from the Kafka message key and deserialized event envelope.
     fn from_event(key: String, event: Event<Self::EventPayload>) -> Self
     where
         Self: Sized;
 
-    /// Decode this macro event from the Kafka message key and JSON payload bytes.
+    /// Decode this quewd event from the Kafka message key and JSON payload bytes.
     fn decode<K: Into<String>>(key: K, payload: &[u8]) -> Result<Self, EventBrokerError>
     where
         Self: Sized,

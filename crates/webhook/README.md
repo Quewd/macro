@@ -47,7 +47,7 @@ wire-envelope shape (the Kafka key is not part of the JSON):
     "workspace_id": "team_0123",
     "created_by_user_id": "macro|creator@example.com",
     "name": "Document updates",
-    "endpoint_url": "https://example.com/hooks/macro",
+    "endpoint_url": "https://example.com/hooks/quewd",
     "status": "active",
     "is_valid": false,
     "filters": [

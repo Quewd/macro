@@ -54,7 +54,7 @@ const BASE_FLAGS: Record<string, boolean> = { 'enable-event-routines': true };
 
 export const SECTIONS: Record<Section, SectionSpec> = {
   routines: {
-    about: 'Routine suggestions at signup: the onboarding generation with only routine suggestions on, for a person whose mailbox is all Macro has.',
+    about: 'Routine suggestions at signup: the onboarding generation with only routine suggestions on, for a person whose mailbox is all Quewd has.',
     variant: 'signup',
     trigger: 'onboarding',
     flags: { ...BASE_FLAGS, 'enable-routine-suggestions': true },

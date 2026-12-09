@@ -145,7 +145,7 @@ async fn deduplicates_requested_user_ids(pool: Pool<Postgres>) -> anyhow::Result
 }
 
 /// only fallback to using email contact names if the user has neither first nor last name set
-/// in macro. don't use the email contact last name with the macro first name if exists.
+/// in quewd. don't use the email contact last name with the quewd first name if exists.
 #[sqlx::test(fixtures(path = "../../../fixtures", scripts("user_names_with_email")))]
 async fn uses_macro_names_if_either_first_or_last_present(
     pool: Pool<Postgres>,

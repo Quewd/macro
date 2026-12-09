@@ -11,13 +11,13 @@ use crate::domain::{
     ports::SoupRealtimePublisher,
 };
 
-/// Realtime Soup patch publisher backed by the typed macro event broker service.
+/// Realtime Soup patch publisher backed by the typed quewd event broker service.
 pub struct KafkaSoupRealtimePublisher<B> {
     broker: B,
 }
 
 impl<B> KafkaSoupRealtimePublisher<B> {
-    /// Creates a realtime Soup publisher from a macro event broker service.
+    /// Creates a realtime Soup publisher from a quewd event broker service.
     pub fn new(broker: B) -> Self {
         Self { broker }
     }

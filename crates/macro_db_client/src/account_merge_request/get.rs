@@ -1,6 +1,6 @@
 use uuid::Uuid;
 
-/// Gets the merge request macro user id by code
+/// Gets the merge request quewd user id by code
 /// Returns the merge request id and the to_merge_macro_user_id
 #[tracing::instrument(skip(db))]
 pub async fn get_merge_request_info(
@@ -33,7 +33,7 @@ pub async fn get_merge_request_info(
     Ok(merge_request)
 }
 
-/// Checks if there is an account merge request for the given macro user id
+/// Checks if there is an account merge request for the given quewd user id
 #[tracing::instrument(skip(db))]
 pub async fn check_merge_request_for_to_merge_macro_user_id(
     db: &sqlx::Pool<sqlx::Postgres>,
@@ -63,7 +63,7 @@ mod tests {
 
     #[sqlx::test]
     async fn test_get_merge_request_info(pool: Pool<Postgres>) -> anyhow::Result<()> {
-        // create macro user
+        // create quewd user
         sqlx::query!(
             r#"
             INSERT INTO "macro_user" ("id", "email", "stripe_customer_id", "username")

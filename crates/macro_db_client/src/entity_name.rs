@@ -1,6 +1,6 @@
 use models_opensearch::SearchEntityType;
 
-/// Gets the entity name and macro user id of the owner for the provided
+/// Gets the entity name and quewd user id of the owner for the provided
 /// entity id and entity type
 #[tracing::instrument(skip(db), err)]
 pub async fn get_entity_name_and_owner(

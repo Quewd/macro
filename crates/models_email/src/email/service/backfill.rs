@@ -203,7 +203,7 @@ pub struct BackfillJob {
     pub id: Uuid,
     pub link_id: Option<Uuid>,
     // We store the fusionauth_user_id in case the user's link_id is deleted. We use the fusionauth_user_id to see all
-    // the jobs for a single macro user, as link_id is changed each time it is deleted and recreated.
+    // the jobs for a single quewd user, as link_id is changed each time it is deleted and recreated.
     pub fusionauth_user_id: String,
     // The number of threads requested by the user for backfill. None means all.
     pub threads_requested_limit: Option<i32>,

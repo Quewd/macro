@@ -27,7 +27,7 @@ pub async fn create_user(
 
     let mut transaction = db.begin().await?;
 
-    // Create macro user
+    // Create quewd user
     let macro_user_id = sqlx::query!(
         r#"
         INSERT INTO "macro_user" ("id", "username", "stripe_customer_id", "email", "has_trialed")

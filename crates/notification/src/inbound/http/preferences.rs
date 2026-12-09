@@ -106,7 +106,7 @@ pub async fn disable_notification_type<S: NotificationReader, Auth: MacroAuthori
     .map(Json)
 }
 
-/// The query param value to extract the macro user id
+/// The query param value to extract the quewd user id
 #[derive(Deserialize)]
 pub struct PresignedQueryParams {
     id: MacroUserIdStr<'static>,
