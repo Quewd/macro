@@ -18,7 +18,7 @@ export function useAgentDmRecipients() {
       recipientEntityMapper('agent')({
         id: MACRO_NEW_BOT_ID,
         name: 'Quewd',
-        handle: 'macro',
+        handle: 'quewd',
         description: 'Your private conversation with Quewd',
       }),
       ...visibleAgents

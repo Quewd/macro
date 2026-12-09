@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {
@@ -34,7 +34,7 @@ test('member access uses fresh reads and the admin patch without changing contri
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'token',
     hosts: { auth: 'https://auth.test', storage: 'https://storage.test' },
   });

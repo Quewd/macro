@@ -44,7 +44,7 @@ export interface SuggestionChanges {
   categories?: Category[];
   /** The key of the topic it now belongs to, named with `macro.suggestions.nameTopic` first; `null` for none. */
   topic?: string | null;
-  /** A new icon and colour: a Macro icon, `{ kind: 'macro', name }`, and a palette colour. */
+  /** A new icon and colour: a Quewd icon, `{ kind: 'macro', name }`, and a palette colour. */
   appearance?: EntityAppearance;
   about?: SuggestionItem[];
   /** Only on prompt suggestions. */

@@ -1,8 +1,8 @@
 /**
  * Mail arriving in the agent's own mailbox, as a stream of arrivals: each
  * `mail.received` event, and on every (re)open of the stream, the arrivals
- * Macro recorded since the cursor, which covers events missed while the
- * stream was down. Only Macro decides what wakes the agent: nothing outside
+ * Quewd recorded since the cursor, which covers events missed while the
+ * stream was down. Only Quewd decides what wakes the agent: nothing outside
  * its arrivals ever does. The ledger remembers which messages were handled,
  * so a repeated event, a replay or a catch-up never wakes the agent twice
  * for one message.
@@ -55,7 +55,7 @@ export type MailLedger = {
     readonly started: boolean;
   }>;
   /**
-   * Moves the catch-up cursor; with none (Macro had nothing yet), it marks
+   * Moves the catch-up cursor; with none (Quewd had nothing yet), it marks
    * the ledger started, so the next catch-up reads from the start.
    */
   readonly advance: (cursor: string | undefined) => Promise<void>;
@@ -131,10 +131,10 @@ export const mailLedger = ({
  * keeps that to one turn.
  *
  * With no ledger yet (a first start, or one whose state was lost), what
- * Macro kept is up to a week of mail: likely handled already by a process
+ * Quewd kept is up to a week of mail: likely handled already by a process
  * whose state is gone, and stale for a first wake. The cursor is set to its
  * end and none of it wakes the agent; it can still read it. The ledger is
- * written even when Macro kept nothing, so mail that arrives before the next
+ * written even when Quewd kept nothing, so mail that arrives before the next
  * reopen is caught up, not taken for that old mail.
  */
 export const catchUp = async ({

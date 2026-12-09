@@ -2,12 +2,12 @@
  * Which model a teammate's wakes run on, as data: a provider-qualified id
  * like `anthropic/claude-sonnet-5-5`, and where each provider is reached
  * from the teammate's process. Every provider goes through the relay to a
- * Macro gateway, whose allowlist decides which models are valid; nothing
+ * Quewd gateway, whose allowlist decides which models are valid; nothing
  * here keeps a list of its own.
  */
 import { match } from 'ts-pattern';
 
-/** The providers a teammate's model can come from, each behind a Macro gateway. */
+/** The providers a teammate's model can come from, each behind a Quewd gateway. */
 export const providers = ['anthropic', 'openai', 'google'] as const;
 
 export type Provider = (typeof providers)[number];

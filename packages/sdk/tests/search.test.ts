@@ -6,7 +6,7 @@ import { Message } from '../src/entities/channels/message';
 import { Chat } from '../src/entities/chats/chat';
 import { Document } from '../src/entities/documents/document';
 import { EmailThread } from '../src/entities/email/thread';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 import { setDefaultSearchLimit } from '../src/utils/concurrency';
 
 const originalFetch = globalThis.fetch;
@@ -16,7 +16,7 @@ afterEach(() => {
 const nil = '00000000-0000-0000-0000-000000000000';
 const runtimeTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const macro = () =>
-  new Macro({
+  new Quewd({
     token: 'test-token',
     hosts: {
       search: 'https://search.test',

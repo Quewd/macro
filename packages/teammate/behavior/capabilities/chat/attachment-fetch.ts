@@ -1,9 +1,9 @@
 /**
- * Fetches a message's attachment from Macro as the agent, through the SDK:
+ * Fetches a message's attachment from Quewd as the agent, through the SDK:
  * the adapter behind `Chat.attachment`. No file is read past `downloadLimit`;
- * text Macro extracted from a document (a PDF's, say) is read whole and cut later.
+ * text Quewd extracted from a document (a PDF's, say) is read whole and cut later.
  */
-import type { Macro } from '@macro-inc/sdk';
+import type { Quewd } from '@macro-inc/sdk';
 import { match } from 'ts-pattern';
 import type { Fetched } from './attachment.ts';
 import type { Attachment } from './entry.ts';
@@ -127,7 +127,7 @@ export const download = async (
 
 /** A document's stored file, through its signed export URL, read up to the cap. */
 const documentFile = async (
-  macro: Macro,
+  macro: Quewd,
   id: string,
   get: Get
 ): Promise<Uint8Array | { readonly tooLarge: number }> => {
@@ -142,9 +142,9 @@ const documentFile = async (
   return download((signal) => get(data.presigned_url, signal), 'file');
 };
 
-/** The text Macro extracted from a document (Markdown, PDF, Word), or undefined when it has none. */
+/** The text Quewd extracted from a document (Markdown, PDF, Word), or undefined when it has none. */
 const extractedText = async (
-  macro: Macro,
+  macro: Quewd,
   id: string
 ): Promise<string | undefined> => {
   const { data, response } = await macro._client.storage.getDocumentTextContent(
@@ -158,7 +158,7 @@ const extractedText = async (
 };
 
 const document = async (
-  macro: Macro,
+  macro: Quewd,
   id: string,
   get: Get
 ): Promise<Fetched> => {
@@ -188,7 +188,7 @@ const document = async (
 };
 
 export const fetchAttachment = (
-  macro: Macro,
+  macro: Quewd,
   { type, id }: Attachment,
   email: (threadId: string) => Promise<readonly EmailLine[]>,
   get: Get = (url, signal) => fetch(url, { signal })

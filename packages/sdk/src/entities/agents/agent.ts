@@ -126,7 +126,7 @@ export class Agent extends MacroEntity<AgentRecord> {
   );
 
   /**
-   * Runtime its sessions run on: `in-memory` (Macro), `cursor`,
+   * Runtime its sessions run on: `in-memory` (Quewd), `cursor`,
    * `codex-cloud`, or `macrod` (a registered machine, named by
    * {@link Agent.host}).
    */

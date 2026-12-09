@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {
@@ -21,7 +21,7 @@ test('domain blocks preserve the server mailbox explanation and status', async (
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'fixture',
     hosts: { storage: 'https://storage.test' },
   });

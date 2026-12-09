@@ -43,7 +43,7 @@ Then answer, adding `"decidedBy"` with your owner's user id when they decided:
 Answering writes `.migrations/<NN>/` in your repository: the manifest with
 your answer in it (`status`: `applied`, `adapted`, `declined` or `failed`;
 `decided_at`, `decided_by`, `reason`, `commit`) and the `main.ts` that ran.
-That folder is your record of what you did and why, and what Macro reads.
+That folder is your record of what you did and why, and what Quewd reads.
 `applyMigration` commits the change as "migration NN: <title>" and pushes.
 It won't run while you have uncommitted changes in what the migration
 touches: commit or undo them first.

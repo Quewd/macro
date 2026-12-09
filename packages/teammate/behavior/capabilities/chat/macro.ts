@@ -1,9 +1,9 @@
 /**
- * The agent in Macro, as its own account, behind a small port, so
+ * The agent in Quewd, as its own account, behind a small port, so
  * everything that talks can be run against a fake. `sdkChat` is the thin adapter over
- * Macro's SDK.
+ * Quewd's SDK.
  */
-import type { Macro } from '@macro-inc/sdk';
+import type { Quewd } from '@macro-inc/sdk';
 import { passthrough, type Trace } from '../../agent/trace.ts';
 import { pushed } from '../../context/stream.ts';
 import { emailOf } from '../../context/user-id.ts';
@@ -13,7 +13,7 @@ import { type Attachment, type Incoming, Traceparent } from './entry.ts';
 import { mentionLinks } from './links.ts';
 import type { Probabilities } from './listen.ts';
 
-/** A message as the agent reads it back from Macro. */
+/** A message as the agent reads it back from Quewd. */
 export type Line = {
   readonly id: string;
   /** The sender's display name, or their id if they have none. */
@@ -40,7 +40,7 @@ export type Picture = {
 };
 
 export type Chat = {
-  /** The agent's own Macro id. */
+  /** The agent's own Quewd id. */
   readonly me: () => Promise<string>;
   /** The channels the agent is in. */
   readonly channels: () => Promise<
@@ -111,7 +111,7 @@ export type Chat = {
    * read it again: until then the stream's cursor stays at or before it.
    */
   readonly handled: (messageId: string) => void;
-  /** Resolves once `incoming`'s stream is open and a round trip to Macro worked. */
+  /** Resolves once `incoming`'s stream is open and a round trip to Quewd worked. */
   readonly listening: () => Promise<void>;
 };
 
@@ -183,7 +183,7 @@ export const nameFromId = (id: string): string =>
   emailOf(id).replace(/@.*/, '');
 
 /** Each picture stored as a static image, in order, to attach to a message. */
-const uploaded = (macro: Macro, pictures: readonly Picture[]) =>
+const uploaded = (macro: Quewd, pictures: readonly Picture[]) =>
   Promise.all(
     pictures.map(({ bytes, width, height }) =>
       macro.images.upload(bytes, {
@@ -204,7 +204,7 @@ export const sdkChat = ({
   sleep = (ms) => Bun.sleep(ms),
   stream = { dropped: () => {}, opened: () => {} },
 }: {
-  readonly macro: () => Promise<Macro>;
+  readonly macro: () => Promise<Quewd>;
   /** What the agent's own messages are recorded as from. */
   readonly myName: string;
   /** Where the incoming stream resumes after a restart. */
@@ -271,7 +271,7 @@ export const sdkChat = ({
     return me;
   };
   type Message = Awaited<
-    ReturnType<ReturnType<Macro['channels']['byId']>['send']>
+    ReturnType<ReturnType<Quewd['channels']['byId']>['send']>
   >;
   const line = async (message: Message): Promise<Line> => {
     const author = await message.author();
@@ -412,7 +412,7 @@ export const sdkChat = ({
       }
       const channelNames = new Map<string, string>();
       const senderNames = new Map<string, string>([[mine, myName]]);
-      type Channel = ReturnType<Macro['channels']['byId']>;
+      type Channel = ReturnType<Quewd['channels']['byId']>;
       const channelFacts = async (channel: Channel) => {
         const name =
           channelNames.get(channel.id) ??
@@ -660,7 +660,7 @@ export const sdkChat = ({
           catchingUp = false;
         }
       };
-      // Open, and Macro answers: the agent can hear and reply. Tried on
+      // Open, and Quewd answers: the agent can hear and reply. Tried on
       // every open, and again while open, so one failed call can't fail a
       // good boot.
       let answered = false;

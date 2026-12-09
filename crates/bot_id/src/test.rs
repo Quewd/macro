@@ -115,7 +115,16 @@ fn equality_and_hash_ignore_uuid_case() {
 }
 
 #[test]
-fn macro_agent_session_bot_is_mentioned_as_macro() {
-    assert_eq!(mention_handle(MACRO_NEW_BOT_ID, MACRO_NEW_HANDLE), "macro");
+fn quewd_agent_session_bot_is_mentioned_as_quewd() {
+    assert_eq!(mention_handle(MACRO_NEW_BOT_ID, MACRO_NEW_HANDLE), "quewd");
     assert_eq!(mention_handle(CURSOR_BOT_ID, CURSOR_HANDLE), "cursor");
+}
+
+#[test]
+fn pre_rename_handles_still_find_their_bots() {
+    assert_eq!(system_bot_by_handle("macro").map(|bot| bot.id), Some(MACRO_AI_BOT_ID));
+    assert_eq!(system_bot_by_handle("macro-new").map(|bot| bot.id), Some(MACRO_NEW_BOT_ID));
+    assert_eq!(system_bot_by_handle("quewd").map(|bot| bot.id), Some(MACRO_AI_BOT_ID));
+    assert_eq!(current_handle("macro-system"), "quewd-system");
+    assert_eq!(current_handle("coder"), "coder");
 }

@@ -11,7 +11,7 @@ surfaces](../../docs/architecture/mcp-surfaces.md).
 ## Tags
 
 Every public SDK method carries exactly one of `@readonly`, `@write` (undoable),
-`@send` (only sends something new outside Macro; gets its own `<entity>_send`
+`@send` (only sends something new outside Quewd; gets its own `<entity>_send`
 tool) or `@destructive`, plus `@openworld` and `@idempotent` when true.
 `@mcp-exclude <reason>` leaves a method or class out. Generation fails on an
 untagged method, a parameter JSON can't carry, or a class no operation can
@@ -34,4 +34,4 @@ tag changes the snapshots: review the diff, then `bunx vitest run -u`.
 - Groups are code mode's entity directories (`code-mode-sdk/scripts/catalog.ts`),
   renamed or merged by `GROUP_NAMES`; the leftover `core` group stays empty.
 - TSDoc serves code mode and these tools: no steering (`preferred`), no
-  comparing Macro with other apps. `macro.*` refs are rewritten, `{@link}` dropped.
+  comparing Quewd with other apps. `macro.*` refs are rewritten, `{@link}` dropped.

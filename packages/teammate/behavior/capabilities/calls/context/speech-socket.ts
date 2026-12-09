@@ -8,7 +8,7 @@ import WebSocket from 'ws';
 import { keyHeader } from '../../../context/relay.ts';
 import type { Voice } from '../voices.ts';
 
-/** The relay a call's process reaches Macro through. */
+/** The relay a call's process reaches Quewd through. */
 export type SpeechRelay = { readonly url: string; readonly token: string };
 
 export const sttModel = 'deepgram/nova-3';

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { Macro, type StructuredCompletionResponse } from '../src/macro';
+import { Quewd, type StructuredCompletionResponse } from '../src/macro';
 import { MacroApiError } from '../src/utils';
 
 const originalFetch = globalThis.fetch;
@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 const macro = () =>
-  new Macro({
+  new Quewd({
     token: 'user-token',
     hosts: { cognition: 'https://cognition.example.test' },
   });

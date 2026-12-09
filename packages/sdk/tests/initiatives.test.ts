@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 
 const originalFetch = globalThis.fetch;
 const host = 'https://storage.example.test';
@@ -24,7 +24,7 @@ function serve(handler: (request: Request) => Response | Promise<Response>) {
 }
 
 function macro() {
-  return new Macro({ token: 'user-token', hosts: { storage: host } });
+  return new Quewd({ token: 'user-token', hosts: { storage: host } });
 }
 
 function row(id: string, name: string) {
@@ -221,7 +221,7 @@ describe('Initiative', () => {
 
 describe('Project templates', () => {
   test('list collects full pages with the same team filter and stops on a short page', async () => {
-    const macro = new Macro({ token: 'user-token', hosts: { storage: host } });
+    const macro = new Quewd({ token: 'user-token', hosts: { storage: host } });
     const team = macro.teams.byId('00000000-0000-0000-0000-000000000001');
     const records = Array.from({ length: 102 }, (_, index) => ({
       id: `00000000-0000-0000-0000-${String(index + 1).padStart(12, '0')}`,
@@ -308,7 +308,7 @@ describe('Project templates', () => {
           : record,
       );
     }) as typeof fetch;
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -391,7 +391,7 @@ describe('Project templates', () => {
         totalTasks: 2,
       });
     }) as typeof fetch;
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -523,7 +523,7 @@ describe('Project template deletion and captured references', () => {
         configuration: { descriptionMarkdown: '', propertyIds: [] },
       });
     }) as typeof fetch;
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -564,7 +564,7 @@ describe('Project template revision conflicts', () => {
         configuration: { descriptionMarkdown: '', propertyIds: [] },
       });
     }) as typeof fetch;
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });

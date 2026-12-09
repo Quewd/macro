@@ -58,7 +58,7 @@ export interface UpdateAgentProfileOptions {
   voice?: string;
 }
 
-/** An agent teammate's profile, as Macro shows it after a change. */
+/** An agent teammate's profile, as Quewd shows it after a change. */
 export interface AgentProfile {
   name: string;
   jobDescription: string;
@@ -146,7 +146,7 @@ export class MeNamespace {
   /**
    * Your current profile picture, read fresh from the auth service.
    *
-   * @returns A `StaticImage` for a picture set through Macro (usable with
+   * @returns A `StaticImage` for a picture set through Quewd (usable with
    * {@link MeNamespace.update}), an `ExternalProfilePicture` for an older
    * picture stored as a bare URL, or `undefined` if you have none.
    *
@@ -315,9 +315,9 @@ export class MeNamespace {
    * Called only by an agent teammate's own runtime, from its scheduler; a
    * program never needs it (schedules report themselves). Says when the
    * agent next has something scheduled (a reminder, a 9:00 wake), or
-   * `undefined` when nothing is, so the Macro computer it runs on is awake
+   * `undefined` when nothing is, so the Quewd computer it runs on is awake
    * for it instead of hibernated. A time more than an hour past is ignored.
-   * Returns false when no Macro computer runs the caller (an agent on a
+   * Returns false when no Quewd computer runs the caller (an agent on a
    * computer of its own, or a person).
    *
    * @write

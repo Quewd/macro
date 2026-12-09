@@ -281,7 +281,7 @@ test('the same message arriving again never wakes twice: while its turn runs, af
   expect(restarted.wakes).toEqual([]);
 });
 
-/** What Macro recorded: `m1` to `m<count>`, under events `e1` to `e<count>`, oldest first. */
+/** What Quewd recorded: `m1` to `m<count>`, under events `e1` to `e<count>`, oldest first. */
 const recorded = (count: number): readonly Recorded[] =>
   Array.from({ length: count }, (_, index) => ({
     eventId: `e${index + 1}`,
@@ -293,7 +293,7 @@ const recorded = (count: number): readonly Recorded[] =>
     },
   }));
 
-/** Macro's arrivals over `all`, 50 a page, recording each `after` asked for. */
+/** Quewd's arrivals over `all`, 50 a page, recording each `after` asked for. */
 const macroArrivals = (all: readonly Recorded[]) => {
   const asked: (string | undefined)[] = [];
   const arrivals: MailArrivals = async (after) => {
@@ -345,7 +345,7 @@ test('catching up pages through every arrival until a short page', async () => {
   expect(asked).toEqual(['e1', 'e51']);
 });
 
-test('the first catch-up ever wakes for none of what Macro kept, and resumes after it', async () => {
+test('the first catch-up ever wakes for none of what Quewd kept, and resumes after it', async () => {
   const disk = memoryDisk();
   const ledger = mailLedger({ file: ledgerFile, disk });
   const all = recorded(3);
@@ -370,7 +370,7 @@ test('after an empty first catch-up, mail recorded while the stream was down wak
   expect(ids(await catchUp({ arrivals, ledger }))).toEqual(['m1', 'm2']);
 });
 
-test('mail Macro recorded wakes once from the catch-up on a reopen, and its event afterwards wakes nothing more', async () => {
+test('mail Quewd recorded wakes once from the catch-up on a reopen, and its event afterwards wakes nothing more', async () => {
   const disk = memoryDisk({
     [ledgerFile]: JSON.stringify({ ids: ['m1'], cursor: 'e1' }),
   });

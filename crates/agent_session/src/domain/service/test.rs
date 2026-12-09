@@ -1769,7 +1769,7 @@ async fn a_recorded_frame_is_stored_and_published_at_once() {
     let notice = agent_runtime_protocol::domain::tool_approval::ToolApprovalNotice {
         approval_id: "a1".to_owned(),
         server_slug: "macro".to_owned(),
-        server_name: "Macro".to_owned(),
+        server_name: "Quewd".to_owned(),
         tool_name: "WebSearch".to_owned(),
         arguments: serde_json::json!({}),
         requested_by: None,
@@ -1814,7 +1814,7 @@ async fn an_out_of_band_frame_folded_before_a_failure_keeps_the_turn_failed() {
     let notice = |status| agent_runtime_protocol::domain::tool_approval::ToolApprovalNotice {
         approval_id: "a1".to_owned(),
         server_slug: "macro".to_owned(),
-        server_name: "Macro".to_owned(),
+        server_name: "Quewd".to_owned(),
         tool_name: "WebSearch".to_owned(),
         arguments: serde_json::json!({}),
         requested_by: None,

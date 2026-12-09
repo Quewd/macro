@@ -1,5 +1,5 @@
 import type { Env } from '../../../../packages/sdk/src/config';
-import { Macro } from '../../../../packages/sdk/src/macro';
+import { Quewd } from '../../../../packages/sdk/src/macro';
 import type { RichMessage } from '../../../../packages/sdk/src/mentions';
 
 export type ChannelConfig = {
@@ -9,7 +9,7 @@ export type ChannelConfig = {
   botToken: string;
   /** The bot owner's user id (`macro|<email>`); the bot acts as this user. */
   actingUserId: string;
-  /** Macro environment. Defaults to prod. */
+  /** Quewd environment. Defaults to prod. */
   env?: Env;
 };
 
@@ -24,7 +24,7 @@ export type AlertChannel = {
 };
 
 /**
- * The alerts channel through the Macro SDK.
+ * The alerts channel through the Quewd SDK.
  *
  * The bot is user-owned and acts as its owner (`x-macro-bot-for-macro-user-id`,
  * user scope), which routes posts through the entity message API: threads,
@@ -32,7 +32,7 @@ export type AlertChannel = {
  * bot would drop `requestedAs` and use the default team scope instead.
  */
 export function createAlertChannel(config: ChannelConfig): AlertChannel {
-  const bot = new Macro({
+  const bot = new Quewd({
     env: config.env ?? 'prod',
     auth: { type: 'bot', token: config.botToken, scope: 'user' },
   });

@@ -1,9 +1,9 @@
 # Calls: design
 
-The agent on Macro calls: LiveKit Agents with a Pi session as its LLM,
+The agent on Quewd calls: LiveKit Agents with a Pi session as its LLM,
 TypeScript on Bun, one process per call. LiveKit's `AgentSession` owns
 endpointing, turn detection, interruptions and playout, on its stock options.
-What is ours: joining the Macro room, the Pi session as the brain, the watcher
+What is ours: joining the Quewd room, the Pi session as the brain, the watcher
 that decides which call to be on, and the tools that don't touch live audio
 (the event log, the report, the replay).
 
@@ -20,7 +20,7 @@ speech included, goes through the agent's relay, which adds the key. On a
 computer it also runs under the agent's sandbox (`base.sandbox`), so neither
 it nor its brain's tools can read the enrollment's secrets.
 
-- **Speech is LiveKit Inference through Macro** (`context/speech.ts`):
+- **Speech is LiveKit Inference through Quewd** (`context/speech.ts`):
   Deepgram Nova-3 to hear, Aura-2 to speak, over
   `agent-harness /brain/inference/{stt,tts}`, which holds the project's keys
   and bills the team's credits. The relay carries exactly those two sockets.
@@ -35,7 +35,7 @@ it nor its brain's tools can read the enrollment's secrets.
   (`call.settings_invalid`) and read as its default, so a bad edit never
   keeps it off a call.
 - **The voice** is `config/voice.json` in the agent's repository,
-  `{ "model": "aura-2-<voice>-<language>" }`, which Macro's agent settings
+  `{ "model": "aura-2-<voice>-<language>" }`, which Quewd's agent settings
   commit; Thalia until one is chosen (`parseVoice` in `voices.ts`). Each
   call fetches the remote's main and reads the file there
   (`readVoiceFile` in `voice-file.ts`, which settings and About read
@@ -60,7 +60,7 @@ it nor its brain's tools can read the enrollment's secrets.
   leaves writes what was said so far to the call's `carried.json`
   (`CallsPaths.carried`), and the rejoin (or any later join of the call,
   a retry of the rejoin included) starts from it and removes it, so the
-  saved transcript has the whole call when Macro has none. A rejoin that
+  saved transcript has the whole call when Quewd has none. A rejoin that
   never comes back is the watcher's: once no join of the call runs and the
   call is over, or `carriedMostMs` (60 s) has passed, it hands the carried
   lines on as the call's record and appraisal (`finishedCalls`), as the last
@@ -86,7 +86,7 @@ is built, `capabilities/<name>.ts` holds the capabilities, and
 | `config.ts`                   | Every path (`callsPaths`) and credential name. No decisions.                                                                                                          |
 | `types.ts`                    | The nouns the parts share: ledger rows, `Placed`, `Ask`, `Refusal`, what sharing needs from a call.                                                                   |
 | `arbiter.ts`                  | Every decision about the agent's calls, pure, as tables (below). Start here to change how it behaves.                                                                 |
-| `macro.ts`                    | `CallApi`: Macro's calls behind a port, over the SDK only. `refusal` reads why Macro wouldn't seat the agent. A `Connection` keeps the room token inside it.          |
+| `macro.ts`                    | `CallApi`: Quewd's calls behind a port, over the SDK only. `refusal` reads why Quewd wouldn't seat the agent. A `Connection` keeps the room token inside it.          |
 | `retry.ts`                    | A deadline per attempt for the token request and the room connect, and how soon a failed join is tried again.                                                         |
 | `ledger.ts`                   | The append-only ledgers and id lists, each line parsed with its schema.                                                                                               |
 | `peer.ts`                     | Turns between agents over the room's data channel (below).                                                                                                            |
@@ -138,7 +138,7 @@ imported function in a script; `bin/agent describe <name>` has its docs.
 | `state/memory/calls/transcripts/<id>.md` | A finished call: who was on it, a summary, the transcript by name.                            |
 | `state/memory/calls/notes.jsonl`    | Every finished call's summary, with its conversation.                                              |
 
-## Macro's calls
+## Quewd's calls
 
 `macro.ts` is the only module that knows the SDK's shape, and it uses public
 methods only. Calls use `@macro-inc/sdk/calls/node` (`connectRoom`,
@@ -153,14 +153,14 @@ at the same version, make incompatible `Room` classes (a test in
 - **One seat per identity.** Every join asks with `onOtherCall: "fail"`, so a
   join the arbiter didn't see is refused, not evicting. Only `insist` asks to
   switch or replace, after repeated refusals.
-- **Ring state doesn't seat the agent.** Macro rings every member on any
+- **Ring state doesn't seat the agent.** Quewd rings every member on any
   channel call, so honouring it would put the agent on every channel call.
   The watcher gives every call `ringing: false`; a DM is answered by being a
   DM, anything else is a judgment.
 - **A call with only programs ends a minute or two after it started.** The
   agent's key makes it a program, so it is never alone on a call for long.
 - **A process killed without leaving is a ghost**: the identity stays "in"
-  that call until Macro clears it, and every other join is refused. Hence the
+  that call until Quewd clears it, and every other join is refused. Hence the
   switch after three refusals (`insist`).
 - **Replacing a connection that's still alive ends the call** (`leave()` is
   per identity). The watcher only asks to replace when no join of its own is
@@ -170,7 +170,7 @@ at the same version, make incompatible `Room` classes (a test in
 
 ## Refusals
 
-What the watcher does next when Macro won't seat the agent (`joinErrorRules`
+What the watcher does next when Quewd won't seat the agent (`joinErrorRules`
 in `arbiter.ts`; a join's exit code carries the refusal to the watcher:
 `refusalExits`).
 
@@ -248,7 +248,7 @@ when the verdict was made.
 **Someone wants a call placed.** `placeRules`, in order: `reason`, `self`,
 `members`, `no-call`, `already`, `chain`, `agent-limit`, `owner-order`,
 `teammate`, `nobody-asked`, `channel`, `third-party`, `limit`, `call-back`.
-Another teammate (an agent account, `isAgent` in Macro) may be called on the
+Another teammate (an agent account, `isAgent` in Quewd) may be called on the
 agent's own work, without anyone asking (`teammate`), at most 10 such calls a
 day and once an hour each (`agent-limit`); never within an hour of being
 called by another agent (`chain`, from `state/memory/calls/called-by-agent`,
@@ -279,7 +279,7 @@ instead.
 
 **The mutex has two layers.** The arbiter never seats a join while one is
 alive, so `placeCall`, `place_call`, hand-offs and retries all just queue.
-Then Macro: `onOtherCall: "fail"` refuses a join the arbiter didn't see.
+Then Quewd: `onOtherCall: "fail"` refuses a join the arbiter didn't see.
 
 **A call it placed can't look inbound.** A placed call is seated under
 `place-<id>`, because its call id doesn't exist before the token; any call
@@ -333,7 +333,7 @@ when asked. No WAVs, and the event log drops what it overhears
   answered. So whoever it's answering can talk over it; someone else can't
   until they address it.
 - **Addressing** (`addressing` in `session.ts`): 1:1, every line is for the
-  agent. In a group, Macro's `ai.decide` reads the line with the 8 before it
+  agent. In a group, Quewd's `ai.decide` reads the line with the 8 before it
   (`callScreen`), threshold 0.7; failing or over 1.5 s, the rule: its name
   (`namePattern`, from `agent.json`'s `name`), or a 20 s follow-up from whoever
   it just answered. Uninvited, the screen's yes also needs its name or a
@@ -348,7 +348,7 @@ whether it is done with the call. An agent with only other agents on the
 call that have sent a turn switches its session to `manual` turn detection
 and answers the text it was sent at once: no end-of-speech wait, no
 speech-to-text, and a pause between two of the other's sentences is never a
-turn. Who is an agent comes from Macro's token: the `macro.program`
+turn. Who is an agent comes from Quewd's token: the `macro.program`
 attribute is `agent` for an agent account.
 
 - **Measured before this** (dev, 44 turns): from the other side's end of
@@ -380,7 +380,7 @@ segment, where LiveKit's typing clip plays until the brain's next word.
 LiveKit plays segments in order, so the sound can't overlap speech, and a
 barge-in clears it like any speech.
 
-- It goes out on the voice track, not a second track: Macro's web client
+- It goes out on the voice track, not a second track: Quewd's web client
   plays one microphone publication per person.
 - It starts from `content_block_start`, not the finished `tool_use`, and
   after 1 s (`workingDelayMs`), so quick lookups stay quiet. It stops while
@@ -435,8 +435,8 @@ chat)" (`Addressing.noted`). So "I just sent you X" works.
 
 The call's process starts `recordCall` as it leaves, detached like
 `appraiseCall`, with what was said (each heard line under the speaker's
-display name, which the join adds). 90 s later it reads Macro's record of
-the call: when the call was recorded, Macro's transcript (AssemblyAI) and AI
+display name, which the join adds). 90 s later it reads Quewd's record of
+the call: when the call was recorded, Quewd's transcript (AssemblyAI) and AI
 summary are the page; otherwise what the agent heard and said on it, which
 its own call already transcribed, and a `quick` side question summarizes it
 (`summarize.md`). It writes `transcripts/<id>.md` (40,000 characters at most,
@@ -466,7 +466,7 @@ asked. Off a call, jobs stay in the background.
   evicts the agent or is refused, so one process owns them. The queue is
   `outbound.jsonl`, also the audit log and what the limits count.
 - **Who asked is never the run's word.** `placeCall`'s `message` makes the
-  code read the author from Macro (`CallApi.message`), and the brain's
+  code read the author from Quewd (`CallApi.message`), and the brain's
   `place_call` takes the speaker from the room. On a group call the speaker
   is whoever the session is linked to, not proven, so the owner there counts
   as an ordinary request (`Asked.sure`).
@@ -488,8 +488,8 @@ asked. Off a call, jobs stay in the background.
 - **What it is signed in to is on screen.** The agent chooses to share; passwords are pasted,
   never typed or shown.
 - **Some pages are never shown, whoever asks** (`share-policy.ts`, `shareVerdict`, pure, no
-  override): webmail and Macro's own mail view (`/app/mail`, `/app/email`, in any split pane),
-  password managers and vaults and Macro's passwords view (`/app/passwords`), billing and payment
+  override): webmail and Quewd's own mail view (`/app/mail`, `/app/email`, in any split pane),
+  password managers and vaults and Quewd's passwords view (`/app/passwords`), billing and payment
   pages, login, key, token and security-settings pages, private, loopback and link-local hosts
   (by literal address or a private name, not by what a public name resolves to), a password in the
   URL, and every scheme but `http`/`https` (`about:blank` aside, so a new tab's `chrome://newtab`
@@ -515,7 +515,7 @@ asked. Off a call, jobs stay in the background.
 ## Decisions
 
 - **Node SDK on Bun.** `AgentSession.start({ agent, room })` takes a `Room`
-  connected with Macro's participant token, with no worker, dispatch, or
+  connected with Quewd's participant token, with no worker, dispatch, or
   LiveKit API key. On NixOS the native VAD links `libstdc++`, so the flake's
   shell sets `LD_LIBRARY_PATH`; Chromium and ffmpeg break with it set, so it
   is stripped from their environment and the brain's.

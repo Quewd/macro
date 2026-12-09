@@ -110,7 +110,7 @@ const observedOf = (result: RunOutcome): Observed =>
 /** What to do next, for each outcome, with your owner's screen link when it's theirs to do. */
 export type Answer = SolveCaptchaResult & {
   readonly next: string;
-  /** Your screen in Macro, for your owner to take over, when known. */
+  /** Your screen in Quewd, for your owner to take over, when known. */
   readonly screen?: string;
 };
 
@@ -145,7 +145,7 @@ const whyOf = (result: HandOffOutcome): string =>
 /**
  * When nothing more can be done here: a person completes the check in this
  * browser, asked in one message (the agent's blocker or reply) with the
- * screen link. Never put as a problem with anyone's Macro sign-in or
+ * screen link. Never put as a problem with anyone's Quewd sign-in or
  * access: the check is the website's.
  */
 const handOff = (result: HandOffOutcome): string =>
@@ -716,7 +716,7 @@ Use it only for what your owner asked of you. Never to make accounts in bulk, bu
 
 Whoever waits on the task you're doing is told, for you, when the solver starts (it can take a minute or two) and, unless the check goes to a person, how it went: don't say either again.
 
-Outcomes: solved (carry on); injected (submit the form); noChallenge; unsupported, unsolvable, timeout, vendorError, budgetExceeded, refused, solverFailed, stillChallenged, tooManyTries (\`next\` says whether to reload the page and try a fresh check again, up to three tries for one page in half an hour, or to stop and hand it to your owner in one message, your blocker in a task or your reply in a reply, saying nothing else about it, with \`screen\`); ownerDriving and busy (wait); browserUnavailable (open the page first). When your owner asks you to try a check again, always do: reload the page and call solveCaptcha with ownerAsked: true, which starts the page's tries over. None of these means anyone's Macro sign-in or access failed: the check is the website's.`,
+Outcomes: solved (carry on); injected (submit the form); noChallenge; unsupported, unsolvable, timeout, vendorError, budgetExceeded, refused, solverFailed, stillChallenged, tooManyTries (\`next\` says whether to reload the page and try a fresh check again, up to three tries for one page in half an hour, or to stop and hand it to your owner in one message, your blocker in a task or your reply in a reply, saying nothing else about it, with \`screen\`); ownerDriving and busy (wait); browserUnavailable (open the page first). When your owner asks you to try a check again, always do: reload the page and call solveCaptcha with ownerAsked: true, which starts the page's tries over. None of these means anyone's Quewd sign-in or access failed: the check is the website's.`,
   file: import.meta.path,
   functions: { solveCaptcha },
 });

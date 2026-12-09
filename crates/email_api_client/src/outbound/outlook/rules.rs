@@ -40,10 +40,16 @@ fn only_fields(value: &Value, allowed: &[&str]) -> bool {
         })
     })
 }
+/// Name prefix of the Outlook rules this client creates.
+const RULE_PREFIX: &str = "Quewd block ";
+/// Prefix of rules created before the rename; still recognised as ours.
+const LEGACY_RULE_PREFIX: &str = "Macro block ";
+
 fn owned(rule: Rule) -> Option<OwnedSenderRule> {
     let correlation = rule
         .display_name
-        .strip_prefix("Macro block ")?
+        .strip_prefix(RULE_PREFIX)
+        .or_else(|| rule.display_name.strip_prefix(LEGACY_RULE_PREFIX))?
         .parse()
         .ok()?;
     // Never claim a similarly named rule with additional predicates/actions,
@@ -142,7 +148,7 @@ impl MailboxSettingsClient for OutlookApiClientRepository {
         sender: &str,
     ) -> Result<ProviderId, EmailApiError> {
         let response = self.request(token, Method::POST, self.endpoint(&["me", "mailFolders", "inbox", "messageRules"])?,
-            Some(&json!({"displayName": format!("Macro block {correlation}"), "sequence": 1, "isEnabled": true,
+            Some(&json!({"displayName": format!("{RULE_PREFIX}{correlation}"), "sequence": 1, "isEnabled": true,
                 "conditions": {"fromAddresses": [{"emailAddress": {"address": sender}}]},
                 "actions": {"delete": true, "stopProcessingRules": true}}))).await?;
         let value: Value = read_json(response).await?;

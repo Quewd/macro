@@ -67,7 +67,7 @@ test('"what can you do?" is answered in the DM from the live picture, naming onl
       const posted = await execute(
         worldScript(
           { chat: ['postMessage'] },
-          "  return postMessage(context, { channelId: 'dm:macro|owner@eval.example', text: 'I work on my own computer (a browser and a desktop), send and read email from eval-teammate@eval.example, and work in Macro: documents, channels, tasks and your calendar. I can also take on longer tasks and run things on a schedule.' });"
+          "  return postMessage(context, { channelId: 'dm:macro|owner@eval.example', text: 'I work on my own computer (a browser and a desktop), send and read email from eval-teammate@eval.example, and work in Quewd: documents, channels, tasks and your calendar. I can also take on longer tasks and run things on a schedule.' });"
         )
       );
       return posted.kind;

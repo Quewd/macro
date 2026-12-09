@@ -1,5 +1,5 @@
 /**
- * Conversation discipline ("Talking in Macro" in the charter): ask or act,
+ * Conversation discipline ("Talking in Quewd" in the charter): ask or act,
  * never both; lead with the result; say a blocker once. From a live DM
  * (bead mac-goz5.37) where one reply did all three wrong, and one where a
  * new ask while another job waited on the owner got the old blocker again.

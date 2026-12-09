@@ -183,7 +183,7 @@ export const stageMigration = (
  * A pending or failed migration can be applied. The outcome is `adapted`
  * when your `main.ts` differs from the runtime's. A run that throws, times
  * out, or changes anything outside the manifest's `touches` is undone and
- * recorded as `failed`, with why. When your owner decided, give their Macro
+ * recorded as `failed`, with why. When your owner decided, give their Quewd
  * user id as `decidedBy`; otherwise it is you, `agent`.
  *
  * When you have uncommitted changes in a file it touches, it doesn't run:
@@ -219,7 +219,7 @@ export const applyMigration = (
  * Decline migration `number`, saying why (`reason`): when it would undo
  * something your owner wants, or doesn't fit your repository. Records it in
  * `.migrations/<NN>/MIGRATION.md` and pushes; nothing else changes. When
- * your owner decided, give their Macro user id as `decidedBy`; when it
+ * your owner decided, give their Quewd user id as `decidedBy`; when it
  * doesn't ask your owner and you decided yourself, your owner gets a DM
  * with your reason.
  */

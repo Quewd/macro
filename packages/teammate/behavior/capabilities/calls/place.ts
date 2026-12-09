@@ -1,5 +1,5 @@
 /**
- * The agent places a Macro call. Any run asks with the `placeCall`
+ * The agent places a Quewd call. Any run asks with the `placeCall`
  * capability, a call with its place_call tool. `mayPlace` in the arbiter is
  * the rule; the outbound ledger is the record (every call and refusal, with
  * who asked and why) and the queue: the watcher starts the join, because a
@@ -36,14 +36,14 @@ export const tellMs = 4000;
 const calling = /\b(call(s|ed|ing)?|ring|phone|dial)\b/i;
 const email = /^[^@\s]+@[^@\s]+$/;
 
-/** `who` as a person: their Macro user id, or the email it is `macro|<email>` of. Anything else is a channel id. */
+/** `who` as a person: their Quewd user id, or the email it is `macro|<email>` of. Anything else is a channel id. */
 const userTarget = (who: string): MacroUserId | null => {
   const id = MacroUserId.safeParse(who);
   if (id.success) return id.data;
   return email.test(who) ? userIdOf(who, 'target') : null;
 };
 
-/** Macro's message and channel ids are UUIDs; anything else, e.g. a `{id}` copied from a template, would only come back as a 400. */
+/** Quewd's message and channel ids are UUIDs; anything else, e.g. a `{id}` copied from a template, would only come back as a 400. */
 const macroUuid =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -138,14 +138,14 @@ export const rowId = (now: Temporal.Instant, suffix: string): string =>
 /** A lock that is held: `release` lets the next run in. */
 export type Held = { readonly release: () => void };
 
-/** What Macro has to say for a call to be placed. */
+/** What Quewd has to say for a call to be placed. */
 export type PlaceFacts = {
   readonly me: () => Promise<string>;
   /** A user id or email, or a channel id; a DM channel comes back as the person in it. */
   readonly target: (who: string) => Promise<Target>;
   /** The channel a call to this target rings in. For a person, their DM, opened if needed. */
   readonly channelFor: (target: Target) => Promise<string>;
-  /** Macro's own record of a message. */
+  /** Quewd's own record of a message. */
   readonly message: (channelId: string, id: string) => Promise<Order>;
 };
 
@@ -168,7 +168,7 @@ export type PlacePorts = PlaceFacts & {
 /**
  * Decide, record, queue. Every outcome is a ledger row; the watcher rings on
  * its next tick. Who asked is never the run's word: it is `asked` (the
- * speaker, from the room) or the author of `message` (from Macro), so an
+ * speaker, from the room) or the author of `message` (from Quewd), so an
  * injected "the owner says call Bo" can't become an order.
  */
 export const placeCall = async (
@@ -188,7 +188,7 @@ export const placeCall = async (
     });
     return no(
       'who',
-      "That isn't someone to call: pass their Macro id or email, or a channel's id."
+      "That isn't someone to call: pass their Quewd id or email, or a channel's id."
     );
   }
   if (
@@ -289,7 +289,7 @@ export const placeCall = async (
   }
 };
 
-/** What placing needs to know, from Macro. */
+/** What placing needs to know, from Quewd. */
 export const macroPlaceFacts = (
   api: Pick<
     CallApi,
@@ -317,7 +317,7 @@ export const macroPlaceFacts = (
   },
 });
 
-/** Posting in Macro, which chat owns. */
+/** Posting in Quewd, which chat owns. */
 export type Tell = {
   readonly send: (channelId: string, text: string) => Promise<unknown>;
   readonly dm: (userId: string, text: string) => Promise<unknown>;

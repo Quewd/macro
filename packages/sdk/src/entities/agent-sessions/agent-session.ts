@@ -270,7 +270,7 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
   }
 
   /**
-   * The session's URL in the Macro web app; hand it to users as the link.
+   * The session's URL in the Quewd web app; hand it to users as the link.
    *
    * @readonly
    */
@@ -318,7 +318,7 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
   /**
    * List repositories available for managed sessions.
    *
-   * Includes every repository under an installation of Macro's GitHub App they or their
+   * Includes every repository under an installation of Quewd's GitHub App they or their
    * teams made, sorted by `owner/name`. Empty when the App is installed
    * nowhere they reach.
    */

@@ -4,7 +4,7 @@ import {
   AlreadyConnectedError,
   CallEndedError,
   InOtherCallError,
-  Macro,
+  Quewd,
 } from '@macro-inc/sdk';
 import type {
   CallConnection,
@@ -23,10 +23,10 @@ import {
 } from '../macro.ts';
 import { Refusal } from '../types.ts';
 
-/** What the fake Macro was asked to do, in order. */
+/** What the fake Quewd was asked to do, in order. */
 type Actions = unknown[][];
 
-/** A seat as Macro's SDK returns one: it carries the room credential. */
+/** A seat as Quewd's SDK returns one: it carries the room credential. */
 const seated = (id: string, actions: Actions, started = false) => ({
   url: 'wss://room',
   token: 'secret-room-token',
@@ -70,7 +70,7 @@ const record = (
 
 /**
  * The real SDK client with the namespaces under test replaced, so the adapter
- * is typed against the real `Macro` and nothing here can reach the network:
+ * is typed against the real `Quewd` and nothing here can reach the network:
  * a namespace a test didn't replace would need a request, and the key is fake.
  */
 const fakeMacro = (
@@ -81,8 +81,8 @@ const fakeMacro = (
     users?: object;
     events?: object;
   }>
-): Macro =>
-  Object.assign(new Macro({ auth: { type: 'user', apiKey: 'test' } }), parts);
+): Quewd =>
+  Object.assign(new Quewd({ auth: { type: 'user', apiKey: 'test' } }), parts);
 
 const connected: CallConnection[] = [];
 const published: unknown[][] = [];
@@ -96,14 +96,14 @@ const fakePublish: typeof publishScreen = async (room, frames, options) => {
   published.push([room, frames, options]);
   return { stop: async () => {}, stopped: Promise.resolve() };
 };
-const apiOver = (macro: Macro): CallApi =>
+const apiOver = (macro: Quewd): CallApi =>
   sdkCalls({
     macro: async () => macro,
     connectRoom: fakeConnect,
     publishScreen: fakePublish,
   });
 
-/** A Macro whose every way into a call is recorded. `live` is the channel's live call, if any. */
+/** A Quewd whose every way into a call is recorded. `live` is the channel's live call, if any. */
 const joinable = (actions: Actions, live: string | null = null) =>
   fakeMacro({
     calls: {
@@ -219,7 +219,7 @@ test("a channel join with no call id joins the channel's live call, and is `ende
   expect(none).toEqual([['active', 'ch']]);
 });
 
-test('every join asks Macro to fail rather than evict the agent, unless told to switch', async () => {
+test('every join asks Quewd to fail rather than evict the agent, unless told to switch', async () => {
   const actions: Actions = [];
   const api = apiOver(joinable(actions, 'live'));
   await api.join({ kind: 'channel', id: 'ch' });
@@ -507,7 +507,7 @@ test("messagesSince is oldest first, at most 100, with the author's name or thei
   expect(many.at(-1)?.id).toBe('150');
 });
 
-test("who wrote a message is Macro's record of it, with whether it was a DM", async () => {
+test("who wrote a message is Quewd's record of it, with whether it was a DM", async () => {
   const api = apiOver(
     fakeMacro({
       channels: {
@@ -616,7 +616,7 @@ test('watch listens for the five call events on a stream of its own, and stoppin
   expect(states).toEqual([true, false]);
 });
 
-// Refusals: why Macro wouldn't seat the agent, and how a join's exit says so.
+// Refusals: why Quewd wouldn't seat the agent, and how a join's exit says so.
 
 test("refusal reads the SDK's own errors by name, and the rest by status", () => {
   expect(refusal(new InOtherCallError({}))).toBe('in_other_call');

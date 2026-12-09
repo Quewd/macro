@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { BookingLinkDraft } from '../../sdk/generated/calendar/types.gen';
-import { Macro } from '../../sdk/src/macro';
+import { Quewd } from '../../sdk/src/macro';
 import { runOperation } from './call';
 import { catalog, handleClasses } from './generated/catalog';
 import { InputValidators } from './validate';
@@ -15,7 +15,7 @@ function operation(name: string) {
 
 type Recorded = { method: string; url: string; body: string | undefined };
 
-/** A Macro client whose requests answer from `respond`, recording each. */
+/** A Quewd client whose requests answer from `respond`, recording each. */
 function macroAnswering(respond: (request: Recorded) => Response) {
   const requests: Recorded[] = [];
   vi.stubGlobal(
@@ -28,7 +28,7 @@ function macroAnswering(respond: (request: Recorded) => Response) {
       return respond(recorded);
     }
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'test-token',
     env: 'dev',
     hosts: {
@@ -249,7 +249,7 @@ describe('runOperation', () => {
     });
   });
 
-  test('a Macro URL addresses the handle its last path segment names', async () => {
+  test('a Quewd URL addresses the handle its last path segment names', async () => {
     const { macro, requests } = macroAnswering(() =>
       Response.json({ permission: 'edit' })
     );
@@ -314,7 +314,7 @@ describe('runOperation', () => {
     expect(missing.structuredContent).toEqual({
       error: {
         code: 'not_found',
-        message: 'Macro API error 404: document is gone',
+        message: 'Quewd API error 404: document is gone',
       },
     });
 
@@ -330,7 +330,7 @@ describe('runOperation', () => {
       validators,
     });
     expect(failed.structuredContent).toEqual({
-      error: { code: 'internal', message: 'Macro API error 500' },
+      error: { code: 'internal', message: 'Quewd API error 500' },
     });
   });
 

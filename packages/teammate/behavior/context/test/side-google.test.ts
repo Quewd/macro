@@ -39,7 +39,7 @@ type Seen = {
 };
 
 test('a quick question, on the shipped quick role, goes to Gemini 4 Hydrogen through the relay to /brain/google on the agent’s key, and its answer and cost come back', async () => {
-  // Macro's harness, as the relay reaches it at `Addresses.brain`.
+  // Quewd's harness, as the relay reaches it at `Addresses.brain`.
   const seen: Seen[] = [];
   const harness = Bun.serve({
     hostname: '127.0.0.1',
@@ -100,7 +100,7 @@ test('a quick question, on the shipped quick role, goes to Gemini 4 Hydrogen thr
     );
     expect(call?.search).toBe('?alt=sse');
     // The relay swaps its capability for the agent's key; the capability
-    // never reaches Macro.
+    // never reaches Quewd.
     expect(call?.authorization).toBe(`Bearer ${apiKey}`);
     expect(call?.googleKey).toBeNull();
     expect(JSON.stringify(call?.body)).not.toContain(relay.token);

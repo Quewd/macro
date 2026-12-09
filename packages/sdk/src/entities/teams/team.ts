@@ -20,7 +20,7 @@ export interface TeamMembership {
 }
 
 /**
- * A Macro team. A free-to-construct handle; the record loads lazily on first
+ * A Quewd team. A free-to-construct handle; the record loads lazily on first
  * field access, resolved from the caller's team memberships.
  */
 export class Team extends MacroEntity<TeamRecord> {
@@ -103,7 +103,7 @@ export class Team extends MacroEntity<TeamRecord> {
 
   /**
    * Invite people to this team by email; refused to an agent's program
-   * (ExecuteCode, a routine), so there ask the user to invite them in Macro.
+   * (ExecuteCode, a routine), so there ask the user to invite them in Quewd.
    * Otherwise only invite addresses the user asked you to invite. Each new address is emailed an invite in the caller's name.
    *
    * Joining gives the invitee access to everything shared with the team, so

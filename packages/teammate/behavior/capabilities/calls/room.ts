@@ -34,7 +34,7 @@ export type Member = {
   readonly name: string;
   readonly kind: number;
   readonly human: boolean;
-  /** An agent account (Macro's `macro.program` attribute), which LiveKit still counts as a participant like a person. */
+  /** An agent account (Quewd's `macro.program` attribute), which LiveKit still counts as a participant like a person. */
   readonly agent?: boolean;
 };
 

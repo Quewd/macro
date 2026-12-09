@@ -30,7 +30,7 @@ import { CallParticipant } from './participant';
 
 type CallRecordDetail = GetCallRecordResponses[200];
 
-/** A Macro call record (an archived or still active call). */
+/** A Quewd call record (an archived or still active call). */
 export class CallRecord extends FavoritableEntity<CallRecordDetail> {
   /** Kind is available immediately on handles returned by the live list. */
   readonly kind?: LiveCallSummary['kind'];
@@ -129,7 +129,7 @@ export class CallRecord extends FavoritableEntity<CallRecordDetail> {
   }
 
   /**
-   * Download recording bytes through the Macro host. `part` is a
+   * Download recording bytes through the Quewd host. `part` is a
    * {@link CallRecord.recordingParts} index (default: the first part, which
    * is the whole recording of a call never stopped or resumed).
    */
@@ -239,7 +239,7 @@ export class CallRecord extends FavoritableEntity<CallRecordDetail> {
   }
 
   /**
-   * The call's URL in the Macro web app; hand it to users as the link.
+   * The call's URL in the Quewd web app; hand it to users as the link.
    *
    * @readonly
    */

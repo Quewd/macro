@@ -74,7 +74,7 @@ export type SearchResult = {
 const searchResultsCap = 10;
 
 /**
- * Searches the web through Macro's search service, not a search engine's
+ * Searches the web through Quewd's search service, not a search engine's
  * page: search engines show a browser like yours a human check. Returns the
  * best matches first, each with a snippet that often answers on its own;
  * open a result with `openPage` when you need the page.

@@ -1,4 +1,4 @@
-import { Macro } from '@macro-inc/sdk';
+import { Quewd } from '@macro-inc/sdk';
 import { env } from './env';
 import { ensureWebhook } from './webhook';
 
@@ -6,9 +6,9 @@ import { ensureWebhook } from './webhook';
 // verifies delivery signatures with the returned secret.
 const webhookSecret = await ensureWebhook(`${env.PUBLIC_URL}/macro-events`);
 
-/** The one Macro SDK client, shared by everything in this worker. The SDK
+/** The one Quewd SDK client, shared by everything in this worker. The SDK
  * resolves service hosts itself (MACRO_ENV, plus the local-stack portmap
  * when it's `local`). */
-export const macro = new Macro({ webhookSecret }).requestedAs(
+export const macro = new Quewd({ webhookSecret }).requestedAs(
   env.MACRO_USER_ID
 );

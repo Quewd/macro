@@ -16,20 +16,20 @@ fn pull_request(owner: &str) -> PullRequestRef {
 #[test]
 fn the_same_pull_request_and_commits_give_the_same_id_whatever_the_case() {
     assert_eq!(
-        changeset_id(&pull_request("Macro"), "base", "head"),
-        changeset_id(&pull_request("macro"), "base", "head"),
+        changeset_id(&pull_request("Quewd"), "base", "head"),
+        changeset_id(&pull_request("quewd"), "base", "head"),
     );
     assert_ne!(
-        changeset_id(&pull_request("macro"), "base", "head"),
-        changeset_id(&pull_request("macro"), "base", "new-head"),
+        changeset_id(&pull_request("quewd"), "base", "head"),
+        changeset_id(&pull_request("quewd"), "base", "new-head"),
     );
 }
 
 #[test]
 fn patch_keys_name_the_pull_request_and_both_commits() {
     assert_eq!(
-        changeset_patch_key(&pull_request("Macro"), "base", "head"),
-        "pull-requests/macro/app/7/base...head.patch"
+        changeset_patch_key(&pull_request("Quewd"), "base", "head"),
+        "pull-requests/quewd/app/7/base...head.patch"
     );
-    assert_eq!(github_key_of(&pull_request("Macro")), "Quewd/App/pull/7");
+    assert_eq!(github_key_of(&pull_request("Quewd")), "Quewd/App/pull/7");
 }

@@ -93,7 +93,7 @@ export class Initiative
   readonly access = new EntityAccess(this.client, 'initiative', this);
 
   /**
-   * The initiative's URL in the Macro web app; hand it to users as the link.
+   * The initiative's URL in the Quewd web app; hand it to users as the link.
    *
    * @readonly
    */
@@ -170,7 +170,7 @@ export class Initiative
   readonly sharePermissions = this.field('sharePermission');
 
   /**
-   * The description as Macro's lossless Markdown, with chips, tables and other
+   * The description as Quewd's lossless Markdown, with chips, tables and other
    * rich content as `<m-*>` tags; empty while no one has opened or written it.
    *
    * @readonly

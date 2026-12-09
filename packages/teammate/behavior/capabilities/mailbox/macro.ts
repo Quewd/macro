@@ -1,7 +1,7 @@
 /**
  * The agent's own email mailbox, behind a small port, so the mailbox area can
- * be run against a fake. `sdkMailbox` is the thin adapter over Macro's SDK,
- * and it reaches only `macro.agentMailbox`: the mailbox Macro made for this
+ * be run against a fake. `sdkMailbox` is the thin adapter over Quewd's SDK,
+ * and it reaches only `macro.agentMailbox`: the mailbox Quewd made for this
  * agent account. Nothing here can name another mailbox or reach the
  * connected inboxes of `macro.email`.
  */
@@ -9,7 +9,7 @@ import {
   AgentMailMessage,
   AgentMailQueued,
   type AgentMailSendResult,
-  type Macro,
+  type Quewd,
   QueuedSendInProgressError,
 } from '@macro-inc/sdk';
 import { match } from 'ts-pattern';
@@ -43,7 +43,7 @@ export type Mail = {
 };
 
 /**
- * How likely Macro judged a message to try to steer an agent. Mail Macro
+ * How likely Quewd judged a message to try to steer an agent. Mail Quewd
  * judged `high` never arrives (below).
  */
 export type InjectionRisk = 'none' | 'low' | 'medium' | 'high';
@@ -73,7 +73,7 @@ export type Sent = {
 };
 
 /**
- * An email past the mailbox's send caps (10 an hour, 40 a day): Macro sends
+ * An email past the mailbox's send caps (10 an hour, 40 a day): Quewd sends
  * it at `sendAt` (ISO), unless it is cancelled by its `id` first.
  */
 export type Queued = {
@@ -114,14 +114,14 @@ export type Mailbox = {
     message: { readonly text: string } & Purpose
   ) => Promise<SendResult>;
   /**
-   * Cancel a queued send by its id: `sending` when Macro is sending it now
+   * Cancel a queued send by its id: `sending` when Quewd is sending it now
    * (it goes out); fails once it is no longer queued.
    */
   readonly cancelQueued: (queuedId: string) => Promise<'cancelled' | 'sending'>;
 };
 
 /**
- * Mail Macro says arrived in the agent's own mailbox, by id only. Macro
+ * Mail Quewd says arrived in the agent's own mailbox, by id only. Quewd
  * already left out automated mail (auto-replies, lists, no-reply senders)
  * and mail it judged `high` risk: those never arrive here.
  */
@@ -144,14 +144,14 @@ export type MailEvents = (listener: {
   readonly opened: () => void;
 }) => Promise<() => void>;
 
-/** One arrival Macro recorded, by the id of its `mail.received` event. */
+/** One arrival Quewd recorded, by the id of its `mail.received` event. */
 export type Recorded = { readonly eventId: string; readonly arrival: Arrival };
 
 /**
- * The arrivals Macro recorded after the one whose event id is `after` (from
+ * The arrivals Quewd recorded after the one whose event id is `after` (from
  * the start of what it keeps when absent), oldest first, at most
  * {@link arrivalsPage}: exactly the mail that woke, or will wake, the agent.
- * Mail Macro screened out is never among them.
+ * Mail Quewd screened out is never among them.
  */
 export type MailArrivals = (
   after: string | undefined
@@ -164,7 +164,7 @@ const mailEvents = ['mail.received'] as const;
 
 /** The agent's mail events, through the SDK, on a stream of their own. */
 export const sdkMailEvents =
-  ({ macro }: { readonly macro: () => Promise<Macro> }): MailEvents =>
+  ({ macro }: { readonly macro: () => Promise<Quewd> }): MailEvents =>
   async ({ arrived, opened }) => {
     const connected = await macro();
     const off = connected.events.on('mail.received', (event) =>
@@ -189,7 +189,7 @@ export const sdkMailEvents =
 
 /** The agent's recorded arrivals, through the SDK. */
 export const sdkMailArrivals =
-  ({ macro }: { readonly macro: () => Promise<Macro> }): MailArrivals =>
+  ({ macro }: { readonly macro: () => Promise<Quewd> }): MailArrivals =>
   async (after) =>
     (await (await macro()).agentMailbox.arrivals({ after })).map(
       ({ eventId, message, receivedAt, injectionRisk }) => ({
@@ -243,7 +243,7 @@ export const sdkMailbox = ({
   macro,
   trace,
 }: {
-  readonly macro: () => Promise<Macro>;
+  readonly macro: () => Promise<Quewd>;
   readonly trace: Trace;
 }): Mailbox => ({
   info: async () => {

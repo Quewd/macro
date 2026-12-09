@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 import { MacroError } from '../src/utils';
 
 const originalFetch = globalThis.fetch;
@@ -54,7 +54,7 @@ describe('MacroEvents', () => {
       });
     }) as typeof fetch;
 
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -93,7 +93,7 @@ describe('MacroEvents', () => {
         { status: 200, headers: { 'content-type': 'text/event-stream' } },
       )) as typeof fetch;
 
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -120,7 +120,7 @@ describe('MacroEvents', () => {
         headers: { 'content-type': 'text/event-stream' },
       })) as typeof fetch;
 
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -147,7 +147,7 @@ describe('MacroEvents', () => {
       });
     }) as typeof fetch;
 
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -166,7 +166,7 @@ describe('MacroEvents', () => {
   });
 
   test('stopping a live stream is quiet: no unhandled rejection from the abort', async () => {
-    // A stream that stays open, as Macro's does between events.
+    // A stream that stays open, as Quewd's does between events.
     const server = Bun.serve({
       port: 0,
       fetch: () =>
@@ -183,7 +183,7 @@ describe('MacroEvents', () => {
     const record = (reason: unknown) => unhandled.push(reason);
     process.on('unhandledRejection', record);
     try {
-      const macro = new Macro({
+      const macro = new Quewd({
         token: 'user-token',
         hosts: { storage: `http://localhost:${server.port}` },
       });
@@ -237,7 +237,7 @@ describe('MacroEvents', () => {
       },
     });
     try {
-      const macro = new Macro({
+      const macro = new Quewd({
         token: 'user-token',
         hosts: { storage: `http://localhost:${server.port}` },
       });
@@ -309,7 +309,7 @@ describe('MacroEvents', () => {
       },
     });
     try {
-      const macro = new Macro({
+      const macro = new Quewd({
         token: 'user-token',
         hosts: { storage: `http://localhost:${server.port}` },
       });
@@ -378,7 +378,7 @@ describe('MacroEvents', () => {
       },
     });
     try {
-      const macro = new Macro({
+      const macro = new Quewd({
         token: 'user-token',
         hosts: { storage: `http://localhost:${server.port}` },
       });
@@ -418,7 +418,7 @@ describe('MacroEvents', () => {
       },
     });
     try {
-      const macro = new Macro({
+      const macro = new Quewd({
         token: 'user-token',
         hosts: { storage: `http://localhost:${server.port}` },
       });
@@ -444,7 +444,7 @@ describe('MacroEvents', () => {
         ),
     });
     try {
-      const macro = new Macro({
+      const macro = new Quewd({
         token: 'user-token',
         hosts: { storage: `http://localhost:${server.port}` },
       });
@@ -473,7 +473,7 @@ describe('MacroEvents', () => {
   });
 
   test('listen() throws when there are no filters or handlers', async () => {
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -481,7 +481,7 @@ describe('MacroEvents', () => {
   });
 
   test('webhook() requires a signing secret', () => {
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -495,7 +495,7 @@ describe('MacroEvents', () => {
     const signature = await sign(secret, timestamp, rawBody);
     const received = Promise.withResolvers<string>();
 
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       webhookSecret: secret,
       hosts: { storage: 'https://storage.example.test' },
@@ -523,7 +523,7 @@ describe('MacroEvents', () => {
   test("an agent's credential-change hint reaches its handler; other vault events don't", async () => {
     const secret = 'whsec_test';
     const timestamp = '1710000000';
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'agent-token',
       webhookSecret: secret,
       hosts: { storage: 'https://storage.example.test' },
@@ -569,7 +569,7 @@ describe('MacroEvents', () => {
   });
 
   test('webhook() rejects a bad signature', async () => {
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       webhookSecret: 'whsec_test',
       hosts: { storage: 'https://storage.example.test' },

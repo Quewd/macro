@@ -31,7 +31,7 @@ export const fromHeader = (
 };
 
 /**
- * The person a mail came from, keyed `macro|<address>` as Macro keys its
+ * The person a mail came from, keyed `macro|<address>` as Quewd keys its
  * users, so one person is one record. Undefined for the agent's own mail,
  * anything sent from its mailbox, and a no-reply or notification sender,
  * which is no person. The From header is the sender's claim, so

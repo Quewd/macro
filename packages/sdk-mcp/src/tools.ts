@@ -77,7 +77,7 @@ function onlyCreates(operation: Operation) {
  * MCP hints, read the way OpenAI's review reads them. A change is
  * destructive unless every operation only creates something new: edits,
  * moves and permission changes can overwrite what's there. Every change is
- * open-world: Macro is shared, so a write reaches collaborators, channels
+ * open-world: Quewd is shared, so a write reaches collaborators, channels
  * or a share link.
  */
 function annotations(

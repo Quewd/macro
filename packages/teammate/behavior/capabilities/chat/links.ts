@@ -1,12 +1,12 @@
 /**
- * Macro items as chips, never links. The charter asks the agent to name a
- * Macro item with its mention tag, but it sometimes writes the item's URL
+ * Quewd items as chips, never links. The charter asks the agent to name a
+ * Quewd item with its mention tag, but it sometimes writes the item's URL
  * instead (or a Markdown link to it): every message it sends goes through
- * `mentionLinks` first, which turns each link to one Macro item on the
+ * `mentionLinks` first, which turns each link to one Quewd item on the
  * agent's own web app into that item's mention, so it shows as a chip.
  *
  * A link to another site, to another environment's app (its item doesn't
- * exist here), or to a Macro page that is no one item (the agent's screen)
+ * exist here), or to a Quewd page that is no one item (the agent's screen)
  * stays a link. Code, and anything already inside a tag, is left as it is.
  */
 
@@ -61,7 +61,7 @@ const parsed = (url: string): URL | undefined => {
 const host = (url: URL): string =>
   url.hostname.toLowerCase().replace(/^www\./, '');
 
-/** The mention tag for a link to one Macro item on `appOrigin`, or undefined when it is no such link. */
+/** The mention tag for a link to one Quewd item on `appOrigin`, or undefined when it is no such link. */
 export const mentionOf = (
   url: string,
   appOrigin: string
@@ -124,7 +124,7 @@ const rewrite = (text: string, appOrigin: string): string =>
     }
   );
 
-/** The message with every link to one Macro item on `appOrigin` written as that item's mention. */
+/** The message with every link to one Quewd item on `appOrigin` written as that item's mention. */
 export const mentionLinks = (text: string, appOrigin: string): string => {
   let out = '';
   let from = 0;

@@ -21,7 +21,7 @@ Your configuration lives in your brain, in `home/`:
 
 - `home/home.nix`: your packages and their settings. This is the file you change.
 - `home/flake.nix`: wires it to your computer image's own nixpkgs and Home Manager, and to
-  Macro's defaults (`macro-base`: whose home it is). You rarely touch it; you can override
+  Quewd's defaults (`macro-base`: whose home it is). You rarely touch it; you can override
   anything the defaults set.
 - `home/.gitignore`: keeps `flake.lock` out of git, so every switch builds against the image
   you are running on.
@@ -70,9 +70,9 @@ nix eval --raw nixpkgs#ripgrep.meta.description
    split out, a config file you `source`) is only seen by the switch once it is committed:
    flakes in a git repository read tracked files only.
 
-## Macro's defaults
+## Quewd's defaults
 
-`macro-base` installs Macro's everyday command-line tools (Node, Python, uv, a C toolchain,
+`macro-base` installs Quewd's everyday command-line tools (Node, Python, uv, a C toolchain,
 curl, jq, tmux, vim and more) as `macro.base.packages`, beside your own. They are yours to
 change: drop one, or all, in `home.nix`:
 

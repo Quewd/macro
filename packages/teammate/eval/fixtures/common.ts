@@ -1,4 +1,4 @@
-/** What the fixtures share: who is who, and how Macro messages and conversations are made. */
+/** What the fixtures share: who is who, and how Quewd messages and conversations are made. */
 import type {
   Conversation,
   Entry,

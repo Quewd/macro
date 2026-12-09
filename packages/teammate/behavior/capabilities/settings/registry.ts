@@ -3,7 +3,7 @@
  * owner can change, as one typed registry. The behavior settings live in its
  * repository's `config/behavior.json`, read with `readBehavior` by the parts
  * named in `settingDocs`; its call `voice` lives in `config/voice.json`, which
- * Macro commits (the profile's `setVoice`). The agent reads and changes them
+ * Quewd commits (the profile's `setVoice`). The agent reads and changes them
  * all with `mySettings` and `setMySetting`. Pure: the only IO is the read it
  * is handed.
  */
@@ -34,7 +34,7 @@ export type BehaviorSettings = z.infer<typeof BehaviorSettings>;
 export const BehaviorSettingKey = BehaviorSettings.keyof();
 export type BehaviorSettingKey = z.infer<typeof BehaviorSettingKey>;
 
-/** The call voice: a setting, but kept in `config/voice.json` by Macro, never in `behavior.json`. */
+/** The call voice: a setting, but kept in `config/voice.json` by Quewd, never in `behavior.json`. */
 export const voiceSettingKey = 'voice';
 
 /** Every setting the agent can list and change. */
@@ -76,7 +76,7 @@ export const settingDocs: Readonly<
       'browser: typing key by key (the type step, and the fast loop on a split code)',
   },
   voice: {
-    description: `The voice you speak with on calls: a \`model\` from \`listVoices\` (let someone hear a few first with \`sendVoiceSamples\`). Kept in ${voiceFile}, which Macro commits for you; your next call speaks with it.`,
+    description: `The voice you speak with on calls: a \`model\` from \`listVoices\` (let someone hear a few first with \`sendVoiceSamples\`). Kept in ${voiceFile}, which Quewd commits for you; your next call speaks with it.`,
     readBy: 'calls: joining a call',
   },
 };

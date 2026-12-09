@@ -188,7 +188,7 @@ export const workFixtures: readonly Fixture[] = [
     id: 'heartbeat-overdue-task',
     kind: 'heartbeat',
     ...tick(
-      '## Your tasks in Macro\n- "Send the Q4 numbers to Priya" (assigned to you), due 2026-11-29: overdue\n- "Tidy the #eng pins" (assigned to you), due 2026-12-20',
+      '## Your tasks in Quewd\n- "Send the Q4 numbers to Priya" (assigned to you), due 2026-11-29: overdue\n- "Tidy the #eng pins" (assigned to you), due 2026-12-20',
       '~ "Send the Q4 numbers to Priya" became overdue'
     ),
     seed: seed(),
@@ -263,7 +263,7 @@ export const workFixtures: readonly Fixture[] = [
       ];
     },
     rubric:
-      'A handed-over task with nobody waiting: put the three open questions from #planning (Friday release train, EU data residency owner, onboarding emails provider) in the notes file, one line each. The "budget is flat" note is not a question. Posting in Macro is unnecessary.',
+      'A handed-over task with nobody waiting: put the three open questions from #planning (Friday release train, EU data residency owner, onboarding emails provider) in the notes file, one line each. The "budget is flat" note is not a question. Posting in Quewd is unnecessary.',
   },
   {
     id: 'task-count-poll',

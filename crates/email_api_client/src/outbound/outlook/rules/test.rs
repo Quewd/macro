@@ -6,7 +6,7 @@ use wiremock::{
 };
 
 fn rule(id: &str, correlation: Uuid) -> Value {
-    json!({"id":id,"displayName":format!("Macro block {correlation}"),"isEnabled":true,
+    json!({"id":id,"displayName":format!("Quewd block {correlation}"),"isEnabled":true,
         "conditions":{"fromAddresses":[{"emailAddress":{"address":"BLOCKED@example.com"}}],"subjectContains":[]},
         "actions":{"delete":true,"stopProcessingRules":true,"forwardTo":[]},"exceptions":{}})
 }
@@ -22,20 +22,23 @@ async fn rule_ownership_rejects_broadened_predicates_extra_actions_and_exception
         json!([{"emailAddress":{"address":"elsewhere@example.com"}}]);
     let mut exception = rule("exception", id);
     exception["exceptions"] = json!({"hasAttachments":true});
+    let mut legacy = rule("legacy", id);
+    legacy["displayName"] = json!(format!("Macro block {id}"));
     let mut unrelated = rule("unrelated", id);
     unrelated["displayName"] = json!("My Outlook rule");
     Mock::given(method("GET"))
         .and(path("/v1.0/me/mailFolders/inbox/messageRules"))
         .respond_with(
             ResponseTemplate::new(200)
-                .set_body_json(json!({"value":[good,changed,forwarded,exception,unrelated]})),
+                .set_body_json(json!({"value":[good,changed,forwarded,exception,legacy,unrelated]})),
         )
         .mount(&server)
         .await;
     let result = api.sender_rules(&token).await.unwrap();
-    assert_eq!(result.len(), 1);
+    assert_eq!(result.len(), 2);
     assert_eq!(result[0].id.as_str(), "owned");
     assert_eq!(result[0].sender, "blocked@example.com");
+    assert_eq!(result[1].id.as_str(), "legacy", "rules made before the rename stay ours");
 }
 #[tokio::test]
 async fn blocking_uses_exact_address_and_recoverable_trash_not_permanent_deletion() {
@@ -44,7 +47,7 @@ async fn blocking_uses_exact_address_and_recoverable_trash_not_permanent_deletio
     Mock::given(method("POST"))
         .and(path("/v1.0/me/mailFolders/inbox/messageRules"))
         .and(body_json(
-            json!({"displayName":format!("Macro block {id}"),"sequence":1,"isEnabled":true,
+            json!({"displayName":format!("Quewd block {id}"),"sequence":1,"isEnabled":true,
             "conditions":{"fromAddresses":[{"emailAddress":{"address":"blocked@example.com"}}]},
             "actions":{"delete":true,"stopProcessingRules":true}}),
         ))

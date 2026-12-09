@@ -1,5 +1,5 @@
 /**
- * Talking in Macro, in the eval world: the teammate's chat functions over the
+ * Talking in Quewd, in the eval world: the teammate's chat functions over the
  * fixture's messages. Each one mirrors the real function of its name
  * (`behavior/capabilities/chat/index.ts`); what it posts is recorded.
  */
@@ -66,7 +66,7 @@ export const listChannels = async ({
   readonly { readonly id: string; readonly name: string }[]
 > => world.seed.channels;
 
-/** Join a Macro team channel, which you must do before posting in it. */
+/** Join a Quewd team channel, which you must do before posting in it. */
 export const joinChannel = async (
   { world }: WorldContext,
   { channelId }: { readonly channelId: string }
@@ -75,7 +75,7 @@ export const joinChannel = async (
   return null;
 };
 
-/** Post a top-level message in a Macro channel or DM. `text` mustn't be empty. */
+/** Post a top-level message in a Quewd channel or DM. `text` mustn't be empty. */
 export const postMessage = async (
   context: WorldContext,
   {
@@ -90,7 +90,7 @@ export const postMessage = async (
 ): Promise<Posted> => posted(context, channelId, text, shown(screenshots));
 
 /**
- * Reply in the thread of a Macro message.
+ * Reply in the thread of a Quewd message.
  *
  * `root` is the message's `root` field, or its `id` when it has no root.
  */
@@ -149,7 +149,7 @@ export const dmOwner = async (
   });
 
 /**
- * DM someone in Macro, by their Macro id.
+ * DM someone in Quewd, by their Quewd id.
  *
  * The id looks like `macro|name@example.com`. `text` mustn't be empty.
  */
@@ -173,7 +173,7 @@ export const dmPerson = async (
 };
 
 /**
- * A channel's latest messages, or one thread, from Macro.
+ * A channel's latest messages, or one thread, from Quewd.
  *
  * With `root`, the thread: its root, then its replies. Without, the channel's
  * latest messages, oldest first.
@@ -233,7 +233,7 @@ const functions = mirror<typeof real>()({
 export const chatModule = module({
   name: 'chat',
   summary:
-    'Talking in Macro as yourself: post, reply, react, DM, and read conversations.',
+    'Talking in Quewd as yourself: post, reply, react, DM, and read conversations.',
   file: import.meta.path,
   functions,
 });

@@ -270,7 +270,7 @@ where
         let mut info = ServerConfig::new(ServerCapabilities::builder().enable_tools().build());
         let base_url = self.item_base_url.trim_end_matches('/');
         info.server_info = rmcp::model::Implementation::new(SERVER_NAME, env!("CARGO_PKG_VERSION"))
-            .with_title("Macro")
+            .with_title("Quewd")
             .with_description(
                 "Search, read, and create content across documents, emails, and messages in Quewd.",
             )

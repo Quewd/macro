@@ -1,5 +1,5 @@
 /**
- * Tools through the teammate's Macro connections: the apps and MCP servers
+ * Tools through the teammate's Quewd connections: the apps and MCP servers
  * its owner connected for it in its Connections settings, each reached
  * through the agent harness as the teammate; and the remote MCP servers the
  * agent added itself (`config/mcp.json`, kind `own`), hosted by its own
@@ -72,7 +72,7 @@ export type McpPorts = {
 export type McpContext = { readonly mcp: McpPorts };
 
 /**
- * Which server: its kind (`app`, an app Macro knows; `custom`, an MCP
+ * Which server: its kind (`app`, an app Quewd knows; `custom`, an MCP
  * server the owner added by URL; `own`, one you added) and key, as
  * `servers` gives them, with its
  * name if you have it. A server from `servers` or `search` can be passed as

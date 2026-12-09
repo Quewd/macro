@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'bun:test';
 import type { TeamAgentOwnCosts } from '../generated/auth/types.gen';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 
 const originalFetch = globalThis.fetch;
 
@@ -35,7 +35,7 @@ test('an agent teammate reads what it cost lately from its own costs', async () 
       headers: { 'content-type': 'application/json' },
     });
   }) as typeof fetch;
-  const macro = new Macro({
+  const macro = new Quewd({
     auth: { type: 'user', token: 'agent-key' },
     hosts: { auth: 'https://auth.example.test' },
   });

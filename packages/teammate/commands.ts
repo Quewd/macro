@@ -175,7 +175,7 @@ const run = async (): Promise<void> => {
         process.env,
         async (phase) => {
           // The online report comes later, when presence opens; it still
-          // belongs to the start, so Macro's side joins the setup trace.
+          // belongs to the start, so Quewd's side joins the setup trace.
           const startContext = Telemetry.captureContext();
           await phase('agent.start.checks', async () => {
             await configured(sandboxProgram);
@@ -221,7 +221,7 @@ const run = async (): Promise<void> => {
               .then(() => Telemetry.flush())
               .finally(() => process.exit(exitCodes.stopped));
           });
-          // Once presence is open, the agent tells Macro it is up: its row turns
+          // Once presence is open, the agent tells Quewd it is up: its row turns
           // Running and its inviter hears it is ready.
           const online = reportsOnline({
             post: () =>
@@ -248,7 +248,7 @@ const run = async (): Promise<void> => {
               }),
             log: (entry) => void base.log.event(presenceLog, entry),
           });
-          // The agent shows online in Macro for as long as it runs.
+          // The agent shows online in Quewd for as long as it runs.
           stayOnline({
             onOnline: online.report,
             open: () => {
@@ -289,9 +289,9 @@ const run = async (): Promise<void> => {
             assistant.run(parallel({ systemPrompt, ...scripts }))
           );
           // Built, credentials read, presence open, sources started and chat
-          // hearing Macro: a healthy boot, so the launcher's rollback starts
-          // from this HEAD. One that can't hear in time while Macro answers
-          // exits, as a failed boot; while Macro is down it waits.
+          // hearing Quewd: a healthy boot, so the launcher's rollback starts
+          // from this HEAD. One that can't hear in time while Quewd answers
+          // exits, as a failed boot; while Quewd is down it waits.
           await phase('agent.start.healthy', async (span) => {
             const { macroDownChecks } = await markHealthy({
               git: (args) => {

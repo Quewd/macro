@@ -1,7 +1,7 @@
 /**
  * Work log: what you did, for the Activity tab of your DM. You write a note
  * when you finish a piece of work; your code writes the CAPTCHAs you met and
- * the sites you signed in to. Macro measures your time; the log never does.
+ * the sites you signed in to. Quewd measures your time; the log never does.
  */
 import { behavior } from '@macro-inc/muppet/core/behavior';
 import { module } from '@macro-inc/muppet/core/capability';
@@ -17,8 +17,8 @@ const ENTITIES_MAX = 20;
 
 /**
  * Logs what you just did, once per finished piece of work: `summary` in one
- * or two plain sentences, `taskId` the Macro task it was for (in a task's
- * run, its task id stands for that task's Macro task), and `entities` what
+ * or two plain sentences, `taskId` the Quewd task it was for (in a task's
+ * run, its task id stands for that task's Quewd task), and `entities` what
  * you made or changed (`{ entityType: 'document', entityId }`; types are
  * `document`, `channel`, `chat`, `email_thread`, `project`, `call`).
  * Everything you link must be something you can open. A refused row comes

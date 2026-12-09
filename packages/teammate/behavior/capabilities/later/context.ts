@@ -130,9 +130,9 @@ export const laterContext = (
     lock,
   });
   const post = answeringPost(chat, receipts);
-  // Each job's Macro task, as the agent itself (through the relay in a
+  // Each job's Quewd task, as the agent itself (through the relay in a
   // script's process).
-  // (A Macro item the agent wrote as a link shows as a chip there too.)
+  // (A Quewd item the agent wrote as a link shows as a chip there too.)
   const tasks: JobTasks = {
     create: async (name, markdown) => {
       const client = await macro();
@@ -233,9 +233,9 @@ export const laterContext = (
         agentBoot: async () =>
           (await readJson(disk, bootRecord, BootRecord))?.bootId,
         tasks,
-        /** What was done to each job's Macro task, so it follows the job once per change. */
+        /** What was done to each job's Quewd task, so it follows the job once per change. */
         synced: new Map<string, Synced>(),
-        /** The running jobs whose Macro task is timed, oldest start first: job id to task id. */
+        /** The running jobs whose Quewd task is timed, oldest start first: job id to task id. */
         timing: new Map<string, string>(),
         pool: jobPool,
         cancels,

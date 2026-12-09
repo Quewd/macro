@@ -506,7 +506,7 @@ fn a_custom_agent_with_instructions_gets_no_opening_line() {
     };
     let macro_agent = AgentIdentity {
         bot: bot_id::MACRO_NEW_BOT_ID,
-        name: "Macro".to_owned(),
+        name: "Quewd".to_owned(),
         handle: "macro".to_owned(),
     };
     let streamed = ReplyDelivery::Streamed;

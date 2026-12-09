@@ -12,7 +12,7 @@ import { record, type WorldContext } from './state.ts';
 const askOwner =
   'Ask your owner to clear it on your screen (send them the screen link if there is one), or find another way: an API, an integration, or a login they grant you.';
 
-/** Your screen in Macro, in the eval world. */
+/** Your screen in Quewd, in the eval world. */
 export const screenLink = 'https://macro.com/app/screen/eval?mode=drive';
 
 /**

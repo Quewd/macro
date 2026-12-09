@@ -94,7 +94,7 @@ export function searchHitDetail(
 /** Thread reads in flight at once while `comments()` expands a document's roots. */
 const THREAD_FETCH_CONCURRENCY = 8;
 
-/** File types whose content lives in Macro's editors, not in a stored file. */
+/** File types whose content lives in Quewd's editors, not in a stored file. */
 const NATIVE_FILE_TYPES = new Set(['md', 'canvas', 'spreadsheet']);
 
 /** One of a document's comment threads: its state and its comments. */
@@ -106,7 +106,7 @@ export interface CommentThread {
 }
 
 /**
- * A Macro document. Can be dropped into a {@link msg} template to render an
+ * A Quewd document. Can be dropped into a {@link msg} template to render an
  * inline link to the document.
  */
 export class Document
@@ -820,7 +820,7 @@ export class Document
   }
 
   /**
-   * Read an uploaded Word (.docx) document as it stands now in Macro,
+   * Read an uploaded Word (.docx) document as it stands now in Quewd,
    * including edits people made in the editor: every paragraph, table cell
    * and content control with its stable id, style, alignment, text and
    * formatted spans, tracked changes and Word comments, plus the paragraph
@@ -1093,7 +1093,7 @@ export class Document
    * quote is placed. Needs comment access. Reply in the thread with
    * `comment.reply()`.
    *
-   * Comments stay in Macro and are not written into a Word file.
+   * Comments stay in Quewd and are not written into a Word file.
    *
    * @param body - Plain text, or a rich body composed with {@link msg}.
    * @returns The comment and the text it is anchored to.
@@ -1223,7 +1223,7 @@ export class Document
   }
 
   /**
-   * The document's URL in the Macro web app. A native canvas or spreadsheet
+   * The document's URL in the Quewd web app. A native canvas or spreadsheet
    * whose detail has loaded, or whose listing or search hit gave its file
    * type, links to its own editor; use `canvas().webUrl()` or
    * `documents.spreadsheet()` otherwise.

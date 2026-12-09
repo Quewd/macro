@@ -29,7 +29,7 @@ pub struct ChannelRecord {
     /// Its type.
     pub channel_type: ChannelType,
     /// A private channel named like a signup support channel
-    /// (`Macro Support x …`). It is one when it also holds a support-roster
+    /// (`Quewd Support x …`, or the older `Macro Support x …`). It is one when it also holds a support-roster
     /// address.
     pub support_name: bool,
 }

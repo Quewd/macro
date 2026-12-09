@@ -6,7 +6,7 @@ import type {
 } from '../generated/scheduled-action/types.gen';
 import { Link } from '../src/entities/email/link';
 import type { RoutineKnobOptions } from '../src/entities/routines/routine';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 import { MacroApiError } from '../src/utils';
 
 const originalFetch = globalThis.fetch;
@@ -37,7 +37,7 @@ test('routine creation maps agent handles, seeds detail and uses shared auth and
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     auth: { type: 'bot', token: 'mbot_test' },
     requestedAs: record.owner,
     hosts: { 'scheduled-action': 'https://routines.test' },
@@ -84,7 +84,7 @@ test('routine creation sends code and Ask AI steps that write as the user', asyn
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'user',
     hosts: { 'scheduled-action': 'https://routines.test' },
   });
@@ -170,7 +170,7 @@ test('an email trigger sends and reads the inboxes it watches as handles', async
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'user',
     hosts: { 'scheduled-action': 'https://routines.test' },
   });
@@ -210,7 +210,7 @@ test('an entity knob takes the handle of the item it names, a task included, and
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'user',
     hosts: { 'scheduled-action': 'https://routines.test' },
   });
@@ -293,7 +293,7 @@ test('routine writes invalidate detail only after success', async () => {
     },
     { preconnect: originalFetch.preconnect },
   );
-  const routine = new Macro({
+  const routine = new Quewd({
     token: 'user',
     hosts: { 'scheduled-action': 'https://routines.test' },
   }).routines.byId('routine-1');
@@ -333,7 +333,7 @@ test('routine execution returns typed transcript handles and scoped history', as
     },
     { preconnect: originalFetch.preconnect },
   );
-  const routine = new Macro({
+  const routine = new Quewd({
     token: 'user',
     hosts: { 'scheduled-action': 'https://routines.test' },
   }).routines.byId('routine-1');
@@ -358,7 +358,7 @@ test('routine options carry run visibility and updates that omit it keep it', as
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     auth: { type: 'bot', token: 'mbot_test' },
     requestedAs: record.owner,
     hosts: { 'scheduled-action': 'https://routines.test' },
@@ -389,7 +389,7 @@ test('routine options carry the agent’s pick of a look, and updates that omit 
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     auth: { type: 'bot', token: 'mbot_test' },
     requestedAs: record.owner,
     hosts: { 'scheduled-action': 'https://routines.test' },
@@ -423,7 +423,7 @@ test('a rejected routine create carries the server validation message', async ()
       }),
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'user',
     hosts: { 'scheduled-action': 'https://routines.test' },
   });
@@ -438,21 +438,21 @@ test('a rejected routine create carries the server validation message', async ()
   ).rejects.toMatchObject({
     name: 'MacroApiError',
     status: 400,
-    message: `Macro API error 400: ${rejection}`,
+    message: `Quewd API error 400: ${rejection}`,
     data: rejection,
   });
 });
 
 test('MacroApiError messages carry the message or error of a JSON body', () => {
   expect(new MacroApiError(403, { message: 'Forbidden' }).message).toBe(
-    'Macro API error 403: Forbidden',
+    'Quewd API error 403: Forbidden',
   );
   expect(new MacroApiError(409, { error: 'already running' }).message).toBe(
-    'Macro API error 409: already running',
+    'Quewd API error 409: already running',
   );
-  expect(new MacroApiError(500, {}).message).toBe('Macro API error 500');
+  expect(new MacroApiError(500, {}).message).toBe('Quewd API error 500');
   expect(new MacroApiError(502, 'x'.repeat(600)).message).toBe(
-    `Macro API error 502: ${'x'.repeat(500)}…`,
+    `Quewd API error 502: ${'x'.repeat(500)}…`,
   );
 });
 
@@ -466,7 +466,7 @@ test('routine apps become the task the routine requires them in, only when given
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     auth: { type: 'bot', token: 'mbot_test' },
     requestedAs: record.owner,
     hosts: { 'scheduled-action': 'https://routines.test' },
@@ -510,7 +510,7 @@ test('a check names the apps a routine needs that are not connected', async () =
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     auth: { type: 'bot', token: 'mbot_test' },
     requestedAs: record.owner,
     hosts: { 'scheduled-action': 'https://routines.test' },
@@ -546,7 +546,7 @@ test('a stored code step passes back with its picked items as handles, and its u
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'user',
     hosts: { 'scheduled-action': 'https://routines.test' },
   });
@@ -631,7 +631,7 @@ test('an email label trigger takes label handles and sends their ids', async () 
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     auth: { type: 'bot', token: 'mbot_test' },
     requestedAs: record.owner,
     hosts: { 'scheduled-action': 'https://routines.test' },
@@ -675,7 +675,7 @@ test('sub-routine definitions are sent on the task with their steps and apps', a
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     auth: { type: 'bot', token: 'mbot_test' },
     hosts: { 'scheduled-action': 'https://routines.test' },
   });
@@ -733,7 +733,7 @@ test('an empty subRoutines list is sent, to remove them; an omitted one is not',
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     auth: { type: 'bot', token: 'mbot_test' },
     hosts: { 'scheduled-action': 'https://routines.test' },
   });
@@ -758,7 +758,7 @@ test('spawning a sub-routine sends its id, inputs and when, and refuses an unkno
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     auth: { type: 'bot', token: 'mbot_test' },
     hosts: { 'scheduled-action': 'https://routines.test' },
   });

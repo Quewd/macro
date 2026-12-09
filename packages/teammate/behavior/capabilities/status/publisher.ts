@@ -1,5 +1,5 @@
 /**
- * Keeps the agent's status line in Macro: one publisher in the agent's own
+ * Keeps the agent's status line in Quewd: one publisher in the agent's own
  * process. Each change on the board, and every 15 s while a wake runs, is
  * one round: it tells the harness the line (or asks who watches), and only
  * when someone watches, the signals changed, and the last model line is 5 s

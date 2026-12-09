@@ -92,7 +92,7 @@ async fn turn(
         bot: bot_id::BotId::TEST_A,
         // Unique per run, so every run starts from a cold cache.
         name: format!("Quewd {run}"),
-        handle: "macro".to_owned(),
+        handle: "quewd".to_owned(),
     };
     let system_prompt = system_prompt(
         &native.prompt,
@@ -260,7 +260,7 @@ async fn measure_turns(model: &str) {
     let identity = AgentIdentity {
         bot: bot_id::BotId::TEST_A,
         name: format!("Quewd {run}-turns"),
-        handle: "macro".to_owned(),
+        handle: "quewd".to_owned(),
     };
     let session_id = agent_session::domain::model::AgentSessionId::new();
     let session_docs = crate::domain::turn_docs::SessionDocs::default();

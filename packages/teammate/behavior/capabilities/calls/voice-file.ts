@@ -1,6 +1,6 @@
 /**
- * The voice file, as Macro last committed it: the one reader calls, settings
- * and About share. Macro's agent settings commit `config/voice.json` to the
+ * The voice file, as Quewd last committed it: the one reader calls, settings
+ * and About share. Quewd's agent settings commit `config/voice.json` to the
  * agent's repository; the live checkout only gets it at its next pull. So
  * the file is read on the remote's main: a call fetches it first, so a voice
  * changed just before the call is the one it speaks with; settings and

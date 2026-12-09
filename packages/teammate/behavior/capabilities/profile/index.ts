@@ -1,7 +1,7 @@
 /**
- * The agent's own profile in Macro: its face, its name, its role and its
+ * The agent's own profile in Quewd: its face, its name, its role and its
  * call voice, changed by the agent itself when someone asks. Each change goes
- * through Macro's update of the agent's own record (the same one its owner's
+ * through Quewd's update of the agent's own record (the same one its owner's
  * side panel makes), so its owner and everyone else see it at once; a name,
  * role or voice also lands in its repository. Its face is drawn from the
  * same portrait the web app draws (`@macro-inc/agent-portrait`).
@@ -23,7 +23,7 @@ export type Needs = Pick<Base, 'trace'> & {
   readonly profile: ProfilePorts;
 };
 
-/** What changing the voice needs: the voices Macro lists, and its update. */
+/** What changing the voice needs: the voices Quewd lists, and its update. */
 export type VoiceNeeds = Pick<Base, 'trace'> & {
   readonly profile: Pick<ProfilePorts, 'voices' | 'update'>;
 };
@@ -50,7 +50,7 @@ const ProfileChange = z
     'nothing to change: give a portrait, an image, a name or a role'
   );
 
-/** What changed, as Macro now shows you. */
+/** What changed, as Quewd now shows you. */
 export type MyProfile = {
   readonly name: string;
   readonly role: string;
@@ -59,8 +59,8 @@ export type MyProfile = {
 };
 
 /**
- * Change your own face, name or role in Macro, when someone asks you to.
- * Your owner and everyone else see it at once, wherever Macro shows you.
+ * Change your own face, name or role in Quewd, when someone asks you to.
+ * Your owner and everyone else see it at once, wherever Quewd shows you.
  *
  * - `portrait`: a face drawn like the one you were made with, a colour
  *   (blue, teal, magenta, amber, rose, slate) over a background (waves,
@@ -210,7 +210,7 @@ export const sendVoiceSamples = (
 export const profileModule = module({
   name: 'profile',
   summary:
-    'Your own face, name, role and call voice in Macro: change them when someone asks.',
+    'Your own face, name, role and call voice in Quewd: change them when someone asks.',
   file: import.meta.path,
   functions: { updateMyProfile, listVoices, sendVoiceSamples, setVoice },
 });

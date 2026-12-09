@@ -1,4 +1,4 @@
-# Macro SDK
+# Quewd SDK
 
 `@macro-inc/sdk`: entity handles over the generated service clients. Agent code
 mode programs run against it, so its TSDoc is agent-facing documentation.
@@ -38,7 +38,7 @@ Wrapping an endpoint: the `add-sdk-endpoint` skill and the
   auto-paginating iterators use `iterate`.
 - Handles serialize identity or loaded detail, never clients or tokens;
   `withListed` seeds only fields meaning the same as detail's.
-- Sandboxes reach only Macro hosts: file bytes go through storage and the
+- Sandboxes reach only Quewd hosts: file bytes go through storage and the
   export host, never only a presigned S3 URL.
 - Program sends are refused with 403; programs use `*Confirmed` methods.
 - Password vault classes are `@mcp-exclude`: secrets never reach model context.

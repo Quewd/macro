@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, spyOn, test } from 'bun:test';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 
 afterEach(() => mock.restore());
 
@@ -34,7 +34,7 @@ function serveTrash(items: { type: string; id: string }[]) {
 }
 
 function client() {
-  return new Macro({
+  return new Quewd({
     auth: { type: 'user', apiKey: 'mak_test' },
     hosts: { storage: 'https://storage.example.test' },
   });

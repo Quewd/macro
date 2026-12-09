@@ -34,7 +34,7 @@ export interface TrackedImport {
   /**
    * `staged` or `recorded_imported` when the ledger took it;
    * `already_imported` and `already_imported_by_teammate` mean it exists in
-   * Macro (`entry.item()`), so do not create a duplicate;
+   * Quewd (`entry.item()`), so do not create a duplicate;
    * `previously_declined` means skip it; `import_in_progress` means leave it.
    */
   outcome: TrackImportOutcome;
@@ -46,7 +46,7 @@ export interface TrackedImport {
 export interface NotionPageImport {
   /**
    * `imported`, or `already_imported` / `already_imported_by_teammate` when
-   * the page was a Macro document before; `previously_declined` and
+   * the page was a Quewd document before; `previously_declined` and
    * `import_in_progress` imported nothing.
    */
   outcome: ImportNotionPageResult;
@@ -57,15 +57,15 @@ export interface NotionPageImport {
 /**
  * The import ledger: the external items (Linear and Jira issues, Notion pages,
  * Slack channels) the caller has proposed for import, imported, or declined,
- * with the team's imports. Check it before copying an item into Macro, so
+ * with the team's imports. Check it before copying an item into Quewd, so
  * nothing is imported twice.
  *
- * @routing Use when tracking one external item being copied into Macro, checking whether it was already imported, or importing one Notion page; not a whole Notion, Linear, Jira or ClickUp workspace, which goes through a reviewed import.
+ * @routing Use when tracking one external item being copied into Quewd, checking whether it was already imported, or importing one Notion page; not a whole Notion, Linear, Jira or ClickUp workspace, which goes through a reviewed import.
  *
  * @agent
  * Stage an item with `track` before creating anything for it, and stop when
  * the outcome says it already exists, was declined, or is being imported.
- * After creating the Macro item yourself, record it with `recordImported`.
+ * After creating the Quewd item yourself, record it with `recordImported`.
  * Import a single Notion page with `importNotionPage`, never by fetching and
  * recreating it.
  */
@@ -103,7 +103,7 @@ export class ImportNamespace {
   }
 
   /**
-   * Record that `item` was created in Macro from the external item, so it is
+   * Record that `item` was created in Quewd from the external item, so it is
    * not imported again. The ledger stores each source's kind of item: a task
    * for Linear, Jira and Asana, a document for Notion and a channel for Slack,
    * and any other handle is refused. HubSpot and Attio records are written
@@ -161,7 +161,7 @@ export class ImportNamespace {
   }
 
   /**
-   * Import one Notion page as a Macro document through the caller's Notion
+   * Import one Notion page as a Quewd document through the caller's Notion
    * connection, deduplicated against the ledger. Notion databases are not
    * imported; import a whole workspace through a reviewed import instead.
    *

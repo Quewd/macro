@@ -32,7 +32,7 @@ patch, so write each as if they will read it.
    as installed in its own git repository, with your existing patch for it
    applied (`existing: "not-applied"` when it no longer fits this version:
    write the fix again in the copy). `why` is one line: the bug and the fix. `source` is the
-   Macro task or message it came from.
+   Quewd task or message it came from.
 2. Edit the copy. Keep the change as small as the fix; no refactors, no
    formatting.
 3. `recordPatch({ package })`: the diff becomes

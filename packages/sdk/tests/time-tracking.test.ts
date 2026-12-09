@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import {
-  Macro,
+  Quewd,
   NotTimeEntryAuthorError,
   PlannedSession,
   TimeEntry,
@@ -50,7 +50,7 @@ function serve(handler: (seen: Seen) => Response) {
 }
 
 function macro() {
-  return new Macro({ token: 'user-token', hosts: { storage: host } });
+  return new Quewd({ token: 'user-token', hosts: { storage: host } });
 }
 
 function entry(overrides: Record<string, unknown> = {}) {

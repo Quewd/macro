@@ -2,7 +2,7 @@ import type { MacroClient } from '../../utils/client';
 import { MacroApiError, unwrap } from '../../utils/unwrap';
 
 /**
- * A 409 from cancelling a queued send: Macro is sending it now, so it can no
+ * A 409 from cancelling a queued send: Quewd is sending it now, so it can no
  * longer be cancelled and goes out. Nothing to retry.
  */
 export class QueuedSendInProgressError extends MacroApiError {
@@ -15,7 +15,7 @@ export class QueuedSendInProgressError extends MacroApiError {
 }
 
 /**
- * A send or reply past the mailbox's send caps, accepted and queued: Macro
+ * A send or reply past the mailbox's send caps, accepted and queued: Quewd
  * sends it once both caps fit, unless it is cancelled first.
  */
 export class AgentMailQueued {
@@ -32,7 +32,7 @@ export class AgentMailQueued {
 
   /**
    * Cancel this queued send so it never goes out. Throws
-   * `QueuedSendInProgressError` while Macro is sending it (it goes out), and
+   * `QueuedSendInProgressError` while Quewd is sending it (it goes out), and
    * fails with not found once it is no longer queued (already sent or failed).
    *
    * @destructive

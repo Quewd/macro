@@ -1,7 +1,7 @@
 /**
- * What an eval run's world holds and records: the Macro a fixture starts
+ * What an eval run's world holds and records: the Quewd a fixture starts
  * from (channels, messages, email, tasks, people), and every effect the
- * brain had on it. Graders read the effects; nothing here talks to Macro.
+ * brain had on it. Graders read the effects; nothing here talks to Quewd.
  */
 
 import {
@@ -21,7 +21,7 @@ import type {
 } from '../../behavior/capabilities/chat/macro.ts';
 import type { Priority } from '../../behavior/capabilities/jobs/digest.ts';
 
-/** A message in the fixture's Macro, with where it is. */
+/** A message in the fixture's Quewd, with where it is. */
 export type Message = Line & {
   readonly channelId: string;
   /** The thread's root, when it is a reply. */
@@ -43,7 +43,7 @@ export type Handed = {
   readonly computer?: boolean;
 };
 
-/** The Macro a fixture starts from. */
+/** The Quewd a fixture starts from. */
 export type Seed = {
   readonly me: string;
   readonly owner: string;
@@ -51,7 +51,7 @@ export type Seed = {
   readonly messages: readonly Message[];
   readonly email: Readonly<Record<string, readonly EmailLine[]>>;
   readonly handed: readonly Handed[];
-  /** What the agent remembers of each person, by Macro id. */
+  /** What the agent remembers of each person, by Quewd id. */
   readonly people: Readonly<Record<string, string>>;
   /** What the solver does when a CAPTCHA shows: the emulator never solves. */
   readonly captcha: 'unsolvable' | 'none';

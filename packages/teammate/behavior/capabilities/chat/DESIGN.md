@@ -1,25 +1,25 @@
 # chat
 
-How the agent talks in Macro, as its own account. It is the agent's main way of talking with its
+How the agent talks in Quewd, as its own account. It is the agent's main way of talking with its
 owner, and it needs nothing but `MACRO_API_KEY`: sending, reading, the relevance screen
-(`macro.ai.decide`) and presence all go through Macro.
+(`macro.ai.decide`) and presence all go through Quewd.
 
 | File                     | What it holds                                                                     |
 | ------------------------ | --------------------------------------------------------------------------------- |
-| `macro.ts`               | The `Chat` port and `sdkChat`, the thin adapter over Macro's SDK.                 |
+| `macro.ts`               | The `Chat` port and `sdkChat`, the thin adapter over Quewd's SDK.                 |
 | `listen.ts`, `screen.ts` | Is a message for the agent: the pure decision, and the questions the screen asks. |
 | `history.ts`             | Every message heard, per channel, and the ones still waiting for a reply.         |
 | `prompt.ts`              | What a reply run is asked.                                                        |
 | `outgoing.ts`            | Advisory warnings about internal wording in posts, replies and DMs.              |
 | `typing.ts`              | The typing indicator while a reply is being written.                              |
 | `presence.ts`            | Keeping the agent shown as online.                                                |
-| `online.ts`              | Telling Macro once per run that the agent is up (`POST /team_agents/me/online`).   |
+| `online.ts`              | Telling Quewd once per run that the agent is up (`POST /team_agents/me/online`).   |
 | `attachment*.ts`, `image.ts` | Looking at a message's attachments: fetch, fit an image, shape for the model. |
 | `index.ts`               | The capabilities: post, reply, react, DM, join, leave, read, view attachments.    |
 
 ## From a message to a reply
 
-0. **Hear** (`macro.ts`, `incoming`). One live event stream. Macro doesn't replay a gap in it
+0. **Hear** (`macro.ts`, `incoming`). One live event stream. Quewd doesn't replay a gap in it
    for long, so the stream keeps a cursor in `state/run/chat/stream-cursor.json`: the last event
    received, and an instant no later than the oldest message received but not yet recorded (the
    listener says when it has recorded one), so a restart with a backlog reads it again. After a
@@ -41,7 +41,7 @@ owner, and it needs nothing but `MACRO_API_KEY`: sending, reading, the relevance
    one whose trace isn't sampled isn't continued, so each starts its own trace.
    The reply run (`chat.turn`) and its wake join the screen's trace, so one trace runs from the
    sender's send to the agent's answer.
-2. **Screen** (`screen.ts`). Yes/no questions put to Macro's cheap decision model, with the
+2. **Screen** (`screen.ts`). Yes/no questions put to Quewd's cheap decision model, with the
    agent's name and id (from `agent.json`), the channel, and the last few messages. A message is
    for the agent when any question clears the threshold, so a new reason for a message to be for
    it is one more question. The agent tunes this file itself after a miss; it is re-imported when
@@ -95,7 +95,7 @@ owner, and it needs nothing but `MACRO_API_KEY`: sending, reading, the relevance
   (`agent/content.ts`, the shape both MCP and Pi take). A block is checked before it goes: real
   base64 whose first bytes match its type, under 5 MB, at most 4 images and 20 MB per result, so
   a marker forged from parsed data can't put a block the API refuses into the session. A file
-  comes back as Macro's extracted text (Markdown, PDF, Word), or the stored file when it is text,
+  comes back as Quewd's extracted text (Markdown, PDF, Word), or the stored file when it is text,
   cut at 60,000 characters; an email thread as its messages. Everything a person wrote (text,
   file names, subjects) is wrapped as untrusted, and a wrapper tag inside it is broken. Video,
   audio and archives come back as `not_viewable`, and so does HEIC or BMP, which the WebAssembly
@@ -105,16 +105,16 @@ owner, and it needs nothing but `MACRO_API_KEY`: sending, reading, the relevance
 - The charter and reply prompt require plain descriptions of actions, never the agent's own
   tool, function, script or command names. Outgoing posts, replies and DMs (including calls
   and background notices using the shared chat port) warn in the `chat` log about SDK paths
-  (`macro.email.inbox()`, never "Macro.", macro.com links or addresses), the agent's own
+  (`macro.email.inbox()`, never "Quewd.", macro.com links or addresses), the agent's own
   function names (read from its catalog; camelCase only, so no everyday word), the code-mode
   tools, `bin/agent`, code-mode and runtime-package wording, and raw errors (HTTP 4xx/5xx,
   status codes, stack frames, a leading `Error:`). Only reason categories are recorded,
   never the message text. This heuristic is advisory: it neither rewrites nor blocks a reply,
   and a logging failure cannot prevent delivery. It does not inspect speech or arbitrary code
   that bypasses the chat port.
-- `dmPerson` takes only a Macro id.
+- `dmPerson` takes only a Quewd id.
 - Typing stops when the agent answers, once, and never runs past ten minutes.
-- Presence is a websocket to Macro's gateway kept alive by a ping every 25 s (the gateway drops
+- Presence is a websocket to Quewd's gateway kept alive by a ping every 25 s (the gateway drops
   a quiet connection after 60 s), reconnecting with a doubling wait capped at a minute.
 - When presence first opens, the agent reports itself online, retrying (a 404 too) until the server takes it.
   Until then its row reads Starting and its inviter hasn't been told it is ready.

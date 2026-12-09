@@ -125,7 +125,7 @@ export default {
   codingAgentDescription:
     'Posts a magic chip you can open into the live session and watch it work in a repository.',
   chatAgentDescription:
-    'Replies in the thread the way a person would, like @macro.',
+    'Replies in the thread the way a person would, like @quewd.',
   permissionRequests: 'Permission requests',
   alwaysPrompt: 'Always prompt',
   alwaysPromptDescription:
@@ -149,7 +149,7 @@ export default {
   channelsDescription:
     'Choose whether this agent is global or channel-specific.',
   allChannelsDescription:
-    'The agent can be mentioned in every channel, like @macro.',
+    'The agent can be mentioned in every channel, like @quewd.',
   specificChannels: 'Specific channels',
   specificChannelsDescription:
     'Only members of selected channels can use this agent.',

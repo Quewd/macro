@@ -1,7 +1,7 @@
 /**
  * The mailbox as the agent meets it: in the catalog every wake lists, in the
  * docs it reads, and from a script run the way the agent runs one, in a
- * process of its own reaching a fake Macro through the relay. "Your email"
+ * process of its own reaching a fake Quewd through the relay. "Your email"
  * reaches only the agent's own mailbox, and a send goes out once under the
  * key its purpose makes.
  */

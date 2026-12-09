@@ -1,5 +1,5 @@
 /**
- * Send receipts: proof, from Macro's own answer, that a wake's post, reply or
+ * Send receipts: proof, from Quewd's own answer, that a wake's post, reply or
  * reaction reached a conversation. A wake's scripts run in processes of their
  * own, so what they send is invisible to the process that woke them; each
  * send leaves a receipt on disk under the wake's id instead, and the handler
@@ -14,7 +14,7 @@ import { type Disk, readJson, writeJson } from '../../context/disk.ts';
 export const Receipt = z.object({
   /**
    * A top-level post or a thread reply, both confirmed by the message id
-   * Macro gave back; a reaction; or an email sent or queued from the agent's
+   * Quewd gave back; a reaction; or an email sent or queued from the agent's
    * own mailbox, in `emailChannel`.
    */
   kind: z.enum(['post', 'reply', 'reaction', 'email']),
@@ -27,7 +27,7 @@ export const Receipt = z.object({
 });
 export type Receipt = z.infer<typeof Receipt>;
 
-/** Where an email's receipt is filed: never a Macro channel id. */
+/** Where an email's receipt is filed: never a Quewd channel id. */
 export const emailChannel = 'email';
 
 /** What a wake sent, by its receipts. */

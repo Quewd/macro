@@ -1,5 +1,5 @@
 /**
- * Each job someone asked for is a Macro task assigned to the teammate's own
+ * Each job someone asked for is a Quewd task assigned to the teammate's own
  * user (never in an agent-assigned project, which would start a session per
  * task), so the work shows where people track work, and Activity and
  * billing hang off it. The task follows the job: in progress while it waits
@@ -10,7 +10,7 @@ import type { TaskPriority, TaskStatus } from '@macro-inc/sdk';
 import { match } from 'ts-pattern';
 import { type Digest, finalOf, finished, type Priority } from './digest.ts';
 
-/** What the job runner does to a job's Macro task. Never throws past the caller's log. */
+/** What the job runner does to a job's Quewd task. Never throws past the caller's log. */
 export type JobTasks = {
   /** Creates the task, assigned to the teammate itself; resolves to its id. */
   readonly create: (name: string, markdown: string) => Promise<string>;
@@ -19,7 +19,7 @@ export type JobTasks = {
     taskId: string,
     priority: TaskPriority
   ) => Promise<void>;
-  /** The task's priority as Macro has it now, if it has one. */
+  /** The task's priority as Quewd has it now, if it has one. */
   readonly priority: (taskId: string) => Promise<TaskPriority | undefined>;
   readonly comment: (taskId: string, text: string) => Promise<void>;
   /**
@@ -30,7 +30,7 @@ export type JobTasks = {
   readonly startTimer: (taskId: string) => Promise<void>;
   /**
    * Stops and saves the teammate's running timer, when it is on `taskId`
-   * (any task when undefined). One past Macro's 8-hour limit, whose end is
+   * (any task when undefined). One past Quewd's 8-hour limit, whose end is
    * unknown, is thrown away instead.
    */
   readonly stopTimer: (taskId: string | undefined) => Promise<TimerStop>;
@@ -39,7 +39,7 @@ export type JobTasks = {
 /** What stopping the timer came to. */
 export type TimerStop = 'stopped' | 'none' | 'other' | 'discarded';
 
-/** The task's status for a job's state. A blocked or paused job is still in progress: Macro has neither. */
+/** The task's status for a job's state. A blocked or paused job is still in progress: Quewd has neither. */
 export const taskStatusOf = (digest: Pick<Digest, 'status'>): TaskStatus =>
   match(digest.status)
     .with(
@@ -53,7 +53,7 @@ export const taskStatusOf = (digest: Pick<Digest, 'status'>): TaskStatus =>
     .with('failed', 'cancelled', () => 'canceled' as const)
     .exhaustive();
 
-/** A job's priority as its task's: Macro's Medium is a job's normal. */
+/** A job's priority as its task's: Quewd's Medium is a job's normal. */
 export const taskPriorityOf = (priority: Priority): TaskPriority =>
   priority === 'normal' ? 'medium' : priority;
 

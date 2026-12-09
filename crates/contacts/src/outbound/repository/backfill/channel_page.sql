@@ -5,7 +5,7 @@
 SELECT
     c.id,
     c.channel_type::text AS "channel_type!",
-    (c.channel_type = 'private' AND c.name LIKE 'Macro Support x %') AS "support_name!"
+    (c.channel_type = 'private' AND (c.name LIKE 'Quewd Support x %' OR c.name LIKE 'Macro Support x %')) AS "support_name!"
 FROM comms_channels c
 WHERE c.id > $1
 ORDER BY c.id

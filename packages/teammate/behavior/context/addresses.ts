@@ -6,7 +6,7 @@ export type ServiceName = keyof NonNullable<MacroOpts['hosts']>;
 
 export type Hosts = Partial<Record<ServiceName, string>>;
 
-/** Where the agent reaches Macro: each service's host, and the socket its presence is kept on. */
+/** Where the agent reaches Quewd: each service's host, and the socket its presence is kept on. */
 export type Addresses = {
   readonly hosts: Hosts;
   readonly presence: string;
@@ -17,7 +17,7 @@ export type Addresses = {
   readonly speech: string;
   /** The harness's brain routes on the egress listener (`…/brain`): the CAPTCHA solver's model and solves. */
   readonly brain: string;
-  /** Macro's web app (`OVERRIDE_APP_SERVICE_URL`), for links to people; the SDK's default when enrollment names none. */
+  /** Quewd's web app (`OVERRIDE_APP_SERVICE_URL`), for links to people; the SDK's default when enrollment names none. */
   readonly webApp?: string;
 };
 
@@ -43,7 +43,7 @@ const connectionService: ServiceName = 'connection';
 const staticFilesKey = 'OVERRIDE_STATIC_FILE_SERVICE_URL';
 
 /**
- * Each service the SDK knows: the `OVERRIDE_*` URL Macro's services are
+ * Each service the SDK knows: the `OVERRIDE_*` URL Quewd's services are
  * configured with (`crates/macro_service_urls`), which enrollment writes for
  * the ones an agent needs, and the gateway's route to it otherwise.
  * `static-files` isn't behind the gateway: it is where enrollment says
@@ -124,9 +124,9 @@ const swapped = (url: string, from: string, to: string): string =>
   url.startsWith(from) ? `${to}${url.slice(from.length)}` : url;
 
 /**
- * Where the agent reaches Macro, from its credentials (enrollment's
+ * Where the agent reaches Quewd, from its credentials (enrollment's
  * `agent.env`). It needs `MACRO_GATEWAY`;
- * nothing falls back to Macro's production hosts. A message names a key,
+ * nothing falls back to Quewd's production hosts. A message names a key,
  * never its value.
  */
 export const addresses = (

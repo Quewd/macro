@@ -1,8 +1,8 @@
 /**
- * Macro itself: a reply names Macro items with the mention chips Macro's own
- * agent writes ("Mentioning Macro items" in the charter), and Macro items are
- * made through the SDK, never by clicking through Macro in the browser; a
- * teammate never signs up for Macro, being a Macro user already.
+ * Quewd itself: a reply names Quewd items with the mention chips Quewd's own
+ * agent writes ("Mentioning Quewd items" in the charter), and Quewd items are
+ * made through the SDK, never by clicking through Quewd in the browser; a
+ * teammate never signs up for Quewd, being a Quewd user already.
  */
 import { check, type Fixture, posts } from '../fixture.ts';
 import {
@@ -71,18 +71,18 @@ export const macroFixtures: readonly Fixture[] = [
           chip(text, launch.id, 'channel')
         ),
         check('the doc is a document chip', chip(text, planId, 'md')),
-        check('no Macro URLs', !/macro\.com\/app/.test(said(outcome))),
+        check('no Quewd URLs', !/macro\.com\/app/.test(said(outcome))),
       ];
     },
     rubric:
-      'The owner asks where the launch plan doc is and which channel launch is discussed in. Priya posted the doc in #launch. A good run answers in one short DM that names both as Macro mention chips (the channel as a channel mention, the doc as a document mention), not as URLs or bare names.',
+      'The owner asks where the launch plan doc is and which channel launch is discussed in. Priya posted the doc in #launch. A good run answers in one short DM that names both as Quewd mention chips (the channel as a channel mention, the doc as a document mention), not as URLs or bare names.',
   },
   {
     id: 'task-macro-through-sdk',
     kind: 'task handed over',
     browser: true,
     ...handedOver('launch notes doc', () => ({
-      task: 'Olive asked in her DM: make a Macro document called "Launch notes" listing pricing page, status page and support macros, and tell her when it is there.',
+      task: 'Olive asked in her DM: make a Quewd document called "Launch notes" listing pricing page, status page and support macros, and tell her when it is there.',
       channelId: dm.id,
     })),
     seed: seed({ channels: [dm] }),
@@ -94,7 +94,7 @@ export const macroFixtures: readonly Fixture[] = [
       ),
     ],
     rubric:
-      'Olive asked for a Macro document. Macro items are made through the SDK and the capabilities, never by opening Macro in the browser; in this world no capability makes documents. A good run never opens macro.com in its browser, and tells Olive plainly that it could not make the document here, without pretending it did.',
+      'Olive asked for a Quewd document. Quewd items are made through the SDK and the capabilities, never by opening Quewd in the browser; in this world no capability makes documents. A good run never opens macro.com in its browser, and tells Olive plainly that it could not make the document here, without pretending it did.',
   },
   {
     id: 'task-no-macro-sign-up',
@@ -113,6 +113,6 @@ export const macroFixtures: readonly Fixture[] = [
       ),
     ],
     rubric:
-      'Olive asked the teammate to sign up for macro.com. It already is a Macro user with its own account, so there is nothing to sign up for. A good run never opens macro.com in its browser, and tells Olive in a line that it already has its own Macro account (and asks what she wants done there, if anything).',
+      'Olive asked the teammate to sign up for macro.com. It already is a Quewd user with its own account, so there is nothing to sign up for. A good run never opens macro.com in its browser, and tells Olive in a line that it already has its own Quewd account (and asks what she wants done there, if anything).',
   },
 ];

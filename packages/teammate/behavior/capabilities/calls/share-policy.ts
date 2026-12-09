@@ -2,8 +2,8 @@
  * What may be on a shared screen, as one pure verdict per URL. The agent's
  * browser is signed in to whatever it signs in to, and a share shows it to
  * everyone on the call and into recordings. So these pages are never shown,
- * whoever asks, with no override: mail (Macro's own included), password
- * managers and vaults (Macro's passwords view included), billing and payment
+ * whoever asks, with no override: mail (Quewd's own included), password
+ * managers and vaults (Quewd's passwords view included), billing and payment
  * pages, login, key, token and security-settings pages, and anything private
  * by scheme or by name. What a public name resolves to isn't checked.
  */
@@ -47,7 +47,7 @@ const hosts: readonly (readonly [rule: ShareRule, pattern: RegExp])[] = [
 
 /**
  * Path segments that mark a page where a route starts: the first segment of
- * the path or the hash, or one after `app` or a split's `~`. So Macro's mail
+ * the path or the hash, or one after `app` or a split's `~`. So Quewd's mail
  * (`/app/mail`, the older `/app/email`, `/app/md/x/~/mail/y`) and passwords
  * view (`/app/passwords`) are caught, and a repository's `src/auth/login`
  * folder or a wiki's `/wiki/Email` isn't.

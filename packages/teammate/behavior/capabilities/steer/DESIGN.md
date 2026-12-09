@@ -77,7 +77,7 @@ script's or a call's sends it over the relay to the agent's process
 - Done, failed or cancelled already: `alreadyFinished`, nothing changes.
 
 The run's end is the ordinary one: timer stopped, steering filing removed,
-the pool's place (and the computer) freed, the Macro task `canceled` by the
+the pool's place (and the computer) freed, the Quewd task `canceled` by the
 next sync, nothing posted and no wake started. The work log gets one line
 saying who stopped it (`later/cancelled*.md`); the name a call's cancel
 carries goes only there and in the digest, never on a span

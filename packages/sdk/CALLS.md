@@ -1,4 +1,4 @@
-# Macro call rooms
+# Quewd call rooms
 
 The SDK’s `calls/node` and `calls/browser` entry points connect call handles to a
 real LiveKit room. Install
@@ -30,10 +30,10 @@ const { connectRoom } = await import('@macro-inc/sdk/calls/browser');
 ## Voice agent (Node or Bun)
 
 ```ts
-import { Macro } from '@macro-inc/sdk';
+import { Quewd } from '@macro-inc/sdk';
 import { connectRoom } from '@macro-inc/sdk/calls/node';
 
-const macro = new Macro();
+const macro = new Quewd();
 const call = await macro.channels.byId(channelId).activeCall();
 if (!call) throw new Error('No active call');
 

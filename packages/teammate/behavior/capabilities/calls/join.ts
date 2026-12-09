@@ -95,7 +95,7 @@ const goodbyeStartMs = 300;
 const goodbyeMostMs = 8000;
 const goodbyePollMs = 100;
 const aloneCheckMs = 250;
-/** The exit code of a join that failed for a reason Macro didn't name. */
+/** The exit code of a join that failed for a reason Quewd didn't name. */
 export const failedExit = 1;
 /** The exit code of a join that left to come straight back (a new voice): the watcher starts it again at once. */
 export const rejoinExit = 81;
@@ -234,7 +234,7 @@ export type JoinPorts = {
     CallApi,
     'join' | 'publishScreen' | 'me' | 'messagesSince'
   >;
-  /** Makes Macro ready (its key decrypted), so the token request's deadline is spent on the request. */
+  /** Makes Quewd ready (its key decrypted), so the token request's deadline is spent on the request. */
   readonly secrets: () => Promise<void>;
   readonly outbound: Outbound;
   /** Tells the person it rang, and whoever asked, that nobody picked up. */
@@ -253,7 +253,7 @@ export type JoinPorts = {
   readonly jobPollMs?: number;
   /** Another agent called: a call from an agent never leads to a call to another (`chain` in the arbiter). */
   readonly calledByAgent: () => Promise<void>;
-  /** Macro's `ai.decide`, for whether a line on a group call is for the agent. Without it, only the rule: its name, or a follow-up. */
+  /** Quewd's `ai.decide`, for whether a line on a group call is for the agent. Without it, only the rule: its name, or a follow-up. */
   readonly screen?: CallScreen;
   /** Hands a finished call to the people area, in a process that outlives this one. */
   readonly appraise: (call: Appraisal) => void;
@@ -286,7 +286,7 @@ export type JoinPorts = {
 /**
  * The seat in the call, retried with a deadline per attempt; every attempt is
  * an event. A token request can hang for most of a minute, and a caller
- * hears nothing meanwhile. A refusal is Macro's answer, so it isn't retried.
+ * hears nothing meanwhile. A refusal is Quewd's answer, so it isn't retried.
  */
 export const seat = (
   api: Pick<CallApi, 'join'>,
@@ -814,7 +814,7 @@ export const joinCall = async (
   proc.onSignal('SIGTERM', () => void finish('SIGTERM'));
   proc.onSignal('SIGINT', () => void finish('SIGINT'));
 
-  /** A join that got a seat and then couldn't use it: give the seat back, so Macro doesn't hold the agent "in" this call. */
+  /** A join that got a seat and then couldn't use it: give the seat back, so Quewd doesn't hold the agent "in" this call. */
   const abandon = async (stage: string, error: unknown): Promise<Outcome> => {
     finished = true;
     clearInterval(aloneCheck);

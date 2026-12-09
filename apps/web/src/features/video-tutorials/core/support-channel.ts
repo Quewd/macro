@@ -1,13 +1,14 @@
 /**
- * Every person who signs up gets a private support channel with the Macro
- * team, owned by them and named `Macro Support x <email local part>`
+ * Every person who signs up gets a private support channel with the Quewd
+ * team, owned by them and named `Quewd Support x <email local part>`
  * (`support_channel_name` in the authentication service's create-user
  * webhook). Nothing else marks it, so it is found by that name and owner.
- * Macro team members belong to many customers' support channels and own
+ * Quewd team members belong to many customers' support channels and own
  * none; for them the link opens the most recently active one, so the team
  * sees what customers see and lands where support is happening.
  */
-const SUPPORT_CHANNEL_NAME_PREFIX = 'Macro Support x ';
+/** Current prefix first; channels made before the rename keep the old one until migrated. */
+const SUPPORT_CHANNEL_NAME_PREFIXES = ['Quewd Support x ', 'Macro Support x '];
 
 type ChannelSummary = {
   id: string;
@@ -24,7 +25,9 @@ export function findSupportChannelId(
   if (!userId) return undefined;
 
   const supportChannels = channels.filter((channel) =>
-    channel.name?.startsWith(SUPPORT_CHANNEL_NAME_PREFIX)
+    SUPPORT_CHANNEL_NAME_PREFIXES.some((prefix) =>
+      channel.name?.startsWith(prefix)
+    )
   );
   const own = supportChannels.find((channel) => channel.ownerId === userId);
   if (own) return own.id;

@@ -30,9 +30,9 @@ export const restarter =
     exit(restartExitCode);
   };
 
-/** How long a boot may go unheard while Macro answers before it counts as failed. */
+/** How long a boot may go unheard while Quewd answers before it counts as failed. */
 export const listeningDeadlineMs = 3 * 60_000;
-/** How often a boot that isn't listening yet asks whether Macro answers. */
+/** How often a boot that isn't listening yet asks whether Quewd answers. */
 export const macroCheckMs = 15_000;
 
 /**
@@ -40,11 +40,11 @@ export const macroCheckMs = 15_000;
  * `file` (MUPPET_LAST_GOOD_FILE), written atomically. Call it once the
  * behavior is built, its credentials read, presence open and its sources
  * started; it waits until chat is `listening` too (its stream open and a
- * round trip to Macro worked). A boot that can't hear for `deadlineMs` while
- * Macro answers throws, so the launcher counts it as failed. While Macro
+ * round trip to Quewd worked). A boot that can't hear for `deadlineMs` while
+ * Quewd answers throws, so the launcher counts it as failed. While Quewd
  * doesn't answer the boot keeps waiting, and the deadline starts again once
- * it does: an outage of Macro's is not the code's fault, and must not roll
- * the agent's code back. Returns the SHA and how many checks found Macro down.
+ * it does: an outage of Quewd's is not the code's fault, and must not roll
+ * the agent's code back. Returns the SHA and how many checks found Quewd down.
  */
 export const markHealthy = async ({
   git,
@@ -61,7 +61,7 @@ export const markHealthy = async ({
   readonly disk: Pick<Disk, 'write'>;
   readonly file: string;
   readonly listening: () => Promise<void>;
-  /** Whether Macro's services answer at all, never throwing. */
+  /** Whether Quewd's services answer at all, never throwing. */
   readonly macroAnswers: () => Promise<boolean>;
   readonly sleep: (ms: number) => Promise<void>;
   readonly now: () => number;
@@ -70,7 +70,7 @@ export const markHealthy = async ({
 }): Promise<{ readonly sha: string; readonly macroDownChecks: number }> => {
   const heard = listening().then(() => true);
   let macroDownChecks = 0;
-  // Since when Macro has answered, as far as the checks know.
+  // Since when Quewd has answered, as far as the checks know.
   let answeringSince: number | undefined = now();
   while (!(await Promise.race([heard, sleep(checkMs).then(() => false)]))) {
     if (!(await macroAnswers())) {
@@ -81,7 +81,7 @@ export const markHealthy = async ({
     answeringSince ??= now();
     if (now() - answeringSince >= deadlineMs)
       throw new Error(
-        "not listening: Macro answers, but chat's event stream didn't open, or its round trip failed, in time"
+        "not listening: Quewd answers, but chat's event stream didn't open, or its round trip failed, in time"
       );
   }
   const head = await git(['rev-parse', '--verify', 'HEAD']);
@@ -98,9 +98,9 @@ export const markHealthy = async ({
 const healthTimeoutMs = 10_000;
 
 /**
- * Whether Macro answers: every one of `hosts` answers `GET /health` with
+ * Whether Quewd answers: every one of `hosts` answers `GET /health` with
  * less than a 500 in time. A refused connection, a timeout or a gateway's
- * 502–504 is Macro down; anything else is an answer.
+ * 502–504 is Quewd down; anything else is an answer.
  */
 export const answersHealth =
   (

@@ -3,7 +3,7 @@
  * request names real ids, and the call is started in the DM it opened.
  */
 import { afterEach, expect, test } from 'bun:test';
-import { Macro } from '@macro-inc/sdk';
+import { Quewd } from '@macro-inc/sdk';
 import { Temporal } from 'temporal-polyfill';
 import { idList, ledger } from '../ledger.ts';
 import { sdkCalls } from '../macro.ts';
@@ -22,7 +22,7 @@ afterEach(() => {
   globalThis.fetch = realFetch;
 });
 
-/** Macro, as far as placing a call asks it; every request is recorded. */
+/** Quewd, as far as placing a call asks it; every request is recorded. */
 const fakeMacro = (requests: string[]) => {
   const json = (body: unknown) =>
     new Response(JSON.stringify(body), {
@@ -86,7 +86,7 @@ const memoryDisk = () => {
 test("the owner's 'call me' in a DM places the call, with real ids in every request", async () => {
   const requests: string[] = [];
   fakeMacro(requests);
-  const macro = new Macro({ auth: { type: 'user', apiKey: 'mak_test' } });
+  const macro = new Quewd({ auth: { type: 'user', apiKey: 'mak_test' } });
   const api = sdkCalls({
     macro: async () => macro,
     connectRoom: async () => {
@@ -129,10 +129,10 @@ test("the owner's 'call me' in a DM places the call, with real ids in every requ
   expect(requests.filter((line) => /[{}]|%7B/i.test(line))).toEqual([]);
 });
 
-test("a message passed as { channelId, messageId } is refused, and Macro isn't asked", async () => {
+test("a message passed as { channelId, messageId } is refused, and Quewd isn't asked", async () => {
   const requests: string[] = [];
   fakeMacro(requests);
-  const macro = new Macro({ auth: { type: 'user', apiKey: 'mak_test' } });
+  const macro = new Quewd({ auth: { type: 'user', apiKey: 'mak_test' } });
   const api = sdkCalls({
     macro: async () => macro,
     connectRoom: async () => {

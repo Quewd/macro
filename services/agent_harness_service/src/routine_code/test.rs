@@ -138,10 +138,10 @@ fn outcomes_become_outputs_or_bounded_reasons() {
 fn rewrites_read_the_declarations_the_errors_name() {
     let names = quoted_names(&[
         "TS2339 [ERROR]: Property 'create' does not exist on type 'TaskNamespace'.".into(),
-        "TS2345 [ERROR]: Argument of type 'string' is not assignable to parameter of type 'Macro<MacroOpts>'.".into(),
+        "TS2345 [ERROR]: Argument of type 'string' is not assignable to parameter of type 'Quewd<MacroOpts>'.".into(),
         "TS2339 [ERROR]: Property 'create' does not exist on type 'TaskNamespace'.".into(),
     ]);
-    assert_eq!(names, ["create", "TaskNamespace", "string", "Macro"]);
+    assert_eq!(names, ["create", "TaskNamespace", "string", "Quewd"]);
     let declarations = sdk_declarations(
         &names.iter().map(String::as_str).collect::<Vec<_>>(),
         REWRITE_DECLARATION_BYTES,
@@ -1413,6 +1413,6 @@ fn an_import_line_gives_the_generated_names_it_takes() {
         .is_empty()
     );
     // Only the generated clients' types: the SDK's own come with its areas.
-    assert!(generated_imports("import type { Macro } from '../../macro';").is_empty());
+    assert!(generated_imports("import type { Quewd } from '../../macro';").is_empty());
     assert!(generated_imports("import * as all from '../generated/x';").is_empty());
 }

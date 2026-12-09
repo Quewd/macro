@@ -90,7 +90,7 @@ interface SuggestionBase {
   categories?: Category[];
   /** The key of the topic it belongs to, named with `nameTopic` first, or `null` for none; left out, a suggestion that exists keeps its own. */
   topic?: string | null;
-  /** The icon and colour its card shows: a Macro icon, `{ kind: 'macro', name }`, and a palette colour. Left out, a suggestion that exists keeps its own. */
+  /** The icon and colour its card shows: a Quewd icon, `{ kind: 'macro', name }`, and a palette colour. Left out, a suggestion that exists keeps its own. */
   appearance?: EntityAppearance;
   /** The items it is about, as handles the SDK returned. */
   about?: SuggestionItem[];

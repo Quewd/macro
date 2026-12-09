@@ -1,7 +1,7 @@
 # Status: the agent's live status line
 
 One short present-tense line (at most 8 words and 80 characters) saying what the agent is doing,
-shown under its screen in Macro and in the header of a 1:1 DM with it. The harness stores and fans
+shown under its screen in Quewd and in the header of a 1:1 DM with it. The harness stores and fans
 it out (`POST /brain/status`); this area decides what it says.
 
 ```

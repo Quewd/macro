@@ -21,8 +21,8 @@ export const MACRO_AGENT_NAME = 'Quewd';
  */
 export const MACRO_HARNESS_NAME = 'Quewd Agent';
 
-/** Handle used to find Macro in the mention typeahead (`@macro`). */
-export const MACRO_AGENT_HANDLE = 'macro';
+/** Handle used to find Quewd in the mention typeahead (`@quewd`). Old `@macro` mentions are stored by id, so they still resolve. */
+export const MACRO_AGENT_HANDLE = 'quewd';
 
 /**
  * Whether an id refers to the Macro bot. Accepts both the bare UUID and

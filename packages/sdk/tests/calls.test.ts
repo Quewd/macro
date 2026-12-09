@@ -4,7 +4,7 @@ import {
   AlreadyConnectedError,
   CallEndedError,
   InOtherCallError,
-  Macro,
+  Quewd,
 } from '../src/macro';
 import { MacroClient } from '../src/utils/client';
 
@@ -33,7 +33,7 @@ function serve(routes: Record<string, Route>): Request[] {
 }
 
 function macro() {
-  return new Macro({
+  return new Quewd({
     auth: { type: 'user', apiKey: 'test_key' },
     hosts: { storage: 'https://storage.test' },
   });

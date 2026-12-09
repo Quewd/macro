@@ -1796,7 +1796,7 @@ fn pings_push_who_sent_them_what_about_and_the_senders_words() {
         entity_name: Some("Deploy plan".to_string()),
         agent: Some(PingAgent {
             id: Uuid::nil(),
-            name: "Macro".to_string(),
+            name: "Quewd".to_string(),
             avatar_url: Some("https://example.com/macro.png".to_string()),
         }),
         message: None,
@@ -1813,7 +1813,7 @@ fn pings_push_who_sent_them_what_about_and_the_senders_words() {
                 "entityName": "Deploy plan",
                 "agent": {
                     "id": "00000000-0000-0000-0000-000000000000",
-                    "name": "Macro",
+                    "name": "Quewd",
                     "avatarUrl": "https://example.com/macro.png",
                 },
             },

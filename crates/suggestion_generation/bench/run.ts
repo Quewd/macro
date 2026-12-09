@@ -488,7 +488,7 @@ export async function prepare(at: Stack, persona: Persona, variant: Variant, now
     // what later attempts will. A person signed up before has it already.
     await until(`${user}'s signup content never arrived`, SIGNUP_SETTLE_MS, async () => {
       const [{ channels }] = await db.unsafe(
-        `SELECT count(*)::int AS channels FROM comms_channels WHERE owner_id = $1 AND name LIKE 'Macro Support x %'`,
+        `SELECT count(*)::int AS channels FROM comms_channels WHERE owner_id = $1 AND (name LIKE 'Quewd Support x %' OR name LIKE 'Macro Support x %')`,
         [user],
       );
       return channels > 0;

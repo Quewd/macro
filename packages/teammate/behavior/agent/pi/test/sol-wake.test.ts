@@ -98,7 +98,7 @@ const recording = () => {
 };
 
 test('a wake on the shipped brain role runs on GPT-6.2 Sol at low effort through the relay to /brain/openai on the agent’s key, and its reply and cost come back', async () => {
-  // Macro's harness, as the relay reaches it at `Addresses.brain`.
+  // Quewd's harness, as the relay reaches it at `Addresses.brain`.
   const seen: Seen[] = [];
   const harness = Bun.serve({
     hostname: '127.0.0.1',
@@ -187,7 +187,7 @@ test('a wake on the shipped brain role runs on GPT-6.2 Sol at low effort through
     expect(call?.path).toBe('/brain/openai/v1/responses');
     expect(call?.search).toBe('');
     // The relay swaps its capability for the agent's key; the capability
-    // never reaches Macro.
+    // never reaches Quewd.
     expect(call?.authorization).toBe(`Bearer ${apiKey}`);
     expect(JSON.stringify(call?.body)).not.toContain(relay.token);
     expect(call?.body).toMatchObject({

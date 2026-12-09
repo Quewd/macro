@@ -47,7 +47,7 @@ export type Said =
     };
 
 /**
- * Macro's chat port, in memory: it records what the agent says (`said`), serves
+ * Quewd's chat port, in memory: it records what the agent says (`said`), serves
  * the lines a test puts in `lines`, and answers `decide` with `decided`
  * (probability 0 for any question it doesn't name).
  */

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {
@@ -17,7 +17,7 @@ function macroAnswering(outcome: unknown) {
     requests.push({ url: request.url, body: await request.clone().json() });
     return Response.json(outcome);
   }) as typeof fetch;
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'test-token',
     hosts: { 'agent-harness': 'https://agent.example.test' },
     webAppUrl: 'https://macro.com',
@@ -99,7 +99,7 @@ describe('macro.ui', () => {
     });
   });
 
-  test('link refuses anything but a Macro app link', () => {
+  test('link refuses anything but a Quewd app link', () => {
     const { macro } = macroAnswering({ status: 'no_client' });
 
     for (const url of [
@@ -111,7 +111,7 @@ describe('macro.ui', () => {
       'javascript:alert(1)',
       '/app/md/x',
     ]) {
-      expect(() => macro.ui.link(url), url).toThrow('Not a Macro app link');
+      expect(() => macro.ui.link(url), url).toThrow('Not a Quewd app link');
     }
     expect(macro.ui.link('https://www.macro.com/app/channels/c').path).toBe(
       '/channels/c',

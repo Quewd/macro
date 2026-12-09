@@ -31,7 +31,7 @@ export class Calendar extends MacroEntity<VisibleCalendar> {
 
   /**
    * Set the caller's own color for this calendar as `#rrggbb`, or pass
-   * `undefined` to show the provider's color again. Only Macro shows it; the
+   * `undefined` to show the provider's color again. Only Quewd shows it; the
    * provider keeps its own.
    *
    * @write

@@ -64,7 +64,7 @@ pub struct BackfillSettings {
     /// the database room for live traffic.
     pub pause: Duration,
     /// Addresses added to every signup support channel, past and present. A
-    /// private channel named `Macro Support x …` holding one is a support
+    /// private channel named `Quewd Support x …` (or the older `Macro Support x …`) holding one is a support
     /// channel.
     pub support_roster: HashSet<MacroUserIdStr<'static>>,
 }

@@ -1,5 +1,5 @@
 import { match, P } from 'ts-pattern';
-import type { Macro } from '../../sdk/src/macro';
+import type { Quewd } from '../../sdk/src/macro';
 import { MacroApiError, MacroError } from '../../sdk/src/utils/unwrap';
 import type { Catalog, Operation, PathStep } from './catalog';
 import { DEFAULT_MAX_ITEMS, MAX_ITEMS_INPUT } from './tools';
@@ -195,7 +195,7 @@ export function describeError(error: unknown): {
       .otherwise(() => 'internal');
     // A 5xx body can describe server internals; a 4xx explains the request.
     const message =
-      error.status >= 500 ? `Macro API error ${error.status}` : error.message;
+      error.status >= 500 ? `Quewd API error ${error.status}` : error.message;
     return { code, message };
   }
   if (error instanceof MacroError)
@@ -222,7 +222,7 @@ export function errorResult(error: unknown): OperationResult {
 export async function runOperation(options: {
   operation: Operation;
   input: Readonly<Record<string, unknown>>;
-  macro: Macro;
+  macro: Quewd;
   catalog: Catalog;
   classes: HandleClasses;
   validators: InputValidators;

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 
 const originalFetch = globalThis.fetch;
 afterEach(() => {
@@ -41,7 +41,7 @@ test('contact additions and company links invalidate detail only after success',
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'token',
     hosts: { storage: 'https://storage.test' },
   });
@@ -104,7 +104,7 @@ test('contact addresses and the company link use their own routes', async () => 
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'token',
     hosts: { storage: 'https://storage.test' },
   });
@@ -171,7 +171,7 @@ test('a LinkedIn link is set and cleared on its own route and read back', async 
     },
     { preconnect: originalFetch.preconnect },
   );
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'token',
     hosts: { storage: 'https://storage.test' },
   });

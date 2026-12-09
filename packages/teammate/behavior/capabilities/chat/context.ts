@@ -95,7 +95,7 @@ export const readPicture = async (
   return bytes;
 };
 
-/** What chat adds to the agent's context: Macro, what it remembers of conversations, and who is waiting on it. */
+/** What chat adds to the agent's context: Quewd, what it remembers of conversations, and who is waiting on it. */
 export const chatContext = (
   { macro, config, state, join, disk, log, trace, clock, effects }: Base,
   /** The agent's function names, from its catalog once it is built. */

@@ -46,12 +46,12 @@ does; `ARCHITECTURE.md` is how the code is laid out and the rules it keeps;
   of the last restart, and after 30 minutes even if something still runs,
   logging what it cut off (`heartbeat/idle-restart.ts`). Landings made before
   one restart share its boot, so a rollback after failed boots takes them all
-  back. A boot that comes up healthy (chat's stream open and Macro answering)
+  back. A boot that comes up healthy (chat's stream open and Quewd answering)
   records its HEAD as the last good one, which the supervisor rolls back to
-  when boots keep failing. A boot that can't hear for 3 minutes while Macro's
+  when boots keep failing. A boot that can't hear for 3 minutes while Quewd's
   services answer their health checks exits as a failed one. While they
   don't, the boot keeps waiting and the 3 minutes start again once they do,
-  so a Macro outage right after a landing never rolls a correct landing back.
+  so a Quewd outage right after a landing never rolls a correct landing back.
   A broken `tsconfig.json` doesn't fail a boot (the
   script checker is made on first use), so it is never rolled back. Each
   process that makes a checker after it broke (a script, or the agent's first

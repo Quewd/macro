@@ -354,7 +354,7 @@ pub fn build(
             "url": format!("/api/application/{app_id}"),
             "tenantId": tenant_id,
             "body": { "application": {
-                "name": "Macro",
+                "name": "Quewd",
                 "tenantId": tenant_id,
                 // The passwordless /login endpoint issues a refresh token based
                 // on loginConfiguration.generateRefreshTokens; without it FA omits

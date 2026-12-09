@@ -30,7 +30,7 @@ never numbers.
   their own audio are read: the main session tags a line with whoever it is linked to as the
   turn ends, which a hand-over or someone leaving can make the wrong person (calls/DESIGN.md,
   "Hearing a group"). A call is private only when one person spoke.
-  Mail: the sender of mail that woke the agent (not a no-reply or notification address), keyed `macro|<address>`, the shape Macro gives
+  Mail: the sender of mail that woke the agent (not a no-reply or notification address), keyed `macro|<address>`, the shape Quewd gives
   its users, so one person is one record. Each person in it gets an entry on their first
   interaction and `seen` (first, last, count) bumped on every one, with no model: nobody the
   agent deals with is missing. Then, if there are 20 characters worth reading, one call to a
@@ -38,7 +38,7 @@ never numbers.
   `quick` role, with no tools and no session, through the agent's relay, its cost on the daily
   ledger; it wakes nobody) reads it with what was said around it (a chat's last 12 lines, a
   call's own lines from the agent) and proposes events and details. Nothing waits on it. Mail is
-  only seen, never appraised: its From is the sender's claim, and Macro doesn't say it was
+  only seen, never appraised: its From is the sender's claim, and Quewd doesn't say it was
   proven, so reading it would let anyone put words on someone else's record; for the same reason
   its display name never replaces the name on record.
 - **Reflection**: anyone an appraisal moved (a kept event; a detail moves no feeling) gets one or two first-person sentences written
@@ -75,7 +75,7 @@ Sensitive details are checked in code as well as by the model: a keyword or `sen
 needs "remember" or similar in the sender's own message.
 
 `whatIRemember` and `forgetPerson` take the asking message's channel and id, and act for that
-message's author by Macro's record (`macro.ts`), so nobody can read or wipe someone else's by
+message's author by Quewd's record (`macro.ts`), so nobody can read or wipe someone else's by
 claiming to be them.
 
 ## Why words, and "How this shows"

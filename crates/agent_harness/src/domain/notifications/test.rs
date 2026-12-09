@@ -400,7 +400,7 @@ fn a_held_code_run_asks_for_work_in_the_workspace() {
         Uuid::from_u128(0xA99),
         Some(&user("alice@macro.com")),
         "macro",
-        "Macro",
+        "Quewd",
         "ExecuteCode",
     ) else {
         panic!("filed as waiting for input");
@@ -419,7 +419,7 @@ fn a_held_tool_call_tells_only_the_owner() {
         approval,
         Some(&user("alice@macro.com")),
         "macro",
-        "Macro",
+        "Quewd",
         "ListEmails",
     ) else {
         panic!("filed as waiting for input");

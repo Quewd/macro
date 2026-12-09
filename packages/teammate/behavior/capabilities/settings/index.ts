@@ -154,7 +154,7 @@ export type SettingChanged =
     }
   | {
       readonly key: typeof voiceSettingKey;
-      /** The model your next call speaks with, committed to `config/voice.json` by Macro. */
+      /** The model your next call speaks with, committed to `config/voice.json` by Quewd. */
       readonly value: string;
       /** Undefined when `config/voice.json` wasn't a voice. */
       readonly previous: string | undefined;
@@ -162,7 +162,7 @@ export type SettingChanged =
 
 type SettingInput = { readonly key: SettingKey; readonly value: SettingValue };
 
-/** The voice, through the profile's `setVoice`: checked against `listVoices`, resolved once Macro has committed `config/voice.json`. */
+/** The voice, through the profile's `setVoice`: checked against `listVoices`, resolved once Quewd has committed `config/voice.json`. */
 const changeVoice = async (
   context: Needs,
   span: TraceSpan,
@@ -243,7 +243,7 @@ export const changeSetting = (
  * to `config/behavior.json`, read back and committed alone
  * (`chore(settings): set <key> to <value>`; it doesn't push), with the
  * commit returned. `voice` takes a `model` from `listVoices` and is saved as
- * `setVoice` saves it: Macro commits `config/voice.json`, and this resolves
+ * `setVoice` saves it: Quewd commits `config/voice.json`, and this resolves
  * once it has. Throws for a key that isn't a setting or a value it can't take.
  *
  * When your owner asks you to behave differently, record the instruction as

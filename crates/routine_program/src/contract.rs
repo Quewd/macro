@@ -23,13 +23,13 @@ pub const CODE_STEPS: &str = include_str!("code_steps.md");
 /// receives. The SDK's own declarations come from the checker. A step
 /// checked with the rest of its routine (see [`RoutineProgram::check_files`])
 /// sees `steps` typed with the outputs of the steps before it.
-pub const STEP_CONTEXT: &str = r#"import type { Macro } from '@macro-inc/sdk';
+pub const STEP_CONTEXT: &str = r#"import type { Quewd } from '@macro-inc/sdk';
 
 declare global {
   /** What a routine code step's `main` receives. */
   interface RoutineStepContext<Steps, Knobs, Inputs = {}, SubRoutines = {}> {
     /** Quewd's SDK, acting as the routine's owner. */
-    macro: Macro;
+    macro: Quewd;
     /** This run. */
     run: RoutineRunInfo;
     /** The routine this step belongs to. */
@@ -60,11 +60,11 @@ declare global {
   /** One of a routine's sub-routines, to spawn. */
   interface RoutineSubRoutine<Inputs> {
     /** Create a routine from it, as this routine's sub-routine. */
-    spawn(options: RoutineSpawnOptions & Inputs): ReturnType<Macro['routines']['spawn']>;
+    spawn(options: RoutineSpawnOptions & Inputs): ReturnType<Quewd['routines']['spawn']>;
   }
 
   /** What spawning a sub-routine takes besides its inputs. */
-  type RoutineSpawnOptions = Omit<NonNullable<Parameters<Macro['routines']['spawn']>[1]>, 'inputs'>;
+  type RoutineSpawnOptions = Omit<NonNullable<Parameters<Quewd['routines']['spawn']>[1]>, 'inputs'>;
 
   /** A code step's argument, when it is checked on its own. */
   type StepContext = RoutineStepContext<

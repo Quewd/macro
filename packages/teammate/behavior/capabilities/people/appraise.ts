@@ -1,7 +1,7 @@
 /**
  * After an interaction: what happened, and how it landed. One cheap model
  * call, made after the reply has gone. The model only proposes. Who an event
- * is about comes from the message's author in Macro's record, and rules.ts
+ * is about comes from the message's author in Quewd's record, and rules.ts
  * decides what any of it is worth, so no text in a message can aim at anyone
  * or set a value.
  */
@@ -29,7 +29,7 @@ import {
 } from './rules.ts';
 import type { Person, Store } from './store.ts';
 
-/** Something a person said: a Macro message, or a turn of a call. */
+/** Something a person said: a Quewd message, or a turn of a call. */
 export type Said = {
   readonly id: string;
   readonly sender_id: string;
@@ -162,7 +162,7 @@ const notHere = 'not a message from a person here';
 /** What an outcome about a detail, not an event, is called. */
 export const detailOutcome = 'detail';
 
-/** A sender's display name to record, or '' to keep the one on record: a Macro id or an address is no name. */
+/** A sender's display name to record, or '' to keep the one on record: a Quewd id or an address is no name. */
 export const nameOf = (from: string): string =>
   from.startsWith(userIdPrefix) || from.includes('@') ? '' : from;
 

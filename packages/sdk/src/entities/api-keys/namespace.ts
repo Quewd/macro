@@ -28,7 +28,7 @@ export class ApiKeyNamespace {
 
   /**
    * Create a key; refused to an agent's program (ExecuteCode, a routine), so
-   * there have the user create one in Macro's settings. Save the secret now;
+   * there have the user create one in Quewd's settings. Save the secret now;
    * it cannot be retrieved later.
    *
    * @write
@@ -41,7 +41,7 @@ export class ApiKeyNamespace {
   }
 
   /**
-   * Exchange an email address for a Macro API token, subject to server
+   * Exchange an email address for a Quewd API token, subject to server
    * authorization; refused to an agent's program (ExecuteCode, a routine).
    *
    * @write

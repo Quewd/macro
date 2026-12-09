@@ -15,7 +15,7 @@ import { wakeHeader } from './wake-header.ts';
  */
 export const harnessTimeoutMs = 5_000;
 
-/** The agent's relay to Macro, how to send through it, and its spans. */
+/** The agent's relay to Quewd, how to send through it, and its spans. */
 export type HarnessPorts = {
   readonly relay: () => Promise<{
     readonly url: string;

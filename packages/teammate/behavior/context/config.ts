@@ -37,7 +37,7 @@ export type Config = {
   readonly mcpCalls: McpCaps;
   /** How many jobs run at once. */
   readonly jobPool: number;
-  /** Who the agent is in Macro, and who its owner is: the one `agent.json` names while they are on the team, else the team's owner (`agent/authority.ts`). Only the owner's id gives orders. */
+  /** Who the agent is in Quewd, and who its owner is: the one `agent.json` names while they are on the team, else the team's owner (`agent/authority.ts`). Only the owner's id gives orders. */
   readonly me: string;
   readonly owner: string;
   /** The agent's git identity, which lives only in the environment of its processes. */

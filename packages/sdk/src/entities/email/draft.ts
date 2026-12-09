@@ -32,7 +32,7 @@ export type DraftOptions = Omit<
   bodyText?: string;
   /** HTML body. */
   bodyHtml?: string;
-  /** Macro body. */
+  /** Quewd body. */
   bodyMacro?: string;
   /** Extra headers. */
   headers?: ApiDraftInput['headers_json'];

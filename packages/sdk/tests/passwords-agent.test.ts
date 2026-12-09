@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from 'bun:test';
 import { PasswordItem } from '../src/entities/passwords/item';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 import { MacroApiError } from '../src/utils';
 
 const originalFetch = globalThis.fetch;
@@ -38,7 +38,7 @@ function macroAnswering(status: number, answer: unknown) {
     });
     return Response.json(answer, { status });
   }) as typeof fetch;
-  const macro = new Macro({
+  const macro = new Quewd({
     auth: { type: 'user', apiKey: 'agent-key' },
     hosts: { storage: 'https://storage.example.test' },
   });

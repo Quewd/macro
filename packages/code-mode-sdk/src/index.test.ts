@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as publicSdk from '../../sdk/src/macro';
-import { Macro as PublicMacro } from '../../sdk/src/macro';
+import { Quewd as PublicMacro } from '../../sdk/src/macro';
 import * as preinstalledSdk from './index';
-import { Macro } from './index';
+import { Quewd } from './index';
 
 describe('preinstalled SDK', () => {
   it('preserves every public runtime export, including documented helpers', () => {
@@ -26,8 +26,8 @@ describe('preinstalled SDK', () => {
     );
   });
   it('exports the actual SDK class and its nested entity handles', () => {
-    expect(Macro).toBe(PublicMacro);
-    const macro = new Macro({ token: 'fixture', env: 'prod' });
+    expect(Quewd).toBe(PublicMacro);
+    const macro = new Quewd({ token: 'fixture', env: 'prod' });
     const session = macro.agentSessions.byId('fixture-session');
     const execution = session.codeExecutions.byId('fixture-execution');
     expect(execution.session()).toBe(session);

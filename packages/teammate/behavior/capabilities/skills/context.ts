@@ -57,7 +57,7 @@ export const skillsContext = (
     readonly captcha: (reason: string) => Promise<boolean>;
     /** How it asks a model one question (`context/side.ts`). */
     readonly side: Side;
-    /** The cheap yes/no decision model (Macro's `ai.decide`), for routing. */
+    /** The cheap yes/no decision model (Quewd's `ai.decide`), for routing. */
     readonly decide: RoutePorts['decide'];
     /** The agent's schedules, which self skills may retime. */
     readonly schedules: Pick<Schedules, 'list' | 'set'>;

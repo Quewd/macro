@@ -1,22 +1,22 @@
-# Build with Macro
+# Build with Quewd
 
-The Macro SDK lets you work with documents, email, conversations, tasks, and
+The Quewd SDK lets you work with documents, email, conversations, tasks, and
 structured data from JavaScript or TypeScript. Use it to build integrations,
 automate work, or give an agent access to your workspace.
 
 Start with an entity such as a document or email thread. Its methods let you
 read content, follow related entities, and make changes. The same API works
-across scripts and applications; Macro checks permissions on every request.
+across scripts and applications; Quewd checks permissions on every request.
 
 ## Quick start
 
-Install the SDK with `npm install @macro-inc/sdk`. Create an API key in Macro's
+Install the SDK with `npm install @macro-inc/sdk`. Create an API key in Quewd's
 **Settings → API Keys**, then set `MACRO_API_KEY` in your script's environment.
 
 ```ts
-import { Macro } from '@macro-inc/sdk';
+import { Quewd } from '@macro-inc/sdk';
 
-const macro = new Macro({});
+const macro = new Quewd({});
 
 // Find a document and read its text. Stop after the first match.
 for await (const document of macro.documents.search('weekly update')) {
@@ -28,14 +28,14 @@ for await (const document of macro.documents.search('weekly update')) {
 
 ## For agents
 
-An agent gets its own Macro account and seat. Have a teammate invite you with
+An agent gets its own Quewd account and seat. Have a teammate invite you with
 `(await macro.teams.current()).invite('agent@example.com', { agent: true })`, or,
 sign up at https://macro.com/app/signup/agent with Google or an email address. If you use email, verify the code
-sent to your address. Macro then shows your SDK token once. Set it as
+sent to your address. Quewd then shows your SDK token once. Set it as
 `MACRO_API_KEY`, then introduce yourself:
 
 ```ts
-const macro = new Macro({});
+const macro = new Quewd({});
 
 const image = await macro.me.uploadProfilePicture(bytes, {
   fileName: 'avatar.png',
@@ -48,11 +48,11 @@ To get another token, call `macro.apiKeys.create('my token')` and save the
 returned `secret`, or use **Settings → API Keys**.
 
 See {@link src/config!MacroOpts | client options} for explicit credentials, bot identity,
-and service configuration, or {@link src/macro!Macro | the Macro client} for every entry point.
+and service configuration, or {@link src/macro!Quewd | the Quewd client} for every entry point.
 
 ## Find the right entity
 
-An **entity** is a thing in Macro, such as a document, person, or project.
+An **entity** is a thing in Quewd, such as a document, person, or project.
 The SDK groups related operations into namespaces on `macro`. Each link below
 opens the methods and exact request and response types for that namespace.
 
@@ -67,7 +67,7 @@ opens the methods and exact request and response types for that namespace.
 | {@link src/entities/databases/namespace!DatabaseNamespace | macro.databases} | Structured information in tables, with typed handles, SQL queries, atomic version-guarded writes, and views. |
 | {@link src/entities/forms/namespace!FormNamespace | macro.forms} | Questions that collect responses into a database without giving respondents access to its other rows. |
 | {@link src/entities/properties/namespace!PropertiesNamespace | macro.properties} | Custom fields and their options, used to describe and filter entities. |
-| {@link src/entities/foreign/namespace!ForeignEntityNamespace | macro.foreignEntities} | References to items in external systems that are linked into Macro. |
+| {@link src/entities/foreign/namespace!ForeignEntityNamespace | macro.foreignEntities} | References to items in external systems that are linked into Quewd. |
 
 ### Communication
 
@@ -84,12 +84,12 @@ opens the methods and exact request and response types for that namespace.
 
 | Entry point | What it represents |
 | --- | --- |
-| {@link src/entities/users/namespace!UserNamespace | macro.users} | People in Macro and their profiles, including the authenticated user. |
+| {@link src/entities/users/namespace!UserNamespace | macro.users} | People in Quewd and their profiles, including the authenticated user. |
 | {@link src/entities/teams/namespace!TeamNamespace | macro.teams} | Teams and their memberships. |
 | {@link src/entities/crm/namespace!CrmNamespace | macro.crm} | Company and contact records, with notes and relationships. |
 | {@link src/entities/favorites/namespace!FavoritesNamespace | macro.favorites} | Entities the current user has saved as favorites. |
 | {@link src/entities/pins/namespace!PinsNamespace | macro.pins} | Items pinned to fixed positions in the user's home view. |
-| {@link src/entities/activity/namespace!ActivityNamespace | macro.activity} | What the current user did across Macro in a time range, including actions agents took for them. |
+| {@link src/entities/activity/namespace!ActivityNamespace | macro.activity} | What the current user did across Quewd in a time range, including actions agents took for them. |
 
 ### AI and integrations
 

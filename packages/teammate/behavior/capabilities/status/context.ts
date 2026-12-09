@@ -2,7 +2,7 @@
  * The status line's ports. In the agent's own process: the board its wakes
  * and scripts tell, the relay route scripts tell it through
  * (`/local/status/signal`), and the publisher, which talks to the harness
- * (`POST {brain}/status`) with the agent's Macro key and asks the status
+ * (`POST {brain}/status`) with the agent's Quewd key and asks the status
  * model through the side calls (`context/side.ts`, the `quick` role). In a
  * script's process: `signal` posts to that route, and nothing else runs.
  */
@@ -42,7 +42,7 @@ export type StatusPorts = {
   readonly signal: (signal: StatusSignal) => void;
   /** The running job ended (the agent's process only). */
   readonly jobEnded: () => void;
-  /** Starts keeping the line in Macro, once per process; a no-op in a script's. */
+  /** Starts keeping the line in Quewd, once per process; a no-op in a script's. */
   readonly publish: () => void;
   /** The agent is stopping: the idle line goes up, waiting a few seconds at most. */
   readonly stopping: () => Promise<void>;

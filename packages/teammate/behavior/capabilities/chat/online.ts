@@ -1,5 +1,5 @@
 /**
- * Tells Macro the agent is up (`POST /team_agents/me/online` on the auth
+ * Tells Quewd the agent is up (`POST /team_agents/me/online` on the auth
  * service). Until the first report its row reads "Starting" and its inviter
  * hasn't been told it is ready. Called each time presence opens; reports
  * once per run, retrying with a doubling wait (capped at a minute) until

@@ -21,7 +21,7 @@ const ALLOWED_PUNCTUATION: &[char] = &['-', '_', '.', ',', ':', '(', ')', '&', '
 
 /// Names that would read as Quewd itself: its own personas and the
 /// first-party Quewd bots. Matched as a whole name, ignoring case, spaces and
-/// punctuation, so a client may still mention Quewd ("Claude Code (macro)").
+/// punctuation, so a client may still mention Quewd ("Claude Code (quewd)").
 /// Cursor and Codex are first-party bots too, but are also the real names of
 /// MCP clients, so they are not reserved.
 const RESERVED_NAMES: &[&str] = &[
@@ -34,8 +34,19 @@ const RESERVED_NAMES: &[&str] = &[
     "Quewd AI",
     "Quewd Agent",
     "Quewd Team",
-    "Macro Support",
+    "Quewd Support",
     "Quewd Security",
+    // The names Quewd had before it was renamed read as Quewd too.
+    "Macro",
+    "macro-new",
+    "macro-system",
+    "Macro AI",
+    "Macro Agent",
+    "Macro Team",
+    "Macro Coder",
+    "Macro System",
+    "Macro Support",
+    "Macro Security",
 ];
 
 /// A client name fit to show as a post author.

@@ -33,20 +33,20 @@ export const workLogPorts = (
 });
 
 /**
- * The Macro task a note's `taskId` stands for, and where it came from:
- * `given` as is, from a `job`'s Macro task, or none for a job without one
+ * The Quewd task a note's `taskId` stands for, and where it came from:
+ * `given` as is, from a `job`'s Quewd task, or none for a job without one
  * (`jobWithoutTask`).
  */
 export type NoteTask =
   | { readonly source: 'given' | 'job'; readonly taskId: string }
   | { readonly source: 'jobWithoutTask' };
 
-/** A note's ports: the wire's, and the Macro task a `taskId` stands for. */
+/** A note's ports: the wire's, and the Quewd task a `taskId` stands for. */
 export type WorkLogNotePorts = WorkLogPorts & {
   /**
-   * The Macro task `taskId` names. A job's own task id (what a job's run is
-   * told, and what `finishTask` takes) is no Macro task: it stands for the
-   * job's Macro task, or none when the job has none. Any other id is taken
+   * The Quewd task `taskId` names. A job's own task id (what a job's run is
+   * told, and what `finishTask` takes) is no Quewd task: it stands for the
+   * job's Quewd task, or none when the job has none. Any other id is taken
    * as given.
    */
   readonly macroTask: (taskId: string) => Promise<NoteTask>;
@@ -59,7 +59,7 @@ type Jobs = {
   ) => Promise<Pick<Digest, 'macroTaskId'> | undefined>;
 };
 
-/** The longest id read as a job's: a job id is a UUID; longer is a Macro id or noise. */
+/** The longest id read as a job's: a job id is a UUID; longer is a Quewd id or noise. */
 const jobIdMax = 64;
 
 /** `macroTask` over the agent's jobs. */

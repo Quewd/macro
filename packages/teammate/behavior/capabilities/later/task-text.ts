@@ -1,16 +1,16 @@
 /**
- * How a job reads as a Macro task: people as mentions or first names, never
- * their raw Macro ids, which a task's title and body would otherwise show to
+ * How a job reads as a Quewd task: people as mentions or first names, never
+ * their raw Quewd ids, which a task's title and body would otherwise show to
  * everyone who can see it.
  */
 
 import { emailOf } from '../../context/user-id.ts';
 
-/** A Macro user mention: shows their name, keeps their id out of the text. */
+/** A Quewd user mention: shows their name, keeps their id out of the text. */
 export const mention = (id: string): string =>
   `<m-user-mention>${JSON.stringify({ userId: id, email: emailOf(id) })}</m-user-mention>`;
 
-/** A raw Macro id (`macro|<email>`), which tasks never show; not one inside a mention. */
+/** A raw Quewd id (`macro|<email>`), which tasks never show; not one inside a mention. */
 const rawId = /(?<!")macro\|[^\s,;:)\]"<]+/gu;
 
 /** A raw id in parentheses or brackets after a name: "Ann Lee (macro|…)". */

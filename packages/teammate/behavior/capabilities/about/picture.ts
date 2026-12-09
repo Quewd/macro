@@ -92,7 +92,7 @@ export type AboutMe = {
     readonly files: string;
   };
   readonly email?: { readonly address: string; readonly notice?: string };
-  /** What you work with in Macro, through your capabilities and the SDK. */
+  /** What you work with in Quewd, through your capabilities and the SDK. */
   readonly macro: readonly string[];
   readonly tasks?: readonly TaskLine[];
   readonly schedules?: readonly ScheduleLine[];
@@ -120,14 +120,14 @@ export type AboutMe = {
 /** How long one part may take before it is left out as unavailable. */
 export const partTimeoutMs = 5_000;
 
-/** Macro, as every teammate works in it: its own account's SDK. */
+/** Quewd, as every teammate works in it: its own account's SDK. */
 export const macroAreas = [
   'documents',
   'channels and DMs',
   'tasks',
   'calendar',
   'databases',
-  'search across Macro',
+  'search across Quewd',
 ] as const;
 
 export const whenOutOfCredits =

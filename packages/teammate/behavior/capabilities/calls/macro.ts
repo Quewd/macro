@@ -1,12 +1,12 @@
 /**
- * Macro's calls, behind a small port, so everything that decides about calls
+ * Quewd's calls, behind a small port, so everything that decides about calls
  * can be run against a fake. `sdkCalls` is the thin adapter over the
  * supported SDK surface (`@macro-inc/sdk`, and `@macro-inc/sdk/calls/node`
  * for the room): `calls.byId(id).join()` can't create a call, and
  * `channel.startCall()` is only for a call the agent is placing.
  */
 import type { Room } from '@livekit/rtc-node';
-import type { Macro } from '@macro-inc/sdk';
+import type { Quewd } from '@macro-inc/sdk';
 import type {
   connectRoom,
   publishScreen,
@@ -29,9 +29,9 @@ export type Connection = {
   readonly room: string;
   /** Whether this request created the call, which is what rings people. */
   readonly started: boolean;
-  /** Connects a LiveKit room with this seat, as Macro's app does (DTX off). */
+  /** Connects a LiveKit room with this seat, as Quewd's app does (DTX off). */
   readonly connect: () => Promise<Room>;
-  /** Leaves this exact call. Safe to call twice: Macro's 404 for the second is swallowed. */
+  /** Leaves this exact call. Safe to call twice: Quewd's 404 for the second is swallowed. */
   readonly leave: () => Promise<void>;
 };
 
@@ -62,7 +62,7 @@ export type MessageFacts = {
 export type CallApi = {
   /** Whose account this is. */
   readonly me: () => Promise<string>;
-  /** One attempt at a seat; `retry` adds the deadline and the retries. Throws what Macro said; `refusal` reads it. */
+  /** One attempt at a seat; `retry` adds the deadline and the retries. Throws what Quewd said; `refusal` reads it. */
   readonly join: (request: JoinRequest) => Promise<Connection>;
   /** Live calls in channels this account is in. */
   readonly activeCalls: () => Promise<readonly ActiveCall[]>;
@@ -81,11 +81,11 @@ export type CallApi = {
     channelId: string,
     since: Temporal.Instant
   ) => Promise<readonly ChannelMessage[]>;
-  /** Macro's own record of a message: the only thing that says who wrote it. */
+  /** Quewd's own record of a message: the only thing that says who wrote it. */
   readonly message: (channelId: string, id: string) => Promise<MessageFacts>;
-  /** The Macro ids of a channel's members. */
+  /** The Quewd ids of a channel's members. */
   readonly members: (channelId: string) => Promise<readonly string[]>;
-  /** Whether a Macro user is an agent account (another teammate). */
+  /** Whether a Quewd user is an agent account (another teammate). */
   readonly isAgent: (userId: string) => Promise<boolean>;
   /** The DM channel with a user, opened if needed. Opening one is itself contact. */
   readonly dmChannel: (userId: string) => Promise<string>;
@@ -96,7 +96,7 @@ export type CallApi = {
    */
   readonly postChat: (callId: string, text: string) => Promise<void>;
   /**
-   * Macro's record of a finished call: its AI summary and transcript, each
+   * Quewd's record of a finished call: its AI summary and transcript, each
    * line under its speaker's display name. Empty when the call wasn't
    * recorded, or the transcript isn't in yet.
    */
@@ -111,7 +111,7 @@ export type CallApi = {
     options?: { readonly fps?: number }
   ) => Promise<ScreenShare>;
   /**
-   * Calls `changed` whenever Macro says something about a call changed, and
+   * Calls `changed` whenever Quewd says something about a call changed, and
    * `up` as the stream comes and goes. Best effort: events are missed while
    * the stream is down, so the watcher still polls. Returns the stop.
    */
@@ -139,7 +139,7 @@ const field = (error: unknown, name: 'name' | 'status'): unknown =>
     : undefined;
 
 /**
- * What Macro's refusal to seat the agent means, by the error's name and status.
+ * What Quewd's refusal to seat the agent means, by the error's name and status.
  * Null for anything else (a network failure, a timeout), which is worth
  * another try.
  */
@@ -156,7 +156,7 @@ export const refusal = (error: unknown): Refusal | null => {
   return null;
 };
 
-/** The exit code of a join that Macro refused, so the watcher knows why without reading its log. `ended` is a clean exit: the call is over. */
+/** The exit code of a join that Quewd refused, so the watcher knows why without reading its log. `ended` is a clean exit: the call is over. */
 export const refusalExits: Readonly<Record<Refusal, number>> = {
   in_other_call: 76,
   already_connected: 77,
@@ -184,11 +184,11 @@ export const sdkCalls = ({
   connectRoom: connectTo,
   publishScreen: publish,
 }: {
-  readonly macro: () => Promise<Macro>;
+  readonly macro: () => Promise<Quewd>;
   readonly connectRoom: typeof connectRoom;
   readonly publishScreen: typeof publishScreen;
 }): CallApi => {
-  type Call = Awaited<ReturnType<Macro['calls']['active']>>[number];
+  type Call = Awaited<ReturnType<Quewd['calls']['active']>>[number];
   type Seat = Awaited<ReturnType<Call['join']>>;
   type Detail = {
     readonly channelId?: string;
@@ -396,7 +396,7 @@ export const sdkCalls = ({
       const macro = await connect();
       const call = macro.calls.byId(callId);
       const discussion = await call.discussion();
-      // A Macro item it wrote as a link still shows as a chip.
+      // A Quewd item it wrote as a link still shows as a chip.
       const chips = mentionLinks(text, macro.webAppUrl);
       await ('reply' in discussion
         ? discussion.reply(chips)

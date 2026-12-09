@@ -237,7 +237,7 @@ export const assistant = (
     }),
     restart,
     // What a restart onto landed code waits for: every wake (a job's run is
-    // one), and a call, whose process outlives a restart but reaches Macro
+    // one), and a call, whose process outlives a restart but reaches Quewd
     // and its speech through this process's relay. `calls` is made below;
     // this runs only once it is.
     busy: [
@@ -280,7 +280,7 @@ export const assistant = (
     bootRecord,
     steerOn
   );
-  // What the agent is doing, as a line in Macro: its wakes tell it through
+  // What the agent is doing, as a line in Quewd: its wakes tell it through
   // the agent (`index.ts`), its scripts and areas through `context.status`.
   const status = statusContext(base, {
     schedules: scheduled.decorations.schedules,
@@ -291,7 +291,7 @@ export const assistant = (
   });
   const people = peopleContext(base, chat.decorations, side);
   const workLog = workLogContext(base, later.decorations.jobs);
-  // The agent's own face, name, role and voice in Macro.
+  // The agent's own face, name, role and voice in Quewd.
   const profile = profileContext(base);
   const ownProfile = { trace: base.trace, ...profile.decorations };
   const calls = callsContext(base, {

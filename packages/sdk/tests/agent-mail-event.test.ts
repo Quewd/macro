@@ -4,7 +4,7 @@ import {
   hydrateAgentMailEvent,
 } from '../src/events/hydrate/agentMail';
 import type { EventMap } from '../src/events/types';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 import type { MacroClient } from '../src/utils/client';
 
 const client = {} as unknown as MacroClient;
@@ -83,7 +83,7 @@ describe('macro.events', () => {
     }) as typeof fetch;
     const delivered = Promise.withResolvers<EventMap['mail.received']>();
 
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'agent-token',
       hosts: { storage: 'https://storage.example.test' },
     });

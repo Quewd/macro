@@ -19,12 +19,12 @@ test('the relevance screen is one the teammate package can read', async () => {
   expect(Object.keys(screen.questions).length).toBeGreaterThan(0);
 });
 
-test("the charter is Macro's base, then the principles, then AGENT.md's standing instructions", async () => {
+test("the charter is Quewd's base, then the principles, then AGENT.md's standing instructions", async () => {
   const standing = await Bun.file(join(root, 'AGENT.md')).text();
   const principles = starterPrinciples(undefined);
   const composed = charter({ principles, standing });
 
-  expect(composed.startsWith('# From Macro, who made you\n')).toBe(true);
+  expect(composed.startsWith('# From Quewd, who made you\n')).toBe(true);
   expect(composed).toContain(`\n\n${principles.replace(/\n$/, '')}`);
   if (standing.trim() !== '')
     expect(

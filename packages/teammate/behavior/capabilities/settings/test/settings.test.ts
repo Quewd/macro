@@ -13,9 +13,9 @@ import { changeSetting, mySettings } from '../index.ts';
 import { readBehavior } from '../registry.ts';
 
 const voiceDescription =
-  'The voice you speak with on calls: a `model` from `listVoices` (let someone hear a few first with `sendVoiceSamples`). Kept in config/voice.json, which Macro commits for you; your next call speaks with it.';
+  'The voice you speak with on calls: a `model` from `listVoices` (let someone hear a few first with `sendVoiceSamples`). Kept in config/voice.json, which Quewd commits for you; your next call speaks with it.';
 
-/** Macro's side of a voice change: the voices it lists, and an update that commits `config/voice.json` to the remote's main (`/remote` on the disk). */
+/** Quewd's side of a voice change: the voices it lists, and an update that commits `config/voice.json` to the remote's main (`/remote` on the disk). */
 const macroProfile = (disk: MemoryDisk) => {
   const changes: OwnProfileChange[] = [];
   return {
@@ -46,7 +46,7 @@ const macroProfile = (disk: MemoryDisk) => {
   };
 };
 
-/** Where the fake remote's main keeps the voice file Macro commits. */
+/** Where the fake remote's main keeps the voice file Quewd commits. */
 const remoteVoice = '/remote/config/voice.json';
 
 /** Git in the checkout: the remote's main as last fetched is `/remote` on the disk. */
@@ -329,7 +329,7 @@ test('a change is committed on its own; a refused one commits nothing', async ()
   expect(asked).toEqual(['set greetOnJoin to false']);
 });
 
-test('voice is a setting: set through Macro as setVoice sets it, confirmed, and never written to behavior.json', async () => {
+test('voice is a setting: set through Quewd as setVoice sets it, confirmed, and never written to behavior.json', async () => {
   const disk = memoryDisk({
     [remoteVoice]: '{ "model": "aura-2-thalia-en" }\n',
   });
@@ -352,7 +352,7 @@ test('voice is a setting: set through Macro as setVoice sets it, confirmed, and 
     previous: 'aura-2-thalia-en',
   });
   expect(macro.changes).toEqual([{ voice: 'aura-2-orion-en' }]);
-  // Macro commits config/voice.json; nothing of the agent's own is committed.
+  // Quewd commits config/voice.json; nothing of the agent's own is committed.
   expect(asked).toEqual([]);
   expect(disk.files.has('/agent/config/behavior.json')).toBe(false);
   expect(
@@ -365,7 +365,7 @@ test('voice is a setting: set through Macro as setVoice sets it, confirmed, and 
   });
 });
 
-test('a voice that is not listed, or not a model, is refused before Macro is asked', async () => {
+test('a voice that is not listed, or not a model, is refused before Quewd is asked', async () => {
   const disk = memoryDisk();
   const macro = macroProfile(disk);
   const context = { ...settingsOn(disk), profile: macro.profile };
@@ -428,7 +428,7 @@ test('a lock that stays busy changes nothing', async () => {
   expect(disk.files.has('/agent/config/behavior.json')).toBe(false);
 });
 
-test("the voice is the one Macro committed to the remote's main as last fetched, before the checkout has pulled it", async () => {
+test("the voice is the one Quewd committed to the remote's main as last fetched, before the checkout has pulled it", async () => {
   const disk = memoryDisk({
     '/agent/config/voice.json': '{ "model": "aura-2-thalia-en" }\n',
     [remoteVoice]: '{ "model": "aura-2-orion-en" }\n',

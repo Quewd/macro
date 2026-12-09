@@ -7,7 +7,7 @@
  *
  * The action's id is stable for one action of one tool call:
  * hash(session, tool call, effect, target, n), the n-th such effect of that
- * call. It is what goes downstream where Macro deduplicates, and a start
+ * call. It is what goes downstream where Quewd deduplicates, and a start
  * whose action is already committed (the same call run again) is answered
  * with what it made, never done twice. A run resumed after a crash makes new
  * tool calls; it learns what its cut-off calls did from `resume.ts`, not by

@@ -137,7 +137,7 @@ test("a group call: everyone heard is seen; each person's own listener's lines a
   expect((await store.load(bo))?.events).toEqual([
     expect.objectContaining({ act: 'kept_word', private: false }),
   ]);
-  // A Macro id is no name: the record keeps the address part, never `macro|`.
+  // A Quewd id is no name: the record keeps the address part, never `macro|`.
   expect((await store.load(bo))?.name).toBe('bo@example.com');
   // The appraisal, then Bo's reflection: Bo moved.
   expect(asked).toHaveLength(2);
@@ -191,7 +191,7 @@ test("a From header's name and address, or nothing when it holds no single addre
   expect(fromHeader('')).toBeUndefined();
 });
 
-test("mail: its sender is seen under their Macro id; never the agent's own, and never what it was sent", () => {
+test("mail: its sender is seen under their Quewd id; never the agent's own, and never what it was sent", () => {
   const own = 'pip@agents.example';
   expect(mailSaid(mail(), own, ago(0))).toMatchObject({
     id: 'mail:mail-1',

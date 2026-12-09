@@ -196,7 +196,7 @@ export type RoutineStepOptions =
       agent?: Agent;
     };
 
-/** An app outside Macro that a routine's Ask AI step uses. */
+/** An app outside Quewd that a routine's Ask AI step uses. */
 export interface RoutineApp {
   /**
    * The app's slug, e.g. `linear`: a connected app's `key`, or a connector's
@@ -231,7 +231,7 @@ interface RoutineCommonOptions {
   /** Display name. */
   name: string;
   /**
-   * Schedules or Macro events that start the routine. A cron `schedule` has 6
+   * Schedules or Quewd events that start the routine. A cron `schedule` has 6
    * or 7 fields: `sec min hour day-of-month month day-of-week [year]`.
    */
   trigger: RoutineTriggerOptions;
@@ -244,7 +244,7 @@ interface RoutineCommonOptions {
   runVisibility?: RunVisibility;
   /**
    * An icon and color for what the routine does, picked by the agent writing
-   * it: `{ icon: { kind: 'macro', name }, color }`, with `name` from Macro's
+   * it: `{ icon: { kind: 'macro', name }, color }`, with `name` from Quewd's
    * icon catalog (a check or save naming another lists the catalog). Saved
    * on create, and on an update made for the routine's owner, unless the
    * owner chose the routine's look with {@link Routine.setAppearance}, which
@@ -252,7 +252,7 @@ interface RoutineCommonOptions {
    */
   appearance?: EntityAppearance;
   /**
-   * Apps outside Macro (Linear, GitHub, Notion…) the routine's Ask AI step
+   * Apps outside Quewd (Linear, GitHub, Notion…) the routine's Ask AI step
    * uses. The owner must have each connected: saving and every run check.
    * Only an Ask AI step reaches them, so a routine without one requires
    * none. An update that omits `apps` is refused while the routine requires
@@ -294,7 +294,7 @@ export interface StepsRoutineOptions extends RoutineCommonOptions {
    * Make code steps' messages, comments and emails appear written by the
    * owner, with no agent badge. Set it only when the user explicitly asked
    * for the routine to act, send or post as them; never infer it from what
-   * the routine does. Omitted, writes are attributed to Macro's agent acting
+   * the routine does. Omitted, writes are attributed to Quewd's agent acting
    * for the owner, and an update that omits it turns it off.
    */
   dangerouslyOperateAsUser?: boolean;
@@ -317,7 +317,7 @@ export type RoutineOptions = AgentRoutineOptions | StepsRoutineOptions;
 /** A scheduled or event-triggered agent task. */
 export class Routine extends MacroEntity<ScheduledActionResponse> {
   /**
-   * The routine's URL in the Macro web app; hand it to users as the link.
+   * The routine's URL in the Quewd web app; hand it to users as the link.
    *
    * @readonly
    */

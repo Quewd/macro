@@ -3,11 +3,11 @@
  * and a longer explanation. The runtime package carries the source, with no
  * state; the brain gets a copy only when the agent answers, with its answer
  * written in (`applyMigration`, `declineMigration`): that copy is the record
- * Macro indexes.
+ * Quewd indexes.
  *
  * Bun's parser reads the frontmatter. The answer is written back by
  * rewriting only the state fields, so every other key keeps its lines,
- * comments included, and the body keeps its bytes. Macro's index parses the same file with serde_yaml, so what is
+ * comments included, and the body keeps its bytes. Quewd's index parses the same file with serde_yaml, so what is
  * written here is always plain YAML, quoted where a value needs it.
  */
 import { z } from 'zod';

@@ -15,7 +15,7 @@ reversible: true
 
 Adds `home/` as the starter has it: `flake.nix` (a Home Manager
 configuration on your computer image's own nixpkgs and Home Manager, with
-Macro's defaults from `macro-base`), `home.nix` (your packages and their
+Quewd's defaults from `macro-base`), `home.nix` (your packages and their
 settings, empty to begin with) and `.gitignore` (`flake.lock`, which every
 switch locks again to the image you run on).
 

@@ -96,7 +96,7 @@
     "/calendars/{calendar_id}/color": {
       "put": {
         "tags": ["calendar_events"],
-        "summary": "Set the requester's own color for one of their calendars, or clear it to\nshow the provider's color again. Macro keeps it; the provider never sees it.",
+        "summary": "Set the requester's own color for one of their calendars, or clear it to\nshow the provider's color again. Quewd keeps it; the provider never sees it.",
         "operationId": "set_calendar_color",
         "parameters": [
           {
@@ -220,7 +220,7 @@
             }
           },
           "503": {
-            "description": "Transient provider failure, or the Macro call could not be created",
+            "description": "Transient provider failure, or the Quewd call could not be created",
             "content": {
               "application/json": {
                 "schema": {
@@ -416,7 +416,7 @@
             }
           },
           "503": {
-            "description": "Transient provider failure, or the Macro call could not be created",
+            "description": "Transient provider failure, or the Quewd call could not be created",
             "content": {
               "application/json": {
                 "schema": {
@@ -1032,7 +1032,7 @@
           {
             "name": "teamId",
             "in": "query",
-            "description": "Existing Macro team; omit for personal bookings.",
+            "description": "Existing Quewd team; omit for personal bookings.",
             "required": false,
             "schema": {
               "type": "string",
@@ -1229,7 +1229,7 @@
           {
             "name": "teamId",
             "in": "query",
-            "description": "Existing Macro team; omit for the caller's personal booking links.",
+            "description": "Existing Quewd team; omit for the caller's personal booking links.",
             "required": false,
             "schema": {
               "type": "string",
@@ -1276,7 +1276,7 @@
           {
             "name": "teamId",
             "in": "query",
-            "description": "Existing Macro team; omit for personal links.",
+            "description": "Existing Quewd team; omit for personal links.",
             "required": false,
             "schema": {
               "type": "string",
@@ -1317,7 +1317,7 @@
           {
             "name": "teamId",
             "in": "query",
-            "description": "Existing Macro team; omit for the caller's personal booking links.",
+            "description": "Existing Quewd team; omit for the caller's personal booking links.",
             "required": false,
             "schema": {
               "type": "string",
@@ -1377,7 +1377,7 @@
           {
             "name": "teamId",
             "in": "query",
-            "description": "Existing Macro team; omit for the caller's personal booking links.",
+            "description": "Existing Quewd team; omit for the caller's personal booking links.",
             "required": false,
             "schema": {
               "type": "string",
@@ -1430,7 +1430,7 @@
           {
             "name": "teamId",
             "in": "query",
-            "description": "Existing Macro team; omit for the caller's personal booking links.",
+            "description": "Existing Quewd team; omit for the caller's personal booking links.",
             "required": false,
             "schema": {
               "type": "string",
@@ -1465,7 +1465,7 @@
           {
             "name": "teamId",
             "in": "query",
-            "description": "Existing Macro team; omit for the caller's personal booking links.",
+            "description": "Existing Quewd team; omit for the caller's personal booking links.",
             "required": false,
             "schema": {
               "type": "string",
@@ -1684,7 +1684,7 @@
           "abandonedAt": {
             "type": ["string", "null"],
             "format": "date-time",
-            "description": "When Macro stopped trying to update the host's calendar for the\nbooking's latest change. A failed booking with this set is not being\nretried, and cancelling it is the way to release its time."
+            "description": "When Quewd stopped trying to update the host's calendar for the\nbooking's latest change. A failed booking with this set is not being\nretried, and cancelling it is the way to release its time."
           },
           "answers": {
             "type": "object",
@@ -1720,7 +1720,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Assigned hosts. Empty in responses to the booker, since a Macro user\nidentity carries the host's sign-in address."
+            "description": "Assigned hosts. Empty in responses to the booker, since a Quewd user\nidentity carries the host's sign-in address."
           },
           "id": {
             "type": "string",
@@ -1942,7 +1942,7 @@
           },
           "googleMeet": {
             "type": "boolean",
-            "description": "Generate a Google Meet conference. Mutually exclusive with a Macro call."
+            "description": "Generate a Google Meet conference. Mutually exclusive with a Quewd call."
           },
           "horizonDays": {
             "type": "integer",
@@ -1955,7 +1955,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Current Macro user identities selected as hosts."
+            "description": "Current Quewd user identities selected as hosts."
           },
           "id": {
             "type": "string",
@@ -1974,7 +1974,7 @@
           },
           "macroCall": {
             "type": "boolean",
-            "description": "Generate a Macro call and attach its join link when someone books.\nMutually exclusive with Google Meet. Omitted on links saved before\nMacro calls were a booking option, which keep their previous conference."
+            "description": "Generate a Quewd call and attach its join link when someone books.\nMutually exclusive with Google Meet. Omitted on links saved before\nMacro calls were a booking option, which keep their previous conference."
           },
           "mode": {
             "$ref": "#/components/schemas/SchedulingMode",
@@ -2165,7 +2165,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Current Macro user identities selected as hosts."
+            "description": "Current Quewd user identities selected as hosts."
           },
           "intervalMinutes": {
             "type": "integer",
@@ -2179,7 +2179,7 @@
           },
           "macroCall": {
             "type": "boolean",
-            "description": "Attach a Macro call when someone books. A join link is created for that\nbooking and written onto the calendar invitation. Mutually exclusive\nwith `googleMeet`. Set it when the user wants a Macro call; omit or false when\nthe link should use Google Meet or no video. False is omitted so drafts\nsaved before this field still round-trip unchanged."
+            "description": "Attach a Quewd call when someone books. A join link is created for that\nbooking and written onto the calendar invitation. Mutually exclusive\nwith `googleMeet`. Set it when the user wants a Quewd call; omit or false when\nthe link should use Google Meet or no video. False is omitted so drafts\nsaved before this field still round-trip unchanged."
           },
           "mode": {
             "$ref": "#/components/schemas/SchedulingMode",
@@ -2578,7 +2578,7 @@
           },
           "emailReminders": {
             "type": "boolean",
-            "description": "Whether email reminders are delivered by the provider or Macro."
+            "description": "Whether email reminders are delivered by the provider or Quewd."
           },
           "guestPolicy": {
             "type": "boolean",
@@ -2601,7 +2601,7 @@
       },
       "CalendarEvent": {
         "type": "object",
-        "description": "A stable, first-class Macro calendar event entity.\n\nContent fields hold the canonical source's values: the account's primary\ncalendar copy when one is synced, else the freshest remaining copy.",
+        "description": "A stable, first-class Quewd calendar event entity.\n\nContent fields hold the canonical source's values: the account's primary\ncalendar copy when one is synced, else the freshest remaining copy.",
         "required": [
           "id",
           "ownerId",
@@ -2681,7 +2681,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Macro entity identifier."
+            "description": "Quewd entity identifier."
           },
           "isReadOnly": {
             "type": "boolean",
@@ -2705,7 +2705,7 @@
           },
           "ownerId": {
             "type": "string",
-            "description": "Macro user who owns this event entity."
+            "description": "Quewd user who owns this event entity."
           },
           "recurrenceLines": {
             "type": "array",
@@ -2880,7 +2880,7 @@
           },
           "requesterId": {
             "type": "string",
-            "description": "Macro user asking to join."
+            "description": "Quewd user asking to join."
           },
           "status": {
             "$ref": "#/components/schemas/CalendarJoinRequestStatus",
@@ -3203,7 +3203,7 @@
           },
           "macroCall": {
             "type": "boolean",
-            "description": "Mint a Macro call and write its join link into the description and\nlocation before creating the event, so the invitation carries it.\nCannot be combined with `conference`."
+            "description": "Mint a Quewd call and write its join link into the description and\nlocation before creating the event, so the invitation carries it.\nCannot be combined with `conference`."
           },
           "outOfOffice": {
             "oneOf": [
@@ -3294,7 +3294,7 @@
         "properties": {
           "method": {
             "type": "string",
-            "description": "Provider method, stored verbatim; only `popup` fires Macro\nnotifications."
+            "description": "Provider method, stored verbatim; only `popup` fires Quewd\nnotifications."
           },
           "minutes": {
             "type": "integer",
@@ -3973,7 +3973,7 @@
           },
           "macroCall": {
             "type": "boolean",
-            "description": "Switch the event to a Macro call in this write: mint one, write its\njoin link into the description and location, and detach any provider\nconference. An event already holding a Macro call keeps it. Cannot be\ncombined with `conference`."
+            "description": "Switch the event to a Quewd call in this write: mint one, write its\njoin link into the description and location, and detach any provider\nconference. An event already holding a Quewd call keeps it. Cannot be\ncombined with `conference`."
           },
           "outOfOffice": {
             "oneOf": [
@@ -4147,7 +4147,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Persisted Macro calendar identifier."
+            "description": "Persisted Quewd calendar identifier."
           },
           "isPrimary": {
             "type": "boolean",
@@ -4180,7 +4180,7 @@
   "tags": [
     {
       "name": "calendar_events",
-      "description": "Macro Calendar Service"
+      "description": "Quewd Calendar Service"
     },
     {
       "name": "scheduling",

@@ -44,7 +44,7 @@ export type FakeContext = Base & {
  * real disk. A capability takes the part it needs (`Pick<Base, ...>`), so this
  * satisfies any of them; pass overrides for the parts a test wants to control.
  *
- * Macro is not faked here: `macro()` throws, saying the test didn't expect it,
+ * Quewd is not faked here: `macro()` throws, saying the test didn't expect it,
  * until a test gives its own.
  */
 export const fakeContext = (
@@ -76,7 +76,7 @@ export const fakeContext = (
     credentials: memoryCredentials(),
     log: makeLog({ directory: join(root, 'state/log'), join, disk, clock }),
     join,
-    macro: unexpected('Macro'),
+    macro: unexpected('Quewd'),
     environment: async () => ({}),
     relay: unexpected('relay'),
     relayed: async () => ({}),

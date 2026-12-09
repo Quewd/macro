@@ -36,7 +36,7 @@ const ownerDm = 'dm-owner';
 const ok = (stdout = ''): Ran => ({ code: 0, stdout, stderr: '' });
 const no: Ran = { code: 1, stdout: '', stderr: '' };
 
-/** The agent with a stand-in for itself, for Macro, for git, and firings pushed by hand. */
+/** The agent with a stand-in for itself, for Quewd, for git, and firings pushed by hand. */
 const setup = (
   trace: Trace = passthrough,
   over: Partial<HeartbeatContext['heartbeat']> = {}
@@ -97,7 +97,7 @@ const setup = (
     log: makeLog({ directory: state.log('agent'), join, disk, clock }),
     join,
     macro: async () => {
-      throw new Error('Macro is not reached');
+      throw new Error('Quewd is not reached');
     },
     environment: async () => ({}),
     relay: async () => {
@@ -176,7 +176,7 @@ const setup = (
       }),
   };
   const sent: string[] = [];
-  /** Macro's chat, which a test can take down. */
+  /** Quewd's chat, which a test can take down. */
   const macro = { down: false };
   const schedules = scheduler({
     store: memoryStore(),
@@ -201,12 +201,12 @@ const setup = (
     .decorate({
       chat: {
         dm: async (userId: string, text: string) => {
-          if (macro.down) throw new Error('Macro is unreachable');
+          if (macro.down) throw new Error('Quewd is unreachable');
           sent.push(`${userId}: ${text}`);
           return { channelId: ownerDm, messageId: 'm' };
         },
         dmChannel: async (userId: string) => {
-          if (macro.down) throw new Error('Macro is unreachable');
+          if (macro.down) throw new Error('Quewd is unreachable');
           if (userId !== owner) throw new Error(`no DM with ${userId}`);
           return ownerDm;
         },
@@ -696,7 +696,7 @@ test('a wake that owes the owner a DM and ends without one is not done: it is tr
   await box.stop();
 });
 
-test('when Macro fails the check after the wake, the try set before it stands, and a fallback that cannot be sent is tried again', async () => {
+test('when Quewd fails the check after the wake, the try set before it stands, and a fallback that cannot be sent is tried again', async () => {
   const traced = failingTrace();
   const box = setup(traced.trace);
   await box.schedules.set('introduce', { at: '2026-11-09T15:00:00Z' });

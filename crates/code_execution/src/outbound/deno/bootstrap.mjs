@@ -1,4 +1,4 @@
-import { Macro, gateRequests, limitSearches, observeRequests, sendVerbHeaders } from "@macro-inc/sdk";
+import { Quewd, gateRequests, limitSearches, observeRequests, sendVerbHeaders } from "@macro-inc/sdk";
 
 // Trusted bootstrap: credentials arrive once on stdin, then user code is imported
 // dynamically so module reads are checked against the scratch-only read grant.
@@ -205,7 +205,7 @@ try {
     emit({type: "progress", value});
   });
   limitSearches(SEARCHES_IN_FLIGHT);
-  const macro = new Macro({token: context.token, hosts: context.hosts, webAppUrl: context.webAppUrl});
+  const macro = new Quewd({token: context.token, hosts: context.hosts, webAppUrl: context.webAppUrl});
   // A literal dynamic import joins Deno's initial static graph, bypassing read
   // permissions. Compute this specifier so the entire generated graph is loaded
   // at runtime and every local module read requires the scratch permission.

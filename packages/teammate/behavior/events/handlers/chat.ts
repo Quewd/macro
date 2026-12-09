@@ -327,7 +327,7 @@ export const replyTurn = (
   const started = clock.now();
   // One span from the reply run's start to its end, in the trace of the
   // screen that queued the conversation's last message; the wake (and every
-  // script and Macro call it makes) is its child.
+  // script and Quewd call it makes) is its child.
   return trace(
     turnSpan,
     async (span) => {

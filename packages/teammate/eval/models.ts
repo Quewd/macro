@@ -1,6 +1,6 @@
 /**
  * How the eval reaches its models: the way a teammate does, through its own
- * relay to Macro's gateways on an agent's Macro key. The agent is named by
+ * relay to Quewd's gateways on an agent's Quewd key. The agent is named by
  * its enrollment file, `MUPPET_CREDENTIALS_FILE` (the `KEY=value` file a
  * teammate starts with: `MACRO_GATEWAY`, `MACRO_API_KEY`, the Anthropic
  * gateway, overrides), read with the teammate's own parsers. No provider

@@ -41,7 +41,7 @@ test('the shell runs nothing and says what it was asked', async () => {
   expect(shell.commands).toEqual([['git', 'branch'], ['ls']]);
 });
 
-test('a fake context has paths, a moving clock and no Macro until a test gives one', async () => {
+test('a fake context has paths, a moving clock and no Quewd until a test gives one', async () => {
   const context = fakeContext({ start: '2026-12-01T10:00:00Z' });
   expect(context.state.memory('shared')).toBe('/agent/state/memory/shared');
   context.clock.advance(day);
@@ -51,7 +51,7 @@ test('a fake context has paths, a moving clock and no Macro until a test gives o
     '"n":1'
   );
   await expect(context.macro()).rejects.toThrow(
-    "didn't expect the context's Macro"
+    "didn't expect the context's Quewd"
   );
   const own = fakeContext({ environment: async () => ({ A: '1' }) });
   expect(await own.environment()).toEqual({ A: '1' });

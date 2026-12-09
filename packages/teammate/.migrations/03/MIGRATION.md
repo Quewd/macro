@@ -3,7 +3,7 @@ number: 3
 title: Bring the starter's files up to date, and move the call greeting into the settings
 why: Files the starter seeded have changed since this brain was made (its README, AGENTS.md and tests), two of them were retired with the old guard hook, and greetOnJoin moved from config/calls.json into config/behavior.json.
 owner_message: >-
-  I brought the files I started with up to date with Macro's current
+  I brought the files I started with up to date with Quewd's current
   versions where I hadn't changed them myself, removed two that no longer
   do anything, and moved my "greet when I join a call" setting into my
   settings file. Files I had edited are as they were.
@@ -23,7 +23,7 @@ ask_owner: false
 reversible: true
 ---
 
-Three changes, each only where your repository still has what Macro put
+Three changes, each only where your repository still has what Quewd put
 there:
 
 1. **Starter files.** `.gitignore`, `AGENTS.md`, `CLAUDE.md`, `README.md`,

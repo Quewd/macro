@@ -65,7 +65,7 @@ const MACRO_SUPPORT_EMAILS: [&str; 15] = [
 ];
 
 fn support_channel_name<T: AsRef<str>>(email: &Email<T>) -> String {
-    format!("Macro Support x {}", email.local_part())
+    format!("Quewd Support x {}", email.local_part())
 }
 
 /// Name the identity provider gave us, as (first, last).

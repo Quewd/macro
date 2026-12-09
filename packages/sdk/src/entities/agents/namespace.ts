@@ -23,9 +23,9 @@ export type CodingAgent = {
 };
 
 /**
- * Agent personas: the built-in ones Macro ships and the agents the user configures.
+ * Agent personas: the built-in ones Quewd ships and the agents the user configures.
  *
- * @routing Use when the user wants to pick, read or change one of their Macro agent personas: its instructions, model, runtime, channels, apps or hosts; not any request the user asks you, the agent, to carry out.
+ * @routing Use when the user wants to pick, read or change one of their Quewd agent personas: its instructions, model, runtime, channels, apps or hosts; not any request the user asks you, the agent, to carry out.
  */
 export class AgentNamespace {
   constructor(private readonly client: MacroClient) {}
@@ -62,7 +62,7 @@ export class AgentNamespace {
    * name, description, instructions and runtime best fit the repository and
    * task, and pass its `agent` to {@link AgentSessionNamespace.createManaged}.
    * Empty when nothing is connected; tell the user to connect Cursor or
-   * configure a coding agent. Macro's own default persona is not listed:
+   * configure a coding agent. Quewd's own default persona is not listed:
    * omit `agent` to use it.
    *
    * @readonly

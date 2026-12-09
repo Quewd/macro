@@ -1,5 +1,5 @@
 /**
- * Telemetry: the agent's spans, through Macro's Telemetry facade, on a
+ * Telemetry: the agent's spans, through Quewd's Telemetry facade, on a
  * tracer provider of the teammate's own. Exported only when the computer
  * gives an OTLP endpoint; the agent's process also keeps a summary of each
  * in its ring (`Base.ring`), endpoint or not. Spans record ids, counts and
@@ -252,7 +252,7 @@ export const ringProcessor = (ring: WatchedRing): SpanProcessor => ({
  * each finished span goes to the ring (when there is one) and, when the
  * computer names an endpoint, to OTLP, as far as `exported` lets it. Context
  * follows async calls, so spans parent across awaits; traceparents are W3C's,
- * so a script, a gateway or Macro continues the trace.
+ * so a script, a gateway or Quewd continues the trace.
  */
 export const installTracing = ({
   url,

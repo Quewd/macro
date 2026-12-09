@@ -60,10 +60,10 @@ pub const MACRO_AI_BOT_ID: BotId =
     BotId::new_from_uuid(Uuid::from_u128(0x0000_0000_0000_0000_0000_0000_0000_a1a1));
 
 /// Stable handle for the classic "Quewd" system bot (used for `@` mentions).
-pub const MACRO_AI_HANDLE: &str = "macro";
+pub const MACRO_AI_HANDLE: &str = "quewd";
 
 /// Display name for Quewd, shared by both of its bot ids.
-pub const MACRO_AI_NAME: &str = "Macro";
+pub const MACRO_AI_NAME: &str = "Quewd";
 
 /// Stable [`BotId`] for the agent-session half of Quewd.
 ///
@@ -71,7 +71,7 @@ pub const MACRO_AI_NAME: &str = "Macro";
 /// agent harness, which answers with the Quewd product toolset. A separate bot
 /// from [`MACRO_AI_BOT_ID`] because one id cannot mean both a chat reply and a
 /// session - but the same persona to a reader: both are named "Quewd", and the
-/// web client's chat-v3 rollout decides which of the two a single `@macro`
+/// web client's chat-v3 rollout decides which of the two a single `@quewd`
 /// mention targets.
 pub const MACRO_NEW_BOT_ID: BotId =
     BotId::new_from_uuid(Uuid::from_u128(0x0000_0000_0000_0000_0000_0000_0000_a2a2));
@@ -81,7 +81,7 @@ pub const MACRO_NEW_BOT_ID: BotId =
 /// Distinct from [`MACRO_AI_HANDLE`] only because handles identify a bot;
 /// nothing offers it as a second `@` entry. The display name is
 /// [`MACRO_AI_NAME`], the same as the classic bot's.
-pub const MACRO_NEW_HANDLE: &str = "macro-new";
+pub const MACRO_NEW_HANDLE: &str = "quewd-new";
 
 /// Stable [`BotId`] for autonomous Quewd platform operations.
 pub const MACRO_SYSTEM_BOT_ID: BotId =
@@ -126,7 +126,24 @@ pub const CODEX_HANDLE: &str = "codex";
 pub const CODEX_NAME: &str = "Codex";
 
 /// Stable handle for the autonomous Quewd platform principal.
-pub const MACRO_SYSTEM_HANDLE: &str = "macro-system";
+pub const MACRO_SYSTEM_HANDLE: &str = "quewd-system";
+
+/// Handles the first-party bots had before they were renamed, and the handle
+/// each now has. Old mentions and typed `@macro` still reach the same bot.
+pub const LEGACY_HANDLES: &[(&str, &str)] = &[
+    ("macro", MACRO_AI_HANDLE),
+    ("macro-new", MACRO_NEW_HANDLE),
+    ("macro-system", MACRO_SYSTEM_HANDLE),
+];
+
+/// The current handle for `handle`, mapping a pre-rename handle to its new one.
+#[must_use]
+pub fn current_handle(handle: &str) -> &str {
+    LEGACY_HANDLES
+        .iter()
+        .find(|(old, _)| *old == handle)
+        .map_or(handle, |(_, new)| new)
+}
 
 /// A first-party bot.
 ///
@@ -203,12 +220,13 @@ pub fn system_bot(id: BotId) -> Option<&'static SystemBot> {
 /// The first-party bot with this handle, when it is one.
 #[must_use]
 pub fn system_bot_by_handle(handle: &str) -> Option<&'static SystemBot> {
+    let handle = current_handle(handle);
     SYSTEM_BOTS.iter().find(|bot| bot.handle == handle)
 }
 
 /// The handle users type to reach the bot `id`, whose own handle is `handle`.
 ///
-/// Quewd's agent-session bot is reached through `@macro`; its own handle,
+/// Quewd's agent-session bot is reached through `@quewd`; its own handle,
 /// [`MACRO_NEW_HANDLE`], only tells it apart from the classic bot.
 #[must_use]
 pub fn mention_handle(id: BotId, handle: &str) -> &str {

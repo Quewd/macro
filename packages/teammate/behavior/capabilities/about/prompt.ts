@@ -22,7 +22,7 @@ export type Glimpse = {
   readonly voice: string | undefined;
   /** Its behavior settings now. */
   readonly settings: BehaviorSettings;
-  /** What it spent, where known without waiting: today by its ledger, the last 30 days by Macro's meter. */
+  /** What it spent, where known without waiting: today by its ledger, the last 30 days by Quewd's meter. */
   readonly spend: {
     readonly todayUsd: number | undefined;
     readonly last30DaysUsd: number | undefined;
@@ -67,7 +67,7 @@ const abilities = (glimpse: Glimpse): string => {
     email === undefined
       ? undefined
       : `- Send and read email from your own address, ${email}.`,
-    `- Work in Macro: ${macroAreas.join(', ')}.`,
+    `- Work in Quewd: ${macroAreas.join(', ')}.`,
     '- Hand yourself tasks to do later, and set schedules.',
     '- Change whatever is in your way: fork or patch a library (patchLibrary, recordPatch, then land), write your own capabilities and skills, install any program on your computer, run experiments (`aboutMe` says how).',
     '- Reuse what you built: `myCapabilities` lists the capabilities you wrote yourself and the tests beside them. Call one before writing new code for the same job, and make a script that worked twice a tested capability (the write-brain-tests skill).',

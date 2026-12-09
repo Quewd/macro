@@ -1,5 +1,5 @@
 /**
- * Pi's real ports: its model runtime, pointed at Macro's gateways through
+ * Pi's real ports: its model runtime, pointed at Quewd's gateways through
  * the relay, and sessions with nothing discovered. No `~/.pi`, no project
  * files, no extensions but ours, no model catalog fetched: Pi sees only what
  * the wake gives it. Pi has no permission prompts and none is added: every
@@ -31,7 +31,7 @@ export const emptyRuntime = (): Promise<ModelRuntime> =>
 
 /**
  * Every provider's built-in models, reached through the relay with its
- * capability as the bearer token: the relay adds the agent's Macro key, and
+ * capability as the bearer token: the relay adds the agent's Quewd key, and
  * the gateway holds the provider's.
  */
 export const relayedRuntime = async (relay: Relayed): Promise<ModelRuntime> => {

@@ -24,7 +24,7 @@ export const PatchRecord = z.object({
     .regex(/^[0-9A-Za-z][0-9A-Za-z.+-]*$/, 'a version, e.g. 2.0.0'),
   /** Why, in one line. */
   why: z.string().min(1).max(300),
-  /** The Macro task or message it came from. */
+  /** The Quewd task or message it came from. */
   source: z.string().min(1).optional(),
   /** When it was written, ISO 8601. */
   created: z.iso.datetime({ offset: true }),

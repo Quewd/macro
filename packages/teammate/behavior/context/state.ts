@@ -17,7 +17,7 @@ import type { StatePaths } from '@macro-inc/muppet/core/state';
  *
  * The jobs themselves are not state: each is a page of its own,
  * `.jobs/<id>.md` at the top of the repository (`capabilities/jobs/file.ts`),
- * which Macro indexes for the owner's dashboard.
+ * which Quewd indexes for the owner's dashboard.
  *
  * Each capability or area has its own directory in each bucket, which only
  * it writes. `capability` is its memory directory, and `shared` is the

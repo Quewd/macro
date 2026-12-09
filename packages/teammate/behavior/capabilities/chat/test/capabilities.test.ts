@@ -8,7 +8,7 @@ import { readPicture } from '../context.ts';
 import { chatModule } from '../index.ts';
 import type { Picture } from '../macro.ts';
 
-/** Just enough of a chat context to see what reaches Macro. */
+/** Just enough of a chat context to see what reaches Quewd. */
 const rig = () => {
   const sent: unknown[] = [];
   const recalled: number[] = [];
@@ -194,7 +194,7 @@ test('an empty message or a flag is never sent', async () => {
   expect(sent).toEqual([]);
 });
 
-test('a DM goes only to a Macro id', async () => {
+test('a DM goes only to a Quewd id', async () => {
   const { context, sent } = rig();
   const refused = await invoke(chatModule, 'dmPerson', context, {
     userId: 'ada@example.com',

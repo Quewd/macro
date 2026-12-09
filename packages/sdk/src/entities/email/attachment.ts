@@ -63,7 +63,7 @@ export class EmailAttachment extends MacroEntity<EmailAttachmentData> {
   readonly contentId = this.field('content_id');
 
   /**
-   * The Macro document holding this attachment's content, made on the first
+   * The Quewd document holding this attachment's content, made on the first
    * call; a client converts three at once and queues the rest in call order.
    * Get-or-create: the server returns the existing document's id, or downloads
    * the attachment from the provider and uploads it as a new document first

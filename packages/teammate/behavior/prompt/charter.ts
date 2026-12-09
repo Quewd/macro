@@ -1,6 +1,6 @@
 /**
  * The charter every wake and call is given, in layers. First the packaged
- * base (L0), headed "From Macro, who made you": the product's rules, ending
+ * base (L0), headed "From Quewd, who made you": the product's rules, ending
  * with a fixed line that they win any conflict. Then the repository's layer (L1), which shapes how the
  * teammate works inside those rules: its guiding principles
  * (`PRINCIPLES.md`), then its owner's standing instructions (`AGENT.md`).
@@ -44,9 +44,9 @@ const before = [
   memory,
   running,
   macro,
-  // Word for word Macro's own agent's mention rules (crates/prompt's
+  // Word for word Quewd's own agent's mention rules (crates/prompt's
   // mention_tags.md), so a teammate writes the same chips.
-  `## Mentioning Macro items\n\n${mentionTags}`,
+  `## Mentioning Quewd items\n\n${mentionTags}`,
   callsGuidance,
   browserGuidance,
   captchaGuidance,
@@ -60,7 +60,7 @@ const before = [
   baseWins,
 ].map((section) => fill(section));
 
-/** Where the owner's layer starts, as the base's own heading names Macro's. */
+/** Where the owner's layer starts, as the base's own heading names Quewd's. */
 const fromOwner = '# From your owner';
 
 /** Text from the repository, taken as written: it is never filled in. */

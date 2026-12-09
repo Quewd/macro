@@ -2,7 +2,7 @@
  * What a call leaves behind for the agent's other runs: the transcript, with
  * display names, as a page under `state/memory/calls/transcripts/`, its
  * summary in the notes ledger the next reply in that conversation reads, and
- * a work-log row. Macro's own transcript and summary when the call was
+ * a work-log row. Quewd's own transcript and summary when the call was
  * recorded; otherwise what the agent heard and said on it, which its call
  * already transcribed. Never a raw id in the page or the notes.
  */
@@ -94,7 +94,7 @@ export const transcriptPage = ({
     '',
     `Ended ${atText(at)}. With ${people.join(', ') || 'nobody else'}.`,
     source === 'macro'
-      ? "Transcript: Macro's recording of the call."
+      ? "Transcript: Quewd's recording of the call."
       : 'Transcript: what you heard and said on the call (it was not recorded).',
     '',
     '## Summary',
@@ -134,6 +134,6 @@ export const notesFor = (
 export const noteLine = (note: CallNote): string =>
   `${atText(note.at)} (callId ${note.callId}, \`readCallTranscript\` for all of it): ${note.summary}`;
 
-/** The side question that summarizes a call Macro didn't record. */
+/** The side question that summarizes a call Quewd didn't record. */
 export const summaryPrompt = (name: string, lines: readonly Line[]): string =>
   fill(summarizeText, { name, transcript: transcriptText(lines) });

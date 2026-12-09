@@ -12,7 +12,7 @@ import { User } from './user';
 /**
  * One of your contacts lists, by key: `teammates` (your current team),
  * `interacted` (you share a channel, or a DM with a message), `invited`
- * (people you invited to Macro), `gmail` and `outlook` (people known through
+ * (people you invited to Quewd), `gmail` and `outlook` (people known through
  * a connected inbox of that provider).
  */
 export type ContactListKey = ContactList;
@@ -79,7 +79,7 @@ export class UserNamespace {
   }
 
   /**
-   * Find people by name or email among your Macro contacts and your team, as
+   * Find people by name or email among your Quewd contacts and your team, as
    * in the mention picker. Returns at most 20 people in one request, ranked
    * teammates first, then names or addresses that start with the query. This
    * is not a global directory, and it never chooses a person for you.

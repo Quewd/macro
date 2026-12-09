@@ -1,7 +1,7 @@
 /**
  * Read the SDK's declarations and write the MCP operation catalog
  * (`src/generated/catalog.ts`): one operation per public method of every
- * namespace under `Macro` and every handle class, with parameter schemas
+ * namespace under `Quewd` and every handle class, with parameter schemas
  * from its TypeScript types and the hint class from its TSDoc tags.
  *
  * Usage: bun scripts/generate.ts
@@ -138,7 +138,7 @@ function hintsOf(where: string, node: ts.Node): Hints | undefined {
   }
   return {
     hint: only[0],
-    // Sending leaves Macro by definition.
+    // Sending leaves Quewd by definition.
     openWorld: only[0] === 'send' || /@openworld\b/.test(text),
     idempotent: only[0] === 'read' || /@idempotent\b/.test(text),
   };
@@ -236,7 +236,7 @@ function extendsClass(
   return parent === ancestor || extendsClass(parent, ancestor);
 }
 
-/** A reference that is one plain id, which a Macro URL can stand for. */
+/** A reference that is one plain id, which a Quewd URL can stand for. */
 function isPlainReference(reference: HandleReference | undefined) {
   if (reference?.kind !== 'byId') return false;
   const read = reference.parameters.filter((parameter) => !parameter.client);
@@ -781,11 +781,11 @@ function addOperations(
 const macroFile = program.getSourceFile(`${sdkRoot}src/macro.ts`);
 const macroClass = macroFile?.statements.find(
   (statement): statement is ts.ClassDeclaration =>
-    ts.isClassDeclaration(statement) && statement.name?.text === 'Macro'
+    ts.isClassDeclaration(statement) && statement.name?.text === 'Quewd'
 );
-if (!macroClass) throw new Error('Macro class not found');
+if (!macroClass) throw new Error('Quewd class not found');
 
-// Namespaces are `Macro`'s readonly properties, recursively.
+// Namespaces are `Quewd`'s readonly properties, recursively.
 // The client's own methods (`myPrincipalId`) are about who the caller is.
 addOperations(macroClass, { kind: 'namespace', path: [] }, 'macro', 'me');
 

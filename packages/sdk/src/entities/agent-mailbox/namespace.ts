@@ -109,7 +109,7 @@ export class AgentMailboxNamespace {
 
   /**
    * Mail that woke the agent, or will, recorded after the arrival whose
-   * `eventId` is `after` (from the start of what Macro keeps when absent),
+   * `eventId` is `after` (from the start of what Quewd keeps when absent),
    * oldest first, at most 50. An agent catches up on these after its event
    * stream was down; each is the same arrival a `mail.received` event names.
    * Automated and high-risk mail that never wakes the agent is left out.

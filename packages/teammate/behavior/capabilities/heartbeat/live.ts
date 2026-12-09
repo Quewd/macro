@@ -70,7 +70,7 @@ import {
   type Stale,
 } from './tick.ts';
 
-/** What the repository's adapters need: the heartbeat's context, the scheduler and Macro (from chat). */
+/** What the repository's adapters need: the heartbeat's context, the scheduler and Quewd (from chat). */
 export type RepositoryNeeds = HeartbeatContext & {
   readonly schedules: Schedules;
   readonly chat: Pick<Chat, 'dm'>;
@@ -271,7 +271,7 @@ const PrList = z.array(
  * The GitHub repository a landing goes through, or undefined for the
  * repository's own check. Only a self-hosted agent with its own GitHub token
  * and a GitHub remote lands through a PR and CI; a hosted agent (its remote is
- * Macro's agent git server, and it has no token) never does.
+ * Quewd's agent git server, and it has no token) never does.
  */
 export const githubLanding = ({
   token,

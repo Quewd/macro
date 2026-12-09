@@ -116,7 +116,7 @@ try {
 
     const source =
       runtime === 'core'
-        ? "import { Macro } from '@macro-inc/sdk'; console.log(Macro);"
+        ? "import { Quewd } from '@macro-inc/sdk'; console.log(Quewd);"
         : `import { connectRoom, publishScreen } from '@macro-inc/sdk/calls/${runtime}';
            console.log(connectRoom, publishScreen);`;
     await run(['node', '--input-type=module', '-e', source], consumer);

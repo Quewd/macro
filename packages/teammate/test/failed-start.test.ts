@@ -36,7 +36,7 @@ beforeAll(async () => {
     },
   });
   workspace = await mkdtemp(join(tmpdir(), 'failed-start-'));
-  // An owner that isn't a Macro id: the settings are invalid.
+  // An owner that isn't a Quewd id: the settings are invalid.
   await Bun.write(
     join(workspace, 'agent.json'),
     JSON.stringify({

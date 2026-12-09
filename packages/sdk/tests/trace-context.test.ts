@@ -9,7 +9,7 @@ import {
   TraceFlags,
   trace,
 } from '@opentelemetry/api';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 
 const traceId = '5b8aa5a2d2c872e8321cf37308d69df2';
 const spanId = '051581bf3cb55c13';
@@ -65,7 +65,7 @@ afterEach(() => {
 });
 
 const call = async (traceContext?: boolean) => {
-  const macro = new Macro({
+  const macro = new Quewd({
     token: 'mak_abc',
     hosts: { auth: 'https://auth.test', storage: 'https://storage.test' },
     ...(traceContext === undefined ? {} : { traceContext }),

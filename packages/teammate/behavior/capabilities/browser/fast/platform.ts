@@ -3,7 +3,7 @@
  * account: Jev's batched decisions through the platform and the quick
  * role's field text through the teammate's model gateway.
  */
-import type { Macro } from '@macro-inc/sdk';
+import type { Quewd } from '@macro-inc/sdk';
 import type { Side } from '../../../context/side.ts';
 import type { DecisionInput } from './decision.ts';
 import type { Answers } from './loop.ts';
@@ -13,7 +13,7 @@ const fieldTimeoutMs = 10_000;
 
 /** Asks every question of a cycle in one batched decision (`macro.ai.decideInBatches`), which carries the active span's trace. */
 export const decideThroughMacro =
-  (macro: () => Promise<Macro>) =>
+  (macro: () => Promise<Quewd>) =>
   async ({
     input,
     questions,

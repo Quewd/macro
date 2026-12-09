@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import type { Macro } from '@macro-inc/sdk';
+import type { Quewd } from '@macro-inc/sdk';
 import type { Incoming } from '../entry.ts';
 import { type StreamCursor, sdkChat } from '../macro.ts';
 
@@ -23,7 +23,7 @@ type ListenOptions = {
 const now = new Date('2026-11-19T12:00:00Z');
 
 /**
- * The slice of Macro the incoming stream uses: one DM, its live events and
+ * The slice of Quewd the incoming stream uses: one DM, its live events and
  * its history, and the stream's options so a test can open, drop and reopen
  * it, and hand it event ids.
  */
@@ -105,7 +105,7 @@ const fakeMacro = () => {
         meCalls += 1;
         if (meFailures > 0) {
           meFailures -= 1;
-          throw new Error('Macro is restarting');
+          throw new Error('Quewd is restarting');
         }
         return { id: 'macro|agent@example.com' };
       },
@@ -130,7 +130,7 @@ const fakeMacro = () => {
     },
   };
   return {
-    macro: macro as unknown as Macro,
+    macro: macro as unknown as Quewd,
     activeSince,
     meCalls: () => meCalls,
     /** Listing active channels waits until the returned release. */

@@ -16,7 +16,7 @@ import {
 } from './ledger.ts';
 
 /**
- * The kinds of server the harness lists: `app`, an app Macro knows, and
+ * The kinds of server the harness lists: `app`, an app Quewd knows, and
  * `custom`, an MCP server the owner added by URL. Tied to the harness's spec.
  */
 export const harnessKinds = [

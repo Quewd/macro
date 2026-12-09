@@ -57,7 +57,7 @@ export const JobHeader = z
     status: Status,
     /** Why it is due and still waiting, while it is. */
     waiting: Waiting.optional(),
-    /** How soon it should run, kept in step with its Macro task's priority. Normal in a file written before the pool. */
+    /** How soon it should run, kept in step with its Quewd task's priority. Normal in a file written before the pool. */
     priority: Priority.default('normal'),
     /**
      * Whether it needs the computer: one such job runs at a time. Yes in a
@@ -70,7 +70,7 @@ export const JobHeader = z
     /** The conversation it was asked in, and the thread it reports in. */
     channel: z.string().optional(),
     thread: z.string().optional(),
-    /** The Macro task that tracks it, if one does. */
+    /** The Quewd task that tracks it, if one does. */
     macro_task_id: z.string().optional(),
     queued_at: z.string(),
     not_before: z.string().optional(),

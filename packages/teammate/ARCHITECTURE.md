@@ -24,7 +24,7 @@ cli.ts                         run the agent, or call any function from a shell 
 patches.ts                     the boot's patches: the launcher lays the agent's patches/ over the image's packages before it starts
 behavior/
   index.ts                     the whole behavior, composed from the areas
-  context/                     the one place IO happens: disk, clock, shell, credentials, Macro, the relay
+  context/                     the one place IO happens: disk, clock, shell, credentials, Quewd, the relay
   agent/                       Pi, model roles, limits per event, and guards
   events/sources/<area>.ts     where events come from
   events/handlers/<area>.ts    what happens when one fires
@@ -38,7 +38,7 @@ An agent's repository (rendered from `packages/starter-agent`):
 
 ```
 cli.ts, bin/agent              this package's cli.ts
-agent.json                     who it is in Macro, who owns it, the name it commits under
+agent.json                     who it is in Quewd, who owns it, the name it commits under
 AGENT.md                       the owner's standing instructions, part of the charter
 config/                        screen, persona, behavior settings, skill settings, and model role overrides
 capabilities/<name>/index.ts   its own capabilities, exporting `capability`, in its catalog beside these
@@ -174,7 +174,7 @@ A handler decides cheaply and wakes the agent (`context.wake(request)`) only whe
 it is needed. The agent then acts through code mode: it writes a script that
 imports the functions it needs and calls them with `context`, in a process
 of its own (`bin/agent exec`), which builds the same context with no
-credential values: Macro is reached through the running agent's loopback
+credential values: Quewd is reached through the running agent's loopback
 relay (`behavior/context/relay.ts`), which holds the key. So nothing a
 script keeps in memory outlives it, and areas share state through disk,
 not a script's memory. Anything outside the process (a call's brain, a person at a shell) calls the same functions with `bin/agent <name> '<json>'`,
@@ -239,7 +239,7 @@ keep the same rules as this package's code.
   not such a boundary: the compiler has checked it. If the SDK's types are wrong, parse `unknown`.
 - **Pure functions; no IO outside the context.** A function never reads the
   clock, disk, network, environment or `process` on its own: it is given a
-  `Clock`, `Disk`, `Shell`, `Credentials`, `Macro`, or a port you define, through
+  `Clock`, `Disk`, `Shell`, `Credentials`, `Quewd`, or a port you define, through
   the context. The only modules that import `node:*`, `Bun.*`, an SDK client
   constructor, or touch `process` are `behavior/context/*`, an area's
   `context.ts` (where its real ports are built), `index.ts` and `cli.ts`.

@@ -44,7 +44,7 @@ fn router() -> Router {
                 Json(serde_json::json!({
                     "db_id": "m1",
                     "subject": "Log into Quewd - 482913",
-                    "from": {"email": "auth@macro.com", "name": "Macro"},
+                    "from": {"email": "auth@macro.com", "name": "Quewd"},
                     "body_text": "Here is your temporary login code: 482913",
                 }))
             }),

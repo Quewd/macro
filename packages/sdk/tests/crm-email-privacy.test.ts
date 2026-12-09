@@ -10,7 +10,7 @@ import type {
 import {
   type CrmEmailPolicyToken,
   type CrmEmailRuleSet,
-  Macro,
+  Quewd,
 } from '../src/macro';
 
 const originalFetch = globalThis.fetch;
@@ -81,7 +81,7 @@ function client(respond: (request: Request) => Response | Promise<Response>) {
     },
     { preconnect: originalFetch.preconnect },
   );
-  return new Macro({
+  return new Quewd({
     token: 'fixture',
     hosts: { storage: 'https://storage.test' },
   });

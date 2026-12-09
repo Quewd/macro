@@ -632,7 +632,7 @@ export function ChannelInput(props: ChannelInputProps) {
                   id: 'ask-macro',
                   label: t('channelComposer.askMacro'),
                   icon: <EntityIcon targetType="agent" size="xs" />,
-                  hint: '@macro',
+                  hint: '@quewd',
                   onSelect: () =>
                     runInEditor(
                       (editor) => {

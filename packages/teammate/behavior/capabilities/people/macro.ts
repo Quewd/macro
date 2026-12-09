@@ -1,13 +1,13 @@
-import type { Macro } from '@macro-inc/sdk';
+import type { Quewd } from '@macro-inc/sdk';
 
-/** Who wrote a message, by Macro's record, and whether it was in a DM. */
+/** Who wrote a message, by Quewd's record, and whether it was in a DM. */
 export type Author = {
   readonly id: string;
   readonly name: string | undefined;
   readonly dm: boolean;
 };
 
-/** The author of a message, from Macro's record, never from anything it says. */
+/** The author of a message, from Quewd's record, never from anything it says. */
 export type AuthorOf = (
   channelId: string,
   messageId: string
@@ -16,7 +16,7 @@ export type AuthorOf = (
 const directMessage = 'direct_message';
 
 export const sdkAuthorOf =
-  (connect: () => Promise<Macro>): AuthorOf =>
+  (connect: () => Promise<Quewd>): AuthorOf =>
   async (channelId, messageId) => {
     const macro = await connect();
     const channel = macro.channels.byId(channelId);

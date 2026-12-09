@@ -1,7 +1,7 @@
 /**
  * The teammate's Home Manager switches, as spans. A switch is the native
  * `home-manager` command (the `home-manager` guide), which reports nothing
- * itself: Macro's base configuration (`macro-base` on the computer image)
+ * itself: Quewd's base configuration (`macro-base` on the computer image)
  * appends a record of each activation to
  * `~/.local/state/macro-home/activations.jsonl`, and the image's rebuild
  * after an update appends one of its own. Each wake, as it ends, exports

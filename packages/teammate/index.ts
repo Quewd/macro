@@ -351,7 +351,7 @@ const precheck = async (
 };
 
 // A script the agent writes runs in a process of its own, with none of this
-// one's environment or credentials: `cli.ts exec`, which reaches Macro
+// one's environment or credentials: `cli.ts exec`, which reaches Quewd
 // through this process's relay. This process checks it first, with its warm
 // checker: one that doesn't type-check never starts a process, and one that
 // does runs there unchecked, if it is the very text checked (its hash goes
@@ -800,7 +800,7 @@ export const assistant = (): Promise<Assistant> => {
       }),
       restart,
       wakeIds,
-      // So the Macro computer it runs on is awake for its schedules.
+      // So the Quewd computer it runs on is awake for its schedules.
       async (at) =>
         (await base.macro()).me.setNextScheduledWake(
           at === null ? undefined : new Date(at)

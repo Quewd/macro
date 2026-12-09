@@ -691,7 +691,7 @@ async fn drive_turn(
     let usage_ctx = ai_usage::UsageContext::new(feature, owner.clone())
         .with_agent_session(Some(session_id.as_uuid()));
     let agent = identity.as_ref().map_or_else(
-        || "Macro".to_owned(),
+        || "Quewd".to_owned(),
         |identity| format!("{} (@{})", identity.name, identity.handle),
     );
     // How the race went, on one span per turn. `outcome` is `complete` (the

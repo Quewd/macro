@@ -61,12 +61,12 @@ context.clock.advance(3 * day);                          // move time
 | `memoryDisk(initial?, clock?)` | Files in a `Map` (`.files`), `seed()`; modified times follow the clock. |
 | `fixedClock(start)` | `now()`, `advance(ms)`; `sleep` advances. `day` is a day in ms. |
 | `fakeShell(answer?)` | Runs nothing; `answer(argv)` says what a command printed (`ran(code, stdout)`); `.commands` is what was asked. |
-| `fakeChat({ decided?, over? })` | Macro's chat port: `.said` records posts, DMs, replies and reactions; `.lines` is the scene (`context`/`since` read it); `decide` answers from `decided`. |
+| `fakeChat({ decided?, over? })` | Quewd's chat port: `.said` records posts, DMs, replies and reactions; `.lines` is the scene (`context`/`since` read it); `decide` answers from `decided`. |
 | `fakeMailbox(address?)` | `.inbox` is the scene, `.sent` records sends; nothing is delivered. |
 | `fakeBrowser(answer?)` | The browser's `step` port: `answer(step)` says what each step shows (`page({...})`), `.steps` records them. |
 | `settings(over?)` | An `agent.json` for a fake agent. |
 
-Capabilities use these ports (`chat`, `mailbox`, `browser`), not the Macro SDK
+Capabilities use these ports (`chat`, `mailbox`, `browser`), not the Quewd SDK
 itself; the thin SDK adapters (`macro.ts`) are tested through them. Override a
 part by passing it: `fakeContext({ shell: fakeShell((argv) => ...) })`. To watch
 a call, wrap the part: `{ ...context, disk: { ...context.disk, read: spy } }`.

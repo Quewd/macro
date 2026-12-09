@@ -221,7 +221,7 @@ export const startChromium = async ({
       '--disable-dev-shm-usage',
       '--password-store=basic',
       '--window-size=1600,1000',
-      // No eval page ever reaches Macro itself, whichever way it navigates.
+      // No eval page ever reaches Quewd itself, whichever way it navigates.
       '--host-resolver-rules=MAP macro.com ~NOTFOUND, MAP *.macro.com ~NOTFOUND',
       'about:blank',
     ],

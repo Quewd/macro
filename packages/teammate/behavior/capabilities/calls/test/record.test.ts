@@ -18,7 +18,7 @@ const paths = callsPaths({
 });
 const now = Temporal.Instant.from('2026-12-04T10:00:00Z');
 
-/** recordCall over files in memory, Macro's record as given, and a side model that answers `summary`. */
+/** recordCall over files in memory, Quewd's record as given, and a side model that answers `summary`. */
 const rig = (macro: {
   readonly summary?: string;
   readonly lines: readonly { readonly name: string; readonly text: string }[];
@@ -110,7 +110,7 @@ test('an unrecorded call is kept from what the agent heard and said, by name, su
   );
 });
 
-test("a recorded call is kept from Macro's transcript and summary, and no model is asked", async () => {
+test("a recorded call is kept from Quewd's transcript and summary, and no model is asked", async () => {
   const { context, files, asked } = rig({
     summary: 'Ann and Timmy planned the launch.',
     lines: [
@@ -123,7 +123,7 @@ test("a recorded call is kept from Macro's transcript and summary, and no model 
     source: 'macro',
   });
   const page = files.get(paths.transcript('call-1')) ?? '';
-  expect(page).toContain("Macro's recording");
+  expect(page).toContain("Quewd's recording");
   expect(page).toContain('Ann: Launch Tuesday?\nTimmy: Tuesday works.');
   expect(page).toContain('Ann and Timmy planned the launch.');
   expect(asked).toEqual([]);

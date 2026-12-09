@@ -1,6 +1,6 @@
 /**
  * The evaluation set: the spec's 24 tasks from real wake kinds (spec,
- * "Evaluation"), 4 on conversation discipline from live DMs, and 3 on Macro
+ * "Evaluation"), 4 on conversation discipline from live DMs, and 3 on Quewd
  * itself (its mention chips, the SDK rather than the browser, no sign-up).
  */
 import type { Fixture } from '../fixture.ts';

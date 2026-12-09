@@ -84,7 +84,7 @@ export const Decision = Verdict.extend({
 export type Decision = z.infer<typeof Decision>;
 
 export type JudgePorts = {
-  /** The evidence about a call, from Macro. */
+  /** The evidence about a call, from Quewd. */
   readonly gather: (call: Pending) => Promise<Candidate>;
   readonly judge: (candidate: Candidate) => Promise<Verdict>;
   /** The latest decision on disk, so a restarted watcher doesn't decide twice. */

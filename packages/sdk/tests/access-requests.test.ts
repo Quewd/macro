@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 import { MacroApiError, MacroForbiddenError } from '../src/utils';
 
 const originalFetch = globalThis.fetch;
@@ -52,7 +52,7 @@ describe('EntityAccess.request', () => {
           : record('pending', 3),
       );
     }) as typeof fetch;
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -81,7 +81,7 @@ describe('EntityAccess.request', () => {
       bodies.push(await request.json());
       return Response.json(record('pending', 1));
     }) as typeof fetch;
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -99,7 +99,7 @@ describe('MacroForbiddenError', () => {
         { message: 'Access denied' },
         { status: 403 },
       )) as typeof fetch;
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -112,13 +112,13 @@ describe('MacroForbiddenError', () => {
     expect(error).toBeInstanceOf(MacroForbiddenError);
     expect(error).toBeInstanceOf(MacroApiError);
     expect((error as MacroForbiddenError).status).toBe(403);
-    expect((error as Error).message).toBe('Macro API error 403: Access denied');
+    expect((error as Error).message).toBe('Quewd API error 403: Access denied');
   });
 
   test('other failures stay plain API errors', async () => {
     globalThis.fetch = (async (_input) =>
       Response.json({ message: 'Not found' }, { status: 404 })) as typeof fetch;
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });
@@ -152,7 +152,7 @@ describe('Harness access', () => {
           : record('pending', 1),
       );
     }) as typeof fetch;
-    const macro = new Macro({
+    const macro = new Quewd({
       token: 'user-token',
       hosts: { storage: 'https://storage.example.test' },
     });

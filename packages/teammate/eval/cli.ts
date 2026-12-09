@@ -9,7 +9,7 @@
  * The arms run Pi with the package's roles (`pi`) or a named map of role
  * overrides from the JSON file passed as `--role-maps`. Its
  * models, and the judge's (`deep`), are reached as an enrolled teammate's
- * are: through the relay to Macro's gateways, on the agent named by
+ * are: through the relay to Quewd's gateways, on the agent named by
  * `MUPPET_CREDENTIALS_FILE` (`models.ts`). The world is the eval's own
  * (`world/index.ts`). Chromium comes from `EVAL_CHROMIUM` or `chromium` on
  * PATH, for the browser tasks.

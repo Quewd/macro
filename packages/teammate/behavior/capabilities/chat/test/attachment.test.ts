@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { Macro } from '@macro-inc/sdk';
+import { Quewd } from '@macro-inc/sdk';
 import sharp from 'sharp';
 import { invoke } from '../../../../test/invoke.ts';
 import { keyHeader, startRelay } from '../../../context/relay.ts';
@@ -147,7 +147,7 @@ test('a download that stalls is stopped at its deadline', async () => {
 const fakeMacro = (document: {
   fileType: string | null;
   name?: string;
-  /** Macro's extracted text; null when it has none. */
+  /** Quewd's extracted text; null when it has none. */
   extracted?: string | null;
   /** The stored file. */
   file?: Uint8Array;
@@ -182,7 +182,7 @@ const fakeMacro = (document: {
         },
       },
     },
-  } as unknown as Macro;
+  } as unknown as Quewd;
   const get = async (url: string) => {
     reads.push(`get ${url}`);
     return new Response(document.file ?? new Uint8Array());
@@ -192,7 +192,7 @@ const fakeMacro = (document: {
 const noEmail = async () => [];
 
 test("a static image is read as the agent, through the relay a script's SDK goes by", async () => {
-  // Static files, as Macro serves them: to anyone with the agent's key here.
+  // Static files, as Quewd serves them: to anyone with the agent's key here.
   const files = Bun.serve({
     port: 0,
     hostname: '127.0.0.1',
@@ -210,7 +210,7 @@ test("a static image is read as the agent, through the relay a script's SDK goes
   });
   try {
     // A script's client: every service at the relay, its capability as the key.
-    const macro = new Macro({
+    const macro = new Quewd({
       auth: { type: 'user', apiKey: relay.token },
       hosts: { 'static-files': `${relay.url}/static-files` },
     });
@@ -231,7 +231,7 @@ test('a static image that fails to download throws', async () => {
     apiKey: 'agent-key',
   });
   try {
-    const macro = new Macro({
+    const macro = new Quewd({
       auth: { type: 'user', apiKey: relay.token },
       hosts: { 'static-files': `${relay.url}/static-files` },
     });
@@ -273,7 +273,7 @@ test('an image file is read from its signed URL, up to the cap', async () => {
   ).toEqual({ kind: 'too_large', bytes: downloadLimit + 1 });
 });
 
-test("a file is Macro's extracted text, else the stored file when it is text", async () => {
+test("a file is Quewd's extracted text, else the stored file when it is text", async () => {
   const pdf = fakeMacro({ fileType: 'pdf', name: 'q.pdf', extracted: 'Q3' });
   expect(
     await fetchAttachment(

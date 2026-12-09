@@ -122,7 +122,7 @@ export const later = ({
   readonly trace?: Trace;
   /** Says a job was saved, in this process: the agent's own starts it at once. */
   readonly queued?: () => void;
-  /** Makes the Macro task a job someone asked for is tracked by. */
+  /** Makes the Quewd task a job someone asked for is tracked by. */
   readonly tasks?: Pick<JobTasks, 'create'>;
 }): Work => ({
   // In the trace of whatever handed it over (a reply run's script, a call),
@@ -169,7 +169,7 @@ export const later = ({
         } catch {
           span.set('agent.task.ack_unrecorded', true);
         }
-      // Someone asked: the work is a Macro task of the teammate's own. A
+      // Someone asked: the work is a Quewd task of the teammate's own. A
       // task that can't be made leaves the job as it is, said on the span.
       if (tasks !== undefined && asked.channelId !== undefined)
         try {
@@ -458,7 +458,7 @@ export const resumeJob = async (
  * call asks, with `reason.note` their name as they are called (never an
  * id). Otherwise `note` is why, in a few words, if you have one. It posts
  * nothing: say what you need to where it belongs yourself, before you call
- * it. Your Macro task for it is canceled, and your work log says who
+ * it. Your Quewd task for it is canceled, and your work log says who
  * stopped it.
  *
  * `status`: "cancelled" (its run stopped), "stopping" (told to stop, still

@@ -39,7 +39,7 @@ export const childEnvironment = (
     }).flatMap(([name, value]) => (value === undefined ? [] : [[name, value]]))
   );
 
-/** Where the Macro Anthropic gateway is, and its token (the agent's Macro key), from enrollment: only the relay uses them. */
+/** Where the Quewd Anthropic gateway is, and its token (the agent's Quewd key), from enrollment: only the relay uses them. */
 export const anthropicKeys = [
   'ANTHROPIC_BASE_URL',
   'ANTHROPIC_AUTH_TOKEN',

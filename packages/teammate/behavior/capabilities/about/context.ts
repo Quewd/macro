@@ -150,7 +150,7 @@ export const aboutPorts = (
   voice: async () => (await checkoutVoice(base).current()).model,
 });
 
-/** How long Macro's meter, as read for each wake's section, is kept. */
+/** How long Quewd's meter, as read for each wake's section, is kept. */
 const meteredTtlMs = 10 * 60_000;
 
 export const usagePorts = (

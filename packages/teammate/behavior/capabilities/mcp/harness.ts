@@ -55,7 +55,7 @@ export const CallAnswer = z.object({
 
 /** Why a request didn't give an answer: every way it can fail, as a value. */
 export type Failure =
-  /** Macro refused the request: `reason` says why, in a sentence for you. */
+  /** Quewd refused the request: `reason` says why, in a sentence for you. */
   | { readonly kind: 'refused'; readonly reason: string }
   /** No such app or server, or no such tool on it. */
   | { readonly kind: 'not_found' }
@@ -232,27 +232,27 @@ const harnessFailure = (status: number, retryAfter: string | null): Failure =>
       400,
       (): Failure => ({
         kind: 'refused',
-        reason: 'Macro refused the request as malformed',
+        reason: 'Quewd refused the request as malformed',
       })
     )
     .with(
       P.union(401, 403),
       (): Failure => ({
         kind: 'refused',
-        reason: "Macro refused: this account can't use connected apps",
+        reason: "Quewd refused: this account can't use connected apps",
       })
     )
     .when(
       (code) => code >= 500,
       (): Failure => ({
         kind: 'upstream_failed',
-        reason: "the app or Macro didn't answer",
+        reason: "the app or Quewd didn't answer",
       })
     )
     .otherwise(
       (): Failure => ({
         kind: 'upstream_failed',
-        reason: 'Macro answered unexpectedly',
+        reason: 'Quewd answered unexpectedly',
       })
     );
 
@@ -263,14 +263,14 @@ export const failure = (sent: Sent): Failure =>
       { kind: 'unreachable' },
       ({ reason }): Failure => ({
         kind: 'upstream_failed',
-        reason: `Macro couldn't be reached (${reason})`,
+        reason: `Quewd couldn't be reached (${reason})`,
       })
     )
     .with(
       { kind: 'no_endpoint' },
       ({ reason }): Failure => ({
         kind: 'upstream_failed',
-        reason: `the agent can't reach Macro: ${reason}`,
+        reason: `the agent can't reach Quewd: ${reason}`,
       })
     )
     .with(
@@ -302,5 +302,5 @@ export const answer = <Value>(
   const parsed = schema.safeParse(sent.json);
   return parsed.success
     ? { kind: 'ok', value: parsed.data }
-    : { kind: 'upstream_failed', reason: 'Macro answered unexpectedly' };
+    : { kind: 'upstream_failed', reason: 'Quewd answered unexpectedly' };
 };

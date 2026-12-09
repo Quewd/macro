@@ -114,7 +114,7 @@ fn a_parsed_message_loses_its_subject_text_and_headers() {
     let mut message = json!({
         "db_id": "m1",
         "subject": "Log into Quewd - 482913",
-        "from": {"email": "auth@macro.com", "name": "Macro"},
+        "from": {"email": "auth@macro.com", "name": "Quewd"},
         "snippet": "Your temporary code to log in to Quewd. 482913",
         "body_text": "Here is your temporary login code: 482913",
         "body_html_sanitized": "<p>482913</p>",
@@ -155,7 +155,7 @@ fn a_workspace_preview_and_a_search_result_are_hidden() {
         "subject": "Log into Quewd - 482913",
         "name": "Log into Quewd - 482913",
         "snippet": "482913",
-        "participants": [{"email": "auth@macro.com", "name": "Macro"}],
+        "participants": [{"email": "auth@macro.com", "name": "Quewd"}],
         "email_message_search_results": [
             {"sender": "auth@macro.com", "highlight": {"name": "482913", "content": ["code: 482913"]}},
         ],

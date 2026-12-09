@@ -1,6 +1,6 @@
 /**
  * The profile area's context: how the agent draws a picture (sharp), reads
- * one it was given, stores it, and changes its own record in Macro (the
+ * one it was given, stores it, and changes its own record in Quewd (the
  * SDK's `macro.me`). The only file of the area that touches the network or
  * the disk.
  */
@@ -34,7 +34,7 @@ export type OwnProfileChange = {
   readonly voice?: string;
 };
 
-/** The agent's record as Macro answers after a change. */
+/** The agent's record as Quewd answers after a change. */
 export type OwnProfile = {
   readonly name: string;
   readonly role: string;

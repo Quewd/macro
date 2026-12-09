@@ -5,7 +5,7 @@ import { MacroUserId } from './user-id.ts';
 
 /**
  * What makes this agent this agent and no other, apart from its secrets: who
- * it is in Macro, who owns it, and the name it commits under. It is a file in
+ * it is in Quewd, who owns it, and the name it commits under. It is a file in
  * the repository, `agent.json`, written when the agent is invited and its own to
  * change, e.g. when its owner gives it a name. The model and reasoning live
  * in `config/models.json`.
@@ -16,9 +16,9 @@ import { MacroUserId } from './user-id.ts';
  * computer's image, so a key added there must not stop an older runtime.
  */
 export const Settings = z.object({
-  /** The owner's Macro id, e.g. `macro|you@example.com`. Only this id gives orders. */
+  /** The owner's Quewd id, e.g. `macro|you@example.com`. Only this id gives orders. */
   owner: MacroUserId,
-  /** The agent's own Macro id: the account its API key belongs to. */
+  /** The agent's own Quewd id: the account its API key belongs to. */
   me: MacroUserId,
   /** The name and email the agent commits under. The name is also what it answers to on a call. */
   name: z.string().min(1),
@@ -64,7 +64,7 @@ export const parseSettings = (
 ): ParsedSettings => {
   if (text === undefined)
     throw new Error(
-      `${file} is missing: Macro writes it when the agent is invited; copy agent.example.json to run one by hand`
+      `${file} is missing: Quewd writes it when the agent is invited; copy agent.example.json to run one by hand`
     );
   const json = parsedJson(text, file);
   const parsed = Settings.safeParse(json);

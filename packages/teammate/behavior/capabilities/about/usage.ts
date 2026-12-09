@@ -1,6 +1,6 @@
 /**
  * What the agent costs and has done lately, worked out from what each part
- * knows: Macro's meter (every model call at API prices, by UTC day, from
+ * knows: Quewd's meter (every model call at API prices, by UTC day, from
  * `macro.me.agentUsage`), its own ledger of finished runs (`budget.ts`, by
  * its owner's days), its budget caps, whether it is paused for credits, and
  * its jobs. Like `picture.ts`, a part that can't be read now goes under
@@ -14,7 +14,7 @@ import {
   within,
 } from './picture.ts';
 
-/** Macro's meter for the agent, in USD. */
+/** Quewd's meter for the agent, in USD. */
 export type MeteredSpend = {
   readonly todayUsd: number;
   readonly last7DaysUsd: number;
@@ -43,10 +43,10 @@ export type JobLine = {
 
 /** Where usage is read from. Each may throw or be slow. */
 export type UsagePorts = {
-  /** Macro's meter, asked now. */
+  /** Quewd's meter, asked now. */
   readonly metered: () => Promise<MeteredSpend>;
   /**
-   * Macro's meter as last read, without waiting: undefined until a read has
+   * Quewd's meter as last read, without waiting: undefined until a read has
    * answered. A read older than its time to live starts a new one behind.
    */
   readonly meteredGlance: () => MeteredSpend | undefined;
@@ -96,7 +96,7 @@ export type OpenJobs = {
 
 /** What `myUsage` returns. */
 export type MyUsage = {
-  /** Macro's meter: every model call at API prices, by UTC day. What your owner is charged from. */
+  /** Quewd's meter: every model call at API prices, by UTC day. What your owner is charged from. */
   readonly metered?: MeteredSpend;
   /** Your own ledger of finished runs (wakes), by your owner's days: what your budget holds you to. */
   readonly runs?: Periods<RunTally>;
@@ -189,7 +189,7 @@ export const usage = async (
     unavailable.push({ part, why: settled.why });
     return undefined;
   };
-  const meter = take("Macro's meter", metered);
+  const meter = take("Quewd's meter", metered);
   const days = take('your ledger', runs);
   const jobLines = take('jobs', jobs);
   const pausedForCredits = take('credits', paused);
@@ -259,7 +259,7 @@ export const periodStarts = (
 };
 
 /**
- * Macro's meter read through a cache: `fresh` asks now and keeps the
+ * Quewd's meter read through a cache: `fresh` asks now and keeps the
  * answer; `glance` gives the kept answer at once, starting one read behind
  * when it is older than `ttlMs` (or there is none), so a wake never waits on
  * the network for it.
@@ -312,7 +312,7 @@ export const meteredCache = ({
   };
 };
 
-/** Cents from Macro's meter as USD. */
+/** Cents from Quewd's meter as USD. */
 export const meteredOf = (costs: {
   readonly today: { readonly modelCostCents: number };
   readonly last7Days: { readonly modelCostCents: number };

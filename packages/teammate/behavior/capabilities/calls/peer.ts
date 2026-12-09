@@ -10,7 +10,7 @@ import { z } from 'zod';
 
 /** The room's data topic the turns go on. */
 export const peerTopic = 'macro.call.turn';
-/** The participant attribute Macro sets on a program's token, and its value for an agent account. */
+/** The participant attribute Quewd sets on a program's token, and its value for an agent account. */
 export const programAttribute = 'macro.program';
 export const agentProgram = 'agent';
 /** On a call with only agents, the call ends after this. */

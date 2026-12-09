@@ -250,7 +250,7 @@ describe('support link under the video', () => {
         ownerId: 'macro|grace@acme.test',
       }),
       directoryChannel('support-ada', {
-        name: 'Macro Support x ada',
+        name: 'Quewd Support x ada',
         ownerId: 'macro|ada@acme.test',
       }),
     ];
@@ -279,10 +279,11 @@ describe('support link under the video', () => {
   });
 
   it("opens a Quewd team member's most recently active support channel", async () => {
-    // A Macro team member is in customers' support channels but owns none.
+    // A Quewd team member is in customers' support channels but owns none;
+    // the most recent one still has the name it had before the rename.
     channelList.channels = [
       directoryChannel('older-support', {
-        name: 'Macro Support x grace',
+        name: 'Quewd Support x grace',
         ownerId: 'macro|grace@acme.test',
         updatedAt: '2026-11-01T10:00:00Z',
       }),

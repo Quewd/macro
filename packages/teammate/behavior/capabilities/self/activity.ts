@@ -77,7 +77,7 @@ export const postSelfChange = async (
 export type RevertRequest = {
   /** The self change to revert. */
   readonly change: string;
-  /** Who asked: a Macro user id. */
+  /** Who asked: a Quewd user id. */
   readonly by: string;
 };
 

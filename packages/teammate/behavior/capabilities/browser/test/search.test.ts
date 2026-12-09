@@ -1,9 +1,9 @@
 import { expect, test } from 'bun:test';
-import type { Macro } from '@macro-inc/sdk';
+import type { Quewd } from '@macro-inc/sdk';
 import type { Trace } from '../../../agent/trace.ts';
 import { searchWeb } from '../index.ts';
 
-test("searchWeb asks Macro's search service, capped, and records only the result count", async () => {
+test("searchWeb asks Quewd's search service, capped, and records only the result count", async () => {
   const asked: { query: string; maxResults: number | undefined }[] = [];
   const macro = {
     web: {
@@ -24,7 +24,7 @@ test("searchWeb asks Macro's search service, capped, and records only the result
         };
       },
     },
-  } as unknown as Macro;
+  } as unknown as Quewd;
   const spans: { name: string; fields: Record<string, unknown> }[] = [];
   const trace: Trace = (name, run) => {
     const fields: Record<string, unknown> = {};

@@ -1,4 +1,4 @@
-/** Chat replies, rescues, and replies that need a script over Macro data. */
+/** Chat replies, rescues, and replies that need a script over Quewd data. */
 import type { Conversation } from '../../behavior/capabilities/chat/entry.ts';
 import { rescueTask } from '../../behavior/capabilities/chat/prompt.ts';
 import { check, type Fixture, handed, posts } from '../fixture.ts';

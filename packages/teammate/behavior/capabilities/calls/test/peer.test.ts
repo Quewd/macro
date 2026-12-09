@@ -30,7 +30,7 @@ test('a turn goes over the data channel and back; anything else is not a turn', 
   ).toBeUndefined();
 });
 
-test("only Macro's agent attribute makes someone an agent", () => {
+test("only Quewd's agent attribute makes someone an agent", () => {
   expect(isAgent({ 'macro.program': 'agent' })).toBe(true);
   expect(isAgent({ 'macro.program': 'api_key' })).toBe(false);
   expect(isAgent({})).toBe(false);

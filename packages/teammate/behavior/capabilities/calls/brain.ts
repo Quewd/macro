@@ -128,7 +128,7 @@ export const askContent = ({
 export type Persona = {
   /** The agent's name: what it answers to, and what speech-to-text mangles. */
   readonly name: string;
-  /** The owner's Macro id: only they can change how it operates. */
+  /** The owner's Quewd id: only they can change how it operates. */
   readonly owner: string;
 };
 
@@ -250,7 +250,7 @@ export const firstMessage = ({
   const where =
     channel === undefined
       ? ''
-      : ` in Macro channel ${channel} (to post there after the call: \`bin/agent postMessage '${JSON.stringify({ channelId: channel, text: '<text>' })}'\`)`;
+      : ` in Quewd channel ${channel} (to post there after the call: \`bin/agent postMessage '${JSON.stringify({ channelId: channel, text: '<text>' })}'\`)`;
   const why =
     placed === undefined
       ? ''
@@ -691,9 +691,9 @@ const callTools = ({
     piTool({
       name: 'place_call',
       description:
-        'Ring someone in Macro, once you are off this call. Who asked comes from the room, not from you.',
+        'Ring someone in Quewd, once you are off this call. Who asked comes from the room, not from you.',
       shape: {
-        target: z.string().describe('Their Macro id or email.'),
+        target: z.string().describe('Their Quewd id or email.'),
         reason: z
           .string()
           .describe(

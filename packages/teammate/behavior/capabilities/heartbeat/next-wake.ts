@@ -1,6 +1,6 @@
 /**
  * Telling the control plane when the agent next needs its computer awake,
- * so a hibernated Macro computer is woken for the agent's own schedules.
+ * so a hibernated Quewd computer is woken for the agent's own schedules.
  */
 import type { Log } from '../../context/log.ts';
 import { logs } from './config.ts';
@@ -8,7 +8,7 @@ import { restartCheck, tick } from './schedules.ts';
 
 /**
  * Reports the next scheduled wake, ISO 8601, or null when nothing is
- * scheduled. False when no Macro computer runs the agent, so there is
+ * scheduled. False when no Quewd computer runs the agent, so there is
  * nothing to keep awake.
  */
 export type ReportNextWake = (at: string | null) => Promise<boolean>;
@@ -40,7 +40,7 @@ export const wakesComputer = (name: string): boolean =>
  * waiting, one report at a time and in order, so an older value never lands
  * after a newer one; a value superseded before its turn isn't sent. A
  * failure is logged and sent again after a minute, as long as it is still
- * the latest. Once the port says no Macro computer runs the agent, nothing
+ * the latest. Once the port says no Quewd computer runs the agent, nothing
  * more is sent.
  */
 export const nextWakeReporter = ({
@@ -73,7 +73,7 @@ export const nextWakeReporter = ({
       try {
         if (await reportNextWake(at)) return;
         unrecorded = true;
-        await note({ nextWake: at, unrecorded: 'no Macro computer runs it' });
+        await note({ nextWake: at, unrecorded: 'no Quewd computer runs it' });
       } catch (error) {
         await note({ nextWake: at, reportFailed: String(error) });
         after(retryMs, () => send(at));

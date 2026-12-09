@@ -10,12 +10,12 @@ import {
 } from '../record.ts';
 import { CallEvent } from '../types.ts';
 
-/** How long after a call Macro's summary and transcript have to arrive. */
+/** How long after a call Quewd's summary and transcript have to arrive. */
 export const recordWaitMs = 90_000;
 const summaryTimeoutMs = 30_000;
 
 /**
- * Keeps a finished call for your other runs: its transcript with names (Macro's,
+ * Keeps a finished call for your other runs: its transcript with names (Quewd's,
  * when the call was recorded; otherwise what you heard and said on it) and a
  * short summary, as a page `readCallTranscript` reads, a note the next reply
  * in that conversation is shown, and a row in your work log. The call's

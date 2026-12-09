@@ -83,11 +83,11 @@ export const variables = {
   restart: 'MUPPET_RESTART_FILE',
   /** Stdio MCP servers for every wake, as `{ name: { command, args?, env? } }`. */
   mcpServers: 'MUPPET_MCP_SERVERS_JSON',
-  /** Set only in a script's process: the agent's relay to Macro, its capability, and the credentials' names. */
+  /** Set only in a script's process: the agent's relay to Quewd, its capability, and the credentials' names. */
   relayUrl: 'MUPPET_RELAY_URL',
   relayToken: 'MUPPET_RELAY_TOKEN',
   credentialNames: 'MUPPET_CREDENTIAL_NAMES',
-  /** Set only in a script's process: Macro's web app, for links to people (enrollment's app URL). */
+  /** Set only in a script's process: Quewd's web app, for links to people (enrollment's app URL). */
   webAppUrl: 'MUPPET_WEB_APP_URL',
   /** The computer's Chromium's DevTools, which the browser capability drives. */
   browser: 'MUPPET_BROWSER_CDP_URL',
@@ -116,7 +116,7 @@ export type CredentialSource =
       readonly url: string;
       readonly token: string;
       readonly names: readonly string[];
-      /** Macro's web app, when enrollment named one. */
+      /** Quewd's web app, when enrollment named one. */
       readonly webApp?: string;
     };
 

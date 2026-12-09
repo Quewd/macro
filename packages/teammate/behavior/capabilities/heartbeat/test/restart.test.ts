@@ -90,7 +90,7 @@ test('no HEAD to read: nothing is written, and it says why', async () => {
   expect(disk.files.has(lastGood)).toBe(false);
 });
 
-test('a boot that never hears while Macro answers is not healthy, so the launcher can roll it back', async () => {
+test('a boot that never hears while Quewd answers is not healthy, so the launcher can roll it back', async () => {
   const disk = memoryDisk();
   const asked: string[] = [];
   const git = async (args: readonly string[]): Promise<Ran> => {
@@ -109,13 +109,13 @@ test('a boot that never hears while Macro answers is not healthy, so the launche
       checkMs,
       ...time,
     })
-  ).rejects.toThrow('not listening: Macro answers');
+  ).rejects.toThrow('not listening: Quewd answers');
   expect(time.now()).toBe(deadlineMs);
   expect(asked).toEqual([]);
   expect(disk.files.has(lastGood)).toBe(false);
 });
 
-test('while Macro is down the boot waits instead of failing, and the deadline starts once Macro answers', async () => {
+test('while Quewd is down the boot waits instead of failing, and the deadline starts once Quewd answers', async () => {
   const disk = memoryDisk();
   const git = async (): Promise<Ran> => ({
     code: 0,
@@ -123,7 +123,7 @@ test('while Macro is down the boot waits instead of failing, and the deadline st
     stderr: '',
   });
   const time = steppedTime();
-  // Down for an hour, far past the deadline; it hears a minute after Macro is back.
+  // Down for an hour, far past the deadline; it hears a minute after Quewd is back.
   const backAt = 60 * 60_000;
   const heardAt = backAt + 60_000;
   const heard = Promise.withResolvers<void>();
@@ -145,7 +145,7 @@ test('while Macro is down the boot waits instead of failing, and the deadline st
   expect(disk.files.get(lastGood)).toBe(`${sha}\n`);
 });
 
-test('Macro answers when every host answers its health check below 500', async () => {
+test('Quewd answers when every host answers its health check below 500', async () => {
   const statuses: Record<string, number | 'refused'> = {};
   const answers = answersHealth(
     ['https://gateway.test/auth', 'https://gateway.test/connection-gateway'],

@@ -6,7 +6,7 @@
  * whose runs keep failing; `quick` answers side questions; `vision` reads
  * screens; `decide` is Jev, the batched action picker; `call` serves voice sessions;
  * `listen` hears a listening session's sounds (a Google model: the one
- * provider Macro's gateway sends audio to).
+ * provider Quewd's gateway sends audio to).
  */
 import { z } from 'zod';
 import { type ModelChoice, modelChoice, thinkingLevels } from './pi/models.ts';

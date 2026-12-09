@@ -1,6 +1,6 @@
 /**
  * What the agent is and can do, now: its account, owner and team, its
- * computer, its email, Macro, its tasks and schedules, the apps its owner
+ * computer, its email, Quewd, its tasks and schedules, the apps its owner
  * connected, its team's passwords, its models and budget, and how to ask its
  * owner. Read from the areas that own each part (`picture.ts`), so it never
  * lists what isn't there. The short form is on every wake
@@ -22,7 +22,7 @@ export type AboutNeeds = Pick<Base, 'config' | 'trace' | 'clock'> & {
 
 /**
  * Everything you are and can do right now, read live: who you are and work
- * for, your computer, your email address, what you use in Macro, your tasks
+ * for, your computer, your email address, what you use in Quewd, your tasks
  * and schedules, the apps and MCP servers connected for you, your team's
  * passwords, your models, your budget and today's spend, your skills, the
  * capabilities you wrote yourself (and which have no test), what is yours
@@ -45,7 +45,7 @@ export const aboutMe = (
   });
 
 /**
- * What you cost and have done lately: Macro's meter of your model calls
+ * What you cost and have done lately: Quewd's meter of your model calls
  * (today, the last 7 and the last 30 days, and the part counted against
  * your owner's AI allowance), your own ledger of finished runs by kind of
  * wake, your budget caps and what today's leaves, whether you are paused for
@@ -109,7 +109,7 @@ export const myCapabilities = (context: {
 export const aboutModule = module({
   name: 'about',
   summary:
-    'What you are and can do right now (your computer, email, Macro, tasks, connected apps, passwords, models and budget), what you cost and have done lately, and the library of capabilities you wrote yourself.',
+    'What you are and can do right now (your computer, email, Quewd, tasks, connected apps, passwords, models and budget), what you cost and have done lately, and the library of capabilities you wrote yourself.',
   file: import.meta.path,
   functions: { aboutMe, myUsage, myCapabilities },
 });

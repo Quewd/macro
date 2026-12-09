@@ -1,6 +1,6 @@
 /**
  * Who is driving the agent's screen: nobody but the agent, its owner (a
- * take-over from Macro's screen view), or the CAPTCHA solver. One driver at
+ * take-over from Quewd's screen view), or the CAPTCHA solver. One driver at
  * a time: the browser's own steps refuse while someone else drives, and the
  * solver doesn't start while the owner does.
  *

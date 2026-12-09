@@ -41,7 +41,7 @@ export class Link extends MacroEntity<LinkRecord> {
 
   /**
    * Whether the user owns this inbox. False for an inbox another account owns
-   * that the user reaches, such as their own other Macro account's or a
+   * that the user reaches, such as their own other Quewd account's or a
    * shared mailbox.
    */
   readonly isOwn = this.field('is_own');

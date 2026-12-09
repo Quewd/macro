@@ -87,7 +87,7 @@ export type TokenSource = string | (() => string | Promise<string>);
 export type BotScope = 'user' | 'team';
 
 /**
- * How the SDK authenticates with Macro.
+ * How the SDK authenticates with Quewd.
  *
  * A user has exactly one of two credential fields.
  *
@@ -106,7 +106,7 @@ export type MacroAuth =
   | { type: 'user'; apiKey: string; token?: never }
   | { type: 'bot'; token: TokenSource; scope?: BotScope };
 
-/** Options passed to `new Macro(opts)` and stored on `MacroClient`. */
+/** Options passed to `new Quewd(opts)` and stored on `MacroClient`. */
 export interface MacroOpts {
   /** Optional generated API operation events; excludes arguments, URLs and response data. */
   onRequest?: (event: import('./utils/activity').RequestActivity) => void;
@@ -117,7 +117,7 @@ export interface MacroOpts {
   /** Shorthand for `auth: { type: 'user', token }`. Accepts a Settings API
    * key (`mak_…`) or a bearer token. */
   token?: TokenSource;
-  /** Which Macro environment to talk to. Falls back to the MACRO_ENV env
+  /** Which Quewd environment to talk to. Falls back to the MACRO_ENV env
    * var, then `'prod'`. */
   env?: Env;
   /** Override individual service hosts (e.g. point one at localhost). */
@@ -139,7 +139,7 @@ export interface MacroOpts {
   /**
    * Send the active OpenTelemetry trace context (`traceparent`, `tracestate`)
    * with every request, through the propagator the process registered, so
-   * Macro's spans for the call join the caller's trace. Off by default: a
+   * Quewd's spans for the call join the caller's trace. Off by default: a
    * browser would need the headers allowed cross-origin. A process with no
    * propagator or no active span sends nothing.
    */

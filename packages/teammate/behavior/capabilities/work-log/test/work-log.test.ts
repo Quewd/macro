@@ -138,9 +138,9 @@ test('a harness that never answers is given up on in time, and logged', async ()
   expect(hung.logged).toHaveLength(1);
 });
 
-// A job's run is told "its task id": the job's own id, which is no Macro
-// task. Named as `taskId`, it stands for the job's Macro task, or none.
-test('a job’s own task id stands for its Macro task, or for none', async () => {
+// A job's run is told "its task id": the job's own id, which is no Quewd
+// task. Named as `taskId`, it stands for the job's Quewd task, or none.
+test('a job’s own task id stands for its Quewd task, or for none', async () => {
   const jobs = new Map<string, Pick<Digest, 'macroTaskId'>>([
     ['ebe67b40-0f40-48f0-b0e6-7df1799c5882', { macroTaskId: 'macro-task-1' }],
     ['c0ac80e8-4d74-4267-aa29-0edf092adf8c', {}],

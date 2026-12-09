@@ -1,4 +1,4 @@
-# mcp: tools through the teammate's Macro connections
+# mcp: tools through the teammate's Quewd connections
 
 The owner connects apps and MCP servers for the teammate in its Connections settings; the agent
 harness holds the connections and their tokens and calls them as the teammate. This area is the

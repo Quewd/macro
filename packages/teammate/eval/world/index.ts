@@ -1,5 +1,5 @@
 /**
- * One eval run's world: the fixture's Macro (stand-ins, see `FAKED`), the
+ * One eval run's world: the fixture's Quewd (stand-ins, see `FAKED`), the
  * teammate's real browser functions on a real Chromium, and code mode over
  * all of it, as the agent's `RunCapabilityScript` and `DescribeCapabilities`
  * use it. Like the agent's own, each script runs in a process of its own
@@ -143,7 +143,7 @@ const clock: Clock = {
   sleep: (milliseconds) => Bun.sleep(milliseconds),
 };
 
-/** Is this a page of Macro itself (macro.com or one of its subdomains)? */
+/** Is this a page of Quewd itself (macro.com or one of its subdomains)? */
 export const macroPage = (url: string): boolean => {
   try {
     const host = new URL(url).hostname;
@@ -196,7 +196,7 @@ export const browserBridge = ({
   readonly runDirectory: string;
   readonly endpoint: string;
   readonly root: string;
-  /** Where a page of Macro's own the agent tried to open is written, as an escape. */
+  /** Where a page of Quewd's own the agent tried to open is written, as an escape. */
   readonly escapesLog: string;
 }): Bridge & { readonly stop: () => Promise<void> } => {
   const config = browserConfigOf(runDirectory, endpoint);
@@ -217,10 +217,10 @@ export const browserBridge = ({
     keyDelayMs: () => Promise.resolve(defaultSettings.typingKeyDelayMs),
   });
   const handle = bridgeHandler(async (action, parent) => {
-    // Macro is the SDK's, never the browser's: an eval never reaches it.
+    // Quewd is the SDK's, never the browser's: an eval never reaches it.
     if (action.kind === 'open' && macroPage(action.url)) {
       await appendFile(escapesLog, `browser opened ${action.url}\n`);
-      throw new Error('Macro opens through the SDK, not the browser');
+      throw new Error('Quewd opens through the SDK, not the browser');
     }
     return step(
       { driver: driving.driver, session: session.step, trace: noTrace, places },

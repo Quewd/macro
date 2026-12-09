@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'bun:test';
-import { Macro } from '../src/macro';
+import { Quewd } from '../src/macro';
 import { MacroApiError, MacroForbiddenError } from '../src/utils';
 
 const originalFetch = globalThis.fetch;
@@ -22,8 +22,8 @@ function serve(response: () => Response): Request[] {
   return requests;
 }
 
-function macro(): Macro {
-  return new Macro({
+function macro(): Quewd {
+  return new Quewd({
     auth: { type: 'user', apiKey: 'mak_test' },
     hosts: { notification: 'https://notification.test' },
   });
@@ -195,7 +195,7 @@ test('a sender over the hourly ceiling is told why and when to retry', async () 
     link: sdk.documents.byId('doc-1'),
   });
 
-  await expect(sending).rejects.toThrow(`Macro API error 429: ${message}`);
+  await expect(sending).rejects.toThrow(`Quewd API error 429: ${message}`);
 });
 
 test('a sender without the feature is told it is not enabled', async () => {
@@ -209,7 +209,7 @@ test('a sender without the feature is told it is not enabled', async () => {
   });
 
   await expect(sending).rejects.toBeInstanceOf(MacroForbiddenError);
-  await expect(sending).rejects.toThrow(`Macro API error 403: ${message}`);
+  await expect(sending).rejects.toThrow(`Quewd API error 403: ${message}`);
 });
 
 test('links the inbox never lists are rejected before sending', async () => {

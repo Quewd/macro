@@ -21,7 +21,7 @@ export const workLogRoute = 'brain/teammate/work-log';
 export const workLogStream = 'work-log';
 
 /**
- * The entity types a row may link, as Macro names them (`EntityType` in
+ * The entity types a row may link, as Quewd names them (`EntityType` in
  * `crates/model-entity`, snake_case): the ones a teammate makes or changes.
  */
 export type EntityType =

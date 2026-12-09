@@ -1,6 +1,6 @@
 # starter-agent
 
-A new agent, ready to become someone's: an agent with its own Macro account
+A new agent, ready to become someone's: an agent with its own Quewd account
 that talks with you in chat, joins calls with its voice, shares its screen,
 keeps its own memory, and can change its own code.
 
@@ -19,9 +19,9 @@ when present. With a name-only invite, the agent already knows its name from
 
 ## How one is made
 
-Inviting an agent teammate in Macro makes its account, buys it a computer and
-creates this repository for it on Macro's agent git server, rendered from
-`packages/starter-agent` in the Macro monorepo: `agent.json` names its owner
+Inviting an agent teammate in Quewd makes its account, buys it a computer and
+creates this repository for it on Quewd's agent git server, rendered from
+`packages/starter-agent` in the Quewd monorepo: `agent.json` names its owner
 (the admin who invited it) and itself, with every other key of
 `agent.example.json`. The harness builds that template in, so it can be newer
 than the runtime on the computer's image: a key the runtime doesn't know is
@@ -34,15 +34,15 @@ The computer's image clones the repository, provides `@macro-inc/teammate`,
 `@macro-inc/muppet`, `@macro-inc/sdk` and the programs the capabilities use,
 and runs `bin/agent run` as a system service.
 
-When it needs to learn its role, it DMs you in Macro. That conversation is
+When it needs to learn its role, it DMs you in Quewd. That conversation is
 how it learns its purpose and how to talk. It writes what you tell it to
 `state/memory/identity/identity.md`.
 
 ## What it can do
 
-| Area        | What                                                                    | Needs, beyond its Macro key         |
+| Area        | What                                                                    | Needs, beyond its Quewd key         |
 | ----------- | ----------------------------------------------------------------------- | ----------------------------------- |
-| `chat`      | Read and post in Macro channels, threads and DMs; answer when spoken to | nothing                             |
+| `chat`      | Read and post in Quewd channels, threads and DMs; answer when spoken to | nothing                             |
 | `identity`  | Know who it is, from what its owner told it                             | nothing                             |
 | `later`     | Hand itself longer tasks to do in a run of their own                    | nothing                             |
 | `people`    | Remember the people it talks with, in its private state                 | nothing                             |
@@ -51,9 +51,9 @@ how it learns its purpose and how to talk. It writes what you tell it to
 | `tools`     | Its credentials, by name                                                | nothing                             |
 | `secrets`   | The team's vault: search, copy a field or TOTP code to the clipboard, create and update, request access; never a value | `enable-agent-teammates` and `enable-passwords-v1` for the agent's creator; `xclip` and `timeout` on the computer |
 | `vaultCredentials` | Use a vault item as an API token in its own code: https calls, sockets, listeners that wake it per message; the value stays in its running process and goes only to the item's pinned hosts | `enable-agent-teammates` and `enable-passwords-v1` on the agent's creator (enforced by the vault) |
-| `calls`     | Join, place and leave Macro calls with a voice; post in a call's chat   | nothing (speech is Macro's gateway) |
+| `calls`     | Join, place and leave Quewd calls with a voice; post in a call's chat   | nothing (speech is Quewd's gateway) |
 | `browser`   | Its own browser on its screen: open, read, click, type, paste a vault secret into a login form, save a token a page shows to the vault (`saveToVault`), screenshot | `chromium` on the computer, `DISPLAY` |
-| `mailbox`   | Its own email address: read its mailbox, send and reply from it; new mail wakes it | nothing (Macro makes the mailbox on first use) |
+| `mailbox`   | Its own email address: read its mailbox, send and reply from it; new mail wakes it | nothing (Quewd makes the mailbox on first use) |
 | `migrations` | Answer the brain migrations its runtime suggests for its repository (`MIGRATIONS.md`): apply, adapt or decline, asking its owner first | nothing |
 | `telemetry` | Its own recent spans: what ran, how long it took, what failed | nothing |
 | `mcp`       | The tools of the apps and MCP servers its owner connected for it, through the harness | its owner connects them in its Connections settings |
@@ -65,14 +65,14 @@ lists them.
 ## Credentials
 
 A hosted agent's credentials are its enrollment's `agent.env` (`KEY=value`
-lines, given as a systemd credential at `MUPPET_CREDENTIALS_FILE`): its Macro
-key and where Macro is (`MACRO_GATEWAY`, the `OVERRIDE_*` service URLs and
+lines, given as a systemd credential at `MUPPET_CREDENTIALS_FILE`): its Quewd
+key and where Quewd is (`MACRO_GATEWAY`, the `OVERRIDE_*` service URLs and
 `MACRO_SPEECH_URL`, the speech gateway a call's relay opens `…/stt` and
 `…/tts` under),
 its repository's, and `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN`, the
 Anthropic gateway the relay forwards to. They are read once, only read, used
 by name and never printed; the agent can't add one (its owner adds it to the
-enrollment). Enrollment is the only source, wherever the agent runs: a Macro
+enrollment). Enrollment is the only source, wherever the agent runs: a Quewd
 computer or its owner's machine. `setCredential` and
 `useCredential` refuse in a script's process, which is where the catalog runs
 them.
@@ -81,7 +81,7 @@ them.
 
 Scripts the agent writes, and the model's tools, never hold a credential:
 each script runs in a process of its own, with a cleared environment, and
-reaches Macro through a loopback relay in the agent's process, which adds
+reaches Quewd through a loopback relay in the agent's process, which adds
 the key. There `listCredentials` still lists the names; reading a value
 fails.
 
@@ -99,11 +99,11 @@ One process, `bin/agent run`, under the computer's agent service, which sets
 every wake gets (e.g. computer use), `MUPPET_MCP_SERVERS_JSON`. None has a
 default: a missing or invalid one exits 78, which the service retries (and
 rolls back only when the code changed since the last good boot). It builds
-the teammate package's behavior, shows the agent online in Macro, and waits on its
+the teammate package's behavior, shows the agent online in Quewd, and waits on its
 event sources. A handler decides cheaply what each event needs, and wakes the
 agent (a Pi session in this process, with its charter and who it is as its
 system prompt, on the model its `brain` role names) only when it is needed.
-Every model request goes through the agent's relay to a Macro gateway.
+Every model request goes through the agent's relay to a Quewd gateway.
 
 A run that answers a message only talks. Anything longer the agent hands to
 itself (`doLater`) and is woken for on its own. A few of those jobs run at
@@ -139,7 +139,7 @@ the same messages.
     cli.ts, bin/agent              run the agent, or call any function (the teammate package's `cli.ts`)
     package.json                   `teammate`: the package version this repository was made for
     AGENT.md                       the owner's standing instructions, part of every run's charter
-    agent.json                     who it is in Macro, who owns it, the name it commits under
+    agent.json                     who it is in Quewd, who owns it, the name it commits under
     config/screen.json             the relevance screen, which the agent tunes
     config/persona.json            what the invite said about it (job, personality; voice and style as it grows), as data
     config/models.json             (optional) the model roles it replaces (`@macro-inc/teammate`'s `roles.ts`)

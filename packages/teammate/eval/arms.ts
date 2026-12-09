@@ -64,7 +64,7 @@ export type BrainInputs = {
   readonly meter: Meter;
   /** The run's own directory: Pi's sessions and its empty agent directory go under it. */
   readonly runDirectory: string;
-  /** Pi's model runtime, through Macro's gateways (`models.ts`). */
+  /** Pi's model runtime, through Quewd's gateways (`models.ts`). */
   readonly models: () => Promise<ModelRuntime>;
 };
 

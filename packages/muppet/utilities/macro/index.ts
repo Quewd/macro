@@ -1,5 +1,5 @@
 /**
- * Macro, as the agent's own account. `macroClient` is a lazy SDK client;
+ * Quewd, as the agent's own account. `macroClient` is a lazy SDK client;
  * `stayOnline` shows the account as online; chat is in its own directory
  * (`./chat`). A call's share lives in the agent (the starter agent's calls).
  *
@@ -7,9 +7,9 @@
  *     const macro = macroClient({ apiKey });
  *     const online = stayOnline({ apiKey });
  */
-import { Macro } from '@macro-inc/sdk';
+import { Quewd } from '@macro-inc/sdk';
 
-/** Macro's connection gateway, which presence is a socket to. */
+/** Quewd's connection gateway, which presence is a socket to. */
 export const gateway = 'wss://gateway.macro.com/connection-gateway/';
 
 /** The SDK client, made on first use from the account's API key. */
@@ -17,11 +17,11 @@ export const macroClient = ({
   apiKey,
 }: {
   readonly apiKey: () => Promise<string>;
-}): (() => Promise<Macro>) => {
-  let client: Promise<Macro> | undefined;
+}): (() => Promise<Quewd>) => {
+  let client: Promise<Quewd> | undefined;
   return () => {
     client ??= apiKey()
-      .then((key) => new Macro({ auth: { type: 'user', apiKey: key } }))
+      .then((key) => new Quewd({ auth: { type: 'user', apiKey: key } }))
       .catch((error: unknown) => {
         client = undefined;
         throw error;
@@ -44,7 +44,7 @@ export const nextWait = (wait: number): number =>
   Math.min(wait * 2, longestWait);
 
 /**
- * Keeps the account "online" in Macro. Presence is a live socket to the
+ * Keeps the account "online" in Quewd. Presence is a live socket to the
  * connection gateway, kept by a text "ping": the gateway drops a connection
  * after 60s without one. Reconnects until stopped, with a doubling wait.
  */

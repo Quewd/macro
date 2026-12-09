@@ -105,9 +105,9 @@ export type Runner = Pick<LaterContext, 'jobs' | 'post' | 'clock'> & {
   /** Each digest's last change as the runner saw it, to tell what changed. */
   readonly seen: Map<string, string>;
   readonly tasks: JobTasks;
-  /** What was done to each job's Macro task. */
+  /** What was done to each job's Quewd task. */
   readonly synced: Map<string, Synced>;
-  /** The running jobs whose Macro task is timed, oldest start first: job id to task id. */
+  /** The running jobs whose Quewd task is timed, oldest start first: job id to task id. */
   readonly timing: Map<string, string>;
   /** Where the wake running a job is found, so a message for the job reaches that wake; and the messages a finished job left unread (`steer`). */
   readonly steer: Orphans['steer'] & {
@@ -224,7 +224,7 @@ type Closing = { readonly next: Digest; readonly say?: string };
  * Closes a run under the job's lock: `decide` sees the digest as it is now
  * and says how it ends. A line said for the run is on record as pending
  * before it is posted, so a restart in between never says it twice, then
- * recorded with Macro's answer.
+ * recorded with Quewd's answer.
  */
 const close = async (
   context: Runner,
@@ -321,7 +321,7 @@ export const hold = async (
 };
 
 /**
- * Times a run on its job's Macro task, as a person's timer: started as the
+ * Times a run on its job's Quewd task, as a person's timer: started as the
  * run starts. The teammate has one timer, so of runs at once the newest is
  * timed. Failures are on the span and the log; the run goes on.
  */
@@ -787,7 +787,7 @@ export const changesSince = (
 };
 
 /**
- * Brings each job's Macro task level with the job: its status, and the
+ * Brings each job's Quewd task level with the job: its status, and the
  * final word as a comment once the job ends. A write that fails is logged
  * and tried again at the next change or scan.
  */
@@ -804,7 +804,7 @@ export const syncTasks = async (
     if (taskId === undefined) continue;
     const before = synced.get(listed.id);
     try {
-      // A queued job takes the priority its owner gave its task in Macro:
+      // A queued job takes the priority its owner gave its task in Quewd:
       // a change there since the job last set it wins.
       const digest = await adoptPriority(context, listed, taskId, before);
       // Taken from the task: the task has it already.
@@ -828,7 +828,7 @@ export const syncTasks = async (
   }
 };
 
-/** A queued job, with the priority its task was given in Macro if that changed since the job last set it. */
+/** A queued job, with the priority its task was given in Quewd if that changed since the job last set it. */
 const adoptPriority = async (
   {
     tasks,
@@ -870,7 +870,7 @@ export const seedSynced = (
 
 /**
  * What a boot does before any job runs: settle runs the restart cut off,
- * and bring the Macro tasks level. Until it has
+ * and bring the Quewd tasks level. Until it has
  * all worked, it stays pending and the scan tries it again, so a run cut
  * off is never left on record as running.
  */
@@ -884,7 +884,7 @@ export const startUp = async (
   try {
     await ensureScan(context.schedules);
     // A run the restart cut off left its timer running: stop it (one past
-    // Macro's limit, whose end is unknown, is thrown away).
+    // Quewd's limit, whose end is unknown, is thrown away).
     const dangling = await context.tasks.stopTimer(undefined);
     if (dangling !== 'none')
       await context.log.event(laterLog, { timer_dangling: dangling });

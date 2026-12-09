@@ -3659,7 +3659,7 @@
     "/computers/agents/me/next-wake": {
       "put": {
         "tags": ["computers"],
-        "summary": "Tell Macro when this agent teammate next has something scheduled, so its\ncomputer is awake for it.",
+        "summary": "Tell Quewd when this agent teammate next has something scheduled, so its\ncomputer is awake for it.",
         "operationId": "set_agent_next_wake",
         "requestBody": {
           "content": {
@@ -4015,7 +4015,7 @@
     "/harnesses/{harness_id}/claude-sign-out": {
       "post": {
         "tags": ["computers"],
-        "summary": "Forget the computer's Claude credential and return it to Macro credits.",
+        "summary": "Forget the computer's Claude credential and return it to Quewd credits.",
         "operationId": "claude_sign_out",
         "parameters": [
           {
@@ -4292,7 +4292,7 @@
           {
             "name": "agent_user_id",
             "in": "path",
-            "description": "The agent's Macro user id.",
+            "description": "The agent's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -5160,7 +5160,7 @@
                 "items": {
                   "type": "string"
                 },
-                "description": "Hosts the browser reaches directly: Macro's own, as the computer\naddresses them."
+                "description": "Hosts the browser reaches directly: Quewd's own, as the computer\naddresses them."
               },
               "country": {
                 "$ref": "#/components/schemas/ProxyCountry",
@@ -5551,7 +5551,7 @@
             "items": {
               "$ref": "#/components/schemas/AgentRepositoryDto"
             },
-            "description": "Every repository the caller reaches through Macro's GitHub App, sorted\nby `owner/name`. Empty when the App is installed nowhere the caller\nhas a claim to."
+            "description": "Every repository the caller reaches through Quewd's GitHub App, sorted\nby `owner/name`. Empty when the App is installed nowhere the caller\nhas a claim to."
           }
         }
       },
@@ -5958,7 +5958,7 @@
           },
           "runtimeCredentialStale": {
             "type": "boolean",
-            "description": "The agent the session's runtime is running still holds a Macro\ncredential the session has since replaced: its Macro calls are\nrejected until the runtime relaunches it, which it does before a\nprompt that finds the agent idle. Omitted while false, so existing\npayloads are unchanged."
+            "description": "The agent the session's runtime is running still holds a Quewd\ncredential the session has since replaced: its Quewd calls are\nrejected until the runtime relaunches it, which it does before a\nprompt that finds the agent idle. Omitted while false, so existing\npayloads are unchanged."
           },
           "sandboxSize": {
             "$ref": "#/components/schemas/SandboxSize",
@@ -5970,7 +5970,7 @@
           },
           "taskId": {
             "type": ["string", "null"],
-            "description": "The Macro task the session was linked to."
+            "description": "The Quewd task the session was linked to."
           },
           "threadChannelId": {
             "type": ["string", "null"],
@@ -6687,13 +6687,13 @@
           },
           "signedInBy": {
             "type": ["string", "null"],
-            "description": "Who signed it in through Macro; absent once that user is deleted or\nwhen it was signed in on the computer itself."
+            "description": "Who signed it in through Quewd; absent once that user is deleted or\nwhen it was signed in on the computer itself."
           }
         }
       },
       "ClaudeMode": {
         "type": "string",
-        "description": "How Claude Code on a Macro computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Macro credits.",
+        "description": "How Claude Code on a Quewd computer is paid for: its own Claude account\nwhen it has an active Claude login, otherwise Quewd credits.",
         "enum": ["macro_credits", "own_account"]
       },
       "ClaudeModeResponse": {
@@ -6708,7 +6708,7 @@
               },
               {
                 "$ref": "#/components/schemas/ClaudeAccountStatus",
-                "description": "The active Claude sign-in; absent on Macro credits."
+                "description": "The active Claude sign-in; absent on Quewd credits."
               }
             ]
           },
@@ -6826,7 +6826,7 @@
         "properties": {
           "createTasks": {
             "type": "boolean",
-            "description": "Whether new coding sessions research prior work and link a Macro task."
+            "description": "Whether new coding sessions research prior work and link a Quewd task."
           },
           "openPullRequests": {
             "type": "boolean",
@@ -7602,7 +7602,7 @@
       },
       "EntityType": {
         "type": "string",
-        "description": "The type of an entity in Macro",
+        "description": "The type of an entity in Quewd",
         "enum": [
           "user",
           "chat",
@@ -7850,7 +7850,7 @@
       },
       "FallbackReason": {
         "type": "string",
-        "description": "Why a computer runs its agent's browser directly though residential was\nwanted, as it tells Macro.",
+        "description": "Why a computer runs its agent's browser directly though residential was\nwanted, as it tells Quewd.",
         "enum": ["unreachable", "probeFailed", "forwarderExited"]
       },
       "FallbackReport": {
@@ -8081,7 +8081,7 @@
           "validForSeconds": {
             "type": ["integer", "null"],
             "format": "int32",
-            "description": "For a kept lease, the seconds the proxy may still be used by its\nprovider's expiry at Macro's clock, if it gave one.",
+            "description": "For a kept lease, the seconds the proxy may still be used by its\nprovider's expiry at Quewd's clock, if it gave one.",
             "minimum": 0
           }
         }
@@ -8371,7 +8371,7 @@
         "properties": {
           "recorded": {
             "type": "boolean",
-            "description": "False when no Macro computer runs the caller as its agent."
+            "description": "False when no Quewd computer runs the caller as its agent."
           }
         }
       },
@@ -8413,7 +8413,7 @@
           },
           "path": {
             "type": "string",
-            "description": "An app path, such as `/md/<id>` or `/channels/<id>?s0.channels.messageId=<id>`:\nwhat follows `/app` in a Macro link. Never an origin."
+            "description": "An app path, such as `/md/<id>` or `/channels/<id>?s0.channels.messageId=<id>`:\nwhat follows `/app` in a Quewd link. Never an origin."
           },
           "placement": {
             "$ref": "#/components/schemas/UiPlacement",
@@ -8790,7 +8790,7 @@
           },
           "name": {
             "type": "string",
-            "description": "Canonical Macro tool name from the allowlisted registry."
+            "description": "Canonical Quewd tool name from the allowlisted registry."
           },
           "output": {
             "description": "Original tool output, retained independently of the program's return value."
@@ -9520,7 +9520,7 @@
           },
           "linkedBy": {
             "type": ["string", "null"],
-            "description": "The Macro user who linked it, for links a person made."
+            "description": "The Quewd user who linked it, for links a person made."
           },
           "source": {
             "$ref": "#/components/schemas/PullRequestLinkSource",
@@ -10148,7 +10148,7 @@
     },
     {
       "name": "computers",
-      "description": "Claude sign-in on Macro computers"
+      "description": "Claude sign-in on Quewd computers"
     },
     {
       "name": "voices",

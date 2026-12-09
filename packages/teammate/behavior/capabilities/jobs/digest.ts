@@ -1,7 +1,7 @@
 /**
  * A job's digest: what one file per job holds, `.jobs/<id>.md` in the
  * agent's repository (`file.ts`), committed and pushed, so the job outlives the computer
- * and Macro can index it for the owner's dashboard. It answers "what's going
+ * and Quewd can index it for the owner's dashboard. It answers "what's going
  * on" by itself: what was asked and by whom, where the job is, the reports it
  * posted (each with whether it reached the conversation), and what it waits
  * on. The job's step-by-step record is its session; the digest is what the
@@ -18,7 +18,7 @@ import { z } from 'zod';
 /** What the digest format is, so a reader can refuse one it doesn't know. */
 export const digestVersion = 2;
 
-/** Whether a line reached the conversation, by Macro's own answer. */
+/** Whether a line reached the conversation, by Quewd's own answer. */
 export const Delivery = z.discriminatedUnion('status', [
   z.object({ status: z.literal('posted'), messageId: z.string() }),
   z.object({ status: z.literal('failed') }),

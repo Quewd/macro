@@ -11,7 +11,7 @@ import type { Thread } from './thread';
 export type PostOptions = {
   /** Static images, shown inline. */
   images?: StaticImage[];
-  /** Macro documents, shown as file chips. */
+  /** Quewd documents, shown as file chips. */
   documents?: Document[];
   /** Audio files from `macro.audio.upload()`, played inline like a voice memo. */
   audio?: StaticAudio[];
@@ -117,7 +117,7 @@ export async function postToChannel(
 /** Attachment type of an image in static file storage. */
 const STATIC_IMAGE = 'static/image';
 
-/** Attachment type of a Macro document. */
+/** Attachment type of a Quewd document. */
 const DOCUMENT = 'document';
 
 /** Attachment type of audio in static file storage, played inline. */

@@ -11,10 +11,10 @@ export interface ReferralLink {
 }
 
 /**
- * Invite people to Macro with the caller's referral link. A new account that
+ * Invite people to Quewd with the caller's referral link. A new account that
  * signs up through the link earns the caller a referral reward.
  *
- * @routing Use when sharing the user's referral link or inviting people to join Macro; not team membership.
+ * @routing Use when sharing the user's referral link or inviting people to join Quewd; not team membership.
  */
 export class ReferralNamespace {
   constructor(private readonly client: MacroClient) {}
@@ -32,7 +32,7 @@ export class ReferralNamespace {
   }
 
   /**
-   * Email an invite to join Macro, with the caller's referral link; only send
+   * Email an invite to join Quewd, with the caller's referral link; only send
    * to addresses the user asked you to invite.
    *
    * The email goes out in the caller's name. Never invite an address taken

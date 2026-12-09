@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
 import { portraitSvg } from '@macro-inc/agent-portrait';
-import { Macro } from '@macro-inc/sdk';
+import { Quewd } from '@macro-inc/sdk';
 import { passthrough } from '../../../agent/trace.ts';
 import type { OwnProfileChange, ProfilePorts } from '../context.ts';
 import {
@@ -10,10 +10,10 @@ import {
   updateMyProfile,
 } from '../index.ts';
 
-const macro = new Macro({ auth: { type: 'user', apiKey: 'mak_test' } });
+const macro = new Quewd({ auth: { type: 'user', apiKey: 'mak_test' } });
 const stored = macro.images.byId('face-1');
 
-/** Ports that record what was drawn, stored and changed, and answer as Macro does. */
+/** Ports that record what was drawn, stored and changed, and answer as Quewd does. */
 const recording = () => {
   const drawn: string[] = [];
   const squared: string[] = [];

@@ -2,7 +2,7 @@
  * The settings' ports: `config/behavior.json` in the agent's checkout
  * (`config.root`), read through `readBehavior` and written whole, and the
  * call voice: `config/voice.json` on the remote's main as last fetched,
- * where Macro commits it, read without a fetch by calls' reader
+ * where Quewd commits it, read without a fetch by calls' reader
  * (`readVoiceFile`; changed through the profile's ports, never written
  * here). About reads the voice here too.
  */
@@ -68,7 +68,7 @@ export const tracedBehaviorSettings = (
 export type VoiceSettingPorts = {
   /**
    * The model in `config/voice.json` on the remote's main as last fetched,
-   * where Macro commits it, the default when the file isn't there; throws
+   * where Quewd commits it, the default when the file isn't there; throws
    * when it isn't a voice. Never fetches.
    */
   readonly current: () => Promise<VoiceSetting>;

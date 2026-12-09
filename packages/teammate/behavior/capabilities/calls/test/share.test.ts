@@ -179,7 +179,7 @@ test('the share policy: what may be on a shared screen, with no override', () =>
     expect([url, shareVerdict(url)]).toEqual([url, { ok: true, host }]);
 
   const blocked = [
-    // Webmail, Macro's own mail view included, in any pane of a split.
+    // Webmail, Quewd's own mail view included, in any pane of a split.
     ['https://mail.google.com/mail/u/0/#inbox', 'mail', 'mail.google.com'],
     ['https://outlook.live.com/owa/', 'mail', 'outlook.live.com'],
     ['https://outlook.office.com/', 'mail', 'outlook.office.com'],
@@ -190,7 +190,7 @@ test('the share policy: what may be on a shared screen, with no override', () =>
     ['https://macro.com/app/email/thread-1', 'mail', 'macro.com'],
     ['https://dev.macro.com/app/md/a/~/mail/thread-1', 'mail', 'dev.macro.com'],
     ['https://macro.com/app/#/mail', 'mail', 'macro.com'],
-    // Password managers and vaults, Macro's passwords view included.
+    // Password managers and vaults, Quewd's passwords view included.
     ['https://macro.com/app/passwords', 'passwords', 'macro.com'],
     ['https://my.1password.com/vaults', 'passwords', 'my.1password.com'],
     ['https://vault.bitwarden.com/#/vault', 'passwords', 'vault.bitwarden.com'],

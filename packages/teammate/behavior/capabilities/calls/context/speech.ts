@@ -1,7 +1,7 @@
 /**
  * A call's ears and voice: LiveKit Inference (Deepgram Nova-3 and Aura-2),
- * reached through Macro's speech gateway, which holds the project's keys and
- * bills the team. A call's process has no Macro key either: it opens the
+ * reached through Quewd's speech gateway, which holds the project's keys and
+ * bills the team. A call's process has no Quewd key either: it opens the
  * socket on the agent's relay (`context/relay.ts`), which adds the key.
  *
  * LiveKit's inference classes sign their own token from a LiveKit key; these

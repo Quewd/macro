@@ -16,7 +16,7 @@
  * the migration fails.
  * The change is one commit, "migration NN: <title>" with a
  * `Macro-Migration: N` trailer; the answer is written into the brain's
- * manifest (the record Macro indexes) and committed after it, with the
+ * manifest (the record Quewd indexes) and committed after it, with the
  * `main.ts` that ran; then main is pulled and pushed.
  */
 

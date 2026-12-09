@@ -2,7 +2,7 @@
  * The migrations area's names and limits. The runtime package carries its
  * migrations in `.migrations/<NN>/` (a manifest and the code that applies
  * it); a brain gets a migration's folder when the agent stages or answers
- * it (docs/design/brain-migrations.md in the Macro monorepo).
+ * it (docs/design/brain-migrations.md in the Quewd monorepo).
  */
 
 export const settings = {

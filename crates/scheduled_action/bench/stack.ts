@@ -6,7 +6,7 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, statSync, unl
 import { homedir, loadavg } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 
-import { Macro } from '../../../packages/sdk/src/macro';
+import { Quewd } from '../../../packages/sdk/src/macro';
 
 export type Stack = {
   instance: string;
@@ -102,7 +102,7 @@ export function searchIndexer(at: Stack): { url: string; key: string } {
   return { url: `http://localhost:${port}`, key };
 }
 
-/** A Macro API token for `email`, through local passwordless login. */
+/** A Quewd API token for `email`, through local passwordless login. */
 export async function login(at: Stack, email: string): Promise<string> {
   for (let attempt = 0; ; attempt++) {
     try {
@@ -131,9 +131,9 @@ export async function login(at: Stack, email: string): Promise<string> {
 }
 
 /** An SDK client acting as the holder of `token`, pointed at the stack. */
-export function sdk(at: Stack, token: string): Macro {
+export function sdk(at: Stack, token: string): Quewd {
   const h = at.hosts;
-  return new Macro({
+  return new Quewd({
     token,
     env: 'local',
     webAppUrl: at.webApp,

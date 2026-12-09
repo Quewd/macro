@@ -51,7 +51,7 @@ test('a repository without any has none', async () => {
 test('one that takes a name already in the catalog refuses to start', () => {
   const chat = module({
     name: 'chat',
-    summary: 'Talks in Macro.',
+    summary: 'Talks in Quewd.',
     file: '/teammate/chat.ts',
     functions: { postMessage: async () => undefined },
   });

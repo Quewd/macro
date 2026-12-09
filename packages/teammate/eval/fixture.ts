@@ -1,6 +1,6 @@
 /**
  * An eval task: the event that wakes the agent, the request the package's
- * own handler builds for it, the Macro and repository it starts from, and how
+ * own handler builds for it, the Quewd and repository it starts from, and how
  * its outcome is graded.
  */
 import type { EventContext } from '@macro-inc/muppet/core/agent';

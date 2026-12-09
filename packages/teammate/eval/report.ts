@@ -304,7 +304,7 @@ export const report = ({
     '',
     "The brains, the guards, the charter, the wake requests, the code-mode framework, the identity and handed-tasks sections, and each wake's time and budget limits are the package's own.",
     '',
-    `- **Stand-ins:** ${faked.faked.join(', ')}. Each function's input and output types are checked against the real one's, so a changed signature fails the typecheck; DescribeCapabilities shows the real functions' docs. Effects are recorded, never sent; nothing reaches Macro.`,
+    `- **Stand-ins:** ${faked.faked.join(', ')}. Each function's input and output types are checked against the real one's, so a changed signature fails the typecheck; DescribeCapabilities shows the real functions' docs. Effects are recorded, never sent; nothing reaches Quewd.`,
     `- **Left out** (the agent does not see them): ${faked.omitted.join(', ')}, and the calls, secrets and tools capabilities. The people and access-decided prompt sections are not added.`,
     `- **The teammate's own code:** ${faked.real.join(', ')}, on a headless Chromium against a local site.`,
     "- **Isolation:** each run has its own checkout, home and git identity, and scripts run in a process of their own with the agent's environment, but nothing is sandboxed with bwrap. Each wake's cost is Pi's, from its model catalog's list prices; the judge is a side call on the package's `deep` role.",

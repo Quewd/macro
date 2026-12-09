@@ -66,7 +66,7 @@ what the agent signs in to. DevTools at `MUPPET_BROWSER_CDP_URL` (the image sets
   dialog the page shows ends it too (that connection never answers one), and the session holds
   the dialog for `answerDialog`.
 - **A busy browser isn't restarted under the agent.** The image restarts the browser when the
-  residential proxy Macro leases the agent changes; off a residential IP that is at once (the old
+  residential proxy Quewd leases the agent changes; off a residential IP that is at once (the old
   one no longer works), but from direct to a residential IP it waits until the browser is quiet.
   `busy.ts` marks it: each step (in the agent's process), each `withPage` run (in the script's
   process) and each CAPTCHA solve holds a file of its own in `MUPPET_BROWSER_BUSY_DIRECTORY`
@@ -115,7 +115,7 @@ what the agent signs in to. DevTools at `MUPPET_BROWSER_CDP_URL` (the image sets
   with muppet's `withTab` outside the session): what it is signed in to is visible to everyone on
   the call. Passwords are pasted, never shown, and the share refuses or stops on a page its policy
   blocks (mail, passwords, billing, login and key pages, private hosts).
-- **Searches don't go through a search engine's page.** `searchWeb` asks Macro's search service
+- **Searches don't go through a search engine's page.** `searchWeb` asks Quewd's search service
   (`macro.web.search`, cognition's `POST /web/search`, Tavily) as the agent's own account and
   returns title, URL and snippet per result; its `browser.search_web` span has the result count,
   never the query. `invalid` (browse.ts) refuses `open` of Google's, Bing's and DuckDuckGo's own
@@ -175,4 +175,4 @@ what the agent signs in to. DevTools at `MUPPET_BROWSER_CDP_URL` (the image sets
   decide/text/act ms, outcome, and why a decision went unanswered); the SDK's decision request carries the step's trace.
 - **Regression check:** the bake-off rig that chose this design (snapshot + refs over the
   connect-per-step baseline, agent-browser and Playwright MCP) reruns its tasks against a
-  candidate; see the Macro spec "Spec: Browser v2 (bake-off results)".
+  candidate; see the Quewd spec "Spec: Browser v2 (bake-off results)".

@@ -48,7 +48,7 @@ export const listPatches = (
  * already applied. Edit the copy (TS and JS source only; never the guards,
  * credentials, redaction, budget, the vault or patching itself, which no
  * patch may change), then run recordPatch. `why` is one line: the bug and
- * the fix. `source` is the Macro task or message it came from.
+ * the fix. `source` is the Quewd task or message it came from.
  */
 export const patchLibrary = (
   context: Needs,

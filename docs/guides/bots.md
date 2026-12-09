@@ -1,6 +1,6 @@
 # Building a bot
 
-A bot is a Macro account for a program, such as a release job or a webhook
+A bot is a Quewd account for a program, such as a release job or a webhook
 relay. It posts to channels under its own name. This guide creates one in the
 app, then uses it from TypeScript with
 [`@macro-inc/sdk`](https://sdk.macro.com).
@@ -30,9 +30,9 @@ A bot you create is personal, so it posts as itself on your behalf:
 `requestedAs` names you, the owner, and the bot uses your access.
 
 ```ts
-import { Macro } from '@macro-inc/sdk';
+import { Quewd } from '@macro-inc/sdk';
 
-const bot = new Macro({
+const bot = new Quewd({
   auth: { type: 'bot', token: process.env.MACRO_BOT_TOKEN! },
 });
 const macro = bot.requestedAs(bot.users.byId('macro|you@example.com'));
@@ -51,9 +51,9 @@ Bots can't search: search rejects bot tokens. Search with an API key from
 **Settings → Developer → API Keys** instead. It acts as you.
 
 ```ts
-import { Macro } from '@macro-inc/sdk';
+import { Quewd } from '@macro-inc/sdk';
 
-const macro = new Macro({ token: process.env.MACRO_API_KEY! });
+const macro = new Quewd({ token: process.env.MACRO_API_KEY! });
 
 for await (const doc of macro.documents.search('roadmap', { pageSize: 5 })) {
   console.log(doc.id, await doc.name());
@@ -68,7 +68,7 @@ grant channels, read webhook URLs and mint or revoke tokens. An agent's program
 would reach the model; it presents a `botCredential` card instead.
 
 ```ts
-const macro = new Macro({ token: process.env.MACRO_API_KEY! });
+const macro = new Quewd({ token: process.env.MACRO_API_KEY! });
 
 const bot = await macro.bots.create({ name: 'Release bot', handle: 'release-bot' });
 await bot.grantChannel(macro.channels.byId('<channel-id>'));
