@@ -1,5 +1,6 @@
 import { convertFileSrc } from '@tauri-apps/api/core';
 import { NATIVE_SESSION_SERVICE_URLS } from '../constant/servers';
+import { localStorageUrlForPage, pageStorageContext } from './localStorageUrl';
 import { isTauri } from './platform';
 import { passResponse, prepareResponseObservers } from './response-observers';
 
@@ -102,6 +103,7 @@ export function createPlatformFetch(
     : [];
   return async (input, init) => {
     if (!isTauri()) return webviewFetch(input, init);
+    input = onPageOriginIfLocalStorage(input);
     const url = new URL(
       input instanceof Request ? input.url : String(input),
       document.baseURI
@@ -152,6 +154,19 @@ export function createPlatformFetch(
       throw error;
     }
   };
+}
+
+/**
+ * A local-stack storage request moved onto the page origin, which proxies it
+ * (`localStorageUrlForPage`); every other request is returned as it is.
+ */
+function onPageOriginIfLocalStorage(
+  input: RequestInfo | URL
+): RequestInfo | URL {
+  const original = input instanceof Request ? input.url : String(input);
+  const moved = localStorageUrlForPage(original, pageStorageContext());
+  if (moved === original) return input;
+  return input instanceof Request ? new Request(moved, input) : moved;
 }
 
 // Native startup installs the transport explicitly; all callers share it.

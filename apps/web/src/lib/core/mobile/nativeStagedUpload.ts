@@ -1,6 +1,10 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import { contentHash } from '@core/util/hash';
 import { hashFile } from '@core/util/hashFile';
+import {
+  localStorageUrlForPage,
+  pageStorageContext,
+} from '@core/util/localStorageUrl';
 import { isDesktopPlatform, isTauri } from '@core/util/platform';
 import { Telemetry } from '@macro-inc/observability';
 import { Channel, convertFileSrc, invoke } from '@tauri-apps/api/core';
@@ -153,7 +157,8 @@ export async function uploadNativeStagedFileToPresignedUrl(
       invoke('upload_staged_file_to_presigned_url', {
         source: file.source,
         token: file.token,
-        uploadUrl,
+        // Rust sends it from outside the page; see localStorageUrlForPage.
+        uploadUrl: localStorageUrlForPage(uploadUrl, pageStorageContext()),
         mimeType: file.mimeType,
         checksumSha256,
         uploadId,

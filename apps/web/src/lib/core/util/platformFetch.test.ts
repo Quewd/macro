@@ -357,3 +357,38 @@ it('counts a string body in UTF-8 bytes', async () => {
   ).rejects.toBeInstanceOf(NativeRequestTooLargeError);
   expect(nativeFetch).not.toHaveBeenCalled();
 });
+
+it('sends a local-stack storage upload through the page origin, not the native client', async () => {
+  // The local stack signs storage URLs for its HTTPS proxy; the desktop dev
+  // app may only reach http://localhost through the native client, and was
+  // refused ("url not allowed on the configured scope").
+  vi.stubEnv('VITE_LOCAL_BACKEND_ORIGIN', 'same-origin');
+  try {
+    const browser = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(null, { status: 200 }));
+    const request = createPlatformFetch(browser);
+    const page = new URL(document.baseURI).origin;
+    const signed =
+      'https://localhost:8090/local-storage/doc-storage/user/doc/52?x-id=PutObject&X-Amz-Signature=abc';
+    await request(signed, { method: 'PUT', body: new Blob(['video']) });
+    expect(nativeFetch).not.toHaveBeenCalled();
+    expect(browser).toHaveBeenCalledOnce();
+    expect(String(browser.mock.calls[0][0])).toBe(
+      `${page}/local-storage/doc-storage/user/doc/52?x-id=PutObject&X-Amz-Signature=abc`
+    );
+  } finally {
+    vi.unstubAllEnvs();
+  }
+});
+
+it('leaves real storage URLs alone outside a same-origin local backend', async () => {
+  const browser = vi.fn<typeof fetch>();
+  const request = createPlatformFetch(browser);
+  await request(
+    'https://doc-storage-prod.s3.us-east-1.amazonaws.com/key?X-Amz-Signature=abc',
+    { method: 'PUT', body: new Blob(['video']) }
+  );
+  expect(nativeFetch).toHaveBeenCalledOnce();
+  expect(browser).not.toHaveBeenCalled();
+});
