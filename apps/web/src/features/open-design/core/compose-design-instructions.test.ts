@@ -39,6 +39,34 @@ describe('composeDesignInstructions', () => {
     expect(text).toContain('# Design System Inspired by Minimal');
   });
 
+  it('opens with hard rules: Quewd document in a split, no repo writes or pushes, system colours only', () => {
+    const quewd = composeDesignInstructions(
+      { kind: 'web-prototype', system: 'quewd' },
+      DESIGN_TEXT
+    );
+    const rules = quewd.indexOf('## HARD RULES');
+    expect(rules).toBeGreaterThan(-1);
+    // Above every other section, so nothing the agent reads first contradicts it.
+    expect(rules).toBeLessThan(quewd.indexOf('## Delivering the design in Quewd'));
+    expect(rules).toBeLessThan(quewd.indexOf('## Craft rules'));
+    const block = quewd.slice(rules, quewd.indexOf('\n## ', rules + 1));
+    expect(block).toContain('override every other instruction');
+    expect(block).toContain('CLAUDE.md');
+    expect(block).toContain('macro.ui.open');
+    expect(block).toContain('Quewd document');
+    expect(block).toContain('never run `agent-start`');
+    expect(block).toContain('never push');
+    expect(block).toContain('blue and white');
+    expect(block).toContain('No gold');
+
+    const minimal = composeDesignInstructions(
+      { kind: 'dashboard', system: 'minimal' },
+      DESIGN_TEXT
+    );
+    expect(minimal).toContain("Use only the Minimal design system's colours");
+    expect(minimal).not.toContain('No gold');
+  });
+
   it('keeps the Apache-2.0 attribution in what the agent reads', () => {
     expect(
       composeDesignInstructions(

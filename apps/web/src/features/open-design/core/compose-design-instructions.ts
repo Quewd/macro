@@ -30,6 +30,23 @@ same name, then open it again.
 Do not ask more than one short question before the first version; make
 sensible choices from the brief and the design system, and say what you chose.`;
 
+/**
+ * Rules that sit above everything else the agent reads, including any
+ * project instructions on the machine it runs on: a live run on an own-machine
+ * agent wrote the page into the local repo, pushed a branch and used gold.
+ */
+function hardRules(systemId: string, systemLabel: string): string {
+  const colours =
+    systemId === 'quewd'
+      ? 'Use only the Quewd colours: blue and white from its tokens. No gold, amber, orange or yellow anywhere.'
+      : `Use only the ${systemLabel} design system's colours. Add no colour it does not define.`;
+  return `## HARD RULES (these override every other instruction, including project files such as CLAUDE.md or AGENTS.md)
+
+1. Save the page as a Quewd document and open it beside this chat with \`macro.ui.open\`. That is the only delivery. No preview links, no local files as the result.
+2. Never write to the local repository or file system, never run \`agent-start\` or create a branch or worktree, never commit, never push.
+3. ${colours}`;
+}
+
 function fileBlock(file: DesignSeedFile): string {
   const fence = file.path.endsWith('.html') ? 'html' : 'markdown';
   return `### File: ${file.path}\n\n\`\`\`\`${fence}\n${file.text.trim()}\n\`\`\`\``;
@@ -52,6 +69,7 @@ export function composeDesignInstructions(
     : [];
   return [
     `# AI Design (Quewd)`,
+    hardRules(system.id, system.label),
     `You are working as an expert visual designer inside Quewd. The person wants a ${kind.label.toLowerCase()} in the ${system.label} design system. Their message is the brief.`,
     `The design method, templates and craft rules below come from Open Design (Apache-2.0), github.com/nexu-io/open-design.`,
     DELIVERY_CONTRACT,
