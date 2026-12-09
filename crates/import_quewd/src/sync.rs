@@ -115,6 +115,31 @@ pub fn company_id(team: &Uuid, brand_id: &str) -> Uuid {
     Uuid::new_v5(team, format!("{SOURCE}:brand:{brand_id}").as_bytes())
 }
 
+/// Files a quewd.com task as a Quew task. The same contract as [`BrandCompanies`]:
+/// the id is [`task_id`], so a replay answers the same task and never makes a second.
+#[async_trait]
+pub trait QuewTasks: Send + Sync {
+    /// The Quew task id for `task`, creating it when missing, filed under
+    /// `company` (its brand's CRM company) when there is one. `None` when the
+    /// person has no Quew team (the link row is still written).
+    async fn ensure(&self, task: &crate::models::QuewdTask, company: Option<Uuid>) -> Result<Option<Uuid>, StoreError>;
+}
+
+/// No Quew team: tasks are linked but not created as Quew tasks.
+pub struct NoTasks;
+
+#[async_trait]
+impl QuewTasks for NoTasks {
+    async fn ensure(&self, _: &crate::models::QuewdTask, _: Option<Uuid>) -> Result<Option<Uuid>, StoreError> {
+        Ok(None)
+    }
+}
+
+/// The Quew task id a quewd.com task maps to inside a team: `UUIDv5(team, "quewd:task:<id>")`.
+pub fn task_id(team: &Uuid, quewd_task_id: &str) -> Uuid {
+    Uuid::new_v5(team, format!("{SOURCE}:task:{quewd_task_id}").as_bytes())
+}
+
 /// [`sync_once_with`] without CRM.
 pub async fn sync_once<S: QuewdSource>(
     reader: &QuewdReader<S>,
@@ -132,9 +157,25 @@ pub async fn sync_once_with<S: QuewdSource>(
     owner: &str,
     companies: &dyn BrandCompanies,
 ) -> Result<SyncReport, SyncError> {
+    sync_once_full(reader, store, owner, companies, &NoTasks).await
+}
+
+/// [`sync_once_with`] plus Quew tasks: each brand becomes a CRM company, each
+/// task a Quew task filed under its brand's company.
+pub async fn sync_once_full<S: QuewdSource>(
+    reader: &QuewdReader<S>,
+    store: &dyn LinkStore,
+    owner: &str,
+    companies: &dyn BrandCompanies,
+    quew: &dyn QuewTasks,
+) -> Result<SyncReport, SyncError> {
     let mut rows = Vec::new();
+    let mut company_of: BTreeMap<String, Uuid> = BTreeMap::new();
     for b in reader.brands().await? {
         let company = companies.ensure(&b).await?;
+        if let Some(c) = company {
+            company_of.insert(b.id.clone(), c);
+        }
         rows.push(row(owner, "brand", &b.id, json!({ "name": b.name, "slug": b.slug, "archived": b.archived, "companyId": company })));
     }
     for p in reader.projects().await? {
@@ -153,9 +194,12 @@ pub async fn sync_once_with<S: QuewdSource>(
         }
     }
     for t in reader.tasks().await? {
+        let company = t.brand_id.as_ref().and_then(|b| company_of.get(b)).copied();
+        let quew_task = quew.ensure(&t, company).await?;
         rows.push(row(owner, "task", &t.id, json!({
             "number": t.number, "title": t.title, "stage": t.stage, "projectId": t.project_id,
-            "brandId": t.brand_id, "deadline": t.deadline, "updatedAt": t.updated_at
+            "brandId": t.brand_id, "deadline": t.deadline, "updatedAt": t.updated_at,
+            "companyId": company, "quewTaskId": quew_task
         })));
     }
 

@@ -253,3 +253,65 @@ async fn company_ids_differ_by_team_and_brand() {
     assert_ne!(company_id(&a, "x"), company_id(&a, "y"));
     assert_eq!(company_id(&a, "x"), company_id(&a, "x"));
 }
+
+// ---- tasks -> Quew tasks ----
+
+struct FakeQuew { team: Uuid, made: Mutex<std::collections::BTreeMap<Uuid, (String, Option<Uuid>)>> }
+#[async_trait]
+impl QuewTasks for FakeQuew {
+    async fn ensure(&self, t: &QuewdTask, company: Option<Uuid>) -> Result<Option<Uuid>, StoreError> {
+        let id = task_id(&self.team, &t.id);
+        // a map keyed by the deterministic id: replay overwrites, never duplicates
+        self.made.lock().unwrap().insert(id, (t.title.clone(), company));
+        Ok(Some(id))
+    }
+}
+
+#[tokio::test]
+async fn each_task_gets_one_quew_task_and_reruns_add_none() {
+    let team = Uuid::from_u128(5);
+    let crm = FakeCrm { team, made: Default::default(), calls: Default::default() };
+    let quew = FakeQuew { team, made: Default::default() };
+    let (r, store) = (reader(Fixtures::default()), MemoryLinkStore::default());
+    sync_once_full(&r, &store, OWNER, &crm, &quew).await.unwrap();
+    assert_eq!(quew.made.lock().unwrap().len(), 3);
+    let again = sync_once_full(&r, &store, OWNER, &crm, &quew).await.unwrap();
+    assert_eq!((again.created, again.updated), (0, 0));
+    assert_eq!(quew.made.lock().unwrap().len(), 3);
+    let rows = store.0.lock().unwrap();
+    let t = rows.values().find(|r| r.foreign_id.starts_with("task:")).unwrap();
+    let want = task_id(&team, t.foreign_id.trim_start_matches("task:"));
+    assert_eq!(t.metadata["quewTaskId"], json!(want));
+}
+
+#[tokio::test]
+async fn a_task_is_filed_under_its_brands_company() {
+    let team = Uuid::from_u128(5);
+    let crm = FakeCrm { team, made: Default::default(), calls: Default::default() };
+    let quew = FakeQuew { team, made: Default::default() };
+    let (r, store) = (reader(Fixtures::default()), MemoryLinkStore::default());
+    sync_once_full(&r, &store, OWNER, &crm, &quew).await.unwrap();
+    let rows = store.0.lock().unwrap();
+    let branded: Vec<_> = rows.values().filter(|r| r.foreign_id.starts_with("task:") && r.metadata["brandId"].is_string()).collect();
+    assert!(!branded.is_empty());
+    for t in branded {
+        let brand = t.metadata["brandId"].as_str().unwrap();
+        assert_eq!(t.metadata["companyId"], json!(company_id(&team, brand)));
+    }
+}
+
+#[tokio::test]
+async fn task_ids_differ_by_team_and_task() {
+    let (a, b) = (Uuid::from_u128(1), Uuid::from_u128(2));
+    assert_ne!(task_id(&a, "x"), task_id(&b, "x"));
+    assert_ne!(task_id(&a, "x"), task_id(&a, "y"));
+    assert_ne!(task_id(&a, "x"), company_id(&a, "x"));
+}
+
+#[tokio::test]
+async fn without_a_quew_team_tasks_are_linked_only() {
+    let (r, store) = (reader(Fixtures::default()), MemoryLinkStore::default());
+    sync_once(&r, &store, OWNER).await.unwrap();
+    let rows = store.0.lock().unwrap();
+    assert!(rows.values().filter(|r| r.foreign_id.starts_with("task:")).all(|r| r.metadata["quewTaskId"].is_null()));
+}
