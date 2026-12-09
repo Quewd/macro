@@ -112,7 +112,10 @@ afterEach(() => {
 
 vi.mock('@solid-primitives/resize-observer', () => ({
   createResizeObserver: () => {},
+  createElementSize: () => ({ width: null, height: null }),
 }));
+const launcher = vi.hoisted(() => ({ setCreateMenuOpen: vi.fn() }));
+vi.mock('@app/features/command/Launcher', () => launcher);
 const splitPanel = vi.hoisted(() => ({
   splitHotkeyScope: 'test',
   isPanelActive: () => true,
@@ -280,16 +283,13 @@ describe('mixed Agents sidebar', () => {
     expect(screen.queryByRole('button', { name: /Plan launch/ })).toBeNull();
     expect(screen.queryByText('Archived')).toBeNull();
 
-    fireEvent.keyDown(
-      screen.getByRole('button', { name: 'New conversation or agent' }),
-      { key: 'ArrowDown' }
+    fireEvent.click(
+      screen.getByRole('button', { name: 'New conversation or agent' })
     );
-    fireEvent.keyDown(
-      await screen.findByRole('menuitem', { name: 'Conversation' }),
-      { key: 'Enter' }
+    await waitFor(() =>
+      expect(launcher.setCreateMenuOpen).toHaveBeenCalledWith(true)
     );
-    await Promise.resolve();
-    await waitFor(() => expect(openPage).toHaveBeenCalledWith('new'));
+    expect(screen.queryByRole('menuitem', { name: 'Conversation' })).toBeNull();
   });
 
   it('keeps paging while filters leave too few conversations to scroll', () => {
