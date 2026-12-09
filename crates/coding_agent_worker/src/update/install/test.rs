@@ -21,19 +21,19 @@ fn checksum_file(archive: &[u8], name: &str) -> String {
 #[test]
 fn stages_the_verified_binary_next_to_the_executable() {
     let directory = tempfile::tempdir().unwrap();
-    let installation = Installation::at(directory.path().join("macrod"));
-    let archive = archive_with("macrod", b"new macrod");
+    let installation = Installation::at(directory.path().join("quewd-desktop"));
+    let archive = archive_with("quewd-desktop", b"new quewd-desktop");
 
     let staged = installation
         .stage(
             &archive,
-            &checksum_file(&archive, "macrod-v2026.10.27.2-linux-x86_64.tar.gz"),
+            &checksum_file(&archive, "quewd-desktop-v2026.10.27.2-linux-x86_64.tar.gz"),
             "v2026.10.27.2",
         )
         .unwrap();
 
-    assert_eq!(staged, directory.path().join(".macrod.new"));
-    assert_eq!(std::fs::read(&staged).unwrap(), b"new macrod");
+    assert_eq!(staged, directory.path().join(".quewd-desktop.new"));
+    assert_eq!(std::fs::read(&staged).unwrap(), b"new quewd-desktop");
     {
         use std::os::unix::fs::PermissionsExt as _;
         let mode = std::fs::metadata(&staged).unwrap().permissions().mode();
@@ -44,36 +44,36 @@ fn stages_the_verified_binary_next_to_the_executable() {
 #[test]
 fn restaging_replaces_an_earlier_staged_binary() {
     let directory = tempfile::tempdir().unwrap();
-    let installation = Installation::at(directory.path().join("macrod"));
+    let installation = Installation::at(directory.path().join("quewd-desktop"));
     std::fs::write(
-        directory.path().join(".macrod.new"),
+        directory.path().join(".quewd-desktop.new"),
         b"interrupted download",
     )
     .unwrap();
-    let archive = archive_with("macrod", b"new macrod");
+    let archive = archive_with("quewd-desktop", b"new quewd-desktop");
 
     let staged = installation
         .stage(
             &archive,
-            &checksum_file(&archive, "macrod.tar.gz"),
+            &checksum_file(&archive, "quewd-desktop.tar.gz"),
             "v2026.10.27.2",
         )
         .unwrap();
 
-    assert_eq!(std::fs::read(staged).unwrap(), b"new macrod");
+    assert_eq!(std::fs::read(staged).unwrap(), b"new quewd-desktop");
 }
 
 #[test]
 fn a_checksum_mismatch_stages_nothing() {
     let directory = tempfile::tempdir().unwrap();
-    let installation = Installation::at(directory.path().join("macrod"));
-    let archive = archive_with("macrod", b"new macrod");
-    let other = archive_with("macrod", b"tampered macrod");
+    let installation = Installation::at(directory.path().join("quewd-desktop"));
+    let archive = archive_with("quewd-desktop", b"new quewd-desktop");
+    let other = archive_with("quewd-desktop", b"tampered quewd-desktop");
 
     let error = installation
         .stage(
             &archive,
-            &checksum_file(&other, "macrod.tar.gz"),
+            &checksum_file(&other, "quewd-desktop.tar.gz"),
             "v2026.10.27.2",
         )
         .unwrap_err();
@@ -82,16 +82,16 @@ fn a_checksum_mismatch_stages_nothing() {
         matches!(error, StageError::ChecksumMismatch { .. }),
         "{error:?}"
     );
-    assert!(!directory.path().join(".macrod.new").exists());
+    assert!(!directory.path().join(".quewd-desktop.new").exists());
 }
 
 #[test]
 fn a_checksum_file_without_a_digest_is_rejected() {
     let directory = tempfile::tempdir().unwrap();
-    let installation = Installation::at(directory.path().join("macrod"));
-    let archive = archive_with("macrod", b"new macrod");
+    let installation = Installation::at(directory.path().join("quewd-desktop"));
+    let archive = archive_with("quewd-desktop", b"new quewd-desktop");
 
-    for checksum in ["", "Not Found", "abc123  macrod.tar.gz"] {
+    for checksum in ["", "Not Found", "abc123  quewd-desktop.tar.gz"] {
         let error = installation
             .stage(&archive, checksum, "v2026.10.27.2")
             .unwrap_err();
@@ -105,32 +105,32 @@ fn a_checksum_file_without_a_digest_is_rejected() {
 #[test]
 fn an_archive_without_the_binary_stages_nothing() {
     let directory = tempfile::tempdir().unwrap();
-    let installation = Installation::at(directory.path().join("macrod"));
+    let installation = Installation::at(directory.path().join("quewd-desktop"));
     let archive = archive_with("README.md", b"not a binary");
 
     let error = installation
         .stage(
             &archive,
-            &checksum_file(&archive, "macrod.tar.gz"),
+            &checksum_file(&archive, "quewd-desktop.tar.gz"),
             "v2026.10.27.2",
         )
         .unwrap_err();
 
     assert!(matches!(error, StageError::MissingExecutable), "{error:?}");
-    assert!(!directory.path().join(".macrod.new").exists());
+    assert!(!directory.path().join(".quewd-desktop.new").exists());
 }
 
 #[test]
 fn swapping_replaces_the_executable_and_leaves_nothing_staged() {
     let directory = tempfile::tempdir().unwrap();
-    let executable = directory.path().join("macrod");
-    std::fs::write(&executable, b"old macrod").unwrap();
+    let executable = directory.path().join("quewd-desktop");
+    std::fs::write(&executable, b"old quewd-desktop").unwrap();
     let installation = Installation::at(executable.clone());
-    let archive = archive_with("macrod", b"new macrod");
+    let archive = archive_with("quewd-desktop", b"new quewd-desktop");
     let staged = installation
         .stage(
             &archive,
-            &checksum_file(&archive, "macrod.tar.gz"),
+            &checksum_file(&archive, "quewd-desktop.tar.gz"),
             "v2026.10.27.2",
         )
         .unwrap();
@@ -139,31 +139,31 @@ fn swapping_replaces_the_executable_and_leaves_nothing_staged() {
 
     installation.swap(&staged).unwrap();
 
-    assert_eq!(std::fs::read(&executable).unwrap(), b"new macrod");
+    assert_eq!(std::fs::read(&executable).unwrap(), b"new quewd-desktop");
     assert!(!staged.exists());
     let mut still_running = Vec::new();
     std::io::Read::read_to_end(&mut &running, &mut still_running).unwrap();
-    assert_eq!(still_running, b"old macrod");
+    assert_eq!(still_running, b"old quewd-desktop");
 }
 
 #[test]
 fn leftovers_from_an_earlier_run_are_removed() {
     let directory = tempfile::tempdir().unwrap();
-    let executable = directory.path().join("macrod");
-    std::fs::write(&executable, b"macrod").unwrap();
-    std::fs::write(directory.path().join(".macrod.new"), b"never swapped").unwrap();
+    let executable = directory.path().join("quewd-desktop");
+    std::fs::write(&executable, b"quewd-desktop").unwrap();
+    std::fs::write(directory.path().join(".quewd-desktop.new"), b"never swapped").unwrap();
     let installation = Installation::at(executable.clone());
 
     installation.remove_leftovers();
 
-    assert!(!directory.path().join(".macrod.new").exists());
-    assert_eq!(std::fs::read(executable).unwrap(), b"macrod");
+    assert!(!directory.path().join(".quewd-desktop.new").exists());
+    assert_eq!(std::fs::read(executable).unwrap(), b"quewd-desktop");
 }
 
 #[test]
 fn next_launch_confirms_only_the_running_version_and_consumes_the_marker_once() {
     let dir = tempfile::tempdir().unwrap();
-    let core = dir.path().join("macrod-core.exe");
+    let core = dir.path().join("quewd-desktop-core.exe");
     let (logs, mut next) = OperationalLogs::capture();
     let receipt = RestartReceipt {
         harness_id: harness_id::HarnessId::TEST_A,

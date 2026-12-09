@@ -1,7 +1,7 @@
 //! The agent harness daemon: serve a registered harness's agent sessions from
 //! this machine.
 //!
-//! `macrod` is one process and one command: the serving core (SSE listener,
+//! `quewd-desktop` is one process and one command: the serving core (SSE listener,
 //! harness bridge) running inside a terminal control panel that shows what
 //! it is serving - the registration, the agents bound to it, their sessions,
 //! and the daemon's own logs - and manages its own pairing, config, and
@@ -9,14 +9,14 @@
 //!
 //! A first run starts unpaired: the panel offers pairing (press `p`), the
 //! user approves the printed code in the web app, and the minted harness
-//! credential is embedded in the sensitive `~/.macrod/macrod.toml` (or a named
+//! credential is embedded in the sensitive `~/.quewd-desktop/quewd-desktop.toml` (or a named
 //! profile's config, see [`profiles`]). Once paired, the
 //! daemon connects to the runtime gateway and bridges the configured ACP
 //! harness, making model discovery available before any agents exist. Each
 //! `agent_trigger.new` delivery opens a session and forwards the first prompt;
 //! `agent_trigger.existing` deliveries forward follow-up messages.
 
-// Agent teammates run only on Linux Macro computers; elsewhere `harness::apply_agent`
+// Agent teammates run only on Linux Quewd computers; elsewhere `harness::apply_agent`
 // refuses the hand-off.
 #[cfg(unix)]
 mod agent_env;
@@ -71,17 +71,17 @@ static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
 /// bound agents, live sessions, config editing, pairing, removal, and logs -
 /// one process.
 #[derive(Parser)]
-#[command(name = "macrod", version = update::VERSION)]
+#[command(name = "Quewd Desktop", bin_name = "quewd-desktop", version = update::VERSION)]
 struct Args {
     /// Internal browser helper, isolated so terminal browsers cannot claim the TUI's stdin.
     #[arg(long, hide = true)]
     open_url: Option<String>,
-    /// Config file for the control panel; defaults to `~/.macrod/macrod.toml`,
-    /// the one `macrod service` also uses.
+    /// Config file for the control panel; defaults to `~/.quewd-desktop/quewd-desktop.toml`,
+    /// the one `quewd-desktop service` also uses.
     #[arg(long, conflicts_with = "profile")]
     config: Option<PathBuf>,
-    /// Serve the named profile, `~/.macrod/profiles/<name>.toml`: another
-    /// machine on this computer. `macrod profiles` lists them.
+    /// Serve the named profile, `~/.quewd-desktop/profiles/<name>.toml`: another
+    /// machine on this computer. `quewd-desktop profiles` lists them.
     #[arg(long)]
     profile: Option<ProfileName>,
     #[command(subcommand)]
@@ -90,12 +90,12 @@ struct Args {
 
 #[derive(clap::Subcommand)]
 enum Command {
-    /// Show one agent session live inside a herdr window. macrod opens these
+    /// Show one agent session live inside a herdr window. quewd-desktop opens these
     /// itself when it runs inside herdr.
     #[cfg(unix)]
     #[command(hide = true)]
     HerdrPane {
-        /// The running macrod's window socket.
+        /// The running quewd-desktop's window socket.
         #[arg(long)]
         socket: std::path::PathBuf,
         /// The ACP session to follow.
@@ -103,10 +103,10 @@ enum Command {
         session: String,
     },
     /// Serve ACP on stdio with each session as a live coding-agent TUI in
-    /// its own herdr window. Set as the harness of a macrod run inside herdr.
+    /// its own herdr window. Set as the harness of a quewd-desktop run inside herdr.
     #[cfg(unix)]
     HerdrAcp {
-        /// Private storage for this paired macrod instance.
+        /// Private storage for this paired quewd-desktop instance.
         #[arg(long)]
         state_dir: Option<std::path::PathBuf>,
         /// Native model ID for new sessions.
@@ -127,18 +127,18 @@ enum Command {
         #[arg(last = true)]
         agent_args: Vec<String>,
     },
-    /// Run headless, managed by an embedding app such as the Macro desktop
+    /// Run headless, managed by an embedding app such as the Quewd desktop
     /// app: no terminal panel, state changes as JSON lines on stdout, and
     /// shutdown on SIGTERM, Ctrl-C, or stdin closing.
     Service {
         /// Keep running when stdin closes, for system service managers.
         #[arg(long)]
         ignore_stdin_eof: bool,
-        /// Config file; defaults to `~/.macrod/macrod.toml`, created when the
+        /// Config file; defaults to `~/.quewd-desktop/quewd-desktop.toml`, created when the
         /// setup flags are given.
         #[arg(long, conflicts_with = "profile")]
         config: Option<PathBuf>,
-        /// Named profile, `~/.macrod/profiles/<name>.toml`, instead of the
+        /// Named profile, `~/.quewd-desktop/profiles/<name>.toml`, instead of the
         /// default config.
         #[arg(long)]
         profile: Option<ProfileName>,
@@ -149,7 +149,7 @@ enum Command {
         #[arg(long)]
         workspace: Option<std::path::PathBuf>,
     },
-    /// Join this Macro computer to Macro at first boot: write the config,
+    /// Join this Quewd computer to Quewd at first boot: write the config,
     /// and claim the pre-approved pairing.
     #[cfg(unix)]
     Enroll {
@@ -157,7 +157,7 @@ enum Command {
         /// `file:<path>`.
         #[arg(long)]
         from: enroll::EnrollmentSource,
-        /// The config `macrod service` runs from; takes its directory's owner.
+        /// The config `quewd-desktop service` runs from; takes its directory's owner.
         #[arg(long)]
         config: std::path::PathBuf,
         /// Workspace for a newly created config.
@@ -174,25 +174,25 @@ enum Command {
     DetectAgents,
     /// Report the service config's state as JSON without running anything.
     Inspect {
-        /// Config file; defaults to `~/.macrod/macrod.toml`.
+        /// Config file; defaults to `~/.quewd-desktop/quewd-desktop.toml`.
         #[arg(long, conflicts_with = "profile")]
         config: Option<PathBuf>,
-        /// Named profile, `~/.macrod/profiles/<name>.toml`, instead of the
+        /// Named profile, `~/.quewd-desktop/profiles/<name>.toml`, instead of the
         /// default config.
         #[arg(long)]
         profile: Option<ProfileName>,
     },
     /// List this computer's machines: the default config and every named
-    /// profile, whether each is paired, and whether a macrod is running it.
+    /// profile, whether each is paired, and whether a quewd-desktop is running it.
     Profiles,
 }
 
 /// Why the control panel has no config to serve. Shown as one line.
 #[derive(Debug, thiserror::Error)]
 enum ConfigSelectionError {
-    /// Another macrod serves the default config and no new profile was chosen.
+    /// Another quewd-desktop serves the default config and no new profile was chosen.
     #[error(
-        "another macrod is already running with {}; run `macrod --profile {suggestion}` to start \
+        "another quewd-desktop is already running with {}; run `quewd-desktop --profile {suggestion}` to start \
          another machine on this computer",
         path.display()
     )]
@@ -218,10 +218,10 @@ impl From<rootcause::Report> for ConfigSelectionError {
 
 /// Pick and lock the config the control panel serves.
 ///
-/// With neither `--config` nor `--profile`: a `./macrod.toml` an older
-/// release read from this folder moves into `~/.macrod` and is served, so its
+/// With neither `--config` nor `--profile`: a `./quewd-desktop.toml` an older
+/// release read from this folder moves into `~/.quewd-desktop` and is served, so its
 /// runtime keeps its identity; otherwise the default config, and when another
-/// macrod already serves that, an offer (on a terminal) to start another
+/// quewd-desktop already serves that, an offer (on a terminal) to start another
 /// runtime under a new profile.
 fn select_tui_config(
     config: Option<PathBuf>,
@@ -238,7 +238,7 @@ fn select_tui_config(
         .map_err(|report| ConfigSelectionError::Other(report.into_dynamic()))?;
     if let Some(adopted) = profiles::adopt_folder_config(&folder, &home)? {
         let announcement = adopted.announcement();
-        eprintln!("macrod: {announcement}");
+        eprintln!("quewd-desktop: {announcement}");
         tracing::info!(
             from = %adopted.from.display(),
             to = %adopted.selection.path.display(),
@@ -293,7 +293,7 @@ async fn main() -> ExitCode {
     // means somebody already did this.
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
 
-    // The installed `macrod.exe` on Windows only starts the newest version.
+    // The installed `quewd-desktop.exe` on Windows only starts the newest version.
     #[cfg(windows)]
     if let Some(code) = update::versions::run_as_launcher() {
         std::process::exit(code);
@@ -331,7 +331,7 @@ async fn main() -> ExitCode {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(error) => {
                     service::emit_fatal(&format!("{error}"));
-                    eprintln!("macrod service: {error:?}");
+                    eprintln!("quewd-desktop service: {error:?}");
                     ExitCode::FAILURE
                 }
             };
@@ -356,7 +356,7 @@ async fn main() -> ExitCode {
             {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(error) => {
-                    eprintln!("macrod enroll: {error:?}");
+                    eprintln!("quewd-desktop enroll: {error:?}");
                     ExitCode::FAILURE
                 }
             };
@@ -377,7 +377,7 @@ async fn main() -> ExitCode {
                     ExitCode::SUCCESS
                 }
                 Err(error) => {
-                    eprintln!("macrod profiles: {error:?}");
+                    eprintln!("quewd-desktop profiles: {error:?}");
                     ExitCode::FAILURE
                 }
             };
@@ -389,7 +389,7 @@ async fn main() -> ExitCode {
                     ExitCode::SUCCESS
                 }
                 Err(error) => {
-                    eprintln!("macrod inspect: {error:?}");
+                    eprintln!("quewd-desktop inspect: {error:?}");
                     ExitCode::FAILURE
                 }
             };
@@ -399,7 +399,7 @@ async fn main() -> ExitCode {
             return match tui::run_herdr_pane(&socket, &session).await {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(error) => {
-                    eprintln!("macrod herdr-pane: {error:?}");
+                    eprintln!("quewd-desktop herdr-pane: {error:?}");
                     ExitCode::FAILURE
                 }
             };
@@ -413,7 +413,7 @@ async fn main() -> ExitCode {
             no_focus,
             agent_args,
         }) => {
-            // stdout is the protocol: logs go to stderr, which macrod drains.
+            // stdout is the protocol: logs go to stderr, which quewd-desktop drains.
             tracing_subscriber::fmt()
                 .with_writer(std::io::stderr)
                 .init();
@@ -429,7 +429,7 @@ async fn main() -> ExitCode {
             {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(error) => {
-                    eprintln!("macrod herdr-acp: {error:?}");
+                    eprintln!("quewd-desktop herdr-acp: {error:?}");
                     ExitCode::FAILURE
                 }
             };
@@ -446,12 +446,12 @@ async fn main() -> ExitCode {
     let (selection, _lock) = match select_tui_config(args.config, args.profile) {
         Ok(selected) => selected,
         Err(error) => {
-            eprintln!("macrod: {error}");
+            eprintln!("quewd-desktop: {error}");
             return ExitCode::FAILURE;
         }
     };
     let relaunch_arguments = relaunch_arguments(&selection, profile_flag_given);
-    // The agent the macrod this process replaced was relaying, if any.
+    // The agent the quewd-desktop this process replaced was relaying, if any.
     #[cfg(unix)]
     let mut inherited = handoff::take_inherited();
     #[cfg(not(unix))]
@@ -467,7 +467,7 @@ async fn main() -> ExitCode {
         pid = std::process::id(),
         config = %selection.path.display(),
         from_handoff = inherited.is_some(),
-        "macrod started"
+        "quewd-desktop started"
     );
     #[cfg(unix)]
     log_terminating_signals();
@@ -487,7 +487,7 @@ async fn main() -> ExitCode {
         .await
         {
             Ok(None) => {
-                tracing::info!("macrod exited");
+                tracing::info!("quewd-desktop exited");
                 return ExitCode::SUCCESS;
             }
             #[cfg(unix)]
@@ -499,14 +499,14 @@ async fn main() -> ExitCode {
                     .installed
                     .relaunch(&relaunch_arguments, restart.agent, &restart.logs)
                     .await;
-                tracing::error!(error = ?error, "could not restart into the updated macrod");
+                tracing::error!(error = ?error, "could not restart into the updated quewd-desktop");
             }
             #[cfg(not(unix))]
             Ok(Some(never)) => match never {},
             Err(error) => {
-                tracing::error!(error = ?error, "macrod exited with an error");
+                tracing::error!(error = ?error, "quewd-desktop exited with an error");
                 // The terminal is restored by now, so the error shows there too.
-                eprintln!("macrod exited with an error: {error:?}");
+                eprintln!("quewd-desktop exited with an error: {error:?}");
                 return ExitCode::FAILURE;
             }
         }
@@ -518,13 +518,13 @@ async fn main() -> ExitCode {
 fn log_panics() {
     let report = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |panic| {
-        tracing::error!(panic = %panic, "macrod panicked");
+        tracing::error!(panic = %panic, "quewd-desktop panicked");
         report(panic);
     }));
 }
 
 /// Log SIGHUP (the terminal went away) or SIGTERM, then exit with the status a
-/// shell reports for it, so the saved log says why macrod stopped.
+/// shell reports for it, so the saved log says why quewd-desktop stopped.
 #[cfg(unix)]
 fn log_terminating_signals() {
     use tokio::signal::unix::{SignalKind, signal};
@@ -543,7 +543,7 @@ fn log_terminating_signals() {
         };
         tokio::spawn(async move {
             if received.recv().await.is_some() {
-                tracing::warn!(signal = name, "macrod stopping on a signal");
+                tracing::warn!(signal = name, "quewd-desktop stopping on a signal");
                 // Leave the operator's terminal usable: the panel's raw mode
                 // and alternate screen would outlive the process.
                 ratatui::restore();

@@ -10,8 +10,8 @@ use crate::tui::app::App;
 use harnesses::domain::models::HarnessSession;
 
 /// What the Status column says. A session whose running agent holds a
-/// replaced Macro credential says so instead of its status: its Macro calls
-/// fail until macrod relaunches the agent, which the next prompt does.
+/// replaced Quewd credential says so instead of its status: its Quewd calls
+/// fail until quewd-desktop relaunches the agent, which the next prompt does.
 fn status_cell(session: &HarnessSession) -> Cell<'static> {
     if session.runtime_credential_stale {
         return Cell::from(Span::styled(STALE_CREDENTIAL, Style::new().fg(WARN)));

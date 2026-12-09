@@ -761,7 +761,7 @@ async fn a_prompt_to_a_busy_native_session_waits_for_its_turn_then_submits() {
             .unwrap()
             .unwrap()
     };
-    // The native turn keeps streaming while the Macro prompt waits for it.
+    // The native turn keeps streaming while the Quewd prompt waits for it.
     assert_eq!(
         next().await["params"]["update"]["content"]["text"],
         "typed in herdr"
@@ -1212,7 +1212,7 @@ async fn background_session(
 }
 
 /// Claude Code reports `working` after its turn while a background shell
-/// runs. The transcript's turn end frees it, and the Macro prompt's own turn
+/// runs. The transcript's turn end frees it, and the Quewd prompt's own turn
 /// ends from the transcript although the status never changes.
 #[tokio::test]
 async fn a_prompt_is_typed_at_once_when_only_background_work_keeps_herdr_working() {

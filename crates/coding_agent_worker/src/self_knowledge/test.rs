@@ -12,16 +12,16 @@ fn renders_every_enabled_capability() {
     assert_eq!(
         section,
         format!(
-            "<macrod-runtime>\n\
-             You are running through macrod {}, the Macro agent daemon on the operator's own {} machine. \
-             Macro users reach you from Macro (channels, documents, agent sessions); each prompt arrives \
-             through macrod, and your replies stream back to Macro.\n\
+            "<quewd-desktop-runtime>\n\
+             You are running through quewd-desktop {}, the Quewd agent daemon on the operator's own {} machine. \
+             Quewd users reach you from Quewd (channels, documents, agent sessions); each prompt arrives \
+             through quewd-desktop, and your replies stream back to Quewd.\n\
              - Workspace: you work in `/home/operator/code` on the operator's machine. Changes there are real.\n\
-             - MCP servers forwarded from Macro: macro, linear. Use them to read and act in the Macro workspace; \
-             for questions about Macro itself, call its SelfKnowledge tool.\n\
-             - Permission bypass: Macro approves your tool permission requests automatically; \
+             - MCP servers forwarded from Quewd: macro, linear. Use them to read and act in the Quewd workspace; \
+             for questions about Quewd itself, call its SelfKnowledge tool.\n\
+             - Permission bypass: Quewd approves your tool permission requests automatically; \
              no one is asked before you run commands or edit files.\n\
-             </macrod-runtime>",
+             </quewd-desktop-runtime>",
             env!("CARGO_PKG_VERSION"),
             std::env::consts::OS,
         )

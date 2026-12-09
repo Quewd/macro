@@ -1,4 +1,4 @@
-# macrod configuration. Pairing adds a bearer token here; keep this file private.
+# quewd-desktop configuration. Pairing adds a bearer token here; keep this file private.
 # Name, ownership, and permission bypass are set on the web at
 # Settings → Machines.
 

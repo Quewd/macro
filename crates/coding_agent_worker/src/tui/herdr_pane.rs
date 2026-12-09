@@ -1,10 +1,10 @@
-//! `macrod herdr-pane`: one ACP session's live window inside herdr.
+//! `quewd-desktop herdr-pane`: one ACP session's live window inside herdr.
 //!
-//! The window attaches to its macrod over the local socket, replays what the
+//! The window attaches to its quewd-desktop over the local socket, replays what the
 //! session has done so far, then follows it live: prompts, streamed agent
 //! output, thoughts, tool calls, plans. Typing prompts the session and Esc
-//! interrupts it, both carried to the session through Macro by the daemon.
-//! Permission requests are shown but answered in Macro: the service accepts
+//! interrupts it, both carried to the session through Quewd by the daemon.
+//! Permission requests are shown but answered in Quewd: the service accepts
 //! approvals only from a user, never from the runtime they would unblock.
 
 use std::path::Path;
@@ -169,7 +169,7 @@ impl Transcript {
     }
 }
 
-/// A permission request waiting on an answer in Macro.
+/// A permission request waiting on an answer in Quewd.
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct PendingPermission {
     pub(crate) title: Option<String>,
@@ -214,7 +214,7 @@ impl PaneView {
         }
     }
 
-    /// Fold one message from macrod in.
+    /// Fold one message from quewd-desktop in.
     pub(crate) fn apply(&mut self, message: ToPane) {
         match message {
             ToPane::Hello { session, web_url } => {
@@ -245,7 +245,7 @@ impl PaneView {
         self.connected = false;
         self.permission = None;
         self.transcript.entries.push(Entry::Notice {
-            text: "macrod stopped; this window no longer follows the session. ctrl+c closes it."
+            text: "quewd-desktop stopped; this window no longer follows the session. ctrl+c closes it."
                 .to_owned(),
             error: true,
         });
@@ -316,12 +316,12 @@ async fn send(write: &mut OwnedWriteHalf, message: &FromPane) -> std::io::Result
     write.write_all(line.as_bytes()).await
 }
 
-/// Attach to `session` on the macrod listening at `socket` and show it
+/// Attach to `session` on the quewd-desktop listening at `socket` and show it
 /// until the user quits.
 pub async fn run_herdr_pane(socket: &Path, session: &str) -> rootcause::Result<()> {
     let stream = UnixStream::connect(socket)
         .await
-        .context("could not reach macrod; is it still running?")?;
+        .context("could not reach quewd-desktop; is it still running?")?;
     let (read, mut write) = stream.into_split();
     send(
         &mut write,

@@ -126,7 +126,7 @@ async fn startup_without_agents_serves_model_probes_and_stop_closes_the_runtime(
         assert!(String::from_utf8_lossy(&request[..read]).contains("/harnesses/me/agents"));
         socket.write_all(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n[]").await.unwrap();
     });
-    let daemon = Daemon::start(config, credentials, Path::new("macrod.toml"), None)
+    let daemon = Daemon::start(config, credentials, Path::new("quewd-desktop.toml"), None)
         .await
         .unwrap();
     let (socket, _) = tokio::time::timeout(Duration::from_secs(2), gateway.accept())
@@ -141,7 +141,7 @@ async fn startup_without_agents_serves_model_probes_and_stop_closes_the_runtime(
             assert_eq!(
                 request.headers()["x-macro-runtime-accepts"],
                 "agents-changed,apply-agent",
-                "macrod must say it takes an agent teammate"
+                "quewd-desktop must say it takes an agent teammate"
             );
             Ok(response)
         },
@@ -283,7 +283,7 @@ async fn a_handed_off_agent_keeps_running_and_streaming_under_the_next_daemon() 
     let first = Daemon::start(
         config.clone(),
         credentials.clone(),
-        Path::new("macrod.toml"),
+        Path::new("quewd-desktop.toml"),
         None,
     )
     .await
@@ -314,7 +314,7 @@ async fn a_handed_off_agent_keeps_running_and_streaming_under_the_next_daemon() 
         .expect("the running agent is handed off");
     let handed_pid = u64::try_from(agent.pid().as_raw_nonzero().get()).unwrap();
 
-    let second = Daemon::start(config, credentials, Path::new("macrod.toml"), Some(agent))
+    let second = Daemon::start(config, credentials, Path::new("quewd-desktop.toml"), Some(agent))
         .await
         .unwrap();
     let (socket, _) = gateway.accept().await.unwrap();
@@ -487,7 +487,7 @@ async fn serve_storage_with_second_refresh(
          [{\"bot_id\":\"00000000-0000-0000-0000-000000000001\",\"name\":\"a\",\"handle\":\"a\"}]";
     const HARNESS: &str = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n\
          {\"allow_permission_bypass\":false,\"id\":\"00000000-0000-0000-0000-00000000000a\",\
-          \"kind\":\"macrod\",\"name\":\"desk\",\
+          \"kind\":\"quewd-desktop\",\"name\":\"desk\",\
           \"owner\":{\"type\":\"user\",\"user_id\":\"macro|owner@example.com\"},\
           \"shared_team_ids\":[],\"created_by\":\"macro|owner@example.com\",\"created_at\":\"2026-11-01T00:00:00Z\",\
           \"updated_at\":\"2026-11-01T00:00:00Z\",\"connected\":true,\"last_connected_at\":null}";

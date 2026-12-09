@@ -15,7 +15,7 @@ use crate::daemon::InheritedAgent;
 use crate::profiles::ConfigSelection;
 use crate::update::{self, StagedUpdate};
 
-/// What the caller does once the panel hands over to an updated macrod.
+/// What the caller does once the panel hands over to an updated quewd-desktop.
 #[cfg(unix)]
 pub struct Restart {
     pub(crate) logs: crate::telemetry::operational::OperationalLogs,
@@ -37,7 +37,7 @@ const TICK: Duration = Duration::from_millis(120);
 
 /// Run the control panel - and the daemon inside it - until the user quits,
 /// or until a self-update is installed and the caller should relaunch.
-/// `inherited` is the agent a previous macrod handed over.
+/// `inherited` is the agent a previous quewd-desktop handed over.
 pub async fn run(
     selection: &ConfigSelection,
     logs: LogBuffer,
@@ -275,7 +275,7 @@ async fn run_loop(
                         // Installed beside this one; the launcher starts it next time.
                         app.update_ready = Some(update.tag().to_owned());
                     } else {
-                        app.ok(format!("macrod {} is ready; restarting once no turn is running", update.tag()));
+                        app.ok(format!("quewd-desktop {} is ready; restarting once no turn is running", update.tag()));
                         staged = Some(update);
                     }
                 }
@@ -324,7 +324,7 @@ fn record_startup(
 ///
 /// The agent process survives the restart, but the service ends a turn
 /// when its runtime connection closes, so a turn in flight would still be
-/// cut off in Macro: the swap waits for one to finish.
+/// cut off in Quewd: the swap waits for one to finish.
 #[cfg(unix)]
 fn install_when_idle(
     app: &mut App,
@@ -345,7 +345,7 @@ fn install_when_idle(
     match update.swap(&logs, active_prompts) {
         Ok(installed) => Some(installed),
         Err(error) => {
-            app.fail(format!("Could not install macrod {tag}: {error}"));
+            app.fail(format!("Could not install quewd-desktop {tag}: {error}"));
             None
         }
     }

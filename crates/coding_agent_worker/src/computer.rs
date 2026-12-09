@@ -1,10 +1,10 @@
-//! What macrod does differently on a Macro computer: every Claude Code
-//! session starts with Macro's Anthropic gateway in its environment, derived
+//! What quewd-desktop does differently on a Quewd computer: every Claude Code
+//! session starts with Quewd's Anthropic gateway in its environment, derived
 //! from the session's `macro_internal` MCP server, and first-party traffic
 //! goes through the computer's egress route. The env reaches Claude Code
 //! through the ACP adapter's `_meta.claudeCode.options.env`.
 //!
-//! Sign-in is not macrod's: harnessd on the computer owns it, and the image's
+//! Sign-in is not quewd-desktop's: harnessd on the computer owns it, and the image's
 //! `claude` wrapper swaps the gateway for the computer's own Claude
 //! credential when there is one.
 
@@ -17,7 +17,7 @@ use crate::config::MacroApi;
 #[cfg(test)]
 mod test;
 
-/// `agent_harness::domain::model::INTERNAL_MCP_NAME`, which macrod cannot
+/// `agent_harness::domain::model::INTERNAL_MCP_NAME`, which quewd-desktop cannot
 /// depend on.
 const INTERNAL_MCP_NAME: &str = "macro_internal";
 /// The `macro_internal` MCP server's path, and the gateway's in its place.
@@ -26,15 +26,15 @@ const ANTHROPIC_GATEWAY_PATH: &str = "/anthropic";
 /// ACP methods that start a Claude Code query.
 const SESSION_METHODS: &[&str] = &["session/new", "session/load", "session/resume"];
 
-/// Written last by enrollment; only machines bearing it are Macro computers.
-pub const ENROLLED_MARKER: &str = "/var/lib/macrod/enrolled";
+/// Written last by enrollment; only machines bearing it are Quewd computers.
+pub const ENROLLED_MARKER: &str = "/var/lib/quewd-desktop/enrolled";
 
-/// Whether this machine is an enrolled Macro computer.
+/// Whether this machine is an enrolled Quewd computer.
 pub fn is_macro_computer() -> bool {
     cfg!(unix) && std::path::Path::new(ENROLLED_MARKER).exists()
 }
 
-/// A Macro computer's runtime-side settings, shared by every bridge.
+/// A Quewd computer's runtime-side settings, shared by every bridge.
 pub struct Computer {
     workspace: PathBuf,
     egress_url: Option<String>,

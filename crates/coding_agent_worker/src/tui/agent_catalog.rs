@@ -121,7 +121,7 @@ impl AgentKind {
         matches!(self, Self::HerdrClaude | Self::HerdrCodex)
     }
 
-    /// Stable id used by `macrod detect-agents` and `macrod service --agent`.
+    /// Stable id used by `quewd-desktop detect-agents` and `quewd-desktop service --agent`.
     pub fn id(self) -> &'static str {
         match self {
             Self::Hermes => "hermes",
@@ -149,7 +149,7 @@ pub enum Availability {
 pub trait CommandLookup {
     /// Resolve an executable through the environment's command search path.
     fn resolve(&self, command: &str) -> Option<&Path>;
-    /// Directory macrod installs npm ACP adapters under, when there is one.
+    /// Directory quewd-desktop installs npm ACP adapters under, when there is one.
     fn adapter_root(&self) -> Option<&Path>;
 }
 
@@ -183,7 +183,7 @@ impl PathCommands {
         let home = home.or_else(|| {
             environment::Userprofile::new().and_then(|home| home.value().map(PathBuf::from))
         });
-        let adapter_root = home.map(|home| home.join(".macrod").join("adapters"));
+        let adapter_root = home.map(|home| home.join(".quewd-desktop").join("adapters"));
         Self {
             found,
             adapter_root,

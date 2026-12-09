@@ -17,7 +17,7 @@ case "$cmd" in
   # The stack names its public address after `hostname` (the VM's is "colima", which the Mac cannot
   # resolve). A shim first on PATH answers "localhost", so sign-in and MCP addresses work from the Mac.
   up)      # Waits (up to 10 min) for the agent service to answer, then starts the link.
-           ( for _ in $(seq 120); do nc -z localhost 8101 2>/dev/null && { "$link" start; break; }; sleep 5; done ) >>"$HOME/.macrod/quewd-local/link-start.log" 2>&1 &
+           ( for _ in $(seq 120); do nc -z localhost 8101 2>/dev/null && { "$link" start; break; }; sleep 5; done ) >>"$HOME/.quewd-desktop/quewd-local/link-start.log" 2>&1 &
            vm "mkdir -p $shim && printf '#!/bin/sh\\necho localhost\\n' > $shim/hostname && chmod +x $shim/hostname"
            vm "cd /mnt/lima-colima/macro-stack && ./in-shell.sh bash -c 'PATH=$shim:\$PATH just run_local --no-doppler'" ;;
   stop)    "$link" stop || true

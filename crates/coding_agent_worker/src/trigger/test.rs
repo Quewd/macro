@@ -616,7 +616,7 @@ async fn the_exported_handle_span_keeps_only_safe_dispatch_error_fields() {
     let spans = emitted.lock().unwrap();
     let span = spans
         .iter()
-        .find(|span| span.name == "macrod.trigger.handle")
+        .find(|span| span.name == "quewd-desktop.trigger.handle")
         .unwrap();
     let captured = format!("{span:?}");
     for denied in [

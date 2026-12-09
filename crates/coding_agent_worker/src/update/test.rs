@@ -5,7 +5,7 @@ fn only_release_builds_update() {
     assert!(updates_enabled(Some("v2026.10.28.1"), true, None));
     assert!(!updates_enabled(None, true, None));
     assert!(!updates_enabled(
-        Some("wolf/macrod-self-update"),
+        Some("wolf/quewd-desktop-self-update"),
         true,
         None
     ));
@@ -100,7 +100,7 @@ fn failed_swap_emits_an_apply_record_with_the_planned_method_and_prompt_count() 
     let update = StagedUpdate {
         tag: "v2026.1.1.2".to_owned(),
         staged: fixture.path().join("synthetic-private-path"),
-        installation: Installation::at(fixture.path().join("macrod")),
+        installation: Installation::at(fixture.path().join("quewd-desktop")),
     };
     assert!(update.swap(&logs, 3).is_err());
     let record = next().unwrap();

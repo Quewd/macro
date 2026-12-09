@@ -60,13 +60,13 @@ pub struct Daemon {
     logs: OperationalLogs,
 }
 
-/// The agent a previous macrod process image handed over, ready to relay.
+/// The agent a previous quewd-desktop process image handed over, ready to relay.
 #[cfg(unix)]
 pub type InheritedAgent = crate::handoff::HandedOffAgent;
 #[cfg(not(unix))]
 pub type InheritedAgent = std::convert::Infallible;
 
-/// How long a handoff may take before macrod gives up on keeping the agent.
+/// How long a handoff may take before quewd-desktop gives up on keeping the agent.
 #[cfg(unix)]
 const HANDOFF_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -98,7 +98,7 @@ impl Daemon {
         let workspaces = if crate::herdr::drives_herdr(&config.harness) {
             let root = crate::herdr::instance_directory(credentials.harness_id)?;
             crate::herdr::HerdrSession::detect()?
-                .ok_or_else(|| rootcause::report!("start macrod inside a Herdr pane"))?;
+                .ok_or_else(|| rootcause::report!("start quewd-desktop inside a Herdr pane"))?;
             crate::herdr::configure_launch(&mut config.harness, &config.herdr, &root);
             Some(crate::herdr::repositories::Workspaces::new(
                 config.workspace.path.clone(),
@@ -123,7 +123,7 @@ impl Daemon {
         // compared with the service's event ids: a clock ahead of the
         // service's by more than the seconds between starting and the first
         // request would skip that request, and one behind by as much would
-        // replay events from just before the start that a previous macrod
+        // replay events from just before the start that a previous quewd-desktop
         // may have handled. Every later open resumes from a service id, and
         // `StreamPosition` drops repeats within this process.
         let mut position = StreamPosition::new(std::time::SystemTime::now());
@@ -305,7 +305,7 @@ async fn watch_presence(client: EventStreamClient, mut runtime: watch::Receiver<
         match client.service_reports_connected().await {
             Ok(false) if !disagreeing => {
                 disagreeing = true;
-                tracing::warn!("macrod holds a runtime connection the service reports as offline");
+                tracing::warn!("quewd-desktop holds a runtime connection the service reports as offline");
             }
             Ok(true) if disagreeing => {
                 disagreeing = false;
@@ -343,7 +343,7 @@ fn adopt(inherited: Option<InheritedAgent>, _turns: &ActiveTurns) -> Option<Runn
     inherited.map(|never| match never {})
 }
 
-/// Inside herdr, the directory macrod was started from is the repository
+/// Inside herdr, the directory quewd-desktop was started from is the repository
 /// every session works in, and each session gets a herdr window.
 #[cfg(unix)]
 fn start_herdr(config: &mut Config, credentials: &HarnessCredentials) -> Option<crate::herdr::Hub> {
@@ -360,7 +360,7 @@ fn start_herdr(config: &mut Config, credentials: &HarnessCredentials) -> Option<
     }
     let herdr = match herdr {
         Ok(herdr) => herdr?,
-        // A `macrod herdr-acp` harness fails startup with this error itself.
+        // A `quewd-desktop herdr-acp` harness fails startup with this error itself.
         Err(HcBinMissing) if drives_herdr => return None,
         Err(error) => {
             tracing::error!(error = %error, "herdr-core detected but its windows cannot open");

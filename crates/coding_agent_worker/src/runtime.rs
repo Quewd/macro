@@ -201,7 +201,7 @@ async fn serve(
 /// It stays ready across failed dials. A failed start is left to the bridge,
 /// which starts it again and reports why it could not.
 fn start_ahead(harness: &Harness, cwd: &Path) -> Option<RunningAgent> {
-    let _span = tracing::info_span!("macrod.agent.start_ahead").entered();
+    let _span = tracing::info_span!("quewd-desktop.agent.start_ahead").entered();
     harness::agent_process(harness, cwd)
         .start()
         .inspect_err(

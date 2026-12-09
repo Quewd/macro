@@ -1,13 +1,13 @@
-//! `macrod herdr-acp`: an ACP agent whose sessions are live coding-agent TUIs
+//! `quewd-desktop herdr-acp`: an ACP agent whose sessions are live coding-agent TUIs
 //! (Claude Code or Codex) in herdr windows.
 //!
-//! macrod runs this as its harness like any other ACP agent, so sessions
-//! still open, prompt, stream, and stop through Macro's ACP infrastructure.
+//! quewd-desktop runs this as its harness like any other ACP agent, so sessions
+//! still open, prompt, stream, and stop through Quewd's ACP infrastructure.
 //! Behind the protocol, each session is a real interactive `claude` or
 //! `codex` in its own herdr tab, rooted at the session's working directory:
 //!
 //! - the first `session/prompt` opens the tab and starts the agent there
-//!   with the session's model and Macro MCP servers;
+//!   with the session's model and Quewd MCP servers;
 //! - prompts are typed into the TUI with `herdr agent prompt`;
 //! - the agent's own session transcript is tailed and streamed back as
 //!   `session/update`s, and its end-of-turn record ends the turn;
@@ -55,7 +55,7 @@ mod permission;
 use permission::permission_title;
 use permission::{OpenTool, track_open_tool};
 
-/// The subcommand macrod's harness config names to run this adapter.
+/// The subcommand quewd-desktop's harness config names to run this adapter.
 pub(crate) const SUBCOMMAND: &str = "herdr-acp";
 
 const MODEL_CONFIG_ID: &str = "model";
@@ -161,7 +161,7 @@ impl Transcript {
     }
 }
 
-/// How `macrod herdr-acp` runs its agents.
+/// How `quewd-desktop herdr-acp` runs its agents.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct AdapterOptions {
     /// Private storage shared with the dispatcher's repository preparation.
@@ -203,7 +203,7 @@ impl RpcError {
     }
 
     /// A prompt that was stopped before it was typed into the TUI. Answering
-    /// `cancelled` would read in Macro as a message the agent saw.
+    /// `cancelled` would read in Quewd as a message the agent saw.
     fn not_delivered() -> Self {
         let notice = FailureNotice {
             kind: FailureNoticeKind::PromptNotDelivered,
@@ -252,7 +252,7 @@ pub async fn run(options: AdapterOptions) -> rootcause::Result<()> {
         .clone()
         .or_else(|| {
             home.as_ref()
-                .map(|home| home.join(".macrod/herdr/standalone"))
+                .map(|home| home.join(".quewd-desktop/herdr/standalone"))
         })
         .ok_or_else(|| rootcause::report!("HOME or --state-dir is required"))?;
     let shutdown = CancellationToken::new();
@@ -342,12 +342,12 @@ struct Session {
     effort: Mutex<Option<String>>,
     native_id: Mutex<Option<String>>,
     prompt_pending: AtomicBool,
-    /// The running native agent holds a Macro credential the session has
-    /// replaced since it launched; the next Macro prompt relaunches it.
+    /// The running native agent holds a Quewd credential the session has
+    /// replaced since it launched; the next Quewd prompt relaunches it.
     credential_stale: AtomicBool,
     live: tokio::sync::Mutex<Option<Live>>,
     cancel: Mutex<Option<CancellationToken>>,
-    /// Tools a user in Macro chose to always allow for this session, where
+    /// Tools a user in Quewd chose to always allow for this session, where
     /// the native dialog had no "don't ask again" answer of its own.
     always_allowed: Mutex<std::collections::HashSet<String>>,
 }
@@ -455,7 +455,7 @@ impl Adapter {
     /// Send a request to the client and wait for its answer.
     async fn call(&self, method: &str, params: Value) -> Option<Value> {
         let id = format!(
-            "macrod-herdr-{}",
+            "quewd-desktop-herdr-{}",
             self.next_id.fetch_add(1, Ordering::Relaxed)
         );
         let (tx, rx) = oneshot::channel();
@@ -541,7 +541,7 @@ impl Adapter {
                     "promptCapabilities": {"image": false, "audio": false, "embeddedContext": false},
                 },
                 "authMethods": [],
-                "agentInfo": {"name": "macrod-herdr", "version": env!("CARGO_PKG_VERSION")},
+                "agentInfo": {"name": "quewd-desktop-herdr", "version": env!("CARGO_PKG_VERSION")},
             })),
             "session/list" => {
                 let request = serde_json::from_value::<ListSessionsRequest>(params)
@@ -587,7 +587,7 @@ impl Adapter {
     /// never reopened; other lookup failures are retried before a session is
     /// left out. Each carries `updatedAt`, its transcript's last write, when
     /// it has one: the client restores recently active sessions at once, so
-    /// work typed into the agent's pane keeps reaching Macro.
+    /// work typed into the agent's pane keeps reaching Quewd.
     async fn list_sessions(&self, cwd: Option<&Path>) -> ListSessionsResponse {
         use futures::StreamExt as _;
         let Some(herdr) = &self.herdr else {
@@ -692,9 +692,9 @@ impl Adapter {
             let mut live = existing
                 .live
                 .try_lock()
-                .map_err(|_| RpcError::invalid("cannot reload during a Macro prompt"))?;
+                .map_err(|_| RpcError::invalid("cannot reload during a Quewd prompt"))?;
             if existing.prompt_pending.load(Ordering::SeqCst) {
-                return Err(RpcError::invalid("cannot reload during a Macro prompt"));
+                return Err(RpcError::invalid("cannot reload during a Quewd prompt"));
             }
             *live = None;
             lock(&self.sessions).remove(id);
@@ -775,7 +775,7 @@ impl Adapter {
                 if session.prompt_pending.load(Ordering::SeqCst) {
                     continue;
                 }
-                // A Macro prompt owns the reader until its response is sent.
+                // A Quewd prompt owns the reader until its response is sent.
                 let Ok(mut guard) = session.live.try_lock() else {
                     continue;
                 };
@@ -885,7 +885,7 @@ impl Adapter {
         text: &str,
     ) -> Result<&'static str, RpcError> {
         let herdr = self.herdr.as_ref().ok_or_else(|| {
-            RpcError::internal("macrod herdr-acp needs a macrod started inside herdr")
+            RpcError::internal("quewd-desktop herdr-acp needs a quewd-desktop started inside herdr")
         })?;
         let cancel = CancellationToken::new();
         *lock(&session.cancel) = Some(cancel.clone());
@@ -897,7 +897,7 @@ impl Adapter {
             // for the native turn, which streams and asks for permission
             // meanwhile, and a stop interrupts that turn.
             let wait = tracing::info_span!(
-                "macrod.herdr.prompt_wait",
+                "quewd-desktop.herdr.prompt_wait",
                 session_id = %session.id,
                 native_turns = tracing::field::Empty,
                 exit_dismissed = tracing::field::Empty,
@@ -931,7 +931,7 @@ impl Adapter {
                     }
                     native_turns += 1;
                     // An interrupted native turn ends "cancelled" too; only a
-                    // Stop from Macro drops the waiting prompt, which then
+                    // Stop from Quewd drops the waiting prompt, which then
                     // answers as not delivered.
                     self.follow(herdr, session, live, &cancel, true).await?;
                     if cancel.is_cancelled() {
@@ -1155,7 +1155,7 @@ impl Adapter {
         })
     }
 
-    /// Hand Claude Code the MCP servers Macro gave the session, in a file
+    /// Hand Claude Code the MCP servers Quewd gave the session, in a file
     /// only this user can read: the entries carry session credentials.
     fn write_mcp_config(&self, session: &Session) -> Result<Option<PathBuf>, RpcError> {
         let servers = claude_mcp_servers(&session.mcp_servers);
@@ -1189,7 +1189,7 @@ impl Adapter {
         let mut active = running;
         let mut open_tool: Option<OpenTool> = None;
         // Bumped whenever a dialog is asked about or goes away, so a late
-        // answer from Macro never presses keys into a different dialog.
+        // answer from Quewd never presses keys into a different dialog.
         let generation = Arc::new(AtomicU64::new(0));
         let mut asking = false;
         let mut last_output = Instant::now();
@@ -1208,7 +1208,7 @@ impl Adapter {
                         }
                         Interrupted::Running => {}
                     }
-                    // Answering `cancelled` now would end the turn in Macro
+                    // Answering `cancelled` now would end the turn in Quewd
                     // while the agent keeps working; follow it to its end.
                     tracing::warn!(session = %session.id, "the native turn kept running after Esc");
                     interrupt_failed = true;
@@ -1335,7 +1335,7 @@ impl Adapter {
                     ended = Some(stop);
                     break;
                 }
-                // A waiting Macro prompt owns the next turn: the item joins
+                // A waiting Quewd prompt owns the next turn: the item joins
                 // it, and only the prompt's own turn end may answer it.
                 LogEvent::LateUpdate(update) => {
                     moved = true;
@@ -1368,7 +1368,7 @@ impl Adapter {
     /// shell runs, Claude Code reports `working` after the stop, so only
     /// the transcript shows it.
     #[tracing::instrument(
-        name = "macrod.herdr.interrupt",
+        name = "quewd-desktop.herdr.interrupt",
         skip_all,
         fields(herdr.agent = %live.name, presses, stopped),
         err(Debug)

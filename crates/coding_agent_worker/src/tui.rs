@@ -1,9 +1,9 @@
-//! The macrod control panel: one process that serves and shows itself.
+//! The quewd-desktop control panel: one process that serves and shows itself.
 //!
-//! `macrod` runs the serving core (SSE listener, harness bridge) inside a
+//! `quewd-desktop` runs the serving core (SSE listener, harness bridge) inside a
 //! terminal UI that shows what the server knows about this harness - its
 //! registration, the agents bound to it, their sessions, and the daemon's
-//! own logs - and drives its lifecycle: edit this machine's `macrod.toml`
+//! own logs - and drives its lifecycle: edit this machine's `quewd-desktop.toml`
 //! (runtime settings live on the web), pair (or re-pair,
 //! restarting the core on the new credential), and retire the harness.
 

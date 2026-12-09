@@ -126,11 +126,11 @@ fn computer_sessions_use_the_guest_workspace_and_egress_route() {
 
 #[test]
 fn a_paired_machine_runs_a_service_opened_session_in_its_workspace() {
-    let workspace = std::path::Path::new("/Users/someone/.macrod/work");
+    let workspace = std::path::Path::new("/Users/someone/.quewd-desktop/work");
     let mut frame = session_new();
     frame["params"]["cwd"] = json!("/workspace");
     place_in_workspace(&mut frame, workspace);
-    assert_eq!(frame["params"]["cwd"], json!("/Users/someone/.macrod/work"));
+    assert_eq!(frame["params"]["cwd"], json!("/Users/someone/.quewd-desktop/work"));
     // Nothing else about the request changes: no gateway credentials are added.
     assert_eq!(
         frame["params"]["_meta"]["claudeCode"]["options"]["env"],
@@ -140,7 +140,7 @@ fn a_paired_machine_runs_a_service_opened_session_in_its_workspace() {
 
 #[test]
 fn a_session_with_its_own_directory_or_another_request_is_left_alone() {
-    let workspace = std::path::Path::new("/Users/someone/.macrod/work");
+    let workspace = std::path::Path::new("/Users/someone/.quewd-desktop/work");
     let mut own = session_new();
     place_in_workspace(&mut own, workspace);
     assert_eq!(own["params"]["cwd"], json!("/home/macro/work"));

@@ -263,7 +263,7 @@ impl OperationalLogs {
             return Self::default();
         };
         let Ok(endpoint) = reqwest::Url::parse(endpoint) else {
-            tracing::warn!("invalid macrod operational logs URL");
+            tracing::warn!("invalid quewd-desktop operational logs URL");
             return Self::default();
         };
         let local = endpoint
@@ -275,7 +275,7 @@ impl OperationalLogs {
             || endpoint.query().is_some()
             || endpoint.fragment().is_some()
         {
-            tracing::warn!("invalid macrod operational logs intake");
+            tracing::warn!("invalid quewd-desktop operational logs intake");
             return Self::default();
         }
         let Some(platform) = Platform::current() else {
@@ -286,7 +286,7 @@ impl OperationalLogs {
             .timeout(Duration::from_secs(5))
             .build();
         let Ok(client) = client else {
-            tracing::warn!("could not initialize macrod operational logs client");
+            tracing::warn!("could not initialize quewd-desktop operational logs client");
             return Self::default();
         };
         let (mut senders, receiver) = Self::channel();
@@ -482,7 +482,7 @@ impl Receiver {
                             tracing::warn!(
                                 dropped = dropped_total - total_reported,
                                 dropped_total,
-                                "macrod operational logs dropped"
+                                "quewd-desktop operational logs dropped"
                             );
                             total_reported = dropped_total;
                             reports.reset();

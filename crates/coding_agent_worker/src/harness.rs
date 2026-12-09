@@ -287,9 +287,9 @@ async fn relay(
                     }
                     Some(ToRuntimeMessage::AgentsChanged) => agents_changed.notify_one(),
                     Some(ToRuntimeMessage::ApplyAgent { environment, traceparent }) => {
-                        // Read by the guest's agent units; outside a Macro
+                        // Read by the guest's agent units; outside a Quewd
                         // computer nothing installs it, so it does nothing.
-                        let span = tracing::info_span!("macrod.agent.apply", otel.status_code = tracing::field::Empty);
+                        let span = tracing::info_span!("quewd-desktop.agent.apply", otel.status_code = tracing::field::Empty);
                         hosted_runtimes::domain::telemetry::attach(&span, traceparent.as_deref());
                         let _entered = span.enter();
                         match apply_agent(&environment.0, traceparent.as_deref()) {
@@ -336,7 +336,7 @@ async fn hand_off(
     computer: Option<&Arc<Computer>>,
     workspace: &Path,
 ) -> Option<crate::handoff::HandedOffAgent> {
-    let span = tracing::info_span!("macrod.update.handoff");
+    let span = tracing::info_span!("quewd-desktop.update.handoff");
     let _entered = span.enter();
     agent.stop_reading();
     while let Some(line) = agent.next_line().await {
@@ -406,7 +406,7 @@ fn apply_agent(
     _traceparent: Option<&str>,
 ) -> rootcause::Result<std::convert::Infallible> {
     Err(rootcause::report!(
-        "agent teammates run only on Macro computers"
+        "agent teammates run only on Quewd computers"
     ))
 }
 
@@ -453,7 +453,7 @@ fn encode(frame: &RawJsonRpcMessage) -> Option<String> {
 }
 
 /// Teach a new session's agent about this runtime on its first prompt, and
-/// on a Macro computer give each Claude Code session its account or gateway.
+/// on a Quewd computer give each Claude Code session its account or gateway.
 fn teach(
     self_knowledge: &mut SelfKnowledge,
     message: RawJsonRpcMessage,

@@ -1,7 +1,7 @@
 use super::*;
 
 const EXAMPLE: &str = include_str!("../../config.example.toml");
-const DEFAULT: &str = include_str!("../../default.macrod.toml");
+const DEFAULT: &str = include_str!("../../default.quewd-desktop.toml");
 
 #[test]
 fn the_example_config_parses() {
@@ -63,10 +63,10 @@ fn malformed_bearer_token_is_not_valid() {
     assert!(!credentials.is_valid());
 }
 
-/// Load `contents` from a real file, as macrod does.
+/// Load `contents` from a real file, as quewd-desktop does.
 fn load(contents: &str) -> Result<Config, ConfigError> {
     let directory = tempfile::tempdir().expect("temp dir");
-    let path = directory.path().join("macrod.toml");
+    let path = directory.path().join("quewd-desktop.toml");
     std::fs::write(&path, contents).expect("write config");
     Config::load(&path)
 }
@@ -187,15 +187,15 @@ fn the_gateway_url_is_the_api_base_with_a_websocket_scheme() {
 fn macrods_directory_lives_in_home_or_the_windows_user_profile() {
     assert_eq!(
         macrod_directory_in_home(Some("/home/eric"), Some("C:\\Users\\eric")),
-        Some(PathBuf::from("/home/eric").join(".macrod"))
+        Some(PathBuf::from("/home/eric").join(".quewd-desktop"))
     );
     assert_eq!(
         macrod_directory_in_home(None, Some("C:\\Users\\eric")),
-        Some(PathBuf::from("C:\\Users\\eric").join(".macrod"))
+        Some(PathBuf::from("C:\\Users\\eric").join(".quewd-desktop"))
     );
     assert_eq!(
         macrod_directory_in_home(Some(""), Some("C:\\Users\\eric")),
-        Some(PathBuf::from("C:\\Users\\eric").join(".macrod"))
+        Some(PathBuf::from("C:\\Users\\eric").join(".quewd-desktop"))
     );
     assert_eq!(macrod_directory_in_home(None, None), None);
 }
@@ -203,7 +203,7 @@ fn macrods_directory_lives_in_home_or_the_windows_user_profile() {
 #[test]
 fn a_second_lock_on_one_config_is_refused_until_the_first_is_released() {
     let directory = tempfile::tempdir().expect("temp dir");
-    let path = directory.path().join("macrod.toml");
+    let path = directory.path().join("quewd-desktop.toml");
 
     let held = lock(&path).expect("first lock");
     let error = lock(&path).expect_err("second lock is refused");
@@ -211,7 +211,7 @@ fn a_second_lock_on_one_config_is_refused_until_the_first_is_released() {
     assert!(
         error
             .to_string()
-            .contains("another macrod is already running")
+            .contains("another quewd-desktop is already running")
     );
 
     drop(held);
@@ -221,13 +221,13 @@ fn a_second_lock_on_one_config_is_refused_until_the_first_is_released() {
 #[test]
 fn probing_a_config_reports_whether_it_is_served_without_taking_it() {
     let directory = tempfile::tempdir().expect("temp dir");
-    let path = directory.path().join("macrod.toml");
+    let path = directory.path().join("quewd-desktop.toml");
 
     assert!(!is_served(&path).expect("probe without a lock file"));
-    assert!(!directory.path().join("macrod.toml.lock").exists());
+    assert!(!directory.path().join("quewd-desktop.toml.lock").exists());
 
-    // A lock file nobody holds, as a stopped macrod leaves it.
-    std::fs::write(directory.path().join("macrod.toml.lock"), "").expect("lock file");
+    // A lock file nobody holds, as a stopped quewd-desktop leaves it.
+    std::fs::write(directory.path().join("quewd-desktop.toml.lock"), "").expect("lock file");
     assert!(!is_served(&path).expect("probe an unheld lock file"));
 
     let _held = lock(&path).expect("the probe left the lock free");

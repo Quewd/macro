@@ -4,7 +4,7 @@ use crate::herdr::acp_agent::TuiAgent;
 use crate::herdr::{HcBinMissing, HerdrSession};
 
 /// A coding agent's own TUI, one herdr tab per session, driven over ACP by
-/// `macrod herdr-acp`. Offered only when macrod itself runs inside herdr.
+/// `quewd-desktop herdr-acp`. Offered only when quewd-desktop itself runs inside herdr.
 pub(super) struct HerdrTui(pub(super) TuiAgent);
 
 impl AgentPreset for HerdrTui {
@@ -32,7 +32,7 @@ impl AgentPreset for HerdrTui {
 }
 
 impl HerdrTui {
-    /// Whether this agent can run in `herdr`, the herdr macrod was found in.
+    /// Whether this agent can run in `herdr`, the herdr quewd-desktop was found in.
     pub(super) fn availability(
         &self,
         herdr: Result<Option<HerdrSession>, HcBinMissing>,
@@ -61,7 +61,7 @@ impl HerdrTui {
         }
         let Ok(exe) = std::env::current_exe() else {
             return Availability::Unavailable {
-                missing: vec!["macrod"],
+                missing: vec!["quewd-desktop"],
             };
         };
         let args = vec![

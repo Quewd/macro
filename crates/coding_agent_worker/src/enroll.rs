@@ -1,8 +1,8 @@
-//! `macrod enroll`: join a Macro computer (hosted VM) to Macro at first boot.
+//! `quewd-desktop enroll`: join a Quewd computer (hosted VM) to Quewd at first boot.
 //!
 //! The control plane hands the computer one
 //! [`Enrollment`](hosted_runtimes::domain::enrollment::Enrollment) in a file.
-//! Enrolling writes `macrod.toml` for the deployment it names and claims the
+//! Enrolling writes `quewd-desktop.toml` for the deployment it names and claims the
 //! pre-approved harness pairing. Every step is safe to re-run until the
 //! enrolled marker exists.
 //!
@@ -11,7 +11,7 @@
 //! generation, so enrollment runs again: it claims the new pairing and
 //! rewrites the config's deployment and credential, leaving the rest of the
 //! disk alone. A marker at least as new as the enrollment, or no enrollment
-//! (the control plane removes it once macrod connects), means enrolled.
+//! (the control plane removes it once quewd-desktop connects), means enrolled.
 
 use std::os::unix::fs::MetadataExt as _;
 use std::path::{Path, PathBuf};
@@ -74,11 +74,11 @@ impl FromStr for EnrollmentSource {
     }
 }
 
-/// Everything `macrod enroll` accepts.
+/// Everything `quewd-desktop enroll` accepts.
 pub struct EnrollOptions {
     /// Where the enrollment JSON comes from.
     pub from: EnrollmentSource,
-    /// The `macrod.toml` macrod serves from. Takes its directory's owner.
+    /// The `quewd-desktop.toml` quewd-desktop serves from. Takes its directory's owner.
     pub config: PathBuf,
     /// Workspace for a newly created config.
     pub workspace: PathBuf,
@@ -245,7 +245,7 @@ fn telemetry_exporter(enrollment: &Enrollment) -> Option<crate::telemetry::Expor
         })
 }
 
-/// Record the enrollment's telemetry settings for `macrod.service`, or
+/// Record the enrollment's telemetry settings for `quewd-desktop.service`, or
 /// remove them when this enrollment names no intake. Not a secret.
 fn write_telemetry_env(
     path: &Path,
@@ -277,7 +277,7 @@ fn write_telemetry_env(
 /// runtime updater (`nix/macro-box/files/agent-runtime-update`, which names
 /// the same path): the one origin it downloads bundles from. Root's, like
 /// the marker beside it; the updater runs as root.
-pub const RUNTIME_BUCKET_URL: &str = "/var/lib/macrod/runtime-bucket-url";
+pub const RUNTIME_BUCKET_URL: &str = "/var/lib/quewd-desktop/runtime-bucket-url";
 
 /// Record the enrollment's runtime bucket, without a trailing slash, or
 /// remove the record when this enrollment names none (the updater then keeps
@@ -350,10 +350,10 @@ async fn read_enrollment(
 
 /// MMDS v2: a session token, then the object at the enrollment pointer as
 /// JSON (MMDS answers IMDS text without `Accept`), or `None` for a 404 (the
-/// control plane removed it once macrod connected). Never through a proxy:
+/// control plane removed it once quewd-desktop connected). Never through a proxy:
 /// MMDS is only reachable from the microVM itself. The body is the
 /// enrollment, so it is never recorded.
-#[tracing::instrument(name = "macrod.enroll.read_mmds", skip_all, fields(found = tracing::field::Empty), err)]
+#[tracing::instrument(name = "quewd-desktop.enroll.read_mmds", skip_all, fields(found = tracing::field::Empty), err)]
 async fn read_mmds_enrollment(
     address: &str,
 ) -> rootcause::Result<Option<zeroize::Zeroizing<String>>> {
@@ -402,7 +402,7 @@ async fn read_mmds_enrollment(
     Ok(Some(body))
 }
 
-/// The deployment URLs `macrod.toml` stores, from the enrollment's typed
+/// The deployment URLs `quewd-desktop.toml` stores, from the enrollment's typed
 /// deployment.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct DeploymentUrls {
@@ -419,7 +419,7 @@ impl DeploymentUrls {
             egress_url: trim(&deployment.egress_url),
             api_url: trim(&deployment.agent_harness_url),
             storage_url: trim(&deployment.document_storage_url),
-            // macrod links into the web app's routes, below `/app`.
+            // quewd-desktop links into the web app's routes, below `/app`.
             web_url: format!("{}/app", trim(&deployment.app_url)),
         }
     }
@@ -451,7 +451,7 @@ fn write_config(
 /// Claim the pre-approved pairing unless the stored credential was claimed
 /// from it, which is what a retried enrollment finds. A credential from an
 /// earlier enrollment's pairing is replaced.
-#[tracing::instrument(name = "macrod.enroll.claim", skip_all, fields(attempts = tracing::field::Empty), err)]
+#[tracing::instrument(name = "quewd-desktop.enroll.claim", skip_all, fields(attempts = tracing::field::Empty), err)]
 async fn ensure_credentials(path: &Path, enrollment: &Enrollment) -> rootcause::Result<()> {
     let config = Config::load(path)?;
     if config.credentials.as_ref().is_some_and(|credentials| {
@@ -498,7 +498,7 @@ async fn ensure_credentials(path: &Path, enrollment: &Enrollment) -> rootcause::
     }
 }
 
-/// Give a file its directory's owner: enrollment runs as root, macrod as the
+/// Give a file its directory's owner: enrollment runs as root, quewd-desktop as the
 /// user whose home holds its config.
 fn own_like_parent(path: &Path, host: &impl Host) -> rootcause::Result<()> {
     let parent = path

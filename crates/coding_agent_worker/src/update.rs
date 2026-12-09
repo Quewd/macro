@@ -1,7 +1,7 @@
-//! Self-update for a released `macrod`.
+//! Self-update for a released `quewd-desktop`.
 //!
 //! A release build polls the repository's latest GitHub release (or the
-//! `MACROD_UPDATE_SOURCE` mirror). When it is newer, the platform archive is
+//! `QUEWD_DESKTOP_UPDATE_SOURCE` mirror). When it is newer, the platform archive is
 //! downloaded, checked against its published SHA-256, and its binary staged
 //! and smoke-tested.
 //!
@@ -13,9 +13,9 @@
 //!
 //! Every failure is logged and leaves the running process alone; the next
 //! poll tries again. Only the terminal control panel updates itself.
-//! `macrod service` is driven by an embedding app (the desktop app ships and
+//! `quewd-desktop service` is driven by an embedding app (the desktop app ships and
 //! updates its own copy), builds without a release tag (local and branch
-//! builds) never update, and `[update] auto = false` or `MACROD_NO_UPDATE=1`
+//! builds) never update, and `[update] auto = false` or `QUEWD_DESKTOP_NO_UPDATE=1`
 //! turns updating off.
 
 use std::path::PathBuf;
@@ -61,9 +61,9 @@ mod environment {
 }
 
 /// The release tag this binary was built from, set by the release workflow.
-pub(crate) const RELEASE_TAG: Option<&str> = option_env!("MACROD_RELEASE_TAG");
+pub(crate) const RELEASE_TAG: Option<&str> = option_env!("QUEWD_DESKTOP_RELEASE_TAG");
 
-/// What `macrod --version` prints: the release tag, or the crate version for
+/// What `quewd-desktop --version` prints: the release tag, or the crate version for
 /// a build without one.
 pub const VERSION: &str = match RELEASE_TAG {
     Some(tag) => tag,
@@ -113,7 +113,7 @@ impl StagedUpdate {
     ) -> std::io::Result<Installed> {
         use crate::telemetry::operational::OperationalApplyMethod;
 
-        let span = tracing::info_span!("macrod.update.apply", tag = %self.tag);
+        let span = tracing::info_span!("quewd-desktop.update.apply", tag = %self.tag);
         let _entered = span.enter();
         self.installation.swap(&self.staged).inspect_err(|error| {
             // At swap time the intended relaunch is execve; a fallback can
@@ -127,9 +127,9 @@ impl StagedUpdate {
             ) {
                 receipt.record(logs, UpdateResult::SwapFailed);
             }
-            tracing::warn!(error = ?error, "could not install the new macrod binary");
+            tracing::warn!(error = ?error, "could not install the new quewd-desktop binary");
         })?;
-        tracing::info!("installed the new macrod binary; restarting");
+        tracing::info!("installed the new quewd-desktop binary; restarting");
         Ok(Installed {
             executable: self.installation.executable().to_owned(),
             tag: self.tag,
@@ -160,7 +160,7 @@ impl Installed {
 }
 
 /// Whether this process may update itself: a release build, with updating
-/// left on in the config (`auto`) and not turned off by `MACROD_NO_UPDATE`.
+/// left on in the config (`auto`) and not turned off by `QUEWD_DESKTOP_NO_UPDATE`.
 fn updates_enabled(release_tag: Option<&str>, auto: bool, no_update: Option<&str>) -> bool {
     let turned_off = no_update.map(str::trim).is_some_and(|value| {
         !value.is_empty() && value != "0" && !value.eq_ignore_ascii_case("false")
@@ -204,7 +204,7 @@ pub fn start_poller(
     let source =
         environment::MacrodUpdateSource::new().and_then(|value| value.value().map(str::to_owned));
     let source = ReleaseSource::new(source.as_deref());
-    tracing::info!(version = VERSION, source = ?source, "checking for macrod updates hourly");
+    tracing::info!(version = VERSION, source = ?source, "checking for quewd-desktop updates hourly");
     let client = match ReleaseClient::new(source) {
         Ok(client) => client,
         Err(error) => {
@@ -239,7 +239,7 @@ async fn poll(
             }
             Ok(None) => {}
             Err(error) => {
-                tracing::warn!(error = ?error, "macrod self-update failed; retrying at the next check");
+                tracing::warn!(error = ?error, "quewd-desktop self-update failed; retrying at the next check");
             }
         }
         tokio::time::sleep(every).await;
@@ -253,7 +253,7 @@ async fn check_and_stage(
     logs: &tokio::sync::watch::Receiver<OperationalLogs>,
 ) -> Result<Option<StagedUpdate>, UpdateError> {
     let check = tracing::info_span!(
-        "macrod.update.check",
+        "quewd-desktop.update.check",
         current = %current,
         latest = tracing::field::Empty,
         outcome = tracing::field::Empty,
@@ -289,7 +289,7 @@ async fn check_and_stage(
         // build that failed or a platform that is not published.
         check.record("outcome", "no_asset");
         checked(Some(&latest.tag), CheckOutcome::NoAsset);
-        tracing::info!(parent: &check, tag = %latest.tag, "newer macrod has no build for this platform");
+        tracing::info!(parent: &check, tag = %latest.tag, "newer quewd-desktop has no build for this platform");
         return Ok(None);
     };
     check.record("outcome", "newer");
@@ -297,7 +297,7 @@ async fn check_and_stage(
 
     let download = tracing::info_span!(
         parent: &check,
-        "macrod.update.download",
+        "quewd-desktop.update.download",
         tag = %latest.tag,
         asset = %asset.archive_name,
         bytes = tracing::field::Empty,
@@ -386,7 +386,7 @@ async fn check_and_stage(
         committed.map_err(StageError::Io)?
     };
 
-    tracing::info!(tag = %latest.tag, "downloaded a newer macrod");
+    tracing::info!(tag = %latest.tag, "downloaded a newer quewd-desktop");
     Ok(Some(StagedUpdate {
         tag: latest.tag,
         staged,

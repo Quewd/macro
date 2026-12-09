@@ -21,7 +21,7 @@ fn test_client(storage_url: &str) -> EventStreamClient {
 
 const TEAM_HARNESS: &str = "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n\r\n\
      {\"allow_permission_bypass\":false,\"id\":\"00000000-0000-0000-0000-00000000000a\",\
-      \"kind\":\"macrod\",\"name\":\"desk\",\
+      \"kind\":\"quewd-desktop\",\"name\":\"desk\",\
       \"owner\":{\"type\":\"user\",\"user_id\":\"macro|owner@example.com\"},\
       \"shared_team_ids\":[\"00000000-0000-0000-0000-000000000007\"],\
       \"created_by\":\"macro|owner@example.com\",\"created_at\":\"2026-11-01T00:00:00Z\",\
@@ -246,7 +246,7 @@ async fn a_heartbeating_stream_that_goes_silent_stalls_after_three_missed_heartb
     assert_eq!(started.elapsed(), Duration::from_secs(70));
 }
 
-/// Old server, new macrod: without the header nothing says the event source
+/// Old server, new quewd-desktop: without the header nothing says the event source
 /// is alive, so a silent stream stays open as before.
 #[tokio::test(start_paused = true)]
 async fn a_stream_without_the_header_never_stalls() {
@@ -315,10 +315,10 @@ async fn a_heartbeat_that_arrived_while_the_caller_was_busy_is_not_a_stall() {
     );
 }
 
-/// New server, old macrod: the heartbeat's `{}` data does not decode as a
-/// trigger envelope, which older macrod skips with a debug log.
+/// New server, old quewd-desktop: the heartbeat's `{}` data does not decode as a
+/// trigger envelope, which older quewd-desktop skips with a debug log.
 /// A newer service adds a top-level `traceparent` to an agent teammate's
-/// events; macrod reads the trigger envelope around it unchanged.
+/// events; quewd-desktop reads the trigger envelope around it unchanged.
 #[tokio::test]
 async fn a_trigger_with_a_traceparent_still_decodes() {
     use agent_trigger::domain::broker_events::{

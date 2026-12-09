@@ -452,7 +452,7 @@ async fn retries_and_invalid_endpoint_never_trace_credentials_or_bodies() {
     .await;
 
     let output = captured.text();
-    assert!(output.contains("invalid macrod operational logs intake"));
+    assert!(output.contains("invalid quewd-desktop operational logs intake"));
     for sentinel in [
         "mhns_fixture",
         "fixture.assertion.jwt",

@@ -148,7 +148,7 @@ async fn enrollment_reads_from_mmds_with_a_session_token() {
             .unwrap(),
         Some(enrollment())
     );
-    // The control plane removed it once macrod connected: MMDS answers 404.
+    // The control plane removed it once quewd-desktop connected: MMDS answers 404.
     assert_eq!(
         read_enrollment(&EnrollmentSource::Mmds, &paths)
             .await
@@ -211,7 +211,7 @@ async fn a_refused_mmds_token_is_an_error() {
 #[tokio::test]
 async fn a_retried_enrollment_keeps_its_credential_and_points_at_the_overrides() {
     let directory = tempfile::tempdir().expect("temp dir");
-    let config = directory.path().join("macrod.toml");
+    let config = directory.path().join("quewd-desktop.toml");
     let workspace = directory.path().join("work");
     // What the first attempt left behind: a claimed credential, and a
     // storage URL nothing listens on, so a second claim would fail.
@@ -284,11 +284,11 @@ pairing_id = "00000000-0000-0000-0000-00000000000a"
 #[tokio::test]
 async fn an_enrolled_computer_is_left_alone() {
     let directory = tempfile::tempdir().expect("temp dir");
-    let marker = directory.path().join("var/lib/macrod/enrolled");
+    let marker = directory.path().join("var/lib/quewd-desktop/enrolled");
     std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
     std::fs::write(&marker, "done").unwrap();
     // The enrollment is never read again; only the existing config's uid is needed.
-    let config = directory.path().join("macrod.toml");
+    let config = directory.path().join("quewd-desktop.toml");
     std::fs::write(&config, "existing config").unwrap();
     let host = FakeHost::default();
     run_enroll_with_host(
@@ -322,7 +322,7 @@ async fn the_claim_joins_the_setup_trace() {
         .mount(&server)
         .await;
     let directory = tempfile::tempdir().expect("temp dir");
-    let config = directory.path().join("macrod.toml");
+    let config = directory.path().join("quewd-desktop.toml");
     std::fs::write(
         &config,
         format!(
@@ -357,12 +357,12 @@ path = "/"
 #[tokio::test]
 async fn a_marker_as_new_as_the_enrollment_is_left_alone() {
     let directory = tempfile::tempdir().expect("temp dir");
-    let marker = directory.path().join("var/lib/macrod/enrolled");
+    let marker = directory.path().join("var/lib/quewd-desktop/enrolled");
     std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
     std::fs::write(&marker, "00000000-0000-0000-0000-00000000000c\n1\n").unwrap();
     let source = directory.path().join("enrollment.json");
     std::fs::write(&source, ENROLLMENT_JSON).unwrap();
-    let config = directory.path().join("macrod.toml");
+    let config = directory.path().join("quewd-desktop.toml");
     std::fs::write(&config, "existing config").unwrap();
     run_enroll_with_host(
         EnrollOptions {
@@ -395,13 +395,13 @@ async fn a_newer_generation_enrolls_again_and_claims_its_pairing() {
         .mount(&server)
         .await;
     let directory = tempfile::tempdir().expect("temp dir");
-    let marker = directory.path().join("var/lib/macrod/enrolled");
+    let marker = directory.path().join("var/lib/quewd-desktop/enrolled");
     std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
     std::fs::write(&marker, "00000000-0000-0000-0000-00000000000c\n1\n").unwrap();
     let home_file = directory.path().join("work/notes.txt");
     std::fs::create_dir_all(home_file.parent().unwrap()).unwrap();
     std::fs::write(&home_file, "keep me").unwrap();
-    let config = directory.path().join("macrod.toml");
+    let config = directory.path().join("quewd-desktop.toml");
     std::fs::write(
         &config,
         r#"
@@ -462,7 +462,7 @@ fn computer() -> hosted_runtimes::domain::ids::ComputerId {
 #[tokio::test]
 async fn an_enrollment_naming_an_intake_starts_telemetry_there_over_http() {
     let directory = tempfile::tempdir().expect("temp dir");
-    let marker = directory.path().join("var/lib/macrod/enrolled");
+    let marker = directory.path().join("var/lib/quewd-desktop/enrolled");
     std::fs::create_dir_all(marker.parent().unwrap()).unwrap();
     std::fs::write(&marker, "00000000-0000-0000-0000-00000000000c\n1\n").unwrap();
     let source = directory.path().join("enrollment.json");
@@ -474,7 +474,7 @@ async fn an_enrollment_naming_an_intake_starts_telemetry_there_over_http() {
     run_enroll_with_host(
         EnrollOptions {
             from: EnrollmentSource::File(source),
-            config: directory.path().join("macrod.toml"),
+            config: directory.path().join("quewd-desktop.toml"),
             workspace: directory.path().join("work"),
             agent: "claude-code".to_owned(),
             root: directory.path().to_owned(),
@@ -497,7 +497,7 @@ async fn an_enrollment_naming_an_intake_starts_telemetry_there_over_http() {
 #[test]
 fn the_telemetry_settings_are_written_for_the_service_and_removed_without_an_intake() {
     let directory = tempfile::tempdir().expect("temp dir");
-    let path = directory.path().join("var/lib/macrod/telemetry.env");
+    let path = directory.path().join("var/lib/quewd-desktop/telemetry.env");
 
     write_telemetry_env(
         &path,
@@ -524,7 +524,7 @@ fn the_telemetry_settings_are_written_for_the_service_and_removed_without_an_int
 #[tokio::test]
 async fn a_failed_telemetry_settings_write_is_retried() {
     let directory = tempfile::tempdir().expect("temp dir");
-    let config = directory.path().join("macrod.toml");
+    let config = directory.path().join("quewd-desktop.toml");
     // Already claimed, so enrolling needs no server.
     std::fs::write(
         &config,
@@ -550,8 +550,8 @@ pairing_id = "00000000-0000-0000-0000-00000000000a"
     let mut enrollment: serde_json::Value = serde_json::from_str(ENROLLMENT_JSON).unwrap();
     enrollment["deployment"]["telemetry_url"] = "https://intake.example.com/i/otlp/".into();
     std::fs::write(&source, enrollment.to_string()).unwrap();
-    let marker = directory.path().join("var/lib/macrod/enrolled");
-    let settings = directory.path().join("var/lib/macrod/telemetry.env");
+    let marker = directory.path().join("var/lib/quewd-desktop/enrolled");
+    let settings = directory.path().join("var/lib/quewd-desktop/telemetry.env");
     // A directory where the settings go makes their write fail.
     std::fs::create_dir_all(&settings).unwrap();
     let options = || EnrollOptions {
@@ -585,7 +585,7 @@ pairing_id = "00000000-0000-0000-0000-00000000000a"
 #[tokio::test]
 async fn the_runtime_bucket_is_recorded_for_the_updater_and_removed_without_one() {
     let directory = tempfile::tempdir().expect("temp dir");
-    let config = directory.path().join("macrod.toml");
+    let config = directory.path().join("quewd-desktop.toml");
     // Already claimed, so enrolling needs no server.
     std::fs::write(
         &config,
@@ -608,8 +608,8 @@ pairing_id = "00000000-0000-0000-0000-00000000000a"
     )
     .unwrap();
     let source = directory.path().join("enrollment.json");
-    let marker = directory.path().join("var/lib/macrod/enrolled");
-    let recorded = directory.path().join("var/lib/macrod/runtime-bucket-url");
+    let marker = directory.path().join("var/lib/quewd-desktop/enrolled");
+    let recorded = directory.path().join("var/lib/quewd-desktop/runtime-bucket-url");
     let options = || EnrollOptions {
         from: EnrollmentSource::File(source.clone()),
         config: config.clone(),

@@ -130,7 +130,7 @@ impl Dispatcher {
                     )
                     .await
                     .map_err(|error| {
-                        DispatchError::Workspace(format!("select a repository in Macro: {error}"))
+                        DispatchError::Workspace(format!("select a repository in Quewd: {error}"))
                     })?;
                     &inferred
                 }
@@ -143,7 +143,7 @@ impl Dispatcher {
         }
         if repo_url.is_some() && repo_url != self.workspace.repo_url.as_deref() {
             return Err(DispatchError::Workspace(
-                "this machine does not manage repositories; choose a Herdr agent in macrod"
+                "this machine does not manage repositories; choose a Herdr agent in quewd-desktop"
                     .to_owned(),
             ));
         }
@@ -163,7 +163,7 @@ impl Dispatcher {
         phase(
             "ensure_connected_ms",
             &mut details.ensure_connected_ms,
-            tracing::info_span!("macrod.trigger.ensure_connected"),
+            tracing::info_span!("quewd-desktop.trigger.ensure_connected"),
             self.runtime.ensure_connected(),
         )
         .await
@@ -184,7 +184,7 @@ impl Dispatcher {
         phase(
             "prompt_ms",
             &mut details.prompt_ms,
-            tracing::info_span!("macrod.trigger.prompt"),
+            tracing::info_span!("quewd-desktop.trigger.prompt"),
             self.api
                 .prompt(session, sender, content, message_id, context),
         )
@@ -228,7 +228,7 @@ impl WorkExecutor for Dispatcher {
                 let workspace = phase(
                     "workspace_prepare_ms",
                     &mut details.workspace_prepare_ms,
-                    tracing::info_span!("macrod.trigger.workspace_prepare"),
+                    tracing::info_span!("quewd-desktop.trigger.workspace_prepare"),
                     self.workspace_for(session, None),
                 )
                 .await?;
@@ -284,7 +284,7 @@ impl WorkExecutor for Dispatcher {
                 let created = match phase(
                     "create_ms",
                     &mut details.create_ms,
-                    tracing::info_span!("macrod.trigger.create"),
+                    tracing::info_span!("quewd-desktop.trigger.create"),
                     self.api.create_session(&request, &sender),
                 )
                 .await
@@ -345,7 +345,7 @@ impl WorkExecutor for Dispatcher {
                 let workspace = phase(
                     "workspace_prepare_ms",
                     &mut details.workspace_prepare_ms,
-                    tracing::info_span!("macrod.trigger.workspace_prepare"),
+                    tracing::info_span!("quewd-desktop.trigger.workspace_prepare"),
                     self.workspace_for(session, repo_url.as_deref()),
                 )
                 .await?;
@@ -372,7 +372,7 @@ impl WorkExecutor for Dispatcher {
                 phase(
                     "create_ms",
                     &mut details.create_ms,
-                    tracing::info_span!("macrod.trigger.create"),
+                    tracing::info_span!("quewd-desktop.trigger.create"),
                     self.api.create_session(&request, &sender),
                 )
                 .await?;

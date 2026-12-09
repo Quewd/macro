@@ -1,9 +1,9 @@
-//! A session requested the instant a Macro computer reports Ready.
+//! A session requested the instant a Quewd computer reports Ready.
 //!
-//! The control plane binds the computer's agent when macrod first connects
+//! The control plane binds the computer's agent when quewd-desktop first connects
 //! its runtime, which is also when the computer reads Ready. A requester who
-//! prompts at once has their session request published before macrod's
-//! trigger stream covers the new agent. It must still reach macrod, and
+//! prompts at once has their session request published before quewd-desktop's
+//! trigger stream covers the new agent. It must still reach quewd-desktop, and
 //! promptly: the request is waited on for a few minutes, the requester
 //! watches every second of it.
 
@@ -29,7 +29,7 @@ const REQUESTER: &str = "macro|requester@example.com";
 /// The harness record `/harnesses/me` answers with: personal, so the stream
 /// is user-scoped.
 const HARNESS: &str = "{\"allow_permission_bypass\":false,\
-     \"id\":\"00000000-0000-0000-0000-00000000000a\",\"kind\":\"macrod\",\"name\":\"computer\",\
+     \"id\":\"00000000-0000-0000-0000-00000000000a\",\"kind\":\"quewd-desktop\",\"name\":\"computer\",\
      \"owner\":{\"type\":\"user\",\"user_id\":\"macro|buyer@example.com\"},\
      \"shared_team_ids\":[],\"created_by\":\"macro|buyer@example.com\",\
      \"created_at\":\"2026-11-01T00:00:00Z\",\"updated_at\":\"2026-11-01T00:00:00Z\",\
@@ -39,12 +39,12 @@ const HARNESS: &str = "{\"allow_permission_bypass\":false,\
 /// stream as the storage service serves it, and the runtime gateway.
 struct ControlPlane {
     bound: std::sync::atomic::AtomicBool,
-    /// Raised each time macrod reads its agents.
+    /// Raised each time quewd-desktop reads its agents.
     agents_read: Notify,
     /// Every event published on the trigger topic, oldest first.
     published: Mutex<Vec<(Uuid, String)>>,
     live: broadcast::Sender<(Uuid, String)>,
-    /// Bodies of the session creates macrod sends.
+    /// Bodies of the session creates quewd-desktop sends.
     creates: mpsc::UnboundedSender<String>,
     /// Streams are served only once this is true, so a test can publish
     /// before any stream that covers the agent exists.
@@ -212,13 +212,13 @@ async fn serve_gateway(listener: TcpListener, plane: Arc<ControlPlane>, ready: A
         let mut start = [0; 15];
         let peeked = socket.peek(&mut start).await.unwrap_or(0);
         if start[..peeked].starts_with(b"GET /runtime/ws") {
-            // The losing interleaving, made certain: macrod has read its
+            // The losing interleaving, made certain: quewd-desktop has read its
             // agents, found none, and only then does its runtime connect.
             plane.agents_read.notified().await;
             let mut runtime = tokio_tungstenite::accept_async(socket).await.unwrap();
             plane.bound.store(true, std::sync::atomic::Ordering::SeqCst);
             use futures::SinkExt as _;
-            // Raw on the wire, so it reaches a macrod of any version.
+            // Raw on the wire, so it reaches a quewd-desktop of any version.
             runtime
                 .send(tokio_tungstenite::tungstenite::Message::Text(
                     "{\"type\":\"agentsChanged\"}".into(),
@@ -284,7 +284,7 @@ async fn computer_ready(
         Arc::clone(&ready),
     ));
 
-    let daemon = Daemon::start(config, credentials, Path::new("macrod.toml"), None)
+    let daemon = Daemon::start(config, credentials, Path::new("quewd-desktop.toml"), None)
         .await
         .unwrap();
 
@@ -321,7 +321,7 @@ async fn a_session_requested_the_instant_the_computer_is_ready_reaches_macrod() 
     // Well inside the 10 s bound-agent poll: the requester is watching.
     let body = tokio::time::timeout(Duration::from_secs(5), created.recv())
         .await
-        .expect("macrod creates the session requested the instant its computer was ready")
+        .expect("quewd-desktop creates the session requested the instant its computer was ready")
         .unwrap();
     let create: serde_json::Value = serde_json::from_str(&body).unwrap();
     assert_eq!(create["id"], session.to_string());

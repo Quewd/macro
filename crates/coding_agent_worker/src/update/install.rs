@@ -11,9 +11,9 @@ mod test;
 
 /// The binary's name inside a release archive.
 const EXECUTABLE_NAME: &str = if cfg!(windows) {
-    "macrod.exe"
+    "quewd-desktop.exe"
 } else {
-    "macrod"
+    "quewd-desktop"
 };
 
 /// Why a downloaded archive could not be staged.
@@ -61,7 +61,7 @@ impl Installation {
     /// The verified new binary, waiting to be swapped in.
     #[cfg(not(windows))]
     fn staged_path(&self, _tag: &str) -> PathBuf {
-        self.executable.with_file_name(".macrod.new")
+        self.executable.with_file_name(".quewd-desktop.new")
     }
 
     #[cfg(windows)]
@@ -184,7 +184,7 @@ macro_env_var::maybe_env_var! {
 }
 
 #[cfg(unix)]
-pub(crate) const APPLY_RECEIPT_FD: &str = "MACROD_APPLY_RECEIPT_FD";
+pub(crate) const APPLY_RECEIPT_FD: &str = "QUEWD_DESKTOP_APPLY_RECEIPT_FD";
 
 use super::ReleaseTag;
 use crate::telemetry::operational::{
@@ -363,7 +363,7 @@ pub async fn relaunch(
             }
             Err(error) => {
                 method = ApplyMethod::FreshAgentFallback;
-                tracing::warn!(error = %error, "could not hand the agent over; it restarts with macrod");
+                tracing::warn!(error = %error, "could not hand the agent over; it restarts with quewd-desktop");
             }
         }
     }
@@ -394,7 +394,7 @@ pub async fn relaunch(
         Some(fd)
     });
     applied("restarting".to_owned());
-    tracing::info!(to = tag, method = ?method, "restarting into the updated macrod");
+    tracing::info!(to = tag, method = ?method, "restarting into the updated quewd-desktop");
     let error = command.exec();
     drop(receipt_fd);
     drop(agent_state);

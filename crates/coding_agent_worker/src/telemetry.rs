@@ -12,10 +12,10 @@ macro_env_var::maybe_env_vars! {
     pub struct OtelExporterOtlpProtocol;
 }
 
-/// Where a computer's macrod finds the telemetry settings its enrollment
+/// Where a computer's quewd-desktop finds the telemetry settings its enrollment
 /// gave: the standard OTel variables, as a systemd environment file that
-/// `macrod.service` loads. Root's, like the enrollment marker beside it.
-pub const TELEMETRY_ENV: &str = "/var/lib/macrod/telemetry.env";
+/// `quewd-desktop.service` loads. Root's, like the enrollment marker beside it.
+pub const TELEMETRY_ENV: &str = "/var/lib/quewd-desktop/telemetry.env";
 
 /// The header a computer names itself in to its telemetry intake, so the
 /// intake can limit each computer on its own instead of by the egress IP
@@ -103,7 +103,7 @@ impl Drop for Telemetry {
         if let Some(provider) = &self.0
             && let Err(error) = provider.shutdown()
         {
-            eprintln!("macrod telemetry shutdown failed: {error}");
+            eprintln!("quewd-desktop telemetry shutdown failed: {error}");
         }
     }
 }
@@ -129,11 +129,11 @@ pub(crate) fn install(exporter: Option<Exporter>) -> Telemetry {
                 )
                 .build(),
         }
-        .expect("invalid macrod OTLP exporter configuration");
+        .expect("invalid quewd-desktop OTLP exporter configuration");
         SdkTracerProvider::builder()
             .with_resource(
                 opentelemetry_sdk::Resource::builder()
-                    .with_service_name("macrod")
+                    .with_service_name("quewd-desktop")
                     .with_attributes(
                         computer_id
                             .map(|id| opentelemetry::KeyValue::new("computer_id", id.to_string())),
@@ -150,7 +150,7 @@ pub(crate) fn install(exporter: Option<Exporter>) -> Telemetry {
         // Only audited metadata spans are exported; ACP and tool payloads stay private.
         // The trigger and workspace spans carry ids, timings and outcomes only.
         tracing_opentelemetry::layer()
-            .with_tracer(provider.tracer("macrod"))
+            .with_tracer(provider.tracer("quewd-desktop"))
             .with_filter(tracing_subscriber::filter::filter_fn(exported_span))
     });
     // Without a filter the registry logs every dependency at TRACE.
@@ -169,11 +169,11 @@ pub(crate) fn install(exporter: Option<Exporter>) -> Telemetry {
 
 pub(crate) fn exported_span(metadata: &tracing::Metadata<'_>) -> bool {
     metadata.is_span()
-        && (metadata.name().starts_with("macrod.enroll")
-            || metadata.name().starts_with("macrod.trigger.")
-            || metadata.name() == "macrod.workspace.worktree"
+        && (metadata.name().starts_with("quewd-desktop.enroll")
+            || metadata.name().starts_with("quewd-desktop.trigger.")
+            || metadata.name() == "quewd-desktop.workspace.worktree"
             || metadata.name() == "run_enroll"
-            || metadata.name() == "macrod.agent.apply")
+            || metadata.name() == "quewd-desktop.agent.apply")
 }
 
 #[cfg(test)]

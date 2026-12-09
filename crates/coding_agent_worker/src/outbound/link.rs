@@ -10,7 +10,7 @@ use tokio_tungstenite::tungstenite::client::IntoClientRequest;
 
 /// Present on an image that installs the browser network's key apart from
 /// the agent's environment, readable by root alone
-/// (`nix/macro-box/_agent-inbox.nix`). macrod lists
+/// (`nix/macro-box/_agent-inbox.nix`). quewd-desktop lists
 /// [`ACCEPTS_BROWSER_NETWORK_KEY`] only when its image has it.
 pub const IMAGE_KEEPS_BROWSER_NETWORK_KEY: &str = "/etc/macro-box/keeps-browser-network-key";
 

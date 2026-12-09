@@ -1,4 +1,4 @@
-//! The append-only files macrod keeps for its operator: private to the user
+//! The append-only files quewd-desktop keeps for its operator: private to the user
 //! (a 0700 directory, a 0600 file) and size-capped by rotating to `<file>.1`,
 //! which replaces an older one.
 

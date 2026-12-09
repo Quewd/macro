@@ -1,4 +1,4 @@
-//! Rendering for the macrod control panel. Pure: reads [`App`], draws frames.
+//! Rendering for the quewd-desktop control panel. Pure: reads [`App`], draws frames.
 
 mod color_support;
 #[cfg(unix)]

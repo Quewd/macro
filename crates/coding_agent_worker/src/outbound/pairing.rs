@@ -45,7 +45,7 @@ impl PairingClient {
         }
     }
 
-    /// Claim inside a Macro computer's setup trace.
+    /// Claim inside a Quewd computer's setup trace.
     pub fn with_trace_parent(mut self, trace_parent: Option<String>) -> Self {
         self.trace_parent = trace_parent;
         self
@@ -123,10 +123,10 @@ fn credentials_from(claimed: ClaimedPairing) -> HarnessCredentials {
     }
 }
 
-/// This machine's hostname, or `macrod` when it has none: what a pairing's
+/// This machine's hostname, or `quewd-desktop` when it has none: what a pairing's
 /// requested name starts with.
 pub fn machine_name() -> String {
-    local_hostname().unwrap_or_else(|| "macrod".to_owned())
+    local_hostname().unwrap_or_else(|| "quewd-desktop".to_owned())
 }
 
 fn local_hostname() -> Option<String> {

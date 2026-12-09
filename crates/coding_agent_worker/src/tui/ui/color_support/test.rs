@@ -109,7 +109,7 @@ fn terminal_identities_map_to_their_color_support() {
 #[test]
 fn theme_colors_fit_the_256_palette() {
     let fit = |red, green, blue| ColorSupport::Ansi256.fit(Color::Rgb(red, green, blue));
-    // Macro orange, #f97316.
+    // Quewd orange, #f97316.
     assert_eq!(fit(249, 115, 22), Color::Indexed(208));
     // The panel background, near black, is a gray.
     assert_eq!(fit(21, 17, 14), Color::Indexed(233));
@@ -173,7 +173,7 @@ fn a_terminal_app_frame_has_no_rgb_colors() {
             crate::tui::ui::render_quickstart(
                 frame,
                 &quickstart,
-                std::path::Path::new("macrod.toml"),
+                std::path::Path::new("quewd-desktop.toml"),
             );
             colors.fit_buffer(frame.buffer_mut());
         })

@@ -5,12 +5,12 @@ use super::*;
 #[test]
 fn the_saved_log_sits_beside_its_config() {
     assert_eq!(
-        LogBuffer::path_for(Path::new("/home/me/.macrod/macrod.toml")),
-        Path::new("/home/me/.macrod/logs/macrod.log")
+        LogBuffer::path_for(Path::new("/home/me/.quewd-desktop/quewd-desktop.toml")),
+        Path::new("/home/me/.quewd-desktop/logs/quewd-desktop.log")
     );
     assert_eq!(
-        LogBuffer::path_for(Path::new("/home/me/.macrod/server/macrod.toml")),
-        Path::new("/home/me/.macrod/server/logs/macrod.log")
+        LogBuffer::path_for(Path::new("/home/me/.quewd-desktop/server/quewd-desktop.toml")),
+        Path::new("/home/me/.quewd-desktop/server/logs/quewd-desktop.log")
     );
     assert_eq!(
         LogBuffer::path_for(Path::new("desk.dev.toml")),
@@ -21,7 +21,7 @@ fn the_saved_log_sits_beside_its_config() {
 #[test]
 fn saved_lines_outlive_the_buffer() {
     let root = tempfile::tempdir().unwrap();
-    let path = LogBuffer::path_for(&root.path().join("macrod.toml"));
+    let path = LogBuffer::path_for(&root.path().join("quewd-desktop.toml"));
 
     let mut before = LogBuffer::default();
     before.write_all(b"before saving\n").unwrap();
@@ -47,7 +47,7 @@ fn the_saved_log_is_private_to_its_owner() {
     use std::os::unix::fs::PermissionsExt as _;
 
     let root = tempfile::tempdir().unwrap();
-    let path = LogBuffer::path_for(&root.path().join("macrod.toml"));
+    let path = LogBuffer::path_for(&root.path().join("quewd-desktop.toml"));
     let mut logs = LogBuffer::default();
     logs.save_to(path.clone());
     logs.write_all(b"line\n").unwrap();
@@ -63,7 +63,7 @@ fn a_log_that_cannot_be_saved_is_reported_once_in_the_panel() {
     // A file where the log directory would go.
     std::fs::write(root.path().join("logs"), "").unwrap();
     let mut logs = LogBuffer::default();
-    logs.save_to(LogBuffer::path_for(&root.path().join("macrod.toml")));
+    logs.save_to(LogBuffer::path_for(&root.path().join("quewd-desktop.toml")));
 
     logs.write_all(b"one\n").unwrap();
     logs.write_all(b"two\n").unwrap();
@@ -72,7 +72,7 @@ fn a_log_that_cannot_be_saved_is_reported_once_in_the_panel() {
     assert_eq!(lines.len(), 3, "{lines:?}");
     assert_eq!(lines[0], "one");
     assert!(
-        lines[1].contains("WARN macrod: could not save logs to"),
+        lines[1].contains("WARN quewd-desktop: could not save logs to"),
         "{lines:?}"
     );
     assert_eq!(lines[2], "two");

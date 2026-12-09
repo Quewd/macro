@@ -1,4 +1,4 @@
-//! An agent teammate's environment, handed to a Macro computer's macrod over
+//! An agent teammate's environment, handed to a Quewd computer's quewd-desktop over
 //! its authenticated socket (`ToRuntimeMessage::ApplyAgent`) and staged for
 //! the guest to install. Credentials never come through the enrollment.
 
@@ -10,14 +10,14 @@ use rootcause::prelude::ResultExt as _;
 #[cfg(test)]
 mod test;
 
-/// Where macrod stages the environment. macrod runs as `macro` and cannot
-/// write `/var/lib/macrod`; the guest's root `macro-agent-apply` unit
-/// installs the staged file as `/var/lib/macrod/agent.env`, only on an
+/// Where quewd-desktop stages the environment. quewd-desktop runs as `macro` and cannot
+/// write `/var/lib/quewd-desktop`; the guest's root `macro-agent-apply` unit
+/// installs the staged file as `/var/lib/quewd-desktop/agent.env`, only on an
 /// agent's computer (`nix/macro-box/_agent-inbox.nix`), and empties the inbox.
 pub const AGENT_ENV_INBOX: &str = "/run/macro-agent-inbox/agent.env";
 
 /// Where the guest installs the staged environment; the agent reads it.
-pub const AGENT_ENV_INSTALLED: &str = "/var/lib/macrod/agent.env";
+pub const AGENT_ENV_INSTALLED: &str = "/var/lib/quewd-desktop/agent.env";
 
 /// The largest environment file the guest installs (`maxBytes` in
 /// `nix/macro-box/_agent-inbox.nix`); a larger one is refused here, before
@@ -34,7 +34,7 @@ pub enum Staged {
     Unchanged,
 }
 
-/// Where macrod stages the computer's setup trace for the agent's start
+/// Where quewd-desktop stages the computer's setup trace for the agent's start
 /// (`start-agent` reads it). Beside the environment, never in it: each
 /// redelivery carries a fresh trace context, and a changed environment
 /// restarts the agent.

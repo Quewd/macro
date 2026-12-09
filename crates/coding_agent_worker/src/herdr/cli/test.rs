@@ -86,7 +86,7 @@ esac
 
 #[tokio::test]
 async fn only_the_launch_send_omits_hc_sender_identity() {
-    const CHILD: &str = "MACROD_TEST_HC_SEND_ENV";
+    const CHILD: &str = "QUEWD_DESKTOP_TEST_HC_SEND_ENV";
     if std::env::var_os(CHILD).is_none() {
         // Set the sender on a fresh test process so other tests keep their environment.
         let (_, module) = module_path!().split_once("::").unwrap();
@@ -169,7 +169,7 @@ async fn herdr_core_viewers_report_their_own_state() {
     let window = herdr
         .open_viewer(
             Path::new("/work"),
-            &["macrod".to_owned(), "herdr-pane".to_owned()],
+            &["quewd-desktop".to_owned(), "herdr-pane".to_owned()],
         )
         .await
         .unwrap();
@@ -181,7 +181,7 @@ async fn herdr_core_viewers_report_their_own_state() {
     assert!(
         calls
             .lines()
-            .any(|call| call.starts_with("run ") && call.ends_with("-- macrod herdr-pane"))
+            .any(|call| call.starts_with("run ") && call.ends_with("-- quewd-desktop herdr-pane"))
     );
     assert!(!calls.contains("report"));
 }
@@ -297,7 +297,7 @@ async fn herdr_core_opens_every_session_in_its_own_space() {
         })
         .collect();
     assert_eq!(spaces.len(), 2);
-    // Never the operator's space that macrod runs in.
+    // Never the operator's space that quewd-desktop runs in.
     assert!(!spaces.contains(&"space-1"));
     assert_ne!(spaces[0], spaces[1]);
 }
@@ -337,7 +337,7 @@ async fn herdr_09_opens_every_session_as_its_own_workspace() {
         calls[0],
         "workspace create --cwd /work --label fix it --no-focus"
     );
-    // Not a tab in macrod's workspace, nor a worktree grouped under the
+    // Not a tab in quewd-desktop's workspace, nor a worktree grouped under the
     // operator's repository workspace.
     assert!(!calls.iter().any(|call| call.starts_with("tab create")));
     assert!(!calls.iter().any(|call| call.starts_with("worktree ")));

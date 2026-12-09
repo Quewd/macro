@@ -52,7 +52,7 @@ impl LogBuffer {
     pub fn path_for(config: &Path) -> PathBuf {
         let mut name = config
             .file_stem()
-            .unwrap_or(OsStr::new("macrod"))
+            .unwrap_or(OsStr::new("quewd-desktop"))
             .to_owned();
         name.push(".log");
         config
@@ -116,7 +116,7 @@ impl LogBuffer {
                 log.failing = true;
                 // Not through tracing: this is its writer.
                 let warning = format!(
-                    "{} WARN macrod: could not save logs to {}: {error}",
+                    "{} WARN quewd-desktop: could not save logs to {}: {error}",
                     chrono::Utc::now().to_rfc3339_opts(chrono::SecondsFormat::Micros, true),
                     log.path.display()
                 );

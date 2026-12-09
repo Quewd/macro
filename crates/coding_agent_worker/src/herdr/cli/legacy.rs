@@ -10,11 +10,11 @@ use serde_json::Value;
 use super::{AgentInfo, AgentLaunch, HerdrError, Window, run};
 use crate::herdr::wire::AgentState;
 
-/// The agent source macrod reports under. herdr scopes reported state per
+/// The agent source quewd-desktop reports under. herdr scopes reported state per
 /// source, so this must not collide with a built-in integration's name.
-const REPORT_SOURCE: &str = "macrod";
+const REPORT_SOURCE: &str = "quewd-desktop";
 const REPORT_AGENT: &str = "macro";
-const DISPLAY_AGENT: &str = "Macro agent";
+const DISPLAY_AGENT: &str = "Quewd agent";
 /// How long a new tab's shell may take to reach its prompt.
 const SHELL_READY_TIMEOUT: Duration = Duration::from_secs(10);
 const SHELL_READY_POLL: Duration = Duration::from_millis(250);
@@ -27,7 +27,7 @@ pub(super) struct Legacy {
 
 impl Legacy {
     /// Open the agent's own workspace and start it in its shell pane. Not
-    /// a tab in macrod's workspace, nor a `herdr worktree`, which herdr
+    /// a tab in quewd-desktop's workspace, nor a `herdr worktree`, which herdr
     /// groups under the operator's repository workspace.
     pub(super) async fn launch_agent(
         &self,
@@ -161,7 +161,7 @@ impl Legacy {
         self.run(&args).await.map(drop)
     }
 
-    /// Open a tab in macrod's workspace, switching herdr to it when `focus`.
+    /// Open a tab in quewd-desktop's workspace, switching herdr to it when `focus`.
     async fn open_window(
         &self,
         cwd: &Path,

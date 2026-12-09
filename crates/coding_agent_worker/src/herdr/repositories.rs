@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 #[cfg(test)]
 mod test;
 
-/// Serializes repository preparation within one macrod instance.
+/// Serializes repository preparation within one quewd-desktop instance.
 pub(crate) struct Workspaces<Store = GitRepositories> {
     store: Store,
     root: PathBuf,
@@ -46,7 +46,7 @@ impl<Store: RepositoryStore> Workspaces<Store> {
     /// Its span records `outcome` and marks a failure, never the error's
     /// text: that can hold git output and local paths.
     #[tracing::instrument(
-        name = "macrod.workspace.worktree",
+        name = "quewd-desktop.workspace.worktree",
         skip_all,
         fields(
             session_id = session,

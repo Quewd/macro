@@ -34,7 +34,7 @@ impl Adapter {
         self.respond(id, result);
         if let Some(session) = session {
             self.notify_update(&session, available(self.options.kind));
-            // After the load's response, so Macro has the session open.
+            // After the load's response, so Quewd has the session open.
             if method == "session/load"
                 && let Ok(loaded) = self.session(&json!({"sessionId": session}))
             {
@@ -66,13 +66,13 @@ fn available(kind: TuiAgent) -> Value {
             commands.extend([
                 json!({"name": "fast", "description": "Toggle Codex's fast service tier when available for the current model"}),
                 json!({"name": "ultrafast", "description": "Toggle Codex's ultrafast service tier when available for the current model"}),
-                json!({"name": "effort", "description": "Show or change this session's Codex reasoning effort in Macro", "input":{"hint":"low|medium|high|xhigh|max|ultra|default|status (optional)"}}),
+                json!({"name": "effort", "description": "Show or change this session's Codex reasoning effort in Quewd", "input":{"hint":"low|medium|high|xhigh|max|ultra|default|status (optional)"}}),
                 json!({"name": "model", "description": "Open Codex's model and reasoning effort picker in Herdr"}),
             ]);
         }
     }
     // In particular, do not advertise /resume, /new or /fork: changing the
-    // native session identity would detach it from Macro's saved session.
+    // native session identity would detach it from Quewd's saved session.
     json!({"sessionUpdate": "available_commands_update", "availableCommands": commands})
 }
 

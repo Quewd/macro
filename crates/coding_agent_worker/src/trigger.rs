@@ -58,7 +58,7 @@ pub enum TriggerWork {
     /// the app shows the session directly and sends its own first prompt
     /// through the session once this create answers.
     OpenRequested {
-        /// Remote repository supplied by Macro, if selected.
+        /// Remote repository supplied by Quewd, if selected.
         repo_url: Option<String>,
         /// The id to create the session under.
         session: AgentSessionId,
@@ -302,7 +302,7 @@ pub(crate) fn millis(duration: Duration) -> i64 {
 /// which the executor records here and in its own child spans. Its closing
 /// log line carries them all, for a daemon that exports no spans.
 #[tracing::instrument(
-    name = "macrod.trigger.handle",
+    name = "quewd-desktop.trigger.handle",
     skip_all,
     fields(
         event_id = %event.event_id,

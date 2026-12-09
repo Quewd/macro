@@ -3,7 +3,7 @@ use std::path::{Path, PathBuf};
 
 use super::*;
 
-const ADAPTER_ROOT: &str = "/home/test/.macrod/adapters";
+const ADAPTER_ROOT: &str = "/home/test/.quewd-desktop/adapters";
 
 struct Commands(HashMap<&'static str, PathBuf>);
 
@@ -204,12 +204,12 @@ async fn an_installed_adapter_is_not_installed_again() {
 
 #[test]
 fn custom_commands_preserve_quoted_arguments() {
-    let agent = custom(r#"my-agent --mode acp --name "Macro Agent""#).expect("custom command");
+    let agent = custom(r#"my-agent --mode acp --name "Quewd Agent""#).expect("custom command");
 
     assert_eq!(agent.launch.command, "my-agent");
     assert_eq!(
         agent.launch.args,
-        ["--mode", "acp", "--name", "Macro Agent"]
+        ["--mode", "acp", "--name", "Quewd Agent"]
     );
     assert!(agent.launch.env.is_empty());
     assert_eq!(agent.install, None);

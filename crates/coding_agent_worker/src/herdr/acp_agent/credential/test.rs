@@ -29,7 +29,7 @@ fn the_bearer_is_the_one_token_every_server_carries() {
     assert_eq!(
         bearer(&[json!({"name": "local", "command": "srv"})]),
         None,
-        "a stdio server carries no Macro token"
+        "a stdio server carries no Quewd token"
     );
 }
 
@@ -48,7 +48,7 @@ fn the_launched_token_comes_from_the_launch_record_then_claude_config() {
     assert_eq!(
         launched_token(root.path(), "s").as_deref(),
         Some("from-claude"),
-        "an agent an older macrod launched has only Claude's config"
+        "an agent an older quewd-desktop launched has only Claude's config"
     );
     write_launch(
         root.path(),

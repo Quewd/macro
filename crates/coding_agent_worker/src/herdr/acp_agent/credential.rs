@@ -1,12 +1,12 @@
-//! The Macro credential a session's native agent was launched with.
+//! The Quewd credential a session's native agent was launched with.
 //!
 //! A native agent reads its MCP servers, and the session token they carry,
-//! once, when it starts. When the session binds again (macrod reconnected,
-//! or Macro released and reloaded it), Macro asks for that token
+//! once, when it starts. When the session binds again (quewd-desktop reconnected,
+//! or Quewd released and reloaded it), Quewd asks for that token
 //! (`_session/credential`) and keeps it when it is still the session's, so
-//! the running agent's Macro calls keep working. When Macro hands over a
+//! the running agent's Quewd calls keep working. When Quewd hands over a
 //! different token anyway, the running agent's one no longer works: the
-//! session is marked stale (`_session/credential_stale`), and the next Macro
+//! session is marked stale (`_session/credential_stale`), and the next Quewd
 //! prompt relaunches the agent with the new token before it is typed, once
 //! the agent is idle. Tokens are never logged.
 
@@ -66,7 +66,7 @@ pub(super) fn launched_token(store: &Path, session: &str) -> Option<String> {
         let servers: Vec<Value> = serde_json::from_slice(&bytes).ok()?;
         return bearer(&servers);
     }
-    // An agent an older macrod launched: only Claude Code had a file.
+    // An agent an older quewd-desktop launched: only Claude Code had a file.
     let config: Value =
         serde_json::from_slice(&std::fs::read(claude_config_path(store, session)).ok()?).ok()?;
     single(
@@ -79,7 +79,7 @@ pub(super) fn launched_token(store: &Path, session: &str) -> Option<String> {
 }
 
 /// The one bearer token the HTTP servers in an ACP `mcpServers` list carry:
-/// Macro gives every server it lists the session's token. `None` when none
+/// Quewd gives every server it lists the session's token. `None` when none
 /// carries one, or they disagree.
 pub(super) fn bearer(servers: &[Value]) -> Option<String> {
     single(servers.iter().flat_map(|server| {
@@ -176,7 +176,7 @@ impl Adapter {
     }
 
     /// After a load: mark the session stale when its agent runs with a token
-    /// other than the one Macro just handed over.
+    /// other than the one Quewd just handed over.
     pub(super) async fn check_credential(&self, session: &Session) {
         let native_id = lock(&session.native_id).clone();
         let stale = self.agent_runs(&session.id, native_id.as_deref()).await
@@ -184,13 +184,13 @@ impl Adapter {
         if stale {
             tracing::warn!(
                 session = %session.id,
-                "the native agent holds a Macro credential the session has replaced; it is relaunched before the next Macro prompt"
+                "the native agent holds a Quewd credential the session has replaced; it is relaunched before the next Quewd prompt"
             );
         }
         session.credential_stale.store(stale, Ordering::SeqCst);
     }
 
-    /// Tell Macro whether the session's agent holds a replaced credential.
+    /// Tell Quewd whether the session's agent holds a replaced credential.
     pub(super) fn report_credential(&self, session: &Session) {
         let notification = RuntimeCredentialStaleNotification {
             session_id: SessionId::new(session.id.clone()),
@@ -206,7 +206,7 @@ impl Adapter {
         }
     }
 
-    /// Before a Macro prompt is typed: relaunch an idle native agent whose
+    /// Before a Quewd prompt is typed: relaunch an idle native agent whose
     /// credential was replaced, so it starts with the session's current one.
     /// An agent that is not idle (a background shell still runs), reports no
     /// status or session id (Codex under herdr-core), or does not exit keeps
@@ -226,7 +226,7 @@ impl Adapter {
             return Ok(());
         };
         let span = tracing::info_span!(
-            "macrod.herdr.credential_relaunch",
+            "quewd-desktop.herdr.credential_relaunch",
             session_id = %session.id,
             outcome = tracing::field::Empty,
         );
@@ -271,7 +271,7 @@ impl Adapter {
             }
             // Disarm `seen_alive` before asking the agent to exit: if this
             // relaunch is cancelled or `launch` fails after the agent exits,
-            // `report_if_closed` must not mistake macrod's own exit for a user
+            // `report_if_closed` must not mistake quewd-desktop's own exit for a user
             // closing the tab and emit `_session/closed`. If the agent stays
             // running, the next successful poll sets `seen_alive` back to true.
             if let Some(live) = guard.as_mut() {
@@ -313,7 +313,7 @@ impl Adapter {
             tracing::Span::current().record("outcome", "relaunched");
             tracing::info!(
                 session = %session.id,
-                "relaunched the native agent with the session's current Macro credential"
+                "relaunched the native agent with the session's current Quewd credential"
             );
             Ok(())
         }
@@ -325,7 +325,7 @@ impl Adapter {
                 parent: &span,
                 session = %session.id,
                 error = %error.message,
-                "failed to relaunch the native agent with its current Macro credential"
+                "failed to relaunch the native agent with its current Quewd credential"
             );
         })
     }
