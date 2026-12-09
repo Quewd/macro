@@ -28,13 +28,47 @@ where
     }
 }
 
+/// Prefix of variables renamed from [`LEGACY_PREFIX`].
+const PREFIX: &str = "QUEWD_";
+/// The previous prefix: a `QUEWD_*` variable set only under its old name is still read.
+const LEGACY_PREFIX: &str = "MACRO_";
+
+/// The previous name of a `QUEWD_*` variable, interned so it lives as long as the name.
+fn legacy_name(s: &'static str) -> Option<&'static str> {
+    static NAMES: std::sync::LazyLock<
+        std::sync::Mutex<std::collections::HashMap<&'static str, &'static str>>,
+    > = std::sync::LazyLock::new(Default::default);
+    let rest = s.strip_prefix(PREFIX)?;
+    let mut names = NAMES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    Some(
+        names
+            .entry(s)
+            .or_insert_with(|| Box::leak(format!("{LEGACY_PREFIX}{rest}").into_boxed_str())),
+    )
+}
+
+fn read_one_env_var_with<F>(s: &'static str, read_var: &F) -> Result<String, std::env::VarError>
+where
+    F: Fn(&'static str) -> Result<String, std::env::VarError>,
+{
+    match read_from_app_secrets_json_with(s, read_var) {
+        Some(value) => Ok(value),
+        None => read_var(s),
+    }
+}
+
 fn read_env_var_with<F>(s: &'static str, read_var: F) -> Result<String, std::env::VarError>
 where
     F: Fn(&'static str) -> Result<String, std::env::VarError>,
 {
-    match read_from_app_secrets_json_with(s, &read_var) {
-        Some(value) => Ok(value),
-        None => read_var(s),
+    match (read_one_env_var_with(s, &read_var), legacy_name(s)) {
+        (Err(std::env::VarError::NotPresent), Some(legacy)) => {
+            match read_one_env_var_with(legacy, &read_var) {
+                Err(std::env::VarError::NotPresent) => Err(std::env::VarError::NotPresent),
+                found => found,
+            }
+        }
+        (found, _) => found,
     }
 }
 

@@ -404,3 +404,24 @@ fn maybe_struct_with_fields_all_set() {
     assert_eq!(&*config.maybe_db_url.unwrap(), "postgres://localhost/test");
     assert_eq!(&*config.maybe_api_secret.unwrap(), "secret456");
 }
+
+fn mock_legacy_only(k: &'static str) -> Result<String, std::env::VarError> {
+    match k {
+        "MACRO_RENAMED_VAR" => Ok("old".to_owned()),
+        "MACRO_BOTH_VAR" => Ok("old".to_owned()),
+        "QUEWD_BOTH_VAR" => Ok("new".to_owned()),
+        "APP_SECRETS_JSON" => Ok(r#"{"MACRO_SECRET_VAR":"from-secrets"}"#.to_owned()),
+        _ => Err(std::env::VarError::NotPresent),
+    }
+}
+
+#[test]
+fn a_renamed_variable_is_read_under_its_previous_name() {
+    with_mock_env(mock_legacy_only, || {
+        assert_eq!(crate::read_env_var("QUEWD_RENAMED_VAR").unwrap(), "old");
+        assert_eq!(crate::read_env_var("QUEWD_BOTH_VAR").unwrap(), "new");
+        assert_eq!(crate::read_env_var("QUEWD_SECRET_VAR").unwrap(), "from-secrets");
+        assert_eq!(crate::optional_read_env_var("QUEWD_MISSING_VAR").unwrap(), None);
+        assert!(crate::read_env("QUEWD_MISSING_VAR").is_err());
+    });
+}
