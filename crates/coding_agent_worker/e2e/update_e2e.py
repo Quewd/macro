@@ -333,7 +333,7 @@ path = "{workspace}"
         if case == "opt-out-config":
             config.write("\n[update]\nauto = false\n")
     if case == "opt-out":
-        env["MACROD_NO_UPDATE"] = "1"
+        env["QUEWD_DESKTOP_NO_UPDATE"] = "1"
 
     pid, terminal = pty.fork()
     if pid == 0:

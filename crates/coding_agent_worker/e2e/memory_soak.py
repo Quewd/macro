@@ -159,7 +159,7 @@ auto = false
         "HOME": home,
         "PATH": os.environ["PATH"],
         "TERM": "xterm-256color",
-        "MACROD_NO_UPDATE": "1",
+        "QUEWD_DESKTOP_NO_UPDATE": "1",
     }
 
     pid, terminal = pty.fork()
