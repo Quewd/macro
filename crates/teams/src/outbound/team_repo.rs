@@ -127,8 +127,8 @@ impl TeamRepositoryImpl {
             auto_join_domain: row.try_get("auto_join_domain")?,
             enterprise: row.try_get("enterprise")?,
             allow_non_admin_invites: row.try_get("allow_non_admin_invites")?,
-            default_link_share: row.try_get::<LinkShare, _>("default_link_share")?,
-            language: row.try_get::<Language, _>("language")?,
+            default_link_share: row.try_get::<Option<LinkShare>, _>("default_link_share")?,
+            language: row.try_get::<Option<Language>, _>("language")?,
         };
 
         sqlx::query!(
