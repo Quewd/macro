@@ -2106,6 +2106,29 @@ where
         Ok(())
     }
 
+    #[tracing::instrument(skip(self), fields(changed = tracing::field::Empty), err)]
+    async fn set_billable_seat_plans(
+        &self,
+        team_id: &uuid::Uuid,
+        plan: SeatPlan,
+    ) -> Result<(), RestorePermissionsForTeamMembersError> {
+        let mut changed = 0usize;
+        for member in self
+            .team_repository
+            .get_billable_team_members(team_id)
+            .await?
+        {
+            if member.plan != plan {
+                self.team_repository
+                    .patch_team_member_plan(team_id, &member.user_id, plan)
+                    .await?;
+                changed += 1;
+            }
+        }
+        tracing::Span::current().record("changed", changed);
+        Ok(())
+    }
+
     #[tracing::instrument(skip_all, fields(team_id = tracing::field::Empty, restored = tracing::field::Empty), err)]
     async fn restore_member_seat_roles(
         &self,

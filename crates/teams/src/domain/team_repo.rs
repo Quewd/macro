@@ -533,6 +533,16 @@ pub trait TeamService: Clone + Send + Sync + 'static {
         started: Option<super::open_seat_release::SubscriptionStart>,
     ) -> impl Future<Output = Result<(), RestorePermissionsForTeamMembersError>> + Send;
 
+    /// Records `plan` on every billable seat of the team (agent teammates'
+    /// included seats keep theirs). For a provider whose team subscription
+    /// bills one plan for every seat (PayPal); call before restoring roles.
+    /// NOTE: this is not exposed via axum and is meant for internal usage only.
+    fn set_billable_seat_plans(
+        &self,
+        team_id: &uuid::Uuid,
+        plan: SeatPlan,
+    ) -> impl Future<Output = Result<(), RestorePermissionsForTeamMembersError>> + Send;
+
     /// Stamps the roles of the user's team seat again, if a paying or
     /// enterprise team covers it. A personal plan's revoke removes the tier
     /// role it granted, which can be the same tier the user's team seat
