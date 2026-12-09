@@ -18,6 +18,7 @@ import { hostedDevProxy } from './scripts/hosted-dev-proxy';
 import { keepImportMetaDev } from './scripts/keep-import-meta-dev';
 import { localDevServer } from './scripts/local-dev-server';
 import { sandboxedFrameBundle } from './scripts/sandboxed-frame-bundle';
+import { reviewMiddleware } from './src/features/review-mode/review-endpoint.ts';
 
 function readShortSha(): string {
   try {
@@ -46,6 +47,21 @@ function readGitBranchAsync(): Promise<string> {
       res(err ? '' : stdout.trim());
     });
   });
+}
+
+/**
+ * Local-only review mode storage (`/__review/*`): serve + VITE_LOCAL_STACK=true
+ * only, so it can never be part of a build or a deployed server.
+ */
+function reviewModePlugin(): Plugin {
+  return {
+    name: 'review-mode-endpoint',
+    apply: 'serve',
+    configureServer(server) {
+      if (process.env.VITE_LOCAL_STACK !== 'true') return;
+      server.middlewares.use(reviewMiddleware());
+    },
+  };
 }
 
 function gitBranchHmrPlugin(): Plugin {
@@ -690,6 +706,7 @@ export const createAppViteConfig = (): UserConfigFn => {
           root: './',
         }),
         gitBranchHmrPlugin(),
+        reviewModePlugin(),
         cloudFrontCompressionLimit(),
         posthogSourceMapLimit(),
         costlySelectorBudget(),

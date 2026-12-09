@@ -139,6 +139,18 @@ async function main() {
     });
   }
 
+  // Local stack only: click-to-comment review overlay (never in a deployed build).
+  if (import.meta.env.VITE_LOCAL_STACK === 'true') {
+    try {
+      const { mountReviewMode } = await import(
+        './features/review-mode/review-ui'
+      );
+      mountReviewMode();
+    } catch (error) {
+      console.warn('review mode failed to load', error);
+    }
+  }
+
   perfMark('boot.render-start');
   renderApp();
   perfMark('boot.render-returned');

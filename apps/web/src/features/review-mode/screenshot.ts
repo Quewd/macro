@@ -1,0 +1,78 @@
+import { toPng } from 'html-to-image';
+import { REVIEW_HOST_ID } from './element-info';
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('screenshot image failed to load'));
+    img.src = src;
+  });
+}
+
+function pageBackground(): string {
+  for (const el of [document.body, document.documentElement]) {
+    const bg = getComputedStyle(el).backgroundColor;
+    if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') return bg;
+  }
+  return '#ffffff';
+}
+
+/**
+ * PNG of the visible window (rendered from the DOM, not a desktop capture)
+ * with the commented element outlined and the comment number badged on it.
+ */
+export async function captureWithOutline(
+  el: Element,
+  number: number
+): Promise<string> {
+  const rect = el.getBoundingClientRect();
+  const width = window.innerWidth;
+  const height = window.innerHeight;
+  // The clone replays CSS animations from their first frame (fade-ins render
+  // blank), so freeze them to their resting styles while it is built.
+  const freeze = document.createElement('style');
+  freeze.textContent =
+    '*,*::before,*::after{animation:none!important;transition:none!important}';
+  document.head.append(freeze);
+  let raw: string;
+  try {
+    raw = await toPng(document.documentElement, {
+      width,
+      height,
+      pixelRatio: 1,
+      cacheBust: false,
+      backgroundColor: pageBackground(),
+      // The clone renders with scripts off, so <noscript> fallbacks would show.
+      filter: (node) =>
+        !(node instanceof HTMLElement && node.id === REVIEW_HOST_ID) &&
+        !(node instanceof HTMLElement && node.tagName === 'NOSCRIPT'),
+      style: {
+        transform: `translate(${-window.scrollX}px, ${-window.scrollY}px)`,
+        transformOrigin: 'top left',
+      },
+    });
+  } finally {
+    freeze.remove();
+  }
+  const img = await loadImage(raw);
+  const canvas = document.createElement('canvas');
+  canvas.width = img.width;
+  canvas.height = img.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('no 2d context');
+  ctx.drawImage(img, 0, 0);
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#ff2d55';
+  ctx.strokeRect(rect.x, rect.y, rect.width, rect.height);
+  ctx.fillStyle = '#ff2d55';
+  ctx.beginPath();
+  ctx.arc(rect.x, rect.y, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(number), rect.x, rect.y);
+  return canvas.toDataURL('image/png');
+}

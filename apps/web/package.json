@@ -201,7 +201,6 @@
     "zod-validation-error": "^5.0.0"
   },
   "devDependencies": {
-    "typescript6": "npm:typescript@6.0.3",
     "@apidevtools/json-schema-ref-parser": "^15.3.5",
     "@biomejs/biome": "2.5.6",
     "@datadog/datadog-ci": "^3.7.0",
@@ -233,6 +232,7 @@
     "fake-indexeddb": "^6.2.5",
     "fast-check": "^4.9.0",
     "graphql": "^16.9.0",
+    "html-to-image": "^1.11.13",
     "jsdom": "^26.1.0",
     "json-refs": "^3.0.15",
     "json-schema-to-typescript": "^15.0.4",
@@ -242,6 +242,7 @@
     "openai": "^6.25.0",
     "orval": "^7.21.0",
     "typescript": "7.1.0-beta",
+    "typescript6": "npm:typescript@6.0.3",
     "vite": "8.3.7",
     "vite-plugin-solid": "2.11.16",
     "vite-plugin-solid-svg": "^0.8.1",
