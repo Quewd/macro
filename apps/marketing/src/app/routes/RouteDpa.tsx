@@ -4,7 +4,7 @@ import './RouteDpa.css';
 import './RouteLegal.css';
 
 /**
- * Macro's Data Protection Agreement, transcribed from MacroDPA.docx (version
+ * Quewd's Data Protection Agreement, transcribed from MacroDPA.docx (version
  * August 2026). The wording is the executed document's and the presentation is
  * ours, with one deliberate correction: clause 1.7 reads "all l and regulations"
  * in the source, and is published here as "all laws and regulations".
@@ -64,9 +64,9 @@ const TOC_ROWS = Math.ceil(TOC.length / 2);
 
 export const RouteDpa: Component = () => {
   setPageSeo({
-    title: 'Data Processing Agreement · Macro',
+    title: 'Data Processing Agreement · Quewd',
     description:
-      "Macro's Data Protection Agreement (DPA), covering how Macro processes customer personal data as a processor, including security measures, sub-processors, audits, and cross-border transfers.",
+      "Quewd's Data Protection Agreement (DPA), covering how Quewd processes customer personal data as a processor, including security measures, sub-processors, audits, and cross-border transfers.",
     path: '/dpa',
   });
 
@@ -76,11 +76,11 @@ export const RouteDpa: Component = () => {
         <div class="dpa-doc">
           {/* Wordmark eyebrow, title, then the version line — the same header
               shape /terms and /privacy get from UtilPlainText. */}
-          <p class="dpa-eyebrow">Macro</p>
+          <p class="dpa-eyebrow">Quewd</p>
           <h1 class="dpa-title">DPA</h1>
           <p class="dpa-version">Version August 2026</p>
 
-          {/* Macro's own notice, not part of the contract. The class carries no
+          {/* Quewd's own notice, not part of the contract. The class carries no
               styling of its own; it exists so the page can be checked against
               MacroDPA.docx with the notice excluded. */}
           <p class="dpa-note">
@@ -88,7 +88,7 @@ export const RouteDpa: Component = () => {
             Addendum (DPA) that acts as a supplement for our Cloud Terms of
             Service and Enterprise Agreements where required by applicable data
             protection laws. Please contact{' '}
-            <a href="mailto:sales@macro.com">sales@macro.com</a> for a
+            <a href="mailto:sales@quewd.com">sales@quewd.com</a> for a
             signature-friendly copy and more information including the Cover
             Page.
           </p>
@@ -840,12 +840,12 @@ export const RouteDpa: Component = () => {
                 <tbody>
                   <tr>
                     <th scope="row">Name:</th>
-                    <td>CoParse, Inc. dba Macro</td>
+                    <td>CoParse, Inc. dba Quewd</td>
                   </tr>
                   <tr>
                     <th scope="row">Contact details for data protection:</th>
                     <td>
-                      <a href="mailto:support@macro.com">support@macro.com</a>
+                      <a href="mailto:support@quewd.com">support@quewd.com</a>
                     </td>
                   </tr>
                   <tr>
@@ -860,7 +860,7 @@ export const RouteDpa: Component = () => {
                   </tr>
                   <tr>
                     <th scope="row">Provider activities:</th>
-                    <td>Supply and servicing of Macro application</td>
+                    <td>Supply and servicing of Quewd application</td>
                   </tr>
                   <tr>
                     <th scope="row">Role:</th>
@@ -925,7 +925,7 @@ export const RouteDpa: Component = () => {
                     <th scope="row">Transfers to Subprocessors:</th>
                     <td>
                       Information related to licensing activation and monitoring
-                      for the Macro app is transferred, processed, and stored by
+                      for the Quewd app is transferred, processed, and stored by
                       AWS, alongside other various subprocessors.
                     </td>
                   </tr>
@@ -941,15 +941,15 @@ export const RouteDpa: Component = () => {
               Schedule 2: Technical and Organizational Measures
             </h2>
             <p class="dpa-para">
-              Macro will maintain technical and organizational safeguards for
+              Quewd will maintain technical and organizational safeguards for
               the security, confidentiality, and integrity of Customer’s
               Personal Data uploaded to the Cloud Service as maintained in the
-              Agreement. Macro will maintain a consistent overall security level
+              Agreement. Quewd will maintain a consistent overall security level
               for the duration of the Service Term.
             </p>
             <p class="dpa-para">
               Aspects of current technical and organizational measures can be
-              seen at Macro’s{' '}
+              seen at Quewd’s{' '}
               <a
                 href="http://security.macro.com"
                 target="_blank"

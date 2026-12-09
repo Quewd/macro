@@ -25,7 +25,7 @@ const secondaryLinks: {
     external: true,
     onClick: () => handleDemoClick('footer_book_demo'),
   },
-  { title: 'Switch to Macro', href: '/docs/switch-to-quewd' },
+  { title: 'Switch to Quewd', href: '/docs/switch-to-quewd' },
   { title: 'Jobs', href: '/jobs' },
   { title: 'Partners', href: '/partners' },
   { title: 'Terms', href: '/terms' },
@@ -298,7 +298,7 @@ export function SectionMoreFeatures(props: {
             'text-align': 'center',
           }}
         >
-          &copy; {year} Macro. All rights reserved.
+          &copy; {year} Quewd. All rights reserved.
         </p>
 
         <p

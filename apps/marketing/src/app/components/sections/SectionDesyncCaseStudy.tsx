@@ -76,7 +76,7 @@ export function SectionDesyncCaseStudy() {
               'overflow-wrap': 'break-word',
             }}
           >
-            &ldquo;Macro did not help us get organized. Macro<em> is why</em> we
+            &ldquo;Quewd did not help us get organized. Quewd<em> is why</em> we
             are organized.&rdquo;
           </blockquote>
           <div

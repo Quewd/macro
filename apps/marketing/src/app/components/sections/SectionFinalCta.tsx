@@ -102,7 +102,7 @@ export function SectionFinalCta(props: SectionFinalCtaProps) {
             <span class="final-cta-headline-main-desktop">
               Start with your inbox.
             </span>
-            <span class="final-cta-headline-sub">Try Macro free today.</span>
+            <span class="final-cta-headline-sub">Try Quewd free today.</span>
           </h2>
         </div>
         <SsgMobile>

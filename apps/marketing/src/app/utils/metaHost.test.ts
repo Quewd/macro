@@ -8,8 +8,8 @@ const siteRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 
 describe('production Meta pixel host', () => {
   it('allows only the production site', () => {
-    expect(isProductionMetaHost('macro.com')).toBe(true);
-    expect(isProductionMetaHost('www.macro.com')).toBe(true);
+    expect(isProductionMetaHost('quewd.com')).toBe(true);
+    expect(isProductionMetaHost('www.quewd.com')).toBe(true);
     for (const host of [
       'dev.macro.com',
       'staging.macro.com',

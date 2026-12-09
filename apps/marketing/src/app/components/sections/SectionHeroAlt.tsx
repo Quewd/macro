@@ -27,7 +27,7 @@ export function SectionHeroAlt() {
             left: '-1.5px',
           }}
         >
-          MACRO
+          QUEWD
         </div>
       </div>
 
@@ -41,7 +41,7 @@ export function SectionHeroAlt() {
         }}
       >
         <div>
-          Macro is an elegant set of cohesive tools to build better software. It
+          Quewd is an elegant set of cohesive tools to build better software. It
           is not a second brain to waste time maintaining. It has no methodology
           to feign productivity. It is a lightweight collaborative office suite,
           built for speed & focus.

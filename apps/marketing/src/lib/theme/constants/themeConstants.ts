@@ -1,5 +1,5 @@
 export const DEFAULT_LIGHT_THEME: DefaultTheme = 'Satsuma';
-export const DEFAULT_DARK_THEME: DefaultTheme = 'Macro';
+export const DEFAULT_DARK_THEME: DefaultTheme = 'Quewd';
 
 import type { ThemeV1 } from '../types/themeTypes';
 
@@ -71,8 +71,8 @@ export const DEFAULT_THEMES = [
     },
   },
   {
-    id: 'Macro',
-    name: 'Macro',
+    id: 'Quewd',
+    name: 'Quewd',
     version: 1,
     tokens: {
       a0: { l: 0.89, c: 0.2, h: 59 },

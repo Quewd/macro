@@ -21,7 +21,7 @@ const ticks = Array.from({ length: 48 }, (_, i) => {
   };
 });
 
-/** Circular seal: Macro mark, chapter ticks, and a legend around the rim. */
+/** Circular seal: Quewd mark, chapter ticks, and a legend around the rim. */
 export function PartnerBadge() {
   return (
     <svg
@@ -35,7 +35,7 @@ export function PartnerBadge() {
         width: '100%',
       }}
     >
-      <title id="partner-badge-title">Macro Approved Partner badge</title>
+      <title id="partner-badge-title">Quewd Approved Partner badge</title>
       <defs>
         <path id="partner-badge-ring" d={RING_PATH} />
         <radialGradient id="partner-badge-disc" cx="46%" cy="38%" r="68%">
@@ -95,7 +95,7 @@ export function PartnerBadge() {
         lengthAdjust="spacing"
       >
         <textPath href="#partner-badge-ring" startOffset="0">
-          APPROVED PARTNER · MACRO · APPROVED PARTNER · MACRO ·
+          APPROVED PARTNER · QUEWD · APPROVED PARTNER · QUEWD ·
         </textPath>
       </text>
 

@@ -255,7 +255,7 @@ export function HomeDesktopFeatureCarousel() {
 
   return (
     <section
-      aria-label="Explore Macro on desktop"
+      aria-label="Explore Quewd on desktop"
       data-hero-entrance="preview"
       ref={heroEntrance('preview')}
       onPointerCancel={cancelComponentSwipe}

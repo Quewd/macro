@@ -120,8 +120,8 @@ const otherPages = [
     'Main benefits',
     'features/marketing/views/ReplaceAppsPage.tsx',
   ],
-  ['/download', 'Download Macro', 'Website', 'app/routes/RouteDownload.tsx'],
-  ['/demo', 'Try Macro', 'Website', 'app/routes/RouteDemo.tsx'],
+  ['/download', 'Download Quewd', 'Website', 'app/routes/RouteDownload.tsx'],
+  ['/demo', 'Try Quewd', 'Website', 'app/routes/RouteDemo.tsx'],
   [
     '/tour',
     'Product tour',

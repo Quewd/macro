@@ -8,7 +8,7 @@ import type { TutorialVideoId } from '../core/tutorial-videos';
 import { TutorialWallpaper } from './TutorialWallpaper';
 import './feature-screenshot.css';
 
-/** A real Macro app screen on a dark or feature-themed stage, outlined where the section's point is. */
+/** A real Quewd app screen on a dark or feature-themed stage, outlined where the section's point is. */
 export function FeatureScreenshot(props: {
   screen: FeatureScreen;
   wallpaper?: TutorialVideoId;
@@ -192,7 +192,7 @@ export function FeaturePhoneScreens(props: {
 }
 
 /**
- * A capture, with its Macro Light frame for the cream palette when there is one.
+ * A capture, with its Quewd Light frame for the cream palette when there is one.
  * CSS shows the frame for the palette; the hidden lazy image is never fetched.
  */
 function PaletteImage(props: {

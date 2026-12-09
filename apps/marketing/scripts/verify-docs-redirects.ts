@@ -36,7 +36,7 @@ function destination(source: string): URL {
   const result = new URL(rule.destination.replace(':path*', suffix));
   assert.equal(
     result.origin,
-    'https://macro.com',
+    'https://quewd.com',
     `Wrong destination host: ${source}`
   );
   assert(!result.pathname.includes('*'), `Unresolved wildcard: ${source}`);
@@ -112,7 +112,7 @@ for (const rule of config.redirects)
   assert(!/[?#]/.test(rule.source + rule.destination));
 assert.equal(
   destination('/product/email?from=docs#sharing').href,
-  'https://macro.com/email?from=docs#sharing'
+  'https://quewd.com/email?from=docs#sharing'
 );
 assert.equal(
   destination('/product/email.md').pathname,

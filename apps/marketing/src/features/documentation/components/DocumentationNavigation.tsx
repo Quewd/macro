@@ -187,7 +187,7 @@ const moreLinks: { href: string; title: string; desktopOnly?: boolean }[] = [
   { href: '/partners', title: 'Partners' },
   { href: '/jobs', title: 'Jobs' },
   // The desktop download page is not offered on phones.
-  { href: '/download', title: 'Download Macro', desktopOnly: true },
+  { href: '/download', title: 'Download Quewd', desktopOnly: true },
   { href: '/legal', title: 'Legal' },
 ];
 
@@ -401,8 +401,8 @@ export function DocumentationNavigation(props: { currentPath: string }) {
                 </>
               )}
             </For>
-            <section class="doc-nav-group" aria-label="Switch to Macro">
-              <h2 class="doc-nav-heading">Switch to Macro</h2>
+            <section class="doc-nav-group" aria-label="Switch to Quewd">
+              <h2 class="doc-nav-heading">Switch to Quewd</h2>
               <a
                 href="/docs/switch-to-quewd"
                 aria-current={

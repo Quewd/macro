@@ -6,7 +6,7 @@ export const MACRO_MARK_PATHS = [
   'M102.685 6.04936V48.7977L112.948 58.4841L112.848 68.0867L166.111 118.35L181.197 112.445V62.3371C181.198 61.6013 181.047 60.8733 180.756 60.1975C180.465 59.5216 180.038 58.9121 179.503 58.4065L117.789 0.140625L102.685 6.04936Z',
 ] as const;
 
-// The three strokes of the Macro mark — left, center, and right — split apart
+// The three strokes of the Quewd mark — left, center, and right — split apart
 // horizontally when the header logo link is hovered.
 export function MacroMarkIcon(props: {
   style?: JSX.CSSProperties;
