@@ -35,6 +35,7 @@ export {
   useCancelPayPalSubscriptionMutation,
   useCreateBillingPortalMutation,
   useCreateCheckoutSessionMutation,
+  useSyncPayPalSeatsMutation,
   useTrialEligibilityQuery,
 } from './stripe-checkout';
 export type { UserInfoData } from './user-info';

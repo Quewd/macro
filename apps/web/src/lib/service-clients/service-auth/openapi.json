@@ -1965,7 +1965,7 @@
     "/gtm-invite/links": {
       "get": {
         "tags": ["gtm_invite"],
-        "summary": "Lists invite links, newest first. Macro staff only.",
+        "summary": "Lists invite links, newest first. Quewd staff only.",
         "operationId": "list_gtm_invite_links",
         "parameters": [
           {
@@ -2023,7 +2023,7 @@
       },
       "post": {
         "tags": ["gtm_invite"],
-        "summary": "Creates an invite link. Macro staff only.",
+        "summary": "Creates an invite link. Quewd staff only.",
         "operationId": "create_gtm_invite_link",
         "requestBody": {
           "content": {
@@ -2092,7 +2092,7 @@
     "/gtm-invite/links/{id}": {
       "delete": {
         "tags": ["gtm_invite"],
-        "summary": "Revokes an invite link nobody has signed up through. Macro staff only.",
+        "summary": "Revokes an invite link nobody has signed up through. Quewd staff only.",
         "operationId": "revoke_gtm_invite_link",
         "parameters": [
           {
@@ -2468,7 +2468,7 @@
             }
           },
           "429": {
-            "description": "Refresh already in progress for this user, or the access token lacks the Macro claims and was issued too recently to refresh",
+            "description": "Refresh already in progress for this user, or the access token lacks the Quewd claims and was issued too recently to refresh",
             "content": {
               "text/plain": {
                 "schema": {
@@ -3389,7 +3389,7 @@
       "post": {
         "tags": ["logout"],
         "summary": "Signs this device out and tries to end the user's single sign-on sessions.",
-        "description": "It needs no valid access token. A client usually signs out after its access\ntoken expired, and requiring one left both cookies, with a refresh token\nthat still worked, on the device. The cookies are always cleared. The SSO\nsessions end only for the FusionAuth user an access token FusionAuth issued\nfor this application names, expired or not: anyone can send a cookie, but\nonly FusionAuth can sign one. A browser request from a page outside\nMacro's origins is refused.",
+        "description": "It needs no valid access token. A client usually signs out after its access\ntoken expired, and requiring one left both cookies, with a refresh token\nthat still worked, on the device. The cookies are always cleared. The SSO\nsessions end only for the FusionAuth user an access token FusionAuth issued\nfor this application names, expired or not: anyone can send a cookie, but\nonly FusionAuth can sign one. A browser request from a page outside\nQuewd's origins is refused.",
         "operationId": "logout",
         "responses": {
           "200": {
@@ -3403,7 +3403,7 @@
             }
           },
           "403": {
-            "description": "A browser request from an origin outside Macro's"
+            "description": "A browser request from an origin outside Quewd's"
           }
         }
       }
@@ -4062,8 +4062,8 @@
       },
       "post": {
         "tags": ["system_status"],
-        "summary": "Sets the status every user sees and pushes it to every open app. Macro\nstaff only.",
-        "description": "Authenticate with a Macro session, or from a script with a personal API\nkey (Settings → API keys) in the `x-quewd-user-api-key` header. The body\nis the new status:\n\n- `{\"status\": \"operational\"}` clears the banner. It takes no message.\n- `{\"status\": \"degraded\", \"message\": \"Search is slow to update.\"}`\n- `{\"status\": \"major_outage\", \"message\": \"Macro is unavailable. We're on it.\"}`\n\nMessages are trimmed and must be 1–500 characters. Every call is kept in\nthe history, even when it repeats the current status.",
+        "summary": "Sets the status every user sees and pushes it to every open app. Quewd\nstaff only.",
+        "description": "Authenticate with a Quewd session, or from a script with a personal API\nkey (Settings → API keys) in the `x-quewd-user-api-key` header. The body\nis the new status:\n\n- `{\"status\": \"operational\"}` clears the banner. It takes no message.\n- `{\"status\": \"degraded\", \"message\": \"Search is slow to update.\"}`\n- `{\"status\": \"major_outage\", \"message\": \"Macro is unavailable. We're on it.\"}`\n\nMessages are trimmed and must be 1–500 characters. Every call is kept in\nthe history, even when it repeats the current status.",
         "operationId": "set_system_status",
         "requestBody": {
           "content": {
@@ -4125,7 +4125,7 @@
     "/system-status/history": {
       "get": {
         "tags": ["system_status"],
-        "summary": "Recent status updates, newest first, with who set each. Macro staff only.",
+        "summary": "Recent status updates, newest first, with who set each. Quewd staff only.",
         "operationId": "list_system_status_history",
         "responses": {
           "200": {
@@ -5000,7 +5000,7 @@
     "/team/domain-notice": {
       "post": {
         "tags": ["teams::inbound::axum_router::domain_notice"],
-        "summary": "Emails the caller's contacts on the team's auto-join domain that the team\nexists, so they can sign up and join. Contacts already on Macro, on the\nteam, invited, or emailed before are skipped, and a team emails at most 25\npeople in total. Call it after sending the team's invites. Requires the\ncaller to be an Admin or Owner of the team.",
+        "summary": "Emails the caller's contacts on the team's auto-join domain that the team\nexists, so they can sign up and join. Contacts already on Quewd, on the\nteam, invited, or emailed before are skipped, and a team emails at most 25\npeople in total. Call it after sending the team's invites. Requires the\ncaller to be an Admin or Owner of the team.",
         "operationId": "send_team_domain_notice",
         "responses": {
           "200": {
@@ -6066,7 +6066,7 @@
     "/team_agents/me": {
       "patch": {
         "tags": ["team-agents"],
-        "summary": "The calling agent changes its own name, picture (a drawn portrait's look\nor an uploaded image) or job description, with its own credential; each\nis checked as at invite, and the change shows wherever Macro shows the\nagent, as an admin's edit does. Only its own record: 404 for an account\nthat isn't an agent of its team. Answers with the agent as the list shows\nit.",
+        "summary": "The calling agent changes its own name, picture (a drawn portrait's look\nor an uploaded image) or job description, with its own credential; each\nis checked as at invite, and the change shows wherever Quewd shows the\nagent, as an admin's edit does. Only its own record: 404 for an account\nthat isn't an agent of its team. Answers with the agent as the list shows\nit.",
         "operationId": "update_own_team_agent",
         "requestBody": {
           "content": {
@@ -6140,7 +6140,7 @@
             }
           },
           "502": {
-            "description": "Saved for Macro, but the agent's repository did not take it; saving again finishes",
+            "description": "Saved for Quewd, but the agent's repository did not take it; saving again finishes",
             "content": {
               "application/json": {
                 "schema": {
@@ -6272,7 +6272,7 @@
           {
             "name": "agent_user_id",
             "in": "path",
-            "description": "The agent's Macro user id.",
+            "description": "The agent's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -6347,13 +6347,13 @@
       },
       "patch": {
         "tags": ["team-agents"],
-        "summary": "Change an agent teammate's name, picture or job description, at least\none; each is checked as at invite. The name and picture show wherever\nMacro shows the agent; the name and job description are also committed to\nits workspace repository, where the agent reads them. Requires a team\nadmin or owner. Answers with the agent as the list shows it.",
+        "summary": "Change an agent teammate's name, picture or job description, at least\none; each is checked as at invite. The name and picture show wherever\nQuewd shows the agent; the name and job description are also committed to\nits workspace repository, where the agent reads them. Requires a team\nadmin or owner. Answers with the agent as the list shows it.",
         "operationId": "update_team_agent",
         "parameters": [
           {
             "name": "agent_user_id",
             "in": "path",
-            "description": "The agent's Macro user id.",
+            "description": "The agent's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -6432,7 +6432,7 @@
             }
           },
           "502": {
-            "description": "Saved for Macro, but the agent's repository did not take it; saving again finishes",
+            "description": "Saved for Quewd, but the agent's repository did not take it; saving again finishes",
             "content": {
               "application/json": {
                 "schema": {
@@ -6453,7 +6453,7 @@
           {
             "name": "agent_user_id",
             "in": "path",
-            "description": "The agent's Macro user id.",
+            "description": "The agent's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -6531,7 +6531,7 @@
           {
             "name": "agent_user_id",
             "in": "path",
-            "description": "The agent's Macro user id.",
+            "description": "The agent's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -6621,7 +6621,7 @@
           {
             "name": "agent_user_id",
             "in": "path",
-            "description": "The agent's Macro user id.",
+            "description": "The agent's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -6710,7 +6710,7 @@
           {
             "name": "agent_user_id",
             "in": "path",
-            "description": "The agent's Macro user id.",
+            "description": "The agent's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -6800,7 +6800,7 @@
           {
             "name": "agent_user_id",
             "in": "path",
-            "description": "The agent's Macro user id.",
+            "description": "The agent's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -6910,7 +6910,7 @@
           {
             "name": "agent_user_id",
             "in": "path",
-            "description": "The agent's Macro user id.",
+            "description": "The agent's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -7009,7 +7009,7 @@
           {
             "name": "agent_user_id",
             "in": "path",
-            "description": "The agent's Macro user id.",
+            "description": "The agent's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -7097,7 +7097,7 @@
           {
             "name": "agent_user_id",
             "in": "path",
-            "description": "The agent's Macro user id.",
+            "description": "The agent's Quewd user id.",
             "required": true,
             "schema": {
               "type": "string"
@@ -7904,6 +7904,163 @@
             }
           },
           "500": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/paypal/cancel": {
+      "post": {
+        "tags": ["user::paypal"],
+        "summary": "Cancel the caller's PayPal subscription. The plan stays until the end of\nthe period (or trial) already granted.",
+        "operationId": "cancel_paypal_subscription",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalSyncResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/paypal/seats": {
+      "post": {
+        "tags": ["user::paypal"],
+        "summary": "Bill the caller's team subscription for one seat per member, as Stripe\ndoes on joins and removals. PayPal asks the owner to approve the change.",
+        "operationId": "sync_paypal_seats",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalSeatsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalSeatsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/user/paypal/sync": {
+      "post": {
+        "tags": ["user::paypal"],
+        "summary": "Read the caller's subscription back from PayPal and apply it. Called by\nthe app when PayPal returns the buyer, so access does not wait on the\nwebhook; the subscription must be one created for the caller.",
+        "operationId": "sync_paypal_subscription",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayPalSyncRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayPalSyncResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
             "description": "",
             "content": {
               "application/json": {
@@ -8778,6 +8935,11 @@
         "description": "How often a subscription bills.",
         "enum": ["month", "year"]
       },
+      "BillingProvider": {
+        "type": "string",
+        "description": "The payment provider behind a subscription.",
+        "enum": ["stripe", "paypal"]
+      },
       "BrowserCountry": {
         "type": "object",
         "description": "The country an agent's browser should exit in, as a team admin sets it:\na preference the pool meets when it has a free proxy there.",
@@ -9097,7 +9259,7 @@
           },
           "purchasedBy": {
             "type": "string",
-            "description": "The Macro user who bought it. The team's owner and admins, not the\nbuyer, finish its setup and manage its Claude account."
+            "description": "The Quewd user who bought it. The team's owner and admins, not the\nbuyer, finish its setup and manage its Claude account."
           },
           "setup": {
             "oneOf": [
@@ -9579,7 +9741,7 @@
           },
           "outlook_admin_consent_url": {
             "type": ["string", "null"],
-            "description": "Where a Microsoft 365 administrator approves Macro for their whole\ndirectory. Present when Outlook is configured and the request named an\n`original_url` for the administrator's browser to return to."
+            "description": "Where a Microsoft 365 administrator approves Quewd for their whole\ndirectory. Present when Outlook is configured and the request named an\n`original_url` for the administrator's browser to return to."
           }
         }
       },
@@ -10576,7 +10738,7 @@
           },
           "createdBy": {
             "type": "string",
-            "description": "The Macro user id of the staff member who created the link."
+            "description": "The Quewd user id of the staff member who created the link."
           },
           "expiresAt": {
             "type": "string",
@@ -10627,7 +10789,7 @@
           },
           "redeemedBy": {
             "type": ["string", "null"],
-            "description": "The Macro user id of the account that signed up through the link."
+            "description": "The Quewd user id of the account that signed up through the link."
           },
           "revokedAt": {
             "type": ["string", "null"],
@@ -11147,6 +11309,61 @@
           }
         }
       },
+      "PayPalSeatsRequest": {
+        "type": "object",
+        "description": "Where PayPal sends the owner back after the seat-count approval.",
+        "required": ["returnUrl"],
+        "properties": {
+          "returnUrl": {
+            "type": "string",
+            "description": "The billing settings page."
+          }
+        }
+      },
+      "PayPalSeatsResponse": {
+        "type": "object",
+        "description": "The team subscription's billed seats against the team's members.",
+        "required": ["billed", "members"],
+        "properties": {
+          "approveUrl": {
+            "type": ["string", "null"],
+            "description": "PayPal's page where the owner approves the new seat count; absent\nwhen nothing changes."
+          },
+          "billed": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seats PayPal bills now.",
+            "minimum": 0
+          },
+          "members": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Seats the team has.",
+            "minimum": 0
+          }
+        }
+      },
+      "PayPalSyncRequest": {
+        "type": "object",
+        "description": "The subscription PayPal's return URL named (`subscription_id`); without\none, the caller's subscriptions awaiting approval are synced.",
+        "properties": {
+          "subscriptionId": {
+            "type": ["string", "null"],
+            "description": "`I-...`."
+          }
+        }
+      },
+      "PayPalSyncResponse": {
+        "type": "object",
+        "description": "Whether the caller's plan is live after the sync.",
+        "required": ["active"],
+        "properties": {
+          "active": {
+            "type": "boolean",
+            "description": "The plan is granted (live, or cancelled but still within its period)."
+          }
+        }
+      },
       "Permission": {
         "type": "object",
         "required": ["id", "description"],
@@ -11325,7 +11542,7 @@
       },
       "ProxyCountry": {
         "type": "string",
-        "description": "A country a residential exit can be in: one of the ISO 3166-1 countries\nMacro buys exits in, as its alpha-2 code.",
+        "description": "A country a residential exit can be in: one of the ISO 3166-1 countries\nQuewd buys exits in, as its alpha-2 code.",
         "enum": [
           "AU",
           "BR",
@@ -11956,6 +12173,12 @@
         "type": "object",
         "description": "Current renewal and scheduled change; empty for accounts without a subscription.",
         "properties": {
+          "billedSeats": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "description": "Seats PayPal bills a team subscription for (PayPal only; Stripe\nreports them in `billing`).",
+            "minimum": 0
+          },
           "billing": {
             "oneOf": [
               {
@@ -11967,6 +12190,11 @@
               }
             ]
           },
+          "cancelsAt": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "description": "A cancelled subscription keeps its plan until this, then ends."
+          },
           "interval": {
             "oneOf": [
               {
@@ -11975,6 +12203,17 @@
               {
                 "$ref": "#/components/schemas/BillingInterval",
                 "description": "How often the subscription bills. Plan changes keep it, so clients\nprice plan options at it; Pro is not sold annually."
+              }
+            ]
+          },
+          "provider": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/BillingProvider",
+                "description": "Who takes the payments; absent means Stripe."
               }
             ]
           },
@@ -11993,6 +12232,12 @@
                 "description": "Future downgrade for the caller's seat, if still pending."
               }
             ]
+          },
+          "teamSeats": {
+            "type": ["integer", "null"],
+            "format": "int64",
+            "description": "Seats the team has now; differs from `billed_seats` until the owner\napproves the new count at PayPal.",
+            "minimum": 0
           },
           "trialEnd": {
             "type": ["string", "null"],
@@ -12031,7 +12276,7 @@
           },
           {
             "type": "object",
-            "description": "Macro is largely unavailable.",
+            "description": "Quewd is largely unavailable.",
             "required": ["message", "status"],
             "properties": {
               "message": {
@@ -12129,7 +12374,7 @@
       },
       "TeamAgent": {
         "type": "object",
-        "description": "An agent teammate: an AI member of a team with its own Macro account and\nits own Macro computer.",
+        "description": "An agent teammate: an AI member of a team with its own Quewd account and\nits own Quewd computer.",
         "required": [
           "userId",
           "teamId",
@@ -12154,7 +12399,7 @@
           "computerId": {
             "type": ["string", "null"],
             "format": "uuid",
-            "description": "The agent's Macro computer, once bought."
+            "description": "The agent's Quewd computer, once bought."
           },
           "createdAt": {
             "type": "string",
@@ -12199,7 +12444,7 @@
           },
           "userId": {
             "type": "string",
-            "description": "The agent's Macro user id (`macro|<email>`)."
+            "description": "The agent's Quewd user id (`macro|<email>`)."
           }
         }
       },
@@ -13287,7 +13532,7 @@
   "tags": [
     {
       "name": "auth service",
-      "description": "Macro Authentication Service"
+      "description": "Quewd Authentication Service"
     }
   ]
 }

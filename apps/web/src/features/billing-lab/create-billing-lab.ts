@@ -59,7 +59,7 @@ function defaultSurface(scenario: ScenarioId): LabSurface {
 /** What ending the trial charged, after the move that ended it. */
 const trialEndedMessage = (state: BillingSimulation) => {
   const seats = state.team?.length ?? 1;
-  return `The Pro trial ended: the billing period restarts today (${dateLabel(state.now)}) and ${formatCreditBalance(fullPeriodCents(state))} is charged now for ${seats} ${plural('seat', seats)} at full price`;
+  return `The Premium trial ended: the billing period restarts today (${dateLabel(state.now)}) and ${formatCreditBalance(fullPeriodCents(state))} is charged now for ${seats} ${plural('seat', seats)} at full price`;
 };
 
 /** A member's address, the name the lab's notices use for them. */

@@ -210,7 +210,7 @@ export function BillingPreview(props: {
           />
           <div class="flex flex-wrap gap-x-6">
             <PreviewCheckbox
-              label="Eligible for Pro trial"
+              label="Eligible for Premium trial"
               checked={trialEligible()}
               onChange={setTrialEligible}
             />

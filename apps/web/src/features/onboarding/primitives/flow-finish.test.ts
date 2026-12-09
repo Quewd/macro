@@ -51,7 +51,7 @@ describe('leaving onboarding', () => {
     });
     await finish.startPremiumCheckout('premium');
     expect(fake.notifications()).toEqual([
-      'The 30-day trial is only available for your first Pro subscription',
+      'The 30-day trial is only available for your first Premium subscription',
     ]);
     expect(fake.calls()).not.toContain('completeOnboarding');
     expect(navigate).not.toHaveBeenCalled();

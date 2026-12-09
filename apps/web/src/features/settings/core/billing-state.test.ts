@@ -17,7 +17,7 @@ const baseline: BillingInput = {
 };
 
 describe('billing presentation policy', () => {
-  it('requests a confirmed first-month trial when a Free account selects Pro', () => {
+  it('requests a confirmed first-month trial when a Free account selects Premium', () => {
     expect(getFreePlanCheckoutRequest('premium', true, 'year')).toEqual({
       plan: 'premium',
       interval: 'month',
@@ -46,7 +46,7 @@ describe('billing presentation policy', () => {
     });
   });
 
-  it('lets a returning customer purchase Pro without requesting another trial', () => {
+  it('lets a returning customer purchase Premium without requesting another trial', () => {
     expect(getFreePlanCheckoutRequest('premium', false, 'month')).toEqual({
       plan: 'premium',
       interval: 'month',
@@ -136,9 +136,9 @@ describe('billing presentation policy', () => {
     }
   );
 
-  it('describes mixed seat plans without conflating Pro and Max', () => {
+  it('describes mixed seat plans without conflating Premium and Max', () => {
     expect(describeSeatPlans(['premium', 'premium', 'max'])).toBe(
-      '2 Pro seats, 1 Max seat'
+      '2 Premium seats, 1 Max seat'
     );
     expect(describeSeatPlans(['business', 'max', 'business'])).toBe(
       '2 Business seats, 1 Max seat'

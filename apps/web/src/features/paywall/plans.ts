@@ -1,6 +1,6 @@
 import type { BillingInterval } from '@service-auth/generated/schemas/billingInterval';
 
-/** API tier identifiers remain stable; `premium` is displayed as Pro. */
+/** API tier identifiers remain stable; `premium` is displayed as Premium. */
 export type PlanTier = 'free' | 'premium' | 'business' | 'max';
 /** Pro is bought and run by the customer; Business and Max get onboarding and
  * a contact from the Quewd team. */
@@ -88,7 +88,7 @@ const FREE_PLAN = {
 
 const PREMIUM_PLAN = {
   tier: 'premium',
-  name: 'Pro',
+  name: 'Premium',
   price: 40,
   service: 'self-serve',
   highlighted: true,
@@ -174,8 +174,8 @@ const PLAN_BENEFITS: Record<PlanTier, (usage: string | undefined) => string[]> =
       '100 GB storage',
     ],
     business: () => [
-      'Everything in Pro',
-      '3x more AI usage than Pro',
+      'Everything in Premium',
+      '3x more AI usage than Premium',
       `${PLAN_ACTIVE_ROUTINES.business} active routines`,
       'SSO/SAML, signed DPA, security and IT reviews',
       'Annual contracts and invoicing',
@@ -183,7 +183,7 @@ const PLAN_BENEFITS: Record<PlanTier, (usage: string | undefined) => string[]> =
     ],
     max: () => [
       'Everything in Business',
-      '10x more AI usage than Pro',
+      '10x more AI usage than Premium',
       `${PLAN_ACTIVE_ROUTINES.max} active routines`,
       '1 TB storage',
     ],

@@ -1,5 +1,12 @@
-import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@solidjs/testing-library';
+import { err, ok } from 'neverthrow';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Billing } from './Billing';
 import { BillingSettingsView } from './components/billing-settings-view';
 import { getBillingState } from './core/billing-state';
@@ -14,6 +21,8 @@ const mocks = vi.hoisted(() => ({
     refetch: vi.fn(),
   },
   checkout: vi.fn(() => new Promise<string>(() => {})),
+  sync: vi.fn(),
+  toast: { failure: vi.fn(), success: vi.fn(), alert: vi.fn() },
 }));
 vi.mock('@app/lib/analytics/analytics-context', () => ({
   useAnalytics: () => ({ track: vi.fn() }),
@@ -47,6 +56,10 @@ vi.mock('@queries/auth', () => ({
   useTrialEligibilityQuery: () => mocks.eligibility,
   useChangePlanMutation: () => ({ isPending: false }),
   useCreateBillingPortalMutation: () => ({ mutateAsync: vi.fn() }),
+  useSyncPayPalSeatsMutation: () => ({
+    mutateAsync: vi.fn(),
+    isPending: false,
+  }),
   useCancelPayPalSubscriptionMutation: () => ({
     mutateAsync: vi.fn(),
     isPending: false,
@@ -56,7 +69,10 @@ vi.mock('@queries/auth', () => ({
     mutateAsync: mocks.checkout,
   }),
 }));
-vi.mock('@core/component/Toast/Toast', () => ({ toast: { failure: vi.fn() } }));
+vi.mock('@core/component/Toast/Toast', () => ({ toast: mocks.toast }));
+vi.mock('@service-auth/client', () => ({
+  authServiceClient: { syncPayPalSubscription: mocks.sync },
+}));
 
 beforeEach(() => {
   mocks.checkout.mockClear();
@@ -76,11 +92,13 @@ it.each([true, false])(
     mocks.eligibility.data.eligible = eligible;
     render(() => <Billing />);
     expect(screen.queryByText('Free for one month!') !== null).toBe(eligible);
-    fireEvent.click(screen.getByRole('button', { name: 'Get Pro' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Get Premium' }));
     expect(mocks.checkout).toHaveBeenCalledWith({
       plan: 'premium',
       interval: 'month',
       onboardingTrial: eligible,
+      successUrl: `${window.location.origin}/app/settings/billing?subscriptionSuccess=true&type=premium${eligible ? '&trial=true' : ''}`,
+      cancelUrl: `${window.location.origin}/app/settings/billing?subscriptionCancel=true`,
     });
   }
 );
@@ -95,7 +113,7 @@ it.each(['loading', 'error'])(
     });
     render(() => <Billing />);
     expect(screen.queryByText('Free for one month!')).toBeNull();
-    const button = screen.getByRole('button', { name: 'Get Pro' });
+    const button = screen.getByRole('button', { name: 'Get Premium' });
     expect(button.hasAttribute('disabled')).toBe(true);
     fireEvent.click(button);
     expect(mocks.checkout).not.toHaveBeenCalled();
@@ -109,11 +127,13 @@ it.each(['loading', 'error'])(
     fireEvent.click(
       screen.getByRole('button', { name: 'Continue to checkout' })
     );
-    expect(mocks.checkout).toHaveBeenCalledWith({
-      plan: 'max',
-      interval: 'year',
-      onboardingTrial: false,
-    });
+    expect(mocks.checkout).toHaveBeenCalledWith(
+      expect.objectContaining({
+        plan: 'max',
+        interval: 'year',
+        onboardingTrial: false,
+      })
+    );
   }
 );
 
@@ -122,11 +142,13 @@ it('buys Business monthly once Billed monthly is chosen in the billing-cycle dia
   fireEvent.click(screen.getByRole('button', { name: 'Get Business' }));
   fireEvent.click(screen.getByRole('radio', { name: /Billed monthly/ }));
   fireEvent.click(screen.getByRole('button', { name: 'Continue to checkout' }));
-  expect(mocks.checkout).toHaveBeenCalledWith({
-    plan: 'business',
-    interval: 'month',
-    onboardingTrial: false,
-  });
+  expect(mocks.checkout).toHaveBeenCalledWith(
+    expect.objectContaining({
+      plan: 'business',
+      interval: 'month',
+      onboardingTrial: false,
+    })
+  );
 });
 
 it('offers no paid plan change until the subscription interval is known', () => {
@@ -171,7 +193,7 @@ it('shows subscription management rather than replacement plans for a recoverabl
   mocks.eligibility.data.existingSubscription = true;
   render(() => <Billing />);
   expect(screen.getByRole('button', { name: 'Manage' })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Get Pro' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Get Premium' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Get Max' })).toBeNull();
   expect(mocks.checkout).not.toHaveBeenCalled();
 });
@@ -208,7 +230,7 @@ it('keeps known subscription management available after a failed eligibility ref
   });
   render(() => <Billing />);
   expect(screen.getByRole('button', { name: 'Manage' })).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Get Pro' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Get Premium' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'Get Max' })).toBeNull();
 });
 
@@ -218,7 +240,7 @@ it('keeps management available when team lookup fails without enabling plan chan
   render(() => <Billing />);
   expect(screen.getByRole('button', { name: 'Manage' })).toBeTruthy();
   expect(screen.getByText(/Use Manage to review/)).toBeTruthy();
-  expect(screen.queryByRole('button', { name: 'Get Pro' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Get Premium' })).toBeNull();
 });
 
 it('does not direct a user without billing permission to a hidden Manage action', () => {
@@ -249,6 +271,128 @@ it('hides a previously confirmed trial after its background refresh fails', () =
   render(() => <Billing />);
   expect(screen.queryByText('Free for one month!')).toBeNull();
   expect(
-    screen.getByRole('button', { name: 'Get Pro' }).hasAttribute('disabled')
+    screen.getByRole('button', { name: 'Get Premium' }).hasAttribute('disabled')
   ).toBe(true);
+});
+
+it('names the plan Premium and shows the trial instead of a billing period', () => {
+  render(() => (
+    <BillingSettingsView
+      state={getBillingState({
+        hasPaid: true,
+        canManageSubscription: true,
+        aiUsageEnabled: true,
+        pending: false,
+        summary: { tier: 'premium', canManageBilling: true },
+        trialing: true,
+        interval: 'month',
+      })}
+      renewalDate="2027-01-08T10:00:00Z"
+      trialEnd="2027-01-08T10:00:00Z"
+      onManage={() => {}}
+      onSelectPlan={() => {}}
+    />
+  ));
+  expect(screen.getByRole('heading', { name: 'Premium plan' })).toBeTruthy();
+  expect(
+    screen.getByText(
+      'Free trial until Jan 8, 2027. Then $40 per person per month.'
+    )
+  ).toBeTruthy();
+  expect(screen.queryByText(/billing period ends/)).toBeNull();
+});
+
+describe('back from PayPal', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('applies the subscription and confirms Premium on Billing', async () => {
+    mocks.sync.mockResolvedValue(ok({ active: true }));
+    window.history.replaceState(
+      null,
+      '',
+      '/app/settings/billing?subscriptionSuccess=true&type=premium&trial=true&subscription_id=I-ABC1'
+    );
+    render(() => <Billing />);
+    await waitFor(() =>
+      expect(mocks.toast.success).toHaveBeenCalledWith(
+        "You're on Premium. Your 30-day free trial has started."
+      )
+    );
+    expect(mocks.sync).toHaveBeenCalledWith({ subscriptionId: 'I-ABC1' });
+    // Shown once: a reload does not confirm again.
+    expect(window.location.search).toBe('');
+  });
+
+  it('tells the buyer a second checkout was refunded', async () => {
+    mocks.sync.mockResolvedValue(
+      err([{ code: 'FORBIDDEN', message: 'Forbidden' }])
+    );
+    window.history.replaceState(
+      null,
+      '',
+      '/app/settings/billing?subscriptionSuccess=true&type=premium&subscription_id=I-DUP1'
+    );
+    render(() => <Billing />);
+    await waitFor(() =>
+      expect(mocks.toast.alert).toHaveBeenCalledWith(
+        'You already have a plan. The second payment was cancelled and refunded.'
+      )
+    );
+  });
+});
+
+it('asks the owner to approve the seat count PayPal bills when the team grew', () => {
+  const syncSeats = vi.fn();
+  render(() => (
+    <BillingSettingsView
+      state={getBillingState({
+        hasPaid: true,
+        canManageSubscription: true,
+        aiUsageEnabled: true,
+        pending: false,
+        summary: { tier: 'premium', canManageBilling: true },
+        interval: 'month',
+      })}
+      paypal={{
+        cancelling: false,
+        onCancel: () => {},
+        billedSeats: 2,
+        teamSeats: 3,
+        syncingSeats: false,
+        onSyncSeats: syncSeats,
+      }}
+      onManage={() => {}}
+      onSelectPlan={() => {}}
+    />
+  ));
+  expect(screen.getByText('Billed for 2 seats. Your team has 3.')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: 'Update seats' }));
+  expect(syncSeats).toHaveBeenCalledTimes(1);
+});
+
+it('says nothing about seats when PayPal bills every seat', () => {
+  render(() => (
+    <BillingSettingsView
+      state={getBillingState({
+        hasPaid: true,
+        canManageSubscription: true,
+        aiUsageEnabled: true,
+        pending: false,
+        summary: { tier: 'premium', canManageBilling: true },
+        interval: 'month',
+      })}
+      paypal={{
+        cancelling: false,
+        onCancel: () => {},
+        billedSeats: 3,
+        teamSeats: 3,
+        syncingSeats: false,
+        onSyncSeats: () => {},
+      }}
+      onManage={() => {}}
+      onSelectPlan={() => {}}
+    />
+  ));
+  expect(screen.queryByText(/Billed for/)).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Update seats' })).toBeNull();
 });

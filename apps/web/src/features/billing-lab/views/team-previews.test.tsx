@@ -64,15 +64,15 @@ it('charges a raised seat now and keeps Billing on the roster', async () => {
   expect(summaries()).toEqual([
     'Owner · Max',
     'Admin · Business',
-    'Member · Max · Pro at renewal',
-    'Member · Pro',
+    'Member · Max · Premium at renewal',
+    'Member · Premium',
   ]);
 
   choose('lee@example.com', /^Max/);
   expect(await screen.findByText('Move lee@example.com to Max?')).toBeTruthy();
   expect(
     screen.getByText(
-      "lee@example.com moves from Pro to Max now. The team's card is charged today for the difference, prorated for the rest of this billing period."
+      "lee@example.com moves from Premium to Max now. The team's card is charged today for the difference, prorated for the rest of this billing period."
     )
   ).toBeTruthy();
   expect(
@@ -83,7 +83,7 @@ it('charges a raised seat now and keeps Billing on the roster', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Move to Max' }));
   await waitFor(() => expect(summaries()[3]).toBe('Member · Max'));
   expect(lab.notice()).toBe(
-    "lee@example.com: Pro → Max now. $98.71 prorated for the rest of this period, charged to the team's card"
+    "lee@example.com: Premium → Max now. $98.71 prorated for the rest of this period, charged to the team's card"
   );
   expect(lab.billing.teamSeatDescription()).toBe(
     '4 users • 1 Business seat, 3 Max seats'
@@ -104,11 +104,11 @@ it('leaves a seat as it was when the raise is canceled', async () => {
   await waitFor(() =>
     expect(screen.queryByText('Move lee@example.com to Business?')).toBeNull()
   );
-  expect(summaries()[3]).toBe('Member · Pro');
+  expect(summaries()[3]).toBe('Member · Premium');
   expect(lab.events()).toEqual([]);
 });
 
-it("warns that a trialing team's first seat above Pro ends the trial", async () => {
+it("warns that a trialing team's first seat above Premium ends the trial", async () => {
   const lab = createBillingLab('team-owner-trial');
   render(() => (
     <LabProviders>
@@ -125,7 +125,7 @@ it("warns that a trialing team's first seat above Pro ends the trial", async () 
   );
   await waitFor(() => expect(summaries()[3]).toBe('Member · Business'));
   expect(lab.notice()).toBe(
-    'lee@example.com: Pro → Business now. The Pro trial ended: the billing period restarts today (Oct 15) and $210 is charged now for 4 seats at full price'
+    'lee@example.com: Premium → Business now. The Premium trial ended: the billing period restarts today (Oct 15) and $210 is charged now for 4 seats at full price'
   );
 
   // The trial is over: the next raise only prorates.
@@ -141,17 +141,17 @@ it('schedules a lowered seat for renewal and applies it then', async () => {
     </LabProviders>
   ));
 
-  choose('sam@example.com', /^Pro/);
+  choose('sam@example.com', /^Premium/);
   await waitFor(() =>
-    expect(summaries()[1]).toBe('Admin · Business · Pro at renewal')
+    expect(summaries()[1]).toBe('Admin · Business · Premium at renewal')
   );
   expect(lab.notice()).toBe(
-    'sam@example.com moves to Pro at renewal (Nov 1); Business stays until then'
+    'sam@example.com moves to Premium at renewal (Nov 1); Business stays until then'
   );
 
   lab.renew();
-  await waitFor(() => expect(summaries()[1]).toBe('Admin · Pro'));
-  expect(summaries()[2]).toBe('Member · Pro');
+  await waitFor(() => expect(summaries()[1]).toBe('Admin · Premium'));
+  expect(summaries()[2]).toBe('Member · Premium');
 });
 
 it('removes a member after confirming and bills one seat fewer', async () => {
@@ -169,7 +169,7 @@ it('removes a member after confirming and bills one seat fewer', async () => {
     "Removed ada@example.com. $120.65 of unused Max time is credited to the team's balance for the next invoice"
   );
   expect(lab.billing.teamSeatDescription()).toBe(
-    '3 users • 1 Pro seat, 1 Business seat, 1 Max seat'
+    '3 users • 1 Premium seat, 1 Business seat, 1 Max seat'
   );
   expect(fixtureSnapshot(lab.state()).seats).toBe(3);
 });
@@ -184,7 +184,7 @@ it('lists a free team without seat plans', () => {
   expect(summaries()).toEqual(['Owner', 'Admin', 'Member', 'Member']);
 });
 
-it('warns before joining ends a Pro plan, then joins the paying team', async () => {
+it('warns before joining ends a Premium plan, then joins the paying team', async () => {
   const lab = createBillingLab('join-team-with-pro');
   render(() => (
     <>
@@ -194,7 +194,9 @@ it('warns before joining ends a Pro plan, then joins the paying team', async () 
   ));
 
   fireEvent.click(screen.getByRole('button', { name: 'Join Team' }));
-  expect(await screen.findByText('Joining ends your Pro plan')).toBeTruthy();
+  expect(
+    await screen.findByText('Joining ends your Premium plan')
+  ).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Join team' }));
   await waitFor(() => expect(lab.state().role).toBe('member'));
   expect(lab.state().tier).toBe('premium');
@@ -214,7 +216,7 @@ it('keeps the plan when the warning is canceled', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Join Team' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
   await waitFor(() =>
-    expect(screen.queryByText('Joining ends your Pro plan')).toBeNull()
+    expect(screen.queryByText('Joining ends your Premium plan')).toBeNull()
   );
   expect(lab.state().role).toBe('solo');
   expect(lab.state().tier).toBe('premium');

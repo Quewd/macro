@@ -7,7 +7,7 @@ const ONBOARDING = `${WEB_ORIGIN}/app/onboarding`;
 describe('onboardingCheckoutRequest', () => {
   it('returns both checkout legs to the onboarding flow with the plan', () => {
     expect(onboardingCheckoutRequest(WEB_ORIGIN, 'premium', 'trial')).toEqual({
-      successUrl: `${ONBOARDING}?subscriptionSuccess=true&type=premium`,
+      successUrl: `${ONBOARDING}?subscriptionSuccess=true&type=premium&trial=true`,
       cancelUrl: `${ONBOARDING}?subscriptionCancel=true`,
       plan: 'premium',
       interval: 'month',

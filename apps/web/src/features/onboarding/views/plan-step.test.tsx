@@ -58,18 +58,18 @@ function setupComparison(world: Partial<FakeOnboardingWorld> = {}) {
 }
 
 describe('live trial checkout', () => {
-  it('offers Free, Pro, Business and Max with current catalog prices and allowances', () => {
+  it('offers Free, Premium, Business and Max with current catalog prices and allowances', () => {
     const catalog = defaultFakeWorld().planCatalog;
     catalog.plans[1].monthly_price_cents = 4500;
     catalog.plans[1].included_ai_cents_per_seat = 1750;
     const { checkout } = setupComparison({ planCatalog: catalog });
-    for (const name of ['Free', 'Pro', 'Business', 'Max']) {
+    for (const name of ['Free', 'Premium', 'Business', 'Max']) {
       expect(
         screen.getByRole('columnheader', { name: new RegExp(`^${name}`) })
       ).toBeTruthy();
     }
     expect(
-      screen.getByRole('columnheader', { name: /^Pro/ }).textContent
+      screen.getByRole('columnheader', { name: /^Premium/ }).textContent
     ).toContain('$45');
     expect(screen.getByText('10× usage')).toBeTruthy();
     expect(screen.queryByText(/17.50/)).toBeNull();
@@ -89,7 +89,7 @@ describe('live trial checkout', () => {
     expect(business()).toContain('billed annually');
     expect(business()).toContain('$90 monthly');
     expect(
-      screen.getByRole('columnheader', { name: /^Pro/ }).textContent
+      screen.getByRole('columnheader', { name: /^Premium/ }).textContent
     ).toContain('$40');
 
     fireEvent.click(
@@ -112,7 +112,9 @@ describe('live trial checkout', () => {
         .getByRole('button', { name: 'Continue with Max' })
         .hasAttribute('disabled')
     ).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Continue with Pro' }));
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Continue with Premium' })
+    );
     expect(checkout).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Continue with Free' }));
     expect(guest).toHaveBeenCalledOnce();
@@ -225,14 +227,14 @@ describe('live trial checkout', () => {
   });
 });
 
-it('offers paid Pro without trial copy to an ineligible returning customer', () => {
+it('offers paid Premium without trial copy to an ineligible returning customer', () => {
   const { checkout } = setup(undefined, { trialEligible: false });
   expect(screen.queryByText(/Free Claude & GPT/)).toBeNull();
   expect(screen.queryByText(/first 30 days/)).toBeNull();
   expect(
     screen.queryByRole('button', { name: 'Start 30 day trial' })
   ).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Get Pro' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Get Premium' }));
   expect(checkout).toHaveBeenCalledWith('premium', 'standard');
 });
 
@@ -241,7 +243,7 @@ it('offers a retry without advertising a trial or starting checkout when eligibi
     failures: { trialEligibility: 'offline' },
   });
   expect(screen.queryByText(/Free Claude & GPT/)).toBeNull();
-  const button = screen.getByRole('button', { name: 'Get Pro' });
+  const button = screen.getByRole('button', { name: 'Get Premium' });
   expect(button.hasAttribute('disabled')).toBe(true);
   fireEvent.click(button);
   expect(checkout).not.toHaveBeenCalled();
@@ -269,7 +271,7 @@ it('keeps known subscription management available when eligibility refresh fails
   });
   const manage = screen.getByRole('button', { name: 'Manage subscription' });
   expect(manage.hasAttribute('disabled')).toBe(false);
-  expect(screen.queryByText("Couldn't confirm your Pro offer.")).toBeNull();
+  expect(screen.queryByText("Couldn't confirm your Premium offer.")).toBeNull();
   fireEvent.click(manage);
   expect(fake.calls()).toContain('manageSubscription');
   expect(checkout).not.toHaveBeenCalled();
@@ -290,7 +292,7 @@ it('does not expose an invite checkout when eligibility fails', () => {
     screen.queryByRole('button', { name: 'Claim your free months' })
   ).toBeNull();
   expect(
-    screen.getByRole('button', { name: 'Get Pro' }).hasAttribute('disabled')
+    screen.getByRole('button', { name: 'Get Premium' }).hasAttribute('disabled')
   ).toBe(true);
   expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
   expect(checkout).not.toHaveBeenCalled();
@@ -299,7 +301,9 @@ it('does not expose an invite checkout when eligibility fails', () => {
 it('does not advertise a trial in the comparison to a returning customer', () => {
   const { back, checkout } = setupComparison({ trialEligible: false });
   expect(screen.queryByText(/30 days free/)).toBeNull();
-  fireEvent.click(screen.getByRole('button', { name: 'Continue with Pro' }));
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Continue with Premium' })
+  );
   expect(back).toHaveBeenCalledOnce();
   expect(checkout).not.toHaveBeenCalled();
 });
@@ -313,7 +317,7 @@ it('prevents replacement purchases from the comparison for an existing subscript
   ).toBe(true);
   expect(
     screen
-      .getByRole('button', { name: 'Continue with Pro' })
+      .getByRole('button', { name: 'Continue with Premium' })
       .hasAttribute('disabled')
   ).toBe(true);
   expect(

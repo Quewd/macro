@@ -1,5 +1,11 @@
+import { ThrownResultError } from '@core/util/result';
 import { describe, expect, it, vi } from 'vitest';
-import { paypalSubscriptionId, syncPayPalReturn } from './paypal-return';
+import {
+  billingReturnUrls,
+  paypalReturnNotice,
+  paypalSubscriptionId,
+  syncPayPalReturn,
+} from './paypal-return';
 
 describe('paypal return', () => {
   it('reads the subscription PayPal appended to the return URL', () => {
@@ -26,7 +32,77 @@ describe('paypal return', () => {
   });
 
   it('never throws, so license polling still runs', async () => {
-    const sync = vi.fn().mockRejectedValue(new Error('404'));
-    await expect(syncPayPalReturn(sync, '')).resolves.toBeUndefined();
+    const sync = vi.fn().mockRejectedValue(new Error('network'));
+    await expect(syncPayPalReturn(sync, '')).resolves.toBe('unconfirmed');
+  });
+
+  it('tells an applied, a refused duplicate and a Stripe return apart', async () => {
+    const failing = (code: string) =>
+      vi
+        .fn()
+        .mockRejectedValue(new ThrownResultError([{ code, message: code }]));
+    expect(
+      await syncPayPalReturn(vi.fn().mockResolvedValue({ active: true }), '')
+    ).toBe('active');
+    expect(
+      await syncPayPalReturn(vi.fn().mockResolvedValue({ active: false }), '')
+    ).toBe('unconfirmed');
+    expect(await syncPayPalReturn(failing('FORBIDDEN'), '')).toBe('duplicate');
+    expect(await syncPayPalReturn(failing('NOT_FOUND'), '')).toBe('not-paypal');
+  });
+});
+
+describe('paypal return notice', () => {
+  it('confirms Premium, naming the trial when the checkout was one', () => {
+    expect(
+      paypalReturnNotice('active', { trial: true, plan: 'premium' })
+    ).toEqual({
+      tone: 'success',
+      text: "You're on Premium. Your 30-day free trial has started.",
+    });
+    expect(
+      paypalReturnNotice('active', { trial: false, plan: 'premium' })
+    ).toEqual({
+      tone: 'success',
+      text: "You're on Premium.",
+    });
+  });
+
+  it('names the plan that was bought', () => {
+    expect(
+      paypalReturnNotice('active', { trial: false, plan: 'max' })?.text
+    ).toBe("You're on Max.");
+    expect(
+      paypalReturnNotice('active', { trial: false, plan: null })?.text
+    ).toBe("You're on Premium.");
+  });
+
+  it('tells the buyer a second payment was refunded', () => {
+    expect(
+      paypalReturnNotice('duplicate', { trial: false, plan: 'max' })
+    ).toEqual({
+      tone: 'alert',
+      text: 'You already have a plan. The second payment was cancelled and refunded.',
+    });
+  });
+
+  it('says so when the payment is not confirmed yet, and stays quiet for Stripe', () => {
+    expect(paypalReturnNotice('unconfirmed', { trial: false })?.text).toBe(
+      'We could not confirm your payment yet. Billing will update shortly.'
+    );
+    expect(paypalReturnNotice('not-paypal', { trial: false })).toBeUndefined();
+  });
+});
+
+describe('billing return urls', () => {
+  it('returns a Billing checkout to Billing, marking a trial', () => {
+    expect(billingReturnUrls('https://q.app', 'premium', true)).toEqual({
+      successUrl:
+        'https://q.app/app/settings/billing?subscriptionSuccess=true&type=premium&trial=true',
+      cancelUrl: 'https://q.app/app/settings/billing?subscriptionCancel=true',
+    });
+    expect(billingReturnUrls('https://q.app', 'max', false).successUrl).toBe(
+      'https://q.app/app/settings/billing?subscriptionSuccess=true&type=max'
+    );
   });
 });

@@ -40,7 +40,7 @@ function context(overrides: Partial<BillingContext> = {}): BillingContext {
   };
 }
 
-it('shows the future Pro date while Max remains current, and cancels using Max', () => {
+it('shows the future Premium date while Max remains current, and cancels using Max', () => {
   const keep = vi.fn();
   render(() => {
     const [change, setChange] = createSignal<
@@ -60,13 +60,17 @@ it('shows the future Pro date while Max remains current, and cancels using Max',
   });
   expect(screen.getByRole('heading', { name: 'Max plan' })).toBeTruthy();
   expect(
-    screen.getByText(/Your downgrade to Pro is scheduled/).textContent
+    screen.getByText(/Your downgrade to Premium is scheduled/).textContent
   ).toContain('Nov 1, 2026');
-  expect(screen.queryByRole('button', { name: 'Switch to Pro' })).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: 'Switch to Premium' })
+  ).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Keep Max plan' }));
   expect(keep).toHaveBeenCalledWith('max');
-  expect(screen.queryByText(/Your downgrade to Pro/)).toBeNull();
-  expect(screen.queryByRole('button', { name: 'Switch to Pro' })).toBeNull();
+  expect(screen.queryByText(/Your downgrade to Premium/)).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: 'Switch to Premium' })
+  ).toBeNull();
 });
 
 it('keeps a pending notice visible during mutation and hides the action from team members', () => {
@@ -81,7 +85,9 @@ it('keeps a pending notice visible during mutation and hides the action from tea
   render(() => (
     <BillingSettingsView context={context({ canChangePlan: () => false })} />
   ));
-  expect(screen.getByText(/Your downgrade to Pro is scheduled/)).toBeTruthy();
+  expect(
+    screen.getByText(/Your downgrade to Premium is scheduled/)
+  ).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Keep Max plan' })).toBeNull();
 });
 
@@ -113,7 +119,7 @@ function trialContext(overrides: Partial<BillingContext> = {}): BillingContext {
   });
 }
 
-it('warns that upgrading above Pro ends a solo trial, and changes nothing when canceled', async () => {
+it('warns that upgrading above Premium ends a solo trial, and changes nothing when canceled', async () => {
   // Closing a dialog restores the page's scroll, which jsdom doesn't implement.
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   const changePlan = vi.fn(async () => {});
@@ -130,7 +136,7 @@ it('warns that upgrading above Pro ends a solo trial, and changes nothing when c
   fireEvent.click(screen.getByRole('button', { name: 'Upgrade to Max' }));
   expect(
     await screen.findByText(
-      'Moving to Max ends your Pro trial now. Your card is charged $220 / month today at full price, and your billing period restarts today.'
+      'Moving to Max ends your Premium trial now. Your card is charged $220 / month today at full price, and your billing period restarts today.'
     )
   ).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));

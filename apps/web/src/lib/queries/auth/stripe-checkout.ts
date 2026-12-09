@@ -64,6 +64,16 @@ export function useCreateBillingPortalMutation() {
   }));
 }
 
+/** Bill the team's seat count through PayPal; may return an approval page. */
+export function useSyncPayPalSeatsMutation() {
+  return useMutation(() => ({
+    mutationFn: async (args: { returnUrl: string }) =>
+      await throwOnErr(
+        async () => await authServiceClient.syncPayPalSeats(args)
+      ),
+  }));
+}
+
 /** Cancel a PayPal subscription; the plan lasts to the end of its period. */
 export function useCancelPayPalSubscriptionMutation() {
   return useMutation(() => ({

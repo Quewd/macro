@@ -77,6 +77,7 @@ import type { PasswordRequest } from './generated/schemas/passwordRequest';
 import type { PatchTeamRequest } from './generated/schemas/patchTeamRequest';
 import type { PatchUserGroupRequest } from './generated/schemas/patchUserGroupRequest';
 import type { PatchUserOnboardingRequest } from './generated/schemas/patchUserOnboardingRequest';
+import type { PayPalSeatsResponse } from './generated/schemas/payPalSeatsResponse';
 import type { PostGetNamesRequestBody } from './generated/schemas/postGetNamesRequestBody';
 import type { ProfilePictures } from './generated/schemas/profilePictures';
 import type { PublicGtmInviteLink } from './generated/schemas/publicGtmInviteLink';
@@ -1080,6 +1081,17 @@ export const authServiceClient = {
           args.subscriptionId ? { subscriptionId: args.subscriptionId } : {}
         ),
       }
+    );
+  },
+
+  /**
+   * Bill the team's current seat count through PayPal. When the count
+   * changes PayPal answers with a page where the owner approves it.
+   */
+  async syncPayPalSeats(args: { returnUrl: string }) {
+    return await fetchWithAuth<PayPalSeatsResponse>(
+      `${authHost}/user/paypal/seats`,
+      { method: 'POST', body: JSON.stringify(args) }
     );
   },
 

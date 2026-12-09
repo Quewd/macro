@@ -45,12 +45,14 @@ export function onboardingCheckoutRequest(
   interval: BillingInterval = 'month'
 ): OnboardingCheckoutRequest {
   const onboardingUrl = `${webOrigin}/app/onboarding`;
+  const onboardingTrial = terms === 'trial' && tier === 'premium';
   return {
-    successUrl: `${onboardingUrl}?subscriptionSuccess=true&type=${tier}`,
+    // `trial` lets the return say the trial has started.
+    successUrl: `${onboardingUrl}?subscriptionSuccess=true&type=${tier}${onboardingTrial ? '&trial=true' : ''}`,
     cancelUrl: `${onboardingUrl}?subscriptionCancel=true`,
     plan: tier,
     interval: soldAt(tier, interval) ? interval : 'month',
-    onboardingTrial: terms === 'trial' && tier === 'premium',
+    onboardingTrial,
   };
 }
 
