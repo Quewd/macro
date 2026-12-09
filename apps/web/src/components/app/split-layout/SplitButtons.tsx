@@ -1,5 +1,5 @@
+import { newTabContent } from '@app/features/block-browser/core/routes';
 import { t } from '@app/lib/i18n';
-import { defaultPageContent } from '@components/app/sidebar-next/default-page';
 import ArrowLeft from '@icon/system/regular/arrow-left.svg';
 import ArrowRight from '@icon/system/regular/arrow-right.svg';
 import SplitIcon from '@icon/system/regular/square-half.svg';
@@ -53,7 +53,7 @@ export function SplitCreateButton() {
       size="icon-md"
       onClick={() => {
         context.manager.createNewSplit({
-          content: defaultPageContent(),
+          content: newTabContent(),
           referredFrom: 'dock',
         });
       }}

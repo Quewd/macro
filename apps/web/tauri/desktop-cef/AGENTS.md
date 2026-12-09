@@ -23,6 +23,9 @@ from `../Cargo.toml` on wry.
   as `on_web_content_process_terminate` differ from wry: change both.
 - Alloy Chromium refuses `getDisplayMedia()`; screen sharing goes through
   `on_desktop_capture_request` and `../src-tauri/src/screen_capture.rs`.
+- `vendor/tauri` is the fork's `tauri` crate with one IPC fix (remote pages
+  never skip the ACL for channel data; `vendor/tauri/QUEWD_PATCH.md`). Bump
+  it together with the fork `rev`, or drop it once the fork has the fix.
 - Keep `crash_reporter.cfg` free of `ServerURL` (dumps stay local) and keep
   `SecretStorage::Mock` so macOS never prompts for the Keychain at launch.
 - Keep `entitlements.plist` (JIT, camera, microphone), and keep

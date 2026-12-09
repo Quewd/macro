@@ -3,6 +3,7 @@ import Banner from '@app/features/auth/banner/Banner';
 import { CalendarPermissionPrompt } from '@app/features/auth/CalendarPermissionPrompt';
 import { GithubReauthenticationPrompt } from '@app/features/auth/GithubReauthenticationPrompt';
 import { GmailReauthenticationPrompt } from '@app/features/auth/GmailReauthenticationPrompt';
+import { installAgentBrowserTabs } from '@app/features/block-browser/primitives/agent-tabs';
 import { CalendarTimeZonePrompt } from '@app/features/calendar-time-zone/views/time-zone-prompt';
 import { CommandMenu } from '@app/features/command';
 import { FavoritesCommands } from '@app/features/command/FavoritesCommands';
@@ -188,6 +189,8 @@ export function RootFrame(props: ParentProps) {
   });
 
   mountGlobalFocusListener();
+  // An agent's browser tab opens as a split the person can watch.
+  installAgentBrowserTabs();
 
   attachGlobalDOMScope(document.body);
 

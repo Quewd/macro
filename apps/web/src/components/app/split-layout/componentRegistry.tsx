@@ -1,5 +1,9 @@
 import { AGENT_SCREEN_ROUTE_ID } from '@app/features/agent-screen/core/route';
 import { isAgentsWorkspaceRoute } from '@app/features/agents-view/core/route';
+import {
+  BROWSER_COMPONENT_ID,
+  NEW_TAB_COMPONENT_ID,
+} from '@app/features/block-browser/core/routes';
 import type { EventEditorInitialValues } from '@app/features/calendar/components/composer/event-form-model';
 import {
   DayDraftRangeContext,
@@ -31,6 +35,20 @@ import {
 const AgentScreenView = lazyNamed(
   () => import('@app/features/agent-screen/route-views'),
   'AgentScreenView'
+);
+const BrowserView = lazyNamed(
+  () => import('@app/features/block-browser/views/BrowserView'),
+  'BrowserView'
+);
+/** An agent's tab id, as the desktop browser accepts it. */
+function browserTabId(value: unknown): string | undefined {
+  return typeof value === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(value)
+    ? value
+    : undefined;
+}
+const NewTabView = lazyNamed(
+  () => import('@app/features/block-browser/views/NewTabView'),
+  'NewTabView'
 );
 const ForYouRouteView = lazyNamed(
   () => import('@app/features/suggestions/route-views'),
@@ -319,6 +337,22 @@ registerComponent(AGENT_SCREEN_ROUTE_ID, (params) =>
   )
 );
 registerComponent('recent', () => <RecentRouteView />);
+// What a new split or tab opens, and the in-app browser it can open.
+registerComponent(
+  NEW_TAB_COMPONENT_ID,
+  withAuth(() => <NewTabView />)
+);
+// The browser draws its own tab row at the top of the split.
+registerComponent(
+  BROWSER_COMPONENT_ID,
+  (params) => (
+    <BrowserView
+      url={typeof params.url === 'string' ? params.url : undefined}
+      tabId={browserTabId(params.tabId)}
+    />
+  ),
+  () => composableLayout()
+);
 registerComponent(
   'for-you',
   () => <ForYouRouteView />,

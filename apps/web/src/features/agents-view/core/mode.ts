@@ -12,3 +12,12 @@ export function agentsModeLabel(mode: ComposerMode): string {
   if (mode === 'auto') return 'Auto';
   return mode === 'code' ? 'Code' : 'Chat';
 }
+
+/**
+ * The mode a new conversation opens in for an agent another surface asked
+ * for (`composerMode`): Chat for a chat agent, else Code. Requests made
+ * before the mode was sent were always for coding agents.
+ */
+export function requestedComposerMode(param: unknown): AgentsMode {
+  return param === 'chat' ? 'chat' : 'code';
+}
