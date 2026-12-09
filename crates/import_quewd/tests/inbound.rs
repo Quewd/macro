@@ -1,0 +1,117 @@
+//! The /quewd routes: auth, scoping per person, linked-only signing.
+//! `QUEWD_TEST_DATABASE_URL=... cargo test -p import_quewd --features "axum mcp-test" --test inbound`
+#![cfg(all(feature = "axum", feature = "mcp-test"))]
+use axum::body::{to_bytes, Body};
+use axum::http::{Request, StatusCode};
+use axum::Router;
+use connectors::fake::{FakeConnection, FakeConnectors};
+use import_quewd::inbound::{quewd_router, QuewdRouterState};
+use import_quewd::ids::{foreign_id, link_id};
+use macro_authorization::{
+    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
+    ValidatedCredential,
+};
+use macro_user_id::cowlike::CowLike as _;
+use macro_user_id::user_id::MacroUserIdStr;
+use model_user::UserContext;
+use rootcause::Report;
+use serde_json::Value;
+use std::sync::Arc;
+use tower::ServiceExt as _;
+
+/// The bearer token is the person's name.
+#[derive(Clone)]
+struct NameIsToken;
+fn uid(name: &str) -> String {
+    format!("macro|{name}@example.com")
+}
+impl MacroAuthorizationService for NameIsToken {
+    async fn authorize_identity(&self, jwt: &str) -> Result<ValidatedCredential, Report<MacroAuthorizationError>> {
+        self.authorize(jwt).await.map(ValidatedCredential::session)
+    }
+    async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
+        if jwt == "invalid" {
+            return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
+        }
+        Ok(UserContext { user_id: uid(jwt), fusion_user_id: Default::default(), permissions: None, organization_id: None })
+    }
+    async fn authorize_internal(&self, _: &str, _: InternalIdentityClaims) -> Result<Option<UserContext>, Report<MacroAuthorizationError>> {
+        Err(Report::new(MacroAuthorizationError::InvalidCredentials))
+    }
+}
+
+async fn app(connected: bool) -> (Router, sqlx::PgPool) {
+    let url = std::env::var("QUEWD_TEST_DATABASE_URL").expect("set QUEWD_TEST_DATABASE_URL");
+    let db = sqlx::PgPool::connect(&url).await.unwrap();
+    let mut fake = FakeConnectors::new().with_overlay("quewd", "https://quewd.com/mcp");
+    if connected {
+        for who in ["ann", "bob"] {
+            let user = MacroUserIdStr::parse_from_str(&uid(who)).unwrap().into_owned();
+            fake = fake.with_connection(&user, FakeConnection::server("https://quewd.com/mcp").named("Quewd").with_tools(&["get_library_file_url"]));
+        }
+    }
+    let state = QuewdRouterState {
+        connections: Arc::new(fake.build()),
+        db: db.clone(),
+        authorization_state: MacroAuthorizationState::new(Arc::new(NameIsToken)),
+    };
+    (quewd_router(state), db)
+}
+
+async fn get(router: &Router, uri: &str, token: Option<&str>) -> (StatusCode, Value) {
+    let mut req = Request::get(uri);
+    if let Some(t) = token {
+        req = req.header("authorization", format!("Bearer {t}"));
+    }
+    let res = router.clone().oneshot(req.body(Body::empty()).unwrap()).await.unwrap();
+    let status = res.status();
+    let bytes = to_bytes(res.into_body(), usize::MAX).await.unwrap();
+    (status, serde_json::from_slice(&bytes).unwrap_or(Value::Null))
+}
+
+async fn link(db: &sqlx::PgPool, who: &str, kind: &str, id: &str, meta: &str) {
+    let owner = uid(who);
+    sqlx::query("INSERT INTO foreign_entity (id, foreign_entity_id, foreign_entity_source, metadata, stored_for_id, stored_for_auth_entity) VALUES ($1,$2,'quewd',$3::jsonb,$4,'user') ON CONFLICT (id) DO NOTHING")
+        .bind(link_id(&owner, kind, id)).bind(foreign_id(kind, id)).bind(meta).bind(&owner).execute(db).await.unwrap();
+}
+
+#[tokio::test]
+async fn routes_refuse_strangers_and_scope_items_to_the_person() {
+    let (router, db) = app(true).await;
+    sqlx::query("DELETE FROM foreign_entity WHERE foreign_entity_source='quewd' AND stored_for_id = ANY($1)")
+        .bind(vec![uid("ann"), uid("bob")]).execute(&db).await.unwrap();
+    link(&db, "ann", "brand", "b-ann", r#"{"name":"Ann Co"}"#).await;
+    link(&db, "bob", "brand", "b-bob", r#"{"name":"Bob Co"}"#).await;
+
+    assert_eq!(get(&router, "/quewd/items?kind=brand", None).await.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(get(&router, "/quewd/items?kind=brand", Some("invalid")).await.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(get(&router, "/quewd/items?kind=nonsense", Some("ann")).await.0, StatusCode::BAD_REQUEST);
+
+    let (s, body) = get(&router, "/quewd/items?kind=brand", Some("ann")).await;
+    assert_eq!(s, StatusCode::OK);
+    let items = body["items"].as_array().unwrap();
+    assert_eq!(items.len(), 1);
+    assert_eq!(items[0]["quewdId"], "b-ann");
+    assert_eq!(items[0]["metadata"]["name"], "Ann Co");
+}
+
+#[tokio::test]
+async fn file_url_signs_only_files_the_person_has_linked() {
+    let (router, db) = app(true).await;
+    sqlx::query("DELETE FROM foreign_entity WHERE foreign_entity_source='quewd' AND stored_for_id = ANY($1)")
+        .bind(vec![uid("ann"), uid("bob")]).execute(&db).await.unwrap();
+    link(&db, "bob", "file", "bobs-file", r#"{"name":"x.mp4"}"#).await;
+    // Ann never linked it (it is Bob's): refused before any call to quewd.com.
+    assert_eq!(get(&router, "/quewd/file-url?fileId=bobs-file", Some("ann")).await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(get(&router, "/quewd/file-url?fileId=missing", Some("bob")).await.0, StatusCode::BAD_REQUEST);
+    // Bob linked it and is connected: the call is made; the fake answers text, not JSON, so it is a clean 502.
+    assert_eq!(get(&router, "/quewd/file-url?fileId=bobs-file", Some("bob")).await.0, StatusCode::BAD_GATEWAY);
+}
+
+#[tokio::test]
+async fn file_url_says_not_connected_when_quewd_is_not_connected() {
+    let (router, db) = app(false).await;
+    sqlx::query("DELETE FROM foreign_entity WHERE foreign_entity_source='quewd' AND stored_for_id = $1").bind(uid("ann")).execute(&db).await.unwrap();
+    link(&db, "ann", "file", "f1", r#"{"name":"a.mp4"}"#).await;
+    assert_eq!(get(&router, "/quewd/file-url?fileId=f1", Some("ann")).await.0, StatusCode::CONFLICT);
+}

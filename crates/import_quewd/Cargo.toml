@@ -22,8 +22,13 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 [features]
 pg = ["dep:sqlx"]
 mcp = ["dep:connectors", "dep:ai_toolset", "dep:macro_user_id"]
+mcp-test = ["mcp", "connectors/test-fakes"]
 axum = ["mcp", "pg", "dep:axum", "dep:macro_authorization", "dep:tracing"]
 
 [dev-dependencies]
+http = { workspace = true }
+model_user = { path = "../model_user" }
+rootcause = { workspace = true }
+tower = { workspace = true }
 sqlx = { workspace = true, features = ["json"] }
 tokio = { workspace = true, features = ["test-util", "macros"] }
