@@ -47,6 +47,8 @@ import { TaskGridLayout } from './TaskGridLayout';
 type TaskListEntityProps = Omit<BaseListEntityProps, 'entity'> & {
   /** A card list's ring: the card the person clicked or moved to with the keyboard. */
   ringed?: boolean;
+  /** Called when a Cmd/Ctrl-click selects the card, so it takes the ring. */
+  onRing?: () => void;
   entity: TaskEntityWithProperties;
   calendar: Accessor<DateBucketBoundaries>;
   rowId?: string;
@@ -158,6 +160,7 @@ export function TaskListEntity(props: TaskListEntityProps) {
       entity={props.entity}
       onClick={(e) => {
         if (e.metaKey && props.onChecked) {
+          props.onRing?.();
           props.onChecked(!props.checked, e.shiftKey);
           return;
         }

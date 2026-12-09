@@ -58,7 +58,6 @@ import {
   mergeProps,
   on,
   onCleanup,
-  type Signal,
 } from 'solid-js';
 import {
   createStore,
@@ -77,7 +76,11 @@ import {
   materializeTaskSavedView,
   type TaskSavedViewConfig,
 } from './filters/task-saved-view';
-import { createTasksViewPersistence } from './persistence';
+import {
+  createTasksCardRingStorage,
+  createTasksViewPersistence,
+  type TasksCardRingState,
+} from './persistence';
 import { createDateBucketBoundariesSignal } from './primitives/create-date-bucket-boundaries';
 import {
   createTaskSavedViewDraft,
@@ -146,6 +149,12 @@ type TasksListController = ListController<
   TasksListActivationMetadata
 >;
 
+/** The card ring's key and its setter, kept per user and Tasks scope. */
+export type TasksCardRing = [
+  key: Accessor<string | undefined>,
+  set: (key: string | undefined) => void,
+];
+
 export type TasksViewContext = {
   scopeKey?: string;
   state: Store<TasksViewState>;
@@ -183,7 +192,7 @@ export type TasksViewContext = {
   source: TasksDataSource;
   list: TasksListController;
   /** The card list's ring: the card clicked or moved to with the keyboard. */
-  cardRing: Signal<string | undefined>;
+  cardRing: TasksCardRing;
   registerListActivationHandler: (
     handler: (
       activation: ListActivation<
@@ -593,8 +602,23 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
   ) => void;
   // Outlives the list like the controller, so the opened card keeps its ring
   // when the list comes back; hover and default focus never set it.
-  const cardRing = withSplitPanelOwner(ownedSlot('card-ring'), () =>
-    createSignal<string>()
+  const cardRing = withSplitPanelOwner(
+    ownedSlot('card-ring'),
+    (): TasksCardRing => {
+      const [ring, setRing] = makePersistedState(
+        createSignal<TasksCardRingState>({}),
+        {
+          storages: createTasksCardRingStorage({
+            userId,
+            scopeKey: props.scopeKey,
+          }),
+        }
+      );
+      const setKey = (next: string | undefined) => {
+        if (ring().key !== next) setRing({ key: next });
+      };
+      return [() => ring().key, setKey];
+    }
   );
   const activation = withSplitPanelOwner(ownedSlot('activation'), () => ({
     current: undefined as ActivationHandler | undefined,

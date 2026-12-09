@@ -8,6 +8,7 @@ import {
   createEntryPersistenceStorage,
   type EntryPersistenceHandle,
 } from '@components/app/split-layout/entry-persistence';
+import { createUserScopedStorage } from '@core/util/userScopedStorage';
 import type { Accessor } from 'solid-js';
 import { z } from 'zod';
 import { TASK_TAB_IDS } from './core/task-navigation';
@@ -247,5 +248,49 @@ export function createTasksViewPersistence(
         scopeKey: options.scopeKey,
       }),
     ],
+  };
+}
+
+/** The card list's ring: the card the person last clicked or moved to. */
+export type TasksCardRingState = { key?: string };
+
+const cardRingSchema = z.object({ version: z.literal(1), key: z.string() });
+
+/**
+ * Keeps the card ring per user and Tasks scope in local storage, so it is
+ * still on the chosen card after leaving Tasks, opening it again or a reload.
+ * Only a click or keyboard move writes it, never hover.
+ */
+export function createTasksCardRingStorage(options: {
+  userId: Accessor<string | undefined>;
+  scopeKey?: string;
+}): PersistenceStorage<TasksCardRingState> {
+  const storage = createUserScopedStorage(
+    options.scopeKey
+      ? `quewd:tasks:card-ring:v1:${options.scopeKey}`
+      : 'quewd:tasks:card-ring:v1'
+  );
+  return {
+    restore: () => {
+      const userId = options.userId();
+      if (!userId) return undefined;
+      const raw = storage.read(userId);
+      if (raw === null) return undefined;
+      try {
+        const result = cardRingSchema.safeParse(JSON.parse(raw));
+        return result.success ? { key: result.data.key } : undefined;
+      } catch {
+        return undefined;
+      }
+    },
+    write: (state) => {
+      const userId = options.userId();
+      if (!userId) return;
+      if (state.key === undefined) {
+        storage.remove(userId);
+        return;
+      }
+      storage.write(userId, JSON.stringify({ version: 1, key: state.key }));
+    },
   };
 }

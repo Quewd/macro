@@ -690,10 +690,8 @@ export function TaskList(props: TaskListProps) {
                                 highlighted={list.focus.isFocused(
                                   entityRow().id
                                 )}
-                                ringed={
-                                  ringKey() === entityRow().id &&
-                                  list.focus.isFocused(entityRow().id)
-                                }
+                                ringed={ringKey() === entityRow().id}
+                                onRing={() => setRingKey(entityRow().id)}
                                 checked={list.selection.isSelected(
                                   entityRow().id
                                 )}
