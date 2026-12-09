@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import {
+  NAV_DOCK_IDS,
+  NAV_RAIL_IDS,
+  NAV_SECTIONS,
+  navBackTarget,
+  navPage,
+  navSectionOf,
+} from './nav-map';
+import { SIDEBAR_NEXT_NAV_ITEMS } from './nav-items';
+import { DEFAULT_HIDDEN_IDS } from './use-sidebar-prefs';
+
+describe('nav map', () => {
+  it('puts the five sections on the rail and Profile last in the dock', () => {
+    expect(NAV_RAIL_IDS).toEqual([
+      'home',
+      'tasks',
+      'explore',
+      'channels',
+      'documents',
+    ]);
+    expect(NAV_DOCK_IDS.at(-1)).toBe('settings');
+  });
+
+  it('keeps every Macro destination: on the rail or in More, inside a section', () => {
+    for (const item of SIDEBAR_NEXT_NAV_ITEMS) {
+      const onRail = NAV_RAIL_IDS.includes(item.id);
+      expect(onRail || DEFAULT_HIDDEN_IDS.includes(item.id)).toBe(true);
+      expect(navSectionOf(item.id), item.id).toBeDefined();
+    }
+  });
+
+  it('lists each page in one section only', () => {
+    const pages = NAV_SECTIONS.flatMap((section) => section.pages);
+    expect(new Set(pages).size).toBe(pages.length);
+  });
+
+  it('opens a task with its own panel and goes Back to Quew', () => {
+    expect(navPage('task')).toEqual({
+      section: 'quew',
+      panel: 'details-sticky',
+      back: 'tasks',
+    });
+    expect(navBackTarget('tasks')).toBeUndefined();
+    expect(navSectionOf('notifications')).toBe('messages');
+  });
+});

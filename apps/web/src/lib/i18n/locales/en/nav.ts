@@ -22,6 +22,10 @@ export default {
   forYou: 'For you',
   recent: 'Recent',
   settings: 'Settings',
+  messages: 'Messages',
+  profile: 'Profile',
+  quewAgent: 'Quew agent',
+  newItem: 'New',
 
   // A view's own navigation: the sidebar toggle, and back to the list
   showSidebar: 'Show sidebar',

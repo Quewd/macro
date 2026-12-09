@@ -138,7 +138,7 @@ export const FooterActions = (props: {
         triggerClass="size-10"
       >
         <Button
-          aria-label={t('nav.settings')}
+          aria-label={t('nav.profile')}
           variant="ghost"
           size="icon-md"
           class={cn(
@@ -151,7 +151,7 @@ export const FooterActions = (props: {
               : undefined
           }
           tooltip={{
-            content: t('nav.settings'),
+            content: t('nav.profile'),
             placement: 'right',
             hotkey: TOKENS.global.toggleSettings,
           }}

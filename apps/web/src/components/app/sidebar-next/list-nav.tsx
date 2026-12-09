@@ -20,7 +20,8 @@ import { Button, cn, Hotkey } from '@ui';
 import { Show } from 'solid-js';
 import { unreadDescription } from '../unread-description';
 import { NavGlyph } from './nav-glyph';
-import type { SidebarNextNavItem } from './nav-items';
+import { navSectionForRailId, navSectionOf } from './nav-map';
+import { SIDEBAR_NEXT_NAV_ITEMS, type SidebarNextNavItem } from './nav-items';
 import { SidebarUnreadDot } from './unread-dot';
 import { useSidebarPrefs } from './use-sidebar-prefs';
 
@@ -54,7 +55,7 @@ export type ListNavProps = {
  * for that is deliberately absent until there is a data source to fill it.
  */
 export const ListNav = (props: ListNavProps) => {
-  const { hideSidebarItem } = useSidebarPrefs();
+  const { hideSidebarItem, prefs } = useSidebarPrefs();
   const analytics = useAnalytics();
   const layout = useSplitLayout();
   const router = useSplitRouter();
@@ -64,7 +65,7 @@ export const ListNav = (props: ListNavProps) => {
 
   // Split content mirrors the router's current entry, including the owning
   // workspace for nested details. Never infer selection from the multi-pane URL.
-  const isActive = () => {
+  const isShown = () => {
     const activeContent = globalSplitManager()?.activeSplit()?.content();
     if (!activeContent) return false;
     const expected = content();
@@ -78,6 +79,22 @@ export const ListNav = (props: ListNavProps) => {
       activeContent.type === expected.type && activeContent.id === expected.id
     );
   };
+  // A section's button stays lit on every page the nav map gives it.
+  const isActive = () => {
+    if (isShown()) return true;
+    const activeContent = globalSplitManager()?.activeSplit()?.content();
+    if (!activeContent) return false;
+    const section = navSectionForRailId(props.item.id);
+    const page =
+      activeContent.type === 'component' ? activeContent.id : activeContent.type;
+    // A page with its own button on the rail lights that button instead.
+    const ownButton =
+      SIDEBAR_NEXT_NAV_ITEMS.some((item) => item.id === page) &&
+      !prefs().hidden.has(page);
+    return (
+      !ownButton && section !== undefined && navSectionOf(page) === section.id
+    );
+  };
 
   const navigate = (event: MouseEvent) => {
     // The row acts on mousedown to beat the focus change, so suppress the
@@ -86,7 +103,7 @@ export const ListNav = (props: ListNavProps) => {
     analytics.track('sidebar_click', { view: props.item.id });
 
     const split = globalSplitManager()?.activeSplit();
-    const selected = isActive();
+    const selected = isShown();
     // Whether this press interrupts a navigation; then it only cancels it.
     let interrupts = false;
     let cancelled: unknown;

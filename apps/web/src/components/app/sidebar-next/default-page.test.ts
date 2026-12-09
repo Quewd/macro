@@ -1,10 +1,12 @@
 import type { RemoteFlag } from '@core/constant/featureFlags';
 import { describe, expect, it } from 'vitest';
 import { resolveDefaultPage } from './default-page';
-import { DEFAULT_HIDDEN_IDS } from './use-sidebar-prefs';
+
+/** A rail with most items shown, to exercise ordering and gates. */
+const RAIL_HIDDEN_IDS = ['calls', 'reviews', 'booking-links', 'activity'];
 
 const prefs = (order: string[]) => ({
-  hidden: new Set<string>(DEFAULT_HIDDEN_IDS),
+  hidden: new Set<string>(RAIL_HIDDEN_IDS),
   order,
 });
 

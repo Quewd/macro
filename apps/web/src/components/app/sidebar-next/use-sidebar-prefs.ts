@@ -1,16 +1,21 @@
 import { createAssertedContextProvider } from '@core/context/createContext';
 import { createSignal, onMount } from 'solid-js';
+import { SIDEBAR_NEXT_NAV_ITEMS } from './nav-items';
+import { NAV_RAIL_IDS } from './nav-map';
 
 const STORAGE_KEY = 'macro:sidebar:prefs';
 const LEGACY_PINNED_KEY = 'macro:sidebar:pinned-items';
 
-/** Items hidden from the rail by default (reachable via the More menu). */
-export const DEFAULT_HIDDEN_IDS = [
-  'calls',
-  'reviews',
-  'booking-links',
-  'activity',
-] as const;
+/**
+ * Items hidden from the rail by default (reachable via the More menu): every
+ * destination that is not a section button in the nav map.
+ */
+export const DEFAULT_HIDDEN_IDS: readonly string[] = SIDEBAR_NEXT_NAV_ITEMS.map(
+  (item) => item.id
+).filter((id) => !NAV_RAIL_IDS.includes(id));
+
+/** Prefs saved before the nav map (version 3) start over from the map. */
+const PREFS_VERSION = 3;
 
 export type SidebarPrefs = {
   /** Item ids hidden from the outer rail. */
@@ -20,7 +25,7 @@ export type SidebarPrefs = {
 };
 
 type StoredPrefs = {
-  version?: 1 | 2;
+  version?: 1 | 2 | 3;
   hidden?: string[];
   order?: string[];
 };
@@ -28,7 +33,7 @@ type StoredPrefs = {
 function defaultPrefs(): SidebarPrefs {
   return {
     hidden: new Set(DEFAULT_HIDDEN_IDS),
-    order: [],
+    order: [...NAV_RAIL_IDS],
   };
 }
 
@@ -41,17 +46,10 @@ export function loadSidebarPrefs(): SidebarPrefs {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
       const parsed = JSON.parse(stored) as StoredPrefs;
-      const hidden = [...(parsed.hidden ?? [])];
-      // Scheduling was previously More-only, before it became customizable.
-      if (parsed.version === undefined && !hidden.includes('booking-links')) {
-        hidden.push('booking-links');
-      }
-      // Activity joined the rail after version 1; start it in More.
-      if ((parsed.version ?? 0) < 2 && !hidden.includes('activity')) {
-        hidden.push('activity');
-      }
+      // The nav map replaced the old rail; earlier choices start over from it.
+      if ((parsed.version ?? 0) < PREFS_VERSION) return defaultPrefs();
       return {
-        hidden: new Set(hidden),
+        hidden: new Set(parsed.hidden ?? []),
         order: Array.isArray(parsed.order) ? parsed.order : [],
       };
     }
@@ -78,7 +76,7 @@ export function loadSidebarPrefs(): SidebarPrefs {
 function savePrefs(prefs: SidebarPrefs): void {
   try {
     const payload: StoredPrefs = {
-      version: 2,
+      version: PREFS_VERSION,
       hidden: [...prefs.hidden],
       order: prefs.order,
     };

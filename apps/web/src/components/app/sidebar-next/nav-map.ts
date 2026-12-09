@@ -1,0 +1,171 @@
+import { t } from '@app/lib/i18n';
+
+/**
+ * The app's navigation in one place. The desktop rail, the phone's bottom
+ * bar, a page's side panel and Back all read this map, so moving a button here
+ * moves it everywhere.
+ *
+ * Every Macro destination stays: a page that is not a section's own button
+ * belongs to a section (its button lights while the page is open) and is
+ * reached from inside that section, the More menu, or Search (⌘K).
+ */
+
+/** The sections, in the order their buttons appear. */
+export type NavSectionId =
+  | 'home'
+  | 'quew'
+  | 'explore'
+  | 'messages'
+  | 'assets'
+  | 'profile';
+
+export type NavSection = {
+  id: NavSectionId;
+  /** The rail button that opens it: a `SIDEBAR_NEXT_NAV_ITEMS` id, or `settings` for the footer button. */
+  railId: string;
+  readonly label: string;
+  /** Top of the rail, or its footer (Profile). */
+  placement: 'top' | 'bottom';
+  /** Pages (split content ids) that belong here; the first is where the button goes. */
+  pages: readonly string[];
+  /** A bell beside the section's button opens this page (Messages: Notifications). */
+  bell?: string;
+};
+
+/** Which side panel a page opens, and how. */
+export type NavPanel =
+  /** No side panel. */
+  | 'none'
+  /** The details panel, from the header's panel toggle; an outside click closes it. */
+  | 'details'
+  /** The details panel, from the page's own panel icon; only that icon (or Escape inside it) closes it. */
+  | 'details-sticky';
+
+/** A page a section owns, or an item opened inside one. */
+export type NavPage = {
+  section: NavSectionId;
+  panel: NavPanel;
+  /** Where Back goes when there is nothing behind the page: a page id, or none. */
+  back?: string;
+};
+
+export const NAV_SECTIONS: readonly NavSection[] = [
+  {
+    id: 'home',
+    railId: 'home',
+    get label() {
+      return t('nav.home');
+    },
+    placement: 'top',
+    // The Quew agent and its sessions live on Home.
+    pages: [
+      'home',
+      'agents',
+      'for-you',
+      'recent',
+      'search',
+      'calendar',
+      'activity',
+      'booking-links',
+    ],
+  },
+  {
+    id: 'quew',
+    railId: 'tasks',
+    get label() {
+      return t('nav.tasks');
+    },
+    placement: 'top',
+    // My week, Team and the project views are filters on Quew.
+    pages: ['tasks', 'tasks-projects', 'projects', 'reviews'],
+  },
+  {
+    id: 'explore',
+    railId: 'explore',
+    get label() {
+      return t('nav.explore');
+    },
+    placement: 'top',
+    pages: ['explore'],
+  },
+  {
+    id: 'messages',
+    railId: 'channels',
+    get label() {
+      return t('nav.messages');
+    },
+    placement: 'top',
+    pages: ['channels', 'notifications', 'mail', 'calls', 'external'],
+    bell: 'notifications',
+  },
+  {
+    id: 'assets',
+    railId: 'documents',
+    get label() {
+      return t('nav.drive');
+    },
+    placement: 'top',
+    // Clients (Macro's companies) and passwords are kept with the drive.
+    pages: ['documents', 'folders', 'companies', 'passwords'],
+  },
+  {
+    id: 'profile',
+    railId: 'settings',
+    get label() {
+      return t('nav.profile');
+    },
+    placement: 'bottom',
+    pages: ['settings'],
+  },
+];
+
+/** Items opened inside a section: their panel, and where Back goes. */
+export const NAV_ITEM_PAGES: Readonly<Record<string, NavPage>> = {
+  task: { section: 'quew', panel: 'details-sticky', back: 'tasks' },
+  project: { section: 'quew', panel: 'details', back: 'tasks' },
+  md: { section: 'assets', panel: 'details', back: 'documents' },
+  document: { section: 'assets', panel: 'details', back: 'documents' },
+  channel: { section: 'messages', panel: 'none', back: 'channels' },
+  email: { section: 'messages', panel: 'details', back: 'mail' },
+  chat: { section: 'home', panel: 'none', back: 'home' },
+  company: { section: 'assets', panel: 'details', back: 'companies' },
+};
+
+const SECTION_BY_PAGE = new Map<string, NavSectionId>(
+  NAV_SECTIONS.flatMap((section) =>
+    section.pages.map((page) => [page, section.id] as const)
+  )
+);
+
+/** The section a page or an opened item belongs to, if the map lists it. */
+export function navSectionOf(pageId: string): NavSectionId | undefined {
+  return SECTION_BY_PAGE.get(pageId) ?? NAV_ITEM_PAGES[pageId]?.section;
+}
+
+/** The section a rail button opens. */
+export function navSectionForRailId(railId: string): NavSection | undefined {
+  return NAV_SECTIONS.find((section) => section.railId === railId);
+}
+
+/** A page's entry: a section page has no panel and no Back of its own. */
+export function navPage(pageId: string): NavPage | undefined {
+  const item = NAV_ITEM_PAGES[pageId];
+  if (item) return item;
+  const section = SECTION_BY_PAGE.get(pageId);
+  return section ? { section, panel: 'none' } : undefined;
+}
+
+/** Where Back goes from a page with nothing behind it. */
+export function navBackTarget(pageId: string): string | undefined {
+  return navPage(pageId)?.back;
+}
+
+/** The rail buttons on top, in order. Everything else is in More. */
+export const NAV_RAIL_IDS: readonly string[] = NAV_SECTIONS.filter(
+  (section) => section.placement === 'top'
+).map((section) => section.railId);
+
+/** The phone's bottom bar, in order: the same sections, Profile last. */
+export const NAV_DOCK_IDS: readonly string[] = NAV_SECTIONS.map(
+  (section) => section.railId
+);

@@ -145,7 +145,7 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
   {
     id: 'channels',
     get label() {
-      return t('nav.chat');
+      return t('nav.messages');
     },
     href: LIST_VIEW_PATHS.channels,
     icon: ChatsCircleIcon,

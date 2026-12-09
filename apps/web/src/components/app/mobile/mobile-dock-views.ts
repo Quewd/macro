@@ -28,6 +28,7 @@ import FolderSimpleIcon from '@icon/system/regular/folder-simple.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
 import LockIcon from '@icon/system/regular/lock.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
+import { NAV_DOCK_IDS } from '@components/app/sidebar-next/nav-map';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import { createMemo } from 'solid-js';
 import type { MobileDockIcon } from './MobileDockButton';
@@ -45,11 +46,11 @@ export type MobileDockView = {
  * Dock navigation order. Views that do not fit go in More; Settings is
  * added by its own surface.
  */
-export const MOBILE_DOCK_VIEWS: readonly MobileDockView[] = [
+const DOCK_VIEWS: readonly MobileDockView[] = [
   {
     id: 'home',
     get label() {
-      return t('nav.notifications');
+      return t('nav.home');
     },
     icon: BellIcon,
     iconActive: BellFillIcon,
@@ -73,7 +74,7 @@ export const MOBILE_DOCK_VIEWS: readonly MobileDockView[] = [
   {
     id: 'channels',
     get label() {
-      return t('nav.chat');
+      return t('nav.messages');
     },
     icon: ChatsCircleIcon,
     iconActive: ChatsCircleFillIcon,
@@ -89,7 +90,7 @@ export const MOBILE_DOCK_VIEWS: readonly MobileDockView[] = [
   {
     id: 'documents',
     get label() {
-      return t('nav.files');
+      return t('nav.drive');
     },
     icon: FolderSimpleIcon,
     iconActive: FolderSimpleFillIcon,
@@ -150,6 +151,18 @@ export const MOBILE_DOCK_VIEWS: readonly MobileDockView[] = [
     iconActive: PlugFillIcon,
   },
 ];
+
+/** The nav map's sections lead, in its order; the rest follow in More. */
+const dockRank = (id: string) => {
+  const index = NAV_DOCK_IDS.indexOf(id);
+  return index === -1 ? NAV_DOCK_IDS.length : index;
+};
+
+export const MOBILE_DOCK_VIEWS: readonly MobileDockView[] = DOCK_VIEWS.map(
+  (view, index) => ({ view, index })
+)
+  .sort((a, b) => dockRank(a.view.id) - dockRank(b.view.id) || a.index - b.index)
+  .map(({ view }) => view);
 
 export function useMobileDockViews() {
   const reviews = useFeatureFlag(enableTasksReviews);

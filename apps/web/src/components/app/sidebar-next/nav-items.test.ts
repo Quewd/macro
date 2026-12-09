@@ -10,10 +10,13 @@ import {
   visibleNavItems,
 } from './nav-items';
 import { railNavFitCount } from './rail-fit';
-import { DEFAULT_HIDDEN_IDS, type SidebarPrefs } from './use-sidebar-prefs';
+import type { SidebarPrefs } from './use-sidebar-prefs';
+
+/** A rail with most items shown, to exercise ordering and gates. */
+const RAIL_HIDDEN_IDS = ['calls', 'reviews', 'booking-links', 'activity'];
 
 const defaultPrefs = (overrides: Partial<SidebarPrefs> = {}): SidebarPrefs => ({
-  hidden: new Set(DEFAULT_HIDDEN_IDS),
+  hidden: new Set(RAIL_HIDDEN_IDS),
   order: [],
   ...overrides,
 });
