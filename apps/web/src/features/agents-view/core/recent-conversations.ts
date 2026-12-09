@@ -84,7 +84,8 @@ export function conversationMode(
   return conversation.type === 'chat'
     ? 'chat'
     : modeForKind(
-        conversation.harness
+        // Quewd: a machine agent may be a chat agent; its roster entry says which.
+        conversation.harness && conversation.harness !== 'macrod'
           ? kindForHarness(conversation.harness)
           : kindOf(conversationBotId(conversation))
       );

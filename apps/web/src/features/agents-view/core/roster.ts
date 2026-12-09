@@ -287,12 +287,13 @@ export function buildAgentRoster(input: RosterInput): RosterAgent[] {
  * chat responder, ahead of the built-in assistant. None when no such agent
  * can start, so the built-in assistant still answers while the machine is off.
  */
-export function ownMachineChatAgentId(
-  options: readonly RosterAgent[]
+export function ownMachineAgentId(
+  options: readonly RosterAgent[],
+  kind: AgentKind = 'agent'
 ): string | undefined {
   return options.find(
     (agent) =>
-      agent.kind === 'agent' &&
+      agent.kind === kind &&
       agent.harness === 'macrod' &&
       !agent.unavailableReason
   )?.id;

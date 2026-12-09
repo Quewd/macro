@@ -1135,6 +1135,63 @@ describe('agent-led new conversation', () => {
       expect.objectContaining({ botId: CURSOR_BOT_ID })
     );
   });
+  describe('a paired machine chat agent (Quewd bring-your-own AI)', () => {
+    const own: PersistedAgentLike = {
+      bot: { id: 'claude', name: 'Claude', handle: 'claude' },
+      harness: 'macrod',
+      harness_id: 'mac',
+      is_coding: false,
+      default_model: 'sonnet',
+    };
+    const mac = (connected: boolean): RuntimeLike[] => [
+      { id: 'mac', name: 'Mac', connected },
+    ];
+    it('gets a Chat message by default, ahead of the built-in assistant', () => {
+      const send = page(true, [own], false, mac(true));
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+      expect(send).toHaveBeenCalledWith(
+        expect.objectContaining({ botId: 'claude' })
+      );
+    });
+    it('leaves Chat to the built-in assistant while its machine is off', () => {
+      const send = page(true, [own], false, mac(false));
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+      expect(send).toHaveBeenCalledWith(
+        expect.objectContaining({ botId: undefined })
+      );
+    });
+    it('holds a Chat send until the roster has loaded', () => {
+      const [loading, setLoading] = createSignal(true);
+      const send = vi.fn();
+      render(() => (
+        <NewChatPage
+          mode="chat"
+          roster={
+            loading()
+              ? []
+              : buildAgentRoster({
+                  agents: [own],
+                  runtimes: mac(true),
+                  cursorConnected: false,
+                  cursorNeedsConnection: true,
+                  macroDefaultModel: 'chat-default',
+                  cursorDefaultModel: 'cursor-default',
+                })
+          }
+          rosterLoading={loading()}
+          onStart={send}
+          onOpenRoster={vi.fn()}
+        />
+      ));
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+      expect(send).not.toHaveBeenCalled();
+      setLoading(false);
+      fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+      expect(send).toHaveBeenCalledWith(
+        expect.objectContaining({ botId: 'claude' })
+      );
+    });
+  });
   it('lets a pick made while the roster loads win over an earlier @mention', async () => {
     const computerAgent: PersistedAgentLike = {
       bot: { id: 'computer-agent', name: "Maya's Agent", handle: 'maya' },

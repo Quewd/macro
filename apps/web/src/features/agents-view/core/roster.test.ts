@@ -9,7 +9,7 @@ import {
   buildAgentRoster,
   kindForBot,
   MACRO_PERSONA_ID,
-  ownMachineChatAgentId,
+  ownMachineAgentId,
   type PersistedAgentLike,
   type RosterInput,
   rosterAgentForMention,
@@ -318,11 +318,11 @@ describe('a paired machine chat agent (Quewd bring-your-own AI)', () => {
   });
 
   it('is the default chat responder while its machine is connected', () => {
-    expect(ownMachineChatAgentId(roster(true))).toBe('claude');
+    expect(ownMachineAgentId(roster(true))).toBe('claude');
   });
 
   it('leaves the default to the built-in assistant when the machine is off', () => {
-    expect(ownMachineChatAgentId(roster(false))).toBeUndefined();
-    expect(ownMachineChatAgentId(buildAgentRoster(EMPTY))).toBeUndefined();
+    expect(ownMachineAgentId(roster(false))).toBeUndefined();
+    expect(ownMachineAgentId(buildAgentRoster(EMPTY))).toBeUndefined();
   });
 });

@@ -58,7 +58,7 @@ import {
 import { defaultBranchFor, sameRepository } from '../core/repository';
 import {
   MACRO_PERSONA_ID,
-  ownMachineChatAgentId,
+  ownMachineAgentId,
   type RosterAgent,
   rosterAgentForMention,
 } from '../core/roster';
@@ -226,9 +226,9 @@ export function NewChatPage(props: {
           (agent) => agent.id === id && (settling || !agent.unavailableReason)
         )
       );
-    // Quewd: bring-your-own AI answers first. A chat agent on a paired,
-    // connected machine is the default over the built-in assistant.
-    const own = kind === 'chat' ? ownMachineChatAgentId(options) : undefined;
+    // Quewd: bring-your-own AI answers first. An agent on a paired,
+    // connected machine is the default over the built-in ones, in Chat and Code.
+    const own = ownMachineAgentId(options, kind === 'chat' ? 'agent' : 'coder');
     for (const wanted of [picked, own, recent, MACRO_PERSONA_ID]) {
       const agent = options.find((option) => option.id === wanted);
       if (agent) return agent;
@@ -369,6 +369,10 @@ export function NewChatPage(props: {
     selected()?.harness === 'cursor' || localRuntime();
   const blocked = () => {
     if (choosingMode()) return 'Choosing Chat or Code…';
+    // Quewd: until the roster and machine status arrive, a person's own
+    // machine agent is unknown; sending now would go to the built-in one.
+    if (!agentId() && (props.rosterLoading || props.availabilityLoading))
+      return 'Loading your agents…';
     const agent = selected();
     if (!agent) return 'Choose an agent to start';
     if (agent.unavailableReason) return agent.unavailableReason;
