@@ -77,7 +77,8 @@ fn nobody_left_to_tell_plans_nothing() {
 }
 
 #[test]
-fn the_quiet_period_is_thirty_minutes_and_nudges_stop_after_a_week() {
+fn the_quiet_period_is_thirty_minutes_and_nudges_stop_after_an_hour() {
+    // An hour, not a week: a deploy must not page a week of old turns.
     assert_eq!(NUDGE_QUIET_PERIOD, Duration::from_secs(30 * 60));
-    assert_eq!(NUDGE_MAX_AGE, Duration::from_secs(7 * 24 * 60 * 60));
+    assert_eq!(NUDGE_MAX_AGE, Duration::from_secs(60 * 60));
 }

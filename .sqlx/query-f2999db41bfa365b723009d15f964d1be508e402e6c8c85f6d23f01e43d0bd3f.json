@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO user_notification (user_id, notification_id, state, seen_at) VALUES ($1, $2, CASE WHEN $3 THEN 'seen'::notification_state ELSE 'unseen'::notification_state END, CASE WHEN $3 THEN LOCALTIMESTAMP END)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f2999db41bfa365b723009d15f964d1be508e402e6c8c85f6d23f01e43d0bd3f"
+}

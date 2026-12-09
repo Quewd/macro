@@ -21,7 +21,7 @@ conversation from its title, because the title is generic (like \"Investigate Is
 \"Review Comment\") or names a different topic than the conversation is now about? Answer no \
 when the title already names the conversation's specific subject.";
 
-/// Admits Macro-funded naming while leaving the existing session name on refusal.
+/// Admits Macro-funded naming; on refusal the title comes free from the first message.
 #[derive(Clone)]
 pub struct AdmittedAgentSessionNameGenerator<N> {
     generator: N,
@@ -66,8 +66,12 @@ impl<N: AgentSessionNameGenerator> AgentSessionNameGenerator
         session: &AgentSession,
         initial_prompt: &str,
     ) -> Result<Option<String>, rootcause::Report> {
-        if !self.admitted(session).await {
+        if session.is_background() {
             return Ok(None);
+        }
+        // Not admitted to spend on a model title: still a real title, free.
+        if !self.admitted(session).await {
+            return Ok(title_from_prompt(initial_prompt));
         }
         self.generator.generate_name(session, initial_prompt).await
     }
@@ -168,4 +172,56 @@ impl<N: AgentSessionNameGenerator, C: YesNoClassifier> AgentSessionNameGenerator
         }
         self.generator.retitle(session, current, conversation).await
     }
+}
+
+/// Most words a title read off the first message keeps.
+const FREE_TITLE_WORDS: usize = 6;
+
+/// A title from the first line of a chat's first message, the way a chat
+/// app names a conversation before it has a better one: tags and code marks
+/// dropped, a leading "please" dropped, the first six words, first letter
+/// capitalised, no trailing punctuation. Used when no model names the chat
+/// (not admitted, or the model is out of reach). `None` when nothing is left
+/// or it would just repeat the default name.
+pub fn title_from_prompt(prompt: &str) -> Option<String> {
+    let mut plain = String::with_capacity(prompt.len());
+    let mut in_tag = false;
+    let mut chars = prompt.chars().peekable();
+    while let Some(ch) = chars.next() {
+        match ch {
+            // A tag opens only as `<name`, `</` or `<!`; a bare `<` is text.
+            '<' if !in_tag
+                && chars.peek().is_some_and(|next| {
+                    next.is_ascii_alphabetic() || matches!(next, '/' | '!')
+                }) =>
+            {
+                in_tag = true;
+            }
+            '>' if in_tag => in_tag = false,
+            '`' | '*' | '#' if !in_tag => {}
+            _ if !in_tag => plain.push(ch),
+            _ => {}
+        }
+    }
+    let line = plain.lines().map(str::trim).find(|line| !line.is_empty())?;
+    let mut words: Vec<&str> = line.split_whitespace().collect();
+    if words
+        .first()
+        .is_some_and(|word| word.trim_end_matches(',').eq_ignore_ascii_case("please"))
+    {
+        words.remove(0);
+    }
+    words.truncate(FREE_TITLE_WORDS);
+    let joined = words.join(" ");
+    let trimmed = joined.trim_end_matches(|ch: char| !ch.is_alphanumeric());
+    let mut rest = trimmed.chars();
+    let first = rest.next()?;
+    let title: String = first
+        .to_uppercase()
+        .chain(rest)
+        .take(super::model::MAX_AGENT_SESSION_NAME_CHARS)
+        .collect();
+    let title = title.trim().to_owned();
+    (!title.is_empty() && !title.eq_ignore_ascii_case(super::model::DEFAULT_AGENT_SESSION_NAME))
+        .then_some(title)
 }

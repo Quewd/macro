@@ -4,6 +4,7 @@
 mod test;
 
 use crate::domain::model::{AgentSession, MAX_AGENT_SESSION_NAME_CHARS};
+use crate::domain::name_generation::title_from_prompt;
 use crate::domain::ports::AgentSessionNameGenerator;
 use crate::domain::retitle::ConversationDigest;
 use agent::PredefinedModel;
@@ -162,46 +163,6 @@ fn named_or_from_prompt(
             .map(Some)
             .ok_or_else(|| rootcause::report!("generated agent session name was empty")),
     }
-}
-
-/// Most words a title read off the first message keeps.
-const FREE_TITLE_WORDS: usize = 6;
-
-/// A title from the first line of a chat's first message, the way a chat
-/// app names a conversation before it has a better one: markup and code
-/// marks dropped, a leading "please" dropped, the first six words, first
-/// letter capitalised, no trailing punctuation. `None` when nothing is left
-/// or it would just repeat the default name.
-pub(crate) fn title_from_prompt(prompt: &str) -> Option<String> {
-    let mut plain = String::with_capacity(prompt.len());
-    let mut in_tag = false;
-    for ch in prompt.chars() {
-        match ch {
-            '<' => in_tag = true,
-            '>' if in_tag => in_tag = false,
-            '`' | '*' | '#' | '_' if !in_tag => {}
-            _ if !in_tag => plain.push(ch),
-            _ => {}
-        }
-    }
-    let line = plain.lines().map(str::trim).find(|line| !line.is_empty())?;
-    let mut words: Vec<&str> = line.split_whitespace().collect();
-    if words
-        .first()
-        .is_some_and(|word| word.trim_end_matches(',').eq_ignore_ascii_case("please"))
-    {
-        words.remove(0);
-    }
-    words.truncate(FREE_TITLE_WORDS);
-    let joined = words.join(" ");
-    let trimmed = joined.trim_end_matches(|ch: char| !ch.is_alphanumeric());
-    let mut chars = trimmed.chars();
-    let first = chars.next()?;
-    let title: String = first.to_uppercase().chain(chars).collect();
-    let title = clean_agent_session_name(&title);
-    (!title.is_empty()
-        && !title.eq_ignore_ascii_case(crate::domain::model::DEFAULT_AGENT_SESSION_NAME))
-    .then_some(title)
 }
 
 fn clean_agent_session_name(raw: &str) -> String {

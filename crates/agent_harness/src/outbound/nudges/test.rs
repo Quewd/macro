@@ -81,11 +81,34 @@ async fn notice(
 }
 
 async fn log_entry(pool: &PgPool, session: Uuid, minutes_ago: i64) {
+    log_frame(pool, session, minutes_ago, serde_json::json!({})).await;
+}
+
+/// A session update frame of `kind` (`tool_call`, `usage_update`, ...).
+async fn log_update(
+    pool: &PgPool,
+    session: Uuid,
+    minutes_ago: i64,
+    kind: &str,
+    status: Option<&str>,
+) {
+    let mut update = serde_json::json!({ "sessionUpdate": kind, "toolCallId": "t1" });
+    if let Some(status) = status {
+        update["status"] = status.into();
+    }
+    let frame = serde_json::json!({
+        "type": "acp", "method": "session/update", "params": { "update": update },
+    });
+    log_frame(pool, session, minutes_ago, frame).await;
+}
+
+async fn log_frame(pool: &PgPool, session: Uuid, minutes_ago: i64, content: serde_json::Value) {
     sqlx::query!(
         "INSERT INTO agent_session_log (id, agent_session_id, direction, content, created_at) \
-         VALUES ($1, $2, 'to_server', '{}'::jsonb, now() - make_interval(mins => $3::int))",
+         VALUES ($1, $2, 'to_server', $3, now() - make_interval(mins => $4::int))",
         macro_uuid::generate_uuid_v7(),
         session,
+        content,
         minutes_ago as i32,
     )
     .execute(pool)
@@ -248,4 +271,104 @@ async fn a_running_turn_silent_for_thirty_minutes_is_stalled_once_per_turn(pool:
         again[0].turn_key, found[0].turn_key,
         "the same stalled turn keys the same nudge, so it is sent once"
     );
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_deploy_does_not_page_old_turns(pool: PgPool) {
+    let bot = bot(&pool).await;
+    let old_quiet = session(&pool, bot, "idle").await;
+    notice(
+        &pool,
+        old_quiet,
+        bot,
+        "agent_session_settled",
+        "end_turn",
+        3 * 60,
+        false,
+    )
+    .await;
+    let old_stall = session(&pool, bot, "running").await;
+    log_entry(&pool, old_stall, 3 * 60).await;
+
+    let found = source(pool).candidates().await.unwrap();
+
+    assert!(
+        found.is_empty(),
+        "three-hour-old turns are history: {found:#?}"
+    );
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_long_tool_call_is_working_not_stalled(pool: PgPool) {
+    let bot = bot(&pool).await;
+    // A build that has run 40 minutes without output; usage ticks after it
+    // do not change that.
+    let building = session(&pool, bot, "running").await;
+    log_update(&pool, building, 40, "tool_call", Some("in_progress")).await;
+    log_update(&pool, building, 35, "usage_update", None).await;
+    // Its tool finished 40 minutes ago and nothing since: stalled, even
+    // though usage and command lists kept arriving.
+    let silent = session(&pool, bot, "running").await;
+    log_update(&pool, silent, 41, "tool_call", Some("in_progress")).await;
+    log_update(&pool, silent, 40, "tool_call_update", Some("completed")).await;
+    log_update(&pool, silent, 2, "usage_update", None).await;
+    log_update(&pool, silent, 1, "available_commands_update", None).await;
+    let warming = session(&pool, bot, "running").await;
+    sqlx::query!(
+        "UPDATE agent_session SET for_warming = true WHERE id = $1",
+        warming
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    log_entry(&pool, warming, 40).await;
+
+    let found = source(pool).candidates().await.unwrap();
+
+    let sessions: Vec<_> = found.iter().map(|c| c.session.session_id).collect();
+    assert_eq!(sessions, vec![silent], "{found:#?}");
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn only_one_sweep_runs_at_a_time(pool: PgPool) {
+    let mut held = pool.begin().await.unwrap();
+    sqlx::query_scalar!("SELECT pg_try_advisory_xact_lock($1)", super::SWEEP_LOCK)
+        .fetch_one(&mut *held)
+        .await
+        .unwrap();
+    let bot = bot(&pool).await;
+    let due = session(&pool, bot, "idle").await;
+    notice(
+        &pool,
+        due,
+        bot,
+        "agent_session_settled",
+        "end_turn",
+        45,
+        false,
+    )
+    .await;
+
+    let sent = source(pool.clone())
+        .sweep(&Counting::default())
+        .await
+        .unwrap();
+    assert_eq!(sent, 0, "another replica holds the sweep");
+    held.rollback().await.unwrap();
+    let counting = Counting::default();
+    assert_eq!(source(pool).sweep(&counting).await.unwrap(), 1);
+    assert_eq!(counting.0.load(std::sync::atomic::Ordering::SeqCst), 1);
+}
+
+#[derive(Default)]
+struct Counting(std::sync::atomic::AtomicUsize);
+
+impl crate::domain::ports::AgentSessionNotifier for Counting {
+    fn notify(
+        &self,
+        _notification: crate::domain::notifications::PlannedNotification,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = ()> + Send + '_>> {
+        self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Box::pin(async {})
+    }
 }
