@@ -25,6 +25,7 @@ import {
   TaskSavedViewMenu,
   TaskSaveViewButton,
 } from '../views/task-saved-views';
+import { QuewFilterMenu } from './QuewFilterMenu';
 import { TasksControls } from './TasksControls';
 
 /** What the header gives up, in order, when its actions would overflow it. */
@@ -143,6 +144,7 @@ export function TasksHeader(props: TasksHeaderProps) {
         title={
           <div class="flex min-w-0 items-center gap-1">
             <ViewBreadcrumbs.Outlet aria-label="Task location" />
+            <QuewFilterMenu />
             <TaskSavedViewMenu />
           </div>
         }

@@ -36,6 +36,8 @@ export default {
   attachments: 'Attachments',
   folders: 'Folders',
   myTasks: 'My tasks',
+  quewFilter: 'Show',
+  quewTasks: 'Tasks',
   allTasks: 'All tasks',
   createdByMe: 'Created by me',
   projects: 'Projects',

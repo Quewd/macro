@@ -82,6 +82,8 @@ export function ProjectsCollection(props: {
   isActive: Accessor<boolean>;
   collection: ReturnType<typeof createProjectCollection>;
   title?: string;
+  /** Beside the title: the host's filter for which list this is. */
+  titleAccessory?: JSX.Element;
   mobileNavigation?: JSX.Element;
   ganttEnabled: boolean;
   /** Whether the layout has room to open a project beside the list. */
@@ -477,7 +479,12 @@ export function ProjectsCollection(props: {
     >
       <Show when={!isTouchDevice()}>
         <ListHeader
-          title={<ViewSidebar.Title caret={false}>{title()}</ViewSidebar.Title>}
+          title={
+            <div class="flex min-w-0 items-center gap-1">
+              <ViewSidebar.Title caret={false}>{title()}</ViewSidebar.Title>
+              {props.titleAccessory}
+            </div>
+          }
         >
           <ProjectSavedViewActions />
           <HeaderActionGroup label="Project view options" size="md">

@@ -162,6 +162,8 @@ type ProjectsTabProps = {
   search?: Parameters<typeof createProjectCollection>[0]['search'];
   scope?: () => ProjectScope;
   title?: string;
+  /** Beside the title on desktop: the host's list filter. */
+  titleAccessory?: JSX.Element;
   mobileNavigation?: JSX.Element;
 };
 
@@ -259,6 +261,7 @@ function ProjectsCollectionHost(props: ProjectsTabProps) {
         onOpen={open}
         collection={displayCollection}
         title={props.title}
+        titleAccessory={props.titleAccessory}
         mobileNavigation={props.mobileNavigation}
         ganttEnabled={ganttFlag().enabled}
         createAssigneeName={(id) => usePropertyUserDisplay(id).name}

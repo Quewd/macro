@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SIDEBAR_NEXT_NAV_ITEMS } from './nav-items';
 import {
   NAV_DOCK_IDS,
   NAV_RAIL_IDS,
@@ -7,7 +8,6 @@ import {
   navPage,
   navSectionOf,
 } from './nav-map';
-import { SIDEBAR_NEXT_NAV_ITEMS } from './nav-items';
 import { DEFAULT_HIDDEN_IDS } from './use-sidebar-prefs';
 
 describe('nav map', () => {

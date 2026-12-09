@@ -119,6 +119,8 @@ export type ViewShellRootProps = Omit<
    * in one split leaves the others' current widths alone.
    */
   asidePreferenceKey?: string;
+  /** Navigation starts hidden until the person opens it (saved per app type). */
+  asideDefaultCollapsed?: boolean;
   /**
    * Keep navigation open while true, e.g. while Main has nothing selected and
    * only the aside offers a next step. Wide layouts dock it and withhold the
@@ -164,6 +166,7 @@ function Root(props: ViewShellRootProps) {
     'contentLayout',
     'aside',
     'asidePreferenceKey',
+    'asideDefaultCollapsed',
     'asideRequired',
     'asidePinned',
     'asideList',
@@ -187,7 +190,7 @@ function Root(props: ViewShellRootProps) {
     ? (panel?.navigationCollapsed ?? createSignal(false))
     : local.asidePreferenceKey
       ? usePreference(asideCollapsedPreferenceKey(local.asidePreferenceKey), {
-          default: false,
+          default: local.asideDefaultCollapsed ?? false,
         })
       : createSignal(false);
   // A width the user dragged to wins over the configured default.

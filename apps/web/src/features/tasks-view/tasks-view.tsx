@@ -25,6 +25,7 @@ import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
 import { useUserId } from '@core/context/user';
+import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { ListEntityMetadataQueryProvider } from '@entity';
 import { queryReadyGate } from '@queries/gate';
@@ -36,6 +37,7 @@ import {
   Show,
   Suspense,
 } from 'solid-js';
+import { QuewFilterMenu } from './components/QuewFilterMenu';
 import { TasksHeader, TaskViewBreadcrumbItem } from './components/TasksHeader';
 import { TasksMobileControls } from './components/TasksMobileControls';
 
@@ -250,7 +252,8 @@ function TasksViewRoot() {
       <SplitPanel.Body>
         <ViewShell.Root
           contentLayout="collection"
-          asidePreferenceKey="tasks"
+          asidePreferenceKey="quew"
+          asideDefaultCollapsed
           resizable
           aside={{ preserveDuringResize: false }}
           main={{ preferredWidth: 640 }}
@@ -273,6 +276,11 @@ function TasksViewRoot() {
                       scope={() => projectScopeForTab(state.tab)}
                       title={
                         TASK_TABS.find((tab) => tab.id === state.tab)?.label
+                      }
+                      titleAccessory={
+                        <Show when={!isTouchDevice()}>
+                          <QuewFilterMenu />
+                        </Show>
                       }
                       mobileNavigation={
                         <ViewSidebar.Toggle

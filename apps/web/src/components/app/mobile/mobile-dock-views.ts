@@ -1,6 +1,7 @@
 import { useCustomersEntry } from '@app/features/crm/customers-entry';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
+import { NAV_DOCK_IDS } from '@components/app/sidebar-next/nav-map';
 import { getIconConfig } from '@core/component/EntityIcon';
 import {
   enablePasswords,
@@ -28,7 +29,6 @@ import FolderSimpleIcon from '@icon/system/regular/folder-simple.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
 import LockIcon from '@icon/system/regular/lock.svg';
 import PlugIcon from '@icon/system/regular/plug.svg';
-import { NAV_DOCK_IDS } from '@components/app/sidebar-next/nav-map';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import { createMemo } from 'solid-js';
 import type { MobileDockIcon } from './MobileDockButton';
@@ -161,7 +161,9 @@ const dockRank = (id: string) => {
 export const MOBILE_DOCK_VIEWS: readonly MobileDockView[] = DOCK_VIEWS.map(
   (view, index) => ({ view, index })
 )
-  .sort((a, b) => dockRank(a.view.id) - dockRank(b.view.id) || a.index - b.index)
+  .sort(
+    (a, b) => dockRank(a.view.id) - dockRank(b.view.id) || a.index - b.index
+  )
   .map(({ view }) => view);
 
 export function useMobileDockViews() {
