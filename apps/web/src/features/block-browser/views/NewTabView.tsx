@@ -1,3 +1,4 @@
+import { createAgentRosterSource } from '@app/features/agents-view/queries/agent-roster-source';
 import { useCreateMenuBlocks } from '@app/features/command/Launcher';
 import type { CreatableBlock } from '@app/features/command/types';
 import { t } from '@app/lib/i18n';
@@ -9,12 +10,18 @@ import type { EntityItem } from '@core/context/quickAccess/types';
 import { BUCKET_COMBINATIONS } from '@core/context/quickAccess/types';
 import { debouncedDependent } from '@core/util/debounce';
 import { Entity } from '@entity';
+import ChatsIcon from '@icon/system/regular/chats.svg';
 import GlobeIcon from '@icon/system/regular/globe.svg';
 import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
+import { Dropdown } from '@ui';
 import { createMemo, createSignal, For, onMount, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { parseAddressInput, webSearchUrl } from '../core/address';
-import { launcherTiles } from '../core/launcher';
+import {
+  agentChatChoices,
+  agentChatContent,
+  launcherTiles,
+} from '../core/launcher';
 import { BROWSER_COMPONENT_ID, newTabContent } from '../core/routes';
 
 const RECENT_LIMIT = 8;
@@ -48,6 +55,8 @@ export function NewTabView(props: {
   const address = createMemo(() => parseAddressInput(text()));
   const blocks = useCreateMenuBlocks();
   const tiles = createMemo(() => launcherTiles(blocks()));
+  const agents = createAgentRosterSource();
+  const agentChoices = createMemo(() => agentChatChoices(agents.roster()));
 
   onMount(() => {
     if (!props.inPanel) panel?.handle.setDisplayName(t('browserTab.newTab'));
@@ -95,6 +104,21 @@ export function NewTabView(props: {
     if (!besidePanel() && panel)
       globalSplitManager()?.activateSplit(panel.handle.id);
     block.keyDownHandler();
+  };
+
+  // A new conversation with the picked agent replaces this page, so each
+  // split started from the launcher holds its own chat, side by side.
+  const startAgentChat = (agent: { id: string; kind: 'agent' | 'coder' }) => {
+    const next = agentChatContent(agent);
+    if (props.inPanel) {
+      globalSplitManager()?.openWithSplit(next, {
+        preferNewSplit: true,
+        allowDuplicate: true,
+        activate: true,
+      });
+      return props.inPanel.leave();
+    }
+    panel?.handle.replace({ next });
   };
 
   const submit = (event: SubmitEvent) => {
@@ -163,6 +187,36 @@ export function NewTabView(props: {
               <GlobeIcon class="size-4 text-ink-muted" />
               <span class="truncate">{t('browserTab.browser')}</span>
             </button>
+            <Dropdown>
+              <Dropdown.Trigger
+                variant="ghost"
+                data-new-tab-tile="agent-chat"
+                class="flex h-16 flex-col items-start justify-between rounded-lg border border-edge-muted p-2.5 text-left text-sm font-normal text-ink hover:bg-hover"
+              >
+                <span class="size-4 text-ink-muted [&_svg]:size-4">
+                  <ChatsIcon />
+                </span>
+                <span class="w-full truncate">{t('browserTab.agentChat')}</span>
+              </Dropdown.Trigger>
+              <Dropdown.Content class="min-w-56">
+                <Dropdown.Group>
+                  <For
+                    each={agentChoices()}
+                    fallback={
+                      <Dropdown.Item disabled>
+                        {t('browserTab.agentChatNone')}
+                      </Dropdown.Item>
+                    }
+                  >
+                    {(agent) => (
+                      <Dropdown.Item onSelect={() => startAgentChat(agent)}>
+                        {agent.name}
+                      </Dropdown.Item>
+                    )}
+                  </For>
+                </Dropdown.Group>
+              </Dropdown.Content>
+            </Dropdown>
             <For each={tiles()}>
               {(block) => (
                 <button
