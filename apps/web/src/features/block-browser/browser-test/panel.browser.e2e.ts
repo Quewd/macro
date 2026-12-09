@@ -23,10 +23,13 @@ async function calls(page: Page) {
 }
 
 /** Opens the panel on a page; the first load compiles the app's modules. */
-async function open(page: Page) {
-  await page.goto('/panel.html?url=https://app.lojistic.com/dashboard', {
-    waitUntil: 'commit',
-  });
+async function open(page: Page, query = '') {
+  await page.goto(
+    `/panel.html?url=https://app.lojistic.com/dashboard${query}`,
+    {
+      waitUntil: 'commit',
+    }
+  );
   await expect(page.locator('[data-browser-tab]')).toHaveCount(1, {
     timeout: 60_000,
   });
@@ -91,4 +94,22 @@ test('closing the last tab closes the panel and its page', async ({ page }) => {
   await expect
     .poll(() => calls(page))
     .toContainEqual({ command: 'close', id: opened.id });
+});
+
+test('docked in the right panel, the tab row is its top row and ends with its toggle', async ({
+  page,
+}, info) => {
+  await open(page, '&docked');
+  const panel = await box(page, '[aria-label="Browser panel"]');
+  const tabs = await box(page, '[data-browser-tabs]');
+  const controls = await box(page, '[data-browser-controls]');
+  const toggle = await box(page, '[data-panel-toggle]');
+  expect(tabs.y).toBe(panel.y);
+  expect(tabs.height).toBe(48);
+  expect(controls.y).toBe(tabs.y + tabs.height);
+  expect(toggle.x + toggle.width).toBeGreaterThan(tabs.x + tabs.width - 24);
+  await expect(page.getByRole('button', { name: 'Close browser' })).toHaveCount(
+    0
+  );
+  await shot(page, 'browser-panel-docked', info.project.name);
 });
