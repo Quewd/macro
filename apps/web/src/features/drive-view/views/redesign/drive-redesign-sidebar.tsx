@@ -10,6 +10,7 @@ import { FavoriteContextMenu } from '@app/features/favorites/FavoriteContextMenu
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
 import { FavoriteUnreadIndicator } from '@app/features/favorites/FavoriteUnreadIndicator';
 import { createFolderDropTargets } from '@app/features/next-soup/actions';
+import { QuewdSidebarSection } from '@app/features/quewd-data/QuewdSidebarSection';
 import { SidebarRoutineSuggestions } from '@app/features/routine-suggestions/routine-suggestions';
 import { TutorialSidebarItem } from '@app/features/video-tutorials';
 import { t } from '@app/lib/i18n';
@@ -492,6 +493,8 @@ export function DriveRedesignSidebarContent(props: {
           </ViewSidebar.Nav>
         </CollapsibleSection.Content>
       </CollapsibleSection.Root>
+
+      <QuewdSidebarSection />
 
       <Show when={split().shared.length > 0}>
         <CollapsibleSection.Root
