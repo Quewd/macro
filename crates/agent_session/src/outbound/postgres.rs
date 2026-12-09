@@ -2085,7 +2085,15 @@ impl<B: BotFacts + 'static> PgAgentSessionRepo<B> {
                         )
                         ELSE false
                     END,
-                    modified_at = CASE WHEN $3 THEN now() ELSE modified_at END
+                    -- Open work moves the session, and so does the turn
+                    -- ending (the agent's reply), but not a reconnect.
+                    modified_at = CASE
+                        WHEN $3 THEN now()
+                        WHEN $2 IN ('idle', 'failed')
+                            AND turn_state IN ('starting', 'running', 'stopping', 'blocked')
+                            THEN now()
+                        ELSE modified_at
+                    END
                 WHERE id = $1 AND turn_state IS DISTINCT FROM $2
                 "#,
                 log.agent_session_id.as_uuid(),

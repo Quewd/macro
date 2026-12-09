@@ -3845,3 +3845,54 @@ async fn the_runtime_credential_state_is_recorded_and_reports_changes(pool: PgPo
         Err(AgentSessionError::NotFound(_))
     ));
 }
+
+/// The agent's reply moves the session up the list: a turn ending stamps
+/// activity, but a reconnect (disconnected to idle) does not.
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_turn_ending_moves_the_session_but_a_reconnect_does_not(pool: PgPool) {
+    use agent_fold::domain::model::TurnState;
+
+    let repo = test_repo(&pool);
+    let bot_id = create_test_bot(&pool).await;
+    let session = create_session(&repo, new_session(bot_id, None, None)).await;
+    let replica = ReplicaId::mint();
+    let claim = claimed(repo.claim(session.id, replica).await.unwrap());
+    let project = |turn: TurnState| {
+        repo.create_projected(fenced_log(session.id), Some(&claim), None, Some(turn))
+    };
+    let age = || async {
+        sqlx::query!(
+            "UPDATE agent_session SET modified_at = now() - interval '1 day' WHERE id = $1",
+            session.id.as_uuid()
+        )
+        .execute(&pool)
+        .await
+        .unwrap();
+    };
+    let moved = || async {
+        sqlx::query_scalar!(
+            r#"SELECT modified_at > now() - interval '1 hour' AS "moved!" FROM agent_session WHERE id = $1"#,
+            session.id.as_uuid()
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap()
+    };
+
+    project(TurnState::Running).await.unwrap();
+    age().await;
+    project(TurnState::Idle).await.unwrap();
+    assert!(moved().await, "the turn ended: the agent posted");
+
+    age().await;
+    project(TurnState::Running).await.unwrap();
+    age().await;
+    project(TurnState::Failed).await.unwrap();
+    assert!(moved().await, "a failed reply is still a reply");
+
+    project(TurnState::Disconnected).await.unwrap();
+    age().await;
+    project(TurnState::Idle).await.unwrap();
+    assert!(!moved().await, "a reconnect is not activity");
+    repo.release(&claim).await.unwrap();
+}
