@@ -25,6 +25,10 @@ export type BrowserPageState = {
   canGoForward: boolean;
 };
 
+/** One report from the app: title and loading come only when they change. */
+export type BrowserPageReport = Omit<BrowserPageState, 'title' | 'loading'> &
+  Partial<Pick<BrowserPageState, 'title' | 'loading'>>;
+
 export type BrowserAction = 'back' | 'forward' | 'reload' | 'stop';
 
 export type BrowserBridgeError =
@@ -102,10 +106,10 @@ export function closeBrowser(
 /** Follows the page shown in browser `id`: its address, title and history. */
 export async function watchBrowser(
   id: string,
-  onState: (state: BrowserPageState) => void
+  onState: (state: BrowserPageReport) => void
 ): Promise<Result<UnlistenFn, BrowserBridgeError>> {
   return ResultAsync.fromPromise(
-    listen<BrowserPageState>(STATE_EVENT, (event) => {
+    listen<BrowserPageReport>(STATE_EVENT, (event) => {
       if (event.payload.id === id) onState(event.payload);
     }),
     toError
