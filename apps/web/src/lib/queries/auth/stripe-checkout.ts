@@ -64,6 +64,61 @@ export function useCreateBillingPortalMutation() {
   }));
 }
 
+/**
+ * Apply the PayPal subscription a checkout return names (or the caller's
+ * pending ones without an id), so the plan does not wait on the webhook.
+ */
+export function useSyncPayPalSubscriptionMutation() {
+  return useMutation(() => ({
+    mutationFn: async (args: { subscriptionId?: string }) =>
+      await throwOnErr(
+        async () => await authServiceClient.syncPayPalSubscription(args)
+      ),
+  }));
+}
+
+const LICENSE_REFRESH_ATTEMPTS = 10;
+const LICENSE_REFRESH_INTERVAL_MS = 1_000;
+
+/**
+ * After a checkout returns: refetch the license until it is paid (a Stripe
+ * webhook lands late; a PayPal sync has already applied it), then the billing
+ * summary, subscription status and trial offer that Billing shows.
+ */
+export async function refreshBillingAfterCheckout(
+  isCancelled: () => boolean = () => false
+): Promise<void> {
+  for (let attempt = 0; attempt < LICENSE_REFRESH_ATTEMPTS; attempt++) {
+    if (isCancelled()) return;
+    await queryClient.refetchQueries({
+      queryKey: authKeys.userInfo.queryKey,
+      exact: true,
+    });
+    const license = queryClient.getQueryData<{ licenseStatus?: string }>(
+      authKeys.userInfo.queryKey
+    )?.licenseStatus;
+    if (license === 'active' || license === 'trialing') break;
+    if (attempt < LICENSE_REFRESH_ATTEMPTS - 1) {
+      await new Promise((resolve) =>
+        setTimeout(resolve, LICENSE_REFRESH_INTERVAL_MS)
+      );
+    }
+  }
+  if (isCancelled()) return;
+  await invalidateBillingQueries();
+}
+
+/** Refetch what Billing shows about the plan: summary, status, trial offer. */
+export async function invalidateBillingQueries(): Promise<void> {
+  await Promise.all(
+    [
+      authKeys.aiBillingSummary.queryKey,
+      authKeys.subscriptionStatus.queryKey,
+      authKeys.trialEligibility.queryKey,
+    ].map((queryKey) => queryClient.invalidateQueries({ queryKey }))
+  );
+}
+
 /** Bill the team's seat count through PayPal; may return an approval page. */
 export function useSyncPayPalSeatsMutation() {
   return useMutation(() => ({

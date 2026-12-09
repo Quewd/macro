@@ -11,7 +11,7 @@ const PREMIUM = PLANS[1];
 
 /**
  * Replaces the free/paid plan picker for an account that signed up through a
- * GTM invite link: Pro's first month is free, checkout still collects a
+ * GTM invite link: Premium's first month is free, checkout still collects a
  * card, and the promotion is applied server-side when the session is created.
  */
 export function InviteOfferPanel(props: {
@@ -71,7 +71,7 @@ export function InviteOfferPanel(props: {
       </div>
 
       <p class="text-xs leading-relaxed text-ink-muted">
-        You'll add a card at checkout so Pro keeps going after your{' '}
+        You'll add a card at checkout so Premium keeps going after your{' '}
         {freePeriod()}. Nothing is charged until then, and you can cancel
         anytime before.
       </p>

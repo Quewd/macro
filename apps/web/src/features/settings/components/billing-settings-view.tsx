@@ -6,6 +6,7 @@ import {
   type PlanTier,
   soldAt,
 } from '@app/features/paywall/plans';
+import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { plural } from '@core/util/string';
 import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
@@ -201,9 +202,10 @@ export function BillingSettingsView(props: {
                 >
                   {(date) => (
                     <p class="text-xs text-ink-extra-muted">
-                      Free trial until {date()}. Then $
-                      {PLAN_BY_TIER[props.state.tier].price} per person per
-                      month.
+                      {t('settingsBilling.trialUntil', {
+                        date: date(),
+                        price: `$${PLAN_BY_TIER[props.state.tier].price}`,
+                      })}
                     </p>
                   )}
                 </Show>
@@ -282,7 +284,7 @@ export function BillingSettingsView(props: {
                 !props.paypal.cancelsAt &&
                 props.paypal.billedSeats !== undefined &&
                 props.paypal.teamSeats !== undefined &&
-                props.paypal.billedSeats !== props.paypal.teamSeats
+                props.paypal.billedSeats < props.paypal.teamSeats
                   ? props.paypal
                   : undefined
               }
@@ -290,9 +292,10 @@ export function BillingSettingsView(props: {
               {(paypal) => (
                 <div class="flex items-center justify-between gap-3">
                   <p role="status" class="text-sm text-ink-muted">
-                    Billed for {paypal().billedSeats}{' '}
-                    {paypal().billedSeats === 1 ? 'seat' : 'seats'}. Your team
-                    has {paypal().teamSeats}.
+                    {t('settingsBilling.billedSeats', {
+                      count: paypal().billedSeats ?? 0,
+                      team: paypal().teamSeats ?? 0,
+                    })}
                   </p>
                   <Button
                     size="sm"
@@ -300,7 +303,7 @@ export function BillingSettingsView(props: {
                     disabled={paypal().syncingSeats}
                     onClick={() => paypal().onSyncSeats?.()}
                   >
-                    Update seats
+                    {t('settingsBilling.updateSeats')}
                   </Button>
                 </div>
               )}

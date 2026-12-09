@@ -23,6 +23,12 @@ const mocks = vi.hoisted(() => ({
   checkout: vi.fn(() => new Promise<string>(() => {})),
   sync: vi.fn(),
   toast: { failure: vi.fn(), success: vi.fn(), alert: vi.fn() },
+  refresh: vi.fn(async () => {}),
+  search: {} as Record<string, string | undefined>,
+  setSearch: vi.fn(),
+}));
+vi.mock('@solidjs/router', () => ({
+  useSearchParams: () => [mocks.search, mocks.setSearch],
 }));
 vi.mock('@app/lib/analytics/analytics-context', () => ({
   useAnalytics: () => ({ track: vi.fn() }),
@@ -60,6 +66,17 @@ vi.mock('@queries/auth', () => ({
     mutateAsync: vi.fn(),
     isPending: false,
   }),
+  useSyncPayPalSubscriptionMutation: () => ({
+    mutateAsync: async (args: unknown) => {
+      const result = await mocks.sync(args);
+      if (result.isErr()) {
+        const { ThrownResultError } = await import('@core/util/result');
+        throw new ThrownResultError(result.error);
+      }
+      return result.value;
+    },
+  }),
+  refreshBillingAfterCheckout: mocks.refresh,
   useCancelPayPalSubscriptionMutation: () => ({
     mutateAsync: vi.fn(),
     isPending: false,
@@ -70,9 +87,6 @@ vi.mock('@queries/auth', () => ({
   }),
 }));
 vi.mock('@core/component/Toast/Toast', () => ({ toast: mocks.toast }));
-vi.mock('@service-auth/client', () => ({
-  authServiceClient: { syncPayPalSubscription: mocks.sync },
-}));
 
 beforeEach(() => {
   mocks.checkout.mockClear();
@@ -302,16 +316,25 @@ it('names the plan Premium and shows the trial instead of a billing period', () 
   expect(screen.queryByText(/billing period ends/)).toBeNull();
 });
 
-describe('back from PayPal', () => {
-  afterEach(() => window.history.replaceState(null, '', '/'));
+describe('back from checkout', () => {
+  afterEach(() => {
+    mocks.search = {};
+    mocks.setSearch.mockClear();
+    mocks.refresh.mockClear();
+    mocks.sync.mockReset();
+    mocks.toast.success.mockClear();
+    mocks.toast.alert.mockClear();
+  });
 
-  it('applies the subscription and confirms Premium on Billing', async () => {
+  it('applies the PayPal subscription, confirms Premium and refreshes the plan card while still Free', async () => {
+    // useHasPaidAccess is false here: the card must still refresh.
     mocks.sync.mockResolvedValue(ok({ active: true }));
-    window.history.replaceState(
-      null,
-      '',
-      '/app/settings/billing?subscriptionSuccess=true&type=premium&trial=true&subscription_id=I-ABC1'
-    );
+    mocks.search = {
+      subscriptionSuccess: 'true',
+      type: 'premium',
+      trial: 'true',
+      subscription_id: 'I-ABC1',
+    };
     render(() => <Billing />);
     await waitFor(() =>
       expect(mocks.toast.success).toHaveBeenCalledWith(
@@ -319,23 +342,63 @@ describe('back from PayPal', () => {
       )
     );
     expect(mocks.sync).toHaveBeenCalledWith({ subscriptionId: 'I-ABC1' });
-    // Shown once: a reload does not confirm again.
-    expect(window.location.search).toBe('');
+    await waitFor(() => expect(mocks.refresh).toHaveBeenCalledTimes(1));
+    // Shown once, through the router: a reload does not confirm again.
+    expect(mocks.setSearch).toHaveBeenCalledWith(
+      {
+        subscriptionSuccess: undefined,
+        subscriptionCancel: undefined,
+        type: undefined,
+        trial: undefined,
+        subscription_id: undefined,
+      },
+      { replace: true }
+    );
+  });
+
+  it('confirms a Stripe return and refreshes the plan card', async () => {
+    mocks.sync.mockResolvedValue(ok({ active: false }));
+    mocks.search = { subscriptionSuccess: 'true', type: 'premium' };
+    render(() => <Billing />);
+    await waitFor(() =>
+      expect(mocks.toast.success).toHaveBeenCalledWith(
+        'Your plan has been activated'
+      )
+    );
+    await waitFor(() => expect(mocks.refresh).toHaveBeenCalledTimes(1));
   });
 
   it('tells the buyer a second checkout was refunded', async () => {
     mocks.sync.mockResolvedValue(
       err([{ code: 'FORBIDDEN', message: 'Forbidden' }])
     );
-    window.history.replaceState(
-      null,
-      '',
-      '/app/settings/billing?subscriptionSuccess=true&type=premium&subscription_id=I-DUP1'
-    );
+    mocks.search = {
+      subscriptionSuccess: 'true',
+      type: 'premium',
+      subscription_id: 'I-DUP1',
+    };
     render(() => <Billing />);
     await waitFor(() =>
       expect(mocks.toast.alert).toHaveBeenCalledWith(
         'You already have a plan. The second payment was cancelled and refunded.'
+      )
+    );
+  });
+
+  it('tells the buyer a second free trial was refused', async () => {
+    mocks.sync.mockResolvedValue(
+      err([{ code: 'FORBIDDEN', message: 'Forbidden' }])
+    );
+    mocks.search = {
+      subscriptionSuccess: 'true',
+      type: 'premium',
+      trial: 'true',
+      subscription_id: 'I-DUP2',
+    };
+    render(() => <Billing />);
+    await waitFor(() =>
+      expect(mocks.toast.alert).toHaveBeenCalledWith(
+        "You've already used your free trial."
       )
     );
   });
@@ -370,7 +433,10 @@ it('asks the owner to approve the seat count PayPal bills when the team grew', (
   expect(syncSeats).toHaveBeenCalledTimes(1);
 });
 
-it('says nothing about seats when PayPal bills every seat', () => {
+it.each([
+  [3, 3],
+  [4, 3],
+])('says nothing about seats when PayPal bills %i of %i', (billed, team) => {
   render(() => (
     <BillingSettingsView
       state={getBillingState({
@@ -384,8 +450,8 @@ it('says nothing about seats when PayPal bills every seat', () => {
       paypal={{
         cancelling: false,
         onCancel: () => {},
-        billedSeats: 3,
-        teamSeats: 3,
+        billedSeats: billed,
+        teamSeats: team,
         syncingSeats: false,
         onSyncSeats: () => {},
       }}

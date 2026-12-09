@@ -21,7 +21,7 @@ export const SCENARIOS = [
   {
     id: 'max-to-pro',
     group: 'Plan changes',
-    title: 'Max → Pro at renewal',
+    title: 'Max → Premium at renewal',
     description:
       'A downgrade is scheduled. Max access and usage stay in place until renewal.',
   },
@@ -34,16 +34,16 @@ export const SCENARIOS = [
   {
     id: 'pro',
     group: 'Plan changes',
-    title: 'Pro, ready to upgrade',
+    title: 'Premium, ready to upgrade',
     description:
       'Upgrade to Max and inspect the fresh allowance without moving the renewal date.',
   },
   {
     id: 'pro-trial',
     group: 'Plan changes',
-    title: 'Pro trial, upgrading',
+    title: 'Premium trial, upgrading',
     description:
-      'A solo Pro trial. Upgrading to Business or Max ends the trial and charges the full price today.',
+      'A solo Premium trial. Upgrading to Business or Max ends the trial and charges the full price today.',
   },
   {
     id: 'canceling',
@@ -67,7 +67,7 @@ export const SCENARIOS = [
   {
     id: 'pro-exhausted',
     group: 'Usage & credits',
-    title: 'Pro limit reached',
+    title: 'Premium limit reached',
     description: 'Included AI is exhausted and no credits remain.',
   },
   {
@@ -128,23 +128,23 @@ export const SCENARIOS = [
   {
     id: 'team-owner-trial',
     group: 'Teams',
-    title: 'Team on a Pro trial',
+    title: 'Team on a Premium trial',
     description:
-      'Team settings for a team of four Pro seats in its free trial. Its first seat above Pro ends the trial and charges every seat today.',
+      'Team settings for a team of four Premium seats in its free trial. Its first seat above Premium ends the trial and charges every seat today.',
   },
   {
     id: 'join-team-with-pro',
     group: 'Teams',
-    title: 'Joining a team with Pro',
+    title: 'Joining a team with Premium',
     description:
-      'Someone paying for Pro accepts a team invite. Joining ends their plan and refunds the unused time.',
+      'Someone paying for Premium accepts a team invite. Joining ends their plan and refunds the unused time.',
   },
   {
     id: 'team-owner',
     group: 'Teams',
     title: 'Mixed-plan team owner',
     description:
-      'Manage shared credits and automatic reload for one Max seat and three Pro seats. Included usage is per seat.',
+      'Manage shared credits and automatic reload for one Max seat and three Premium seats. Included usage is per seat.',
   },
   {
     id: 'team-owner-exhausted',
@@ -219,7 +219,7 @@ export type BillingSimulation = {
   now: string;
   periodStart: string;
   periodEnd: string;
-  /** While the subscription is in its Pro trial: when the trial ends. */
+  /** While the subscription is in its Premium trial: when the trial ends. */
   trialEnd?: string;
   usedCents: number;
   creditBalanceCents: number;
@@ -254,8 +254,8 @@ function labTeam(
   ];
 }
 
-/** The plan a person joining a paid team gets: Pro, or Business on an
- * annually billed team, where Pro isn't sold. */
+/** The plan a person joining a paid team gets: Premium, or Business on an
+ * annually billed team, where Premium isn't sold. */
 export function joiningSeatPlan(interval?: BillingInterval): PaidPlanTier {
   return interval === 'year' ? 'business' : 'premium';
 }
@@ -506,8 +506,8 @@ export function changePlan(
 }
 
 /**
- * Whether moving a seat to `plan` ends the Pro trial: the subscription's first
- * seat above Pro does (a solo subscriber's plan is their one seat).
+ * Whether moving a seat to `plan` ends the Premium trial: the subscription's first
+ * seat above Premium does (a solo subscriber's plan is their one seat).
  */
 export function raiseEndsTrial(
   state: BillingSimulation,

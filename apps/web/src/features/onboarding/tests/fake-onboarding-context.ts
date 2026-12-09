@@ -391,6 +391,7 @@ export function createFakeOnboarding(
       catalog: () => loadable('planCatalog', () => world.planCatalog),
       retry: () => call('retryPlanCatalog'),
     }),
+    syncPayPalSubscription: async () => ({ active: false }),
     startCheckout: async (tier, terms) => {
       call(`startCheckout:${tier}:${terms}`);
       fail('checkout');
