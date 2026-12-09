@@ -6,7 +6,7 @@ use uuid::Uuid;
 #[cfg(test)]
 mod test;
 
-/// A Macro-signed API token with optional agent attribution for SDK messages.
+/// A Quewd-signed API token with optional agent attribution for SDK messages.
 #[derive(serde::Serialize, serde::Deserialize, Eq, PartialEq, Debug, Clone)]
 pub struct MacroApiToken {
     /// The expiration time of the token
