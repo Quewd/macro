@@ -168,7 +168,7 @@ struct GatedToolSet<Context> {
     /// The turn's remote MCP tools, to tell which server a call reaches.
     remote: Option<mcp_toolset::RemoteMcpToolSet>,
     /// Remembers what failed or was declined, for the next turn.
-    learner: lessons::Learner,
+    learner: Option<lessons::Learner>,
 }
 
 impl<Context> GatedToolSet<Context> {
@@ -237,7 +237,9 @@ where
                     // An identity-free tool takes no account to run as.
                     NativeToolVerdict::RunAs(_) | NativeToolVerdict::Run => {}
                     NativeToolVerdict::Refuse(reason) => {
-                        self.learner.refused(tool_name, json, &reason).await;
+                        if let Some(learner) = &self.learner {
+                            learner.refused(tool_name, json, &reason).await;
+                        }
                         return Ok(Err(ai_toolset::ToolCallError {
                             internal_error: anyhow::anyhow!("{tool_name} was not approved"),
                             description: reason,
@@ -273,9 +275,11 @@ where
                 && error.description != TURN_CANCELLED
                 && !tool_name.starts_with(mcp_toolset::MANGLED_PREFIX)
             {
-                self.learner
-                    .failed(tool_name, &arguments, &error.description)
-                    .await;
+                if let Some(learner) = &self.learner {
+                    learner
+                        .failed(tool_name, &arguments, &error.description)
+                        .await;
+                }
             }
 
             outcome
@@ -912,10 +916,10 @@ async fn drive_turn(
         }
         None => usage_ctx,
     };
-    let learner = lessons::Learner::new(
+    let learner = Some(lessons::Learner::new(
         base_context.lessons_tool_context.service.clone(),
         owner.clone(),
-    );
+    ));
     let mut reviewed_tools = Vec::new();
     if let Some(reviewer) = reviewer.filter(|_| !summarizing) {
         reviewed_tools = toolset.user_tools.keys().cloned().collect();
@@ -983,7 +987,9 @@ async fn drive_turn(
                     if let Some(agent::FinishedUserTool::Result(result)) = &finished
                         && result == &serde_json::json!("Rejected")
                     {
-                        learner.rejected(&tool_name, &reviewed_arguments).await;
+                        if let Some(learner) = &learner {
+                            learner.rejected(&tool_name, &reviewed_arguments).await;
+                        }
                     }
 
                     finished

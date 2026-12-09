@@ -230,6 +230,7 @@ type ToolParserMap = {
     call: types.GetEntityProperties;
     response: types.GetEntityPropertiesResponse;
   };
+  GetLessons: { call: types.GetLessons; response: types.LessonsForTask };
   GetTeamAvailability: {
     call: types.GetTeamAvailability;
     response: types.TeamAvailability;
@@ -396,6 +397,7 @@ type ToolParserMap = {
     call: types.QueryDatabase;
     response: types.QueryDatabaseResponse;
   };
+  RateLesson: { call: types.RateLesson; response: types.Lesson };
   ReactToChannelMessage: {
     call: types.ReactToChannelMessage;
     response: types.ReactToChannelMessageResponse;
@@ -487,6 +489,7 @@ type ToolParserMap = {
     call: types.ReadWordDocument;
     response: types.WordDocumentResponse;
   };
+  RecordLesson: { call: types.RecordLesson; response: types.Lesson };
   RemoveCompanyDomain: {
     call: types.RemoveCompanyDomain;
     response: types.CompanyDomainsResponse;
@@ -838,6 +841,7 @@ const toolParserMap = {
     call: schemas.GetEntityProperties,
     response: schemas.GetEntityPropertiesResponse,
   },
+  GetLessons: { call: schemas.GetLessons, response: schemas.LessonsForTask },
   GetTeamAvailability: {
     call: schemas.GetTeamAvailability,
     response: schemas.TeamAvailability,
@@ -1025,6 +1029,7 @@ const toolParserMap = {
     call: schemas.QueryDatabase,
     response: schemas.QueryDatabaseResponse,
   },
+  RateLesson: { call: schemas.RateLesson, response: schemas.Lesson },
   ReactToChannelMessage: {
     call: schemas.ReactToChannelMessage,
     response: schemas.ReactToChannelMessageResponse,
@@ -1128,6 +1133,7 @@ const toolParserMap = {
     call: schemas.ReadWordDocument,
     response: schemas.WordDocumentResponse,
   },
+  RecordLesson: { call: schemas.RecordLesson, response: schemas.Lesson },
   RemoveCompanyDomain: {
     call: schemas.RemoveCompanyDomain,
     response: schemas.CompanyDomainsResponse,
@@ -1490,6 +1496,7 @@ type ToolDataMap = {
     call: types.GetEntityProperties;
     response: types.GetEntityPropertiesResponse;
   };
+  GetLessons: { call: types.GetLessons; response: types.LessonsForTask };
   GetTeamAvailability: {
     call: types.GetTeamAvailability;
     response: types.TeamAvailability;
@@ -1656,6 +1663,7 @@ type ToolDataMap = {
     call: types.QueryDatabase;
     response: types.QueryDatabaseResponse;
   };
+  RateLesson: { call: types.RateLesson; response: types.Lesson };
   ReactToChannelMessage: {
     call: types.ReactToChannelMessage;
     response: types.ReactToChannelMessageResponse;
@@ -1747,6 +1755,7 @@ type ToolDataMap = {
     call: types.ReadWordDocument;
     response: types.WordDocumentResponse;
   };
+  RecordLesson: { call: types.RecordLesson; response: types.Lesson };
   RemoveCompanyDomain: {
     call: types.RemoveCompanyDomain;
     response: types.CompanyDomainsResponse;

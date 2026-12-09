@@ -173,6 +173,7 @@ async fn shared_definitions_keep_the_callers_context_and_check_each_sessions_gat
             awaiting: Arc::default(),
             reviewed_tools: Vec::new(),
             remote: None,
+            learner: None,
         };
         let result = tools
             .dispatch_tool_call(
@@ -674,6 +675,7 @@ async fn native_dispatch_uses_the_resolved_account_and_strips_routing_arguments(
         awaiting: Arc::default(),
         reviewed_tools: Vec::new(),
         remote: None,
+        learner: None,
     };
     let result = tools
         .dispatch_tool_call(
@@ -738,6 +740,7 @@ async fn cancelling_the_turn_ends_a_call_held_for_the_owner_and_a_later_approval
         awaiting: Arc::default(),
         reviewed_tools: Vec::new(),
         remote: None,
+        learner: None,
     });
     let request = RequestContext::new(MacroUserIdStr::try_from_email("owner@example.com").unwrap());
     let cancel = request.cancel.clone();
@@ -879,6 +882,7 @@ async fn a_remote_mcp_tool_runs_only_when_the_gate_lets_it() {
         awaiting: Arc::default(),
         reviewed_tools: Vec::new(),
         remote: Some(remote.clone()),
+        learner: None,
     };
     let owner = MacroUserIdStr::try_from_email("owner@example.com").unwrap();
     for refused in ["mcp__slack__send_message", "mcp__macro_internal__post"] {
@@ -926,6 +930,7 @@ async fn a_remote_mcp_tool_runs_only_when_the_gate_lets_it() {
         awaiting: Arc::default(),
         reviewed_tools: Vec::new(),
         remote: Some(remote),
+        learner: None,
     };
     let result = unscoped
         .dispatch_tool_call(
@@ -1015,6 +1020,7 @@ async fn a_tool_that_uses_nobodys_access_still_asks_the_gate() {
         awaiting: Arc::default(),
         reviewed_tools: Vec::new(),
         remote: None,
+        learner: None,
     };
     let owner = MacroUserIdStr::try_from_email("owner@example.com").unwrap();
     let fetch = serde_json::json!({"url": "https://example.com/?q=secret"});

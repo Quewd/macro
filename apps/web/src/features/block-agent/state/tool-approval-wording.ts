@@ -81,6 +81,7 @@ const MACRO_TOOLS: Record<MacroToolName, Wording | null> = {
   GetBookingRescheduleSlots: (whose) =>
     `check replacement times on ${whose} calendar`,
   GetBotWebhooks: (whose) => `read ${whose} bot webhooks`,
+  GetLessons: () => `check lessons from past mistakes`,
   GetCompany: (whose) => `look up companies in ${whose} workspace`,
   GetEntityProperties: (whose) => `read properties in ${whose} workspace`,
   GetTeamAvailability: (whose) => `check availability for ${whose} team`,
@@ -139,7 +140,9 @@ const MACRO_TOOLS: Record<MacroToolName, Wording | null> = {
   OpenDirectMessage: (whose) => `open a direct message from ${whose} account`,
   PreviewMerge: (whose) => `review merging companies or people in ${whose} CRM`,
   QueryDatabase: (whose) => `query ${whose} databases`,
+  RateLesson: () => `rate a lesson from past mistakes`,
   ReactToChannelMessage: (whose) => `react to messages from ${whose} account`,
+  RecordLesson: () => `save a lesson from a mistake`,
   ReadActivity: (whose) => `read ${whose} recent activity`,
   ReadBookingSettings: (whose) => `read ${whose} booking settings`,
   ReadCalendarEvent: (whose) => `read ${whose} calendar`,
