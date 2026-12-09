@@ -1,32 +1,17 @@
 // A page in a browser tab must never get Tauri's invoke key or reach the IPC
-// protocol with it. Runs Tauri's real IPC scripts (from the pinned fork) in
+// protocol with it. Runs Tauri's real IPC scripts (from the vendored fork crate) in
 // headless Chromium, then `src/browser_guard.js` as the tab does, then each
 // attack a page could try.
 //
 //   node apps/web/tauri/desktop-cef/tests/browser_guard.test.mjs
 //   GUARD=off node ...   # the same attacks without the guard (expected to fail)
-import { readFileSync, readdirSync } from 'node:fs'
-import { homedir } from 'node:os'
+import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 
 const here = dirname(fileURLToPath(import.meta.url))
-const lock = readFileSync(join(here, '../Cargo.lock'), 'utf8')
-const rev = /git\+https:\/\/github\.com\/macro-inc\/tauri\?[^#]*#([0-9a-f]{7})/.exec(lock)[1]
-const checkouts = join(homedir(), '.cargo/git/checkouts')
-const fork = readdirSync(checkouts)
-  .filter((dir) => dir.startsWith('tauri-'))
-  .map((dir) => join(checkouts, dir, rev, 'crates/tauri/scripts'))
-  .find((dir) => {
-    try {
-      readdirSync(dir)
-      return true
-    } catch {
-      return false
-    }
-  })
-if (!fork) throw new Error(`Tauri fork ${rev} not checked out; run cargo fetch in desktop-cef`)
+const fork = join(here, '../vendor/tauri/scripts')
 const script = (name) => readFileSync(join(fork, name), 'utf8')
 
 const KEY = 'SECRET-INVOKE-KEY-5f1e'

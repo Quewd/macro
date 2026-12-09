@@ -32,9 +32,15 @@ tauri = { version = "2.11", features = ["devtools", "protocol-asset", "unstable"
 [target.'cfg(target_os = "macos")'.dependencies]
 tauri-runtime-cef = { git = "https://github.com/macro-inc/tauri", rev = "92842818", features = ["devtools", "unstable"] }
 
+[dev-dependencies]
+# MockRuntime for the IPC tests (tests/channel_acl.rs).
+tauri = { version = "2.11", features = ["test"] }
+
 [patch.crates-io]
 # Tauri's feat/cef branch plus the macro fork patches (macro-inc/tauri macro-cef).
-tauri = { git = "https://github.com/macro-inc/tauri", rev = "92842818" }
+# The fork's `tauri` crate, vendored with one fix: remote pages never skip the
+# ACL for channel data (vendor/tauri/QUEWD_PATCH.md). Others stay on the fork.
+tauri = { path = "vendor/tauri" }
 tauri-build = { git = "https://github.com/macro-inc/tauri", rev = "92842818" }
 tauri-codegen = { git = "https://github.com/macro-inc/tauri", rev = "92842818" }
 tauri-macros = { git = "https://github.com/macro-inc/tauri", rev = "92842818" }
@@ -42,6 +48,11 @@ tauri-runtime = { git = "https://github.com/macro-inc/tauri", rev = "92842818" }
 tauri-utils = { git = "https://github.com/macro-inc/tauri", rev = "92842818" }
 # The CEF runtime builds on winit-gtk4, whose `dpi` must be the one Tauri uses.
 dpi = { git = "https://github.com/tauri-apps/winit-gtk4", rev = "3d7c7cd19d3c752f75762ceea535444e63bdf8de" }
+
+# The fork's own crates (tauri-runtime-cef) take `tauri` from the fork's git
+# source: point that at the same vendored copy.
+[patch."https://github.com/macro-inc/tauri"]
+tauri = { path = "vendor/tauri" }
 
 # Match ../Cargo.toml: run the GraphQL cache's SQL VM like production.
 [profile.dev.package.turso_core]
