@@ -25,12 +25,12 @@ it('keeps normal navigation available for links without a local source', () => {
   const view = render(() => (
     <HomepageMention
       kind="pdf"
-      label="Macro overview.pdf"
-      description="Learn about documents in Macro."
+      label="Quewd overview.pdf"
+      description="Learn about documents in Quewd."
       href="/documents"
     />
   ));
-  const link = view.getByRole('link', { name: 'Macro overview.pdf' });
+  const link = view.getByRole('link', { name: 'Quewd overview.pdf' });
   expect(link.getAttribute('href')).toBe('/documents');
   expect(link.getAttribute('target')).toBe('_blank');
 });

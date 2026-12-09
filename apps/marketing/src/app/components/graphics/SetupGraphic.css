@@ -1,7 +1,7 @@
 /*
  * Styles for the isometric setup scene (SetupGraphic.tsx).
  *
- * Ported from the Macro app (apps/web/src/features/setup), where it's the
+ * Ported from the Quewd app (apps/web/src/features/setup), where it's the
  * /setup empty state; here it's the /migrate hero. Kept structurally identical
  * to its source so the two can still be diffed — the app's semantic tokens are
  * bridged onto this site's palette below rather than substituted throughout.
@@ -78,7 +78,7 @@
    state. The hovering modules fade out and the three cards fill in: their
    linework (currentColor, so a color change on .blocks carries the strokes and
    currentColor fills) and silhouette fills turn accent, and the left-face
-   shading fades away — leaving a solid accent Macro mark. Plain transitions,
+   shading fades away — leaving a solid accent Quewd mark. Plain transitions,
    not keyframe animations, so a Suspense re-attach renders the end state
    rather than replaying it. (The white LED sparks are hidden here too, but the
    real guarantee is JS: SetupGraphic cancels the LED WAAPI animations when

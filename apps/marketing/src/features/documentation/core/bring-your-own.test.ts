@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, it } from 'vitest';
 
-// The page the Macro agent reads to answer how to run Claude Code or Codex
+// The page the Quewd agent reads to answer how to run Claude Code or Codex
 // through macrod. A cached copy of an older version once taught it a webhook
 // setup that no longer exists.
 const page = readFileSync(

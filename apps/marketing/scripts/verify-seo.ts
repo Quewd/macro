@@ -25,15 +25,15 @@ const typesIn = (html: string) =>
 
 // Intentional copy updates; retain the captured migration baseline unchanged.
 const updatedTitles: Record<string, string> = {
-  '/email': 'Macro Mail — Brilliantly fast email',
-  '/crm': 'Macro CRM — Hands-free CRM',
-  '/github': 'GitHub in Macro | Pull Requests, Code Changes, and Tasks',
-  '/agents': 'Macro Agents — Bring your favorite agents',
-  '/calls': 'Macro Calls — Team-level memory',
-  '/channels': 'Macro Chat — Focused team chat',
-  '/documents': 'Macro Docs | Write With Your Team and Your Agents',
-  '/download': 'Download Macro Alpha',
-  '/tasks': 'Macro Tasks — Task management for people and agents',
+  '/email': 'Quewd Mail — Brilliantly fast email',
+  '/crm': 'Quewd CRM — Hands-free CRM',
+  '/github': 'GitHub in Quewd | Pull Requests, Code Changes, and Tasks',
+  '/agents': 'Quewd Agents — Bring your favorite agents',
+  '/calls': 'Quewd Calls — Team-level memory',
+  '/channels': 'Quewd Chat — Focused team chat',
+  '/documents': 'Quewd Docs | Write With Your Team and Your Agents',
+  '/download': 'Download Quewd Alpha',
+  '/tasks': 'Quewd Tasks — Task management for people and agents',
 };
 
 const linksByRoute = new Map<string, string[]>();
@@ -305,7 +305,7 @@ for (const route of [
 const robots = fs.readFileSync(path.join(directory, 'robots.txt'), 'utf8');
 assert(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
 assert(
-  origin === 'https://macro.com'
+  origin === 'https://quewd.com'
     ? robots.includes('Allow: /') && !/^Disallow: \/$/m.test(robots)
     : /^Disallow: \/$/m.test(robots),
   'Wrong environment crawl policy'

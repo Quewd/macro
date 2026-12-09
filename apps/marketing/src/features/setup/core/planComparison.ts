@@ -8,7 +8,7 @@ export const PLAN_COMPARISON = [
   { feature: 'Connected email accounts', guest: 'Up to 2', pro: 'Unlimited' },
   {
     feature: 'Email branding',
-    guest: '“Sent with Macro” footer',
+    guest: '“Sent with Quewd” footer',
     pro: 'No watermark',
   },
   { feature: 'AI models', guest: 'Gemini 4 Hydrogen', pro: 'All models' },

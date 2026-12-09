@@ -34,7 +34,7 @@ body:has(.tour-page) .site-header-actions { display: none; }
 .tour-hero .ob-orbit-tile { animation: tour-orbit-in 900ms cubic-bezier(.22,1,.36,1) both; }
 @media (prefers-reduced-motion: reduce) { .tour-hero .ob-orbit-tile { animation-duration: .01ms; } }
 /* Linear sits on the inner ring on the homepage; out here it stops competing
-   with the Macro mark. Overrides ContextScene's inline position. */
+   with the Quewd mark. Overrides ContextScene's inline position. */
 .tour-hero [data-constellation-tool=Linear] { left: 88% !important; top: 95% !important; width: calc(44px * var(--welcome-scale, 1)) !important; height: calc(44px * var(--welcome-scale, 1)) !important; }
 .tour-section { scroll-margin-top: 80px; }
 .tour-booking { display: flex; flex-direction: column; align-items: center; padding-bottom: 0; }

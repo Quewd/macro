@@ -39,7 +39,7 @@ function platformOf(
 /**
  * A link the in-app browser hands to the system instead of loading itself.
  * iOS 17+ opens `x-safari-https://…` in Safari. Android resolves an
- * `intent://` view of the page to the default browser (or the Macro app, if
+ * `intent://` view of the page to the default browser (or the Quewd app, if
  * it claims the link), loading the page itself when nothing can.
  */
 export function systemBrowserUrl(

@@ -22,35 +22,35 @@ import { Dynamic } from 'solid-js/web';
 import './product-mention.css';
 
 const products = [
-  { name: 'Macro Mail', aliases: ['@emails'], href: '/email', icon: MailIcon },
-  { name: 'Macro CRM', href: '/crm', icon: CrmIcon },
+  { name: 'Quewd Mail', aliases: ['@emails'], href: '/email', icon: MailIcon },
+  { name: 'Quewd CRM', href: '/crm', icon: CrmIcon },
   {
-    name: 'Macro Chat',
+    name: 'Quewd Chat',
     aliases: ['@messages'],
     href: '/channels',
     icon: ChatIcon,
   },
   {
-    name: 'Macro Tasks',
+    name: 'Quewd Tasks',
     aliases: ['@tasks', '@Task'],
     href: '/tasks',
     icon: TasksIcon,
   },
-  { name: 'Macro Docs', href: '/documents', icon: DocsIcon },
-  { name: 'Macro Calls', href: '/calls', icon: CallsIcon },
-  { name: 'Macro Agents', href: '/agents', icon: AgentsIcon },
-  { name: 'Macro Calendar', href: '/calendar', icon: CalendarIcon },
-  { name: 'Macro Databases', href: '/databases', icon: DatabaseIcon },
-  { name: 'Macro Booking Links', href: '/booking-links', icon: LinkIcon },
-  { name: 'Macro Drive', href: '/drive', icon: DriveIcon },
-  { name: 'Macro Forms', href: '/forms', icon: FormsIcon },
-  { name: 'Macro Spreadsheets', href: '/spreadsheets', icon: SpreadsheetsIcon },
-  { name: 'Macro Canvas', href: '/canvas', icon: CanvasIcon },
-  { name: 'Macro Routines', href: '/routines', icon: RoutinesIcon },
-  { name: 'Macro Skills', href: '/skills', icon: SkillsIcon },
-  { name: 'Macro Snippets', href: '/snippets', icon: SnippetsIcon },
-  { name: 'Macro GitHub', href: '/github', icon: GitHubIcon },
-  { name: 'Macro Tags', href: '/docs/product/tagging', icon: TagsIcon },
+  { name: 'Quewd Docs', href: '/documents', icon: DocsIcon },
+  { name: 'Quewd Calls', href: '/calls', icon: CallsIcon },
+  { name: 'Quewd Agents', href: '/agents', icon: AgentsIcon },
+  { name: 'Quewd Calendar', href: '/calendar', icon: CalendarIcon },
+  { name: 'Quewd Databases', href: '/databases', icon: DatabaseIcon },
+  { name: 'Quewd Booking Links', href: '/booking-links', icon: LinkIcon },
+  { name: 'Quewd Drive', href: '/drive', icon: DriveIcon },
+  { name: 'Quewd Forms', href: '/forms', icon: FormsIcon },
+  { name: 'Quewd Spreadsheets', href: '/spreadsheets', icon: SpreadsheetsIcon },
+  { name: 'Quewd Canvas', href: '/canvas', icon: CanvasIcon },
+  { name: 'Quewd Routines', href: '/routines', icon: RoutinesIcon },
+  { name: 'Quewd Skills', href: '/skills', icon: SkillsIcon },
+  { name: 'Quewd Snippets', href: '/snippets', icon: SnippetsIcon },
+  { name: 'Quewd GitHub', href: '/github', icon: GitHubIcon },
+  { name: 'Quewd Tags', href: '/docs/product/tagging', icon: TagsIcon },
 ];
 const mentionTokens = new Map(
   products.flatMap((product) =>
@@ -75,7 +75,7 @@ export function ProductCopy(props: { text: string }) {
       const product = mentionTokens.get(text);
       if (product) {
         const after = pieces[index + 1]?.match(/^[.,;:!?)’]+/)?.[0] ?? '';
-        return { product, label: text.replace(/^(Macro |@)/, ''), text: after };
+        return { product, label: text.replace(/^(Quewd |@)/, ''), text: after };
       }
       // The punctuation was drawn with the mention before it.
       const led = index > 0 && mentionTokens.has(pieces[index - 1]);

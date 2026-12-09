@@ -1,6 +1,6 @@
 # Standalone public website
 
-This directory owns the Macro public website and its public signup introduction.
+This directory owns the Quewd public website and its public signup introduction.
 It shares the repository with the authenticated application, but has its own
 package manifest, Vite entry points, TypeScript aliases, styles, assets, and UI
 components. Application UI changes must not alter the website.
@@ -45,7 +45,7 @@ Use a pale blue selection highlight (#b8d5ff) with dark text (#101820) in both w
 The homepage uses the feature-page hero.
 Let the H1 wrap naturally. Below 700px, left-align the hero, include “SaaS”
 before “apps” in the supporting H2, and cap its width at 360px. Keep Get
-Macro (signup) beside Book a demo. `HomepageTour` follows in an 800px
+Quewd (signup) beside Book a demo. `HomepageTour` follows in an 800px
 maximum desktop frame at 16:9. Each module
 (Home, Mail, Chat, Tasks, Calendar, Docs, CRM, Calls) has a tab showing its
 captured app window on a `TutorialWallpaper`. The tour advances every five
@@ -56,10 +56,10 @@ left part at a readable size with wallpaper visible below it while the wider tab
 strip fades at the edge where more tabs continue. Below the tour, two faded vertical rules separate the backing, security,
 and GitHub badges. The GitHub badge links to the repository and refreshes its
 star count on mount above the August trending caption. `HomepageFounderLetter`
-then introduces Macro in the 640px reading column with a short founder note and signature above the first section divider. `HomepageSections`
+then introduces Quewd in the 640px reading column with a short founder note and signature above the first section divider. `HomepageSections`
 then gives each product one
 `FeaturePageSection` in the feature pages' 640px reading column with a centered
-graphic up to 720px wide and 16:9 on desktop. Label each homepage product graphic with its Macro name and app icon in the upper-left wallpaper margin. Keep the established slab headlines and explain each product’s main benefit in about three desktop lines above its capture. Use ProductCopy links where a related Block helps explain the workflow. Place the underlined “Watch · [length]” video dialog trigger and “Learn about [feature] →” page link in a row below each graphic.
+graphic up to 720px wide and 16:9 on desktop. Label each homepage product graphic with its Quewd name and app icon in the upper-left wallpaper margin. Keep the established slab headlines and explain each product’s main benefit in about three desktop lines above its capture. Use ProductCopy links where a related Block helps explain the workflow. Place the underlined “Watch · [length]” video dialog trigger and “Learn about [feature] →” page link in a row below each graphic.
 Scale mobile section headings with `clamp(22px, 6.2vw, 27px)` so short headings fit on one line while longer ones wrap naturally. Below 768px, pricing lists the included modules with an icon and a link to each page. Follow the feature sections with `HomepageTestimonials`, `HomepageBlog` (a horizontal strip on desktop and a vertical post list on phones), and `HomepageClosing`. The captures
 in `src/assets/homepage/`
 come from the in-app tutorial videos and show demo data. Each has a
@@ -75,13 +75,13 @@ palette.
 The first-paint scripts and `sitePalette.ts` must apply the same palette policy
 before and after hydration.
 
-The light homepage uses the cream palette like every other page, with a black Get Macro button and a white Book a demo button in the hero. The header Sign Up and Book a demo buttons use the same finishes. Both pairs use shadows and rims 30% softer than the standard light button. Use a sidebar matching the page background, and explicit navigation ink for search text; do not inherit the legacy dark input colors.
+The light homepage uses the cream palette like every other page, with a black Get Quewd button and a white Book a demo button in the hero. The header Sign Up and Book a demo buttons use the same finishes. Both pairs use shadows and rims 30% softer than the standard light button. Use a sidebar matching the page background, and explicit navigation ink for search text; do not inherit the legacy dark input colors.
 
 Public actions share the raised white pill, one-pixel glass rim, and subtle
 pointer highlight from #9993. In light mode, keep the lift and rim at 75% of that original treatment, including the header button. The homepage and feature hero buttons use
 `site-nav-start`; keep these pills 140px wide and 40px tall to match the desktop Sign Up button, with matching type and icon sizing. Scale both homepage hero buttons up by 10% from their desktop and mobile base sizes. Do not add a separate homepage button skin. Keep the current full-height documentation sidebar. Keep the homepage header transparent so the shared `PageVignette` fades scrolling content at the viewport edges without a solid header band.
 
-Use `HomepageClosing` for a static bottom Sign Up button on the homepage, product, benefits, pricing, blog, and Wall of Love pages. Article layouts use `SitePageClosing` for the same treatment. Keep the header signup fixed in place; never animate it into the footer. Do not add bottom signup sections to security, legal, reference docs, account deletion, jobs, partners, or download pages. On phones, make the bottom signup button fill the content width up to 420px, with a 60px minimum height and 20px label. Keep signup and interactive demo flows separate. Keep miscellaneous links under “More stuff,” including separate Jobs and Partners links and a single Legal link to `/legal`. Keep billing guidance in Pricing, redirect the retired Billing & Plans page there, and leave the keyboard shortcut reference in the app rather than the website. The Legal page lists the existing policy and account-deletion URLs; preserve those URLs and their text. Omit Workspace basics from the sidebar; retain Home, Unified Memory, and Properties guides in search and contextual links from setup and product guides. Keep Agents under Top features. In Agent setup, show BYO agent and Add Macro MCP. Link to client-specific setup from the BYO guide.
+Use `HomepageClosing` for a static bottom Sign Up button on the homepage, product, benefits, pricing, blog, and Wall of Love pages. Article layouts use `SitePageClosing` for the same treatment. Keep the header signup fixed in place; never animate it into the footer. Do not add bottom signup sections to security, legal, reference docs, account deletion, jobs, partners, or download pages. On phones, make the bottom signup button fill the content width up to 420px, with a 60px minimum height and 20px label. Keep signup and interactive demo flows separate. Keep miscellaneous links under “More stuff,” including separate Jobs and Partners links and a single Legal link to `/legal`. Keep billing guidance in Pricing, redirect the retired Billing & Plans page there, and leave the keyboard shortcut reference in the app rather than the website. The Legal page lists the existing policy and account-deletion URLs; preserve those URLs and their text. Omit Workspace basics from the sidebar; retain Home, Unified Memory, and Properties guides in search and contextual links from setup and product guides. Keep Agents under Top features. In Agent setup, show BYO agent and Add Quewd MCP. Link to client-specific setup from the BYO guide.
 
 Lazy-load the lower `HomepageSections` chunk inside its own Suspense boundary so the hero stays visible while the section code loads and prerendering retains the full page. Link its static CSS dependencies in the prerendered homepage head so the product graphics are sized correctly before JavaScript loads; verify this with scripts held back in `scripts/verifyHomepage.ts`.
 
@@ -181,7 +181,7 @@ Keep punctuation light (commas only when truly needed for clarity) and write wit
 Feature and benefit introductions use two paragraphs (one for Calls) from `product-introductions.ts` immediately
 below the hero tutorial and above the feature sections. On phones, align product introductions and hero tutorials to the same 20px viewport inset: 12px from the page shell plus 8px from the product page, with no extra width inset on either element. Use the H2 section body
 typography: explain what we wanted from existing tools, then
-the one or two concrete benefits of Macro. Keep comparisons specific, distinguish
+the one or two concrete benefits of Quewd. Keep comparisons specific, distinguish
 product goals from shipped integrations, and preserve the founder's emphasis on
 agents in Chat, prioritization in Mail, writing and collaboration in Docs, and the
 unified event system in Routines.
@@ -198,7 +198,7 @@ Demos are faithful to the signed-in app: its labels, layout, icons, and
 hover-only controls (the message toolbar appears on hover, as in the app).
 Interface icons are explicitly frozen from app revision
 `9aa2c2a8740a330289373121b93c786640b0d97e` in
-`src/assets/app-icons/system` (plus `share.svg`). Use that original Macro family
+`src/assets/app-icons/system` (plus `share.svg`). Use that original Quewd family
 for navigation, feature diagrams, demo controls, entity links, task status and
 priority glyphs; retain third-party brand logos and authored animated illustrations.
 Import only individual used assets through `@icon/system`, keeping the website
@@ -305,7 +305,7 @@ app run. Set it to the separate `apps/web` origin for local signup testing. This
 website fallback from rendering an empty shell for app links. Keep `target="_self"` on the hero and header signup links so the website router cannot intercept the app handoff; phones open `/app/signup` too. The retired `/mobile-signup` and `/mobile-signup-sent` paths only forward to `/app/signup` with their query. In Instagram, Facebook and Threads in-app browsers, signup links go through `leaveInAppBrowser` (`utilCta`): iOS hands the page to Safari (`x-safari-https://`, iOS 17+), Android to the default browser (`intent://`), each with the ad parameters appended and loading in place if the page is still showing after 1.5 seconds; an unknown platform opens a new tab. Route new signup links through `handleCtaClick` or `handleSignupLinkClick`, never a bare `href`. Verify a real document navigation, not only a changed URL. Production routing
 is unchanged; run `apps/web` separately when testing local signup changes.
 
-`/download` is headed “Download Macro Alpha” and says “Available for macOS and
+`/download` is headed “Download Quewd Alpha” and says “Available for macOS and
 Linux”. A Mac or Linux visitor gets one primary button for their own installer
 (the DMG for its Mac's chip, or the x86_64 AppImage) with its requirement caption, and the
 other platforms as quiet “Also available for …” links. Windows, ChromeOS,
@@ -332,7 +332,7 @@ app's Settings → Downloads page (`apps/web/src/lib/design/`), so update both.
 Phones are not offered the desktop download page: the main navigation hides
 its link below 768px, and the homepage rail that holds “Download for Desktop”
 only shows at 1440px and wider. A phone that opens `/download` (below 768px)
-sees “Download Macro” with App Store and Google Play buttons, its own platform
+sees “Download Quewd” with App Store and Google Play buttons, its own platform
 first, and no desktop installers, release link, or QR codes.
 Check the installer link, keyboard navigation, and desktop/mobile layouts.
 
@@ -369,7 +369,7 @@ Verify the email link, direct navigation, and readability on desktop and mobile.
 
 See [the migration audit and cutover checklist](seo/MIGRATION.md). The committed
 `seo/migration-baseline.json` records the indexable URLs and schema types on
-macro.com. Keep the baseline when adding pages; do not remove a URL from it to
+quewd.com. Keep the baseline when adding pages; do not remove a URL from it to
 silence a regression.
 
 `bun run check:seo` verifies the built metadata, schema, sitemap, internal links,
@@ -395,12 +395,12 @@ and native previews.
 
 `FeaturePageSection` in `src/features/marketing/components/FeaturePage.tsx`
 provides the chapters below the hero on every product page. Each chapter shows a
-real app screen (`screen`), not a drawn demo: a capture of the Macro app from the
+real app screen (`screen`), not a drawn demo: a capture of the Quewd app from the
 meta-ads repository's tutorial sets, taken at about 1000×600 in dark mode at 2x
 and stored as WebP in `src/features/marketing/assets/screens/`. Register each
 capture in `core/feature-screens.ts` with its alt text and an optional `focus`
 rectangle (capture pixels) that `FeatureScreenshot` outlines in the app accent.
-Each frame has a Macro Light twin (`lightSrc`, `<name>-light.webp`) taken
+Each frame has a Quewd Light twin (`lightSrc`, `<name>-light.webp`) taken
 from the same page state, so its `focus` lines up; `FeatureScreenshot` and
 `FeaturePhoneScreens` render both with the `palette-dark-only` /
 `palette-light-only` classes, and on the cream palette a screen with a light
@@ -415,7 +415,7 @@ shots). It needs an app checkout at the revision the sets build against
 (`54058bdb8`) with dependencies installed:
 
 ```sh
-MACRO=../../../macro-at-54058bdb8 ADS=../../../meta-ads node scripts/capture-app-screens.mjs chat ../../../meta-ads/site-screens/chat.mjs p-thread
+QUEWD=../../../macro-at-54058bdb8 ADS=../../../meta-ads node scripts/capture-app-screens.mjs chat ../../../meta-ads/site-screens/chat.mjs p-thread
 ```
 
 If Playwright's browser for this repo isn't installed, set `CHROMIUM` to a
@@ -431,7 +431,7 @@ layout, with the focus measured on the same element; phones show it instead. The
 build fails if an outline starts clipped on a phone. `FeaturePhoneScreens`
 adds a row of mobile captures from `phoneScreens` without a separate section heading or intro text; keep each phone card's slab title on 1 line and its Inter caption to exactly two fully visible, balanced lines at every card width. Keep the row within the reading column and let it scroll sideways when the cards need more room. Children
 passed with a `screen` render below it, for real links, videos, and setup steps.
-Drop a section the app cannot show rather than drawing it, and keep `Macro
+Drop a section the app cannot show rather than drawing it, and keep `Quewd
 <Product>` names in section copy so `ProductCopy` renders their linked mentions.
 Give every heading two explicit lines using its title tuple. Keep both lines
 short enough to fit at phone widths without shrinking the type or clipping words.
@@ -460,8 +460,8 @@ neutral website control accent. Comment anchors use the product’s yellow wash
 and underline; the sample date-check comment anchors to the launch date, leaving
 the checklist heading unmarked.
 
-Feature-page hero labels pair the matching app icon with “MACRO [PRODUCT]”
-(e.g. “MACRO CRM”), without a slash or the Macro logo. The label links home.
+Feature-page hero labels pair the matching app icon with “QUEWD [PRODUCT]”
+(e.g. “QUEWD CRM”), without a slash or the Quewd logo. The label links home.
 Feature-page hero titles are short strings. Let them wrap naturally and balance
 across up to three lines on phones. Keep the font size steady and every line
 at the same color. Add 0.1em of leading between wrapped lines and preserve the
@@ -480,7 +480,7 @@ Let longer headings wrap at 33px on desktop and phones instead of shrinking them
 to fit one line. Phones keep 17.5px body copy and inset page gutters. Full-width
 section rules use 5.4% ink, with 20px more space below each rule than above.
 Drawn product graphics (blog posts, guides, benefits) use `FeatureDemoArt` for an upright workspace card with the homepage email composer's quiet surface and edge. Put avatar-backed conversation bubbles, contextual mentions, and agent tool activity outside the workspace, with clear vertical separation. Do not rotate cards, overlap windows, or wrap the conversation in a second panel. Collaborative docs retain their live conversations. The email-sharing feature graphic uses a single-panel sequence. Only add external illustrative messages when they explain context not already shown in the working UI.
-Keep feature-demo channel and reply composers single-line. Disable native textarea resizing across website demos; composer layout controls their height. Preserve the default header height and add 12px of horizontal spacing before its conversation tabs. Draw the thread spine once; clip overlapping vertical strokes from reply branches. During each pending response, show the channel-style “Macro is thinking” avatar row with animated dots, and clear it when the response arrives or the visitor takes over.
+Keep feature-demo channel and reply composers single-line. Disable native textarea resizing across website demos; composer layout controls their height. Preserve the default header height and add 12px of horizontal spacing before its conversation tabs. Draw the thread spine once; clip overlapping vertical strokes from reply branches. During each pending response, show the channel-style “Quewd is thinking” avatar row with animated dots, and clear it when the response arrives or the visitor takes over.
 Keep feature-demo property, tag, pull-request, and progress badges on the same translucent glass surface. Reserve the pull-request badge’s footprint while hidden and keep the status badge width stable so animation never resizes the card.
 Feature app windows omit redundant introductory message bubbles and default to `FeatureDemoArt.glassFrame` for an 8px glass surround with an onboarding-style dotted, grainy accent wash outside the working UI. Keep the glass-framed gradient at 25% intensity and extend the backdrop 108px vertically and 120px horizontally beyond its container. Give the inner card a 64% charcoal fill and 16px backdrop blur, keeping it more opaque than the outer surround; use a solid fill when reduced transparency is requested.
 Keep glass surrounds concentric: outer radius equals inner radius plus the 8px inset. Actual `FeatureDemoArt` frames use `--feature-frame-radius` (26.25px) for standard and custom app windows; standalone illustration cards expose `--illustration-radius` so their pseudo-surround follows their desktop/mobile corner size. Do not apply window radii to nested menus, controls, or scaled Paper artwork.
@@ -492,13 +492,13 @@ UI; never tint or blur the text. On phones, reduce the spacing, not the UI's tex
 Product heroes use inline tutorial videos where available. Agent connection
 options stack in the same reading column.
 FAQ disclosures align with the same 640px prose and comparison reading measure.
-Use “Questions about Macro [product]” for every product FAQ title, matching the
+Use “Questions about Quewd [product]” for every product FAQ title, matching the
 page’s product name (Mail, Chat, Docs, Tasks, Calls, CRM, Agents, or for GitHub).
 Put FAQ questions directly below that title without an introduction or second
 heading. Order questions by setup and compatibility, core capabilities, sharing
 and permissions, practical limitations, then pricing. Lead each answer with the
 answer, keep useful detail in the relevant question, and link to the specific
-Macro product, setup guide, migration page, privacy policy, or pricing page.
+Quewd product, setup guide, migration page, privacy policy, or pricing page.
 Verify permissions and availability against current app guides before making
 claims; distinguish pipeline fields from company properties, and channel-call
 team sharing from standalone meeting access.
@@ -524,7 +524,7 @@ rows, `MessageCard`, the share form, and channel composer. These demos use local
 fixtures, with no live account, email, sharing, or agent requests.
 
 `email-demo-story.ts` supplies 31 emails for the retained inbox fixture and multi-account story,
-with Macro, Gmail, and Outlook sample addresses. `EmailAccountsDemo` adds two
+with Quewd, Gmail, and Outlook sample addresses. `EmailAccountsDemo` adds two
 sample accounts, one per connection click. It stays in All inboxes, focuses an
 individual account, then returns to the combined list. Do not click All inboxes
 while it is already selected. Google authorization is deliberately omitted from this local demonstration;
@@ -603,7 +603,7 @@ video itself stays as filmed. Titles and lengths in
 together.
 
 The videos and posters live once, in `public/video/tutorials/` (mp4s through
-Git LFS), and deploy to `macro.com/video/tutorials/`. docs.macro.com embeds
+Git LFS), and deploy to `quewd.com/video/tutorials/`. docs.macro.com embeds
 them from there, including Blocks without a page here (Home, Drive, Calendar,
 Scheduling, Spreadsheets, Databases, Canvas). Replacing a video keeps its
 name; the deploy's `--size-only` sync skips a same-size file, and CloudFront
@@ -789,9 +789,9 @@ Superhuman/Gmail on Email; Notion on Docs; Linear/Jira on Tasks; Slack on Chat;
 Google Meet/Granola on Calls. CRM uses the same visible layout and legend, with
 Salesforce, HubSpot, and Attio. Omit generic records/email-history rows and end
 with the native workspace distinction;
-sales reporting is checked for those CRMs and partial for Macro’s agent summaries.
-Connected collaboration tools receive partial credit alongside Macro’s native workspace.
-Credit Macro’s Granola connection for reading captured notes, not for native
+sales reporting is checked for those CRMs and partial for Quewd’s agent summaries.
+Connected collaboration tools receive partial credit alongside Quewd’s native workspace.
+Credit Quewd’s Granola connection for reading captured notes, not for native
 recording of other meeting apps or every feature of the connected product. ClickUp
 stays in the migration overview. The migration overview uses the same framed
 `FeatureComparisons` renderer with plain, unlinked headers and row labels. Its
@@ -820,8 +820,8 @@ fictional workflows, based on observed product use, for blog posts and `/demo`:
 - A personal agent progressively checks the calendar, reads the email and call,
   then presents its findings and creates the brief. Visitors can inspect those
   sources. Reduced motion shows the finished brief; interaction stops playback.
-- Macro produces a folder-upload mockup from the client brief. Julia asks to
-  preserve nested folders; Macro clarifies the design before Jacob asks Cursor
+- Quewd produces a folder-upload mockup from the client brief. Julia asks to
+  preserve nested folders; Quewd clarifies the design before Jacob asks Cursor
   to build it. Cursor returns one completed PR card, and Julia checks
   the preview. The sequence stops on interaction and completes without motion
   when reduced motion is enabled. The attachment uses FolderComposerMockup,
@@ -911,7 +911,7 @@ Verified against `block-project/component/Block.tsx`,
 `crates/projects/src/inbound/toolset/move_to_project.rs` at e2bd582d.
 Folders and tags are separate organization mechanisms, not multiple physical
 copies or nested docs. Keep competitor comparisons in the comparison table;
-the FAQ leads with writing, importing, collaboration, and sharing in Macro.
+the FAQ leads with writing, importing, collaboration, and sharing in Quewd.
 
 Verify folder and tag navigation, search, source open/close with Escape and focus
 restoration, edits surviving navigation, local sharing, tool inspection,
@@ -994,7 +994,7 @@ Source navigation shares task state; Close and Escape return to the task and
 restore focus. The channel agent creates proposal and pricing tasks, then reassigns the proposal
 only after the illustrated request. Both responses are threaded replies to
 Jacob. The first request types into the channel composer. The follow-up is a
-plain-text reply in that same thread, without another @Macro mention. Playback
+plain-text reply in that same thread, without another @Quewd mention. Playback
 waits 1.4 seconds before each agent reply and holds the first result for 2.2
 seconds before the follow-up. It starts when the main composer is fully visible.
 Composer handles and explicit reply state drive playback; no synthetic input or
@@ -1026,7 +1026,7 @@ return navigation, the agent’s reassignment, and comparison FAQs on desktop an
 Comparisons live in individual FAQ answers for Jira, Linear, Notion, and ClickUp;
 keep them specific to workflows. Notion supports task databases, subtasks, and
 dependencies. Do not describe it as lacking granular tasks or imply that all
-Macro Tasks complete automatically. Keep migration, pricing, and comparison links.
+Quewd Tasks complete automatically. Keep migration, pricing, and comparison links.
 
 ## Chat page
 
@@ -1049,7 +1049,7 @@ uses the full workspace email view and an original two-message thread. Share typ
 shows the channel's access grant, then opens the delivered file from the channel.
 Autoplay and manual sharing use the same form actions. Reset both the grant and
 the delivered message between untouched loops; public-link access stays separate. The agent story
-continues from Macro creating Julia’s task to Julia mentioning Cursor and Cursor
+continues from Quewd creating Julia’s task to Julia mentioning Cursor and Cursor
 investigating in the same thread with one response. Keep Julia as owner while work starts.
 The final catch-up demo focuses on inline replies in a full-width channel,
 without the Home sidebar or inbox shortcuts. Three original conversations show
@@ -1124,10 +1124,10 @@ links. The surrounding conversations use local fictional fixtures; verify
 the session link and returning to the same conversation after playback.
 
 In the retained email demo, Austin uses the fictional address `austin@example.com` and
-Julia’s Cc address is `julia@macro.com`. Spreadsheet and pipeline contacts use
+Julia’s Cc address is `julia@quewd.com`. Spreadsheet and pipeline contacts use
 their company’s domain; fictional companies use reserved `.example` domains.
 
-The document animation renders saved scheduling links as calendar mentions with a short label, matching Macro’s booking link presentation.
+The document animation renders saved scheduling links as calendar mentions with a short label, matching Quewd’s booking link presentation.
 
 ### Retained spreadsheet and CRM demo components
 
@@ -1154,8 +1154,8 @@ Pickup and drop must preserve the card’s screen-space bounds on phones too.
 
 ### Product copy
 
-Use [Jacob’s product notes](https://macro.com/app/drive/md/019ef55a-ea39-7fef-9014-da8e4b25c845)
-and [CRM notes](https://macro.com/app/drive/md/019f852e-c8b0-7fe1-a228-11be3161b321)
+Use [Jacob’s product notes](https://quewd.com/app/drive/md/019ef55a-ea39-7fef-9014-da8e4b25c845)
+and [CRM notes](https://quewd.com/app/drive/md/019f852e-c8b0-7fe1-a228-11be3161b321)
 as wording sources for the homepage and feature pages. Check Jacob-authored
 messages for cadence, excluding pasted agent output and automated summaries.
 Prefer concrete actions and examples over generic claims about context or
@@ -1174,18 +1174,18 @@ Desktop navigation stays persistently open with a search icon aligned with the n
 website. Keep it flush with the left edge and full height, with a vertical
 separator and an independently scrolling guide list, rather than a floating card.
 Lead the navigation with a Home row using the app’s house icon, then the graphic-led feature pages.
-Use `target="_self"` on Home to load the standalone homepage, bypassing the app router’s signup redirect. Group Email, Tasks, Chat, Docs, Calls, CRM, Agents, Databases, Calendar, and Coding under Top features, in that order. Use the app’s regular Macro SVGs for product navigation and mentions, copied into the standalone website. Coding uses the app’s pull-request icon and links to `/github`; keep the route and guide unchanged. Follow with Main benefits (Save money, Graph DB, Autotagging, Permissions, Event system, and Omnisearch), with an icon on each link, then More features for Drive, Sheets, Forms, Canvas, Snippets, Booking links, Routines, and Skills. Use the Macro @ icon for Graph DB, the graph icon for Permissions, and the Macro tag, lightning, and magnifying-glass icons for Autotagging, Event system, and Omnisearch. Match Omnisearch to the sidebar search field. Keep these short labels local to navigation; retain the existing guide titles and URLs. Keep all groups expanded. Show each product once:
+Use `target="_self"` on Home to load the standalone homepage, bypassing the app router’s signup redirect. Group Email, Tasks, Chat, Docs, Calls, CRM, Agents, Databases, Calendar, and Coding under Top features, in that order. Use the app’s regular Quewd SVGs for product navigation and mentions, copied into the standalone website. Coding uses the app’s pull-request icon and links to `/github`; keep the route and guide unchanged. Follow with Main benefits (Save money, Graph DB, Autotagging, Permissions, Event system, and Omnisearch), with an icon on each link, then More features for Drive, Sheets, Forms, Canvas, Snippets, Booking links, Routines, and Skills. Use the Quewd @ icon for Graph DB, the graph icon for Permissions, and the Quewd tag, lightning, and magnifying-glass icons for Autotagging, Event system, and Omnisearch. Match Omnisearch to the sidebar search field. Keep these short labels local to navigation; retain the existing guide titles and URLs. Keep all groups expanded. Show each product once:
 remove its matching guide from the default navigation, including Folders under
 Drive and Reviews under GitHub. Keep the written guides in each feature page’s expandable reference section; direct legacy URLs redirect to that feature, and search opens its reference section. Keep the remaining reference under muted section
 labels, with all links visible rather than chevron dropdowns. Use matching 20px outer gutters on both sides of the website sidebar; keep search and row backgrounds inset from the separator. Match the app’s inner ViewSidebar with 8px row insets on both sides (including headings), 32px desktop rows,
 square rows with no filled selection background, regular 14px labels, and 20px icon slots with 16px glyphs. Use the app navigation’s `chats-circle` icon for Chat in both the sidebar and product hero, not the single-channel hash icon.
 Match the sidebar background to the page in every theme, with a subtle 1px separator at 7% navigation ink. Use weight 380 for sidebar links, headings, and search text. Dim inactive sidebar labels and icons to 60% navigation ink in dark mode and 80% in light mode against the sidebar background, and group headings to 70% in dark mode and 88% in light mode; keep selected and hovered links at full navigation ink. Keep the desktop sidebar permanently open with no collapse or resize controls: 200px at 768–1439px viewport widths and 241px on wider screens. In the compact sidebar, use 16px left/12px right scroll padding, “Vs Superhuman,” and “Search” plus the keyboard shortcut so navigation labels retain about 20px of trailing clearance. Drive the sidebar and content offsets from `--documentation-nav-width`. Keep mobile navigation full-width. Hide the sidebar scrollbar while preserving scrolling; keep the search field pinned at the top. Use the app’s 16px search icon in the same 20px slot and 8px inset as navigation icons; align the search text with row labels. Use “Search pages ⌘F” on Mac and “Search pages Ctrl+F” elsewhere in a faded 14px placeholder matching the navigation label size. Keep the desktop search field and header actions 40px tall, starting 20px from the viewport top; wide pages with an outline stack Book a demo beneath Sign Up. Keep the pinned search field 40px tall with a faint flat border;
 use 44px rows and a 48px search field on phones. Keep consistent link alignment and use the default arrow cursor on sidebar links. Search feature pages, setup guides, comparisons, customer stories, and useful website pages by title and content, using the app Settings search pattern: icon, title, and muted location. Rank title matches first and tolerate minor title typos. Merge each feature guide into its feature result. Exclude changelogs, the retired Tool Reference, engineering posts, legal pages, and company pages; show at most eight results. Command/Control+K and Command/Control+F open and focus search; arrow keys navigate results and Enter opens one. Escape clears a query first, then closes the mobile drawer; the clear button returns focus to the input. Load the search index only when search is focused or typed into. Build the index in `scripts/site-search.ts` and `scripts/documentation.ts`; register new informational routes there.
-Keep /docs/switch-to-quewd focused on bulk importers and MCP migration paths, titled “Switching guide”. Its Switch to Macro sidebar group links to that guide with a setup icon and the Linear, Notion, Superhuman, Slack, and ClickUp comparison posts labelled “Versus [product]” with their monochrome brand icons. Use /download for Get the app and permanently redirect retired guides to their consolidated destination.
+Keep /docs/switch-to-quewd focused on bulk importers and MCP migration paths, titled “Switching guide”. Its Switch to Quewd sidebar group links to that guide with a setup icon and the Linear, Notion, Superhuman, Slack, and ClickUp comparison posts labelled “Versus [product]” with their monochrome brand icons. Use /download for Get the app and permanently redirect retired guides to their consolidated destination.
 Keep Changelog as one sidebar link; monthly archives remain accessible from its page, outside search.
-Keep the outdated Tool Reference unpublished and redirect its former URLs to Add Macro MCP.
+Keep the outdated Tool Reference unpublished and redirect its former URLs to Add Quewd MCP.
 Keep concise FAQs on feature pages and put the full written setup, shortcut, and limitation reference in the expandable Setup and reference section below. Product page chapters show real app
-screens (see Feature-page pattern), not drawn demos or documentation screenshots. Desktop navigation remains open and pushes the content aside. Phones keep the article visible and use a full-screen drawer on demand; Escape closes it and restores focus. The mobile toggle folds its three bars into a close mark while the drawer is open and never shows the Macro logo; it keeps a 54px touch target, shows its highlight only on hover-capable pointers and keyboard focus, and sits in a 68px bar matching the drawer background, with the search field 8px below. Use the foreground color for the mark (white in dark mode). Reduced-motion mode skips drawer transitions.
+screens (see Feature-page pattern), not drawn demos or documentation screenshots. Desktop navigation remains open and pushes the content aside. Phones keep the article visible and use a full-screen drawer on demand; Escape closes it and restores focus. The mobile toggle folds its three bars into a close mark while the drawer is open and never shows the Quewd logo; it keeps a 54px touch target, shows its highlight only on hover-capable pointers and keyboard focus, and sits in a 68px bar matching the drawer background, with the search field 8px below. Use the foreground color for the mark (white in dark mode). Reduced-motion mode skips drawer transitions.
 
 `src/features/documentation` owns the reading page, MDX components, and sidebar. Start guide headers with the title and description, without a Documentation eyebrow.
 Use the matching app block icons beside feature links, block guides, and their
@@ -1269,7 +1269,7 @@ panes stay flat; Paper annotation pills use their lighter floating-shadow token.
 palettes, including the guides and articles that reuse them.
 
 
-Keep the Tasks hero and section copy grounded in the existing Macro vs. Linear
+Keep the Tasks hero and section copy grounded in the existing Quewd vs. Linear
 article and task documentation: explain source links, assignments, views, and
 GitHub status updates rather than adding generic task-management claims. Let the
 hero description wrap at readable text sizes on phones. Give the desktop Tasks hero a 600px text track so its description uses two lines. Keep the Tasks hero
@@ -1331,11 +1331,11 @@ Feature hero videos render with `TutorialVideoEmbed`, using the shared player di
 
 `/replace-apps` is the first Main benefits link. It shares feature hero typography, combines app selection with the existing pricing `SavingsCalculator`. Keep its route registered for preload, prerender, and site search.
 
-Use `ProductCopy` in feature section headings and descriptions to render explicit product names as linked icon-and-name mentions. Every mention's `href` must be a prerendered route (benefit pages live under `/docs/product/`): the build's link check in `scripts/verify-seo.ts` fails the deploy on a broken internal link, and pull request CI does not run it, so run `bun run build` after adding one. Display only the icon and short product name (Mail, Tasks, etc.), omitting the Macro prefix. Keep them contextual: only the products a section links to, with no pills in hero copy or decorative examples. Agents appears on nearly every page, so mention it in one section per page, the one about agents. Keep each section heading to one line on desktop; a pill's icon adds about a character's width. A product must be listed in `ProductMention.tsx` to render as a mention. Link to the product page, preserve readable mobile wrapping, and use the actual product icon. Render mentions as underlined inline links with a 1px underline at 40% of the text color and no border, padding, or resting background; show a subtly rounded background only on hover, fading over 160ms and respecting reduced motion.
+Use `ProductCopy` in feature section headings and descriptions to render explicit product names as linked icon-and-name mentions. Every mention's `href` must be a prerendered route (benefit pages live under `/docs/product/`): the build's link check in `scripts/verify-seo.ts` fails the deploy on a broken internal link, and pull request CI does not run it, so run `bun run build` after adding one. Display only the icon and short product name (Mail, Tasks, etc.), omitting the Quewd prefix. Keep them contextual: only the products a section links to, with no pills in hero copy or decorative examples. Agents appears on nearly every page, so mention it in one section per page, the one about agents. Keep each section heading to one line on desktop; a pill's icon adds about a character's width. A product must be listed in `ProductMention.tsx` to render as a mention. Link to the product page, preserve readable mobile wrapping, and use the actual product icon. Render mentions as underlined inline links with a 1px underline at 40% of the text color and no border, padding, or resting background; show a subtly rounded background only on hover, fading over 160ms and respecting reduced motion.
 
 Pricing uses `ProductPage` and `ProductHero`, an annual/monthly billing toggle (annual first) over open Free/Pro/Business/Max plan rows (Pro is self-serve and monthly; Business and Max are white-glove, with a Talk to sales link), an expandable semantic comparison table, the shared savings calculator, and `FeaturePageFaq`. Keep pricing FAQ typography identical to feature FAQs; do not reintroduce slab FAQ headings or separate pricing disclosure styles. Use `HomepageClosing` inside the feature-page wrapper.
 
-On `/replace-apps`, combine the replacement logos and savings calculator into one selectable app grid, separated from the hero by a thin rule. Use an 80px rounded icon surface, a plus badge, a 1px green selected border, a 22px selected check badge, and 11px app labels at weight 350. Use the higher listed comparison plan without a dropdown, and group Google apps into one Google Workspace entry. Show only the app name under each icon; keep plan prices and inputs out of the grid. Keep the apps in one horizontally scrolling row with a styled range control and arrow buttons; retain touch and keyboard scrolling. Calculate estimated annual savings automatically in a right-aligned ledger below, with per-seat cost, seats and annual total, Macro cost, and a double-underlined savings total. Keep all four ledger rows equal in height and the seat picker borderless. Count bundled Microsoft apps as one subscription; automatic supplementary rates live in `replacement-app-costs.ts`. Keep the standard calculator on `/pricing`.
+On `/replace-apps`, combine the replacement logos and savings calculator into one selectable app grid, separated from the hero by a thin rule. Use an 80px rounded icon surface, a plus badge, a 1px green selected border, a 22px selected check badge, and 11px app labels at weight 350. Use the higher listed comparison plan without a dropdown, and group Google apps into one Google Workspace entry. Show only the app name under each icon; keep plan prices and inputs out of the grid. Keep the apps in one horizontally scrolling row with a styled range control and arrow buttons; retain touch and keyboard scrolling. Calculate estimated annual savings automatically in a right-aligned ledger below, with per-seat cost, seats and annual total, Quewd cost, and a double-underlined savings total. Keep all four ledger rows equal in height and the seat picker borderless. Count bundled Microsoft apps as one subscription; automatic supplementary rates live in `replacement-app-costs.ts`. Keep the standard calculator on `/pricing`.
 
 
 ### Forms feature page
@@ -1346,7 +1346,7 @@ Feature, benefits, and documentation pages share `PageOutline`: the reading colu
 
 The homepage uses the same wide-screen right rail and stacked signup/demo actions as feature pages. `HomepageResources` has two matching groups: Downloads (“Download for Desktop” to `/download`, then iOS and Android), followed by Links for GitHub, X / Twitter, LinkedIn, YouTube, and Instagram. Separate the groups by 24px. Display Links as a horizontal row of social icons with accessible names and hover titles, without a star count. Keep Blog and Documentation out of this resource rail. Keep mobile downloads aligned with the native app's store URLs in `desktopDownloads.ts`. Below 1440px the rail is hidden.
 
-Use full first and last names for people in channel mockups. Rotate stories across Peter Chinman, Wolf Mermelstein, Eric Hayes, Rahul Batra, and Austin Barron as well as the existing cast. Use the shared `homepagePeople` profile photos; Rahul has an initials avatar because his Macro profile has no photo. Keep Valentina out of demo fixtures and app captures.
+Use full first and last names for people in channel mockups. Rotate stories across Peter Chinman, Wolf Mermelstein, Eric Hayes, Rahul Batra, and Austin Barron as well as the existing cast. Use the shared `homepagePeople` profile photos; Rahul has an initials avatar because his Quewd profile has no photo. Keep Valentina out of demo fixtures and app captures.
 
 The Agents teamwork walkthrough uses a compact 600px frame and finishes on the completed Cursor session card. Keep that card visible at the bottom of the conversation, including with reduced motion; do not loop back to the initial design request.
 

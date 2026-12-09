@@ -83,7 +83,7 @@ export async function readMacArchitecture(
   }
 }
 
-/** Every installer Macro publishes, Intel Mac's once its link exists. */
+/** Every installer Quewd publishes, Intel Mac's once its link exists. */
 export function publishedInstallers(intel: boolean): DesktopInstaller[] {
   return intel ? ['macos', 'macos-intel', 'linux'] : [...DESKTOP_PLATFORMS];
 }
@@ -140,7 +140,7 @@ export function detectVisitorPlatform(
   return undefined;
 }
 
-/** The visitor's platform when Macro publishes an installer for it. */
+/** The visitor's platform when Quewd publishes an installer for it. */
 export function installerPlatform(
   visitor: VisitorPlatform | undefined
 ): DesktopPlatform | undefined {
@@ -160,14 +160,14 @@ export const PHONE_PLATFORM_DETAILS: Record<
     label: 'iOS',
     device: 'iPhone',
     store: 'App Store',
-    prompt: 'Download Macro on the App Store',
+    prompt: 'Download Quewd on the App Store',
     url: IOS_APP_STORE_URL,
   },
   android: {
     label: 'Android',
     device: 'Android',
     store: 'Google Play',
-    prompt: 'Get Macro on Google Play',
+    prompt: 'Get Quewd on Google Play',
     url: ANDROID_PLAY_STORE_URL,
   },
 };
