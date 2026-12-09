@@ -58,6 +58,7 @@ import {
   mergeProps,
   on,
   onCleanup,
+  type Signal,
 } from 'solid-js';
 import {
   createStore,
@@ -181,6 +182,8 @@ export type TasksViewContext = {
   selectedTask: Accessor<TaskDetailTarget | undefined>;
   source: TasksDataSource;
   list: TasksListController;
+  /** The card list's ring: the card clicked or moved to with the keyboard. */
+  cardRing: Signal<string | undefined>;
   registerListActivationHandler: (
     handler: (
       activation: ListActivation<
@@ -588,6 +591,11 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
   type ActivationHandler = (
     activation: ListActivation<TasksDataSourceItem, TasksListActivationMetadata>
   ) => void;
+  // Outlives the list like the controller, so the opened card keeps its ring
+  // when the list comes back; hover and default focus never set it.
+  const cardRing = withSplitPanelOwner(ownedSlot('card-ring'), () =>
+    createSignal<string>()
+  );
   const activation = withSplitPanelOwner(ownedSlot('activation'), () => ({
     current: undefined as ActivationHandler | undefined,
   }));
@@ -861,6 +869,7 @@ export const [TasksViewProvider, useTasksView] = createAssertedContextProvider<
     selectedTask,
     source,
     list,
+    cardRing,
     registerListActivationHandler,
     openTask,
     taskShownElsewhere: (taskId: string) =>

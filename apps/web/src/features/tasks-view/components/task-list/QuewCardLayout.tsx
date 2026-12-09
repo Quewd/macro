@@ -297,17 +297,14 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
         </Entity.Slot>
 
         {/* The due date is the only date on the card face; the last update
-            (the list's Updated column) shows when the due date is hovered. */}
-        <Entity.Slot
-          placement="due"
-          class="quew-card-due ph-no-capture"
-          title={updatedTitle()}
-        >
+            (the list's Updated column) is in the due date's hover card. */}
+        <Entity.Slot placement="due" class="quew-card-due ph-no-capture">
           <ListPropertyValue
             entityId={props.entity.id}
             class={dueDateClass()}
             valueText={dueDatesText()}
             editor={dueDatesEditor}
+            hoverNote={updatedTitle()}
             property={
               propertyMap().get(TASK_DUE_DATE_COLUMN.defId) ??
               buildStubProperty(TASK_DUE_DATE_COLUMN)

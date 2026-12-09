@@ -118,6 +118,7 @@ export function TaskList(props: TaskListProps) {
     setState,
     source,
     list,
+    cardRing,
     registerListActivationHandler,
     openTask,
     scopeKey,
@@ -126,10 +127,8 @@ export function TaskList(props: TaskListProps) {
   } = useTasksView();
   // The card ring marks the list cursor the person put there: the card they
   // clicked or moved to with the keyboard. Hovering another card takes it
-  // off, so it never stays behind on a card nobody chose. The controller
-  // outlives this list, so a card focused before the list came back (the one
-  // just opened) keeps the ring; the first load's default focus does not.
-  const [ringKey, setRingKey] = createSignal(list.focus.requestedKey());
+  // off, so it never stays behind on a card nobody chose.
+  const [ringKey, setRingKey] = cardRing;
   const forceEmptyState = useDebugSetting(
     DEBUG_SETTING_KEYS.FORCE_EMPTY_STATES
   );
@@ -224,8 +223,6 @@ export function TaskList(props: TaskListProps) {
     // persisted focus only on a cold mount that has no live focus to preserve.
     if (current.focusKey === undefined && value.focusKey !== undefined) {
       list.focus.restore(value.focusKey, { reason: 'restore' });
-      // Coming back to the list: the card opened last keeps the ring.
-      setRingKey(value.focusKey);
     }
 
     scrollOffset = value.scrollOffset;
@@ -408,6 +405,7 @@ export function TaskList(props: TaskListProps) {
     activeTab = nextTab;
     listInteractions.selection.clear();
     list.focus.clear({ reason: 'programmatic' });
+    setRingKey(undefined);
     setPersistedListState((current) => ({ ...current, scrollOffset: 0 }));
   });
 
@@ -716,6 +714,7 @@ export function TaskList(props: TaskListProps) {
                                     (isTouchDevice() &&
                                       list.selection.count() > 0)
                                   ) {
+                                    setRingKey(entityRow().id);
                                     listInteractions.selection.toggle(
                                       entityRow().id
                                     );

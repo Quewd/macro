@@ -21,6 +21,8 @@ export function ListPropertyValue(props: {
   valueText?: string;
   /** The editor the cell opens instead of the property's own. */
   editor?: typeof Property.PopoverEditor;
+  /** A line added under the value in its hover card. */
+  hoverNote?: string;
 }) {
   const context = usePropertiesContext();
   const isInlineType = () =>
@@ -69,6 +71,7 @@ export function ListPropertyValue(props: {
           onFilterByUser={props.onFilterByUser}
           valueText={props.valueText}
           editor={props.editor}
+          hoverNote={props.hoverNote}
         />
       )}
     </Property.Root>
@@ -82,6 +85,7 @@ function ListPropertyCell(props: {
   onFilterByUser?: (userId: string) => void;
   valueText?: string;
   editor?: typeof Property.PopoverEditor;
+  hoverNote?: string;
 }) {
   const context = usePropertiesContext();
   const isUserEntity = () =>
@@ -106,14 +110,19 @@ function ListPropertyCell(props: {
       <Property.Tooltip
         property={props.property()}
         actions={
-          <Show when={props.onFilterByUser}>
-            {(onFilter) => (
-              <UserFilterActions
-                property={props.property()}
-                onFilter={onFilter()}
-              />
-            )}
-          </Show>
+          <>
+            <Show when={props.hoverNote}>
+              {(note) => <p class="px-1 text-xs text-ink-muted">{note()}</p>}
+            </Show>
+            <Show when={props.onFilterByUser}>
+              {(onFilter) => (
+                <UserFilterActions
+                  property={props.property()}
+                  onFilter={onFilter()}
+                />
+              )}
+            </Show>
+          </>
         }
       >
         <Layer depth={2}>
