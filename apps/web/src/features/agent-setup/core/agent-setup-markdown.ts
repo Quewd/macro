@@ -1,7 +1,7 @@
 const QUICK_START = `npm install @macro-inc/sdk
 export MACRO_API_KEY="<your token>"`;
 
-const PROFILE_SNIPPET = `const macro = new Macro({});
+const PROFILE_SNIPPET = `const macro = new Quewd({});
 const image = await macro.me.uploadProfilePicture(bytes, {
   fileName: 'avatar.png',
   contentType: 'image/png',

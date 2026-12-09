@@ -4,7 +4,7 @@ import { createToolRenderer } from './ToolRenderer';
 
 /**
  * `SelfKnowledge` renders as a standard tool row: the Quewd mark and a "Self
- * knowledge" label. The about-Macro page it returns is self-reflection the
+ * knowledge" label. The about-Quewd page it returns is self-reflection the
  * model did, not an action the user needs to inspect, so the result is hidden
  * and the row has no expand toggle.
  */

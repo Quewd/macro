@@ -18,6 +18,7 @@ describe('theme ids saved before the rename', () => {
   it('reads the old built-in ids as the new ones and leaves others alone', () => {
     expect(currentThemeIdFor('Macro Dark')).toBe(DEFAULT_DARK_THEME);
     expect(currentThemeIdFor('Macro Light')).toBe(DEFAULT_LIGHT_THEME);
+    expect(currentThemeIdFor('Macro-Gruvbox')).toBe('Quewd-Gruvbox');
     expect(currentThemeIdFor('Quewd Dark')).toBe('Quewd Dark');
     expect(currentThemeIdFor('my-theme')).toBe('my-theme');
   });

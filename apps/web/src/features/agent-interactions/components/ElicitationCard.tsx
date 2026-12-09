@@ -4,7 +4,7 @@ import { children, type JSX, Show } from 'solid-js';
 
 /** What a question card says about the question, apart from its controls. */
 export type ElicitationSummary = {
-  /** Who is asking, e.g. `Macro is asking`. */
+  /** Who is asking, e.g. `Quewd is asking`. */
   title: string;
   /** Where the question stands, e.g. `Waiting for you`. */
   status?: string;

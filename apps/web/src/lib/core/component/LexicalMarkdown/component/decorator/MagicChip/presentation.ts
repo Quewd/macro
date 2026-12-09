@@ -30,7 +30,7 @@ export type MagicChipActivity = {
 
 /** Who is answering, for the chip's header: the persona and its model. */
 export type MagicChipHeader = {
-  /** The persona's name, e.g. `Macro Agent`. */
+  /** The persona's name, e.g. `Quewd Agent`. */
   agent?: string;
   /** The model's display name, when the runtime has reported one. */
   model?: string;

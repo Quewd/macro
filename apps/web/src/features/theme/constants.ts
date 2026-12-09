@@ -9,6 +9,7 @@ export const DEFAULT_DARK_THEME: DefaultTheme = 'Quewd Dark';
 const LEGACY_THEME_IDS: Record<string, string> = {
   'Macro Dark': 'Quewd Dark',
   'Macro Light': 'Quewd Light',
+  'Macro-Gruvbox': 'Quewd-Gruvbox',
 };
 
 /** The current id for a saved theme id; pre-rename ids map to their new one. */
