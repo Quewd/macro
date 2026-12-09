@@ -19,6 +19,8 @@ import {
 } from '@core/email-link/consent';
 import { OutlookBetaBadge } from '@core/email-link/OutlookBetaBadge';
 import type { EmailProvider } from '@core/email-link/ProviderDialog';
+import { openIcloudNotice } from '@core/email-link/ProviderDialog';
+import icloudLogo from '@core/email-link/provider-logos/icloud.png';
 import { fireAndForget } from '@core/util/fireAndForget';
 import GmailIcon from '@icon/gmail-color.svg';
 import OutlookIcon from '@icon/outlook-color.svg';
@@ -289,6 +291,19 @@ export function EmailCard(props: { class?: string } = {}) {
             </IntegrationRow>
           </SettingsSurface>
         </Show>
+        <SettingsSurface>
+          <IntegrationRow
+            icon={<img src={icloudLogo} alt="" />}
+            title="Connect an iCloud account"
+            description="iCloud Mail. Not available yet."
+          >
+            <ConnectAction
+              label="Connect"
+              ariaLabel="Connect an iCloud account"
+              onClick={() => openIcloudNotice()}
+            />
+          </IntegrationRow>
+        </SettingsSurface>
       </div>
 
       <TurnOffCalendarDialog
