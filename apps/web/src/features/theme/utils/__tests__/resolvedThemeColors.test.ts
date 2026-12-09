@@ -27,7 +27,7 @@ describe('resolved theme colors', () => {
     'uses the %s theme panel assignment for first paint',
     (mode) => {
       const colors = resolveThemeColors({}, mode);
-      expect(colors.panel.l).toBeCloseTo(mode === 'dark' ? 0.1754233 : 0.991);
+      expect(colors.panel.l).toBeCloseTo(mode === 'dark' ? 0.2046265 : 0.991);
       expect(colors.input).toEqual(colors['surface-2']);
     }
   );

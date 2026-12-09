@@ -443,7 +443,8 @@ body.tauri-ios {
   --color-input: transparent;
   --color-input-focus: var(--color-surface-1);
   --color-message: var(--color-surface-1);
-  --color-composer: var(--color-surface-2);
+  /* The text box sits one step above menus, as in the ChatGPT composer. */
+  --color-composer: var(--color-surface-4);
   --color-composer-ink: var(--color-ink);
   --color-composer-placeholder: var(--color-ink-placeholder);
   --color-composer-action: var(--color-ink);

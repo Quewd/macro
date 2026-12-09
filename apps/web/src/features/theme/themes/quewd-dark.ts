@@ -1,18 +1,22 @@
 import type { ThemeV3 } from '../types/themeTypes';
 
-/** Quewd dark: near-black surfaces with the Quewd cyan accent. Preferences
- *  saved as 'Quewd Dark' are read as this theme (`currentThemeIdFor`). */
+/** Quewd dark: the ChatGPT/Codex desktop blacks (page #171717, navigation
+ *  #1e1e1e, fields #2f2f2f, measured from the reference screenshots) with the
+ *  Quewd blue ramp (#19C2FF / #089DEF / #0768D9) as the only accent colours.
+ *  Red, orange and amber stay for late, urgent and warning states.
+ *  Preferences saved as 'Quewd Dark' are read as this theme
+ *  (`currentThemeIdFor`). */
 export const macroDarkTheme = {
   id: 'Quewd Dark',
   name: 'Quewd Dark',
   version: 3,
   mode: 'dark',
   colorTokens: {
-    'surface-0': '#0b0b0f',
-    'surface-1': '#101015',
-    'surface-2': '#16161c',
-    'surface-3': '#1b1b22',
-    'surface-4': '#212129',
+    'surface-0': '#171717',
+    'surface-1': '#1e1e1e',
+    'surface-2': '#232323',
+    'surface-3': '#2a2a2a',
+    'surface-4': '#2f2f2f',
     'content-0': 'oklch(1 0 21deg)',
     'content-1': 'oklch(0.83 0 21deg)',
     'content-2': 'oklch(0.75 0 21deg)',
@@ -25,14 +29,14 @@ export const macroDarkTheme = {
     orange: 'oklch(0.75 0.2 47.604deg)',
     amber: 'oklch(0.75 0.2 70.08deg)',
     yellow: 'oklch(0.75 0.2 86.047deg)',
-    lime: 'oklch(0.75 0.2 130.85deg)',
-    green: 'oklch(0.75 0.2 149.579deg)',
-    teal: 'oklch(0.75 0.2 182.503deg)',
-    cyan: 'oklch(0.75 0.2 215.221deg)',
-    blue: 'oklch(0.75 0.2 259.815deg)',
-    violet: 'oklch(0.75 0.2 292.717deg)',
-    purple: 'oklch(0.75 0.2 303.9deg)',
-    pink: 'oklch(0.75 0.2 354.308deg)',
+    lime: '#19c2ff',
+    green: '#19c2ff',
+    teal: '#19c2ff',
+    cyan: '#19c2ff',
+    blue: '#089def',
+    violet: '#0768d9',
+    purple: '#0768d9',
+    pink: '#0768d9',
     surface: 'var(--layer-surface)',
     inset: 'var(--layer-inset)',
     ink: 'var(--color-content-0)',
@@ -43,8 +47,10 @@ export const macroDarkTheme = {
     link: 'var(--color-accent)',
     'link-hover': 'var(--color-accent)',
     'link-visited': 'var(--color-accent)',
-    page: 'var(--color-surface-0)',
-    panel: 'var(--color-surface-1)',
+    // Rail and navigation draw on `page`, the open item on `panel`: the
+    // navigation is the lighter #1e1e1e column, the page the darker #171717.
+    page: 'var(--color-surface-1)',
+    panel: 'var(--color-surface-0)',
     dialog: 'var(--color-surface-2)',
     menu: 'var(--color-surface-2)',
     tooltip: 'var(--color-surface-2)',
@@ -55,7 +61,7 @@ export const macroDarkTheme = {
     hover: 'color-mix(in oklch, var(--color-content-0) 3%, transparent)',
     active: 'color-mix(in oklch, var(--color-content-0) 6%, transparent)',
     selected: 'color-mix(in oklch, var(--color-accent) 8%, transparent)',
-    success: 'var(--color-green)',
+    success: 'var(--color-accent)',
     warning: 'var(--color-amber)',
     failure: 'var(--color-red)',
     // Keep mobile glass at its original lightness, independent of the page base.
