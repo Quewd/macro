@@ -961,7 +961,9 @@ async fn run_server() -> anyhow::Result<()> {
         stripe_inbox_stop.clone(),
     ));
     stripe_inbox_tasks.close();
-    // PayPal bills personal plans when it is configured; Stripe otherwise.
+    // PayPal bills plans when it is configured; Stripe otherwise.
+    let paypal_stop = CancellationToken::new();
+    let paypal_tasks = TaskTracker::new();
     let paypal = match config.paypal()? {
         Some((credentials, plans)) => {
             tracing::info!("personal plans are billed through PayPal");
@@ -973,19 +975,26 @@ async fn run_server() -> anyhow::Result<()> {
                     teams: teams_service.clone(),
                     identity: crate::outbound::stripe_identity::PgStripeIdentity::new(db.clone()),
                     pool: db.clone(),
+                    stripe: stripe_client.clone(),
                 },
                 plans,
             ));
-            // Revokes cancelled subscriptions once their kept access ends.
-            // Idempotent per round, so any replica may run it.
-            tokio::spawn({
+            // Revokes cancelled subscriptions once their kept access ends,
+            // and cancels those of deleted teams. Idempotent per round, so
+            // any replica may run it.
+            paypal_tasks.spawn({
                 let billing = billing.clone();
+                let stop = paypal_stop.clone();
                 async move {
                     let mut interval = tokio::time::interval(PAYPAL_ACCESS_END_INTERVAL);
                     interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
                     loop {
-                        interval.tick().await;
-                        // The round's span records its count and any failure.
+                        tokio::select! {
+                            () = stop.cancelled() => break,
+                            _ = interval.tick() => {}
+                        }
+                        // Each round's spans record its counts and any failure.
+                        let _ = billing.end_orphaned().await;
                         let _ = billing.end_cancelled(chrono::Utc::now()).await;
                     }
                 }
@@ -999,6 +1008,7 @@ async fn run_server() -> anyhow::Result<()> {
         }
         None => None,
     };
+    paypal_tasks.close();
     let user_deletion = Arc::new(
         crate::outbound::user_deletion::UserDeletionAdapter::new(
             db.clone(),
@@ -1182,6 +1192,15 @@ async fn run_server() -> anyhow::Result<()> {
             timeout_seconds = STRIPE_INBOX_DRAIN_TIMEOUT.as_secs(),
             "timed out waiting for the stripe inbox worker to finish"
         );
+    }
+
+    // Lets a PayPal sweep round finish; an interrupted one is redone.
+    paypal_stop.cancel();
+    if tokio::time::timeout(STRIPE_INBOX_DRAIN_TIMEOUT, paypal_tasks.wait())
+        .await
+        .is_err()
+    {
+        tracing::warn!("timed out waiting for the paypal sweep to finish");
     }
 
     // Lets a computer worker pass in progress finish and record it.

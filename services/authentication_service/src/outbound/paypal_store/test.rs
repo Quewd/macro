@@ -4,9 +4,10 @@ use macro_db_migrator::MACRO_DB_MIGRATIONS;
 use super::*;
 
 const USER: &str = "macro|buyer@example.com";
+const PAYER: uuid::Uuid = uuid::Uuid::from_u128(0x0193_a3f0_0000_7000_8000_0000_0000_0001);
 
 async fn account(pool: &PgPool) {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = PAYER;
     sqlx::query!(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $3, $4)",
         id,
@@ -40,7 +41,10 @@ fn row(id: &str) -> StoredSubscription {
         status: PayPalStatus::ApprovalPending,
         next_billing_time: None,
         access_until: None,
+        payer: PAYER,
+        for_team: false,
         team_id: None,
+        quantity: 1,
     }
 }
 
@@ -116,4 +120,24 @@ async fn rows_go_with_their_account(pool: PgPool) {
         .await
         .unwrap();
     assert_eq!(store.get("I-1").await.unwrap(), None);
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn the_payer_id_is_the_macro_user_and_quantity_round_trips(pool: PgPool) {
+    account(&pool).await;
+    let store = PgPayPalStore::new(pool.clone());
+    let row = StoredSubscription {
+        quantity: 4,
+        ..row("I-1")
+    };
+    store.insert(&row).await.unwrap();
+    assert_eq!(store.get("I-1").await.unwrap(), Some(row));
+    let found = sqlx::query_scalar!(
+        r#"SELECT macro_user_id FROM "User" WHERE id = $1"#,
+        USER
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(found, PAYER);
 }

@@ -1,6 +1,7 @@
 //! PayPal's REST API over HTTP: OAuth client credentials, Subscriptions and
 //! webhook signature verification.
 
+use std::num::NonZeroU64;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -88,7 +89,15 @@ struct SubscriptionResponse {
     custom_id: Option<String>,
     status: Option<String>,
     start_time: Option<DateTime<Utc>>,
+    /// Units billed, as a decimal string; absent means 1.
+    quantity: Option<String>,
     billing_info: Option<BillingInfo>,
+    #[serde(default)]
+    links: Vec<Link>,
+}
+
+#[derive(Deserialize)]
+struct ReviseResponse {
     #[serde(default)]
     links: Vec<Link>,
 }
@@ -110,6 +119,10 @@ fn approve_url(links: &[Link]) -> Result<String, PayPalApiError> {
         .find(|link| link.rel == "approve")
         .map(|link| link.href.as_str())
         .ok_or(PayPalApiError::Unexpected("no approve link"))?;
+    checked_approve_url(href)
+}
+
+fn checked_approve_url(href: &str) -> Result<String, PayPalApiError> {
     let url = url::Url::parse(href).map_err(|_| PayPalApiError::Unexpected("bad approve link"))?;
     if url.scheme() != "https"
         || !url
@@ -133,6 +146,12 @@ fn facts(response: SubscriptionResponse) -> Result<PayPalSubscriptionFacts, PayP
             .and_then(PayPalStatus::parse)
             .ok_or(PayPalApiError::Unexpected("unknown status"))?,
         start_time: response.start_time,
+        quantity: match response.quantity.as_deref() {
+            None => 1,
+            Some(quantity) => quantity
+                .parse()
+                .map_err(|_| PayPalApiError::Unexpected("bad quantity"))?,
+        },
         next_billing_time: response
             .billing_info
             .and_then(|info| info.next_billing_time),
@@ -295,6 +314,46 @@ impl PayPalApi for HttpPayPalApi {
         Err(PayPalApiError::Status(response.status().as_u16()))
     }
 
+    #[tracing::instrument(name = "paypal.revise_subscription", skip_all, fields(subscription_id = %id, quantity = quantity.get()), err)]
+    async fn revise_quantity(
+        &self,
+        id: &str,
+        quantity: NonZeroU64,
+        return_url: &str,
+        cancel_url: &str,
+    ) -> Result<Option<String>, PayPalApiError> {
+        let response = self
+            .request(
+                reqwest::Method::POST,
+                &format!(
+                    "/v1/billing/subscriptions/{}/revise",
+                    urlencoding::encode(id)
+                ),
+            )
+            .await?
+            .json(&json!({
+                "quantity": quantity.get().to_string(),
+                "application_context": {
+                    "brand_name": BRAND_NAME,
+                    "shipping_preference": "NO_SHIPPING",
+                    "return_url": return_url,
+                    "cancel_url": cancel_url,
+                },
+            }))
+            .send()
+            .await?;
+        if !response.status().is_success() {
+            return Err(PayPalApiError::Status(response.status().as_u16()));
+        }
+        let revised: ReviseResponse = response.json().await?;
+        revised
+            .links
+            .iter()
+            .find(|link| link.rel == "approve")
+            .map(|link| checked_approve_url(&link.href))
+            .transpose()
+    }
+
     #[tracing::instrument(name = "paypal.verify_webhook", skip_all, err)]
     async fn verify_webhook(
         &self,
@@ -322,6 +381,11 @@ impl PayPalApi for HttpPayPalApi {
             }))
             .send()
             .await?;
+        // PayPal answers a malformed or forged transmission with a 4xx: that
+        // is a failed verification, not an outage.
+        if response.status().is_client_error() {
+            return Ok(false);
+        }
         if !response.status().is_success() {
             return Err(PayPalApiError::Status(response.status().as_u16()));
         }

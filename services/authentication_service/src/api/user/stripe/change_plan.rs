@@ -55,8 +55,14 @@ pub async fn change_plan(
 ) -> Result<Json<ChangePlanResponse>, StripeOperationError> {
     let user_id = &user.authorization.user.macro_user_id;
     // Switching plans on a PayPal subscription is a new PayPal checkout:
-    // cancel, then subscribe to the other plan.
-    if ctx.paypal.is_some() {
+    // cancel, then subscribe to the other plan. Stripe subscribers (and
+    // Stripe-billed teams) keep changing plans here.
+    if let Some(paypal) = &ctx.paypal
+        && paypal
+            .billing
+            .pays_with_paypal(user_id, chrono::Utc::now())
+            .await?
+    {
         return Err(StripeOperationError::PlanUnavailable);
     }
 

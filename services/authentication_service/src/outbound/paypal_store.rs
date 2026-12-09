@@ -13,6 +13,7 @@ use teams::domain::team_repo::TeamService;
 use crate::domain::paypal_subscriptions::{PayPalStatus, StoredSubscription};
 use crate::outbound::stripe_identity::PgStripeIdentity;
 use crate::service::paypal_billing::{PayPalStore, SubscriberAccess};
+use crate::service::subscription_checkout::SubscriptionHistory;
 
 #[cfg(test)]
 mod test;
@@ -26,6 +27,9 @@ pub enum PayPalStoreError {
     /// A stored status is not one PayPal has.
     #[error("unknown stored paypal status")]
     UnknownStatus,
+    /// A stored quantity is out of range.
+    #[error("stored paypal quantity out of range")]
+    BadQuantity,
 }
 
 /// `paypal_subscription` in MacroDB.
@@ -48,7 +52,10 @@ struct Row {
     status: String,
     next_billing_time: Option<DateTime<Utc>>,
     access_until: Option<DateTime<Utc>>,
+    payer: uuid::Uuid,
+    for_team: bool,
     team_id: Option<uuid::Uuid>,
+    quantity: i32,
 }
 
 impl TryFrom<Row> for StoredSubscription {
@@ -62,7 +69,10 @@ impl TryFrom<Row> for StoredSubscription {
             plan_id: row.plan_id,
             next_billing_time: row.next_billing_time,
             access_until: row.access_until,
+            payer: row.payer,
+            for_team: row.for_team,
             team_id: row.team_id,
+            quantity: u32::try_from(row.quantity).map_err(|_| PayPalStoreError::BadQuantity)?,
         })
     }
 }
@@ -73,8 +83,8 @@ impl PayPalStore for PgPayPalStore {
     async fn insert(&self, row: &StoredSubscription) -> Result<(), PayPalStoreError> {
         sqlx::query!(
             r#"
-            INSERT INTO paypal_subscription (id, user_id, plan_id, status, next_billing_time, access_until, team_id)
-            VALUES ($1, $2, $3, $4, $5, $6, $7)
+            INSERT INTO paypal_subscription (id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
             ON CONFLICT (id) DO NOTHING
             "#,
             row.id,
@@ -83,7 +93,10 @@ impl PayPalStore for PgPayPalStore {
             row.status.as_str(),
             row.next_billing_time,
             row.access_until,
+            row.payer,
+            row.for_team,
             row.team_id,
+            i32::try_from(row.quantity).map_err(|_| PayPalStoreError::BadQuantity)?,
         )
         .execute(&self.pool)
         .await?;
@@ -94,7 +107,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, team_id
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
             FROM paypal_subscription
             WHERE id = $1
             "#,
@@ -110,7 +123,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, team_id
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
             FROM paypal_subscription
             WHERE user_id = $1
             ORDER BY created_at DESC
@@ -124,12 +137,50 @@ impl PayPalStore for PgPayPalStore {
         .collect()
     }
 
+    async fn for_team(
+        &self,
+        team_id: &uuid::Uuid,
+    ) -> Result<Vec<StoredSubscription>, PayPalStoreError> {
+        sqlx::query_as!(
+            Row,
+            r#"
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
+            FROM paypal_subscription
+            WHERE team_id = $1
+            ORDER BY created_at DESC
+            "#,
+            team_id,
+        )
+        .fetch_all(&self.pool)
+        .await?
+        .into_iter()
+        .map(StoredSubscription::try_from)
+        .collect()
+    }
+
+    async fn orphaned(&self) -> Result<Vec<StoredSubscription>, PayPalStoreError> {
+        sqlx::query_as!(
+            Row,
+            r#"
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
+            FROM paypal_subscription
+            WHERE for_team AND team_id IS NULL AND status IN ('ACTIVE', 'SUSPENDED')
+            LIMIT 500
+            "#,
+        )
+        .fetch_all(&self.pool)
+        .await?
+        .into_iter()
+        .map(StoredSubscription::try_from)
+        .collect()
+    }
+
     async fn save(&self, row: &StoredSubscription) -> Result<(), PayPalStoreError> {
         // The owner and id are fixed at creation; only PayPal's state moves.
         sqlx::query!(
             r#"
             UPDATE paypal_subscription
-            SET plan_id = $2, status = $3, next_billing_time = $4, access_until = $5, updated_at = now()
+            SET plan_id = $2, status = $3, next_billing_time = $4, access_until = $5, quantity = $6, updated_at = now()
             WHERE id = $1
             "#,
             row.id,
@@ -137,6 +188,7 @@ impl PayPalStore for PgPayPalStore {
             row.status.as_str(),
             row.next_billing_time,
             row.access_until,
+            i32::try_from(row.quantity).map_err(|_| PayPalStoreError::BadQuantity)?,
         )
         .execute(&self.pool)
         .await?;
@@ -147,7 +199,7 @@ impl PayPalStore for PgPayPalStore {
         sqlx::query_as!(
             Row,
             r#"
-            SELECT id, user_id, plan_id, status, next_billing_time, access_until, team_id
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity
             FROM paypal_subscription
             WHERE status = 'CANCELLED' AND access_until IS NOT NULL AND access_until <= $1
             ORDER BY access_until
@@ -178,6 +230,8 @@ pub struct PgSubscriberAccess<Roles, Teams> {
     pub identity: PgStripeIdentity,
     /// MacroDB, to read the used-trial flag.
     pub pool: PgPool,
+    /// Stripe, for the account's Stripe subscription history.
+    pub stripe: Arc<stripe::Client>,
 }
 
 impl<Roles, Teams> SubscriberAccess for PgSubscriberAccess<Roles, Teams>
@@ -255,5 +309,42 @@ where
         .await
         .map_err(|error| AccessError(anyhow::Error::new(error)))?;
         Ok(row.is_some_and(|row| row.has_trialed))
+    }
+
+    async fn payer_id(&self, user: &MacroUserIdStr<'_>) -> Result<Option<uuid::Uuid>, AccessError> {
+        let row = sqlx::query!(
+            r#"SELECT macro_user_id FROM "User" WHERE id = $1"#,
+            user.as_ref(),
+        )
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(|error| AccessError(anyhow::Error::new(error)))?;
+        Ok(row.map(|row| row.macro_user_id))
+    }
+
+    async fn stripe_history(
+        &self,
+        user: &MacroUserIdStr<'_>,
+    ) -> Result<SubscriptionHistory, AccessError> {
+        let Some(customer) =
+            macro_db_client::user::get::get_stripe_customer_id_by_user_id(&self.pool, user)
+                .await
+                .map_err(|error| AccessError(anyhow::anyhow!(error)))?
+        else {
+            return Ok(SubscriptionHistory::default());
+        };
+        let customer = customer
+            .parse()
+            .map_err(|error| AccessError(anyhow::Error::new(error)))?;
+        crate::outbound::subscription_checkout::subscription_history(&self.stripe, &customer)
+            .await
+            .map_err(|error| AccessError(anyhow::Error::new(error)))
+    }
+
+    async fn seat_count(&self, team_id: &uuid::Uuid) -> Result<u64, AccessError> {
+        self.teams
+            .billable_seat_count(team_id)
+            .await
+            .map_err(|error| AccessError(anyhow::Error::new(error)))
     }
 }

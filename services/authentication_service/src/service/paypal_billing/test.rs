@@ -27,7 +27,17 @@ struct FakeApi {
     created: Mutex<Vec<NewSubscription>>,
     subscriptions: Mutex<HashMap<String, PayPalSubscriptionFacts>>,
     cancelled: Mutex<Vec<String>>,
+    revised: Mutex<Vec<(String, u64)>>,
     signature_valid: bool,
+}
+
+/// The fake payer id (`macro_user` id) of an account.
+fn payer(user: &str) -> uuid::Uuid {
+    match user {
+        USER => uuid::Uuid::from_u128(1),
+        OTHER => uuid::Uuid::from_u128(2),
+        _ => uuid::Uuid::from_u128(99),
+    }
 }
 
 impl FakeApi {
@@ -70,6 +80,22 @@ impl PayPalApi for Arc<FakeApi> {
         Ok(())
     }
 
+    async fn revise_quantity(
+        &self,
+        id: &str,
+        quantity: NonZeroU64,
+        _return_url: &str,
+        _cancel_url: &str,
+    ) -> Result<Option<String>, FakeError> {
+        self.revised
+            .lock()
+            .unwrap()
+            .push((id.to_owned(), quantity.get()));
+        Ok(Some(format!(
+            "https://www.sandbox.paypal.com/webapps/billing/subscriptions/update?ba_token=BA-{id}"
+        )))
+    }
+
     async fn verify_webhook(&self, _: &WebhookSignature, _: &str) -> Result<bool, FakeError> {
         Ok(self.signature_valid)
     }
@@ -95,6 +121,30 @@ impl PayPalStore for Arc<FakeStore> {
             .unwrap()
             .values()
             .filter(|row| row.user_id == user_id)
+            .cloned()
+            .collect())
+    }
+    async fn for_team(&self, team_id: &uuid::Uuid) -> Result<Vec<StoredSubscription>, FakeError> {
+        Ok(self
+            .0
+            .lock()
+            .unwrap()
+            .values()
+            .filter(|row| row.team_id.as_ref() == Some(team_id))
+            .cloned()
+            .collect())
+    }
+    async fn orphaned(&self) -> Result<Vec<StoredSubscription>, FakeError> {
+        Ok(self
+            .0
+            .lock()
+            .unwrap()
+            .values()
+            .filter(|row| {
+                row.for_team
+                    && row.team_id.is_none()
+                    && matches!(row.status, PayPalStatus::Active | PayPalStatus::Suspended)
+            })
             .cloned()
             .collect())
     }
@@ -130,6 +180,8 @@ enum Effect {
 struct FakeAccess {
     effects: Mutex<Vec<Effect>>,
     trialed: Mutex<Vec<String>>,
+    stripe: Mutex<SubscriptionHistory>,
+    seats: Mutex<u64>,
 }
 
 impl SubscriberAccess for Arc<FakeAccess> {
@@ -183,6 +235,18 @@ impl SubscriberAccess for Arc<FakeAccess> {
             .unwrap()
             .iter()
             .any(|u| u == user.as_ref()))
+    }
+    async fn payer_id(&self, user: &MacroUserIdStr<'_>) -> Result<Option<uuid::Uuid>, FakeError> {
+        Ok(Some(payer(user.as_ref())))
+    }
+    async fn stripe_history(
+        &self,
+        _user: &MacroUserIdStr<'_>,
+    ) -> Result<SubscriptionHistory, FakeError> {
+        Ok(self.stripe.lock().unwrap().clone())
+    }
+    async fn seat_count(&self, _team_id: &uuid::Uuid) -> Result<u64, FakeError> {
+        Ok(*self.seats.lock().unwrap())
     }
 }
 
@@ -245,11 +309,12 @@ fn checkout(plan: SeatPlan, trial: bool) -> CheckoutRequest<'static> {
 }
 
 /// PayPal's view after the buyer approves the trial subscription.
-fn approved(id: &str, custom_id: &str, plan: &str) -> PayPalSubscriptionFacts {
+fn approved(id: &str, buyer: &str, plan: &str) -> PayPalSubscriptionFacts {
     PayPalSubscriptionFacts {
         id: id.into(),
         plan_id: plan.into(),
-        custom_id: Some(custom_id.into()),
+        custom_id: Some(payer(buyer).to_string()),
+        quantity: 1,
         status: PayPalStatus::Active,
         start_time: Some(now()),
         next_billing_time: Some(now() + Duration::days(30)),
@@ -282,7 +347,11 @@ async fn trial_checkout_then_webhook_makes_the_buyer_premium() {
     let created = h.api.created.lock().unwrap().clone();
     assert_eq!(created.len(), 1);
     assert_eq!(created[0].plan_id, "P-TRIAL", "the 30-day trial plan");
-    assert_eq!(created[0].custom_id, USER);
+    assert_eq!(
+        created[0].custom_id,
+        payer(USER).to_string(),
+        "PayPal gets the account's id, never its email"
+    );
     assert!(created[0].return_url.contains("subscriptionSuccess=true"));
     assert_eq!(
         h.store.0.lock().unwrap()["I-1"].status,
@@ -564,4 +633,286 @@ async fn pending_sync_applies_the_callers_approved_checkout_without_its_id() {
             .unwrap()
             .contains(&Effect::Grant(USER.into(), premium()))
     );
+}
+
+/// A team checkout for `seats` seats of `team`.
+fn team_checkout(team: uuid::Uuid, seats: u64) -> CheckoutRequest<'static> {
+    let mut request = checkout(SeatPlan::Premium, true);
+    request.metadata.insert("team_id".into(), team.to_string());
+    request.seats = NonZeroU64::new(seats).unwrap();
+    request
+}
+
+fn revokes(effects: &[Effect]) -> bool {
+    effects
+        .iter()
+        .any(|effect| matches!(effect, Effect::Revoke(..) | Effect::RevokeTeam(_)))
+}
+
+/// R1: an old subscription ending (a late or replayed webhook, or the end
+/// of its kept access) never strips the plan a newer live one pays for.
+#[tokio::test]
+async fn an_old_subscriptions_end_keeps_a_newer_live_ones_plan() {
+    let h = harness(true);
+    let checkout_service = CheckoutService::new(h.billing.clone());
+    checkout_service
+        .create(checkout(SeatPlan::Premium, true))
+        .await
+        .unwrap();
+    h.api.set(approved("I-1", USER, "P-TRIAL"));
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    // Cancelled, its period over; then a new paid subscription.
+    h.billing.cancel(&user(USER), now()).await.unwrap();
+    let end = now() + Duration::days(30);
+    // Still within the old period: blocked.
+    assert!(
+        checkout_service
+            .create(checkout(SeatPlan::Premium, false))
+            .await
+            .is_err()
+    );
+    h.billing.end_cancelled(end).await.unwrap();
+    checkout_service
+        .create(checkout(SeatPlan::Premium, false))
+        .await
+        .unwrap();
+    h.api.set(approved("I-2", USER, "P-PREMIUM"));
+    h.billing.sync(None, "I-2", end).await.unwrap();
+    h.access.effects.lock().unwrap().clear();
+
+    // A replayed EXPIRED for the old one arrives.
+    let mut old = approved("I-1", USER, "P-TRIAL");
+    old.status = PayPalStatus::Expired;
+    h.api.set(old);
+    let webhook = r#"{"event_type":"BILLING.SUBSCRIPTION.EXPIRED","resource":{"id":"I-1"}}"#;
+    h.billing
+        .webhook(&WebhookSignature::default(), webhook, end)
+        .await
+        .unwrap();
+    assert!(
+        !revokes(&h.access.effects.lock().unwrap()),
+        "the live I-2 still pays for Premium"
+    );
+}
+
+/// R1, teams: a second team subscription's end never strips the seats
+/// another live one pays for.
+#[tokio::test]
+async fn an_old_team_subscriptions_end_keeps_the_seats_a_live_one_pays_for() {
+    let h = harness(true);
+    let team = uuid::Uuid::from_u128(7);
+    // Two rows for the team: I-1 active, I-2 cancelled with access ended.
+    for id in ["I-1", "I-2"] {
+        h.store
+            .insert(&StoredSubscription {
+                id: id.into(),
+                user_id: USER.into(),
+                plan_id: "P-PREMIUM".into(),
+                status: PayPalStatus::Active,
+                next_billing_time: Some(now()),
+                access_until: None,
+                payer: payer(USER),
+                for_team: true,
+                team_id: Some(team),
+                quantity: 2,
+            })
+            .await
+            .unwrap();
+    }
+    let mut ended = approved("I-2", USER, "P-PREMIUM");
+    ended.status = PayPalStatus::Cancelled;
+    ended.next_billing_time = None;
+    h.api.set(ended);
+    h.store.0.lock().unwrap().get_mut("I-2").unwrap().access_until = Some(now());
+    h.billing.sync(None, "I-2", now()).await.unwrap();
+    h.billing.end_cancelled(now()).await.unwrap();
+    assert!(!revokes(&h.access.effects.lock().unwrap()));
+}
+
+/// R2: two checkouts approved in two tabs: the second is cancelled at
+/// PayPal, never a second trial or a second charge.
+#[tokio::test]
+async fn a_second_approved_checkout_is_cancelled_not_granted() {
+    let h = harness(true);
+    let checkout_service = CheckoutService::new(h.billing.clone());
+    checkout_service
+        .create(checkout(SeatPlan::Premium, true))
+        .await
+        .unwrap();
+    checkout_service
+        .create(checkout(SeatPlan::Premium, true))
+        .await
+        .unwrap();
+    h.api.set(approved("I-1", USER, "P-TRIAL"));
+    h.api.set(approved("I-2", USER, "P-TRIAL"));
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    let second = h.billing.sync(None, "I-2", now()).await;
+    assert!(matches!(
+        second,
+        Err(PayPalBillingError::Refused(Refusal::Duplicate(_)))
+    ));
+    assert_eq!(*h.api.cancelled.lock().unwrap(), vec!["I-2".to_owned()]);
+    assert_eq!(
+        h.access
+            .effects
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|effect| matches!(effect, Effect::Trialed(_)))
+            .count(),
+        1,
+        "one trial"
+    );
+    assert_eq!(
+        h.store.0.lock().unwrap()["I-2"].status,
+        PayPalStatus::Cancelled
+    );
+}
+
+/// R2: a trial approved after the account already used its trial (the
+/// first was cancelled) is cancelled, not granted.
+#[tokio::test]
+async fn a_second_trial_is_cancelled_even_after_the_first_ended() {
+    let h = harness(true);
+    let checkout_service = CheckoutService::new(h.billing.clone());
+    checkout_service
+        .create(checkout(SeatPlan::Premium, true))
+        .await
+        .unwrap();
+    checkout_service
+        .create(checkout(SeatPlan::Premium, true))
+        .await
+        .unwrap();
+    h.api.set(approved("I-1", USER, "P-TRIAL"));
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    h.billing.cancel(&user(USER), now()).await.unwrap();
+    let end = now() + Duration::days(31);
+    h.billing.end_cancelled(end).await.unwrap();
+    h.api.set(approved("I-2", USER, "P-TRIAL"));
+    assert!(h.billing.sync(None, "I-2", end).await.is_err());
+    assert!(h.api.cancelled.lock().unwrap().contains(&"I-2".to_owned()));
+}
+
+/// R6: a deleted team's subscription stops charging, and never takes the
+/// owner's own plan away.
+#[tokio::test]
+async fn a_deleted_teams_subscription_is_cancelled_without_touching_the_owner() {
+    let h = harness(true);
+    let team = uuid::Uuid::from_u128(7);
+    CheckoutService::new(h.billing.clone())
+        .create(team_checkout(team, 3))
+        .await
+        .unwrap();
+    h.api.set(approved("I-1", USER, "P-TRIAL"));
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    h.access.effects.lock().unwrap().clear();
+
+    // The team is deleted: the database sets team_id to NULL.
+    h.store.0.lock().unwrap().get_mut("I-1").unwrap().team_id = None;
+    assert_eq!(h.billing.end_orphaned().await.unwrap(), 1);
+    assert_eq!(*h.api.cancelled.lock().unwrap(), vec!["I-1".to_owned()]);
+    assert_eq!(
+        h.store.0.lock().unwrap()["I-1"].status,
+        PayPalStatus::Cancelled
+    );
+    // A webhook for it (or the end sweep) changes nobody's roles.
+    let mut cancelled = approved("I-1", USER, "P-TRIAL");
+    cancelled.status = PayPalStatus::Cancelled;
+    h.api.set(cancelled);
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    h.billing.end_cancelled(now() + Duration::days(60)).await.unwrap();
+    assert!(h.access.effects.lock().unwrap().is_empty());
+}
+
+/// R6: a team checkout approved after its team was deleted is cancelled.
+#[tokio::test]
+async fn a_checkout_for_a_deleted_team_is_cancelled_on_approval() {
+    let h = harness(true);
+    let team = uuid::Uuid::from_u128(7);
+    CheckoutService::new(h.billing.clone())
+        .create(team_checkout(team, 2))
+        .await
+        .unwrap();
+    h.store.0.lock().unwrap().get_mut("I-1").unwrap().team_id = None;
+    h.api.set(approved("I-1", USER, "P-TRIAL"));
+    assert_eq!(
+        h.billing.sync(None, "I-1", now()).await.unwrap(),
+        Decision::Ignore
+    );
+    assert_eq!(*h.api.cancelled.lock().unwrap(), vec!["I-1".to_owned()]);
+    assert!(h.access.effects.lock().unwrap().is_empty());
+}
+
+/// R9: PayPal's custom_id is the payer's id; a subscription echoing the
+/// email (or anything else) grants nothing.
+#[tokio::test]
+async fn a_subscription_naming_the_email_grants_nothing() {
+    let h = harness(true);
+    CheckoutService::new(h.billing.clone())
+        .create(checkout(SeatPlan::Premium, true))
+        .await
+        .unwrap();
+    let mut facts = approved("I-1", USER, "P-TRIAL");
+    facts.custom_id = Some(USER.into());
+    h.api.set(facts);
+    assert!(h.billing.sync(None, "I-1", now()).await.is_err());
+    assert!(h.access.effects.lock().unwrap().is_empty());
+}
+
+/// R4: a past Stripe subscription rules out the PayPal trial; a live one
+/// blocks a PayPal checkout.
+#[tokio::test]
+async fn stripe_history_counts_for_trial_and_existing_subscription() {
+    let h = harness(true);
+    let checkout_service = CheckoutService::new(h.billing.clone());
+    h.access.stripe.lock().unwrap().has_previous_subscription = true;
+    assert!(!checkout_service.trial_eligibility(&user(USER)).await.unwrap().eligible);
+    h.access.stripe.lock().unwrap().has_existing_subscription = true;
+    assert!(matches!(
+        checkout_service.create(checkout(SeatPlan::Premium, false)).await,
+        Err(CheckoutError::AlreadySubscribed)
+    ));
+}
+
+/// Seats: when the team grows, the owner is sent to approve the new count
+/// at PayPal; an unchanged team changes nothing.
+#[tokio::test]
+async fn seat_changes_ask_paypal_for_the_new_quantity() {
+    let h = harness(true);
+    let team = uuid::Uuid::from_u128(7);
+    CheckoutService::new(h.billing.clone())
+        .create(team_checkout(team, 2))
+        .await
+        .unwrap();
+    let mut facts = approved("I-1", USER, "P-TRIAL");
+    facts.quantity = 2;
+    h.api.set(facts);
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+
+    *h.access.seats.lock().unwrap() = 2;
+    let same = h
+        .billing
+        .sync_seats(&user(USER), "https://app.local/b", "https://app.local/b", now())
+        .await
+        .unwrap();
+    assert_eq!(same.approve_url, None);
+    assert!(h.api.revised.lock().unwrap().is_empty());
+
+    *h.access.seats.lock().unwrap() = 3;
+    let status = h.billing.status(&user(USER), now()).await.unwrap();
+    assert_eq!((status.billed_seats, status.team_seats), (Some(2), Some(3)));
+    let grown = h
+        .billing
+        .sync_seats(&user(USER), "https://app.local/b", "https://app.local/b", now())
+        .await
+        .unwrap();
+    assert_eq!((grown.billed, grown.members), (2, 3));
+    assert!(grown.approve_url.is_some());
+    assert_eq!(*h.api.revised.lock().unwrap(), vec![("I-1".to_owned(), 3)]);
+    // Only the buyer can change it.
+    assert!(h
+        .billing
+        .sync_seats(&user(OTHER), "https://app.local/b", "https://app.local/b", now())
+        .await
+        .is_err());
 }

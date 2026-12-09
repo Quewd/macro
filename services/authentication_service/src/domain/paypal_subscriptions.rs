@@ -172,6 +172,8 @@ pub struct PayPalSubscriptionFacts {
     /// The next charge; the end of the current (trial or paid) period. PayPal
     /// drops it once the subscription is cancelled.
     pub next_billing_time: Option<DateTime<Utc>>,
+    /// Units billed each cycle: seats for a team, else 1.
+    pub quantity: u32,
 }
 
 /// What we already stored for this subscription.
@@ -189,8 +191,37 @@ pub struct StoredSubscription {
     pub next_billing_time: Option<DateTime<Utc>>,
     /// Access lasts until this, after a cancel.
     pub access_until: Option<DateTime<Utc>>,
-    /// The team whose seats it pays for, when a team owner bought it.
+    /// The payer's `macro_user` id, sent to PayPal as `custom_id` (never
+    /// the email).
+    pub payer: uuid::Uuid,
+    /// Bought by a team owner for the team's seats. Stays set when the team
+    /// is deleted (`team_id` becomes `None`): then it pays for nothing.
+    pub for_team: bool,
+    /// The team whose seats it pays for, while that team exists.
     pub team_id: Option<uuid::Uuid>,
+    /// Units billed: one per seat for a team, else 1.
+    pub quantity: u32,
+}
+
+impl StoredSubscription {
+    /// Live, or cancelled but still within what was paid for at `now`.
+    pub fn is_live(&self, now: DateTime<Utc>) -> bool {
+        match self.status {
+            PayPalStatus::Active | PayPalStatus::Suspended => true,
+            PayPalStatus::Cancelled => self.access_until.is_some_and(|until| until > now),
+            _ => false,
+        }
+    }
+
+    /// Whether `other` pays for the same thing: the same team's seats, or
+    /// the same account's personal plan.
+    pub fn same_scope(&self, other: &StoredSubscription) -> bool {
+        match (self.for_team, other.for_team) {
+            (true, true) => self.team_id.is_some() && self.team_id == other.team_id,
+            (false, false) => self.user_id == other.user_id,
+            _ => false,
+        }
+    }
 }
 
 /// The subscription does not belong to the account it was matched to, or
@@ -203,6 +234,10 @@ pub enum Refusal {
     /// Its plan is none of the configured PayPal plans.
     #[error("paypal subscription {0} has no configured plan")]
     UnknownPlan(String),
+    /// A second subscription for something already paid for, or a second
+    /// trial: it was cancelled at PayPal instead of granted.
+    #[error("paypal subscription {0} duplicates a live subscription or a used trial")]
+    Duplicate(String),
 }
 
 /// What a subscription's current state does to its subscriber.
@@ -236,17 +271,14 @@ pub enum Decision {
 }
 
 /// The account a subscription belongs to: the one we stored when we created
-/// it. A subscription we have no row for is accepted only for the account
-/// its `custom_id` names, which only we set.
-pub fn owner(
+/// it, whose payer id PayPal must echo back as `custom_id`.
+pub fn owner<'a>(
     facts: &PayPalSubscriptionFacts,
-    stored: Option<&StoredSubscription>,
-) -> Result<String, Refusal> {
-    let refused = || Refusal::WrongOwner(facts.id.clone());
-    let custom = facts.custom_id.as_deref().ok_or_else(refused)?;
-    match stored {
-        Some(stored) if stored.user_id != custom => Err(refused()),
-        _ => Ok(custom.to_owned()),
+    stored: &'a StoredSubscription,
+) -> Result<&'a str, Refusal> {
+    match facts.custom_id.as_deref() {
+        Some(custom) if custom == stored.payer.to_string() => Ok(&stored.user_id),
+        _ => Err(Refusal::WrongOwner(facts.id.clone())),
     }
 }
 
@@ -328,11 +360,7 @@ pub fn history(
     now: DateTime<Utc>,
 ) -> crate::service::subscription_checkout::SubscriptionHistory {
     crate::service::subscription_checkout::SubscriptionHistory {
-        has_existing_subscription: rows.iter().any(|row| match row.status {
-            PayPalStatus::Active | PayPalStatus::Suspended => true,
-            PayPalStatus::Cancelled => row.access_until.is_some_and(|until| until > now),
-            _ => false,
-        }),
+        has_existing_subscription: rows.iter().any(|row| row.is_live(now)),
         has_previous_subscription: rows.iter().any(|row| row.status.started()),
     }
 }

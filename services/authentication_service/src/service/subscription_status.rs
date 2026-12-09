@@ -74,6 +74,12 @@ pub struct SubscriptionStatus {
     pub provider: Option<BillingProvider>,
     /// A cancelled subscription keeps its plan until this, then ends.
     pub cancels_at: Option<DateTime<Utc>>,
+    /// Seats PayPal bills a team subscription for (PayPal only; Stripe
+    /// reports them in `billing`).
+    pub billed_seats: Option<u64>,
+    /// Seats the team has now; differs from `billed_seats` until the owner
+    /// approves the new count at PayPal.
+    pub team_seats: Option<u64>,
 }
 
 /// The payment provider behind a subscription.
@@ -160,6 +166,8 @@ impl<E: EntitlementSource, G: SubscriptionStatusGateway> SubscriptionStatusServi
             },
             provider: None,
             cancels_at: None,
+            billed_seats: None,
+            team_seats: None,
         })
     }
 }

@@ -111,3 +111,59 @@ pub(crate) async fn cancel(
         active: active(&decision),
     }))
 }
+
+/// Where PayPal sends the owner back after the seat-count approval.
+#[derive(Debug, Deserialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PayPalSeatsRequest {
+    /// The billing settings page.
+    pub return_url: String,
+}
+
+/// The team subscription's billed seats against the team's members.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct PayPalSeatsResponse {
+    /// Seats PayPal bills now.
+    pub billed: u64,
+    /// Seats the team has.
+    pub members: u64,
+    /// PayPal's page where the owner approves the new seat count; absent
+    /// when nothing changes.
+    pub approve_url: Option<String>,
+}
+
+/// Bill the caller's team subscription for one seat per member, as Stripe
+/// does on joins and removals. PayPal asks the owner to approve the change.
+#[utoipa::path(
+    post,
+    path = "/user/paypal/seats",
+    operation_id = "sync_paypal_seats",
+    request_body = PayPalSeatsRequest,
+    responses(
+        (status = 200, body = PayPalSeatsResponse),
+        (status = 404, body = ErrorResponse),
+        (status = 502, body = ErrorResponse),
+    )
+)]
+#[tracing::instrument(skip_all, err)]
+pub(crate) async fn seats(
+    State(ctx): State<ApiContext>,
+    user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
+    Json(req): Json<PayPalSeatsRequest>,
+) -> Result<Json<PayPalSeatsResponse>, StripeOperationError> {
+    let seats = paypal(&ctx)?
+        .billing
+        .sync_seats(
+            &user.authorization.user.macro_user_id,
+            &req.return_url,
+            &req.return_url,
+            chrono::Utc::now(),
+        )
+        .await?;
+    Ok(Json(PayPalSeatsResponse {
+        billed: seats.billed,
+        members: seats.members,
+        approve_url: seats.approve_url,
+    }))
+}

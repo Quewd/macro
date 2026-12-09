@@ -87,6 +87,7 @@ fn router_with_auth(state: ApiContext) -> Router<ApiContext> {
         )
         .route("/paypal/sync", post(paypal::sync))
         .route("/paypal/cancel", post(paypal::cancel))
+        .route("/paypal/seats", post(paypal::seats))
         .route(
             "/legacy_user_permissions",
             get(get_legacy_user_permissions::handler),

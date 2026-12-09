@@ -35,7 +35,16 @@ pub async fn create_portal_session(
 ) -> Result<Json<StripeSessionResponse>, StripeOperationError> {
     // PayPal subscribers manage their payment method in PayPal's own
     // automatic-payments page; cancelling is in Quewd (POST /user/paypal/cancel).
-    if ctx.paypal.is_some() {
+    // Stripe subscribers keep Stripe's portal.
+    if let Some(paypal) = &ctx.paypal
+        && paypal
+            .billing
+            .pays_with_paypal(
+                &authorization.authorization.user.macro_user_id,
+                chrono::Utc::now(),
+            )
+            .await?
+    {
         return Ok(Json(StripeSessionResponse {
             url: crate::api::user::paypal::manage_url()?,
         }));

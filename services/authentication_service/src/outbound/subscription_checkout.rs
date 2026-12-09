@@ -365,7 +365,7 @@ fn subscription_terminal(status: stripe::SubscriptionStatus) -> bool {
 }
 
 #[tracing::instrument(skip_all, fields(stripe_customer_id = %customer), err, ret)]
-async fn subscription_history(
+pub(crate) async fn subscription_history(
     stripe_client: &stripe::Client,
     customer: &stripe::CustomerId,
 ) -> Result<SubscriptionHistory, StripeCheckoutError> {

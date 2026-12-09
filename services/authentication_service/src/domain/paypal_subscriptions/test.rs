@@ -19,11 +19,14 @@ fn now() -> DateTime<Utc> {
     Utc.with_ymd_and_hms(2026, 12, 9, 12, 0, 0).unwrap()
 }
 
+const PAYER: &str = "0193a3f0-0000-7000-8000-000000000001";
+
 fn facts(status: PayPalStatus, plan: &str) -> PayPalSubscriptionFacts {
     PayPalSubscriptionFacts {
         id: "I-1".into(),
         plan_id: plan.into(),
-        custom_id: Some("macro|a@b.co".into()),
+        custom_id: Some(PAYER.into()),
+        quantity: 1,
         status,
         start_time: Some(now()),
         next_billing_time: Some(now() + Duration::days(30)),
@@ -38,7 +41,10 @@ fn stored(status: PayPalStatus) -> StoredSubscription {
         status,
         next_billing_time: Some(now() + Duration::days(30)),
         access_until: None,
+        payer: PAYER.parse().unwrap(),
+        for_team: false,
         team_id: None,
+        quantity: 1,
     }
 }
 
@@ -218,22 +224,39 @@ fn expired_revokes() {
 }
 
 #[test]
-fn owner_is_the_stored_account_and_must_match_custom_id() {
+fn owner_is_the_stored_account_whose_payer_id_paypal_echoes() {
     let row = stored(PayPalStatus::ApprovalPending);
     let mine = facts(PayPalStatus::Active, "P-TRIAL");
-    assert_eq!(owner(&mine, Some(&row)), Ok("macro|a@b.co".into()));
-    let mut forged = mine.clone();
-    forged.custom_id = Some("macro|other@b.co".into());
+    assert_eq!(owner(&mine, &row), Ok("macro|a@b.co"));
+    // The email is never the custom_id: only the payer's id matches.
+    let mut by_email = mine.clone();
+    by_email.custom_id = Some("macro|a@b.co".into());
     assert_eq!(
-        owner(&forged, Some(&row)),
+        owner(&by_email, &row),
         Err(Refusal::WrongOwner("I-1".into()))
     );
     let mut missing = mine;
     missing.custom_id = None;
     assert_eq!(
-        owner(&missing, None),
+        owner(&missing, &row),
         Err(Refusal::WrongOwner("I-1".into()))
     );
+}
+
+#[test]
+fn a_deleted_teams_subscription_shares_no_scope() {
+    let team = uuid::Uuid::now_v7();
+    let mut a = stored(PayPalStatus::Active);
+    a.for_team = true;
+    a.team_id = Some(team);
+    let mut b = a.clone();
+    b.id = "I-2".into();
+    assert!(a.same_scope(&b));
+    let personal = stored(PayPalStatus::Active);
+    assert!(!a.same_scope(&personal));
+    b.team_id = None;
+    a.team_id = None;
+    assert!(!a.same_scope(&b));
 }
 
 #[test]
