@@ -609,10 +609,16 @@ describe('picking from the narrow navigation overlay', () => {
       <ViewShell.Root asidePreferenceKey="agents">
         <ViewShell.Aside>
           <button type="button">Filter</button>
-          <ViewSidebar.Item active={current() === 'Inbox'} onClick={() => pick('Inbox')}>
+          <ViewSidebar.Item
+            active={current() === 'Inbox'}
+            onClick={() => pick('Inbox')}
+          >
             Inbox
           </ViewSidebar.Item>
-          <ViewSidebar.Item active={current() === 'Setup test'} onClick={() => pick('Setup test')}>
+          <ViewSidebar.Item
+            active={current() === 'Setup test'}
+            onClick={() => pick('Setup test')}
+          >
             Setup test
           </ViewSidebar.Item>
         </ViewShell.Aside>
@@ -627,11 +633,12 @@ describe('picking from the narrow navigation overlay', () => {
   const open = () =>
     fireEvent.click(screen.getByRole('button', { name: 'Show navigation' }));
 
-  it('closes once another row becomes current, the way a phone chat list does', () => {
+  it('closes once another row becomes current, the way a phone chat list does', async () => {
     measurement.width = () => 390;
     render(() => <Lists />);
     open();
     fireEvent.click(screen.getByText('Setup test'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(backdrop()).toBeNull();
   });
 
@@ -645,11 +652,12 @@ describe('picking from the narrow navigation overlay', () => {
     expect(backdrop()).toBeNull();
   });
 
-  it('closes when the current row is picked again', () => {
+  it('closes when the current row is picked again', async () => {
     measurement.width = () => 390;
     render(() => <Lists />);
     open();
     fireEvent.click(screen.getByText('Inbox'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(backdrop()).toBeNull();
   });
 

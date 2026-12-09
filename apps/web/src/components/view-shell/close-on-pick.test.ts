@@ -15,13 +15,19 @@ function panel() {
   return container;
 }
 const press = (element: Element) => {
-  element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
-  element.dispatchEvent(new MouseEvent('click', { bubbles: true, button: 0, detail: 1 }));
+  element.dispatchEvent(
+    new MouseEvent('mousedown', { bubbles: true, button: 0 })
+  );
+  element.dispatchEvent(
+    new MouseEvent('click', { bubbles: true, button: 0, detail: 1 })
+  );
 };
 const select = (container: HTMLElement, row: string) => {
   for (const element of container.querySelectorAll('[aria-current]'))
     element.removeAttribute('aria-current');
-  container.querySelector(`[data-main="${row}"]`)?.setAttribute('aria-current', 'page');
+  container
+    .querySelector(`[data-main="${row}"]`)
+    ?.setAttribute('aria-current', 'page');
 };
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -62,18 +68,21 @@ describe('closeOnPick', () => {
   });
 
   it('stays open for filters and row menus, and for selection nobody pressed', async () => {
-    const container = panel();
-    const close = vi.fn();
-    closeOnPick(container, close);
-    press(container.querySelector('[data-filter]')!);
-    press(container.querySelector('[data-menu="b"]')!);
-    await settle();
-    vi.useFakeTimers();
-    vi.advanceTimersByTime(5000);
-    vi.useRealTimers();
-    select(container, 'b');
-    await settle();
-    expect(close).not.toHaveBeenCalled();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const container = panel();
+      const close = vi.fn();
+      closeOnPick(container, close);
+      press(container.querySelector('[data-filter]')!);
+      press(container.querySelector('[data-menu="b"]')!);
+      await settle();
+      vi.advanceTimersByTime(5000);
+      select(container, 'b');
+      await settle();
+      expect(close).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('stops watching once disposed', async () => {
