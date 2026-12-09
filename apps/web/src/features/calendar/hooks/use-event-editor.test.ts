@@ -799,7 +799,7 @@ describe('scheduling a Quewd call', () => {
       await editor.save(values);
       expect(mocks.createMeeting).toHaveBeenCalledOnce();
       expect(mocks.updateEvent.mock.lastCall?.[0].patch.description).toContain(
-        'Join Macro call'
+        'Join Quewd call'
       );
     } finally {
       dispose();

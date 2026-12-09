@@ -12,7 +12,7 @@ export default {
   payAsItWorks: 'Pay as it works',
   name: 'Name',
   nameHint: 'You can rename it any time.',
-  namePlaceholder: 'Macronaught',
+  namePlaceholder: 'Quewdnaut',
   nameRequired: 'Give your agent a name to continue.',
   nameTooLong: {
     one: 'Use at most {{count}} character',

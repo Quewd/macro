@@ -101,7 +101,7 @@ export default {
   connect: 'Connect',
   onYourMachine: 'On your machine',
   onYourMachineDescription:
-    'Your own agent on your own machine. Local Claude Code, Codex, or other harness, via Macrod.',
+    'Your own agent on your own machine. Local Claude Code, Codex, or other harness, via Quewd Desktop.',
   setUpYourMachine: 'Set up your own machine',
   setUp: 'Set up',
   machine: 'Machine',

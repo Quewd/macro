@@ -287,8 +287,8 @@ describe('searchOperatorCompletions', () => {
     const values = {
       ...VALUES,
       channels: [
-        { id: 'c4', name: 'Macronaught', detail: 'leo@example.com' },
-        { id: 'c5', name: 'Macronaught', detail: 'Team channel' },
+        { id: 'c4', name: 'Quewdnaut', detail: 'leo@example.com' },
+        { id: 'c5', name: 'Quewdnaut', detail: 'Team channel' },
       ],
     };
     const rows = (text: string, bindsChannels = true) =>
@@ -298,17 +298,14 @@ describe('searchOperatorCompletions', () => {
             ? `${row.insert} ${row.channel.id}`
             : row.insert
       );
-    expect(rows('in:#macro')).toEqual([
-      'in:#Macronaught c4',
-      'in:#Macronaught c5',
-    ]);
-    expect(rows('in:#macronaught')).toEqual([
-      'in:#Macronaught c4',
-      'in:#Macronaught c5',
+    expect(rows('in:#quewd')).toEqual(['in:#Quewdnaut c4', 'in:#Quewdnaut c5']);
+    expect(rows('in:#quewdnaut')).toEqual([
+      'in:#Quewdnaut c4',
+      'in:#Quewdnaut c5',
     ]);
     // A field that can't keep a pick has nothing to choose once it's whole.
-    expect(rows('in:#macro', false)).toHaveLength(2);
-    expect(rows('in:#macronaught', false)).toEqual([]);
+    expect(rows('in:#quewd', false)).toHaveLength(2);
+    expect(rows('in:#quewdnaut', false)).toEqual([]);
   });
 
   it('offers the file types type: takes after its kinds', () => {

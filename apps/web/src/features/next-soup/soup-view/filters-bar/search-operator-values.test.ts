@@ -120,7 +120,7 @@ const channel = (fields: Partial<ChannelEntity>): ChannelEntity =>
   ({
     type: 'channel',
     id: fields.id ?? 'c',
-    name: 'Macronaught',
+    name: 'Quewdnaut',
     channelType: 'private',
     ownerId: 'macro|viewer@example.com',
     ...fields,
@@ -153,13 +153,13 @@ describe('operatorChannels', () => {
     expect(channels).toEqual([
       {
         id: 'dm',
-        name: 'Macronaught',
+        name: 'Quewdnaut',
         detail: 'leo@example.com',
         memberAddresses: ['leo@example.com'],
       },
       {
         id: 'group',
-        name: 'Macronaught',
+        name: 'Quewdnaut',
         detail:
           'searchOperators.channelMembers {"names":"ana@example.com, bo@example.com","count":1}',
         memberAddresses: [
@@ -168,7 +168,7 @@ describe('operatorChannels', () => {
           'cy@example.com',
         ],
       },
-      { id: 'team', name: 'Macronaught', detail: 'Acme' },
+      { id: 'team', name: 'Quewdnaut', detail: 'Acme' },
       { id: 'other', name: 'Launch' },
     ]);
   });

@@ -686,9 +686,9 @@ export default {
     updateAvailable: 'Päivitys saatavilla',
     updateNewVersionTitle: 'Uusi versio saatavilla',
     updateWebDescription:
-      'Macron uusi versio on valmis. Lataa sivu uudelleen ottaaksesi sen käyttöön.',
+      'Quewdin uusi versio on valmis. Lataa sivu uudelleen ottaaksesi sen käyttöön.',
     updateWebFailedLoadDescription:
-      'Osaa Macrosta ei voitu ladata, koska uusi versio on julkaistu. Lataa sivu uudelleen ottaaksesi sen käyttöön.',
+      'Osaa Quewdista ei voitu ladata, koska uusi versio on julkaistu. Lataa sivu uudelleen ottaaksesi sen käyttöön.',
     updateReload: 'Lataa uudelleen',
     updateDesktopReadyTitle: 'Työpöytäsovelluksen päivitys valmis',
     updateNativeDescription:
@@ -918,7 +918,7 @@ export default {
     personal: 'Henkilökohtainen',
   },
   bookingPage: {
-    backToMacro: 'Takaisin Macroon',
+    backToMacro: 'Takaisin Quewdiin',
     brandLabel: 'Quewd Ajanvaraus',
     brandProduct: 'Ajanvaraus',
     language: 'Kieli',
@@ -1155,11 +1155,11 @@ export default {
     setupConnectAction: 'Yhdistä kalenteri',
     setupPermissionTitle: 'Ota kalenteri käyttöön',
     setupPermissionDescription:
-      'Anna kalenterin käyttöoikeus, niin tapahtumasi näkyvät Macrossa.',
+      'Anna kalenterin käyttöoikeus, niin tapahtumasi näkyvät Quewdissa.',
     setupPermissionAction: 'Anna käyttöoikeus',
     setupDisabledTitle: 'Kalenteri on pois päältä',
     setupDisabledDescription:
-      'Anna kalenterin käyttöoikeus uudelleen, niin tapahtumasi näkyvät Macrossa.',
+      'Anna kalenterin käyttöoikeus uudelleen, niin tapahtumasi näkyvät Quewdissa.',
     setupDisabledAction: 'Ota käyttöön',
     setupReauthTitle: 'Yhdistä kalenteri uudelleen',
     setupReauthDescription:
@@ -1168,10 +1168,10 @@ export default {
     setupStoppedTitle: 'Kalenterin synkronointi pysähtyi',
     setupStoppedTitleFor: 'Kalenterin {{address}} synkronointi pysähtyi',
     setupStoppedDescription:
-      'Yhdistä uudelleen, niin sen tapahtumat näkyvät taas Macrossa.',
+      'Yhdistä uudelleen, niin sen tapahtumat näkyvät taas Quewdissa.',
     syncingTitle: 'Kalenteriasi synkronoidaan…',
     syncingDescription:
-      'Tapahtumia tuodaan. Tämä voi kestää hetken. Voit käyttää Macroa sillä välin normaalisti.',
+      'Tapahtumia tuodaan. Tämä voi kestää hetken. Voit käyttää Quewdia sillä välin normaalisti.',
     rangeUnavailable:
       'Kalenterin tapahtumat eivät ole saatavilla tälle aikavälille.',
     team: 'Tiimi',
@@ -1258,7 +1258,7 @@ export default {
     sharingSaveFailed: 'Kalenterin jakamisen päivittäminen epäonnistui',
     teamSharing: 'Jakaminen tiimille',
     teamSharingDescription:
-      'Mitä tiimin jäsenet näkevät Macrossa. Jakaminen Google Calendarissa tai Outlookissa pysyy ennallaan.',
+      'Mitä tiimin jäsenet näkevät Quewdissa. Jakaminen Google Calendarissa tai Outlookissa pysyy ennallaan.',
     settingsPageDescription:
       'Hallitse yhdistettyjä tilejäsi, kalenterien näkyvyyttä ja värejä sekä sitä, mitkä kalenterit merkitsevät sinut varatuksi.',
     settingsLoadingConnections: 'Ladataan kalenteriyhteyksiä…',
@@ -1266,11 +1266,12 @@ export default {
       'Kalenterin yhdistäminen epäonnistui. Yritä uudelleen.',
     connectedCalendars: 'Yhdistetyt kalenterit',
     connectedCalendarsDescription:
-      'Yhdistä tilisi ja valitse, mitkä kalenterit näkyvät Macrossa ja mitkä niistä merkitsevät sinut varatuksi.',
+      'Yhdistä tilisi ja valitse, mitkä kalenterit näkyvät Quewdissa ja mitkä niistä merkitsevät sinut varatuksi.',
     calendarAccounts: 'Kalenteritilit',
     calendarAccountsDescription:
       'Pidä työ- ja henkilökohtaiset kalenterit yhdessä.',
-    calendarAccountsGrantAccess: 'Anna Macrolle käyttöoikeus tiliin {{email}}.',
+    calendarAccountsGrantAccess:
+      'Anna Quewdille käyttöoikeus tiliin {{email}}.',
     connectingAccount: 'Yhdistetään…',
     connectAccountButton: 'Yhdistä tili',
     connectAccountAction: 'Yhdistä',
@@ -1876,7 +1877,7 @@ export default {
     outlookInvitationGone: 'Tämä kutsu ei ole enää saatavilla Outlookissa.',
     loadingOutlookLink: 'Ladataan Outlook-linkkiä…',
     sharedEventDetails: 'Jaetun tapahtuman tiedot',
-    sharedReadOnly: 'Jaettu Macrossa · Vain luku',
+    sharedReadOnly: 'Jaettu Quewdissa · Vain luku',
     teamBusy: 'Lasketaan tämän tiimin jäsenen varatuksi ajaksi.',
     teamNotBusy:
       'Kalenterista, johon tällä tiimin jäsenellä on pääsy. Ei lasketa hänen varatuksi ajakseen.',
@@ -1963,7 +1964,7 @@ export default {
     notNow: 'Ei nyt',
     stoppedTitle: 'Kalenterin synkronointi pysähtyi',
     stoppedContent:
-      'Yhdistä {{email}} uudelleen, niin sen tapahtumat näkyvät taas Macrossa.',
+      'Yhdistä {{email}} uudelleen, niin sen tapahtumat näkyvät taas Quewdissa.',
     stoppedAction: 'Yhdistä uudelleen',
     timeZoneTitle: 'Päivitetäänkö aikavyöhyke?',
     timeZoneContent:

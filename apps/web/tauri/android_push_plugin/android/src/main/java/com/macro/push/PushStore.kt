@@ -35,7 +35,7 @@ internal object PushStore {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             context.getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL_ID, "Activity", NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = "Messages, mentions, email and other Macro activity"
+                    description = "Messages, mentions, email and other Quewd activity"
                 }
             )
         }
@@ -126,7 +126,7 @@ internal object PushStore {
         save(context, all)
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_macro_notification)
-            .setContentTitle(message.title.ifBlank { "Macro" })
+            .setContentTitle(message.title.ifBlank { "Quewd" })
             .setContentText(message.body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(message.body))
             .setContentIntent(pending).setAutoCancel(true).setOnlyAlertOnce(true)

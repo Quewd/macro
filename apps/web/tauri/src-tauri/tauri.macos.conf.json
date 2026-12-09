@@ -3,7 +3,7 @@
   "app": {
     "windows": [
       {
-        "title": "Macro",
+        "title": "Quewd",
         "width": 800,
         "height": 600,
         "resizable": true,

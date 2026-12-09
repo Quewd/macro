@@ -66,8 +66,8 @@ vi.mock('./search-operator-values', () => {
     inboxes: [],
     ownInboxes: [],
     channels: [
-      { id: 'dm', name: 'Macronaught', detail: 'leo@example.com' },
-      { id: 'team', name: 'Macronaught', detail: 'Team channel' },
+      { id: 'dm', name: 'Quewdnaut', detail: 'leo@example.com' },
+      { id: 'team', name: 'Quewdnaut', detail: 'Team channel' },
     ],
   });
   return {
@@ -516,15 +516,15 @@ it('binds a channel picked from several of one name', async () => {
   const onBind = vi.fn();
   const editor = await mountField(
     { operators: true, label: 'Search', onBind },
-    'in:#macronaught'
+    'in:#quewdnaut'
   );
   await waitFor(() => expect(screen.getAllByRole('option').length).toBe(2));
   press({ key: 'ArrowDown' });
   press({ key: 'ArrowDown' });
   press({ key: 'Enter' });
-  await waitFor(() => expect(textOf(editor)).toBe('in:#Macronaught '));
+  await waitFor(() => expect(textOf(editor)).toBe('in:#Quewdnaut '));
   expect(onBind).toHaveBeenCalledWith({
-    token: 'in:#Macronaught',
+    token: 'in:#Quewdnaut',
     channelIds: ['team'],
   });
 });
