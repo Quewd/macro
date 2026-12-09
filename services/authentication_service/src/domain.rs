@@ -2,6 +2,7 @@
 
 pub mod google_identity_links;
 pub mod microsoft;
+pub mod paypal_subscriptions;
 pub mod shown_emails;
 pub mod stripe_consumers;
 pub mod team_computers;

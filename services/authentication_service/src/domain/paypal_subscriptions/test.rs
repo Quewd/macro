@@ -1,0 +1,247 @@
+use chrono::{Duration, TimeZone, Utc};
+use roles_and_permissions::domain::model::{ProductTier, SubscriptionStatus as RoleStatus};
+use teams::domain::model::{BillingCadence, SeatPlan};
+
+use super::*;
+
+fn plans() -> PayPalPlans {
+    PayPalPlans {
+        premium_trial: "P-TRIAL".into(),
+        premium_monthly: "P-PREMIUM".into(),
+        business_monthly: Some("P-BUSINESS".into()),
+        business_yearly: Some(" ".into()),
+        max_monthly: None,
+        max_yearly: None,
+    }
+}
+
+fn now() -> DateTime<Utc> {
+    Utc.with_ymd_and_hms(2026, 12, 9, 12, 0, 0).unwrap()
+}
+
+fn facts(status: PayPalStatus, plan: &str) -> PayPalSubscriptionFacts {
+    PayPalSubscriptionFacts {
+        id: "I-1".into(),
+        plan_id: plan.into(),
+        custom_id: Some("macro|a@b.co".into()),
+        status,
+        start_time: Some(now()),
+        next_billing_time: Some(now() + Duration::days(30)),
+    }
+}
+
+fn stored(status: PayPalStatus) -> StoredSubscription {
+    StoredSubscription {
+        id: "I-1".into(),
+        user_id: "macro|a@b.co".into(),
+        plan_id: "P-TRIAL".into(),
+        status,
+        next_billing_time: Some(now() + Duration::days(30)),
+        access_until: None,
+    }
+}
+
+#[test]
+fn trial_plan_is_premium_monthly_with_trial() {
+    let plans = plans();
+    assert_eq!(
+        plans.plan_id(SeatPlan::Premium, BillingCadence::Month, true),
+        Some("P-TRIAL")
+    );
+    assert_eq!(
+        plans.plan_id(SeatPlan::Premium, BillingCadence::Month, false),
+        Some("P-PREMIUM")
+    );
+    assert_eq!(
+        plans.plan_id(SeatPlan::Business, BillingCadence::Year, false),
+        None,
+        "a blank id is not sold"
+    );
+    assert_eq!(plans.plan_id(SeatPlan::Max, BillingCadence::Month, false), None);
+}
+
+#[test]
+fn active_trial_grants_premium_and_uses_the_trial_once() {
+    let first = decide(
+        &facts(PayPalStatus::Active, "P-TRIAL"),
+        Some(&stored(PayPalStatus::ApprovalPending)),
+        &plans(),
+        now(),
+    );
+    assert_eq!(
+        first,
+        Ok(Decision::Grant {
+            tier: SeatPlan::Premium.product_tier(),
+            started_trial: true
+        })
+    );
+    let again = decide(
+        &facts(PayPalStatus::Active, "P-TRIAL"),
+        Some(&stored(PayPalStatus::Active)),
+        &plans(),
+        now(),
+    );
+    assert_eq!(
+        again,
+        Ok(Decision::Grant {
+            tier: SeatPlan::Premium.product_tier(),
+            started_trial: false
+        })
+    );
+}
+
+#[test]
+fn business_grants_its_own_tier() {
+    let decision = decide(&facts(PayPalStatus::Active, "P-BUSINESS"), None, &plans(), now());
+    assert_eq!(
+        decision,
+        Ok(Decision::Grant {
+            tier: SeatPlan::Business.product_tier(),
+            started_trial: false
+        })
+    );
+    assert_ne!(
+        SeatPlan::Business.product_tier(),
+        ProductTier::default(),
+        "a paid tier"
+    );
+}
+
+#[test]
+fn pending_approval_grants_nothing() {
+    for status in [PayPalStatus::ApprovalPending, PayPalStatus::Approved] {
+        assert_eq!(
+            decide(&facts(status, "P-TRIAL"), None, &plans(), now()),
+            Ok(Decision::Ignore)
+        );
+    }
+}
+
+#[test]
+fn unknown_plan_is_refused() {
+    assert_eq!(
+        decide(&facts(PayPalStatus::Active, "P-OTHER"), None, &plans(), now()),
+        Err(Refusal::UnknownPlan("I-1".into()))
+    );
+}
+
+#[test]
+fn suspended_revokes_as_past_due() {
+    assert_eq!(
+        decide(&facts(PayPalStatus::Suspended, "P-PREMIUM"), None, &plans(), now()),
+        Ok(Decision::Revoke {
+            status: RoleStatus::PastDue,
+            tier: SeatPlan::Premium.product_tier()
+        })
+    );
+}
+
+#[test]
+fn cancel_keeps_access_until_the_stored_period_end() {
+    // PayPal drops next_billing_time on cancel; the stored one is the end.
+    let mut cancelled = facts(PayPalStatus::Cancelled, "P-TRIAL");
+    cancelled.next_billing_time = None;
+    let end = now() + Duration::days(30);
+    assert_eq!(
+        decide(
+            &cancelled,
+            Some(&stored(PayPalStatus::Active)),
+            &plans(),
+            now()
+        ),
+        Ok(Decision::KeepUntil {
+            tier: SeatPlan::Premium.product_tier(),
+            until: end
+        })
+    );
+    // Once that end passes, it revokes.
+    assert_eq!(
+        decide(
+            &cancelled,
+            Some(&stored(PayPalStatus::Active)),
+            &plans(),
+            end + Duration::seconds(1)
+        ),
+        Ok(Decision::Revoke {
+            status: RoleStatus::Canceled,
+            tier: SeatPlan::Premium.product_tier()
+        })
+    );
+}
+
+#[test]
+fn cancel_without_any_period_revokes_now() {
+    let mut cancelled = facts(PayPalStatus::Cancelled, "P-PREMIUM");
+    cancelled.next_billing_time = None;
+    assert_eq!(
+        decide(&cancelled, None, &plans(), now()),
+        Ok(Decision::Revoke {
+            status: RoleStatus::Canceled,
+            tier: SeatPlan::Premium.product_tier()
+        })
+    );
+}
+
+#[test]
+fn expired_revokes() {
+    assert!(matches!(
+        decide(&facts(PayPalStatus::Expired, "P-PREMIUM"), None, &plans(), now()),
+        Ok(Decision::Revoke {
+            status: RoleStatus::Canceled,
+            ..
+        })
+    ));
+}
+
+#[test]
+fn owner_is_the_stored_account_and_must_match_custom_id() {
+    let row = stored(PayPalStatus::ApprovalPending);
+    let mine = facts(PayPalStatus::Active, "P-TRIAL");
+    assert_eq!(owner(&mine, Some(&row)), Ok("macro|a@b.co".into()));
+    let mut forged = mine.clone();
+    forged.custom_id = Some("macro|other@b.co".into());
+    assert_eq!(
+        owner(&forged, Some(&row)),
+        Err(Refusal::WrongOwner("I-1".into()))
+    );
+    let mut missing = mine;
+    missing.custom_id = None;
+    assert_eq!(owner(&missing, None), Err(Refusal::WrongOwner("I-1".into())));
+}
+
+#[test]
+fn trial_end_is_thirty_days_after_start_while_in_trial() {
+    let active = facts(PayPalStatus::Active, "P-TRIAL");
+    assert_eq!(
+        trial_end(&active, &plans(), now()),
+        Some(now() + Duration::days(30))
+    );
+    assert_eq!(
+        trial_end(&active, &plans(), now() + Duration::days(31)),
+        None
+    );
+    assert_eq!(
+        trial_end(&facts(PayPalStatus::Active, "P-PREMIUM"), &plans(), now()),
+        None
+    );
+}
+
+#[test]
+fn history_blocks_a_live_or_paid_through_subscription_and_a_second_trial() {
+    assert_eq!(
+        history(&[stored(PayPalStatus::ApprovalPending)], now()).trial_eligible(),
+        true,
+        "an abandoned approval is no subscription"
+    );
+    let active = history(&[stored(PayPalStatus::Active)], now());
+    assert!(active.has_existing_subscription);
+    assert!(!active.trial_eligible());
+
+    let mut cancelled = stored(PayPalStatus::Cancelled);
+    cancelled.access_until = Some(now() + Duration::days(3));
+    assert!(history(&[cancelled.clone()], now()).has_existing_subscription);
+    cancelled.access_until = Some(now() - Duration::days(1));
+    let ended = history(&[cancelled], now());
+    assert!(!ended.has_existing_subscription);
+    assert!(!ended.trial_eligible(), "no second trial");
+}

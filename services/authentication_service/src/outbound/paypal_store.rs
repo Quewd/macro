@@ -1,0 +1,230 @@
+//! PayPal subscriptions we created (`paypal_subscription`), and the
+//! subscriber-side effects of their state: roles and the used-trial flag.
+
+use std::sync::Arc;
+
+use chrono::{DateTime, Utc};
+use macro_user_id::user_id::MacroUserIdStr;
+use roles_and_permissions::domain::model::{ProductTier, SubscriptionStatus as RoleStatus};
+use roles_and_permissions::domain::port::UserRolesAndPermissionsService;
+use sqlx::PgPool;
+use teams::domain::team_repo::TeamService;
+
+use crate::domain::paypal_subscriptions::{PayPalStatus, StoredSubscription};
+use crate::outbound::stripe_identity::PgStripeIdentity;
+use crate::service::paypal_billing::{PayPalStore, SubscriberAccess};
+
+#[cfg(test)]
+mod test;
+
+/// A storage failure.
+#[derive(Debug, thiserror::Error)]
+pub enum PayPalStoreError {
+    /// The query failed.
+    #[error("paypal subscription query failed")]
+    Query(#[from] sqlx::Error),
+    /// A stored status is not one PayPal has.
+    #[error("unknown stored paypal status")]
+    UnknownStatus,
+}
+
+/// `paypal_subscription` in MacroDB.
+#[derive(Clone)]
+pub struct PgPayPalStore {
+    pool: PgPool,
+}
+
+impl PgPayPalStore {
+    /// The store over `pool`.
+    pub fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
+}
+
+struct Row {
+    id: String,
+    user_id: String,
+    plan_id: String,
+    status: String,
+    next_billing_time: Option<DateTime<Utc>>,
+    access_until: Option<DateTime<Utc>>,
+}
+
+impl TryFrom<Row> for StoredSubscription {
+    type Error = PayPalStoreError;
+
+    fn try_from(row: Row) -> Result<Self, Self::Error> {
+        Ok(StoredSubscription {
+            status: PayPalStatus::parse(&row.status).ok_or(PayPalStoreError::UnknownStatus)?,
+            id: row.id,
+            user_id: row.user_id,
+            plan_id: row.plan_id,
+            next_billing_time: row.next_billing_time,
+            access_until: row.access_until,
+        })
+    }
+}
+
+impl PayPalStore for PgPayPalStore {
+    type Error = PayPalStoreError;
+
+    async fn insert(&self, row: &StoredSubscription) -> Result<(), PayPalStoreError> {
+        sqlx::query!(
+            r#"
+            INSERT INTO paypal_subscription (id, user_id, plan_id, status, next_billing_time, access_until)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            ON CONFLICT (id) DO NOTHING
+            "#,
+            row.id,
+            row.user_id,
+            row.plan_id,
+            row.status.as_str(),
+            row.next_billing_time,
+            row.access_until,
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    async fn get(&self, id: &str) -> Result<Option<StoredSubscription>, PayPalStoreError> {
+        sqlx::query_as!(
+            Row,
+            r#"
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until
+            FROM paypal_subscription
+            WHERE id = $1
+            "#,
+            id,
+        )
+        .fetch_optional(&self.pool)
+        .await?
+        .map(StoredSubscription::try_from)
+        .transpose()
+    }
+
+    async fn for_user(&self, user_id: &str) -> Result<Vec<StoredSubscription>, PayPalStoreError> {
+        sqlx::query_as!(
+            Row,
+            r#"
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until
+            FROM paypal_subscription
+            WHERE user_id = $1
+            ORDER BY created_at DESC
+            "#,
+            user_id,
+        )
+        .fetch_all(&self.pool)
+        .await?
+        .into_iter()
+        .map(StoredSubscription::try_from)
+        .collect()
+    }
+
+    async fn save(&self, row: &StoredSubscription) -> Result<(), PayPalStoreError> {
+        // The owner and id are fixed at creation; only PayPal's state moves.
+        sqlx::query!(
+            r#"
+            UPDATE paypal_subscription
+            SET plan_id = $2, status = $3, next_billing_time = $4, access_until = $5, updated_at = now()
+            WHERE id = $1
+            "#,
+            row.id,
+            row.plan_id,
+            row.status.as_str(),
+            row.next_billing_time,
+            row.access_until,
+        )
+        .execute(&self.pool)
+        .await?;
+        Ok(())
+    }
+
+    async fn ended(&self, now: DateTime<Utc>) -> Result<Vec<StoredSubscription>, PayPalStoreError> {
+        sqlx::query_as!(
+            Row,
+            r#"
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until
+            FROM paypal_subscription
+            WHERE status = 'CANCELLED' AND access_until IS NOT NULL AND access_until <= $1
+            ORDER BY access_until
+            LIMIT 500
+            "#,
+            now,
+        )
+        .fetch_all(&self.pool)
+        .await?
+        .into_iter()
+        .map(StoredSubscription::try_from)
+        .collect()
+    }
+}
+
+/// A roles or identity failure.
+#[derive(Debug, thiserror::Error)]
+#[error("subscriber access update failed")]
+pub struct AccessError(#[source] anyhow::Error);
+
+/// Roles, the used-trial flag, and team seat roles, through their owners.
+pub struct PgSubscriberAccess<Roles, Teams> {
+    /// The roles domain.
+    pub roles: Arc<Roles>,
+    /// The teams domain, to restore a member's seat roles after a revoke.
+    pub teams: Arc<Teams>,
+    /// The used-trial flag.
+    pub identity: PgStripeIdentity,
+    /// MacroDB, to read the used-trial flag.
+    pub pool: PgPool,
+}
+
+impl<Roles, Teams> SubscriberAccess for PgSubscriberAccess<Roles, Teams>
+where
+    Roles: UserRolesAndPermissionsService,
+    Teams: TeamService,
+{
+    type Error = AccessError;
+
+    async fn grant(&self, user: &MacroUserIdStr<'_>, tier: ProductTier) -> Result<(), AccessError> {
+        self.roles
+            .update_user_roles_and_permissions_for_subscription(user, RoleStatus::Active, tier)
+            .await
+            .map_err(|error| AccessError(anyhow::Error::new(error)))
+    }
+
+    async fn revoke(
+        &self,
+        user: &MacroUserIdStr<'_>,
+        status: RoleStatus,
+        tier: ProductTier,
+    ) -> Result<(), AccessError> {
+        self.roles
+            .update_user_roles_and_permissions_for_subscription(user, status, tier)
+            .await
+            .map_err(|error| AccessError(anyhow::Error::new(error)))?;
+        // A paying team's seat may grant the same tier role: stamp it again,
+        // as the Stripe personal-plan consumer does.
+        self.teams
+            .restore_member_seat_roles(user)
+            .await
+            .map_err(|error| AccessError(anyhow::Error::new(error)))
+    }
+
+    async fn mark_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<(), AccessError> {
+        self.identity.mark_has_trialed(user).await.map_err(AccessError)
+    }
+
+    async fn has_trialed(&self, user: &MacroUserIdStr<'_>) -> Result<bool, AccessError> {
+        let row = sqlx::query!(
+            r#"
+            SELECT m.has_trialed
+            FROM "User" u JOIN macro_user m ON m.id = u.macro_user_id
+            WHERE u.id = $1
+            "#,
+            user.as_ref(),
+        )
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(|error| AccessError(anyhow::Error::new(error)))?;
+        Ok(row.is_some_and(|row| row.has_trialed))
+    }
+}

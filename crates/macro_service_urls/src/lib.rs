@@ -695,6 +695,16 @@ service_url! {
 }
 
 service_url! {
+    /// PayPal REST API base. PayPal's sandbox locally and in dev, its live
+    /// host in prod; override it to run against a test double.
+    pub struct PayPalApiUrl {
+        local: "https://api-m.sandbox.paypal.com",
+        dev: "https://api-m.sandbox.paypal.com",
+        prod: "https://api-m.paypal.com",
+    }
+}
+
+service_url! {
     /// Gmail REST API base. Google's host in every environment; override it
     /// to run against `crates/gmail_emulator`.
     pub struct GmailApiUrl {

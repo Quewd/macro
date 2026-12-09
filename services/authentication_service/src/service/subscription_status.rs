@@ -70,6 +70,20 @@ pub struct SubscriptionStatus {
     pub trial_end: Option<DateTime<Utc>>,
     /// Actual provider billing details, exposed only to its billing administrator.
     pub billing: Option<SubscriptionBilling>,
+    /// Who takes the payments; absent means Stripe.
+    pub provider: Option<BillingProvider>,
+    /// A cancelled subscription keeps its plan until this, then ends.
+    pub cancels_at: Option<DateTime<Utc>>,
+}
+
+/// The payment provider behind a subscription.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub enum BillingProvider {
+    /// Stripe.
+    Stripe,
+    /// PayPal Subscriptions.
+    Paypal,
 }
 
 /// Resolves the caller's payer and scope before reading subscription facts.
@@ -144,6 +158,8 @@ impl<E: EntitlementSource, G: SubscriptionStatusGateway> SubscriptionStatusServi
             } else {
                 None
             },
+            provider: None,
+            cancels_at: None,
         })
     }
 }

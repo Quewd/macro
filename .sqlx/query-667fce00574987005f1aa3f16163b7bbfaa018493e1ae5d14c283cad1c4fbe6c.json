@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT m.has_trialed\n            FROM \"User\" u JOIN macro_user m ON m.id = u.macro_user_id\n            WHERE u.id = $1\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "has_trialed",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "667fce00574987005f1aa3f16163b7bbfaa018493e1ae5d14c283cad1c4fbe6c"
+}
