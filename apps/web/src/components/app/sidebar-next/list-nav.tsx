@@ -219,6 +219,14 @@ export const ListNav = (props: ListNavProps) => {
           filled={isActive()}
           class="size-5"
         />
+        {/* The page you are on carries a Quewd-blue dot. */}
+        <Show when={isActive()}>
+          <span
+            aria-hidden="true"
+            data-sidebar-active-dot=""
+            class="pointer-events-none absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-accent"
+          />
+        </Show>
         <Show
           when={props.activeCall}
           fallback={

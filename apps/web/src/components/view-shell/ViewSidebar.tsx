@@ -446,8 +446,9 @@ function Item(
       class={cn(
         'flex h-(--sidebar-row-height) w-full min-w-0 shrink-0 items-center justify-start gap-(--sidebar-label-gap) rounded-lg border-0 px-(--sidebar-item-inset) py-0 text-left text-sm leading-5 font-normal transition-none touch:h-11',
         'outline-none focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50',
+        // The current page's row carries a Quewd-blue dot.
         local.active
-          ? 'bg-active text-ink'
+          ? 'relative bg-active text-ink before:pointer-events-none before:absolute before:left-[3px] before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:bg-accent'
           : 'text-ink-muted not-disabled:hover:bg-hover not-disabled:hover:text-ink',
         local.class
       )}

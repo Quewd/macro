@@ -73,6 +73,14 @@ export function MobileDockButton(props: MobileDockButtonProps) {
         )}
       >
         <Dynamic component={local.icon} />
+        {/* The page you are on carries a Quewd-blue dot. */}
+        <Show when={local.active}>
+          <span
+            aria-hidden="true"
+            data-mobile-dock-active-dot=""
+            class="pointer-events-none absolute -bottom-2 left-1/2 size-1 -translate-x-1/2 rounded-full bg-accent"
+          />
+        </Show>
         <Show when={local.unread}>
           <Show
             when={unreadLabel(local.unreadCount)}
