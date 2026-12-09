@@ -53,6 +53,22 @@ import {
   openAgentDraftId,
 } from '@app/features/agent-creator/primitives/agent-drafts';
 import { changeSessionArchiveState } from '@app/features/block-agent/queries/change-session-archive-state';
+import { ContinueHereButton } from '@app/features/terminal-sessions/components/ContinueHereButton';
+import { HermesPane } from '@app/features/terminal-sessions/components/HermesPane';
+import {
+  HermesSection,
+  hermesConversationKey,
+} from '@app/features/terminal-sessions/components/HermesSection';
+import { TerminalSessionPane } from '@app/features/terminal-sessions/components/TerminalSessionPane';
+import {
+  TerminalSessionsSection,
+  terminalSessionKey,
+} from '@app/features/terminal-sessions/components/TerminalSessionsSection';
+import type {
+  HermesConversation,
+  TerminalSession,
+} from '@app/features/terminal-sessions/core/bridge';
+import { createContinueHere } from '@app/features/terminal-sessions/primitives/continue-here';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import {
@@ -110,14 +126,6 @@ import {
   useInvitesTeammates,
 } from './agents-sidebar/teammate-agents-section';
 import { ArchivedConversations } from './archived-conversations/archived-conversations';
-import type { TerminalSession } from '@app/features/terminal-sessions/core/bridge';
-import { ContinueHereButton } from '@app/features/terminal-sessions/components/ContinueHereButton';
-import { TerminalSessionPane } from '@app/features/terminal-sessions/components/TerminalSessionPane';
-import { createContinueHere } from '@app/features/terminal-sessions/primitives/continue-here';
-import {
-  TerminalSessionsSection,
-  terminalSessionKey,
-} from '@app/features/terminal-sessions/components/TerminalSessionsSection';
 import {
   type AgentRequest,
   NewChatPage,
@@ -545,12 +553,36 @@ function AgentsWorkspace(props: AgentsViewProps) {
     if (page() !== pick.page) return;
     return pick.session;
   };
-  const openTerminal = (session: TerminalSession) =>
+  // A Hermes conversation shows the same way.
+  const [hermesPick, setHermesPick] = createSignal<{
+    conversation: HermesConversation;
+    over: string | undefined;
+    page: AgentsPage;
+  }>();
+  const hermesOpen = () => {
+    const pick = hermesPick();
+    if (!pick || props.dmChannelId) return;
+    if (selected()?.activeConversationId !== pick.over) return;
+    if (page() !== pick.page) return;
+    return pick.conversation;
+  };
+  const localOpen = () => !!terminal() || !!hermesOpen();
+  const openHermes = (conversation: HermesConversation) => {
+    setTerminalPick(undefined);
+    setHermesPick({
+      conversation,
+      over: selected()?.activeConversationId,
+      page: page(),
+    });
+  };
+  const openTerminal = (session: TerminalSession) => {
+    setHermesPick(undefined);
     setTerminalPick({
       session,
       over: selected()?.activeConversationId,
       page: page(),
     });
+  };
   const continueHere = createContinueHere((sessionId) => {
     setTerminalPick(undefined);
     openConversation({ id: sessionId, type: 'agent_session' });
@@ -560,6 +592,7 @@ function AgentsWorkspace(props: AgentsViewProps) {
     event?: MouseEvent
   ) => {
     setTerminalPick(undefined);
+    setHermesPick(undefined);
     markRowNotificationsSeenOnOpen(conversation, notifications);
     openConversation(
       conversation,
@@ -654,21 +687,31 @@ function AgentsWorkspace(props: AgentsViewProps) {
         />
       }
       localSessions={
-        <TerminalSessionsSection
-          search={search()}
-          activeKey={(() => {
-            const open = terminal();
-            return open ? terminalSessionKey(open) : undefined;
-          })()}
-          onOpen={openTerminal}
-        />
+        <>
+          <TerminalSessionsSection
+            search={search()}
+            activeKey={(() => {
+              const open = terminal();
+              return open ? terminalSessionKey(open) : undefined;
+            })()}
+            onOpen={openTerminal}
+          />
+          <HermesSection
+            search={search()}
+            activeKey={(() => {
+              const open = hermesOpen();
+              return open ? hermesConversationKey(open) : undefined;
+            })()}
+            onOpen={openHermes}
+          />
+        </>
       }
       onCreateRoutine={() =>
         layout.popoverSplit({ type: 'component', id: 'routine-compose' })
       }
       modeForConversation={modeForConversation}
       activeConversationId={
-        terminal() ? undefined : selected()?.activeConversationId
+        localOpen() ? undefined : selected()?.activeConversationId
       }
       search={search()}
       onSearchChange={setSearch}
@@ -796,6 +839,20 @@ function AgentsWorkspace(props: AgentsViewProps) {
           </ViewShell.Aside>
 
           <ViewShell.Main class="overflow-hidden">
+            <Show when={hermesOpen()} keyed>
+              {(conversation) => (
+                <main class="main">
+                  <HermesPane
+                    conversation={conversation}
+                    onBack={
+                      mobileLayout()
+                        ? () => setHermesPick(undefined)
+                        : undefined
+                    }
+                  />
+                </main>
+              )}
+            </Show>
             <Show when={terminal()} keyed>
               {(session) => (
                 <main class="main">
@@ -828,7 +885,7 @@ function AgentsWorkspace(props: AgentsViewProps) {
               )}
             </Show>
             <Show
-              when={!terminal() && page() === 'archived' && !props.dmChannelId}
+              when={!localOpen() && page() === 'archived' && !props.dmChannelId}
               fallback={
                 <>
                   <ViewTour tour={agentsTour} />
@@ -836,7 +893,7 @@ function AgentsWorkspace(props: AgentsViewProps) {
                     class="main touch:pt-[calc(var(--mobile-content-inset-top,var(--safe-top,0px))+0.5rem)] touch:[&>*]:[--mobile-content-inset-top:0px]"
                     classList={{
                       hidden:
-                        !!terminal() ||
+                        localOpen() ||
                         (mobileLayout() &&
                           (mobileList() || page() === 'archived')),
                     }}

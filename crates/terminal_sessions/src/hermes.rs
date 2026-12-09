@@ -279,9 +279,12 @@ fn text_of(value: &Value, field: &str) -> Option<String> {
 fn conversation(value: &Value) -> Option<HermesConversation> {
     let key = text_of(value, "session_key")?;
     let platform = text_of(value, "platform").unwrap_or_else(|| "hermes".to_owned());
-    let name = ["display_name", "chat_name", "user_name"]
-        .iter()
-        .find_map(|field| text_of(value, field))
+    // iMessage bridges report a raw handle (`any;-;+1555...`) as the display
+    // name; the user name reads better there.
+    let name = text_of(value, "display_name")
+        .filter(|name| !name.contains(';'))
+        .or_else(|| text_of(value, "user_name"))
+        .or_else(|| text_of(value, "chat_name"))
         .unwrap_or_else(|| platform.clone());
     Some(HermesConversation {
         key,

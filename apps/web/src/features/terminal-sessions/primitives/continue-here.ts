@@ -1,5 +1,5 @@
-import { queryReadyGate } from '@queries/gate';
 import { useAgentsQuery } from '@queries/agents/agents';
+import { queryReadyGate } from '@queries/gate';
 import { useRunnableHarnessDirectoryQuery } from '@queries/harnesses/harnesses';
 import { agentHarnessServiceClient } from '@service-agent-harness/client';
 import type { CreateAgentSessionRequest } from '@service-agent-harness/generated/schemas';

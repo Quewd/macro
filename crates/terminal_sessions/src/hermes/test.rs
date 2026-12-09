@@ -28,7 +28,7 @@ fn fake_hermes(calls: Arc<StdMutex<Vec<String>>>) -> Hermes {
                         calls.lock().unwrap().push(name.clone());
                         let body = match name.as_str() {
                             "conversations_list" => json!({"conversations": [
-                                {"session_key": KEY, "platform": "photon", "display_name": "", "user_name": "+15550000000", "updated_at": "2026-12-08T07:11:46"},
+                                {"session_key": KEY, "platform": "photon", "display_name": "any;-;+15550000000", "user_name": "+15550000000", "updated_at": "2026-12-08T07:11:46"},
                                 {"session_key": "agent:main:local:dm:x", "platform": "tui", "display_name": ""}
                             ]}),
                             "messages_read" => json!({"messages": [

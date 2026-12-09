@@ -4,6 +4,7 @@ import {
   BRIDGE_HEADER,
   createBridgeClient,
   EMPTY_MIRROR,
+  hermesTitle,
   type TerminalPage,
   type TerminalSession,
   visibleSessions,
@@ -92,5 +93,16 @@ describe('mirror', () => {
     expect(visibleSessions([older, session], 1).map((s) => s.id)).toEqual([
       'abc',
     ]);
+  });
+});
+
+describe('hermesTitle', () => {
+  it('names a nameless chat for where it happens', () => {
+    expect(hermesTitle({ key: 'k', platform: 'tui', name: 'tui' })).toBe(
+      'Hermes on this Mac'
+    );
+    expect(hermesTitle({ key: 'k', platform: 'photon', name: '+1555' })).toBe(
+      '+1555'
+    );
   });
 });

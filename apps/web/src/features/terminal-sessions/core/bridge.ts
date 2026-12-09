@@ -47,6 +47,36 @@ export type TerminalPage = {
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 
 /** The route segment the bridge names each source by. */
+/** A Hermes conversation (iMessage, Telegram, its own terminal, ...). */
+export type HermesConversation = {
+  key: string;
+  platform: string;
+  name: string;
+  updatedAt?: string | null;
+};
+
+/** One message in a Hermes conversation. */
+export type HermesMessage = {
+  role: string;
+  text: string;
+  at?: string | null;
+};
+
+/** A Hermes conversation's title: its name, else where it happens. */
+export function hermesTitle(conversation: HermesConversation): string {
+  return conversation.name === conversation.platform
+    ? hermesPlatformLabel(conversation.platform)
+    : conversation.name;
+}
+
+/** How a Hermes platform is named in the list. */
+export function hermesPlatformLabel(platform: string): string {
+  return match(platform)
+    .with('tui', 'local', () => t('agentWork.hermesOnThisMac'))
+    .with('photon', 'imessage', () => t('agentWork.hermesIMessage'))
+    .otherwise((other) => other.charAt(0).toUpperCase() + other.slice(1));
+}
+
 export function sourceSegment(source: TerminalSource): string {
   return source === 'claudeCode' ? 'claude-code' : 'codex';
 }
@@ -80,6 +110,20 @@ export function createBridgeClient(fetchFn: Fetch, origin = BRIDGE_ORIGIN) {
       return get<TerminalPage>(
         `/sessions/${sourceSegment(source)}/${encodeURIComponent(id)}?after=${after}`
       );
+    },
+    async hermesConversations(): Promise<HermesConversation[] | undefined> {
+      return (
+        await get<{ conversations: HermesConversation[] }>(
+          '/hermes/conversations'
+        )
+      )?.conversations;
+    },
+    async hermesMessages(key: string): Promise<HermesMessage[] | undefined> {
+      return (
+        await get<{ messages: HermesMessage[] }>(
+          `/hermes/messages?key=${encodeURIComponent(key)}`
+        )
+      )?.messages;
     },
   };
 }

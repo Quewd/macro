@@ -135,6 +135,12 @@ export default {
   startedInClaudeApp: 'Claude app',
   startedInCodexApp: 'Codex app',
   continueHere: 'Continue here',
+  hermes: 'Hermes',
+  hermesConversations: 'Hermes conversations',
+  hermesOnThisMac: 'Hermes on this Mac',
+  hermesIMessage: 'iMessage',
+  hermesReadOnly: 'Read-only',
+  hermesNoMessages: 'No messages yet.',
   continueHereWorking: 'Running in the terminal',
   continueHereFailed: 'Couldn’t open it here. Try again.',
 };

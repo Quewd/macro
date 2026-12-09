@@ -1,16 +1,20 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { createSignal, onCleanup, untrack, type Accessor } from 'solid-js';
+import { type Accessor, createSignal, onCleanup, untrack } from 'solid-js';
 import {
   appendPage,
   type BridgeClient,
   createBridgeClient,
   EMPTY_MIRROR,
+  type HermesConversation,
+  type HermesMessage,
   type Mirror,
   type TerminalSession,
 } from './bridge';
 
 const LIST_EVERY_MS = 5000;
 const TAIL_EVERY_MS = 2000;
+const HERMES_EVERY_MS = 10000;
+const HERMES_TAIL_EVERY_MS = 5000;
 
 let shared: BridgeClient | undefined;
 export function bridgeClient(): BridgeClient {
@@ -76,4 +80,49 @@ export function createTerminalMirror(
     clearInterval(timer);
   });
   return { mirror, session: latest, loaded };
+}
+
+/** Hermes' conversations, refreshed while mounted. */
+export function createHermesConversationList(client = bridgeClient()) {
+  const [conversations, setConversations] = createSignal<HermesConversation[]>(
+    []
+  );
+  let stopped = false;
+  const load = async () => {
+    const next = await client.hermesConversations();
+    if (!stopped) setConversations(next ?? []);
+  };
+  fireAndForget(load(), 'hermes.list');
+  const timer = setInterval(
+    () => fireAndForget(load(), 'hermes.list'),
+    HERMES_EVERY_MS
+  );
+  onCleanup(() => {
+    stopped = true;
+    clearInterval(timer);
+  });
+  return conversations;
+}
+
+/** One Hermes conversation's recent messages, refreshed while mounted. */
+export function createHermesMirror(key: string, client = bridgeClient()) {
+  const [messages, setMessages] = createSignal<HermesMessage[]>([]);
+  const [loaded, setLoaded] = createSignal(false);
+  let stopped = false;
+  const load = async () => {
+    const next = await client.hermesMessages(key);
+    if (stopped || !next) return;
+    setMessages(next);
+    setLoaded(true);
+  };
+  fireAndForget(load(), 'hermes.read');
+  const timer = setInterval(
+    () => fireAndForget(load(), 'hermes.read'),
+    HERMES_TAIL_EVERY_MS
+  );
+  onCleanup(() => {
+    stopped = true;
+    clearInterval(timer);
+  });
+  return { messages, loaded };
 }
