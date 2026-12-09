@@ -29,6 +29,7 @@ import { registerHotkey } from '@core/hotkey/hotkeys';
 import { activeScope, setActiveScope } from '@core/hotkey/state';
 import { TOKENS } from '@core/hotkey/tokens';
 import type { ValidHotkey } from '@core/hotkey/types';
+import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import {
   handleFolderSelect,
@@ -64,6 +65,7 @@ import {
 } from '@theme/utils/themeUtils';
 import { ResultAsync } from 'neverthrow';
 import { type Component, onCleanup, Show } from 'solid-js';
+import { rightPanel } from './right-panel';
 import { defaultPageContent } from './sidebar-next/default-page';
 import { useSplitLayout } from './split-layout/layout';
 
@@ -245,6 +247,19 @@ export default function GlobalShortcuts() {
       interaction?.end();
     }
   };
+
+  registerHotkey({
+    hotkeyToken: TOKENS.global.toggleSidebar,
+    hotkey: 'opt+cmd+b',
+    scopeId: 'global',
+    description: () => t('nav.rightPanelLabel'),
+    condition: () => !isTouchDevice(),
+    runWithInputFocused: true,
+    keyDownHandler: () => {
+      rightPanel.toggle();
+      return true;
+    },
+  });
 
   registerHotkey({
     hotkeyToken: TOKENS.global.createCommand,

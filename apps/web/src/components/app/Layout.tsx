@@ -88,8 +88,10 @@ import { FloatRegionHost } from './mobile/float-regions/FloatRegionHost';
 import { MobileDockRow } from './mobile/MobileDockRow';
 import { installRowPress } from './mobile/rowPress';
 import { SwipeDownDismissKeyboard } from './mobile/SwipeDownDismissKeyboard';
+import { RightPanel } from './right-panel';
 import { SessionExpiredRedirect } from './SessionExpiredRedirect';
 import { useCloseTabShortcut } from './tab-layout/close-tab-shortcut';
+import { DesktopTabStrip } from './tab-layout/DesktopTabStrip';
 import { useAppSquishHandlers } from './useAppSquishHandlers';
 
 const StarterDatabase = lazy(async () => {
@@ -193,8 +195,7 @@ export function RootFrame(props: ParentProps) {
     <MobileSettingsProvider>
       <div
         class={cn(
-          'relative flex flex-col justify-between not-touch:bg-page touch:bg-panel w-dvw h-[calc(var(--dvh,1dvh)*100)] pl-(--safe-left) pr-(--safe-right)',
-          hasOverlayTitleBar && 'pt-[40px]'
+          'relative flex flex-col justify-between not-touch:bg-page touch:bg-panel w-dvw h-[calc(var(--dvh,1dvh)*100)] pl-(--safe-left) pr-(--safe-right)'
         )}
       >
         <Show when={hasOverlayTitleBar}>
@@ -362,6 +363,10 @@ export function AppChrome(props: ParentProps) {
                     navigation; the route draws its own loading state. */}
                 <Suspense>{props.children}</Suspense>
               </PageContent>
+              {/* The third panel: window tabs at its top, full height. */}
+              <Show when={isSidebarVisible()}>
+                <RightPanel header={<DesktopTabStrip />} />
+              </Show>
             </ViewSwitcherContext.Provider>
           </SidebarPrefsProvider>
         </ItemDndProvider>

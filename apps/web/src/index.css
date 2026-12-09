@@ -686,6 +686,9 @@ body.tauri-ios {
   /* PDF margin comments cross the document panel boundary and must remain
      interactive when they overlap side-panel chrome. */
   --z-index-pdf-comments: 31;
+  /* The macOS window controls (navigation toggle, Back, Forward) float over
+     the top of the rail, navigation and the first title row. */
+  --z-index-window-controls: 32;
 
   /* App-level floating widgets (`z-float`: draggable call controls, incoming
      calls). Above all other in-page content, below the modal stack. */

@@ -101,6 +101,14 @@ export const QuewdPanelIcon = (props: IconProps) => (
   </Outlined>
 );
 
+/** The right-hand panel's toggle: the navigation glyph, mirrored. */
+export const QuewdRightPanelIcon = (props: IconProps) => (
+  <Outlined {...props}>
+    <rect x="3" y="4" width="18" height="16" rx="3" />
+    <path d="M15 4v16" />
+  </Outlined>
+);
+
 export const QuewdSearchIcon = (props: IconProps) => (
   <Outlined {...props}>
     <circle cx="11" cy="11" r="8" />

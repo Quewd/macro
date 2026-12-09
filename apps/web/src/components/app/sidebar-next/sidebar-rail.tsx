@@ -12,7 +12,9 @@ import {
   hotkeyScopeNeutralAttribute,
 } from '@core/dom-selectors';
 import { lazyNamed } from '@core/util/lazyNamed';
+import { hasOverlayTitleBar } from '@core/util/platform';
 import { createResizeObserver } from '@solid-primitives/resize-observer';
+import { cn } from '@ui';
 import {
   createMemo,
   createSignal,
@@ -23,7 +25,6 @@ import {
   Switch,
 } from 'solid-js';
 import { useNavigationUnread } from '../use-navigation-unread';
-import { SidebarRailCreateButton } from './create-button';
 import { FooterActions } from './footer-actions';
 import { ListNav, type ListNavProps } from './list-nav';
 import { MoreMenu } from './more-menu';
@@ -36,7 +37,6 @@ import { navSectionForRailId } from './nav-map';
 import { useNextMeetingBadge } from './queries/use-next-meeting-badge';
 import { railNavFitCount } from './rail-fit';
 import { ReturnToCallButton } from './return-to-call-button';
-import { SearchRailButton } from './search-bar-button';
 import { useNavItemGates } from './use-nav-item-gates';
 
 const RunningTimerRail = lazyNamed(
@@ -121,15 +121,18 @@ export const SidebarRail = () => {
     <div
       {...hotkeyScopeNeutralAttribute}
       data-ui="sidebar-rail"
-      class="relative flex h-full w-14 shrink-0 flex-col items-center gap-1 overflow-hidden bg-page px-2 pb-3 pt-2"
+      class={cn(
+        'relative flex h-full w-14 shrink-0 flex-col items-center gap-1 overflow-hidden bg-page px-2 pb-3',
+        // The window buttons float over the rail's top: it starts below them.
+        hasOverlayTitleBar() ? 'pt-[40px]' : 'pt-2'
+      )}
     >
-      <SidebarRailCreateButton />
-      <SearchRailButton />
-
+      {/* Create is the navigation's New button and Search sits in its
+          header; their hotkeys (C, Cmd+K) stay global. */}
       <nav
         ref={nav}
         {...appNavigationAttribute}
-        class="min-h-0 overflow-y-auto pt-4"
+        class="min-h-0 overflow-y-auto pt-2"
       >
         <ul class="flex flex-col items-center gap-1">
           <For each={railItems()}>

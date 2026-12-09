@@ -5,6 +5,7 @@ import {
   createSizeBreakpoints,
 } from '@app/util/create-size-breakpoints';
 import { FloatRegionScope } from '@components/app/mobile/float-regions/FloatRegionScope';
+import { RightPanelToggle, rightPanel } from '@components/app/right-panel';
 import { SplitHeaderContextMenu } from '@components/app/split-layout/components/SplitHeaderContextMenu';
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { useListReturn } from '@components/app/split-layout/list-return';
@@ -12,6 +13,7 @@ import { Resize } from '@core/component/Resize';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
+import { hasOverlayTitleBar } from '@core/util/platform';
 import { createWritableMemo } from '@solid-primitives/memo';
 import { mergeRefs } from '@solid-primitives/refs';
 import { cn } from '@ui';
@@ -673,6 +675,12 @@ function AsideHost(props: JSX.HTMLAttributes<HTMLDivElement>) {
     return Math.min(width, Math.max(layout.min, availableForAside));
   };
 
+  const split = useContext(SplitPanelContext);
+  const underWindowControls = () =>
+    hasOverlayTitleBar() &&
+    split?.handle.isFirst() === true &&
+    !split.isInlinePreview;
+
   let overlayAside: HTMLDivElement | undefined;
   const overlayWidth = () =>
     Math.min(preferredWidth(), ws.width() ?? preferredWidth());
@@ -701,8 +709,11 @@ function AsideHost(props: JSX.HTMLAttributes<HTMLDivElement>) {
             {...rest}
             ref={asideTarget}
             class={cn(
-              // Navigation shares the rail's colour; one line meets the page.
-              'size-full min-h-0 min-w-0 not-touch:border-r not-touch:border-edge-frame not-touch:bg-page',
+              // Navigation shares the rail's colour; the page meets it with
+              // its own darker surface, no line.
+              'size-full min-h-0 min-w-0 not-touch:bg-page',
+              // The window buttons float over the first split's navigation.
+              underWindowControls() && 'pt-[40px]',
               local.class
             )}
             data-view-shell-aside=""
@@ -895,13 +906,36 @@ function TopBar(
   // split header; `floating` bars are positioned by their own layout.
   const inset = useTouchTopBarInset(bar, () => !local.floating);
   const floats = inset.floats;
+  const ws = useContext(ViewShellContext);
+  const pane = useContext(ViewShellPaneContext);
+  const split = useContext(SplitPanelContext);
+  // With no title bar, the window's controls float at the top left. The
+  // first split's title row starts past them while its navigation is hidden.
+  const besideWindowControls = () =>
+    hasOverlayTitleBar() &&
+    split?.handle.isFirst() === true &&
+    !split.isInlinePreview &&
+    pane !== 'detail' &&
+    ws?.aside.isCollapsed() === true;
+  // The far top-right opens and closes the window's third panel, from the
+  // title row of the split nearest it.
+  const showsRightPanelToggle = () =>
+    !isTouchDevice() &&
+    !split?.isInlinePreview &&
+    split?.handle.isLast?.() !== false &&
+    (pane !== 'main' || !ws?.detail.isOpen()) &&
+    !rightPanel.isOpen();
   return (
     <SplitHeaderContextMenu>
       <div
         {...rest}
         ref={mergeRefs(setBar, local.ref, tourTarget(VIEW_SHELL_TOUR.topBar))}
+        data-tauri-drag-region
         class={cn(
-          '@container/split-header flex h-12 min-w-0 shrink-0 items-center gap-1 px-2 py-3 not-touch:gap-2 not-touch:py-2 not-touch:pl-3 touch:hidden',
+          '@container/split-header relative z-10 flex h-12 min-w-0 shrink-0 items-center gap-1 px-2 py-3 not-touch:gap-2 not-touch:py-2 not-touch:pl-3 touch:hidden',
+          // A soft fade under the title row, as content scrolls beneath it.
+          'not-touch:after:pointer-events-none not-touch:after:absolute not-touch:after:inset-x-0 not-touch:after:top-full not-touch:after:h-4 not-touch:after:bg-linear-to-b not-touch:after:from-panel not-touch:after:to-transparent',
+          besideWindowControls() && 'not-touch:pl-[140px]',
           local.touch && 'touch:flex',
           local.class,
           floats() &&
@@ -916,6 +950,9 @@ function TopBar(
       >
         {local.navigation ?? <ViewNavigationControls />}
         {local.children}
+        <Show when={showsRightPanelToggle()}>
+          <RightPanelToggle class="not-touch:-mr-1" />
+        </Show>
       </div>
     </SplitHeaderContextMenu>
   );

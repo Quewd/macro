@@ -32,6 +32,10 @@ export default {
   hideSidebar: 'Hide sidebar',
   showNavigation: 'Show navigation',
   hideNavigation: 'Hide navigation',
+  showRightPanel: 'Show side panel',
+  hideRightPanel: 'Hide side panel',
+  rightPanelLabel: 'Side panel',
+  resizeRightPanel: 'Resize side panel',
   sidebar: 'Sidebar',
   backToList: 'Back',
 
