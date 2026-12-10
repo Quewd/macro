@@ -34,6 +34,12 @@ fn main() {
     compile_error!("desktop-cef is the macOS build; other platforms build ../src-tauri");
 }
 
+/// The dark page colour (`--bs-page` in index.html), painted natively so a new
+/// window never flashes white before the boot shell draws. The config sets the
+/// same `backgroundColor`; this covers a runtime that ignores the config value.
+#[cfg(target_os = "macos")]
+const WINDOW_BACKGROUND: tauri::window::Color = tauri::window::Color(11, 11, 15, 255);
+
 /// Alloy style has no screen picker, so screen sharing is granted only after
 /// the user picks a source in the app's own picker.
 #[cfg(target_os = "macos")]
@@ -48,6 +54,7 @@ fn configure_window<'a>(
     use tauri_runtime_cef::{FrameEventKind, WebviewWindowBuilderCefExt};
     let label = label.to_owned();
     window
+        .background_color(WINDOW_BACKGROUND)
         .on_desktop_capture_request(app_lib::screen_capture::take_screen_capture_grant)
         // A page whose server or network was down: bring it back once the
         // address answers again.
