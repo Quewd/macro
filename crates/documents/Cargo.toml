@@ -73,7 +73,7 @@ axum = [
 ]
 backfill_binary = [
   "dep:clap",
-  "dep:macro_entrypoint",
+  "dep:quewd_entrypoint",
   "dep:quewd_service_urls",
   "markdown_init",
   "outbound",
@@ -152,7 +152,7 @@ macro_authorization = { path = "../macro_authorization", optional = true, defaul
   "axum",
 ] }
 quewd_aws_config = { path = "../macro_aws_config", features = ["s3"] }
-macro_entrypoint = { path = "../macro_entrypoint", optional = true }
+quewd_entrypoint = { path = "../macro_entrypoint", optional = true }
 macro_env_var = { path = "../macro_env_var" }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }

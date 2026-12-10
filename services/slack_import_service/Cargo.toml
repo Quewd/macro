@@ -15,7 +15,7 @@ entity_access = { path = "../../crates/entity_access", default-features = false,
 import = { path = "../../crates/import" }
 quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
 quewd_config = { path = "../../crates/macro_config" }
-macro_entrypoint = { path = "../../crates/macro_entrypoint" }
+quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
 quewd_queues = { path = "../../crates/macro_queues" }
 quewd_service_urls = { path = "../../crates/macro_service_urls" }
 macro_user_id = { path = "../../crates/macro_user_id" }

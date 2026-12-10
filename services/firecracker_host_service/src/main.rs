@@ -25,7 +25,7 @@ use firecracker_host::outbound::store::FileStore;
 use firecracker_host::outbound::zfs::Datasets;
 use hyper_util::rt::{TokioExecutor, TokioIo};
 use hyper_util::service::TowerToHyperService;
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use rootcause::Report;
 use tokio_util::sync::CancellationToken;
 use tokio_util::task::TaskTracker;
@@ -259,7 +259,7 @@ async fn serve(config: Config, cgroup_parent: String) -> Result<(), Report> {
     tasks.spawn({
         let shutdown = shutdown.clone();
         async move {
-            macro_entrypoint::shutdown_signal().await;
+            quewd_entrypoint::shutdown_signal().await;
             tracing::info!("stop signal: draining requests in flight");
             shutdown.cancel();
         }

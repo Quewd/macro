@@ -4,7 +4,7 @@
 use std::net::SocketAddr;
 
 use clap::Parser;
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use quewd_env::Environment;
 use model_emulator::{ModelEmulator, StartError};
 

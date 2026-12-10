@@ -9,7 +9,7 @@ use anyhow::Context;
 use clap::Parser;
 use entity::EntityCommand;
 use fusionauth::FusionAuthClient;
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use quewd_env::Environment;
 use service::{auth::Auth, db::Db};
 use sqlx::postgres::PgPoolOptions;

@@ -1,7 +1,7 @@
 #![recursion_limit = "256"]
 //! Starts the agent harness service; see the library for what it is.
 
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 
 /// glibc malloc spreads allocations over per-thread arenas and gives memory
 /// back to the system only from the top of each heap, and tokio frees a value

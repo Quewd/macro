@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use anyhow::Context;
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use sha_cleanup_worker::{config::Config, process::process, service};
 use sqlx::postgres::PgPoolOptions;
 

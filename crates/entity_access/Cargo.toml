@@ -20,7 +20,7 @@ default = ["axum", "inbound", "outbound", "ports"]
 explain_binary = [
   "dep:clap",
   "dep:database_env_vars",
-  "dep:macro_entrypoint",
+  "dep:quewd_entrypoint",
   "outbound",
   "ports",
 ]
@@ -49,7 +49,7 @@ models_permissions = { path = "../models_permissions" }
 
 clap = { workspace = true, optional = true }
 database_env_vars = { path = "../database_env_vars", optional = true }
-macro_entrypoint = { path = "../macro_entrypoint", optional = true }
+quewd_entrypoint = { path = "../macro_entrypoint", optional = true }
 
 # Async runtime (for ports)
 tokio = { workspace = true, optional = true }

@@ -17,6 +17,6 @@ Infra: `infra/stacks/notification-service/retention.ts`.
 
 ## Checks
 
-- `cargo test -p notification -p macro_entrypoint` for policy and flush.
+- `cargo test -p notification -p quewd_entrypoint` for policy and flush.
 
 Runbook: `docs/runbooks/notification-retention.md`.

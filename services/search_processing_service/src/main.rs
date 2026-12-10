@@ -30,7 +30,7 @@ use macro_authorization::{
     InternalAuthConfig, MacroAuthorizationState, NoopMacroAuthJwtValidator,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use opensearch_client::OpensearchClient;
 #[cfg(all(feature = "pdf", not(feature = "no_pdf")))]

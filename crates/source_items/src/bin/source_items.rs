@@ -23,7 +23,7 @@ enum Command {
 #[tokio::main]
 async fn main() -> Result<(), rootcause::Report> {
     let args = Args::parse();
-    macro_entrypoint::MacroEntrypoint::default().init();
+    quewd_entrypoint::MacroEntrypoint::default().init();
     let url = DatabaseUrl::new()?;
     let pool = sqlx::postgres::PgPoolOptions::new()
         .max_connections(1)

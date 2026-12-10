@@ -105,7 +105,7 @@ pub(crate) async fn setup_and_serve(state: ApiContext) -> anyhow::Result<()> {
     let shutdown_sessions = sync_sessions.clone();
     let result = axum::serve(listener, app.into_make_service())
         .with_graceful_shutdown(async move {
-            macro_entrypoint::shutdown_signal().await;
+            quewd_entrypoint::shutdown_signal().await;
             shutdown_sessions.cancel();
         })
         .await

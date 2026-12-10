@@ -17,7 +17,7 @@ const EVENT_BROKER_DRAIN_TIMEOUT: Duration = Duration::from_secs(10);
 #[tracing::instrument(err)]
 async fn main() -> anyhow::Result<()> {
     let config = Config::from_env().context("failed to load memory configuration")?;
-    macro_entrypoint::MacroEntrypoint::new(config.environment).init();
+    quewd_entrypoint::MacroEntrypoint::new(config.environment).init();
 
     let user = MacroUserIdStr::try_from(config.user_id.clone())
         .context("USER_ID must be a valid Quewd user id")?;

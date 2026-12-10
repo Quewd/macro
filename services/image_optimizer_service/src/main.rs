@@ -41,7 +41,7 @@ async fn handle(
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
-    macro_entrypoint::MacroEntrypoint::default().init();
+    quewd_entrypoint::MacroEntrypoint::default().init();
 
     let aws_config = quewd_aws_config::get_macro_aws_config().await;
     let env = EnvConfig::unwrap_new();

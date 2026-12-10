@@ -132,7 +132,7 @@ quewd_db_client = { path = "../../crates/macro_db_client", default-features = fa
   "account_merge_request",
   "team",
 ] }
-macro_entrypoint = { path = "../../crates/macro_entrypoint" }
+quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
 quewd_env = { path = "../../crates/macro_env" }
 quewd_event_broker = { path = "../../crates/macro_event_broker" }
 messages = { path = "../../crates/messages", features = ["broker", "delivery", "static_media"] }

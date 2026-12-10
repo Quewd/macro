@@ -12,7 +12,7 @@ use lambda_runtime::{
     Error, LambdaEvent, run, service_fn,
     tracing::{self},
 };
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use macro_env_var::env_vars;
 use quewd_service_urls::ConnectionGatewayUrl;
 use model::{

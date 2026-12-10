@@ -2,7 +2,7 @@ use anyhow::Context;
 use contacts::domain::service::ContactsDomainService;
 use contacts::inbound::worker::ContactsWorker;
 use contacts::outbound::repository::DbContactsRepository;
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
 

@@ -24,7 +24,7 @@ use macro_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use quewd_env::Environment;
 use quewd_event_broker::{GlobalSpawner, KafkaEventPublisher, MacroEventBrokerService};
 use quewd_service_urls::ConnectionGatewayUrl;

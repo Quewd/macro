@@ -16,7 +16,7 @@ use contacts::domain::backfill::{
 };
 use contacts::outbound::repository::DbContactsRepository;
 use database_env_vars::DatabaseUrl;
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use macro_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};

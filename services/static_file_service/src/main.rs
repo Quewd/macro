@@ -1,7 +1,7 @@
 #![recursion_limit = "256"]
 use anyhow::Context;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 
 mod api;
 mod config;

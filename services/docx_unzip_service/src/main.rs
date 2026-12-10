@@ -21,7 +21,7 @@ use lambda_runtime::{
     Error, LambdaEvent, run, service_fn,
     tracing::{self},
 };
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use quewd_sha_count_client::Redis;
 use sqlx::postgres::PgPoolOptions;
 

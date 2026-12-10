@@ -49,7 +49,7 @@ use connection_gateway_client::ConnectionGatewayClient;
 use email::{domain::focus::FocusService, outbound::FocusPgRepository};
 use feature_flags::outbound::posthog_local::PostHogLocalFeatureFlags;
 use jev::{domain::JevClassifier, outbound::SystemOneJev};
-use macro_entrypoint::{MacroEntrypoint, shutdown_signal};
+use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
 use quewd_service_urls::{
     AgentHarnessServiceUrl, ConnectionGatewayUrl, EmailServiceUrl, TypesafeApiUrl,
 };

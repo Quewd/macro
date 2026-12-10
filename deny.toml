@@ -240,7 +240,7 @@ deny = [
     "coding_agent_worker",       # Standalone daemon logging setup
     "contacts",                  # Worker-round trace and no-email span tests only (dev-dependency)
     "convert_service",           # process_message span status tests only (dev-dependency)
-    "cursor_cloud_agents",       # Standalone ACP binary logging; stdout is the protocol, so macro_entrypoint cannot own it
+    "cursor_cloud_agents",       # Standalone ACP binary logging; stdout is the protocol, so quewd_entrypoint cannot own it
     "dictation",                 # Metadata tracing and content-redaction tests only
     "document_storage_service",  # GraphQL telemetry span and log tests only (dev-dependency)
     "documents",                 # Dev logging only
@@ -267,7 +267,7 @@ deny = [
     "lambda_runtime_api_client", # External crate allowed to use tracing-subscriber
     "lexical_client",            # Refused-answer body redaction tests only (dev-dependency)
     "loom",                      # External concurrency testing dependency
-    "macro_entrypoint",
+    "quewd_entrypoint",
     "macro_authorization",      # Credential-redaction span tests only
     "quewd_tower_layers",        # OpenTelemetry layer tests
     "mcp_toolset",               # MCP trace-context propagation tests only (dev-dependency)
@@ -297,7 +297,7 @@ deny = [
     "whatsmeow",                 # Span hierarchy and JID-redaction tests only
     "worker-rs-otel",             # Cloudflare/WASM OpenTelemetry integration
     "workspace-hack",             # cargo-hakari generated crate
-  ], reason = "Use macro_entrypoint for tracing setup in workspace crates" },
+  ], reason = "Use quewd_entrypoint for tracing setup in workspace crates" },
 ]
 
 # List of features to allow/deny

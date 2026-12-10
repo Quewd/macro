@@ -17,7 +17,7 @@ dynamodb_client = { path = "../../crates/dynamodb_client" }
 futures = { workspace = true }
 lambda_runtime = { workspace = true }
 quewd_aws_config = { path = "../../crates/macro_aws_config" }
-macro_entrypoint = { path = "../../crates/macro_entrypoint" }
+quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
 macro_env_var = { path = "../../crates/macro_env_var" }
 model = { path = "../../crates/model" }
 model-entity = { path = "../../crates/model-entity" }

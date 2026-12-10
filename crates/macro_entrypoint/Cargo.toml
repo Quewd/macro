@@ -1,6 +1,6 @@
 [package]
 edition = "2024"
-name = "macro_entrypoint"
+name = "quewd_entrypoint"
 publish = false
 version = "0.1.0"
 

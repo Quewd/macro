@@ -24,7 +24,7 @@ futures = { workspace = true }
 lambda_client = { path = "../../crates/lambda_client" }
 lambda_runtime = { workspace = true }
 quewd_db_client = { path = "../../crates/macro_db_client" }
-macro_entrypoint = { path = "../../crates/macro_entrypoint" }
+quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
 quewd_sha_count_client = { path = "../../crates/macro_sha_count_client" }
 macro_uuid = { path = "../../crates/macro_uuid" }
 model = { path = "../../crates/model" }

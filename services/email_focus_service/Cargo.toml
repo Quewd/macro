@@ -29,7 +29,7 @@ quewd_auth = { path = "../../crates/macro_auth" }
 quewd_aws_config = { path = "../../crates/macro_aws_config" }
 macro_authorization = { path = "../../crates/macro_authorization", default-features = false, features = ["axum"] }
 quewd_config = { path = "../../crates/macro_config" }
-macro_entrypoint = { path = "../../crates/macro_entrypoint" }
+quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
 quewd_env = { path = "../../crates/macro_env" }
 macro_env_var = { path = "../../crates/macro_env_var" }
 quewd_event_broker = { path = "../../crates/macro_event_broker", features = ["outbound"] }

@@ -7,7 +7,7 @@ service.
 
 ## Checks
 
-- `cargo test -p macro_entrypoint` (`SQLX_OFFLINE` unset).
+- `cargo test -p quewd_entrypoint` (`SQLX_OFFLINE` unset).
 
 ## Gotchas
 

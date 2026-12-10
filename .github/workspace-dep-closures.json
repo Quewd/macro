@@ -13379,12 +13379,6 @@
       "crates/macro_db_migrator",
       "crates/workspace-hack"
     ],
-    "macro_entrypoint": [
-      "crates/macro_entrypoint",
-      "crates/macro_env",
-      "crates/macro_env_var",
-      "crates/workspace-hack"
-    ],
     "macro_env_var": [
       "crates/macro_env_var",
       "crates/workspace-hack"
@@ -15428,6 +15422,12 @@
       "crates/static_file_service_client",
       "crates/system_properties",
       "crates/user_quota",
+      "crates/workspace-hack"
+    ],
+    "quewd_entrypoint": [
+      "crates/macro_entrypoint",
+      "crates/macro_env",
+      "crates/macro_env_var",
       "crates/workspace-hack"
     ],
     "quewd_env": [

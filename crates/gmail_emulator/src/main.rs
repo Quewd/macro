@@ -8,7 +8,7 @@ use clap::Parser;
 use gmail_emulator::{
     DEFAULT_PUSH_AUDIENCE, GmailEmulator, PushConfig, Seed, SeedError, StartError,
 };
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use quewd_env::Environment;
 
 /// A stateful fake of the Google APIs Quewd's email code calls.

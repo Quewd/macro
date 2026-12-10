@@ -36,7 +36,7 @@ use jev::domain::JevClassifier;
 use jev::outbound::SystemOneJev;
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, consumer_span, record_span_error};
 use lexical_client::LexicalClient;
-use macro_entrypoint::{MacroEntrypoint, shutdown_signal};
+use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
 use quewd_event_broker::{
     KafkaConsumerAdapter, KafkaEventPublisher, MacroEventBrokerService, MacroEventCollection,
     MacroEventConsumerService,

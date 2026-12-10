@@ -5,7 +5,7 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use macro_entrypoint::{MacroEntrypoint, shutdown_signal};
+use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
 use quewd_env::Environment;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use tokio_util::sync::CancellationToken;

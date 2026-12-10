@@ -2,7 +2,7 @@
 // wherever it is awaited.
 #![recursion_limit = "256"]
 
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 
 #[tokio::main]
 #[tracing::instrument(err)]

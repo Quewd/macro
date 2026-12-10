@@ -20,7 +20,7 @@ mod process;
 
 use anyhow::Context;
 use futures::stream::{self, StreamExt};
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use sqlx::postgres::PgPoolOptions;
 
 #[tokio::main]

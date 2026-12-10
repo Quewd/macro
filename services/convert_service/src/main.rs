@@ -6,7 +6,7 @@ use macro_authorization::{
     InternalAuthConfig, MacroAuthorizationState, NoopMacroAuthJwtValidator,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use macro_entrypoint::{MacroEntrypoint, shutdown_signal};
+use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
 use process::runner::run_worker;
 use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;

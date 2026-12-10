@@ -18,7 +18,7 @@ use documents::domain::released_attachments::orphans::{
 };
 use documents::outbound::pg_released_attachments::PgReleasedAttachmentRepo;
 use documents::outbound::scan_state_file::ScanStateFile;
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use macro_env_var::env_vars;
 use rootcause::prelude::{Report, ResultExt as _};
 use sqlx::postgres::PgPoolOptions;

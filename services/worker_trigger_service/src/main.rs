@@ -1,7 +1,7 @@
 use anyhow::Context;
 use aws_lambda_events::event::eventbridge::EventBridgeEvent;
 use lambda_runtime::{Error, LambdaEvent, run, service_fn, tracing};
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use std::sync::Arc;
 use worker_trigger::{config::Config, service};
 

@@ -9,7 +9,7 @@ use anyhow::Context as _;
 use clap::Parser;
 use database_env_vars::DatabaseUrl;
 use databases::backfill::{backfill_table, tables_with_formulas};
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use sqlx::postgres::PgPoolOptions;
 
 #[derive(Parser)]

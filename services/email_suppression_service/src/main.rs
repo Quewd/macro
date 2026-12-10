@@ -8,7 +8,7 @@ use handler::handler;
 use anyhow::Context;
 use aws_lambda_events::sns::SnsEvent;
 use lambda_runtime::{Error, LambdaEvent, run, service_fn, tracing};
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use macro_env_var::env_vars;
 use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;

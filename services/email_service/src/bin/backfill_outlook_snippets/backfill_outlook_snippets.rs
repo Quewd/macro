@@ -21,7 +21,7 @@
 mod config;
 mod process;
 
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use rootcause::prelude::{Report, ResultExt as _};
 use sqlx::postgres::PgPoolOptions;
 

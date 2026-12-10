@@ -8,7 +8,7 @@ description = "Test support: a scripted stand-in for the CapSolver createTask/ge
 [dependencies]
 axum = { workspace = true }
 clap = { workspace = true }
-macro_entrypoint = { path = "../macro_entrypoint" }
+quewd_entrypoint = { path = "../macro_entrypoint" }
 quewd_env = { path = "../macro_env" }
 serde = { workspace = true }
 serde_json = { workspace = true }

@@ -4,7 +4,7 @@ use entity_access::{
     domain::{explain::ExplainAccessServiceImpl, models::EntityType, ports::ExplainAccessService},
     outbound::PgExplainAccessRepository,
 };
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 use macro_user_id::user_id::MacroUserIdStr;
 use sqlx::postgres::PgPoolOptions;
 use std::str::FromStr;

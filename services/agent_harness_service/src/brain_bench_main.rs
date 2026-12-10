@@ -1,7 +1,7 @@
 //! Serves the brain CAPTCHA and Fireworks routes over a solver-run database; see
 //! [`agent_harness_service::brain_bench`].
 
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {

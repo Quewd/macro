@@ -2,7 +2,7 @@
 // wherever it is awaited.
 #![recursion_limit = "256"]
 
-use macro_entrypoint::MacroEntrypoint;
+use quewd_entrypoint::MacroEntrypoint;
 
 /// Worker stack in debug builds. Unoptimized builds give every future an async
 /// fn awaits a full-size slot in that fn's poll frame, and the Soup request

@@ -30,7 +30,7 @@ memchr = { workspace = true }
 pinned_tls = { path = "../../crates/pinned_tls" }
 reqwest = { workspace = true, features = ["stream"] }
 opentelemetry = { workspace = true, features = ["metrics", "trace"] }
-macro_entrypoint = { path = "../../crates/macro_entrypoint" }
+quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
 quewd_env = { path = "../../crates/macro_env" }
 quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
 rootcause = { workspace = true }

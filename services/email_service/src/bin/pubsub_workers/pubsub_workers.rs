@@ -8,7 +8,7 @@ use email_service::outbound::email_api::{
     EmailServiceTokenSource, GmailApi, RateBudget, RedisGmailRequestGate,
 };
 use email_service::util::redis::RedisClient;
-use macro_entrypoint::{MacroEntrypoint, shutdown_signal};
+use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
 use quewd_env::Environment;
 use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use quewd_service_urls::{
