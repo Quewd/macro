@@ -90,7 +90,8 @@ export function ViewCreateButton(
       tooltip={tooltip()}
       class={cn(
         sidebar() &&
-          'h-(--sidebar-row-height) w-full min-w-0 justify-start gap-2 rounded-lg px-(--sidebar-item-inset) text-left text-sm font-normal text-ink hover:bg-hover',
+          // A sidebar row: light grey, raised onto the plate on hover.
+          'h-(--sidebar-row-height) w-full min-w-0 justify-start gap-2 rounded-lg px-(--sidebar-item-inset) text-left text-sm font-normal text-ink-muted hover:row-plate! hover:text-ink-muted',
         !sidebar() &&
           local.iconOnly === undefined &&
           !local.menu &&
@@ -99,10 +100,7 @@ export function ViewCreateButton(
       )}
     >
       <Show when={sidebar()} fallback={<PlusIcon class="size-4" />}>
-        <NotePencilIcon
-          data-sidebar-row-icon=""
-          class="size-4 shrink-0 text-ink"
-        />
+        <NotePencilIcon data-sidebar-row-icon="" class="size-4 shrink-0" />
       </Show>
       <Show when={!local.iconOnly}>
         <span

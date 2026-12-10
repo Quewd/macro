@@ -61,16 +61,16 @@ function MenuRow(props: {
       data-press-surface=""
       aria-current={props.current ? 'page' : undefined}
       class={cn(
-        'relative flex h-10 w-full shrink-0 items-center gap-3 rounded-[10px] px-3 text-left text-[17px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:bg-hover aria-[current=page]:font-medium',
+        // Light grey rows; the current one sits on the raised plate in white,
+        // as the desktop sidebar's selected row.
+        'relative flex h-10 w-full shrink-0 items-center gap-3 rounded-[10px] px-3 text-left text-[17px] text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:row-plate aria-[current=page]:font-medium aria-[current=page]:text-ink',
         props.filled && 'bg-ink/8'
       )}
       onClick={() => props.onClick()}
       {...props.attributes}
     >
       <Show when={props.icon}>
-        {(icon) => (
-          <Dynamic component={icon()} class="size-[22px] shrink-0 text-ink" />
-        )}
+        {(icon) => <Dynamic component={icon()} class="size-[22px] shrink-0" />}
       </Show>
       <span class="min-w-0 flex-1 truncate">{props.label}</span>
       <Show when={props.unread}>
@@ -199,7 +199,7 @@ export function MobileWebMenu() {
             class="w-[min(384px,calc(100vw-48px))] border-r-0 bg-panel pt-(--safe-top) shadow-none [--color-dialog:var(--color-panel)]"
           >
             <div class="flex h-14 shrink-0 items-center justify-between pr-2 pl-4.5">
-              <span class="text-[17px] font-semibold text-ink">Quewd</span>
+              <span class="sidebar-title font-semibold text-ink">Quewd</span>
               <div class="flex items-center">
                 <button
                   type="button"

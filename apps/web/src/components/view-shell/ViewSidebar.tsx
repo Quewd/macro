@@ -274,7 +274,10 @@ function Title(
     <h1
       {...rest}
       class={cn(
-        'flex min-w-0 max-w-full flex-1 items-center text-sm font-semibold tracking-[-0.03em] text-ink',
+        'flex min-w-0 max-w-full flex-1 items-center font-semibold text-ink',
+        // A navigation title ("Chat ▾") is set as large as ChatGPT's
+        // "Codex ▾"; a collapsed header's name stays row-sized.
+        (local.caret ?? true) ? 'sidebar-title' : 'text-sm tracking-[-0.03em]',
         local.class
       )}
     >
@@ -426,11 +429,12 @@ function Item(
         'relative flex h-(--sidebar-row-height) w-full min-w-0 shrink-0 items-center justify-start gap-(--sidebar-label-gap) rounded-lg border-0 px-(--sidebar-item-inset) py-0 text-left text-sm leading-5 font-normal transition-none touch:h-11',
         // outline-none leaves the outline style at none; focus restores it.
         'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent disabled:opacity-50',
-        // One highlight for every row: hover lays a flat grey fill, and the
-        // current page's row keeps that same fill (no blue glow or tint).
+        // Rows read light grey. Hover raises the row onto the composer's
+        // plate with its text unchanged; the current page's row keeps that
+        // plate and turns white. Same on every device.
         local.active
-          ? 'bg-hover text-ink'
-          : 'text-ink-muted not-disabled:hover:bg-hover not-disabled:hover:text-ink',
+          ? 'row-plate text-ink'
+          : 'text-ink-muted not-disabled:hover:row-plate',
         local.class
       )}
     >

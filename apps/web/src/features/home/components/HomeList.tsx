@@ -97,6 +97,9 @@ import {
   HomeViewAllRow,
 } from './HomeSectionHeader';
 
+/** How close to the list's end counts as at the end (sub-pixel scroll). */
+const LIST_END_SLACK_PX = 4;
+
 type HomeActionRow = {
   entity: WithNotification<EntityData>;
   rowId: string;
@@ -669,6 +672,18 @@ export function HomeList(props: HomeListProps) {
     }
   }
 
+  // "View all" waits at the bottom of the list: it shows once the list is
+  // scrolled to its end (or the list does not scroll at all).
+  const [atListEnd, setAtListEnd] = createSignal(true);
+  function checkListEnd() {
+    const container = viewport();
+    if (!container) return;
+    setAtListEnd(
+      container.scrollHeight - container.scrollTop - container.clientHeight <=
+        LIST_END_SLACK_PX
+    );
+  }
+
   const scrollContainerSize = createElementSize(pullScrollContainer);
   createEffect(() => {
     rows();
@@ -676,7 +691,10 @@ export function HomeList(props: HomeListProps) {
     scrollContainerSize.height;
 
     // Fill short or filtered pages without waiting for a scroll event.
-    const frame = requestAnimationFrame(checkNearEnd);
+    const frame = requestAnimationFrame(() => {
+      checkNearEnd();
+      checkListEnd();
+    });
     onCleanup(() => cancelAnimationFrame(frame));
   });
 
@@ -785,7 +803,10 @@ export function HomeList(props: HomeListProps) {
                 <div
                   ref={setViewport}
                   class="scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-none pb-[max(0.5rem,var(--mobile-content-inset-bottom,0px))]"
-                  onScroll={checkNearEnd}
+                  onScroll={() => {
+                    checkNearEnd();
+                    checkListEnd();
+                  }}
                 >
                   {/* The spacer scrolls away; the viewport stays behind the filters.
                       It holds the touch inset and the pinned tutorial row. */}
@@ -856,6 +877,7 @@ export function HomeList(props: HomeListProps) {
                         </Match>
                         <Match when={row.kind === 'load-more'}>
                           <HomeViewAllRow
+                            shown={atListEnd()}
                             onViewAll={() => {
                               sectionsLayout.viewAll();
                               if (source.hasMore()) {

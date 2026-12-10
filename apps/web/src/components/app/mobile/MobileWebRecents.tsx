@@ -83,7 +83,7 @@ export function MobileWebRecents(props: { onPick: () => void }) {
         data-mobile-web-recents=""
         class="flex flex-col px-3 pt-5"
       >
-        <h2 class="px-3 pb-1 text-[13px] font-medium text-ink-muted">
+        <h2 class="px-3 pb-1 text-[16px] font-medium text-ink-extra-muted">
           {t('nav.recents')}
         </h2>
         <For each={recents()}>
@@ -91,7 +91,7 @@ export function MobileWebRecents(props: { onPick: () => void }) {
             <button
               type="button"
               data-press-surface=""
-              class="flex h-10 w-full shrink-0 items-center rounded-[10px] px-3 text-left text-[16px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50"
+              class="flex h-10 w-full shrink-0 items-center rounded-[10px] px-3 text-left text-[16px] text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-ink/50"
               onClick={() => {
                 props.onPick();
                 layout.openWithSplit(
