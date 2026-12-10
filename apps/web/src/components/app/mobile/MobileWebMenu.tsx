@@ -159,7 +159,7 @@ export function MobileWebMenu() {
         onOpenChange={MobileWebMenuState.setOpen}
       >
         <MobileDrawer.Portal mount={document.body}>
-          <MobileDrawer.Overlay class="bg-black/50" />
+          <MobileDrawer.Overlay />
           <MobileDrawer.Content
             aria-label={t('nav.sidebar')}
             opaque
