@@ -165,7 +165,7 @@ export default function ChangesGallery() {
               />
             </Show>
             <div class="rounded-2xl border border-edge px-4 py-3 text-sm text-ink-placeholder">
-              Message the agent, @mention anything
+              Reply to Q…
             </div>
           </div>
         </ChangesSplit>

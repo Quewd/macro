@@ -117,6 +117,12 @@ export interface AgentInputProps {
    */
   registerQuoteInsert?: (insert: QuoteInsert | undefined) => void;
   /**
+   * Ref-style: receives how files dropped elsewhere on the chat pane join
+   * this composer's attachments (same checks as a drop on the box), and
+   * `undefined` again on unmount.
+   */
+  registerDropFiles?: (drop: ((files: File[]) => void) | undefined) => void;
+  /**
    * Up (or Shift+Tab/Left, the app's focus-leave convention) at the very
    * start of the input: focus moves to whatever sits above — the queued
    * prompt about to dispatch. Ordinary in-text cursor movement never
@@ -299,7 +305,16 @@ export function AgentInput(props: AgentInputProps) {
     onCleanup(() => props.registerFocus?.(undefined));
     props.registerQuoteInsert?.((text, edit) => {
       if (props.readOnly) return;
-      // Edit puts the prompt back in the box to change and send again.
+      // Edit puts the prompt back in the box to change and send again. A
+      // draft already there is kept: the prompt joins it as a pasted chip.
+      if (edit && markdown().trim().length > 0) {
+        editor.lexical.update(() => $insertReferencedPaste(text), {
+          discrete: true,
+        });
+        editor.controls.focus();
+        toast.success('Added to your draft');
+        return;
+      }
       if (edit) {
         editor.controls.setMarkdown(text);
         setMarkdown(text);
@@ -313,6 +328,8 @@ export function AgentInput(props: AgentInputProps) {
       editor.controls.focus();
     });
     onCleanup(() => props.registerQuoteInsert?.(undefined));
+    props.registerDropFiles?.(attachFiles);
+    onCleanup(() => props.registerDropFiles?.(undefined));
   });
 
   // MarkdownShell only focuses on click when !isMobile(), so padding taps
@@ -379,7 +396,7 @@ export function AgentInput(props: AgentInputProps) {
                   sits on the composer's edge, not inside it. */}
               <Input.DropOverlay
                 class="rounded-[26.25px] touch:rounded-3xl"
-                hint="Drop files here to send them to the agent"
+                hint="Drop files to send to Q"
               />
             </Show>
             <div
@@ -420,10 +437,7 @@ export function AgentInput(props: AgentInputProps) {
                     onConnect={itemDrop.onConnect}
                     initialValue={markdown()}
                     disabled={props.readOnly}
-                    placeholder={
-                      props.placeholder ??
-                      'Message the agent, @mention anything'
-                    }
+                    placeholder={props.placeholder ?? 'Message Q'}
                     autofocus={
                       !props.readOnly &&
                       !isMobile() &&

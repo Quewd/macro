@@ -152,7 +152,7 @@ function Fixture() {
                               autofocus
                               draft={draft()}
                               onDraftChange={setDraft}
-                              placeholder="Message the agent, @mention anything"
+                              placeholder="Reply to Q…"
                               onSend={(markdown) => record(`send: ${markdown}`)}
                               onStop={() => record('stop')}
                               // As AgentComposer: Enter on an empty draft

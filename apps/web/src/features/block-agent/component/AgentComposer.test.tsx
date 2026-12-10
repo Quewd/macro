@@ -58,6 +58,13 @@ const mocks = vi.hoisted(() => ({
     | undefined,
   capabilities: () => ({ configOptions: [] as SelectSessionConfigOption[] }),
   queued: undefined as QueuedPromptsProps | undefined,
+  bot: (): { name: string } | undefined => undefined,
+  messages: (): unknown[] => [],
+  hotkeys: [] as {
+    hotkey: string;
+    condition?: () => boolean;
+    keyDownHandler?: (event?: KeyboardEvent) => boolean;
+  }[],
   queueEntries: (): { actionId: string; kind: string; prompt?: string }[] => [
     { actionId: 'queued-1', kind: 'prompt', prompt: 'Queued request' },
   ],
@@ -74,7 +81,18 @@ vi.mock('@channel/Input', () => ({
   }),
   uploadInputAttachments: mocks.upload,
 }));
-vi.mock('@core/component/Toast/Toast', () => ({ toast: { failure: vi.fn() } }));
+vi.mock('@core/component/Toast/Toast', () => ({
+  toast: { failure: vi.fn(), success: vi.fn() },
+}));
+vi.mock('@core/hotkey/hotkeys', () => ({
+  registerHotkey: (registration: (typeof mocks.hotkeys)[number]) => {
+    mocks.hotkeys.push(registration);
+    return { dispose: () => {} };
+  },
+}));
+vi.mock('@components/app/split-layout/layoutUtils', () => ({
+  useSplitPanel: () => ({ splitHotkeyScope: 'split-scope' }),
+}));
 vi.mock('@core/util/upload', () => ({ uploadFile: vi.fn() }));
 vi.mock('@queries/agents/capabilities', () => ({
   useAgentCapabilitiesQuery: (
@@ -101,7 +119,8 @@ vi.mock('../context/AgentSessionContext', () => ({
     issue: mocks.issue,
     selectModel: mocks.selectModel,
     loadFailed: () => false,
-    messages: () => [],
+    messages: () => mocks.messages(),
+    bot: () => mocks.bot(),
     metadata: () => mocks.metadata(),
     pending: () => false,
     initialInput: 'Document context',
@@ -159,6 +178,9 @@ beforeEach(() => {
   mocks.capabilityTarget = undefined;
   mocks.capabilities = () => ({ configOptions: [] });
   mocks.session = () => ({ canEdit: false });
+  mocks.bot = () => undefined;
+  mocks.messages = () => [];
+  mocks.hotkeys = [];
   mocks.queueEntries = () => [
     { actionId: 'queued-1', kind: 'prompt', prompt: 'Queued request' },
   ];
@@ -510,3 +532,108 @@ it.each([
     expect(mocks.selectModel).not.toHaveBeenCalled();
   }
 );
+
+const hotkey = (key: string) => {
+  const found = mocks.hotkeys.find((entry) => entry.hotkey === key);
+  if (!found) throw new Error(`no ${key} hotkey`);
+  return found;
+};
+const reply = (text: string) => ({
+  key: '2:agent',
+  turn: 2,
+  author: { kind: 'agent' },
+  parts: [{ kind: 'text', text }],
+});
+
+describe('chat placeholder', () => {
+  it('names the session bot, falling back to Q', () => {
+    mocks.session = () => ({ canEdit: true });
+    render(() => <AgentComposer />);
+    expect(mocks.input?.placeholder).toBe('Reply to Q…');
+    cleanup();
+    mocks.bot = () => ({ name: 'Scout' });
+    render(() => <AgentComposer />);
+    expect(mocks.input?.placeholder).toBe('Reply to Scout…');
+    cleanup();
+    mocks.bot = () => ({ name: 'Quewd' });
+    render(() => <AgentComposer />);
+    expect(mocks.input?.placeholder).toBe('Reply to Q…');
+  });
+});
+
+describe('chat shortcuts', () => {
+  it('Escape stops a running turn when the draft is empty', () => {
+    mocks.session = () => ({ canEdit: true });
+    mocks.turn = () => 'running';
+    render(() => <AgentComposer />);
+    mocks.input?.onDraftChange?.('');
+    const escapeKey = hotkey('escape');
+    expect(escapeKey.condition?.()).toBe(true);
+    expect(escapeKey.keyDownHandler?.()).toBe(true);
+    expect(mocks.issue).toHaveBeenCalledWith({ type: 'stop' });
+  });
+
+  it('Escape leaves the turn running while a draft is typed', () => {
+    mocks.session = () => ({ canEdit: true });
+    mocks.turn = () => 'running';
+    render(() => <AgentComposer />);
+    mocks.input?.onDraftChange?.('half a thought');
+    const escapeKey = hotkey('escape');
+    expect(escapeKey.condition?.()).toBe(false);
+    expect(escapeKey.keyDownHandler?.()).toBe(false);
+    expect(mocks.issue).not.toHaveBeenCalled();
+  });
+
+  it('Escape does nothing when no turn is running', () => {
+    mocks.session = () => ({ canEdit: true });
+    render(() => <AgentComposer />);
+    mocks.input?.onDraftChange?.('');
+    expect(hotkey('escape').keyDownHandler?.()).toBe(false);
+    expect(mocks.issue).not.toHaveBeenCalled();
+  });
+
+  it('Cmd+Shift+C copies the last reply and Cmd+Shift+; its last code block', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+    onTestFinished(() => {
+      vi.unstubAllGlobals();
+    });
+    mocks.session = () => ({ canEdit: true });
+    mocks.messages = () => [
+      {
+        key: '1:user',
+        turn: 1,
+        author: { kind: 'user' },
+        parts: [{ kind: 'text', text: 'hi' }],
+      },
+      reply(
+        'Try this:\n```ts\nconst a = 1;\n```\nor\n```sh\nbun run test\n```'
+      ),
+    ];
+    render(() => <AgentComposer />);
+    expect(hotkey('shift+cmd+c').keyDownHandler?.()).toBe(true);
+    expect(hotkey('shift+cmd+;').keyDownHandler?.()).toBe(true);
+    await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(2));
+    expect(writeText.mock.calls[0]?.[0]).toBe(
+      'Try this:\n```ts\nconst a = 1;\n```\nor\n```sh\nbun run test\n```'
+    );
+    expect(writeText.mock.calls[1]?.[0]).toBe('bun run test');
+  });
+
+  it('copy shortcuts pass the key on when there is nothing to copy', () => {
+    mocks.messages = () => [reply('No code here')];
+    render(() => <AgentComposer />);
+    expect(hotkey('shift+cmd+;').keyDownHandler?.()).toBe(false);
+    mocks.messages = () => [];
+    expect(hotkey('shift+cmd+c').keyDownHandler?.()).toBe(false);
+  });
+});
+
+describe('pane file drop', () => {
+  it('forwards the composer attachment path through registerDropFiles', () => {
+    mocks.session = () => ({ canEdit: true });
+    const register = vi.fn();
+    render(() => <AgentComposer registerDropFiles={register} />);
+    expect(mocks.input?.registerDropFiles).toBe(register);
+  });
+});

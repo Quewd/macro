@@ -127,6 +127,18 @@ vi.mock('@channel/Input/Input', () => ({
 }));
 vi.mock('@core/util/upload', () => ({ handleFileFolderDrop: vi.fn() }));
 
+const quote = vi.hoisted(() => ({
+  paste: vi.fn(),
+  toast: vi.fn(),
+}));
+vi.mock('@macro-inc/lexical-core', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@macro-inc/lexical-core')>()),
+  $insertReferencedPaste: quote.paste,
+}));
+vi.mock('@core/component/Toast/Toast', () => ({
+  toast: { success: quote.toast, failure: vi.fn() },
+}));
+
 vi.mock('@icon/system/bold/arrow-up-bold.svg', () => ({
   default: () => <span data-testid="send-icon" />,
 }));
@@ -539,4 +551,64 @@ it('keeps an attached image and text unsent while the selected model is text-onl
   editor.enter?.();
   expect(send).not.toHaveBeenCalled();
   expect(editor.clear).not.toHaveBeenCalled();
+});
+
+describe('Edit on a sent prompt', () => {
+  const mount = (draft: string) => {
+    let insert: ((text: string, edit?: boolean) => void) | undefined;
+    const onDraftChange = vi.fn();
+    render(() => (
+      <AgentInput
+        onSend={vi.fn()}
+        draft={draft}
+        onDraftChange={onDraftChange}
+        registerQuoteInsert={(fn) => {
+          insert = fn;
+        }}
+      />
+    ));
+    quote.paste.mockClear();
+    quote.toast.mockClear();
+    editor.setMarkdown.mockClear();
+    return { insert: () => insert, onDraftChange };
+  };
+
+  it('keeps a typed draft and adds the prompt as a paste chip', () => {
+    const { insert, onDraftChange } = mount('my unsent words');
+    insert()?.('the old prompt', true);
+    expect(quote.paste).toHaveBeenCalledWith('the old prompt');
+    expect(editor.setMarkdown).not.toHaveBeenCalled();
+    expect(onDraftChange).not.toHaveBeenCalledWith('the old prompt');
+    expect(quote.toast).toHaveBeenCalledWith('Added to your draft');
+  });
+
+  it('puts the prompt in an empty box to change and send again', () => {
+    const { insert, onDraftChange } = mount('   ');
+    insert()?.('the old prompt', true);
+    expect(editor.setMarkdown).toHaveBeenCalledWith('the old prompt');
+    expect(onDraftChange).toHaveBeenCalledWith('the old prompt');
+    expect(quote.paste).not.toHaveBeenCalled();
+    expect(quote.toast).not.toHaveBeenCalled();
+  });
+});
+
+describe('pane drop', () => {
+  it('hands the chat pane the same attach path as a drop on the box', () => {
+    let drop: ((files: File[]) => void) | undefined;
+    const onAttachFiles = vi.fn();
+    render(() => (
+      <AgentInput
+        onSend={vi.fn()}
+        onAttachFiles={onAttachFiles}
+        registerDropFiles={(fn) => {
+          drop = fn;
+        }}
+      />
+    ));
+    const file = new File(['x'], 'notes.txt', { type: 'text/plain' });
+    drop?.([file]);
+    expect(onAttachFiles).toHaveBeenCalledWith([file]);
+    cleanup();
+    expect(drop).toBeUndefined();
+  });
 });
