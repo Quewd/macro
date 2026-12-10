@@ -70,6 +70,21 @@ function stepZoom(direction: 1 | -1): void {
   apply(next);
 }
 
+/** Zoom In, as Cmd+= and the desktop View menu do. */
+export function zoomIn(): void {
+  stepZoom(1);
+}
+
+/** Zoom Out, as Cmd+- and the desktop View menu do. */
+export function zoomOut(): void {
+  stepZoom(-1);
+}
+
+/** Actual Size (100%), as Cmd+0 and the desktop View menu do. */
+export function zoomReset(): void {
+  apply(DEFAULT_ZOOM);
+}
+
 /**
  * Applies the saved zoom and binds the browser zoom hotkeys. Every launch
  * starts the webview at 100%, so the saved factor has to be re-applied.
@@ -87,7 +102,7 @@ export function useDesktopZoom(): void {
     description: 'Zoom in',
     keyDownHandler: (e) => {
       e?.preventDefault();
-      stepZoom(1);
+      zoomIn();
       return true;
     },
     runWithInputFocused: true,
@@ -102,7 +117,7 @@ export function useDesktopZoom(): void {
     description: 'Zoom out',
     keyDownHandler: (e) => {
       e?.preventDefault();
-      stepZoom(-1);
+      zoomOut();
       return true;
     },
     runWithInputFocused: true,
@@ -118,7 +133,7 @@ export function useDesktopZoom(): void {
     condition: () => zoom() !== DEFAULT_ZOOM,
     keyDownHandler: (e) => {
       e?.preventDefault();
-      apply(DEFAULT_ZOOM);
+      zoomReset();
       return true;
     },
     runWithInputFocused: true,

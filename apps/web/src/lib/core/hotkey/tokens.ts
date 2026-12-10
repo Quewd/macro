@@ -92,6 +92,7 @@ export const TOKENS = {
     toggleSidebar: 'global.toggleSidebar',
     searchMenu: 'global.searchMenu',
     toggleSettings: 'global.toggleSettings',
+    newChat: 'global.newChat',
     createNewSplit: 'global.createNewSplit',
     createNewSplitBelow: 'global.createNewSplitBelow',
     inviteTeam: 'global.inviteTeam',

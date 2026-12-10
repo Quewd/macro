@@ -1,7 +1,7 @@
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { focusAdjacentSplit } from '../layoutUtils';
-import { registerSplitHotkeys } from '../registerSplitHotkeys';
+import { historyHotkeys, registerSplitHotkeys } from '../registerSplitHotkeys';
 
 const platform = vi.hoisted(() => ({ desktop: false, mac: false }));
 
@@ -94,14 +94,18 @@ describe('registerSplitHotkeys', () => {
     platform.mac = false;
   });
 
-  it('adds Cmd+Arrow to Back and Forward in the macOS desktop app only', () => {
+  it('adds Cmd+[ / Cmd+] and Cmd+Arrow to Back and Forward in the macOS desktop app only', () => {
     platform.desktop = true;
     platform.mac = true;
     register();
     expect(historyKeys()).toEqual([
-      ['cmd+arrowleft', 'opt+['],
-      ['cmd+arrowright', 'opt+]'],
+      ['cmd+[', 'cmd+arrowleft', 'opt+['],
+      ['cmd+]', 'cmd+arrowright', 'opt+]'],
     ]);
+    expect(historyHotkeys('arrowleft', 'opt+[')).toContain('cmd+[');
+    expect(historyHotkeys('arrowright', 'opt+]')).toContain('cmd+]');
+    // Listed first, so the title-bar chevron tooltips show it.
+    expect(historyHotkeys('arrowleft', 'opt+[')[0]).toBe('cmd+[');
 
     for (const [desktop, mac] of [
       [true, false],
@@ -202,6 +206,52 @@ describe('registerSplitHotkeys', () => {
     });
     expect(goBackHandler()?.(optionBracket)).toBe(true);
     expect(goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves Cmd+[ and Cmd+] to a text field, contenteditable or code editor', () => {
+    const goBack = vi.fn();
+    const goForward = vi.fn();
+    registerSplitHotkeys({
+      splitHotkeyScope: 'split=test',
+      insertSplit: vi.fn(),
+      closeSplit: vi.fn(),
+      toggleSpotlight: vi.fn(),
+      canGoBack: () => true,
+      goBack,
+      canGoForward: () => true,
+      goForward,
+      goToList: vi.fn(),
+      splitName: () => 'Test',
+      getSplitCount: () => 1,
+      isNotUnifiedList: () => false,
+    });
+    const forwardHandler = vi
+      .mocked(registerHotkey)
+      .mock.calls.find(
+        ([options]) => options.hotkeyToken === 'split.go.forward'
+      )?.[0].keyDownHandler;
+    document.body.innerHTML =
+      '<textarea id="field"></textarea>' +
+      '<div id="editor" contenteditable="true"></div>' +
+      '<div class="cm-editor"><button id="code"></button></div>' +
+      '<div data-owns-arrow-keys tabindex="0" id="stage"></div>' +
+      '<button id="row"></button>';
+    const cmdOpen = new KeyboardEvent('keydown', { key: '[', metaKey: true });
+    const cmdClose = new KeyboardEvent('keydown', { key: ']', metaKey: true });
+
+    for (const id of ['field', 'editor', 'code', 'stage']) {
+      document.getElementById(id)!.focus();
+      expect(goBackHandler()?.(cmdOpen)).toBe(false);
+      expect(forwardHandler?.(cmdClose)).toBe(false);
+    }
+    expect(goBack).not.toHaveBeenCalled();
+    expect(goForward).not.toHaveBeenCalled();
+
+    document.getElementById('row')!.focus();
+    expect(goBackHandler()?.(cmdOpen)).toBe(true);
+    expect(forwardHandler?.(cmdClose)).toBe(true);
+    expect(goBack).toHaveBeenCalledTimes(1);
+    expect(goForward).toHaveBeenCalledTimes(1);
   });
 
   it('goes back with Meta+Arrow outside text fields', () => {
