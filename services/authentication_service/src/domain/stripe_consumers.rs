@@ -6,7 +6,7 @@ use ai_billing::domain::BillingPeriod;
 use ai_billing::domain::period::{PeriodEvidence, SubscriptionActivity, SubscriptionPeriod};
 use ai_billing::domain::plan_change::PlanChange;
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use roles_and_permissions::domain::model::{ProductTier, SubscriptionStatus as RoleStatus};
 use stripe::{EventId, SubscriptionStatus};
 use stripe_inbox::domain::model::{

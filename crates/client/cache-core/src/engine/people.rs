@@ -6,7 +6,7 @@ use crate::people::{
     PeopleReferenceRequest, PeopleReferenceResult, PeopleSearch, PeopleSearchResult, StoredFacts,
 };
 use crate::value::CacheValue;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 impl<S: Storage> Engine<S> {
     async fn people_scope(&mut self, scope: &HydrationScope) -> Result<(), EngineError<S::Error>> {

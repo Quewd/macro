@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod test;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::model::{SkillContent, SkillError, SkillMatchType, SkillSummary};
 use crate::domain::ports::{SkillLister, SkillReader, SkillSearcher, SkillService};

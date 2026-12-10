@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use async_recursion::async_recursion;
 use entity_registry::BotFacts;
 use entity_registry_db_utils::{OwnedEntityRegistrar, RegisteredEntityType};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::document::{DocumentMetadata, FileType, FileTypeExt};
 use model::folder::{FileSystemNode, FileSystemNodeWithIds, UploadFolderWithIdsResponse};
 use model::project::Project;

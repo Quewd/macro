@@ -2,8 +2,8 @@ use super::*;
 
 use channel_sender::ChannelSender;
 use chrono::Utc;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::json;
 
 fn sender() -> ChannelSender<'static> {

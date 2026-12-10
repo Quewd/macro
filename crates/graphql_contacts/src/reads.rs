@@ -7,7 +7,7 @@ use contacts::domain::{
     },
     ports::{ContactDirectory, PeopleNamingService},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use std::{future::Future, pin::Pin, sync::Arc};
 

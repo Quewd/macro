@@ -20,7 +20,7 @@ mod planned;
 mod test;
 
 use chrono::{DateTime, NaiveDate, Utc};
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use sqlx::{PgPool, Postgres, Transaction};
 use system_properties::time_logged;
 use uuid::Uuid;

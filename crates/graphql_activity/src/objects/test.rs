@@ -1,6 +1,6 @@
 use activity::{Action, CallStart, PropertyChange, RecordedAction, TimeLog, TimeLogSource};
 use chrono::{NaiveDate, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::json;
 use uuid::Uuid;
 

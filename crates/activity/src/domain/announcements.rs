@@ -4,7 +4,7 @@
 mod test;
 
 use futures::{StreamExt as _, stream};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap},

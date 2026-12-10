@@ -8,7 +8,7 @@ use entity_access::domain::{
     models::{AccessError, EntityType, ViewAccessLevel},
     ports::EntityAccessService,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::models::MessageParent;
 use std::collections::HashSet;
 

@@ -3,7 +3,7 @@ use crate::domain::{PreviewError, PreviewId, PreviewStatus, storage::*};
 use agent_fold::domain::log::AgentSessionId;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::{PgPool, types::Json};
 use std::net::SocketAddr;
 use uuid::Uuid;

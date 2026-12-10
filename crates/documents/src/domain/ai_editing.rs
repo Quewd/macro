@@ -5,7 +5,7 @@ use ai_billing::domain::admission::{AiAdmissionError, AiAdmissionService};
 use ai_usage::{AiFeature, UsageAmount, UsageContext, UsageRecorder};
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt};
 use quewd_sync_service_jwt::DocumentPermissionToken;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 #[cfg(test)]

@@ -112,14 +112,14 @@ impl WebhookWorkspaceResolver for NoWorkspaces {
 
     async fn resolve_workspace_ids(
         &self,
-        _people: Vec<macro_user_id::user_id::MacroUserIdStr<'static>>,
+        _people: Vec<quewd_user_id::user_id::MacroUserIdStr<'static>>,
     ) -> Result<Vec<String>, Self::Err> {
         unimplemented!("no user events here")
     }
 
     async fn get_user_team_workspace_id(
         &self,
-        _user_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        _user_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Result<Option<String>, Self::Err> {
         unimplemented!("no user events here")
     }

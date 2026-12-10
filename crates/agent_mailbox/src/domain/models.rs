@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 pub use agent_mail_events::InjectionRisk;
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 /// The provider's id for a mailbox.

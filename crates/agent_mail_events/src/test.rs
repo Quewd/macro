@@ -1,5 +1,5 @@
 use super::*;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 
 #[test]
 fn received_mail_is_keyed_by_the_agent_and_keeps_its_outbox_id() {

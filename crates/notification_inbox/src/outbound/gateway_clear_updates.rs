@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use connection_gateway_client::client::ConnectionGatewayClient;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use serde_json::json;
 

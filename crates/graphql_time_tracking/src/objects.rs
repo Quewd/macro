@@ -5,7 +5,7 @@ use std::marker::PhantomData;
 use async_graphql::{Context, Enum, ID, Object, SimpleObject};
 use graphql_common::require_authenticated_user;
 use graphql_soup::{GraphqlSoupDocument, GraphqlSoupEntity, SoupEntityEdges, resolve_soup_entity};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use time_tracking::domain::{
     models::{RunningTimer, TimeEntry, TimeEntrySource, TimerState, may_change_entry},

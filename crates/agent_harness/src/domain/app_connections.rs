@@ -14,7 +14,7 @@ use agent_session::domain::error::AgentSessionError;
 use agent_session::domain::model::AgentSessionId;
 use agent_session::domain::notifications::{NotificationService, ProduceNotification};
 use agent_session::domain::ports::AgentSessionRepo;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 #[cfg(test)]
 mod test;

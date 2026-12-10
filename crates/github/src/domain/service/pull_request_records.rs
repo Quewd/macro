@@ -10,7 +10,7 @@ use foreign_entity::domain::models::{ForeignEntity, SourceId};
 use github_pull_requests::domain::{
     models::UpsertGithubPullRequest, ports::GithubPullRequestService,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::{
     models::{EnrichedGithubPullRequest, GithubAppInstallationSource, GithubPullRequestStatus},

@@ -15,7 +15,7 @@ use crate::domain::{
 };
 use chrono::Utc;
 use entity_access::domain::models::{ParticipantRole as AccessRole, TeamRole};
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use std::{
     collections::{HashMap, HashSet},
     sync::{Arc, Mutex},

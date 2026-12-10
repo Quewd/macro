@@ -5,7 +5,7 @@ use crate::domain::events::{
     EmailEventOrigin, LabelRef, ThreadArchivedMetadata, ThreadLabelsUpdatedMetadata,
     ThreadReadMetadata, ThreadSpamChangedMetadata, ThreadStarredMetadata, ThreadTrashedMetadata,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::gmail::inbox_sync::{UpdateLabelsPayload, UpsertMessagePayload};
 use models_email::service::{self, link};
 use uuid::Uuid;

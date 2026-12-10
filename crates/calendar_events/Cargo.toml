@@ -18,7 +18,7 @@ ai_tools = [
 ]
 # The meeting-link adapter that mints Quewd calls through the call domain
 # service, for hosts that compose both calendars and calls.
-call-meetings = ["dep:call", "dep:macro_user_id"]
+call-meetings = ["dep:call", "dep:quewd_user_id"]
 # The reminder dispatch queue worker. Transport-agnostic: it drives the
 # domain through the dispatch ports.
 dispatch = ["dep:tokio", "dep:tokio-util"]
@@ -39,7 +39,7 @@ inbound = [
   "schema",
 ]
 # The notification-service reminder notifier.
-notify = ["dep:macro_user_id", "dep:model-entity", "dep:model_notifications", "dep:notification"]
+notify = ["dep:quewd_user_id", "dep:model-entity", "dep:model_notifications", "dep:notification"]
 postgres = ["dep:sqlx", "dep:tokio"]
 schema = ["dep:utoipa"]
 
@@ -62,7 +62,7 @@ quewd_authorization = { path = "../macro_authorization", default-features = fals
   "axum",
 ], optional = true }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }
-macro_user_id = { path = "../macro_user_id", optional = true }
+quewd_user_id = { path = "../macro_user_id", optional = true }
 model-entity = { path = "../model-entity", optional = true }
 model_notifications = { path = "../model_notifications", optional = true }
 models_pagination = { path = "../models_pagination", optional = true }
@@ -93,7 +93,7 @@ tracing-opentelemetry = { workspace = true }
 tracing-subscriber = { workspace = true }
 http-body-util = { workspace = true }
 quewd_db_migrator = { path = "../macro_db_migrator" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 model_user = { path = "../model_user" }
 tokio = { workspace = true }
 tower = { workspace = true }

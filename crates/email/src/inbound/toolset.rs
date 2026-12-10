@@ -21,7 +21,7 @@ use ai_toolset::{AsyncToolCollection, ToolCallError};
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use entity_access::domain::ports::EntityAccessService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 pub use get_thread::{GetThread, GetThreadResponse};

@@ -439,7 +439,7 @@ async fn lookup_entity_property(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn tagdoc_definition_ids(
     pool: &Pool<Postgres>,
     property_ids: &[Uuid],
-    tag_viewer: Option<&macro_user_id::user_id::MacroUserIdStr<'_>>,
+    tag_viewer: Option<&quewd_user_id::user_id::MacroUserIdStr<'_>>,
 ) -> anyhow::Result<Vec<Uuid>> {
     let entity_refs = vec![EntityReference {
         entity_id: "tagdoc1".to_string(),
@@ -474,9 +474,9 @@ async fn get_bulk_filtered_includes_caller_visible_tags(
     // user1 sees the requested id plus their own and their team's tags,
     // never another user's personal tags.
     let user1 =
-        macro_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user1@test.com").unwrap();
+        quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user1@test.com").unwrap();
     let user3 =
-        macro_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user3@test.com").unwrap();
+        quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user3@test.com").unwrap();
 
     let ids = tagdoc_definition_ids(&pool, &[priority], Some(&user1)).await?;
     assert_eq!(ids.len(), 3);
@@ -674,7 +674,7 @@ async fn get_property_options_batch(pool: Pool<Postgres>) -> anyhow::Result<()> 
 async fn company1_definition_ids(
     pool: &Pool<Postgres>,
     property_ids: &[Uuid],
-    viewer: Option<&macro_user_id::user_id::MacroUserIdStr<'_>>,
+    viewer: Option<&quewd_user_id::user_id::MacroUserIdStr<'_>>,
 ) -> anyhow::Result<Vec<Uuid>> {
     let entity_refs = vec![EntityReference {
         entity_id: "company1".to_string(),
@@ -700,7 +700,7 @@ async fn company1_definition_ids(
 async fn get_bulk_filtered_leaves_out_team_deal_stage(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team1_region = Uuid::parse_str("dd333333-3333-3333-3333-333333333333")?;
     let user1 =
-        macro_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user1@test.com").unwrap();
+        quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user1@test.com").unwrap();
 
     // Companies' own stages live on pipeline entries: a viewer gets no Deal Stage.
     assert!(

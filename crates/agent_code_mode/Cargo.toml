@@ -25,7 +25,7 @@ genai_telemetry = { path = "../genai_telemetry" }
 import = { path = "../import" }
 lazy-regex = { workspace = true }
 quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 connectors = { path = "../connectors" }
 quewd_uuid = { path = "../macro_uuid" }
 model-error-response = { path = "../model-error-response" }

@@ -22,8 +22,8 @@ use livekit_protocol::{
     EncodedFileOutput, EncodedFileType, ParticipantInfo, S3Upload, TrackSource, VideoCodec,
     encoded_file_output, participant_info,
 };
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use notification::domain::models::apple::VoipPushPayload;
 
 use crate::domain::meetings::GuestId;

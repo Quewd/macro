@@ -11,7 +11,7 @@ use databases::domain::{
     catalog,
     models::{ColumnDetail, ColumnId},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_databases::{
     CellValue, ColumnKind, DateRange, EntityKind, EntityRef, OptionId, OptionRef,
 };

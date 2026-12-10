@@ -1,6 +1,6 @@
 use chrono::TimeZone;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use uuid::Uuid;
 
 use super::*;

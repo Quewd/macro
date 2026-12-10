@@ -8,7 +8,7 @@ use std::time::Duration;
 use feature_flags::outbound::posthog::PostHogFeatureFlags;
 use feature_flags::{FeatureFlags, FlagSnapshot, FlagValue};
 use quewd_env::Environment;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 
 use crate::ping::AGENT_NOTIFICATIONS_FLAG;

@@ -2,7 +2,7 @@
 
 use super::{models::InitiativeError, ports::InitiativeRepo, service::initiative_id_from_receipt};
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::HashSet;
 
 /// Minimal owning service for property compositions that grant assignee access.

@@ -17,8 +17,8 @@ use clap::Subcommand;
 use feature_flags::outbound::posthog::PostHogFeatureFlags;
 use quewd_env_var::env_vars;
 use quewd_service_urls::DeadSimpleApiUrl;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
 

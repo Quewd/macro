@@ -219,7 +219,7 @@ quewd_sync_service_jwt = { path = "../../crates/macro_sync_service_jwt" }
 opentelemetry = { workspace = true }
 tracing-opentelemetry = { workspace = true }
 quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
-macro_user_id = { path = "../../crates/macro_user_id" }
+quewd_user_id = { path = "../../crates/macro_user_id" }
 connectors = { path = "../../crates/connectors" }
 quewd_uuid = { path = "../../crates/macro_uuid" }
 mockall = { workspace = true }

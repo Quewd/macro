@@ -7,7 +7,7 @@ use std::sync::Arc;
 use async_graphql::{Context, Enum, ID, Object, SimpleObject};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use chrono::{DateTime, Utc};
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use team_agents::domain::oversight::{
     InjectionRisk, TeamAgentMail, TeamAgentMailCursor, TeamAgentMailDirection, TeamAgentMailEntry,
     TeamAgentMailSendState, TeamAgentMailbox, TeamAgentMailboxFailure, TeamAgentMailboxSetup,

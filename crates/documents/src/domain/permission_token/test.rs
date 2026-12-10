@@ -1,5 +1,5 @@
 use bot_id::{BotId, MACRO_AI_BOT_ID, NonSystemBotId};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::CreationPrincipal;
 use models_permissions::share_permission::access_level::AccessLevel;
 use uuid::Uuid;

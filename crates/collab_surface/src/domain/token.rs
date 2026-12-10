@@ -12,7 +12,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use entity_access::domain::models::EntityPermission;
 use quewd_sync_service_jwt::{DocumentPermissionToken, ISSUER, TOKEN_TTL_SECS};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::document::DocumentPermissionsToken;
 use model_entity::EntityType;
 use models_permissions::share_permission::access_level::AccessLevel;

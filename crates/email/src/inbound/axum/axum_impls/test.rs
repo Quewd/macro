@@ -3,7 +3,7 @@ use crate::domain::models::{Link, UserProvider};
 use axum::{body::to_bytes, http::StatusCode, response::IntoResponse};
 use chrono::Utc;
 use quewd_authorization::MacroAuthorizationRejection;
-use macro_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 use std::{borrow::Cow, marker::PhantomData};
 use uuid::Uuid;
 

@@ -30,7 +30,7 @@ use quewd_authorization::{
     MacroAuthorization, MacroAuthorizationExtractor, MacroAuthorizationRejection,
     MacroAuthorizationService, MacroAuthorizationState, OptionalMacroAuthorizationExtractor,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::{
     api::MessageCommands,
     models::{MessageAttribution, PostMessage},

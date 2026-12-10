@@ -12,7 +12,7 @@
 //! [`resolve_document_term_matching`] decides how the remaining terms combine
 //! on document content.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_search::{MatchType, TermMatching};
 use models_search_cursor::CursorTermMatching;
 use opensearch_client::search::documents::{DocumentTermMatching, MIN_TERMS_FOR_DYNAMIC_MATCHING};

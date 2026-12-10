@@ -31,9 +31,9 @@ use quewd_authorization::{
     LEGACY_DSS_INTERNAL_MACRO_USER_ID_HEADER, MacroAuthorizationError,
     MacroAuthorizationServiceImpl, MacroAuthorizationState, ValidatedIdentity,
 };
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use models_pagination::{CreatedAt, PaginateOn, Query};
 use rootcause::Report;
 use std::sync::{

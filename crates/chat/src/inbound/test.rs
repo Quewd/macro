@@ -12,7 +12,7 @@ use quewd_authorization::{
     MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
     MacroUserAuthentication,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::chat::ChatBasic;
 use model::response::StringIDResponse;
 use model::user::UserContext;
@@ -35,8 +35,8 @@ use entity_access::domain::models::{
     EntityPermission, EntityType, OwnerAccessLevel, UserTeamInfo, ViewAccessLevel,
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_user_id::lowercased::Lowercase;
-use macro_user_id::user_id::MacroUserId;
+use quewd_user_id::lowercased::Lowercase;
+use quewd_user_id::user_id::MacroUserId;
 
 #[derive(Clone, Default)]
 struct MockService {
@@ -591,7 +591,7 @@ impl roles_and_permissions::domain::port::UserRolesAndPermissionsService
 {
     async fn get_user_roles(
         &self,
-        _user_id: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _user_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> std::result::Result<
         std::collections::HashSet<roles_and_permissions::domain::model::RoleId>,
         roles_and_permissions::domain::model::UserRolesAndPermissionsError,
@@ -601,7 +601,7 @@ impl roles_and_permissions::domain::port::UserRolesAndPermissionsService
 
     async fn get_user_permissions(
         &self,
-        _user_id: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _user_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> std::result::Result<
         std::collections::HashSet<roles_and_permissions::domain::model::PermissionId>,
         roles_and_permissions::domain::model::UserRolesAndPermissionsError,
@@ -611,7 +611,7 @@ impl roles_and_permissions::domain::port::UserRolesAndPermissionsService
 
     async fn update_user_roles_and_permissions_for_subscription(
         &self,
-        _user_id: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _user_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
         _subscription_status: roles_and_permissions::domain::model::SubscriptionStatus,
         _product_tier: roles_and_permissions::domain::model::ProductTier,
     ) -> std::result::Result<(), roles_and_permissions::domain::model::UserRolesAndPermissionsError>
@@ -621,7 +621,7 @@ impl roles_and_permissions::domain::port::UserRolesAndPermissionsService
 
     async fn dangerous_upsert_roles_for_user(
         &self,
-        _user_id: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _user_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
         _role_ids: non_empty::NonEmpty<&[roles_and_permissions::domain::model::RoleId]>,
     ) -> std::result::Result<(), roles_and_permissions::domain::model::UserRolesAndPermissionsError>
     {
@@ -630,7 +630,7 @@ impl roles_and_permissions::domain::port::UserRolesAndPermissionsService
 
     async fn dangerous_remove_roles_from_user(
         &self,
-        _user_id: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _user_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
         _role_ids: &non_empty::NonEmpty<&[roles_and_permissions::domain::model::RoleId]>,
     ) -> std::result::Result<(), roles_and_permissions::domain::model::UserRolesAndPermissionsError>
     {

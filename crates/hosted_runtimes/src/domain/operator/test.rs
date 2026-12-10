@@ -8,7 +8,7 @@ mod redeploy;
 mod runtime_update;
 mod setup_notice;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
 
@@ -629,7 +629,7 @@ async fn an_agent_teammates_computer_gets_no_default_coding_agent() {
     let id = paid_computer(&operator).await;
     operator.repo.agents.lock().unwrap().insert(
         id,
-        macro_user_id::user_id::MacroUserIdStr::try_from("macro|ada-agent@macro.com".to_owned())
+        quewd_user_id::user_id::MacroUserIdStr::try_from("macro|ada-agent@macro.com".to_owned())
             .unwrap(),
     );
     operator.run_fleet_effects().await.unwrap();

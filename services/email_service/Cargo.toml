@@ -149,7 +149,7 @@ quewd_env_var = { path = "../../crates/macro_env_var" }
 quewd_queues = { path = "../../crates/macro_queues" }
 quewd_middleware = { path = "../../crates/macro_middleware", default-features = false }
 notification = { path = "../../crates/notification" }
-macro_user_id = { path = "../../crates/macro_user_id" }
+quewd_user_id = { path = "../../crates/macro_user_id" }
 quewd_uuid = { path = "../../crates/macro_uuid" }
 mime_guess = "2.0.5"
 nom = { workspace = true }

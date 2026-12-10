@@ -1,5 +1,5 @@
 use super::*;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::{Pool, Postgres};
 
 #[sqlx::test(fixtures(path = "../../../fixtures", scripts("document_preview")))]

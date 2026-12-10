@@ -29,7 +29,7 @@ use chrono::DateTime;
 use crm::domain::auth::CrmTeamReceipt;
 use entity_access::domain::models::MemberTeamRole;
 use quewd_authorization::{MacroAuthorizationExtractor, MacroUserAuthentication, UserOrInternal};
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use model::{response::ErrorResponse, user::UserContext};
 use models_opensearch::SearchEntityType;
 use models_search::unified::SearchEntityFilters;

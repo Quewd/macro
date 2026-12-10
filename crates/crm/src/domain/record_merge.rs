@@ -12,7 +12,7 @@ pub mod service;
 #[cfg(test)]
 mod test;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_properties::service::property_value::PropertyValue;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;

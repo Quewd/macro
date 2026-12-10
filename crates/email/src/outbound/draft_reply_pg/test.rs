@@ -7,7 +7,7 @@ use crate::domain::ports::EmailRepo;
 use crate::outbound::EmailPgRepo;
 use chrono::{DateTime, TimeDelta, Utc};
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use sqlx::{Pool, Postgres};
 
 const LINK: &str = "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa";

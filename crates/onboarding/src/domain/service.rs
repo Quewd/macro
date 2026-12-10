@@ -5,8 +5,8 @@ use super::models::{ConnectedServer, DismissedPrompts, OnboardingRow, Onboarding
 use super::ports::{OnboardingError, OnboardingRepo, Result};
 use connectors::{ConnectionManagementService, Status};
 use generic_email_domains::is_generic_email_domain;
-use macro_user_id::email::ReadEmailParts;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::email::ReadEmailParts;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 #[cfg(test)]

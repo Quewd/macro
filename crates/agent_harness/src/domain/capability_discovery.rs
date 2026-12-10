@@ -6,7 +6,7 @@ use std::time::Duration;
 use agent_client_protocol::schema::v1::SessionConfigOption as AcpSessionConfigOption;
 use agent_fold::domain::session_config::{SessionConfigOption, session_config_options};
 use harness_id::HarnessId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 #[cfg(test)]
 mod test;

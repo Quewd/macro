@@ -460,7 +460,7 @@ async fn apply_project_team_share_copies_and_clears_nested_contents(
 async fn typed_owner_facts_match_sql_audiences_without_owner_escalation(
     pool: PgPool,
 ) -> rootcause::Result<()> {
-    use macro_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::MacroUserIdStr;
     use models_permissions::share_permission::team_share::TeamSharePolicyError;
 
     let team = Uuid::parse_str("90000000-0000-0000-0000-000000000011")?;

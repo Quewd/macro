@@ -29,8 +29,8 @@ use quewd_authorization::{
     AccountHolderOrInternal, InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService,
     MacroAuthorizationState, USER_API_KEY_HEADER,
 };
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_error_response::ErrorResponse;
 use serde::Deserialize;
 use uuid::Uuid;

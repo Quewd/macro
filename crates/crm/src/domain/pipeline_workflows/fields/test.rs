@@ -1,5 +1,5 @@
 use super::*;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use models_properties::{EntityType, shared::entity_reference::EntityReference};
 
 fn viewer() -> MacroUserIdStr<'static> {

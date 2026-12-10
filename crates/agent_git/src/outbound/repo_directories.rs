@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sha2::{Digest, Sha256};
 use tokio::process::Command;
 

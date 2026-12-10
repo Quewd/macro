@@ -6,7 +6,7 @@ use crate::domain::{
     timeline::{view::StoredVote, *},
 };
 use async_trait::async_trait;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_permissions::share_permission::{
     LinkShare, SharePermissionV2, UpdateSharePermissionRequestV2, access_level::AccessLevel,
 };

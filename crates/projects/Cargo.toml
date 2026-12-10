@@ -69,7 +69,7 @@ quewd_aws_config = { path = "../macro_aws_config", features = ["s3"] }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 entity_mutation = { path = "../entity_mutation" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 model = { path = "../model" }
 model-entity = { path = "../model-entity" }
 model_owner = { path = "../model_owner" }

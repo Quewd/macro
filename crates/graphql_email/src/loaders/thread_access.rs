@@ -7,7 +7,7 @@ use entity_access::domain::{
     models::{AccessError, EntityAccessReceipt, ViewAccessLevel},
     ports::EntityAccessService,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::spawn_in_current_span;

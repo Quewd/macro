@@ -5,7 +5,7 @@ use crate::domain::{
     ports::{Clock, RemindersService},
 };
 use email::domain::followup::EmailFollowupMailbox;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 /// Application-facing service for email snoozes.

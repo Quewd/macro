@@ -1,6 +1,6 @@
 use super::*;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use sqlx::PgPool;
 use std::sync::Mutex;
 

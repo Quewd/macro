@@ -1,7 +1,7 @@
 //! Providers, the closed model allowlist, and who is calling.
 
 use agent::WireProtocol;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// A provider the gateway forwards to.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, strum::IntoStaticStr, strum::EnumIter)]

@@ -1,4 +1,4 @@
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use user_quota::{CreateUserQuotaRequest, UserQuota};
 
 #[cfg(test)]

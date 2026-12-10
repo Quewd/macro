@@ -1,4 +1,4 @@
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use model::organization::User;
 
 /// Given a list of quewd user ids, returns a list of user ids that exist in our system

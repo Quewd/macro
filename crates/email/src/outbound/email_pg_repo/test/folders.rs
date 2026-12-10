@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::ports::EmailMessageEnqueuer;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 
 type ExpectedWrite = (&'static [&'static str], &'static [&'static str]);
 
@@ -327,7 +327,7 @@ async fn provider_folders_match_messages_before_pagination(
                 None,
                 Some(Arc::new(Expr::val(EmailLiteral::CalendarOnly(false)))),
                 Some(Arc::new(Expr::val(EmailLiteral::Sender(Email::Complete(
-                    macro_user_id::email::EmailStr::parse_from_str("sender@example.com")?
+                    quewd_user_id::email::EmailStr::parse_from_str("sender@example.com")?
                         .into_owned(),
                 ))))),
             ] {

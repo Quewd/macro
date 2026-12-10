@@ -1,7 +1,7 @@
 use super::*;
 use connectors::fake::{ApiCall, FakeConnection, FakeConnectors};
 use connectors::{ApiResponse, Connectors};
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 
 fn connection() -> Connection {
     Connection {

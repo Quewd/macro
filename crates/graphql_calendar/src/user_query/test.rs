@@ -14,7 +14,7 @@ use calendar_events::domain::{
     ports::CalendarOccurrenceService,
     service::CalendarValidationError,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use serde_json::Value;
 

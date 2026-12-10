@@ -13359,10 +13359,6 @@
       "crates/loops_client",
       "crates/workspace-hack"
     ],
-    "macro_user_id": [
-      "crates/cowlike",
-      "crates/macro_user_id"
-    ],
     "maybe_send": [
       "crates/maybe_send"
     ],
@@ -15585,6 +15581,10 @@
     "quewd_tower_layers": [
       "crates/macro_tower_layers",
       "crates/workspace-hack"
+    ],
+    "quewd_user_id": [
+      "crates/cowlike",
+      "crates/macro_user_id"
     ],
     "quewd_uuid": [
       "crates/macro_uuid"

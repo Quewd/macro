@@ -3,7 +3,7 @@ use crate::domain::model::{ChangesetRange, GitRef, GithubPullRequestChangeset};
 use agent_session::domain::model::AgentSessionId;
 use agent_session::testing::test_agent_session;
 use chrono::Utc;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Mutex;
 
 #[derive(Default)]

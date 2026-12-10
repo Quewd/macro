@@ -43,7 +43,7 @@ use entity_access::domain::models::{
 use entity_access_management::domain::ports::EntityAccessManagementService;
 use frecency::domain::ports::FrecencyQueryService;
 use quewd_event_broker::{MacroEventBroker, NoopMacroEventBroker};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use models_pagination::{PaginatedCursor, SimpleSortMethod};
 use std::collections::{HashMap, HashSet};
@@ -271,7 +271,7 @@ where
 {
     async fn resolve_thread_read_id(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
         thread_id: Uuid,
     ) -> Result<Uuid, EmailErr> {
         self.resolve_thread_read_id_impl(macro_id, thread_id).await
@@ -305,7 +305,7 @@ where
     async fn get_link_by_auth_id_and_macro_id(
         &self,
         auth_id: &str,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> Result<Option<crate::domain::models::Link>, EmailErr> {
         self.get_link_by_auth_id_and_macro_id_impl(auth_id, macro_id)
             .await
@@ -313,7 +313,7 @@ where
 
     async fn get_inboxes_for_macro_id(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> Result<Vec<crate::domain::models::Link>, EmailErr> {
         self.email_repo
             .inboxes_for_macro_id(macro_id)
@@ -323,7 +323,7 @@ where
 
     async fn resolve_sending_inbox(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
         request: SendingInboxRequest<'_>,
     ) -> Result<ResolvedSendingInbox, EmailErr> {
         self.resolve_sending_inbox_impl(macro_id, request).await
@@ -331,7 +331,7 @@ where
 
     async fn get_owned_link_for_thread(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
         thread_id: uuid::Uuid,
     ) -> Result<Option<crate::domain::models::Link>, EmailErr> {
         self.email_repo
@@ -371,7 +371,7 @@ where
 
     async fn save_draft_for_user(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
         link_id: Option<uuid::Uuid>,
         input: CreateDraftInput,
     ) -> Result<crate::domain::models::SavedUserDraft, EmailErr> {
@@ -381,7 +381,7 @@ where
 
     async fn delete_draft_for_user(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
         draft_id: uuid::Uuid,
 
         expected_generation: i32,
@@ -392,7 +392,7 @@ where
 
     async fn send_message_for_user(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         link_id: Option<Uuid>,
         input: CreateDraftInput,
     ) -> Result<CreatedDraft, EmailErr> {
@@ -457,7 +457,7 @@ where
 
     async fn mark_thread_seen(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         thread_id: Uuid,
     ) -> Result<(), EmailErr> {
         self.mark_thread_seen_impl(macro_id, thread_id)
@@ -467,7 +467,7 @@ where
 
     async fn set_thread_archived(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         thread_id: Uuid,
         archived: bool,
     ) -> Result<(), EmailErr> {
@@ -478,7 +478,7 @@ where
 
     async fn set_threads_archived(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         thread_ids: Vec<Uuid>,
         archived: bool,
     ) -> Result<crate::domain::models::SetThreadsArchivedResult, EmailErr> {
@@ -488,7 +488,7 @@ where
 
     async fn mark_thread_unread(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         thread_id: Uuid,
     ) -> Result<(), EmailErr> {
         self.mark_thread_unread_impl(macro_id, thread_id)
@@ -498,7 +498,7 @@ where
 
     async fn update_thread_labels_for_user(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         thread_id: Uuid,
         label_id: Uuid,
         add: bool,
@@ -725,7 +725,7 @@ where
 {
     async fn get_email_thread_mail_projections(
         &self,
-        viewer: macro_user_id::user_id::MacroUserIdStr<'static>,
+        viewer: quewd_user_id::user_id::MacroUserIdStr<'static>,
         receipts: Vec<EntityAccessReceipt<ViewAccessLevel>>,
     ) -> Result<HashMap<Uuid, EmailThreadMailProjection>, EmailErr> {
         self.get_email_thread_mail_projections_impl(viewer, receipts)
@@ -745,7 +745,7 @@ where
 {
     async fn get_email_thread_previews_by_receipts(
         &self,
-        viewer: macro_user_id::user_id::MacroUserIdStr<'static>,
+        viewer: quewd_user_id::user_id::MacroUserIdStr<'static>,
         receipts: Vec<EntityAccessReceipt<ViewAccessLevel>>,
     ) -> Result<Vec<EnrichedEmailThreadPreview>, EmailErr> {
         self.get_email_thread_previews_by_receipts_impl(viewer, receipts)
@@ -754,7 +754,7 @@ where
 
     async fn get_owned_email_thread_preview(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         thread_id: Uuid,
     ) -> Result<Option<EnrichedEmailThreadPreview>, EmailErr> {
         self.get_owned_email_thread_preview_impl(macro_id, thread_id)

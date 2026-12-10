@@ -2,7 +2,7 @@
 
 use calendar_events::domain::ports::CalendarOccurrenceService;
 use email::domain::focus::ProfileSource;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use memory::domain::MemoryRepo;
 use rootcause::Report;
 

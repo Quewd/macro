@@ -10,7 +10,7 @@ use super::models::{
 use agent_session::domain::model::AgentSessionId;
 use agent_session::domain::notifications::PendingNotification;
 use import_notion::domain::model::{NotionId, NotionPage};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::HashMap;
 use std::time::Duration;
 use thiserror::Error;

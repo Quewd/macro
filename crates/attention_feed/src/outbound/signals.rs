@@ -1,6 +1,6 @@
 //! Cross-session change signals over the user-addressed Soup realtime topic.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 use soup_realtime::domain::{
     models::{Patch, SoupRealtimeMessage},

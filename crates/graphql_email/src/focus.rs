@@ -5,7 +5,7 @@ use std::{collections::HashMap, sync::Arc};
 use async_graphql::{Context, Enum, SimpleObject, dataloader::DataLoader, dataloader::Loader};
 use email::domain::focus::{FocusCategory, FocusQueries, FocusStore, ImportanceTrend, ThreadFocus};
 use futures::future::BoxFuture;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::Instrument;
 use uuid::Uuid;
 

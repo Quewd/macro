@@ -4,7 +4,7 @@
 
 use attention_feed::domain::ports::CandidateSource;
 use attention_feed::inbound::viewers::{FeedViewerResolver, resolve_viewer};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 use models_soup::comms::ChannelType;
 use models_soup::item::SoupItem;

@@ -2,7 +2,7 @@ use crate::domain::{
     email_policy_api::SelectiveEmailGate, email_rules::SELECTIVE_EMAIL_CONTRIBUTION_FLAG,
 };
 use feature_flags::FeatureFlags;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// Caller-scoped remote rollout. Missing or failed flags keep authoring off.
 pub struct FlaggedSelectiveEmail<F>(pub F);

@@ -215,7 +215,7 @@ pub async fn get_shas_for_deletion(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use macro_user_id::cowlike::CowLike;
+    use quewd_user_id::cowlike::CowLike;
     use sqlx::{Pool, Postgres};
 
     #[sqlx::test(fixtures(path = "../../fixtures", scripts("docx_example")))]
@@ -254,7 +254,7 @@ mod tests {
                 document_id,
                 entity_registry_db_utils::RegisteredEntityType::Document,
                 model_owner::Owner::User(
-                    macro_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user@user.com")
+                    quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|user@user.com")
                         .unwrap()
                         .into_owned(),
                 ),

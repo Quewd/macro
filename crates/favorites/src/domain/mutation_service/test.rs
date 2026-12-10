@@ -10,7 +10,7 @@ use entity_access::domain::{
     },
     ports::EntityAccessService,
 };
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use uuid::Uuid;
 
 use super::*;

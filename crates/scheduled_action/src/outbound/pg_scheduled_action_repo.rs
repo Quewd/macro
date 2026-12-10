@@ -6,7 +6,7 @@ use entity_registry_db_utils::{
     InsertOutcome, NewEntityRecord, OwnedEntityRegistrar, RegisteredEntityType, WriteOutcome,
     delete_entity,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::{Uuid, generate_uuid_v7};
 use model_entity::{EntityAppearance, EntityType};
 use model_owner::Owner;

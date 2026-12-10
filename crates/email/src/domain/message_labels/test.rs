@@ -1,6 +1,6 @@
 use super::*;
 use quewd_event_broker::{EventBrokerError, MacroEvent};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Mutex;
 
 #[derive(Clone, Copy, Debug, thiserror::Error)]

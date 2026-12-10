@@ -8,7 +8,7 @@ use foreign_entity::domain::{
     ports::ForeignEntityListQuery,
 };
 use item_filters::ast::{LiteralTree, github_pull_request::GithubPullRequestLiteral};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::models::{
     EnrichedGithubPullRequest, GithubPullRequestChangesError, GithubPullRequestChangeset,

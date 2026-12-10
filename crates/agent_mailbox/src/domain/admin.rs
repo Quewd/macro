@@ -10,7 +10,7 @@
 mod test;
 
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::models::{MessagePage, ProviderMailbox, ProviderMailboxId};
 use crate::domain::ports::{AgentMailboxRepository, MailProvider, MailboxInventory, ProviderError};

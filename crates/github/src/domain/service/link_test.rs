@@ -16,7 +16,7 @@ use github_pull_requests::domain::{
     ports::GithubPullRequestRepository,
     service::GithubPullRequestServiceImpl,
 };
-use macro_user_id::{
+use quewd_user_id::{
     lowercased::Lowercase,
     user_id::{MacroUserId, MacroUserIdStr},
 };
@@ -1052,7 +1052,7 @@ impl GithubPullRequestRepository for NoPullRequestRows {
         &self,
         _keys: &[String],
         _source: &foreign_entity::domain::models::SourceId,
-        _viewer: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        _viewer: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Result<std::collections::BTreeMap<String, uuid::Uuid>, Self::Err> {
         Ok(Default::default())
     }
@@ -1061,7 +1061,7 @@ impl GithubPullRequestRepository for NoPullRequestRows {
         &self,
         _github_user_ids: &[String],
         _source: &foreign_entity::domain::models::SourceId,
-        _viewer: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        _viewer: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Result<std::collections::BTreeMap<String, String>, Self::Err> {
         Ok(std::collections::BTreeMap::new())
     }

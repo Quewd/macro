@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use connection_gateway_client::ConnectionGatewayClient;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use rootcause::{Report, compat::IntoRootcause};
 

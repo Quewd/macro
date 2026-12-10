@@ -7,7 +7,7 @@
 
 use github::domain::ports::{GithubRepositoryClient, GithubSyncRepo};
 use github::domain::service::ReachableRepositoriesService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::error::{HarnessError, Result};
 use crate::domain::model::ReachableRepository;

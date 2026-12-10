@@ -8,8 +8,8 @@ use agent_session::domain::error::AgentSessionError;
 use agent_session::domain::model::AgentSessionId;
 use agent_session::domain::notifications::PendingNotification;
 use import_notion::domain::model::{ImportScope, NotionId};
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::plan::held::{begin_held, bounded};

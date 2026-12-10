@@ -1,7 +1,7 @@
 //! [`TeammateAudience`] over Postgres: reads the comms tables (a message's
 //! channel, its members, a thread's posters) and `team_agents`.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 
 use super::{PostedMessage, TeammateAudience};

@@ -6,7 +6,7 @@ use agent_fold::domain::{
     model::{MessagePart, PendingInteraction, ToolDetail},
 };
 use chrono::{DateTime, Duration, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

@@ -7,7 +7,7 @@ version = "0.1.0"
 [features]
 default = []
 batches = ["dep:futures", "dep:tokio"]
-decisions = ["dep:agent_correlation", "dep:ai_billing", "dep:async-trait", "dep:macro_user_id", "dep:tokio"]
+decisions = ["dep:agent_correlation", "dep:ai_billing", "dep:async-trait", "dep:quewd_user_id", "dep:tokio"]
 outbound = ["dep:quewd_env_var", "dep:reqwest", "dep:tokio"]
 
 [dependencies]
@@ -17,7 +17,7 @@ ai_usage = { path = "../ai_usage" }
 async-trait = { workspace = true, optional = true }
 futures = { workspace = true, optional = true }
 quewd_env_var = { path = "../macro_env_var", optional = true }
-macro_user_id = { path = "../macro_user_id", optional = true }
+quewd_user_id = { path = "../macro_user_id", optional = true }
 reqwest = { workspace = true, optional = true }
 schemars = { workspace = true }
 serde = { workspace = true }
@@ -29,6 +29,6 @@ utoipa = { workspace = true }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "test-util"] }
 wiremock = { workspace = true }

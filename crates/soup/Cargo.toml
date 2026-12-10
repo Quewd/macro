@@ -73,7 +73,7 @@ github_pull_requests = { path = "../github_pull_requests", default-features = fa
 indexmap = { workspace = true }
 item_filters = { path = "../item_filters" }
 quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 model-entity = { path = "../model-entity" }
 model-error-response = { path = "../model-error-response", optional = true }
 model_owner = { path = "../model_owner" }

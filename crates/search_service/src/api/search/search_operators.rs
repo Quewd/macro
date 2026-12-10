@@ -36,7 +36,7 @@
 
 use item_filters::ast::document::resolve_file_types;
 use item_filters::{CallFilters, CallStatus};
-use macro_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::MacroUserId;
 use models_search::MatchType;
 use models_search::unified::{SearchEntityFilters, is_searchable_file_type};
 use nom::{

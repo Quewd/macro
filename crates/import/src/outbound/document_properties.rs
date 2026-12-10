@@ -8,7 +8,7 @@
 use std::sync::Arc;
 
 use chrono::{NaiveDate, NaiveTime};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_properties::api::{
     AddPropertyOptionRequest, AddStringOptionRequest, CreatePropertyDefinitionRequest,
     CreatePropertyScope, PropertyDataType, SetPropertyValue,

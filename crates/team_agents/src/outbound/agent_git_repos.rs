@@ -7,8 +7,8 @@ use agent_git::domain::profile::ProfileChange;
 use agent_git::domain::template::PersonaSeed as RepoSeed;
 use agent_git::domain::voice::VoiceConfig;
 use quewd_service_urls::AgentGitServiceUrl;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::models::{AgentRepo, PersonaSeed, RepoToken, TeamAgentError, VoiceModel};

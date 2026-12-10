@@ -6,7 +6,7 @@ mod test;
 
 use crate::domain::{BillingError, Result, SettlementCandidates};
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 
 /// Postgres-backed [`SettlementCandidates`].

@@ -7,7 +7,7 @@ use ai_billing::{AiAdmissionError, AiAdmissionService};
 use ai_usage::{AiFeature, UsageContext};
 use feature_flags::FeatureFlags;
 use jev::domain::{JevError, YesNoClassifier, YesNoQuestion};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::Serialize;
 use tracing::Instrument;
 use utoipa::ToSchema;

@@ -22,7 +22,7 @@ use email::domain::{
 use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel, ViewOnly};
 use github::domain::models::GithubWebhookReceived;
 use lexical_client::{LexicalClient, parse_markdown::MarkdownTarget};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use mention_utils::parse::{ParsedXmlText, PlainTextFormatter, XmlFormatter};
 use messages::domain::{

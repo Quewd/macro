@@ -1,6 +1,6 @@
 use std::sync::Mutex;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use notification::domain::models::request::NotificationResult;
 use notification::domain::models::{Notification, SendNotificationRequest};
 use notification::domain::service::SendNotificationError;

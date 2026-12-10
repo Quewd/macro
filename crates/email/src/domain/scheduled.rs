@@ -7,7 +7,7 @@ pub mod drafts;
 pub use super::service::signature::SignaturePreparation;
 use chrono::{DateTime, Utc};
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::{

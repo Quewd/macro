@@ -16,7 +16,7 @@ use agent_session::domain::model::{
 use bot_id::BotId;
 use cursor_api_key::cipher::CursorApiKey;
 use cursor_cloud_agents::domain::ports::NoArtifactStore;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
@@ -214,7 +214,7 @@ impl AgentSessionRepo for StubSessions {
     async fn add_follower(
         &self,
         _id: AgentSessionId,
-        _user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        _user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> SessionResult<()> {
         unimplemented!("this adapter does not dispatch turns")
     }

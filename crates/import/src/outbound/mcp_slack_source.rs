@@ -6,7 +6,7 @@ use std::time::Duration;
 
 use ai_toolset::{RequestContext, ToolSet};
 use connectors::{McpConnectionsService, UserMcpTools};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::{Value, json};
 
 use crate::domain::models::{

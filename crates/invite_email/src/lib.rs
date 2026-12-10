@@ -18,10 +18,10 @@ pub use colleague_joined::ColleagueJoinedMacro;
 use askama::Template;
 use quewd_env::Environment;
 use quewd_service_urls::AppServiceUrl;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::email::EmailStr;
-use macro_user_id::email::ReadEmailParts;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::email::EmailStr;
+use quewd_user_id::email::ReadEmailParts;
+use quewd_user_id::user_id::MacroUserIdStr;
 use mention_utils::parse::{ParsedXmlText, PlainTextFormatter, XmlFormatter};
 use model_entity::Entity;
 use notification::domain::models::{

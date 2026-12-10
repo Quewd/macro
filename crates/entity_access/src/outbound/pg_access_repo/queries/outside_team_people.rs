@@ -4,8 +4,8 @@
 #[cfg(test)]
 mod test;
 
-use macro_user_id::user_id::MacroUserIdStr;
-use macro_user_id::{cowlike::CowLike, lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::{cowlike::CowLike, lowercased::Lowercase, user_id::MacroUserId};
 use model_entity::EntityType;
 use sqlx::PgPool;
 use uuid::Uuid;

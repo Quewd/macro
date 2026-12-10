@@ -6,7 +6,7 @@ use ai_usage::{
 };
 use axum::body::Bytes;
 use futures::StreamExt;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use serde_json::{Value, json};
 use tower::ServiceExt;
 

@@ -1,7 +1,7 @@
 use feature_flags::FeatureFlags;
 use quewd_env::Environment;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::NotificationFlags;
 use crate::ping::AGENT_NOTIFICATIONS_FLAG;

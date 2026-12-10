@@ -9,7 +9,7 @@ use crate::domain::{
     side_effects::{ChannelDocumentMention, ThreadNotificationContext},
 };
 use anyhow::Context;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use sqlx::PgPool;
 use std::collections::HashSet;
 use uuid::Uuid;

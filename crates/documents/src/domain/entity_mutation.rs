@@ -11,7 +11,7 @@ use entity_mutation::{
     DuplicateEntity, EntityMutationEffect, EntityMutationErrorCode, MoveEntity, RenameEntity,
     TrashEntity, UpdateEntitySharePolicy, capability::MoveEntityRequest, project_refs,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::document::DocumentBasic;
 use model_entity::{Entity, EntityType};
 use model_owner::CreationPrincipal;

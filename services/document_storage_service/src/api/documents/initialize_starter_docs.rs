@@ -15,7 +15,7 @@ use entity_access::domain::{
 };
 use favorites::domain::ports::{FavoriteView, FavoritesService};
 use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::document_storage_service_internal::{
     InitializeStarterDocsResponse, StarterDocHowToGuide,
 };

@@ -3,7 +3,7 @@
 use std::{collections::HashSet, sync::Arc};
 
 use entity_access::domain::models::MemberTeamRole;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_properties::EntityType as PropertyEntityType;
 use uuid::Uuid;
 

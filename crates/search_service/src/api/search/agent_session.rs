@@ -1,7 +1,7 @@
 //! Map authorized session metadata and folded message matches into API results.
 
 use indexmap::IndexMap;
-use macro_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::MacroUserId;
 use models_search::agent_session::{AgentSessionSearchResponseItem, AgentSessionSearchResult};
 use opensearch_client::search::model::{SearchGotoContent, SearchHit};
 

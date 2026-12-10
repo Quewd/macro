@@ -1,6 +1,6 @@
 //! Computers, hosts, purchases and what the team sees.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use bot_id::BotId;
 use harness_id::HarnessId;

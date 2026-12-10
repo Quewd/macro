@@ -1,7 +1,7 @@
 use entity_access_db_utils::{
     AccessLevel, delete_user_entity_access_rows, upsert_user_entity_access_bulk,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::{PgPool, Postgres, Transaction};
 use uuid::Uuid;
 

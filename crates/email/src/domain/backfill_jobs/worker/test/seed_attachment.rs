@@ -86,7 +86,7 @@ async fn each_seed_filter_preserves_valid_neighbors_and_original_recipient_order
                 "third@example.com",
             ]
             .map(|recipient| {
-                macro_user_id::user_id::MacroUserIdStr::try_from_email(recipient).unwrap()
+                quewd_user_id::user_id::MacroUserIdStr::try_from_email(recipient).unwrap()
             })
             .to_vec()]
         );

@@ -4,7 +4,7 @@
 mod test;
 
 use entity_access::domain::ports::EntityAudienceLookup;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use rootcause::prelude::{Report, ResultExt as _};
 

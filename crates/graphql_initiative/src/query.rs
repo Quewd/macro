@@ -3,7 +3,7 @@
 use async_graphql::{Context, ID};
 use graphql_common::{parse_id, require_authenticated_user};
 use graphql_soup::{GraphqlSoupEntity, GraphqlSoupInitiative, SoupEntityEdges, SoupItemDataLoader};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use uuid::Uuid;
 

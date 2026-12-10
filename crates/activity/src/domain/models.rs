@@ -22,7 +22,7 @@ mod test;
 use std::sync::LazyLock;
 
 use chrono::{DateTime, NaiveDate, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::CreationPrincipal;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

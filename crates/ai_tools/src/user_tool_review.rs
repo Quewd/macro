@@ -26,7 +26,7 @@ use agent::{FinishedUserTool, PendingUserTool, UserToolFinisher};
 use ai_toolset::tool_object::UserToolResponse;
 use ai_toolset::{AsyncToolCollection, RequestContext};
 use async_trait::async_trait;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::{Map, Value};
 use tokio_util::sync::CancellationToken;
 

@@ -53,7 +53,7 @@ use item_filters::ast::{
     foreign_entity::ForeignEntityLiteral,
     github_pull_request::GithubPullRequestLiteral,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use models_pagination::{
     Base64Str, Cursor, CursorVal, Frecency, FrecencyValue, Identify, NotifiedAt, Paginate,

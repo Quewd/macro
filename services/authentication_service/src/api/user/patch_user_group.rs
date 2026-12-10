@@ -5,7 +5,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::MacroUserId;
 
 use crate::api::context::{ApiContext, AuthorizationService};
 

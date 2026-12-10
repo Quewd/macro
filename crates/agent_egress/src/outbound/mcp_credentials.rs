@@ -16,7 +16,7 @@ use connectors::{
     ConnectorId, ConnectorKey, ConnectorsError, McpConnections, McpConnectionsService,
     PermitRefused, Permitted, Selection, Sought, Upstream,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 use crate::domain::error::EgressError;

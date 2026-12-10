@@ -16,7 +16,7 @@ mod test;
 use std::sync::Arc;
 
 use entity_access::domain::{models::EntityType, ports::EntityAccessService};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::{Level, field::Empty};
 use uuid::Uuid;
 

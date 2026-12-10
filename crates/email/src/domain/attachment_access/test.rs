@@ -127,7 +127,7 @@ fn probe(accessible: bool) -> Probe {
                 id: link,
                 macro_id: MacroUserIdStr::try_from_email("owner@example.com").unwrap(),
                 fusionauth_user_id: "owner".into(),
-                email_address: macro_user_id::email::EmailStr::try_from(
+                email_address: quewd_user_id::email::EmailStr::try_from(
                     "owner@example.com".to_owned(),
                 )
                 .unwrap(),

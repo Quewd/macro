@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use mention_utils::serialize::ExternalLink;
 
 use crate::domain::models::{ConversationId, SlackUserId};

@@ -431,7 +431,7 @@ impl InternalTools {
     /// be saved never changes what the agent is told.
     async fn learn(
         &self,
-        owner: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        owner: &quewd_user_id::user_id::MacroUserIdStr<'static>,
         tool: &str,
         arguments: &serde_json::Value,
         error: &str,

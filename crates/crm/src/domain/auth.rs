@@ -23,7 +23,7 @@ use entity_access::domain::models::{
     RequiredPermission, TeamRole,
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::model::{CrmError, CrmPermissionRole};

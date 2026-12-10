@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value as JsonValue;
 use uuid::Uuid;
 
@@ -21,7 +21,7 @@ pub struct CreateDraftInput {
     /// Requested sender. Absent selects the inbox's primary address. The domain
     /// verifies alternate addresses against the selected inbox's provider grant.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub sender_email: Option<macro_user_id::email::EmailStr<'static>>,
+    pub sender_email: Option<quewd_user_id::email::EmailStr<'static>>,
     /// Existing message DB ID (for updating an existing draft).
     pub db_id: Option<Uuid>,
     /// Provider message ID.

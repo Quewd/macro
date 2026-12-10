@@ -3,7 +3,7 @@
 
 use std::ops::Range;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use mention_utils::serialize::{ChannelMentionParams, channel_mention};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;

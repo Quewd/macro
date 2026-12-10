@@ -11,7 +11,7 @@ use email::domain::mailbox::link_manager::deletion::{
     PromotedMailboxCleanup,
 };
 use email_api_client::domain::models::EmailApiError;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::{
     api::refresh::RefreshEmailEvent,
     service::{cache::TokenCacheKey, link::Link},

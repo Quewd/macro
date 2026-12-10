@@ -9,7 +9,7 @@ use graphql_email::GraphqlEmailLabel;
 use graphql_permission::GraphqlEntityPermission;
 
 use crate::share_provenance::GraphqlShareProvenance;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 use models_pagination::PaginatedOpaqueCursor;
 use models_soup::{

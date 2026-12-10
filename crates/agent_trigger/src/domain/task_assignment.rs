@@ -13,7 +13,7 @@ use agent_session::domain::lineage::SessionLineageRepo;
 use agent_session::domain::ports::AgentSessionRepo;
 use bot_id::{BotId, BotIdStr};
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use messages::domain::{
     api::MessageCommands,

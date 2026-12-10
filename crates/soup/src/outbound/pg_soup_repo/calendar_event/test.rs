@@ -1,7 +1,7 @@
 use super::*;
 use item_filters::{NotificationState, ast::EntityFilterAst};
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_pagination::{CursorVal, CursorWithValAndFilter, Frecency};
 use std::sync::Arc;
 

@@ -4,7 +4,7 @@ use crate::domain::ports::editing::MockEditingWorkerService;
 use channel_sender::ChannelSender;
 use chrono::{TimeZone, Utc};
 use entity_access::domain::models::{Entity, EntityPermission};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::{api::MockMessageCommands, models::MessageParent};
 use model_owner::Owner;
 

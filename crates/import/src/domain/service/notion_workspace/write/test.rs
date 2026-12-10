@@ -1,4 +1,4 @@
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 
 use super::*;
 use import_notion::domain::macro_cells::Person;

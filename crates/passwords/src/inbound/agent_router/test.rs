@@ -16,7 +16,7 @@ const KEY_USER: &str = "macro|synthetic@example.test";
 
 /// The directory's record of the key's user as an agent of `team`.
 fn key_user_agent(team: u128) -> DirectoryAgent {
-    let user = macro_user_id::user_id::MacroUserIdStr::parse_from_str(KEY_USER)
+    let user = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(KEY_USER)
         .unwrap()
         .into_owned();
     DirectoryAgent {
@@ -261,7 +261,7 @@ async fn asked() -> (crate::domain::agent::test::Vault, Uuid) {
         .service
         .request_credential(
             crate::domain::agent::service::AgentCall {
-                key_user: macro_user_id::user_id::MacroUserIdStr::parse_from_str(KEY_USER)
+                key_user: quewd_user_id::user_id::MacroUserIdStr::parse_from_str(KEY_USER)
                     .unwrap()
                     .into_owned(),
                 team: TeamId(Uuid::from_u128(0x7e)),
@@ -292,7 +292,7 @@ async fn an_agent_asks_with_csrf_and_reads_only_its_own_request() {
         let mut other = requests[&own].clone();
         other.id = foreign;
         other.agent =
-            macro_user_id::user_id::MacroUserIdStr::parse_from_str("macro|agent@example.test")
+            quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|agent@example.test")
                 .unwrap()
                 .into_owned();
         requests.insert(foreign, other);

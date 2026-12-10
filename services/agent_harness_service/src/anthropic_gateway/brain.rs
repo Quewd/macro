@@ -18,7 +18,7 @@ use brain_gateway::domain::rejection::{REFUSAL_HEADER, RefusalCode};
 use computer_screen::domain::service::Hold;
 use feature_flags::FeatureFlags;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 use user_api_key::domain::{models::UserApiKey, ports::UserApiKeysRepo};
 use user_api_key::outbound::pg_user_api_keys_repo::PgUserApiKeysRepo;

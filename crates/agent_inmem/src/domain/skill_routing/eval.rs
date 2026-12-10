@@ -15,7 +15,7 @@ use cognition::domain::{
     RoutingRequest,
 };
 use jev::domain::{JevProvider as _, YesNoQuestion};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use skills::domain::model::{SkillContent, SkillError, SkillMatchType, SkillSummary};
 use skills::domain::ports::SkillService;

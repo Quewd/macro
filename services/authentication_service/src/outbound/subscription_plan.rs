@@ -5,7 +5,7 @@ use crate::service::subscription_plan::{
 use crate::service::subscription_status::billing::BillingInterval;
 use crate::service::subscription_status::{SubscriptionPlanFacts, SubscriptionStatusGateway};
 use ai_billing::domain::SubscriptionScope;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 use std::sync::Arc;
 use teams::domain::{

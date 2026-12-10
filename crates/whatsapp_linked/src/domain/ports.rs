@@ -15,7 +15,7 @@ use external_chat::domain::{
     ports::{ExternalChatResult, MutationTarget, SendIntent, StoredSend},
     timeline::view::People,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 /// Owner-scoped account and pairing transitions.

@@ -81,7 +81,7 @@ async fn a_conflict_resolution_runs_beside_a_population_and_gives_up_behind_a_wo
         .await
         .unwrap();
     let actor =
-        macro_user_id::user_id::MacroUserIdStr::try_from_email("outlook-test@example.com").unwrap();
+        quewd_user_id::user_id::MacroUserIdStr::try_from_email("outlook-test@example.com").unwrap();
     let facts = repo
         .message_operation_facts(&[input.db_id])
         .await

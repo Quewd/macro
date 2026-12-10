@@ -1,6 +1,6 @@
 //! Domain-owned project models.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::folder::FileSystemNode;
 use model::project::Project;
 use model_entity::{Entity, EntityType};

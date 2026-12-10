@@ -23,7 +23,7 @@ use ai_toolset::{RequestContext, ToolResult, ToolSet, ToolSetError};
 use connectors::{ConnectorKey, McpConnectionsService, UserMcpTools};
 use futures::StreamExt;
 use import_notion::domain::ports::NotionConnections;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::HashSet;
 use std::pin::Pin;
 use std::sync::Arc;
@@ -591,7 +591,7 @@ impl<R, S, C, W: SlackWorkspaceSource, N: Send + Sync + 'static> ImportServiceIm
         for user in users {
             match MacroUserIdStr::parse_from_str(user) {
                 Ok(user) => {
-                    self.notify(&macro_user_id::cowlike::CowLike::into_owned(user))
+                    self.notify(&quewd_user_id::cowlike::CowLike::into_owned(user))
                         .await;
                 }
                 Err(_) => tracing::warn!("a released row's user could not be read"),

@@ -1,7 +1,7 @@
 use crate::domain::models::label::LabelsGained;
 use crate::domain::models::mailbox_action::*;
 use email_db_client::labels::thread_gain;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 

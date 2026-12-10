@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use connectors::{ConnectorId, ConnectorKey, ConnectorsError, McpConnectionsService, Status};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::app_connections::ConnectedApps;
 

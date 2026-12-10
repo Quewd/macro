@@ -4,8 +4,8 @@
 use connectors::fake::{FakeConnection, FakeConnectors};
 use import_quewd::mcp::McpQuewdSource;
 use import_quewd::{QuewdSource, SourceError};
-use macro_user_id::cowlike::CowLike as _;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike as _;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::json;
 use std::sync::Arc;
 

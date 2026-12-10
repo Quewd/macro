@@ -40,7 +40,7 @@ use item_filters::ast::{
     database_row::DatabaseRowLiteral, document::DocumentLiteral, initiative::InitiativeLiteral,
     project::ProjectLiteral,
 };
-use macro_user_id::email::EmailStr;
+use quewd_user_id::email::EmailStr;
 use models_properties::EntityType as PropertyEntityType;
 use std::collections::BTreeSet;
 

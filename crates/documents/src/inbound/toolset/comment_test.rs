@@ -5,7 +5,7 @@ use channel_sender::ChannelSender;
 use chrono::{TimeZone, Utc};
 use entity_access::domain::models::{EntityAccessAuth, EntityAccessReceipt, EntityType};
 use lexical_client::LexicalClient;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::{
     api::{MessageCommands, MessageReader},
     models::{

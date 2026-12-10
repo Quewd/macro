@@ -113,7 +113,7 @@ pub struct VaultItem {
     /// The viewer's projection.
     pub view: ItemView,
     /// Immutable creator.
-    pub creator_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+    pub creator_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
     /// Human grants (people and the team), loaded with the record; agent
     /// grants are never sharing. Show them only to a viewer who may manage
     /// the item (`view.can_manage`).

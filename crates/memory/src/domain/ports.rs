@@ -1,6 +1,6 @@
 use agent::AgentError;
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use thiserror::Error;
 

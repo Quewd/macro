@@ -20,7 +20,7 @@ use email::outbound::EmailPgRepo;
 use frecency::domain::services::FrecencyQueryServiceImpl;
 use frecency::outbound::postgres::FrecencyPgStorage;
 use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::email::service::cache::TokenCacheKey;
 use sqlx::PgPool;
 use std::collections::{BTreeMap, BTreeSet};

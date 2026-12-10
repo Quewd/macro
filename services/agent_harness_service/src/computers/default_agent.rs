@@ -11,7 +11,7 @@ use bots::domain::ports::{BotError, BotService, HarnessAgentDeletion, HarnessAss
 use harness_id::HarnessId;
 use hosted_runtimes::domain::ports::DefaultAgent;
 use quewd_db_client::user::get_user_name::get_user_names;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 

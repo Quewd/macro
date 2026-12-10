@@ -11,7 +11,7 @@ use crate::domain::models::{
     AddedBy, ApiBytesResponse, ApiRequest, ApiResponse, ConnectStep, ConnectorId, ConnectorKey,
     ServerUrl, Surfaces, Upstream,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_toolset::McpServer;
 use std::sync::Arc;
 

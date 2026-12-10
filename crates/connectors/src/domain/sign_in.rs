@@ -8,7 +8,7 @@
 use crate::domain::catalog::Overlays;
 use crate::domain::models::{ConnectorKey, Result, ServerUrl};
 use crate::domain::ports::OverlayCatalog;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 #[cfg(test)]

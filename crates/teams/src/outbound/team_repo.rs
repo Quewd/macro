@@ -12,7 +12,7 @@ use crate::domain::{
     team_service::invite_resend_interval,
 };
 use entity_access_db_utils::{EntityAccessSourceType, delete_source_grants, team_share};
-use macro_user_id::{
+use quewd_user_id::{
     cowlike::CowLike,
     email::{Email, ReadEmailParts},
     lowercased::Lowercase,

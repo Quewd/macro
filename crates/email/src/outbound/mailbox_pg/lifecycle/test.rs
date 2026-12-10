@@ -4,7 +4,7 @@ use crate::domain::mailbox::credentials::{CredentialHealth, MailboxCredentialHea
 use crate::domain::mailbox::schedule::POLL_INTERVALS;
 use email_api_client::domain::models::{MailboxAccess, TokenError};
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},

@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, future::Future, num::NonZeroU64};
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use teams::domain::model::{BillingCadence, SeatPlan};
 use thiserror::Error;
 

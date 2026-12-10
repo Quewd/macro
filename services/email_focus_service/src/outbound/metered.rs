@@ -15,7 +15,7 @@ use email::domain::focus::{
     ClassifierLane, FocusClassifier, FocusClassifierError, FocusInbox, FocusInboxOwner, FocusMail,
     FocusRecord, FocusStore, StaleThread, ThreadFocus,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use serde_json::Value;
 use tokio::time::Instant;

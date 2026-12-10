@@ -6,7 +6,7 @@ use agent_session::domain::search::{
     AgentSessionSearchMetadata, AgentSessionSearchMetadataService,
 };
 use entity_access::outbound::{accessible_session_ids, get_user_source_ids};
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use readonly_pool::ReadOnlyPool;
 use rootcause::Report;
 use uuid::Uuid;

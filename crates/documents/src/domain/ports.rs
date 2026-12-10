@@ -19,7 +19,7 @@ use entity_access::domain::models::{
     OwnerAccessLevel, ViewAccessLevel,
 };
 use entity_access::domain::ports::{EntityAccessService, EntityAudienceLookup};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::document::{ContentType, DocumentBasic, DocumentMetadata, FileType};
 use model_owner::{CreationPrincipal, Owner};
 use models_permissions::share_permission::SharePermissionV2;

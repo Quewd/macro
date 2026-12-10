@@ -7,7 +7,7 @@ use entity_mutation::{
 };
 use graphql_entity_mutation::EntityMutationRoot;
 use graphql_soup::PrimarySoupItemLoader;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityAppearance};
 use std::sync::Arc;
 

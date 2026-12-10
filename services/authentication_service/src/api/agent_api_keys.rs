@@ -18,7 +18,7 @@ use bots::domain::{
     ports::{BotError, BotService},
 };
 use quewd_authorization::{MacroAuthorizationExtractor, UserOnly};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use utoipa::ToSchema;
 
 use crate::api::context::{ApiContext, AuthorizationService};

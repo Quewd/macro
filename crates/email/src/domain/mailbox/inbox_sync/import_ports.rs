@@ -9,7 +9,7 @@ use email_api_client::domain::models::{
     CalendarPart, ChangeBatch, MessageWithCalendarParts, SyncCursor,
 };
 use futures::future::BoxFuture;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::attachment::{
     Attachment, AttachmentUploadArgs, AttachmentUploadMetadata,
 };

@@ -19,7 +19,7 @@ use agent_session::domain::events::AgentSessionLifecycleEvent;
 use agent_session::domain::lifecycle::session_identity;
 use agent_session::domain::ports::AgentSessionLifecyclePublisher;
 use agent_session::domain::service::AgentSessionService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::model::{HeldToolCall, ToolApprovalChange};
 use crate::domain::notifications::plan_tool_approval;

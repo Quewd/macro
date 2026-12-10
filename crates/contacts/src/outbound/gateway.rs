@@ -3,7 +3,7 @@ mod test;
 
 use crate::domain::models::invalidation::ContactsInvalidation;
 use crate::domain::ports::ContactsNotifier;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use serde::Serialize;
 

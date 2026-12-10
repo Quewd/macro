@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use chrono::NaiveDate;
 use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use uuid::Uuid;
 
 use super::*;

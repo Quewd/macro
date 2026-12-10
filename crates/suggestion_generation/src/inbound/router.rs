@@ -32,27 +32,27 @@ pub trait StartGeneration: Send + Sync + 'static {
     /// Start the person's onboarding generation.
     fn start_onboarding(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
         timezone: chrono_tz::Tz,
     ) -> impl Future<Output = Result<bool, GenerationError>> + Send;
 
     /// Start the fresh suggestions the person asked for.
     fn regenerate(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
         timezone: chrono_tz::Tz,
     ) -> impl Future<Output = Result<(), GenerationError>> + Send;
 
     /// The person's generations now.
     fn overview(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> impl Future<Output = Result<GenerationOverview, GenerationError>> + Send;
 
     /// The person loaded the app in `timezone`.
     fn seen(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
         timezone: chrono_tz::Tz,
     ) -> impl Future<Output = Result<(), GenerationError>> + Send;
 
@@ -60,7 +60,7 @@ pub trait StartGeneration: Send + Sync + 'static {
     /// answered with them.
     fn routine_suggestions(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> impl Future<Output = Result<RoutineSuggestions, GenerationError>> + Send;
 }
 
@@ -192,7 +192,7 @@ where
 {
     async fn start_onboarding(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
         timezone: chrono_tz::Tz,
     ) -> Result<bool, GenerationError> {
         let outcome = self
@@ -203,7 +203,7 @@ where
 
     async fn regenerate(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
         timezone: chrono_tz::Tz,
     ) -> Result<(), GenerationError> {
         self.regenerate(user, timezone).await
@@ -211,14 +211,14 @@ where
 
     async fn overview(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Result<GenerationOverview, GenerationError> {
         self.overview(user).await
     }
 
     async fn seen(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
         timezone: chrono_tz::Tz,
     ) -> Result<(), GenerationError> {
         self.seen(user, timezone).await
@@ -226,7 +226,7 @@ where
 
     async fn routine_suggestions(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Result<RoutineSuggestions, GenerationError> {
         self.routine_suggestions(user).await
     }

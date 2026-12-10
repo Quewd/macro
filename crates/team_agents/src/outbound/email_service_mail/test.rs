@@ -1,5 +1,5 @@
 use quewd_authorization::INTERNAL_API_KEY_HEADER;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use wiremock::matchers::{header, method, path};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

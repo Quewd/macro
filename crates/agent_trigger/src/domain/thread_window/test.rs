@@ -1,8 +1,8 @@
 use super::*;
 
 use chrono::TimeZone as _;
-use macro_user_id::cowlike::CowLike as _;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike as _;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 fn thread(len: u128) -> Vec<ThreadMessage> {
     (0..len)

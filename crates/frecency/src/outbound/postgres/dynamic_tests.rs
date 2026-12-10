@@ -13,7 +13,7 @@ use item_filters::{
     ast::EntityFilterAst,
 };
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use model_entity::EntityType;
 use std::collections::VecDeque;
 use std::sync::Arc;

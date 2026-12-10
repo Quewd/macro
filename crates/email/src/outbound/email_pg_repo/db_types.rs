@@ -5,7 +5,7 @@ use crate::domain::models::{
 };
 use chrono::{DateTime, Utc};
 use doppleganger::{Doppleganger, Mirror};
-use macro_user_id::{cowlike::CowLike, email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, email::EmailStr, user_id::MacroUserIdStr};
 use sqlx::Type;
 use uuid::Uuid;
 
@@ -491,7 +491,7 @@ impl From<DbSimpleMessageRow> for SimpleMessageInfo {
 }
 
 impl DbLink {
-    pub(crate) fn try_into_model(self) -> Result<Link, macro_user_id::error::ParseErr> {
+    pub(crate) fn try_into_model(self) -> Result<Link, quewd_user_id::error::ParseErr> {
         let DbLink {
             id,
             macro_id,

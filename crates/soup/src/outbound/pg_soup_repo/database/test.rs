@@ -11,7 +11,7 @@ use item_filters::ast::{
     project::ProjectLiteral, share_source::ShareSource,
 };
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{AppearanceColor, AppearanceIcon, EntityAppearance};
 use models_grouping::{GroupByField, GroupingConfig};
 use models_pagination::{Cursor, CursorVal, Identify, Query, SimpleSortMethod};

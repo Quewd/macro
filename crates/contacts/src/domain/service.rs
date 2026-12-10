@@ -15,8 +15,8 @@ use crate::domain::ports::{
     ContactsPageService, ContactsRepository, ContactsService, CorrespondentsService,
     PeopleNamingService, PeopleSearchRepository, PeopleSearchService,
 };
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;

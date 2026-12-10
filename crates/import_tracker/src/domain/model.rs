@@ -1,7 +1,7 @@
 //! A source-neutral snapshot of projects and issues, retained in the import ledger.
 
 use async_trait::async_trait;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 
 /// A source identifier, safe to use as a URL path segment.

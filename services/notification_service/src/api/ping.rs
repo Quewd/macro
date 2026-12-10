@@ -17,7 +17,7 @@ use chrono::Utc;
 use entity_access::domain::service::EntityAccessServiceImpl;
 use entity_access::outbound::PgAccessRepository;
 use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationState, UserOrInternal};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::ports::NoMessageEventPublisher;
 use messages::domain::service::MessageService;
 use messages::outbound::pg_message_repo::PgMessageRepository;

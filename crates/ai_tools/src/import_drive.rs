@@ -21,7 +21,7 @@ use documents::domain::ports::DocumentService as _;
 use import::domain::ports::{
     DriveImportWriter, DriveTarget, ImportVisibility, SourceDates, WorkspaceWriter,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::document::DocumentBasic;
 use model::document::FileType;
 use uuid::Uuid;
@@ -404,7 +404,7 @@ mod test {
         assert!(agent_correlation::context::may_share());
     }
     use documents::domain::content::DocumentContentState;
-    use macro_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::MacroUserIdStr;
     use model::document::DocumentBasic;
 
     fn user(email: &str) -> MacroUserIdStr<'static> {

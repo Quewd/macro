@@ -1,6 +1,6 @@
 use super::*;
 use entity_access::domain::models::{Entity, EntityPermission};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_permissions::share_permission::{
     LinkShare, channel_share_permission::UpdateChannelSharePermission,
 };

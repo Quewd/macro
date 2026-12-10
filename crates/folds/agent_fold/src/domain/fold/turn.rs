@@ -7,7 +7,7 @@ use agent_client_protocol::schema::v1::{Error, PromptRequest, RequestId};
 use agent_runtime_protocol::domain::action::AgentActionId;
 use agent_runtime_protocol::domain::turn::failure_message;
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use non_empty::NonEmpty;
 
 use super::convert::{deserialize_params, same_attachment, user_content_part};

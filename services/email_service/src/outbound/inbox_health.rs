@@ -5,7 +5,7 @@ use email_api_client::domain::{
     ports::MailboxTokenSource,
 };
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::{
     link::{Link, UserProvider},
     pubsub::{LinkManagerMessage, LinkManagerSender},
@@ -32,7 +32,7 @@ impl InboxHealthRepository for PgInboxHealth {
             macro_id: MacroUserIdStr::try_from(row.macro_id)
                 .map_err(|_| MailboxError::Persistence)?,
             fusionauth_user_id: row.fusionauth_user_id,
-            email_address: macro_user_id::email::EmailStr::try_from(row.email_address)
+            email_address: quewd_user_id::email::EmailStr::try_from(row.email_address)
                 .map_err(|_| MailboxError::Persistence)?,
             provider: match row.provider.as_str() {
                 "GMAIL" => UserProvider::Gmail,

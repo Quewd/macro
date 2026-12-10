@@ -1,7 +1,7 @@
 //! Domain models for channel bot triggers.
 
 use bot_id::BotId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::events::MessagePostedMetadata;
 use uuid::Uuid;
 

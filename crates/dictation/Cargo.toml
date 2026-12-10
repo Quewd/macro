@@ -41,7 +41,7 @@ quewd_authorization = { path = "../macro_authorization", optional = true, defaul
   "axum",
 ] }
 quewd_env_var = { path = "../macro_env_var", optional = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 model-error-response = { path = "../model-error-response", optional = true }
 opus-pure = { workspace = true, optional = true }
 rate_limit = { path = "../rate_limit", optional = true, default-features = false }

@@ -56,7 +56,7 @@ quewd_auth = { path = "../../crates/macro_auth" }
 quewd_authorization = { path = "../../crates/macro_authorization", features = [
   "postgres",
 ] }
-macro_user_id = { path = "../../crates/macro_user_id" }
+quewd_user_id = { path = "../../crates/macro_user_id" }
 quewd_aws_config = { path = "../../crates/macro_aws_config" }
 quewd_config = { path = "../../crates/macro_config" }
 quewd_entrypoint = { path = "../../crates/macro_entrypoint" }

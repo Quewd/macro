@@ -23,7 +23,7 @@ use quewd_authorization::{
     MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
 };
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::{
+use quewd_user_id::{
     email::EmailStr,
     lowercased::Lowercase,
     user_id::{MacroUserId, MacroUserIdStr},
@@ -662,7 +662,7 @@ impl EmailService for CountingEmailService {
 
     async fn resolve_message_operation(
         &self,
-        _actor: macro_user_id::user_id::MacroUserIdStr<'static>,
+        _actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
         _request: email::domain::models::mailbox_operation::MessageResolutionRequest,
     ) -> Result<Uuid, EmailErr> {
         Err(EmailErr::RepoErr(anyhow::anyhow!("unused test capability")))
@@ -878,7 +878,7 @@ impl EmailService for CountingEmailService {
 
     async fn set_sender_policy(
         &self,
-        _actor: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _actor: &quewd_user_id::user_id::MacroUserIdStr<'_>,
         _link: &Link,
         _sender_email: &str,
         _policy: SenderPolicy,
@@ -1051,7 +1051,7 @@ impl RecordingActivityReader {
 impl graphql_activity::SoupActivityEdgeReader for RecordingActivityReader {
     async fn entity_activity(
         &self,
-        _viewer: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _viewer: &quewd_user_id::user_id::MacroUserIdStr<'_>,
         keys: Vec<graphql_activity::ActivityEdgeKey>,
     ) -> HashMap<graphql_activity::ActivityEdgeKey, graphql_activity::ActivityEdgeLoad> {
         self.edge_calls

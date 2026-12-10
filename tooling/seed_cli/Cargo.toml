@@ -27,7 +27,7 @@ quewd_db_migrator = { path = "../../crates/macro_db_migrator" }
 quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
 quewd_env = { path = "../../crates/macro_env" }
 quewd_env_var = { path = "../../crates/macro_env_var" }
-macro_user_id = { path = "../../crates/macro_user_id" }
+quewd_user_id = { path = "../../crates/macro_user_id" }
 quewd_uuid = { path = "../../crates/macro_uuid" }
 mockall = { workspace = true }
 model = { path = "../../crates/model" }

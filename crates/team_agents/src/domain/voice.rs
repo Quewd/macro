@@ -5,7 +5,7 @@ use std::future::Future;
 
 use entity_access::domain::models::{EntityAccessReceipt, MemberTeamRole, TeamRole};
 use feature_flags::FeatureFlags;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

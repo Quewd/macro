@@ -8,7 +8,7 @@
 
 use std::{collections::HashSet, str::FromStr};
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use sqlx::PgPool;
 

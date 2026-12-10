@@ -10,7 +10,7 @@ use quewd_authorization::{
     INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, MacroAuthorization,
     MacroUserAuthentication,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_user::UserContext;
 use tower::ServiceExt;
 use uuid::Uuid;

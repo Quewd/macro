@@ -9,7 +9,7 @@ chrono = { workspace = true }
 chrono-tz = { workspace = true }
 kafka_util = { path = "../kafka_util" }
 quewd_event_broker = { path = "../macro_event_broker", features = ["outbound"] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 model_owner = { path = "../model_owner" }
 models_properties = { path = "../models_properties" }
 properties = { path = "../properties", default-features = false, features = ["outbound"] }

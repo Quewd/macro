@@ -4,7 +4,7 @@
 
 use crate::domain::models::list::InboxProvider;
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 /// The type of a channel, as stored.

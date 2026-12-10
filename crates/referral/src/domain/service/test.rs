@@ -1,6 +1,6 @@
 use std::ops::Deref;
 
-use macro_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 use notification::domain::{
     models::SendNotificationRequest, service::NotificationIngress, service::SendNotificationError,
 };
@@ -69,9 +69,9 @@ fn with_parts(
     }
 }
 
-fn referred() -> macro_user_id::user_id::MacroUserId<macro_user_id::lowercased::Lowercase<'static>>
+fn referred() -> quewd_user_id::user_id::MacroUserId<quewd_user_id::lowercased::Lowercase<'static>>
 {
-    macro_user_id::user_id::MacroUserId::parse_from_str("macro|new@example.com")
+    quewd_user_id::user_id::MacroUserId::parse_from_str("macro|new@example.com")
         .unwrap()
         .lowercase()
 }

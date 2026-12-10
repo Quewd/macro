@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use hosted_runtimes::domain::agent_redelivery::{AgentRedelivery, Revocation};
 use hosted_runtimes::domain::ids::ComputerId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::confirm;
 use crate::harness::Harness;

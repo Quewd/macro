@@ -5,7 +5,7 @@ use std::{collections::HashSet, fmt};
 
 use bot_id::BotId;
 use harness_id::HarnessId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_user::UserContext;
 use thiserror::Error;
 use uuid::Uuid;

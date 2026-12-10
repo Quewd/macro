@@ -63,7 +63,7 @@ user_events = { path = "../user_events", optional = true }
 chrono = { workspace = true }
 feature_flags = { path = "../feature_flags" }
 quewd_env = { path = "../macro_env" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 quewd_db_client = { path = "../macro_db_client", optional = true }
 quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
 models_pagination = { path = "../models_pagination", optional = true }

@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::enrollment::DeviceSecret;
 use crate::domain::models::ComputerName;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::{
     Arc, Mutex,
     atomic::{AtomicU32, Ordering},

@@ -11,7 +11,7 @@ use entity_access::domain::models::{
 use quewd_authorization::{
     InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
 };
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use model_user::UserContext;
 use rootcause::Report;
 use tower::ServiceExt;
@@ -44,7 +44,7 @@ impl RemindersService for FakeRemindersService {
     }
 }
 use entity_access::domain::models::EntityAccessReceipt;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 
 #[cfg(feature = "postgres")]

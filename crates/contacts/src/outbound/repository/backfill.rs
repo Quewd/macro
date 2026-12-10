@@ -6,7 +6,7 @@ use crate::domain::models::backfill::{
 use crate::domain::models::list::{ContactList, InboxProvider};
 use crate::domain::ports::{LegacyDirectorySource, OrphanedListRows};
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::{Report, report};
 use std::str::FromStr;
 use uuid::Uuid;

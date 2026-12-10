@@ -1,6 +1,6 @@
 //! Persistence and delivery boundaries. Transactions carry no SQL types inward.
 use super::models::*;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_permissions::{share_permission::access_level::AccessLevel, sharing::SharingFacts};
 use uuid::Uuid;
 

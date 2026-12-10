@@ -7,7 +7,7 @@
 
 use crate::domain::ports::MacroConnectEnabledFlagReader;
 use feature_flags::FeatureFlags;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};

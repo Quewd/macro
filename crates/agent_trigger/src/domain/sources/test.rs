@@ -2,7 +2,7 @@ use super::*;
 use channel_sender::ChannelSender;
 use chrono::Utc;
 use quewd_event_broker::MessageParts;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::events::MessagePostedMetadata;
 use messages::domain::models::MessageParent;
 

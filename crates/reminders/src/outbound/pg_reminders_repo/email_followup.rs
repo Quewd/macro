@@ -3,7 +3,7 @@ use crate::domain::{
     email_followup::{EmailFollowupCommand, EmailFollowupRepo, FollowupRecord, FollowupState},
     models::ReminderError,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::{Postgres, Transaction, types::Json};
 use std::time::Duration;
 use uuid::Uuid;

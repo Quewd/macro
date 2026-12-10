@@ -1,5 +1,5 @@
 use super::*;
-use macro_user_id::email::EmailStr;
+use quewd_user_id::email::EmailStr;
 use std::sync::Mutex;
 
 const FROM: &str = "no-reply@macro.com";

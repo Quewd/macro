@@ -27,7 +27,7 @@ use hosted_runtimes::domain::{
     enrollment::EnrollmentGeneration,
 };
 use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use model_user::UserContext;
 use rootcause::Report;
 use std::sync::atomic::{AtomicUsize, Ordering};

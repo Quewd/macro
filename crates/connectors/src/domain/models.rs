@@ -9,7 +9,7 @@ use crate::domain::ports::{ApiConnection, McpConnection};
 use ai_toolset::{
     RequestContext, RequestSchema, SearchableTool, ToolCallFuture, ToolInfo, ToolSet,
 };
-use macro_user_id::user_id::{AGENT_EMAIL_DOMAIN, MacroUserIdStr};
+use quewd_user_id::user_id::{AGENT_EMAIL_DOMAIN, MacroUserIdStr};
 use mcp_toolset::RemoteMcpToolSet;
 use std::fmt;
 use std::sync::Arc;

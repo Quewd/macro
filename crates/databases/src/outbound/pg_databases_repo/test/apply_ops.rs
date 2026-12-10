@@ -11,7 +11,7 @@ use entity_access::domain::service::EntityAccessServiceImpl;
 use entity_access::outbound::PgAccessRepository;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use quewd_event_broker::NoopMacroEventBroker;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use models_databases::{
     CellValue, CellWrite, ColumnChange, ColumnKind, ColumnResult, DatabaseOp, NewColumn, NewOption,
     OpResult, OptionRef, RowChange, RowChanges, RowsChange, RowsResult, TableChange,

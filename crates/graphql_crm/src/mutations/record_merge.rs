@@ -11,7 +11,7 @@ use crm::domain::{
 use entity_access::domain::ports::EntityAccessService;
 use graphql_entity_mutation::GraphqlEntityMutationResult;
 use graphql_soup::SoupEntityEdges;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 
 use super::{WriteFuture, coded_error, parse_id};

@@ -15,7 +15,7 @@ inbound = [
   "dep:quewd_auth",
   "dep:quewd_authorization",
   "dep:quewd_tower_layers",
-  "dep:macro_user_id",
+  "dep:quewd_user_id",
   "dep:tower",
   "dep:tower-http",
 ]
@@ -45,7 +45,7 @@ fusionauth = { path = "../../crates/fusionauth", optional = true }
 quewd_authorization = { path = "../../crates/macro_authorization", default-features = false, optional = true }
 quewd_auth = { path = "../../crates/macro_auth", optional = true }
 quewd_tower_layers = { path = "../../crates/macro_tower_layers", optional = true }
-macro_user_id = { path = "../../crates/macro_user_id", optional = true }
+quewd_user_id = { path = "../../crates/macro_user_id", optional = true }
 model = { path = "../../crates/model", optional = true }
 rand = { workspace = true }
 redis = { workspace = true, features = ["aio", "tokio-comp"] }

@@ -2,8 +2,8 @@
 //! each step idempotent and the seat last, for an admin, an operator
 //! finishing a removal left half done, and a failed invite taken back.
 
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::*;

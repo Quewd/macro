@@ -13,7 +13,7 @@ use entity_access::domain::{
     ports::{AccessRepository, EntityAccessService},
     service::EntityAccessServiceImpl,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use tokio::task::AbortHandle;
 

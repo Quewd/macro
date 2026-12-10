@@ -1,7 +1,7 @@
 //! Distinct session origins for mentions and task assignments.
 
 use agent_runtime_protocol::domain::action::{AgentAction, PromptAttachment};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use trigger_context::{TriggerContext, TriggerOrigin};
 

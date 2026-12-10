@@ -12,7 +12,7 @@ http = { workspace = true }
 indexmap = { workspace = true, features = ["serde"] }
 lazy-regex = { workspace = true }
 nom = { workspace = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 models_databases = { path = "../models_databases" }
 connectors = { path = "../connectors" }
 rand = { workspace = true }

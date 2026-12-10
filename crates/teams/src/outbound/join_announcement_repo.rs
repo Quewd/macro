@@ -8,7 +8,7 @@ mod test;
 
 use std::collections::HashMap;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::prelude::*;
 use sqlx::PgPool;
 use uuid::Uuid;

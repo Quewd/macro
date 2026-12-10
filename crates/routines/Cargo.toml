@@ -13,7 +13,7 @@ chrono-tz.workspace = true
 cron.workspace = true
 quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"] }
 quewd_tower_layers = { path = "../macro_tower_layers" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 reqwest.workspace = true
 routine_program = { path = "../routine_program" }
 schemars.workspace = true

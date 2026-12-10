@@ -8,7 +8,7 @@ use axum::{
 };
 use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
 use quewd_service_urls::NotificationServiceUrl;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_error_response::ErrorResponse;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;

@@ -11,7 +11,7 @@ use crate::domain::ports::{
     SourceKind, SourceRefusal,
 };
 use crate::domain::resolve;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_toolset::McpServer;
 use rmcp::ServiceExt as _;
 use rmcp::model::{

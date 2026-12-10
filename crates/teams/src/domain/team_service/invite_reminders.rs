@@ -5,7 +5,7 @@ use std::collections::HashSet;
 
 use channels::domain::ports::ChannelService;
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use model_entity::EntityType;
 use model_notifications::{InviteToTeamMetadata, InviteePlan};
 use notification::domain::{models::SendNotificationRequestBuilder, service::NotificationIngress};

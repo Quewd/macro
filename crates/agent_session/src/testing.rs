@@ -22,7 +22,7 @@ use crate::domain::ports::{
 use agent_client_protocol::schema::v1::SessionId;
 use agent_runtime_protocol::domain::schema::v0::ToServerMessage;
 use bots::domain::models::BotId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use std::collections::HashMap;
 use std::num::NonZeroUsize;
@@ -1336,7 +1336,7 @@ pub fn test_agent_session(id: AgentSessionId) -> AgentSession {
         name: DEFAULT_AGENT_SESSION_NAME.to_owned(),
         archived: None,
         owner_id: model_owner::Owner::User(
-            macro_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com")
+            quewd_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com")
                 .expect("valid macro user id"),
         ),
         thread_id: None,

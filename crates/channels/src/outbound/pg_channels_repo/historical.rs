@@ -1,7 +1,7 @@
 //! Silent archive persistence and the shared live/archive DM transaction.
 
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::{PgConnection, Postgres, Transaction};
 use uuid::Uuid;
 

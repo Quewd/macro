@@ -29,7 +29,7 @@ email = { path = "../email", default-features = false }
 entity_access = { path = "../entity_access", default-features = false, features = ["ports"] }
 filter_ast = { path = "../filter_ast" }
 item_filters = { path = "../item_filters", default-features = false }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 models_databases = { path = "../models_databases" }
 models_grouping = { path = "../models_grouping" }
 models_pagination = { path = "../models_pagination" }

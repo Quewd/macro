@@ -3,7 +3,7 @@
 use agent::{AgentError, StreamPart};
 use ai_billing::domain::{AdmissionFuture, AiAdmissionError, AiAdmissionService};
 use ai_usage::AiFeature;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Mutex;
 use tokio::sync::mpsc;
 

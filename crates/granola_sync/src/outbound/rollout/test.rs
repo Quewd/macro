@@ -1,7 +1,7 @@
 use super::*;
 use feature_flags::outbound::fake::FakeFeatureFlags;
 use feature_flags::{FlagSnapshot, FlagValue};
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 
 fn user() -> MacroUserIdStr<'static> {
     MacroUserIdStr::parse_from_str("macro|owner@example.com")

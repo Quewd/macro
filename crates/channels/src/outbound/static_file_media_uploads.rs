@@ -2,7 +2,7 @@
 
 use crate::domain::media_upload::{StaticMediaReservation, StaticMediaStore};
 use anyhow::Context;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use static_file_service_client::StaticFileServiceClient;
 
 /// Reserves channel media in the static-file service.

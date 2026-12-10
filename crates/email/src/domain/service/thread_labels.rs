@@ -133,7 +133,7 @@ where
     /// Set `action`'s state on the thread; the number of messages it changed.
     pub(crate) async fn change_thread_mailbox_state_impl(
         &self,
-        actor: macro_user_id::user_id::MacroUserIdStr<'static>,
+        actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
         thread_id: Uuid,
         action: MailboxAction,
     ) -> Result<usize, EmailErr> {
@@ -198,7 +198,7 @@ where
         &self,
         link: &Link,
         thread_id: Uuid,
-        actor: macro_user_id::user_id::MacroUserIdStr<'static>,
+        actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
         folder_move: GmailFolderMove,
     ) -> Result<usize, EmailErr> {
         let labels = self
@@ -273,7 +273,7 @@ where
         &self,
         link: &Link,
         thread_id: Uuid,
-        actor: macro_user_id::user_id::MacroUserIdStr<'static>,
+        actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
         action: MailboxAction,
     ) -> Result<UpdateThreadLabelsResult, EmailErr> {
         let messages = self
@@ -298,7 +298,7 @@ where
     #[tracing::instrument(err, skip(self, macro_id), fields(%thread_id))]
     pub(crate) async fn mark_thread_seen_impl(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         thread_id: Uuid,
     ) -> Result<usize, EmailErr> {
         let link = self
@@ -362,7 +362,7 @@ where
     #[tracing::instrument(err, skip(self, macro_id), fields(%thread_id))]
     pub(crate) async fn mark_thread_unread_impl(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         thread_id: Uuid,
     ) -> Result<usize, EmailErr> {
         let link = self
@@ -396,7 +396,7 @@ where
     #[tracing::instrument(err, skip(self, macro_id), fields(%thread_id, archived))]
     pub(crate) async fn set_thread_archived_impl(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         thread_id: Uuid,
         archived: bool,
     ) -> Result<usize, EmailErr> {
@@ -420,7 +420,7 @@ where
         &self,
         link: &Link,
         thread_id: Uuid,
-        actor: macro_user_id::user_id::MacroUserIdStr<'static>,
+        actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
         in_inbox: bool,
     ) -> Result<usize, EmailErr> {
         if link.provider == UserProvider::Outlook {
@@ -514,7 +514,7 @@ where
     #[tracing::instrument(err, skip(self, macro_id), fields(%thread_id, %label_id, add))]
     pub(crate) async fn update_thread_labels_for_user_impl(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         thread_id: Uuid,
         label_id: Uuid,
         add: bool,
@@ -549,7 +549,7 @@ where
         thread_id: Uuid,
         label_id: Uuid,
         add: bool,
-        actor: Option<macro_user_id::user_id::MacroUserIdStr<'static>>,
+        actor: Option<quewd_user_id::user_id::MacroUserIdStr<'static>>,
     ) -> Result<UpdateThreadLabelsResult, EmailErr> {
         let label = self
             .email_repo
@@ -606,7 +606,7 @@ where
     )]
     pub(crate) async fn set_threads_archived_impl(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         thread_ids: Vec<Uuid>,
         archived: bool,
     ) -> Result<SetThreadsArchivedResult, EmailErr> {
@@ -748,7 +748,7 @@ where
     async fn commit_thread_label_write(
         &self,
         write: ThreadLabelWrite,
-        actor: Option<macro_user_id::user_id::MacroUserIdStr<'static>>,
+        actor: Option<quewd_user_id::user_id::MacroUserIdStr<'static>>,
     ) -> Result<(), UnsentThreads> {
         let ThreadLabelWrite {
             link,
@@ -900,7 +900,7 @@ where
         add: bool,
         gained: bool,
         cancelled_send_ids: &[Uuid],
-        actor: Option<macro_user_id::user_id::MacroUserIdStr<'static>>,
+        actor: Option<quewd_user_id::user_id::MacroUserIdStr<'static>>,
     ) {
         let event = EmailMacroEvent::thread_label_change(
             link.id,

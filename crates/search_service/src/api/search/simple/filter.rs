@@ -15,7 +15,7 @@ use opensearch_client::search::unified::{
 };
 
 use crate::domain::email_search::{EmailScope, MAX_EMAIL_PROJECTS, ThreadStates, ViewerInboxes};
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use uuid::Uuid;
 
 use crate::api::{

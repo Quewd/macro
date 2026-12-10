@@ -345,7 +345,7 @@ where
             .ok_or(Error::CalendarRejected)?;
         let mut emails = vec![record.booking.email.clone()];
         for host in record.booking.hosts.iter().skip(1) {
-            let user: macro_user_id::user_id::MacroUserIdStr<'_> = host
+            let user: quewd_user_id::user_id::MacroUserIdStr<'_> = host
                 .as_str()
                 .try_into()
                 .map_err(|_| Error::CalendarRejected)?;

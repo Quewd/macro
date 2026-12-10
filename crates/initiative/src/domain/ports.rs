@@ -7,7 +7,7 @@ use super::reads::{
 use entity_access::domain::models::{
     EditAccessLevel, EntityAccessReceipt, OwnerAccessLevel, ViewAccessLevel,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_permissions::share_permission::team_share::{TeamShareCreation, TeamShareFacts};
 use models_permissions::share_permission::{SharePermissionV2, TeamLinkShareDefault};
 

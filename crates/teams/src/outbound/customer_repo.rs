@@ -20,7 +20,7 @@ use stripe_calls::{stripe_span, traced};
 use subscription_error::SubscriptionDataError;
 
 use anyhow::Context;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use stripe::{UpdateSubscription, UpdateSubscriptionItems};
 
 use crate::domain::{
@@ -440,7 +440,7 @@ impl CustomerRepository for CustomerRepositoryImpl {
         &self,
         subscription_id: &stripe::SubscriptionId,
         team_id: &uuid::Uuid,
-        team_owner_id: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        team_owner_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> Result<(), CustomerError> {
         let _billing = self.subscription_guard(subscription_id).await?;
         let mut metadata = HashMap::new();

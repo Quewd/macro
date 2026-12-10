@@ -11,7 +11,7 @@ use cursor_cloud_agents::domain::{
     model::RepoUrl,
     ports::{RepositoryChooser, SessionIntent},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::{
     ports::ReachableRepositories,

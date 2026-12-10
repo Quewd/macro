@@ -15,7 +15,7 @@ use crate::domain::models::{
     SetGithubPullRequestDraftResponse, SetGithubPullRequestStateRequest,
     SetGithubPullRequestStateResponse,
 };
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 
 /// Repository for accessing github link data from the database.
 ///

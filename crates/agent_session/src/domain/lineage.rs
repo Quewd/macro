@@ -1,7 +1,7 @@
 //! The session an agent acted from, so a session its action opens can name it.
 
 use crate::domain::error::Result;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use trigger_context::origin::{Lineage, Root};
 use uuid::Uuid;
 

@@ -5,7 +5,7 @@ use crate::domain::{
     ports::ChannelNotificationSender,
     side_effects::{ChannelMentionNotification, ChannelNotificationEffect},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_notifications::{
     ChannelAccessRequestedMetadata, ChannelInviteMetadata, ChannelMentionMetadata,
     ChannelMessageReactionMetadata, ChannelMessageSendMetadata, ChannelReplyMetadata,

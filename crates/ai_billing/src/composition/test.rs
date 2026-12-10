@@ -1,6 +1,6 @@
 use super::*;
 use crate::{AiAdmissionError, AiFeature};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 #[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn configured_recorders_preserve_analytics_and_count_only_enabled_billable_usage(

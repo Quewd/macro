@@ -7,7 +7,7 @@ use entity_access::domain::{
     },
     ports::{EntityAccessService, EntityAudienceLookup},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_properties::service::property_value::PropertyValue;
 use properties::{PropertiesErr, PropertiesService};
 use std::{collections::HashMap, sync::Arc};

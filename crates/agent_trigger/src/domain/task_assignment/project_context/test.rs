@@ -9,7 +9,7 @@ use entity_access::domain::models::{
     RequiredPermission,
 };
 use initiative::domain::models::{InitiativeBasic, InitiativeError, InitiativeId};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use properties::{EditReceipt, ViewReceipt};
 use std::{collections::HashMap, pin::Pin};
 use trigger_context::ProjectRef;

@@ -10,7 +10,7 @@ use agent_session::domain::agent_conversation::{AgentConversation, AgentConversa
 use bots::domain::ports::{AgentDmEligibility, BotError, MockBotRepo};
 use channels::{domain::agent_dm::AgentDmRepo, outbound::pg_channels_repo::PgChannelsRepo};
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 struct Eligibility(bool);
@@ -50,7 +50,7 @@ fn conversations(
 }
 
 async fn setup(pool: PgPool) -> (PgConversationTurnStore, AgentSessionId, Uuid, OpenSession) {
-    let user = macro_user_id::user_id::MacroUserIdStr::try_from_email("dm@example.com").unwrap();
+    let user = quewd_user_id::user_id::MacroUserIdStr::try_from_email("dm@example.com").unwrap();
     let channel = PgChannelsRepo::new(pool.clone())
         .ensure(user.clone(), bot_id::MACRO_NEW_BOT_ID)
         .await

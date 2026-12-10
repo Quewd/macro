@@ -17,7 +17,7 @@ use agent_runtime_protocol::domain::action::AgentActionId;
 use bots::domain::models::BotId;
 use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroAgentSessionLifecycleTopic;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use messages::domain::models::MessageParent;
 use serde::{Deserialize, Serialize};

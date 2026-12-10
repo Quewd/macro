@@ -13,7 +13,7 @@ use email::domain::{
 use crate::loaders::EmailContentMessage;
 use crate::objects::GraphqlSoupEmailMessage;
 use graphql_common::{parse_id, require_authenticated_user};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::Instrument;
 use uuid::Uuid;
 
@@ -1090,7 +1090,7 @@ pub(crate) fn draft_input_from_graphql(
         sender_email: input
             .sender_email
             .map(|address| {
-                macro_user_id::email::EmailStr::try_from(address)
+                quewd_user_id::email::EmailStr::try_from(address)
                     .map_err(|_| draft_mutation_error(&EmailErr::InvalidSender))
             })
             .transpose()?,

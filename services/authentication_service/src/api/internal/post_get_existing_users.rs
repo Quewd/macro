@@ -7,7 +7,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
-use macro_user_id::{cowlike::CowLike, lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{cowlike::CowLike, lowercased::Lowercase, user_id::MacroUserId};
 use model::response::ErrorResponse;
 use utoipa::ToSchema;
 

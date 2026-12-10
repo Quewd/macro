@@ -1,6 +1,6 @@
 use quewd_event_broker::{Event, MacroEvent};
 use quewd_event_topics::{MacroChatsTopic, Topic};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::{Value, json};
 use uuid::Uuid;
 

@@ -34,7 +34,7 @@ use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, Prefetch};
 use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rdkafka::{Message as _, Offset, TopicPartitionList, consumer::CommitMode};
 use rootcause::Report;
 use tokio::time::MissedTickBehavior;

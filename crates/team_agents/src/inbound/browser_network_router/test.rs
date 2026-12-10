@@ -5,8 +5,8 @@ use axum::http::Request;
 use axum::response::IntoResponse as _;
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
 use quewd_authorization::MacroAuthorizationState;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::*;

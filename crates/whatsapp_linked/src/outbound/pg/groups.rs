@@ -6,7 +6,7 @@ use crate::domain::ports::{GroupRepository, StoredChat, VisibleAdoption};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use external_chat::domain::timeline::view::People;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// The same facts, ignoring when they were read and listing-only fields.
 fn same_facts(stored: &GroupInfo, observed: &GroupInfo) -> bool {

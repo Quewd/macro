@@ -1,7 +1,7 @@
 use std::collections::HashSet;
 
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use notification::domain::ports::RealtimeSender;
 use rootcause::Report;
 use serde::Serialize;

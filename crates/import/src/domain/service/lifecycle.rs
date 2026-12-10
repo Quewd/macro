@@ -1,7 +1,7 @@
 //! Finished import generations deduplicate only physical, live Quewd copies.
 
 use futures::{StreamExt, TryStreamExt, stream};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::models::{ImportEntity, ImportSource, ImportStatus, TeamClaim};

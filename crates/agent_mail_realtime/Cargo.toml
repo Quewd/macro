@@ -15,7 +15,7 @@ agent_mail_events = { path = "../agent_mail_events" }
 broadcast = { path = "../broadcast" }
 kafka_util = { path = "../kafka_util", optional = true }
 quewd_event_broker = { path = "../macro_event_broker", optional = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 opentelemetry = { workspace = true, features = ["trace"] }
 rdkafka = { workspace = true, optional = true }
 rootcause = { workspace = true }

@@ -21,7 +21,7 @@ use std::time::{Duration, Instant};
 
 use cowlike::CowLike;
 use lru::LruCache;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::models::{GithubError, GithubRepository, app_jwt};
 use crate::domain::ports::{GithubRepositoryClient, GithubSyncRepo};

@@ -2,7 +2,7 @@ use super::*;
 use agent_session::domain::{agent_conversation::ConversationSession, model::AgentSessionId};
 use bot_id::BotId;
 use channels::domain::{channel_agents::ChannelAgent, ports::ChannelMutationErr};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use std::sync::{
     Arc,

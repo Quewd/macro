@@ -36,7 +36,7 @@ use channels::domain::{
 };
 use favorites::domain::ports::FavoritesService;
 use fusionauth::error::FusionAuthClientError;
-use macro_user_id::{
+use quewd_user_id::{
     email::{Email, ReadEmailParts},
     user_id::MacroUserIdStr,
 };

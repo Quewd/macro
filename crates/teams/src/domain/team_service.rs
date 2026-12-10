@@ -21,7 +21,7 @@ use entity_access::domain::models::{
     AdminTeamRole, EntityAccessReceipt, MemberTeamRole, OwnerTeamRole,
 };
 use quewd_event_broker::{MacroEventBroker, NoopMacroEventBroker};
-use macro_user_id::{
+use quewd_user_id::{
     cowlike::CowLike,
     email::{Email, ReadEmailParts},
     lowercased::Lowercase,

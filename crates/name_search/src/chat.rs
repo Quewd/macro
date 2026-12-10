@@ -7,7 +7,7 @@
 #[cfg(not(test))]
 use cached::proc_macro::cached;
 use chrono::{DateTime, Utc};
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use models_search_cursor::{SearchCursorOption, SearchMethodCursor};
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;

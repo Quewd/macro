@@ -1,5 +1,5 @@
 use bot_id::BotId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::Serialize;
 
 #[cfg(test)]

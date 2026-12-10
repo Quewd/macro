@@ -9,7 +9,7 @@
 //! an hour, and releases the mailbox of any agent no longer seated, whose
 //! removal could not.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use opentelemetry::KeyValue;
 use tracing::Instrument;
 

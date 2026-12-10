@@ -6,7 +6,7 @@
 use crate::domain::{models::GithubError, ports::GithubSyncRealtime};
 use connection_gateway_client::ConnectionGatewayClient;
 use foreign_entity::domain::models::ForeignEntity;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 
 /// Connection gateway publisher for saved GitHub PR mappings.

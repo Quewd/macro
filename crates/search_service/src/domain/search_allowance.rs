@@ -8,7 +8,7 @@ mod test;
 
 use std::time::Duration;
 
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use rate_limit::{RateLimitKey, TokenBucketConfig, TokenBucketPort, TokenBucketResult};
 use rootcause::Report;
 

@@ -1,6 +1,6 @@
 use activity::{Action, Ingest, TimeLog, TimeLogSource, activity_id};
 use chrono::NaiveDate;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use uuid::Uuid;
 
 use super::*;

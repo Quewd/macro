@@ -13,7 +13,7 @@ axum = { workspace = true }
 chrono = { workspace = true }
 genai_telemetry = { path = "../genai_telemetry" }
 quewd_authorization = { path = "../macro_authorization" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 rootcause = { workspace = true }
 serde = { workspace = true }
 strum = { workspace = true }

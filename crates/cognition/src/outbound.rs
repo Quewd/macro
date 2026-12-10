@@ -6,7 +6,7 @@ use crate::domain::{
 };
 use async_trait::async_trait;
 use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use reqwest::{Client, Url, header::HeaderValue};
 use rootcause::Report;
 use serde::{Deserialize, de::DeserializeOwned};

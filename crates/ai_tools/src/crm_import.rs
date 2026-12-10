@@ -18,7 +18,7 @@ use import::domain::ports::{
     CrmRecordKind, CrmRequested, CrmResolved, CrmTarget, CrmTeam, DealOutcome, NewCrmContact,
     NewDealEntry, WorkspaceWriter,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use crate::tool_context::{

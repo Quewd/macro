@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 
 use connectors::McpConnectionsService;
 use import_notion::domain::ports::NotionConnections;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;
 use tracing::Instrument;

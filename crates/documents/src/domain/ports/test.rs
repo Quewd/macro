@@ -4,7 +4,7 @@ use entity_access::domain::models::{
     AccessLevel, BotId, CallChannelInfo, EntityAccessAuth, EntityPermission, RequiredPermission,
     TeamRole, UserTeamInfo,
 };
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use uuid::Uuid;
 
 /// Grants edit access on every entity to the listed users and nobody else.

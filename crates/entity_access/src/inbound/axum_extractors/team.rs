@@ -28,7 +28,7 @@ use quewd_authorization::{
     AnyPrincipal, BotAuthentication, MacroAuthorization, MacroAuthorizationExtractor,
     MacroAuthorizationService, MacroAuthorizationState,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::Level;
 
 enum TeamAccessOutcome<T: RequiredPermission> {

@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
 use agent_mail_events::{MailChangedMetadata, MailReceivedMetadata};
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use tokio::sync::Notify;
 
 use super::*;

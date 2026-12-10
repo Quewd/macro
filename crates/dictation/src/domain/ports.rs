@@ -2,7 +2,7 @@
 
 use super::models::{DictationError, LanguageHint, Recording, Transcript};
 use bytes::Bytes;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::{future::Future, time::Duration};
 
 /// Media inspection without coupling the use case to a container parser.

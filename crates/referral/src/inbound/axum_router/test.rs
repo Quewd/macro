@@ -68,7 +68,7 @@ struct MockReferralService {
 impl ReferralService for MockReferralService {
     async fn get_referral_code_for_user<'a>(
         &self,
-        _user_id: &macro_user_id::user_id::MacroUserId<macro_user_id::lowercased::Lowercase<'a>>,
+        _user_id: &quewd_user_id::user_id::MacroUserId<quewd_user_id::lowercased::Lowercase<'a>>,
     ) -> Result<ReferralCode, ReferralError> {
         match &self.result {
             Ok(code) => Ok(code.clone()),
@@ -78,8 +78,8 @@ impl ReferralService for MockReferralService {
 
     async fn track_referral<'a>(
         &self,
-        _referred_user_id: &macro_user_id::user_id::MacroUserId<
-            macro_user_id::lowercased::Lowercase<'a>,
+        _referred_user_id: &quewd_user_id::user_id::MacroUserId<
+            quewd_user_id::lowercased::Lowercase<'a>,
         >,
         _referral_code: &ReferralCode,
     ) -> Result<(), ReferralError> {
@@ -88,8 +88,8 @@ impl ReferralService for MockReferralService {
 
     async fn send_referral_invite(
         &self,
-        _sending_user: macro_user_id::user_id::MacroUserIdStr<'_>,
-        _recipient: macro_user_id::email::EmailStr<'static>,
+        _sending_user: quewd_user_id::user_id::MacroUserIdStr<'_>,
+        _recipient: quewd_user_id::email::EmailStr<'static>,
     ) -> Result<(), ReferralError> {
         Ok(())
     }

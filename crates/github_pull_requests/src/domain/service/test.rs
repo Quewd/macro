@@ -17,7 +17,7 @@ use foreign_entity::domain::{
     ports::{ForeignEntityListQuery, ForeignEntityService},
 };
 use item_filters::ast::{LiteralTree, github_pull_request::GithubPullRequestLiteral};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_pagination::{Cursor, CursorVal, Query, SimpleSortMethod};
 use uuid::Uuid;
 
@@ -265,7 +265,7 @@ impl GithubPullRequestRepository for StubPullRequestRows {
         &self,
         keys: &[String],
         _source: &foreign_entity::domain::models::SourceId,
-        _viewer: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        _viewer: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Result<std::collections::BTreeMap<String, uuid::Uuid>, Self::Err> {
         let ids = self.stack_ids.lock().unwrap();
         Ok(keys

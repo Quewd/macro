@@ -644,7 +644,7 @@ async fn general_page_keeps_the_live_sources_checked_by_discovery(
         ),
         team_id: Some(S_TEAM),
     };
-    let user = macro_user_id::user_id::MacroUserIdStr::parse_from_str(S_USER)?.into_owned();
+    let user = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(S_USER)?.into_owned();
     let normal = crate::outbound::EmailPgRepo::new(pool.clone()).with_rule_discovery(Arc::new(
         crm::outbound::email_rule_discovery::PgEmailRuleDiscovery,
     ));
@@ -860,7 +860,7 @@ async fn general_owner_filter_skips_unrelated_selected_discovery(
     let discovery = Arc::new(CountDiscovery::default());
     let repo =
         crate::outbound::EmailPgRepo::new(pool.clone()).with_rule_discovery(discovery.clone());
-    let user = macro_user_id::user_id::MacroUserIdStr::parse_from_str(S_USER)?.into_owned();
+    let user = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(S_USER)?.into_owned();
     sqlx::query!(
         "INSERT INTO email_user_history (link_id, thread_id, updated_at) VALUES ($1, $2, NOW())",
         S_COPY_LINK,
@@ -921,7 +921,7 @@ async fn live_growth_returns_a_typed_limit_instead_of_a_partial_email_page(
         ),
         team_id: Some(S_TEAM),
     };
-    let user = macro_user_id::user_id::MacroUserIdStr::parse_from_str(S_USER)?.into_owned();
+    let user = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(S_USER)?.into_owned();
     assert!(
         !repo
             .previews_for_view_cursor(query(), user.clone())

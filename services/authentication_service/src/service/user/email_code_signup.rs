@@ -9,7 +9,7 @@ mod test;
 
 use std::future::Future;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value;
 
 use super::agent_signup::AGENT_SIGNUP_DATA_KEY;

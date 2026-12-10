@@ -4,7 +4,7 @@
 //! itself reads its name and job from its repository, which the persona seed
 //! creates.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::*;
 use crate::domain::models::{AgentPicture, TeamAgentProfileChange, TeamAgentRecord};

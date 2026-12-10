@@ -12,7 +12,7 @@ use entity_access::domain::models::{
     AccessLevel, EditAccessLevel, EntityAccessReceipt, OwnerAccessLevel,
 };
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_forms::MAX_TEXT_LENGTH;
 use uuid::Uuid;
 

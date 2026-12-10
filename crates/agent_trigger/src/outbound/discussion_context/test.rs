@@ -1,7 +1,7 @@
 use super::*;
 use chrono::{DateTime, Utc};
 use entity_access::domain::models::{AccessLevel, Entity, EntityPermission};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::{
     api::MockMessageReader,
     models::{BotSenderProfile, ImportedAuthor, MessageAttachment, MessageThread, ThreadState},

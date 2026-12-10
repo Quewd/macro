@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::mailbox::inbox_sync::{
     InboxSyncAttachmentRecipients, LabelCatalogRepository, LabelledMessage,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::link::Link;
 use models_email::service::{attachment::AttachmentUploadMetadata, label::Label};
 use tokio::sync::oneshot;

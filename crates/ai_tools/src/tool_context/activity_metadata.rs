@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use entity_access::domain::ports::EntityAccessService as _;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_properties::DataType;
 use models_properties::service::property_option::PropertyOptionValue;
 

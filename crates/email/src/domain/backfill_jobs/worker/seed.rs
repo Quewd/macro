@@ -1,6 +1,6 @@
 use super::email_api_error::map_email_api_error;
 use super::*;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::{
     backfill::*,
     link,

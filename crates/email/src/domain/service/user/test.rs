@@ -4,7 +4,7 @@ use std::{
 };
 
 use chrono::Utc;
-use macro_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 use uuid::Uuid;
 
 use crate::domain::{

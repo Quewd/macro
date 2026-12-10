@@ -39,7 +39,7 @@ impl InitiativeResources for VisibleResources {
     fn audience(
         &self,
         _id: InitiativeId,
-    ) -> ResourceFuture<'_, Vec<macro_user_id::user_id::MacroUserIdStr<'static>>> {
+    ) -> ResourceFuture<'_, Vec<quewd_user_id::user_id::MacroUserIdStr<'static>>> {
         Box::pin(async { Ok(Vec::new()) })
     }
     fn project_tasks(&self, id: InitiativeId) -> ResourceFuture<'_, Vec<String>> {

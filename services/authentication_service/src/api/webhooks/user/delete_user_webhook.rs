@@ -8,7 +8,7 @@ use comms_db_client::{
     participants::remove_participant::{RemoveParticipantOptions, remove_participant},
 };
 use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::{authentication::webhooks::FusionAuthUserWebhook, user::UserInfo};
 use notification::domain::ports::NotificationRepository;
 use notification::outbound::repository::DbNotificationRepository;

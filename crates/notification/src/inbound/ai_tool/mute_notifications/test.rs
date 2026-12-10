@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::item_preferences::ItemNotificationPreference;
 use ai_toolset::schema::generate_validated_input_schema;
 use chrono::Duration;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 use rootcause::Report;
 use std::sync::{Arc, Mutex};

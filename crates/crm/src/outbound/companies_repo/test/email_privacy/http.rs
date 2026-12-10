@@ -29,7 +29,7 @@ struct ThreadExclusionRollout(Arc<AtomicBool>);
 
 #[async_trait::async_trait]
 impl crate::domain::email_privacy::ThreadExclusionGate for ThreadExclusionRollout {
-    async fn enabled_for(&self, _: macro_user_id::user_id::MacroUserIdStr<'_>) -> bool {
+    async fn enabled_for(&self, _: quewd_user_id::user_id::MacroUserIdStr<'_>) -> bool {
         self.0.load(Ordering::SeqCst)
     }
 }

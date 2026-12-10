@@ -1,6 +1,6 @@
 use async_graphql::{Context, ID};
 use graphql_soup::SoupEntityEdges;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::{
     context::{NotificationInboxGraphqlContext, to_graphql_error},

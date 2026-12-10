@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use agent::types::{ChatMessage, ChatMessageContent, Role};
 use attachment::{AttachmentError, ResolutionError};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 use tokio::sync::Notify;
 use tokio_util::sync::CancellationToken;

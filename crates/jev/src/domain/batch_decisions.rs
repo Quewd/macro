@@ -6,7 +6,7 @@
 use std::sync::Mutex;
 use std::time::Duration;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::batches::{Answer, BatchedOutcome, decide_in_batches};
 use super::decisions::{DecisionError, DecisionService};

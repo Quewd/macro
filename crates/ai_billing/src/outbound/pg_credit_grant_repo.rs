@@ -7,7 +7,7 @@ use super::pg_funding_repo::lock_payer;
 use crate::domain::credit_grant::{CreditGrant, CreditGrantRepo};
 use crate::domain::invite_reward::FreeAllowanceBonusRepo;
 use crate::domain::{BillingError, Result};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use sqlx::PgPool;
 

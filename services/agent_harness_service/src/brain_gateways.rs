@@ -14,7 +14,7 @@ use brain_gateway::domain::ports::{
     BrainCallers, CallerRefusal, ClaimedNotice, ScreenNotices, WakeStamps,
 };
 use computer_screen::domain::models::NoticeClaim;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use teammate_billing::domain::models::WakeStamp;
 
 use crate::anthropic_gateway::brain::{BrainAccess, BrainRefusal};

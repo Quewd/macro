@@ -11,8 +11,8 @@ use entity_access::domain::models::{
     EntityAccessReceipt, EntityPermission, EntityType as AccessEntityType, OwnerAccessLevel,
     RequiredPermission, TeamRole, UserTeamInfo,
 };
-use macro_user_id::lowercased::Lowercase;
-use macro_user_id::user_id::MacroUserId;
+use quewd_user_id::lowercased::Lowercase;
+use quewd_user_id::user_id::MacroUserId;
 use models_databases::position::Position;
 use models_databases::{ColumnId, DatabaseId, TableId, ViewId};
 use models_properties::service::property_definition::PropertyDefinition;

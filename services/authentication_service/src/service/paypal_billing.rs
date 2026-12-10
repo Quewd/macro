@@ -9,7 +9,7 @@
 use std::{future::Future, num::NonZeroU64};
 
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use roles_and_permissions::domain::model::{ProductTier, SubscriptionStatus as RoleStatus};
 use teams::domain::model::{BillingCadence, SeatPlan};
 use thiserror::Error;

@@ -21,7 +21,7 @@ use ::axum::{
 };
 use bot_id::BotId;
 use harness_id::HarnessId;
-use macro_user_id::{
+use quewd_user_id::{
     cowlike::CowLike,
     user_id::{AGENT_EMAIL_DOMAIN, MacroUserIdStr},
 };

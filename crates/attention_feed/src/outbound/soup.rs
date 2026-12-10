@@ -5,7 +5,7 @@ use std::sync::Arc;
 use cowlike::CowLike;
 use email::domain::ports::EmailService;
 use entity_access::domain::models::{EntityAccessReceipt, MemberTeamRole};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use models_soup::item::SoupItem;
 use rootcause::Report;

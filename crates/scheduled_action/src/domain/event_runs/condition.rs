@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use ai_usage::{AiFeature, RoutineUsage, UsageContext};
 use jev::domain::{Probability, YesNoClassifier, YesNoQuestion};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use serde_json::Value;
 

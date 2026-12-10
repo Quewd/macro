@@ -2,7 +2,7 @@
 //! repository construction or cross-domain outbound imports belong here.
 
 use import::domain::{models as ledger, ports::CanonicalImportRepo};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::{

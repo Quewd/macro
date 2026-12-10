@@ -22,7 +22,7 @@ use entity_access::domain::models::{
 };
 use lexical_client::LexicalClient;
 use quewd_sync_service_jwt::DocumentPermissionToken;
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId, user_id::MacroUserIdStr};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId, user_id::MacroUserIdStr};
 use model::{document::DocumentBasic, sync_service::SyncServiceVersionID};
 use model_entity::Entity;
 use model_owner::{CreationPrincipal, Owner};

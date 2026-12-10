@@ -1,7 +1,7 @@
 //! Persistent meeting links and guest identity validation.
 
 use chrono::{DateTime, TimeDelta, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::models::{Call, CallError};

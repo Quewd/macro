@@ -10,7 +10,7 @@
 
 use item_filters::ast::email::AttachmentKind;
 use item_filters::{EmailFilters, EmailSearchView, NotificationState, SharedEmailFilter};
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use rootcause::Report;
 use std::collections::HashSet;
 use uuid::Uuid;

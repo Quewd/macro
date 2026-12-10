@@ -1,6 +1,6 @@
 use super::*;
 use crate::outbound::native::models::McpServerRecord;
-use macro_user_id::cowlike::CowLike as _;
+use quewd_user_id::cowlike::CowLike as _;
 
 /// Exchanges one known code for a stored server.
 struct FakeOAuth;

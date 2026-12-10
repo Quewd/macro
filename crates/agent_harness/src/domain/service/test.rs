@@ -53,7 +53,7 @@ use agent_session::domain::service::AgentSessionServiceImpl;
 use agent_session::domain::session::StopReason;
 use agent_session::testing::{InMemoryAgentSessionRepo, RecordingLifecyclePublisher};
 use bot_id::BotId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use tokio::sync::mpsc;
 use trigger_context::{
@@ -328,7 +328,7 @@ impl crate::domain::ports::HarnessBindings for MirrorBindings {
     async fn access_facts(
         &self,
         _bot: BotId,
-        _actor: Option<&macro_user_id::user_id::MacroUserIdStr<'static>>,
+        _actor: Option<&quewd_user_id::user_id::MacroUserIdStr<'static>>,
     ) -> anyhow::Result<Option<crate::domain::model::RuntimeAccessFacts>> {
         Ok(self.facts.lock().unwrap().clone())
     }

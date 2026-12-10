@@ -5,7 +5,7 @@ use crate::domain::{
     models::{AccountManagerCredential, ResolvedApiKeyUser},
     ports::UserApiKeyAuthorizationRepo,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 const API_KEY: &str = "mak_test_secret";

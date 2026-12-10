@@ -2,7 +2,7 @@
 
 use std::{collections::HashSet, future::Future, pin::Pin};
 
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use model_owner::Owner;
 use uuid::Uuid;
 

@@ -17,7 +17,7 @@ use github::domain::models::{
 use github::domain::ports::{GithubSyncClient, GithubSyncRealtime, GithubSyncRepo};
 use github::domain::service::PullRequestTaskLinkService;
 use github_pull_requests::domain::ports::GithubPullRequestService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use agent_session::domain::session_task::{
     PullRequestState, SessionTaskError, TaskDirectory, TaskDocumentId, TaskFacts, TaskPullRequest,

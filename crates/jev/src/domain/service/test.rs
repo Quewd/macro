@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use ai_usage::{AiFeature, UsageAmount, UsageEvent};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::json;
 
 use super::*;

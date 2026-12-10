@@ -8,9 +8,9 @@
 use std::collections::HashMap;
 
 use agent_mailbox::domain::ports::MailboxAddresses;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::email::ReadEmailParts;
-use macro_user_id::user_id::{MacroUserId, MacroUserIdStr};
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::email::ReadEmailParts;
+use quewd_user_id::user_id::{MacroUserId, MacroUserIdStr};
 use model::user::UserName;
 
 #[cfg(test)]

@@ -3,7 +3,7 @@
 use crm::domain::{auth::CrmTeamReceipt, contact_listing::CrmContactListQuery};
 use entity_access::domain::models::{EntityAccessReceipt, MemberTeamRole};
 use item_filters::ast::EntityFilterAst;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::{SoupErr, SoupRequest, SoupSortDirection};
 

@@ -12,7 +12,7 @@ use quewd_authorization::{
     InternalAuthConfig, MacroAuthorizationError, MacroAuthorizationServiceImpl,
     MacroUserAuthentication, NoBotAuthorizer, NoUserApiKeyAuthorizer, NoopMacroAuthJwtValidator,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tower::ServiceExt as _;
 
 const HOSTED: HarnessId = HarnessId::new_from_uuid(uuid::Uuid::from_u128(1));

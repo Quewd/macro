@@ -9,7 +9,7 @@ use std::{sync::Arc, time::Duration};
 
 use email::domain::focus::{DueDateExtractor, DueDateInput, ThreadDates};
 use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use reqwest::{Client, Url, header::HeaderValue};
 use rootcause::Report;
 use universal_input::domain::temporal::thread_due_date::{

@@ -9,7 +9,7 @@ use ai_toolset::{ToolAnnotated, ToolAnnotations};
 use async_trait::async_trait;
 use email_validator::EmailAddress;
 use entity_access::domain::{models::ViewAccessLevel, ports::EntityAccessService};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

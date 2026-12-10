@@ -17,7 +17,7 @@ feature_flags = { path = "../feature_flags" }
 futures = { workspace = true }
 suggestions = { path = "../suggestions" }
 quewd_authorization = { path = "../macro_authorization", features = ["postgres"] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 quewd_tower_layers = { path = "../macro_tower_layers" }
 quewd_uuid = { path = "../macro_uuid" }
 rootcause = { workspace = true }

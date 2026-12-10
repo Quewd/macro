@@ -9,7 +9,7 @@ use contacts::domain::{
     ports::{ContactListIngress, ContactsIngress},
 };
 use email_api_client::domain::models::{CalendarPart, ChangeBatch};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::{
     attachment::{Attachment, AttachmentUploadArgs},
     message::Message,

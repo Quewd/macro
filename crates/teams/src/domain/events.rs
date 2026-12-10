@@ -9,7 +9,7 @@ mod test;
 use bot_id::BotId;
 use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroTeamsTopic;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;
 use serde::{Deserialize, Serialize};
 use shared_entity_registry::RegisteredEntityType;

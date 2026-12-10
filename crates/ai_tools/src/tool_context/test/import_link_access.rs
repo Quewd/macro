@@ -7,7 +7,7 @@ use import::domain::{
     models::{ImportSource, RunStatus},
     ports::{ImportRepo, ImportVisibility, NotionRunRepo, SharedEntity, WorkspaceWriter},
 };
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use sqlx::PgPool;
 use std::sync::Arc;
 use uuid::Uuid;

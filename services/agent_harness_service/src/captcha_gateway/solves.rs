@@ -14,7 +14,7 @@ use ai_usage::financial::{
 };
 use ai_usage::{AiFeature, TrackedInvocation, UsageContext, UsageRecorder};
 use chrono::Utc;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use team_agents::domain::browser_network::ProxyUpstream;
 use tokio::time::Instant;

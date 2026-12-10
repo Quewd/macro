@@ -10,7 +10,7 @@ default = []
 ports = [
   "dep:async-trait",
   "dep:entity_access",
-  "dep:macro_user_id",
+  "dep:quewd_user_id",
   "dep:media_shape",
   "dep:rootcause",
   "dep:sha2",
@@ -46,7 +46,7 @@ chrono = { workspace = true }
 entity_access = { path = "../entity_access", default-features = false, optional = true }
 entity_access_db_utils = { path = "../entity_access_db_utils", optional = true }
 quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
-macro_user_id = { path = "../macro_user_id", optional = true }
+quewd_user_id = { path = "../macro_user_id", optional = true }
 media_shape = { path = "../media_shape", optional = true }
 model-entity = { path = "../model-entity" }
 models_permissions = { path = "../models_permissions" }

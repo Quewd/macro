@@ -12,7 +12,7 @@ use crate::domain::agent::{
 };
 use agent_wake::WakeId;
 use chrono::{DateTime, Utc};
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use sqlx::PgConnection;
 
 const UNDELIVERED_BATCH: i64 = 100;

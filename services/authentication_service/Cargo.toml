@@ -144,7 +144,7 @@ quewd_middleware = { path = "../../crates/macro_middleware", default-features = 
 mention_utils = { path = "../../crates/mention_utils" }
 quewd_service_urls = { path = "../../crates/macro_service_urls" }
 quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
-macro_user_id = { path = "../../crates/macro_user_id" }
+quewd_user_id = { path = "../../crates/macro_user_id" }
 quewd_uuid = { path = "../../crates/macro_uuid" }
 maud = { version = "0.27.0" }
 mobile_welcome_email_db_client = { path = "../../crates/mobile_welcome_email_db_client" }

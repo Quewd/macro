@@ -15,7 +15,7 @@ use crate::domain::models::people::{
 };
 use crate::domain::models::query::{ContactLookup, ContactSearch};
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use std::collections::HashSet;
 use uuid::Uuid;

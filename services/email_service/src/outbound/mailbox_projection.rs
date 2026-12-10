@@ -17,7 +17,7 @@ use email::domain::{
 };
 use email_db_client::attachments::provider::upload::ClaimedAttachment;
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use model_notifications::NewEmailMetadata;
 use models_email::{

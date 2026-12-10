@@ -14,7 +14,7 @@ graphql_common = { path = "../graphql_common" }
 graphql_entity_mutation = { path = "../graphql_entity_mutation" }
 graphql_properties = { path = "../graphql_properties" }
 graphql_soup = { path = "../graphql_soup" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 model-entity = { path = "../model-entity" }
 models_databases = { path = "../models_databases" }
 models_properties = { path = "../models_properties" }

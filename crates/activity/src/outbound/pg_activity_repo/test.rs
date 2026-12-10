@@ -1,6 +1,6 @@
 use chrono::Utc;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -571,7 +571,7 @@ async fn entity_activity_batches_with_a_per_entity_limit(pool: PgPool) {
     ];
     let by_entity = repo
         .entity_activity(
-            &macro_user_id::user_id::MacroUserIdStr::parse_from_str("macro|viewer@example.com")
+            &quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|viewer@example.com")
                 .unwrap(),
             &keys,
             2,
@@ -612,7 +612,7 @@ async fn appearance_changes_remain_in_entity_history_but_not_personal_feeds(pool
     let keys = [(EntityType::Document, "doc-appearance".to_string())];
     let activity = repo
         .entity_activity(
-            &macro_user_id::user_id::MacroUserIdStr::parse_from_str("macro|viewer@example.com")
+            &quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|viewer@example.com")
                 .unwrap(),
             &keys,
             10,

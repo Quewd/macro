@@ -4,7 +4,7 @@ use entity_access::{
     inbound::axum_extractors::MacroUserTeamExtractorV2,
 };
 use quewd_authorization::MacroAuthorizationService;
-use macro_user_id::{email::Email, lowercased::Lowercase};
+use quewd_user_id::{email::Email, lowercased::Lowercase};
 use model_error_response::ErrorResponse;
 
 use crate::domain::{model::InviteUsersToTeamError, team_repo::TeamService};

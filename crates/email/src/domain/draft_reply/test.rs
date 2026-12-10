@@ -1,5 +1,5 @@
 use super::*;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use std::sync::{Arc, Mutex};
 
 const MODEL: &str = "anthropic/claude-sonnet-5-5";

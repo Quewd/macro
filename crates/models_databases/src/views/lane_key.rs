@@ -1,7 +1,7 @@
 //! Which lane of a board a card is in: the one rule from a grouping cell to
 //! its lane, and from a lane to the cell a card moved there gets.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 
 use crate::ids::OptionId;

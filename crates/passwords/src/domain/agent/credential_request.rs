@@ -7,7 +7,7 @@ use super::AgentError;
 use crate::domain::models::{ItemId, ItemKind, TeamId};
 use agent_wake::WakeId;
 use chrono::{DateTime, TimeDelta, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -226,7 +226,7 @@ impl CredentialRequestBody {
                 let mut parsed: Vec<MacroUserIdStr<'static>> = Vec::with_capacity(users.len());
                 for user in users {
                     let user = MacroUserIdStr::parse_from_str(&user)
-                        .map(macro_user_id::cowlike::CowLike::into_owned)
+                        .map(quewd_user_id::cowlike::CowLike::into_owned)
                         .map_err(|_| AgentError::Invalid)?;
                     if !parsed.iter().any(|seen| seen.as_ref() == user.as_ref()) {
                         parsed.push(user);

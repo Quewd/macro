@@ -5,7 +5,7 @@ use crate::{
     engine::HydrationScope,
     value::{CacheValue, EntityKey, Record},
 };
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

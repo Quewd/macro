@@ -16,7 +16,7 @@ cookie = { workspace = true, features = ["percent-encode"] }
 jsonwebtoken = { workspace = true }
 quewd_env = { path = "../macro_env" }
 quewd_env_var = { path = "../macro_env_var" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 remote_env_var = { path = "../remote_env_var" }
 serde = { workspace = true }
 serde_json = { workspace = true }

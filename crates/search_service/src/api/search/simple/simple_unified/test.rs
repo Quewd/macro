@@ -697,7 +697,7 @@ fn caller(origin: quewd_authorization::CredentialOrigin) -> MacroUserAuthenticat
         agent_id: None,
         agent_via: None,
         routine_id: None,
-        macro_user_id: macro_user_id::user_id::MacroUserIdStr::try_from(user_id.to_string())
+        macro_user_id: quewd_user_id::user_id::MacroUserIdStr::try_from(user_id.to_string())
             .expect("valid user id"),
         user_context: UserContext {
             user_id: user_id.to_string(),
@@ -1358,7 +1358,7 @@ struct NoPeople;
 impl crate::SearchPeopleNames for NoPeople {
     async fn people_named(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: &str,
         _: usize,
     ) -> Result<Vec<String>, rootcause::Report> {
@@ -1691,7 +1691,7 @@ async fn only_user_api_key_searches_draw_on_the_allowance() {
     };
     let account_manager = caller(CredentialOrigin::AccountManager(AccountManagerCredential {
         grant_id: Uuid::from_u128(0x6A47),
-        manager_user_id: macro_user_id::user_id::MacroUserIdStr::try_from(
+        manager_user_id: quewd_user_id::user_id::MacroUserIdStr::try_from(
             "macro|manager@example.com".to_string(),
         )
         .unwrap(),

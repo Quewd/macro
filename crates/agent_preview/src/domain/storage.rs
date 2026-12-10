@@ -2,7 +2,7 @@
 use super::{Preview, PreviewError, PreviewId, PreviewStatus};
 use agent_fold::domain::log::AgentSessionId;
 use async_trait::async_trait;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::net::SocketAddr;
 use uuid::Uuid;

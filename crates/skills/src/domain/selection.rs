@@ -17,7 +17,7 @@ use cognition::domain::{
     Answer, BatchedOutcome, Cognition, MAX_QUESTIONS, RoutingRequest, decide_in_batches,
 };
 use futures::future::join_all;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tokio_util::sync::CancellationToken;
 use uuid::Uuid;
 

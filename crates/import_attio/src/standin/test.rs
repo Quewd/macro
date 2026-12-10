@@ -2,7 +2,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use connectors::fake::{FakeConnection, FakeConnectors};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::*;
 use crate::domain::AttioConnections;

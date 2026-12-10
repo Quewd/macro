@@ -7,7 +7,7 @@
 
 use activity::{SeenLog, outbound::pg_activity_repo::PgActivityRepo};
 use chrono::Utc;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use reqwest::Method;
 use rootcause::prelude::*;
 use serde_json::{Value, json};

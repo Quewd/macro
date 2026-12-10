@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 
 use agent_session::domain::model::AgentSessionId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::{ImportEntityDbRow, PgImportRepo, decode_error_kind, run_status_strings};

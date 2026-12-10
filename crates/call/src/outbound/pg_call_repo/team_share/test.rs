@@ -5,7 +5,7 @@ use std::ops::Deref;
 
 use entity_access_db_utils::team_share::direct_level;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use model_entity::EntityType;
 use models_permissions::share_permission::access_level::AccessLevel;
 use models_permissions::share_permission::team_share::{

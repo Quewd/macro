@@ -1,7 +1,7 @@
 //! Which Quewd account a Stripe customer belongs to, and the account's
 //! `has_trialed` flag.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 
 /// Account lookups by Stripe customer.

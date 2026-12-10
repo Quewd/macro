@@ -107,7 +107,7 @@ mod property_history {
     use activity::{Actor, PropertyChange};
     use chrono::{DateTime, Utc};
     use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel};
-    use macro_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::MacroUserIdStr;
     use model_owner::Owner;
     use std::{num::NonZeroU32, sync::Arc};
     use uuid::Uuid;

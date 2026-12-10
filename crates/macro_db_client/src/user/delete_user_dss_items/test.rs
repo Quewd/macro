@@ -92,7 +92,7 @@ async fn owner_cleanup_is_scoped_and_transactional(pool: PgPool) -> anyhow::Resu
 
 #[sqlx::test(fixtures(path = "../../../fixtures", scripts("user_deletion_owners")))]
 async fn quota_counts_only_live_user_owned_documents(pool: PgPool) -> anyhow::Result<()> {
-    let user_id = macro_user_id::user_id::MacroUserId::parse_from_str(USER_ID)?.lowercase();
+    let user_id = quewd_user_id::user_id::MacroUserId::parse_from_str(USER_ID)?.lowercase();
     let quota = crate::user_quota::get_user_quota(&pool, &user_id).await?;
     // The registered user document is soft-deleted. Only the unregistered user
     // document counts, despite access to the other user's, bot's and team's docs.

@@ -4,7 +4,7 @@
 use connectors::fake::{FakeConnection, FakeConnectors};
 use connectors::{ApiResponse, Connectors};
 use http::{HeaderMap, StatusCode};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value;
 use std::sync::Arc;
 

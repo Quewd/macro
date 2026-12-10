@@ -7,8 +7,8 @@ use entity_access::domain::models::{
     EntityType as AccessEntityType,
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;
 use models_permissions::share_permission::access_level::AccessLevel;
 use models_properties::EntityType as StorageEntityType;

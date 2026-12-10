@@ -2198,7 +2198,7 @@ impl<I: notification::domain::service::NotificationIngress>
                     model_notifications::CrmEmailSharingChangeReason::ContactsMerged
                 }
             };
-            let Ok(recipient) = macro_user_id::user_id::MacroUserIdStr::parse_from_str(owner)
+            let Ok(recipient) = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(owner)
             else {
                 failed += 1;
                 tracing::warn!("a merge's sharing notice has no valid recipient");
@@ -2241,7 +2241,7 @@ impl<I: notification::domain::service::NotificationIngress>
         key: Uuid,
         trashed: crate::domain::mailbox_removal::TrashedCounts,
     ) {
-        let Ok(recipient) = macro_user_id::user_id::MacroUserIdStr::parse_from_str(member) else {
+        let Ok(recipient) = quewd_user_id::user_id::MacroUserIdStr::parse_from_str(member) else {
             tracing::warn!("a stopped mailbox's notice has no valid recipient");
             return;
         };
@@ -2275,7 +2275,7 @@ impl<A: entity_access::domain::ports::AccessiblePipelines>
 {
     async fn readable(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
         pipelines: &[Uuid],
     ) -> Result<std::collections::HashSet<Uuid>, MergeError> {
         let grants = self
@@ -2308,7 +2308,7 @@ impl<A: entity_access::domain::ports::EntityAccessService>
     #[tracing::instrument(name = "crm.merge.reference_access", skip_all, fields(entities = entities.len(), readable = tracing::field::Empty))]
     async fn readable(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
         entities: &[(PropertyEntityType, String)],
     ) -> Result<std::collections::HashSet<(PropertyEntityType, String)>, MergeError> {
         use properties::domain::ports::PermissionService;
@@ -2350,7 +2350,7 @@ impl<F: feature_flags::FeatureFlags + Send + Sync> crate::domain::record_merge::
     #[tracing::instrument(name = "crm.merge.availability", skip_all, fields(outcome = tracing::field::Empty))]
     async fn enabled_for(
         &self,
-        user: macro_user_id::user_id::MacroUserIdStr<'_>,
+        user: quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> Result<bool, MergeError> {
         let span = tracing::Span::current();
         match self.0.load(&user).await {

@@ -3,7 +3,7 @@
 use std::future::Future;
 
 use chrono::{DateTime, SubsecRound, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 #[cfg(test)]

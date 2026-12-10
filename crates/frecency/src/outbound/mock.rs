@@ -1,6 +1,6 @@
 //! This module provides an [mockall::mock] concrete struct [MockFrecencyStorage] which can be used for testing
 use crate::domain::{models::FrecencyPageRequest, ports::AggregateFrecencyStorage};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use mockall::mock;
 use model_entity::Entity;
 use std::convert::Infallible;

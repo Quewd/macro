@@ -2,7 +2,7 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 use model_notifications::NotifEvent;
 use notification::domain::{

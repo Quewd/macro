@@ -2,7 +2,7 @@
 
 pub use invite_email::{InviteToMacro, ReferralCode};
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::ShortUuidConverter;
 use rate_limit::RateLimitExceeded;
 

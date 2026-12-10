@@ -1,8 +1,8 @@
 use super::*;
 use crate::domain::ports::Result;
 use async_trait::async_trait;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tokio::sync::mpsc;
 
 fn user(name: &str) -> MacroUserIdStr<'static> {

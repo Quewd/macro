@@ -15,7 +15,7 @@ use entity_access::{
 };
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use quewd_event_broker::NoopMacroEventBroker;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use models_databases::{DatabaseId, TableId};
 use models_properties::{EntityReference, EntityType, service::property_value::PropertyValue};
 use properties::{PropertiesPgRepo, domain::database_cell_writer::DatabaseCellWriter};

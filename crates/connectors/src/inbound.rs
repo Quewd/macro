@@ -21,7 +21,7 @@ mod test_support;
 mod test;
 
 use crate::domain::models::ConnectorKey;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::pin::Pin;
 use std::sync::Arc;
 

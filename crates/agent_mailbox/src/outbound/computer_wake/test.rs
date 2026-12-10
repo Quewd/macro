@@ -1,4 +1,4 @@
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use wiremock::matchers::{body_json, header, method, path_regex};
 use wiremock::{Mock, MockServer, ResponseTemplate};
 

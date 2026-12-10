@@ -12,7 +12,7 @@ use crate::testing::{InMemoryAgentSessionRepo, test_agent_session};
 use agent_fold::domain::service::FoldedMessageService;
 use agent_runtime_protocol::domain::schema::v0::ToRuntimeMessage;
 use bots::domain::models::BotId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use shared_entity_registry::OwnedPurgeOutcome;
 use std::sync::{Arc, Mutex};

@@ -37,7 +37,7 @@ use tower::ServiceExt;
 
 const GROUP: &str = "120363000000000001@g.us";
 /// A test user's id, typed.
-fn person(user: &str) -> macro_user_id::user_id::MacroUserIdStr<'static> {
+fn person(user: &str) -> quewd_user_id::user_id::MacroUserIdStr<'static> {
     user.to_owned().try_into().expect("test user ids are valid")
 }
 
@@ -183,7 +183,7 @@ struct Unlimited;
 impl SendRateLimiter for Unlimited {
     async fn check(
         &self,
-        _: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: &quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> ExternalChatResult<()> {
         Ok(())
     }

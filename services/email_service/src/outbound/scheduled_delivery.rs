@@ -25,8 +25,8 @@ use email::domain::scheduled_delivery::{
 use email::domain::send_attempt::{PreparedSendContentUnavailable, SendSnapshot};
 use email_api_client::domain::models::{EmailApiError, PreparedSendMessage, SendRequest, SentIds};
 use quewd_event_broker::{KafkaEventPublisher, MacroEventBroker, MacroEventBrokerService};
-use macro_user_id::cowlike::CowLike as _;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike as _;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::{attachment::AttachmentDraft, link::Link, message::MessageToSend};
 use std::time::Instant;
 use tokio_util::task::TaskTracker;

@@ -23,7 +23,7 @@ axum = { workspace = true, optional = true }
 chrono = { workspace = true, features = ["serde"] }
 connection_gateway_client = { path = "../connection_gateway_client", optional = true }
 quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid" }
 model-error-response = { path = "../model-error-response", optional = true }
 rootcause = { workspace = true }

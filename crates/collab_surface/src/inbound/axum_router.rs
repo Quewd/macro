@@ -16,7 +16,7 @@ use entity_access::domain::{
 use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use model_error_response::ErrorResponse;
 use serde::{Deserialize, Serialize};

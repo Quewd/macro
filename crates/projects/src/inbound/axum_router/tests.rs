@@ -25,7 +25,7 @@ use quewd_authorization::{
     BotAuthentication, BotScope, InternalIdentityClaims, MacroAuthorizationError,
     MacroAuthorizationService, MacroAuthorizationState, MacroUserAuthentication,
 };
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId, user_id::MacroUserIdStr};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId, user_id::MacroUserIdStr};
 use model::{
     folder::{FileSystemNodeWithIds, UploadFolderRequest, UploadFolderResponseData},
     item::ItemWithUserAccessLevel,

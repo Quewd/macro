@@ -6,7 +6,7 @@ mod test;
 
 use entity_access::domain::models::AccessError;
 use entity_access::domain::ports::EntityAccessService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use notification::domain::agent_session_settings::AgentSessionVisibility;
 use uuid::Uuid;

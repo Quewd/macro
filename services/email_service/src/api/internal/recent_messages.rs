@@ -12,7 +12,7 @@ use email::domain::{
     recent_inbox::{DEFAULT_RECENT_MESSAGES, DEFAULT_SNIPPET_CHARS, RecentMailFolder, WindowRead},
 };
 use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::response::ErrorResponse;
 use models_email::email::service::message::RecentInboxMessagesResponse;
 use serde::Deserialize;

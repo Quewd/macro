@@ -1,6 +1,6 @@
 use chrono::{DateTime, Utc};
 use doppleganger::Doppleganger;
-use macro_user_id::{email::EmailStr, error::ParseErr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, error::ParseErr, user_id::MacroUserIdStr};
 use models_email::service::link::UserProvider;
 use sqlx::{Type, types::Uuid};
 

@@ -19,7 +19,7 @@ lru = { workspace = true }
 lazy-regex = { workspace = true }
 password_import = { path = "../password_import" }
 rsa = { workspace = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 agent_credentials = { path = "../agent_credentials" }
 feature_flags = { path = "../feature_flags" }
 quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"] }

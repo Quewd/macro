@@ -4,7 +4,7 @@
 //! to the confirm worker.
 
 use chrono::Duration;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::{Clock, ComputerError, ComputerService, computer_name, internal};

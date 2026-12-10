@@ -346,7 +346,7 @@ fn test_sending_link(id: Uuid) -> email::domain::models::Link {
         id,
         macro_id: MacroUserIdStr::try_from_email("viewer@example.com").unwrap(),
         fusionauth_user_id: "fa-user".to_string(),
-        email_address: macro_user_id::email::EmailStr::try_from("viewer@example.com".to_string())
+        email_address: quewd_user_id::email::EmailStr::try_from("viewer@example.com".to_string())
             .unwrap(),
         provider: email::domain::models::UserProvider::Gmail,
         is_sync_active: true,

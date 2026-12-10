@@ -5,7 +5,7 @@
 use std::time::Duration;
 
 use quewd_authorization::INTERNAL_API_KEY_HEADER;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::{Report, prelude::ResultExt};
 
 /// Asks one service to make or delete what it holds for a user.

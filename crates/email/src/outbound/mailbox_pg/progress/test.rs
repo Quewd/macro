@@ -358,7 +358,7 @@ impl crate::domain::mailbox::projection::MailboxProjectionEffects for PendingUpl
     async fn refresh(
         &self,
         _: Uuid,
-        _: &std::collections::HashSet<macro_user_id::user_id::MacroUserIdStr<'static>>,
+        _: &std::collections::HashSet<quewd_user_id::user_id::MacroUserIdStr<'static>>,
     ) -> Result<(), MailboxError> {
         Err(MailboxError::Effect(
             crate::domain::mailbox::EffectFailure::AttachmentUploadPending {

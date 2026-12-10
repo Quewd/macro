@@ -2,7 +2,7 @@
 
 use contacts::domain::models::query::ContactLookup;
 use contacts::domain::ports::ContactsPageService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 use webhook::domain::ports::WebhookContactChecker;
 

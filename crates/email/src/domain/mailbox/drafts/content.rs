@@ -7,7 +7,7 @@ use crate::domain::{
 use email_api_client::domain::models::{EmailApiError, ProviderId, SendRequest};
 use entity_access::domain::{models::ViewAccessLevel, ports::EntityAccessService};
 use futures::future::BoxFuture;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::{address::ContactInfo, message::MessageToSend};
 use sha2::{Digest, Sha256};
 use std::future::Future;

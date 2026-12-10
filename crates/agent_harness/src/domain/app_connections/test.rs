@@ -5,7 +5,7 @@ use agent_runtime_protocol::domain::notification::NotificationEvent;
 use agent_session::domain::error::AgentSessionError;
 use agent_session::domain::model::AgentSessionId;
 use agent_session::domain::notifications::ProduceNotification;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::*;
 

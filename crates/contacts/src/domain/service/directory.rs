@@ -7,7 +7,7 @@ use crate::domain::{
     },
     ports::{ContactDirectory, ContactListReader, ContactNameReader, ContactsPageService},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use std::{collections::HashMap, sync::Arc};
 

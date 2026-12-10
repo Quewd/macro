@@ -1,6 +1,6 @@
 use crate::api::search::simple::SearchError;
 use item_filters::ChatFilters;
-use macro_user_id::user_id::MacroUserId;
+use quewd_user_id::user_id::MacroUserId;
 use model::item::{ShareableItem, ShareableItemType, UserAccessibleItem};
 use opensearch_client::search::model::{Highlight, SearchHit};
 use sqlx::{Pool, Postgres, types::Uuid};
@@ -108,7 +108,7 @@ pub(in crate::api::search) async fn filter_chats(
 )]
 pub(in crate::api::search::simple) async fn search_names<'a>(
     db: &Pool<Postgres>,
-    user_id: &MacroUserId<macro_user_id::lowercased::Lowercase<'a>>,
+    user_id: &MacroUserId<quewd_user_id::lowercased::Lowercase<'a>>,
     filter_chat_response: &FilterChatResponse,
     term: String,
     excluded_terms: &[String],

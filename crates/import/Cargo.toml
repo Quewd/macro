@@ -25,7 +25,7 @@ futures = { workspace = true }
 quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 connectors = { path = "../connectors" }
 model-entity = { path = "../model-entity" }
 model_file_type = { path = "../model_file_type" }

@@ -6,7 +6,7 @@ use async_graphql::{Context, ID, Subscription, Union};
 use broadcast::BroadcastSubscription;
 use futures::Stream;
 use graphql_common::GraphqlCacheDeletion;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use password_events::vault::PasswordVaultTopicEvent;
 use password_realtime::domain::{VaultHint, VaultHints};
 use passwords::domain::{
@@ -310,7 +310,7 @@ async fn request_update<Reads: VaultReads>(
         }
         match page.next_cursor {
             Some(cursor) => match MacroUserIdStr::parse_from_str(&cursor) {
-                Ok(cursor) => after = Some(macro_user_id::cowlike::CowLike::into_owned(cursor)),
+                Ok(cursor) => after = Some(quewd_user_id::cowlike::CowLike::into_owned(cursor)),
                 Err(_) => return Ok(gone()),
             },
             None => return Ok(gone()),

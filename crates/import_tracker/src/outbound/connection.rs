@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use connectors::{ApiConnectionsService, ApiHandle, ApiRequest, ConnectorId, ConnectorsError};
 use http::{HeaderMap, Method, StatusCode};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tokio::time::Instant;
 
 use crate::domain::model::{ForbiddenReason, TrackerError, UpstreamReason};

@@ -23,7 +23,7 @@ use quewd_event_broker::{
     TopicEvent,
 };
 use quewd_event_topics::MacroTeamsTopic;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rdkafka::consumer::CommitMode;
 use rdkafka::message::{BorrowedMessage, Message};
 use serde::{Deserialize, Serialize};

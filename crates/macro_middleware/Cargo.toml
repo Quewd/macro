@@ -8,7 +8,7 @@ version = "0.1.0"
 all = ["cloud_storage", "tracking"]
 cloud_storage = [
   "dep:entity_access_db_utils",
-  "dep:macro_user_id",
+  "dep:quewd_user_id",
   "quewd_db_client",
 ]
 default = ["all"]
@@ -22,7 +22,7 @@ axum = { workspace = true, features = ["macros"] }
 entity_access_db_utils = { path = "../entity_access_db_utils", optional = true }
 ip_extractor = { path = "../ip_extractor", optional = true }
 quewd_db_client = { path = "../macro_db_client", optional = true }
-macro_user_id = { path = "../macro_user_id", optional = true }
+quewd_user_id = { path = "../macro_user_id", optional = true }
 quewd_uuid = { path = "../macro_uuid" }
 model = { path = "../model" }
 model-entity = { path = "../model-entity" }

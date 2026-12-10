@@ -12,7 +12,7 @@ use chrono::{DateTime, Utc};
 use uuid::Uuid;
 
 use super::events::{DocumentSyncEditor, DocumentTopicEvent};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;
 
 // Display attribution only: teams cannot act. Prefer the initiating user when

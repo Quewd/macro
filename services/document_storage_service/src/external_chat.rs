@@ -24,7 +24,7 @@ use external_chat::{
     outbound::pg::PgExternalChatRepository,
     signals::{self, Change, ChangeSignal, trace_context},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use notification::domain::{models::SendNotificationRequestBuilder, service::NotificationIngress};
 use sqlx::PgPool;

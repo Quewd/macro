@@ -20,7 +20,7 @@ use crate::domain::{
 use anyhow::Context;
 use bot_token::{HashedBotToken, hash_token};
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 use std::collections::HashMap;
 use uuid::Uuid;

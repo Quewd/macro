@@ -21,7 +21,7 @@ use item_filters::{
         initiative::InitiativeLiteral,
     },
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 
 use super::models::{WorkFeedItemType, WorkFeedScope};

@@ -5,7 +5,7 @@ use crate::domain::{
     ports::ActorMcpTransport,
 };
 use connectors::guarded_http::{self, AddressPolicy};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rmcp::transport::streamable_http_client::{
     StreamableHttpClientTransportConfig, StreamableHttpError,
 };

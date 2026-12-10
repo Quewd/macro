@@ -1,7 +1,7 @@
 //! Which Chat sections hold a channel, for notification ingress.
 
 use cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use notification::domain::section_settings::{
     ChannelSection, ChannelSectionMembership, ChannelSectionMembershipReader,
 };

@@ -5,7 +5,7 @@
 use std::collections::HashMap;
 
 use chrono::{DateTime, Duration, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::Instrument;
 
 use super::{AgentMailboxService, MAX_QUEUED_SENDS, SEND_LIMITS, internal};

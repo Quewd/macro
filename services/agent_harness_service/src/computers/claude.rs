@@ -21,7 +21,7 @@ use hosted_runtimes::domain::models::{FleetAttachment, FleetUnavailable};
 use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tokio_util::task::TaskTracker;
 use tracing::Instrument as _;
 

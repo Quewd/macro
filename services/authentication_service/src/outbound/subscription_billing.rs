@@ -10,7 +10,7 @@ use crate::service::{
     },
 };
 use ai_billing::domain::SubscriptionScope;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 use teams::domain::{
     model::{SeatPrices, TeamRole},

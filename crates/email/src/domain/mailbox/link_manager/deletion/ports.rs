@@ -3,7 +3,7 @@
 use super::super::purge::{LinkPurgeRepository, LinkPurgeService, PurgePacing, PurgeSummary};
 use crm::domain::{model::CrmError, service::CrmService};
 use email_api_client::domain::models::EmailApiError;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::{cache::TokenCacheKey, link::Link};
 use std::error::Error;
 use uuid::Uuid;

@@ -17,7 +17,7 @@ use crate::outbound::pipedream::api::{McpUpstreamCall, PipedreamClient};
 use crate::outbound::pipedream::models::{
     CatalogEntry, ConnectToken, PipedreamAccount, PipedreamConnection,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_toolset::McpServer;
 use rootcause::Report;
 use rootcause::compat::IntoRootcause;

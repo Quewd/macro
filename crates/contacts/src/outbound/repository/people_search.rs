@@ -6,7 +6,7 @@ use crate::domain::{
     },
     ports::PeopleSearchRepository,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 
 impl PeopleSearchRepository for DbContactsRepository {

@@ -25,7 +25,7 @@ use entity_access::domain::models::{
 };
 use harnesses::domain::ports::HarnessTeamAgents;
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 /// Bot service implementation.

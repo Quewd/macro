@@ -1,6 +1,6 @@
 //! Curated session actions; the harness domain services enforce lifecycle and sharing policy.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::pin::Pin;
 use uuid::Uuid;

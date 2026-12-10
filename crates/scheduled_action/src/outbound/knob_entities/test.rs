@@ -3,7 +3,7 @@ use entity_access::domain::models::{
     AccessLevel, BotAccessScope, BotId, CallChannelInfo, Entity, EntityAccessReceipt,
     EntityPermission, RequiredPermission, TeamRole, UserTeamInfo,
 };
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use quewd_uuid::Uuid;
 use serde_json::json;
 use std::sync::{Arc, Mutex};

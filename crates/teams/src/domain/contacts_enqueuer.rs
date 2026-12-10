@@ -5,7 +5,7 @@
 //! changed which contacts to re-read, without depending on a particular queue
 //! or contacts service implementation.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::convert::Infallible;
 
 /// Enqueues the contacts changes a team membership change causes.

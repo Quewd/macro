@@ -2,7 +2,7 @@
 
 use agent_harness::domain::capability_discovery::{CapabilityProbeError, RawCapabilityProbe};
 use agent_inmem::domain::model_access::InMemModelAccess;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;
 use std::sync::Arc;
 

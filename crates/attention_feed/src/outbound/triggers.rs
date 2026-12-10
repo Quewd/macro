@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use activity::{Action, ActivitySubscriptionService, ActivitySubscriptionUpdate, RecordedAction};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_notifications::NotifEvent;
 use notification::domain::{
     models::NotificationSubscriptionUpdate, ports::WebSocketNotificationSubscriptionService,

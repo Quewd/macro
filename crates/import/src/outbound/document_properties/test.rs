@@ -131,7 +131,7 @@ fn system_definition() -> PropertyDefinition {
 
 #[tokio::test]
 async fn an_imported_calendar_date_is_midnight_utc_of_that_day_with_whole_day_dates() {
-    use macro_user_id::cowlike::CowLike;
+    use quewd_user_id::cowlike::CowLike;
     use properties::domain::ports::WholeDayDatesOn;
 
     let user = MacroUserIdStr::parse_from_str("macro|importer@example.com")

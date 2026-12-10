@@ -6,7 +6,7 @@
 use ai_billing::{AiAdmissionError, AiAdmissionService};
 use ai_usage::{AiFeature, UsageContext};
 use chrono::NaiveDate;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::{fmt::Write as _, future::Future, sync::Arc, time::Duration};
 use tracing::field::Empty;

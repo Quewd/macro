@@ -11,7 +11,7 @@ use agent_mailbox::wire::{
 };
 use quewd_authorization::INTERNAL_API_KEY_HEADER;
 use quewd_service_urls::EmailServiceUrl;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::{Report, prelude::ResultExt};
 
 use crate::domain::{

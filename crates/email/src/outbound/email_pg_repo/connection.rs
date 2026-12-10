@@ -4,7 +4,7 @@ use super::EmailPgRepo;
 use crate::domain::{
     mailbox::connection::ConnectionLinkLookup, models::UserProvider, ports::EmailRepo,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 impl ConnectionLinkLookup for EmailPgRepo {

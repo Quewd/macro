@@ -11,7 +11,7 @@ use entity_mutation::{
     project_refs,
 };
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 
 use super::{

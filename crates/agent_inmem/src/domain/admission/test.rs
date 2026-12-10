@@ -4,7 +4,7 @@ use super::*;
 use crate::testing::TestAdmission;
 use agent_api_keys::domain::NoAgentKeys;
 use ai_billing::domain::DenyReason;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 const MODEL: &str = "anthropic/claude-opus-5-5";
 

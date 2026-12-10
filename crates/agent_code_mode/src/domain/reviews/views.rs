@@ -6,7 +6,7 @@ use crate::domain::{CodeModeError, ExecutionId};
 use agent_session::domain::model::AgentSessionId;
 use dynamic_ui::View;
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

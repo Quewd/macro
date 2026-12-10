@@ -18,7 +18,7 @@ use super::{
 };
 use chrono::Utc;
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use url::Url;
 
 const MAX_NAME_LEN: usize = 128;

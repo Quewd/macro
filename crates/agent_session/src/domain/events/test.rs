@@ -1,7 +1,7 @@
 use super::*;
 use bots::domain::models::BotId;
 
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use serde_json::json;
 
 fn owner() -> MacroUserIdStr<'static> {

@@ -246,7 +246,7 @@ async fn contact_properties_follow_crm_record_access(pool: PgPool) -> anyhow::Re
 async fn personal_property_values_require_definition_access(pool: PgPool) -> anyhow::Result<()> {
     use crate::PropertiesService;
     use crate::domain::model::{EditReceipt, EntityPropertyOptionUpdate, ViewReceipt};
-    use macro_user_id::cowlike::CowLike;
+    use quewd_user_id::cowlike::CowLike;
     use models_properties::api::SetPropertyValue;
     use models_properties::service::property_value::PropertyValue;
 

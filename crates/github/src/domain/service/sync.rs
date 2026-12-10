@@ -1139,7 +1139,7 @@ impl<
     #[tracing::instrument(skip(self), fields(macro_user_id = %macro_user_id), err)]
     async fn begin_installation_setup(
         &self,
-        macro_user_id: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        macro_user_id: &quewd_user_id::user_id::MacroUserIdStr<'_>,
         team_id: Option<uuid::Uuid>,
     ) -> Result<String, GithubError> {
         if let Some(team_id) = team_id {
@@ -1154,7 +1154,7 @@ impl<
         }
 
         let state = InstallationState {
-            macro_user_id: macro_user_id::user_id::MacroUserIdStr::try_from(
+            macro_user_id: quewd_user_id::user_id::MacroUserIdStr::try_from(
                 macro_user_id.as_ref().to_string(),
             )
             .map_err(|error| GithubError::Internal(error.into()))?,

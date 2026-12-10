@@ -1,7 +1,7 @@
 //! Cost model types and the ports the crate is built around.
 
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use std::pin::Pin;

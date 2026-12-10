@@ -9,7 +9,7 @@ use entity_access::{
     },
     inbound::axum_extractors::user_team_receipt,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use team_agents::domain::{
     models::TeamAgentError,
     oversight::{

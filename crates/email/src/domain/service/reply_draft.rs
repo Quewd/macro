@@ -16,7 +16,7 @@ use crm::domain::service::CrmService;
 use entity_access_management::domain::ports::EntityAccessManagementService;
 use frecency::domain::ports::FrecencyQueryService;
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 fn contacts(addresses: Vec<ReplyAddress>) -> Vec<ContactInfo> {
     addresses

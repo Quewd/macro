@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex};
 
 use agent_egress::domain::model::McpServerSlug;
 use agent_session::domain::model::{AgentMcpServers, AgentSessionId};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::error::Result;
 use crate::domain::model::{ProvisionedEgress, SandboxEgress};

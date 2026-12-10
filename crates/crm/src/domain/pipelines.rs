@@ -41,7 +41,7 @@ use entity_access::domain::{
     ports::{AccessiblePipelines, EntityAccessService},
     telemetry::span_count,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_permissions::share_permission::{
     SharePermissionV2, UpdateSharePermissionRequestV2,
     channel_share_permission::{

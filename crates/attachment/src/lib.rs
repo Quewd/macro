@@ -1,7 +1,7 @@
 //! A lib crate to support AI attachment consumers and providers
 #![deny(missing_docs)]
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 pub use models::{
     AttachmentContent, AttachmentError, AttachmentPart, Attachments, FormattedParts,

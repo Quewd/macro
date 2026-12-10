@@ -4,7 +4,7 @@
 use agent_session::domain::model::AgentSessionId;
 use connectors::McpConnectionsService;
 use import_notion::domain::{model::ImportScope, ports::NotionConnections};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::time::Duration;
 use uuid::Uuid;
 

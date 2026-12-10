@@ -1,6 +1,6 @@
 use super::{BotDirectory, BotFacts, ManagedPersonaError, SelectedPersona, persona_for_owner};
 use bots::domain::models::BotId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use model_owner::Owner;
 

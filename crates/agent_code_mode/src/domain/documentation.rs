@@ -1,6 +1,6 @@
 //! Bounded SDK documentation selection through the shared cognition service.
 use cognition::domain::{Answer, BatchedOutcome, Cognition, RoutingRequest, decide_in_batches};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;

@@ -12,7 +12,7 @@ use channels::{
     outbound::pg_channels_repo::PgChannelsRepo,
 };
 use generic_email_domains::is_generic_email_domain;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::link::Link;
 use sqlx::PgPool;
 

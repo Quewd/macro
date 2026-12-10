@@ -1,7 +1,7 @@
 //! Each repo's push budget, a token bucket in its `agent_repos` row, so every
 //! replica of the service draws from the same one.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 
 use crate::domain::ports::PushRateLimiter;

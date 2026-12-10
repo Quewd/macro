@@ -25,7 +25,7 @@ use quewd_authorization::{
     MacroUserAuthentication, OptionalMacroAuthorizationExtractor, UserOrInternalService,
     UserOrInternalServiceAuthorization,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use soup_sync_stream::PageBudget;
 use uuid::Uuid;
 

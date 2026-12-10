@@ -17,7 +17,7 @@ use email::domain::events::EmailTopicEvent;
 use github::broker::GithubWebhookTopicEvent;
 use github::domain::models::GithubWebhookReceived;
 use jev::domain::YesNoQuestion;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use messages::domain::{
     events::{

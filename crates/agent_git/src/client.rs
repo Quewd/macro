@@ -3,7 +3,7 @@
 use std::time::Duration;
 
 use quewd_authorization::INTERNAL_API_KEY_HEADER;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use reqwest::StatusCode;
 use uuid::Uuid;
 

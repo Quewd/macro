@@ -138,7 +138,7 @@ fn claude_routes(
                             },
                         },
                         signed_in_by: Some(
-                            macro_user_id::user_id::MacroUserIdStr::try_from(
+                            quewd_user_id::user_id::MacroUserIdStr::try_from(
                                 "macro|owner@example.com".to_owned(),
                             )
                             .unwrap(),
@@ -171,7 +171,7 @@ fn claude_routes(
     let mut flags = feature_flags::outbound::fake::FakeFeatureFlags::default();
     for user in ["macro|owner@example.com", "macro|other@example.com"] {
         flags.set(
-            macro_user_id::user_id::MacroUserIdStr::try_from(user.to_owned()).unwrap(),
+            quewd_user_id::user_id::MacroUserIdStr::try_from(user.to_owned()).unwrap(),
             Ok(feature_flags::FlagSnapshot::new([(
                 "enable-macro-computers".into(),
                 feature_flags::FlagValue::Boolean(enabled),
@@ -188,7 +188,7 @@ fn claude_routes(
                     computers.iter().map(move |computer| {
                         (
                             *computer,
-                            macro_user_id::user_id::MacroUserIdStr::try_from(agent.to_owned())
+                            quewd_user_id::user_id::MacroUserIdStr::try_from(agent.to_owned())
                                 .unwrap(),
                         )
                     })
@@ -562,7 +562,7 @@ async fn a_completion_whose_caller_left_still_records_its_signer() {
         authorization_state: quewd_authorization::MacroAuthorizationState::new(Arc::new(())),
     };
     let signer =
-        macro_user_id::user_id::MacroUserIdStr::try_from("macro|owner@example.com".to_owned())
+        quewd_user_id::user_id::MacroUserIdStr::try_from("macro|owner@example.com".to_owned())
             .unwrap();
     let computer = computer_id::ComputerId::new_from_uuid(uuid::Uuid::from_u128(1));
 
@@ -702,7 +702,7 @@ async fn claude_sign_in_follows_the_computer_teams_admins_not_its_buyer() {
     let mut flags = feature_flags::outbound::fake::FakeFeatureFlags::default();
     for user in ["macro|owner@example.com", "macro|other@example.com"] {
         flags.set(
-            macro_user_id::user_id::MacroUserIdStr::try_from(user.to_owned()).unwrap(),
+            quewd_user_id::user_id::MacroUserIdStr::try_from(user.to_owned()).unwrap(),
             Ok(feature_flags::FlagSnapshot::new([(
                 "enable-macro-computers".into(),
                 feature_flags::FlagValue::Boolean(true),

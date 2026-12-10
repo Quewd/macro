@@ -4,7 +4,7 @@ use agent_session::domain::error::{AgentSessionError, Result};
 use bot_id::BotId;
 use bots::domain::models::{Agent, Bot};
 use bots::domain::ports::BotRepo;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 
 use crate::domain::service::{AgentBotLookup, ChannelParticipationLookup, TeamMembershipLookup};

@@ -13,7 +13,7 @@ agent_credentials = { path = "../agent_credentials" }
 agent_wake = { path = "../agent_wake" }
 chrono = { workspace = true }
 futures = { workspace = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 opentelemetry = { workspace = true, features = ["metrics"] }
 rootcause = { workspace = true }
 serde = { workspace = true }

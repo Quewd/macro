@@ -2,7 +2,7 @@ use super::*;
 use channel_sender::ChannelSender;
 use chrono::TimeZone;
 use entity_access::domain::models::{Entity, EntityPermission, EntityType};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::{
     api::MockMessageReader,
     discussions::{MAX_DISCUSSIONS, PAGE_SIZE},

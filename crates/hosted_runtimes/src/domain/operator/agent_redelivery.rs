@@ -1,7 +1,7 @@
 //! An operator's redelivery of a running agent teammate's environment; see
 //! [`crate::domain::agent_redelivery`].
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::Instrument as _;
 
 use super::*;

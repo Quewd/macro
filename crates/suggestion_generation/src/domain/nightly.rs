@@ -16,7 +16,7 @@
 //! again at once, for the next attempt.
 
 use chrono::{DateTime, TimeDelta, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::model::AudienceMember;
 use super::night;

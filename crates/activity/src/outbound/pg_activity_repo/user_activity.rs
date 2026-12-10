@@ -2,7 +2,7 @@
 //! (`user_last_seen`, written through `SeenLog`).
 
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::PgActivityRepo;
 use crate::domain::ports::{SeenLog, UserActivity};

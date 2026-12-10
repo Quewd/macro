@@ -15,7 +15,7 @@ inbound = [
   "dep:serde_json",
   "dep:sha2",
   "dep:utoipa",
-  "macro_user_id/schema",
+  "quewd_user_id/schema",
   "wire",
 ]
 wire = ["dep:serde", "uuid/serde"]
@@ -54,7 +54,7 @@ quewd_authorization = { path = "../macro_authorization", optional = true, defaul
 quewd_event_broker = { path = "../macro_event_broker", optional = true }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }
 quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 opentelemetry = { workspace = true, features = ["metrics", "trace"] }
 reqwest = { workspace = true, optional = true }
 rootcause = { workspace = true }

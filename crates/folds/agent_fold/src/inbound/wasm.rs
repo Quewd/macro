@@ -23,7 +23,7 @@ use crate::domain::model::{FoldEvent, SessionMetadata, coalesce};
 use crate::domain::speculation::{FoldInput, Speculation, SpeculativeFold};
 use crate::inbound::wire::{FoldedMessage, FoldedStreamEvent};
 use agent_runtime_protocol::domain::action::{AgentAction, AgentActionId};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::Deserialize;
 use wasm_bindgen::prelude::*;
 

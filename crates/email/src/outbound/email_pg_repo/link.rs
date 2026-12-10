@@ -3,7 +3,7 @@ use crate::domain::models::{
 };
 use calendar_events::domain::models::GoogleScopeSet;
 use chrono::{DateTime, Utc};
-use macro_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -264,7 +264,7 @@ struct DbInboxDetailsRow {
 
 impl DbInboxDetailsRow {
     /// Convert the database projection into domain-owned persisted facts.
-    fn try_into_model(self) -> Result<EmailInboxDetails, macro_user_id::error::ParseErr> {
+    fn try_into_model(self) -> Result<EmailInboxDetails, quewd_user_id::error::ParseErr> {
         Ok(EmailInboxDetails {
             id: self.id,
             macro_id: MacroUserIdStr::try_from(self.macro_id)?,

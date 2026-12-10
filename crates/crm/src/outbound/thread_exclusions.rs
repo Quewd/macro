@@ -1,6 +1,6 @@
 use crate::domain::email_privacy::ThreadExclusionGate;
 use feature_flags::FeatureFlags;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// Shared with the web registry; missing flags remain off in every environment.
 pub const ENABLE_CRM_THREAD_EXCLUSIONS: &str = "enable-crm-thread-exclusions";

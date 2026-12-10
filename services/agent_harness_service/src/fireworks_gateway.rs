@@ -316,7 +316,7 @@ async fn forward(
 async fn track_begin(
     recorder: &Arc<dyn UsageRecorder>,
     run: SolverRunId,
-    agent: &macro_user_id::user_id::MacroUserIdStr<'static>,
+    agent: &quewd_user_id::user_id::MacroUserIdStr<'static>,
 ) -> Option<(Arc<dyn ai_usage::UsageTracking>, TrackedInvocation)> {
     let tracking = recorder.tracking()?;
     let (Ok(run_id), Ok(model)) = (

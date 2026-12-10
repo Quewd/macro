@@ -13,7 +13,7 @@ use connectors::inbound::toolset::DiscoverConnectorsResponse;
 use connectors::inbound::toolset::DiscoveryRequest;
 use connectors::inbound::toolset::{ConnectMcpServer, ConnectMcpServerResponse};
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use tracing::Instrument as _;

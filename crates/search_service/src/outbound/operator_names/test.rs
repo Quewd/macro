@@ -1,5 +1,5 @@
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use readonly_pool::ReadOnlyPool;
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -22,7 +22,7 @@ struct NoPeople;
 impl crate::SearchPeopleNames for NoPeople {
     async fn people_named(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: &str,
         _: usize,
     ) -> Result<Vec<String>, rootcause::Report> {

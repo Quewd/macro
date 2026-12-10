@@ -4,7 +4,7 @@ use super::actor::{Reach, UNKNOWN_OUTCOME, traced_exchange};
 use super::*;
 use crate::domain::model::{McpCaller, calls_connect_tool, tool_error_result};
 use connectors::Selection;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value;
 
 impl<Sessions, Credentials, Tokens, Forward, Approvals> AccountMcpExchange

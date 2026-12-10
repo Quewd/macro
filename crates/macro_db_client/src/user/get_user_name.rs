@@ -1,8 +1,8 @@
 #[cfg(test)]
 mod tests;
 
-use macro_user_id::lowercased::Lowercase;
-use macro_user_id::user_id::MacroUserId;
+use quewd_user_id::lowercased::Lowercase;
+use quewd_user_id::user_id::MacroUserId;
 use model::user::{AccountStatus, UserName};
 use non_empty::NonEmpty;
 

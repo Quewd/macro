@@ -1,7 +1,7 @@
 //! A HubSpot portal's CRM objects, read once for a reviewed import.
 
 use async_trait::async_trait;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 
 #[cfg(test)]

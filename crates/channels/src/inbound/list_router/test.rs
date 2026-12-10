@@ -15,7 +15,7 @@ use quewd_authorization::{
     MacroAuthorizationError, MacroAuthorizationServiceImpl, MacroAuthorizationState,
     ValidatedIdentity,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_pagination::Base64Str;
 use rootcause::Report;
 use tower::ServiceExt;

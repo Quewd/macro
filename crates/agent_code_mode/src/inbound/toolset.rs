@@ -11,7 +11,7 @@ use ai_toolset::{
 };
 use async_trait::async_trait;
 use cognition::domain::Cognition;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;

@@ -4,7 +4,7 @@ use std::collections::HashSet;
 
 use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroSoupRealtimeTopic;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 use serde::{Deserialize, Serialize};
 

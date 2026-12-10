@@ -63,7 +63,7 @@ pub(super) async fn thread_metadata_by_ids(
 #[tracing::instrument(err, skip(pool, viewer, thread_ids))]
 pub(super) async fn thread_mail_projections_by_ids(
     pool: &PgPool,
-    viewer: macro_user_id::user_id::MacroUserIdStr<'_>,
+    viewer: quewd_user_id::user_id::MacroUserIdStr<'_>,
     thread_ids: &[Uuid],
 ) -> Result<Vec<EmailThreadMailProjection>, sqlx::Error> {
     if thread_ids.is_empty() {

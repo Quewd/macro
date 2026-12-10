@@ -3,7 +3,7 @@
 use crate::domain::{
     assignees::InitiativeAssignees, models::InitiativeError, ports::InitiativeRepo,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use properties::{EditReceipt, InitiativeAssigneeService, PropertiesErr};
 use std::{future::Future, pin::Pin};
 

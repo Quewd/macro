@@ -1,4 +1,4 @@
-use macro_user_id::{email::Email, lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{email::Email, lowercased::Lowercase, user_id::MacroUserId};
 
 pub mod add_user_role;
 

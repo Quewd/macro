@@ -14,7 +14,7 @@
 
 use agent_runtime_protocol::domain::action::AgentActionId;
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use non_empty::NonEmpty;
 use serde::Serialize;
 use specta::Type;

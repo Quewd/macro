@@ -9,8 +9,8 @@ use crate::domain::{
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use frecency::domain::ports::FrecencyQueryService;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::EmailServiceImpl;
@@ -28,7 +28,7 @@ where
 {
     pub(crate) async fn message_operation_status_impl(
         &self,
-        actor: macro_user_id::user_id::MacroUserIdStr<'static>,
+        actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
         message_id: Uuid,
     ) -> Result<Option<crate::domain::models::mailbox_operation::MessageOperationStatus>, EmailErr>
     {
@@ -56,7 +56,7 @@ where
 
     pub(crate) async fn resolve_message_operation_impl(
         &self,
-        actor: macro_user_id::user_id::MacroUserIdStr<'static>,
+        actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
         request: crate::domain::models::mailbox_operation::MessageResolutionRequest,
     ) -> Result<Uuid, EmailErr> {
         let ids: Vec<Uuid> = self
@@ -102,7 +102,7 @@ where
     #[tracing::instrument(err, skip(self, macro_id, input))]
     pub(crate) async fn save_draft_for_user_impl(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
         link_id: Option<Uuid>,
         mut input: CreateDraftInput,
     ) -> Result<SavedUserDraft, EmailErr> {
@@ -257,7 +257,7 @@ where
     #[tracing::instrument(err, skip(self, macro_id))]
     pub(crate) async fn delete_draft_for_user_impl(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
         draft_id: Uuid,
 
         expected_generation: i32,
@@ -987,7 +987,7 @@ fn resolve_thread_hint(existing: Option<&ThreadRow>, link_id: Uuid) -> ThreadHin
 pub(super) fn resolve_target_link<'a>(
     links: &'a [Link],
     link_id: Option<Uuid>,
-    caller: &macro_user_id::user_id::MacroUserIdStr<'_>,
+    caller: &quewd_user_id::user_id::MacroUserIdStr<'_>,
 ) -> Result<&'a Link, EmailErr> {
     match link_id {
         Some(id) => links.iter().find(|link| link.id == id),

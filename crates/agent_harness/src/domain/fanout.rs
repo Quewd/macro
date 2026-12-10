@@ -7,7 +7,7 @@ use std::num::NonZeroU16;
 
 use agent_session::domain::error::Result;
 use agent_session::domain::model::AgentSessionId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 #[cfg(test)]
 mod test;

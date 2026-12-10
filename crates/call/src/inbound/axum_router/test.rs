@@ -705,7 +705,7 @@ mod scoped_edits {
         InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
         MacroAuthorizationState, ValidatedCredential,
     };
-    use macro_user_id::{
+    use quewd_user_id::{
         lowercased::Lowercase,
         user_id::{MacroUserId, MacroUserIdStr},
     };

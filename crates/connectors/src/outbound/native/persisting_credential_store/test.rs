@@ -1,6 +1,6 @@
 use super::*;
 use crate::outbound::native::models::MacroUserIdStr;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use std::sync::Mutex;
 
 /// In-memory [`McpServerStore`] fake that records every save.

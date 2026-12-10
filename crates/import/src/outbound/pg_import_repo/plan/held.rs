@@ -9,7 +9,7 @@
 //! change the lease while a fenced write that passed the check is waiting on
 //! its ledger row.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::super::{ImportEntityDbRow, PgImportRepo};

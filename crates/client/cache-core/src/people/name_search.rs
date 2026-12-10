@@ -2,7 +2,7 @@
 //! The active menu reader is switched only with its storage/host integration.
 use super::{MAX_LIST_KEY_BYTES, PeopleError};
 use crate::value::{CacheValue, Record};
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use std::collections::BTreeSet;
 use subsequence_match::{
     MAX_QUERY_BYTES,

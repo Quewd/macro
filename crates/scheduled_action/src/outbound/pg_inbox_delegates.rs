@@ -1,7 +1,7 @@
 //! Who an inbox is delegated to, read from `macro_user_links` (multi-inbox):
 //! each edge lets its primary read one of its child's inboxes.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use rootcause::Report;
 use sqlx::PgPool;

@@ -1,7 +1,7 @@
 use super::*;
 use activity::{Actor, Attribution, CommonAction, EntityType};
 use chrono::Utc;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 quewd_env_var::maybe_env_var! {
     struct RedisUrl;

@@ -13,7 +13,7 @@ use bots::domain::models::AgentMcpServer;
 use connectors::{ConnectionManagementService, ConnectorId, ConnectorKey, McpConnectionsService};
 use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use scheduled_action::domain::ports::DraftApps;
 
 use crate::external_session_requests::BrokerExternalSessionRequests;

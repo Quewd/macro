@@ -3,7 +3,7 @@ use super::*;
 use crate::domain::models::UserProvider;
 use ai_toolset::schema::generate_validated_input_schema;
 use chrono::Utc;
-use macro_user_id::email::EmailStr;
+use quewd_user_id::email::EmailStr;
 
 fn make_link(macro_id: &'static str, email: &'static str, is_primary: bool) -> Link {
     Link {
@@ -310,8 +310,8 @@ mod unreachable_access {
         EntityPermission, EntityType, RequiredPermission, TeamRole, UserTeamInfo,
     };
     use entity_access::domain::ports::EntityAccessService;
-    use macro_user_id::lowercased::Lowercase;
-    use macro_user_id::user_id::{MacroUserId, MacroUserIdStr};
+    use quewd_user_id::lowercased::Lowercase;
+    use quewd_user_id::user_id::{MacroUserId, MacroUserIdStr};
     use uuid::Uuid;
 
     #[derive(Clone)]

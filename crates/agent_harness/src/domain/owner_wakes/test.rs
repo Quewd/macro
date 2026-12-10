@@ -6,7 +6,7 @@ use agent_runtime_protocol::domain::notification::{
     ReviewSettlement,
 };
 use agent_session::domain::action_history::RecordedTurn;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 
 use super::*;

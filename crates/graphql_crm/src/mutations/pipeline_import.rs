@@ -13,7 +13,7 @@ use entity_access::domain::{
 };
 use graphql_common::GraphqlPropertyEntityType;
 use graphql_properties::GraphqlPropertyValue;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use models_databases::{
     CellValue, CellWrite, ColumnChange, ColumnId, DatabaseOp, DateRange, EntityKind, EntityRef,

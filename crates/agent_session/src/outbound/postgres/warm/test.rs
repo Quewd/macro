@@ -6,7 +6,7 @@ use crate::domain::ports::AgentSessionRepo;
 use crate::domain::warm::{WarmClaim, WarmMissReason, WarmSessionLifecycle};
 use crate::outbound::postgres::test::{OWNER, create_test_bot, new_session, test_repo};
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 use std::num::NonZeroUsize;
 

@@ -1,6 +1,6 @@
 use super::*;
 use ai_billing::{AdmissionFuture, DenyReason};
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use std::sync::Mutex;
 
 const FREE: &str = "google/free-model";

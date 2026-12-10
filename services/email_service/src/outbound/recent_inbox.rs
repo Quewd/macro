@@ -19,7 +19,7 @@ use email_api_client::domain::{
     service::{EmailApiClientServiceImpl, mailbox::MailboxApiService},
 };
 use futures::StreamExt;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::email::service::label::system_labels;
 use models_email::email::service::message::{Message, RecentInboxMessage};
 use models_email::service::link::UserProvider;

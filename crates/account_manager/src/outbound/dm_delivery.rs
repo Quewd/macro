@@ -8,7 +8,7 @@ use channels::domain::{
 };
 use entity_access::domain::{models::EntityType, ports::EntityAccessService};
 use quewd_service_urls::AppServiceUrl;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::{
     api::MessageCommands,
     models::{MessageAttribution, PostMessage, PostMessageNotificationPolicy},

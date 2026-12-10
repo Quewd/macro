@@ -2,7 +2,7 @@ use email::domain::{
     mailbox::{MailboxError, catalog::*},
     models::EmailBackfillStatus,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::backfill::BackfillJobStatus;
 
 pub struct PgInboxCatalog(pub sqlx::PgPool);

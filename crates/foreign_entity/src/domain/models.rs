@@ -1,7 +1,7 @@
 //! Domain models for foreign entity records.
 
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value;
 use uuid::Uuid;
 

@@ -2,7 +2,7 @@
 use super::pg_memory_repo::PgMemoryRepo;
 use crate::domain::{models::*, ports::*};
 use chrono::NaiveDate;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 
 /// The `memory_refresh_piece.piece` of a staged profile; activity pieces use their granularity.

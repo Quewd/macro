@@ -2,7 +2,7 @@ use super::*;
 use agent_runtime_protocol::domain::action::AgentActionId;
 use agent_session::domain::model::{AgentSessionId, SessionSource, SessionVisibility};
 use bot_id::BotId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::{Uuid, generate_uuid_v7};
 use serde_json::{Value, json};
 use std::{

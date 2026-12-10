@@ -25,7 +25,7 @@ use futures::{
     stream::{SplitSink, StreamExt},
 };
 use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::handle_websocket_stream;
 use model::user::UserContext;
 use model_entity::EntityType;

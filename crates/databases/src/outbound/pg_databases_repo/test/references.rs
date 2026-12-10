@@ -2,7 +2,7 @@
 //! databases the viewer can read whose Projects cell names it.
 
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use models_databases::{
     CellValue, CellWrite, ColumnChange, ColumnId, ColumnKind, DatabaseOp, EntityKind, EntityRef,
     NewColumn, OpResult, RowChanges, RowsChange, RowsResult,

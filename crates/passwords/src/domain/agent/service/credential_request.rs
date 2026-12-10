@@ -19,7 +19,7 @@ use crate::domain::{
     },
     models::{Actor, Error, ItemId, ItemQuery, Permission, TeamId, VaultChange},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::Instrument as _;
 use uuid::Uuid;
 

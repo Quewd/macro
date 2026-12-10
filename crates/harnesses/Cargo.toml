@@ -17,7 +17,7 @@ inbound = [
 outbound = ["dep:entity_access_db_utils", "dep:models_permissions", "dep:sqlx", "harnessd_protocol/sqlx", "ports"]
 ports = ["dep:tokio"]
 # `ToSchema` for the domain types other crates put in their API, e.g. `AgentProvider`.
-schema = ["dep:utoipa", "harnessd_protocol/schema", "macro_user_id/schema"]
+schema = ["dep:utoipa", "harnessd_protocol/schema", "quewd_user_id/schema"]
 test-utils = ["dep:mockall", "ports"]
 
 [dependencies]
@@ -34,7 +34,7 @@ harness_token = { path = "../harness_token" }
 harnessd_protocol = { workspace = true }
 hex = { workspace = true }
 quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 mockall = { workspace = true, optional = true }
 model-error-response = { path = "../model-error-response", optional = true }
 models_permissions = { path = "../models_permissions", optional = true }

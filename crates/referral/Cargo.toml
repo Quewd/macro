@@ -35,7 +35,7 @@ invite_email = { path = "../invite_email" }
 quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid" }
 model-entity = { path = "../model-entity" }
 notification = { path = "../notification" }

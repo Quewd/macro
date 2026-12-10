@@ -14,7 +14,7 @@ use quewd_authorization::{
     MacroAuthorizationState,
 };
 use quewd_service_urls::AppServiceUrl;
-use macro_user_id::{
+use quewd_user_id::{
     lowercased::Lowercase,
     user_id::{MacroUserId, MacroUserIdStr},
 };

@@ -7,7 +7,7 @@ use async_graphql::{
     dataloader::{DataLoader, Loader},
 };
 use chrono::NaiveDate;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use time_tracking::domain::models::{TimeEntryCursor, TimeEntryPage, TimeEntryPageRequest};
 use tracing::Instrument;
 use uuid::Uuid;

@@ -1,4 +1,4 @@
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::instrument;
 
 /// Gets the instructions document ID for a user
@@ -33,7 +33,7 @@ mod tests {
     use super::*;
     use crate::instructions::create::create_instructions_document;
     #[allow(unused_imports)]
-    use macro_user_id::cowlike::CowLike;
+    use quewd_user_id::cowlike::CowLike;
     use sqlx::{Pool, Postgres};
 
     #[sqlx::test(fixtures(path = "../../fixtures", scripts("basic_user_with_documents")))]

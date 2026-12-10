@@ -9,7 +9,7 @@ use crate::domain::ports::{
 };
 use connectors::McpConnectionsService;
 use import_notion::domain::ports::NotionConnections;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 // Separate roles retain the existing ledger kind so older readers can parse them.

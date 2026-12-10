@@ -5,7 +5,7 @@ use graphql_soup_filter_input::{
     GraphqlEmailView, GraphqlEntityFilterAst, GraphqlSimpleSortMethod,
 };
 use item_filters::ast::{EntityFilterAst, properties::PropertyEntityType};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_grouping::{GroupByField, GroupingConfig};
 
 /// Caller-defined property date-range inputs.

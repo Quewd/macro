@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use chrono::TimeZone;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 
 use super::*;
 

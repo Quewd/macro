@@ -6,7 +6,7 @@ use channels::domain::models::{ChannelMetadata, ChannelType as ChannelKind};
 use chrono::{DateTime, TimeZone, Utc};
 use document_sub_type::DocumentSubType;
 use email::domain::models::{ContactInfo, ParsedLabel, ParsedMessage};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use messages::domain::models::{Message, MessageParent, MessageThread, ThreadState};
 use model::document::DocumentBasic;

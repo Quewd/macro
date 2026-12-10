@@ -11,8 +11,8 @@ use crate::domain::models::{
 use crate::domain::ports::{HeldWrite, ImportError, ImportRepo, Result};
 use agent_session::domain::notifications::NotificationWriter;
 use chrono::{DateTime, Utc};
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::{PgConnection, PgPool};
 use std::collections::HashSet;
 use std::str::FromStr;

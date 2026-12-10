@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use ai_billing::{AiAdmissionError, AiAdmissionService, DenyReason, DisabledAiAdmissionService};
 use ai_usage::{AiFeature, UsageAmount, UsageEvent, UsageRecorder};
 use async_trait::async_trait;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 
 use super::{WebCaller, WebSearchService};

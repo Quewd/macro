@@ -6,7 +6,7 @@ use axum::{
 use futures::StreamExt;
 use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use model::{
     document::BasicDocument,
     response::{ErrorResponse, GenericErrorResponse, GenericSuccessResponse},

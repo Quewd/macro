@@ -5,7 +5,7 @@ use axum::http::{Request, header};
 use chrono::{DateTime, Utc};
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
 use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_user::UserContext;
 use rootcause::Report;
 use tower::ServiceExt;

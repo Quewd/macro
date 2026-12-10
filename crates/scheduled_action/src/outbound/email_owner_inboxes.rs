@@ -2,7 +2,7 @@
 //! links they own and those delegated to them.
 
 use email::domain::ports::EmailRepo;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use rootcause::Report;
 

@@ -15,7 +15,7 @@ use bot_id::BotId;
 use quewd_auth::middleware::decode_jwt::{JwtToken, JwtValidationArgs, handler};
 
 use crate::domain::access_token_clients::AccessTokenClients;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// Validated Quewd JWT from the `Authorization: Bearer` header.
 #[derive(Clone)]

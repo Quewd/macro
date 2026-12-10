@@ -21,8 +21,8 @@ use crate::domain::{
     ports::AccessRepository,
 };
 use bot_id::BotIdStr;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId, user_id::MacroUserIdStr};
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId, user_id::MacroUserIdStr};
 use sqlx::PgPool;
 use std::collections::HashMap;
 use std::sync::Arc;

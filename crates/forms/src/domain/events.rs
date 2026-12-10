@@ -5,7 +5,7 @@ use activity::Actor;
 use chrono::{DateTime, Utc};
 use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroFormsTopic;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::models::{DatabaseId, FormId, FormResponseId, RowId};

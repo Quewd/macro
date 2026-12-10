@@ -5,7 +5,7 @@ use crate::domain::pipelines::{
 };
 use databases::outbound::pg_cell_store::PgCellStore;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use properties::PropertiesPgRepo;
 
 const OWNER: &str = "macro|pipeline-owner@macro.com";

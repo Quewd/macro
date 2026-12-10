@@ -4,7 +4,7 @@ use bot_id::BotId;
 use chrono::{DateTime, Utc};
 use computer_id::ComputerId;
 use harness_id::HarnessId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use pairing_id::PairingId;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;

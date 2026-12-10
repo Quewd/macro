@@ -3,7 +3,7 @@
 use super::{AllowanceDecision, BillingService, DenyReason, PlanTier};
 use ai_usage::{AiFeature, AiUsageEnforcement};
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::{future::Future, pin::Pin, sync::Arc};
 
 #[cfg(test)]

@@ -660,7 +660,7 @@ mod service {
         BotReceiptScope, Entity, EntityAccessReceipt, EntityPermission, EntityType, MemberTeamRole,
         TeamRole,
     };
-    use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+    use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
     use uuid::Uuid;
 
     use super::super::service::{

@@ -23,7 +23,7 @@ use bot_id::BotId;
 use chrono::{DateTime, TimeDelta, Utc};
 use feature_flags::FeatureFlags;
 use futures::StreamExt;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use model_notifications::{PingAgent, PingMessage, PingMetadata};
 use notification::domain::models::SendNotificationRequestBuilder;

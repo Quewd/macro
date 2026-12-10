@@ -8,7 +8,7 @@ use agent_inmem::domain::tool_gate::{NativeToolGate, NativeToolVerdict};
 use async_trait::async_trait;
 use code_execution::domain::{Egress, RunEnvironment, SdkEndpoints};
 use feature_flags::FeatureFlags;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::{collections::BTreeMap, sync::Arc};
 use tokio_util::sync::CancellationToken;
 use tracing::Instrument;
@@ -447,7 +447,7 @@ async fn approve_run(
     identity: &ExecutionIdentity,
     source: &str,
     cancel: &CancellationToken,
-) -> Result<macro_user_id::user_id::MacroUserIdStr<'static>, CodeModeError> {
+) -> Result<quewd_user_id::user_id::MacroUserIdStr<'static>, CodeModeError> {
     let args = serde_json::json!({"source": source, "acting_as": identity.acting_as, "turn_id": identity.turn});
     let verdict = tokio::select! {
         biased;

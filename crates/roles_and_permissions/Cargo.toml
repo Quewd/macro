@@ -11,7 +11,7 @@ ports = []
 
 [dependencies]
 anyhow = { workspace = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 non_empty = { path = "../non_empty" }
 sqlx = { workspace = true, optional = true }
 thiserror = { workspace = true }

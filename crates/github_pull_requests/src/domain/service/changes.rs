@@ -12,7 +12,7 @@ use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel};
 use git_patch::{
     BudgetedPatch, MAX_FILE_PATCH_BYTES, MAX_PATCH_BYTES, budget_patch, parse_git_patch, totals,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::{

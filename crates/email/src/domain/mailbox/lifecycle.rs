@@ -4,7 +4,7 @@
 
 use super::*;
 use crate::domain::models::UserProvider;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::pubsub::DeletionReason;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;

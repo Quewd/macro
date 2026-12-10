@@ -10,7 +10,7 @@ use ai_toolset::ToolCaller;
 use ai_toolset::{AsyncToolCollection, RequestContext, ToolSet};
 use cognition::domain::Cognition;
 use lessons::inbound::toolset::{MCP_INSTRUCTIONS as LESSONS_INSTRUCTIONS, lessons_toolset};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_auth_proxy::inbound::middleware::McpCallerIds;
 use rmcp::{
     handler::server::ServerHandler,

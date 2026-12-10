@@ -2,7 +2,7 @@ use crate::api::context::SearchHandlerState;
 use crate::api::search::simple::SearchError;
 use email_db_client::contacts::get::ThreadContactsMap;
 use indexmap::IndexMap;
-use macro_user_id::user_id::{MacroUserId, MacroUserIdStr};
+use quewd_user_id::user_id::{MacroUserId, MacroUserIdStr};
 use models_email::service::message::{MessageSenderInfo, ThreadHistoryInfo};
 use models_properties::{EntityReference, EntityType};
 use models_search::email::{

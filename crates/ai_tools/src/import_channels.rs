@@ -2,7 +2,7 @@
 
 use crate::ToolChannelMessagesService;
 use import::domain::models::ImportTargetReservation;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 #[cfg(test)]

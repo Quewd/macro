@@ -12,7 +12,7 @@ use email::domain::events::{
 use email_api_client::domain::models::EmailApiError;
 use futures::{StreamExt, stream};
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::contact::{Contact, ContactList};
 use models_email::service::link::Link;
 use models_email::service::pubsub::SFSUploaderMessage;

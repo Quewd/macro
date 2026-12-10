@@ -27,7 +27,7 @@ use quewd_authorization::{
 };
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use quewd_event_broker::NoopMacroEventBroker;
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use rootcause::Report;
 use sqlx::{PgPool, Row};
 use std::sync::{

@@ -6,7 +6,7 @@ use email::domain::models::{
     UserEmailLink, UserEmailLinkSettings, UserProvider,
 };
 use email::domain::ports::EmailUserService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 mod senders;

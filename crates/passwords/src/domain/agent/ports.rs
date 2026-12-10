@@ -7,7 +7,7 @@ use super::{
 };
 use crate::domain::models::{Error, ItemId, Permission, Record, TeamId, TotpKeyId};
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 // Ports are object-safe (`Arc<dyn Port>`) for composition, so they use async_trait.

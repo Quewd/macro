@@ -20,7 +20,7 @@ use chrono::{DateTime, Duration as ChronoDuration, TimeZone, Utc};
 use connectors::Selection;
 use lru::LruCache;
 use quewd_auth::macro_api_token::{EncodeMacroApiTokenArgs, RoutineRun, encode_macro_api_token};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::num::NonZeroUsize;
 use std::sync::Mutex;
 use url::Url;

@@ -18,7 +18,7 @@ fn context() -> ProjectionContext {
             id: link_id,
             macro_id: owner.clone(),
             fusionauth_user_id: "owner".into(),
-            email_address: macro_user_id::email::EmailStr::try_from("owner@example.com".to_owned())
+            email_address: quewd_user_id::email::EmailStr::try_from("owner@example.com".to_owned())
                 .unwrap(),
             provider: UserProvider::Outlook,
             is_sync_active: true,

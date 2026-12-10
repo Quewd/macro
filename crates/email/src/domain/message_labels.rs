@@ -5,7 +5,7 @@ use super::models::UserProvider;
 use super::models::mailbox_action::{MailboxAction, MailboxActionMessage, MailboxActionTarget};
 use super::ports::EmailMessageEnqueuer;
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 /// Provider settlement and retry policy for queued Gmail label writes.

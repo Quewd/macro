@@ -7,7 +7,7 @@ use lexical_client::LexicalClient;
 use lexical_client::parse_markdown::{
     AgentContextAgent, AgentContextCurrentTime, AgentContextPeople, AgentContextPerson,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use trigger_context::TriggerContext;
 
 use crate::domain::error::{HarnessError, Result};

@@ -3,7 +3,7 @@ use email::domain::events::{
     EmailEventOrigin, MessageReceivedMetadata, MessageSentMetadata, ThreadReadMetadata,
 };
 use email::domain::focus::{FocusCategory, FocusVerdict};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::*;
 

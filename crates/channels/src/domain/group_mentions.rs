@@ -1,6 +1,6 @@
 //! Channel policy for resolving authored group mentions into human recipients.
 use super::ports::ChannelRepo;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::ports::{MessageError, MessageGroupRecipients};
 use uuid::Uuid;
 

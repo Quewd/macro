@@ -12,7 +12,7 @@ use chrono::{DateTime, Utc};
 use futures::future::try_join_all;
 use graphql_common::parse_id;
 use graphql_soup::{GraphqlSoupDocument, SoupEntityEdges};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use time_tracking::domain::{
     models::{DEFAULT_PAGE_LIMIT, MAX_PAGE_LIMIT, TimeEntry, parse_time_zone},
     planned::{

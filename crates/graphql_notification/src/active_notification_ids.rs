@@ -1,7 +1,7 @@
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use async_graphql::{Context, ErrorExtensions, ID};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use notification::domain::active_notification_ids::{
     ActiveNotificationIdRepository, ActiveNotificationIdService, ActiveNotificationIdStorageError,
     ActiveNotificationIdsError,

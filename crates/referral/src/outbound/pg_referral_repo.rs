@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod test;
 
-use macro_user_id::{
+use quewd_user_id::{
     cowlike::CowLike,
     lowercased::Lowercase,
     user_id::{MacroUserId, MacroUserIdStr},

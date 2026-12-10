@@ -8,7 +8,7 @@ use agent_git::client::AgentGitClient;
 use agent_git::domain::migrations::MigrationNumber;
 use clap::{Parser, Subcommand};
 use quewd_service_urls::AgentGitServiceUrl;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::{Report, report};
 
 #[derive(Parser)]

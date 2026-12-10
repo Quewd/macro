@@ -7,7 +7,7 @@ use entity_access::domain::models::{EntityAccessReceipt, MemberTeamRole};
 use graphql_soup::{
     SoupEmailThreadReader, SoupItemDataLoader, SoupItemLoader, SoupItemLoaderError,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;
 use models_pagination::{Paginated, PaginatedCursor, SimpleSortMethod};
 use models_properties::service::property_definition_with_options::PropertyDefinitionWithOptions;

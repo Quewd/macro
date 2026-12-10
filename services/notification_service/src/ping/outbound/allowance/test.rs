@@ -1,8 +1,8 @@
 use std::sync::Mutex;
 use std::time::Duration;
 
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rate_limit::domain::models::{RateLimitOk, RateLimitResult};
 use rate_limit::{RateBudgetPort, RateLimitConfig, RateLimitExceeded, RateLimitKey, RateLimitPort};
 use rootcause::Report;

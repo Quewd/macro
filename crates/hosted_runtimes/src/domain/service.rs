@@ -1,7 +1,7 @@
 //! The team-facing computer service: buy, list, power, retry and release.
 //! Computers are free; buying one is for paying teams only ([`PaidPlan`]).
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use chrono::{DateTime, Utc};
 use uuid::Uuid;

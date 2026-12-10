@@ -6,7 +6,7 @@ use channels::domain::models::ChannelType;
 use channels::outbound::channel_name::{
     ChannelNamePattern, ChannelNameSearch, batch_resolve_channel_names, match_channel_names,
 };
-use macro_user_id::{
+use quewd_user_id::{
     lowercased::Lowercase,
     user_id::{MacroUserId, MacroUserIdStr},
 };

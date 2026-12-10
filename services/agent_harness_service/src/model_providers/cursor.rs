@@ -8,7 +8,7 @@ use cursor_cloud_agents::api::{ApiKey, CursorClient, CursorConfig};
 use cursor_cloud_agents::domain::error::CredentialRejected;
 use cursor_cloud_agents::domain::model_options::cursor_model_config_options;
 use cursor_cloud_agents::domain::ports::CursorAgents;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 #[cfg(test)]
 mod test;

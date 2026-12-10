@@ -4,7 +4,7 @@ use crate::{
     people::{CONTEXT_FIELD, StoredFacts},
     value::{CacheValue, Record},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use predicate_index::{ExactFact, ExactValue, Token, ValidationError};
 use std::collections::BTreeSet;
 use subsequence_match::{names::words, normalize_text};

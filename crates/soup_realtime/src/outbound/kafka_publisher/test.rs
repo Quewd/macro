@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use quewd_event_broker::{
     EventBrokerError, EventPublisher, GlobalSpawner, MacroEvent, MacroEventBrokerService, Topic,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 
 use super::*;

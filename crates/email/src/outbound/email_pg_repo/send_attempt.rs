@@ -2,7 +2,7 @@
 //! message, schedule; provider work never holds these locks.
 use super::{EmailPgRepo, draft, thread};
 use crate::domain::{models::EmailErr, send_attempt::*};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgConnection;
 use uuid::Uuid;
 

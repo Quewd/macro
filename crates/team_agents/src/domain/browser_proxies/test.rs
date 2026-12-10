@@ -5,7 +5,7 @@ use std::sync::{
 
 use chrono::{DateTime, TimeZone, Utc};
 use entity_access::domain::models::EntityType;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 
 use super::*;
 use crate::domain::browser_network::{

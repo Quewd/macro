@@ -28,7 +28,7 @@ use item_filters::ast::properties::{
     EntityRefId, PropertiesLiteral, PropertyEntityType, PropertyMatchValue,
 };
 use item_filters::ast::{EmailFilterAst, EntityFilterAst};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_databases::position::PositionError;
 use models_databases::{DateRange, OptionId, RowId, TableId};
 use models_grouping::{GroupByField, GroupingConfig};

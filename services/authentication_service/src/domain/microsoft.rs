@@ -2,7 +2,7 @@
 
 use chrono::{DateTime, Duration, Utc};
 use feature_flags::FeatureFlags;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::{
     collections::HashMap,
     sync::{Arc, Mutex},

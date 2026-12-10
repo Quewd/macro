@@ -10,7 +10,7 @@ use entity_access::domain::{models::AccessError, ports::EntityAccessService};
 use graphql_common::require_authenticated_user;
 use graphql_entity_mutation::GraphqlEntityMutationResult;
 use graphql_soup::SoupEntityEdges;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use uuid::Uuid;
 

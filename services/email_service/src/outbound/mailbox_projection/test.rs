@@ -139,7 +139,7 @@ fn context() -> ProjectionContext {
             id: LINK_ID,
             macro_id: MacroUserIdStr::try_from("macro|claim_test@example.com".to_owned()).unwrap(),
             fusionauth_user_id: LINK_ID.to_string(),
-            email_address: macro_user_id::email::EmailStr::try_from(
+            email_address: quewd_user_id::email::EmailStr::try_from(
                 "claim_test@example.com".to_owned(),
             )
             .unwrap(),

@@ -2,7 +2,7 @@
 
 use std::future::Future;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// Records the entity mentions embedded in a document's markdown, so a
 /// mentioned entity can surface the mentioning document in its references.

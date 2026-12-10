@@ -1,8 +1,8 @@
 #[allow(unused_imports)]
 use super::*;
 use crate::user::get_user_name::{get_user_names, get_user_names_with_email};
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserId;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserId;
 use non_empty::NonEmpty;
 use sqlx::{Pool, Postgres};
 
@@ -10,7 +10,7 @@ const NAMES_WITH_EMAIL_SQL: &str = include_str!("names_with_email.sql");
 
 fn parse_user_ids(
     ids: Vec<&str>,
-) -> anyhow::Result<NonEmpty<Vec<MacroUserId<macro_user_id::lowercased::Lowercase<'static>>>>> {
+) -> anyhow::Result<NonEmpty<Vec<MacroUserId<quewd_user_id::lowercased::Lowercase<'static>>>>> {
     NonEmpty::new(
         ids.into_iter()
             .map(|id| MacroUserId::parse_from_str(id).map(|u| u.lowercase().into_owned()))

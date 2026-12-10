@@ -1,7 +1,7 @@
 use super::*;
 use crate::testing::InMemoryAgentSessionRepo;
 use entity_access::domain::ports::NoOpEntityAccessService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 #[tokio::test]
 async fn failed_access_check_never_reads_session_metadata_or_history() {

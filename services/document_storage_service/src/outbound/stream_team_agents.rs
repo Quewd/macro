@@ -1,6 +1,6 @@
 //! Whether a live-stream subscriber is an agent teammate, from `team_agents`.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 use team_agents::domain::ports::TeamAgentRepository;
 use webhook::domain::ports::WebhookTeamAgentChecker;

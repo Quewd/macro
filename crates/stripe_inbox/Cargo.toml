@@ -12,7 +12,7 @@ async-stripe = { workspace = true, default-features = false, features = [
 ] }
 chrono = { workspace = true }
 futures = { workspace = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 rand = { workspace = true }
 opentelemetry = { workspace = true, features = ["trace"] }
 rootcause = { workspace = true }

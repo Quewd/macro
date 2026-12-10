@@ -5,7 +5,7 @@ use std::sync::{Arc, OnceLock};
 use agent_session::domain::model::{AgentSessionId, SessionClaim};
 use agent_session::domain::working_branch::SessionWorkingBranches;
 use cursor_cloud_agents::domain::ports::WorkingBranchReporter;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 #[cfg(test)]
 mod test;

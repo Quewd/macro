@@ -6,7 +6,7 @@
 
 use super::channels::{ChannelDirectory, ChannelProjection, ChannelRelation};
 use crate::domain::models::backfill::{ChannelType, LegacyEdge};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::Serialize;
 use std::collections::BTreeMap;
 

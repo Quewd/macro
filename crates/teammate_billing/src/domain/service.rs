@@ -1,7 +1,7 @@
 //! The teammate wake service: stamping wakes and finishing them.
 
 use agent_wake::WakeId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::{Level, field::Empty};
 
 use super::{

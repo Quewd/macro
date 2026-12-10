@@ -1,6 +1,6 @@
 //! Memory composition root. The domain never depends on the combined tool host.
 use crate::{ToolEmailToolContext, ToolServiceContext, base_toolset};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use memory::{
     domain::{ports::*, service::MemoryServiceImpl},
     outbound::{

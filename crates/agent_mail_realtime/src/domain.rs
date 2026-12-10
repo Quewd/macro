@@ -7,7 +7,7 @@ use std::{future::Future, num::NonZeroUsize, time::Duration};
 
 use agent_mail_events::AgentMailTopicEvent;
 use broadcast::{BroadcastManager, BroadcastSubscription, GlobalSpawner};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::prelude::{Report, ResultExt as _};
 use tokio_retry::{Retry, strategy::ExponentialBackoff};
 

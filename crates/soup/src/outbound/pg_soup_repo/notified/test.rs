@@ -6,7 +6,7 @@ use item_filters::ast::agent_session::AgentSessionLiteral;
 use item_filters::ast::chat::ChatLiteral;
 use item_filters::ast::document::DocumentLiteral;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::{Pool, Postgres};
 use std::sync::Arc;
 use uuid::Uuid;

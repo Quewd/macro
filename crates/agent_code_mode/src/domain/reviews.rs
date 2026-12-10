@@ -11,7 +11,7 @@ use async_trait::async_trait;
 use entity_access::domain::models::{
     EditAccessLevel, EntityAccessReceipt, EntityType, ViewAccessLevel,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;

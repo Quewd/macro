@@ -19,7 +19,7 @@ use std::future::Future;
 use chrono::Duration;
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
 use futures::StreamExt;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use opentelemetry::global;
 use uuid::Uuid;
 

@@ -5,7 +5,7 @@ use call::domain::{
     models::{CallError, CallPeople, CallRecord, GetCallRecordsRequest},
 };
 use chrono::Utc;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::*;

@@ -10,7 +10,7 @@ use crate::domain::models::{
 };
 use cowlike::CowLike;
 use itertools::Itertools;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;

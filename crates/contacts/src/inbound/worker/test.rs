@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::models::invalidation::ContactsInvalidation;
 use crate::domain::models::list::InboxSource;
 use aws_sdk_sqs::config::{BehaviorVersion, Credentials, Region, retry::RetryConfig};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use wiremock::matchers::{body_json, header, method};

@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::mailbox::projection::*;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::HashSet;
 
 impl MailboxProjectionRepository for PgMailboxSync {

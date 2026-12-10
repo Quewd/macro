@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::slack::{mrkdwn::MrkdwnConverter, references::resolve::*, users::UserDirectory};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::{BTreeMap, HashMap};
 use uuid::Uuid;
 

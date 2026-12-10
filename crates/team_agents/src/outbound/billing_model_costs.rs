@@ -7,7 +7,7 @@ use crate::domain::{
 };
 use ai_billing::domain::{BillingPeriod, DailyUsageCostReader};
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// [`AgentModelCosts`] over AI billing's [`DailyUsageCostReader`].
 pub struct BillingAgentModelCosts<Reader>(pub Reader);

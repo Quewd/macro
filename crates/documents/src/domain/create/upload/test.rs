@@ -4,7 +4,7 @@ use tokio::sync::Notify;
 
 use bot_id::{BotId, NonSystemBotId};
 use entity_access::domain::models::{BotReceiptScope, Entity, EntityPermission};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::document::response::DocumentResponseMetadata;
 use models_permissions::share_permission::access_level::AccessLevel;
 use uuid::Uuid;

@@ -7,7 +7,7 @@ publish = false
 [dependencies]
 async-graphql = { workspace = true }
 chrono = { workspace = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 rootcause = { workspace = true }
 routine_program = { path = "../routine_program" }
 scheduled_action = { path = "../scheduled_action" }

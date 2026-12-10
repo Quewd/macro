@@ -5,7 +5,7 @@
 //! that on. A draft that already exists is never replaced or edited.
 
 use chrono::{DateTime, NaiveDate, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use std::future::Future;
 use tracing::field::Empty;

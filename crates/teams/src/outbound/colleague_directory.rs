@@ -1,7 +1,7 @@
 //! [`ColleagueDirectory`] adapter backed by the contacts directory.
 
 use contacts::domain::ports::CorrespondentsService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 
 use crate::domain::domain_notice::ColleagueDirectory;

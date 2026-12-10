@@ -5,7 +5,7 @@ use crate::domain::{
 use ai_billing::domain::admission::AdmissionFuture;
 use ai_usage::UsageEvent;
 use entity_access::domain::models::{Entity, EntityPermission, EntityType};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Mutex;
 
 const DOCUMENT: &str = "019fd3b9-3c6c-7c05-89c2-a27f0121813b";

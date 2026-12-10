@@ -31,7 +31,7 @@ import = { path = "../import", optional = true }
 quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
 quewd_aws_config = { path = "../macro_aws_config", optional = true }
 quewd_queues = { path = "../macro_queues", optional = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 mention_utils = { path = "../mention_utils" }
 reqwest = { workspace = true, optional = true }
 rootcause = { workspace = true, optional = true }

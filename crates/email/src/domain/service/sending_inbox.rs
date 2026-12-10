@@ -12,7 +12,7 @@ use crate::domain::{
     models::{EmailErr, Link, ResolvedSendingInbox, SendingInboxRequest, UserProvider},
     ports::EmailRepo,
 };
-use macro_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 
 use super::EmailServiceImpl;
 

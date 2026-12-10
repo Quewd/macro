@@ -14,7 +14,7 @@ use agent_egress::domain::model::{
     CustomMcpServerKey, CustomMcpServerListing, McpServerSlug, SessionToken, agent_selection,
 };
 use connectors::{ConnectorKey, McpConnectionsService};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 use crate::domain::error::{HarnessError, Result};

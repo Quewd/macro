@@ -1,7 +1,7 @@
 use super::super::telemetry::span_int;
 use super::{ConnectionSourceError, InboxSyncCatalog, LabelledMessage};
 use anyhow::Context;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::email::service::label::Label;
 use std::collections::{BTreeSet, HashMap};
 use tracing::field;

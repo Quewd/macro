@@ -39,7 +39,7 @@ mod handler {
     use ai_billing::DisabledAiAdmissionService;
     use axum::{Router, body::Body, http::Request};
     use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
-    use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+    use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
     use tower::ServiceExt;
     use uuid::Uuid;
 

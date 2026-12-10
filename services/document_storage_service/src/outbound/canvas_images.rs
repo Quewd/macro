@@ -2,7 +2,7 @@
 
 use async_trait::async_trait;
 use documents_hex::domain::canvas::{CanvasImageStore, StoredCanvasImage};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use static_file_service_client::StaticFileServiceClient;
 
 /// Static file storage for canvas renders.

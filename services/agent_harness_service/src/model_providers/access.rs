@@ -3,7 +3,7 @@
 use agent_harness::domain::model_load::{HarnessModelAccess, HarnessModelReach};
 use harness_id::HarnessId;
 use harnesses::domain::ports::HarnessService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// Visibility adapter backed by the harness domain's existing list policy.
 pub struct VisibleHarnessAccess<Harnesses> {

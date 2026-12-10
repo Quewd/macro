@@ -1,6 +1,6 @@
 //! Confirmed tool execution -> PostgreSQL -> public booking HTTP API.
 use ai_toolset::RequestContext;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::{Value, json};
 use std::sync::Arc;
 

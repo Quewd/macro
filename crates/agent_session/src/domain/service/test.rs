@@ -151,7 +151,7 @@ async fn previews_hydrate_bot_identity_only_for_accessible_sessions() {
     };
     assert_eq!(data.bot.as_ref().unwrap().name, "Test Agent");
     let other =
-        macro_user_id::user_id::MacroUserIdStr::try_from_email("other@example.com").unwrap();
+        quewd_user_id::user_id::MacroUserIdStr::try_from_email("other@example.com").unwrap();
     assert_eq!(
         fx.service
             .preview_sessions(&other, vec![fx.session])
@@ -167,7 +167,7 @@ struct GrantingViewAccess(AgentSessionId);
 impl crate::domain::ports::SessionViewAccess for GrantingViewAccess {
     fn can_view<'a>(
         &'a self,
-        _viewer: &'a macro_user_id::user_id::MacroUserIdStr<'static>,
+        _viewer: &'a quewd_user_id::user_id::MacroUserIdStr<'static>,
         session: AgentSessionId,
     ) -> std::pin::Pin<Box<dyn Future<Output = Result<bool>> + Send + 'a>> {
         Box::pin(async move { Ok(session == self.0) })
@@ -190,7 +190,7 @@ async fn previews_resolve_discussion_and_link_access_through_the_view_port() {
         fx.repo.insert_session(discussion_session.clone());
         fx.repo.insert_session(channel_session.clone());
         let collaborator =
-            macro_user_id::user_id::MacroUserIdStr::try_from_email("collaborator@example.com")
+            quewd_user_id::user_id::MacroUserIdStr::try_from_email("collaborator@example.com")
                 .unwrap();
         let ids = vec![discussion_session.id, channel_session.id, fx.session];
 

@@ -16,7 +16,7 @@ use email::domain::backfill_jobs::worker::*;
 use email::domain::mailbox::inbox_sync::ThreadReindexQueue;
 use email_api_client::domain::models::{EmailApiError, MessageWithCalendarParts};
 use futures::future::BoxFuture;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::backfill::BackfillPubsubMessage;
 use uuid::Uuid;
 

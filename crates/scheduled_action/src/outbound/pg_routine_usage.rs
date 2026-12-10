@@ -10,7 +10,7 @@ use std::str::FromStr;
 use ai_billing::FALLBACK_TOKEN_PRICES;
 use anyhow::{Context, Result, anyhow};
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use sqlx::PgPool;
 

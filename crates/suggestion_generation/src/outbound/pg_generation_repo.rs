@@ -10,7 +10,7 @@
 
 use bot_id::BotId;
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use scheduled_action::domain::suggestions::model::GenerationStatus as RoutineGenerationStatus;
 use scheduled_action::domain::suggestions::ports::GenerationStatuses;

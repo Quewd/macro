@@ -74,7 +74,7 @@ async fn cancelling_the_request_abandons_a_held_call_and_tells_the_server() {
     )
     .await;
     let request = RequestContext::new(
-        macro_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com").unwrap(),
+        quewd_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com").unwrap(),
     );
     let cancel = request.cancel.clone();
     let call = tokio::spawn({
@@ -111,7 +111,7 @@ async fn cancelling_the_request_abandons_a_held_call_and_tells_the_server() {
         &tools,
         (),
         RequestContext::new(
-            macro_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com").unwrap(),
+            quewd_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com").unwrap(),
         ),
         "mcp__Quewd__echo",
         &serde_json::json!({}),
@@ -265,7 +265,7 @@ async fn only_servers_we_run_are_sent_the_callers_trace_context() {
             &tools,
             (),
             RequestContext::new(
-                macro_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com")
+                quewd_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com")
                     .unwrap(),
             ),
             name,
@@ -369,7 +369,7 @@ async fn a_withheld_calls_server_error_is_logged_without_its_text() {
             &tools,
             (),
             RequestContext::new(
-                macro_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com")
+                quewd_user_id::user_id::MacroUserIdStr::try_from_email("owner@example.com")
                     .unwrap(),
             ),
             "mcp__Quewd__quote",

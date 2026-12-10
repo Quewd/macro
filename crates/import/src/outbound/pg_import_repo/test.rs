@@ -6,7 +6,7 @@ use crate::domain::ports::{
     CanonicalImportRepo, NotionPlanRepo, NotionRunRepo, PlanRow, UnreviewableRun,
 };
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn team_members_returns_only_the_requested_roster(pool: PgPool) {

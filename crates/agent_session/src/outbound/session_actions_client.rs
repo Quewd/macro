@@ -4,7 +4,7 @@ use crate::domain::tool_actions::{
     SessionAction, SessionActionError, SessionActionResult, SessionActions, SessionControlStatus,
 };
 use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use reqwest::{Method, StatusCode};
 use serde::Deserialize;
 use serde_json::json;

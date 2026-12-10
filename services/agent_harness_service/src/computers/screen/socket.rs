@@ -15,7 +15,7 @@ use computer_screen::domain::models::{
 use computer_screen::domain::service::ScreenError;
 use futures::{SinkExt as _, StreamExt as _};
 use hosted_runtimes::domain::ids::ComputerId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use team_agents::domain::activity::{Activity, ActivityChange, ActivityEvent};
 use tokio::sync::{Notify, broadcast, mpsc, watch};
 use tokio_util::sync::CancellationToken;

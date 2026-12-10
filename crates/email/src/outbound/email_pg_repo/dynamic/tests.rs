@@ -5,8 +5,8 @@ use super::*;
 use crate::domain::models::{PreviewView, PreviewViewStandardLabel};
 use filter_ast::Expr;
 use item_filters::ast::email::{Email, EmailLiteral};
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::email::EmailStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::email::EmailStr;
 use uuid::Uuid;
 
 /// The inbox the single-inbox tests' contacts belong to.

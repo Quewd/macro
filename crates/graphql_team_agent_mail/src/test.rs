@@ -6,7 +6,7 @@ use broadcast::BroadcastSubscription;
 use chrono::{TimeZone, Utc};
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt, EntityType};
 use futures::StreamExt;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use team_agents::domain::{
     models::TeamAgentError,
     oversight::{

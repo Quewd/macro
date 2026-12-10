@@ -84,7 +84,7 @@ quewd_aws_config = { path = "../macro_aws_config", optional = true, features = [
 ] }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid" }
 feature_flags = { path = "../feature_flags", optional = true }
 messages = { path = "../messages", default-features = false, features = ["ports"], optional = true }

@@ -5,7 +5,7 @@
 //! account stays off, and muting the session
 //! ([`crate::domain::item_preferences`]) still silences everything.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use serde::{Deserialize, Serialize};
 use std::{

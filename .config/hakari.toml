@@ -90,7 +90,7 @@ workspace-members = [
     "filter_ast",
     "document_sub_type",
     "model_file_type",
-    "macro_user_id",
+    "quewd_user_id",
     # Typed owner reference and the bot id it parses. The filter literals'
     # owner is a `model_owner::Owner`, so both are now in the browser-side
     # filter model chain (item_filters -> item-filter-index ->

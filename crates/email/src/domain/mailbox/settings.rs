@@ -3,7 +3,7 @@
 
 use super::*;
 use email_api_client::domain::models::{CategoryMessage, OwnedSenderRule};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::{label::Label, link::UserProvider};
 
 #[derive(Clone, Copy)]
@@ -246,7 +246,7 @@ impl<R: MailboxSettingsRepository, G: MailboxSettingsGateway> MailboxSettingsSer
         if sender.len() > 254
             || sender.chars().any(char::is_whitespace)
             || sender.chars().any(char::is_control)
-            || macro_user_id::email::EmailStr::try_from(sender.clone()).is_err()
+            || quewd_user_id::email::EmailStr::try_from(sender.clone()).is_err()
         {
             return Err(MailboxError::InvalidInput("invalid sender address"));
         }

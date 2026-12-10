@@ -119,7 +119,7 @@ async fn insert_agent(pool: &PgPool, id: &str, name: &str) {
 struct RolloutOn;
 
 impl TeammatesRollout for RolloutOn {
-    async fn enabled(&self, _agent: &macro_user_id::user_id::MacroUserIdStr<'_>) -> bool {
+    async fn enabled(&self, _agent: &quewd_user_id::user_id::MacroUserIdStr<'_>) -> bool {
         true
     }
 }

@@ -5,7 +5,7 @@ mod test;
 
 use std::collections::{HashMap, HashSet};
 
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use model_entity::EntityType;
 use models_entity_access_management::EntityAccessSourceType;
 use sqlx::PgPool;

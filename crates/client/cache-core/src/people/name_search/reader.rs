@@ -8,7 +8,7 @@ use crate::{
     },
     value::{CacheValue, EntityKey, Record},
 };
-use macro_user_id::{cowlike::CowLike, email::ReadEmailParts, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, email::ReadEmailParts, user_id::MacroUserIdStr};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::HashSet;

@@ -41,7 +41,7 @@ use entity_mutation::{
 use entity_registry::PurgeOwnedEntity;
 use futures::{StreamExt, stream};
 use initiative::domain::{models::InitiativeError, ports::InitiativeService};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityAppearance, EntityType};
 use models_permissions::share_permission::{
     UpdateSharePermissionRequestV2, access_level::AccessLevel,

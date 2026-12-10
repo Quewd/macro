@@ -3,7 +3,7 @@ use crate::domain::{
     models::EmailErr,
     scheduled::{EmailSchedulingRepo, ScheduleChange, SignaturePreparation},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 impl EmailSchedulingRepo for EmailPgRepo {

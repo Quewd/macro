@@ -7,7 +7,7 @@ use chrono::{TimeZone, Utc};
 use databases::domain::models::{DatabaseError, Viewer};
 use databases::domain::ports::CreatorAccess;
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt, EntityType};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_databases::{CellWrite, DatabaseId, RowId, TableId};
 use uuid::Uuid;
 

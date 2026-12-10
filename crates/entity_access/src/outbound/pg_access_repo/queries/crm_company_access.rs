@@ -4,7 +4,7 @@
 mod test;
 
 use crate::domain::models::{AccessLevel, CrmEntityAccess, TeamRole};
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use sqlx::PgPool;
 use std::collections::HashMap;
 use uuid::Uuid;

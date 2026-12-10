@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::discovery::AppTool;
-use macro_user_id::cowlike::CowLike as _;
+use quewd_user_id::cowlike::CowLike as _;
 
 /// A directory holding `slack`, its alias `slack_v2`, and an entry whose
 /// slug names no app.

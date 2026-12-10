@@ -18,7 +18,7 @@ use agent_session::domain::session::PermissionPolicy;
 mod test;
 use bot_id::BotId;
 use harness_id::{HarnessSlug, HarnessSlugParseError};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use messages::domain::events::MessageEventAttachment;
 use trigger_context::TriggerContext;

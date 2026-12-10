@@ -20,7 +20,7 @@ use crate::domain::models::{
     Surfaces,
 };
 use crate::domain::ports::{GrantState, SourceConnection, SourceKind};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::BTreeMap;
 
 #[cfg(test)]

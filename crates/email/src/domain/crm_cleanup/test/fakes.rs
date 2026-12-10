@@ -1,7 +1,7 @@
 use super::*;
 use chrono::{DateTime, TimeDelta, Utc};
 use crm::domain::model::{CrmError, DepopulateContactOutcome};
-use macro_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 use models_email::service::{
     crm_cleanup::{CrmCleanupCandidate, CrmCleanupJob},
     link::{Link, UserProvider},

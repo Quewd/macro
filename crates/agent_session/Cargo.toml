@@ -39,12 +39,12 @@ outbound = [
   "dep:quewd_authorization",
   "dep:sqlx",
   "dep:share_permission_db_utils",
-  "macro_user_id/sqlx",
+  "quewd_user_id/sqlx",
   "quewd_authorization/axum",
 ]
 # OpenAPI schemas for the vocabulary that reaches an HTTP boundary: the
 # router's DTOs, and the lifecycle events the webhook union carries.
-schema = ["activity/schema", "dep:utoipa", "agent_runtime_protocol/utoipa", "macro_user_id/schema", "trigger_context/schema"]
+schema = ["activity/schema", "dep:utoipa", "agent_runtime_protocol/utoipa", "quewd_user_id/schema", "trigger_context/schema"]
 # Mock and in-memory port implementations, for crates that test against this one.
 test-utils = ["dep:mockall", "agent_fold/test-utils"]
 
@@ -91,7 +91,7 @@ share_permission_db_utils = { path = "../share_permission_db_utils", optional = 
 shared_entity_registry = { path = "../entity_registry/shared_entity_registry" }
 clap = { workspace = true, optional = true }
 quewd_authorization = { path = "../macro_authorization", default-features = false, optional = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 utoipa = { workspace = true, optional = true }
 rootcause = { workspace = true }
 reqwest = { workspace = true, optional = true }

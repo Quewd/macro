@@ -15,7 +15,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use foreign_entity::domain::models::SourceId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tokio::task::JoinHandle;
 use tracing::Instrument;
 

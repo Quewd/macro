@@ -1,7 +1,7 @@
 //! The verified principal a new entity is created for.
 
 use bot_id::{BotId, NonSystemBotId};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use crate::Owner;

@@ -1,6 +1,6 @@
 use channels::outbound::pg_channels_repo::PgChannelsRepo;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::cowlike::CowLike as _;
+use quewd_user_id::cowlike::CowLike as _;
 use serde_json::json;
 use team_agents::domain::activity::{
     ActivityKind, ActivityLine, ActivityReport, ActivityReports, ActivityStore,

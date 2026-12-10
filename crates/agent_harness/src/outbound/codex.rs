@@ -19,7 +19,7 @@ use codex_cloud_agents::domain::{
     runtime::RuntimeIdentity,
 };
 use codex_connection::domain::ConnectionService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 /// Provisions an ACP attachment; cloud execution begins only with a prompt.

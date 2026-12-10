@@ -5,7 +5,7 @@ use agent::{
     types::{ChatMessage, ChatMessageContent, Role},
 };
 use futures::StreamExt;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 /// Research and summaries run on Sonnet 5.5: Opus 4.8 cost about 2.7x as much

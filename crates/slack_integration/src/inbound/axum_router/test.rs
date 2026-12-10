@@ -9,7 +9,7 @@ use entity_access::domain::models::{
     EntityAccessReceipt, EntityPermission, EntityType, RequiredPermission, TeamRole, UserTeamInfo,
 };
 use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
-use macro_user_id::{
+use quewd_user_id::{
     lowercased::Lowercase,
     user_id::{MacroUserId, MacroUserIdStr},
 };

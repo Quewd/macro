@@ -5,7 +5,7 @@ use crate::outbound::native::models::StoredCredentials;
 use axum::Router;
 use axum::http::{HeaderMap, StatusCode};
 use axum::routing::post;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use std::sync::Mutex;
 use tokio::sync::oneshot;
 

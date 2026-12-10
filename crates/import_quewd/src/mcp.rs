@@ -6,7 +6,7 @@ use crate::source::{QuewdSource, SourceError};
 use ai_toolset::{RequestContext, ToolSet};
 use async_trait::async_trait;
 use connectors::{ConnectorId, McpConnectionsService, Sought};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value;
 use std::sync::Arc;
 

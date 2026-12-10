@@ -13,8 +13,8 @@ use super::property_visibility::{
 use crate::domain::ports::{ActivityFeedPage, ActivityRange, ActivityReads, EntityActivityMap};
 use crate::{ActivityOverview, ActivityRecord, ActivityWindow, EntityType};
 use chrono::{DateTime, Utc};
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;
 use std::{collections::HashSet, num::NonZeroU32, sync::Arc};
 use uuid::Uuid;

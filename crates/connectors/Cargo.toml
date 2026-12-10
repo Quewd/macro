@@ -30,7 +30,7 @@ quewd_authorization = { path = "../macro_authorization", default-features = fals
 ] }
 quewd_env = { path = "../macro_env" }
 quewd_env_var = { path = "../macro_env_var", optional = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 mcp_toolset = { path = "../mcp_toolset" }
 model-error-response = { path = "../model-error-response" }
 oauth2 = { version = "5.0", default-features = false }

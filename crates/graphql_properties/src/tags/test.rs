@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use async_graphql::{EmptyMutation, EmptySubscription, Schema};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_properties::{
     DataType, PropertyOwner,
     service::{

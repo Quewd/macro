@@ -6,7 +6,7 @@ use entity_access::{
     domain::{models::EditAccessLevel, ports::OutsideTeamPeopleLookup},
     inbound::axum_extractors::{EntityPermissionExtractor, ExtractorError},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::Serialize;
 use utoipa::ToSchema;
 

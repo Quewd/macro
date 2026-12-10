@@ -13,7 +13,7 @@ use super::{
     ports::{ActivityPropertyMetadata, ActivityReads},
     service::ActivityReadService,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 const MAX_ACTIVITY_RESULTS: u32 = 100;
 

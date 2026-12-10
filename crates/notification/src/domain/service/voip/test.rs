@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
 use aws_sdk_sns::types::MessageAttributeValue;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use serde::Serialize;
 
@@ -143,10 +143,10 @@ impl NotificationRepository for MockRepo {
     async fn get_agent_session_notification_settings<'a>(
         &self,
         _: uuid::Uuid,
-        _: &[macro_user_id::user_id::MacroUserIdStr<'a>],
+        _: &[quewd_user_id::user_id::MacroUserIdStr<'a>],
     ) -> Result<
         std::collections::HashMap<
-            macro_user_id::user_id::MacroUserIdStr<'static>,
+            quewd_user_id::user_id::MacroUserIdStr<'static>,
             crate::domain::agent_session_settings::AgentSessionNotificationSettings,
         >,
         rootcause::Report,
@@ -155,10 +155,10 @@ impl NotificationRepository for MockRepo {
     }
     async fn get_channel_section_settings<'a>(
         &self,
-        _: &[macro_user_id::user_id::MacroUserIdStr<'a>],
+        _: &[quewd_user_id::user_id::MacroUserIdStr<'a>],
     ) -> Result<
         std::collections::HashMap<
-            macro_user_id::user_id::MacroUserIdStr<'static>,
+            quewd_user_id::user_id::MacroUserIdStr<'static>,
             std::collections::BTreeMap<
                 crate::domain::section_settings::ChannelSection,
                 crate::domain::section_settings::SectionNotificationSettings,

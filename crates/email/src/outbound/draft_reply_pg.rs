@@ -4,7 +4,7 @@ use crate::domain::draft_reply::{
     DraftReplyStore, DraftReplyTrigger, ReplyAddress, ReplyThread, ReplyThreadMessage, WriteClaim,
 };
 use crate::outbound::email_pg_repo::draft;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use sqlx::PgPool;
 use std::str::FromStr;

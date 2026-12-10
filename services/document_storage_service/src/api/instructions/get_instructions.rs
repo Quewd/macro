@@ -4,7 +4,7 @@ use crate::{
 };
 use axum::{Json, extract::State, http::StatusCode, response::IntoResponse};
 use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use model::response::{GenericErrorResponse, GenericResponse};
 
 /// Gets the instructions document for the current user

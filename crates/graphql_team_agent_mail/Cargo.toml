@@ -14,7 +14,7 @@ chrono = { workspace = true }
 entity_access = { path = "../entity_access", default-features = false, features = ["axum", "inbound", "ports"] }
 futures = { workspace = true }
 graphql_common = { path = "../graphql_common" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 rootcause = { workspace = true }
 serde_json = { workspace = true }
 team_agents = { path = "../team_agents", default-features = false }

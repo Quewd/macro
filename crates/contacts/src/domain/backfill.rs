@@ -31,7 +31,7 @@ use crate::domain::service::remove_deleted_accounts;
 use audit::{InteractedProjection, LegacyAudit};
 use channels::{ChannelDirectory, ChannelLoader, InteractionWrite};
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};

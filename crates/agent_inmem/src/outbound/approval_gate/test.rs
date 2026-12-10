@@ -8,7 +8,7 @@ use agent_runtime_protocol::domain::action::AgentActionId;
 use agent_runtime_protocol::domain::tool_approval::ToolApprovalStatus;
 use agent_session::domain::model::TurnPrompter;
 use agent_session::testing::{InMemoryAgentSessionRepo, test_agent_session};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::*;
 

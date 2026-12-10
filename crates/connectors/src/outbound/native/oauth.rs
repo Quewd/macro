@@ -7,7 +7,7 @@ use crate::outbound::native::ports::{
 };
 #[cfg(feature = "providers")]
 use crate::outbound::native::provider_registry::PreRegisteredProviders;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use mcp_toolset::MCP_CLIENT_NAME;
 use rmcp::transport::auth::{
     AuthorizationManager, AuthorizationMetadata, CredentialStore as _, InMemoryCredentialStore,

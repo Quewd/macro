@@ -540,7 +540,7 @@ impl GithubPullRequestRepository for PgGithubPullRequestRepo {
         &self,
         github_user_ids: &[String],
         source: &foreign_entity::domain::models::SourceId,
-        viewer: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        viewer: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Result<std::collections::BTreeMap<String, String>, Self::Err> {
         let team_id = if source.auth_entity == "team" {
             Some(
@@ -580,7 +580,7 @@ impl GithubPullRequestRepository for PgGithubPullRequestRepo {
         &self,
         github_keys: &[String],
         source: &foreign_entity::domain::models::SourceId,
-        viewer: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        viewer: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Result<std::collections::BTreeMap<String, uuid::Uuid>, Self::Err> {
         if github_keys.len() > 1000 {
             return Err(sqlx::Error::Protocol(

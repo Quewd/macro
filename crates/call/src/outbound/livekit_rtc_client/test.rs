@@ -1,7 +1,7 @@
 use base64::Engine;
 use livekit_api::access_token::AccessToken;
 use livekit_api::services::{ServiceError, TwirpError, TwirpErrorCode};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sha2::{Digest, Sha256};
 
 use super::*;

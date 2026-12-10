@@ -13,7 +13,7 @@ use entity_access::domain::{
     models::{AccessError, EntityAccessReceipt, EntityType},
     ports::EntityAccessService,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use messages::domain::{
     api::MessageReader, models::MessageParent, ports::MessageError, service::MessageWrite,

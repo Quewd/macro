@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use quewd_auth::credential::INTERNAL_API_KEY_HEADER;
 use quewd_service_urls::AgentHarnessServiceUrl;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use reqwest::header::{HeaderMap, HeaderValue};
 use serde::{Deserialize, Serialize};
 use url::Url;

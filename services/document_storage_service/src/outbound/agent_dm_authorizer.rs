@@ -5,7 +5,7 @@ use bots::domain::ports::BotRepo;
 use bots::domain::ports::{AgentDmEligibility, BotError};
 use channels::domain::agent_dm::{AgentDmProfile, AgentDmProfiles, AgentDmRepo};
 use channels::domain::{agent_dm::AgentDmAuthorizer, ports::ChannelMutationErr};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::HashMap;
 use uuid::Uuid;
 

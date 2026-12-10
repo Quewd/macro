@@ -8,7 +8,7 @@ use agent_session::inbound::axum_router::{
     ControlRequest, CreateAgentSessionRequest, CreateAgentSessionResponse,
     ThreadSessionExistsResponse,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use reqwest::StatusCode;
 use trigger_context::TriggerContext;
 

@@ -26,7 +26,7 @@ use entity_access::domain::models::{
     EntityType, OwnerAccessLevel, RequiredPermission, ViewAccessLevel,
 };
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::Level;
 
 use crate::domain::events::{self, FormMacroEvent, FormTopicEvent};

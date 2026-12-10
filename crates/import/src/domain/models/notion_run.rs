@@ -3,7 +3,7 @@
 
 use agent_session::domain::model::AgentSessionId;
 use import_notion::domain::model::{ImportScope, NotionId};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::{NotionSharing, RunStatus};

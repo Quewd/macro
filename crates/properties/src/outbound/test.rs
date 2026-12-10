@@ -6,7 +6,7 @@ use crate::domain::model::{EditReceipt, EntityPropertyMutationSnapshot, canonica
 use crate::domain::ports::{MockNotificationService, MockPermissionService, PropertiesRepo};
 use crate::domain::service::PropertiesService;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_properties::EntityType;
 use models_properties::service::property_value::PropertyValue;
 use sqlx::{Pool, Postgres};

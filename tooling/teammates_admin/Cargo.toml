@@ -21,7 +21,7 @@ operator = [
   "dep:quewd_env_var",
   "dep:quewd_service_urls",
   "dep:quewd_tower_layers",
-  "dep:macro_user_id",
+  "dep:quewd_user_id",
   "dep:semver",
   "dep:teammates_control",
   "dep:team_agents",
@@ -53,7 +53,7 @@ quewd_authorization = { path = "../../crates/macro_authorization", optional = tr
 quewd_env_var = { path = "../../crates/macro_env_var", optional = true }
 quewd_service_urls = { path = "../../crates/macro_service_urls", optional = true }
 quewd_tower_layers = { path = "../../crates/macro_tower_layers", optional = true }
-macro_user_id = { path = "../../crates/macro_user_id", optional = true }
+quewd_user_id = { path = "../../crates/macro_user_id", optional = true }
 nom = { workspace = true }
 opentelemetry = { workspace = true, features = ["trace"] }
 opentelemetry-http = { workspace = true }

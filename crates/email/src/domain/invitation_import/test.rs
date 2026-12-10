@@ -3,7 +3,7 @@ use crate::domain::{
     calendar_invitation_parser::parse_invitation_parts, invitation_resolution::ThreadInvitation,
 };
 use entity_access::domain::models::EntityType;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use std::sync::Mutex;
 

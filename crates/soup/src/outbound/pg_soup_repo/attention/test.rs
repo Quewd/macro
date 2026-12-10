@@ -6,7 +6,7 @@ use filter_ast::Expr;
 use foreign_entity::domain::models::SourceId;
 use item_filters::ast::{EntityFilterAst, document::DocumentLiteral};
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 use sqlx::{Pool, Postgres};
 use std::sync::Arc;

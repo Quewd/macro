@@ -1,4 +1,4 @@
-use macro_user_id::cowlike::CowLike as _;
+use quewd_user_id::cowlike::CowLike as _;
 use std::collections::HashMap;
 use std::sync::Mutex;
 

@@ -7,7 +7,7 @@ use channels::{
 };
 use database_env_vars::DatabaseUrl;
 use quewd_entrypoint::MacroEntrypoint;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::postgres::PgPoolOptions;
 use teams::{domain::team_repo::TeamRepository, outbound::team_repo::TeamRepositoryImpl};
 

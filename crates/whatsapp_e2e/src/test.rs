@@ -36,7 +36,7 @@ mod pictures;
 
 const TIMEOUT: Duration = Duration::from_secs(60);
 /// A test user's id, typed.
-fn person(user: &str) -> macro_user_id::user_id::MacroUserIdStr<'static> {
+fn person(user: &str) -> quewd_user_id::user_id::MacroUserIdStr<'static> {
     user.to_owned().try_into().expect("test user ids are valid")
 }
 
@@ -876,7 +876,7 @@ async fn a_message_queued_before_a_crash_is_ingested_once(pool: PgPool) {
 impl external_chat::domain::ports::SendRateLimiter for Allow {
     async fn check(
         &self,
-        _: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: &quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> ExternalChatResult<()> {
         Ok(())
     }

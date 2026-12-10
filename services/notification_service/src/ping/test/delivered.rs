@@ -15,7 +15,7 @@ use attention_feed::outbound::notifications::ReaderFeedNotifications;
 use attention_feed::test_support::{FakeMail, FakeSignals};
 use chrono::Utc;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::ports::NoMessageEventPublisher;
 use messages::domain::service::MessageService;
 use messages::outbound::pg_message_repo::PgMessageRepository;

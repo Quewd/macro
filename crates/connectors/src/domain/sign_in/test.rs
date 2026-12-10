@@ -1,6 +1,6 @@
 use super::*;
 use crate::fake::FakeOverlays;
-use macro_user_id::cowlike::CowLike as _;
+use quewd_user_id::cowlike::CowLike as _;
 
 /// Completes every sign-in as `user` at `url`.
 struct FakeAuthorization {

@@ -8,7 +8,7 @@ use attention_feed::{
     inbound::viewers::{FeedViewerResolver, resolve_viewer},
 };
 use futures::future::BoxFuture;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use soup::domain::models::SoupProjectionHydration;
 use work_feed::domain::{
     models::{

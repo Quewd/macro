@@ -22,7 +22,7 @@ use quewd_authorization::{
     MacroAuthorizationError, MacroAuthorizationRejection, MacroAuthorizationService,
     MacroAuthorizationState,
 };
-use macro_user_id::{
+use quewd_user_id::{
     email::Email,
     lowercased::Lowercase,
     user_id::{MacroUserId, MacroUserIdStr},

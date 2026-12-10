@@ -19,7 +19,7 @@ use bot_id::BotId;
 use harness_id::HarnessId;
 use hosted_runtimes::domain::operator::DispatchWake;
 use hosted_runtimes::domain::service::ComputerError;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::Instrument;
 
 use super::Operator;

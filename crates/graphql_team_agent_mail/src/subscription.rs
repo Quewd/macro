@@ -7,7 +7,7 @@ use agent_mail_realtime::domain::{MailHint, MailHints};
 use async_graphql::{Context, ID, Subscription, Union};
 use futures::Stream;
 use graphql_common::{GraphqlCacheDeletion, require_authenticated_user};
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use team_agents::domain::models::TeamAgentError;
 use tracing_opentelemetry::OpenTelemetrySpanExt as _;
 

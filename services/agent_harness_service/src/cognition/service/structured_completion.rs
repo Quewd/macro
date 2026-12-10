@@ -6,7 +6,7 @@ use agent::{
 };
 use ai_usage::{AiFeature, UsageContext, UsageRecorder};
 use async_trait::async_trait;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value;
 use std::{future::Future, sync::Arc, time::Duration};
 use tokio::sync::Semaphore;

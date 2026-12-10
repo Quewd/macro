@@ -6,7 +6,7 @@ use std::future::Future;
 
 use chrono::{DateTime, Duration, Utc};
 use email_api_client::domain::models::EmailApiError;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::email::service::message::RecentInboxMessage;
 use models_email::service::link::UserProvider;
 use tracing::{Instrument, Span};

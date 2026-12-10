@@ -1,5 +1,5 @@
 use crate::tool_search::{SearchableTool, ToolLoader, ToolMatch};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::ops::{Deref, DerefMut};
 use std::sync::Arc;
 use tokio_util::sync::CancellationToken;

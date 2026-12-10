@@ -10,7 +10,7 @@ use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationRejection, MacroAuthorizationService,
     MacroAuthorizationState, UserOrInternal,
 };
-use macro_user_id::email::EmailStr;
+use quewd_user_id::email::EmailStr;
 use rate_limit::inbound::RateLimitExtractable;
 use rate_limit::{RateLimitConfig, RateLimitKey};
 use serde::Deserialize;

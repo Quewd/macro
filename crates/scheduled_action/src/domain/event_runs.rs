@@ -6,7 +6,7 @@ use chrono::{DateTime, Utc};
 use entity_access::domain::models::{
     EntityAccessReceipt, EntityType, RequiredPermission, ViewAccessLevel, ViewOnly,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::{Uuid, generate_uuid_v7};
 use model_owner::Owner;
 use rootcause::Report;

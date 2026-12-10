@@ -1,6 +1,6 @@
 //! Installation claims read from MacroDB.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 
 use crate::domain::{models::GithubError, ports::GithubInstallationClaims};

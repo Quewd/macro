@@ -1,6 +1,6 @@
 //! Android push notification content.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::Serialize;
 
 /// Content for an Android push. The outbound adapter encodes the FCM transport.

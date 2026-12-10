@@ -5,7 +5,7 @@ use std::collections::{HashMap, HashSet};
 use agent_credentials::AgentCreators;
 use feature_flags::FeatureFlags;
 use futures::StreamExt;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::git_slots::GitSlots;

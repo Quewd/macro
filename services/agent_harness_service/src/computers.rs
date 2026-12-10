@@ -1018,7 +1018,7 @@ impl harnessd::HarnessdTransport for FleetTransport {
 impl next_wake::NextWakes for Operator {
     fn set_agent_next_wake(
         &self,
-        agent: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        agent: &quewd_user_id::user_id::MacroUserIdStr<'static>,
         at: Option<chrono::DateTime<chrono::Utc>>,
     ) -> impl Future<Output = Result<bool, hosted_runtimes::domain::service::ComputerError>> + Send
     {

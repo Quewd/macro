@@ -9,7 +9,7 @@ use crm::domain::auth::CrmMemberAccess;
 use email_service_client::EmailServiceClient;
 use email_service_client::get_recent_inbox_messages::{InboxWindow, RecentMailFolder};
 use entity_access::domain::ports::AccessRepository;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::email::service::message::RecentInboxMessage;
 use scheduled_action::domain::suggestions::ports::{InboxMessage, SuggestionSources, WorkModel};
 use uuid::Uuid;

@@ -1,5 +1,5 @@
 //! Durable backfill publication with a row lock held through each queue send.
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::backfill::{
     BackfillOperation, BackfillPubsubMessage, FinalizeBackfillPayload, JobScopedPayload,
     PopulateCrmForUserPayload, PopulateCrmPolicyPayload,

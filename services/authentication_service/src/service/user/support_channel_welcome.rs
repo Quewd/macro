@@ -2,7 +2,7 @@ use std::future::Future;
 
 use channels::domain::models::Sender;
 use entity_access::domain::{models::EntityType, ports::EntityAccessService};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use mention_utils::serialize::user_mention;
 use messages::domain::{
     api::MessageCommands,

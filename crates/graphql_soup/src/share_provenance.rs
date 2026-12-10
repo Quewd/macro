@@ -16,7 +16,7 @@ use entity_access::domain::{
     models::{EntityShareProvenance, MAX_SHARE_PROVENANCE_ENTITIES, ShareProvenanceKind},
     ports::EntityShareProvenanceLookup,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use rootcause::markers::{Cloneable, Dynamic};
 use tokio::sync::Semaphore;

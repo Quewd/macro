@@ -1,7 +1,7 @@
 //! Requests for ordinary timestamp grouping.
 
 use item_filters::ast::{EntityFilterAst, ExpandErr};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_grouping::GroupingConfig;
 use models_pagination::{Base64Str, CursorWithValAndFilter, Query};
 use uuid::Uuid;

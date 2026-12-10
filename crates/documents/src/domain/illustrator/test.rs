@@ -2,7 +2,7 @@ use super::*;
 use ai_engine::edit::{History, NewNode, Op, Position};
 use ai_engine::geom::Point;
 use entity_access::domain::models::{Entity, EntityPermission, EntityType, RequiredPermission};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_permissions::share_permission::access_level::AccessLevel;
 
 const DOCUMENT: &str = "019fd3b9-3c6c-7c05-89c2-a27f01218141";

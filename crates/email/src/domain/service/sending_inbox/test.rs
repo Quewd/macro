@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::models::UserProvider;
 use chrono::Utc;
-use macro_user_id::email::EmailStr;
+use quewd_user_id::email::EmailStr;
 
 fn link(owner: &str, address: &str) -> Link {
     Link {

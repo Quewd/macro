@@ -7,7 +7,7 @@ use crate::outbound::email_api::{
 };
 use email::domain::ports::EmailService;
 use email_api_client::GmailApiClientRepository;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::gmail::gmail_ops::{GmailOpsOperation, GmailOpsPubsubMessage};
 use sqlx::PgPool;
 use uuid::Uuid;

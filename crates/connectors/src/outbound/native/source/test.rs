@@ -2,7 +2,7 @@ use super::*;
 use crate::outbound::guarded_http::AddressPolicy;
 use crate::outbound::native::memory_store::MemoryStore;
 use crate::outbound::native::models::StoredCredentials;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use oauth2::basic::BasicTokenType;
 use oauth2::{AccessToken, RefreshToken, StandardTokenResponse};
 use rmcp::transport::auth::VendorExtraTokenFields;

@@ -8,7 +8,7 @@ use crate::domain::{
 };
 use chrono::{DateTime, Utc};
 use item_filters::ast::EntityFilterAst;
-use macro_user_id::{cowlike::CowLike, error::ParseErr, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, error::ParseErr, user_id::MacroUserIdStr};
 use model_entity::{Entity, EntityType};
 use sqlx::{PgPool, Postgres, QueryBuilder, Row, pool::PoolConnection, prelude::FromRow};
 use std::{borrow::Cow, collections::VecDeque, str::FromStr};

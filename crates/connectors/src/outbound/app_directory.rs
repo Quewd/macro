@@ -4,7 +4,7 @@
 use crate::domain::discovery::{AppDirectory, AppTool, CatalogApp, CatalogPage};
 use crate::domain::models::ConnectorId;
 use crate::outbound::pipedream::models::{CatalogEntry, CatalogPage as DirectoryPage};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use rootcause::compat::IntoRootcause as _;
 use std::collections::HashSet;

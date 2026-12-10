@@ -19,7 +19,7 @@ use analytics_client::{AnalyticsClient, BackgroundSender, ProductEventProperties
 use entity_access::{domain::ports::AccessRepository, outbound::PgAccessRepository};
 use lru::LruCache;
 use quewd_env::Environment;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_auth_proxy::inbound::middleware::McpAuthMethod;
 use serde::Serialize;
 

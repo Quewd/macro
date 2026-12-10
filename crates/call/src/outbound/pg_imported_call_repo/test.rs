@@ -1,7 +1,7 @@
 use super::*;
 use chrono::Utc;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 
 fn user(email: &str) -> MacroUserIdStr<'static> {
     MacroUserIdStr::parse_from_str(&format!("macro|{email}@test.com"))

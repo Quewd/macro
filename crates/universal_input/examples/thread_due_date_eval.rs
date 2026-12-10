@@ -5,7 +5,7 @@
 use ai_billing::DisabledAiAdmissionService;
 use ai_usage::NoOpUsageRecorder;
 use chrono::NaiveDate;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{sync::Arc, time::Instant};

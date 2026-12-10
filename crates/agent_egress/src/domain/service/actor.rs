@@ -10,7 +10,7 @@ use crate::domain::model::{
 use agent_session::domain::model::TurnPrompter;
 use ai_toolset::actor::{ToolActor, add_actor_schema};
 use connectors::Selection;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::{Value, json};
 use tracing::Instrument as _;
 
@@ -379,7 +379,7 @@ const RATE_LIMITED: &str = "The app is rate limiting the selected account; this 
 pub(super) async fn traced_exchange(
     transport: &dyn crate::domain::ports::ActorMcpTransport,
     caller: McpCaller,
-    actor: macro_user_id::user_id::MacroUserIdStr<'static>,
+    actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
     upstream: UpstreamCall,
     destination: &McpDestination,
     request: Value,
@@ -472,7 +472,7 @@ pub(super) const UNKNOWN_OUTCOME: &str = "The selected account's tool could not 
 async fn exchange_result(
     transport: &dyn crate::domain::ports::ActorMcpTransport,
     caller: McpCaller,
-    actor: macro_user_id::user_id::MacroUserIdStr<'static>,
+    actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
     upstream: UpstreamCall,
     destination: &McpDestination,
     request: Value,

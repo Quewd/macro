@@ -19,7 +19,7 @@ use entity_access::{
 };
 use import::outbound::pg_import_repo::PgImportRepo;
 use quewd_queues::{SlackImportDlq, SlackImportQueue};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sha2::{Digest, Sha256};
 use slack_import_worker::composition::{
     authorizer::WorkerAuthorizer, channel_sink::ChannelImportSink,

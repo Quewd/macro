@@ -4,7 +4,7 @@ use super::ImportServiceImpl;
 use crate::domain::ports::SlackWorkspaceSource;
 use ai_billing::{AiAdmissionError, AiAdmissionService};
 use ai_usage::AiFeature;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 impl<R, S, C, W: SlackWorkspaceSource, N: Send + Sync + 'static> ImportServiceImpl<R, S, C, W, N> {

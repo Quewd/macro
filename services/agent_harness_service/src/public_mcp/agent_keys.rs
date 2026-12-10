@@ -7,7 +7,7 @@
 
 use std::{future::Future, pin::Pin};
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_auth_proxy::domain::user_api_keys::McpUserApiKeys;
 
 use crate::anthropic_gateway::brain::BrainRollout;

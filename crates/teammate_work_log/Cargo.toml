@@ -10,7 +10,7 @@ outbound = ["dep:sqlx"]
 
 [dependencies]
 chrono = { workspace = true, features = ["serde"] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 model-entity = { path = "../model-entity" }
 rootcause = { workspace = true }
 serde = { workspace = true }

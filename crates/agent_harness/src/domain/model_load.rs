@@ -8,7 +8,7 @@ use agent_fold::domain::model::ModelOption;
 use agent_fold::domain::model_selection::model_selection;
 use chrono::{DateTime, Utc};
 use harness_id::HarnessId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 #[cfg(test)]
 mod test;

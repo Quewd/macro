@@ -1,6 +1,6 @@
 use super::*;
 use email_api_client::domain::models::RateLimitOrigin;
-use macro_user_id::email::EmailStr;
+use quewd_user_id::email::EmailStr;
 use std::sync::{Arc, Mutex};
 
 const LINK_ID: Uuid = Uuid::from_u128(1);

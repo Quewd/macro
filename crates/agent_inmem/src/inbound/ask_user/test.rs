@@ -2,7 +2,7 @@ use std::sync::{Arc, Mutex};
 
 use ai_toolset::{AsyncTool as _, RequestContext, ServiceContext};
 use async_trait::async_trait;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::*;
 use crate::domain::user_input::{UserInputError, UserInputRequester};

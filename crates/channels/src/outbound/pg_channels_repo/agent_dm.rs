@@ -2,7 +2,7 @@
 //! `comms_channel_agents` rows.
 
 use bot_id::BotId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::{
     agent_dm::{AgentDm, AgentDmRepo, EnsuredAgentDm},

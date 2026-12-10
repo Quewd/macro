@@ -15,8 +15,8 @@ use frecency::domain::{
     ports::FrecencyQueryService,
 };
 use item_filters::ast::email::EmailLiteral;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use models_pagination::{CollectBy, PaginateOn, PaginatedCursor, Query, SimpleSortMethod};
 use std::collections::{HashMap, HashSet};
@@ -48,7 +48,7 @@ fn page_limit(requested: Option<u32>) -> u32 {
 async fn get_frecency_scores<U: FrecencyQueryService>(
     service: &U,
     include_frecency: bool,
-    user_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+    user_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
     ids: &[model_entity::Entity<'_>],
 ) -> Result<HashMap<AggregateId<'static>, FrecencyData>, frecency::domain::models::FrecencyQueryErr>
 {
@@ -307,7 +307,7 @@ where
     pub(crate) async fn get_link_by_auth_id_and_macro_id_impl(
         &self,
         auth_id: &str,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> Result<Option<crate::domain::models::Link>, EmailErr> {
         Ok(self
             .email_repo

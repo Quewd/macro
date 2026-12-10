@@ -1,7 +1,7 @@
 //! Composition of saved-view storage with the Teams-owned membership reader.
 use crm::domain::companies_repo::CompaniesRepository;
 use crm::outbound::companies_repo::CompaniesRepositoryImpl;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use saved_views::{
     PgViewStorage,
     domain::{ChangeNotifier, MembershipPort, SavedViewService},

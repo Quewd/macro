@@ -1,5 +1,5 @@
 use async_graphql::Context;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::context::ScheduledActionGraphqlContext;
 use super::objects::{GraphqlScheduledAction, scheduled_action};

@@ -332,7 +332,7 @@ async fn gateway_egress_keeps_authentication_and_git_basic_challenge() {
 impl CodingAgentService for RoutineSessionsSpy {
     fn list_updates(
         &self,
-        user_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        user_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Pin<
         Box<
             dyn Future<
@@ -356,7 +356,7 @@ impl CodingAgentService for RoutineSessionsSpy {
 
     fn list(
         &self,
-        user_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        user_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Pin<Box<dyn Future<Output = Result<Vec<CodingAgent>, CodingAgentError>> + Send + '_>> {
         Box::pin(async move {
             self.0.lock().unwrap().push(user_id.to_string());

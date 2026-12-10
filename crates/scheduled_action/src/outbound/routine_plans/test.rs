@@ -1,5 +1,5 @@
 use ai_billing::domain::{BillingError, Entitlement, EntitlementSource, PlanTier, UserPlan};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 
 use super::EntitlementRoutinePlans;

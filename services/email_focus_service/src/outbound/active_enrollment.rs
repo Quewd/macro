@@ -14,7 +14,7 @@ use std::{
 use activity::UserActivity;
 use chrono::Utc;
 use email::domain::focus::FocusEnrollment;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use tokio::time::Instant;
 use tracing::field::Empty;

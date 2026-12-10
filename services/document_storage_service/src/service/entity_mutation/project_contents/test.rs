@@ -10,7 +10,7 @@ use entity_access::domain::{
     },
     ports::NoOpEntityAccessService,
 };
-use macro_user_id::{
+use quewd_user_id::{
     lowercased::Lowercase,
     user_id::{MacroUserId, MacroUserIdStr},
 };
@@ -238,7 +238,7 @@ impl EntityLifecycleService for FakeLifecycle {
     async fn thread_channel_shares(
         &self,
         _thread_id: uuid::Uuid,
-        _viewer: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _viewer: &quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> Result<Vec<super::super::ThreadChannelShare>, LifecycleError> {
         unreachable!("folder duplication never reads thread shares")
     }

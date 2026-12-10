@@ -1,6 +1,6 @@
 //! Authorize source inboxes when registering and delivering forwarded attachments.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::models::{AttachmentForwarded, MessageAttachment};

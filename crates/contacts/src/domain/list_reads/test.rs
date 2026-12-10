@@ -6,7 +6,7 @@ use crate::domain::models::{
     page::ContactIdEntry,
 };
 use feature_flags::{FlagSnapshot, FlagValue};
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 fn user(email: &str) -> MacroUserIdStr<'static> {

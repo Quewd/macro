@@ -4,7 +4,7 @@
 //! the user's other inboxes. Lookups of one link by id stay unfiltered.
 use chrono::{DateTime, Utc};
 use doppleganger::Mirror;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::email::db;
 use models_email::email::service::link;
 use models_email::service;

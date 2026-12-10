@@ -7,7 +7,7 @@ use std::{
 };
 
 use entity_access::domain::models::AccessError;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 
 use super::{Admission, EntityGrants, EntityViewAccess, viewable};

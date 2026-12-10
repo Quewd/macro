@@ -15,7 +15,7 @@ use crate::domain::ports::{
     SourceKind, SourceRefusal,
 };
 use crate::domain::resolve::{self, MacroConnectEnabledFlag, Resolution};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_toolset::{ConnectedServer, RemoteMcpToolSet};
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;

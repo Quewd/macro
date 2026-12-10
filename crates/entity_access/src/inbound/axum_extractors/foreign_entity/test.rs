@@ -5,7 +5,7 @@ use axum::{
     routing::get,
 };
 use quewd_authorization::{BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotScope, INTERNAL_API_KEY_HEADER};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tower::ServiceExt;
 
 use super::*;

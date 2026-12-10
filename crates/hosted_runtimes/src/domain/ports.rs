@@ -418,7 +418,7 @@ pub trait AgentInvites: Send + Sync + 'static {
     fn undo_invite(
         &self,
         team_id: Uuid,
-        agent: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        agent: &quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> impl Future<Output = Result<(), Self::Err>> + Send;
 }
 
@@ -674,9 +674,9 @@ pub struct SetupNotice {
     /// The computer's name when the notice is sent.
     pub computer_name: String,
     /// Who bought the computer; for an agent teammate's, its inviter.
-    pub buyer: macro_user_id::user_id::MacroUserIdStr<'static>,
+    pub buyer: quewd_user_id::user_id::MacroUserIdStr<'static>,
     /// The agent teammate the computer runs, if it was bought for one.
-    pub agent: Option<macro_user_id::user_id::MacroUserIdStr<'static>>,
+    pub agent: Option<quewd_user_id::user_id::MacroUserIdStr<'static>>,
     /// Ready, or why setup failed.
     pub outcome: SetupOutcome,
 }

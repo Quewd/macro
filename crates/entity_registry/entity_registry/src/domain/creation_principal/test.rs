@@ -4,7 +4,7 @@ use harness_id::HarnessId;
 use quewd_authorization::{
     HarnessAuthentication, HarnessAuthorizationOwner, MacroUserAuthentication,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 const ROW_BOT: BotId = BotId::new_from_uuid(Uuid::from_u128(0xB07A));

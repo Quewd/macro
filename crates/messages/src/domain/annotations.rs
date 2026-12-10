@@ -8,7 +8,7 @@ use entity_access::domain::{
     models::{EntityAccessAuth, EntityAccessReceipt, EntityType, OwnerAccessLevel},
     ports::EntityAccessService,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::annotations::{
     delete::{DeleteUnthreadedAnchorRequest, DeleteUnthreadedAnchorResponse},
     edit::{EditAnchorRequest, EditAnchorResponse},

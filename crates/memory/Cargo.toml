@@ -28,7 +28,7 @@ quewd_env_var = { path = "../macro_env_var" }
 quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid" }
 serde = { workspace = true }
 serde_json = { workspace = true }

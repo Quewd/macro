@@ -9,7 +9,7 @@ base64 = { workspace = true }
 chrono = { workspace = true }
 computer_id = { workspace = true, features = ["sqlx"] }
 harness_id = { path = "../harness_id", features = ["sqlx"] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 rand = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

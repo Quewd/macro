@@ -21,7 +21,7 @@ use crm::domain::{
     service::CrmService,
 };
 use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::api::refresh::{BackfillStatus, RefreshEmailEvent};
 use models_email::service::{backfill::*, link::Link};
 use std::collections::HashSet;

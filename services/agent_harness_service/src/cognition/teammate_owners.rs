@@ -2,7 +2,7 @@
 //! while they are on its team. Nobody else, the teammate included.
 
 use connectors::inbound::managed::ManagedAccounts;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::future::Future;
 use std::pin::Pin;
 use team_agents::domain::models::TeamAgentManager;

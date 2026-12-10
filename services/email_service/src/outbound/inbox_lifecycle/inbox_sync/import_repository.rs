@@ -4,7 +4,7 @@ use email::domain::models::{EmailThreadPreview, PreviewCursorQuery};
 use email::domain::ports::EmailRepo;
 use email::outbound::EmailPgRepo;
 use email::outbound::label_state_pg::PgLabelCatalog;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service;
 use models_email::service::attachment::AttachmentUploadMetadata;
 use std::collections::{HashMap, HashSet};

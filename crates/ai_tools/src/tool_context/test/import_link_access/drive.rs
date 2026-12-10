@@ -214,7 +214,7 @@ async fn an_item_in_a_private_folder_reaches_only_its_owner_and_a_later_link_mar
 /// that stopped before marking it ready.
 async fn pending_document(
     host_creator: &crate::ToolEntityCreator,
-    owner: &macro_user_id::user_id::MacroUserIdStr<'static>,
+    owner: &quewd_user_id::user_id::MacroUserIdStr<'static>,
 ) -> anyhow::Result<Uuid> {
     use documents::domain::content::{DocumentContent, DocumentContentLocation};
     use documents::domain::ports::create::DocumentCreationService as _;

@@ -3,7 +3,7 @@
 use ai_billing::PlanTier;
 use ai_billing::domain::EntitlementSource;
 use anyhow::Result;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::ports::RoutinePlans;
 

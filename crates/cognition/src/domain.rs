@@ -3,7 +3,7 @@
 use async_trait::async_trait;
 pub use jev::domain::batches::{Answer, BatchedDecision, BatchedOutcome, decide_in_batches};
 pub use jev::domain::{DecisionRequest, DecisionResponse, MAX_QUESTIONS};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};

@@ -2,7 +2,7 @@
 use super::*;
 use crate::domain::ports::{ChatRepository, StagedUpload};
 use async_trait::async_trait;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// A shape value as an integer column.
 fn column(value: Option<u32>) -> Option<i32> {

@@ -4,7 +4,7 @@ use async_graphql::dataloader::{DataLoader, HashMapCache, Loader};
 use entity_access::domain::models::{EntityAccessReceipt, EntityPermission, ViewAccessLevel};
 use entity_access::domain::ports::EntityAccessService;
 use futures::{StreamExt, stream};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_properties::service::entity_property_with_definition::EntityPropertyWithDefinition;
 use models_properties::service::{
     property_definition::PropertyDefinition,

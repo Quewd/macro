@@ -10,7 +10,7 @@ use std::collections::{HashMap, HashSet};
 use connectors::McpConnectionsService;
 use import_drive::domain::{DriveError, ExportFormat, Inventory, Item, ItemKind};
 use import_notion::domain::ports::NotionConnections;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_file_type::FileType;
 use serde::{Deserialize, Serialize};
 use strum::IntoEnumIterator;

@@ -9,7 +9,7 @@ use crate::domain::agent::{
         PendingRequest, RequestOutcome,
     },
 };
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use sqlx::PgConnection;
 
 const UNDELIVERED_BATCH: i64 = 100;

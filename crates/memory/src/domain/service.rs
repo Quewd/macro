@@ -1,7 +1,7 @@
 //! Compose persisted context; only explicit edits and scheduled jobs can write it.
 use super::{models::*, ports::*};
 use chrono::{Duration, NaiveDate, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 use tracing::Instrument;
 

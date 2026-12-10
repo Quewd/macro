@@ -10,8 +10,8 @@ use hosted_runtimes::domain::{
     agent::{AgentEnrollment, AgentEnrollmentError, AgentEnv, AgentEnvKey, AgentSecret},
     enrollment::EnrollmentGeneration,
 };
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::{AGENT_EMAIL_DOMAIN, MacroUserIdStr};
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::{AGENT_EMAIL_DOMAIN, MacroUserIdStr};
 use tracing::Instrument as _;
 use uuid::Uuid;
 

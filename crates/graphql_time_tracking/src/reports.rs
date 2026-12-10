@@ -9,7 +9,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use graphql_soup::{GraphqlSoupDocument, SoupEntityEdges};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use time_tracking::domain::{
     report::{
         TimeBreakdown, TimeGroup, TimeGroupKey, TimeGrouping, TimePeriod, TimeScope, TimeSummary,

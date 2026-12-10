@@ -3,7 +3,7 @@
 use bot_id::BotId;
 use chrono::{DateTime, Utc};
 use harness_id::HarnessId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::PgComputerRepo;

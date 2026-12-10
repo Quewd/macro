@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::send_attempt::{EmailSendRepo, SendAttempt, SendAttemptStatus};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 async fn claim(sync: &PgMailboxSync) -> DraftLease {
     sync.claim_draft(

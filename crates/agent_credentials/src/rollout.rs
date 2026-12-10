@@ -18,7 +18,7 @@ use std::collections::HashMap;
 use std::future::Future;
 
 use feature_flags::FeatureFlags;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 
 use crate::AGENT_TEAMMATES_FLAG;

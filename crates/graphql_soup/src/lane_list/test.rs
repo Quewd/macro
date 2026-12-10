@@ -2,7 +2,7 @@ use std::{collections::VecDeque, sync::Mutex as StdMutex, time::Duration};
 
 use chrono::{DateTime, TimeZone, Utc};
 use email::domain::models::{PreviewView, PreviewViewStandardLabel};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;
 use models_pagination::{Base64Str, Cursor, CursorWithValAndFilter, Paginated, PaginatedCursor};
 use models_properties::service::property_definition_with_options::PropertyDefinitionWithOptions;

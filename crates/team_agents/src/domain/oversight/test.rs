@@ -3,7 +3,7 @@ use std::sync::Mutex;
 use chrono::TimeZone;
 use entity_access::domain::models::EntityType;
 use feature_flags::{FlagSnapshot, FlagValue};
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use rootcause::Report;
 use uuid::Uuid;
 

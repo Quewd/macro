@@ -1,7 +1,7 @@
 use super::models::*;
 use async_trait::async_trait;
 use call::domain::imports::ImportedCall;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::BTreeMap;
 use uuid::Uuid;
 

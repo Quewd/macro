@@ -36,7 +36,7 @@ use entity_access::domain::models::{AccessError, EntityType};
 use entity_access::domain::ports::EntityAccessService;
 use futures::StreamExt as _;
 use futures::stream::BoxStream;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use opentelemetry::trace::TraceContextExt as _;
 use std::collections::{HashMap, VecDeque};
 use std::future::Future;

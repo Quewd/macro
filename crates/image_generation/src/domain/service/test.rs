@@ -4,7 +4,7 @@ use crate::domain::models::{
     SaveImageError, StoredImage,
 };
 use crate::domain::ports::UnconfiguredImageGenerator;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;

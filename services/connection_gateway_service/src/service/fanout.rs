@@ -17,7 +17,7 @@ use connection_gateway_models::fanout::{
     outbound_channel,
 };
 use futures::StreamExt;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use redis::AsyncCommands;
 
 async fn publish(ctx: &ConnectionContext<'_>, message: &FromGateway) -> Result<()> {

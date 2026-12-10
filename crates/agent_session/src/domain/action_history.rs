@@ -17,7 +17,7 @@ pub enum RecordedAction {
     Running {
         turn: TurnId,
         /// Original authenticated sender; absent on a system event.
-        actor: Option<macro_user_id::user_id::MacroUserIdStr<'static>>,
+        actor: Option<quewd_user_id::user_id::MacroUserIdStr<'static>>,
     },
     /// The original ACP response, even if a later load replaced its transcript.
     Finished {
@@ -96,7 +96,7 @@ pub struct RecordedTurn {
     pub action: AgentActionId,
     /// Who the prompt was logged for; absent on a bot's prompt or a system
     /// event.
-    pub actor: Option<macro_user_id::user_id::MacroUserIdStr<'static>>,
+    pub actor: Option<quewd_user_id::user_id::MacroUserIdStr<'static>>,
     /// A system turn: a wake made of events alone, which nobody typed.
     pub system: bool,
     /// The events the harness attached to the prompt (all of a system

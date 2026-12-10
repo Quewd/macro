@@ -2,7 +2,7 @@ use crate::domain::{
     models::{contact::ContactName, page::MAX_CONTACT_PAGE_SIZE},
     ports::ContactNameReader,
 };
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use non_empty::NonEmpty;
 use rootcause::{Report, prelude::*};
 use sqlx::PgPool;

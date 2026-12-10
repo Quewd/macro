@@ -6,7 +6,7 @@ use crate::domain::models::label::LabelsGained;
 use crate::domain::models::mailbox_action::MailboxAction;
 use crate::domain::ports::EmailRepo;
 use agent_correlation::context::{Attribution, as_program, scope_attribution};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 struct Mailbox {
     sync: PgMailboxSync,

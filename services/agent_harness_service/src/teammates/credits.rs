@@ -19,7 +19,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use computer_wake_client::WakeCause;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use teammate_billing::{
     domain::{
         credits::{

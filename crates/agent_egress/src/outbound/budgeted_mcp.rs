@@ -22,7 +22,7 @@ use crate::domain::{
     model::{McpCaller, UpstreamCall},
     ports::ActorMcpTransport,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::future::Future;

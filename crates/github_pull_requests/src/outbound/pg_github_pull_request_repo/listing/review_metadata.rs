@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 
 use foreign_entity::domain::models::{ForeignEntity, SourceId};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::{models::CodeReviewStack, ports::GithubPullRequestRepository};
 

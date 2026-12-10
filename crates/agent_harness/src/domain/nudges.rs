@@ -14,7 +14,7 @@ mod test;
 
 use std::time::Duration;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use model_entity::EntityType;
 use model_notifications::{AgentSessionNotificationRef, AgentSessionSettledMetadata};

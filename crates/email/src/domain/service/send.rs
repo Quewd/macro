@@ -21,7 +21,7 @@ where
     #[tracing::instrument(skip_all, err)]
     pub(crate) async fn send_message_for_user_impl(
         &self,
-        macro_id: macro_user_id::user_id::MacroUserIdStr<'static>,
+        macro_id: quewd_user_id::user_id::MacroUserIdStr<'static>,
         link_id: Option<uuid::Uuid>,
         mut input: CreateDraftInput,
     ) -> Result<CreatedDraft, EmailErr> {

@@ -2,7 +2,7 @@
 //! swapped for a new one, and the copy is written as one batch that also
 //! creates the database.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_databases::views::{CardPosition, ViewLayout};
 use serde::Serialize;
 use serde::de::DeserializeOwned;

@@ -286,7 +286,7 @@ async fn candidate_from<R: WebhookWorkspaceResolver>(
 #[tracing::instrument(name = "webhook.stream.resolve_user_teams", skip_all, fields(user_id = %user))]
 async fn user_team_workspace_ids<R: WebhookWorkspaceResolver>(
     workspace_resolver: &R,
-    user: macro_user_id::user_id::MacroUserIdStr<'static>,
+    user: quewd_user_id::user_id::MacroUserIdStr<'static>,
 ) -> Vec<String> {
     let personal = user.as_ref().to_string();
     match workspace_resolver.resolve_workspace_ids(vec![user]).await {

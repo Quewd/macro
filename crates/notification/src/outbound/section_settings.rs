@@ -7,7 +7,7 @@ use crate::domain::section_settings::{
 use crate::outbound::channel_settings::{event_types, parse_kinds};
 use chrono::{DateTime, Utc};
 use cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use sqlx::PgPool;
 use std::collections::{BTreeMap, HashMap};

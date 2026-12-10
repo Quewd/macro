@@ -12,7 +12,7 @@
 mod test;
 
 use chrono::NaiveDate;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use sqlx::{PgPool, Postgres, Transaction};
 
 use crate::domain::{

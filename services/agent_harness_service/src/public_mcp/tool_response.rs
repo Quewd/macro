@@ -2,7 +2,7 @@
 
 use crate::public_mcp::markdown_images::{MarkdownImageResolver, tool_result_with_images};
 use futures::future::join_all;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rmcp::model::{CallToolResult, ContentBlock, Resource};
 use serde_json::Value;
 use std::collections::HashSet;

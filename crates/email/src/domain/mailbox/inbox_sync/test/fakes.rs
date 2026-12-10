@@ -1,6 +1,6 @@
 use super::super::*;
 use quewd_event_broker::{EventBrokerError, MacroEvent};
-use macro_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 use models_email::{db, service};
 use std::collections::{HashMap, VecDeque};
 use std::sync::{Arc, Mutex};

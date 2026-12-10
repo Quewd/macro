@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use gtm_invite::domain::{models::GtmInviteError, ports::GtmInviteService};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
 use teams::domain::model::{CustomerError, SeatPlan, SeatPrices};

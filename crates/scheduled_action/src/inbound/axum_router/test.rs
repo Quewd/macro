@@ -18,7 +18,7 @@ use quewd_authorization::{
     BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims, BotAuthentication, BotScope,
     InternalIdentityClaims, MacroAuthorizationError, MacroUserAuthentication,
 };
-use macro_user_id::{
+use quewd_user_id::{
     lowercased::Lowercase,
     user_id::{MacroUserId, MacroUserIdStr},
 };
@@ -366,7 +366,7 @@ impl EntityAccessService for FakeEntityAccessService {
         &self,
         _entity_id: &str,
         _entity_type: EntityType,
-    ) -> Result<Vec<macro_user_id::user_id::MacroUserIdStr<'static>>, AccessError> {
+    ) -> Result<Vec<quewd_user_id::user_id::MacroUserIdStr<'static>>, AccessError> {
         unimplemented!()
     }
 

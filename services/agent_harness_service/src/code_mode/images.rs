@@ -4,7 +4,7 @@ use agent_code_mode::domain::{
 };
 use async_trait::async_trait;
 use base64::Engine as _;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use static_file_service_client::StaticFileServiceClient;
 
 #[cfg(test)]

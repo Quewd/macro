@@ -3,7 +3,7 @@ use ::activity::Actor;
 use ::activity::EntityType;
 use bot_id::BotId;
 use chrono::Utc;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use quewd_event_broker::Event;

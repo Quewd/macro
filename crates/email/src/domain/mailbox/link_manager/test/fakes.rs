@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::message_labels::gmail_ops::GmailOpsLinks;
 use quewd_event_broker::{EventBrokerError, MacroEvent};
-use macro_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 use std::sync::{Arc, Mutex};
 
 pub(super) const LINK: Uuid = Uuid::from_u128(1);

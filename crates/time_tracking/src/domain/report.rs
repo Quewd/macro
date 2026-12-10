@@ -13,7 +13,7 @@ use std::{cmp::Ordering, collections::HashMap};
 
 use chrono::NaiveDate;
 use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::models::{TimeEntrySource, TimeTrackingError};

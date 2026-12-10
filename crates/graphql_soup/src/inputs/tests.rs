@@ -1,4 +1,4 @@
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use models_pagination::{CursorVal, Query};
 
 use super::date_ranges::{GraphqlDateBucketRange, GraphqlPropertyBucketingType};

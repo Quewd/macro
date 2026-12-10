@@ -1,6 +1,6 @@
 //! Adapt the existing revocable user-key authorizer for MCP composition.
 use quewd_authorization::domain::ports::UserApiKeyAuthorizer;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::{future::Future, pin::Pin};
 
 /// Authenticated key owner; request arguments never select another account.

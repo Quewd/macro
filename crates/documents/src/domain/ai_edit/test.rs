@@ -6,7 +6,7 @@ use ai_billing::domain::admission::{AdmissionFuture, AiAdmissionService};
 use ai_usage::AiFeature;
 use bot_id::MACRO_AI_BOT_ID;
 use entity_access::domain::models::{BotReceiptScope, Entity, EntityPermission};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;
 use std::sync::Arc;
 

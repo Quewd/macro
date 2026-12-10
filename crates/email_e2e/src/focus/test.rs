@@ -3,7 +3,7 @@ use std::time::Duration;
 use feature_flags::FeatureFlags;
 use feature_flags::outbound::posthog_local::PostHogLocalFeatureFlags;
 use quewd_env::Environment;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::{FOCUS_FLAG, FocusStandIns, POSTHOG_PROJECT_KEY, POSTHOG_SECRET_KEY};
 

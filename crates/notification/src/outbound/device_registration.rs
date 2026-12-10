@@ -2,7 +2,7 @@
 
 use super::repository::DbDeviceType;
 use crate::domain::models::device::DeviceType;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use sqlx::PgPool;
 

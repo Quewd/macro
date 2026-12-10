@@ -24,7 +24,7 @@ databases = { path = "../databases", features = ["ports"] }
 entity_access = { path = "../entity_access", default-features = false, features = ["ports"] }
 hex = { workspace = true }
 quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid" }
 model-error-response = { path = "../model-error-response", optional = true }
 models_databases = { path = "../models_databases" }

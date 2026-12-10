@@ -1,7 +1,7 @@
 //! Agents' mailbox addresses, read in one query for a page of names.
 
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::{PgAgentMailboxError, PgAgentMailboxRepository};
 use crate::domain::models::MailboxAddress;

@@ -1,7 +1,7 @@
 //! Postgres persistence for message open tracking.
 use crate::domain::read_receipts::{MessageReadReceipt, ReadReceiptRepository, ReadReceiptToken};
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::{Report, prelude::IntoRootcause};
 use sqlx::PgPool;
 use uuid::Uuid;

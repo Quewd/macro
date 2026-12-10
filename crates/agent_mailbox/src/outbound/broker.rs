@@ -3,8 +3,8 @@
 
 use agent_mail_events::{AgentMailMacroEvent, MailChangedMetadata, MailReceivedMetadata};
 use quewd_event_broker::{EventBrokerError, MacroEventBroker};
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::models::{ProviderMessageId, ReceivedMail};
 use crate::domain::ports::{MailChanges, MailEvents};

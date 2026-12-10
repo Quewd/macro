@@ -235,7 +235,7 @@ mod bytes {
         response::IntoResponse,
         routing::{any, post},
     };
-    use macro_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::MacroUserIdStr;
     use serde_json::json;
     use std::collections::HashMap;
 

@@ -402,7 +402,7 @@ impl TaskPropertiesPort for TaskPropertiesAdapter {
     async fn update_task_status(
         &self,
         access: &EntityAccessReceipt<EditAccessLevel>,
-        credited_user: Option<&macro_user_id::user_id::MacroUserIdStr<'static>>,
+        credited_user: Option<&quewd_user_id::user_id::MacroUserIdStr<'static>>,
         source: Option<&PropertyChangeSource>,
         status: &str,
     ) -> anyhow::Result<()> {
@@ -837,7 +837,7 @@ pub(crate) struct SlackAdminAuthorizer(
 impl slack_integration::domain::ports::ImportProgressAccess for SlackAdminAuthorizer {
     async fn participating_targets(
         &self,
-        viewer: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        viewer: &quewd_user_id::user_id::MacroUserIdStr<'_>,
         targets: &[uuid::Uuid],
     ) -> slack_integration::domain::ports::PortResult<Vec<uuid::Uuid>> {
         use entity_access::domain::ports::AccessRepository as _;
@@ -855,7 +855,7 @@ impl slack_integration::domain::ports::ImportAuthorizer for SlackAdminAuthorizer
     async fn require_admin(
         &self,
         team: slack_integration::domain::models::TeamId,
-        user: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> slack_integration::domain::ports::PortResult<()> {
         use entity_access::domain::{
             models::{AdminTeamRole, EntityType},
@@ -876,7 +876,7 @@ impl slack_integration::domain::ports::ImportAuthorizer for SlackAdminAuthorizer
     async fn require_target(
         &self,
         _: slack_integration::domain::models::TeamId,
-        _: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: &quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: &slack_integration::domain::models::ConversationMetadata,
         _: uuid::Uuid,
     ) -> slack_integration::domain::ports::PortResult<()> {

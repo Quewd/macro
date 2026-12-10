@@ -10,7 +10,7 @@ use codex_cloud_agents::domain::cloud::{
 use codex_cloud_agents::domain::runtime::{CloudRuntime, CloudTarget, RuntimeIdentity};
 use codex_cloud_agents::domain::{Credentials, OAuth};
 use codex_connection::domain::{ConnectionError, ConnectionService};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 /// Resolve the owner's account and environment before provisioning a session.

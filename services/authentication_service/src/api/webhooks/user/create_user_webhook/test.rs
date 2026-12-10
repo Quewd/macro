@@ -5,13 +5,13 @@ use std::sync::{
 
 use crate::service::signup_policy::SignupPolicy;
 use axum::http::StatusCode;
-use macro_user_id::email::Email;
+use quewd_user_id::email::Email;
 use model::authentication::webhooks::{
     Event, EventInfo, FusionAuthUserWebhook, User as FusionAuthWebhookUser,
 };
 use serde_json::Value;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::{
     MACRO_SUPPORT_EMAILS, UserCreateWebhookError, dispatch_user_create_webhook,

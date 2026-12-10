@@ -6,7 +6,7 @@ mod test;
 use std::borrow::Cow;
 
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::cowlike::CowLike as _;
+use quewd_user_id::cowlike::CowLike as _;
 use rootcause::Report;
 use rootcause::prelude::ResultExt as _;
 

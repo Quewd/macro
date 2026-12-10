@@ -59,7 +59,7 @@ harnesses = { path = "../harnesses", optional = true, default-features = false, 
 quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false }
 quewd_aws_config = { path = "../macro_aws_config", optional = true, features = ["s3"] }
 quewd_env = { path = "../macro_env", optional = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 model-error-response = { path = "../model-error-response", optional = true }
 rand = { workspace = true }
 rootcause = { workspace = true }

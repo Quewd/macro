@@ -9,7 +9,7 @@ use std::sync::Arc;
 use call::domain::meetings::{CreateMeetingRequest, MAX_MEETING_TITLE_CHARS};
 use call::domain::models::CallError;
 use call::domain::ports::CallService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use crate::domain::meeting_links::{MeetingLink, MeetingLinkError, MeetingLinkRequest};

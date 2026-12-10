@@ -10,7 +10,7 @@ use entity_access::{
     inbound::axum_extractors::user_team_receipt,
 };
 use futures::future::BoxFuture;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::models::FeedViewer;
 

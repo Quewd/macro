@@ -2,7 +2,7 @@ use std::sync::Mutex;
 
 use entity_access::domain::models::{Entity, EntityPermission, EntityType};
 use feature_flags::{FlagSnapshot, FlagValue};
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use rootcause::Report;
 
 use super::*;

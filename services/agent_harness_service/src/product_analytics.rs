@@ -8,7 +8,7 @@ use analytics_client::{
 };
 use entity_access::{domain::ports::AccessRepository, outbound::PgAccessRepository};
 use quewd_env::Environment;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::Serialize;
 use sqlx::PgPool;
 

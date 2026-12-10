@@ -7,7 +7,7 @@ use super::models::{
 use agent_wake::WakeId;
 use chrono::{DateTime, Utc};
 use credential::CredentialUse;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Deserializer, Serialize};
 use uuid::Uuid;
 

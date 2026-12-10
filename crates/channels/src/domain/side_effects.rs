@@ -19,7 +19,7 @@ use crate::domain::{
 };
 use bot_id::BotIdStr;
 use quewd_event_broker::{MacroEventBroker, NoopMacroEventBroker};
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use messages::domain::models::{PostMessageNotificationPolicy, SimpleMention};
 use std::collections::HashSet;
 use tracing::Instrument as _;

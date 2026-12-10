@@ -8,7 +8,7 @@ use ai_billing::composition::pg_credit_grant_service;
 use ai_billing::domain::CreditGrant;
 use clap::{Parser, Subcommand};
 use quewd_env_var::env_var;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use sqlx::postgres::PgPoolOptions;
 

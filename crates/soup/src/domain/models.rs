@@ -24,7 +24,7 @@ use item_filters::{
     EntityFilters,
     ast::{EntityFilterAst, ExpandErr},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use models_grouping::GroupingConfig;
 use models_pagination::{

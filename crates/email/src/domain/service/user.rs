@@ -2,7 +2,7 @@ use crate::domain::{
     models::{EmailErr, LinkLabel, UserEmailLink},
     ports::{EmailUserRepo, EmailUserService},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::EmailServiceImpl;
 

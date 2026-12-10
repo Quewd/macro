@@ -5,7 +5,7 @@ use crate::domain::events::{
 };
 use email_api_client::domain::models::{EmailApiError, MessageWithCalendarParts};
 use email_utils::dedupe_emails;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::db::address::EmailRecipientType;
 use models_email::gmail::inbox_sync::{InboxSyncOperation, UpsertMessagePayload};
 use models_email::service::attachment::{

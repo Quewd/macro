@@ -20,7 +20,7 @@ use item_filters::{
     },
 };
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use model_entity::EntityType;
 use models_pagination::Identify;
 use models_pagination::{Frecency, PaginateOn, Query, SimpleSortMethod};
@@ -7056,7 +7056,7 @@ async fn crm_document_literals_match_attachments_and_associations(
         email::Email,
         properties::{EntityRefId, PropertiesLiteral, PropertyMatchValue},
     };
-    use macro_user_id::email::EmailStr;
+    use quewd_user_id::email::EmailStr;
 
     let company = Uuid::now_v7();
     seed_crm_document_associations(&db, company).await?;

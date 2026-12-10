@@ -7,7 +7,7 @@ mod test;
 use crate::domain::models::DocumentError;
 use entity_access::domain::models::{EntityAccessAuth, EntityAccessReceipt, RequiredPermission};
 use quewd_sync_service_jwt::{DocumentPermissionToken, ISSUER, TOKEN_TTL_SECS};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::CreationPrincipal;
 use models_permissions::share_permission::access_level::AccessLevel;
 use std::time::{SystemTime, UNIX_EPOCH};

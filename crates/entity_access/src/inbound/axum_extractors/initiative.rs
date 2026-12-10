@@ -15,7 +15,7 @@ use quewd_authorization::{
     AnyPrincipal, BotAuthentication, MacroAuthorization, MacroAuthorizationService,
     MacroAuthorizationState, OptionalMacroAuthorizationExtractor,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::Level;
 
 use super::{ExtractorError, RequiredPermission, bot::generate_bot_entity_access_receipt};

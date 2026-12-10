@@ -8,7 +8,7 @@ use agent_session::domain::model::AgentSessionId;
 use agent_session::domain::ports::SessionTurnObserver;
 use agent_session::domain::session::{CloseReason, StopReason};
 use entity_access::domain::models::{EntityAccessReceipt, OwnerAccessLevel, ViewAccessLevel};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tokio_util::task::TaskTracker;
 
 use super::ArchiveOnRuntimeClosed;

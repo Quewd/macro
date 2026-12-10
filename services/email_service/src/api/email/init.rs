@@ -56,7 +56,7 @@ enum InitErrorKind {
     BadRequest(String),
 
     #[error("Invalid input")]
-    Parse(#[from] macro_user_id::error::ParseErr),
+    Parse(#[from] quewd_user_id::error::ParseErr),
 
     #[error("Inbox is already connected by another user")]
     SharedInboxConflict {

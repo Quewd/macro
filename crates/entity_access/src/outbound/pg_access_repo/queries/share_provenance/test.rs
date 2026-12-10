@@ -4,7 +4,7 @@ use crate::domain::ports::EntityShareProvenanceLookup;
 use crate::domain::service::EntityAccessServiceImpl;
 use crate::outbound::pg_access_repo::PgAccessRepository;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 const FIXTURE: &str = r#"
     INSERT INTO public."Organization" ("id", "name", "status")

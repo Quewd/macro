@@ -6,7 +6,7 @@ use entity_access::domain::models::{
     EntityPermission, EntityType, RequiredPermission, TeamRole, UserTeamInfo,
 };
 use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use shared_entity_registry::OwnedPurgeOutcome;
 
 #[derive(Default)]
@@ -427,7 +427,7 @@ mod property_history {
     use activity::{Action, ActivityRecord, Actor, EntityType, PropertyChange, RecordedAction};
     use chrono::{DateTime, Utc};
     use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel};
-    use macro_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::MacroUserIdStr;
     use model_owner::Owner;
     use std::num::NonZeroU32;
     use uuid::Uuid;

@@ -27,7 +27,7 @@ use agent_runtime_protocol::domain::notification::{
 use agent_session::domain::action_history::RecordedTurn;
 use agent_session::domain::error::AgentSessionError;
 use agent_session::domain::model::AgentSessionId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 
 #[cfg(test)]

@@ -12,7 +12,7 @@ use item_filters::ast::{
     properties::{PropertiesLiteral, PropertyMatchValue},
     share_source::ShareSource,
 };
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use model_entity::EntityType;
 use recursion::CollapsibleExt;
 use sqlx::{PgPool, Postgres, QueryBuilder, postgres::PgRow, prelude::FromRow};

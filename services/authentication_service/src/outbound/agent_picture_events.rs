@@ -3,8 +3,8 @@
 //! publishes, so the contacts fan-out refreshes it live.
 
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use team_agents::domain::ports::AgentPictureEvents;
 use user_events::{UserMacroEvent, UserPictureChangedMetadata};
 

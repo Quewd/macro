@@ -12,7 +12,7 @@ path = "src/main.rs"
 ai_billing = { path = "../../crates/ai_billing", features = ["pg-admission"] }
 clap = { workspace = true }
 quewd_env_var = { path = "../../crates/macro_env_var" }
-macro_user_id = { path = "../../crates/macro_user_id" }
+quewd_user_id = { path = "../../crates/macro_user_id" }
 quewd_uuid = { path = "../../crates/macro_uuid" }
 rootcause = { workspace = true }
 sqlx = { workspace = true }

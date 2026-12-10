@@ -12,7 +12,7 @@ use std::{
 
 use broadcast::{BroadcastManager, GlobalSpawner};
 use futures::{StreamExt as _, stream};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 use rootcause::prelude::{Report, ResultExt as _};
 use tokio::{sync::oneshot, task::JoinHandle};

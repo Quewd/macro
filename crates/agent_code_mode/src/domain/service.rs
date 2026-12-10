@@ -4,7 +4,7 @@ use agent_session::domain::model::{AgentSession, AgentSessionId};
 use async_trait::async_trait;
 use code_execution::domain::{ContextShape, ExecuteRequest, Limits, Outcome, ProgramExecutor};
 use entity_access::domain::models::{EntityAccessReceipt, EntityType, ViewAccessLevel};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tokio::sync::Semaphore;
 use tokio_util::sync::CancellationToken;
 use tracing::Instrument;

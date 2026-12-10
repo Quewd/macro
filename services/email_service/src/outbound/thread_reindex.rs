@@ -4,7 +4,7 @@
 mod test;
 
 use futures::{StreamExt as _, TryStreamExt as _};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::types::Uuid;
 use sqs_client::SQS;
 use sqs_client::search::{SearchQueueMessage, email::EmailThreadBatchMessage};

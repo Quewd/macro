@@ -1,6 +1,6 @@
 use super::*;
-use macro_user_id::email::EmailStr;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::email::EmailStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::gmail::inbox_sync::{
     DeleteMessagePayload, GmailMessagePayload, UpdateLabelsPayload, UpsertMessagePayload,
 };

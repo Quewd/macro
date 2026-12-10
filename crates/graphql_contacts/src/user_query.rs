@@ -5,7 +5,7 @@ use contacts::domain::models::{
     people::{NamedPeopleQuery, PeopleSearchLimit},
     query::{ContactLookup, ContactSearch},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_pagination::Base64Str;
 
 use crate::ContactsGraphqlContext;

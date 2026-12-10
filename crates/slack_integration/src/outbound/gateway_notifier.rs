@@ -9,7 +9,7 @@ use std::{
 
 use connection_gateway_client::ConnectionGatewayClient;
 use entity_access::domain::models::EntityType;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value;
 
 use crate::domain::{

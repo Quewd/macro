@@ -6,7 +6,7 @@ use github_pull_requests::domain::models::{
     ChangesetRange, GitRef, GithubPullRequestDiff, GithubPullRequestDiffError, PullRequestRef,
 };
 use github_pull_requests::domain::ports::GithubPullRequestDiffReader;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use reqwest::StatusCode;
 use serde::Deserialize;
 

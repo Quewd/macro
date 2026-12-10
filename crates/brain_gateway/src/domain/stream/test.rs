@@ -2,7 +2,7 @@ use std::sync::Mutex;
 
 use ai_usage::financial::RunId;
 use ai_usage::{UsageEvent, UsageRecorder, UsageTracking};
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 
 use super::*;
 use crate::domain::models::{BrainCaller, BrainModel};

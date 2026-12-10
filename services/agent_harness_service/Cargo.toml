@@ -163,7 +163,7 @@ quewd_middleware = { path = "../../crates/macro_middleware", default-features = 
 quewd_queues = { path = "../../crates/macro_queues" }
 quewd_service_urls = { path = "../../crates/macro_service_urls" }
 quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
-macro_user_id = { path = "../../crates/macro_user_id" }
+quewd_user_id = { path = "../../crates/macro_user_id" }
 quewd_uuid = { path = "../../crates/macro_uuid" }
 mcp_auth_proxy = { path = "../mcp_auth_proxy_service" }
 mcp_toolset = { path = "../../crates/mcp_toolset" }

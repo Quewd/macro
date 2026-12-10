@@ -5,7 +5,7 @@ use entity_access::{
     outbound::PgExplainAccessRepository,
 };
 use quewd_entrypoint::MacroEntrypoint;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::postgres::PgPoolOptions;
 use std::str::FromStr;
 

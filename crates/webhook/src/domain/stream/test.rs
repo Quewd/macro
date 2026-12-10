@@ -6,7 +6,7 @@ use entity_access::domain::models::{
     EntityPermission, RequiredPermission, TeamRole, UserTeamInfo,
 };
 use futures::StreamExt as _;
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;
 

@@ -2,7 +2,7 @@
 
 use crate::domain::models::email_notification_digest::ports::LastOnlineChecker;
 use last_online_tracker::domain::{ports::LastOnlineRepo, services::LastOnlineService};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use std::time::Duration;
 

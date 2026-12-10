@@ -46,7 +46,7 @@ use item_filters::ast::{
     initiative::InitiativeLiteral,
     project::ProjectLiteral,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use models_pagination::SimpleSortMethod;
 use models_soup::{email_thread::SoupEnrichedEmailThreadPreview, item::SoupItem};

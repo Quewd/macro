@@ -10,7 +10,7 @@ use crate::domain::{
     },
     ports::{WebhookRepo, WebhookWorkspaceResolver},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::Value;
 use sqlx::PgPool;
 use std::str::FromStr;

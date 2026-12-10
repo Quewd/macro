@@ -41,7 +41,7 @@ use quewd_authorization::{
     MacroAuthorizationService, MacroAuthorizationState, UserBotOrHarness,
     UserBotOrHarnessAuthorization, UserOnly,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use model_owner::Owner;
 use nom::{

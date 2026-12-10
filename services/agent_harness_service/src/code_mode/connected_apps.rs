@@ -28,7 +28,7 @@ use connectors::inbound::toolset::{
     ConnectMcpServer, ConnectMcpServerResponse, ConnectorToolError, DiscoverConnectors,
     DiscoverConnectorsResponse, DiscoveryRequest,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rmcp::model::CallToolResult;
 use serde_json::{Value, json};
 use std::sync::Arc;

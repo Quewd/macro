@@ -12,8 +12,8 @@ use entity_access::domain::models::{
     EntityPermission, EntityType, RequiredPermission, TeamRole, UserTeamInfo,
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_user_id::lowercased::Lowercase;
-use macro_user_id::user_id::{MacroUserId, MacroUserIdStr};
+use quewd_user_id::lowercased::Lowercase;
+use quewd_user_id::user_id::{MacroUserId, MacroUserIdStr};
 use uuid::Uuid;
 
 /// `Access`, with every grant read as view.

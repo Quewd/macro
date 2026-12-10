@@ -9,7 +9,7 @@ use databases::domain::ports::CreatorAccess;
 use entity_access::domain::models::{
     EditAccessLevel, EntityAccessReceipt, EntityType, RequiredPermission,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_databases::{DatabaseId, TableId};
 use serde_json::Value;
 

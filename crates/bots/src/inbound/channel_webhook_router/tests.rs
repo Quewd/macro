@@ -27,7 +27,7 @@ use quewd_authorization::{
     MacroAuthorizationServiceImpl, MacroAuthorizationState, MacroUserAuthentication,
     NoUserApiKeyAuthorizer, ValidatedIdentity,
 };
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use rootcause::Report;
 use std::sync::{
     Arc, Mutex,

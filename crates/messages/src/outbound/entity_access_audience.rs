@@ -3,7 +3,7 @@ use entity_access::domain::{
     models::{AccessError, EntityType},
     ports::EntityAccessService,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::HashSet;
 
 /// Uses the existing access service to mint fresh view capabilities for delivery.

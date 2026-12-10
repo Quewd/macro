@@ -6,8 +6,8 @@ mod test;
 use std::collections::HashSet;
 
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::cowlike::CowLike as _;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike as _;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use rootcause::prelude::ResultExt as _;
 use serde::Serialize;

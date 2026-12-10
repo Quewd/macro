@@ -282,7 +282,7 @@ impl AdaAgent {
                 api_key,
             );
             Ok(Some(hosted_runtimes::domain::agent::AgentEnrollment {
-                agent_user_id: macro_user_id::user_id::MacroUserIdStr::try_from(
+                agent_user_id: quewd_user_id::user_id::MacroUserIdStr::try_from(
                     "macro|ada@agents.macro.invalid".to_owned(),
                 )
                 .unwrap(),

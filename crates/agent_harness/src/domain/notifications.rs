@@ -59,7 +59,7 @@ use agent_session::domain::events::{
     AgentSessionLifecycleEvent, SessionIdentity, SessionSettledMetadata, WaitingForInputMetadata,
 };
 use agent_session::domain::model::{SessionSource, TurnId};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use model_entity::{Entity, EntityType};
 use model_notifications::{
@@ -263,7 +263,7 @@ pub fn plan_tool_approval(
     let (entity, secondary_entity) = entities(identity);
     let asker = requested_by.map_or_else(
         || "A bot".to_owned(),
-        |user| macro_user_id::email::ReadEmailParts::local_part(&user.email_part()).to_owned(),
+        |user| quewd_user_id::email::ReadEmailParts::local_part(&user.email_part()).to_owned(),
     );
     // People never see that the agent works in code; the step stands for itself.
     let action = if server_slug == MACRO_SERVER_SLUG && tool_name == "ExecuteCode" {

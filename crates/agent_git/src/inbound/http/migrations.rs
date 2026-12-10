@@ -17,7 +17,7 @@ use futures::future::BoxFuture;
 use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::Instrument as _;
 
 use crate::api::{AgentsResponse, UnansweredQuery};

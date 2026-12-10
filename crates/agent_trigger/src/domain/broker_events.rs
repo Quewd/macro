@@ -80,7 +80,7 @@ pub struct AgentAssignedToTaskEvent {
     /// The single bot-authored root to update with the session response.
     pub discussion_id: Uuid,
     /// User who assigned the task and owns the resulting session.
-    pub actor: macro_user_id::user_id::MacroUserIdStr<'static>,
+    pub actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
     /// Private startup prompt, never posted as a discussion message.
     pub prompt: String,
     /// Who assigned it, and whether a project's agents were inherited.

@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use tokio::sync::mpsc;
 use uuid::Uuid;
 

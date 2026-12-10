@@ -9,7 +9,7 @@ use std::{future::Future, pin::Pin};
 use agent::types::{ChatMessage, ChatMessageContent, Role};
 use agent_session::domain::model::AgentSessionId;
 use feature_flags::FeatureFlags;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use skills::domain::selection::{LoadedSkill, render_loaded};
 use tokio::time::Instant;
 use uuid::Uuid;

@@ -1,6 +1,6 @@
 //! Team roles through the teams domain's repository port.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use teams::domain::model::{TeamError, TeamRole};
 use teams::domain::team_repo::TeamRepository;
 use uuid::Uuid;

@@ -4,7 +4,7 @@ use axum::{
     http::StatusCode,
 };
 use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::response::ErrorResponse;
 use teams::domain::team_repo::TeamService;
 use user_api_key::domain::{ports::UserApiKeyService, service::UserApiKeyServiceImpl};

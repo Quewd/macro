@@ -26,7 +26,7 @@ quewd_authorization = { path = "../macro_authorization", default-features = fals
   "axum",
 ], optional = true }
 quewd_env_var = { path = "../macro_env_var" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid" }
 rate_limit = { path = "../rate_limit", default-features = false, features = [
   "axum",

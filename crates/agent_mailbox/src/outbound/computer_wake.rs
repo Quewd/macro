@@ -2,7 +2,7 @@
 //! the agent harness service's wake route.
 
 use computer_wake_client::{ComputerWakeClient, WakeCause, WakeError};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::ports::AgentWakes;
 

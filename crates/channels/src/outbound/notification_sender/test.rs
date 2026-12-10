@@ -1,5 +1,5 @@
 use super::*;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use model_entity::Entity;
 use models_pagination::{CreatedAt, Paginated, Query};
 use notification_hex::domain::models::{

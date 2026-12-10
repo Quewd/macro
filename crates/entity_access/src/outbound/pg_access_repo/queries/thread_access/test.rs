@@ -5,7 +5,7 @@ mod thread_exclusions;
 use super::*;
 use crate::domain::models::AccessLevel;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;
 

@@ -6,7 +6,7 @@ use crate::domain::channel_settings::{
     ChannelSettingsWriteError,
 };
 use cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use sqlx::PgPool;
 use std::collections::{BTreeMap, BTreeSet, HashMap};

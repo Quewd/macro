@@ -20,7 +20,7 @@ postgres = ["dep:sqlx", "model_user/sqlx", "outbound"]
 [dependencies]
 axum = { workspace = true, optional = true }
 quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 model-error-response = { path = "../model-error-response", optional = true }
 model_user = { path = "../model_user" }
 rootcause = { workspace = true }

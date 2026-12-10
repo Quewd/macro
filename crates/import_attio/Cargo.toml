@@ -16,7 +16,7 @@ chrono = { workspace = true }
 connectors = { path = "../connectors" }
 http = { workspace = true }
 import_tracker = { path = "../import_tracker" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 rootcause = { workspace = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }

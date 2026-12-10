@@ -2,7 +2,7 @@
 //!
 //! These traits define the contracts that adapters must implement.
 
-use macro_user_id::{
+use quewd_user_id::{
     lowercased::Lowercase,
     user_id::{MacroUserId, MacroUserIdStr},
 };

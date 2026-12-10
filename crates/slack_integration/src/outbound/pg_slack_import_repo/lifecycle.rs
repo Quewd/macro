@@ -1,6 +1,6 @@
 //! Job-first locking, execution fencing and durable queue recovery.
 
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 
 use crate::domain::ports::{ExecutionRepo, ImportRepo};
 

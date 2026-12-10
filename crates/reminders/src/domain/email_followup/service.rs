@@ -4,7 +4,7 @@ use super::*;
 use crate::domain::ports::{Clock, SystemClock};
 use chrono::{DateTime, Utc};
 use email::domain::followup::EmailFollowupMailbox;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 /// Email-specialized reminder lifecycle over the existing reminders repository.

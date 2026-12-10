@@ -8,7 +8,7 @@
 mod test;
 
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
-use macro_user_id::{email::ReadEmailParts, user_id::MacroUserIdStr};
+use quewd_user_id::{email::ReadEmailParts, user_id::MacroUserIdStr};
 use rootcause::{Report, prelude::*};
 
 use super::join_announcement::{AnnounceJoin, AnnounceReport, JoinAnnouncementService};

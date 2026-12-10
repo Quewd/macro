@@ -68,7 +68,7 @@ outbound = [
   "dep:static_file_service_client",
   "entity_access/ports",
   "list",
-  "macro_user_id/sqlx",
+  "quewd_user_id/sqlx",
   "ports",
 ]
 entity_mutation = [
@@ -91,7 +91,7 @@ schema = [
   "channel_sender/schema",
   "dep:utoipa",
   "item_filters/schema",
-  "macro_user_id/schema",
+  "quewd_user_id/schema",
   "messages/schema",
 ]
 
@@ -123,7 +123,7 @@ quewd_authorization = { path = "../macro_authorization", optional = true, defaul
 ] }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid", optional = true }
 messages = { path = "../messages", features = ["broker"] }
 model-entity = { path = "../model-entity", optional = true }

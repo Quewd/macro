@@ -43,7 +43,7 @@ use entity_access::domain::models::{
     TeamRole, UserTeamInfo,
 };
 use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential};
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use model_user::UserContext;
 use rootcause::Report;
 use tower::ServiceExt;
@@ -432,7 +432,7 @@ async fn finishing_setup_follows_the_team_admin_role_not_the_buyer() {
         repo.computers.lock().unwrap().insert(
             id,
             crate::domain::models::Computer {
-                created_by: macro_user_id::user_id::MacroUserIdStr::try_from(buyer.to_owned())
+                created_by: quewd_user_id::user_id::MacroUserIdStr::try_from(buyer.to_owned())
                     .unwrap(),
                 ..crate::domain::service::test::computer(
                     id,

@@ -2,7 +2,7 @@
 
 use authentication_service_client::{AuthServiceClient, error::AuthServiceClientError};
 use email::domain::mailbox::initialization::*;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
 

@@ -1,6 +1,6 @@
 use super::*;
 use anyhow::Context;
-use macro_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 use models_email::service::link::{Link, UserProvider};
 
 pub(super) async fn connect<L, T, P, G, I, B, N, O>(

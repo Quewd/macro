@@ -6,7 +6,7 @@ version = "0.1.0"
 
 [dependencies]
 rootcause = { workspace = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid" }
 models_properties = { path = "../models_properties" }
 serde = { workspace = true }

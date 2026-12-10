@@ -1,6 +1,6 @@
 use async_graphql::{Context, Object};
 use calendar_events::domain::{models::CalendarOccurrenceCursor, service::CalendarValidationError};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 
 use crate::{

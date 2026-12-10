@@ -9,7 +9,7 @@
 
 use crate::{FeatureFlags, FlagSnapshot, FlagValue};
 use quewd_env::Environment;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use reqwest::{Client, StatusCode, Url, header};
 use rootcause::Report;
 use serde::Deserialize;

@@ -1,7 +1,7 @@
 //! Attachment provider — routes [`Entity`] references to the correct
 //! [`AttachmentService`] by [`EntityType`].
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 use non_empty::NonEmpty;
 

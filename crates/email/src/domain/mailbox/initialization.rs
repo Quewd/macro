@@ -1,6 +1,6 @@
 //! Verified-grant adoption and Quewd sharing policy, separate from provider sync.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::future::Future;
 use uuid::Uuid;
 
@@ -170,7 +170,7 @@ impl<R: MailboxInitializationRepository, G: CompletedMailboxGrantSource>
             || grant.generation < 1
             || grant.tenant_id.is_empty()
             || grant.mailbox_id.is_empty()
-            || macro_user_id::email::EmailStr::try_from(grant.email.clone()).is_err()
+            || quewd_user_id::email::EmailStr::try_from(grant.email.clone()).is_err()
         {
             return Err(InitializationError::InvalidAttempt);
         }

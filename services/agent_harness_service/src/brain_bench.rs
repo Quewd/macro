@@ -35,7 +35,7 @@ use ai_billing::DisabledAiAdmissionService;
 use ai_usage::{UsageAmount, UsageEvent, UsageRecorder};
 use axum::{Json, Router, extract::State, routing::get};
 use clap::Parser;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use serde_json::{Value, json};
 use uuid::Uuid;
 

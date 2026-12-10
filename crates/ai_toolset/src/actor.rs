@@ -1,6 +1,6 @@
 //! Explicit account selection at session tool boundaries.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 

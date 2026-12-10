@@ -15,7 +15,7 @@ use entity_access::domain::ports::EntityAccessService;
 use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::Deserialize;
 use std::sync::Arc;
 use tracing::Level;

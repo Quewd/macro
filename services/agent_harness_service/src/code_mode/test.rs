@@ -73,7 +73,7 @@ async fn owner_approval_is_required_before_credentials_and_cancel_skips_gate() {
 async fn execution_credentials_use_the_gate_resolved_requester() {
     let session = test_agent_session(AgentSessionId::new());
     let requester =
-        macro_user_id::user_id::MacroUserIdStr::try_from_email("requester@example.com").unwrap();
+        quewd_user_id::user_id::MacroUserIdStr::try_from_email("requester@example.com").unwrap();
     let identity = ExecutionIdentity {
         execution: agent_code_mode::domain::ExecutionId::mint(),
         acting_as: ai_toolset::actor::ToolActor::Requester,

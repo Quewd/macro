@@ -8,7 +8,7 @@ version = "0.1.0"
 ai_tools = [
   "dep:ai_toolset",
   "dep:async-trait",
-  "dep:macro_user_id",
+  "dep:quewd_user_id",
   "dep:models_properties",
   "dep:properties",
   "dep:schemars",
@@ -67,7 +67,7 @@ outbound = [
   "dep:opentelemetry",
   "dep:tracing-opentelemetry",
   "dep:entity_access_db_utils",
-  "dep:macro_user_id",
+  "dep:quewd_user_id",
   "dep:models_properties",
   "dep:properties",
   "dep:readonly_pool",
@@ -75,7 +75,7 @@ outbound = [
   "dep:unfurl",
   "ports",
 ]
-ports = ["dep:async-trait", "dep:bot_id", "dep:csv", "dep:databases", "dep:futures", "dep:models_databases", "dep:models_permissions", "dep:models_properties", "dep:macro_user_id", "dep:quewd_uuid", "dep:rootcause", "dep:tokio", "dep:utoipa", "dep:properties", "dep:url", "entity_access/ports"]
+ports = ["dep:async-trait", "dep:bot_id", "dep:csv", "dep:databases", "dep:futures", "dep:models_databases", "dep:models_permissions", "dep:models_properties", "dep:quewd_user_id", "dep:quewd_uuid", "dep:rootcause", "dep:tokio", "dep:utoipa", "dep:properties", "dep:url", "entity_access/ports"]
 # The CRM Trash's expiry, for the deleted-item poller. Pulls only sqlx.
 trash_purge = ["dep:sqlx"]
 # Read-only CRM search (name/domain). Pulls only sqlx + ports — no
@@ -122,7 +122,7 @@ tokio = { workspace = true, optional = true }
 # AI toolset dependencies
 ai_toolset = { path = "../ai_toolset", optional = true }
 async-trait = { workspace = true, optional = true }
-macro_user_id = { path = "../macro_user_id", optional = true }
+quewd_user_id = { path = "../macro_user_id", optional = true }
 models_properties = { path = "../models_properties", optional = true }
 properties = { path = "../properties", default-features = false, features = [
   "ports",
@@ -157,7 +157,7 @@ quewd_event_broker = { path = "../macro_event_broker", default-features = false 
 
 quewd_db_migrator = { path = "../macro_db_migrator" }
 messages = { path = "../messages", default-features = false, features = ["outbound", "test-utils"] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 model_user = { path = "../model_user" }
 properties = { path = "../properties", default-features = false, features = [
   "outbound",

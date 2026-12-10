@@ -6,7 +6,7 @@ use ai_billing::domain::{
     CreditGrantRepo, FreeAllowanceBonusRepo, InviteReward, InviteRewardService,
     ports::EntitlementSource,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use teams::domain::invite_rewards::{InviteRewardEvent, InviteRewardFuture, InviteRewarder};
 
 /// Books invite and referral rewards with [`InviteRewardService`].

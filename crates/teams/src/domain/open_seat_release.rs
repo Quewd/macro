@@ -5,7 +5,7 @@
 
 use super::model::SeatPlan;
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::convert::Infallible;
 
 /// Original provider facts for a newly activated team subscription.

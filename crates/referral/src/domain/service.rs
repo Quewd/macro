@@ -5,7 +5,7 @@ mod test;
 
 use std::{collections::HashSet, ops::Deref};
 
-use macro_user_id::{
+use quewd_user_id::{
     cowlike::CowLike,
     email::{EmailStr, ReadEmailParts},
     lowercased::Lowercase,

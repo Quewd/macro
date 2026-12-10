@@ -8,7 +8,7 @@ use std::ops::Deref;
 use chrono::{DateTime, TimeDelta, Utc};
 use item_filters::CallStatus;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 

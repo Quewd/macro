@@ -12,7 +12,7 @@ use connection_gateway_client::client::ConnectionGatewayClient;
 use connection_gateway_client::models::UniqueMessage;
 use hosted_runtimes::domain::agent::ComputerAgents as _;
 use hosted_runtimes::outbound::pg::PgComputerAgents;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use serde::Serialize;
 use sqlx::PgPool;

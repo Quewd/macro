@@ -11,7 +11,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use futures::{StreamExt, stream};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use time_tracking::domain::{
     models::{
         LoggedTime, NewTimeEntry, StartTimer, StartedTimer, StopTimer, StoppedTimer, TaskTimeTotal,

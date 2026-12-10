@@ -1,7 +1,7 @@
 //! Validated search and lookup requests for the personal directory.
 
 use super::{contact::Contact, page::MAX_CONTACT_PAGE_SIZE};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::collections::HashSet;
 use subsequence_match::{MAX_QUERY_BYTES, normalize_text, subsequence_score};
 

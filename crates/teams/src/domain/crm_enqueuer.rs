@@ -12,7 +12,7 @@
 //!
 //! Modeled on [`email::domain::ports::EmailMessageEnqueuer`].
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// Asks the email service to seed or tear down the CRM tables for one
 /// user. Implementations are expected to be best-effort and

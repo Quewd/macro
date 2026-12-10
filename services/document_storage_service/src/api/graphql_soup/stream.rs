@@ -32,7 +32,7 @@ use futures::StreamExt as _;
 use quewd_authorization::{
     OptionalMacroAuthorizationExtractor, UserOrInternalService, UserOrInternalServiceAuthorization,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use metrics::{METRICS, RefusalReason};
 use open_streams::{OpenStream, OpenStreams, Refusal};
 use soup_sync_stream::{

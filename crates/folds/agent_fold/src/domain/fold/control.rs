@@ -3,7 +3,7 @@
 use crate::domain::model::{Author, Control, ControlOutcome, FoldedMessage, MessagePart, TurnId};
 use agent_client_protocol::schema::v1::RequestId;
 use agent_runtime_protocol::domain::action::AgentActionId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use non_empty::NonEmpty;
 
 use super::state::{Changed, FoldState};

@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use connectors::{ApiConnectionsService, ApiHandle, ApiRequest, ConnectorId, ConnectorsError};
 use http::header::{CONTENT_TYPE, HeaderMap, HeaderName, HeaderValue};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::rest::{
     NOTION_REQUEST_INTERVAL, NOTION_VERSION, NotionRead, NotionRestClient, NotionTransport,

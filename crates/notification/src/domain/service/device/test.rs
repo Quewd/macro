@@ -3,7 +3,7 @@ use crate::domain::models::queue_message::QueueMessage;
 use crate::domain::ports::{NotificationQueue, NotificationRepository, SnsEndpointManager};
 use crate::domain::service::NotificationReader;
 use crate::domain::service::ingress::{NotificationReaderService, PlatformArnConfig};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use serde::Serialize;
 use std::collections::{HashMap, HashSet};
@@ -84,7 +84,7 @@ impl NotificationRepository for MockNotifRepo {
 
     async fn upsert_device(
         &self,
-        user_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+        user_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
         device_token: &str,
         device_endpoint: &str,
         device_type: &DeviceType,
@@ -102,7 +102,7 @@ impl NotificationRepository for MockNotifRepo {
 
     async fn delete_user_devices_by_token(
         &self,
-        user_id: macro_user_id::user_id::MacroUserIdStr<'_>,
+        user_id: quewd_user_id::user_id::MacroUserIdStr<'_>,
         device_token: &str,
         _device_type: &DeviceType,
     ) -> Result<Vec<String>, Report> {
@@ -135,8 +135,8 @@ impl NotificationRepository for MockNotifRepo {
     }
     async fn get_muted_users<'a>(
         &self,
-        _: &[macro_user_id::user_id::MacroUserIdStr<'a>],
-    ) -> Result<std::collections::HashSet<macro_user_id::user_id::MacroUserIdStr<'static>>, Report>
+        _: &[quewd_user_id::user_id::MacroUserIdStr<'a>],
+    ) -> Result<std::collections::HashSet<quewd_user_id::user_id::MacroUserIdStr<'static>>, Report>
     {
         unimplemented!()
     }
@@ -144,8 +144,8 @@ impl NotificationRepository for MockNotifRepo {
         &self,
         _: &str,
         _: bool,
-        _: &[macro_user_id::user_id::MacroUserIdStr<'a>],
-    ) -> Result<std::collections::HashSet<macro_user_id::user_id::MacroUserIdStr<'static>>, Report>
+        _: &[quewd_user_id::user_id::MacroUserIdStr<'a>],
+    ) -> Result<std::collections::HashSet<quewd_user_id::user_id::MacroUserIdStr<'static>>, Report>
     {
         unimplemented!()
     }
@@ -166,10 +166,10 @@ impl NotificationRepository for MockNotifRepo {
     async fn get_agent_session_notification_settings<'a>(
         &self,
         _: uuid::Uuid,
-        _: &[macro_user_id::user_id::MacroUserIdStr<'a>],
+        _: &[quewd_user_id::user_id::MacroUserIdStr<'a>],
     ) -> Result<
         std::collections::HashMap<
-            macro_user_id::user_id::MacroUserIdStr<'static>,
+            quewd_user_id::user_id::MacroUserIdStr<'static>,
             crate::domain::agent_session_settings::AgentSessionNotificationSettings,
         >,
         rootcause::Report,
@@ -178,10 +178,10 @@ impl NotificationRepository for MockNotifRepo {
     }
     async fn get_channel_section_settings<'a>(
         &self,
-        _: &[macro_user_id::user_id::MacroUserIdStr<'a>],
+        _: &[quewd_user_id::user_id::MacroUserIdStr<'a>],
     ) -> Result<
         std::collections::HashMap<
-            macro_user_id::user_id::MacroUserIdStr<'static>,
+            quewd_user_id::user_id::MacroUserIdStr<'static>,
             std::collections::BTreeMap<
                 crate::domain::section_settings::ChannelSection,
                 crate::domain::section_settings::SectionNotificationSettings,
@@ -207,16 +207,16 @@ impl NotificationRepository for MockNotifRepo {
     async fn update_sent_status<'a>(
         &self,
         _: uuid::Uuid,
-        _: &[macro_user_id::user_id::MacroUserIdStr<'a>],
+        _: &[quewd_user_id::user_id::MacroUserIdStr<'a>],
     ) -> Result<(), Report> {
         unimplemented!()
     }
     async fn get_device_endpoints<'a>(
         &self,
-        _: &[macro_user_id::user_id::MacroUserIdStr<'a>],
+        _: &[quewd_user_id::user_id::MacroUserIdStr<'a>],
     ) -> Result<
         std::collections::HashMap<
-            macro_user_id::user_id::MacroUserIdStr<'static>,
+            quewd_user_id::user_id::MacroUserIdStr<'static>,
             Vec<crate::domain::models::DeviceEndpoint>,
         >,
         Report,
@@ -225,14 +225,14 @@ impl NotificationRepository for MockNotifRepo {
     }
     async fn mark_notifications_seen(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: &[uuid::Uuid],
     ) -> Result<Vec<crate::domain::models::UserNotificationRow<serde_json::Value>>, Report> {
         unimplemented!()
     }
     async fn mark_notifications_done(
         &self,
-        _: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: &quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: &[uuid::Uuid],
         _: bool,
     ) -> Result<Vec<crate::domain::models::UserNotificationRow<serde_json::Value>>, Report> {
@@ -240,7 +240,7 @@ impl NotificationRepository for MockNotifRepo {
     }
     async fn reopen_notifications(
         &self,
-        _: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: &quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: &[uuid::Uuid],
         _: &[uuid::Uuid],
     ) -> Result<Vec<crate::domain::models::UserNotificationRow<serde_json::Value>>, Report> {
@@ -248,7 +248,7 @@ impl NotificationRepository for MockNotifRepo {
     }
     async fn get_notification_ids_for_entities(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: &[model_entity::Entity<'_>],
         _: &crate::domain::models::request::NotificationStatus,
     ) -> Result<Vec<uuid::Uuid>, Report> {
@@ -262,14 +262,14 @@ impl NotificationRepository for MockNotifRepo {
     }
     async fn get_digest_eligible_notification_ids(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: &[uuid::Uuid],
     ) -> Result<HashSet<uuid::Uuid>, Report> {
         unimplemented!()
     }
     async fn get_user_notifications<T: serde::de::DeserializeOwned + Send>(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: u32,
         _: models_pagination::Query<uuid::Uuid, models_pagination::CreatedAt, ()>,
         _: crate::domain::models::request::NotificationListFilters,
@@ -278,7 +278,7 @@ impl NotificationRepository for MockNotifRepo {
     }
     async fn get_user_notifications_by_event_item_ids<T: serde::de::DeserializeOwned + Send>(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: &[uuid::Uuid],
         _: u32,
         _: models_pagination::Query<uuid::Uuid, models_pagination::CreatedAt, ()>,
@@ -288,7 +288,7 @@ impl NotificationRepository for MockNotifRepo {
     }
     async fn get_entity_notifications_batch(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         entity_refs: Vec<model_entity::Entity<'static>>,
         _query: crate::domain::models::entity_query::EntityNotificationQuery,
     ) -> Result<
@@ -305,55 +305,55 @@ impl NotificationRepository for MockNotifRepo {
     }
     async fn get_user_notification_by_id<T: serde::de::DeserializeOwned + Send>(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: uuid::Uuid,
     ) -> Result<Option<crate::domain::models::UserNotificationRow<T>>, Report> {
         unimplemented!()
     }
     async fn delete_user_notification(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: uuid::Uuid,
     ) -> Result<(), Report> {
         unimplemented!()
     }
     async fn bulk_delete_user_notifications(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: &[uuid::Uuid],
     ) -> Result<(), Report> {
         unimplemented!()
     }
     async fn delete_all_user_notifications(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> Result<(), Report> {
         unimplemented!()
     }
     async fn get_users_with_type_disabled<'a>(
         &self,
         _: &str,
-        _: &[macro_user_id::user_id::MacroUserIdStr<'a>],
-    ) -> Result<std::collections::HashSet<macro_user_id::user_id::MacroUserIdStr<'static>>, Report>
+        _: &[quewd_user_id::user_id::MacroUserIdStr<'a>],
+    ) -> Result<std::collections::HashSet<quewd_user_id::user_id::MacroUserIdStr<'static>>, Report>
     {
         unimplemented!()
     }
     async fn get_disabled_notification_types(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> Result<Vec<crate::domain::models::DisabledNotificationType>, Report> {
         unimplemented!()
     }
     async fn disable_notification_type(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: &str,
     ) -> Result<(), Report> {
         unimplemented!()
     }
     async fn enable_notification_type(
         &self,
-        _: macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: quewd_user_id::user_id::MacroUserIdStr<'_>,
         _: &str,
     ) -> Result<(), Report> {
         unimplemented!()

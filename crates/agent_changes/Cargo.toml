@@ -15,7 +15,7 @@ inbound = [
   "schema",
 ]
 # Postgres and S3.
-outbound = ["dep:aws-sdk-s3", "dep:sqlx", "macro_user_id/sqlx"]
+outbound = ["dep:aws-sdk-s3", "dep:sqlx", "quewd_user_id/sqlx"]
 # OpenAPI schemas for the router's DTOs.
 schema = ["dep:utoipa", "git_patch/schema"]
 # In-memory port implementations, for crates that test against this one.
@@ -36,7 +36,7 @@ github_pull_requests = { path = "../github_pull_requests", default-features = fa
   "ports",
 ] }
 quewd_authorization = { path = "../macro_authorization", default-features = false, optional = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid" }
 rootcause = { workspace = true }
 serde = { workspace = true }

@@ -6,7 +6,7 @@ use crate::{
     predicate::ProjectionState,
     value::{CacheValue, EntityKey, Record},
 };
-use macro_user_id::{email::ReadEmailParts, user_id::MacroUserIdStr};
+use quewd_user_id::{email::ReadEmailParts, user_id::MacroUserIdStr};
 use predicate_index::{
     ExactFact, ExactValue, IndexDocument, Profile, ProjectionIncompleteKind, RecordKey, Token,
     ValidationError,

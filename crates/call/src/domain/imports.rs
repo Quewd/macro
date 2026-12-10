@@ -11,7 +11,7 @@ use super::service::publish_call_event;
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use quewd_event_broker::MacroEventBroker;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::Serialize;
 use uuid::Uuid;
 

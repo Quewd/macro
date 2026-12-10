@@ -10,7 +10,7 @@ use crate::domain::{
     },
     models::{Actor, Grant, GranteeKind, ItemId, ItemPage, ItemQuery, Record, TeamId, VaultChange},
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 /// Review page parameters, parsed after admission.
@@ -62,7 +62,7 @@ impl ReviewQuery {
             (Some(_), Some(_)) => return Err(AgentError::Invalid),
             (None, Some(agent)) => {
                 let agent = MacroUserIdStr::parse_from_str(&agent)
-                    .map(macro_user_id::cowlike::CowLike::into_owned)
+                    .map(quewd_user_id::cowlike::CowLike::into_owned)
                     .map_err(|_| AgentError::Invalid)?;
                 let after = cursor
                     .map(|cursor| Uuid::parse_str(&cursor).map(ItemId))
@@ -89,7 +89,7 @@ impl ReviewQuery {
         let after = cursor
             .map(|cursor| {
                 MacroUserIdStr::parse_from_str(&cursor)
-                    .map(macro_user_id::cowlike::CowLike::into_owned)
+                    .map(quewd_user_id::cowlike::CowLike::into_owned)
             })
             .transpose()
             .map_err(|_| AgentError::Invalid)?;

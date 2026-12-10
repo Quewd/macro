@@ -1,7 +1,7 @@
 use super::*;
 use crate::outbound::guarded_http::{AddressPolicy, McpHttp};
 use crate::outbound::native::models::MacroUserIdStr;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use rmcp::transport::auth::OAuthTokenResponse;
 
 /// A store nothing here should ever reach: every case below is answered

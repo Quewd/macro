@@ -19,7 +19,7 @@ use quewd_authorization::{
     AccountHolderOrInternal, MacroAuthorizationExtractor, MacroAuthorizationService,
     MacroAuthorizationState,
 };
-use macro_user_id::{cowlike::CowLike as _, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike as _, user_id::MacroUserIdStr};
 use teammate_work_log::{
     domain::{
         models::{

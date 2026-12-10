@@ -9,7 +9,7 @@ use crate::domain::{
 };
 use anyhow::Context;
 use entity_access::domain::{models::EntityType, ports::EntityAccessService};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_file_type::FileType;
 use models_permissions::share_permission::{
     access_level::AccessLevel,

@@ -175,7 +175,7 @@ fn a_read_reports_the_tokens_it_records_and_still_records_them() {
         inner: &journal,
         usage: Mutex::new(None),
     };
-    let owner = macro_user_id::user_id::MacroUserIdStr::try_from_email("owner@macro.com").unwrap();
+    let owner = quewd_user_id::user_id::MacroUserIdStr::try_from_email("owner@macro.com").unwrap();
     for (input, output) in [(2_000, 10), (500, 1)] {
         recorder.record(
             UsageContext::new(ai_usage::AiFeature::EmailFocus, owner.clone()).into_event(

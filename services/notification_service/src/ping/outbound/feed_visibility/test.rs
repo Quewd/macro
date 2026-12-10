@@ -3,7 +3,7 @@ use attention_feed::inbound::viewers::FeedViewerResolver;
 use attention_feed::test_support::{FakeSource, candidate, entity};
 use entity_access::domain::models::{EntityAccessReceipt, MemberTeamRole};
 use futures::future::BoxFuture;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 
 use super::{FeedCandidateVisibility, SharedName, channel_name, shared};

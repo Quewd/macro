@@ -1,6 +1,6 @@
 //! Recipient filtering models for the notification service.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// Result of filtering a recipient.
 pub enum FilteredRecipient<'a> {

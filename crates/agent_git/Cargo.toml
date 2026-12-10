@@ -33,7 +33,7 @@ httparse = { workspace = true, optional = true }
 quewd_authorization = { path = "../macro_authorization", optional = true }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }
 quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 nom = { workspace = true }
 reqwest = { workspace = true, optional = true }
 rootcause = { workspace = true }

@@ -45,7 +45,7 @@ impl<P: EmailPreviewServiceReadOnly, R: EmailPreviewServiceReadOnly> EmailPrevie
 mod test {
     use super::*;
     use email::domain::models::{PreviewView, PreviewViewStandardLabel};
-    use macro_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::user_id::MacroUserIdStr;
     use models_pagination::{Cursor, CursorVal, Query};
     use std::sync::Mutex;
 

@@ -1,6 +1,6 @@
 use super::*;
 use ai_toolset::{ToolSet, schema::generate_validated_input_schema};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, sync::Mutex};
 

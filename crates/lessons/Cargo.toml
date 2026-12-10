@@ -13,7 +13,7 @@ chrono = { workspace = true }
 quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

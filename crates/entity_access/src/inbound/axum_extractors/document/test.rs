@@ -27,7 +27,7 @@ use quewd_authorization::{
 use quewd_authorization::{
     LEGACY_DSS_INTERNAL_API_KEY_HEADER, LEGACY_DSS_INTERNAL_MACRO_USER_ID_HEADER,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::document::DocumentBasic;
 use model_owner::Owner;
 use model_user::UserContext;

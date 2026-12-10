@@ -17,7 +17,7 @@ use comms_db_client::model::SimpleMention;
 use entity_access_db_utils::{AccessLevel, EntityAccessSourceType, EntityType};
 use lexical_client::parse_markdown::MarkdownSnapshotOptions;
 use quewd_db_client::document::v2::create::CreateDocumentArgs;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::document::FileType;
 use model::item::ShareableItemType;
 use models_email::email::service::address::ContactInfo;
@@ -930,7 +930,7 @@ async fn seed_emails(ctx: &SeedCliContext, spec: &ScenarioSpec) -> anyhow::Resul
 
         let macro_id = MacroUserIdStr::parse_from_str(spec.user_id(&account.owner).leak())
             .context("valid inbox owner id")?;
-        let email_str = macro_user_id::email::EmailStr::try_from(address.clone())
+        let email_str = quewd_user_id::email::EmailStr::try_from(address.clone())
             .map_err(|e| anyhow::anyhow!("invalid inbox address {address}: {e:?}"))?;
         let is_primary = Link::derive_is_primary(&macro_id, &email_str);
 

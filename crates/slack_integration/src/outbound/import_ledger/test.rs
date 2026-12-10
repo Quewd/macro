@@ -1,6 +1,6 @@
 use super::*;
 use import::domain::ports::{ImportError as LedgerError, Result as LedgerResult};
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 
 struct Canonical {
     binding: Option<ledger::ImportSourceBinding>,

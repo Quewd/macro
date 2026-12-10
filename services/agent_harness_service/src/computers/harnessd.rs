@@ -23,7 +23,7 @@ use harnessd_protocol::{AgentProvider, ClaudeAccount, Request, Response};
 use harnesses::domain::account_logins::{AccountLoginChange, ProviderAccountIdentity};
 use harnesses::domain::ports::{HarnessError, HarnessService};
 use hosted_runtimes::domain::ids::ComputerId;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// The program the control plane runs in a guest.
 pub(crate) const HARNESSD: &str = "harnessd";

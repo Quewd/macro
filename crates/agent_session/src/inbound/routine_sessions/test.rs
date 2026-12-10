@@ -10,7 +10,7 @@ use quewd_authorization::{
     MacroAuthorizationError, MacroAuthorizationServiceImpl, MacroUserAuthentication,
     NoUserApiKeyAuthorizer, ValidatedIdentity,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use serde_json::{Value, json};
 use std::sync::Mutex;

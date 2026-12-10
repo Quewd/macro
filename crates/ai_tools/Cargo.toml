@@ -88,7 +88,7 @@ quewd_env_var = { path = "../macro_env_var" }
 quewd_event_broker = { path = "../macro_event_broker" }
 messages = { path = "../messages", features = ["ai_tools", "broker", "delivery", "static_media"] }
 quewd_queues = { path = "../macro_queues" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 connectors = { path = "../connectors" }
 url = { workspace = true }
 model = { path = "../model" }

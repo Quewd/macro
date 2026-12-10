@@ -9,7 +9,7 @@ use email::domain::send_attempt::{
     EmailSendService, SendAttempt, SendAttemptId, SendAttemptStatus, SendSnapshot,
 };
 use graphql_common::{parse_id, require_authenticated_user};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::{marker::PhantomData, sync::Arc};
 
 /// Identifies one send action independently of its server message identity.

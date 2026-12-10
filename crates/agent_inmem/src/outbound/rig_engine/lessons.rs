@@ -4,7 +4,7 @@
 
 use ai_tools::lessons::PgLessonsService;
 use lessons::domain::rank;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// The agent name lessons from this runtime carry.
 const AGENT: &str = "quew";

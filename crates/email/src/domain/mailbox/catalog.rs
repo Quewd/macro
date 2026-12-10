@@ -3,7 +3,7 @@
 use super::*;
 use crate::domain::models::link::is_own_inbox;
 use crate::domain::models::{EmailBackfillStatus, EmailSyncStatus};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::{
     link::{Link, UserProvider},
     settings::Settings,

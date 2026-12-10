@@ -1,6 +1,6 @@
 //! The workspace every new repo starts from.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::voice::{VOICE_PATH, VoiceConfig, VoiceModel};

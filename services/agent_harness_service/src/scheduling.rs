@@ -17,7 +17,7 @@ use quewd_authorization::{
     MacroAuthorizationState, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use quewd_service_urls::{ConnectionGatewayUrl, EmailServiceUrl, LexicalServiceUrl};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 pub mod config;
 mod routine_analytics;
 mod routine_drafting;
@@ -205,7 +205,7 @@ pub(crate) struct EntitlementPlans(pub(crate) ai_billing::composition::PgEntitle
 impl EntitlementPlans {
     async fn is_paid(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Result<bool, rootcause::Report> {
         use ai_billing::domain::EntitlementSource as _;
         let entitlement = self
@@ -221,7 +221,7 @@ impl EntitlementPlans {
 impl email_reply_writer::domain::PaidPlans for EntitlementPlans {
     async fn paid(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Result<bool, rootcause::Report> {
         self.is_paid(user).await
     }
@@ -231,7 +231,7 @@ impl email_reply_writer::domain::PaidPlans for EntitlementPlans {
 impl suggestion_generation::domain::ports::Plans for EntitlementPlans {
     async fn paid(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
     ) -> Result<bool, rootcause::Report> {
         self.is_paid(user).await
     }
@@ -454,7 +454,7 @@ where
 {
     async fn dismiss_suggestion(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
         suggestion: uuid::Uuid,
     ) -> Result<bool, rootcause::Report> {
         match self.0.dismiss(user, suggestion).await {
@@ -473,7 +473,7 @@ where
 
     async fn texts(
         &self,
-        user: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        user: &quewd_user_id::user_id::MacroUserIdStr<'static>,
         suggestions: &[uuid::Uuid],
         timezone: chrono_tz::Tz,
     ) -> Result<Vec<(uuid::Uuid, suggestions::domain::model::RoutineText)>, rootcause::Report> {

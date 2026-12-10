@@ -11,7 +11,7 @@ use connectors::ApiConnectionsService;
 use http::{Method, StatusCode};
 use import_tracker::domain::model::{ForbiddenReason, TrackerError};
 use import_tracker::outbound::connection::{Connections, Session};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::de::DeserializeOwned;
 use tracing::Instrument;
 use uuid::Uuid;

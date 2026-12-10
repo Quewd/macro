@@ -1,7 +1,7 @@
 use super::*;
 
-use macro_user_id::cowlike::CowLike as _;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike as _;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 #[test]
 fn bots_answering_each_other_count_one_hop_per_turn_since_the_last_person() {

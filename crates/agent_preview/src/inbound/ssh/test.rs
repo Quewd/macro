@@ -7,7 +7,7 @@ use axum::{
     routing::get,
 };
 use entity_access::domain::models::AccessLevel;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
 #[tokio::test]

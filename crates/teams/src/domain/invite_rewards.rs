@@ -6,7 +6,7 @@
 
 use std::{future::Future, pin::Pin};
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// Someone joined a team because of `inviter`.
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use team_agents::domain::browser_network::key::BrowserNetworkKey;
 use team_agents::domain::browser_network::{
     AgentBrowserNetwork, LeaseRenewed, ProxyFailed, ProxyScheme, ProxySecret, ProxyUpstream,

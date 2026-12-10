@@ -9,7 +9,7 @@ use crate::domain::{
     service::test::fakes::{FakeEnrollment, FakeRepository},
 };
 use async_trait::async_trait;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::{
     collections::HashMap,
     sync::{
@@ -318,7 +318,7 @@ impl AgentRepository for FakeAgents {
             .map(|((_, agent), row)| {
                 (
                     MacroUserIdStr::parse_from_str(agent)
-                        .map(macro_user_id::cowlike::CowLike::into_owned)
+                        .map(quewd_user_id::cowlike::CowLike::into_owned)
                         .unwrap(),
                     row.clone(),
                 )
@@ -594,7 +594,7 @@ impl AgentRepository for FakeAgents {
                 (record.metadata.team_id == team && manageable).then(|| PendingRequest {
                     record,
                     agent: MacroUserIdStr::parse_from_str(agent)
-                        .map(macro_user_id::cowlike::CowLike::into_owned)
+                        .map(quewd_user_id::cowlike::CowLike::into_owned)
                         .unwrap(),
                     row: row.clone(),
                 })
@@ -625,7 +625,7 @@ impl AgentRepository for FakeAgents {
             .map(|((_, agent), row)| {
                 (
                     MacroUserIdStr::parse_from_str(agent)
-                        .map(macro_user_id::cowlike::CowLike::into_owned)
+                        .map(quewd_user_id::cowlike::CowLike::into_owned)
                         .unwrap(),
                     row.clone(),
                 )

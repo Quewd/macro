@@ -21,7 +21,7 @@ use external_chat::domain::{
         view::{People, UNKNOWN_PERSON},
     },
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 use uuid::Uuid;
 

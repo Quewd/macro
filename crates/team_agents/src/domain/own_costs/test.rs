@@ -100,8 +100,8 @@ mod postgres {
     use entity_access::domain::models::EntityType;
     use feature_flags::{FlagSnapshot, FlagValue};
     use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-    use macro_user_id::cowlike::CowLike;
-    use macro_user_id::user_id::MacroUserIdStr;
+    use quewd_user_id::cowlike::CowLike;
+    use quewd_user_id::user_id::MacroUserIdStr;
     use rootcause::Report;
     use sqlx::PgPool;
 

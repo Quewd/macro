@@ -1,6 +1,6 @@
 use super::*;
 use crate::fake::{FakeConnection, FakeConnectors};
-use macro_user_id::cowlike::CowLike as _;
+use quewd_user_id::cowlike::CowLike as _;
 use std::sync::Mutex;
 
 /// A directory of `linear` and `notion`, each advertising `tool_count`

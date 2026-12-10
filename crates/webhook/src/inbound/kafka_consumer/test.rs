@@ -10,7 +10,7 @@ use documents::domain::events::{DocumentDeletedMetadata, DocumentTopicEvent};
 use quewd_event_broker::{
     Event, EventBrokerError, MacroEvent as _, MacroEventCollection as _, MessageParts,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use uuid::Uuid;

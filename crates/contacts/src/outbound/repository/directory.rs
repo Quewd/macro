@@ -11,7 +11,7 @@ use crate::domain::models::page::{ContactCursor, ContactIdEntry, ContactIdPage, 
 use crate::domain::models::people::{NamedPeopleQuery, PeopleSearchLimit, PersonMatch};
 use crate::domain::models::query::ContactLookup;
 use crate::domain::ports::ContactListReader;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 
 #[cfg(test)]

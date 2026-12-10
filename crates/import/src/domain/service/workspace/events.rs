@@ -14,7 +14,7 @@ use agent_runtime_protocol::domain::notification::{
 use agent_session::domain::notifications::{PendingNotification, ProduceNotification};
 use connectors::McpConnectionsService;
 use import_notion::domain::ports::NotionConnections;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::super::ImportServiceImpl;

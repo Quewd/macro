@@ -3,7 +3,7 @@ use chrono::{DateTime, Utc};
 use hmac::Hmac;
 use quewd_env::Environment;
 use quewd_service_urls::NotificationServiceUrl;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use model_notifications::NotifEvent;
 use notification::domain::models::{
     Notification, NotificationExtEmail, NotificationTitle, RateLimitConfig, RateLimitKey,

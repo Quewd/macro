@@ -16,7 +16,7 @@ use crate::domain::model::{
     RepoSlug, SessionGrant, SessionToken, UpstreamCall,
 };
 use connectors::Selection;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// Turn a sandbox's session token into what it is allowed to spend.
 ///

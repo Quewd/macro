@@ -3,7 +3,7 @@ use crate::domain::models::InProgressExecution;
 use crate::domain::ports::{ScheduledActionExecutor, ScheduledActionService};
 use crate::domain::service::ScheduledActionServiceImpl;
 use entity_access::domain::{models::AccessError, ports::ScheduledActionGrants};
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use std::sync::Arc;
 
 struct UnusedGrants;

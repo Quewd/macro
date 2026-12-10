@@ -538,7 +538,7 @@ where
     async fn access_facts(
         &self,
         bot: BotId,
-        actor: Option<&macro_user_id::user_id::MacroUserIdStr<'static>>,
+        actor: Option<&quewd_user_id::user_id::MacroUserIdStr<'static>>,
     ) -> anyhow::Result<Option<crate::domain::model::RuntimeAccessFacts>> {
         self.bindings.access_facts(bot, actor).await
     }

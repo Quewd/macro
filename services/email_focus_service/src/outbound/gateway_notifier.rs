@@ -14,7 +14,7 @@ use std::{
 
 use connection_gateway_client::ConnectionGatewayClient;
 use email::domain::focus::FocusNotifier;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::api::refresh::RefreshEmailEvent;
 use sqlx::PgPool;
 use tokio_util::{sync::CancellationToken, task::TaskTracker};

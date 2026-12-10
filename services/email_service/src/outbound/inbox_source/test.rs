@@ -1,6 +1,6 @@
 use super::*;
 use contacts::domain::models::list::ContactList;
-use macro_user_id::{email::EmailStr, user_id::MacroUserIdStr};
+use quewd_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 use uuid::Uuid;
 
 fn link(provider: UserProvider) -> Link {

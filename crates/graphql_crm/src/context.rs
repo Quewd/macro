@@ -5,7 +5,7 @@ use std::{future::Future, pin::Pin, sync::Arc};
 use crm::domain::pipelines::{
     PipelineEntry, PipelineError, PipelineRecordType, PipelineRowReference, PipelineService,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 /// Object-safe forwarding future for the request's concrete domain service.

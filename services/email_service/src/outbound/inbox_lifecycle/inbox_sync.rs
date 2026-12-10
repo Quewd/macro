@@ -17,7 +17,7 @@ use email::domain::mailbox::inbox_sync::*;
 use email_api_client::domain::models::EmailApiError;
 use futures::future::BoxFuture;
 use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::api::refresh::RefreshEmailEvent;
 use models_email::gmail::inbox_sync::InboxSyncPubsubMessage;
 use models_email::service::link::Link;

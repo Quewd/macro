@@ -8,7 +8,7 @@ use super::counting::AiUsageEnforcement;
 use super::ports::*;
 
 /// The existing Quewd-admin policy for usage reporting and price changes.
-fn require_admin(actor: &macro_user_id::user_id::MacroUserIdStr<'_>) -> Result<()> {
+fn require_admin(actor: &quewd_user_id::user_id::MacroUserIdStr<'_>) -> Result<()> {
     if actor.email_str().ends_with("@macro.com") {
         Ok(())
     } else {
@@ -156,7 +156,7 @@ where
     #[tracing::instrument(skip(self), err)]
     async fn get_usage(
         &self,
-        actor: macro_user_id::user_id::MacroUserIdStr<'static>,
+        actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
         params: UsageApiParams,
     ) -> Result<UsageSummary> {
         require_admin(&actor)?;
@@ -167,7 +167,7 @@ where
     #[tracing::instrument(skip(self), err)]
     async fn set_pricing(
         &self,
-        actor: macro_user_id::user_id::MacroUserIdStr<'static>,
+        actor: quewd_user_id::user_id::MacroUserIdStr<'static>,
         model: String,
         pricing: ModelPricing,
     ) -> Result<()> {

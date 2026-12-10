@@ -6,7 +6,7 @@
 //!
 //! It guards cost, not access: when Redis cannot answer, the stream runs.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rate_limit::{RateBudgetPort, RateLimitConfig, RateLimitExceeded, RateLimitKey};
 use rootcause::Report;
 use soup_sync_stream::PageCharge;

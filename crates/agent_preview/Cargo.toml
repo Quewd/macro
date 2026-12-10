@@ -15,7 +15,7 @@ base64 = { workspace = true }
 bytes = { workspace = true }
 entity_access = { path = "../entity_access", default-features = false, features = ["ports", "inbound"] }
 quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"] }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 http-body-util = { workspace = true }
 hyper = { workspace = true, features = ["client", "http1"] }
 hyper-util = { workspace = true }

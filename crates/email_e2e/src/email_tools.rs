@@ -26,7 +26,7 @@ use entity_access_management::{
     domain::service::EntityAccessManagementServiceImpl, outbound::PgRepository,
 };
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::prelude::*;
 use serde_json::Value;
 use std::sync::Arc;

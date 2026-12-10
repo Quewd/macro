@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::mailbox::settings::*;
 use email_api_client::domain::models::EmailApiError;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::{label::Label, link::UserProvider};
 
 #[cfg(test)]

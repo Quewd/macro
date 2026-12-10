@@ -11,7 +11,7 @@ use entity_access::domain::models::{
     RequiredPermission, ViewAccessLevel,
 };
 use graphql_soup::SoupEntityEdges;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use time_tracking::domain::{
     models::{
         LoggedTime, NewTimeEntry, RunningTimer, StartTimer, StartedTimer, StopTimer, StoppedTimer,

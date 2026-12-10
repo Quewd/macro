@@ -3,7 +3,7 @@ use super::{configuration, user};
 use crate::domain::event_runs::ClaimToken;
 use crate::domain::models::ActionExecutionRecord;
 use entity_access::domain::{models::AccessError, ports::ScheduledActionGrants};
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use quewd_uuid::Uuid;
 use model_owner::Owner;
 use std::sync::Mutex;

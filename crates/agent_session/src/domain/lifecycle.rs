@@ -1,6 +1,6 @@
 //! Building lifecycle-event identity from the session's own rows.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::events::{SessionIdentity, ThreadOrigin};
 

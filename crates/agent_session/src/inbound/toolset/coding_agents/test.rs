@@ -1,7 +1,7 @@
 use std::pin::Pin;
 use std::sync::Mutex;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::*;
 

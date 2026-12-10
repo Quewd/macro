@@ -4,7 +4,7 @@ use crate::domain::ports::RepoStore;
 use crate::domain::template::RenderedFile;
 use crate::outbound::bare_repo_store::BareRepoStore;
 use bytes::Bytes;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 async fn git(path: &std::path::Path, args: &[&str], input: &[u8]) -> std::process::Output {
     let mut command = git_command();

@@ -6,7 +6,7 @@ use ai_usage::{FinancialFuture, TrackedInvocation, UsageAmount, UsageEvent, Usag
 use axum::{extract::Request, http::Request as HttpRequest};
 use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use serde_json::json;
 use sqlx::PgPool;
 use tower::ServiceExt;

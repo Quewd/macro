@@ -17,7 +17,7 @@ use entity_access::domain::{
     models::{AccessError, EditAccessLevel, EntityAccessReceipt, EntityType, ViewAccessLevel},
     ports::EntityAccessService,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tracing::{Level, field::Empty};
 use uuid::Uuid;
 

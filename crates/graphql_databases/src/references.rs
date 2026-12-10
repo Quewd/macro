@@ -9,7 +9,7 @@ use async_graphql::{
 };
 use databases::domain::models::{DatabaseError, ReferencingRow, Viewer};
 use databases::domain::ports::DatabaseReferenceReads;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_databases::EntityKind;
 use tracing::Instrument;
 use uuid::Uuid;

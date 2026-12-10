@@ -1,6 +1,6 @@
 //! Shared policy for user quota admission and prospective usage counting.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::ports::{AiFeature, SYSTEM_USER_ID};
 

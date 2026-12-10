@@ -11,7 +11,7 @@ use async_trait::async_trait;
 use import::domain::models::{NotionImportReport, NotionWriteChoices, RunStatus};
 use import::domain::ports::UnreviewableRun;
 use import::domain::service::WorkspaceImporter;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Serialize, de::DeserializeOwned};
 use std::sync::Arc;
 

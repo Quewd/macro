@@ -1,4 +1,4 @@
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 
 use super::*;
@@ -7,8 +7,8 @@ use entity_access::domain::models::{
     AccessError, AccessLevel, CallChannelInfo, Entity, EntityPermission, EntityType,
     RequiredPermission, TeamRole, UserTeamInfo,
 };
-use macro_user_id::lowercased::Lowercase;
-use macro_user_id::user_id::MacroUserId;
+use quewd_user_id::lowercased::Lowercase;
+use quewd_user_id::user_id::MacroUserId;
 use messages::domain::models::Message;
 
 fn announcement() -> SessionAnnouncement {

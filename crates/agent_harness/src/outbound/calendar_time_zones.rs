@@ -1,7 +1,7 @@
 //! A user's time zone is their calendar settings' default, else their primary calendar's.
 
 use calendar_events::domain::ports::CalendarOccurrenceService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::ports::UserTimeZones;
 

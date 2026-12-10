@@ -1,7 +1,7 @@
 use document_sub_type::DocumentSubType;
 use entity_registry::BotFacts;
 use entity_registry_db_utils::{NewEntityRecord, OwnedEntityRegistrar, RegisteredEntityType};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::document::{DocumentMetadata, FileType, VersionIDWithTimeStamps};
 use model_owner::Owner;
 use models_permissions::share_permission::SharePermissionV2;

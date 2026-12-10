@@ -7,7 +7,7 @@ use call::domain::models::CallRecord;
 use channel_sender::ChannelSender;
 use channels::domain::models::{ChannelMetadata, ChannelType as ChannelKind};
 use email::domain::models::{ContactInfo, ParsedMessage};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use messages::domain::models::{Message, MessageThread};
 use model::document::DocumentBasic;

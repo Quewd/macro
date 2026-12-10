@@ -7,8 +7,8 @@ use aws_sdk_sesv2::types::{
     Body, Content, Destination, EmailContent as SesEmailContent, Message, MessageTag,
 };
 use hmac::Hmac;
-use macro_user_id::email::ReadEmailParts;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::email::ReadEmailParts;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use sha2::Sha256;
 use std::fmt::Write;

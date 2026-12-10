@@ -3,7 +3,7 @@
 use agent_session::domain::model::AgentSessionId;
 use agent_session::inbound::axum_router::{CreateAgentSessionRequest, CreateSessionThread};
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::config::Workspace;
 use crate::outbound::agent_session::{ApiError, HarnessApi};

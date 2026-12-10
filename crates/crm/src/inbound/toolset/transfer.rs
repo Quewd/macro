@@ -14,7 +14,7 @@ use std::sync::Arc;
 use ai_toolset::{AsyncToolCollection, ToolCallError};
 use bot_id::BotId;
 use databases::domain::models::Viewer;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use schemars::JsonSchema;
 use serde::Serialize;
 use uuid::Uuid;

@@ -12,7 +12,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use graphql_common::require_authenticated_user;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::{marker::PhantomData, sync::Arc};
 use tokio_stream::Stream;
 

@@ -2,7 +2,7 @@
 
 use std::collections::HashMap;
 
-use macro_user_id::{cowlike::CowLike as _, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike as _, user_id::MacroUserIdStr};
 use model_entity::EntityType;
 use tracing::{Level, field::Empty};
 use uuid::Uuid;

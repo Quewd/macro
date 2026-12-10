@@ -39,7 +39,7 @@ pub async fn ensure_owner_direct(
     connection: &mut PgConnection,
     entity_id: &Uuid,
     entity_type: EntityType,
-    owner: &macro_user_id::user_id::MacroUserIdStr<'_>,
+    owner: &quewd_user_id::user_id::MacroUserIdStr<'_>,
 ) -> Result<bool, sqlx::Error> {
     let row = sqlx::query!(
         r#"INSERT INTO entity_access (entity_id, entity_type, source_id, source_type, access_level)

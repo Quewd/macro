@@ -5,7 +5,7 @@ mod oauth_client_metadata;
 mod server;
 
 pub use aes_key::AesKey;
-pub(crate) use macro_user_id::user_id::MacroUserIdStr;
+pub(crate) use quewd_user_id::user_id::MacroUserIdStr;
 pub(crate) use mcp_toolset::McpServer;
 pub use oauth_client_metadata::OAuthClientMetadata;
 pub(crate) use rmcp::transport::auth::StoredCredentials;

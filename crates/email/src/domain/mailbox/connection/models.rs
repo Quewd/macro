@@ -3,7 +3,7 @@
 use super::super::initialization::InitializationError;
 use calendar_events::domain::models::{CalendarGrantIntent, GoogleScopeSet};
 use email_api_client::domain::models::EmailApiError;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 pub struct ConnectionRequest {
@@ -45,7 +45,7 @@ pub enum ConnectionError {
     #[error("Bad request")]
     LoginEmailUnavailable,
     #[error("Invalid input")]
-    Parse(#[from] macro_user_id::error::ParseErr),
+    Parse(#[from] quewd_user_id::error::ParseErr),
     #[error("Inbox is already connected by another user")]
     SharedInboxConflict {
         email_address: String,

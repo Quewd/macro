@@ -1,7 +1,7 @@
 use super::DbContactsRepository;
 use crate::domain::models::list::{ContactList, InboxSource};
 use crate::domain::ports::ContactListRepository;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 
 #[cfg(test)]

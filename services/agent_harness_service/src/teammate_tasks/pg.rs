@@ -1,7 +1,7 @@
 //! [`TaskTeammates`] over Postgres: a task's Assignees (read only, as the
 //! discussion context reads them) and `team_agents`.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 use system_properties::SystemPropertyKey;
 use team_agents::domain::tasks_changed::{TaskChange, TaskTeammate, TaskTeammates};

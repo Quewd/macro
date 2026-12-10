@@ -12,7 +12,7 @@ use crate::domain::models::Viewer;
 
 fn viewer_for_tests() -> Viewer {
     Viewer {
-        user_id: macro_user_id::user_id::MacroUserIdStr::parse_from_str(
+        user_id: quewd_user_id::user_id::MacroUserIdStr::parse_from_str(
             "macro|definitions-test@macro.com",
         )
         .expect("valid user id"),

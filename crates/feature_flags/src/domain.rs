@@ -1,6 +1,6 @@
 //! Provider-neutral flag loading and immutable evaluation results.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use std::{collections::HashMap, future::Future};
 

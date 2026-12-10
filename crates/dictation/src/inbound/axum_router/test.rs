@@ -6,7 +6,7 @@ use axum::{
 };
 use bytes::Bytes;
 use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_user::UserContext;
 use rate_limit::domain::models::RateLimitOk;
 use std::sync::{

@@ -7,7 +7,7 @@ mod test;
 
 use std::{future::Future, str::FromStr};
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_file_type::FileType;
 use uuid::Uuid;
 

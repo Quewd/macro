@@ -1,6 +1,6 @@
 use agent::types::ChatMessageContent;
 use attachment::FormattedParts;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::chat::{ChatMessageWithAttachments, NewChatMessage};
 use std::future::Future;
 

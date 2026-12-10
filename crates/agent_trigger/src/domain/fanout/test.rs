@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use super::*;
 use agent_correlation::domain::{Correlation, CorrelationError, SessionScope};
 use agent_session::domain::lineage::MockSessionLineageRepo;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use trigger_context::origin::{AgentActor, Caller, Lineage};
 
 /// Agent invocations and the sessions they ran in.

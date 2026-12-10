@@ -9,7 +9,7 @@ use std::{
 };
 
 use async_graphql::{EmptyMutation, EmptySubscription, Schema};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_properties::service::entity_property_with_definition::EntityPropertyWithDefinition;
 use uuid::Uuid;
 

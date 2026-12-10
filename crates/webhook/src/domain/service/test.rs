@@ -9,7 +9,7 @@ use crate::domain::{
 };
 use chrono::Utc;
 use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker, NoopMacroEventBroker};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::json;
 use std::{
     collections::BTreeMap,

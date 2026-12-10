@@ -29,7 +29,7 @@ use entity_access::domain::models::{
     AccessLevel, BotAccessScope, BotId, CallChannelInfo, EntityAccessReceipt, EntityPermission,
     RequiredPermission, TeamRole, UserTeamInfo,
 };
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use messages::domain::events::{
     MessageAttachmentCreatedMetadata, MessageAttachmentRemovedMetadata, MessageDeletedMetadata,
     MessageMentionedMetadata, MessagePatchedMetadata, MessagePostedMetadata,
@@ -1862,14 +1862,14 @@ fn agent_session_lifecycle_event(
     ) -> agent_session::domain::events::AgentSessionLifecycleEvent,
 ) -> Event<agent_session::domain::events::AgentSessionLifecycleEvent> {
     use agent_session::domain::events::{SessionIdentity, ThreadOrigin};
-    use macro_user_id::cowlike::CowLike as _;
+    use quewd_user_id::cowlike::CowLike as _;
 
     Event::new(event(SessionIdentity {
         session_id: agent_session::domain::model::AgentSessionId::TEST_A,
         session_name: "Fix the flaky test".to_owned(),
         bot_id: bot_id::BotId::new_from_uuid(uuid::Uuid::from_u128(0xB07)),
         bot_name: "Quewd Coder".to_owned(),
-        owner_id: macro_user_id::user_id::MacroUserIdStr::parse_from_str("macro|asker@example.com")
+        owner_id: quewd_user_id::user_id::MacroUserIdStr::parse_from_str("macro|asker@example.com")
             .expect("valid user id")
             .into_owned(),
         origin: Some(ThreadOrigin::new(

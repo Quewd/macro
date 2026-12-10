@@ -21,7 +21,7 @@ fn an_empty_prompt_still_proves_delivery() {
         Some(RecordedAction::Running {
             turn: TurnId(0),
             actor: Some(
-                macro_user_id::user_id::MacroUserIdStr::try_from_email("eric@example.com").unwrap(),
+                quewd_user_id::user_id::MacroUserIdStr::try_from_email("eric@example.com").unwrap(),
             ),
         })
     );
@@ -125,7 +125,7 @@ fn recorded_turns_reads_each_turn_through_the_action() {
     ]
     .join("\n");
     let other =
-        macro_user_id::user_id::MacroUserIdStr::try_from_email("other@example.com").unwrap();
+        quewd_user_id::user_id::MacroUserIdStr::try_from_email("other@example.com").unwrap();
     let entries = agent_fold::testing::parse_log_as(session, &log)
         .into_iter()
         .map(|mut entry| {
@@ -139,7 +139,7 @@ fn recorded_turns_reads_each_turn_through_the_action() {
             }
         })
         .collect();
-    let owner = macro_user_id::user_id::MacroUserIdStr::try_from_email("eric@example.com").unwrap();
+    let owner = quewd_user_id::user_id::MacroUserIdStr::try_from_email("eric@example.com").unwrap();
     assert_eq!(
         recorded_turns(entries, second),
         vec![
@@ -184,7 +184,7 @@ fn recorded_turns_marks_a_notification_prompt_as_a_system_turn() {
     let log = format!(
         r#"{{"direction":"to_runtime","content":{{"type":"acp","jsonrpc":"2.0","id":"{action}","method":"session/prompt","params":{{"sessionId":"s1","prompt":[]}}}}}}"#
     );
-    let owner = macro_user_id::user_id::MacroUserIdStr::try_from_email("eric@example.com").unwrap();
+    let owner = quewd_user_id::user_id::MacroUserIdStr::try_from_email("eric@example.com").unwrap();
     let entries = agent_fold::testing::parse_log_as(session, &log)
         .into_iter()
         .map(|mut entry| {

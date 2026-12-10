@@ -4,7 +4,7 @@ use std::time::Duration;
 use connectors::ApiResponse;
 use connectors::fake::{FakeConnection, FakeConnectors};
 use http::{HeaderMap, Method, StatusCode};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use tokio::time::Instant;
 
 use super::ConnectedNotion;

@@ -1,7 +1,7 @@
 #![recursion_limit = "256"]
 
 use anyhow::Context;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use memory::config::Config;
 #[path = "memory/context.rs"]
 mod context;

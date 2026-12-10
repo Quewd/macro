@@ -18,7 +18,7 @@ use axum::{
 use channels::domain::models::ChannelHistoryInfo;
 use channels::outbound::channel_name::batch_resolve_channel_names;
 use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, UserOrInternal};
-use macro_user_id::user_id::{MacroUserId, MacroUserIdStr};
+use quewd_user_id::user_id::{MacroUserId, MacroUserIdStr};
 use models_search::MatchType;
 use models_search::channel::{
     ChannelMessageSearchResponseItem, ChannelNameSearchRequest, ChannelNameSearchResponse,
@@ -383,7 +383,7 @@ pub async fn name_handler(
 /// a channel's name is matched word by word.
 async fn search_names_for<'a>(
     db: &sqlx::Pool<sqlx::Postgres>,
-    user_id: &MacroUserId<macro_user_id::lowercased::Lowercase<'a>>,
+    user_id: &MacroUserId<quewd_user_id::lowercased::Lowercase<'a>>,
     query: &str,
     match_type: MatchType,
     page_size: u32,

@@ -19,8 +19,8 @@
 
 use agent_credentials::AgentCreators;
 use hosted_runtimes::domain::agent::ComputerAgents;
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::ports::AgentAccounts;

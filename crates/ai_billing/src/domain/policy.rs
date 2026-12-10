@@ -19,7 +19,7 @@ use ai_usage::AiFeature;
 use ai_usage::domain::financial::{
     CentParts, CustomerMoney, FinancialError, FundingAuthorizationId, InvocationId, PublicUsage,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use thiserror::Error;
 
 use super::models::{

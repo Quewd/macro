@@ -7,7 +7,7 @@ use agent_git::domain::ports::RepoStore as _;
 use agent_git::domain::template::RenderedFile;
 use agent_git::outbound::bare_repo_store::BareRepoStore;
 use agent_git::outbound::repo_directories::RepoDirectories;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use opentelemetry::trace::TracerProvider as _;
 use opentelemetry_sdk::trace::{InMemorySpanExporter, SdkTracerProvider};
 use tracing::instrument::WithSubscriber as _;

@@ -2,7 +2,7 @@
 
 use agent_session::domain::{error::Result, model::AgentSessionId};
 use anyhow::Context as _;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 
 use crate::domain::fanout::{FanoutSlots, MaxLiveFanout, SlotClaim};

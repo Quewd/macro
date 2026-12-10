@@ -23,7 +23,7 @@ use entity_access::{
     inbound::axum_extractors::DocumentAccessExtractor,
 };
 use quewd_authorization::MacroAuthorizationService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// Which blocks to read.
 #[derive(Debug, serde::Deserialize, utoipa::IntoParams)]

@@ -10,7 +10,7 @@ use std::future::Future;
 use chrono::{DateTime, Datelike, Months, NaiveDate, NaiveTime, Utc};
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
 use feature_flags::FeatureFlags;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 
 pub use agent_mail_events::InjectionRisk;

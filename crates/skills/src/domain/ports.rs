@@ -1,7 +1,7 @@
 //! Ports for skill functionality.
 
 use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::model::{
     SkillContent, SkillDocumentMetadata, SkillError, SkillMatchType, SkillSummary,

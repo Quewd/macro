@@ -28,7 +28,7 @@ impl TestAdmission {
 impl ai_billing::AiAdmissionService for TestAdmission {
     fn admit<'a>(
         &'a self,
-        user: &'a macro_user_id::user_id::MacroUserIdStr<'_>,
+        user: &'a quewd_user_id::user_id::MacroUserIdStr<'_>,
         feature: ai_usage::AiFeature,
     ) -> ai_billing::domain::admission::AdmissionFuture<'a> {
         self.calls.lock().unwrap().push((user.to_string(), feature));

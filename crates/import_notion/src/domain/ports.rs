@@ -3,7 +3,7 @@
 use std::future::Future;
 use std::time::Duration;
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::model::{
     NotionDataSource, NotionId, NotionPage, NotionUser, PageMarkdown, Paged, ReferenceKind,

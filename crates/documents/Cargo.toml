@@ -107,7 +107,7 @@ outbound = [
   "ports",
 ]
 ports = ["dep:shared_entity_registry", "dep:tokio", "dep:tokio-retry"]
-schema = ["dep:utoipa", "macro_user_id/schema", "pptx_engine?/openapi"]
+schema = ["dep:utoipa", "quewd_user_id/schema", "pptx_engine?/openapi"]
 service = [
   "dep:entity_access_management",
   "dep:foreign_entity",
@@ -158,7 +158,7 @@ quewd_event_broker = { path = "../macro_event_broker", default-features = false 
 quewd_event_topics = { path = "../macro_event_topics" }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }
 quewd_sync_service_jwt = { path = "../macro_sync_service_jwt" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid" }
 system_skills = { path = "../system_skills" }
 model = { path = "../model" }

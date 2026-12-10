@@ -1,5 +1,5 @@
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::document::FileType;
 use model::document::SaveBomPart;
 use models_permissions::share_permission::SharePermissionV2;

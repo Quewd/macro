@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use chrono::Duration;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::*;
 use crate::domain::account_logins::{AccountLoginNotice, ComputerAccountLogin};

@@ -1,4 +1,4 @@
-use macro_user_id::email::EmailStr;
+use quewd_user_id::email::EmailStr;
 
 use crate::domain::{
     models::{ContactInfo, EmailErr, Link},

@@ -1,4 +1,4 @@
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 use models_pagination::{CreatedAt, Query};
 use notification::domain::channel_settings::ChannelNotificationSettings;

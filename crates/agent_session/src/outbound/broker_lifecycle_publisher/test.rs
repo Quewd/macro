@@ -3,8 +3,8 @@ use std::sync::{Arc, Mutex};
 use crate::domain::events::{AgentSessionLifecycleEvent, SessionDeletedMetadata, SessionIdentity};
 use bots::domain::models::BotId;
 use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
-use macro_user_id::cowlike::CowLike as _;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike as _;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::BrokerLifecyclePublisher;
 use crate::domain::model::AgentSessionId;

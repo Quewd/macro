@@ -17,7 +17,7 @@ use rig_agent::completion::PromptError;
 use super::*;
 use crate::domain::engine::TurnEngine;
 use crate::testing::{HangingEngine, ScriptedEngine, TestAdmission};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 struct Harness {
     notifications: std::sync::Mutex<Vec<SessionNotification>>,

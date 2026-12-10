@@ -3,7 +3,7 @@ use std::sync::{Arc, Mutex};
 use contacts::domain::models::contact::{Contact, ContactId};
 use contacts::domain::models::people::{NamedPeopleQuery, PeopleSearchLimit, PersonMatch};
 use contacts::domain::ports::PeopleNamingService;
-use macro_user_id::user_id::{MacroUserId, MacroUserIdStr};
+use quewd_user_id::user_id::{MacroUserId, MacroUserIdStr};
 use rootcause::Report;
 
 use super::ContactsPeopleNames;

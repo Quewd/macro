@@ -4,8 +4,8 @@ use crate::domain::period::{PeriodBindingSource, SubscriptionPeriod};
 use crate::domain::{
     BillingError, Entitlement, EntitlementSource, PayerScope, PlanTier, Result, UserPlan,
 };
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use roles_and_permissions::domain::port::UserRolesAndPermissionsService;
 use teams::domain::model::{Team, TeamError};

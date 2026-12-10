@@ -1,7 +1,7 @@
 //! Where an agent may ask for a credential: current channel participants,
 //! read fresh from the channel's participant rows on every ask, and the team
 //! a team channel belongs to.
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use passwords::domain::{
     agent::ports::AgentChannels,
     models::{Error, TeamId},

@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use entity_access::domain::ports::EntityAccessService;
-use macro_user_id::{
+use quewd_user_id::{
     lowercased::Lowercase,
     user_id::{MacroUserId, MacroUserIdStr},
 };

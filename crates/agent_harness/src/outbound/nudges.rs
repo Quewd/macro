@@ -11,7 +11,7 @@ mod test;
 use std::time::Duration;
 
 use agent_session::domain::error::Result;
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use model_notifications::{AgentSessionNotificationRef, AgentSessionSettledMetadata};
 use sqlx::PgPool;
 

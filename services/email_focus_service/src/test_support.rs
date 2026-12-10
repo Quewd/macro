@@ -10,7 +10,7 @@ use email::domain::focus::{
     ClassifierLane, DueDateExtractor, DueDateInput, FocusClassifier, FocusClassifierError,
     FocusEnrollment, FocusNotifier, ProfileSource, ThreadDates,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use serde_json::Value;
 use sqlx::{Pool, Postgres};

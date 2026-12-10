@@ -6,7 +6,7 @@ use chrono::{DateTime, Utc};
 use entity_access::domain::models::{
     Entity, EntityAccessAuth, EntityAccessReceipt, EntityType, ViewAccessLevel,
 };
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use serde::{Deserialize, Serialize};
 
 use super::{InitiativeServiceImpl, receipt_access_level};

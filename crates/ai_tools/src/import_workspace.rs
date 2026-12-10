@@ -19,7 +19,7 @@ use import::domain::ports::{
     ImportedTarget, ImportedTaskProperties, NewDatabase, NotionLinkDestination,
     NotionLinkReference, NotionLinks, SharedEntity, SourceDates, TeamMember,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model::project::request::{CreateProjectRequest, PatchProjectRequestV2};
 use models_permissions::share_permission::UpdateSharePermissionRequestV2;
 use models_permissions::share_permission::access_level::AccessLevel;
@@ -529,7 +529,7 @@ impl import::domain::ports::WorkspaceWriter for ToolEntityCreator {
                 .get_team_members(&team.team_id)
                 .await?
                 .into_iter()
-                .map(|member| macro_user_id::cowlike::CowLike::into_owned(member.user_id))
+                .map(|member| quewd_user_id::cowlike::CowLike::into_owned(member.user_id))
                 .collect(),
             None => Vec::new(),
         };

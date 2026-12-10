@@ -1,7 +1,7 @@
 //! Viewer-scoped reads, composed under `GraphqlUser` in `complete_graph`.
 
 use async_graphql::{Context, ID};
-use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 
 use crate::{
     TeamAgentMailGraphqlContext, hidden_or_error,

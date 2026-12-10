@@ -6,7 +6,7 @@ use crate::domain::{
     ports::MockChannelRepo,
 };
 use chrono::Utc;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::models::{MessageAttachment, SimpleMention};
 use std::time::Duration;
 use std::{

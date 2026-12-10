@@ -18,7 +18,7 @@ impl agent_code_mode::domain::ModelImages for NoImages {
     async fn load_png(
         &self,
         _: &agent_code_mode::domain::StaticFileId,
-        _: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _: &quewd_user_id::user_id::MacroUserIdStr<'_>,
     ) -> anyhow::Result<agent_code_mode::domain::ModelImage> {
         anyhow::bail!("no images in this test")
     }

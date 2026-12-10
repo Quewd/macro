@@ -1,8 +1,8 @@
 //! The received-mail outbox: the wake columns of `agent_mailbox_messages`.
 
 use chrono::{DateTime, Utc};
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::{MailboxRow, PgAgentMailboxError, PgAgentMailboxRepository};

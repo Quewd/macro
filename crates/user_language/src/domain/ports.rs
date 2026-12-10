@@ -1,6 +1,6 @@
 //! Ports (trait contracts) for the user language domain.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_user::Language;
 
 use crate::domain::models::UserLanguageError;

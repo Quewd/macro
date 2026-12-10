@@ -49,7 +49,7 @@ kafka_util = { path = "../kafka_util", optional = true }
 quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 model-entity = { path = "../model-entity", optional = true }
 model-error-response = { path = "../model-error-response", optional = true }
 models_properties = { path = "../models_properties", optional = true }

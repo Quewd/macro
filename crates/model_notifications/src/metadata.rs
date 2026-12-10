@@ -17,8 +17,8 @@ pub use harnessd_protocol::AgentProvider;
 pub use invite_email::{
     ChannelInviteMetadata, ColleagueJoinedMacro, InviteToTeamMetadata, InviteePlan,
 };
-use macro_user_id::cowlike::CowLike;
-use macro_user_id::{email::ReadEmailParts, user_id::MacroUserIdStr};
+use quewd_user_id::cowlike::CowLike;
+use quewd_user_id::{email::ReadEmailParts, user_id::MacroUserIdStr};
 use mention_utils::parse::{ParsedXmlText, PlainTextFormatter, XmlFormatter};
 use model_entity::Entity;
 use model_entity::EntityType;

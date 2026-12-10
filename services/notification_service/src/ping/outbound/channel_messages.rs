@@ -5,7 +5,7 @@ mod test;
 
 use entity_access::domain::models::AccessError;
 use entity_access::domain::ports::EntityAccessService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::api::MessageReader;
 use messages::domain::models::{Message, MessageParent};
 use messages::domain::ports::MessageError;

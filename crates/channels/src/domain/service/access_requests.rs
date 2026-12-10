@@ -15,7 +15,7 @@ use crate::domain::{
 };
 use chrono::Utc;
 use entity_access::domain::models::{EntityAccessReceipt, EntityType, MemberParticipantRole};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 fn repo_err(error: impl Into<anyhow::Error>) -> ChannelAccessRequestErr {

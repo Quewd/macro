@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use contacts::domain::models::people::{NamedPeopleQuery, PeopleSearchLimit};
 use contacts::domain::ports::PeopleNamingService;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 
 use crate::domain::operator_names::SearchPeopleNames;

@@ -24,7 +24,7 @@ mod scope_tree;
 mod thread_exclusions;
 
 use super::*;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 
 // === Constants matching the fixture ===
 

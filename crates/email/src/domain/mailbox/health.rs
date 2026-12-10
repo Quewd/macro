@@ -2,7 +2,7 @@
 
 use super::*;
 use email_api_client::domain::models::{AccessToken, TokenFreshness};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use models_email::service::link::{Link, UserProvider};
 
 #[cfg(test)]

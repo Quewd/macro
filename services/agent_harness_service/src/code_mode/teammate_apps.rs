@@ -13,7 +13,7 @@ use agent_egress::domain::model::{CustomMcpServerKey, McpDestination, McpServerS
 use agent_egress::domain::service::AccountMcpExchange;
 use async_trait::async_trait;
 use connectors::{ConnectorKey, McpConnectionsService};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde_json::{Value, json};
 use std::sync::Arc;
 use team_agents::domain::models::TeamAgentManager;

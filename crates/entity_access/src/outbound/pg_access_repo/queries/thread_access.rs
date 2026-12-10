@@ -14,8 +14,8 @@ use crate::{
 };
 use futures::future::{join, join_all};
 #[cfg(feature = "explain_binary")]
-use macro_user_id::user_id::MacroUserIdStr;
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 #[cfg(feature = "explain_binary")]
 use model_entity::EntityType;
 use sqlx::PgPool;

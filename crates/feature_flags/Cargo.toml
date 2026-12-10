@@ -6,7 +6,7 @@ publish = false
 
 [dependencies]
 quewd_env = { path = "../macro_env" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 rootcause = { workspace = true }
 reqwest = { workspace = true }
 serde = { workspace = true }

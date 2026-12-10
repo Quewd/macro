@@ -91,7 +91,7 @@ impl ActivityReads for Reads {
     }
     async fn entity_activity(
         &self,
-        _viewer: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _viewer: &quewd_user_id::user_id::MacroUserIdStr<'_>,
         keys: &[(EntityType, String)],
         _: u32,
     ) -> Result<EntityActivityMap, Self::Err> {

@@ -5,7 +5,7 @@ use ai_usage::domain::financial::*;
 use ai_usage::domain::financial_service::validate_final_record;
 use ai_usage::domain::ports::FinancialFuture;
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

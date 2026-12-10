@@ -43,7 +43,7 @@ use super::models::{
     UsageSnapshot,
 };
 use super::pricing::AiPricing;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 /// The overage policy in force for one settlement.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

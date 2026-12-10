@@ -824,8 +824,8 @@ impl PasswordService {
                 }
                 GranteeKind::User => {
                     let recipient = Actor {
-                        user_id: macro_user_id::user_id::MacroUserIdStr::parse_from_str(&grant.id)
-                            .map(macro_user_id::cowlike::CowLike::into_owned)
+                        user_id: quewd_user_id::user_id::MacroUserIdStr::parse_from_str(&grant.id)
+                            .map(quewd_user_id::cowlike::CowLike::into_owned)
                             .map_err(|_| Error::Invalid)?,
                     };
                     if !self.repository.is_human(&recipient.user_id).await?

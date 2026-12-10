@@ -7,7 +7,7 @@ use crate::domain::{
     models::{AccessError, AccessExplanation, Entity, EntityType},
     ports::{ExplainAccessRepository, ExplainAccessService},
 };
-use macro_user_id::{
+use quewd_user_id::{
     cowlike::CowLike, lowercased::Lowercase, user_id::MacroUserId, user_id::MacroUserIdStr,
 };
 

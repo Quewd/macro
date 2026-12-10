@@ -4,7 +4,7 @@ use import_attio::domain::{
     Company, CustomAttributes, Deal, DealOwner, Inventory, Member, MemberId, Money, Object, Person,
     RecordId, Stage, StageId, Workspace,
 };
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::*;

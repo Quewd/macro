@@ -12,7 +12,7 @@ use import_tracker::domain::model::{
     UpstreamReason,
 };
 use import_tracker::outbound::connection::{Connections, Session, graphql_reason};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::de::DeserializeOwned;
 use serde_json::{Value, json};
 

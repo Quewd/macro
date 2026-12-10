@@ -2,7 +2,7 @@ use super::*;
 use crate::outbound::guarded_http::{AddressPolicy, McpHttp};
 use crate::outbound::native::models::MacroUserIdStr;
 use axum::{Router, routing::post};
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use tokio::sync::Notify;
 
 /// A store the unauthenticated connect path never touches.

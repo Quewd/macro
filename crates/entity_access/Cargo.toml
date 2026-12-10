@@ -42,7 +42,7 @@ uuid = { workspace = true }
 # Domain models (always included)
 bot_id = { path = "../bot_id" }
 rootcause = { workspace = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 model-entity = { path = "../model-entity" }
 models_entity_access_management = { path = "../models_entity_access_management" }
 models_permissions = { path = "../models_permissions" }

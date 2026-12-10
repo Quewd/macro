@@ -22,7 +22,7 @@ use std::{collections::HashMap, time::Duration};
 
 use chrono::{DateTime, Utc};
 use futures::future::join_all;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use opentelemetry::{KeyValue, global, metrics::Counter};
 use serde::Serialize;
 use tracing::{Level, field::Empty};

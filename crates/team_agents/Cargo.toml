@@ -54,7 +54,7 @@ isocountry = { workspace = true }
 quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }
 quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 nom = { workspace = true }
 opentelemetry = { workspace = true, features = ["metrics"] }
 model-entity = { path = "../model-entity", optional = true }

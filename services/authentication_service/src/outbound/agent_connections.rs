@@ -5,7 +5,7 @@
 use std::time::Duration;
 
 use quewd_service_urls::DocumentCognitionServiceUrl;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use team_agents::domain::{models::TeamAgentError, ports::AgentConnections};
 

@@ -114,7 +114,7 @@ async fn explicit_retry_and_read_only_recheck_have_different_delivery_effects(db
         .await
         .unwrap();
     let actor =
-        macro_user_id::user_id::MacroUserIdStr::try_from_email("outlook-test@example.com").unwrap();
+        quewd_user_id::user_id::MacroUserIdStr::try_from_email("outlook-test@example.com").unwrap();
     let facts = repo
         .message_operation_facts(&[input.db_id])
         .await
@@ -189,7 +189,7 @@ async fn conflict_resolution_rechecks_version_at_commit_and_requires_a_fresh_sen
         .await
         .unwrap();
     let actor =
-        macro_user_id::user_id::MacroUserIdStr::try_from_email("outlook-test@example.com").unwrap();
+        quewd_user_id::user_id::MacroUserIdStr::try_from_email("outlook-test@example.com").unwrap();
     let facts = repo
         .message_operation_facts(&[input.db_id])
         .await
@@ -790,7 +790,7 @@ async fn draft_organization_waits_for_binding_and_rebases_queued_edits(db: PgPoo
         .mailbox_action_messages(link, input.thread_db_id)
         .await
         .unwrap();
-    let actor = macro_user_id::user_id::MacroUserIdStr::try_from(ACTOR.to_owned()).unwrap();
+    let actor = quewd_user_id::user_id::MacroUserIdStr::try_from(ACTOR.to_owned()).unwrap();
     let first = repo
         .enqueue_mailbox_action(
             link,
@@ -958,7 +958,7 @@ async fn queued_local_draft_command_cannot_resurrect_a_discarded_draft(db: PgPoo
         .mailbox_action_messages(link, input.thread_db_id)
         .await
         .unwrap();
-    let actor = macro_user_id::user_id::MacroUserIdStr::try_from(ACTOR.to_owned()).unwrap();
+    let actor = quewd_user_id::user_id::MacroUserIdStr::try_from(ACTOR.to_owned()).unwrap();
     repo.enqueue_mailbox_action(
         link,
         actor,
@@ -1005,7 +1005,7 @@ async fn late_organization_confirmation_preserves_a_transferred_source_tombstone
         .mailbox_action_messages(link, input.thread_db_id)
         .await
         .unwrap();
-    let actor = macro_user_id::user_id::MacroUserIdStr::try_from(ACTOR.to_owned()).unwrap();
+    let actor = quewd_user_id::user_id::MacroUserIdStr::try_from(ACTOR.to_owned()).unwrap();
     repo.enqueue_mailbox_action(
         link,
         actor,
@@ -1060,7 +1060,7 @@ async fn native_draft_first_edit_adopts_proven_organization_versions_before_proj
         .mailbox_action_messages(link, input.thread_db_id)
         .await
         .unwrap();
-    let actor = macro_user_id::user_id::MacroUserIdStr::try_from(ACTOR.to_owned()).unwrap();
+    let actor = quewd_user_id::user_id::MacroUserIdStr::try_from(ACTOR.to_owned()).unwrap();
     repo.enqueue_mailbox_action(
         link,
         actor,

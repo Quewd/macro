@@ -1640,7 +1640,7 @@ impl quewd_authorization::UserApiKeyAuthorizationRepo for KeyOwners {
             return Ok(None);
         }
         Ok(Some(quewd_authorization::ResolvedApiKeyUser {
-            macro_user_id: macro_user_id::user_id::MacroUserIdStr::parse_from_str(
+            macro_user_id: quewd_user_id::user_id::MacroUserIdStr::parse_from_str(
                 "macro|agent@example.com",
             )
             .unwrap(),
@@ -1649,7 +1649,7 @@ impl quewd_authorization::UserApiKeyAuthorizationRepo for KeyOwners {
             account_manager: (key == "fixture-manager-key").then(|| {
                 quewd_authorization::AccountManagerCredential {
                     grant_id: uuid::Uuid::nil(),
-                    manager_user_id: macro_user_id::user_id::MacroUserIdStr::parse_from_str(
+                    manager_user_id: quewd_user_id::user_id::MacroUserIdStr::parse_from_str(
                         "macro|manager@example.com",
                     )
                     .unwrap(),
@@ -1680,7 +1680,7 @@ async fn user_key_authenticates_its_owner_rejects_managed_keys_and_honors_revoca
             get(|request: axum::extract::Request| async move {
                 request
                     .extensions()
-                    .get::<macro_user_id::user_id::MacroUserIdStr<'static>>()
+                    .get::<quewd_user_id::user_id::MacroUserIdStr<'static>>()
                     .unwrap()
                     .to_string()
             }),
@@ -1760,7 +1760,7 @@ async fn jwt_bearer_still_authenticates_its_user_with_api_key_support_enabled() 
             get(|request: axum::extract::Request| async move {
                 request
                     .extensions()
-                    .get::<macro_user_id::user_id::MacroUserIdStr<'static>>()
+                    .get::<quewd_user_id::user_id::MacroUserIdStr<'static>>()
                     .unwrap()
                     .to_string()
             }),

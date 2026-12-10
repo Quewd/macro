@@ -14,7 +14,7 @@ use entity_access::domain::models::{
     EntityPermission, EntityType, RequiredPermission, TeamRole, UserTeamInfo,
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
+use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 
 const CREDENTIAL: &str = "Bearer placeholder-session-credential";
 

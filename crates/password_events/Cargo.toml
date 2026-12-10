@@ -5,13 +5,13 @@ publish = false
 version = "0.1.0"
 
 [features]
-schema = ["dep:utoipa", "macro_user_id/schema"]
+schema = ["dep:utoipa", "quewd_user_id/schema"]
 
 [dependencies]
 chrono = { workspace = true, features = ["serde"] }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
-macro_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../macro_user_id" }
 serde = { workspace = true }
 utoipa = { workspace = true, optional = true }
 uuid = { workspace = true, features = ["serde"] }

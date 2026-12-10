@@ -8,7 +8,7 @@ use std::time::Duration;
 use agent_wake::WakeId;
 use bytes::Bytes;
 use futures::stream::BoxStream;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::models::{BrainCaller, BrainModel, Provider};
 use super::request::Operation;

@@ -1,6 +1,6 @@
 //! The direct messages a user is in with exactly one other member.
 
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::PgChannelsRepo;

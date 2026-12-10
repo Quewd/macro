@@ -6,7 +6,7 @@ use std::{
 };
 
 use chrono::{DateTime, Utc};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 use super::*;
@@ -79,7 +79,7 @@ impl ActivityReads for FakeReads {
 
     async fn entity_activity(
         &self,
-        _viewer: &macro_user_id::user_id::MacroUserIdStr<'_>,
+        _viewer: &quewd_user_id::user_id::MacroUserIdStr<'_>,
         _keys: &[(crate::EntityType, String)],
         _per_entity_limit: u32,
     ) -> Result<EntityActivityMap, Self::Err> {

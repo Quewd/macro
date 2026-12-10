@@ -29,8 +29,8 @@ use hosted_runtimes::domain::ids::ComputerId;
 use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
 };
-use macro_user_id::cowlike::CowLike as _;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::cowlike::CowLike as _;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 struct RedeliveryState<Redeliveries, Auth> {
     redeliveries: Arc<Redeliveries>,

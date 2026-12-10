@@ -1,5 +1,5 @@
 //! Facts used by sharing workflows across entity kinds.
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;
 
 /// A member's role in the recorded owner's team.

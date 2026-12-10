@@ -4,7 +4,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use serde::{Deserialize, Serialize};
 use teams::domain::{model::SetTeamMemberPlanError, team_repo::TeamService};
 use utoipa::ToSchema;

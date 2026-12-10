@@ -8,7 +8,7 @@ use axum::{
 };
 use entity_access::domain::ports::EntityAccessService;
 use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::Deserialize;
 
 use super::{DocumentRouterState, Params};

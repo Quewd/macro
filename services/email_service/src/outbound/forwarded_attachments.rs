@@ -1,7 +1,7 @@
 //! PostgreSQL facts for forwarded-attachment authorization and source selection.
 use email::domain::forwarded_attachments::{ForwardedAttachmentRepo, ForwardedAttachmentSource};
 use email::domain::models::{AttachmentForwarded, MessageAttachment};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 
 /// Adapter for existing email attachment queries.

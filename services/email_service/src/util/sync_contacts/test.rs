@@ -187,7 +187,7 @@ async fn publishes_ordered_bounded_batches_for_larger_inputs() {
 
 fn link_for(macro_id: &str, email: &str) -> Link {
     let macro_id = MacroUserIdStr::try_from(macro_id.to_string()).expect("valid macro id");
-    let email_address = macro_user_id::email::EmailStr::try_from(email.to_string()).expect("email");
+    let email_address = quewd_user_id::email::EmailStr::try_from(email.to_string()).expect("email");
     Link {
         id: Uuid::nil(),
         is_primary: Link::derive_is_primary(&macro_id, &email_address),

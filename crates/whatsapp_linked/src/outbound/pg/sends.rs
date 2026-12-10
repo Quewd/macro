@@ -7,7 +7,7 @@ use crate::domain::{events::*, ports::SendRepository};
 use async_trait::async_trait;
 use chrono::{DateTime, Utc};
 use external_chat::domain::ports::{MutationTarget, SendIntent, StoredSend};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 struct SendRow {
     id: Uuid,

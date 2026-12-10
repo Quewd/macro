@@ -1,7 +1,7 @@
 use entity_registry::{BotFacts, EntityRegistryResult, OwnerGrantPolicy};
 use entity_registry_db_utils::OwnedEntityRegistrar;
 use quewd_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_user_id::cowlike::CowLike;
+use quewd_user_id::cowlike::CowLike;
 use model_entity::EntityType;
 use model_owner::Owner;
 use models_permissions::share_permission::access_level::AccessLevel;
@@ -588,8 +588,8 @@ const TEST_DOCUMENT_ID: &str = "d0000000-0000-0000-0000-000000000001";
 const TEST_DOCUMENT_OWNER_ID: &str = "macro|user@user.com";
 const TEST_DOCUMENT_NON_OWNER_ID: &str = "macro|teammate1@user.com";
 
-fn user_id(user_id: &str) -> macro_user_id::user_id::MacroUserIdStr<'static> {
-    macro_user_id::user_id::MacroUserIdStr::parse_from_str(user_id)
+fn user_id(user_id: &str) -> quewd_user_id::user_id::MacroUserIdStr<'static> {
+    quewd_user_id::user_id::MacroUserIdStr::parse_from_str(user_id)
         .unwrap()
         .into_owned()
 }

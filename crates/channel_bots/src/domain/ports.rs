@@ -2,7 +2,7 @@
 
 use async_trait::async_trait;
 use entity_access::domain::models::EntityAccessReceipt;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::{
     events::MessagePostedMetadata, models::MessageParent, service::MessageWrite,
 };

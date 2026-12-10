@@ -1,5 +1,5 @@
 use super::*;
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 use rate_limit::RateLimitExceeded;
 use rootcause::Report;
 use std::collections::HashMap;
