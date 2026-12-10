@@ -219,6 +219,19 @@ pub struct MacroBundleUpdaterPlugin {
     embedded_git_sha: Option<&'static str>,
     bundle_routes: BundleRoutes,
     auto_update: bool,
+    update_server: bool,
+}
+
+/// Whether this build has an update server to check: a build without one
+/// never downloads a bundle, even when the page asks it to check.
+pub struct UpdateServer {
+    enabled: bool,
+}
+
+fn update_server_enabled<R: Runtime>(app_handle: &tauri::AppHandle<R>) -> bool {
+    app_handle
+        .try_state::<UpdateServer>()
+        .is_none_or(|server| server.enabled)
 }
 
 impl MacroBundleUpdaterPlugin {
@@ -230,6 +243,7 @@ impl MacroBundleUpdaterPlugin {
             embedded_git_sha: None,
             bundle_routes,
             auto_update: true,
+            update_server: true,
         }
     }
 
@@ -249,6 +263,15 @@ impl MacroBundleUpdaterPlugin {
     /// (`check_for_update`, `perform_update`, `clear_bundle`) still work.
     pub fn with_auto_update(mut self, enabled: bool) -> Self {
         self.auto_update = enabled;
+        self
+    }
+
+    /// Turn off every update check, automatic and explicit, for a build with
+    /// no update server of its own: the embedded bundle always runs, and no
+    /// cached OTA bundle is restored.
+    pub fn without_update_server(mut self) -> Self {
+        self.update_server = false;
+        self.auto_update = false;
         self
     }
 }
@@ -281,6 +304,9 @@ pub async fn retry_waiting_for_wifi<R: Runtime>(
 pub async fn start_update_check<R: Runtime>(
     app_handle: &tauri::AppHandle<R>,
 ) -> Result<bool, String> {
+    if !update_server_enabled(app_handle) {
+        return Ok(false);
+    }
     let Some(service_state) = app_handle.try_state::<Mutex<PluginService>>() else {
         return Ok(false);
     };
@@ -408,9 +434,18 @@ pub async fn ack_bundle_update_reload<R: Runtime>(
 
 /// Trigger a manual check for bundle updates.
 #[tauri::command]
-pub async fn check_for_update(
+pub async fn check_for_update<R: Runtime>(
+    app_handle: tauri::AppHandle<R>,
+    server: tauri::State<'_, UpdateServer>,
     service: tauri::State<'_, Mutex<PluginService>>,
 ) -> Result<(), String> {
+    if !server.enabled {
+        // Answer at once, so a page waiting on the check (Settings, "restart
+        // to update") hears "up to date" instead of waiting out its timeout.
+        tracing::debug!("[bundle-update] no update server in this build; check skipped");
+        let _ = app_handle.emit(EVENT_NAME, BundleUpdateEvent::NoUpdateNeeded);
+        return Ok(());
+    }
     let service = service.lock().await;
     service.start().map_err(|e| e.to_string())
 }
@@ -490,6 +525,9 @@ impl<R: Runtime> Plugin<R> for MacroBundleUpdaterPlugin {
         config: serde_json::Value,
     ) -> Result<(), Box<dyn std::error::Error>> {
         app.manage(std::sync::Mutex::new(BundleReloadDiagnostics::default()));
+        app.manage(UpdateServer {
+            enabled: self.update_server,
+        });
         let client = BundleClient::new(self.base_url.clone());
         let fs = FileSystem;
         // Desktop release builds embed their compatibility number in Tauri config.

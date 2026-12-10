@@ -94,13 +94,13 @@ describe('registerSplitHotkeys', () => {
     platform.mac = false;
   });
 
-  it('adds Cmd+Arrow to Back and Forward in the macOS desktop app only', () => {
+  it('adds Cmd+Arrow and Cmd+[ ] to Back and Forward in the macOS desktop app only', () => {
     platform.desktop = true;
     platform.mac = true;
     register();
     expect(historyKeys()).toEqual([
-      ['cmd+arrowleft', 'opt+['],
-      ['cmd+arrowright', 'opt+]'],
+      ['cmd+arrowleft', 'cmd+[', 'opt+['],
+      ['cmd+arrowright', 'cmd+]', 'opt+]'],
     ]);
 
     for (const [desktop, mac] of [
@@ -228,6 +228,41 @@ describe('registerSplitHotkeys', () => {
       metaKey: true,
     });
     expect(goBackHandler()?.(metaLeft)).toBe(true);
+    expect(goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves Cmd+[ to text, and goes back with it elsewhere', () => {
+    const goBack = vi.fn();
+    registerSplitHotkeys({
+      splitHotkeyScope: 'split=test',
+      insertSplit: vi.fn(),
+      closeSplit: vi.fn(),
+      toggleSpotlight: vi.fn(),
+      canGoBack: () => true,
+      goBack,
+      canGoForward: () => false,
+      goForward: vi.fn(),
+      goToList: vi.fn(),
+      splitName: () => 'Test',
+      getSplitCount: () => 1,
+      isNotUnifiedList: () => false,
+    });
+    document.body.innerHTML =
+      '<input id="field" /><div id="editor" contenteditable="true"></div>' +
+      '<button id="row"></button>';
+    const metaBracket = new KeyboardEvent('keydown', {
+      key: '[',
+      metaKey: true,
+    });
+
+    for (const id of ['field', 'editor']) {
+      document.getElementById(id)!.focus();
+      expect(goBackHandler()?.(metaBracket)).toBe(false);
+    }
+    expect(goBack).not.toHaveBeenCalled();
+
+    document.getElementById('row')!.focus();
+    expect(goBackHandler()?.(metaBracket)).toBe(true);
     expect(goBack).toHaveBeenCalledTimes(1);
   });
 

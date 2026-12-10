@@ -519,6 +519,8 @@ function Root(props: ViewShellRootProps) {
 
   if (panel) {
     registerHotkey({
+      // Cmd+Shift+S does the same from the global scope (GlobalHotkeys), so
+      // a split-scope command on that key that does not apply falls through.
       hotkey: 'cmd+.',
       hotkeyToken: TOKENS.workspace.toggleNavigation,
       scopeId: panel.splitHotkeyScope,
