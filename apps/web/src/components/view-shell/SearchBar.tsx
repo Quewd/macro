@@ -20,7 +20,8 @@ export type SearchBarProps = Omit<
   hotkey?: string;
   /**
    * Called after Escape blurs the field without clearing its value. The view
-   * can restore keyboard focus to its list.
+   * can restore keyboard focus to its list. Without it, Escape on an empty
+   * collapsible field (`onClose`) closes it.
    */
   onEscape?: () => void;
   /** Replaces the clear action with a close action in collapsible search fields. */
@@ -72,7 +73,12 @@ export function SearchBar(props: SearchBarProps) {
 
     event.preventDefault();
     input?.blur();
-    local.onEscape?.();
+    if (local.onEscape) {
+      local.onEscape();
+      return;
+    }
+    // A collapsible field left empty has nothing to keep on screen.
+    if (!local.value) local.onClose?.();
   };
 
   return (

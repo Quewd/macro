@@ -1,5 +1,8 @@
 import { t } from '@app/lib/i18n';
 import { SplitHeaderContextMenu } from '@components/app/split-layout/components/SplitHeaderContextMenu';
+import { SplitPanelContext } from '@components/app/split-layout/context';
+import { registerHotkey } from '@core/hotkey/hotkeys';
+import { TOKENS } from '@core/hotkey/tokens';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
@@ -107,17 +110,34 @@ function Header(
     setOpen(false);
     local.onSearchOpenChange?.(false);
   };
-  const toggleSearch = () => {
-    const next = !searchOpen();
-    setOpen(next);
-    local.onSearchOpenChange?.(next);
-    if (next)
-      queueMicrotask(() =>
-        searchArea
-          ?.querySelector<HTMLElement>('input, [contenteditable="true"]')
-          ?.focus()
-      );
+  const focusSearchField = () =>
+    queueMicrotask(() =>
+      searchArea
+        ?.querySelector<HTMLElement>('input, [contenteditable="true"]')
+        ?.focus()
+    );
+  const openSearch = () => {
+    if (!searchOpen()) {
+      setOpen(true);
+      local.onSearchOpenChange?.(true);
+    }
+    focusSearchField();
   };
+  // The header's magnifier searches everything (the palette, as ChatGPT's
+  // sidebar does); '/' filters this list in place.
+  const split = useContext(SplitPanelContext);
+  if (split) {
+    registerHotkey({
+      hotkey: '/',
+      scopeId: split.splitHotkeyScope,
+      description: local.searchLabel ?? 'Search',
+      condition: () => !isTouchDevice() && Boolean(local.search),
+      keyDownHandler: () => {
+        openSearch();
+        return true;
+      },
+    });
+  }
   return (
     <Show
       when={!dockedOnTouch()}
@@ -148,23 +168,18 @@ function Header(
                 </Control>
               )}
             </Show>
-            <Show when={!isTouchDevice() && !local.search}>
+            <Show when={!isTouchDevice()}>
               <Control
-                aria-label={t('commands.openCommandMenu')}
+                ref={searchButton}
+                aria-label={t('nav.search')}
+                tooltip={{
+                  content: t('nav.search'),
+                  hotkey: TOKENS.global.commandMenu,
+                }}
                 data-view-sidebar-search=""
                 onClick={() =>
                   fireAndForget(openSearchPalette(), 'view-sidebar-search')
                 }
-              >
-                <QuewdSearchIcon class="size-4" />
-              </Control>
-            </Show>
-            <Show when={!isTouchDevice() && local.search}>
-              <Control
-                ref={searchButton}
-                aria-label={local.searchLabel ?? 'Search'}
-                aria-expanded={searchOpen()}
-                onClick={toggleSearch}
               >
                 <QuewdSearchIcon class="size-4" />
               </Control>

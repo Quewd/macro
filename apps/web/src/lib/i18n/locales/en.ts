@@ -67,6 +67,7 @@ import suggestions from './en/suggestions';
 import tabs from './en/tabs';
 import taskDates from './en/task-dates';
 import taskHeader from './en/task-header';
+import tasks from './en/tasks';
 import teamAgents from './en/team-agents';
 import teamJoin from './en/team-join';
 import teamMembers from './en/team-members';
@@ -151,6 +152,7 @@ export default {
   tabs,
   taskDates,
   taskHeader,
+  tasks,
   teamAgents,
   teamJoin,
   teamMembers,
