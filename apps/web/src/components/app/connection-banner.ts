@@ -1,4 +1,4 @@
-import { WebsocketConnectionState } from '@macro-inc/collaboration/websocket';
+import { WebsocketConnectionState } from '@quewd/collaboration/websocket';
 
 export type ConnectionProblem = 'offline' | 'reconnecting';
 

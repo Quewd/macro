@@ -131,8 +131,8 @@ const quote = vi.hoisted(() => ({
   paste: vi.fn(),
   toast: vi.fn(),
 }));
-vi.mock('@macro-inc/lexical-core', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@macro-inc/lexical-core')>()),
+vi.mock('@quewd/lexical-core', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@quewd/lexical-core')>()),
   $insertReferencedPaste: quote.paste,
 }));
 vi.mock('@core/component/Toast/Toast', () => ({

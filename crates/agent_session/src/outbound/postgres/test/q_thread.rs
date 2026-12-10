@@ -35,7 +35,7 @@ mod routes {
     use axum::Router;
     use axum::body::Body;
     use axum::http::{Request, StatusCode, header};
-    use macro_authorization::{
+    use quewd_authorization::{
         InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
         MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
     };
@@ -53,10 +53,10 @@ mod routes {
         fn validate_credential(
             &self,
             jwt: &str,
-        ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>>
+        ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>>
         {
-            Ok(macro_authorization::ValidatedCredential {
-                origin: macro_authorization::CredentialOrigin::Session,
+            Ok(quewd_authorization::ValidatedCredential {
+                origin: quewd_authorization::CredentialOrigin::Session,
                 identity: ValidatedIdentity {
                     agent_id: None,
                     agent_via: None,

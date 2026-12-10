@@ -5,7 +5,7 @@
 //! Q thread. Deleting the session forgets it, so the next open starts a new one.
 
 use entity_access::domain::models::{EntityAccessReceipt, OwnerAccessLevel};
-use macro_user_id::user_id::MacroUserIdStr;
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use super::auto_archive::session_id;
 use super::error::{AgentSessionError, Result};

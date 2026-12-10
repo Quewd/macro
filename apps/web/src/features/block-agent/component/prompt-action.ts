@@ -8,7 +8,7 @@
 
 import type { InputAttachmentData } from '@channel/Input';
 import { staticFileReferenceEndpoint } from '@core/constant/servers';
-import { stripAgentContext } from '@macro-inc/lexical-core/utils/parsers';
+import { stripAgentContext } from '@quewd/lexical-core/utils/parsers';
 import type {
   FoldedMessage,
   TurnState,

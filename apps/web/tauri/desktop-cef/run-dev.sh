@@ -43,8 +43,8 @@ if ! curl -s -o /dev/null "http://localhost:$PORT/app"; then
     curl -sk -o /dev/null -m 5 https://localhost:8090/app/ || { echo "local backend is not up: run ./local-backend.sh up" >&2; exit 1; }
     export VITE_LOCAL_BACKEND_ORIGIN=same-origin VITE_LOCAL_SERVERS=ALL VITE_LOCAL_STACK=true \
       VITE_AI_EDITING_WORKER_URL=/ai-editing VITE_ENABLE_BROWSER_OTEL=false \
-      MACRO_LOCAL_BACKEND_PROXY=https://localhost:8090 \
-      MACRO_LOCAL_BACKEND_ROUTES=/auth,/connection-gateway,/contacts,/dss,/email,/calendar,/notification,/unfurl,/image-proxy,/agent-harness,/preview,/scheduled-action,/cognition,/mcp,/websocket,/sync,/i,/lexical,/ai-editing,/static-file,/local-storage \
+      QUEWD_LOCAL_BACKEND_PROXY=https://localhost:8090 \
+      QUEWD_LOCAL_BACKEND_ROUTES=/auth,/connection-gateway,/contacts,/dss,/email,/calendar,/notification,/unfurl,/image-proxy,/agent-harness,/preview,/scheduled-action,/cognition,/mcp,/websocket,/sync,/i,/lexical,/ai-editing,/static-file,/local-storage \
       NODE_EXTRA_CA_CERTS="$WEB/../../infra/local/certs/ca.pem"
   fi
   # Node, not Bun: Bun hangs on Vite's proxied WebSocket upgrades (docs/development/running-locally.md).
