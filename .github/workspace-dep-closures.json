@@ -13606,10 +13606,6 @@
       "crates/macro_queues",
       "crates/workspace-hack"
     ],
-    "macro_redis": [
-      "crates/macro_redis",
-      "crates/workspace-hack"
-    ],
     "macro_service_urls": [
       "crates/macro_env",
       "crates/macro_env_var",
@@ -15587,6 +15583,10 @@
     ],
     "quewd_config_derive": [
       "crates/macro_config_derive",
+      "crates/workspace-hack"
+    ],
+    "quewd_redis": [
+      "crates/macro_redis",
       "crates/workspace-hack"
     ],
     "rate_limit": [

@@ -13656,7 +13656,7 @@ dependencies = [
  "anyhow",
  "email_validator",
  "macro_env_var",
- "macro_redis",
+ "quewd_redis",
  "redis",
  "tokio",
  "workspace-hack",
@@ -13846,15 +13846,6 @@ dependencies = [
  "macro_env",
  "paste",
  "serde",
- "workspace-hack",
-]
-
-[[package]]
-name = "macro_redis"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "redis",
  "workspace-hack",
 ]
 
@@ -17699,6 +17690,15 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.117",
+ "workspace-hack",
+]
+
+[[package]]
+name = "quewd_redis"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "redis",
  "workspace-hack",
 ]
 

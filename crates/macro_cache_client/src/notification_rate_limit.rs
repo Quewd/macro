@@ -41,7 +41,7 @@ impl MacroCache {
         let normalized_email = email_validator::normalize_email(email)
             .with_context(|| format!("unable to normalize email {}", email))?;
 
-        macro_redis::get::get_optional::<u64>(
+        quewd_redis::get::get_optional::<u64>(
             &self.inner,
             &macro_rate_limit_channel_invite!(normalized_email),
         )
@@ -58,7 +58,7 @@ impl MacroCache {
     ) -> anyhow::Result<()> {
         let normalized_email = email_validator::normalize_email(email)
             .with_context(|| format!("unable to normalize email {}", email))?;
-        macro_redis::incr::incr_with_expiry(
+        quewd_redis::incr::incr_with_expiry(
             &self.inner,
             &macro_rate_limit_channel_invite!(normalized_email),
             expiry_seconds,
@@ -72,7 +72,7 @@ impl MacroCache {
     pub async fn get_invite_to_team_rate_limit(&self, email: &str) -> anyhow::Result<Option<u64>> {
         let normalized_email = email_validator::normalize_email(email)
             .with_context(|| format!("unable to normalize email {}", email))?;
-        macro_redis::get::get_optional::<u64>(
+        quewd_redis::get::get_optional::<u64>(
             &self.inner,
             &macro_rate_limit_invite_to_team!(normalized_email),
         )
@@ -89,7 +89,7 @@ impl MacroCache {
     ) -> anyhow::Result<()> {
         let normalized_email = email_validator::normalize_email(email)
             .with_context(|| format!("unable to normalize email {}", email))?;
-        macro_redis::incr::incr_with_expiry(
+        quewd_redis::incr::incr_with_expiry(
             &self.inner,
             &macro_rate_limit_invite_to_team!(normalized_email),
             expiry_seconds,
@@ -101,7 +101,7 @@ impl MacroCache {
     /// This is the number of times a given ip has made a channel invite event during the keys
     /// lifetime.
     pub async fn get_channel_invite_ip_rate_limit(&self, ip: &str) -> anyhow::Result<Option<u64>> {
-        macro_redis::get::get_optional::<u64>(&self.inner, &macro_rate_limit_channel_invite_ip!(ip))
+        quewd_redis::get::get_optional::<u64>(&self.inner, &macro_rate_limit_channel_invite_ip!(ip))
             .await
     }
 
@@ -113,7 +113,7 @@ impl MacroCache {
         ip: &str,
         expiry_seconds: i64,
     ) -> anyhow::Result<()> {
-        macro_redis::incr::incr_with_expiry(
+        quewd_redis::incr::incr_with_expiry(
             &self.inner,
             &macro_rate_limit_channel_invite_ip!(ip),
             expiry_seconds,
@@ -135,7 +135,7 @@ impl MacroCache {
         let normalized_invited_by_email = email_validator::normalize_email(invited_by_email)
             .with_context(|| format!("unable to normalize email {}", invited_by_email))?;
 
-        macro_redis::get::get_optional::<u64>(
+        quewd_redis::get::get_optional::<u64>(
             &self.inner,
             &macro_rate_limit_channel_invited!(normalized_email, normalized_invited_by_email),
         )
@@ -167,7 +167,7 @@ impl MacroCache {
             .map(|email| macro_rate_limit_channel_invited!(email, normalized_invited_by_email))
             .collect::<Vec<String>>();
 
-        let limits = macro_redis::get::get_multiple::<u64>(&self.inner, &keys).await?;
+        let limits = quewd_redis::get::get_multiple::<u64>(&self.inner, &keys).await?;
 
         let result = emails.iter().map(|e| e.to_string()).zip(limits).collect();
         Ok(result)
@@ -188,7 +188,7 @@ impl MacroCache {
         let normalized_invited_by_email = email_validator::normalize_email(invited_by_email)
             .with_context(|| format!("unable to normalize email {}", invited_by_email))?;
 
-        macro_redis::incr::incr_with_expiry(
+        quewd_redis::incr::incr_with_expiry(
             &self.inner,
             &macro_rate_limit_channel_invited!(normalized_email, normalized_invited_by_email),
             expiry_seconds,
@@ -222,6 +222,6 @@ impl MacroCache {
             .map(|email| macro_rate_limit_channel_invited!(email, normalized_invited_by_email))
             .collect::<Vec<String>>();
 
-        macro_redis::incr::incr_with_expiry_bulk(&self.inner, &keys, expiry_seconds).await
+        quewd_redis::incr::incr_with_expiry_bulk(&self.inner, &keys, expiry_seconds).await
     }
 }

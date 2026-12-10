@@ -14,13 +14,13 @@ impl MacroCache {
     /// Gets the create user hourly rate limit for a given ip
     pub async fn get_create_user_hourly_rate_limit(&self, ip: &str) -> anyhow::Result<Option<u64>> {
         let key = macro_create_user_rate_limit_hourly!(ip);
-        macro_redis::get::get_optional::<u64>(&self.inner, &key).await
+        quewd_redis::get::get_optional::<u64>(&self.inner, &key).await
     }
 
     /// Increments the create user hourly rate limit for a given ip
     pub async fn increment_create_user_hourly_rate_limit(&self, ip: &str) -> anyhow::Result<()> {
         let key = macro_create_user_rate_limit_hourly!(ip);
-        macro_redis::incr::incr_with_expiry(
+        quewd_redis::incr::incr_with_expiry(
             &self.inner,
             &key,
             MACRO_CREATE_USER_HOURLY_EXPIRY_SECONDS,

@@ -45,8 +45,8 @@ impl MacroCache {
         let key_minute = macro_rate_limit_resend_verify_email_minute!(normalized_email);
         let key_day = macro_rate_limit_resend_verify_email_day!(normalized_email);
 
-        let minute_limit = macro_redis::get::get_optional::<u64>(&self.inner, &key_minute).await?;
-        let day_limit = macro_redis::get::get_optional::<u64>(&self.inner, &key_day).await?;
+        let minute_limit = quewd_redis::get::get_optional::<u64>(&self.inner, &key_minute).await?;
+        let day_limit = quewd_redis::get::get_optional::<u64>(&self.inner, &key_day).await?;
 
         Ok((minute_limit, day_limit))
     }
@@ -62,10 +62,10 @@ impl MacroCache {
         let key_minute = macro_rate_limit_resend_verify_email_minute!(normalized_email);
         let key_day = macro_rate_limit_resend_verify_email_day!(normalized_email);
 
-        macro_redis::incr::incr_with_expiry(&self.inner, &key_minute, MINUTE_EXPIRY_SECONDS)
+        quewd_redis::incr::incr_with_expiry(&self.inner, &key_minute, MINUTE_EXPIRY_SECONDS)
             .await?;
 
-        macro_redis::incr::incr_with_expiry(&self.inner, &key_day, DAY_EXPIRY_SECONDS).await?;
+        quewd_redis::incr::incr_with_expiry(&self.inner, &key_day, DAY_EXPIRY_SECONDS).await?;
 
         Ok(())
     }
@@ -81,8 +81,8 @@ impl MacroCache {
         let key_minute = macro_rate_limit_merge_email_minute!(normalized_email);
         let key_day = macro_rate_limit_merge_email_day!(normalized_email);
 
-        let minute_limit = macro_redis::get::get_optional::<u64>(&self.inner, &key_minute).await?;
-        let day_limit = macro_redis::get::get_optional::<u64>(&self.inner, &key_day).await?;
+        let minute_limit = quewd_redis::get::get_optional::<u64>(&self.inner, &key_minute).await?;
+        let day_limit = quewd_redis::get::get_optional::<u64>(&self.inner, &key_day).await?;
 
         Ok((minute_limit, day_limit))
     }
@@ -95,10 +95,10 @@ impl MacroCache {
         let key_minute = macro_rate_limit_merge_email_minute!(normalized_email);
         let key_day = macro_rate_limit_merge_email_day!(normalized_email);
 
-        macro_redis::incr::incr_with_expiry(&self.inner, &key_minute, MINUTE_EXPIRY_SECONDS)
+        quewd_redis::incr::incr_with_expiry(&self.inner, &key_minute, MINUTE_EXPIRY_SECONDS)
             .await?;
 
-        macro_redis::incr::incr_with_expiry(&self.inner, &key_day, DAY_EXPIRY_SECONDS).await?;
+        quewd_redis::incr::incr_with_expiry(&self.inner, &key_day, DAY_EXPIRY_SECONDS).await?;
 
         Ok(())
     }

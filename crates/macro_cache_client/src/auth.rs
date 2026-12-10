@@ -84,7 +84,7 @@ impl MacroCache {
     pub async fn delete_user(&self, user_id: &str) -> anyhow::Result<()> {
         let mut keys: Vec<String> = vec![user_id.to_string()];
 
-        let session_id = macro_redis::get::get_optional::<String>(&self.inner, user_id).await?;
+        let session_id = quewd_redis::get::get_optional::<String>(&self.inner, user_id).await?;
 
         if let Some(session_id) = session_id {
             keys.push(session_id.clone());
@@ -92,7 +92,7 @@ impl MacroCache {
         }
 
         let keys = keys.iter().map(|k| k.as_str()).collect::<Vec<&str>>();
-        macro_redis::delete::delete_multiple(&self.inner, &keys).await
+        quewd_redis::delete::delete_multiple(&self.inner, &keys).await
     }
 
     /// Stores a mobile login session under a freshly minted session code.
@@ -182,7 +182,7 @@ impl MacroCache {
     pub async fn set_passwordless_login_code(&self, email: &str, code: &str) -> anyhow::Result<()> {
         let key = macro_passwordless_login_code!(email.to_lowercase());
 
-        macro_redis::set::set_with_expiry(
+        quewd_redis::set::set_with_expiry(
             &self.inner,
             &key,
             code,
@@ -194,14 +194,14 @@ impl MacroCache {
     /// Gets the passwordless login code for a given email
     pub async fn get_passwordless_login_code(&self, email: &str) -> anyhow::Result<String> {
         let key = macro_passwordless_login_code!(email.to_lowercase());
-        macro_redis::get::get::<String>(&self.inner, &key).await
+        quewd_redis::get::get::<String>(&self.inner, &key).await
     }
 
     /// Marks an account as just created so the auth callback that completes the
     /// same flow can attribute the login as a signup.
     pub async fn mark_user_just_signed_up(&self, email: &str) -> anyhow::Result<()> {
         let key = macro_just_signed_up!(email.to_lowercase());
-        macro_redis::set::set_with_expiry(&self.inner, &key, 1, MACRO_JUST_SIGNED_UP_EXPIRY_SECONDS)
+        quewd_redis::set::set_with_expiry(&self.inner, &key, 1, MACRO_JUST_SIGNED_UP_EXPIRY_SECONDS)
             .await
     }
 
@@ -209,7 +209,7 @@ impl MacroCache {
     /// once per marker: GETDEL is atomic, so the first caller wins.
     pub async fn take_user_just_signed_up(&self, email: &str) -> anyhow::Result<bool> {
         let key = macro_just_signed_up!(email.to_lowercase());
-        let value = macro_redis::get::get_del_optional::<u8>(&self.inner, &key).await?;
+        let value = quewd_redis::get::get_del_optional::<u8>(&self.inner, &key).await?;
         Ok(value.is_some())
     }
 
@@ -222,7 +222,7 @@ impl MacroCache {
         json: &str,
     ) -> anyhow::Result<()> {
         let key = signup_meta_key(ip, user_agent);
-        macro_redis::set::set_with_expiry(&self.inner, &key, json, MACRO_SIGNUP_META_EXPIRY_SECONDS)
+        quewd_redis::set::set_with_expiry(&self.inner, &key, json, MACRO_SIGNUP_META_EXPIRY_SECONDS)
             .await
     }
 
@@ -233,7 +233,7 @@ impl MacroCache {
         user_agent: &str,
     ) -> anyhow::Result<Option<String>> {
         let key = signup_meta_key(ip, user_agent);
-        macro_redis::get::get_del_optional::<String>(&self.inner, &key).await
+        quewd_redis::get::get_del_optional::<String>(&self.inner, &key).await
     }
 }
 

@@ -23,7 +23,7 @@ impl MacroCache {
             email_validator::normalize_email(email).context("unable to normalize email")?;
 
         let key = macro_passwordless_login_code!(normalized_email);
-        macro_redis::get::get_optional::<u64>(&self.inner, &key).await
+        quewd_redis::get::get_optional::<u64>(&self.inner, &key).await
     }
 
     /// Increments the code rate limit for a given email
@@ -35,7 +35,7 @@ impl MacroCache {
         let normalized_email =
             email_validator::normalize_email(email).context("unable to normalize email")?;
         let key = macro_passwordless_login_code!(normalized_email);
-        macro_redis::incr::incr_with_expiry(&self.inner, &key, expiry_seconds).await
+        quewd_redis::incr::incr_with_expiry(&self.inner, &key, expiry_seconds).await
     }
 
     /// Deletes the code rate limit for a given email
@@ -43,7 +43,7 @@ impl MacroCache {
         let normalized_email =
             email_validator::normalize_email(email).context("unable to normalize email")?;
         let key = macro_passwordless_login_code!(normalized_email);
-        macro_redis::delete::delete(&self.inner, &key).await
+        quewd_redis::delete::delete(&self.inner, &key).await
     }
 
     /// Gets the daily code rate limit for a given email
@@ -51,7 +51,7 @@ impl MacroCache {
         let normalized_email =
             email_validator::normalize_email(email).context("unable to normalize email")?;
         let key = macro_passwordless_daily_login_code!(normalized_email);
-        macro_redis::get::get_optional::<u64>(&self.inner, &key).await
+        quewd_redis::get::get_optional::<u64>(&self.inner, &key).await
     }
 
     /// Increments the daily code rate limit for a given email
@@ -63,7 +63,7 @@ impl MacroCache {
         let normalized_email =
             email_validator::normalize_email(email).context("unable to normalize email")?;
         let key = macro_passwordless_daily_login_code!(normalized_email);
-        macro_redis::incr::incr_with_expiry(&self.inner, &key, expiry_seconds).await
+        quewd_redis::incr::incr_with_expiry(&self.inner, &key, expiry_seconds).await
     }
 
     /// Deletes the daily code rate limit for a given email
@@ -71,6 +71,6 @@ impl MacroCache {
         let normalized_email =
             email_validator::normalize_email(email).context("unable to normalize email")?;
         let key = macro_passwordless_daily_login_code!(normalized_email);
-        macro_redis::delete::delete(&self.inner, &key).await
+        quewd_redis::delete::delete(&self.inner, &key).await
     }
 }

@@ -13,7 +13,7 @@ impl MacroCache {
         ip: &str,
     ) -> anyhow::Result<Option<u64>> {
         let key = mobile_welcome_email_rate_limit!(ip);
-        macro_redis::get::get_optional::<u64>(&self.inner, &key).await
+        quewd_redis::get::get_optional::<u64>(&self.inner, &key).await
     }
 
     /// Increments the mobile welcome email rate limit for a given IP.
@@ -23,6 +23,6 @@ impl MacroCache {
         expiry_seconds: i64,
     ) -> anyhow::Result<()> {
         let key = mobile_welcome_email_rate_limit!(ip);
-        macro_redis::incr::incr_with_expiry(&self.inner, &key, expiry_seconds).await
+        quewd_redis::incr::incr_with_expiry(&self.inner, &key, expiry_seconds).await
     }
 }
