@@ -56,8 +56,28 @@ export function syncThemeColorMeta(color: string | undefined): void {
 /** The page color as sRGB hex: browser chrome parsers don't all read OKLCH. */
 export function themeColorMetaValue(color: string | undefined): string {
   if (!color) return DEFAULT_THEME_COLOR_META;
-  const { l, c, h } = tryGetOklch(color, tryGetOklch(DEFAULT_THEME_COLOR_META));
+  const { l, c, h } = parseOklchChannels(color) ?? tryGetOklch(color);
   return convertOklchTo(l, c, h, 'hex');
+}
+
+const NUMBER = String.raw`([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)`;
+const OKLCH_CHANNELS = new RegExp(
+  String.raw`^oklch\(\s*${NUMBER}\s+${NUMBER}\s+${NUMBER}`,
+  'i'
+);
+
+/** Reads formatOklch's output directly: colorjs.io misreads its exponent
+ *  notation (`1.5e-16`) as a different color. */
+function parseOklchChannels(
+  color: string
+): { l: number; c: number; h: number } | undefined {
+  const channels = OKLCH_CHANNELS.exec(color.trim());
+  if (!channels) return undefined;
+  return {
+    l: Number(channels[1]),
+    c: Number(channels[2]),
+    h: Number(channels[3]),
+  };
 }
 
 // index.html paints the saved color before the bundle loads; this keeps it in

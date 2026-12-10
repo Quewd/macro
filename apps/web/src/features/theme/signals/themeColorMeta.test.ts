@@ -30,6 +30,16 @@ describe('theme-color meta', () => {
     expect(meta.content.toLowerCase()).toMatch(/^#f{3}(f{3})?$/);
   });
 
+  it('converts the colors formatOklch saves, exponents included', () => {
+    expect(
+      themeColorMetaValue(
+        'oklch(0.23503112514957922 1.5265566588595902e-16 0deg / 1)'
+      )
+    ).toMatch(/^#1[0-9a-f]1[0-9a-f]1[0-9a-f]$|^#[0-9a-f]{3}$/);
+    expect(themeColorMetaValue('oklch(0.98 0 0deg / 1)')).not.toBe('#0b0b0f');
+    expect(themeColorMetaValue('#123456')).toBe('#123456');
+  });
+
   it('falls back to the default for an empty color', () => {
     syncThemeColorMeta('');
     expect(meta.content).toBe('#0b0b0f');

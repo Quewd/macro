@@ -9,8 +9,10 @@ const renderedIcons = new Map<string, string>();
 
 function setFavicon(url: string): void {
   if (!currentFaviconLink?.isConnected) {
+    // Only the tab icons: iOS reads apple-touch-icon when the page is added
+    // to the Home Screen, which can happen at any time.
     document
-      .querySelectorAll('link[rel*="icon"]')
+      .querySelectorAll('link[rel="icon"], link[rel="shortcut icon"]')
       .forEach((link) => link.remove());
     currentFaviconLink = document.createElement('link');
     currentFaviconLink.rel = 'icon';
