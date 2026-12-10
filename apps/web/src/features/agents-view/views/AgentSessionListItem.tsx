@@ -1,4 +1,5 @@
 import { TextShimmer } from '@app/features/block-agent/ui';
+import { WaitingClock } from '@app/features/home/components/WaitingClock';
 import { useSessionActivity } from '@core/agent-session/session-activity';
 import { openExternalUrl } from '@core/util/url';
 import type { AgentSessionEntity } from '@entity';
@@ -32,6 +33,11 @@ type Props = {
   hoverAction?: JSX.Element;
   /** One line: title and dot only, no time, activity, or repo line. */
   compact?: boolean;
+  /**
+   * Home shows an unread row as a blue title with how long it has waited,
+   * not a dot; set when the row is unread there.
+   */
+  waitingSince?: number;
 };
 
 /** Persisted list metadata stays fresh through the session update events. */
@@ -51,10 +57,14 @@ export function AgentSessionListItem(props: Props) {
     mode() === 'code' ? conversationCodeDetails(props.entity) : undefined;
 
   // One dot per row, in the leading slot: failed, or unread / needs you.
+  const waitingFrom = () =>
+    props.surface === 'home' && (props.unread || state() === 'waiting')
+      ? (props.waitingSince ?? conversationTimestamp(props.entity))
+      : undefined;
   const leadingDot = () =>
     failed()
       ? ('failed' as const)
-      : props.unread || state() === 'waiting'
+      : waitingFrom() === undefined && (props.unread || state() === 'waiting')
         ? ('unread' as const)
         : undefined;
   const hideLeading = () => props.surface === 'agents';
@@ -88,6 +98,7 @@ export function AgentSessionListItem(props: Props) {
       active={props.active}
       focused={props.focused}
       unread={props.unread}
+      highlightTitle={waitingFrom() !== undefined}
       leadingDot={leadingDot()}
       hideLeading={hideLeading()}
       onOpen={props.onOpen}
@@ -120,6 +131,9 @@ export function AgentSessionListItem(props: Props) {
               aria-label="Routine run"
               class="size-3.5 shrink-0 text-ink-extra-muted"
             />
+          </Show>
+          <Show when={waitingFrom()}>
+            {(since) => <WaitingClock since={since()} />}
           </Show>
           {workStatusIndicator()}
         </>

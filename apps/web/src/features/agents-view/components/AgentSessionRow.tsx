@@ -20,6 +20,8 @@ export function AgentSessionRow(props: {
   hoverAction?: JSX.Element;
   timestamp: string;
   unread?: boolean;
+  /** Draws the title in Quewd blue: the row is waiting for the person. */
+  highlightTitle?: boolean;
   failed?: boolean;
   active?: boolean;
   /** The list's keyboard focus, which is not DOM focus. */
@@ -79,7 +81,14 @@ export function AgentSessionRow(props: {
       </Show>
       <span class="pointer-events-none relative min-w-0 flex-1">
         <span class="flex min-w-0 items-center gap-2">
-          <span class="min-w-0 flex-1 truncate">{props.title}</span>
+          <span
+            class={cn(
+              'min-w-0 flex-1 truncate',
+              props.highlightTitle && 'text-accent'
+            )}
+          >
+            {props.title}
+          </span>
           <Show when={props.timestamp}>
             <span class="shrink-0 text-xs text-ink-extra-muted tabular-nums">
               {props.timestamp}

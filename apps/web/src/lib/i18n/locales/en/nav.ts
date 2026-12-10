@@ -44,6 +44,7 @@ export default {
   closeMenu: 'Close menu',
   newChat: 'New chat',
   recents: 'Recents',
+  waitingFor: 'Waiting {{time}}',
 
   // Go-to shortcuts
   goTo: 'Go to {{label}}',

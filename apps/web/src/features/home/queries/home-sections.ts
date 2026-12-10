@@ -7,6 +7,7 @@ import {
   type SoupRow,
 } from '@app/features/soup';
 import { match } from 'ts-pattern';
+import { unreadFirst } from '../core/waiting';
 import {
   homeDateBucket,
   homeDateBucketRank,
@@ -72,6 +73,11 @@ export function buildHomeSectionRows<T extends HomeSectionEntity>(input: {
   lastActivity: (entity: T) => unknown;
   /** A pinned entity's place among the viewer's pins; undefined if unpinned. */
   pinOrder: (entity: T) => number | undefined;
+  /**
+   * Whether a row is unread (something new happened since it was opened).
+   * Unread rows lead Recents, newest first, as a phone's messages list.
+   */
+  isUnread?: (entity: T) => boolean;
   layout: HomeSectionsLayout;
   /** More rows can load from the server. */
   hasMore: boolean;
@@ -88,7 +94,13 @@ export function buildHomeSectionRows<T extends HomeSectionEntity>(input: {
     else pinned.push({ entity, order });
   }
   pinned.sort((a, b) => a.order - b.order);
-  const recents = sortRecents(unpinned, layout.sortBy, input.lastActivity);
+  const sorted = sortRecents(unpinned, layout.sortBy, input.lastActivity);
+  const isUnread = input.isUnread ?? (() => false);
+  const recents = unreadFirst(
+    sorted,
+    isUnread,
+    (entity) => homeTimestamp(input.lastActivity(entity)) ?? -Infinity
+  );
   const open = (id: HomeSectionId) => !layout.collapsed.includes(id);
   const rows: SoupRow<T>[] = [];
 
@@ -108,8 +120,14 @@ export function buildHomeSectionRows<T extends HomeSectionEntity>(input: {
     ? recents
     : recents.slice(0, HOME_RECENTS_LIMIT);
   if (layout.groupBy === 'date') {
+    // Unread rows stay on top, above the date groups.
+    const leading = shown.filter(isUnread);
+    for (const entity of leading) {
+      rows.push(createSoupEntityRow(entity, { groupId: 'recents' }));
+    }
     const buckets = new Map<string, { label: string; entities: T[] }>();
     for (const entity of shown) {
+      if (leading.includes(entity)) continue;
       const bucket = homeDateBucket(input.lastActivity(entity), input.now);
       const group = buckets.get(bucket.key) ?? {
         label: bucket.label,

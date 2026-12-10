@@ -23,7 +23,11 @@ import { getBotDisplayName } from '@queries/messages/message-sender';
 import { cn, pressHandlers } from '@ui';
 import { children, type JSX, Match, Show, Switch } from 'solid-js';
 import { match } from 'ts-pattern';
+import { waitingSince } from '../core/waiting';
+import { homeTimestamp } from '../queries/home-date-buckets';
+import { homeSortTimestamp } from '../queries/home-results';
 import { HomeEntityIcon } from './HomeEntityIcon';
+import { WaitingClock } from './WaitingClock';
 
 type HomeListEntityProps = BaseListEntityProps & {
   occurrenceKey: string;
@@ -56,6 +60,16 @@ export function HomeListEntity(props: HomeListEntityProps) {
   const joinRequestNotification = () =>
     getCalendarJoinRequestNotification(props.entity);
   const unread = () => props.unread ?? unreadFilterFn(props.entity);
+  // An unread row reads in Quewd blue with how long it has waited, as a
+  // phone's messages list, instead of a dot.
+  const waitingFrom = () => {
+    if (!unread()) return undefined;
+    const attached = props.entity.notifications;
+    return waitingSince(
+      typeof attached === 'function' ? attached() : undefined,
+      homeTimestamp(homeSortTimestamp(props.entity))
+    );
+  };
   // Resolved once: each read of a JSX prop would build the button again.
   const hoverAction = children(() => props.hoverAction);
   const notificationSource = useGlobalNotificationSource();
@@ -77,7 +91,6 @@ export function HomeListEntity(props: HomeListEntityProps) {
               as="div"
               class="group/home-item relative"
               active={props.checked || props.highlighted}
-              unread={unread()}
               {...pressHandlers((event) => {
                 event.preventDefault();
                 props.onClick?.(event);
@@ -104,7 +117,7 @@ export function HomeListEntity(props: HomeListEntityProps) {
               <span
                 class={cn(
                   'block min-w-0 flex-1 truncate font-normal',
-                  unread() && 'text-ink'
+                  unread() && 'text-accent'
                 )}
               >
                 <Switch
@@ -137,6 +150,9 @@ export function HomeListEntity(props: HomeListEntityProps) {
                   </Match>
                 </Switch>
               </span>
+              <Show when={waitingFrom()}>
+                {(since) => <WaitingClock since={since()} />}
+              </Show>
               <ChannelMutedIndicator
                 muted={muted()}
                 mentionsOnly={mentionsOnly()}
@@ -177,6 +193,7 @@ export function HomeListEntity(props: HomeListEntityProps) {
               compact={props.compact}
               active={props.checked || props.highlighted}
               unread={unread()}
+              waitingSince={waitingFrom()}
               hoverAction={hoverAction()}
               onOpen={(event) => {
                 event.preventDefault();

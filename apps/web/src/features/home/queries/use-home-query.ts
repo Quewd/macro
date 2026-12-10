@@ -275,6 +275,7 @@ export function useHomeDataSource(
         entities,
         pinOrder: sections.pinOrder,
         lastActivity: homeSortTimestamp,
+        isUnread: unreadFilterFn,
         layout: sections.layout(),
         hasMore: active().hasMore(),
         now: new Date(now()),

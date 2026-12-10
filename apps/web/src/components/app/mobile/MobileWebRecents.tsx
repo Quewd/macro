@@ -1,10 +1,19 @@
-import { selectRecentAgentConversations } from '@app/features/agents-view/core/recent-conversations';
+import {
+  conversationTimestamp,
+  selectRecentAgentConversations,
+} from '@app/features/agents-view/core/recent-conversations';
 import { agentConversationsSoupInput } from '@app/features/agents-view/queries/agent-conversations-query';
+import { WaitingClock } from '@app/features/home/components/WaitingClock';
+import { unreadFirst, waitingSince } from '@app/features/home/core/waiting';
 import { qThreadId } from '@app/features/q-assistant/primitives/q-thread';
 import { t } from '@app/lib/i18n';
+import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useUserId } from '@core/context/user';
+import { notificationIsRead } from '@notifications/notification-helpers';
+import type { UnifiedNotification } from '@notifications/types';
 import { useSoupItemsQuery } from '@queries/soup/items';
+import { cn } from '@ui';
 import { createMemo, For, Show } from 'solid-js';
 
 /** How many conversations the phone menu lists, as ChatGPT's Recents does. */
@@ -25,17 +34,39 @@ export function MobileWebRecents(props: { onPick: () => void }) {
       }),
     () => ({ enabled: Boolean(userId()), keepPreviousData: true })
   );
-  const recents = createMemo(() =>
-    selectRecentAgentConversations(
+  const notificationSource = useGlobalNotificationSource();
+  // Each conversation's unread notifications: something new since it was
+  // last opened (usually Q or an agent finishing a reply).
+  const unreadByEntity = createMemo(() => {
+    const byEntity: Record<string, UnifiedNotification[]> = {};
+    for (const notification of notificationSource.notifications()) {
+      if (notificationIsRead(notification)) continue;
+      const list = byEntity[notification.entity_id] ?? [];
+      list.push(notification);
+      byEntity[notification.entity_id] = list;
+    }
+    return byEntity;
+  });
+  const waitingFrom = (id: string) => {
+    const unread = unreadByEntity()[id];
+    return unread ? waitingSince(unread, undefined) : undefined;
+  };
+  const recents = createMemo(() => {
+    const conversations = selectRecentAgentConversations(
       // A pending query's data read would suspend the menu.
       query.isPending ? [] : (query.data?.entities ?? []),
       userId(),
       ''
     )
       // Q's thread has its own row above.
-      .filter((conversation) => conversation.id !== qThreadId(userId()))
-      .slice(0, RECENTS_LIMIT)
-  );
+      .filter((conversation) => conversation.id !== qThreadId(userId()));
+    // Unread rows jump to the top, newest first, as on a phone's messages.
+    return unreadFirst(
+      conversations,
+      (conversation) => Boolean(unreadByEntity()[conversation.id]),
+      conversationTimestamp
+    ).slice(0, RECENTS_LIMIT);
+  });
 
   return (
     <Show when={recents().length > 0}>
@@ -65,12 +96,20 @@ export function MobileWebRecents(props: { onPick: () => void }) {
                 );
               }}
             >
-              <span class="min-w-0 flex-1 truncate">
+              <span
+                class={cn(
+                  'min-w-0 flex-1 truncate',
+                  waitingFrom(conversation.id) !== undefined && 'text-accent'
+                )}
+              >
                 {conversation.name ||
                   (conversation.type === 'agent_session'
                     ? t('agentWork.untitledConversation')
                     : t('agentWork.untitledChat'))}
               </span>
+              <Show when={waitingFrom(conversation.id)}>
+                {(since) => <WaitingClock since={since()} class="ml-2" />}
+              </Show>
             </button>
           )}
         </For>

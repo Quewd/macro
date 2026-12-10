@@ -24,6 +24,7 @@ const build = (
     pinned?: string[];
     layout?: Partial<HomeSectionsLayout>;
     hasMore?: boolean;
+    unread?: string[];
   } = {}
 ) =>
   buildHomeSectionRows({
@@ -35,6 +36,9 @@ const build = (
     },
     layout: { ...DEFAULT_HOME_SECTIONS_LAYOUT, ...options.layout },
     hasMore: options.hasMore ?? false,
+    isUnread: options.unread
+      ? (entity) => options.unread?.includes(entity.id) ?? false
+      : undefined,
     now: NOW,
   });
 
@@ -103,5 +107,40 @@ describe('buildHomeSectionRows', () => {
 
   it('is empty when Home has nothing, so the empty state shows', () => {
     expect(build([])).toEqual([]);
+  });
+
+  it('lifts unread rows to the top of Recents, newest unread first', () => {
+    const rows = build(
+      [
+        doc('a', 'A', 1),
+        doc('b', 'B', 30),
+        doc('c', 'C', 600),
+        doc('d', 'D', 60 * 50),
+        doc('p', 'P', 2),
+      ],
+      { pinned: ['p'], unread: ['c', 'd', 'p'] }
+    );
+    // Pinned keeps its place; Recents leads with unread c (newer), then d.
+    expect(shape(rows)).toEqual([
+      '#pinned',
+      'p',
+      '#recents',
+      'c',
+      'd',
+      'a',
+      'b',
+    ]);
+  });
+
+  it('keeps unread rows above the date groups and the name sort', () => {
+    const entities = [doc('a', 'Alpha', 1), doc('z', 'Zed', 60 * 30)];
+    expect(
+      shape(build(entities, { unread: ['z'], layout: { sortBy: 'name' } }))
+    ).toEqual(['#recents', 'z', 'a']);
+    const grouped = shape(
+      build(entities, { unread: ['z'], layout: { groupBy: 'date' } })
+    );
+    expect(grouped.slice(0, 2)).toEqual(['#recents', 'z']);
+    expect(grouped.filter((item) => item.startsWith('~'))).toHaveLength(1);
   });
 });

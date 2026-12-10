@@ -871,7 +871,7 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
     expect(view.container.querySelector('[data-kind="code"]')).toBeTruthy();
   });
 
-  it('shows unread in the row dot slot on every surface, and only the working spinner beside the time', () => {
+  it('shows unread in the row dot slot (a waiting clock on Home), and only the working spinner beside the time', () => {
     unreadFilter.mockReturnValue(true);
     const { view, setEntity } = setup();
     const dot = () => screen.getByLabelText('Unread');
@@ -879,11 +879,25 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
     const indicators = () =>
       view.container.querySelectorAll('[data-agent-status-indicator]');
 
+    const clock = () => view.container.querySelector('[data-waiting-clock]');
     for (const turnState of ['running', 'blocked', 'idle']) {
-      setEntity({ ...conversation, turnState });
-      expect(screen.getAllByLabelText('Unread')).toHaveLength(1);
-      expect(isLeading()).toBe(true);
-      expect(dot().classList.contains('motion-safe:animate-spin')).toBe(false);
+      // The clock counts from the session's last activity.
+      setEntity({
+        ...conversation,
+        turnState,
+        updatedAt: new Date().toISOString(),
+      });
+      if (surface === 'home') {
+        // Home shows unread as a waiting clock beside a blue title, no dot.
+        expect(screen.queryByLabelText('Unread')).toBeNull();
+        expect(clock()).not.toBeNull();
+      } else {
+        expect(screen.getAllByLabelText('Unread')).toHaveLength(1);
+        expect(isLeading()).toBe(true);
+        expect(dot().classList.contains('motion-safe:animate-spin')).toBe(
+          false
+        );
+      }
       expect(indicators()).toHaveLength(
         surface === 'sidebar' && turnState === 'running' ? 1 : 0
       );
@@ -897,6 +911,7 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
     unreadFilter.mockReturnValue(false);
     setEntity({ ...conversation, turnState: 'running' });
     expect(screen.queryByLabelText('Unread')).toBeNull();
+    expect(clock()).toBeNull();
     expect(indicators()).toHaveLength(surface === 'sidebar' ? 1 : 0);
     setEntity({ ...conversation, turnState: 'idle' });
     expect(indicators()).toHaveLength(0);

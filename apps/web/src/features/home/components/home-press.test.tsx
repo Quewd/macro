@@ -302,7 +302,8 @@ describe('Home document comment row', () => {
       const row = renderRow(state, '2026-10-01T17:02:49Z');
       expect(row.textContent).toContain('Recent chat');
       expect(row.textContent).not.toContain('Peter mentioned');
-      expect(row.querySelector('[aria-label="Unread"]') !== null).toBe(
+      // Unread reads as a waiting clock beside the title, not a dot.
+      expect(row.querySelector('[data-waiting-clock]') !== null).toBe(
         state === 'unseen'
       );
     }
