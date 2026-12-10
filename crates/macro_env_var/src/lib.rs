@@ -375,7 +375,7 @@ macro_rules! env_var {
 /// # Example
 ///
 /// ```
-/// use macro_env_var::env_vars;
+/// use quewd_env_var::env_vars;
 ///
 /// env_vars! {
 ///     pub struct BaseUrl;
@@ -410,7 +410,7 @@ macro_rules! env_vars {
 /// # Example
 ///
 /// ```
-/// use macro_env_var::maybe_env_vars;
+/// use quewd_env_var::maybe_env_vars;
 ///
 /// maybe_env_vars! {
 ///     pub struct OptionalApiKey;
@@ -444,7 +444,7 @@ macro_rules! maybe_env_vars {
 /// # Example
 ///
 /// ```
-/// use macro_env_var::maybe_env_var;
+/// use quewd_env_var::maybe_env_var;
 ///
 /// maybe_env_var! {
 ///     pub struct OptionalApiKey;
@@ -461,7 +461,7 @@ macro_rules! maybe_env_vars {
 /// used directly as a config field without wrapping it in `Option`. Use `value()` to read it:
 ///
 /// ```
-/// use macro_env_var::maybe_env_var;
+/// use quewd_env_var::maybe_env_var;
 ///
 /// maybe_env_var! {
 ///     pub struct OptionalToken;
