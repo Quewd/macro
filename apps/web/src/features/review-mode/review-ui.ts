@@ -21,8 +21,11 @@ const SWALLOWED_MOUSE_EVENTS = [
 const STYLE = `
 :host { all: initial; }
 * { box-sizing: border-box; font-family: ui-sans-serif, system-ui, sans-serif; }
-.pill { position: fixed; right: 16px; bottom: 16px; pointer-events: auto; border: 0; border-radius: 999px;
-  padding: 9px 14px; font-size: 13px; font-weight: 600; color: #fff; background: #1a1a1a; cursor: pointer;
+/* A slim tab flush with the right edge, halfway down: clear of every
+   composer's send and mic corner and of the messages' margins. */
+.pill { position: fixed; right: 0; top: 50%; transform: translateY(-50%) rotate(180deg); writing-mode: vertical-rl;
+  pointer-events: auto; border: 0; border-radius: 0 8px 8px 0;
+  padding: 12px 4px; font-size: 11px; font-weight: 600; color: #fff; background: #1a1a1a; cursor: pointer;
   box-shadow: 0 2px 10px rgba(0,0,0,.35); }
 .pill.on { background: #ff2d55; }
 .panel { position: fixed; right: 16px; bottom: 60px; width: 320px; max-height: 60vh; display: flex; flex-direction: column;
