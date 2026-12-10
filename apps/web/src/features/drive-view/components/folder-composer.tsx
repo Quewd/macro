@@ -12,7 +12,6 @@ false && fileFolderDrop;
 
 export function FolderComposer(props: {
   name: string;
-  destination: string;
   files: FolderUpload[];
   showUploads?: boolean;
   tags: JSX.Element;
@@ -28,13 +27,11 @@ export function FolderComposer(props: {
     files: FileSystemFileEntry[],
     folders: FileSystemDirectoryEntry[]
   ): void;
-  onClear(): void;
   onClose(): void;
   onExpand?(): void;
   onSubmit(): void;
 }) {
   const [dragging, setDragging] = createSignal(false);
-  let nameInput: HTMLInputElement | undefined;
   return (
     <form
       class="h-full min-h-0"
@@ -73,20 +70,6 @@ export function FolderComposer(props: {
               </Button>
             </Show>
           </div>
-          <Show when={!props.created}>
-            <Button
-              tabIndex={-1}
-              size="sm"
-              variant="secondary"
-              disabled={props.busy}
-              onClick={() => {
-                props.onClear();
-                nameInput?.focus();
-              }}
-            >
-              Clear Draft
-            </Button>
-          </Show>
           <Button
             variant="ghost"
             tabIndex={-1}
@@ -100,14 +83,13 @@ export function FolderComposer(props: {
           </Button>
         </EntityComposer.Header>
         <EntityComposer.Main class="gap-4">
-          <EntityComposer.Title class="mb-0">
+          <EntityComposer.Title class="mb-0 justify-center">
             <input
-              ref={nameInput}
               autofocus
               aria-label="Folder name"
               placeholder="Folder name"
               required
-              class="ph-no-capture w-full min-w-0 text-xl/7 font-medium outline-none bg-transparent placeholder:text-ink-placeholder"
+              class="ph-no-capture w-full min-w-0 text-center text-xl/7 font-medium outline-none bg-transparent placeholder:text-ink-placeholder"
               value={props.name}
               disabled={props.busy || props.created}
               onInput={(event) => props.onName(event.currentTarget.value)}
@@ -117,7 +99,9 @@ export function FolderComposer(props: {
             disabled={props.busy || props.created}
             class="px-2 disabled:pointer-events-none disabled:opacity-60"
           >
-            <EntityComposer.Properties>{props.tags}</EntityComposer.Properties>
+            <EntityComposer.Properties class="justify-center">
+              {props.tags}
+            </EntityComposer.Properties>
           </fieldset>
           <Show when={props.showUploads !== false}>
             <div
@@ -211,13 +195,14 @@ export function FolderComposer(props: {
             {props.error}
           </p>
         </Show>
-        <EntityComposer.Footer class="items-center">
-          <span class="flex min-w-0 items-center gap-1.5 px-2 text-xs text-ink-muted">
-            <FolderIcon class="size-4 shrink-0" />
-            <span class="truncate" title={props.destination}>
-              Inside {props.destination}
-            </span>
-          </span>
+        <EntityComposer.Footer class="items-center justify-center">
+          <Button
+            variant="secondary"
+            disabled={props.busy}
+            onClick={props.onClose}
+          >
+            Cancel
+          </Button>
           <EntityComposer.Submit
             type="submit"
             hasContent={!!props.name.trim()}
@@ -229,7 +214,7 @@ export function FolderComposer(props: {
                 : 'Creating…'
               : props.created
                 ? 'Retry'
-                : 'Create Folder'}
+                : 'Create folder'}
           </EntityComposer.Submit>
         </EntityComposer.Footer>
       </EntityComposer.Root>

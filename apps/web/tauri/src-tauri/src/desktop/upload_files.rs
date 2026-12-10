@@ -92,7 +92,24 @@ pub(crate) struct DesktopUploadFile {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct DesktopUploadSupport {
     picker: bool,
+    /// Has `pick_desktop_upload_folder`. The webview's own folder panel also
+    /// takes files and looks like the file picker, so Add folder uses this.
+    folder_picker: bool,
 }
+
+/// A file inside a picked folder, with its path from the picked folder's
+/// parent (`Brand kit/logos/mark.svg`), as a browser's folder input gives it.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct DesktopUploadFolderFile {
+    relative_path: String,
+    #[serde(flatten)]
+    file: DesktopUploadFile,
+}
+
+/// The most files one folder pick takes; a folder past it is cut short
+/// rather than hanging the app.
+const MAX_FOLDER_FILES: usize = 10_000;
 
 impl DesktopUploadFiles {
     fn record_dropped(&self, paths: &[PathBuf]) {
@@ -239,8 +256,10 @@ pub(crate) fn registered_path<R: Runtime>(
 
 #[tauri::command]
 pub(crate) fn desktop_upload_support() -> DesktopUploadSupport {
+    let native = cfg!(any(target_os = "macos", target_os = "windows"));
     DesktopUploadSupport {
-        picker: cfg!(any(target_os = "macos", target_os = "windows")),
+        picker: native,
+        folder_picker: native,
     }
 }
 
@@ -355,6 +374,96 @@ pub(crate) async fn pick_desktop_upload_files<R: Runtime>(
     }
     tracing::Span::current().record("count", registered.len());
     Ok(registered)
+}
+
+/// Opens the system folder picker (folders only) and registers every file in
+/// the picked folder and its subfolders, keeping each one's path inside it.
+/// Hidden files and folders (a leading `.`) stay behind, as on the web.
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+#[tauri::command]
+#[tracing::instrument(
+    name = "desktop.upload_files.pick_folder",
+    skip_all,
+    fields(count = tracing::field::Empty),
+    err
+)]
+pub(crate) async fn pick_desktop_upload_folder<R: Runtime>(
+    app: AppHandle<R>,
+    window: tauri::Window<R>,
+) -> Result<Vec<DesktopUploadFolderFile>, String> {
+    let Some(folder) = rfd::AsyncFileDialog::new()
+        .set_parent(&window)
+        .pick_folder()
+        .await
+    else {
+        return Ok(Vec::new());
+    };
+    let root = folder.path().to_path_buf();
+    let walked = tauri::async_runtime::spawn_blocking(move || folder_files(&root))
+        .await
+        .map_err(|error| format!("folder walk failed: {error}"))?;
+
+    let files = app.state::<DesktopUploadFiles>();
+    let scope = app.asset_protocol_scope();
+    let mut registered = Vec::with_capacity(walked.len());
+    for (relative_path, path, metadata) in walked {
+        let preview = scope.allow_file(&path).is_ok();
+        if let Some(file) = files.describe(path, &metadata, preview) {
+            registered.push(DesktopUploadFolderFile {
+                relative_path,
+                file,
+            });
+        }
+    }
+    tracing::Span::current().record("count", registered.len());
+    Ok(registered)
+}
+
+/// Every non-hidden file under `root`, depth first in name order, with its
+/// path from `root`'s parent joined by `/`. Symlinks are not followed.
+#[cfg_attr(
+    not(any(target_os = "macos", target_os = "windows", test)),
+    allow(dead_code)
+)]
+fn folder_files(root: &Path) -> Vec<(String, PathBuf, Metadata)> {
+    let Some(top) = root.file_name().and_then(|name| name.to_str()) else {
+        return Vec::new();
+    };
+    let mut out = Vec::new();
+    let mut stack = vec![(root.to_path_buf(), top.to_string())];
+    while let Some((dir, prefix)) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        let mut entries: Vec<_> = entries.filter_map(Result::ok).collect();
+        entries.sort_by_key(|entry| entry.file_name());
+        let mut subfolders = Vec::new();
+        for entry in entries {
+            let Some(name) = entry.file_name().to_str().map(str::to_string) else {
+                continue;
+            };
+            if name.starts_with('.') {
+                continue;
+            }
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
+            let relative = format!("{prefix}/{name}");
+            if kind.is_dir() {
+                subfolders.push((entry.path(), relative));
+            } else if kind.is_file() {
+                if out.len() >= MAX_FOLDER_FILES {
+                    return out;
+                }
+                if let Ok(metadata) = entry.metadata() {
+                    out.push((relative, entry.path(), metadata));
+                }
+            }
+        }
+        // Reversed so the stack visits subfolders in name order.
+        stack.extend(subfolders.into_iter().rev());
+    }
+    out
 }
 
 /// The file extensions an accept list allows, or `None` to allow every file.
@@ -548,6 +657,33 @@ mod tests {
                 "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824".to_string(),
                 5
             )
+        );
+    }
+
+    #[test]
+    fn walks_a_folder_keeping_nested_paths_and_skipping_hidden_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("Brand kit");
+        std::fs::create_dir_all(root.join("logos/dark")).unwrap();
+        std::fs::create_dir_all(root.join(".git")).unwrap();
+        write_file(&root, "brief.txt", b"brief");
+        write_file(&root.join("logos"), "mark.svg", b"<svg/>");
+        write_file(&root.join("logos/dark"), "mark.png", b"png");
+        write_file(&root, ".DS_Store", b"x");
+        write_file(&root.join(".git"), "HEAD", b"ref");
+
+        let paths: Vec<String> = folder_files(&root)
+            .into_iter()
+            .map(|(relative, _, _)| relative)
+            .collect();
+
+        assert_eq!(
+            paths,
+            vec![
+                "Brand kit/brief.txt",
+                "Brand kit/logos/mark.svg",
+                "Brand kit/logos/dark/mark.png",
+            ]
         );
     }
 

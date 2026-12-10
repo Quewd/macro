@@ -648,6 +648,8 @@ pub fn run_with_extensions(
                     desktop::upload_files::hash_desktop_upload_file,
                     #[cfg(any(target_os = "macos", target_os = "windows"))]
                     desktop::upload_files::pick_desktop_upload_files,
+                    #[cfg(any(target_os = "macos", target_os = "windows"))]
+                    desktop::upload_files::pick_desktop_upload_folder,
                 ]);
             // A runtime's own commands (the Chromium build's in-app browser)
             // answer first; every other command is the app's.

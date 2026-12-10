@@ -17,7 +17,6 @@ import { createFolderComposer } from '../primitives/folder-composer';
 
 export function CreateFolder(props: {
   commands: FolderCreationCommands;
-  destination: string;
   initialDraft?: FolderDraft;
   showUploads?: boolean;
   onClose(): void;
@@ -61,7 +60,6 @@ export function CreateFolder(props: {
     <div ref={form} class="h-full min-h-0">
       <FolderComposer
         name={composer.name()}
-        destination={props.destination}
         files={composer.files()}
         showUploads={props.showUploads}
         tags={
@@ -77,10 +75,6 @@ export function CreateFolder(props: {
         error={preparationError() ?? composer.error()}
         onName={composer.setName}
         onRemove={composer.removeFile}
-        onClear={() => {
-          composer.clear();
-          setPreparationError(undefined);
-        }}
         onClose={props.onClose}
         onExpand={
           props.onExpand
@@ -97,7 +91,7 @@ export function CreateFolder(props: {
           });
         }}
         onFolder={() => {
-          openFolderPicker({}, (files) =>
+          openFolderPicker({ nativeUpload: true }, (files) =>
             prepare(() => handleFolderSelect(files, composer.addFiles))
           );
         }}

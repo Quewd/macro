@@ -31,7 +31,10 @@ import { ResultAsync } from 'neverthrow';
  */
 const INPUT_FALLBACK_WINDOW_MS = 1000;
 
-type DesktopUploadSupport = { picker: boolean };
+type DesktopUploadSupport = { picker: boolean; folderPicker?: boolean };
+
+/** A file in a natively picked folder: its path from the folder's parent. */
+type NativeFolderFile = NativeStagedUploadData & { relativePath: string };
 
 type PickOptions = {
   multiple?: boolean;
@@ -45,6 +48,8 @@ type PickOptions = {
  * it arrives, and on builds without the command, the file input opens.
  */
 let pickerAvailable = false;
+/** Whether this build has the folders-only picker (`pick_desktop_upload_folder`). */
+let folderPickerAvailable = false;
 
 async function loadPickerSupport() {
   if (!isTauri() || !isDesktopPlatform()) return;
@@ -54,6 +59,7 @@ async function loadPickerSupport() {
     (error) => error
   );
   pickerAvailable = support.isOk() && support.value.picker;
+  folderPickerAvailable = support.isOk() && support.value.folderPicker === true;
 }
 /** Settles once the startup probe has answered; it never rejects. */
 export const pickerSupportLoaded = loadPickerSupport();
@@ -142,4 +148,49 @@ export async function pickUploadFilesOrOpenInput(
   if (files !== null) return files;
   if (performance.now() - startedAt < INPUT_FALLBACK_WINDOW_MS) openFileInput();
   return [];
+}
+
+/**
+ * Picks a folder for an upload: in the desktop app with the native folders-only
+ * picker, and otherwise through `openFolderInput` (a `webkitdirectory` input,
+ * which delivers its own files). The desktop webview's folder input opens a
+ * panel that also takes files and looks like Add files, so the app uses its
+ * own. Each file comes back read into a real `File` whose `webkitRelativePath`
+ * keeps the folder's structure (`Brand kit/logos/mark.svg`), as a browser's
+ * folder input gives it, so the folder can be zipped as on the web.
+ *
+ * Call it inside the click that asks: a browser opens a file input only then.
+ */
+export async function pickUploadFolderOrOpenInput(
+  openFolderInput: () => void
+): Promise<File[]> {
+  if (!folderPickerAvailable) {
+    openFolderInput();
+    return [];
+  }
+  const startedAt = performance.now();
+  const picked = await ResultAsync.fromPromise(
+    invoke<NativeFolderFile[]>('pick_desktop_upload_folder'),
+    (error) => error
+  );
+  if (picked.isErr()) {
+    Telemetry.error(picked.error, { surface: 'desktop-upload-folder-picker' });
+    if (performance.now() - startedAt < INPUT_FALLBACK_WINDOW_MS)
+      openFolderInput();
+    return [];
+  }
+  const files = await Promise.all(picked.value.map(folderFile));
+  return files.filter((file): file is File => file !== null);
+}
+
+/** A picked folder's file, read in full and placed at its folder path. */
+async function folderFile(item: NativeFolderFile): Promise<File | null> {
+  if (!item.previewPath) return null;
+  const file = await readLocalFile(item.previewPath, item);
+  if (!file) return null;
+  Object.defineProperty(file, 'webkitRelativePath', {
+    value: item.relativePath,
+    configurable: true,
+  });
+  return file;
 }

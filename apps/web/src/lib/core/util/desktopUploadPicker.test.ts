@@ -196,3 +196,57 @@ it('keeps the selection lost to a late native failure out of the file input', as
   expect(openFileInput).not.toHaveBeenCalled();
   expect(telemetryError).toHaveBeenCalledOnce();
 });
+
+it('picks a folder with the folders-only picker and keeps its nested paths', async () => {
+  const { pickUploadFolderOrOpenInput } = await loadPicker(async () => ({
+    picker: true,
+    folderPicker: true,
+  }));
+  const picked = (relativePath: string) => ({
+    relativePath,
+    token: `desktop-file-${relativePath.length}`,
+    name: relativePath.split('/').at(-1),
+    mimeType: 'text/plain',
+    size: 5,
+    lastModified: 1_700_000_000,
+    previewPath: `/Users/someone/${relativePath}`,
+  });
+  native.invoke.mockImplementation(async (command) =>
+    command === 'pick_desktop_upload_folder'
+      ? [picked('Brand kit/brief.txt'), picked('Brand kit/logos/mark.svg')]
+      : undefined
+  );
+  webviewFetch.mockImplementation(
+    async () =>
+      ({ ok: true, blob: async () => new Blob(['bytes']) }) as Response
+  );
+  const openFolderInput = vi.fn();
+
+  const files = await pickUploadFolderOrOpenInput(openFolderInput);
+
+  expect(openFolderInput).not.toHaveBeenCalled();
+  expect(native.invoke).toHaveBeenCalledWith('pick_desktop_upload_folder');
+  expect(native.invoke).not.toHaveBeenCalledWith(
+    'pick_desktop_upload_files',
+    expect.anything()
+  );
+  expect(files.map((file) => [file.name, file.webkitRelativePath])).toEqual([
+    ['brief.txt', 'Brand kit/brief.txt'],
+    ['mark.svg', 'Brand kit/logos/mark.svg'],
+  ]);
+  // Real bytes, so the folder can be zipped as on the web.
+  expect(files[0].size).toBe(5);
+});
+
+it('opens the folder input on a build without the folders-only picker', async () => {
+  const { pickUploadFolderOrOpenInput } = await loadPicker(async () => ({
+    picker: true,
+  }));
+  const openFolderInput = vi.fn();
+
+  await expect(pickUploadFolderOrOpenInput(openFolderInput)).resolves.toEqual(
+    []
+  );
+  expect(openFolderInput).toHaveBeenCalledOnce();
+  expect(native.invoke).not.toHaveBeenCalledWith('pick_desktop_upload_folder');
+});

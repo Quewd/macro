@@ -6,6 +6,7 @@
 import {
   acceptList,
   pickUploadFilesOrOpenInput,
+  pickUploadFolderOrOpenInput,
 } from '@core/util/desktopUploadPicker';
 import { fireAndForget } from '@core/util/fireAndForget';
 
@@ -20,7 +21,8 @@ type UploadPickerOptions = {
   /**
    * The picked files go straight to the upload pipeline, never read in JS,
    * so the desktop app may pick them natively and upload them from disk
-   * (`pickUploadFilesOrOpenInput`). Files only.
+   * (`pickUploadFilesOrOpenInput`). A folder pick uses the desktop app's
+   * folders-only picker (`pickUploadFolderOrOpenInput`).
    */
   nativeUpload?: boolean;
 };
@@ -101,7 +103,12 @@ function openUploadPicker(
     document.body.appendChild(input);
     input.click();
   };
-  if (options.nativeUpload && !options.directory) {
+  if (options.nativeUpload && options.directory) {
+    fireAndForget(
+      pickFolderNatively(options, openInput, onSelect),
+      'file-upload'
+    );
+  } else if (options.nativeUpload) {
     fireAndForget(pickNatively(options, openInput, onSelect), 'file-upload');
   } else {
     openInput();
@@ -119,6 +126,16 @@ async function pickNatively(
     multiple: options.multiple,
     accept: acceptList(buildAcceptString(options)),
   });
+  const files = filterPickedFiles(picked, options);
+  if (files.length > 0) await onSelect(files);
+}
+
+async function pickFolderNatively(
+  options: UploadPickerOptions,
+  openInput: () => void,
+  onSelect: (files: File[]) => void | Promise<void>
+) {
+  const picked = await pickUploadFolderOrOpenInput(openInput);
   const files = filterPickedFiles(picked, options);
   if (files.length > 0) await onSelect(files);
 }
