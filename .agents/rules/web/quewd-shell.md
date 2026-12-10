@@ -25,7 +25,8 @@ lock them to the shared pieces.
 - **FE-82** Back is `SplitBackButton` (headers: `MobileHeader.Back`; commands:
   `shellGoBack` in `split-layout/shell-back.ts`): pane history first, else the
   parent from `splitBackFallback` / `navBackTarget` (`sidebar-next/nav-map.ts`).
-  A new page adds its parent to the nav map; a page-level guard passes `onBack`.
+  A page's own Back calls `paneGoBack` (`split-layout/pane-back.ts`); a new page
+  adds its parent to the nav map, a sub-page passes it to `paneGoBack`.
 - `navigate(±1)` in list prev/next hooks moves between items, not Back; keep it.
 
 ## Phone website (`isMobileWeb()`)
