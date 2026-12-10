@@ -1,4 +1,6 @@
 export default {
+  untitledRecording: 'Untitled Qonnect',
+  searchPlaceholder: 'Search Qonnect',
   unmuteMicrophone: 'Unmute microphone',
   muteMicrophone: 'Mute microphone',
   turnOnCamera: 'Turn on camera',

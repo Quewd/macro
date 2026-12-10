@@ -7,7 +7,7 @@ export default {
   share: 'Share',
   shareTooltip: 'Send to a channel or a direct message',
   sharedWith: 'Shared with',
-  sharedWithTeam: 'Everyone on your team who can use CRM',
+  sharedWithTeam: 'Everyone on your team who can use Customers',
   shareSendsCompany:
     'Sharing sends this company as an attachment to a channel or person. It doesn’t change who can open it.',
   shareSendsContact:

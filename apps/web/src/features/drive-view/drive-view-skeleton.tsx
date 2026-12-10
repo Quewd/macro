@@ -1,4 +1,5 @@
 import { ViewSkeleton } from '@app/components/view-shell/ViewSkeleton';
+import { t } from '@app/lib/i18n';
 
 /** Drive while its code loads: the folders sidebar and the searchable file list. */
 export function DriveViewSkeleton() {
@@ -8,7 +9,7 @@ export function DriveViewSkeleton() {
       <ViewSkeleton.Main
         title="My Files"
         controls={[1, 1, '+ New ⌄', 1]}
-        searchPlaceholder="Search files"
+        searchPlaceholder={t('drive.searchDrivePlaceholder')}
       />
     </ViewSkeleton.Root>
   );

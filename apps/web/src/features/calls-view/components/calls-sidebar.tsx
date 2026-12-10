@@ -164,7 +164,7 @@ export function CallsSidebar(props: { onNavigate: () => void }) {
       <ViewSidebar.Header>
         <div class="flex min-w-0 items-center gap-1">
           <ViewSidebar.CloseButton class="shrink-0" />
-          <ViewSidebar.Title>Qonnect</ViewSidebar.Title>
+          <ViewSidebar.Title>{t('nav.calls')}</ViewSidebar.Title>
         </div>
       </ViewSidebar.Header>
       <ViewSidebar.Primary>

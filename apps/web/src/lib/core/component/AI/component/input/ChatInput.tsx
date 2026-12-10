@@ -5,6 +5,7 @@ import {
 } from '@app/features/dictation/components/dictation-controls';
 import { createComposerDictation } from '@app/features/dictation/composer-dictation';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
+import { t } from '@app/lib/i18n';
 import { useHasPaidAccess } from '@core/auth/license';
 import type { ChatSendInput } from '@core/component/AI/component/input/buildRequest';
 import { ModelSelector } from '@core/component/AI/component/input/ModelSelector';
@@ -310,7 +311,11 @@ export function ChatInput(props: ChatInputComponentProps) {
   const SendButton = () => (
     <UiSendButton
       appearance="composer"
-      tooltip={{ content: 'Ask AI', placement: 'top', shortcut: 'enter' }}
+      tooltip={{
+        content: t('entityActions.askMacro'),
+        placement: 'top',
+        shortcut: 'enter',
+      }}
       disabled={!canSendMessage()}
       class="touch:rounded-full"
       onClick={() => sendMessage()}
@@ -486,7 +491,7 @@ export function ChatInput(props: ChatInputComponentProps) {
                 onConnect={itemDrop.onConnect}
                 placeholder={
                   props.placeholder ??
-                  (isTouchDevice() ? 'Ask AI…' : 'Ask AI, @mention anything')
+                  (isTouchDevice() ? 'Ask Q…' : 'Ask Q, @mention anything')
                 }
                 initialValue={props.initialValue}
                 autofocus={

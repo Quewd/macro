@@ -556,11 +556,11 @@ export function StagesSection() {
 
 function NoTeamState() {
   return (
-    <SettingsPage title="CRM">
+    <SettingsPage title={t('nav.customers')}>
       <SettingsSection>
         <SettingsCard>
           <div class="px-6 py-8 text-center text-sm text-ink-muted">
-            Join or create a team to set up the CRM.
+            {t('crm.noTeamSetup')}
           </div>
         </SettingsCard>
       </SettingsSection>
@@ -588,7 +588,7 @@ function CrmContent(props: { onOpenThread?: () => void }) {
           onOpenThread={props.onOpenThread}
           renderOverview={(content) => (
             <SettingsPage
-              title="CRM"
+              title={t('nav.customers')}
               description={t('crm.policySettingsDescription')}
             >
               <Suspense>

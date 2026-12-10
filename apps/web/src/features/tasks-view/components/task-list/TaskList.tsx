@@ -480,7 +480,7 @@ export function TaskList(props: TaskListProps) {
           props.ref?.(element);
         }}
         role="grid"
-        aria-label="Tasks"
+        aria-label={t('nav.tasks')}
         aria-multiselectable="true"
         aria-activedescendant={list.focus.key()}
         tabIndex={0}
