@@ -11,6 +11,12 @@ export function QuewdBackdrop() {
   let canvas!: HTMLCanvasElement;
 
   onMount(() => {
+    // Environments without these browser APIs (jsdom, very old webviews) just get no backdrop.
+    if (
+      typeof ResizeObserver === 'undefined' ||
+      typeof matchMedia !== 'function'
+    )
+      return;
     const backdrop = createBackdrop(canvas, {
       requestFrame: (cb) => requestAnimationFrame(cb),
       cancelFrame: (id) => cancelAnimationFrame(id),
