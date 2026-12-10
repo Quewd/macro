@@ -119,4 +119,8 @@ export default {
     'Quewd is still on the version you had. Restart Quewd to try installing the update again.',
   updateDownloading: 'Downloading…',
   updateTryAgain: 'Try again',
+
+  // The connection bar under the title bar
+  connectionOffline: "You're offline. Messages will send when you reconnect.",
+  connectionBackOnline: 'Back online',
 };
