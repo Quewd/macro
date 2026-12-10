@@ -23,7 +23,7 @@ it does not raise the native floor; see
 Play as the source of truth — is described in `docs/development/android.md`.)
 
 Web bundles ship to installed apps over the air (see
-`tauri/macro_bundle_updater_plugin`). On iOS they persist in a backup-excluded
+`tauri/quewd_bundle_updater_plugin`). On iOS they persist in a backup-excluded
 Application Support directory so storage pressure cannot purge them, and startup
 serves one only when every file its completion record lists is present; the
 updater ignores legacy cache contents (see

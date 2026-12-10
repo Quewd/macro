@@ -12,7 +12,7 @@ members = [
   "ios_push_plugin",
   "layout_plugin",
   "logger",
-  "macro_bundle_updater_plugin",
+  "quewd_bundle_updater_plugin",
   "navigation_plugin",
   "network_status_plugin",
   "pasteboard_plugin",

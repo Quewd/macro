@@ -249,8 +249,8 @@ windows, Windows and Linux close as before.
 
 Only desktop icons carry the ALPHA badge; iOS and Android icons are unbadged.
 The macOS icon uses the badged artwork in the Icon Composer source
-`icons/macos/Macro.icon`; this artwork is no longer copied from iOS. The macOS-only
-Tauri configuration bundles its compiled `Assets.car` and `Macro.icns`, and
+`icons/macos/Quewd.icon`; this artwork is no longer copied from iOS. The macOS-only
+Tauri configuration bundles its compiled `Assets.car` and `Quewd.icns`, and
 declares the icon names in the hand-maintained `icons/macos/Info.plist`, which
 the script below does not overwrite. Tahoe uses the icon
 composition; older macOS uses the generated fallback. The artwork has no
@@ -1216,7 +1216,7 @@ requires platform release testing; mocked HTTP tests never replace the test runn
 ## Unit tests in PR CI
 
 `PR CI` builds the desktop app on Linux and runs the library tests of `app` and
-`macro_bundle_updater_plugin` (`Desktop app / Test on Linux`,
+`quewd_bundle_updater_plugin` (`Desktop app / Test on Linux`,
 `desktop_check.yml`) when a pull request changes `apps/web/tauri/`, a
 root-workspace crate it builds (such as `crates/client/cache-core`) or the root
 `Cargo.toml`, the generated wire types in

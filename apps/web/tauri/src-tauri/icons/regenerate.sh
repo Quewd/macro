@@ -9,7 +9,7 @@ trap 'rm -rf "$work_dir"' EXIT
 
 # Badge bounds (with its outline) in the 1024px macOS artwork, then scaled and
 # placed against the logo in the 1254px app-icon.png.
-magick "$icon_dir/macos/Macro.icon/Assets/mobile.png" \
+magick "$icon_dir/macos/Quewd.icon/Assets/mobile.png" \
   -crop 526x200+377+604 +repage -resize 539x205! \
   \( -size 539x205 xc:black -fill white -draw "roundrectangle 0,0 538,204 51,51" \) \
   -alpha off -compose CopyOpacity -composite "$work_dir/badge.png"
