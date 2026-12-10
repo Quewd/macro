@@ -31,6 +31,8 @@ tauri = { version = "2.11", features = ["devtools", "protocol-asset", "unstable"
 stream_deck_pedal = { path = "stream_deck_pedal" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
+# AVCaptureDevice authorization for the microphone and camera (src/media_permission.rs).
+block2 = "0.6"
 tauri-runtime-cef = { git = "https://github.com/macro-inc/tauri", rev = "92842818", features = ["devtools", "unstable"] }
 # The teleprompter's display names and window level (src/teleprompter.rs).
 objc2 = "0.6"

@@ -188,6 +188,8 @@ pub fn quewd_browser_open(
         // Tauri's IPC scripts reach every webview; this keeps their invoke
         // key and the IPC protocol away from the page (tests/browser_guard.test.mjs).
         .initialization_script(GUARD_SCRIPT)
+        // The open web never gets the microphone or camera (src/media_permission.rs).
+        .on_permission_request(|_, kind| crate::media_permission::browser_tab_decision(kind))
         .on_page_load(|webview, payload| {
             report(
                 &webview,
