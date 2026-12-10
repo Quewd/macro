@@ -20,6 +20,7 @@ import { previewBlockTarget } from '@components/app/previewTarget';
 import { useEntryState } from '@components/app/split-layout/entry-state';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
+import { paneGoBack } from '@components/app/split-layout/pane-back';
 import { SplitPanel } from '@components/app/split-panel';
 import { ChatEmptyStateContext } from '@core/component/AI/component/message/EmptyChatState';
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
@@ -589,14 +590,9 @@ function AgentsWorkspace(props: AgentsViewProps) {
       return { ...current, activeConversationId: sessionId };
     });
   };
-  const backToPreviousPage = () => {
-    if (panel.handle.canGoBack()) panel.handle.goBack();
-    else
-      panel.handle.replace({
-        next: { type: 'component', id: 'agents' },
-        mergeHistory: true,
-      });
-  };
+  // A workspace page's parent is the workspace itself (its list on phones).
+  const backToPreviousPage = () =>
+    paneGoBack(panel.handle, { type: 'component', id: 'agents' });
   const pageTitle = () => {
     if (page() === 'routines') return 'Routines';
     if (page() === 'agents') return 'Agents';

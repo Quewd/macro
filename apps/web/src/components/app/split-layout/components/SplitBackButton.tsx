@@ -1,35 +1,15 @@
 import { t } from '@app/lib/i18n';
 import { TOKENS } from '@core/hotkey/tokens';
 import { isMobile } from '@core/mobile/isMobile';
-import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import CaretLeft from '@icon/system/regular/caret-left.svg';
 import { Button } from '@ui';
 import { useContext } from 'solid-js';
-import { navBackTarget } from '../../sidebar-next/nav-map';
 import { runSplitBack } from '../back-interceptor';
 import { SplitPanelContext } from '../context';
-import type { SplitContent } from '../layoutManager';
-import {
-  projectBackFallback,
-  projectLocation,
-  runProjectBack,
-} from '../project-back-navigation';
+import { paneGoBack, splitBackFallback } from '../pane-back';
+import { projectLocation, runProjectBack } from '../project-back-navigation';
 
-export function splitBackFallback(
-  content: SplitContent
-): SplitContent | undefined {
-  if (content.type === 'agent' || (isTouchDevice() && content.type === 'chat'))
-    return { type: 'component', id: 'agents' };
-  if (isTouchDevice()) {
-    const project = projectBackFallback(content);
-    if (project) return project;
-  }
-  // A cold link to an item goes Back to its section's page (the nav map).
-  const back = navBackTarget(
-    content.type === 'component' ? content.id : content.type
-  );
-  return back ? { type: 'component', id: back } : undefined;
-}
+export { splitBackFallback } from '../pane-back';
 
 /** Shared shell navigation and glyph; a page callback retains draft guards or a cold-link fallback. */
 export function SplitBackButton(props: { onBack?: () => void } = {}) {
@@ -59,10 +39,7 @@ export function SplitBackButton(props: { onBack?: () => void } = {}) {
               runProjectBack(context.handle);
               return;
             }
-            if (!context.handle.canGoBack()) {
-              const next = fallback();
-              if (next) context.handle.replace({ next, mergeHistory: true });
-            } else context.handle.goBack();
+            paneGoBack(context.handle);
           },
         })
       }

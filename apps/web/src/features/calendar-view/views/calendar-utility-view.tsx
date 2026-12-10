@@ -1,8 +1,12 @@
 import { getPreferredCalendarPeriodView } from '@app/features/calendar/calendar-preferences';
 import { CalendarViewContextProvider } from '@app/features/calendar/components/CalendarViewContext';
-import { useNavigate, usePaneHistory } from '@app/lib/split-router';
+import { useNavigate } from '@app/lib/split-router';
 import { calendarSplitRoute } from '@app/routes/routes';
-import { useSplitDisplayName } from '@components/app/split-layout/layoutUtils';
+import {
+  useSplitDisplayName,
+  useSplitPanelOrThrow,
+} from '@components/app/split-layout/layoutUtils';
+import { paneGoBack } from '@components/app/split-layout/pane-back';
 import { useViewRestoration } from '@components/app/split-layout/view-restoration';
 import { SplitPanel } from '@components/app/split-panel';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -19,20 +23,18 @@ export function CalendarUtilityView(props: {
   useViewRestoration();
   useSplitDisplayName(() => props.title);
   const navigate = useNavigate();
-  const history = usePaneHistory();
-  const back = () => {
-    if ((history()?.index ?? 0) > 0) {
-      fireAndForget(navigate(-1), 'calendar-utility-back');
-      return;
-    }
-    fireAndForget(
-      navigate({
-        route: calendarSplitRoute,
-        params: { period: getPreferredCalendarPeriodView() },
-      }),
-      'calendar-utility-back'
+  const panel = useSplitPanelOrThrow();
+  // Search and Settings sit under the calendar, in the preferred period.
+  const back = () =>
+    paneGoBack(panel.handle, () =>
+      fireAndForget(
+        navigate({
+          route: calendarSplitRoute,
+          params: { period: getPreferredCalendarPeriodView() },
+        }),
+        'calendar-utility-back'
+      )
     );
-  };
   return (
     <SplitPanel.Root>
       <SplitPanel.Body>

@@ -130,6 +130,8 @@ export const NAV_ITEM_PAGES: Readonly<Record<string, NavPage>> = {
   channel: { section: 'messages', panel: 'none', back: 'channels' },
   email: { section: 'messages', panel: 'details', back: 'mail' },
   chat: { section: 'home', panel: 'none', back: 'home' },
+  // Routines live in the Quew workspace on Home; a routine goes Back to the list.
+  routines: { section: 'home', panel: 'none', back: 'agents' },
   company: { section: 'assets', panel: 'details', back: 'companies' },
 };
 

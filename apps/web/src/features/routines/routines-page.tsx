@@ -1,6 +1,5 @@
 import { useViewControlHotkeys } from '@app/components/view-shell';
 import { useWorkspaceDrawerEntry } from '@app/features/agents-view/primitives/drawer-navigation';
-import { openAgentsPage } from '@app/features/agents-view/primitives/open-page';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import {
   SplitHeaderScope,
@@ -8,6 +7,7 @@ import {
 } from '@components/app/SplitHeaderScope';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
+import { paneGoBack } from '@components/app/split-layout/pane-back';
 import { openInNewTab } from '@components/app/tab-layout/open-in-new-tab';
 import { useHasPaidAccess } from '@core/auth/license';
 import { defaultModelForPlan } from '@core/component/AI/constant';
@@ -101,11 +101,7 @@ function RoutinesContent() {
           mobileHeader={(focusSearch) => (
             <MobileRoutinesListHeader
               fromDrawer={fromWorkspaceDrawer()}
-              onBack={() =>
-                panel.handle.canGoBack()
-                  ? panel.handle.goBack()
-                  : openAgentsPage(layout, 'new')
-              }
+              onBack={() => paneGoBack(panel.handle)}
               onSearch={focusSearch}
               onCreate={create}
             />
@@ -137,21 +133,13 @@ function RoutinesContent() {
                   mergeHistory: isTouchDevice(),
                 })
               }
-              onCancel={() =>
-                isTouchDevice() && panel.handle.canGoBack()
-                  ? panel.handle.goBack()
-                  : open()
-              }
+              onCancel={() => paneGoBack(panel.handle)}
             />
           }
         >
           <RoutineDetail
             scheduleId={id}
-            onBack={() =>
-              isTouchDevice() && panel.handle.canGoBack()
-                ? panel.handle.goBack()
-                : open()
-            }
+            onBack={() => paneGoBack(panel.handle)}
             onOpen={(id) => open(id)}
           />
         </Show>

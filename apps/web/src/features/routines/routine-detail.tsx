@@ -6,6 +6,7 @@ import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
+import { paneGoBack } from '@components/app/split-layout/pane-back';
 import { useHasPaidAccess } from '@core/auth/license';
 import { useBlockId } from '@core/block';
 import { defaultModelForPlan } from '@core/component/AI/constant';
@@ -16,7 +17,6 @@ import {
   enableRoutineSharing,
 } from '@core/constant/featureFlags';
 import { useUserId } from '@core/context/user';
-import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { writeClipboardData } from '@core/util/dataTransfer';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useSystemSkillsQuery } from '@queries/storage/system-skills';
@@ -79,8 +79,7 @@ export function RoutineDetail(props: {
   const changeSubRoutineIcon = useChangeSubRoutineIcon();
   const back = () => {
     if (props.onBack) props.onBack();
-    else if (isTouchDevice() && panel.handle.canGoBack()) panel.handle.goBack();
-    else openAgentsPage(layout, 'routines');
+    else paneGoBack(panel.handle);
   };
   const open = (id: string) =>
     props.onOpen
