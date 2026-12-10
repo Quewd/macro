@@ -35,6 +35,7 @@ import {
   RoutineConnectApp,
 } from './routine-apps';
 import { RoutineExecutionPicker } from './routine-execution-picker';
+import { routineContent } from './routine-navigation';
 import { RoutinePromptEditor } from './routine-prompt-editor';
 import { createRoutineStepAuthor } from './routine-step-author';
 import { useChangeSubRoutineIcon } from './routine-sub-routine-icon';
@@ -107,7 +108,10 @@ export function RoutineDetail(props: {
         created > 0
           ? t('subRoutines.deleteNote', { count: created })
           : undefined,
-      onFinish: back,
+      // A deleted routine (and its sub-routines) leaves no page to step back
+      // to: go to the routines list, never through history.
+      onFinish: () =>
+        panel.handle.replace({ next: routineContent(), mergeHistory: true }),
       onError: () => toast.failure('Failed to delete'),
     });
   };

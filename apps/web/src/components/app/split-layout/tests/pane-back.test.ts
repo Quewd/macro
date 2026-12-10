@@ -33,6 +33,13 @@ describe('paneGoBack', () => {
     expect(splitBackFallback(routineContent('new'))).toEqual(routineContent());
   });
 
+  it('sends a standalone routine block to the routines list', () => {
+    expect(splitBackFallback({ type: 'routine', id: 'routine-1' })).toEqual({
+      type: 'component',
+      id: 'routines',
+    });
+  });
+
   it('sends the deep-linked routines list to the Quew workspace', () => {
     const handle = pane(routineContent());
     expect(paneGoBack(handle)).toBe(true);
