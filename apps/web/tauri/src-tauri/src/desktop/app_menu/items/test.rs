@@ -32,8 +32,9 @@ fn no_menu_shortcut_takes_a_page_hotkey() {
 fn desktop_shortcuts_are_the_standard_ones() {
     assert_eq!(NEW_CHAT.accelerator, Some("CmdOrCtrl+N"));
     assert_eq!(SETTINGS.accelerator, Some("CmdOrCtrl+,"));
-    assert_eq!(BACK.accelerator, Some("CmdOrCtrl+["));
-    assert_eq!(FORWARD.accelerator, Some("CmdOrCtrl+]"));
+    // Back and Forward show no native key: Cmd+[ and Cmd+] are page hotkeys.
+    assert_eq!(BACK.accelerator, None);
+    assert_eq!(FORWARD.accelerator, None);
 }
 
 #[test]

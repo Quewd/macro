@@ -25,6 +25,16 @@ describe('desktop last route', () => {
     expect(isRestorableRoute('/welcomepack')).toBe(true);
   });
 
+  it('does not reopen invites, connect handoffs or a fresh composer', () => {
+    expect(isRestorableRoute('/invite?token=t')).toBe(false);
+    expect(isRestorableRoute('/channel-invite?c=1')).toBe(false);
+    expect(isRestorableRoute('/connect/github')).toBe(false);
+    expect(isRestorableRoute('/email/new')).toBe(false);
+    expect(isRestorableRoute('/routines/new?x=1')).toBe(false);
+    expect(isRestorableRoute('/news')).toBe(true);
+    expect(isRestorableRoute('/call/abc')).toBe(true);
+  });
+
   it('saves per user and ignores pages it would not reopen', () => {
     saveDesktopRoute('a', '/assets/folder');
     saveDesktopRoute('a', '/login');

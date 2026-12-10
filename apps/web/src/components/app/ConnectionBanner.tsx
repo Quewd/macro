@@ -1,7 +1,7 @@
 import { createBrowserOfflineSignal } from '@core/util/connectivity';
 import { deferredGate } from '@core/util/debounce';
 import { state as socketState } from '@service-connection/websocket';
-import { Show } from 'solid-js';
+import { createMemo, Show } from 'solid-js';
 import {
   CONNECTION_BANNER_DELAY_MS,
   connectionBannerText,
@@ -14,7 +14,9 @@ import {
  */
 export function ConnectionBanner() {
   const offline = createBrowserOfflineSignal();
-  const problem = () => connectionProblem(offline(), socketState());
+  // A memo, so a socket going from one closed state to another does not
+  // restart the banner's delay.
+  const problem = createMemo(() => connectionProblem(offline(), socketState()));
   const shown = deferredGate(
     () => problem() !== undefined,
     CONNECTION_BANNER_DELAY_MS

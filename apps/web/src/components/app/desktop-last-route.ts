@@ -11,16 +11,20 @@ const routes = createUserScopedStorage('quewd:desktop:last-route');
 /** Set once this run has used the saved route; session storage resets on relaunch. */
 const LAUNCH_TAKEN_KEY = 'quewd:desktop:launch-route-taken';
 
-/** Pages that are not a place to come back to: the entry redirect and sign-in. */
+/**
+ * Pages that are not a place to come back to: the entry redirect, sign-in,
+ * invite and connect handoffs, and one-off composers (`.../new`).
+ */
 const NOT_RESTORABLE =
-  /^\/(welcome|login|logout|signup|auth|onboarding)(\/|$|\?)/;
+  /^\/(welcome|login|logout|signup|auth|onboarding|invite|team-invite|channel-invite|connect|mobile-email-signup)(\/|$|\?|#)/;
+const COMPOSER = /\/new(\/|$|\?|#)/;
 
 /** Whether `href` (path, search and hash) is an in-app place worth reopening. */
 export function isRestorableRoute(href: string): boolean {
   if (!href.startsWith('/') || href.startsWith('//')) return false;
   const path = href.split(/[?#]/, 1)[0] ?? '';
   if (path === '/' || path === '') return false;
-  return !NOT_RESTORABLE.test(href);
+  return !NOT_RESTORABLE.test(href) && !COMPOSER.test(path);
 }
 
 export function saveDesktopRoute(userId: string, href: string): void {

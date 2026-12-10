@@ -519,9 +519,9 @@ function Root(props: ViewShellRootProps) {
 
   if (panel) {
     registerHotkey({
-      // Cmd+Shift+S as in other desktop chat apps; lists and compose keep it
-      // for their own commands in their deeper scopes.
-      hotkey: ['cmd+.', 'shift+cmd+s'],
+      // Cmd+Shift+S does the same from the global scope (GlobalHotkeys), so
+      // a split-scope command on that key that does not apply falls through.
+      hotkey: 'cmd+.',
       hotkeyToken: TOKENS.workspace.toggleNavigation,
       scopeId: panel.splitHotkeyScope,
       description: 'Toggle navigation',

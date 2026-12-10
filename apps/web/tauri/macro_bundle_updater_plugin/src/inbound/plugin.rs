@@ -434,12 +434,16 @@ pub async fn ack_bundle_update_reload<R: Runtime>(
 
 /// Trigger a manual check for bundle updates.
 #[tauri::command]
-pub async fn check_for_update(
+pub async fn check_for_update<R: Runtime>(
+    app_handle: tauri::AppHandle<R>,
     server: tauri::State<'_, UpdateServer>,
     service: tauri::State<'_, Mutex<PluginService>>,
 ) -> Result<(), String> {
     if !server.enabled {
+        // Answer at once, so a page waiting on the check (Settings, "restart
+        // to update") hears "up to date" instead of waiting out its timeout.
         tracing::debug!("[bundle-update] no update server in this build; check skipped");
+        let _ = app_handle.emit(EVENT_NAME, BundleUpdateEvent::NoUpdateNeeded);
         return Ok(());
     }
     let service = service.lock().await;

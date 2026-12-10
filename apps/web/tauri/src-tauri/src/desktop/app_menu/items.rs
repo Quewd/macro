@@ -40,13 +40,13 @@ pub(crate) const TOGGLE_SIDEBAR: MenuAction = MenuAction {
 pub(crate) const BACK: MenuAction = MenuAction {
     id: "quewd_back",
     label: "Back",
-    accelerator: Some("CmdOrCtrl+["),
+    accelerator: None,
     action: "back",
 };
 pub(crate) const FORWARD: MenuAction = MenuAction {
     id: "quewd_forward",
     label: "Forward",
-    accelerator: Some("CmdOrCtrl+]"),
+    accelerator: None,
     action: "forward",
 };
 pub(crate) const KEYBOARD_SHORTCUTS: MenuAction = MenuAction {
@@ -72,7 +72,14 @@ pub(crate) const MENU_ACTIONS: [MenuAction; 7] = [
 /// toggles the sidebar but sends an email in compose and sets status in lists.
 /// Only the tests read it; it is the rule the items above are held to.
 #[cfg_attr(not(test), allow(dead_code))]
-pub(crate) const PAGE_OWNED_KEYS: [&str; 2] = ["CmdOrCtrl+K", "Shift+CmdOrCtrl+S"];
+/// Keys pages own. Cmd+[ and Cmd+] go back and forward as page hotkeys, so
+/// editors that arrange layers or size brushes with them keep them.
+pub(crate) const PAGE_OWNED_KEYS: [&str; 4] = [
+    "CmdOrCtrl+K",
+    "Shift+CmdOrCtrl+S",
+    "CmdOrCtrl+[",
+    "CmdOrCtrl+]",
+];
 
 /// The frontend action a menu item id stands for.
 pub(crate) fn menu_action(id: &str) -> Option<&'static str> {

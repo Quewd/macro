@@ -209,7 +209,12 @@ fn on_menu_event(app: &AppHandle<AppRuntime>, event: MenuEvent) {
 /// while no Quewd window has focus (all hidden, or a popup in front).
 fn emit_to_main_window(app: &AppHandle<AppRuntime>, action: &'static str) {
     super::main_window::reveal(app);
-    let Some(window) = app.webview_windows().into_values().next() else {
+    let mut windows = app.webview_windows();
+    // The startup window by label; any other window only when it is gone.
+    let main = super::main_window::main_label(app)
+        .and_then(|label| windows.remove(&label))
+        .or_else(|| windows.into_values().next());
+    let Some(window) = main else {
         tracing::warn!(action, "no Quewd window for menu action");
         return;
     };

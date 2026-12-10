@@ -71,7 +71,7 @@ import { sidebarContent } from './app-sidebar/sidebar';
 import { useDesktopMenuActions } from './desktop-menu-actions';
 import { rightPanel } from './right-panel';
 import { useSplitLayout } from './split-layout/layout';
-import { canShellGoBack, shellGoBack } from './split-layout/shell-back';
+import { shellGoBack } from './split-layout/shell-back';
 
 // `keyword` is the English name, kept as a search term in every language;
 // `label` is the displayed (translated) name.
@@ -471,9 +471,8 @@ export default function GlobalShortcuts() {
       const aside = splitAside(globalSplitManager()?.activeSplitId());
       if (aside?.canCollapse()) aside.toggle();
     },
-    back: () => {
-      if (canShellGoBack()) shellGoBack();
-    },
+    // shellGoBack also closes an open overlay, as the title-bar Back does.
+    back: () => shellGoBack(),
     forward: () => {
       const split = globalSplitManager()?.activeSplit();
       if (split?.canGoForward()) split.goForward();
@@ -483,6 +482,23 @@ export default function GlobalShortcuts() {
         toggleKeyboardShortcuts(getShortcutSheet(activeScope())),
         'desktop-menu-action'
       ),
+  });
+
+  // Toggle the sidebar as other desktop chat apps do. Global, not on the
+  // split scope: an item's own Shift+Cmd+S (task status) eclipses keys in its
+  // scope even where it does not apply, and global is reached after it.
+  registerHotkey({
+    hotkey: 'shift+cmd+s',
+    hotkeyToken: TOKENS.workspace.toggleNavigation,
+    scopeId: 'global',
+    description: 'Toggle navigation',
+    condition: () =>
+      splitAside(globalSplitManager()?.activeSplitId())?.canCollapse() ?? false,
+    runWithInputFocused: true,
+    keyDownHandler: () => {
+      splitAside(globalSplitManager()?.activeSplitId())?.toggle();
+      return true;
+    },
   });
 
   registerHotkey({
