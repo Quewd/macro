@@ -152,14 +152,11 @@ export function ModelSelectionList(props: {
       data-model-choice
       class={cn(
         'flex min-h-9 w-full gap-2.5 rounded-lg px-2.5 py-2 text-sm font-normal not-touch:hover:bg-hover',
-        props.mobile &&
-          'h-11 rounded-[22px] text-base leading-[22px]'
+        props.mobile && 'h-11 rounded-[22px] text-base leading-[22px]'
       )}
       disabled={
         state.disabled ||
-        Boolean(
-          agent.unavailableReason && !agent.connectLabel
-        )
+        Boolean(agent.unavailableReason && !agent.connectLabel)
       }
       onClick={() => pickAgent(agent)}
     >

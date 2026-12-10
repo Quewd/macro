@@ -301,6 +301,8 @@
 	/* New Chat */
 	:where(.agents-scope) .newchat {
 		position: relative;
+		/* The backdrop canvas sits at z-index -1 inside this stacking context: behind every child. */
+		isolation: isolate;
 		align-items: center;
 		justify-content: center;
 		padding: 24px 24px 64px;
