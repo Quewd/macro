@@ -11,6 +11,8 @@ interface ImportMetaEnv {
 
   /** `true` in bundles `just stack` builds, which count as local (`LOCAL_ONLY`). */
   readonly VITE_LOCAL_ONLY?: string;
+  readonly VITE_QUEWD_WEB_ORIGIN?: string;
+  readonly VITE_QUEWD_ASSET_ORIGIN?: string;
   /**
    * `true` when `run_local` / `just stack` serves the app: the backend is a
    * self-contained local stack whose proxy keeps each instance's cookies apart.

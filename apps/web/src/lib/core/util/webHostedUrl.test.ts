@@ -33,3 +33,11 @@ it('keeps the dev server URL in a native app running against it', () => {
   const served = '/src/features/video-tutorials/assets/mail.mp4';
   expect(webHostedUrl(served)).toBe(served);
 });
+
+it('uses VITE_QUEWD_ASSET_ORIGIN when a build sets it', () => {
+  vi.stubEnv('DEV', false);
+  vi.stubEnv('MODE', 'production');
+  vi.stubEnv('VITE_QUEWD_ASSET_ORIGIN', 'https://assets.quewd.com');
+  vi.stubGlobal('__TAURI_INTERNALS__', {});
+  expect(webHostedUrl(VIDEO)).toBe(`https://assets.quewd.com${VIDEO}`);
+});
