@@ -89,12 +89,12 @@ impl DocumentPurgeQueue for SqsDocumentPurgeQueue {
 
 /// Docx part references in the shared SHA counter.
 pub struct RedisDocxPartReferences {
-    sha_counts: Arc<macro_sha_count_client::Redis>,
+    sha_counts: Arc<quewd_sha_count_client::Redis>,
 }
 
 impl RedisDocxPartReferences {
     /// Compose from the application's SHA counter client.
-    pub fn new(sha_counts: Arc<macro_sha_count_client::Redis>) -> Self {
+    pub fn new(sha_counts: Arc<quewd_sha_count_client::Redis>) -> Self {
         Self { sha_counts }
     }
 }

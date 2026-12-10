@@ -22,7 +22,7 @@ use lambda_runtime::{
     tracing::{self},
 };
 use macro_entrypoint::MacroEntrypoint;
-use macro_sha_count_client::Redis;
+use quewd_sha_count_client::Redis;
 use sqlx::postgres::PgPoolOptions;
 
 #[tokio::main]

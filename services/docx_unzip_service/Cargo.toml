@@ -25,7 +25,7 @@ lambda_client = { path = "../../crates/lambda_client" }
 lambda_runtime = { workspace = true }
 macro_db_client = { path = "../../crates/macro_db_client" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
-macro_sha_count_client = { path = "../../crates/macro_sha_count_client" }
+quewd_sha_count_client = { path = "../../crates/macro_sha_count_client" }
 macro_uuid = { path = "../../crates/macro_uuid" }
 model = { path = "../../crates/model" }
 model_owner = { path = "../../crates/model_owner" }

@@ -7341,7 +7341,6 @@ dependencies = [
  "macro_middleware",
  "macro_queues",
  "macro_service_urls",
- "macro_sha_count_client",
  "macro_sync_service_jwt",
  "macro_tower_layers",
  "macro_user_id",
@@ -7371,6 +7370,7 @@ dependencies = [
  "projects",
  "properties",
  "quewd_axum_utils",
+ "quewd_sha_count_client",
  "rate_limit",
  "rayon",
  "readonly_pool",
@@ -7579,7 +7579,6 @@ dependencies = [
  "macro_event_broker",
  "macro_event_topics",
  "macro_service_urls",
- "macro_sha_count_client",
  "macro_sync_service_jwt",
  "macro_tower_layers",
  "macro_user_id",
@@ -7597,6 +7596,7 @@ dependencies = [
  "non_empty",
  "pptx_engine",
  "psd_engine",
+ "quewd_sha_count_client",
  "rdkafka",
  "redis",
  "reqwest 0.13.4",
@@ -7663,11 +7663,11 @@ dependencies = [
  "macro_entrypoint",
  "macro_env_var",
  "macro_queues",
- "macro_sha_count_client",
  "macro_uuid",
  "model",
  "model_owner",
  "opentelemetry",
+ "quewd_sha_count_client",
  "redis",
  "s3_client",
  "s3_key",
@@ -13848,19 +13848,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "macro_sha_count_client"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "macro_env_var",
- "model",
- "redis",
- "tokio",
- "tracing",
- "workspace-hack",
-]
-
-[[package]]
 name = "macro_sync_service_jwt"
 version = "0.1.0"
 dependencies = [
@@ -17349,7 +17336,6 @@ dependencies = [
  "macro_env_var",
  "macro_event_broker",
  "macro_event_topics",
- "macro_sha_count_client",
  "macro_user_id",
  "mockall",
  "model",
@@ -17358,6 +17344,7 @@ dependencies = [
  "model_user",
  "models_bulk_upload",
  "models_permissions",
+ "quewd_sha_count_client",
  "rdkafka",
  "rootcause",
  "s3_key",
@@ -17699,6 +17686,19 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "redis",
+ "workspace-hack",
+]
+
+[[package]]
+name = "quewd_sha_count_client"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "macro_env_var",
+ "model",
+ "redis",
+ "tokio",
+ "tracing",
  "workspace-hack",
 ]
 
@@ -20132,8 +20132,8 @@ dependencies = [
  "macro_entrypoint",
  "macro_env",
  "macro_env_var",
- "macro_sha_count_client",
  "mockall",
+ "quewd_sha_count_client",
  "redis",
  "sqlx",
  "tokio",

@@ -19,7 +19,7 @@ purge = [
   "ports",
   "outbound",
   "dep:macro_db_client",
-  "dep:macro_sha_count_client",
+  "dep:quewd_sha_count_client",
   "dep:sqs_client",
   "dep:comms_db_client",
 ]
@@ -118,7 +118,7 @@ service = [
 [dependencies]
 agent_correlation = { path = "../agent_correlation" }
 macro_db_client = { path = "../macro_db_client", optional = true }
-macro_sha_count_client = { path = "../macro_sha_count_client", optional = true }
+quewd_sha_count_client = { path = "../macro_sha_count_client", optional = true }
 sqs_client = { path = "../sqs_client", optional = true }
 activity = { path = "../activity", default-features = false }
 bot_id = { path = "../bot_id" }

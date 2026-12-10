@@ -135,7 +135,7 @@ use macro_authorization::{
     MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
 };
 use macro_env_var::env_var;
-use macro_sha_count_client::Redis;
+use quewd_sha_count_client::Redis;
 use models_properties::service::property_change_source::PropertyChangeSource;
 use models_properties::service::property_value::PropertyValue;
 use notification::domain::service::SqsNotificationIngress;

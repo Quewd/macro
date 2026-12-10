@@ -142,7 +142,7 @@ use macro_service_urls::{
     AiEditingWorkerUrl, ConnectionGatewayUrl, LexicalServiceUrl, StaticFileServiceUrl,
     SyncServiceUrl,
 };
-use macro_sha_count_client::Redis;
+use quewd_sha_count_client::Redis;
 use notification::domain::service::{
     NotificationReaderService, PlatformArnConfig, SqsNotificationIngress,
     WebSocketNotificationConsumerService,

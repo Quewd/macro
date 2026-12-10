@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use bots::outbound::pg_bots_repo::PgBotsRepo;
 use documents::outbound::pg_document_repo::PgDocumentRepo;
-use macro_sha_count_client::Redis;
+use quewd_sha_count_client::Redis;
 
 use crate::config::Config;
 

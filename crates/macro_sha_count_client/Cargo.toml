@@ -1,6 +1,6 @@
 [package]
 edition = "2024"
-name = "macro_sha_count_client"
+name = "quewd_sha_count_client"
 publish = false
 version = "0.1.0"
 

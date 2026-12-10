@@ -33,7 +33,7 @@ outbound = [
   "dep:entity_registry",
   "dep:entity_registry_db_utils",
   "dep:hex",
-  "dep:macro_sha_count_client",
+  "dep:quewd_sha_count_client",
   "dep:share_permission_db_utils",
   "dep:sqlx",
   "dep:sqs_client",
@@ -105,7 +105,7 @@ entity_access_db_utils = { path = "../entity_access_db_utils", optional = true }
 entity_registry = { path = "../entity_registry/entity_registry", optional = true }
 entity_registry_db_utils = { path = "../entity_registry/entity_registry_db_utils", optional = true }
 hex = { workspace = true, optional = true }
-macro_sha_count_client = { path = "../macro_sha_count_client", optional = true }
+quewd_sha_count_client = { path = "../macro_sha_count_client", optional = true }
 share_permission_db_utils = { path = "../share_permission_db_utils", optional = true }
 sqlx = { workspace = true, optional = true }
 sqs_client = { path = "../sqs_client", default-features = false, features = [
