@@ -9,6 +9,10 @@ pub const FIRST_DELAY: Duration = Duration::from_millis(500);
 pub const MAX_DELAY: Duration = Duration::from_secs(30);
 /// A failure this long after the last one starts the backoff over.
 pub const CALM: Duration = Duration::from_secs(60);
+/// A page that stayed up this long after loading was healthy: its next failure
+/// starts the backoff over. A page that dies sooner keeps backing off, so a
+/// crash loop never reloads faster than the backoff allows.
+pub const STABLE: Duration = Duration::from_secs(10);
 
 /// The wait before retry number `attempt` (counting from 0).
 pub fn backoff(attempt: u32) -> Duration {
@@ -27,15 +31,17 @@ pub fn is_error_page(url: &str) -> bool {
 pub struct Recovery {
     attempts: u32,
     last_failure: Option<Instant>,
+    last_loaded: Option<Instant>,
     pending: bool,
     last_good: Option<String>,
 }
 
 impl Recovery {
     /// A page of the app finished loading: the place to return to.
-    pub fn loaded(&mut self, url: &str) {
+    pub fn loaded(&mut self, url: &str, now: Instant) {
         if !is_error_page(url) {
             self.last_good = Some(url.to_owned());
+            self.last_loaded = Some(now);
         }
     }
 
@@ -45,10 +51,14 @@ impl Recovery {
         if self.pending {
             return None;
         }
-        if self
+        let calm = self
             .last_failure
-            .is_some_and(|last| now.saturating_duration_since(last) >= CALM)
-        {
+            .is_some_and(|last| now.saturating_duration_since(last) >= CALM);
+        let stayed_up = self.last_loaded.is_some_and(|loaded| {
+            self.last_failure.is_none_or(|failure| loaded > failure)
+                && now.saturating_duration_since(loaded) >= STABLE
+        });
+        if calm || stayed_up {
             self.attempts = 0;
         }
         let delay = backoff(self.attempts);
@@ -91,7 +101,7 @@ mod tests {
     #[test]
     fn reloads_the_last_good_page_after_a_crash() {
         let mut recovery = Recovery::default();
-        recovery.loaded(HOME);
+        recovery.loaded(HOME, Instant::now());
         let now = Instant::now();
         assert_eq!(recovery.failed(now), Some(FIRST_DELAY));
         assert_eq!(recovery.due(), Some(HOME));
@@ -100,8 +110,8 @@ mod tests {
     #[test]
     fn never_returns_to_an_error_page() {
         let mut recovery = Recovery::default();
-        recovery.loaded(HOME);
-        recovery.loaded("chrome-error://chromewebdata/");
+        recovery.loaded(HOME, Instant::now());
+        recovery.loaded("chrome-error://chromewebdata/", Instant::now());
         recovery.failed(Instant::now());
         assert_eq!(recovery.due(), Some(HOME));
     }
@@ -148,6 +158,33 @@ mod tests {
             recovery.failed(start + Duration::from_secs(2) + CALM),
             Some(FIRST_DELAY)
         );
+    }
+
+    #[test]
+    fn starts_over_when_the_page_stayed_up_after_its_reload() {
+        let mut recovery = Recovery::default();
+        let start = Instant::now();
+        recovery.failed(start);
+        recovery.due();
+        recovery.loaded(HOME, start + Duration::from_secs(1));
+        assert_eq!(
+            recovery.failed(start + Duration::from_secs(1) + STABLE),
+            Some(FIRST_DELAY)
+        );
+    }
+
+    #[test]
+    fn keeps_backing_off_when_the_page_dies_right_after_loading() {
+        let mut recovery = Recovery::default();
+        let start = Instant::now();
+        let mut waits = Vec::new();
+        for n in 0..4 {
+            let at = start + Duration::from_secs(2 * n);
+            waits.push(recovery.failed(at).unwrap());
+            recovery.due();
+            recovery.loaded(HOME, at + Duration::from_secs(1));
+        }
+        assert_eq!(waits, [backoff(0), backoff(1), backoff(2), backoff(3)]);
     }
 
     #[test]

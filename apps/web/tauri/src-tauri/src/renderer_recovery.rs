@@ -8,7 +8,7 @@
 mod policy;
 
 use std::collections::HashMap;
-use std::sync::Mutex;
+use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use tauri::plugin::{Builder, TauriPlugin};
@@ -18,12 +18,16 @@ use tauri::{AppHandle, Manager, Runtime, Webview};
 #[derive(Default)]
 struct Recoveries(Mutex<HashMap<String, policy::Recovery>>);
 
+/// For callbacks that carry no handle: the CEF frame observer.
+static APP: OnceLock<AppHandle<crate::AppRuntime>> = OnceLock::new();
+
 /// Registers the state and the page-load watch. Pair with
 /// [`renderer_terminated`] in the runtime's process-termination callback.
-pub fn plugin<R: Runtime>() -> TauriPlugin<R> {
+pub fn plugin() -> TauriPlugin<crate::AppRuntime> {
     Builder::new("renderer-recovery")
         .setup(|app, _| {
             app.manage(Recoveries::default());
+            let _ = APP.set(app.clone());
             Ok(())
         })
         .on_page_load(|webview, payload| {
@@ -36,7 +40,7 @@ pub fn plugin<R: Runtime>() -> TauriPlugin<R> {
                 return;
             }
             with_recovery(webview.app_handle(), webview.label(), |recovery| {
-                recovery.loaded(&url)
+                recovery.loaded(&url, Instant::now())
             });
             // A dev page whose server is down finishes on Chromium's error page
             // under its own address; ask the server to tell the two apart.
@@ -54,6 +58,29 @@ pub fn plugin<R: Runtime>() -> TauriPlugin<R> {
             }
         })
         .build()
+}
+
+/// The main frame of window `label` failed to navigate to `url` (server
+/// down, no network). A cancelled navigation reports the same, so reload
+/// only when the address does not answer. Called from CEF's UI thread:
+/// returns at once and does the work on the async runtime.
+pub fn main_frame_failed(label: &str, url: &url::Url) {
+    if !is_app_webview(label) || !matches!(url.scheme(), "http" | "https") {
+        return;
+    }
+    let Some(app) = APP.get() else {
+        return;
+    };
+    let app = app.clone();
+    let label = label.to_owned();
+    let url = url.clone();
+    tauri::async_runtime::spawn(async move {
+        if !reachable(&url).await
+            && let Some(webview) = app.get_webview(&label)
+        {
+            schedule(&webview, "navigation failed");
+        }
+    });
 }
 
 /// The renderer behind `webview` is gone: reload once the backoff allows.

@@ -43,7 +43,17 @@ fn configure_window<'a>(
         app_lib::AppRuntime,
         tauri::AppHandle<app_lib::AppRuntime>,
     >,
+    label: &str,
 ) -> tauri::WebviewWindowBuilder<'a, app_lib::AppRuntime, tauri::AppHandle<app_lib::AppRuntime>> {
-    use tauri_runtime_cef::WebviewWindowBuilderCefExt;
-    window.on_desktop_capture_request(app_lib::screen_capture::take_screen_capture_grant)
+    use tauri_runtime_cef::{FrameEventKind, WebviewWindowBuilderCefExt};
+    let label = label.to_owned();
+    window
+        .on_desktop_capture_request(app_lib::screen_capture::take_screen_capture_grant)
+        // A page whose server or network was down: bring it back once the
+        // address answers again.
+        .on_frame_event(move |event| {
+            if let (true, FrameEventKind::NavigationFailed { url }) = (event.is_main, &event.kind) {
+                app_lib::renderer_recovery::main_frame_failed(&label, url);
+            }
+        })
 }

@@ -57,7 +57,7 @@ fn build(
     let handle = app.clone();
     let window = tauri::WebviewWindowBuilder::from_config(app, config)?
         .on_new_window(move |url, _features| navigation.on_new_window(&handle, &url));
-    (windows.configure)(window).build()
+    (windows.configure)(window, &config.label).build()
 }
 
 /// Shows, unminimizes and focuses each startup window, recreating any that no

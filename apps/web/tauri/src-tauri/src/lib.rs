@@ -55,7 +55,7 @@ mod logging;
 mod macos_notification_permission;
 mod notification_activation;
 #[cfg(any(target_os = "ios", target_os = "macos"))]
-mod renderer_recovery;
+pub mod renderer_recovery;
 #[cfg(feature = "cef")]
 pub mod screen_capture;
 mod share_target;
@@ -182,6 +182,7 @@ pub fn run() {
 /// The startup window as configured, for runtimes without extra window options.
 fn configured_window<'a>(
     window: tauri::WebviewWindowBuilder<'a, AppRuntime, AppHandle<AppRuntime>>,
+    _label: &str,
 ) -> tauri::WebviewWindowBuilder<'a, AppRuntime, AppHandle<AppRuntime>> {
     window
 }
@@ -193,10 +194,12 @@ pub type AppRuntime = tauri::Wry;
 #[cfg(feature = "cef")]
 pub type AppRuntime = tauri::DynRuntime;
 
-/// Applies runtime-specific options to each startup window before it is built.
+/// Applies runtime-specific options to each startup window, given its label,
+/// before it is built.
 pub type ConfigureWindow =
-    for<'a> fn(
+    for<'a, 'l> fn(
         tauri::WebviewWindowBuilder<'a, AppRuntime, AppHandle<AppRuntime>>,
+        &'l str,
     ) -> tauri::WebviewWindowBuilder<'a, AppRuntime, AppHandle<AppRuntime>>;
 
 /// Commands a runtime build adds to the app's own, as `generate_handler!`
