@@ -1,3 +1,4 @@
+import { useSessionActivity } from '@core/agent-session/session-activity';
 import { notificationIsRead } from '@entity/utils/notification';
 import { isSessionArchived } from '@service-agent-harness/session-archive';
 import { match } from 'ts-pattern';
@@ -187,10 +188,15 @@ export function conversationAttention(
   );
   if (conversation.type !== 'agent_session')
     return sessionAttention({ notices });
+  const updated = conversation.updatedAt
+    ? new Date(conversation.updatedAt).getTime()
+    : Number.NaN;
   return sessionAttention({
     turnState: conversation.turnState,
     archived: isSessionArchived(conversation),
     notices,
+    activityAt: Number.isNaN(updated) ? undefined : updated,
+    liveActivity: useSessionActivity(() => conversation.id)() !== undefined,
   });
 }
 

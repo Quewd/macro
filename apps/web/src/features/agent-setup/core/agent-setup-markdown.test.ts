@@ -28,7 +28,7 @@ describe('agentSetupMarkdown', () => {
       )
     ).toEqual(
       expect.arrayContaining([
-        'https://macro.com/docs',
+        'https://quewd.com/docs',
         'https://sdk.macro.com',
       ])
     );

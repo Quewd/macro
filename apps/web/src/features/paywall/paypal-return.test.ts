@@ -2,10 +2,13 @@ import { ThrownResultError } from '@core/util/result';
 import { describe, expect, it, vi } from 'vitest';
 import {
   billingReturnUrls,
+  CHECKOUT_RETURN_SEARCH,
   paypalReturnNotice,
   paypalSubscriptionId,
   syncPayPalReturn,
 } from './paypal-return';
+
+const ID = '?subscriptionSuccess=true&subscription_id=I-ABC123';
 
 describe('paypal return', () => {
   it('reads the subscription PayPal appended to the return URL', () => {
@@ -33,7 +36,30 @@ describe('paypal return', () => {
 
   it('never throws, so license polling still runs', async () => {
     const sync = vi.fn().mockRejectedValue(new Error('network'));
-    await expect(syncPayPalReturn(sync, '')).resolves.toBe('unconfirmed');
+    await expect(syncPayPalReturn(sync, ID)).resolves.toBe('unconfirmed');
+  });
+
+  it('reads a return without a PayPal id as Stripe unless something was applied', async () => {
+    // The server answers 200 { active: false } when nothing is pending.
+    expect(
+      await syncPayPalReturn(
+        vi.fn().mockResolvedValue({ active: false }),
+        '?subscriptionSuccess=true'
+      )
+    ).toBe('not-paypal');
+    expect(
+      await syncPayPalReturn(
+        vi.fn().mockRejectedValue(new Error('network')),
+        '?subscriptionSuccess=true'
+      )
+    ).toBe('not-paypal');
+    // The desktop app's return carries no id but can still apply one.
+    expect(
+      await syncPayPalReturn(
+        vi.fn().mockResolvedValue({ active: true }),
+        '?subscriptionSuccess=true'
+      )
+    ).toBe('active');
   });
 
   it('tells an applied, a refused duplicate and a Stripe return apart', async () => {
@@ -42,13 +68,13 @@ describe('paypal return', () => {
         .fn()
         .mockRejectedValue(new ThrownResultError([{ code, message: code }]));
     expect(
-      await syncPayPalReturn(vi.fn().mockResolvedValue({ active: true }), '')
+      await syncPayPalReturn(vi.fn().mockResolvedValue({ active: true }), ID)
     ).toBe('active');
     expect(
-      await syncPayPalReturn(vi.fn().mockResolvedValue({ active: false }), '')
+      await syncPayPalReturn(vi.fn().mockResolvedValue({ active: false }), ID)
     ).toBe('unconfirmed');
-    expect(await syncPayPalReturn(failing('FORBIDDEN'), '')).toBe('duplicate');
-    expect(await syncPayPalReturn(failing('NOT_FOUND'), '')).toBe('not-paypal');
+    expect(await syncPayPalReturn(failing('FORBIDDEN'), ID)).toBe('duplicate');
+    expect(await syncPayPalReturn(failing('NOT_FOUND'), ID)).toBe('not-paypal');
   });
 });
 
@@ -86,11 +112,21 @@ describe('paypal return notice', () => {
     });
   });
 
-  it('says so when the payment is not confirmed yet, and stays quiet for Stripe', () => {
+  it('says so when the payment is not confirmed yet, and confirms a Stripe return', () => {
     expect(paypalReturnNotice('unconfirmed', { trial: false })?.text).toBe(
       'We could not confirm your payment yet. Billing will update shortly.'
     );
-    expect(paypalReturnNotice('not-paypal', { trial: false })).toBeUndefined();
+    expect(paypalReturnNotice('not-paypal', { trial: false })).toEqual({
+      tone: 'success',
+      text: 'Your plan has been activated',
+    });
+  });
+
+  it('says a refused second trial charged nothing', () => {
+    expect(paypalReturnNotice('duplicate', { trial: true })).toEqual({
+      tone: 'alert',
+      text: "You've already used your free trial.",
+    });
   });
 });
 
@@ -104,5 +140,21 @@ describe('billing return urls', () => {
     expect(billingReturnUrls('https://q.app', 'max', false).successUrl).toBe(
       'https://q.app/app/settings/billing?subscriptionSuccess=true&type=max'
     );
+  });
+});
+
+describe('checkout return search', () => {
+  it('names every key a Billing return carries, PayPal subscription id included', () => {
+    const { successUrl, cancelUrl } = billingReturnUrls(
+      'https://q.app',
+      'premium',
+      true
+    );
+    const keys = [successUrl, cancelUrl].flatMap((url) => [
+      ...new URL(url).searchParams.keys(),
+    ]);
+    for (const key of [...keys, 'subscription_id']) {
+      expect(CHECKOUT_RETURN_SEARCH).toContain(key);
+    }
   });
 });

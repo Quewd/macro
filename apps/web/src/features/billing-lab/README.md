@@ -16,26 +16,26 @@ default port, choose a free one with `PORT=3003 bun run dev:billing`.
 `MACRO_DEV_HTTPS=false` uses HTTP. You can also open the lab from a local app's
 **Settings → Usage → Developer tools → Open Billing Lab**.
 
-## Try Max → Pro
+## Try Max → Premium
 
-1. Select **Max → Pro at renewal** to start with a scheduled downgrade.
-2. Max and its included usage stay active. Billing shows the scheduled Pro
+1. Select **Max → Premium at renewal** to start with a scheduled downgrade.
+2. Max and its included usage stay active. Billing shows the scheduled Premium
    downgrade and its effective date.
 3. Switch to the Usage preview to inspect the current allowance, or choose
    **Keep Max plan** in Billing to cancel the downgrade without resetting usage.
 4. Reset the scenario if you canceled, then choose **Advance to renewal**.
-   The plan becomes Pro and included usage
+   The plan becomes Premium and included usage
    resets; prepaid credits carry over.
 
-**Max → Pro at renewal** starts with the downgrade already scheduled. The
+**Max → Premium at renewal** starts with the downgrade already scheduled. The
 timeline exposes the same state and also offers **Cancel scheduled change**.
 
 ## Other states and actions
 
-The 26 presets cover Free/Pro/Max (Business shares Max's code paths), a Pro
+The 26 presets cover Free/Premium/Max (Business shares Max's code paths), a Premium
 trial, a scheduled cancellation, exhausted
 allowances, prepaid credits, paused reloads, spending limits, payment failures,
-team members and owners, seat changes, a team on a Pro trial, joining a team,
+team members and owners, seat changes, a team on a Premium trial, joining a team,
 unlimited access,
 loading, errors, and pre-launch UI.
 Controls advance time, change the usage percentage and credit balance, and
@@ -71,7 +71,7 @@ are exhausted. Older backends without budget facts show no cap notice.
 
 Choose **Free team owner upgrading**. The owner of a free team of four sees
 the plan cards with `per seat / month` prices and the note that the upgrade
-covers the whole team. **Get Pro** (or Business or Max, after the billing-cycle
+covers the whole team. **Get Premium** (or Business or Max, after the billing-cycle
 dialog) opens the simulated checkout, which lists the seats it buys: one per
 member, as Stripe Checkout shows the quantity in the live app. **Complete
 simulation** moves the whole team to that plan.
@@ -80,15 +80,15 @@ simulation** moves the whole team to that plan.
 
 A team owner's scenarios (**Mixed-plan team owner**, the other team-owner
 presets, **Free team owner upgrading**, **Team owner changing seats**, **Team
-on a Pro trial**) add a
+on a Premium trial**) add a
 **Team settings** preview: the real Members rows, ⋯ menus and Remove
 confirmation (`TeamMemberRoster` in `settings/TeamMembers.tsx`) over the lab's
 roster of four. The team's invites, agent teammates and invite settings are
 left out. **Team settings** links in Billing open it too.
 
 Choose **Team owner changing seats**. Northwind bills four seats: the owner on
-Max, an admin on Business, a member on Max already moving to Pro at renewal
-(**Pro at renewal** on the row), and a member on Pro.
+Max, an admin on Business, a member on Max already moving to Premium at renewal
+(**Premium at renewal** on the row), and a member on Premium.
 
 1. Open a member's ⋯ and pick a higher plan, then confirm (see **Raise a
    seat** below). The seat moves at once; the event history shows the
@@ -106,7 +106,7 @@ On a free team the rows carry no seat plans; Remove and role changes still
 work. Amounts are fixture math over the lab's fixed prices; Stripe computes
 the real ones. Adding a member to a paid team (not simulated) charges the
 prorated rest of the period; on a trialing team the seat joins the trial,
-and a first seat above Pro ends it. **Fail the next billing request** makes the
+and a first seat above Premium ends it. **Fail the next billing request** makes the
 next seat change or removal fail, as a request error would.
 
 ## Raise a seat
@@ -119,19 +119,19 @@ difference, the seat's per-seat price from the next renewal (Nov 1), and
 moving it back down later waits for renewal and isn't refunded. **Cancel**
 changes nothing; a lower plan asks nothing.
 
-**Team on a Pro trial** opens Team settings for Northwind's four Pro seats in
-their free trial. The first seat raised above Pro shows **This ends the team's
+**Team on a Premium trial** opens Team settings for Northwind's four Premium seats in
+their free trial. The first seat raised above Premium shows **This ends the team's
 free trial** instead: confirming ends the trial, restarts the billing period
 today and charges every seat at full price, as the event history shows. A
 second raise only prorates. In Billing, the owner's **Upgrade to Business** or
 **Upgrade to Max** card notes that it ends the team's trial and asks first
-too. **Pro trial, upgrading** shows the solo version: **Upgrading ends your
+too. **Premium trial, upgrading** shows the solo version: **Upgrading ends your
 free trial**, charging the plan's full price today. **Advance to renewal**
 ends a trial that was never upgraded.
 
 ## Joining a team with a personal plan
 
-Choose **Joining a team with Pro**. The **Team invite** preview is the invite
+Choose **Joining a team with Premium**. The **Team invite** preview is the invite
 link's page. **Join Team** shows the warning the app shows before every join
 when the person pays for a personal plan: joining ends it and refunds the
 unused time (a plan still in its free trial just ends); a paid team pays for
@@ -146,7 +146,7 @@ instead of plan cards: only the owner can upgrade.
 
 The **Teams** group opens directly to Usage settings. **Mixed-plan team owner**
 starts with a shared $25 credit balance and automatic reload enabled for four
-seats (one Max, three Pro). Use **Add more** to purchase shared credits, or
+seats (one Max, three Premium). Use **Add more** to purchase shared credits, or
 **Automatic reload** to configure the minimum balance, target balance, monthly
 spending cap, and payment method through the real application dialogs.
 The section is labeled **Team Usage Credits** with “Credits are shared by your

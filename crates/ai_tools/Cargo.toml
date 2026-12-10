@@ -18,6 +18,7 @@ import_jira = { path = "../import_jira" }
 import_asana = { path = "../import_asana" }
 
 macro_entrypoint = { path = "../macro_entrypoint" }
+lessons = { path = "../lessons" }
 memory = { path = "../memory" }
 clap = { workspace = true, features = ["derive"] }
 favorites = { path = "../favorites", features = ["ai_tools", "postgres"] }

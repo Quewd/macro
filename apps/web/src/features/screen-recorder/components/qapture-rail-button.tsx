@@ -14,7 +14,7 @@ import { mountRecordingBar } from './recording-bar';
  * also open from the create menu, so they live here, where the rail is always
  * mounted.
  */
-export function QaptureRailButton() {
+export function QaptureRailButton(props: { showButton?: boolean }) {
   const recorder = screenRecorder();
   const [microphone, setMicrophone] = createSignal(true);
   const [camera, setCamera] = createSignal(false);
@@ -32,19 +32,24 @@ export function QaptureRailButton() {
 
   return (
     <Show when={!isTouchDevice()}>
-      <Button
-        aria-label="Qapture"
-        tooltip={{ content: 'Qapture: record your screen', placement: 'right' }}
-        variant="ghost"
-        size="icon-md"
-        class="size-10 shrink-0 cursor-default rounded-xl"
-        draggable={false}
-        disabled={busy()}
-        data-sidebar-next-item="qapture"
-        onClick={openQapture}
-      >
-        <RecordIcon class="size-6" />
-      </Button>
+      <Show when={props.showButton !== false}>
+        <Button
+          aria-label="Qapture"
+          tooltip={{
+            content: 'Qapture: record your screen',
+            placement: 'right',
+          }}
+          variant="ghost"
+          size="icon-md"
+          class="size-10 shrink-0 cursor-default rounded-xl"
+          draggable={false}
+          disabled={busy()}
+          data-sidebar-next-item="qapture"
+          onClick={openQapture}
+        >
+          <RecordIcon class="size-6" />
+        </Button>
+      </Show>
       <Dialog open={qaptureOpen()} onOpenChange={setQaptureOpen} class="w-sm">
         <Surface depth={2} class="rounded-xl">
           <div class="flex flex-col text-ink">

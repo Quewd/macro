@@ -137,6 +137,11 @@ import {
 import { initiativeToolHandlers } from './Initiatives';
 import { LegacyGeneratedImage } from './LegacyGeneratedImage';
 import { listAgentUpdatesHandler } from './ListAgentUpdates';
+import {
+  getLessonsHandler,
+  rateLessonHandler,
+  recordLessonHandler,
+} from './Lessons';
 import { listEntitiesHandler } from './ListEntities';
 import { listInboxesHandler } from './ListInboxes';
 import { listLabelsHandler } from './ListLabels';
@@ -370,6 +375,9 @@ const toolHandlers: ToolHandlerMap<RenderContext> = {
   SearchSkills: searchSkillsHandler,
   SearchTools: searchToolsHandler,
   SelfKnowledge: selfKnowledgeHandler,
+  GetLessons: getLessonsHandler,
+  RateLesson: rateLessonHandler,
+  RecordLesson: recordLessonHandler,
   ReadMemory: readMemoryHandler,
   UpdateMemory: updateMemoryHandler,
   GetUserActivity: getUserActivityHandler,

@@ -186,7 +186,7 @@ function setup(preserveDuringResize: boolean, app = 'tasks') {
     fireEvent(window, new MouseEvent('pointerup', { clientX: 296 }));
   };
   const savedWidth = () =>
-    localStorage.getItem(`macro:pref:view-sidebar:width:${app}`);
+    localStorage.getItem(`macro:pref:view-sidebar:width:v2:${app}`);
   return {
     ...view,
     asideWidth,
@@ -210,11 +210,11 @@ describe('ViewShell aside resize preference', () => {
     const overlay = view.container.querySelector<HTMLElement>(
       '[data-view-shell-aside]'
     )!;
-    expect(Number.parseFloat(overlay.style.width)).toBeCloseTo(256);
+    expect(Number.parseFloat(overlay.style.width)).toBeCloseTo(360);
     view.setWidth(1200);
     expect(view.asideWidth()).toBeCloseTo(403);
     setTouch(false);
-    expect(view.asideWidth()).toBeCloseTo(256);
+    expect(view.asideWidth()).toBeCloseTo(360);
     expect(view.savedWidth()).toBeNull();
   });
 
@@ -224,14 +224,14 @@ describe('ViewShell aside resize preference', () => {
     const view = setup(false);
     await view.growAside();
     expect(view.asideWidth()).toBeCloseTo(423);
-    expect(Number(view.savedWidth())).toBeCloseTo(423 / 1.57421875);
+    expect(Number(view.savedWidth())).toBeCloseTo((423 * 360) / 403);
     view.unmount();
     setTouch(false);
     const restored = setup(false);
-    expect(restored.asideWidth()).toBeCloseTo(423 / 1.57421875);
+    expect(restored.asideWidth()).toBeCloseTo((423 * 360) / 403);
     setTouch(true);
     expect(restored.asideWidth()).toBeCloseTo(423);
-    expect(Number(restored.savedWidth())).toBeCloseTo(423 / 1.57421875);
+    expect(Number(restored.savedWidth())).toBeCloseTo((423 * 360) / 403);
   });
 
   it('keeps a pointer resize from the sidebar minimum stable as the split grows', () => {
@@ -268,7 +268,7 @@ describe('ViewShell aside resize preference', () => {
     fireEvent.click(view.getByRole('button', { name: 'Hide navigation' }));
     view.setWidth(1100);
     fireEvent.click(view.getByRole('button', { name: 'Show navigation' }));
-    expect(view.asideWidth()).toBeCloseTo(276);
+    expect(view.asideWidth()).toBeCloseTo(380);
 
     view.setWidth(600);
     fireEvent.click(view.getByRole('button', { name: 'Show navigation' }));
@@ -276,40 +276,40 @@ describe('ViewShell aside resize preference', () => {
     const overlay = view.container.querySelector<HTMLElement>(
       '[data-view-shell-aside]'
     )!;
-    expect(Number.parseFloat(overlay.style.width)).toBeCloseTo(276);
+    expect(Number.parseFloat(overlay.style.width)).toBeCloseTo(380);
     fireEvent.click(
       view.getByRole('button', { name: 'Close navigation backdrop' })
     );
     view.setWidth(1200);
     expect(view.getByRole('button', { name: 'Hide navigation' })).toBeTruthy();
-    expect(view.asideWidth()).toBeCloseTo(276);
+    expect(view.asideWidth()).toBeCloseTo(380);
     view.setWidth(1100);
-    expect(view.asideWidth()).toBeCloseTo(276);
-    expect(Number(view.savedWidth())).toBeCloseTo(276);
+    expect(view.asideWidth()).toBeCloseTo(380);
+    expect(Number(view.savedWidth())).toBeCloseTo(380);
   });
 
   it('remembers the width after a pointer drag', () => {
     const view = setup(true);
     view.dragAside();
-    expect(view.asideWidth()).toBeCloseTo(296);
+    expect(view.asideWidth()).toBeCloseTo(400);
     view.setWidth(1100);
-    expect(view.asideWidth()).toBeCloseTo(296);
-    expect(Number(view.savedWidth())).toBeCloseTo(296);
+    expect(view.asideWidth()).toBeCloseTo(400);
+    expect(Number(view.savedWidth())).toBeCloseTo(400);
   });
 
   it.each([true, false])(
     'keeps the chosen width when the containing split resizes (preserve=%s)',
     async (preserve) => {
       const view = setup(preserve);
-      expect(view.asideWidth()).toBeCloseTo(256);
+      expect(view.asideWidth()).toBeCloseTo(360);
       expect(view.savedWidth()).toBeNull();
       await view.growAside();
-      expect(view.asideWidth()).toBeCloseTo(276);
+      expect(view.asideWidth()).toBeCloseTo(380);
       view.setWidth(1100);
-      expect(view.asideWidth()).toBeCloseTo(276);
+      expect(view.asideWidth()).toBeCloseTo(380);
       view.setWidth(1400);
-      expect(view.asideWidth()).toBeCloseTo(276);
-      expect(Number(view.savedWidth())).toBeCloseTo(276);
+      expect(view.asideWidth()).toBeCloseTo(380);
+      expect(Number(view.savedWidth())).toBeCloseTo(380);
     }
   );
 
@@ -318,15 +318,15 @@ describe('ViewShell aside resize preference', () => {
     first.dragAside();
     first.unmount();
 
-    expect(setup(false).asideWidth()).toBeCloseTo(296);
+    expect(setup(false).asideWidth()).toBeCloseTo(400);
     cleanup();
-    expect(setup(false, 'email').asideWidth()).toBeCloseTo(256);
+    expect(setup(false, 'email').asideWidth()).toBeCloseTo(360);
   });
 
   it('fits a saved width to the current bounds', () => {
-    localStorage.setItem('macro:pref:view-sidebar:width:tasks', '900');
+    localStorage.setItem('macro:pref:view-sidebar:width:v2:tasks', '900');
     const view = setup(false);
-    expect(view.asideWidth()).toBeCloseTo(360);
+    expect(view.asideWidth()).toBeCloseTo(480);
   });
 
   it('yields to the main preference, then restores the chosen width', async () => {
@@ -335,10 +335,10 @@ describe('ViewShell aside resize preference', () => {
     view.setWidth(890);
     expect(view.asideWidth()).toBeCloseTo(249);
     view.setWidth(1200);
-    expect(view.asideWidth()).toBeCloseTo(276);
+    expect(view.asideWidth()).toBeCloseTo(380);
     view.setWidth(700);
     view.setWidth(1200);
-    expect(view.asideWidth()).toBeCloseTo(276);
+    expect(view.asideWidth()).toBeCloseTo(380);
   });
 });
 
@@ -1034,7 +1034,7 @@ describe('automatic docked navigation exit', () => {
     const exit = animations[exitIndex]?.animation;
     expect(exit).toBeDefined();
     expect(animate.mock.calls[exitIndex]?.[0]).toMatchObject([
-      { width: '256px' },
+      { width: '360px' },
       { width: '0px', opacity: 0 },
     ]);
     expect(animate.mock.calls[exitIndex]?.[1]).toMatchObject({ duration: 140 });

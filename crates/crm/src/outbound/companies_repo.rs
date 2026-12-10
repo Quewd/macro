@@ -2490,6 +2490,55 @@ impl CompaniesRepository for CompaniesRepositoryImpl {
         name: &str,
         include_hidden: bool,
     ) -> Result<(), CrmError> {
+        let mut tx = self
+            .pool
+            .begin()
+            .await
+            .map_err(|e| CrmError::StorageLayerError(e.into()))?;
+        // One rename per team at a time, so two renames cannot both pass the
+        // name check and then both write.
+        sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended('crm-company-name:' || $1::text, 0))")
+            .bind(team_id.to_string())
+            .execute(&mut *tx)
+            .await
+            .map_err(|e| CrmError::StorageLayerError(e.into()))?;
+        // The name a company shows is its override, else the directory name,
+        // else its domain. Another company showing the same normalized name
+        // makes two clients with one name.
+        let taken: bool = sqlx::query_scalar(
+            r#"
+            SELECT EXISTS (
+                SELECT 1
+                FROM crm_companies co
+                LEFT JOIN LATERAL (
+                    SELECT pd.domain, dd.name
+                    FROM crm_domains pd
+                    LEFT JOIN crm_domain_directory dd ON LOWER(dd.domain) = LOWER(pd.domain)
+                    WHERE pd.company_id = co.id
+                    ORDER BY pd.created_at, pd.id
+                    LIMIT 1
+                ) primary_domain ON TRUE
+                WHERE co.team_id = $1
+                  AND co.id <> $2
+                  AND lower(btrim(regexp_replace(
+                        COALESCE(co.custom_name, primary_domain.name, primary_domain.domain, ''),
+                        '\s+', ' ', 'g'))) = $3
+            )
+            "#,
+        )
+        .bind(team_id)
+        .bind(company_id)
+        .bind(unique_names::normalize_name(name))
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(|e| CrmError::StorageLayerError(e.into()))?;
+        if taken {
+            return Err(CrmError::CompanyNameTaken(format!(
+                "another company in this team is already named \"{}\"",
+                name.trim()
+            )));
+        }
+
         // Scoping on id AND team_id rejects cross-team callers as
         // NotFound; the hidden guard keeps member (include_hidden =
         // false) callers off hidden companies, matching the read paths.
@@ -2507,7 +2556,7 @@ impl CompaniesRepository for CompaniesRepositoryImpl {
             name,
             include_hidden,
         )
-        .fetch_optional(&self.pool)
+        .fetch_optional(&mut *tx)
         .await
         .map_err(|e| CrmError::StorageLayerError(e.into()))?;
 
@@ -2515,6 +2564,9 @@ impl CompaniesRepository for CompaniesRepositoryImpl {
             return Err(CrmError::CompanyNotFoundForTeam);
         }
 
+        tx.commit()
+            .await
+            .map_err(|e| CrmError::StorageLayerError(e.into()))?;
         Ok(())
     }
 

@@ -86,7 +86,9 @@ impl TeamRepositoryImpl {
 
         let id = macro_uuid::generate_uuid_v7();
 
-        let team = sqlx::query!(
+        // Runtime query: the domain guard below is checked by the repo tests,
+        // and a runtime query needs no offline `.sqlx` cache entry.
+        let row = sqlx::query(
             r#"
             INSERT INTO team (
                 id, name, slug, owner_id, seat_count, subscription_id, paying, auto_join_domain
@@ -101,37 +103,33 @@ impl TeamRepositoryImpl {
                 END
             )
             RETURNING id, name, slug, owner_id, enterprise, allow_non_admin_invites,
-                auto_join_domain,
-                default_link_share as "default_link_share: LinkShare",
-                language as "language: Language"
+                auto_join_domain, default_link_share, language
             "#,
-            id,
-            team_name,
-            team_slug,
-            user_id.as_ref(),
-            subscription_id.map(|s| s.to_string()),
-            subscription_id.is_some(),
-            auto_join_domain,
         )
-        .try_map(|row| {
-            Ok(Team {
-                id: row.id,
-                name: row.name,
-                slug: row.slug,
-                owner_id: MacroUserIdStr::parse_from_str(&row.owner_id)
-                    .map_err(type_err)?
-                    .into_owned(),
-                // New teams have no team_crm_settings row yet.
-                crm_enabled: true,
-                auto_join_domain: row.auto_join_domain,
-                enterprise: row.enterprise,
-                allow_non_admin_invites: row.allow_non_admin_invites,
-                default_link_share: row.default_link_share,
-                language: row.language,
-            })
-        })
+        .bind(id)
+        .bind(team_name)
+        .bind(team_slug)
+        .bind(user_id.as_ref())
+        .bind(subscription_id.map(|s| s.to_string()))
+        .bind(subscription_id.is_some())
+        .bind(auto_join_domain)
         .fetch_one(&mut *transaction)
         .await?;
+        let team = Team {
+            id: row.try_get("id")?,
+            name: row.try_get("name")?,
+            slug: row.try_get("slug")?,
+            owner_id: MacroUserIdStr::parse_from_str(&row.try_get::<String, _>("owner_id")?)
+                .map_err(type_err)?
+                .into_owned(),
+            // New teams have no team_crm_settings row yet.
+            crm_enabled: true,
+            auto_join_domain: row.try_get("auto_join_domain")?,
+            enterprise: row.try_get("enterprise")?,
+            allow_non_admin_invites: row.try_get("allow_non_admin_invites")?,
+            default_link_share: row.try_get::<Option<LinkShare>, _>("default_link_share")?,
+            language: row.try_get::<Option<Language>, _>("language")?,
+        };
 
         sqlx::query!(
             r#"

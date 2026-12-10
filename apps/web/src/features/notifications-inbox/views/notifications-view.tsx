@@ -1214,13 +1214,7 @@ export function NotificationsView(props: NotificationsViewProps) {
             <div class="size-full min-h-0 bg-panel">
               <ViewShell.Root
                 asidePreferenceKey="notifications"
-                // Rows read as sentences, so the list starts wider than a nav
-                // rail.
-                aside={{
-                  width: 360,
-                  max: 480,
-                  preserveDuringResize: false,
-                }}
+                aside={{ preserveDuringResize: false }}
                 // Narrow, the list and what it opens take turns.
                 asideList={{
                   open:

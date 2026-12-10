@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                UPDATE agent_session\n                SET turn_state = $2,\n                    turn_interrupted = CASE\n                        WHEN $2 = 'disconnected' THEN COALESCE(\n                            turn_state IN ('starting', 'running', 'stopping', 'blocked'),\n                            false\n                        )\n                        ELSE false\n                    END,\n                    -- Open work moves the session, and so does the turn\n                    -- ending (the agent's reply), but not a reconnect.\n                    modified_at = CASE\n                        WHEN $3 THEN now()\n                        WHEN $2 IN ('idle', 'failed')\n                            AND turn_state IN ('starting', 'running', 'stopping', 'blocked')\n                            THEN now()\n                        ELSE modified_at\n                    END\n                WHERE id = $1 AND turn_state IS DISTINCT FROM $2\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "77a54d6ecb45e77c225bc0a243ba4e45346bae69bc6da813ae35546afa4cb8e3"
+}

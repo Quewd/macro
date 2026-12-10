@@ -48,6 +48,7 @@ import {
   homeBaseBlockType,
   homePreviewRouteParams,
 } from '@app/features/home/home-route-schema';
+import { CHECKOUT_RETURN_SEARCH } from '@app/features/paywall/paypal-return';
 import { parseProjectRoute } from '@app/features/projects/core/route';
 import { reviewsTabSearch } from '@app/features/reviews-view/reviews-tab-search';
 import {
@@ -447,7 +448,7 @@ export const settingsRoute = defineRoute({
       .default(settingsTabToSlug('Account')),
   }),
   claim: () => ({ namespace: 'component', id: 'settings' }),
-  externalSearch: ['pair', 'createAgent'],
+  externalSearch: ['pair', 'createAgent', ...CHECKOUT_RETURN_SEARCH],
 });
 
 // The Agents list and its conversations share one workspace mount, so picking
@@ -615,6 +616,7 @@ export const recentRoute = defineRoute({
 });
 
 export const forYouRoute = defineRoute({
+  info: OPEN_TO_AGENTS,
   id: 'view-for-you',
   path: 'for-you',
   search: [forYouSearch.namespace],
@@ -628,6 +630,7 @@ export const passwordsRoute = defineRoute({
 });
 
 export const exploreRoute = defineRoute({
+  info: OPEN_TO_AGENTS,
   id: 'view-explore',
   path: 'explore',
   claim: () => ({ namespace: 'component', id: 'explore' }),
@@ -856,6 +859,7 @@ export const externalRoute = defineRoute({
 });
 
 export const bookingLinksRoute = defineRoute({
+  info: OPEN_TO_AGENTS,
   id: 'view-booking-links',
   path: 'scheduling',
   search: [bookingLinksSearch.namespace],

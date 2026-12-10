@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO agent_session_log (id, agent_session_id, direction, content, created_at) VALUES ($1, $2, 'to_server', $3, now() - make_interval(mins => $4::int))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "baa1d6784e9a747cf72f8c2bb31f8db5a3b912a49728b6911208a08ef7534158"
+}

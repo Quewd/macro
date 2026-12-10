@@ -273,6 +273,19 @@ describe('notification utils', () => {
   });
 
   describe('getNotificationActionText', () => {
+    it('a server reminder does not say finished', () => {
+      const reminder = (stopReason: string) =>
+        ({
+          notification_metadata: {
+            tag: 'agent_session_settled',
+            content: { stopReason },
+          },
+        }) as unknown as Notification;
+      expect(getNotificationActionText(reminder('nudge'))).toBe('is waiting');
+      expect(getNotificationActionText(reminder('stalled'))).toBe('went quiet');
+      expect(getNotificationActionText(reminder('end_turn'))).toBe('finished');
+    });
+
     it('returns correct action text for channel_mention', () => {
       const notification = {
         notification_metadata: { tag: 'channel_mention' },

@@ -3,6 +3,8 @@ import Banner from '@app/features/auth/banner/Banner';
 import { CalendarPermissionPrompt } from '@app/features/auth/CalendarPermissionPrompt';
 import { GithubReauthenticationPrompt } from '@app/features/auth/GithubReauthenticationPrompt';
 import { GmailReauthenticationPrompt } from '@app/features/auth/GmailReauthenticationPrompt';
+import { installAgentBrowserTabs } from '@app/features/block-browser/primitives/agent-tabs';
+import { DockedBrowser } from '@app/features/block-browser/views/DockedBrowser';
 import { CalendarTimeZonePrompt } from '@app/features/calendar-time-zone/views/time-zone-prompt';
 import { CommandMenu } from '@app/features/command';
 import { FavoritesCommands } from '@app/features/command/FavoritesCommands';
@@ -88,10 +90,8 @@ import { FloatRegionHost } from './mobile/float-regions/FloatRegionHost';
 import { MobileDockRow } from './mobile/MobileDockRow';
 import { installRowPress } from './mobile/rowPress';
 import { SwipeDownDismissKeyboard } from './mobile/SwipeDownDismissKeyboard';
-import { RightPanel } from './right-panel';
 import { SessionExpiredRedirect } from './SessionExpiredRedirect';
 import { useCloseTabShortcut } from './tab-layout/close-tab-shortcut';
-import { DesktopTabStrip } from './tab-layout/DesktopTabStrip';
 import { useAppSquishHandlers } from './useAppSquishHandlers';
 
 const StarterDatabase = lazy(async () => {
@@ -188,6 +188,8 @@ export function RootFrame(props: ParentProps) {
   });
 
   mountGlobalFocusListener();
+  // An agent's browser tab opens as a split the person can watch.
+  installAgentBrowserTabs();
 
   attachGlobalDOMScope(document.body);
 
@@ -363,9 +365,9 @@ export function AppChrome(props: ParentProps) {
                     navigation; the route draws its own loading state. */}
                 <Suspense>{props.children}</Suspense>
               </PageContent>
-              {/* The third panel: window tabs at its top, full height. */}
+              {/* The third panel: the browser, its tabs at the top, full height. */}
               <Show when={isSidebarVisible()}>
-                <RightPanel header={<DesktopTabStrip />} />
+                <DockedBrowser />
               </Show>
             </ViewSwitcherContext.Provider>
           </SidebarPrefsProvider>

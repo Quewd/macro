@@ -139,6 +139,23 @@ async function main() {
     });
   }
 
+  // Local vite dev server only (its /__review middleware stores the comments):
+  // `import.meta.hot` is absent from every built bundle, so this is stripped.
+  if (
+    import.meta.env.VITE_LOCAL_STACK === 'true' &&
+    import.meta.env.DEV &&
+    import.meta.hot
+  ) {
+    try {
+      const { mountReviewMode } = await import(
+        './features/review-mode/review-ui'
+      );
+      mountReviewMode();
+    } catch (error) {
+      console.warn('review mode failed to load', error);
+    }
+  }
+
   perfMark('boot.render-start');
   renderApp();
   perfMark('boot.render-returned');

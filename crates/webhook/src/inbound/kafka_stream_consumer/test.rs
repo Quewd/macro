@@ -32,6 +32,33 @@ fn heartbeats_sent(receiver: &mut tokio::sync::broadcast::Receiver<FeedItem>) ->
 }
 
 #[test]
+fn a_consumer_that_stays_disconnected_is_replaced_and_a_busy_one_is_not() {
+    let feed = StreamFeed::new(16, 0);
+    let (samples, observed) = watch::channel(None);
+    let mut heartbeat = Heartbeat::new(ProgressCheck::new(observed));
+
+    samples.send_replace(sample(Instant::now(), 0));
+    assert_eq!(heartbeat.beat(&feed), Progress::Progressing);
+    assert_eq!(heartbeat.broken_for(Instant::now()), None);
+
+    // The broker was fenced: the partition's connection is down.
+    let mut down = (*sample(Instant::now(), 0).expect("sample")).clone();
+    down.partitions[0].broker_up = false;
+    samples.send_replace(Some(Arc::new(down.clone())));
+    assert_eq!(heartbeat.beat(&feed), Progress::Disconnected);
+    samples.send_replace(Some(Arc::new(down)));
+    assert_eq!(heartbeat.beat(&feed), Progress::Disconnected);
+    let later = Instant::now() + REPLACE_CONSUMER_AFTER;
+    assert!(heartbeat.broken_for(later) >= Some(REPLACE_CONSUMER_AFTER));
+
+    // A stale consumer is busy in its handler; it is never replaced.
+    let long_ago = Instant::now().checked_sub(STALE_AFTER).expect("uptime");
+    samples.send_replace(sample(long_ago, 0));
+    assert_eq!(heartbeat.beat(&feed), Progress::Stale);
+    assert_eq!(heartbeat.broken_for(later), None);
+}
+
+#[test]
 fn heartbeats_flow_only_while_the_consumer_is_progressing() {
     let feed = StreamFeed::new(16, 0);
     let (_, mut receiver) = feed.subscribe_after(None);

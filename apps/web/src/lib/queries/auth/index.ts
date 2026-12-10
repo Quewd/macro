@@ -32,10 +32,13 @@ export { useInitGmailLink } from './gmail-link';
 export { authKeys } from './keys';
 export {
   type CreateCheckoutSessionArgs,
+  invalidateBillingQueries,
+  refreshBillingAfterCheckout,
   useCancelPayPalSubscriptionMutation,
   useCreateBillingPortalMutation,
   useCreateCheckoutSessionMutation,
   useSyncPayPalSeatsMutation,
+  useSyncPayPalSubscriptionMutation,
   useTrialEligibilityQuery,
 } from './stripe-checkout';
 export type { UserInfoData } from './user-info';

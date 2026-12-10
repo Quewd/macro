@@ -263,7 +263,7 @@ enum Effect {
     Grant(String, ProductTier),
     Revoke(String, RoleStatus, ProductTier),
     Trialed(String),
-    GrantTeam(uuid::Uuid),
+    GrantTeam(uuid::Uuid, SeatPlan),
     RevokeTeam(uuid::Uuid),
 }
 
@@ -297,11 +297,11 @@ impl SubscriberAccess for Arc<FakeAccess> {
             .push(Effect::Revoke(user.as_ref().to_owned(), status, tier));
         Ok(())
     }
-    async fn grant_team(&self, team_id: &uuid::Uuid) -> Result<(), FakeError> {
+    async fn grant_team(&self, team_id: &uuid::Uuid, plan: SeatPlan) -> Result<(), FakeError> {
         self.effects
             .lock()
             .unwrap()
-            .push(Effect::GrantTeam(*team_id));
+            .push(Effect::GrantTeam(*team_id, plan));
         Ok(())
     }
     async fn revoke_team(&self, team_id: &uuid::Uuid) -> Result<(), FakeError> {
@@ -365,6 +365,7 @@ fn harness(signature_valid: bool) -> Harness {
             premium_trial: "P-TRIAL".into(),
             premium_monthly: "P-PREMIUM".into(),
             business_monthly: Some("P-BUSINESS".into()),
+            max_monthly: Some("P-MAX".into()),
             ..Default::default()
         },
     ));
@@ -597,7 +598,10 @@ async fn a_team_owners_trial_pays_for_every_seat_then_ends_with_the_team() {
     h.billing.sync(None, "I-1", now()).await.unwrap();
     assert_eq!(
         *h.access.effects.lock().unwrap(),
-        vec![Effect::Trialed(USER.into()), Effect::GrantTeam(team)]
+        vec![
+            Effect::Trialed(USER.into()),
+            Effect::GrantTeam(team, SeatPlan::Premium)
+        ]
     );
     // Expired: the team stops paying.
     let mut expired = approved("I-1", USER, "P-TRIAL");
@@ -1336,5 +1340,25 @@ async fn seat_sync_runs_inside_the_accounts_lock() {
     assert!(
         log.first().is_some_and(|e| e.starts_with("lock")),
         "{log:?}"
+    );
+}
+
+/// A team bought on Max bills its seats at Max: the seats are stamped with
+/// the plan bought, not left on Premium.
+#[tokio::test]
+async fn a_team_bought_on_max_gets_max_seats() {
+    let h = harness(true);
+    let team = uuid::Uuid::from_u128(7);
+    let mut request = checkout(SeatPlan::Max, false);
+    request.metadata.insert("team_id".into(), team.to_string());
+    CheckoutService::new(h.billing.clone())
+        .create(request)
+        .await
+        .unwrap();
+    h.api.set(approved("I-1", USER, "P-MAX"));
+    h.billing.sync(None, "I-1", now()).await.unwrap();
+    assert_eq!(
+        *h.access.effects.lock().unwrap(),
+        vec![Effect::GrantTeam(team, SeatPlan::Max)]
     );
 }

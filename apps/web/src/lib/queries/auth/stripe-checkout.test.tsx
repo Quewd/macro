@@ -8,7 +8,9 @@ import {
 import { err, ok } from 'neverthrow';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { queryClient } from '../client';
+import { authKeys } from './keys';
 import {
+  refreshBillingAfterCheckout,
   useCreateCheckoutSessionMutation,
   useTrialEligibilityQuery,
 } from './stripe-checkout';
@@ -125,4 +127,23 @@ it('removes the retained trial offer when a refresh fails', async () => {
   focusManager.setFocused(true);
   await vi.advanceTimersByTimeAsync(10);
   expect(view.container.textContent).toBe('error');
+});
+
+it('after a checkout, refetches the license until paid, then what Billing shows', async () => {
+  const license = vi
+    .fn()
+    .mockResolvedValueOnce({ licenseStatus: 'inactive' })
+    .mockResolvedValue({ licenseStatus: 'trialing' });
+  await queryClient.prefetchQuery({
+    queryKey: authKeys.userInfo.queryKey,
+    queryFn: license,
+  });
+  queryClient.setQueryData(authKeys.aiBillingSummary.queryKey, {
+    tier: 'free',
+  });
+  await refreshBillingAfterCheckout();
+  expect(license).toHaveBeenCalledTimes(2);
+  expect(
+    queryClient.getQueryState(authKeys.aiBillingSummary.queryKey)?.isInvalidated
+  ).toBe(true);
 });

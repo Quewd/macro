@@ -11,7 +11,7 @@ use std::{future::Future, num::NonZeroU64};
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
 use roles_and_permissions::domain::model::{ProductTier, SubscriptionStatus as RoleStatus};
-use teams::domain::model::BillingCadence;
+use teams::domain::model::{BillingCadence, SeatPlan};
 use thiserror::Error;
 
 use crate::domain::paypal_subscriptions::{
@@ -181,10 +181,12 @@ pub trait SubscriberAccess: Send + Sync {
         status: RoleStatus,
         tier: ProductTier,
     ) -> impl Future<Output = Result<(), Self::Error>> + Send;
-    /// Mark the team paying and stamp every member's seat roles.
+    /// Mark the team paying, bill every member's seat at `plan` and stamp
+    /// their seat roles.
     fn grant_team(
         &self,
         team_id: &uuid::Uuid,
+        plan: SeatPlan,
     ) -> impl Future<Output = Result<(), Self::Error>> + Send;
     /// Remove the team's seat roles and mark it not paying.
     fn revoke_team(
@@ -617,7 +619,16 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
             return match decision {
                 Decision::Ignore => Ok(()),
                 Decision::Grant { .. } | Decision::KeepUntil { .. } => {
-                    self.access.grant_team(team).await.map_err(internal)
+                    // Every seat is billed at the plan bought.
+                    let plan = self
+                        .plans
+                        .terms(&row.plan_id)
+                        .ok_or_else(|| Refusal::UnknownPlan(row.id.clone()))?
+                        .plan;
+                    self.access
+                        .grant_team(team, plan)
+                        .await
+                        .map_err(internal)
                 }
                 Decision::Revoke { .. } => self.access.revoke_team(team).await.map_err(internal),
             };

@@ -37,6 +37,7 @@ http = { workspace = true }
 http-body-util = { workspace = true }
 macro_uuid = { path = "../macro_uuid" }
 mcp_toolset = { path = "../mcp_toolset" }
+lessons = { path = "../lessons" }
 memory = { path = "../memory" }
 model-entity = { path = "../model-entity" }
 non_empty = { path = "../non_empty" }

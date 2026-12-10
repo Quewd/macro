@@ -1,6 +1,7 @@
 import { GITHUB_EVENT_TYPES } from '@notifications/github-event-types';
 import { describe, expect, it } from 'vitest';
 import {
+  agentReminderVerb,
   getActionVerb,
   getGithubSenderAvatarUrl,
   getGithubSenderLogin,
@@ -368,5 +369,18 @@ describe('notification-description helpers', () => {
         expect(getTypeNoun('channel_message_reply', 1000)).toBe('replies');
       });
     });
+  });
+});
+
+describe('agentReminderVerb', () => {
+  it('names the server reminders instead of "finished"', () => {
+    const meta = (stopReason?: string) => ({
+      tag: 'agent_session_settled',
+      content: { stopReason },
+    });
+    expect(agentReminderVerb(meta('nudge'))).toBe('is waiting on you');
+    expect(agentReminderVerb(meta('stalled'))).toBe('went quiet');
+    expect(agentReminderVerb(meta('end_turn'))).toBeUndefined();
+    expect(agentReminderVerb({ tag: 'channel_mention' })).toBeUndefined();
   });
 });

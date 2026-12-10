@@ -191,6 +191,11 @@ export type OnboardingContext = {
     interval: BillingInterval
   ): Promise<string>;
   /**
+   * Applies the PayPal subscription a checkout return names (or the
+   * caller's pending ones); resolves with the server's answer.
+   */
+  syncPayPalSubscription(args: { subscriptionId?: string }): Promise<unknown>;
+  /**
    * Marks onboarding and the tutorial done and confirms the server agrees.
    * `skipped` records that the user left without going through the steps.
    */

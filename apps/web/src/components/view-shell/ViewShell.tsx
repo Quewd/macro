@@ -40,6 +40,7 @@ import { createFrameWidth } from './create-frame-width';
 import { createSidebarMotion } from './create-sidebar-motion';
 import { NavigationSheet } from './NavigationSheet';
 import { registerSplitAside } from './split-aside-registry';
+import { TitleRowActions } from './title-row-actions';
 import {
   createTouchTopBarInset,
   TopBarActions,
@@ -51,6 +52,10 @@ import {
   useTouchTopBarInset,
 } from './touch-top-bar';
 import { ViewNavigationControls } from './ViewNavigationControls';
+import {
+  createViewFilterOpener,
+  ViewFilterOpenerContext,
+} from './view-filter-opener';
 import {
   useViewShellInternal,
   ViewShellContext,
@@ -199,7 +204,7 @@ function Root(props: ViewShellRootProps) {
   // A width the user dragged to wins over the configured default.
   const [chosenAsideWidth, setChosenAsideWidth] = local.asidePreferenceKey
     ? usePreference<number | undefined>(
-        `macro:pref:view-sidebar:width:${local.asidePreferenceKey}`,
+        `macro:pref:view-sidebar:width:v2:${local.asidePreferenceKey}`,
         { default: undefined }
       )
     : createSignal<number>();
@@ -526,27 +531,32 @@ function Root(props: ViewShellRootProps) {
     });
   }
 
+  const filterOpener = createViewFilterOpener();
   return (
     <ViewShellContext.Provider value={value}>
-      <div
-        {...rest}
-        ref={setRoot}
-        class={cn(
-          '@container/view-shell relative size-full min-h-0 min-w-0',
-          local.class
-        )}
-        data-view-shell=""
-        data-view-shell-layout={atLayoutBreakpoint() ? layoutKey() : undefined}
-      >
-        <Resize.Zone
-          direction="horizontal"
-          gutter={RESIZE_GUTTER}
-          showTouchDividers={isTouchDevice() && !atLayoutBreakpoint()}
-          resizable={resizable()}
+      <ViewFilterOpenerContext.Provider value={filterOpener}>
+        <div
+          {...rest}
+          ref={setRoot}
+          class={cn(
+            '@container/view-shell relative size-full min-h-0 min-w-0',
+            local.class
+          )}
+          data-view-shell=""
+          data-view-shell-layout={
+            atLayoutBreakpoint() ? layoutKey() : undefined
+          }
         >
-          {local.children}
-        </Resize.Zone>
-      </div>
+          <Resize.Zone
+            direction="horizontal"
+            gutter={RESIZE_GUTTER}
+            showTouchDividers={isTouchDevice() && !atLayoutBreakpoint()}
+            resizable={resizable()}
+          >
+            {local.children}
+          </Resize.Zone>
+        </div>
+      </ViewFilterOpenerContext.Provider>
     </ViewShellContext.Provider>
   );
 }
@@ -949,9 +959,29 @@ function TopBar(
         data-view-shell-top-bar=""
       >
         {local.navigation ?? <ViewNavigationControls />}
-        {local.children}
-        <Show when={showsRightPanelToggle()}>
-          <RightPanelToggle class="not-touch:-mr-1" />
+        {/* Desktop's title row ends in icons only (ChatGPT's): More, Share,
+            the page's other controls behind one button, then the side
+            panel's toggle. */}
+        <Show
+          when={!isTouchDevice() && !split?.isInlinePreview}
+          fallback={
+            <>
+              {local.children}
+              <Show when={showsRightPanelToggle()}>
+                <RightPanelToggle class="not-touch:-mr-1" />
+              </Show>
+            </>
+          }
+        >
+          <TitleRowActions
+            trailing={
+              <Show when={showsRightPanelToggle()}>
+                <RightPanelToggle class="not-touch:-mr-1" />
+              </Show>
+            }
+          >
+            {local.children}
+          </TitleRowActions>
         </Show>
       </div>
     </SplitHeaderContextMenu>

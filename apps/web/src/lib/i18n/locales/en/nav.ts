@@ -73,6 +73,13 @@ export default {
   helpCall: 'Book a call',
   helpEmail: 'Email {{email}}',
   signedInAs: 'Signed in as {{name}}',
+  logOut: 'Log out',
+  qapture: 'Qapture',
+  pageActions: 'More actions',
+  share: 'Share',
+  pageControls: 'View options',
+  linkCopied: 'Link copied',
+  linkCopyFailed: "Couldn't copy the link",
 
   // Customize sidebar
   customizeSidebar: 'Customize sidebar',

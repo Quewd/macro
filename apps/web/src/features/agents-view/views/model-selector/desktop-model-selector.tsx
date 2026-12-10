@@ -13,9 +13,17 @@ import { UnifiedModelTriggerContent } from '../shared/model-trigger-content';
 export function DesktopModelSelector() {
   const state = useUnifiedModelSelector();
   let trigger: HTMLButtonElement | undefined;
+  // Read the focus-scope handler while mounted: `state` resolves memo-backed
+  // props, and reading one during disposal re-runs its owner mid-cleanup
+  // (FE-77), which threw and aborted the whole update.
+  let releaseFocusScope: (() => void) | undefined;
   const nav = createModelSelectorNavigation(
     (open) => {
-      if (open) state.onFocusScopeChange?.(true);
+      if (open) {
+        const changeFocusScope = state.onFocusScopeChange;
+        changeFocusScope?.(true);
+        releaseFocusScope = () => changeFocusScope?.(false);
+      }
       state.onOpenChange?.(open);
     },
     () => trigger,
@@ -24,7 +32,7 @@ export function DesktopModelSelector() {
   let disposed = false;
   onCleanup(() => {
     disposed = true;
-    state.onFocusScopeChange?.(false);
+    releaseFocusScope?.();
   });
   createCloseOnNavigation({
     open: nav.open,

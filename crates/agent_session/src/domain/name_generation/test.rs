@@ -165,8 +165,9 @@ async fn denied_or_unavailable_naming_retains_fallback_without_provider_calls() 
             .generate_name(&session, "fix login")
             .await
             .unwrap();
-        assert!(generated.is_none());
-        assert_eq!(generated.unwrap_or(session.name), fallback);
+        // No model call, but still a real title from the first message.
+        assert_eq!(generated.as_deref(), Some("Fix login"));
+        assert_ne!(generated.as_deref(), Some(fallback.as_str()));
         assert_eq!(calls.load(Ordering::SeqCst), 0);
     }
 }
@@ -189,12 +190,13 @@ async fn non_user_owner_keeps_its_name_without_substituting_a_system_user() {
     let mut session =
         crate::testing::test_agent_session(super::super::model::AgentSessionId::TEST_A);
     session.owner_id = model_owner::Owner::Team(uuid::Uuid::from_u128(1));
-    assert!(
+    assert_eq!(
         generator
             .generate_name(&session, "fix login")
             .await
             .unwrap()
-            .is_none()
+            .as_deref(),
+        Some("Fix login")
     );
     assert_eq!(calls.load(Ordering::SeqCst), 0);
 }

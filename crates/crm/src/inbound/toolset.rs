@@ -250,7 +250,7 @@ pub(crate) fn crm_error_description(err: &CrmError) -> String {
         CrmError::ContactNotFoundForTeam => {
             "CRM contact not found for the caller's team".to_string()
         }
-        CrmError::InvalidRequest(msg) => msg.clone(),
+        CrmError::InvalidRequest(msg) | CrmError::CompanyNameTaken(msg) => msg.clone(),
         CrmError::BlocksConnectedMailbox(reason) => reason.to_string(),
         CrmError::CrmDisabledForTeam => "CRM is turned off for the caller's team".to_string(),
         CrmError::CompanyAlreadyExistsForTeam => {

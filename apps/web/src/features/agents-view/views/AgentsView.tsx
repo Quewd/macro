@@ -1,6 +1,9 @@
 import { ViewShell } from '@app/components/view-shell';
 import { useInlinePreviewLayout } from '@app/components/view-shell/use-inline-preview-layout';
-import { startPendingSession } from '@app/features/block-agent/context/pending-session';
+import {
+  type StartPendingSessionOptions,
+  startPendingSession,
+} from '@app/features/block-agent/context/pending-session';
 import { AgentSettings } from '@app/features/settings/AgentSettings';
 import { IntegrationsPage } from '@app/features/settings/IntegrationsPage';
 import { withEntityNotifications } from '@app/features/soup/entity-notifications';
@@ -27,6 +30,7 @@ import SpinnerIcon from '@icon/system/regular/spinner.svg';
 import { markRowNotificationsSeenOnOpen } from '@notifications/mark-row-seen';
 import { useWarmAgentSessionQuery } from '@queries/agent-session/warm';
 import { useSoupItemsQuery } from '@queries/soup/items';
+import { ResultAsync } from 'neverthrow';
 import {
   batch,
   createEffect,
@@ -53,6 +57,15 @@ import {
   openAgentDraftId,
 } from '@app/features/agent-creator/primitives/agent-drafts';
 import { changeSessionArchiveState } from '@app/features/block-agent/queries/change-session-archive-state';
+import { DesignPicker } from '@app/features/open-design/components/design-picker';
+import {
+  type DesignSelection,
+  designForComposerRequest,
+} from '@app/features/open-design/core/catalog';
+import {
+  loadDesignText,
+  withDesignInstructions,
+} from '@app/features/open-design/core/compose-design-instructions';
 import { ContinueHereButton } from '@app/features/terminal-sessions/components/ContinueHereButton';
 import { HermesPane } from '@app/features/terminal-sessions/components/HermesPane';
 import {
@@ -96,7 +109,7 @@ import { Topbar } from '../components/Topbar';
 import type { ConversationActions } from '../context/conversation-actions';
 import { DataModeProvider, dataModeFor } from '../context/data-mode';
 import { type AgentKind, modeForKind } from '../core/agent-kind';
-import type { AgentsMode } from '../core/mode';
+import { type AgentsMode, requestedComposerMode } from '../core/mode';
 import { type AgentsPage, parseAgentsPage } from '../core/pages';
 import {
   type AgentConversationEntity,
@@ -139,6 +152,8 @@ type SelectedConversation = {
 
 /** Entry-state slice holding the composer request whose draft was seeded. */
 const SEEDED_COMPOSER_REQUEST = 'agents.seededComposerRequest';
+/** Entry-state slice holding the composer's unsent AI Design request. */
+const AI_DESIGN_REQUEST = 'agents.aiDesignRequest';
 
 function LoadingComposer() {
   return (
@@ -325,6 +340,12 @@ function AgentsWorkspace(props: AgentsViewProps) {
     SEEDED_COMPOSER_REQUEST,
     { default: undefined }
   );
+  // An AI Design request: the next conversation runs under its instructions.
+  // Kept per history entry, so Back after sending never re-arms it.
+  const [design, setDesign] = useEntryState<DesignSelection | undefined>(
+    AI_DESIGN_REQUEST,
+    { default: undefined }
+  );
   // A launcher navigation can target this already-mounted workspace.
   createEffect(
     on(
@@ -345,6 +366,15 @@ function AgentsWorkspace(props: AgentsViewProps) {
         // The workspace stays mounted across entries, so the captured slice
         // must follow the request of the entry now shown.
         setSeededRequest(request);
+        // A new composer request says whether it is AI Design (a plain one
+        // ends an unsent design); a revisited entry keeps what it recorded.
+        setDesign(
+          designForComposerRequest({
+            fresh: request !== seeded,
+            params: content.type === 'component' ? content.params : undefined,
+            recorded: panel.handle.currentEntryState()?.[AI_DESIGN_REQUEST],
+          })
+        );
         if (
           request !== seeded &&
           typeof draft === 'string' &&
@@ -426,7 +456,9 @@ function AgentsWorkspace(props: AgentsViewProps) {
           const agent = content.params?.composerAgentId;
           const request = content.params?.agentPageRequest;
           if (typeof agent === 'string' && typeof request === 'string') {
-            workspace.setMode('code');
+            workspace.setMode(
+              requestedComposerMode(content.params?.composerMode)
+            );
             setRequestedAgent({ agentId: agent, request });
             setMobileList(false);
           }
@@ -488,8 +520,42 @@ function AgentsWorkspace(props: AgentsViewProps) {
     }
   };
   const startConversation = (start: StartConversation) => {
+    const selection = design();
+    if (selection) {
+      // A design request applies to the conversation it starts, not the next.
+      setDesign(undefined);
+      panel.handle.captureEntryState();
+      fireAndForget(startDesignConversation(start, selection), 'agents-view');
+      return;
+    }
+    openStartedConversation(start, start);
+  };
+  const startDesignConversation = async (
+    start: StartConversation,
+    selection: DesignSelection
+  ) => {
+    const text = await ResultAsync.fromPromise(loadDesignText(), (cause) => ({
+      kind: 'design-text-unavailable' as const,
+      cause,
+    }));
+    if (text.isErr()) {
+      // Never send a design brief as a plain chat: give the draft back.
+      setDesign(selection);
+      start.onFailure?.();
+      toast.failure(t('create.aiDesignUnavailable'));
+      return;
+    }
+    openStartedConversation(
+      withDesignInstructions(start, selection, text.value),
+      start
+    );
+  };
+  const openStartedConversation = (
+    options: StartPendingSessionOptions,
+    start: StartConversation
+  ) => {
     const id = startPendingSession({
-      ...start,
+      ...options,
       userId: userId(),
       submitSurface: 'agents',
     });
@@ -988,10 +1054,25 @@ function AgentsWorkspace(props: AgentsViewProps) {
                                       onStart={startConversation}
                                       onOpenRoster={openRoster}
                                       belowComposer={
-                                        <TutorialPill
-                                          tutorial="agents"
-                                          class="self-center"
-                                        />
+                                        <Show
+                                          when={design()}
+                                          fallback={
+                                            <TutorialPill
+                                              tutorial="agents"
+                                              class="self-center"
+                                            />
+                                          }
+                                        >
+                                          {(selection) => (
+                                            <DesignPicker
+                                              selection={selection()}
+                                              onChange={setDesign}
+                                              onRemove={() =>
+                                                setDesign(undefined)
+                                              }
+                                            />
+                                          )}
+                                        </Show>
                                       }
                                     />
                                   </div>

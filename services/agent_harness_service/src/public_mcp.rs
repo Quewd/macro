@@ -118,6 +118,7 @@ pub async fn router(
                 static_file_base_url.clone(),
                 analytics.clone(),
             );
+            let service = service.with_lessons(tool_context.lessons_tool_context.service.clone());
             Ok(match &code_mode {
                 Some(code_mode) => service.with_code_mode(code_mode.clone()),
                 None => service,

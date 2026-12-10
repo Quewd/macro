@@ -8,8 +8,8 @@ use std::pin::Pin;
 use std::sync::Arc;
 
 use agent_egress::domain::approval::{
-    InProcessCall, MACRO_SERVER_SLUG, OwnerApprovals, ToolApprovalService, refusal,
-    spends_owner_access,
+    InProcessCall, MACRO_SERVER_SLUG, OwnerApprovals, ToolApprovalService, owner_confirms_native,
+    refusal, spends_owner_access,
 };
 use agent_egress::domain::ports::{ToolApprovalAnnouncer, ToolApprovalSignals, ToolApprovalStore};
 use agent_session::domain::model::AgentSessionId;
@@ -56,7 +56,9 @@ where
         tool: &str,
         arguments: &serde_json::Value,
     ) -> anyhow::Result<NativeToolVerdict> {
-        if !spends_owner_access(MACRO_SERVER_SLUG, tool) {
+        // Money and permanent deletes wait for the owner even in their own turn.
+        let owner_must_say_yes = owner_confirms_native(tool, arguments).is_some();
+        if !spends_owner_access(MACRO_SERVER_SLUG, tool) && !owner_must_say_yes {
             return Ok(NativeToolVerdict::Run);
         }
         let row = self.sessions.get(session).await?;
@@ -92,7 +94,8 @@ where
             Err(error) => return Ok(NativeToolVerdict::Refuse(error.to_string())),
         };
         tracing::info!(%session, tool, ?actor, "resolved tool actor");
-        let Some(prompter) = prompter.filter(|prompter| prompter.acting_user() != Some(&user))
+        let Some(prompter) =
+            prompter.filter(|prompter| owner_must_say_yes || prompter.acting_user() != Some(&user))
         else {
             return Ok(NativeToolVerdict::RunAs(user));
         };

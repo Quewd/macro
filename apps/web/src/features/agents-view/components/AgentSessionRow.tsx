@@ -24,6 +24,8 @@ export function AgentSessionRow(props: {
   active?: boolean;
   /** The list's keyboard focus, which is not DOM focus. */
   focused?: boolean;
+  /** Show the unread dot in the row's leading slot (Home). */
+  leadingUnread?: boolean;
   /** When true, hides the leading icon slot to save horizontal space. */
   hideLeading?: boolean;
   children?: JSX.Element;
@@ -42,6 +44,9 @@ export function AgentSessionRow(props: {
     <ViewSidebar.Item
       as="div"
       active={props.active}
+      // Home rows show unread in the leading slot; other lists use their
+      // status dot.
+      unread={props.leadingUnread}
       class={cn(
         'group/agent-session relative text-ink',
         props.focused && !props.active && 'not-touch:bg-hover',
@@ -112,15 +117,16 @@ export function AgentSessionStatusIndicator(props: {
         data-agent-status-indicator
         aria-label={props.unread ? 'Unread' : undefined}
         class={cn(
-          'size-1.5 shrink-0 rounded-full',
-          props.failed && 'bg-failure',
+          'shrink-0 rounded-full',
+          props.failed && 'size-1.5 bg-failure',
+          // One blue, three shapes: Needs you is a ringed dot, Working a
+          // spinner, Unread a small dot.
           !props.failed &&
             (props.state === 'waiting'
-              ? 'bg-accent ring-2 ring-accent/30'
-              : 'bg-accent'),
-          !props.failed &&
-            (props.state === 'starting' || props.state === 'working') &&
-            'motion-safe:animate-pulse'
+              ? 'size-1.5 bg-accent ring-2 ring-accent/30'
+              : props.state === 'starting' || props.state === 'working'
+                ? 'size-2 border-[1.5px] border-accent border-t-transparent motion-safe:animate-spin'
+                : 'size-1.5 bg-accent')
         )}
       />
     </Show>

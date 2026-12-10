@@ -308,7 +308,14 @@ export function getNotificationActionText(n: Notification): string {
     .with('password_access_requested', () => 'requested access to')
     .with('inbox_reauth_required', () => 'needs reconnection')
     .with('crm_email_sharing_changed', () => 'changed')
-    .with('agent_session_settled', () => 'finished')
+    .with('agent_session_settled', () => {
+      const content = n.notification_metadata.content as
+        | { stopReason?: unknown }
+        | undefined;
+      if (content?.stopReason === 'nudge') return 'is waiting';
+      if (content?.stopReason === 'stalled') return 'went quiet';
+      return 'finished';
+    })
     .with('agent_session_waiting_for_input', () => 'asked')
     .with('agent_session_mentioned', () => 'mentioned')
     .with('routine_run_finished', () => {

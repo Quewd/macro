@@ -75,6 +75,7 @@ export function HomeListEntity(props: HomeListEntityProps) {
               as="div"
               class="group/home-item relative"
               active={props.checked || props.highlighted}
+              unread={unread()}
               {...pressHandlers((event) => {
                 event.preventDefault();
                 props.onClick?.(event);
@@ -148,29 +149,10 @@ export function HomeListEntity(props: HomeListEntityProps) {
                   overrideTimeStamp={props.timestamp ?? undefined}
                 />
               </span>
-              <Show
-                when={hoverAction()}
-                fallback={
-                  <Show when={unread()}>
-                    <span
-                      aria-label="Unread"
-                      class="size-1.5 shrink-0 rounded-full bg-accent"
-                    />
-                  </Show>
-                }
-              >
-                {/* One slot for both, so nothing moves as the row is hovered.
-                    The action stays in the tab order, shown while focused. */}
-                <span class="relative flex size-5 shrink-0 items-center justify-center">
-                  <Show when={unread()}>
-                    <span
-                      aria-label="Unread"
-                      class="size-1.5 rounded-full bg-accent group-focus-within/home-item:hidden group-hover/home-item:hidden"
-                    />
-                  </Show>
-                  <span class="invisible absolute inset-0 flex items-center justify-center group-focus-within/home-item:visible group-hover/home-item:visible">
-                    {hoverAction()}
-                  </span>
+              <Show when={hoverAction()}>
+                {/* The action stays in the tab order, shown while focused. */}
+                <span class="invisible flex size-5 shrink-0 items-center justify-center group-focus-within/home-item:visible group-hover/home-item:visible">
+                  {hoverAction()}
                 </span>
               </Show>
             </ViewSidebar.Item>

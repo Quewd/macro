@@ -499,3 +499,56 @@ fn transform_external_url_preserves_other_query_params() {
         Some((Cow::Borrowed("is_mobile"), Cow::Borrowed("true")))
     );
 }
+
+/// Must not break: a typed web address loads only in an in-app browser
+/// webview, never in the app's own webview, and a browser webview loads only
+/// web pages, never the app or a local file.
+#[test]
+fn web_pages_load_only_in_browser_webviews() {
+    let plugin = test_plugin();
+    let page = Url::parse("https://the-internet.herokuapp.com/login").unwrap();
+
+    // The app's webview keeps the app policy: a web page never loads there.
+    assert_eq!(plugin.browser_navigation("main", &page), None);
+    assert!(!plugin.loads_in_webview(&page));
+
+    // A browser webview loads web pages in place.
+    for label in ["quewd-browser-1f6c", "quewd-browser-x"] {
+        assert_eq!(
+            plugin.browser_navigation(label, &page),
+            Some(true),
+            "{label}"
+        );
+        assert_eq!(
+            plugin.browser_navigation(label, &Url::parse("about:blank").unwrap()),
+            Some(true)
+        );
+    }
+
+    // ...and nothing that is the app or the disk.
+    for input in [
+        "tauri://localhost/index.html",
+        "http://tauri.localhost/index.html",
+        "http://localhost:3000/app",
+        "file:///etc/passwd",
+        "macro://app/settings",
+        "javascript:alert(1)",
+        "data:text/html,hi",
+    ] {
+        assert_eq!(
+            plugin.browser_navigation("quewd-browser-1f6c", &Url::parse(input).unwrap()),
+            Some(false),
+            "{input}"
+        );
+    }
+
+    // Only a named browser view counts; the bare prefix or a look-alike does not.
+    for label in [
+        "quewd-browser-",
+        "main",
+        "quewd-browserx",
+        "popup-quewd-browser-1",
+    ] {
+        assert_eq!(plugin.browser_navigation(label, &page), None, "{label}");
+    }
+}

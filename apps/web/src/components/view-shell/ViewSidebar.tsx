@@ -11,10 +11,7 @@ import { CollapseTransition } from '@ui/components/CollapseTransition';
 import type { Component, JSX } from 'solid-js';
 import {
   createContext,
-  createEffect,
   createSignal,
-  on,
-  onCleanup,
   Show,
   splitProps,
   useContext,
@@ -34,6 +31,7 @@ import {
   ViewSidebarCloseButton,
   ViewSidebarToggle,
 } from './ViewNavigationControls';
+import { useViewFilterOpener } from './view-filter-opener';
 import { ViewShellContext } from './view-shell-context';
 
 const SidebarViewContext = createContext<{ view: () => string | undefined }>();
@@ -102,24 +100,7 @@ function Header(
     isTouchDevice() && !!ws && !ws.aside.isSheet() && !ws.aside.isOverlay();
   const [open, setOpen] = createSignal(false);
   const searchOpen = () => local.searchOpen ?? open();
-  const [pageFilter, setPageFilter] = createSignal<HTMLElement>();
-  createEffect(
-    on(
-      () => ws?.root(),
-      (root) => {
-        if (!root || isTouchDevice()) return;
-        const find = () =>
-          setPageFilter(
-            root.querySelector<HTMLElement>('[data-view-filter-trigger]') ??
-              undefined
-          );
-        find();
-        const observer = new MutationObserver(find);
-        observer.observe(root, { childList: true, subtree: true });
-        onCleanup(() => observer.disconnect());
-      }
-    )
-  );
+  const pageFilter = useViewFilterOpener();
   let searchArea: HTMLDivElement | undefined;
   let searchButton: HTMLButtonElement | undefined;
   const closeSearch = () => {
@@ -156,21 +137,12 @@ function Header(
             {local.actions}
             {/* Without its own controls, the header offers the page's
                 filter and the search palette, on this page. */}
-            <Show when={!isTouchDevice() && !local.actions && pageFilter()}>
-              {(trigger) => (
+            <Show when={!isTouchDevice() && !local.actions && pageFilter?.()}>
+              {(open) => (
                 <Control
                   aria-label={t('viewMenus.filterList')}
                   data-view-sidebar-filter=""
-                  onClick={() => {
-                    // Menu triggers open on a primary pointer press.
-                    trigger().dispatchEvent(
-                      new PointerEvent('pointerdown', {
-                        bubbles: true,
-                        button: 0,
-                        pointerType: 'mouse',
-                      })
-                    );
-                  }}
+                  onClick={() => open()()}
                 >
                   <QuewdFilterIcon class="size-4" />
                 </Control>
@@ -407,12 +379,16 @@ function Nav(props: JSX.HTMLAttributes<HTMLElement>) {
 function Item(
   props: JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
     active?: boolean;
+    /** Shows the unread dot in the row's leading slot. */
+    unread?: boolean;
     as?: 'div';
   }
 ) {
   const [local, rest] = splitProps(props, [
     'as',
     'active',
+    'unread',
+    'children',
     'aria-current',
     'class',
     'type',
@@ -446,31 +422,40 @@ function Item(
       class={cn(
         'flex h-(--sidebar-row-height) w-full min-w-0 shrink-0 items-center justify-start gap-(--sidebar-label-gap) rounded-lg border-0 px-(--sidebar-item-inset) py-0 text-left text-sm leading-5 font-normal transition-none touch:h-11',
         'outline-none focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50',
-        // The current page's row carries a Quewd-blue dot.
+        // The current page's row glows Quewd blue.
         local.active
-          ? 'relative bg-active text-ink before:pointer-events-none before:absolute before:left-[3px] before:top-1/2 before:size-1 before:-translate-y-1/2 before:rounded-full before:bg-accent'
+          ? 'relative selected-glow'
           : 'text-ink-muted not-disabled:hover:bg-hover not-disabled:hover:text-ink',
         local.class
       )}
-    />
+    >
+      {/* Rows carry no icons; the leading slot holds only the unread dot, in
+          the same place on every row. */}
+      <span
+        data-view-sidebar-dot=""
+        class="flex w-1.5 shrink-0 items-center justify-center"
+      >
+        <Show when={local.unread}>
+          <span
+            role="img"
+            aria-label={t('viewMenus.unread')}
+            data-view-sidebar-unread=""
+            class="size-1.5 rounded-full bg-accent"
+          />
+        </Show>
+      </span>
+      {local.children}
+    </Dynamic>
   );
 }
 
-function Icon(props: JSX.HTMLAttributes<HTMLSpanElement>) {
-  const [local, rest] = splitProps(props, ['children', 'class']);
-  return (
-    <span
-      {...rest}
-      aria-hidden="true"
-      data-view-sidebar-icon=""
-      class={cn(
-        'flex size-(--sidebar-icon-slot) shrink-0 items-center justify-center [&>svg]:size-(--sidebar-icon-size)',
-        local.class
-      )}
-    >
-      {local.children}
-    </span>
-  );
+/**
+ * A row's leading icon. Side-panel rows show none (the row's leading slot
+ * holds only its unread dot), so this renders nothing; callers keep passing
+ * glyphs so a row can opt back in without new plumbing.
+ */
+function Icon(_props: JSX.HTMLAttributes<HTMLSpanElement>) {
+  return null;
 }
 
 /** Non-interactive trailing glyphs use the same rail as trailing buttons. */

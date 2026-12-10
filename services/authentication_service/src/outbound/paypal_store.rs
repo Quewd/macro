@@ -8,6 +8,7 @@ use macro_user_id::user_id::MacroUserIdStr;
 use roles_and_permissions::domain::model::{ProductTier, SubscriptionStatus as RoleStatus};
 use roles_and_permissions::domain::port::UserRolesAndPermissionsService;
 use sqlx::PgPool;
+use teams::domain::model::SeatPlan;
 use teams::domain::team_repo::TeamService;
 
 use crate::domain::paypal_subscriptions::{PayPalStatus, StoredSubscription};
@@ -353,10 +354,16 @@ where
             .map_err(|error| AccessError(anyhow::Error::new(error)))
     }
 
-    async fn grant_team(&self, team_id: &uuid::Uuid) -> Result<(), AccessError> {
+    async fn grant_team(&self, team_id: &uuid::Uuid, plan: SeatPlan) -> Result<(), AccessError> {
         // Paying first: restoring stamps seats only on a paying team.
         self.teams
             .patch_team_payment_status(team_id, true)
+            .await
+            .map_err(|error| AccessError(anyhow::Error::new(error)))?;
+        // The subscription bills every seat at the plan bought: record it so
+        // the restore below stamps that tier, not the seats' old plan.
+        self.teams
+            .set_billable_seat_plans(team_id, plan)
             .await
             .map_err(|error| AccessError(anyhow::Error::new(error)))?;
         self.teams

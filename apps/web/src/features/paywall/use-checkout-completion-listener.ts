@@ -1,9 +1,11 @@
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { throwOnErr } from '@core/util/result';
+import {
+  invalidateBillingQueries,
+  useSyncPayPalSubscriptionMutation,
+} from '@queries/auth/stripe-checkout';
 import { useUserInfoQuery } from '@queries/auth/user-info';
-import { authServiceClient } from '@service-auth/client';
 import { useSearchParams } from '@solidjs/router';
 import { createEffect, createSignal, on, onCleanup } from 'solid-js';
 import { paypalReturnNotice, syncPayPalReturn } from './paypal-return';
@@ -19,6 +21,7 @@ export function useCheckoutCompletionListener() {
   const analytics = useAnalytics();
   const [searchParams] = useSearchParams();
   const userInfoQuery = useUserInfoQuery();
+  const syncPayPal = useSyncPayPalSubscriptionMutation();
   const [refreshComplete, setRefreshComplete] = createSignal(false);
   let handledSuccess = false;
   let handledCancel = false;
@@ -50,23 +53,20 @@ export function useCheckoutCompletionListener() {
       console.error('Failed to refresh user info after checkout', error);
     } finally {
       if (!cancelled) setRefreshComplete(true);
+      // Billing's summary, status and trial offer follow the new license.
+      fireAndForget(invalidateBillingQueries(), 'paywall');
     }
   }
 
   // Say how the checkout went once PayPal answers; Stripe keeps its message.
   async function confirmReturn(search: string) {
-    const outcome = await syncPayPalReturn(
-      (args) =>
-        throwOnErr(() => authServiceClient.syncPayPalSubscription(args)),
-      search
-    );
+    const outcome = await syncPayPalReturn(syncPayPal.mutateAsync, search);
     if (cancelled) return;
     const notice = paypalReturnNotice(outcome, {
       trial: searchParams.trial === 'true',
       plan: typeof searchParams.type === 'string' ? searchParams.type : null,
     });
-    if (!notice) toast.success('Your plan has been activated');
-    else if (notice.tone === 'success') toast.success(notice.text);
+    if (notice.tone === 'success') toast.success(notice.text);
     else toast.alert(notice.text);
   }
 

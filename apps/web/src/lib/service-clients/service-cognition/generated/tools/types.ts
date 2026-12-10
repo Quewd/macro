@@ -3715,6 +3715,18 @@ export type GenerateObject = GenerateObjectRequest & GenerateObject1;
  */
 export type ModelId = string;
 /**
+ * Where a lesson came from.
+ */
+export type LessonSource =
+  | 'tool_failure'
+  | 'user_correction'
+  | 'user_rejection'
+  | 'agent_note';
+/**
+ * Whether a lesson is still used.
+ */
+export type LessonStatus = 'active' | 'retired';
+/**
  * Whether missing busy blocks can safely be interpreted as free time.
  */
 export type AvailabilityCoverage = 'complete' | 'unknown';
@@ -4398,6 +4410,10 @@ export type SqlStatement =
       to: string;
       kind: 'alterColumnType';
     };
+/**
+ * What happened when an agent applied a lesson.
+ */
+export type Outcome = 'helped' | 'contradicted';
 /**
  * Whether to add or remove a reaction.
  */
@@ -10954,6 +10970,61 @@ export interface ToolPropertyOption {
   displayValue: string;
 }
 /**
+ * Read the lessons earlier mistakes left behind that apply to a task. Call it at the start of every task, before you act, and follow what it says.
+ */
+export interface GetLessons {
+  /**
+   * What you are about to do, in a sentence or two.
+   */
+  task: string;
+}
+export interface LessonsForTask {
+  lessons: Lesson[];
+}
+/**
+ * One lesson, as stored.
+ */
+export interface Lesson {
+  id: string;
+  /**
+   * The kind of task: `tasks`, `tool:CreateDocument`, `code:crm`, `general`.
+   */
+  scope: string;
+  /**
+   * What was tried.
+   */
+  tried: string;
+  /**
+   * What went wrong.
+   */
+  wentWrong: string;
+  /**
+   * What to do instead. Empty until an agent supplies the fix.
+   */
+  doInstead: string;
+  source: LessonSource;
+  /**
+   * Who wrote it: `quew`, `claude-code`, `codex`, ...
+   */
+  agent: string;
+  status: LessonStatus;
+  /**
+   * Proven enough to load on every turn.
+   */
+  promoted: boolean;
+  confirmations: number;
+  contradictions: number;
+  /**
+   * How many times the same mistake was recorded.
+   */
+  occurrences: number;
+  timesLoaded: number;
+  fingerprint: string;
+  createdAt: string;
+  updatedAt: string;
+  lastLoadedAt?: string | null;
+}
+/**
  * Check personal busy time for you and your current teammates in a bounded UTC time window. Always includes you, even when userIds selects particular teammates. Omit userIds for the whole team, or use ids from ListTeamMembers for specific people. An empty list checks only you. Returns merged busy intervals without event titles, plus coverage and unknown reasons. Subscribed coworkers' events do not block a person's time unless they attend or included that calendar. Common freeWindows are present only when every requested person's data is complete and current. When freeWindows is absent, report uncertainty and never infer free time from missing busy blocks. Free windows cover the requested range only; working hours are not applied. Prefer a day or a week; the maximum is 370 days within one year past to two years future. This tool grants no Google Calendar access and does not invite, RSVP, or modify events.
  */
 export interface GetTeamAvailability {
@@ -14095,6 +14166,16 @@ export interface DateRange {
   end: string;
 }
 /**
+ * Say what happened when you applied a lesson: helped, or contradicted if following it did not work or the user says it is wrong. Lessons that keep helping are promoted; ones that keep failing are retired.
+ */
+export interface RateLesson {
+  /**
+   * The lesson id from GetLessons or the lessons in your prompt.
+   */
+  id: string;
+  outcome: Outcome;
+}
+/**
  * Add or remove the user's own emoji reaction on a channel message or thread reply. The reaction is shown as coming from the user. Find message ids with ReadChannelMessages or ReadChannelThread. Use only when the user asks to react to a message.
  */
 export interface ReactToChannelMessage {
@@ -15854,6 +15935,35 @@ export interface ReadWordDocument {
    * Most blocks to show; omit for as many as fit.
    */
   count?: number | null;
+}
+/**
+ * Save a lesson from a mistake so every agent avoids it next time: when a tool call fails and you recover, when the user corrects or undoes something you did, or when you work out something that will save time. Say what you tried, what went wrong and what to do instead. Scope it to a kind of task. The same mistake merges into one lesson.
+ */
+export interface RecordLesson {
+  /**
+   * The kind of task, short: tasks, crm, email, calendar, assets, documents, a tool name like CreateDocument, or general.
+   */
+  scope: string;
+  /**
+   * What you tried, in one sentence.
+   */
+  tried: string;
+  /**
+   * What went wrong: the error, or what the user said was wrong.
+   */
+  wentWrong: string;
+  /**
+   * What to do instead next time. Leave empty if you have no fix yet.
+   */
+  doInstead?: string | null;
+  /**
+   * What happened: tool_failure, user_correction, user_rejection or agent_note.
+   */
+  source?: LessonSource | null;
+  /**
+   * Who you are: quew, claude-code, codex.
+   */
+  agent?: string | null;
 }
 /**
  * Remove a web domain from a CRM company, for one added by mistake. Contacts and mail stay; later mail from the domain is filed as it was before the domain was added. The domain the company is named after stays until the company is renamed. Removing a domain from a company whose email sync is off needs a team admin. Safe to repeat.

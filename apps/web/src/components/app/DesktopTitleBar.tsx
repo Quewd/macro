@@ -1,7 +1,9 @@
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
-import { splitBackInterceptor } from '@components/app/split-layout/back-interceptor';
-import { splitBackFallback } from '@components/app/split-layout/components/SplitBackButton';
+import {
+  canShellGoBack,
+  shellGoBack,
+} from '@components/app/split-layout/shell-back';
 import { TOKENS } from '@core/hotkey/tokens';
 import { Button } from '@ui';
 import { createEffect, createSignal, on, onCleanup, Show } from 'solid-js';
@@ -69,10 +71,6 @@ export function DesktopTitleBar() {
       }
     )
   );
-  const backFallback = () => {
-    const content = activeSplit()?.content();
-    return content ? splitBackFallback(content) : undefined;
-  };
 
   // Collapsed navigation leaves the toggle and arrows side by side over the
   // page's title row (whose first split makes room for them).
@@ -122,19 +120,8 @@ export function DesktopTitleBar() {
           }}
           variant="ghost"
           size="icon-sm"
-          disabled={!activeSplit()?.canGoBack() && !backFallback()}
-          onClick={() => {
-            if (splitBackInterceptor()?.()) return;
-            const split = activeSplit();
-            if (!split) return;
-            if (split.canGoBack()) {
-              split.goBack();
-              return;
-            }
-            // A cold link to an item goes Back to its section (the nav map).
-            const next = backFallback();
-            if (next) split.replace({ next, mergeHistory: true });
-          }}
+          disabled={!canShellGoBack()}
+          onClick={() => shellGoBack()}
         >
           <QuewdBackIcon class="size-[18px]" />
         </Button>

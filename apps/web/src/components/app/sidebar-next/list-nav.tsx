@@ -22,7 +22,6 @@ import { unreadDescription } from '../unread-description';
 import { NavGlyph } from './nav-glyph';
 import { SIDEBAR_NEXT_NAV_ITEMS, type SidebarNextNavItem } from './nav-items';
 import { isNavBell, navSectionForRailId, navSectionOf } from './nav-map';
-import { SidebarUnreadDot } from './unread-dot';
 import { useSidebarPrefs } from './use-sidebar-prefs';
 
 async function returnAfter(cancelled: Promise<unknown>, then: () => void) {
@@ -179,8 +178,12 @@ export const ListNav = (props: ListNavProps) => {
         variant="ghost"
         size="icon-md"
         class={cn(
-          'size-10 cursor-default rounded-xl',
-          isActive() && 'bg-hover text-ink'
+          // A bare glyph: hover draws a soft circle behind it; the page you
+          // are on sits on Codex's selected tile, glowing Quewd blue. Rail
+          // icons carry no dots.
+          'size-10 cursor-default rounded-full',
+          // Important: the ghost button's own background would win otherwise.
+          isActive() && 'rounded-xl selected-glow!'
         )}
         aria-description={
           [
@@ -220,23 +223,7 @@ export const ListNav = (props: ListNavProps) => {
           filled={isActive()}
           class="size-5"
         />
-        {/* The page you are on carries a Quewd-blue dot. */}
-        <Show when={isActive()}>
-          <span
-            aria-hidden="true"
-            data-sidebar-active-dot=""
-            class="pointer-events-none absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-accent"
-          />
-        </Show>
-        <Show
-          when={props.activeCall}
-          fallback={
-            <SidebarUnreadDot
-              active={props.unread}
-              count={unreadLabel(props.unreadCount)}
-            />
-          }
-        >
+        <Show when={props.activeCall}>
           {/* Sits outside the button box: the glyph is inset from the
               corner, so a badge flush to it lands on the icon. The rail's
               horizontal padding absorbs the overhang. */}

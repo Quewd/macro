@@ -35,6 +35,10 @@ export type AttentionInput = {
   turnState?: string | null;
   archived?: boolean;
   notices: readonly SessionNotice[];
+  /** When the session last changed (epoch millis), if known. */
+  activityAt?: number;
+  /** Whether the session is showing a live tool line right now. */
+  liveActivity?: boolean;
 };
 
 export type Attention = {
@@ -113,7 +117,10 @@ export function sessionAttention(input: AttentionInput): Attention {
   }
   if (turn === 'running' || turn === 'stopping' || turn === 'starting') {
     // The server saw no output for a while: still open, but not moving.
-    if (stalled && stalled === unreadNotices[0])
+    // ...until it moves again.
+    const movedSince =
+      input.liveActivity || (input.activityAt ?? 0) > (stalled?.createdAt ?? 0);
+    if (stalled && stalled === unreadNotices[0] && !movedSince)
       return {
         state: 'stopped',
         unread,

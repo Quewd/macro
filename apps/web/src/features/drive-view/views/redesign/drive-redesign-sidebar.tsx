@@ -10,6 +10,11 @@ import { FavoriteContextMenu } from '@app/features/favorites/FavoriteContextMenu
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
 import { FavoriteUnreadIndicator } from '@app/features/favorites/FavoriteUnreadIndicator';
 import { createFolderDropTargets } from '@app/features/next-soup/actions';
+import { QuewdSidebarSection } from '@app/features/quewd-data/QuewdSidebarSection';
+import {
+  setSoundsOpen,
+  soundsOpen,
+} from '@app/features/quewd-data/sounds-open';
 import { SidebarRoutineSuggestions } from '@app/features/routine-suggestions/routine-suggestions';
 import { TutorialSidebarItem } from '@app/features/video-tutorials';
 import { t } from '@app/lib/i18n';
@@ -22,6 +27,7 @@ import FolderIcon from '@icon/system/regular/folder.svg';
 import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
 import ImageIcon from '@icon/system/regular/image.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
+import SpeakerIcon from '@icon/system/regular/speaker-high.svg';
 import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
 import StarIcon from '@icon/system/regular/star.svg';
 import TextTIcon from '@icon/system/regular/text-t.svg';
@@ -197,6 +203,7 @@ export function DriveRedesignSidebarContent(props: {
   };
 
   const isTabActive = (tab: DriveTab) => {
+    if (soundsOpen()) return false;
     const loc = state.value().location;
     if (tab === 'owned' && loc.kind === 'folder' && loc.id === null) {
       return true;
@@ -205,6 +212,7 @@ export function DriveRedesignSidebarContent(props: {
   };
 
   const navigateTab = (tab: DriveTab) => {
+    setSoundsOpen(false);
     state.selectTab(tab);
     props.onNavigate?.();
   };
@@ -213,6 +221,7 @@ export function DriveRedesignSidebarContent(props: {
     const { location, facets } = state.value();
     const kinds = facets.type ?? [];
     return (
+      !soundsOpen() &&
       location.kind === 'tab' &&
       location.tab === 'owned' &&
       kinds.length === 1 &&
@@ -221,12 +230,14 @@ export function DriveRedesignSidebarContent(props: {
   };
 
   const selectKind = (facet: string) => {
+    setSoundsOpen(false);
     state.selectTab('owned');
     state.setFacetValues('type', [facet]);
     props.onNavigate?.();
   };
 
   const selectFolder = (id: string | null) => {
+    setSoundsOpen(false);
     state.selectFolder(id);
     props.onNavigate?.();
   };
@@ -355,6 +366,19 @@ export function DriveRedesignSidebarContent(props: {
               </ViewSidebar.Item>
             )}
           </For>
+          <ViewSidebar.Item
+            active={soundsOpen()}
+            onClick={() => {
+              setSoundsOpen(true);
+              props.onNavigate?.();
+            }}
+            data-quewd-sounds-nav=""
+          >
+            <ViewSidebar.Icon>
+              <SpeakerIcon class="size-4 shrink-0" aria-hidden="true" />
+            </ViewSidebar.Icon>
+            <span class="min-w-0 flex-1 truncate">{t('drive.sounds')}</span>
+          </ViewSidebar.Item>
         </ViewSidebar.Nav>
       </ViewSidebar.Section>
 
@@ -492,6 +516,8 @@ export function DriveRedesignSidebarContent(props: {
           </ViewSidebar.Nav>
         </CollapsibleSection.Content>
       </CollapsibleSection.Root>
+
+      <QuewdSidebarSection />
 
       <Show when={split().shared.length > 0}>
         <CollapsibleSection.Root

@@ -220,6 +220,7 @@
         "fake-indexeddb": "^6.2.5",
         "fast-check": "^4.9.0",
         "graphql": "^16.9.0",
+        "html-to-image": "^1.11.13",
         "jsdom": "^26.1.0",
         "json-refs": "^3.0.15",
         "json-schema-to-typescript": "^15.0.4",
@@ -456,7 +457,7 @@
     },
     "packages/sdk": {
       "name": "@macro-inc/sdk",
-      "version": "0.6.0",
+      "version": "0.7.1",
       "dependencies": {
         "@opentelemetry/api": "^1.9.1",
         "ts-pattern": "^5.8.0",
@@ -3175,6 +3176,8 @@
     "html-entities": ["html-entities@2.3.3", "", {}, "sha512-DV5Ln36z34NNTDgnz0EWGBLZENelNAtkiFA4kyNOG2tDI6Mz1uSWiq1wAKdyjnJwyDiDO7Fa2SO1CTxPXL8VxA=="],
 
     "html-escaper": ["html-escaper@3.0.3", "", {}, "sha512-RuMffC89BOWQoY0WKGpIhn5gX3iI54O6nRA0yC124NYVtzjmFWBIiFd8M0x+ZdX0P9R4lADg1mgP8C7PxGOWuQ=="],
+
+    "html-to-image": ["html-to-image@1.11.13", "", {}, "sha512-cuOPoI7WApyhBElTTb9oqsawRvZ0rHhaHwghRLlTuffoD1B2aDemlCruLeZrUIIdvG7gs9xeELEPm6PhuASqrg=="],
 
     "html-void-elements": ["html-void-elements@3.0.0", "", {}, "sha512-bEqo66MRXsUGxWHV5IP0PUiAWwoEjba4VCzg0LjFJBpchPaTfyfCKTG6bc5F8ucKec3q5y6qOdGyYTSBEvhCrg=="],
 

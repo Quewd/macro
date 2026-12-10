@@ -24,6 +24,8 @@
       "!src/lib/tauri/generated",
       "!src/lib/filesystem",
       "!packages/_app-mobile",
+      // Third-party Tauri crate vendored for one fix; kept byte-for-byte.
+      "!tauri/desktop-cef/vendor",
       "**/generated/tools",
       "!wireframe",
       "!dist",

@@ -1,5 +1,7 @@
 import { useQuickAccessCrmCompaniesQuery } from '@app/features/crm/crm-search';
 import { useProjectSavedViews } from '@app/features/projects/context/project-saved-views-context';
+import { clientsFromBrands } from '@app/features/quewd-data/model';
+import { useQuewdItems } from '@app/features/quewd-data/queries';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import { useNavigate } from '@app/lib/split-router';
@@ -32,6 +34,9 @@ export function QuewFilterMenu() {
   const clientFilter = useQuewClientFilter();
   const { companies } = useQuickAccessCrmCompaniesQuery();
   const clients = () => companies().slice(0, CLIENT_LIMIT);
+  const quewdBrands = useQuewdItems('brand');
+  const quewdClients = () => clientsFromBrands(quewdBrands.items());
+  const hasClients = () => clients().length > 0 || quewdClients().length > 0;
 
   const due = () =>
     state.dueDate?.type === 'overdue'
@@ -46,12 +51,24 @@ export function QuewFilterMenu() {
         ? undefined
         : { type: choice as 'overdue' | 'next_7_days' }
     );
-  const chooseClient = (id: string) => {
+  const chooseClient = (value: string) => {
     if (!clientFilter) return;
-    const company = companies().find((item) => item.id === id);
+    const quewd = quewdClients().find((item) => `quewd:${item.id}` === value);
+    if (quewd) {
+      clientFilter.setClient({ ...quewd, source: 'quewd' });
+      return;
+    }
+    const company = companies().find((item) => item.id === value);
     clientFilter.setClient(
-      company ? { id: company.id, name: company.name } : undefined
+      company
+        ? { id: company.id, name: company.name, source: 'crm' }
+        : undefined
     );
+  };
+  const pickedValue = () => {
+    const picked = clientFilter?.client();
+    if (!picked) return 'all';
+    return picked.source === 'quewd' ? `quewd:${picked.id}` : picked.id;
   };
   const projectViews = useProjectSavedViews();
   const timeView = useTasksTimeView();
@@ -146,12 +163,9 @@ export function QuewFilterMenu() {
               <Option value="next_7_days" label={t('viewMenus.quewThisWeek')} />
             </Dropdown.Group>
           </Dropdown.RadioGroup>
-          <Show when={clientFilter && clients().length > 0}>
+          <Show when={clientFilter && hasClients()}>
             <Dropdown.Separator />
-            <Dropdown.RadioGroup
-              value={clientFilter?.client()?.id ?? 'all'}
-              onChange={chooseClient}
-            >
+            <Dropdown.RadioGroup value={pickedValue()} onChange={chooseClient}>
               <Dropdown.Group>
                 <Dropdown.GroupLabel>
                   {t('viewMenus.quewClient')}
@@ -163,6 +177,21 @@ export function QuewFilterMenu() {
                   )}
                 </For>
               </Dropdown.Group>
+              <Show when={quewdClients().length > 0}>
+                <Dropdown.Group>
+                  <Dropdown.GroupLabel>
+                    {t('viewMenus.quewFromQuewd')}
+                  </Dropdown.GroupLabel>
+                  <For each={quewdClients()}>
+                    {(client) => (
+                      <Option
+                        value={`quewd:${client.id}`}
+                        label={client.name}
+                      />
+                    )}
+                  </For>
+                </Dropdown.Group>
+              </Show>
             </Dropdown.RadioGroup>
           </Show>
         </Dropdown.Content>

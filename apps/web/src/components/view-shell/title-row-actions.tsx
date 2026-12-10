@@ -1,0 +1,212 @@
+import { t } from '@app/lib/i18n';
+import { toast } from '@core/component/Toast/Toast';
+import { fireAndForget } from '@core/util/fireAndForget';
+import { catchToResult } from '@core/util/result';
+import { getWebOrigin } from '@core/util/webOrigin';
+import ShareIcon from '@icon/share.svg';
+import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
+import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
+import { Button, cn } from '@ui';
+import {
+  type Accessor,
+  createContext,
+  createSignal,
+  type JSX,
+  onCleanup,
+  type ParentProps,
+  Show,
+  useContext,
+} from 'solid-js';
+import { Portal } from 'solid-js/web';
+
+type OpenShare = () => void;
+
+/**
+ * The title row's Share: the page (or the share panel) registers how it
+ * shares. Without one, Share copies the page's link.
+ */
+export type ViewShare = {
+  open: Accessor<OpenShare | undefined>;
+  register: (open: OpenShare) => void;
+};
+
+export const ViewShareContext = createContext<ViewShare>();
+
+export function createViewShare(): ViewShare {
+  const [open, setOpen] = createSignal<OpenShare>();
+  return {
+    open,
+    register(next) {
+      setOpen(() => next);
+      onCleanup(() =>
+        setOpen((current) => (current === next ? undefined : current))
+      );
+    },
+  };
+}
+
+/** Lets a page (or the share panel) take over the title row's Share. */
+export function registerViewShare(open: OpenShare) {
+  useContext(ViewShareContext)?.register(open);
+}
+
+/**
+ * The title row's extra controls (view and sort, the page's New, Ask AI,
+ * filters, search): collapsed behind one button, as ChatGPT's title row
+ * keeps only icons. The controls stay mounted while the panel is closed, so
+ * their shortcuts and openers keep working.
+ */
+type TitleRowExtras = {
+  panel: Accessor<HTMLDivElement | undefined>;
+  /** Counts a contributor while it is mounted; the button shows for any. */
+  register: () => void;
+};
+
+const TitleRowExtrasContext = createContext<TitleRowExtras>();
+
+/** Renders a title row's controls into its extras panel on desktop. */
+export function TitleRowExtrasSlot(props: ParentProps) {
+  const extras = useContext(TitleRowExtrasContext);
+  if (!extras) return props.children;
+  extras.register();
+  return (
+    <Show when={extras.panel()}>
+      {(panel) => <Portal mount={panel()}>{props.children}</Portal>}
+    </Show>
+  );
+}
+
+/** Whether a menu, popover or dialog opened from the panel holds the target. */
+function inLayer(target: EventTarget | null) {
+  return (
+    target instanceof Element &&
+    target.closest(
+      '[data-kb-popper-content-wrapper], [role="menu"], [role="dialog"], [role="listbox"]'
+    ) !== null
+  );
+}
+
+/**
+ * The title row's right end, icons only: More (the page's actions), Share,
+ * the extras, then whatever follows (the side panel's toggle).
+ */
+export function TitleRowActions(
+  props: ParentProps<{ trailing?: JSX.Element }>
+) {
+  const [panel, setPanel] = createSignal<HTMLDivElement>();
+  const [count, setCount] = createSignal(0);
+  const [open, setOpenState] = createSignal(false);
+  let trigger: HTMLButtonElement | undefined;
+  const share = createViewShare();
+
+  const stopListening = () =>
+    document.removeEventListener('pointerdown', closeOnOutside, true);
+  const closeOnOutside = (event: PointerEvent) => {
+    const target = event.target;
+    if (target instanceof Node && panel()?.contains(target)) return;
+    if (target instanceof Node && trigger?.contains(target)) return;
+    if (inLayer(target)) return;
+    setOpen(false);
+  };
+  const setOpen = (next: boolean) => {
+    if (next === open()) return;
+    setOpenState(next);
+    if (next) document.addEventListener('pointerdown', closeOnOutside, true);
+    else stopListening();
+  };
+  onCleanup(stopListening);
+
+  const extras: TitleRowExtras = {
+    panel,
+    register() {
+      setCount((value) => value + 1);
+      onCleanup(() => setCount((value) => value - 1));
+    },
+  };
+
+  const openMore = (event: MouseEvent) => {
+    // The page's actions are the split menu the title row already carries
+    // on right-click: open it under the button.
+    const button = event.currentTarget as HTMLElement;
+    const box = button.getBoundingClientRect();
+    button.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        clientX: box.left,
+        clientY: box.bottom + 4,
+      })
+    );
+  };
+
+  const shareNow = async () => {
+    const custom = share.open();
+    if (custom) return custom();
+    const link = `${getWebOrigin()}${location.pathname}${location.search}`;
+    const copied = await catchToResult(() =>
+      navigator.clipboard.writeText(link)
+    );
+    if (copied.isErr()) toast.failure(t('nav.linkCopyFailed'));
+    else toast.success(t('nav.linkCopied'));
+  };
+
+  return (
+    <ViewShareContext.Provider value={share}>
+      <TitleRowExtrasContext.Provider value={extras}>
+        {props.children}
+      </TitleRowExtrasContext.Provider>
+      <div
+        class="relative ml-auto flex shrink-0 items-center gap-0.5"
+        data-title-row-actions=""
+      >
+        <Button
+          aria-label={t('nav.pageActions')}
+          tooltip={t('nav.pageActions')}
+          variant="ghost"
+          size="icon-sm"
+          class="rounded-full"
+          data-title-row-more=""
+          onClick={openMore}
+        >
+          <DotsThreeIcon class="size-[18px]" />
+        </Button>
+        <Button
+          aria-label={t('nav.share')}
+          tooltip={t('nav.share')}
+          variant="ghost"
+          size="icon-sm"
+          class="rounded-full"
+          data-title-row-share=""
+          onClick={() => fireAndForget(shareNow(), 'title-row-share')}
+        >
+          <ShareIcon class="size-[18px]" />
+        </Button>
+        <Show when={count() > 0}>
+          <Button
+            ref={trigger}
+            aria-label={t('nav.pageControls')}
+            tooltip={t('nav.pageControls')}
+            aria-expanded={open()}
+            variant="ghost"
+            size="icon-sm"
+            class="rounded-full"
+            data-title-row-extras=""
+            onClick={() => setOpen(!open())}
+          >
+            <SlidersIcon class="size-[18px]" />
+          </Button>
+        </Show>
+        {props.trailing}
+        <div
+          ref={setPanel}
+          data-title-row-extras-panel=""
+          class={cn(
+            'menu-surface absolute top-full right-0 z-20 mt-1 flex w-max max-w-[min(40rem,calc(100vw-2rem))] flex-wrap items-center justify-end gap-2 rounded-xl p-2',
+            !open() && 'pointer-events-none invisible'
+          )}
+          aria-hidden={!open()}
+        />
+      </div>
+    </ViewShareContext.Provider>
+  );
+}

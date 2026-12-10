@@ -8,8 +8,8 @@ import { PERMISSION_IDS } from '@core/constant/permissions';
 import { usePermissions, useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { lazyNamed } from '@core/util/lazyNamed';
-import { throwOnErr } from '@core/util/result';
 import {
+  refreshBillingAfterCheckout,
   useAiBillingSummaryQuery,
   useCancelPayPalSubscriptionMutation,
   useChangePlanMutation,
@@ -17,17 +17,26 @@ import {
   useCreateCheckoutSessionMutation,
   useSubscriptionStatusQuery,
   useSyncPayPalSeatsMutation,
+  useSyncPayPalSubscriptionMutation,
   useTrialEligibilityQuery,
 } from '@queries/auth';
 import { useMacroComputersRollout } from '@queries/computers/computers';
 import { queryReadyGate } from '@queries/gate';
 import { useCurrentTeamQuery } from '@queries/team/teams';
 import type { PaidPlan } from '@service-auth/ai-billing-types';
-import { authServiceClient } from '@service-auth/client';
 import type { BillingInterval } from '@service-auth/generated/schemas/billingInterval';
-import { createMemo, type JSX, onMount, Show, Suspense } from 'solid-js';
+import { useSearchParams } from '@solidjs/router';
+import {
+  createMemo,
+  type JSX,
+  onCleanup,
+  onMount,
+  Show,
+  Suspense,
+} from 'solid-js';
 import {
   billingReturnUrls,
+  CHECKOUT_RETURN_SEARCH,
   paypalReturnNotice,
   syncPayPalReturn,
 } from '../paywall/paypal-return';
@@ -73,6 +82,8 @@ function LiveBilling(props: { controls?: JSX.Element }) {
   const checkout = useCreateCheckoutSessionMutation();
   const portal = useCreateBillingPortalMutation();
   const cancelPayPal = useCancelPayPalSubscriptionMutation();
+  const syncPayPal = useSyncPayPalSubscriptionMutation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const syncSeats = useSyncPayPalSeatsMutation();
   const effectiveHasPaid = () =>
     hasPaid() || (summary.isSuccess && summary.data.tier !== 'free');
@@ -179,29 +190,32 @@ function LiveBilling(props: { controls?: JSX.Element }) {
   };
 
   // Back from a checkout started here: apply it at once and say how it went.
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+  });
   const handleCheckoutReturn = async () => {
-    const search = window.location.search;
-    const params = new URLSearchParams(search);
-    if (params.get('subscriptionSuccess') !== 'true') return;
+    const param = (key: string) => {
+      const value = searchParams[key];
+      return typeof value === 'string' ? value : undefined;
+    };
+    if (param('subscriptionSuccess') !== 'true') return;
+    const id = param('subscription_id');
+    const terms = { trial: param('trial') === 'true', plan: param('type') };
     // Confirm once: a reload does not repeat it.
-    window.history.replaceState(
-      window.history.state,
-      '',
-      window.location.pathname
+    setSearchParams(
+      Object.fromEntries(CHECKOUT_RETURN_SEARCH.map((key) => [key, undefined])),
+      { replace: true }
     );
     const outcome = await syncPayPalReturn(
-      (args) =>
-        throwOnErr(() => authServiceClient.syncPayPalSubscription(args)),
-      search
+      syncPayPal.mutateAsync,
+      id ? `?subscription_id=${encodeURIComponent(id)}` : ''
     );
-    const notice = paypalReturnNotice(outcome, {
-      trial: params.get('trial') === 'true',
-      plan: params.get('type'),
-    });
-    if (!notice) return;
+    const notice = paypalReturnNotice(outcome, terms);
     if (notice.tone === 'success') toast.success(notice.text);
     else toast.alert(notice.text);
-    if (effectiveHasPaid()) await subscriptionStatus.refetch();
+    // The plan card follows the license, summary and status.
+    await refreshBillingAfterCheckout(() => disposed);
   };
   onMount(() => fireAndForget(handleCheckoutReturn(), 'billing-settings'));
 
@@ -243,7 +257,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
       await subscriptionStatus.refetch();
     } catch (error) {
       console.error(error);
-      toast.failure("Couldn't update your seats. Please try again.");
+      toast.failure(t('settingsBilling.updateSeatsFailed'));
     }
   };
 

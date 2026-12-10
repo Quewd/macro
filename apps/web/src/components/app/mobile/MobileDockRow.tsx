@@ -16,13 +16,13 @@ import { UnreadCount } from '@entity/components/UnreadCount';
 import { UnreadIndicator } from '@entity/components/UnreadIndicator';
 import CaretUpIcon from '@icon/system/regular/caret-up.svg';
 import DotsSixVerticalIcon from '@icon/system/regular/dots-six-vertical.svg';
-import IconGear from '@icon/system/regular/gear.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { Telemetry } from '@macro-inc/observability';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { cn } from '@ui';
 import { createMemo, createSignal, For, Show, Suspense } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
+import { ProfileRowContent, ProfileSheet } from '../sidebar-next/profile-menu';
 import { unreadDescription } from '../unread-description';
 import {
   type NavigationUnread,
@@ -57,145 +57,152 @@ function MoreViewsDrawer(props: {
   unread: NavigationUnread;
   onNavigate: (id: MobileDockNavId) => void;
 }) {
-  const { settingsOpen, toggleSettings } = useSettingsState();
+  const { settingsOpen } = useSettingsState();
   const [customizing, setCustomizing] = createSignal(false);
+  const [profileOpen, setProfileOpen] = createSignal(false);
   let customizeButton: HTMLButtonElement | undefined;
 
   return (
-    <MobileDrawer
-      side="bottom"
-      restoreFocus
-      onOpenChange={(open) => {
-        if (open) setCustomizing(false);
-      }}
-      preventScroll={false}
-      preventScrollbarShift={false}
-      closeOnOutsidePointerStrategy="pointerdown"
-    >
-      <MobileDrawer.Trigger
-        as={MobileDockButton}
-        ariaLabel={t('mobile.moreViews')}
-        icon={CaretUpIcon}
-        // More stands in for the destinations it hides, so it carries the
-        // selected state while the foreground view is one of them.
-        active={props.views
-          .slice(props.visibleCount)
-          .some((view) => props.isActive(view.id))}
-        unread={props.views
-          .slice(props.visibleCount)
-          .some((view) => props.unread.has(view.id))}
-      />
-      <MobileDrawer.Portal>
-        <MobileDrawer.Overlay />
-        <MobileDrawer.Content
-          aria-label={
-            customizing() ? t('mobile.customizeDock') : t('mobile.moreViews')
-          }
-          targetHeight={customizing() ? 85 : undefined}
-        >
-          <MobileDrawer.Handle />
-          <Show
-            when={customizing()}
-            fallback={
-              <MobileDrawer.ScrollBody>
-                <div class="mx-3 flex flex-col gap-1 px-1">
-                  <MobileDrawer.Close
-                    as={MobileDrawer.Item}
-                    aria-label={t('nav.profile')}
-                    aria-current={settingsOpen() ? 'page' : undefined}
-                    onClick={() => {
-                      toggleSettings();
-                    }}
-                  >
-                    <IconGear class="size-4 shrink-0" />
-                    <span>{t('nav.profile')}</span>
-                  </MobileDrawer.Close>
-                  <MobileDrawer.Item
-                    ref={customizeButton}
-                    aria-label={t('mobile.customizeDock')}
-                    onClick={() => setCustomizing(true)}
-                  >
-                    <DotsSixVerticalIcon class="size-4 shrink-0" />
-                    <span>{t('mobile.customizeDock')}</span>
-                  </MobileDrawer.Item>
-                  <Show when={props.views.length > props.visibleCount}>
-                    <div class="-mx-1 h-px shrink-0 bg-edge" />
-                  </Show>
-                  <For
-                    each={props.views
-                      .slice(props.visibleCount)
-                      // Profile is the drawer's first row already.
-                      .filter((view) => view.id !== 'settings')}
-                  >
-                    {(view) => (
-                      <MobileDrawer.Close
-                        as={MobileDrawer.Item}
-                        aria-label={view.label}
-                        aria-description={
-                          props.unread.has(view.id)
-                            ? (unreadDescription(props.unread.count(view.id)) ??
-                              t('mobile.unreadItems'))
-                            : undefined
-                        }
-                        data-unread={props.unread.has(view.id) ? '' : undefined}
-                        aria-current={
-                          props.isActive(view.id) ? 'page' : undefined
-                        }
-                        onClick={() => {
-                          props.onNavigate(view.id);
-                        }}
-                      >
-                        <Dynamic
-                          component={view.icon}
-                          class="size-4 shrink-0"
-                        />
-                        <span>{view.label}</span>
-                        <Show when={props.unread.has(view.id)}>
-                          <Show
-                            when={unreadLabel(props.unread.count(view.id))}
-                            fallback={
-                              <span aria-hidden="true" class="ml-auto">
-                                <UnreadIndicator active class="size-1.5" />
-                              </span>
-                            }
-                          >
-                            {(count) => (
-                              <UnreadCount
-                                label={count()}
-                                class="ml-auto ring-0"
-                              />
-                            )}
-                          </Show>
-                        </Show>
-                      </MobileDrawer.Close>
-                    )}
-                  </For>
-                  <div class="-mx-1 h-px shrink-0 bg-edge" />
-                  <MobileDrawer.Close
-                    aria-label={t('mobile.views')}
-                    class="flex h-9 shrink-0 items-center px-3 text-sm font-medium text-ink-muted"
-                  >
-                    {t('mobile.views')}
-                  </MobileDrawer.Close>
-                </div>
-              </MobileDrawer.ScrollBody>
+    <>
+      <MobileDrawer
+        side="bottom"
+        restoreFocus
+        onOpenChange={(open) => {
+          if (open) setCustomizing(false);
+        }}
+        preventScroll={false}
+        preventScrollbarShift={false}
+        closeOnOutsidePointerStrategy="pointerdown"
+      >
+        <MobileDrawer.Trigger
+          as={MobileDockButton}
+          ariaLabel={t('mobile.moreViews')}
+          icon={CaretUpIcon}
+          // More stands in for the destinations it hides, so it carries the
+          // selected state while the foreground view is one of them.
+          active={props.views
+            .slice(props.visibleCount)
+            .some((view) => props.isActive(view.id))}
+          unread={props.views
+            .slice(props.visibleCount)
+            .some((view) => props.unread.has(view.id))}
+        />
+        <MobileDrawer.Portal>
+          <MobileDrawer.Overlay />
+          <MobileDrawer.Content
+            aria-label={
+              customizing() ? t('mobile.customizeDock') : t('mobile.moreViews')
             }
+            targetHeight={customizing() ? 85 : undefined}
           >
-            <Suspense fallback={<ContentLoading />}>
-              <CustomizeDock
-                views={props.views}
-                visibleCount={props.visibleCount}
-                onMove={props.onMove}
-                onBack={() => {
-                  setCustomizing(false);
-                  customizeButton?.focus({ preventScroll: true });
-                }}
-              />
-            </Suspense>
-          </Show>
-        </MobileDrawer.Content>
-      </MobileDrawer.Portal>
-    </MobileDrawer>
+            <MobileDrawer.Handle />
+            <Show
+              when={customizing()}
+              fallback={
+                <MobileDrawer.ScrollBody>
+                  <div class="mx-3 flex flex-col gap-1 px-1">
+                    {/* The account row: photo and name, opening the profile
+                      sheet (Profile, Settings, Help, Log out). */}
+                    <MobileDrawer.Close
+                      as={MobileDrawer.Item}
+                      aria-label={t('nav.profile')}
+                      aria-current={settingsOpen() ? 'page' : undefined}
+                      data-profile-row=""
+                      onClick={() => setProfileOpen(true)}
+                    >
+                      <ProfileRowContent />
+                    </MobileDrawer.Close>
+                    <MobileDrawer.Item
+                      ref={customizeButton}
+                      aria-label={t('mobile.customizeDock')}
+                      onClick={() => setCustomizing(true)}
+                    >
+                      <DotsSixVerticalIcon class="size-4 shrink-0" />
+                      <span>{t('mobile.customizeDock')}</span>
+                    </MobileDrawer.Item>
+                    <Show when={props.views.length > props.visibleCount}>
+                      <div class="-mx-1 h-px shrink-0 bg-edge" />
+                    </Show>
+                    <For
+                      each={props.views
+                        .slice(props.visibleCount)
+                        // Profile is the drawer's first row already.
+                        .filter((view) => view.id !== 'settings')}
+                    >
+                      {(view) => (
+                        <MobileDrawer.Close
+                          as={MobileDrawer.Item}
+                          aria-label={view.label}
+                          aria-description={
+                            props.unread.has(view.id)
+                              ? (unreadDescription(
+                                  props.unread.count(view.id)
+                                ) ?? t('mobile.unreadItems'))
+                              : undefined
+                          }
+                          data-unread={
+                            props.unread.has(view.id) ? '' : undefined
+                          }
+                          aria-current={
+                            props.isActive(view.id) ? 'page' : undefined
+                          }
+                          onClick={() => {
+                            props.onNavigate(view.id);
+                          }}
+                        >
+                          <Dynamic
+                            component={view.icon}
+                            class="size-4 shrink-0"
+                          />
+                          <span>{view.label}</span>
+                          <Show when={props.unread.has(view.id)}>
+                            <Show
+                              when={unreadLabel(props.unread.count(view.id))}
+                              fallback={
+                                <span aria-hidden="true" class="ml-auto">
+                                  <UnreadIndicator active class="size-1.5" />
+                                </span>
+                              }
+                            >
+                              {(count) => (
+                                <UnreadCount
+                                  label={count()}
+                                  class="ml-auto ring-0"
+                                />
+                              )}
+                            </Show>
+                          </Show>
+                        </MobileDrawer.Close>
+                      )}
+                    </For>
+                    <div class="-mx-1 h-px shrink-0 bg-edge" />
+                    <MobileDrawer.Close
+                      aria-label={t('mobile.views')}
+                      class="flex h-9 shrink-0 items-center px-3 text-sm font-medium text-ink-muted"
+                    >
+                      {t('mobile.views')}
+                    </MobileDrawer.Close>
+                  </div>
+                </MobileDrawer.ScrollBody>
+              }
+            >
+              <Suspense fallback={<ContentLoading />}>
+                <CustomizeDock
+                  views={props.views}
+                  visibleCount={props.visibleCount}
+                  onMove={props.onMove}
+                  onBack={() => {
+                    setCustomizing(false);
+                    customizeButton?.focus({ preventScroll: true });
+                  }}
+                />
+              </Suspense>
+            </Show>
+          </MobileDrawer.Content>
+        </MobileDrawer.Portal>
+      </MobileDrawer>
+      <ProfileSheet open={profileOpen()} onOpenChange={setProfileOpen} />
+    </>
   );
 }
 

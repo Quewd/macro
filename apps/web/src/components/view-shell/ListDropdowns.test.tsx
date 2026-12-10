@@ -6,12 +6,17 @@ import {
   screen,
   waitFor,
 } from '@solidjs/testing-library';
-import { createSignal, For, type JSX } from 'solid-js';
+import { createSignal, For, type JSX, Show } from 'solid-js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SearchableMultiSelect } from '../../features/next-soup/soup-view/filters-bar/searchable-multi-select';
 import { Dropdown } from '../ui/components/Dropdown';
 import type { AiFilterOutcome } from './AiFilterInput';
 import { ListFilterDropdown } from './ListDropdowns';
+import {
+  createViewFilterOpener,
+  useViewFilterOpener,
+  ViewFilterOpenerContext,
+} from './view-filter-opener';
 
 // Exercise the actual menus/comboboxes without initializing the app UI barrel.
 vi.mock('@ui', async () => ({
@@ -1036,4 +1041,63 @@ it('offers typed text no option lists and adds it to the selection', async () =>
   fireEvent.input(input, { target: { value: 'bo@example.com' } });
   fireEvent.keyDown(input, { key: 'Enter' });
   expect(selected()).toEqual(['alice', 'ada@example.com', 'bo@example.com']);
+});
+
+it("opens from the navigation header's Filter through the view's opener", async () => {
+  const opener = createViewFilterOpener();
+  const onOpenChange = vi.fn();
+  function HeaderFilter() {
+    const open = useViewFilterOpener();
+    return (
+      <button type="button" onClick={() => open?.()?.()}>
+        Header filter
+      </button>
+    );
+  }
+  render(() => (
+    <ViewFilterOpenerContext.Provider value={opener}>
+      <HeaderFilter />
+      <ListFilterDropdown<'scope', string>
+        label="Filter tasks"
+        onOpenChange={onOpenChange}
+        groups={[
+          {
+            id: 'scope',
+            label: 'Files',
+            selectionMode: 'single',
+            options: [{ id: 'all', label: 'All files' }],
+          },
+        ]}
+        isSelected={() => false}
+        onSelectionChange={() => {}}
+        onClear={() => {}}
+      />
+    </ViewFilterOpenerContext.Provider>
+  ));
+  expect(opener.open()).toBeTypeOf('function');
+  expect(screen.queryByRole('menu')).toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: 'Header filter' }));
+  expect(onOpenChange).toHaveBeenCalledWith(true);
+  expect(await screen.findByRole('menu')).toBeTruthy();
+});
+
+it('clears the opener when the filter menu leaves', () => {
+  const opener = createViewFilterOpener();
+  const [shown, setShown] = createSignal(true);
+  render(() => (
+    <ViewFilterOpenerContext.Provider value={opener}>
+      <Show when={shown()}>
+        <ListFilterDropdown<'scope', string>
+          label="Filter tasks"
+          groups={[]}
+          isSelected={() => false}
+          onSelectionChange={() => {}}
+          onClear={() => {}}
+        />
+      </Show>
+    </ViewFilterOpenerContext.Provider>
+  ));
+  expect(opener.open()).toBeTypeOf('function');
+  setShown(false);
+  expect(opener.open()).toBeUndefined();
 });

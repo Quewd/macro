@@ -25,8 +25,10 @@ use super::notifications::{Notify, PlannedNotification};
 /// one nudge.
 pub const NUDGE_QUIET_PERIOD: Duration = Duration::from_secs(30 * 60);
 
-/// Turns older than this are not nudged: a week-old turn is history.
-pub const NUDGE_MAX_AGE: Duration = Duration::from_secs(7 * 24 * 60 * 60);
+/// Turns older than this are not nudged. Short on purpose: when the service
+/// starts (a deploy), only turns from the last hour can be owed, so it never
+/// pages a backlog of old turns.
+pub const NUDGE_MAX_AGE: Duration = Duration::from_secs(60 * 60);
 
 /// Which reminder a turn is owed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

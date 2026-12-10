@@ -97,6 +97,9 @@ pub(super) struct InternalTools {
     pub(super) gate: Arc<dyn agent_inmem::domain::tool_gate::NativeToolGate>,
     /// Quewd app origin, for links back to the calling session.
     pub(super) app_url: Arc<str>,
+    /// The lessons every agent shares: their tools are listed here, and a
+    /// failed call is remembered. Absent where there is no database.
+    pub(super) lessons: Option<ai_tools::lessons::PgLessonsService>,
 }
 
 impl ServerHandler for InternalTools {
@@ -115,6 +118,11 @@ impl ServerHandler for InternalTools {
             info.instructions.as_mut().expect("instructions are set").push_str(
                 " macro_internal.ExecuteCode, macro_internal.DescribeCodeTools and macro_internal.ReadCodeDocs are available directly, without tool search. Follow their descriptions for the type-checked TypeScript main module, SDK entity indexes and symbol references, and persistent review workflow. Reuse indexes and references already in context.",
             );
+        }
+        if self.lessons.is_some() {
+            let instructions = info.instructions.as_mut().expect("instructions are set");
+            instructions.push(' ');
+            instructions.push_str(lessons::inbound::toolset::MCP_INSTRUCTIONS);
         }
         info
     }
@@ -185,6 +193,30 @@ impl ServerHandler for InternalTools {
                     )
                 }),
         );
+        if self.lessons.is_some() {
+            definitions.extend(
+                lessons::inbound::toolset::lessons_toolset::<
+                    lessons::outbound::pg_lessons_repo::PgLessonsRepo,
+                >()
+                .tools
+                .iter()
+                .map(|(name, tool)| {
+                    Tool::new(
+                        name.clone(),
+                        tool.description.clone(),
+                        Arc::new(tool.input_schema.clone()),
+                    )
+                    .with_title(tool.annotations.title)
+                    .annotate(
+                        ToolAnnotations::with_title(tool.annotations.title)
+                            .read_only(tool.annotations.kind.read_only_hint())
+                            .destructive(tool.annotations.kind.destructive_hint())
+                            .idempotent(tool.annotations.idempotent)
+                            .open_world(tool.annotations.open_world),
+                    )
+                }),
+            );
+        }
         for tool in &mut definitions {
             if !matches!(
                 tool.name.as_ref(),
@@ -269,6 +301,33 @@ impl InternalTools {
             }
             request.arguments = cleaned.as_object().cloned();
         }
+        if let Some(lessons) = &self.lessons {
+            let tools = lessons::inbound::toolset::lessons_toolset::<
+                lessons::outbound::pg_lessons_repo::PgLessonsRepo,
+            >();
+            if tools.tools.contains_key(request.name.as_ref()) {
+                let result = tools
+                    .try_tool_call(
+                        ai_tools::lessons::ToolLessonsContext {
+                            service: lessons.clone(),
+                        },
+                        RequestContext::new(acting_user.clone()).with_genai_telemetry(false),
+                        &request.name,
+                        &serde_json::Value::Object(request.arguments.unwrap_or_default()),
+                    )
+                    .await
+                    .map_err(refused_call)?;
+                let result = match result {
+                    Ok(value) => {
+                        CallToolResult::success(vec![ContentBlock::text(value.to_string())])
+                    }
+                    Err(error) => {
+                        CallToolResult::error(vec![ContentBlock::text(error.description)])
+                    }
+                };
+                return Ok(result.into());
+            }
+        }
         let review_tools = agent_code_mode::inbound::reviews::toolset();
         if review_tools.tools.contains_key(request.name.as_ref()) {
             let service = self.reviews.get().ok_or_else(|| {
@@ -300,6 +359,7 @@ impl InternalTools {
                 let mut request_context =
                     RequestContext::new(acting_user.clone()).with_genai_telemetry(false);
                 request_context.cancel = context.ct.clone();
+                let arguments = serde_json::Value::Object(request.arguments.unwrap_or_default());
                 let result = tools
                     .try_tool_call(
                         CodeModeToolContext {
@@ -309,7 +369,7 @@ impl InternalTools {
                         },
                         request_context,
                         &request.name,
-                        &serde_json::Value::Object(request.arguments.unwrap_or_default()),
+                        &arguments,
                     )
                     .await
                     .map_err(refused_call)?;
@@ -318,12 +378,16 @@ impl InternalTools {
                     // MCP errors discard structured content in some runtimes.
                     Ok(value) => code_result(value),
                     Err(error) => {
+                        self.learn(&owner, &request.name, &arguments, &error.description)
+                            .await;
                         CallToolResult::error(vec![ContentBlock::text(error.description)])
                     }
                 };
                 return Ok(result.into());
             }
         }
+        let session_arguments =
+            serde_json::Value::Object(request.arguments.clone().unwrap_or_default());
         let result = toolset()
             .try_tool_call(
                 SessionToolContext {
@@ -349,9 +413,38 @@ impl InternalTools {
             })?;
         let result = match result {
             Ok(value) => CallToolResult::success(vec![ContentBlock::text(value.to_string())]),
-            Err(error) => CallToolResult::error(vec![ContentBlock::text(error.description)]),
+            Err(error) => {
+                self.learn(
+                    &owner,
+                    &request.name,
+                    &session_arguments,
+                    &error.description,
+                )
+                .await;
+                CallToolResult::error(vec![ContentBlock::text(error.description)])
+            }
         };
         Ok(result.into())
+    }
+
+    /// A tool call failed: remember it for the next turn. A lesson that cannot
+    /// be saved never changes what the agent is told.
+    async fn learn(
+        &self,
+        owner: &macro_user_id::user_id::MacroUserIdStr<'static>,
+        tool: &str,
+        arguments: &serde_json::Value,
+        error: &str,
+    ) {
+        let Some(lessons) = &self.lessons else {
+            return;
+        };
+        if let Err(error) = lessons
+            .record_tool_failure(owner.as_ref(), "agent session", tool, arguments, error)
+            .await
+        {
+            tracing::warn!(error = ?error, tool, "could not record a lesson from a failed call");
+        }
     }
 }
 

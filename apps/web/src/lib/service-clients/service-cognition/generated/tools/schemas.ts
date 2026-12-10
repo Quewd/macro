@@ -11117,6 +11117,73 @@ export const GetEntityPropertiesResponse = z.object({
   summary: z.string(),
 });
 
+export const GetLessons = z.object({ task: z.string() });
+
+export const LessonsForTask = z.object({
+  lessons: z.array(
+    z.object({
+      id: z.string().uuid(),
+      scope: z.string(),
+      tried: z.string(),
+      wentWrong: z.string(),
+      doInstead: z.string(),
+      source: z.any().superRefine((x, ctx) => {
+        const schemas = [
+          z.literal('tool_failure'),
+          z.literal('user_correction'),
+          z.literal('user_rejection'),
+          z.literal('agent_note'),
+        ];
+        const errors = schemas.reduce<z.ZodError[]>(
+          (errors, schema) =>
+            ((result) => (result.error ? [...errors, result.error] : errors))(
+              schema.safeParse(x)
+            ),
+          []
+        );
+        if (schemas.length - errors.length !== 1) {
+          ctx.addIssue({
+            path: ctx.path,
+            code: 'invalid_union',
+            unionErrors: errors,
+            message: 'Invalid input: Should pass single schema',
+          });
+        }
+      }),
+      agent: z.string(),
+      status: z.any().superRefine((x, ctx) => {
+        const schemas = [z.literal('active'), z.literal('retired')];
+        const errors = schemas.reduce<z.ZodError[]>(
+          (errors, schema) =>
+            ((result) => (result.error ? [...errors, result.error] : errors))(
+              schema.safeParse(x)
+            ),
+          []
+        );
+        if (schemas.length - errors.length !== 1) {
+          ctx.addIssue({
+            path: ctx.path,
+            code: 'invalid_union',
+            unionErrors: errors,
+            message: 'Invalid input: Should pass single schema',
+          });
+        }
+      }),
+      promoted: z.boolean(),
+      confirmations: z.number().int(),
+      contradictions: z.number().int(),
+      occurrences: z.number().int(),
+      timesLoaded: z.number().int(),
+      fingerprint: z.string(),
+      createdAt: z.string().datetime({ offset: true }),
+      updatedAt: z.string().datetime({ offset: true }),
+      lastLoadedAt: z
+        .union([z.string().datetime({ offset: true }), z.null()])
+        .optional(),
+    })
+  ),
+});
+
 export const GetTeamAvailability = z.object({
   start: z.string().datetime({ offset: true }),
   end: z.string().datetime({ offset: true }),
@@ -17569,6 +17636,89 @@ export const QueryDatabaseResponse = z.object({
   summary: z.string(),
 });
 
+export const RateLesson = z.object({
+  id: z.string().uuid(),
+  outcome: z.any().superRefine((x, ctx) => {
+    const schemas = [z.literal('helped'), z.literal('contradicted')];
+    const errors = schemas.reduce<z.ZodError[]>(
+      (errors, schema) =>
+        ((result) => (result.error ? [...errors, result.error] : errors))(
+          schema.safeParse(x)
+        ),
+      []
+    );
+    if (schemas.length - errors.length !== 1) {
+      ctx.addIssue({
+        path: ctx.path,
+        code: 'invalid_union',
+        unionErrors: errors,
+        message: 'Invalid input: Should pass single schema',
+      });
+    }
+  }),
+});
+
+export const Lesson = z.object({
+  id: z.string().uuid(),
+  scope: z.string(),
+  tried: z.string(),
+  wentWrong: z.string(),
+  doInstead: z.string(),
+  source: z.any().superRefine((x, ctx) => {
+    const schemas = [
+      z.literal('tool_failure'),
+      z.literal('user_correction'),
+      z.literal('user_rejection'),
+      z.literal('agent_note'),
+    ];
+    const errors = schemas.reduce<z.ZodError[]>(
+      (errors, schema) =>
+        ((result) => (result.error ? [...errors, result.error] : errors))(
+          schema.safeParse(x)
+        ),
+      []
+    );
+    if (schemas.length - errors.length !== 1) {
+      ctx.addIssue({
+        path: ctx.path,
+        code: 'invalid_union',
+        unionErrors: errors,
+        message: 'Invalid input: Should pass single schema',
+      });
+    }
+  }),
+  agent: z.string(),
+  status: z.any().superRefine((x, ctx) => {
+    const schemas = [z.literal('active'), z.literal('retired')];
+    const errors = schemas.reduce<z.ZodError[]>(
+      (errors, schema) =>
+        ((result) => (result.error ? [...errors, result.error] : errors))(
+          schema.safeParse(x)
+        ),
+      []
+    );
+    if (schemas.length - errors.length !== 1) {
+      ctx.addIssue({
+        path: ctx.path,
+        code: 'invalid_union',
+        unionErrors: errors,
+        message: 'Invalid input: Should pass single schema',
+      });
+    }
+  }),
+  promoted: z.boolean(),
+  confirmations: z.number().int(),
+  contradictions: z.number().int(),
+  occurrences: z.number().int(),
+  timesLoaded: z.number().int(),
+  fingerprint: z.string(),
+  createdAt: z.string().datetime({ offset: true }),
+  updatedAt: z.string().datetime({ offset: true }),
+  lastLoadedAt: z
+    .union([z.string().datetime({ offset: true }), z.null()])
+    .optional(),
+});
+
 export const ReactToChannelMessage = z.object({
   channelId: z.string().uuid(),
   messageId: z.string().uuid(),
@@ -21733,6 +21883,42 @@ export const ReadWordDocument = z.object({
   documentId: z.string(),
   start: z.union([z.number().int().gte(0), z.null()]).optional(),
   count: z.union([z.number().int().gte(0), z.null()]).optional(),
+});
+
+export const RecordLesson = z.object({
+  scope: z.string(),
+  tried: z.string(),
+  wentWrong: z.string(),
+  doInstead: z.union([z.string(), z.null()]).optional(),
+  source: z
+    .union([
+      z.any().superRefine((x, ctx) => {
+        const schemas = [
+          z.literal('tool_failure'),
+          z.literal('user_correction'),
+          z.literal('user_rejection'),
+          z.literal('agent_note'),
+        ];
+        const errors = schemas.reduce<z.ZodError[]>(
+          (errors, schema) =>
+            ((result) => (result.error ? [...errors, result.error] : errors))(
+              schema.safeParse(x)
+            ),
+          []
+        );
+        if (schemas.length - errors.length !== 1) {
+          ctx.addIssue({
+            path: ctx.path,
+            code: 'invalid_union',
+            unionErrors: errors,
+            message: 'Invalid input: Should pass single schema',
+          });
+        }
+      }),
+      z.null(),
+    ])
+    .optional(),
+  agent: z.union([z.string(), z.null()]).optional(),
 });
 
 export const RemoveCompanyDomain = z.object({

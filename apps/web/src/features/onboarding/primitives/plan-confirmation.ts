@@ -5,8 +5,6 @@ import {
 import type { PaidPlanTier } from '@app/features/paywall/plans';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { throwOnErr } from '@core/util/result';
-import { authServiceClient } from '@service-auth/client';
 import { createSignal, onCleanup } from 'solid-js';
 import type { OnboardingContext } from '../context/onboarding-context';
 import type { CheckoutReturn } from '../core/checkout';
@@ -27,7 +25,10 @@ export type PlanState =
  * the flow finishes only once the server reports an active or trialing license.
  */
 export function createPlanConfirmation(
-  context: Pick<OnboardingContext, 'viewer' | 'refreshViewer' | 'track'>,
+  context: Pick<
+    OnboardingContext,
+    'viewer' | 'refreshViewer' | 'track' | 'syncPayPalSubscription'
+  >,
   options: {
     checkoutReturn: CheckoutReturn | undefined;
     onConfirmed: (tier: PaidPlanTier) => Promise<void>;
@@ -79,8 +80,7 @@ export function createPlanConfirmation(
     fireAndForget(
       (async () => {
         const outcome = await syncPayPalReturn(
-          (args) =>
-            throwOnErr(() => authServiceClient.syncPayPalSubscription(args)),
+          context.syncPayPalSubscription,
           search
         );
         const params = new URLSearchParams(search);
@@ -88,7 +88,7 @@ export function createPlanConfirmation(
           trial: params.get('trial') === 'true',
           plan: params.get('type'),
         });
-        if (disposed || !notice) return;
+        if (disposed) return;
         if (notice.tone === 'success') toast.success(notice.text);
         else toast.alert(notice.text);
       })(),

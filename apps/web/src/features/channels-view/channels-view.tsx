@@ -46,6 +46,7 @@ import {
   createEffect,
   createMemo,
   createSignal,
+  type JSX,
   on,
   onCleanup,
   onMount,
@@ -198,6 +199,8 @@ function DesktopChannelsRail(props: {
   localChannels: Accessor<ChannelEntity[]>;
   searchOpen: boolean;
   onSearchOpenChange: (open: boolean) => void;
+  /** Slot for conversations from this computer; see ChannelsRail. */
+  localSessions?: (search: string) => JSX.Element;
 }) {
   const listChannels = props.localChannels;
   const { sectionsEnabled } = useChannelsView();
@@ -230,6 +233,7 @@ function DesktopChannelsRail(props: {
       onSearchQueryChange={setSearchQuery}
       searchOpen={props.searchOpen}
       onSearchOpenChange={props.onSearchOpenChange}
+      localSessions={props.localSessions}
     />
   );
 }

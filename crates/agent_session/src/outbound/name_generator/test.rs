@@ -18,6 +18,18 @@ mod free_title {
     use super::super::{named_or_from_prompt, title_from_prompt};
 
     #[test]
+    fn a_bare_less_than_and_snake_case_survive() {
+        assert_eq!(
+            title_from_prompt("fix the a < b check in user_id parsing").as_deref(),
+            Some("Fix the a < b check")
+        );
+        assert_eq!(
+            title_from_prompt("rename user_id to owner_id").as_deref(),
+            Some("Rename user_id to owner_id")
+        );
+    }
+
+    #[test]
     fn titles_a_chat_from_its_first_message() {
         assert_eq!(
             title_from_prompt("fix the flaky integration tests").as_deref(),

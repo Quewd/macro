@@ -16,14 +16,19 @@ export type AsideLayout = {
   preserveDuringResize?: boolean;
 };
 
-/** Base navigation sizes; docked wide-touch sidebars scale these bounds. */
-export const WIDE_TOUCH_ASIDE_SCALE = 1.57421875;
-
+/** Every side panel starts at one width: the widest the app had (Notifications). */
 export const DEFAULT_ASIDE_LAYOUT: AsideLayout = {
-  width: 256,
+  width: 360,
   min: 224,
-  max: 360,
+  max: 480,
 };
+
+/** Width a docked side panel opens at on a wide touch screen (iPad): the old touch width. */
+export const WIDE_TOUCH_ASIDE_WIDTH = 403;
+
+/** Docked wide-touch sidebars scale the base sizes so the default lands on WIDE_TOUCH_ASIDE_WIDTH. */
+export const WIDE_TOUCH_ASIDE_SCALE =
+  WIDE_TOUCH_ASIDE_WIDTH / DEFAULT_ASIDE_LAYOUT.width;
 
 export type MainLayout = {
   /**
