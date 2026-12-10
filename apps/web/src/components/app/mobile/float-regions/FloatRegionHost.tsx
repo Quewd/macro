@@ -1,4 +1,7 @@
+import { MobileWebMenuState } from '../mobile-web-menu-state';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
+import { keyboardBottomInset } from '@core/mobile/keyboardInset';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { isPlatform } from '@core/util/platform';
 import { autoUpdate } from '@floating-ui/dom';
@@ -78,11 +81,39 @@ export function FloatRegionHost(props: {
     );
   });
 
+  // Phone website: ride above the on-screen keyboard by the part of the
+  // layout the visual viewport no longer shows (browsers that overlay the
+  // keyboard instead of resizing the page).
+  const [keyboardInset, setKeyboardInset] = createSignal(0);
+  createEffect(() => {
+    const host = hostRef();
+    const viewport = window.visualViewport;
+    if (!host || !viewport || !isMobileWeb()) return;
+    const sync = () => {
+      const container = host.offsetParent ?? document.documentElement;
+      setKeyboardInset(
+        keyboardBottomInset(container.getBoundingClientRect().bottom, viewport)
+      );
+    };
+    sync();
+    viewport.addEventListener('resize', sync);
+    viewport.addEventListener('scroll', sync);
+    onCleanup(() => {
+      viewport.removeEventListener('resize', sync);
+      viewport.removeEventListener('scroll', sync);
+    });
+  });
+  // The phone website's menu covers the page; nothing floats over it.
+  const hiddenByMenu = () => isMobileWeb() && MobileWebMenuState.open();
+
   return (
     <Layer depth={3}>
       <div
         ref={setHostRef}
+        inert={hiddenByMenu()}
+        aria-hidden={hiddenByMenu() || undefined}
         style={{
+          bottom: `${keyboardInset()}px`,
           left: `calc(var(--safe-left, 0px) + ${props.navigationEdge === 'left' ? 'var(--native-navigation-content-inset, calc(var(--mobile-chrome-button-size) + 2 * var(--mobile-chrome-gutter)))' : '0px'})`,
           right: `calc(var(--safe-right, 0px) + ${props.navigationEdge === 'right' ? 'var(--native-navigation-content-inset, calc(var(--mobile-chrome-button-size) + 2 * var(--mobile-chrome-gutter)))' : '0px'})`,
         }}
@@ -98,7 +129,8 @@ export function FloatRegionHost(props: {
               : 'pb-[max(28px,var(--safe-bottom,0px))]'),
           isPlatform('android') &&
             'pb-[calc(var(--safe-bottom,0px)+var(--mobile-chrome-gutter))]',
-          virtualKeyboardVisible() && 'pb-(--mobile-chrome-gutter)'
+          virtualKeyboardVisible() && 'pb-(--mobile-chrome-gutter)',
+          hiddenByMenu() && 'invisible'
         )}
       >
         <For each={FLOAT_REGIONS}>

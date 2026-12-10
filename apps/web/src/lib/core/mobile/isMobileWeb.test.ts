@@ -15,6 +15,17 @@ describe('isMobileWeb', () => {
     expect(isMobileWeb(device(true, true))).toBe(false);
   });
 
+  it('decides from the device it is given, every call', () => {
+    let phone = true;
+    const changing = {
+      isMobile: () => phone,
+      isNativeMobilePlatform: () => false,
+    };
+    expect(isMobileWeb(changing)).toBe(true);
+    phone = false;
+    expect(isMobileWeb(changing)).toBe(false);
+  });
+
   it('leaves desktops and tablets alone', () => {
     expect(isMobileWeb(device(false, false))).toBe(false);
     expect(isMobileWeb(device(false, true))).toBe(false);
