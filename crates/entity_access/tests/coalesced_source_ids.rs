@@ -47,7 +47,7 @@ async fn counting_pool(
     Ok((pool, checkouts))
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn concurrent_identical_source_id_lookups_run_the_query_once(
     options: PgPoolOptions,
     connect: PgConnectOptions,
@@ -85,7 +85,7 @@ async fn concurrent_identical_source_id_lookups_run_the_query_once(
     Ok(())
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn source_id_lookups_for_other_users_stay_separate(
     options: PgPoolOptions,
     connect: PgConnectOptions,
@@ -107,7 +107,7 @@ async fn source_id_lookups_for_other_users_stay_separate(
     Ok(())
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn a_failed_source_id_lookup_fails_every_waiting_caller_and_the_next_one_runs_again(
     options: PgPoolOptions,
     connect: PgConnectOptions,

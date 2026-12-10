@@ -54,7 +54,7 @@ impl agent_code_mode::domain::ExecutionCredentials for Credentials {
     }
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 #[ignore = "requires pinned Deno runtime"]
 async fn authenticated_mcp_runs_javascript_and_persists_source_and_result(pool: sqlx::PgPool) {
     sqlx::raw_sql(include_str!(

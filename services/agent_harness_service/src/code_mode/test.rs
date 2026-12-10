@@ -652,7 +652,7 @@ const PUBLIC: &str = include_str!(
 
 /// Session and public MCP runs sign the scope they store with the
 /// correlation, so services with no database hold the run to it too.
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn a_run_signs_its_sessions_scope_into_its_credential(pool: sqlx::PgPool) {
     use quewd_auth::middleware::decode_jwt::{JwtToken, JwtValidationArgs, handler};
     sqlx::raw_sql(

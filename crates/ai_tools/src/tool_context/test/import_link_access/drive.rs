@@ -65,7 +65,7 @@ fn refused(result: anyhow::Result<Uuid>) -> bool {
         .is_some_and(|error| error.downcast_ref::<PrivateFilingRefused>().is_some())
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn a_folder_a_link_reaches_is_shared_and_never_gets_a_drive_item(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -155,7 +155,7 @@ async fn a_folder_a_link_reaches_is_shared_and_never_gets_a_drive_item_on(
     Ok(())
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn an_item_in_a_private_folder_reaches_only_its_owner_and_a_later_link_marks_it_shared(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -300,7 +300,7 @@ async fn trash(pool: &PgPool, id: Uuid) -> anyhow::Result<()> {
     Ok(())
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn inspecting_an_interrupted_copy_reads_only(pool: PgPool) -> anyhow::Result<()> {
     on_a_deep_stack(&pool, |pool| async move {
         let users = users(&pool).await?;
@@ -368,7 +368,7 @@ async fn inspecting_an_interrupted_copy_reads_only(pool: PgPool) -> anyhow::Resu
     .await
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn a_drive_copy_stays_pending_for_the_import_and_a_failed_one_is_never_cleaned_up(
     pool: PgPool,
 ) -> anyhow::Result<()> {

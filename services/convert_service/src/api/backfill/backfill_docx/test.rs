@@ -54,7 +54,7 @@ fn a_request_names_one_to_a_hundred_distinct_documents() {
 }
 
 #[sqlx::test(
-    migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("docx_files"))
 )]
 async fn a_backfill_by_id_reaches_only_the_named_docx_files(

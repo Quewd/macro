@@ -1,7 +1,7 @@
 use super::*;
 
 #[sqlx::test(
-    migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
     fixtures(path = "../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn complete_recipient_probes_do_not_scan_unrelated_messages(

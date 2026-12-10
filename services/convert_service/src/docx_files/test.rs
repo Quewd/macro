@@ -8,7 +8,7 @@ fn ids(ids: &[&str]) -> Vec<String> {
 }
 
 #[sqlx::test(
-    migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("docx_files"))
 )]
 async fn a_read_by_id_returns_only_the_named_live_uploaded_docx_files(
@@ -52,7 +52,7 @@ async fn a_read_by_id_returns_only_the_named_live_uploaded_docx_files(
 }
 
 #[sqlx::test(
-    migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
     fixtures(path = "../../fixtures", scripts("docx_files"))
 )]
 async fn a_read_by_id_refuses_more_ids_than_the_limit(pool: Pool<Postgres>) {

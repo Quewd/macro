@@ -459,7 +459,7 @@ async fn an_unauthorized_destination_never_reserves_or_posts_a_reply() {
     assert!(service.inner.announcer.announced().is_empty());
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn creation_retries_repair_reservation_for_both_primary_key_and_thread_conflicts(
     pool: sqlx::PgPool,
 ) {

@@ -1056,7 +1056,7 @@ fn a_channel_search_needs_a_word_unless_it_names_a_sender() {
 /// An agent's channel search drops the `OR` between words, as channel names
 /// in `/search` do, and keeps one typed in quotes as a word to find.
 #[sqlx::test(
-    migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
     fixtures(path = "../../../../fixtures", scripts("operator_names"))
 )]
 async fn the_channel_name_search_drops_the_or_between_words(pool: sqlx::PgPool) {

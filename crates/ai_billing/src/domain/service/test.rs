@@ -3662,7 +3662,7 @@ fn prior_overage_remains_covered_separately_from_the_reset_max_allowance() {
     assert_eq!(chargeable_cost_cents(&seats, &usage), 700);
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn all_plan_upgrades_reset_the_real_snapshot_and_gate(pool: sqlx::PgPool) {
     for (from, to) in [
         (PlanTier::Free, PlanTier::Premium),

@@ -125,7 +125,7 @@ fn jev_usage_counts_its_tokens_and_cost_and_is_still_recorded() {
     );
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn a_price_read_from_the_pricing_table_prices_later_costs(pool: sqlx::PgPool) {
     let prices = Arc::new(Prices::from_db(pool));
     let amount = UsageAmount::Tokens {

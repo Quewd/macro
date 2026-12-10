@@ -5,7 +5,7 @@ use item_filters::ast::email::Email;
 use sqlx::PgPool;
 
 #[sqlx::test(
-    migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
     fixtures(path = "../../../../../../fixtures", scripts("email_crm_selected"))
 )]
 async fn owned_sparse_thread_fetches_do_not_scan_the_mailbox(pool: PgPool) -> anyhow::Result<()> {

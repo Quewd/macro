@@ -280,7 +280,7 @@ async fn woken_for(pool: &PgPool, message: PostedMessage) -> Vec<(String, WakeCa
     woken
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn teammates_are_woken_for_their_dms_threads_and_mentions(pool: PgPool) {
     person(&pool, PERSON).await;
     let team = Uuid::now_v7();

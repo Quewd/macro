@@ -29,7 +29,7 @@ fn sorted(users: Vec<MacroUserIdStr<'static>>) -> Vec<String> {
     users
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn the_current_audience_sees_a_revoked_grant_that_the_cached_audience_has_not(
     pool: PgPool,
 ) -> anyhow::Result<()> {
@@ -84,7 +84,7 @@ async fn the_current_audience_sees_a_revoked_grant_that_the_cached_audience_has_
     Ok(())
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn an_initiatives_current_audience_includes_its_team_link(
     pool: PgPool,
 ) -> anyhow::Result<()> {

@@ -1035,7 +1035,7 @@ mod brain_route {
         router(state)
     }
 
-    #[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
     async fn a_screen_notice_counts_as_delivered_only_when_the_model_accepted_it(
         pool: sqlx::PgPool,
     ) {
@@ -1070,7 +1070,7 @@ mod brain_route {
 
     /// A stream that answers 200 and then fails, as an overloaded model
     /// does, never delivered the notices it carried; one that stops does.
-    #[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
     async fn a_screen_notice_waits_when_the_stream_ends_in_an_error(pool: sqlx::PgPool) {
         const OVERLOADED: &str = "event: message_start\n\
 data: {\"type\":\"message_start\",\"message\":{\"id\":\"msg_1\",\"type\":\"message\",\"role\":\"assistant\",\"model\":\"claude-haiku-4-5-20251001\",\"content\":[],\"usage\":{\"input_tokens\":25,\"output_tokens\":1}}}\n\
@@ -1108,7 +1108,7 @@ data: {\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\
     /// A caller that hangs up never had the answer, even when upstream
     /// finished it: the notices wait for its next request, whether it hung
     /// up mid-stream or with the rest of the answer still buffered.
-    #[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
     async fn a_screen_notice_waits_when_the_caller_hangs_up(pool: sqlx::PgPool) {
         let screens = crate::computers::screen::test_screens(pool).await;
         handed_back(&screens).await;
@@ -1176,7 +1176,7 @@ data: {\"type\":\"error\",\"error\":{\"type\":\"overloaded_error\",\"message\":\
         assert_eq!(waiting(&screens, &agent).await, 2);
     }
 
-    #[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+    #[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
     async fn side_queries_never_take_the_main_loops_notices(pool: sqlx::PgPool) {
         let screens = crate::computers::screen::test_screens(pool).await;
         handed_back(&screens).await;

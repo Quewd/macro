@@ -2,7 +2,7 @@
 
 //! This crate creates a standardized way to load a service config from environment variables.
 
-extern crate self as macro_config;
+extern crate self as quewd_config;
 
 pub use quewd_config_derive::MacroConfig;
 

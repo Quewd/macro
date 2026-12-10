@@ -1,7 +1,7 @@
 use super::*;
 
 #[sqlx::test(
-    migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS",
+    migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS",
     fixtures(path = "../../../../../../../fixtures", scripts("email_crm_team_read"))
 )]
 async fn viewed_refill_deadline_does_not_return_a_partial_page(

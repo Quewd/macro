@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::ExecutionStatus;
 use serde_json::json;
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn records_survive_reconnection_and_remain_scoped_to_their_session(pool: PgPool) {
     sqlx::raw_sql(include_str!("test/sessions.sql"))
         .execute(&pool)
@@ -61,7 +61,7 @@ async fn records_survive_reconnection_and_remain_scoped_to_their_session(pool: P
     ));
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn records_with_nul_characters_are_saved_without_them(pool: PgPool) {
     sqlx::raw_sql(include_str!("test/sessions.sql"))
         .execute(&pool)

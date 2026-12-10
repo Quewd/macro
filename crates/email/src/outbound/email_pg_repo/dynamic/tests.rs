@@ -46,7 +46,7 @@ fn build_thread_email_filter(ast: &Expr<EmailLiteral>, sort_ts_field: &str) -> S
     super::filters::build_thread_email_filter(ast, sort_ts_field, &ResolvedFilters::empty())
 }
 
-#[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
+#[sqlx::test(migrator = "quewd_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn date_literals_match_nothing_and_preserve_negation(pool: sqlx::PgPool) {
     use item_filters::ast::properties::{DateRange, PropertiesLiteral, PropertyMatchValue};
 
