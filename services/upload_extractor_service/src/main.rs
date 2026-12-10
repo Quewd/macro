@@ -747,7 +747,7 @@ async fn main() -> Result<(), Error> {
         .to_string();
     let connection_gateway_url = ConnectionGatewayUrl::new()?.to_string();
 
-    let config = macro_aws_config::get_macro_aws_config().await;
+    let config = quewd_aws_config::get_macro_aws_config().await;
     let s3_client = S3Client::new(&config);
 
     let dss_client = DocumentStorageServiceClient::new(internal_api_secret_key.clone(), dss_url);

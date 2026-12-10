@@ -180,7 +180,7 @@ impl ResolvedConfig {
         let database_url = fetch_database_url(env)?;
 
         let secrets = SecretsManager::new(aws_sdk_secretsmanager::Client::new(
-            &macro_aws_config::get_macro_aws_config().await,
+            &quewd_aws_config::get_macro_aws_config().await,
         ));
         let openai_api_key = secrets.get_secret_value("openai-key").await?;
         let internal_api_secret_key = secrets

@@ -43,7 +43,7 @@ async fn main() -> Result<(), Error> {
 
     tracing::trace!("initialized db client");
 
-    let s3_client = service::s3::S3::new(macro_aws_config::s3_client().await);
+    let s3_client = service::s3::S3::new(quewd_aws_config::s3_client().await);
     tracing::trace!("initialized s3 client");
 
     // Set which pdfium binary to use

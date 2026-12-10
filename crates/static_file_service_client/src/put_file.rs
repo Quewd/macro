@@ -228,7 +228,7 @@ impl StaticFileServiceClient {
         // use LocalStack's own hostname to reach the same object. No-op
         // outside local AWS.
         let presigned_url =
-            macro_aws_config::transform_aws_url_for_internal_fetch(&put_file_data.upload_url);
+            quewd_aws_config::transform_aws_url_for_internal_fetch(&put_file_data.upload_url);
 
         // Without the explicit length an empty file goes out with no
         // Content-Length at all, which storage refuses with 411.

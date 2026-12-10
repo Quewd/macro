@@ -61,11 +61,11 @@ impl AppContext {
             OwnedEntityRegistrar::new(OwnerGrantPolicy::new(PgBotsRepo::new(db_pool.clone())));
         let repo = PgDocumentRepo::new(db_pool, registrar);
         let document_port = PgDocumentUploadPort::new(repo);
-        let s3_client = macro_aws_config::s3_client().await;
+        let s3_client = quewd_aws_config::s3_client().await;
         let object_reader = S3DocumentObjectReader::new(s3_client.clone());
         let convert_queue = quewd_queues::ConvertQueue::new();
         let sqs_client = sqs_client::SQS::new(aws_sdk_sqs::Client::new(
-            &macro_aws_config::get_macro_aws_config().await,
+            &quewd_aws_config::get_macro_aws_config().await,
         ))
         .convert_queue(&convert_queue);
         let upgrade_storage = S3LegacyOfficeUpgradeStorage::new(

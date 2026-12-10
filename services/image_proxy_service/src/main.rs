@@ -24,7 +24,7 @@ async fn main() -> anyhow::Result<()> {
     tracing::trace!("initialized config");
 
     let secretsmanager_client = secretsmanager_client::SecretsManager::new(
-        aws_sdk_secretsmanager::Client::new(&macro_aws_config::get_macro_aws_config().await),
+        aws_sdk_secretsmanager::Client::new(&quewd_aws_config::get_macro_aws_config().await),
     );
 
     let jwt_args =

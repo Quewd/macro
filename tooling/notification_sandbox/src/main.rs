@@ -133,7 +133,7 @@ async fn main() -> Result<(), Report> {
         NotificationIngressService::new(sandbox_repo, queue.clone(), state_machine_a);
 
     // Egress: interactive mobile push, SES email, real state machine B
-    let aws_config = macro_aws_config::get_macro_aws_config().await;
+    let aws_config = quewd_aws_config::get_macro_aws_config().await;
     let (prompt_tx, mut prompt_rx) = tokio::sync::mpsc::unbounded_channel::<PushPromptRequest>();
     let mobile_sender = match &config.sns_mode {
         SnsMode::Mock => SandboxMobileSender::Interactive(InteractiveMobileSender { prompt_tx }),
@@ -451,7 +451,7 @@ async fn run_config_wizard() -> Result<SandboxConfig, Report> {
 
     let sns_mode = if sns_choice == "Real (AWS)" {
         let endpoint_arn = inquire::Text::new("SNS endpoint ARN?").prompt()?;
-        let aws_config = macro_aws_config::get_macro_aws_config().await;
+        let aws_config = quewd_aws_config::get_macro_aws_config().await;
         SnsMode::Real {
             sns_client: aws_sdk_sns::Client::new(&aws_config),
             endpoint_arn,

@@ -32,7 +32,7 @@ async fn main() -> Result<(), Error> {
 
     let email_scheduled_queue = quewd_queues::EmailScheduledQueue::new();
     let sqs_client = sqs_client::SQS::new(aws_sdk_sqs::Client::new(
-        &macro_aws_config::get_macro_aws_config().await,
+        &quewd_aws_config::get_macro_aws_config().await,
     ))
     .email_scheduled_queue(&email_scheduled_queue);
 

@@ -299,7 +299,7 @@ fn internal_mcp_handler(
 pub async fn run() -> anyhow::Result<()> {
     agent_harness::install_tls_provider();
     // AWS first, because the config's secrets resolve through Secrets Manager.
-    let aws_config = macro_aws_config::get_macro_aws_config().await;
+    let aws_config = quewd_aws_config::get_macro_aws_config().await;
     let secrets = secretsmanager_client::SecretsManager::new(aws_sdk_secretsmanager::Client::new(
         &aws_config,
     ));
@@ -1122,7 +1122,7 @@ pub async fn run() -> anyhow::Result<()> {
     // making local URLs reachable, this supplies the MIME type Gemini requires
     // and decodes formats that providers cannot consume directly.
     let public_base = StaticFilePublicUrl::new()?.parse_url()?;
-    let cdn_base = match (&config.environment, macro_aws_config::LocalAwsUrl::new()) {
+    let cdn_base = match (&config.environment, quewd_aws_config::LocalAwsUrl::new()) {
         (Environment::Local, Some(local_aws)) => format!(
             "{}/{}",
             local_aws.as_ref().trim_end_matches('/'),
@@ -2078,7 +2078,7 @@ pub async fn run() -> anyhow::Result<()> {
         )),
         PgGithubPullRequestRepo::new(pool.clone()),
         S3GithubPullRequestPatchStore::new(
-            macro_aws_config::s3_client().await,
+            quewd_aws_config::s3_client().await,
             config.github_pull_request_patch_bucket.clone(),
         ),
     ));
@@ -2087,7 +2087,7 @@ pub async fn run() -> anyhow::Result<()> {
         changes_extractor,
         PgChangesetRepo::new(pool.clone()),
         S3ChangesetBlobStore::new(
-            macro_aws_config::s3_client().await,
+            quewd_aws_config::s3_client().await,
             config.agent_session_changes_bucket.clone(),
         ),
         ConnectionGatewayAgentSessionRealtime::new(

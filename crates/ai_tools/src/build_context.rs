@@ -239,7 +239,7 @@ pub async fn build_tool_service_context_from_env(
     let ai_editing_worker_url = AiEditingWorkerUrl::new()?.to_string();
     let connection_gateway_url = ConnectionGatewayUrl::new()?.to_string();
 
-    let aws_config = macro_aws_config::get_macro_aws_config().await;
+    let aws_config = quewd_aws_config::get_macro_aws_config().await;
     let aws_sqs_client = aws_sdk_sqs::Client::new(&aws_config);
     let enable_email_scheduled_queue = maybe_env
         .enable_email_scheduled_queue
@@ -356,7 +356,7 @@ pub async fn build_tool_service_context_from_env(
         .with_favorites(favorites_service.clone()),
     );
 
-    let s3_client = macro_aws_config::s3_client().await;
+    let s3_client = quewd_aws_config::s3_client().await;
     let document_files = documents::outbound::s3_document_files::S3DocumentFiles::new(
         pool.clone(),
         s3_client.clone(),

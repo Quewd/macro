@@ -191,7 +191,7 @@ async fn build_object_reader(enabled: bool) -> anyhow::Result<OptionalMarkdownOb
         .to_string();
 
     Ok(OptionalMarkdownObjectReader::Enabled(
-        S3MarkdownObjectReader::new(document_storage_bucket, macro_aws_config::s3_client().await),
+        S3MarkdownObjectReader::new(document_storage_bucket, quewd_aws_config::s3_client().await),
     ))
 }
 

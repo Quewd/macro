@@ -16,7 +16,7 @@ document_storage_service_client = { path = "../../crates/document_storage_servic
 dynamodb_client = { path = "../../crates/dynamodb_client" }
 futures = { workspace = true }
 lambda_runtime = { workspace = true }
-macro_aws_config = { path = "../../crates/macro_aws_config" }
+quewd_aws_config = { path = "../../crates/macro_aws_config" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
 macro_env_var = { path = "../../crates/macro_env_var" }
 model = { path = "../../crates/model" }

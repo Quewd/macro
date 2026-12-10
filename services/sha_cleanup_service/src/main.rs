@@ -12,7 +12,7 @@ async fn main() -> Result<(), anyhow::Error> {
     let config = Config::from_env().context("all necessary env vars should be available")?;
 
     let s3_client = service::s3::S3::new(
-        macro_aws_config::s3_client().await,
+        quewd_aws_config::s3_client().await,
         &config.document_storage_bucket,
     );
 

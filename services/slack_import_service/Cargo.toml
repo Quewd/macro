@@ -13,7 +13,7 @@ chrono = { workspace = true }
 database_env_vars = { path = "../../crates/database_env_vars" }
 entity_access = { path = "../../crates/entity_access", default-features = false, features = ["outbound"] }
 import = { path = "../../crates/import" }
-macro_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
+quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
 quewd_config = { path = "../../crates/macro_config" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
 quewd_queues = { path = "../../crates/macro_queues" }

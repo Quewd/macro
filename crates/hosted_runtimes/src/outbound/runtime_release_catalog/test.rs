@@ -215,7 +215,7 @@ async fn presigns_a_bundle_download_from_the_deployed_runtime_bucket() {
 }
 
 /// A local stack presigns against LocalStack path-style
-/// (`macro_aws_config::s3_client` with `LOCAL_AWS_URL`), which is the
+/// (`quewd_aws_config::s3_client` with `LOCAL_AWS_URL`), which is the
 /// override `xtask_local` gives its `TeammateRuntimeBucketUrl`.
 #[tokio::test]
 async fn presigns_a_bundle_download_from_a_local_stacks_localstack() {

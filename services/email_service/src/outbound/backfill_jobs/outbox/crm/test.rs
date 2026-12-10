@@ -42,7 +42,7 @@ impl TestQueue {
         let server = tokio::spawn(async move {
             axum::serve(listener, app).await.unwrap();
         });
-        let config = macro_aws_config::local_aws_config(&endpoint).await;
+        let config = quewd_aws_config::local_aws_config(&endpoint).await;
         let config = aws_sdk_sqs::config::Builder::from(&config)
             .retry_config(aws_sdk_sqs::config::retry::RetryConfig::disabled())
             .build();

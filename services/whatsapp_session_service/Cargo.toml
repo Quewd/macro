@@ -22,7 +22,7 @@ futures = { workspace = true }
 reqwest = { workspace = true }
 database_env_vars = { path = "../../crates/database_env_vars" }
 doppler-config = { workspace = true }
-macro_aws_config = { path = "../../crates/macro_aws_config" }
+quewd_aws_config = { path = "../../crates/macro_aws_config" }
 quewd_config = { path = "../../crates/macro_config" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
 macro_env = { path = "../../crates/macro_env" }

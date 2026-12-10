@@ -25,9 +25,9 @@ pub fn run() -> impl Future<Output = anyhow::Result<()>> {
 async fn run_server() -> anyhow::Result<()> {
     let env = Environment::new_or_prod();
 
-    let aws_config = macro_aws_config::get_macro_aws_config().await;
+    let aws_config = quewd_aws_config::get_macro_aws_config().await;
 
-    let s3_client = s3_client::S3::new(macro_aws_config::s3_client().await);
+    let s3_client = s3_client::S3::new(quewd_aws_config::s3_client().await);
 
     let secretsmanager_client = secretsmanager_client::SecretsManager::new(
         aws_sdk_secretsmanager::Client::new(&aws_config),
@@ -62,7 +62,7 @@ async fn run_server() -> anyhow::Result<()> {
     let sfs_uploader_queue = quewd_queues::SfsUploaderQueue::new();
     let link_manager_queue = quewd_queues::LinkManagerQueue::new();
     let link_maintenance_queue = quewd_queues::LinkMaintenanceQueue::new();
-    let sqs_client = sqs_client::SQS::new(macro_aws_config::sqs_client().await)
+    let sqs_client = sqs_client::SQS::new(quewd_aws_config::sqs_client().await)
         .gmail_inbox_sync_queue(&gmail_inbox_sync_queue)
         .gmail_inbox_sync_retry_queue(&gmail_inbox_sync_retry_queue)
         .gmail_ops_queue(&gmail_ops_queue)

@@ -67,11 +67,11 @@ async fn run() -> Result<(), rootcause::Report> {
     );
     let sink = ChannelImportSink::new(pool.clone(), authorizer.clone(), limits)?;
     let storage = S3ImportStorage::new(
-        macro_aws_config::s3_client().await,
+        quewd_aws_config::s3_client().await,
         config.upload_staging_bucket,
         limits,
     )?;
-    let sqs = aws_sdk_sqs::Client::new(&macro_aws_config::get_macro_aws_config().await);
+    let sqs = aws_sdk_sqs::Client::new(&quewd_aws_config::get_macro_aws_config().await);
     let queue = SqsImportQueue::new(sqs, &SlackImportQueue::new(), &SlackImportDlq::new())
         .await
         .map_err(|error| *error.current_context())?;

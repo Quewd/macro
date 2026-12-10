@@ -29,7 +29,7 @@ async fn main() -> Result<(), Error> {
 
     tracing::trace!("initialized db connection");
 
-    let s3_client = macro_aws_config::s3_client().await;
+    let s3_client = quewd_aws_config::s3_client().await;
     tracing::trace!("initialized s3 client");
 
     let state = HandlerState::new(s3_client, db, config);

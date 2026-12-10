@@ -7,7 +7,7 @@ version = "0.1.0"
 [dependencies]
 anyhow = { workspace = true }
 aws-sdk-sqs = { workspace = true }
-macro_aws_config = { path = "../../crates/macro_aws_config" }
+quewd_aws_config = { path = "../../crates/macro_aws_config" }
 aws_lambda_events = { workspace = true, features = ["eventbridge"] }
 email = { path = "../../crates/email", default-features = false, features = ["ports"] }
 futures = { workspace = true }

@@ -22,7 +22,7 @@ pub async fn run_local_sqs_worker(context: Arc<AppContext>) -> Result<(), anyhow
     let queue_url = DocumentUploadFinalizerQueueUrl::new()
         .map(|queue_url| queue_url.to_string())
         .unwrap_or_else(default_queue_url);
-    let sqs_client = aws_sdk_sqs::Client::new(&macro_aws_config::get_macro_aws_config().await);
+    let sqs_client = aws_sdk_sqs::Client::new(&quewd_aws_config::get_macro_aws_config().await);
 
     poll_forever(context, sqs_client, queue_url).await
 }

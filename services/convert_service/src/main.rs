@@ -70,7 +70,7 @@ async fn main() -> anyhow::Result<()> {
 
     smoke_test_lok(&config.lok_path)?;
 
-    let aws_config = macro_aws_config::get_macro_aws_config().await;
+    let aws_config = quewd_aws_config::get_macro_aws_config().await;
 
     let db = PgPoolOptions::new()
         .min_connections(1)
@@ -91,9 +91,9 @@ async fn main() -> anyhow::Result<()> {
 
     tracing::trace!("initialized config");
 
-    let queue_aws_config = macro_aws_config::get_macro_aws_config().await;
+    let queue_aws_config = quewd_aws_config::get_macro_aws_config().await;
 
-    let s3_client = s3_client::S3::new(macro_aws_config::s3_client().await);
+    let s3_client = s3_client::S3::new(quewd_aws_config::s3_client().await);
     tracing::trace!("initialized s3 client");
 
     let convert_queue = quewd_queues::ConvertQueue::new();

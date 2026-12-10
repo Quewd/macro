@@ -28,7 +28,7 @@ quewd_auth = { path = "../../crates/macro_auth" }
 macro_authorization = { path = "../../crates/macro_authorization", features = [
   "postgres",
 ] }
-macro_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
+quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
 quewd_cors = { path = "../../crates/macro_cors" }
 quewd_config = { path = "../../crates/macro_config" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }

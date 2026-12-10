@@ -21,7 +21,7 @@ fusionauth = { path = "../../crates/fusionauth" }
 jsonwebtoken = { workspace = true }
 futures = { workspace = true }
 lexical_client = { path = "../../crates/lexical_client" }
-macro_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
+quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
 quewd_db_client = { path = "../../crates/macro_db_client" }
 macro_db_migrator = { path = "../../crates/macro_db_migrator" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }

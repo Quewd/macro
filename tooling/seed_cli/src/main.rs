@@ -72,7 +72,7 @@ pub async fn main() -> anyhow::Result<()> {
         fusionauth_client: Auth::new(fusionauth_client),
         s3: S3::new(
             &env_vars.document_storage_bucket,
-            macro_aws_config::s3_client().await,
+            quewd_aws_config::s3_client().await,
         ),
         doc_content: crate::config::DocContentClients::from_env(),
     };

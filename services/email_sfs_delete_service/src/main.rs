@@ -30,7 +30,7 @@ async fn main() -> Result<(), Error> {
 
     let sfs_delete_queue = quewd_queues::SfsDeleteQueue::new();
     let sqs_client = sqs_client::SQS::new(aws_sdk_sqs::Client::new(
-        &macro_aws_config::get_macro_aws_config().await,
+        &quewd_aws_config::get_macro_aws_config().await,
     ))
     .sfs_delete_queue(&sfs_delete_queue);
 

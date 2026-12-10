@@ -66,7 +66,7 @@ pub async fn connectors_config_from_env(
         return Ok(None);
     };
     let secrets = SecretsManager::new(aws_sdk_secretsmanager::Client::new(
-        &macro_aws_config::get_macro_aws_config().await,
+        &quewd_aws_config::get_macro_aws_config().await,
     ));
     let key = secrets
         .get_maybe_secret_value(environment, secret_name.as_str())

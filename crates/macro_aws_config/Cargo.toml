@@ -1,6 +1,6 @@
 [package]
 edition = "2024"
-name = "macro_aws_config"
+name = "quewd_aws_config"
 publish = false
 version = "0.1.0"
 

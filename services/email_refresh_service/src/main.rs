@@ -33,7 +33,7 @@ async fn main() -> Result<(), Error> {
     // Everything the sweep sends goes to the link manager's maintenance lane.
     let link_maintenance_queue = quewd_queues::LinkMaintenanceQueue::new();
     let sqs_client = sqs_client::SQS::new(aws_sdk_sqs::Client::new(
-        &macro_aws_config::get_macro_aws_config().await,
+        &quewd_aws_config::get_macro_aws_config().await,
     ))
     .email_link_maintenance_queue(&link_maintenance_queue);
 

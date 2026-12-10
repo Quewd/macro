@@ -35,7 +35,7 @@ async fn main() -> Result<(), Error> {
     let chat_delete_queue = quewd_queues::ChatDeleteQueue::new();
 
     let sqs_client = sqs_client::SQS::new(aws_sdk_sqs::Client::new(
-        &macro_aws_config::get_macro_aws_config().await,
+        &quewd_aws_config::get_macro_aws_config().await,
     ))
     .document_delete_queue(document_delete_queue.as_ref())
     .chat_delete_queue(chat_delete_queue.as_ref());

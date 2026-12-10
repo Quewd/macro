@@ -49,9 +49,9 @@ async fn main() -> anyhow::Result<()> {
     MacroEntrypoint::default().init();
     let env = Environment::new_or_prod();
 
-    let aws_config = macro_aws_config::get_macro_aws_config().await;
+    let aws_config = quewd_aws_config::get_macro_aws_config().await;
 
-    let s3_client = s3_client::S3::new(macro_aws_config::s3_client().await);
+    let s3_client = s3_client::S3::new(quewd_aws_config::s3_client().await);
 
     let secretsmanager_client = secretsmanager_client::SecretsManager::new(
         aws_sdk_secretsmanager::Client::new(&aws_config),
@@ -92,7 +92,7 @@ async fn main() -> anyhow::Result<()> {
         .await
         .context("could not connect to backfill db")?;
 
-    let gmail_queue_aws_config = macro_aws_config::get_macro_aws_config().await;
+    let gmail_queue_aws_config = quewd_aws_config::get_macro_aws_config().await;
 
     let gmail_inbox_sync_queue = quewd_queues::GmailInboxSyncQueue::new();
     let gmail_inbox_sync_retry_queue = quewd_queues::GmailInboxSyncRetryQueue::new();

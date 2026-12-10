@@ -19,9 +19,9 @@ async fn main() -> Result<(), Error> {
 
     tracing::trace!("initiating lambda");
 
-    let aws_config = macro_aws_config::get_macro_aws_config().await;
+    let aws_config = quewd_aws_config::get_macro_aws_config().await;
 
-    let s3_client = s3_client::S3::new(macro_aws_config::s3_client().await);
+    let s3_client = s3_client::S3::new(quewd_aws_config::s3_client().await);
     tracing::trace!("initialized s3 client");
 
     let sns_client = sns_client::SNS::new(aws_sdk_sns::Client::new(&aws_config));

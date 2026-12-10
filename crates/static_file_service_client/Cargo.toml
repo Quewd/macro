@@ -7,7 +7,7 @@ version = "0.1.0"
 [dependencies]
 anyhow = { workspace = true }
 bytes = { workspace = true }
-macro_aws_config = { path = "../macro_aws_config" }
+quewd_aws_config = { path = "../macro_aws_config" }
 macro_tower_layers = { path = "../macro_tower_layers" }
 models_sfs = { path = "../models_sfs" }
 nom = { workspace = true }

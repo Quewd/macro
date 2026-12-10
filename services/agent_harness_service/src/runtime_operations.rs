@@ -35,7 +35,7 @@ pub(crate) async fn router<Auth: MacroAuthorizationService>(
     authorization_state: MacroAuthorizationState<Auth>,
 ) -> Router {
     let catalog = S3RuntimeReleaseCatalog::from_client(
-        macro_aws_config::s3_client().await,
+        quewd_aws_config::s3_client().await,
         config.teammate_runtime_bucket.clone(),
     );
     let control_plane = admin_router::router(AdminRouterState {

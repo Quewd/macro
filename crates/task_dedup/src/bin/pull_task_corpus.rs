@@ -603,7 +603,7 @@ async fn resolve_internal_api_secret_key(env: Env) -> Result<String> {
     // SAFETY: runs once at startup before other threads read the env.
     unsafe { std::env::remove_var("LOCAL_AWS_URL") };
     let secrets = SecretsManager::new(aws_sdk_secretsmanager::Client::new(
-        &macro_aws_config::get_macro_aws_config().await,
+        &quewd_aws_config::get_macro_aws_config().await,
     ));
     let key = secrets
         .get_secret_value(format!(

@@ -25,7 +25,7 @@ required-features = ["backfill"]
 backfill = [
   "dep:aws-sdk-secretsmanager",
   "dep:clap",
-  "dep:macro_aws_config",
+  "dep:quewd_aws_config",
   "dep:secretsmanager_client",
   "dep:tokio",
   "dep:macro_env_var"
@@ -58,7 +58,7 @@ uuid = { workspace = true }
 # Optional — only compiled in for the `backfill` feature (the backfill binary).
 aws-sdk-secretsmanager = { workspace = true, optional = true }
 clap = { workspace = true, optional = true }
-macro_aws_config = { path = "../macro_aws_config", optional = true }
+quewd_aws_config = { path = "../macro_aws_config", optional = true }
 secretsmanager_client = { path = "../secretsmanager_client", optional = true }
 tokio = { workspace = true, features = [
   "macros",

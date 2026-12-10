@@ -22,7 +22,7 @@ const PUBLIC: &str = include_str!(
 /// is answered before a handler would reach AWS.
 fn service() -> Router {
     use aws_sdk_s3::config::{BehaviorVersion, Region};
-    let aws = macro_aws_config::SdkConfig::builder()
+    let aws = quewd_aws_config::SdkConfig::builder()
         .behavior_version(BehaviorVersion::latest())
         .region(Region::new("us-east-1"))
         .build();
@@ -31,7 +31,7 @@ fn service() -> Router {
 
 /// The real router over `aws`, with `user_api_keys` deciding user API keys.
 fn service_with(
-    aws: macro_aws_config::SdkConfig,
+    aws: quewd_aws_config::SdkConfig,
     user_api_keys: impl macro_authorization::UserApiKeyAuthorizer,
 ) -> Router {
     let jwt = JwtValidationArgs::testing_macro_token("fixture", PUBLIC);
@@ -207,7 +207,7 @@ async fn presign(router: Router, key: &str) -> (StatusCode, serde_json::Value) {
 async fn a_user_api_key_gets_a_presigned_upload_and_an_unknown_one_is_refused(pool: sqlx::PgPool) {
     use aws_sdk_s3::config::{BehaviorVersion, Credentials, Region, SharedCredentialsProvider};
     user_with_key(&pool).await;
-    let aws = macro_aws_config::SdkConfig::builder()
+    let aws = quewd_aws_config::SdkConfig::builder()
         .behavior_version(BehaviorVersion::latest())
         .region(Region::new("us-east-1"))
         .endpoint_url(dynamodb().await)

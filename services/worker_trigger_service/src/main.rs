@@ -36,7 +36,7 @@ async fn main() -> Result<(), Error> {
     tracing::trace!("initialized config");
 
     let ecs_client = service::ecs::ECSClient::new(aws_sdk_ecs::Client::new(
-        &macro_aws_config::get_macro_aws_config().await,
+        &quewd_aws_config::get_macro_aws_config().await,
     ));
 
     tracing::trace!("initialized ecs client");

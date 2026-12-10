@@ -13375,11 +13375,6 @@
       "crates/remote_env_var",
       "crates/workspace-hack"
     ],
-    "macro_aws_config": [
-      "crates/macro_aws_config",
-      "crates/macro_env_var",
-      "crates/workspace-hack"
-    ],
     "macro_db_migrator": [
       "crates/macro_db_migrator",
       "crates/workspace-hack"
@@ -15346,6 +15341,11 @@
       "crates/macro_env_var",
       "crates/macro_user_id",
       "crates/remote_env_var",
+      "crates/workspace-hack"
+    ],
+    "quewd_aws_config": [
+      "crates/macro_aws_config",
+      "crates/macro_env_var",
       "crates/workspace-hack"
     ],
     "quewd_axum_utils": [

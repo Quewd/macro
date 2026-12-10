@@ -23,7 +23,7 @@ lexical_client = { path = "../lexical_client" }
 gmail_emulator = { path = "../gmail_emulator" }
 quewd_auth = { path = "../macro_auth", features = ["testing"] }
 macro_authorization = { path = "../macro_authorization" }
-macro_aws_config = { path = "../macro_aws_config", features = ["sqs"] }
+quewd_aws_config = { path = "../macro_aws_config", features = ["sqs"] }
 macro_db_migrator = { path = "../macro_db_migrator" }
 quewd_event_topics = { path = "../macro_event_topics" }
 macro_user_id = { workspace = true }

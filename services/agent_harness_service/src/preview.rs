@@ -50,7 +50,7 @@ pub async fn build(
     if matches!(config.environment, macro_env::Environment::Local) {
         allowed_hosts.extend(["localhost".to_owned(), "127.0.0.1".to_owned()]);
     }
-    let aws = macro_aws_config::get_macro_aws_config().await;
+    let aws = quewd_aws_config::get_macro_aws_config().await;
     let secrets =
         secretsmanager_client::SecretsManager::new(aws_sdk_secretsmanager::Client::new(&aws));
     let access = Arc::new(

@@ -226,7 +226,7 @@ pub fn run() -> impl Future<Output = anyhow::Result<()>> {
 async fn run_server() -> anyhow::Result<()> {
     let env = Environment::new_or_prod();
 
-    let aws_config = macro_aws_config::get_macro_aws_config().await;
+    let aws_config = quewd_aws_config::get_macro_aws_config().await;
 
     let secretsmanager_client = secretsmanager_client::SecretsManager::new(
         aws_sdk_secretsmanager::Client::new(&aws_config),
@@ -306,7 +306,7 @@ async fn run_server() -> anyhow::Result<()> {
     );
     tracing::trace!("initialized dynamodb client");
 
-    let s3_client = macro_aws_config::s3_client().await;
+    let s3_client = quewd_aws_config::s3_client().await;
 
     tracing::trace!("initialized s3 client");
 
@@ -661,7 +661,7 @@ async fn run_server() -> anyhow::Result<()> {
             .document_storage_service_presigned_url_browser_cache_expiry_seconds,
     };
     let s3_upload_adapter = S3UploadUrlAdapter::new(
-        macro_aws_config::s3_client().await,
+        quewd_aws_config::s3_client().await,
         config.document_storage_bucket.as_ref(),
         config.docx_document_upload_bucket.as_ref(),
     );
@@ -711,7 +711,7 @@ async fn run_server() -> anyhow::Result<()> {
     let project_service = Arc::new(ProjectServiceImpl::new(
         PgProjectRepo::new(db.clone(), owned_entity_registrar.clone()),
         S3ProjectUploadAdapter::new(
-            macro_aws_config::s3_client().await,
+            quewd_aws_config::s3_client().await,
             config.document_storage_bucket.as_ref(),
             config.docx_document_upload_bucket.as_ref(),
             config.upload_staging_bucket.as_ref(),
@@ -826,7 +826,7 @@ async fn run_server() -> anyhow::Result<()> {
                 )),
                 PgGithubPullRequestRepo::new(db.clone()),
                 S3GithubPullRequestPatchStore::new(
-                    macro_aws_config::s3_client().await,
+                    quewd_aws_config::s3_client().await,
                     config.github_pull_request_patch_bucket.to_string(),
                 ),
             ),
@@ -1976,7 +1976,7 @@ async fn run_server() -> anyhow::Result<()> {
     let document_files = Arc::new(
         documents_hex::outbound::s3_document_files::S3DocumentFiles::new(
             db.clone(),
-            macro_aws_config::s3_client().await,
+            quewd_aws_config::s3_client().await,
             config.document_storage_bucket.to_string(),
         ),
     );
@@ -2037,7 +2037,7 @@ async fn run_server() -> anyhow::Result<()> {
             slack_limits,
         ),
         slack_integration::outbound::s3_storage::S3ImportStorage::new(
-            macro_aws_config::s3_client().await,
+            quewd_aws_config::s3_client().await,
             config.upload_staging_bucket.as_ref().to_owned(),
             slack_limits,
         )

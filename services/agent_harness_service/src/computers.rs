@@ -129,7 +129,7 @@ pub type Rollout = ReleaseRollout<
 /// process's AWS region.
 pub(crate) async fn release_rollout(config: &Config, pool: &PgPool) -> anyhow::Result<Rollout> {
     let catalog = S3RuntimeReleaseCatalog::from_client(
-        macro_aws_config::s3_client().await,
+        quewd_aws_config::s3_client().await,
         config.teammate_runtime_bucket.clone(),
     );
     Ok(ReleaseRollout::new(

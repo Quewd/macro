@@ -114,7 +114,7 @@ impl ConnectionInfo {
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Initialize AWS config
-    let config = macro_aws_config::get_macro_aws_config().await;
+    let config = quewd_aws_config::get_macro_aws_config().await;
     let client = aws_sdk_dynamodb::Client::new(&config);
 
     // Get table name from environment variable or command line argument

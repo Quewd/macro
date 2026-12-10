@@ -110,7 +110,7 @@ pub async fn build(
     composed: &connectors::composition::Composed,
 ) -> anyhow::Result<CognitionRuntime> {
     let public_url = quewd_service_urls::CognitionPublicUrl::new()?;
-    let aws_config = macro_aws_config::get_macro_aws_config().await;
+    let aws_config = quewd_aws_config::get_macro_aws_config().await;
     let secretsmanager_client = secretsmanager_client::SecretsManager::new(
         aws_sdk_secretsmanager::Client::new(&aws_config),
     );
@@ -292,7 +292,7 @@ pub async fn build(
 
     tracing::info!("initialized soup service");
 
-    let s3_client = macro_aws_config::s3_client().await;
+    let s3_client = quewd_aws_config::s3_client().await;
     let document_files = documents::outbound::s3_document_files::S3DocumentFiles::new(
         db.clone(),
         s3_client.clone(),

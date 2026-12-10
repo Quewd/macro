@@ -83,7 +83,7 @@ import_notion = { path = "../import_notion" }
 item_filters = { path = "../item_filters" }
 lexical_client = { path = "../lexical_client" }
 lexical_mention_extractor = { path = "../lexical_mention_extractor" }
-macro_aws_config = { path = "../macro_aws_config" }
+quewd_aws_config = { path = "../macro_aws_config" }
 macro_env_var = { path = "../macro_env_var" }
 macro_event_broker = { path = "../macro_event_broker" }
 messages = { path = "../messages", features = ["ai_tools", "broker", "delivery", "static_media"] }

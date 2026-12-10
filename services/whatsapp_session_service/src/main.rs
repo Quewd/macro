@@ -50,7 +50,7 @@ async fn run() -> Result<(), rootcause::Report> {
             None => Arc::new(WebSocketDialer::default()),
         };
     let kms = AwsWhatsAppKms::new(
-        aws_sdk_kms::Client::new(&macro_aws_config::get_macro_aws_config().await),
+        aws_sdk_kms::Client::new(&quewd_aws_config::get_macro_aws_config().await),
         SessionKmsKey::for_environment(environment).to_owned(),
     );
 

@@ -24,7 +24,7 @@ async fn main() -> anyhow::Result<()> {
         .map(|id| id.trim().to_string())
         .collect();
 
-    let aws_config = macro_aws_config::get_macro_aws_config().await;
+    let aws_config = quewd_aws_config::get_macro_aws_config().await;
 
     let contacts_ingress = email_service::composition::contacts_producer(
         aws_sdk_sqs::Client::new(&aws_config),

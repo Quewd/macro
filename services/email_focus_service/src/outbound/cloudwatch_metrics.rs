@@ -48,7 +48,7 @@ impl CloudWatchMetrics {
             Environment::Local => return Self::LogOnly,
         };
         Self::Publish {
-            client: Client::new(&macro_aws_config::get_macro_aws_config().await),
+            client: Client::new(&quewd_aws_config::get_macro_aws_config().await),
             environment,
         }
     }

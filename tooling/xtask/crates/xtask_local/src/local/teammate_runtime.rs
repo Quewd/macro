@@ -462,7 +462,7 @@ async fn publish_async(
         )
     })?;
     let url = format!("http://localhost:{}/", instance.port(Port::LocalStack));
-    let config = macro_aws_config::local_aws_config(&url).await;
+    let config = quewd_aws_config::local_aws_config(&url).await;
     let s3 = aws_sdk_s3::Client::from_conf(
         aws_sdk_s3::config::Builder::from(&config)
             .force_path_style(true)

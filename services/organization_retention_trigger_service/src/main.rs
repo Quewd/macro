@@ -53,7 +53,7 @@ async fn main() -> Result<(), Error> {
 
     let organization_retention_queue = quewd_queues::OrganizationRetentionQueue::new();
     let sqs_client = sqs_client::SQS::new(aws_sdk_sqs::Client::new(
-        &macro_aws_config::get_macro_aws_config().await,
+        &quewd_aws_config::get_macro_aws_config().await,
     ))
     .organization_retention_queue(organization_retention_queue.as_ref());
 

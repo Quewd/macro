@@ -29,7 +29,7 @@ outbound = [
   "dep:feature_flags",
   "dep:livekit-api",
   "dep:livekit-protocol",
-  "dep:macro_aws_config",
+  "dep:quewd_aws_config",
   "dep:pgvector",
   "dep:share_permission_db_utils",
   "dep:sqlx",
@@ -79,7 +79,7 @@ livekit-protocol = { workspace = true, optional = true }
 macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
-macro_aws_config = { path = "../macro_aws_config", optional = true, features = [
+quewd_aws_config = { path = "../macro_aws_config", optional = true, features = [
   "s3",
 ] }
 macro_event_broker = { path = "../macro_event_broker", default-features = false }

@@ -9,7 +9,7 @@ version = "0.1.0"
 anyhow = { workspace = true }
 aws-sdk-lambda = { workspace = true }
 aws-sdk-s3 = { workspace = true }
-macro_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
+quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
 aws-sdk-sqs = { workspace = true }
 aws_lambda_events = { workspace = true, features = ["s3"] }
 bots = { path = "../../crates/bots", default-features = false, features = ["outbound"] }

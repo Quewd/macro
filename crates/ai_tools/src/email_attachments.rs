@@ -113,7 +113,7 @@ impl<D: DocumentService> DraftAttachmentSource for DocumentAttachmentSource<D> {
             // The location is browser-facing; a server-side fetch on the
             // local stack must reach LocalStack directly (a no-op elsewhere).
             LocationResponseV3::PresignedUrl { presigned_url, .. } => {
-                macro_aws_config::transform_aws_url_for_internal_fetch(&presigned_url)
+                quewd_aws_config::transform_aws_url_for_internal_fetch(&presigned_url)
             }
             LocationResponseV3::PresignedUrls { .. }
             | LocationResponseV3::SyncServiceContent { .. } => {
@@ -219,7 +219,7 @@ where
         tracing::warn!("ATTACHMENT_BUCKET is not set; SendEmail attachments are disabled");
         return Arc::new(NoOpEmailAttachmentSender(email_service));
     };
-    let storage = S3DraftAttachmentStorage::new(macro_aws_config::s3_client().await, bucket);
+    let storage = S3DraftAttachmentStorage::new(quewd_aws_config::s3_client().await, bucket);
     Arc::new(DraftAttachmentSender::new(
         email_service,
         repo,

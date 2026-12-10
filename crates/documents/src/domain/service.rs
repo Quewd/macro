@@ -463,7 +463,7 @@ impl<
         let constructed_url = self.cloudfront_url_for_key(key);
         let options = self.get_signed_options();
 
-        let signed_url = if !macro_aws_config::is_local_aws() {
+        let signed_url = if !quewd_aws_config::is_local_aws() {
             get_signed_url(&constructed_url, &options)?
         } else {
             constructed_url

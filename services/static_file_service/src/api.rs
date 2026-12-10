@@ -32,7 +32,7 @@ pub async fn setup_and_serve(
     config: Config,
     jwt_validation_args: JwtValidationArgs,
 ) -> anyhow::Result<()> {
-    let aws_config = macro_aws_config::get_macro_aws_config().await;
+    let aws_config = quewd_aws_config::get_macro_aws_config().await;
 
     let metadata_client = DynamodbClient::new(
         &aws_config,
@@ -43,7 +43,7 @@ pub async fn setup_and_serve(
     );
 
     let sqs_client = aws_sdk_sqs::Client::new(&aws_config);
-    let inner_client = macro_aws_config::s3_client().await;
+    let inner_client = quewd_aws_config::s3_client().await;
     let storage_client = S3Client::new(
         inner_client,
         config.static_storage_bucket.as_ref().to_owned(),

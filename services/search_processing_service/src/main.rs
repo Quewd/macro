@@ -228,12 +228,12 @@ async fn main() -> anyhow::Result<()> {
         PgUserApiKeyAuthorizer::new(PgUserApiKeyAuthorizationRepo::new(db.clone())),
     )));
 
-    let aws_config = macro_aws_config::get_macro_aws_config().await;
+    let aws_config = quewd_aws_config::get_macro_aws_config().await;
     let search_event_queue = quewd_queues::SearchEventQueue::new();
     let sqs_client = sqs_client::SQS::new(aws_sdk_sqs::Client::new(&aws_config))
         .search_event_queue(&search_event_queue);
 
-    let s3_client = Arc::new(s3_client::S3::new(macro_aws_config::s3_client().await));
+    let s3_client = Arc::new(s3_client::S3::new(quewd_aws_config::s3_client().await));
 
     let opensearch_client = Arc::new(
         OpensearchClient::new(

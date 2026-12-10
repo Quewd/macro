@@ -212,7 +212,7 @@ async fn fetch_and_encode(url: &str) -> Option<ResolvedImage> {
 }
 
 async fn fetch_and_encode_inner(url: &str) -> anyhow::Result<ResolvedImage> {
-    let url = macro_aws_config::transform_aws_url_for_internal_fetch(url);
+    let url = quewd_aws_config::transform_aws_url_for_internal_fetch(url);
     let url = url.as_str();
     let response = reqwest::get(url).await?;
     encode_response(url, response).await

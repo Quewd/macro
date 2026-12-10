@@ -214,7 +214,7 @@ async fn presign_source_object(
         .await
         .with_context(|| format!("failed to presign s3://{bucket_name}/{source_key}"))?;
 
-    Ok(macro_aws_config::transform_aws_url_for_internal_fetch(
+    Ok(quewd_aws_config::transform_aws_url_for_internal_fetch(
         presigned.uri(),
     ))
 }

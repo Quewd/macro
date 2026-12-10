@@ -42,7 +42,7 @@ pub fn build_image_generation_tool_context(
 ) -> anyhow::Result<ToolImageGenerationToolContext> {
     // Local service URLs address the API container, while public file bytes
     // live in the static-file bucket. Providers receive bytes from this reader.
-    let cdn_base = if let Some(local_aws) = macro_aws_config::LocalAwsUrl::new() {
+    let cdn_base = if let Some(local_aws) = quewd_aws_config::LocalAwsUrl::new() {
         format!(
             "{}/{}",
             local_aws.as_ref().trim_end_matches('/'),
