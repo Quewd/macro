@@ -127,7 +127,7 @@ quewd_cache_client = { path = "../../crates/macro_cache_client", default-feature
   "verify_email_rate_limit",
 ] }
 quewd_cors = { path = "../../crates/macro_cors" }
-macro_config = { path = "../../crates/macro_config" }
+quewd_config = { path = "../../crates/macro_config" }
 quewd_db_client = { path = "../../crates/macro_db_client", default-features = false, features = [
   "account_merge_request",
   "team",

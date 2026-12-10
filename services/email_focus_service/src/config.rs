@@ -25,7 +25,7 @@ maybe_env_vars! {
 }
 
 /// The email focus worker's configuration.
-#[derive(macro_config::MacroConfig)]
+#[derive(quewd_config::MacroConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// The environment we are in.
@@ -66,6 +66,6 @@ pub struct Config {
 impl Config {
     /// Load and validate the configuration from the environment.
     pub fn from_env() -> Result<Self, rootcause::Report> {
-        Ok(macro_config::ConfigLoader::load::<Config>()?)
+        Ok(quewd_config::ConfigLoader::load::<Config>()?)
     }
 }

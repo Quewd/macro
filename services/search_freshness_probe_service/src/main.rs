@@ -32,7 +32,7 @@ async fn main() -> Result<(), rootcause::Report> {
 }
 
 async fn run() -> Result<(), rootcause::Report> {
-    let config = macro_config::ConfigLoader::load::<Config>()?;
+    let config = quewd_config::ConfigLoader::load::<Config>()?;
     let gateway = ApiGatewayUrl::new()?;
     let api = MacroApi::new(&gateway, &config.probe_user_api_key)?;
     let search = UnifiedSearch::new(api.clone());

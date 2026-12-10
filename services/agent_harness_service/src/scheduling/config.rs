@@ -23,7 +23,7 @@ env_vars! {
 }
 
 /// The configuration parameters for the agent schedule service.
-#[derive(macro_config::MacroConfig)]
+#[derive(quewd_config::MacroConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// Default-off quota admission and prospective usage counting.
@@ -100,7 +100,7 @@ impl Config {
             .map_err(|error| anyhow::anyhow!("{error}"))?;
         let billing = ai_billing::config::load_ai_usage_billing()
             .map_err(|error| anyhow::anyhow!("{error}"))?;
-        let mut config = macro_config::ConfigLoader::load::<Config>()
+        let mut config = quewd_config::ConfigLoader::load::<Config>()
             .context("failed to load agent schedule service config")?;
         config.enable_ai_usage_enforcement = enforcement;
         config.enable_ai_usage_billing = billing;

@@ -50,7 +50,7 @@ async fn main() -> Result<(), rootcause::Report> {
 }
 
 async fn run() -> Result<(), rootcause::Report> {
-    let config = macro_config::ConfigLoader::load::<config::Config>()?;
+    let config = quewd_config::ConfigLoader::load::<config::Config>()?;
     let worker_config = config.worker()?;
     let limits = ImportLimits::default();
     let pool = PgPoolOptions::new()

@@ -36,7 +36,7 @@ async fn main() -> Result<(), rootcause::Report> {
 async fn run() -> Result<(), rootcause::Report> {
     // whatsmeow dials wss:// with rustls directly.
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
-    let config = macro_config::ConfigLoader::load::<Config>()?;
+    let config = quewd_config::ConfigLoader::load::<Config>()?;
     let environment = Environment::new_from_env()?;
     let pool = PgPoolOptions::new()
         .max_connections(20)

@@ -29,7 +29,7 @@ entity_registry = { path = "../../crates/entity_registry/entity_registry", defau
 entity_registry_db_utils = { path = "../../crates/entity_registry/entity_registry_db_utils" }
 kafka_util = { path = "../../crates/kafka_util" }
 lexical_client = { path = "../../crates/lexical_client" }
-macro_config = { path = "../../crates/macro_config" }
+quewd_config = { path = "../../crates/macro_config" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
 macro_env_var = { path = "../../crates/macro_env_var" }
 macro_event_broker = { path = "../../crates/macro_event_broker", features = ["outbound"] }

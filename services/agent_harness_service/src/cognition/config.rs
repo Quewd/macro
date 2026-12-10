@@ -73,7 +73,7 @@ maybe_env_vars!(
 );
 
 /// The configuration parameters for the application.
-#[derive(macro_config::MacroConfig)]
+#[derive(quewd_config::MacroConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// Default-off quota admission and prospective usage counting.
@@ -195,7 +195,7 @@ impl Config {
         let billing = ai_billing::config::load_ai_usage_billing()
             .map_err(|error| anyhow::anyhow!("{error}"))?;
         let mut config =
-            macro_config::ConfigLoader::load::<Config>().context("failed to load config")?;
+            quewd_config::ConfigLoader::load::<Config>().context("failed to load config")?;
         config.enable_ai_usage_enforcement = enforcement;
         config.enable_ai_usage_billing = billing;
         Ok(config)

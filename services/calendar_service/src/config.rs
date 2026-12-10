@@ -31,7 +31,7 @@ env_vars! {
     pub struct AuthenticationServiceSecretKey;
 }
 
-#[derive(macro_config::MacroConfig)]
+#[derive(quewd_config::MacroConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// Outlook sync can be paused without stopping Google Calendar.
@@ -99,7 +99,7 @@ pub struct Config {
 
 impl Config {
     pub fn from_env() -> anyhow::Result<Self> {
-        macro_config::ConfigLoader::load::<Config>().context("failed to load config")
+        quewd_config::ConfigLoader::load::<Config>().context("failed to load config")
     }
 
     /// The Outlook background loops this task runs.

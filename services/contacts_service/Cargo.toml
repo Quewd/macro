@@ -55,7 +55,7 @@ workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
 macro_env_var = { path = "../../crates/macro_env_var" }
 macro_queues = { path = "../../crates/macro_queues" }
 macro_user_id = { path = "../../crates/macro_user_id" }
-macro_config = { path = "../../crates/macro_config" }
+quewd_config = { path = "../../crates/macro_config" }
 database_env_vars = { path = "../../crates/database_env_vars" }
 doppler-config = { workspace = true }
 macro_tower_layers = { path = "../../crates/macro_tower_layers" }

@@ -35,7 +35,7 @@ env_vars! {
 /// populate the Docker container
 ///
 /// See `.env.sample` in document-storage-service root for details.
-#[derive(macro_config::MacroConfig)]
+#[derive(quewd_config::MacroConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// How many messages the worker converts at once. A poll asks for the
@@ -72,7 +72,7 @@ pub struct Config {
 
 impl Config {
     pub fn from_env() -> anyhow::Result<Self> {
-        macro_config::ConfigLoader::load::<Config>()
+        quewd_config::ConfigLoader::load::<Config>()
             .context("failed to load convert service config")
     }
 }

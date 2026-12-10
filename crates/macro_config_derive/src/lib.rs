@@ -97,7 +97,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
             Some(default) => quote! {
                 __MacroConfigField::#variant => {
                     if #ident.is_some() {
-                        return Err(<V::Error as ::macro_config::__serde::de::Error>::duplicate_field(#key));
+                        return Err(<V::Error as ::quewd_config::__serde::de::Error>::duplicate_field(#key));
                     }
                     #ident = Some(
                         map.next_value::<Option<#ty>>()?
@@ -108,7 +108,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
             None => quote! {
                 __MacroConfigField::#variant => {
                     if #ident.is_some() {
-                        return Err(<V::Error as ::macro_config::__serde::de::Error>::duplicate_field(#key));
+                        return Err(<V::Error as ::quewd_config::__serde::de::Error>::duplicate_field(#key));
                     }
                     #ident = Some(map.next_value::<#ty>()?);
                 }
@@ -135,7 +135,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
             None => quote! {
                 let #ident = match #ident {
                     Some(value) => value,
-                    None => ::macro_config::__deserialize_missing_field::<#ty, V::Error>(#key)?,
+                    None => ::quewd_config::__deserialize_missing_field::<#ty, V::Error>(#key)?,
                 };
             },
         }
@@ -147,7 +147,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
     let (impl_generics, _, where_clause) = impl_generics_with_de.split_for_impl();
     let (_, ty_generics, _) = input.generics.split_for_impl();
 
-    // Fields covered by FromRef each get a `macro_config::FromRef<Struct>` impl keyed on the
+    // Fields covered by FromRef each get a `quewd_config::FromRef<Struct>` impl keyed on the
     // field's type. Since the impl is type-keyed, two covered fields of the same type would
     // collide (E0119), so reject that here with a clear message rather than a raw coherence error.
     let mut seen_from_ref: std::collections::HashMap<String, ()> = std::collections::HashMap::new();
@@ -169,7 +169,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
         let ident = &field.ident;
         let ty = &field.ty;
         quote! {
-            impl #from_ref_impl_generics ::macro_config::FromRef<#struct_name #ty_generics> for #ty
+            impl #from_ref_impl_generics ::quewd_config::FromRef<#struct_name #ty_generics> for #ty
                 #from_ref_where_clause
             {
                 fn from_ref(env: &#struct_name #ty_generics) -> Self {
@@ -202,14 +202,14 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
                 #[doc = "Resolve all `LocalOrRemoteSecret` fields through the provided secret manager."]
                 pub async fn resolve_remote_secrets<__MacroConfigSecretManager>(
                     self,
-                    environment: ::macro_config::__macro_env::Environment,
+                    environment: ::quewd_config::__macro_env::Environment,
                     secret_manager: &__MacroConfigSecretManager,
                 ) -> ::core::result::Result<
                     Self,
-                    <__MacroConfigSecretManager as ::macro_config::__remote_env_var::SecretManager>::Err,
+                    <__MacroConfigSecretManager as ::quewd_config::__remote_env_var::SecretManager>::Err,
                 >
                 where
-                    __MacroConfigSecretManager: ::macro_config::__remote_env_var::SecretManager,
+                    __MacroConfigSecretManager: ::quewd_config::__remote_env_var::SecretManager,
                 {
                     let Self { #(#bindings),* } = self;
 
@@ -224,10 +224,10 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
     };
 
     Ok(quote! {
-        impl #impl_generics ::macro_config::__serde::Deserialize<'de> for #struct_name #ty_generics #where_clause {
+        impl #impl_generics ::quewd_config::__serde::Deserialize<'de> for #struct_name #ty_generics #where_clause {
             fn deserialize<__D>(deserializer: __D) -> Result<Self, __D::Error>
             where
-                __D: ::macro_config::__serde::Deserializer<'de>,
+                __D: ::quewd_config::__serde::Deserializer<'de>,
             {
                 const FIELDS: &[&str] = &[#(#field_keys),*];
 
@@ -235,14 +235,14 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
                     #(#variants),*
                 }
 
-                impl<'de> ::macro_config::__serde::Deserialize<'de> for __MacroConfigField {
+                impl<'de> ::quewd_config::__serde::Deserialize<'de> for __MacroConfigField {
                     fn deserialize<__D>(deserializer: __D) -> Result<Self, __D::Error>
                     where
-                        __D: ::macro_config::__serde::Deserializer<'de>,
+                        __D: ::quewd_config::__serde::Deserializer<'de>,
                     {
                         struct __MacroConfigFieldVisitor;
 
-                        impl<'de> ::macro_config::__serde::de::Visitor<'de> for __MacroConfigFieldVisitor {
+                        impl<'de> ::quewd_config::__serde::de::Visitor<'de> for __MacroConfigFieldVisitor {
                             type Value = __MacroConfigField;
 
                             fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -251,7 +251,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
 
                             fn visit_str<__E>(self, value: &str) -> Result<Self::Value, __E>
                             where
-                                __E: ::macro_config::__serde::de::Error,
+                                __E: ::quewd_config::__serde::de::Error,
                             {
                                 match value {
                                     #(#field_matches)*
@@ -266,7 +266,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
 
                 struct __MacroConfigVisitor;
 
-                impl<'de> ::macro_config::__serde::de::Visitor<'de> for __MacroConfigVisitor {
+                impl<'de> ::quewd_config::__serde::de::Visitor<'de> for __MacroConfigVisitor {
                     type Value = #struct_name #ty_generics;
 
                     fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -275,7 +275,7 @@ fn expand_macro_config(input: DeriveInput) -> syn::Result<TokenStream2> {
 
                     fn visit_map<V>(self, mut map: V) -> Result<Self::Value, V::Error>
                     where
-                        V: ::macro_config::__serde::de::MapAccess<'de>,
+                        V: ::quewd_config::__serde::de::MapAccess<'de>,
                     {
                         #(#initializers)*
 
@@ -314,13 +314,13 @@ struct FieldData {
 }
 
 /// Whether a field is tagged with `#[from_ref]`, opting it into a generated
-/// `macro_config::FromRef<Struct>` impl for its type.
+/// `quewd_config::FromRef<Struct>` impl for its type.
 fn has_from_ref(attrs: &[syn::Attribute]) -> bool {
     attrs.iter().any(|attr| attr.path().is_ident("from_ref"))
 }
 
 /// Whether the struct is tagged with `#[from_ref_all]`, opting every field into a generated
-/// `macro_config::FromRef<Struct>` impl. Requires all field types to be distinct.
+/// `quewd_config::FromRef<Struct>` impl. Requires all field types to be distinct.
 fn has_from_ref_all(attrs: &[syn::Attribute]) -> bool {
     attrs
         .iter()

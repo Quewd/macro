@@ -838,7 +838,7 @@ pub async fn run() -> anyhow::Result<()> {
     .await?;
     let scheduling_router = scheduling_runtime.router.clone();
     let preview_router = preview::build(
-        macro_config::ConfigLoader::load::<preview::config::Config>()?,
+        quewd_config::ConfigLoader::load::<preview::config::Config>()?,
         config.database_url.as_ref(),
         pool.clone(),
         service_shutdown.clone(),

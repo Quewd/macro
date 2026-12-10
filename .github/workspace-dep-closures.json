@@ -13389,14 +13389,6 @@
       "crates/macro_env_var",
       "crates/workspace-hack"
     ],
-    "macro_config": [
-      "crates/macro_config",
-      "crates/macro_config_derive",
-      "crates/macro_env",
-      "crates/macro_env_var",
-      "crates/remote_env_var",
-      "crates/workspace-hack"
-    ],
     "macro_db_migrator": [
       "crates/macro_db_migrator",
       "crates/workspace-hack"
@@ -15380,6 +15372,14 @@
       "crates/email_validator",
       "crates/macro_cache_client",
       "crates/macro_redis",
+      "crates/workspace-hack"
+    ],
+    "quewd_config": [
+      "crates/macro_config",
+      "crates/macro_config_derive",
+      "crates/macro_env",
+      "crates/macro_env_var",
+      "crates/remote_env_var",
       "crates/workspace-hack"
     ],
     "quewd_config_derive": [

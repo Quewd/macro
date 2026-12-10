@@ -9,7 +9,7 @@ use macro_env::Environment;
 mod test;
 
 /// Settings supplied by the deployment.
-#[derive(macro_config::MacroConfig)]
+#[derive(quewd_config::MacroConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// MacroDB URL. It must reach the database instance, not RDS Proxy: the

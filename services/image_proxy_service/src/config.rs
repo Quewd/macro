@@ -4,7 +4,7 @@ use macro_auth::InternalApiKey;
 pub use macro_env::Environment;
 
 /// The configuration parameters for the application.
-#[derive(macro_config::MacroConfig)]
+#[derive(quewd_config::MacroConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// The port to listen on.
@@ -19,7 +19,7 @@ pub struct Config {
 
 impl Config {
     pub fn from_env() -> anyhow::Result<Self> {
-        macro_config::ConfigLoader::load::<Config>()
+        quewd_config::ConfigLoader::load::<Config>()
             .context("failed to load image proxy service config")
     }
 }

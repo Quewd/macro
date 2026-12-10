@@ -90,7 +90,7 @@ impl std::fmt::Debug for MacrodTelemetrySigningKey {
 pub const MIN_AGENT_SESSION_IDLE_TIMEOUT_SECS: u64 = 30;
 
 /// The configuration parameters for the agent harness service.
-#[derive(macro_config::MacroConfig)]
+#[derive(quewd_config::MacroConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct Config {
     /// PKCS#8 Ed25519 PEM signing key for macrod operational log assertions.
@@ -415,7 +415,7 @@ impl Config {
             .map_err(|error| anyhow::anyhow!("{error}"))?;
         let billing = ai_billing::config::load_ai_usage_billing()
             .map_err(|error| anyhow::anyhow!("{error}"))?;
-        let mut config = macro_config::ConfigLoader::load::<Config>()
+        let mut config = quewd_config::ConfigLoader::load::<Config>()
             .context("failed to load agent harness service config")?;
         config.enable_ai_usage_enforcement = enforcement;
         config.enable_ai_usage_billing = billing;
@@ -470,7 +470,7 @@ pub enum ComputerFleetConfig {
 
 /// Required Firecracker fleet configuration; each host's address and pinned
 /// certificate are on its `hosted_runtime_host` row.
-#[derive(macro_config::MacroConfig)]
+#[derive(quewd_config::MacroConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct FirecrackerFleetSettings {
     pub computers_control_plane_id: String,
@@ -481,7 +481,7 @@ pub struct FirecrackerFleetSettings {
 }
 
 impl FirecrackerFleetSettings {
-    pub fn validate(&self) -> macro_config::MacroConfigResult<()> {
+    pub fn validate(&self) -> quewd_config::MacroConfigResult<()> {
         for (name, value) in [
             (
                 "COMPUTERS_CONTROL_PLANE_ID",
@@ -499,7 +499,7 @@ impl FirecrackerFleetSettings {
             ),
         ] {
             if value.trim().is_empty() {
-                return Err(macro_config::MacroConfigError::MissingRequiredValue(name));
+                return Err(quewd_config::MacroConfigError::MissingRequiredValue(name));
             }
         }
         Ok(())
@@ -510,14 +510,14 @@ impl Config {
     /// Agent teammates' CAPTCHA solving needs both keys. The env var check
     /// only asks that they are present; a blank one fails startup and the
     /// Doppler check here, so solving can never be off.
-    pub fn validate_captcha_keys(&self) -> macro_config::MacroConfigResult<()> {
+    pub fn validate_captcha_keys(&self) -> quewd_config::MacroConfigResult<()> {
         let keys = [
             ("CAPSOLVER_API_KEY", self.capsolver_api_key.as_ref()),
             ("FIREWORK_API_KEY", self.firework_api_key.as_ref()),
         ];
         for (name, key) in keys {
             if key.trim().is_empty() {
-                return Err(macro_config::MacroConfigError::Deserialize(format!(
+                return Err(quewd_config::MacroConfigError::Deserialize(format!(
                     "{name} is blank; agent teammates' CAPTCHA solving needs it"
                 )));
             }
@@ -526,11 +526,11 @@ impl Config {
     }
 
     /// Docker fleets are local infrastructure, never a deployed fallback.
-    pub fn validate_fleet_selection(&self) -> macro_config::MacroConfigResult<()> {
+    pub fn validate_fleet_selection(&self) -> quewd_config::MacroConfigResult<()> {
         if matches!(self.computers_fleet, Some(ComputerFleetKind::Docker))
             && !matches!(self.environment, Environment::Local)
         {
-            return Err(macro_config::MacroConfigError::Deserialize(
+            return Err(quewd_config::MacroConfigError::Deserialize(
                 "COMPUTERS_FLEET=docker is only available in local environments".to_owned(),
             ));
         }
@@ -540,20 +540,20 @@ impl Config {
     /// The computers rollout allowlist; refused in production.
     pub fn computer_rollout_allowlist(
         &self,
-    ) -> macro_config::MacroConfigResult<hosted_runtimes::domain::rollout::RolloutAllowlist> {
+    ) -> quewd_config::MacroConfigResult<hosted_runtimes::domain::rollout::RolloutAllowlist> {
         hosted_runtimes::outbound::rollout_allowlist::configured(
             self.computers_rollout_allowlist.as_deref(),
             self.environment,
         )
-        .map_err(|error| macro_config::MacroConfigError::Deserialize(error.to_string()))
+        .map_err(|error| quewd_config::MacroConfigError::Deserialize(error.to_string()))
     }
 
     /// Load only the required settings for the explicitly selected fleet.
-    pub fn computer_fleet(&self) -> macro_config::MacroConfigResult<Option<ComputerFleetConfig>> {
+    pub fn computer_fleet(&self) -> quewd_config::MacroConfigResult<Option<ComputerFleetConfig>> {
         self.validate_fleet_selection()?;
         match self.computers_fleet {
             Some(ComputerFleetKind::Firecracker) => {
-                let settings: FirecrackerFleetSettings = macro_config::load()?;
+                let settings: FirecrackerFleetSettings = quewd_config::load()?;
                 settings.validate()?;
                 Ok(Some(ComputerFleetConfig::Firecracker(settings)))
             }
@@ -562,7 +562,7 @@ impl Config {
                 Ok(None)
             }
             Some(ComputerFleetKind::Docker) => {
-                let settings: DockerFleetSettings = macro_config::load()?;
+                let settings: DockerFleetSettings = quewd_config::load()?;
                 settings.validate()?;
                 Ok(Some(ComputerFleetConfig::Docker(settings)))
             }
@@ -572,7 +572,7 @@ impl Config {
 }
 
 /// Required Docker fleet configuration.
-#[derive(macro_config::MacroConfig)]
+#[derive(quewd_config::MacroConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub struct DockerFleetSettings {
     pub computers_control_plane_id: String,
@@ -585,7 +585,7 @@ pub struct DockerFleetSettings {
 }
 
 impl DockerFleetSettings {
-    pub fn validate(&self) -> macro_config::MacroConfigResult<()> {
+    pub fn validate(&self) -> quewd_config::MacroConfigResult<()> {
         for (name, value) in [
             (
                 "COMPUTERS_CONTROL_PLANE_ID",
@@ -604,7 +604,7 @@ impl DockerFleetSettings {
             ),
         ] {
             if value.trim().is_empty() {
-                return Err(macro_config::MacroConfigError::MissingRequiredValue(name));
+                return Err(quewd_config::MacroConfigError::MissingRequiredValue(name));
             }
         }
         Ok(())
