@@ -5,7 +5,7 @@
 [workspace]
 
 [package]
-name = "macro-desktop-cef"
+name = "quewd-desktop-cef"
 version = "0.1.0"
 edition = "2024"
 publish = false

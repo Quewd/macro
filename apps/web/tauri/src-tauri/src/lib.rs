@@ -1,15 +1,15 @@
 use device::{IsIpad, detect_is_ipad, is_ipad};
 use logger::Logger;
-use macro_bundle_updater_plugin::domain::{
+use quewd_bundle_updater_plugin::domain::{
     asset_service::BundleAssetResolver, bundle_routes::BundleRoutes,
 };
 #[cfg(feature = "auto_apply_update")]
-use macro_bundle_updater_plugin::inbound::plugin::apply_completed_update_from;
+use quewd_bundle_updater_plugin::inbound::plugin::apply_completed_update_from;
 #[cfg(mobile)]
-use macro_bundle_updater_plugin::inbound::plugin::retry_waiting_for_wifi;
+use quewd_bundle_updater_plugin::inbound::plugin::retry_waiting_for_wifi;
 #[cfg(all(mobile, feature = "auto_apply_update"))]
-use macro_bundle_updater_plugin::inbound::plugin::{allow_update_reload_retry, start_update_check};
-use macro_bundle_updater_plugin::outbound::fs::FileSystem;
+use quewd_bundle_updater_plugin::inbound::plugin::{allow_update_reload_retry, start_update_check};
+use quewd_bundle_updater_plugin::outbound::fs::FileSystem;
 use navigation_plugin::scheme::MacroScheme;
 use navigation_plugin::{MacroNavigationPlugin, NavigatePayload};
 use reqwest::cookie::CookieStore;
@@ -99,8 +99,8 @@ fn bundle_updater(
     embedded_bundle_build: u64,
     bundle_routes: BundleRoutes,
     recording: bool,
-) -> macro_bundle_updater_plugin::inbound::plugin::MacroBundleUpdaterPlugin {
-    use macro_bundle_updater_plugin::inbound::plugin::MacroBundleUpdaterPlugin;
+) -> quewd_bundle_updater_plugin::inbound::plugin::MacroBundleUpdaterPlugin {
+    use quewd_bundle_updater_plugin::inbound::plugin::MacroBundleUpdaterPlugin;
     // Quewd's own update server, when the build names one in
     // `MACRO_BUNDLE_UPDATE_BASE_URL`. There is no default: the inherited one
     // was the upstream gateway, which served the upstream web app over
@@ -609,14 +609,14 @@ pub fn run_with_extensions(
                     graphql_cache_plugin::commands::graphql_cache_sync_stop,
                     graphql_cache_plugin::commands::graphql_cache_sync_fence,
                     graphql_cache_plugin::commands::graphql_cache_sync_lanes,
-                    macro_bundle_updater_plugin::inbound::plugin::grant_bundle_update,
-                    macro_bundle_updater_plugin::inbound::plugin::perform_update,
-                    macro_bundle_updater_plugin::inbound::plugin::ack_bundle_update_reload,
-                    macro_bundle_updater_plugin::inbound::plugin::set_bundle_reload_hold,
-                    macro_bundle_updater_plugin::inbound::plugin::check_for_update,
-                    macro_bundle_updater_plugin::inbound::plugin::get_bundle_debug_info,
-                    macro_bundle_updater_plugin::inbound::plugin::get_bundle_update_status,
-                    macro_bundle_updater_plugin::inbound::plugin::clear_bundle,
+                    quewd_bundle_updater_plugin::inbound::plugin::grant_bundle_update,
+                    quewd_bundle_updater_plugin::inbound::plugin::perform_update,
+                    quewd_bundle_updater_plugin::inbound::plugin::ack_bundle_update_reload,
+                    quewd_bundle_updater_plugin::inbound::plugin::set_bundle_reload_hold,
+                    quewd_bundle_updater_plugin::inbound::plugin::check_for_update,
+                    quewd_bundle_updater_plugin::inbound::plugin::get_bundle_debug_info,
+                    quewd_bundle_updater_plugin::inbound::plugin::get_bundle_update_status,
+                    quewd_bundle_updater_plugin::inbound::plugin::clear_bundle,
                     is_ipad,
                     get_native_build_time,
                     get_pending_share_filenames,

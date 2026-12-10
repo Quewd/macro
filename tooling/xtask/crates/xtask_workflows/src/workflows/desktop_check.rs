@@ -71,7 +71,7 @@ pub fn desktop_check() -> Workflow {
 /// The packages whose library tests run: the app, and the bundle updater,
 /// whose wire types the app's frontend also reads.
 const TEST_COMMAND: &str = "cargo test --manifest-path apps/web/tauri/Cargo.toml --locked \
-     --no-fail-fast -p app -p macro_bundle_updater_plugin --lib";
+     --no-fail-fast -p app -p quewd_bundle_updater_plugin --lib";
 
 fn test_linux_job() -> Job {
     Job::default()

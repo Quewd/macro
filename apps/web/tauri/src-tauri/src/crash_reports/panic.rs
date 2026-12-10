@@ -21,8 +21,8 @@ const APP_CRATES: &[&str] = &[
     "app_lib",
     "graphql_cache_plugin",
     "logger",
-    "macro_bundle_updater_plugin",
-    "macro_desktop_cef",
+    "quewd_bundle_updater_plugin",
+    "quewd_desktop_cef",
     "navigation_plugin",
     "staged_upload_constants",
 ];

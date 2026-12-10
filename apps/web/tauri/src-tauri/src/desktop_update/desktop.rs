@@ -4,7 +4,7 @@ use super::report::{
 };
 use super::state::{Snapshot, State, Status};
 use download::Store;
-use macro_bundle_updater_plugin::inbound::plugin::PluginService;
+use quewd_bundle_updater_plugin::inbound::plugin::PluginService;
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};

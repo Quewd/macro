@@ -423,7 +423,7 @@ editing the contract, run from the repository root with the development native
 environment configured:
 
 ```sh
-UPDATE_NATIVE_DIAGNOSTIC_TYPES=1 cargo test --manifest-path apps/web/tauri/Cargo.toml --locked -p app -p macro_bundle_updater_plugin --lib --no-default-features diagnostic_wire_types
+UPDATE_NATIVE_DIAGNOSTIC_TYPES=1 cargo test --manifest-path apps/web/tauri/Cargo.toml --locked -p app -p quewd_bundle_updater_plugin --lib --no-default-features diagnostic_wire_types
 ```
 
 The same tests without that environment variable check for drift.
@@ -1228,7 +1228,7 @@ from the repository root:
 ```sh
 mkdir -p apps/web/dist && echo '<!doctype html>' > apps/web/dist/index.html
 echo development > apps/web/tauri/src-tauri/.macro-tauri-env
-nix develop .#tauri-linux --command cargo test --manifest-path apps/web/tauri/Cargo.toml --locked -p app -p macro_bundle_updater_plugin --lib
+nix develop .#tauri-linux --command cargo test --manifest-path apps/web/tauri/Cargo.toml --locked -p app -p quewd_bundle_updater_plugin --lib
 ```
 
 The Linux notification tests start a private `dbus-daemon` with their own

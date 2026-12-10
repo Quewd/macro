@@ -272,7 +272,6 @@ dependencies = [
  "libc",
  "log",
  "logger",
- "macro_bundle_updater_plugin",
  "mime_guess",
  "minidump",
  "minidump-synth",
@@ -287,6 +286,7 @@ dependencies = [
  "objc2-intents",
  "objc2-ui-kit",
  "objc2-user-notifications",
+ "quewd_bundle_updater_plugin",
  "reqwest",
  "rfd",
  "rootcause",
@@ -1084,10 +1084,10 @@ dependencies = [
  "database_sql",
  "item-filter-index",
  "lru",
- "macro_user_id",
  "maybe_send",
  "postcard",
  "predicate-index",
+ "quewd_user_id",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -3151,10 +3151,10 @@ dependencies = [
  "document_sub_type",
  "filter_ast",
  "item_filters",
- "macro_user_id",
  "model_file_type",
  "model_owner",
  "notification_state",
+ "quewd_user_id",
  "serde",
  "serde_json",
  "thiserror 2.0.18",
@@ -3861,12 +3861,12 @@ dependencies = [
  "document_sub_type",
  "either",
  "filter_ast",
- "macro_user_id",
  "model_file_type",
  "model_owner",
  "nom 8.0.0",
  "non_empty",
  "notification_state",
+ "quewd_user_id",
  "rootcause",
  "serde",
  "serde_json",
@@ -4377,57 +4377,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "macro_bundle_updater_plugin"
-version = "0.1.0"
-dependencies = [
- "digest 0.10.7",
- "futures",
- "jni 0.21.1",
- "ndk-context",
- "objc2 0.5.2",
- "objc2-foundation 0.2.2",
- "reqwest",
- "rootcause",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "specta",
- "specta-serde",
- "specta-typescript",
- "strum 0.27.2",
- "tauri",
- "tauri-plugin-device-info",
- "thiserror 2.0.18",
- "tokio",
- "tracing",
- "url",
- "uuid",
- "zip 6.0.0",
-]
-
-[[package]]
-name = "macro_user_id"
-version = "0.1.0"
-dependencies = [
- "cowlike",
- "doppleganger",
- "nom 8.0.0",
- "serde",
- "thiserror 2.0.18",
- "tracing",
- "utoipa",
-]
-
-[[package]]
-name = "macro_uuid"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "uuid",
-]
-
-[[package]]
 name = "markup5ever"
 version = "0.14.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4645,7 +4594,7 @@ name = "model_owner"
 version = "0.1.0"
 dependencies = [
  "bot_id",
- "macro_user_id",
+ "quewd_user_id",
  "serde",
  "thiserror 2.0.18",
  "uuid",
@@ -4657,9 +4606,9 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "fractional_index",
- "macro_user_id",
- "macro_uuid",
  "nom 8.0.0",
+ "quewd_user_id",
+ "quewd_uuid",
  "serde",
  "specta",
  "strum 0.27.2",
@@ -6193,6 +6142,57 @@ checksum = "6f42ea446cab60335f76979ec15e12619a2165b5ae2c12166bef27d283a9fadf"
 dependencies = [
  "idna",
  "psl-types",
+]
+
+[[package]]
+name = "quewd_bundle_updater_plugin"
+version = "0.1.0"
+dependencies = [
+ "digest 0.10.7",
+ "futures",
+ "jni 0.21.1",
+ "ndk-context",
+ "objc2 0.5.2",
+ "objc2-foundation 0.2.2",
+ "reqwest",
+ "rootcause",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "specta",
+ "specta-serde",
+ "specta-typescript",
+ "strum 0.27.2",
+ "tauri",
+ "tauri-plugin-device-info",
+ "thiserror 2.0.18",
+ "tokio",
+ "tracing",
+ "url",
+ "uuid",
+ "zip 6.0.0",
+]
+
+[[package]]
+name = "quewd_user_id"
+version = "0.1.0"
+dependencies = [
+ "cowlike",
+ "doppleganger",
+ "nom 8.0.0",
+ "serde",
+ "thiserror 2.0.18",
+ "tracing",
+ "utoipa",
+]
+
+[[package]]
+name = "quewd_uuid"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "uuid",
 ]
 
 [[package]]
