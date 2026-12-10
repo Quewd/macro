@@ -201,7 +201,7 @@ macro_authorization = { path = "../../crates/macro_authorization", features = [
   "postgres",
 ] }
 macro_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
-macro_axum_utils = { path = "../../crates/macro_axum_utils" }
+quewd_axum_utils = { path = "../../crates/macro_axum_utils" }
 macro_config = { path = "../../crates/macro_config" }
 macro_cors = { path = "../../crates/macro_cors" }
 macro_db_client = { path = "../../crates/macro_db_client" }

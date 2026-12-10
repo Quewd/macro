@@ -7331,7 +7331,6 @@ dependencies = [
  "macro_auth",
  "macro_authorization",
  "macro_aws_config",
- "macro_axum_utils",
  "macro_config",
  "macro_cors",
  "macro_db_client",
@@ -7371,6 +7370,7 @@ dependencies = [
  "project_templates",
  "projects",
  "properties",
+ "quewd_axum_utils",
  "rate_limit",
  "rayon",
  "readonly_pool",
@@ -13650,13 +13650,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "macro_axum_utils"
-version = "0.1.0"
-dependencies = [
- "workspace-hack",
-]
-
-[[package]]
 name = "macro_cache_client"
 version = "0.1.0"
 dependencies = [
@@ -17700,6 +17693,13 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7f6d64c71eb498fe9eae14ce4ec935c555749aef511cca85b5568910d6e48001"
 dependencies = [
  "bytemuck",
+]
+
+[[package]]
+name = "quewd_axum_utils"
+version = "0.1.0"
+dependencies = [
+ "workspace-hack",
 ]
 
 [[package]]
