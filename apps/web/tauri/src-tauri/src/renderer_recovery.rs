@@ -57,7 +57,12 @@ pub fn plugin<R: Runtime>() -> TauriPlugin<R> {
 }
 
 /// The renderer behind `webview` is gone: reload once the backoff allows.
+/// Browser tabs keep the plain one-off reload they always had.
 pub fn renderer_terminated<R: Runtime>(webview: &Webview<R>) {
+    if !is_app_webview(webview.label()) {
+        let _ = webview.reload();
+        return;
+    }
     schedule(webview, "renderer process terminated");
 }
 
@@ -81,6 +86,12 @@ fn schedule<R: Runtime>(webview: &Webview<R>, cause: &'static str) {
 
 fn reload<R: Runtime>(app: &AppHandle<R>, label: &str) {
     let Some(webview) = app.get_webview(label) else {
+        // The window closed while waiting. Forget it, so a window recreated
+        // under the same label starts with a clean slate instead of a reload
+        // that stays pending forever.
+        if let Some(state) = app.try_state::<Recoveries>() {
+            lock(&state).remove(label);
+        }
         return;
     };
     let last_good =
@@ -117,8 +128,16 @@ fn with_recovery<R: Runtime, T>(
     f: impl FnOnce(&mut policy::Recovery) -> T,
 ) -> Option<T> {
     let state = app.try_state::<Recoveries>()?;
-    let mut recoveries = state.0.lock().ok()?;
-    Some(f(recoveries.entry(label.to_owned()).or_default()))
+    Some(f(lock(&state).entry(label.to_owned()).or_default()))
+}
+
+/// The map holds plain counters, so a panic elsewhere cannot leave it
+/// half-written; keep recovering rather than give up on a poisoned lock.
+fn lock(state: &Recoveries) -> std::sync::MutexGuard<'_, HashMap<String, policy::Recovery>> {
+    state
+        .0
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
 }
 
 /// The app's pages, not the in-app browser's tabs.
@@ -132,6 +151,8 @@ fn is_local_dev_page(url: &url::Url) -> bool {
     url.scheme() == "http" && matches!(url.host_str(), Some("localhost" | "127.0.0.1"))
 }
 
+/// Asks twice, a second apart, so one slow answer does not reload a healthy
+/// page and lose what the person was doing.
 async fn reachable(url: &url::Url) -> bool {
     let Ok(client) = reqwest::Client::builder()
         .timeout(Duration::from_secs(3))
@@ -139,5 +160,13 @@ async fn reachable(url: &url::Url) -> bool {
     else {
         return true;
     };
-    client.head(url.as_str()).send().await.is_ok()
+    for attempt in 0..2 {
+        if attempt > 0 {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+        }
+        if client.head(url.as_str()).send().await.is_ok() {
+            return true;
+        }
+    }
+    false
 }

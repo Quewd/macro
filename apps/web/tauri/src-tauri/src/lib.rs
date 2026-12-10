@@ -311,7 +311,6 @@ pub fn run_with_extensions(
             // page comes back (the GPU or network service may be restarting).
             renderer_recovery::renderer_terminated(webview);
         };
-        builder = builder.plugin(renderer_recovery::plugin());
         #[cfg(feature = "cef")]
         {
             builder = builder
@@ -345,6 +344,12 @@ pub fn run_with_extensions(
                     desktop::upload_files::record_drag_drop(webview.app_handle(), event);
                 }
             });
+    }
+
+    // After single instance, which must be registered first.
+    #[cfg(any(target_os = "ios", target_os = "macos"))]
+    {
+        builder = builder.plugin(renderer_recovery::plugin());
     }
 
     #[cfg(target_os = "macos")]
