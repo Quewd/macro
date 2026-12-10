@@ -68,7 +68,7 @@ async fn an_edit_mints_edit_access_and_bills_the_writer() {
         .times(1)
         .returning(|_, token, instructions| {
             let claims: serde_json::Value =
-                macro_sync_service_jwt::decode(token.as_str(), SECRET).unwrap();
+                quewd_sync_service_jwt::decode(token.as_str(), SECRET).unwrap();
             assert_eq!(claims["access_level"], "edit");
             assert_eq!(claims["user_id"], "macro|sheets@macro.com");
             assert_eq!(instructions, "Add a total row.");

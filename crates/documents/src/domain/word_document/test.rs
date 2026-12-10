@@ -201,8 +201,8 @@ fn response(content: &str) -> WordDocumentResponse {
     }
 }
 
-fn claims(token: &macro_sync_service_jwt::DocumentPermissionToken) -> serde_json::Value {
-    macro_sync_service_jwt::decode(token.as_str(), SECRET).unwrap()
+fn claims(token: &quewd_sync_service_jwt::DocumentPermissionToken) -> serde_json::Value {
+    quewd_sync_service_jwt::decode(token.as_str(), SECRET).unwrap()
 }
 
 fn rename(paragraph: &str) -> WordDocumentOperation {

@@ -15,7 +15,7 @@
 //! payloads are never logged.
 
 use base64::{Engine, engine::general_purpose::STANDARD};
-pub use macro_sync_service_jwt::DocumentPermissionToken;
+pub use quewd_sync_service_jwt::DocumentPermissionToken;
 use reqwest::StatusCode;
 use serde::{Deserialize, Serialize};
 

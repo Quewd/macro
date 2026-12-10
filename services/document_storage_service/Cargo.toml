@@ -215,7 +215,7 @@ macro_middleware = { path = "../../crates/macro_middleware", default-features = 
 macro_queues = { path = "../../crates/macro_queues" }
 macro_service_urls = { path = "../../crates/macro_service_urls" }
 quewd_sha_count_client = { path = "../../crates/macro_sha_count_client" }
-macro_sync_service_jwt = { path = "../../crates/macro_sync_service_jwt" }
+quewd_sync_service_jwt = { path = "../../crates/macro_sync_service_jwt" }
 opentelemetry = { workspace = true }
 tracing-opentelemetry = { workspace = true }
 macro_tower_layers = { path = "../../crates/macro_tower_layers" }

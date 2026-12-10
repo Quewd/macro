@@ -25,7 +25,7 @@ entity_access = { path = "../entity_access", optional = true, default-features =
 lexical_client = { path = "../lexical_client", optional = true }
 macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
 macro_db_client = { path = "../macro_db_client", optional = true }
-macro_sync_service_jwt = { path = "../macro_sync_service_jwt" }
+quewd_sync_service_jwt = { path = "../macro_sync_service_jwt" }
 macro_user_id = { path = "../macro_user_id" }
 macro_uuid = { path = "../macro_uuid" }
 model = { path = "../model" }

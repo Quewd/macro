@@ -37,7 +37,7 @@ platforms = [
 # also means manage-deps does not add the workspace-hack dep to it.
 [traversal-excludes]
 # xtask: dev-only automation (see above).
-# macro_sync_service_jwt and the sync-service packages must stay wasm-safe, so
+# quewd_sync_service_jwt and the sync-service packages must stay wasm-safe, so
 # they must not gain the workspace-hack dep, which pulls native-only features.
 workspace-members = [
     # Standalone protocol library. Until a deployable service consumes it,
@@ -61,7 +61,7 @@ workspace-members = [
     "xtask_local",
     "xtask_ports",
     "xtask_local_telemetry",
-    "macro_sync_service_jwt",
+    "quewd_sync_service_jwt",
     "sync_service",
     "sync_service_bebop_schema",
     "worker-rs-otel",

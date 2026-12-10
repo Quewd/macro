@@ -1,6 +1,6 @@
 [package]
 edition = "2024"
-name = "macro_sync_service_jwt"
+name = "quewd_sync_service_jwt"
 publish = false
 version = "0.1.0"
 

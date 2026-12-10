@@ -6,7 +6,7 @@ mod test;
 
 use crate::domain::models::DocumentError;
 use entity_access::domain::models::{EntityAccessAuth, EntityAccessReceipt, RequiredPermission};
-use macro_sync_service_jwt::{DocumentPermissionToken, ISSUER, TOKEN_TTL_SECS};
+use quewd_sync_service_jwt::{DocumentPermissionToken, ISSUER, TOKEN_TTL_SECS};
 use macro_user_id::user_id::MacroUserIdStr;
 use model_owner::CreationPrincipal;
 use models_permissions::share_permission::access_level::AccessLevel;
@@ -46,7 +46,7 @@ pub fn encode_permission_token(
         .unwrap()
         .as_secs() as usize;
 
-    Ok(macro_sync_service_jwt::encode(
+    Ok(quewd_sync_service_jwt::encode(
         &PermissionTokenClaims {
             agent_correlation_id: agent_correlation::context::current(),
             user_id,
@@ -112,5 +112,5 @@ pub(crate) fn decode_permission_token(
     token: &DocumentPermissionToken,
     jwt_secret: &str,
 ) -> Result<PermissionTokenClaims, DocumentError> {
-    Ok(macro_sync_service_jwt::decode(token.as_str(), jwt_secret)?)
+    Ok(quewd_sync_service_jwt::decode(token.as_str(), jwt_secret)?)
 }

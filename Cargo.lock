@@ -5196,7 +5196,6 @@ dependencies = [
  "macro_authorization",
  "macro_db_client",
  "macro_db_migrator",
- "macro_sync_service_jwt",
  "macro_user_id",
  "macro_uuid",
  "mockall",
@@ -5204,6 +5203,7 @@ dependencies = [
  "model-entity",
  "model-error-response",
  "models_permissions",
+ "quewd_sync_service_jwt",
  "reqwest 0.13.4",
  "rootcause",
  "serde",
@@ -7341,7 +7341,6 @@ dependencies = [
  "macro_middleware",
  "macro_queues",
  "macro_service_urls",
- "macro_sync_service_jwt",
  "macro_tower_layers",
  "macro_user_id",
  "macro_uuid",
@@ -7371,6 +7370,7 @@ dependencies = [
  "properties",
  "quewd_axum_utils",
  "quewd_sha_count_client",
+ "quewd_sync_service_jwt",
  "rate_limit",
  "rayon",
  "readonly_pool",
@@ -7579,7 +7579,6 @@ dependencies = [
  "macro_event_broker",
  "macro_event_topics",
  "macro_service_urls",
- "macro_sync_service_jwt",
  "macro_tower_layers",
  "macro_user_id",
  "macro_uuid",
@@ -7597,6 +7596,7 @@ dependencies = [
  "pptx_engine",
  "psd_engine",
  "quewd_sha_count_client",
+ "quewd_sync_service_jwt",
  "rdkafka",
  "redis",
  "reqwest 0.13.4",
@@ -13848,15 +13848,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "macro_sync_service_jwt"
-version = "0.1.0"
-dependencies = [
- "derive_more 2.1.1",
- "jsonwebtoken 10.3.0",
- "serde",
-]
-
-[[package]]
 name = "macro_tower_layers"
 version = "0.1.0"
 dependencies = [
@@ -17700,6 +17691,15 @@ dependencies = [
  "tokio",
  "tracing",
  "workspace-hack",
+]
+
+[[package]]
+name = "quewd_sync_service_jwt"
+version = "0.1.0"
+dependencies = [
+ "derive_more 2.1.1",
+ "jsonwebtoken 10.3.0",
+ "serde",
 ]
 
 [[package]]
@@ -21715,7 +21715,7 @@ dependencies = [
  "futures",
  "getrandom 0.3.4",
  "loro",
- "macro_sync_service_jwt",
+ "quewd_sync_service_jwt",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -21748,8 +21748,8 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "base64 0.22.1",
- "macro_sync_service_jwt",
  "model",
+ "quewd_sync_service_jwt",
  "reqwest 0.13.4",
  "serde",
  "serde_json",

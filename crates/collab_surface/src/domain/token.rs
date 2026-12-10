@@ -11,7 +11,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use entity_access::domain::models::EntityPermission;
-use macro_sync_service_jwt::{DocumentPermissionToken, ISSUER, TOKEN_TTL_SECS};
+use quewd_sync_service_jwt::{DocumentPermissionToken, ISSUER, TOKEN_TTL_SECS};
 use macro_user_id::user_id::MacroUserIdStr;
 use model::document::DocumentPermissionsToken;
 use model_entity::EntityType;
@@ -74,7 +74,7 @@ pub fn encode_surface_token(
         .expect("system clock before unix epoch")
         .as_secs() as usize;
 
-    macro_sync_service_jwt::encode(
+    quewd_sync_service_jwt::encode(
         &DocumentPermissionsToken {
             user_id: Some(user_id),
             document_id: surface_id,
@@ -104,7 +104,7 @@ pub fn encode_service_surface_token(
         .expect("system clock before unix epoch")
         .as_secs() as usize;
 
-    macro_sync_service_jwt::encode(
+    quewd_sync_service_jwt::encode(
         &DocumentPermissionsToken {
             user_id: None,
             document_id: surface_id,

@@ -2193,7 +2193,7 @@ async fn canvas_scene_reads_the_live_scene_for_the_caller_without_a_bot() {
         json!({ "action": "read", "itemIds": ["box"], "format": "scene" })
     );
     let token = requests[0]["documentToken"].as_str().unwrap();
-    let claims: Value = macro_sync_service_jwt::decode(token, "unused-jwt-secret").unwrap();
+    let claims: Value = quewd_sync_service_jwt::decode(token, "unused-jwt-secret").unwrap();
     assert_eq!(claims["access_level"], "view");
     assert_eq!(claims["user_id"], JWT_USER_ID);
     assert!(claims.get("actor").is_none_or(Value::is_null));
@@ -2281,7 +2281,7 @@ async fn canvas_edits_say_whether_a_failed_batch_committed_anything() {
         })
     );
     let token = requests[0]["documentToken"].as_str().unwrap();
-    let claims: Value = macro_sync_service_jwt::decode(token, "unused-jwt-secret").unwrap();
+    let claims: Value = quewd_sync_service_jwt::decode(token, "unused-jwt-secret").unwrap();
     assert_eq!(claims["access_level"], "edit");
 }
 

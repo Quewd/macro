@@ -6,7 +6,7 @@ use crate::domain::ports::editing::{
     EditMode, EditResult, EditUsage, EditingWorkerService, EditorName,
 };
 use anyhow::Context;
-use macro_sync_service_jwt::DocumentPermissionToken;
+use quewd_sync_service_jwt::DocumentPermissionToken;
 use reqwest::Client;
 use std::sync::Arc;
 
