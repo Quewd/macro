@@ -19,7 +19,7 @@ export function MenuAccountRow(props: {
       data-mobile-web-menu-profile=""
       data-press-surface=""
       aria-haspopup="dialog"
-      class="flex min-h-11 w-full items-center gap-3 rounded-[10px] px-3 py-1.5 text-left text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50"
+      class="flex min-h-11 w-full items-center gap-3 rounded-[var(--radius-control,10px)] px-3 py-1.5 text-left text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50"
       onClick={() => props.onClick()}
     >
       <div class="pointer-events-none size-8 shrink-0 overflow-hidden rounded-full">
