@@ -383,6 +383,33 @@ fn only_the_webviews_own_origins_load_in_the_webview() {
 }
 
 #[test]
+fn quewd_scheme_parses_the_same_as_macro_scheme() {
+    for rest in [
+        ":///mail?view=all",
+        "://app/settings",
+        ":///component/doc123#token",
+    ] {
+        let quewd = MacroScheme::new(Url::parse(&format!("quewd{rest}")).unwrap()).unwrap();
+        let macro_ = MacroScheme::new(Url::parse(&format!("macro{rest}")).unwrap()).unwrap();
+        assert_eq!(quewd.scheme(), "quewd");
+        assert_eq!(quewd.host_str(), macro_.host_str(), "{rest}");
+        assert_eq!(quewd.path(), macro_.path(), "{rest}");
+        assert_eq!(quewd.query(), macro_.query(), "{rest}");
+        assert_eq!(quewd.fragment(), macro_.fragment(), "{rest}");
+    }
+    assert!(MacroScheme::new(Url::parse("https://quewd.com/app").unwrap()).is_err());
+}
+
+#[test]
+fn from_url_reads_a_quewd_universal_link() {
+    let url = Url::parse("https://quewd.com/app/component/doc123?foo=bar").unwrap();
+    let result = MacroScheme::from_url(&url).unwrap();
+    assert_eq!(result.scheme(), "quewd");
+    assert_eq!(result.path(), "/component/doc123");
+    assert_eq!(result.query(), Some("foo=bar"));
+}
+
+#[test]
 fn from_url_extracts_correct_path_from_universal_link() {
     let url = Url::parse("https://macro.com/app/component/doc123").unwrap();
     let result = MacroScheme::from_url(&url).unwrap();
