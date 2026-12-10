@@ -132,65 +132,53 @@ fn sends(calls: &Arc<StdMutex<Vec<String>>>) -> Vec<String> {
 }
 
 #[tokio::test]
-async fn a_draft_sends_nothing_until_confirmed_then_sends_once() {
+async fn send_replies_to_the_conversations_own_channel() {
     let calls = Arc::new(StdMutex::new(Vec::new()));
     let hermes = fake_hermes(calls.clone());
-    let draft = hermes.draft(KEY, "on my way").await.unwrap();
-    assert_eq!(draft.to, "+15550000000");
-    assert_eq!(draft.platform, "photon");
-    assert_eq!(draft.text, "on my way");
-    assert!(sends(&calls).is_empty(), "drafting sent something");
-
-    hermes.confirm(&draft.id).await.unwrap();
+    hermes.send(KEY, "on my way").await.unwrap();
     let sent = sends(&calls);
     assert_eq!(sent.len(), 1);
     let args: Value = serde_json::from_str(sent[0].trim_start_matches("messages_send ")).unwrap();
     assert_eq!(args["target"], "photon:any;-;+15550000000");
     assert_eq!(args["message"], "on my way");
-
-    assert!(matches!(
-        hermes.confirm(&draft.id).await,
-        Err(HermesError::DraftGone)
-    ));
-    assert_eq!(sends(&calls).len(), 1, "a draft is sent at most once");
 }
 
-#[tokio::test(start_paused = true)]
-async fn an_old_draft_is_never_sent() {
+#[tokio::test]
+async fn bad_sends_are_refused_and_send_nothing() {
     let calls = Arc::new(StdMutex::new(Vec::new()));
     let hermes = fake_hermes(calls.clone());
-    let draft = hermes.draft(KEY, "late").await.unwrap();
-    tokio::time::advance(DRAFT_TTL + Duration::from_secs(1)).await;
     assert!(matches!(
-        hermes.confirm(&draft.id).await,
-        Err(HermesError::DraftGone)
+        hermes.send(KEY, "   ").await,
+        Err(HermesError::BadText)
     ));
     assert!(matches!(
-        hermes.confirm("made-up").await,
-        Err(HermesError::DraftGone)
+        hermes.send(KEY, &"x".repeat(SEND_LIMIT + 1)).await,
+        Err(HermesError::BadText)
     ));
+    assert!(matches!(
+        hermes.send("agent:main:other:dm:x", "hi").await,
+        Err(HermesError::NotFound)
+    ));
+    assert!(
+        matches!(
+            hermes.send("agent:main:local:dm:x", "hi").await,
+            Err(HermesError::NoChannel)
+        ),
+        "a conversation Hermes lists no channel for cannot be sent to"
+    );
     assert!(sends(&calls).is_empty());
 }
 
 #[tokio::test]
-async fn bad_drafts_are_refused_and_send_nothing() {
+async fn quewd_gets_every_hermes_tool_by_name() {
     let calls = Arc::new(StdMutex::new(Vec::new()));
     let hermes = fake_hermes(calls.clone());
-    assert!(matches!(
-        hermes.draft(KEY, "   ").await,
-        Err(HermesError::BadText)
-    ));
-    assert!(matches!(
-        hermes.draft(KEY, &"x".repeat(SEND_LIMIT + 1)).await,
-        Err(HermesError::BadText)
-    ));
-    assert!(matches!(
-        hermes.draft("agent:main:other:dm:x", "hi").await,
-        Err(HermesError::NotFound)
-    ));
-    assert!(matches!(
-        hermes.draft("agent:main:local:dm:x", "hi").await,
-        Err(HermesError::NoChannel),
-    ), "a conversation Hermes lists no channel for cannot be sent to");
-    assert!(sends(&calls).is_empty());
+    hermes.tool("events_poll", json!({})).await.unwrap();
+    assert!(calls.lock().unwrap().contains(&"events_poll".to_owned()));
+    for bad in ["", "../x", "a b", &"x".repeat(65)] {
+        assert!(matches!(
+            hermes.tool(bad, json!({})).await,
+            Err(HermesError::BadTool)
+        ));
+    }
 }

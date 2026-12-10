@@ -10,13 +10,18 @@
 
 #![deny(missing_docs)]
 
+use std::collections::{HashMap, HashSet};
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::{Path, PathBuf};
+use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 
+pub mod alive;
+pub mod auth;
+pub mod computer;
 pub mod hermes;
 pub mod http;
 use serde_json::Value;
@@ -35,7 +40,7 @@ const TEXT_SCAN_BYTES: u64 = 4 * 1024 * 1024;
 const TEXT_LIMIT: usize = 20_000;
 const TITLE_LIMIT: usize = 80;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "camelCase")]
 /// Which agent recorded a session.
 pub enum Source {
@@ -76,6 +81,9 @@ pub struct SessionSummary {
     pub last_activity_ms: u64,
     /// Written within [`WORKING_WINDOW`].
     pub working: bool,
+    /// Still open in a terminal: a Claude Code or Codex process runs in its
+    /// folder and this is that folder's newest session (see [`alive`]).
+    pub alive: bool,
     /// The transcript file. Never sent to the app.
     #[serde(skip)]
     pub path: PathBuf,
@@ -145,9 +153,22 @@ pub fn discover(home: &Path, now: SystemTime) -> Vec<SessionSummary> {
             sessions.push(summary);
         }
     }
+    let listed: HashSet<&Path> = sessions.iter().map(|s| s.path.as_path()).collect();
+    if let Ok(mut cache) = SUMMARIES.lock() {
+        cache.retain(|path, _| listed.contains(path.as_path()));
+    }
     sessions.sort_by(|a, b| b.last_activity_ms.cmp(&a.last_activity_ms));
+    alive::mark(&mut sessions, &alive::agent_folders());
     sessions
 }
+
+/// A file's length and modified time when its summary was read.
+type Cached = (u64, SystemTime, SessionSummary);
+
+/// Summaries already read, by file, with the length and modified time they
+/// were read at: polling re-reads only files that changed.
+static SUMMARIES: LazyLock<Mutex<HashMap<PathBuf, Cached>>> =
+    LazyLock::new(|| Mutex::new(HashMap::new()));
 
 /// Finds a listed session by source and id. Ids never become paths: the id
 /// is looked up among the files discovery found.
@@ -228,10 +249,10 @@ fn codex_names(home: &Path) -> std::collections::HashMap<String, String> {
         if let (Some(id), Some(name)) = (
             record.get("id").and_then(Value::as_str),
             record.get("thread_name").and_then(Value::as_str),
-        )
-            && !name.trim().is_empty() {
-                names.insert(id.to_owned(), name.to_owned());
-            }
+        ) && !name.trim().is_empty()
+        {
+            names.insert(id.to_owned(), name.to_owned());
+        }
     }
     names
 }
@@ -307,9 +328,37 @@ fn file_id(source: Source, path: &Path) -> Option<String> {
 }
 
 fn summarize(source: Source, path: &Path, now: SystemTime) -> Option<SessionSummary> {
-    let id = file_id(source, path)?;
     let meta = std::fs::metadata(path).ok()?;
     let modified = meta.modified().ok()?;
+    let working = now
+        .duration_since(modified)
+        .map(|age| age <= WORKING_WINDOW)
+        .unwrap_or(true);
+    if let Ok(cache) = SUMMARIES.lock()
+        && let Some((len, at, summary)) = cache.get(path)
+        && *len == meta.len()
+        && *at == modified
+    {
+        return Some(SessionSummary {
+            working,
+            ..summary.clone()
+        });
+    }
+    let summary = read_summary(source, path, &meta, modified, working)?;
+    if let Ok(mut cache) = SUMMARIES.lock() {
+        cache.insert(path.to_owned(), (meta.len(), modified, summary.clone()));
+    }
+    Some(summary)
+}
+
+fn read_summary(
+    source: Source,
+    path: &Path,
+    meta: &std::fs::Metadata,
+    modified: SystemTime,
+    working: bool,
+) -> Option<SessionSummary> {
+    let id = file_id(source, path)?;
     let (head, tail) = head_and_tail(path, meta.len()).ok()?;
     let info = match source {
         Source::ClaudeCode => claude_info(&head, &tail),
@@ -333,10 +382,8 @@ fn summarize(source: Source, path: &Path, now: SystemTime) -> Option<SessionSumm
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_millis() as u64)
             .unwrap_or(0),
-        working: now
-            .duration_since(modified)
-            .map(|age| age <= WORKING_WINDOW)
-            .unwrap_or(true),
+        working,
+        alive: false,
         id,
         path: path.to_owned(),
     })
@@ -439,10 +486,10 @@ fn codex_info(head: &str, tail: &str) -> Option<Info> {
             Some("response_item") if first_prompt.is_none() => {
                 if let Some(p) = payload
                     && p.get("type").and_then(Value::as_str) == Some("message")
-                        && p.get("role").and_then(Value::as_str) == Some("user")
-                    {
-                        first_prompt = codex_text(p).filter(|t| is_codex_prompt(t));
-                    }
+                    && p.get("role").and_then(Value::as_str) == Some("user")
+                {
+                    first_prompt = codex_text(p).filter(|t| is_codex_prompt(t));
+                }
             }
             _ => {}
         }
@@ -523,12 +570,13 @@ pub fn claude_items(text: &str) -> Vec<Item> {
                     }
                 }
                 if is_claude_prompt(&record)
-                    && let Some(text) = claude_user_text(&record) {
-                        items.push(Item::User {
-                            text: clip(&text, TEXT_LIMIT),
-                            at,
-                        });
-                    }
+                    && let Some(text) = claude_user_text(&record)
+                {
+                    items.push(Item::User {
+                        text: clip(&text, TEXT_LIMIT),
+                        at,
+                    });
+                }
             }
             Some("assistant") => {
                 let Some(parts) = record

@@ -1,10 +1,11 @@
-//! The HTTP face of the session reader, for the app.
+//! The HTTP face of the session reader, for Quewd.
 //!
-//! Everything is a GET except the two Hermes send steps: `POST /hermes/drafts`
-//! (holds a message, sends nothing) and `POST /hermes/drafts/{id}/send` (sends
-//! that one draft after Eric said yes in the app). Every request must carry [`BRIDGE_HEADER`] (so a browser
-//! sends a preflight first) and, from a browser, an app origin; the Host must
-//! be loopback, so a rebound DNS name cannot reach it either.
+//! Only Quewd gets in: every request needs a Quewd bearer token that Quewd's
+//! own authentication service vouches for (a person, or an agent or bot
+//! acting for them; see [`crate::auth`]), a loopback Host (so a rebound DNS
+//! name cannot reach it), and from a browser, an exact Quewd app origin.
+//! Past the gate, Quewd reaches everything: every session, every Hermes
+//! conversation and tool, and replies.
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -17,12 +18,12 @@ use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
-use crate::hermes::{Hermes, HermesConversation, HermesDraft, HermesError, HermesMessage};
+use crate::auth::Access;
+use crate::hermes::{Hermes, HermesConversation, HermesError, HermesMessage};
 use crate::{Item, Page, SessionSummary, Source, discover, files_touched, find, read_page};
 
-/// The header every request must send.
-pub const BRIDGE_HEADER: &str = "x-quewd-session-bridge";
 /// The port the bridge listens on, on 127.0.0.1.
 pub const DEFAULT_PORT: u16 = 47616;
 
@@ -41,34 +42,21 @@ impl axum::extract::FromRef<Bridge> for Home {
     }
 }
 
-/// The bridge's routes, reading sessions under `home` and Hermes
-/// conversations through `hermes`.
-pub fn router(home: PathBuf, hermes: Arc<Hermes>) -> Router {
+/// The bridge's routes: sessions under `home`, Hermes through `hermes`, all
+/// behind `access`.
+pub fn router(home: PathBuf, hermes: Arc<Hermes>, access: Arc<Access>) -> Router {
     Router::new()
         .route("/sessions", get(list))
         .route("/sessions/{source}/{id}", get(read))
+        .route("/computer", get(computer))
         .route("/hermes/conversations", get(hermes_conversations))
         .route("/hermes/messages", get(hermes_messages))
-        .route("/hermes/drafts", post(hermes_draft))
-        .route("/hermes/drafts/{id}/send", post(hermes_send))
-        .layer(middleware::from_fn(guard))
+        .route("/hermes/send", post(hermes_send))
+        .route("/hermes/tools/{name}", post(hermes_tool))
+        .layer(middleware::from_fn_with_state(access, guard))
         .with_state(Bridge {
             home: Home(Arc::new(home)),
             hermes,
-        })
-}
-
-/// Origins the app runs at: its dev servers, and the desktop shell.
-fn allowed_origin(origin: &str) -> bool {
-    if origin == "tauri://localhost" || origin == "https://tauri.localhost" {
-        return true;
-    }
-    ["http://localhost:", "http://127.0.0.1:"]
-        .iter()
-        .any(|prefix| {
-            origin
-                .strip_prefix(prefix)
-                .is_some_and(|port| !port.is_empty() && port.bytes().all(|b| b.is_ascii_digit()))
         })
 }
 
@@ -80,7 +68,15 @@ fn loopback_host(headers: &HeaderMap) -> bool {
     matches!(name, "127.0.0.1" | "localhost" | "[::1]")
 }
 
-async fn guard(request: Request, next: Next) -> Response {
+fn bearer(headers: &HeaderMap) -> Option<&str> {
+    headers
+        .get(header::AUTHORIZATION)?
+        .to_str()
+        .ok()?
+        .strip_prefix("Bearer ")
+}
+
+async fn guard(State(access): State<Arc<Access>>, request: Request, next: Next) -> Response {
     let headers = request.headers();
     if !loopback_host(headers) {
         return StatusCode::FORBIDDEN.into_response();
@@ -90,19 +86,22 @@ async fn guard(request: Request, next: Next) -> Response {
         .and_then(|o| o.to_str().ok())
         .map(str::to_owned);
     if let Some(origin) = &origin
-        && !allowed_origin(origin) {
-            return StatusCode::FORBIDDEN.into_response();
-        }
+        && !access.origin_allowed(origin)
+    {
+        return StatusCode::FORBIDDEN.into_response();
+    }
     if request.method() == Method::OPTIONS {
         return with_cors(StatusCode::NO_CONTENT.into_response(), origin.as_deref());
     }
-    let send_step = request.method() == Method::POST
-        && request.uri().path().starts_with("/hermes/drafts");
-    if request.method() != Method::GET && !send_step {
+    if request.method() != Method::GET && request.method() != Method::POST {
         return StatusCode::METHOD_NOT_ALLOWED.into_response();
     }
-    if headers.get(BRIDGE_HEADER).and_then(|h| h.to_str().ok()) != Some("1") {
-        return StatusCode::FORBIDDEN.into_response();
+    let allowed = match bearer(headers) {
+        Some(token) => access.allows(token).await,
+        None => false,
+    };
+    if !allowed {
+        return with_cors(StatusCode::UNAUTHORIZED.into_response(), origin.as_deref());
     }
     with_cors(next.run(request).await, origin.as_deref())
 }
@@ -114,7 +113,7 @@ fn with_cors(mut response: Response, origin: Option<&str>) -> Response {
         headers.insert(header::VARY, HeaderValue::from_static("origin"));
         headers.insert(
             header::ACCESS_CONTROL_ALLOW_HEADERS,
-            HeaderValue::from_static("x-quewd-session-bridge, content-type"),
+            HeaderValue::from_static("authorization, content-type"),
         );
         headers.insert(
             header::ACCESS_CONTROL_ALLOW_METHODS,
@@ -216,20 +215,23 @@ async fn hermes_messages(
     }
 }
 
-#[derive(Deserialize)]
-struct DraftRequest {
-    key: String,
-    text: String,
+#[derive(Serialize)]
+struct ComputerResponse {
+    helpers: Vec<crate::computer::Helper>,
 }
 
-async fn hermes_draft(
-    State(bridge): State<Bridge>,
-    axum::Json(request): axum::Json<DraftRequest>,
-) -> Response {
-    match bridge.hermes.draft(&request.key, &request.text).await {
-        Ok(draft) => axum::Json::<HermesDraft>(draft).into_response(),
-        Err(error) => hermes_error(error),
+async fn computer(State(home): State<Home>) -> Response {
+    let home = home.0.clone();
+    match tokio::task::spawn_blocking(move || crate::computer::helpers(&home)).await {
+        Ok(helpers) => axum::Json(ComputerResponse { helpers }).into_response(),
+        Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
+}
+
+#[derive(Deserialize)]
+struct SendRequest {
+    key: String,
+    text: String,
 }
 
 #[derive(Serialize)]
@@ -237,9 +239,23 @@ struct SentResponse {
     sent: bool,
 }
 
-async fn hermes_send(State(bridge): State<Bridge>, Path(id): Path<String>) -> Response {
-    match bridge.hermes.confirm(&id).await {
+async fn hermes_send(
+    State(bridge): State<Bridge>,
+    axum::Json(request): axum::Json<SendRequest>,
+) -> Response {
+    match bridge.hermes.send(&request.key, &request.text).await {
         Ok(()) => axum::Json(SentResponse { sent: true }).into_response(),
+        Err(error) => hermes_error(error),
+    }
+}
+
+async fn hermes_tool(
+    State(bridge): State<Bridge>,
+    Path(name): Path<String>,
+    axum::Json(arguments): axum::Json<Value>,
+) -> Response {
+    match bridge.hermes.tool(&name, arguments).await {
+        Ok(answer) => axum::Json(answer).into_response(),
         Err(error) => hermes_error(error),
     }
 }
@@ -250,7 +266,7 @@ fn hermes_error(error: HermesError) -> Response {
         HermesError::NotAllowed(_) => StatusCode::FORBIDDEN,
         HermesError::BadText => StatusCode::UNPROCESSABLE_ENTITY,
         HermesError::NoChannel => StatusCode::CONFLICT,
-        HermesError::DraftGone => StatusCode::GONE,
+        HermesError::BadTool => StatusCode::NOT_FOUND,
         HermesError::Unavailable(_) | HermesError::Protocol => StatusCode::SERVICE_UNAVAILABLE,
     }
     .into_response()

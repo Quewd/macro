@@ -13,11 +13,15 @@ path = "src/main.rs"
 
 [dependencies]
 axum = { workspace = true }
+futures = { workspace = true }
+reqwest = { workspace = true }
 serde = { workspace = true }
 secret_masking = { path = "../secret_masking" }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
+toml = { workspace = true }
 tokio = { workspace = true, features = ["net", "fs", "signal", "process", "io-util", "sync", "time", "macros", "rt-multi-thread"] }
+workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
