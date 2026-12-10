@@ -50,6 +50,9 @@ services:
     # Local analog of the MSK cluster's `3.9.x.kraft` version: single-node
     # KRaft where this node is both broker and controller.
     image: apache/kafka:3.9.1
+    # Come back on its own after the host restarts or the broker exits (e.g.
+    # a full disk); `docker compose stop` still keeps it down.
+    restart: unless-stopped
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
