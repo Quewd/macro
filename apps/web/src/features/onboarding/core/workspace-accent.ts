@@ -1,4 +1,5 @@
 export const WORKSPACE_ACCENTS = [
+  { name: 'Quewd', color: '#089DEF' },
   { name: 'Pearl', color: '#e8e2db' },
   { name: 'Lilac', color: '#b8a1ed' },
   { name: 'Coral', color: '#f77d67' },
@@ -9,7 +10,8 @@ export const WORKSPACE_ACCENTS = [
 
 export type WorkspaceAccent = (typeof WORKSPACE_ACCENTS)[number];
 
-const DEFAULT_WORKSPACE_ACCENT: WorkspaceAccent = WORKSPACE_ACCENTS[4];
+/** Quewd blue leads the palette and is what a new account starts on. */
+export const DEFAULT_WORKSPACE_ACCENT: WorkspaceAccent = WORKSPACE_ACCENTS[0];
 
 export const workspaceAccentNamed = (name: string): WorkspaceAccent =>
   WORKSPACE_ACCENTS.find((accent) => accent.name === name) ??

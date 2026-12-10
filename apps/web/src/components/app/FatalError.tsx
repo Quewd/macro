@@ -1,58 +1,90 @@
-import ResetIcon from '@icon/system/regular/arrow-clockwise.svg';
-import HomeIcon from '@icon/system/regular/house.svg';
+import { AuthButton } from '@app/features/auth/components/form-fields';
+import { MacroMarkTile } from '@app/features/onboarding/components/quewd-mark-icon';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { Telemetry } from '@macro-inc/observability';
-import { Button, Dialog, Surface } from '@ui';
-import { Show } from 'solid-js';
+import { ResultAsync } from 'neverthrow';
+import { createSignal, Show } from 'solid-js';
 
 interface FatalErrorProps {
-  error?: Error;
+  error?: unknown;
+  /** Kept for the ErrorBoundary signature; Reload reloads the page instead. */
   reset?: () => void;
 }
 
+/** The message and stack the "Copy details" link puts on the clipboard. */
+export function fatalErrorDetails(error: unknown): string {
+  if (error instanceof Error) {
+    return [
+      `${error.name}: ${error.message}`,
+      error.stack ?? '',
+      `URL: ${window.location.href}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }
+  return `${String(error ?? 'Unknown error')}\nURL: ${window.location.href}`;
+}
+
+/**
+ * The full-page crash screen. It is drawn on its own black surface with plain
+ * buttons, not inside a dialog or the app layout, so it still shows when the
+ * layout itself is what crashed. The error text stays hidden; "Copy details"
+ * puts it on the clipboard for a bug report.
+ */
 export function FatalError(props: FatalErrorProps) {
   Telemetry.error(props.error || 'Unknown error', {
     url: window.location.href,
   });
+  const [copied, setCopied] = createSignal(false);
+
+  const copyDetails = async () => {
+    const written = await ResultAsync.fromPromise(
+      navigator.clipboard.writeText(fatalErrorDetails(props.error)),
+      () => ({ kind: 'clipboard-blocked' as const })
+    );
+    if (written.isErr()) return;
+    setCopied(true);
+  };
 
   return (
-    <Dialog open position="center" class="w-120">
-      <Surface depth={2} class="rounded-xl bg-surface">
-        <div class="p-6 sm:p-8 font-sans">
-          <div class="text-center">
-            <h1 class="text-ink text-lg/7 font-semibold mb-4" data-fatal-error>
-              Something went terribly wrong
-            </h1>
-
-            <Show when={props.error} keyed>
-              {(error) => (
-                <div class="mb-6 p-3 bg-failure-bg border border-edge rounded text-left">
-                  <p class="text-sm text-failure-ink font-mono break-all">
-                    {error.message || error.toString()}
-                  </p>
-                </div>
-              )}
-            </Show>
-
-            <p class="text-ink-muted text-sm mb-6">
-              We apologize for the inconvenience. Try again or contact support.
-            </p>
-
-            <div class="flex flex-row gap-3 justify-center">
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  window.location.href = window.location.origin + '/app';
-                }}
-              >
-                <HomeIcon class="size-4" /> Home
-              </Button>
-              <Button variant="secondary" onClick={props.reset}>
-                <ResetIcon class="size-4" /> Try Again
-              </Button>
-            </div>
-          </div>
+    <div
+      role="alert"
+      class="fixed inset-0 z-[2147483000] flex items-center justify-center overflow-y-auto bg-page px-6 py-10 font-sans text-ink"
+    >
+      <div class="flex w-full max-w-sm flex-col items-center text-center">
+        <MacroMarkTile />
+        <h1
+          data-fatal-error
+          class="mt-8 font-[Roboto_Slab_Variable] text-[30px] font-[315] leading-[1.2] tracking-[-.025em] [text-wrap:balance] sm:text-[36px]"
+        >
+          Something went wrong
+        </h1>
+        <p class="mt-4 text-sm leading-6 text-ink-muted [text-wrap:balance] sm:text-[15px]">
+          Quewd hit a problem loading this screen. Reload to try again.
+        </p>
+        <div class="mt-9 flex w-full flex-col gap-3">
+          <AuthButton onClick={() => window.location.reload()}>
+            Reload
+          </AuthButton>
+          <AuthButton
+            variant="secondary"
+            onClick={() => {
+              window.location.href = window.location.origin + '/app';
+            }}
+          >
+            Go home
+          </AuthButton>
         </div>
-      </Surface>
-    </Dialog>
+        <button
+          type="button"
+          class="mt-6 text-xs text-ink-extra-muted underline-offset-4 hover:text-ink-muted hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+          onClick={() => fireAndForget(copyDetails(), 'fatal-error')}
+        >
+          <Show when={copied()} fallback="Copy details">
+            Copied
+          </Show>
+        </button>
+      </div>
+    </div>
   );
 }

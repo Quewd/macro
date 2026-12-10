@@ -279,7 +279,7 @@ describe('TeamInviteLinkAcceptance', () => {
       screen.getByRole('heading', { name: 'Already on Team Acme' })
     ).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Join Team' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Go to Home' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Go home' }));
     expect(state.navigate).toHaveBeenCalledWith('/');
   });
 

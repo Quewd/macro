@@ -1,13 +1,13 @@
 import { emailDomain } from './team';
 
-const MACRO_STAFF_DOMAIN = 'macro.com';
+const QUEWD_STAFF_DOMAIN = 'quewd.com';
 
-/** Whether the address belongs to a Quewd staff account (`@macro.com`). */
-export function isMacroStaffEmail(address: string | undefined): boolean {
-  return emailDomain(address) === MACRO_STAFF_DOMAIN;
+/** Whether the address belongs to a Quewd staff account (`@quewd.com`). */
+export function isQuewdStaffEmail(address: string | undefined): boolean {
+  return emailDomain(address) === QUEWD_STAFF_DOMAIN;
 }
 
 /** Whether this account gets the staff Bypass button on the onboarding flow. */
 export function canBypassOnboarding(address: string | undefined): boolean {
-  return isMacroStaffEmail(address?.trim());
+  return isQuewdStaffEmail(address?.trim());
 }

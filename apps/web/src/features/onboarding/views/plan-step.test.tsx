@@ -168,7 +168,7 @@ describe('live trial checkout', () => {
         if (draft.viewer) draft.viewer.licensed = true;
       });
       fireEvent.click(
-        screen.getByRole('button', { name: 'Continue to workspace' })
+        screen.getByRole('button', { name: 'Continue to Quewd' })
       );
       await waitFor(() => expect(finish).toHaveBeenCalledOnce());
     } finally {
@@ -194,10 +194,10 @@ describe('live trial checkout', () => {
       },
     });
     expect(
-      screen.queryByRole('heading', { name: 'Free Claude & GPT for 30 days.' })
+      screen.queryByRole('heading', { name: 'Try Quewd Pro free for 30 days.' })
     ).toBeNull();
     expect(
-      screen.getByRole('heading', { name: 'Your workspace is ready.' })
+      screen.getByRole('heading', { name: 'You’re all set.' })
     ).toBeTruthy();
     await waitFor(() => expect(finish).toHaveBeenCalledWith('premium'));
     expect(checkout).not.toHaveBeenCalled();

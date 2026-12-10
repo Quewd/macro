@@ -4,6 +4,7 @@ import { Button } from '@ui';
 import { type Accessor, type JSX, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { ContinueButton } from '../components/controls';
+import { PRO_PRICE_LABEL } from '../components/plan-comparison';
 import {
   type InviteOffer,
   useOnboardingContext,
@@ -63,18 +64,18 @@ export function PlanStep(props: {
             ? trial.existingSubscription()
               ? 'Manage your subscription.'
               : trialEligible()
-                ? 'Free Claude & GPT for 30 days.'
+                ? 'Try Quewd Pro free for 30 days.'
                 : 'Get more with Premium.'
-            : 'Your workspace is ready.'}
+            : 'You’re all set.'}
         </h1>
         <p class="mx-auto mt-6 max-w-[400px] text-sm leading-6 text-ink-muted text-balance sm:text-[15px]">
           {plan.state().t === 'offer'
             ? trial.existingSubscription()
               ? 'You have an existing subscription. Review your subscription and payment details to restore access.'
               : trialEligible()
-                ? 'Every feature, every AI model and 100 GB of storage. Your first 30 days are on us, then $40/user/month.'
-                : 'Every feature, every AI model and 100 GB of storage. $40/user/month.'
-            : "We're confirming your access so you can continue to your workspace."}
+                ? `Q, every tool and 100 GB of storage. Your first 30 days are on us, then ${PRO_PRICE_LABEL}.`
+                : `Q, every tool and 100 GB of storage. ${PRO_PRICE_LABEL}.`
+            : "We're confirming your access so you can continue to Quewd."}
         </p>
       </header>
       <Show
@@ -93,9 +94,9 @@ export function PlanStep(props: {
             .with({ t: 'confirming' }, () => 'Confirming your subscription…')
             .otherwise((state) =>
               props.finishing
-                ? 'Opening your workspace…'
+                ? 'Opening Quewd…'
                 : state.t === 'continue'
-                  ? 'Continue to workspace'
+                  ? 'Continue to Quewd'
                   : trial.existingSubscription()
                     ? 'Manage subscription'
                     : trial.eligibility().t === 'loading'
@@ -129,7 +130,7 @@ export function PlanStep(props: {
       </div>
       <Show when={plan.state().t === 'offer' && !trial.existingSubscription()}>
         <p class="mx-auto mt-3 max-w-52 text-center text-xs leading-5 text-ink-extra-muted">
-          <span class="block">$40/user/month, billed monthly</span>
+          <span class="block">{PRO_PRICE_LABEL}, billed monthly</span>
           <span class="block">
             {trialEligible()
               ? 'after the trial. Cancel anytime.'
