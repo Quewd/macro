@@ -19,11 +19,16 @@ function press(
     | 'pointerup'
     | 'pointermove'
     | 'pointercancel' = 'pointerdown',
-  extra: { pointerType?: string; x?: number; y?: number } = {}
+  extra: {
+    pointerType?: string;
+    x?: number;
+    y?: number;
+    primary?: boolean;
+  } = {}
 ) {
   const e = new Event(type, { bubbles: true });
   Object.assign(e, {
-    isPrimary: true,
+    isPrimary: extra.primary ?? true,
     pointerType: extra.pointerType ?? 'mouse',
     button: 0,
     clientX: extra.x ?? 0,
@@ -33,6 +38,7 @@ function press(
 }
 
 function rig(reduced = false, vibrate = true, owns = false) {
+  const own = { value: owns };
   const log = {
     vibrates: [] as number[],
     taps: 0,
@@ -51,7 +57,7 @@ function rig(reduced = false, vibrate = true, owns = false) {
       log.taps += 1;
     },
     prefersReducedMotion: () => reduced,
-    ownsMotion: () => owns,
+    ownsMotion: () => own.value,
     animate: (_el, frames, options) => {
       log.animations.push({
         scale: frames.map((f) => String(f.scale)),
@@ -69,6 +75,7 @@ function rig(reduced = false, vibrate = true, owns = false) {
   const off = installPressFeedback(document, env);
   return {
     log,
+    own,
     events,
     off: () => {
       off();
@@ -81,10 +88,18 @@ describe('iOS switch tap', () => {
   it('never lets its synthetic click reach the page, so popovers stay open', () => {
     document.body.innerHTML = '<button id="a">go</button>';
     const outside: Event[] = [];
-    document.addEventListener('click', (e) => outside.push(e));
+    const onClick = (e: Event) => outside.push(e);
+    document.addEventListener('click', onClick);
     const off = installPressFeedback(document);
-    press(document.getElementById('a') as Element);
+    press(document.getElementById('a') as Element, 'pointerdown', {
+      pointerType: 'touch',
+    });
+    press(document.getElementById('a') as Element, 'pointerup', {
+      pointerType: 'touch',
+    });
     off();
+    document.removeEventListener('click', onClick);
+    expect(document.querySelector('input[switch]')).not.toBeNull();
     expect(outside.length).toBe(0);
   });
 });
@@ -168,8 +183,59 @@ describe('installPressFeedback', () => {
   it('falls back to the iOS switch tap when vibrate does not exist', () => {
     document.body.innerHTML = '<button id="a">go</button>';
     const r = rig(false, false);
-    press(btn());
+    press(btn(), 'pointerdown', { pointerType: 'touch' });
+    press(btn(), 'pointerup', { pointerType: 'touch' });
     expect(r.log.taps).toBe(1);
+    r.off();
+  });
+
+  it('never runs the iOS switch tap for a mouse press', () => {
+    document.body.innerHTML = '<button id="a">go</button>';
+    const r = rig(false, false);
+    press(btn());
+    expect(r.log.taps).toBe(0);
+    r.off();
+  });
+
+  it('a quick re-tap while the button is still springing back dips again', () => {
+    document.body.innerHTML = '<button id="a">go</button>';
+    const r = rig();
+    press(btn());
+    press(btn(), 'pointerup');
+    r.log.later[0].fn(); // spring-back starts
+    r.own.value = true; // the running spring now reads as scale/translate on the element
+    r.log.clock = 100;
+    press(btn());
+    expect(r.log.animations.length).toBe(3);
+    r.off();
+  });
+
+  it('a touch scroll that starts on empty space makes no ripple; a tap on empty space does', () => {
+    document.body.innerHTML = '<p id="p">hi</p>';
+    const r = rig();
+    const p = document.getElementById('p') as Element;
+    press(p, 'pointerdown', { pointerType: 'touch', x: 20, y: 20 });
+    expect(r.events.length).toBe(0);
+    press(p, 'pointermove', { pointerType: 'touch', x: 20, y: 80 });
+    press(p, 'pointerup', { pointerType: 'touch' });
+    expect(r.events.length).toBe(0);
+    press(p, 'pointerdown', { pointerType: 'touch', x: 30, y: 30 });
+    press(p, 'pointerup', { pointerType: 'touch' });
+    expect(r.events).toEqual([
+      { kind: 'space', left: 30, right: 30, top: 30, bottom: 30 },
+    ]);
+    r.off();
+  });
+
+  it('ignores a second finger lifting: the first press is not released or counted early', () => {
+    document.body.innerHTML = '<button id="a">go</button>';
+    const r = rig();
+    press(btn(), 'pointerdown', { pointerType: 'touch', x: 5, y: 5 });
+    press(btn(), 'pointerup', { pointerType: 'touch', primary: false });
+    expect(r.events.length).toBe(0);
+    expect(r.log.later.length).toBe(0);
+    press(btn(), 'pointerup', { pointerType: 'touch' });
+    expect(r.events.length).toBe(1);
     r.off();
   });
 

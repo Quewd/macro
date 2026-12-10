@@ -84,6 +84,7 @@ export function createBackdrop(
   let running = false;
   let disposed = false;
   let dirty = true;
+  let stillQueued = false;
   let frameMs = 0;
   let pointer: { x: number; y: number } | null = null;
   let pointerOn = false;
@@ -156,7 +157,18 @@ export function createBackdrop(
 
   function stop() {
     running = false;
+    stillQueued = false;
     env.cancelFrame(raf);
+  }
+
+  /** Without the loop (reduced motion): repaint the frozen field at most once per frame. */
+  function paintStill() {
+    if (stillQueued || disposed || width === 0 || env.lightTheme()) return;
+    stillQueued = true;
+    raf = env.requestFrame(() => {
+      stillQueued = false;
+      if (!disposed && !running) paint(0);
+    });
   }
 
   function still() {
@@ -214,13 +226,13 @@ export function createBackdrop(
       if (running || width === 0 || env.lightTheme()) return;
       // No animation loop (reduced motion): show the glow, or clear it, as one still frame.
       strength = pointerOn ? 1 : 0;
-      paint(env.now());
+      paintStill();
     },
     setScrollTop(px) {
       scrollTop = Math.max(0, px);
       baseAt = Number.NEGATIVE_INFINITY;
       dirty = true;
-      if (!running && !env.lightTheme() && width > 0) paint(env.now());
+      if (!running) paintStill();
     },
     addRipple(rect, kind) {
       if (!running || disposed) return; // reduced motion, hidden tab or light theme: no animation

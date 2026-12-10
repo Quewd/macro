@@ -87,7 +87,12 @@ export function installPressFeedback(
     x: number;
     y: number;
     rect: PressEventDetail;
+    haptic: boolean;
+    pointerType: string;
   } | null = null;
+  /** Elements whose scale/translate are ours (pressed, or still springing back). */
+  const ours = new Map<HTMLElement, number>();
+  const springs = new Map<HTMLElement, Animation | null>();
 
   const emit = (detail: PressEventDetail) =>
     win.dispatchEvent(
@@ -103,13 +108,19 @@ export function installPressFeedback(
       bottom: b.bottom,
     };
   };
-  const buzz = () => {
+  const buzz = (pointerType: string) => {
     if (env.vibrate) env.vibrate(VIBRATE_MS);
-    else env.tapSwitch();
+    else if (pointerType !== 'mouse') env.tapSwitch();
   };
 
   const dip = (el: HTMLElement) => {
-    if (env.ownsMotion(el)) return;
+    // Our own dip or spring-back also shows up as scale/translate: a quick re-tap must not
+    // mistake it for the button's own motion.
+    const mine = (ours.get(el) ?? 0) > env.now();
+    if (!mine && env.ownsMotion(el)) return;
+    springs.get(el)?.cancel();
+    springs.delete(el);
+    ours.set(el, Number.POSITIVE_INFINITY);
     const box = el.getBoundingClientRect();
     const instant = env.prefersReducedMotion();
     const scale = instant ? REDUCED_SCALE : pressScale(box.width, box.height);
@@ -131,27 +142,43 @@ export function installPressFeedback(
     if (!el) {
       if (e.target instanceof Element && e.target.closest('[data-no-press]'))
         return;
-      emit({
+      const spot: PressEventDetail = {
         kind: 'space',
         left: e.clientX,
         right: e.clientX,
         top: e.clientY,
         bottom: e.clientY,
-      });
+      };
+      // A touch that starts on empty space may be a scroll: ripple only if it turns out a tap.
+      if (e.pointerType === 'mouse') emit(spot);
+      else
+        pending = {
+          x: e.clientX,
+          y: e.clientY,
+          rect: spot,
+          haptic: false,
+          pointerType: e.pointerType,
+        };
       return;
     }
     dip(el);
     const rect = rectOf(el);
     if (e.pointerType === 'mouse') {
-      buzz();
+      buzz(e.pointerType);
       emit(rect);
     } else {
-      pending = { x: e.clientX, y: e.clientY, rect };
+      pending = {
+        x: e.clientX,
+        y: e.clientY,
+        rect,
+        haptic: true,
+        pointerType: e.pointerType,
+      };
     }
   };
 
   const onMove = (e: PointerEvent) => {
-    if (!pending) return;
+    if (!e.isPrimary || !pending) return;
     if (
       Math.hypot(e.clientX - pending.x, e.clientY - pending.y) > TAP_SLOP_PX
     ) {
@@ -160,16 +187,18 @@ export function installPressFeedback(
     }
   };
 
-  const onUp = () => {
+  const onUp = (e: PointerEvent) => {
+    if (!e.isPrimary) return;
     if (pending) {
-      buzz();
+      if (pending.haptic) buzz(pending.pointerType);
       emit(pending.rect);
       pending = null;
     }
     release();
   };
 
-  const onCancel = () => {
+  const onCancel = (e?: PointerEvent) => {
+    if (e && !e.isPrimary) return;
     pending = null;
     release();
   };
@@ -180,14 +209,21 @@ export function installPressFeedback(
       env.later(
         () => {
           state.anim?.cancel();
-          if (state.instant) return;
-          env.animate(
+          if (state.instant) {
+            ours.delete(el);
+            return;
+          }
+          ours.set(el, env.now() + SPRING_MS + 50);
+          springs.set(
             el,
-            [
-              { scale: String(state.scale), translate: `0 ${state.drop}px` },
-              { scale: '1', translate: '0 0' },
-            ],
-            { duration: SPRING_MS, easing: SPRING_EASING }
+            env.animate(
+              el,
+              [
+                { scale: String(state.scale), translate: `0 ${state.drop}px` },
+                { scale: '1', translate: '0 0' },
+              ],
+              { duration: SPRING_MS, easing: SPRING_EASING }
+            )
           );
         },
         state.instant ? 0 : Math.max(0, MIN_HOLD_MS - (env.now() - state.at))
@@ -200,13 +236,14 @@ export function installPressFeedback(
   doc.addEventListener('pointermove', onMove, cap);
   doc.addEventListener('pointerup', onUp, cap);
   doc.addEventListener('pointercancel', onCancel, cap);
-  win.addEventListener('blur', onCancel);
+  const onBlur = () => onCancel();
+  win.addEventListener('blur', onBlur);
   return () => {
     doc.removeEventListener('pointerdown', onDown, { capture: true });
     doc.removeEventListener('pointermove', onMove, { capture: true });
     doc.removeEventListener('pointerup', onUp, { capture: true });
     doc.removeEventListener('pointercancel', onCancel, { capture: true });
-    win.removeEventListener('blur', onCancel);
+    win.removeEventListener('blur', onBlur);
   };
 }
 

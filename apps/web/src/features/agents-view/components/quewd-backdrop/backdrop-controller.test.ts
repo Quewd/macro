@@ -109,6 +109,18 @@ describe('createBackdrop', () => {
     expect(r.ctx.clears).toBe(before);
   });
 
+  it('under reduced motion, many pointer moves cost one frozen repaint per frame', () => {
+    const r = rig({ reduced: true });
+    r.backdrop.resize(300, 200, 1);
+    const before = r.ctx.clears;
+    for (let i = 0; i < 8; i++) r.backdrop.setPointer({ x: 10 * i, y: 50 });
+    expect(r.frames.length).toBe(1);
+    expect(r.ctx.clears).toBe(before);
+    r.step(16);
+    expect(r.ctx.clears).toBe(before + 1);
+    expect(r.frames.length).toBe(0);
+  });
+
   it('paints nothing in the light theme', () => {
     const r = rig({ light: true });
     r.backdrop.resize(300, 200, 1);
