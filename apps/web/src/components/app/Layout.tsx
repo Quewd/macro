@@ -82,6 +82,7 @@ import {
   Suspense,
 } from 'solid-js';
 import { BundleUpdateProgressBar } from './BundleUpdateProgressBar';
+import { ConnectionBanner } from './ConnectionBanner';
 import { DesktopTitleBar } from './DesktopTitleBar';
 import { useFirstRunSetup } from './FirstRunSetup';
 import GlobalShortcuts from './GlobalHotkeys';
@@ -93,6 +94,7 @@ import { installRowPress } from './mobile/rowPress';
 import { SwipeDownDismissKeyboard } from './mobile/SwipeDownDismissKeyboard';
 import { SessionExpiredRedirect } from './SessionExpiredRedirect';
 import { useCloseTabShortcut } from './tab-layout/close-tab-shortcut';
+import { useRememberDesktopRoute } from './use-remember-desktop-route';
 import { useAppSquishHandlers } from './useAppSquishHandlers';
 
 const StarterDatabase = lazy(async () => {
@@ -272,6 +274,7 @@ export function AppChrome(props: ParentProps) {
   // Route mailto: links (via openExternalUrl) to the in-app email composer.
   registerMailtoComposerHandler();
   useFirstRunSetup();
+  useRememberDesktopRoute();
   const { status: systemStatus, dismiss: dismissSystemStatus } =
     useBannerStatus();
 
@@ -290,6 +293,7 @@ export function AppChrome(props: ParentProps) {
       </Show>
       <Suspense>
         <Show when={isAuthenticated()}>
+          <ConnectionBanner />
           <BrowserNotificationModal />
           <GithubReauthenticationPrompt />
           <GmailReauthenticationPrompt />
