@@ -30,7 +30,7 @@ const TOUCH_INPUT_SHAPE: Record<InputSize, string> = {
   md: 'rounded-lg px-2',
   lg: 'rounded-lg px-3',
   xl: 'rounded-lg px-4',
-  field: 'rounded-full px-3',
+  field: 'rounded-control px-3',
 };
 
 /** Shared focus treatment for outlined text-entry controls. */
@@ -77,7 +77,9 @@ export type InputClassOptions = {
 export function inputClasses(options: InputClassOptions = {}): string {
   return cn(
     inputVariants({ variant: options.variant, size: options.size }),
-    isTouchDevice() ? TOUCH_INPUT_SHAPE[options.size ?? 'md'] : 'rounded-full',
+    isTouchDevice()
+      ? TOUCH_INPUT_SHAPE[options.size ?? 'md']
+      : 'rounded-control',
     options.class
   );
 }

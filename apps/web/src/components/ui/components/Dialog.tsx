@@ -31,7 +31,7 @@ export type DialogProps = {
   onOpenAutoFocus?: (event: Event) => void;
   onOpenChange?: (open: boolean) => void;
   contentRef?: Ref<HTMLDivElement> /* content element ref  */;
-  position?: 'top' | 'center' /* Vertical position    */;
+  position?: 'top' | 'center' /* Vertical position, centre by default */;
   /** Edge-to-edge takeover: fills the viewport with no gutter or centering. */
   fullscreen?: boolean /* Fill the viewport */;
   children: JSX.Element /* Content children */;
@@ -173,9 +173,11 @@ function DesktopDialog(props: DialogProps) {
             !props.fullscreen &&
               cn(
                 'justify-center px-2',
-                props.position === 'center'
-                  ? 'items-center'
-                  : 'items-start pt-[10vh]'
+                // Centre screen unless a dialog asks for the top (Eric
+                // 2026-12-10: "it should be center screen").
+                props.position === 'top'
+                  ? 'items-start pt-[10vh]'
+                  : 'items-center'
               )
           )}
         >

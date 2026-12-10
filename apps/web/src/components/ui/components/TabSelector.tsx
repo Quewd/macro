@@ -37,7 +37,7 @@ export function TabSelector(props: TabSelectorProps) {
         class={cn(
           'flex min-w-0 items-center',
           // Touch keeps its inset track; desktop tabs are separate pills.
-          'touch:rounded-full touch:border touch:border-edge-muted touch:bg-surface touch:p-0.5',
+          'touch:rounded-control touch:border touch:border-edge-muted touch:bg-surface touch:p-0.5',
           props.class
         )}
       >
@@ -95,7 +95,7 @@ function List(props: ComponentProps<typeof Tabs.List>) {
           aria-label="Scroll tabs left"
           tooltip="Scroll tabs left"
           size="icon-sm"
-          class="shrink-0 rounded-full"
+          class="shrink-0 rounded-control"
           disabled={!left()}
           onClick={() => scroll(-1)}
         >
@@ -149,7 +149,7 @@ function List(props: ComponentProps<typeof Tabs.List>) {
           aria-label="Scroll tabs right"
           tooltip="Scroll tabs right"
           size="icon-sm"
-          class="shrink-0 rounded-full"
+          class="shrink-0 rounded-control"
           disabled={!right()}
           onClick={() => scroll(1)}
         >
@@ -167,7 +167,7 @@ function Tab(props: ComponentProps<typeof Tabs.Trigger>) {
       <Tabs.Trigger
         {...rest}
         class={cn(
-          'relative flex max-w-40 shrink-0 items-center gap-1.5 rounded-full font-medium whitespace-nowrap outline-none',
+          'relative flex max-w-40 shrink-0 items-center gap-1.5 rounded-control font-medium whitespace-nowrap outline-none',
           'touch:px-3 touch:py-1 touch:text-xs touch:text-ink-extra-muted touch:hover:text-ink touch:focus-visible:ring-2 touch:focus-visible:ring-accent/50 touch:data-selected:bg-surface touch:data-selected:text-ink touch:data-selected:ring touch:data-selected:ring-inset touch:data-selected:ring-edge-muted touch:data-selected:shadow-sm',
           // Desktop matches a `Tabs` pill: the outline Button frame, pressed fill when selected.
           'not-touch:h-8 not-touch:border not-touch:bg-control not-touch:px-3 not-touch:text-sm not-touch:text-ink-muted not-touch:elevated not-touch:transition-colors not-touch:duration-120 motion-reduce:transition-none',
@@ -194,7 +194,7 @@ function AddMenu(
         <Dropdown.Trigger
           ref={props.ref}
           size={isTouchDevice() ? 'icon-sm' : 'icon-md'}
-          class="rounded-full"
+          class="rounded-control"
           aria-label={props.label}
         >
           <Plus class="size-3.5" />

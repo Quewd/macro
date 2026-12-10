@@ -593,6 +593,10 @@ body.tauri-ios {
   --radius-2xl: 16px;
   --radius-3xl: 20px;
   --radius-4xl: 28px;
+  /* Every button's corner (Eric 2026-12-10: "rectangle with rounded edges"),
+     measured off quewd.com's Cancel / Create folder buttons: 10px. Buttons,
+     icon buttons, Send, the rail and row highlights all read it. */
+  --radius-control: 10px;
 
   /* Quewd brand blues and the blue glass button material (Quewd docs/BRAND.md). */
   --quewd-brand-deep: #0768d9;
@@ -2093,6 +2097,14 @@ input[type="number"] {
 [data-soup-search] ::highlight(search-operator) {
   color: var(--color-accent-ink);
   background-color: var(--color-accent-bg);
+}
+
+/* Every button is a rounded rectangle (Eric 2026-12-10: "ALL OF OUR BUTTONS
+   ALL OF THEM"). Button already wears `rounded-control`; this catches the
+   hand-rolled pill and circle buttons (`<button class="rounded-full">`).
+   Switches, radios and checkboxes keep their round tracks and dots. */
+:is(button, [role="button"]).rounded-full:not([role="switch"], [role="radio"], [role="checkbox"]) {
+  border-radius: var(--radius-control);
 }
 
 /* Quewd black graphite button (matte black, soft blue tint when pressed).

@@ -199,7 +199,7 @@ function InputGroupRoot(props: InputGroupProps) {
             size: size(),
             variant: grouped() ? 'bare' : variant(),
           }),
-          isTouchDevice() ? 'rounded-lg' : 'rounded-full',
+          isTouchDevice() ? 'rounded-lg' : 'rounded-control',
           grouped() &&
             'flex-1 rounded-none border-0 bg-transparent outline-none has-[[data-slot=input-group-control]:focus-visible]:ring-0',
           grouped() &&

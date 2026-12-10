@@ -602,7 +602,7 @@ describe('agent-led new conversation', () => {
     expect(content?.className).not.toMatch(/m-2|bg-ink\/8|rounded-/);
     expect(content?.classList.contains('p-3')).toBe(true);
     expect(content?.classList.contains('gap-2')).toBe(true);
-    expect(name.classList.contains('rounded-full')).toBe(true);
+    expect(name.classList.contains('rounded-control')).toBe(true);
     fireEvent.click(name);
     expect(
       await screen.findByRole('textbox', { name: 'Search agents and models' })
@@ -2188,11 +2188,11 @@ describe('agent-led new conversation', () => {
             'min-h-11',
             'pl-2.5',
             'pr-3',
-            'rounded-full',
+            'rounded-control',
             'text-base',
             'leading-[22px]',
           ]
-        : ['h-7', 'min-h-7', 'pl-1.5', 'pr-2.5', 'rounded-full', 'text-sm'];
+        : ['h-7', 'min-h-7', 'pl-1.5', 'pr-2.5', 'rounded-control', 'text-sm'];
       for (const trigger of [...names, speed]) {
         for (const token of geometry)
           expect(trigger.classList.contains(token)).toBe(true);

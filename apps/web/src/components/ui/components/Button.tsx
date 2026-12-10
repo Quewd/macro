@@ -59,7 +59,7 @@ export const touchHitSlop =
 
 /** Shared recipe for Button and headless controls that own their rendering. */
 const buttonStyles = createVariants(
-  'relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border font-medium select-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 data-disabled:cursor-not-allowed data-disabled:opacity-45 focus-visible:outline-hidden focus-visible:-outline-offset-2 motion-reduce:transition-none forced-colors:focus-visible:outline-current touch:min-h-9 touch:min-w-9 ' +
+  'relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control border font-medium select-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 data-disabled:cursor-not-allowed data-disabled:opacity-45 focus-visible:outline-hidden focus-visible:-outline-offset-2 motion-reduce:transition-none forced-colors:focus-visible:outline-current touch:min-h-9 touch:min-w-9 ' +
     // An invisible 44px hit area on touch (Apple HIG); the visual size stays.
     touchHitSlop,
   {
@@ -193,8 +193,17 @@ export function buttonClasses(options: ButtonClassOptions = {}) {
     !isBare && buttonFinishClasses(variant, finish),
     !isBare && finish === 'island' && islandFinishClasses(options.size),
     options.fullWidth && 'w-full',
-    options.class
+    controlCorners(options.class)
   );
+}
+
+/**
+ * Every button is a rounded rectangle (Eric 2026-12-10: "ALL OF OUR BUTTONS
+ * ALL OF THEM"), so a call site's pill or circle (`rounded-full`, in any
+ * variant such as `touch:rounded-full`) becomes the control corner.
+ */
+export function controlCorners(classes: string | undefined) {
+  return classes?.replace(/(^|\s|:)rounded-full(?=\s|$)/g, '$1rounded-control');
 }
 
 /**
@@ -203,7 +212,7 @@ export function buttonClasses(options: ButtonClassOptions = {}) {
  */
 function islandFinishClasses(size: ButtonSize | undefined) {
   return cn(
-    'island pointer-events-auto h-10 min-h-[40px] min-w-[40px] touch:min-h-[40px] touch:min-w-[40px] mobile-web:h-11 mobile-web:min-h-[44px] mobile-web:min-w-[44px] rounded-full bg-chrome',
+    'island pointer-events-auto h-10 min-h-[40px] min-w-[40px] touch:min-h-[40px] touch:min-w-[40px] mobile-web:h-11 mobile-web:min-h-[44px] mobile-web:min-w-[44px] rounded-control bg-chrome',
     size?.startsWith('icon-') ? 'w-10 px-0' : 'px-3'
   );
 }

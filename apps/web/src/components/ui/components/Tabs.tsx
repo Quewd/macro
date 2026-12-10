@@ -205,7 +205,7 @@ export function Tabs<T extends string>(props: TabsProps<T>) {
         <Match when={props.variant === 'ink'}>
           <div
             class={cn(
-              'inline-flex min-w-0 items-stretch overflow-hidden rounded-full border border-edge-button bg-control gap-0.5 p-0.5',
+              'inline-flex min-w-0 items-stretch overflow-hidden rounded-control border border-edge-button bg-control gap-0.5 p-0.5',
               labeledControlFrames[props.size ?? 'md'],
               props.fullWidth && 'w-full'
             )}
@@ -233,7 +233,7 @@ export function Tabs<T extends string>(props: TabsProps<T>) {
         >
           <div
             class={cn(
-              'inline-flex min-w-0 items-stretch overflow-hidden rounded-full border border-edge-button bg-control gap-0.5',
+              'inline-flex min-w-0 items-stretch overflow-hidden rounded-control border border-edge-button bg-control gap-0.5',
               props.size === 'composer'
                 ? 'px-1 py-0 text-sm leading-[inherit]'
                 : 'p-0.5',
@@ -356,7 +356,7 @@ function PillOption<T extends string>(props: {
       value={props.option.value}
       disabled={props.option.disabled}
       class={cn(
-        'relative inline-flex min-w-0 shrink-0 rounded-full border text-ink-muted transition-colors duration-120 motion-reduce:transition-none',
+        'relative inline-flex min-w-0 shrink-0 rounded-control border text-ink-muted transition-colors duration-120 motion-reduce:transition-none',
         props.choices
           ? 'group/choice h-6 touch:h-11 border-transparent text-ink-muted'
           : pillStateClasses(props.joined ?? false, props.ink ?? false),
@@ -381,7 +381,7 @@ function PillOption<T extends string>(props: {
         class={cn(
           'flex min-w-0 flex-1 items-center justify-center gap-2 font-medium whitespace-nowrap select-none',
           props.choices
-            ? 'h-6 self-center rounded-full border border-edge-button bg-control px-2.5 text-xs leading-4 touch:h-7 touch:px-3 touch:text-xs group-data-checked/choice:bg-selected group-data-checked/choice:border-accent group-data-checked/choice:text-accent'
+            ? 'h-6 self-center rounded-control border border-edge-button bg-control px-2.5 text-xs leading-4 touch:h-7 touch:px-3 touch:text-xs group-data-checked/choice:bg-selected group-data-checked/choice:border-accent group-data-checked/choice:text-accent'
             : cn(
                 'self-stretch',
                 (!square() || props.size === 'composer') &&
@@ -433,18 +433,18 @@ function Track<T extends string>(props: TabsProps<T>) {
   return (
     <div
       class={cn(
-        'relative flex h-9 items-center rounded-full bg-ink/3',
+        'relative flex h-9 items-center rounded-control bg-ink/3',
         props.fullWidth && 'w-full'
       )}
     >
-      <KSegmentedControl.Indicator class="pointer-events-none absolute top-0 left-0 z-0 rounded-full bg-panel transition-[transform,width,height] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark-mode:bg-active light-mode:border light-mode:border-ink/7" />
+      <KSegmentedControl.Indicator class="pointer-events-none absolute top-0 left-0 z-0 rounded-control bg-panel transition-[transform,width,height] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none dark-mode:bg-active light-mode:border light-mode:border-ink/7" />
       <For each={props.options}>
         {(option) => (
           <KSegmentedControl.Item
             value={option.value}
             disabled={option.disabled}
             class={cn(
-              'relative z-1 inline-flex h-full min-w-0 items-center rounded-full',
+              'relative z-1 inline-flex h-full min-w-0 items-center rounded-control',
               'has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-edge-focus data-disabled:pointer-events-none data-disabled:opacity-50',
               // Equal shares can get too narrow for icon and name; each option
               // then drops its icon and side padding to keep the name whole.
@@ -457,7 +457,7 @@ function Track<T extends string>(props: TabsProps<T>) {
             />
             <KSegmentedControl.ItemLabel
               class={cn(
-                'flex h-full items-center gap-1.5 rounded-full px-4 text-sm font-medium whitespace-nowrap select-none text-ink-extra-muted hover:text-ink data-checked:text-ink transition-colors duration-120 motion-reduce:transition-none touch:px-2.5',
+                'flex h-full items-center gap-1.5 rounded-control px-4 text-sm font-medium whitespace-nowrap select-none text-ink-extra-muted hover:text-ink data-checked:text-ink transition-colors duration-120 motion-reduce:transition-none touch:px-2.5',
                 props.fullWidth &&
                   'w-full justify-center @max-[5.75rem]/track-option:px-1.5'
               )}
@@ -490,14 +490,14 @@ function TouchPill<T extends string>(props: TabsProps<T>) {
         props.fullWidth && 'w-full'
       )}
     >
-      <KSegmentedControl.Indicator class="pointer-events-none absolute top-0 left-0 z-0 rounded-full border border-edge-frame bg-active transition-[transform,width,height] duration-50 motion-reduce:transition-none" />
+      <KSegmentedControl.Indicator class="pointer-events-none absolute top-0 left-0 z-0 rounded-control border border-edge-frame bg-active transition-[transform,width,height] duration-50 motion-reduce:transition-none" />
       <For each={props.options}>
         {(option) => (
           <KSegmentedControl.Item
             value={option.value}
             disabled={option.disabled}
             class={cn(
-              'relative z-1 inline-flex min-w-0 items-center rounded-full',
+              'relative z-1 inline-flex min-w-0 items-center rounded-control',
               'has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-edge-focus data-disabled:pointer-events-none data-disabled:opacity-50',
               props.iconOnly && option.icon !== undefined
                 ? iconControlSizes[size()]
@@ -520,7 +520,7 @@ function TouchPill<T extends string>(props: TabsProps<T>) {
             />
             <KSegmentedControl.ItemLabel
               class={cn(
-                'flex min-w-0 flex-1 self-stretch items-center gap-1.5 rounded-full font-medium whitespace-nowrap select-none text-ink-extra-muted hover:text-ink data-checked:text-ink transition-colors duration-120 motion-reduce:transition-none',
+                'flex min-w-0 flex-1 self-stretch items-center gap-1.5 rounded-control font-medium whitespace-nowrap select-none text-ink-extra-muted hover:text-ink data-checked:text-ink transition-colors duration-120 motion-reduce:transition-none',
                 !(props.iconOnly && option.icon !== undefined) &&
                   tabContentClasses(size()),
                 (props.fullWidth ||
@@ -553,7 +553,7 @@ function TouchInset<T extends string>(props: TabsProps<T>) {
     <Layer depth={0}>
       <div
         class={cn(
-          'relative flex items-center rounded-full border border-edge-muted bg-surface has-focus-visible:ring-2 has-focus-visible:ring-accent/20',
+          'relative flex items-center rounded-control border border-edge-muted bg-surface has-focus-visible:ring-2 has-focus-visible:ring-accent/20',
           size() === 'composer'
             ? 'px-1 py-0 text-sm leading-[inherit]'
             : 'p-0.5',
@@ -567,7 +567,7 @@ function TouchInset<T extends string>(props: TabsProps<T>) {
                 value={option.value}
                 disabled={option.disabled}
                 class={cn(
-                  'relative inline-flex min-w-0 items-center rounded-full touch:min-h-8',
+                  'relative inline-flex min-w-0 items-center rounded-control touch:min-h-8',
                   props.iconOnly && option.icon !== undefined
                     ? iconControlSizes[size()]
                     : labeledControlFrames[size()],
@@ -585,7 +585,7 @@ function TouchInset<T extends string>(props: TabsProps<T>) {
                 />
                 <KSegmentedControl.ItemLabel
                   class={cn(
-                    'flex min-w-0 flex-1 self-stretch items-center gap-1.5 rounded-full font-medium whitespace-nowrap text-ink-extra-muted ring-inset hover:text-ink data-checked:bg-surface data-checked:text-ink data-checked:ring data-checked:ring-edge-muted',
+                    'flex min-w-0 flex-1 self-stretch items-center gap-1.5 rounded-control font-medium whitespace-nowrap text-ink-extra-muted ring-inset hover:text-ink data-checked:bg-surface data-checked:text-ink data-checked:ring data-checked:ring-edge-muted',
                     (size() === 'composer' ||
                       !(props.iconOnly && option.icon !== undefined)) &&
                       tabContentClasses(size()),
@@ -622,7 +622,7 @@ function TouchSegmented<T extends string>(props: TabsProps<T>) {
   return (
     <div
       class={cn(
-        'inline-flex min-h-8 overflow-hidden rounded-full border border-edge-frame',
+        'inline-flex min-h-8 overflow-hidden rounded-control border border-edge-frame',
         props.fullWidth && 'flex w-full'
       )}
     >

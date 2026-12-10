@@ -37,6 +37,11 @@ const clsx = (...args: ClassValue[]): string => {
 
 const twMerge = extendTailwindMerge({
   extend: {
+    // `rounded-control` (index.css) is a radius, so a later `rounded-*`
+    // replaces it and it replaces an earlier one.
+    theme: {
+      radius: ['control'],
+    },
     classGroups: {
       'font-size': [{ text: ['xxs'] }],
     },

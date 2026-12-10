@@ -109,7 +109,7 @@ export function DriveMobileFilterStrip() {
           type="button"
           data-testid="drive-mobile-ask-ai"
           disabled={askAi.pending()}
-          class="island inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-accent/35 bg-accent/14 px-3 text-xs font-semibold text-accent disabled:opacity-50"
+          class="island inline-flex h-8 shrink-0 items-center gap-1.5 rounded-control border border-accent/35 bg-accent/14 px-3 text-xs font-semibold text-accent disabled:opacity-50"
           onClick={handleAskAi}
         >
           <SparkleIcon class="size-3.5 shrink-0" aria-hidden="true" />
@@ -353,7 +353,7 @@ function MobilePillButton(props: {
     <div
       data-testid={props.testId}
       class={cn(
-        'island inline-flex h-8 shrink-0 items-center rounded-full text-xs',
+        'island inline-flex h-8 shrink-0 items-center rounded-control text-xs',
         props.active
           ? 'border border-accent/40 bg-accent/14 text-accent'
           : 'bg-chrome text-ink'
@@ -376,7 +376,7 @@ function MobilePillButton(props: {
         <button
           type="button"
           aria-label={t('drive.activeFilterRemove', { label: props.label })}
-          class="inline-flex h-full items-center justify-center rounded-r-full border-l border-accent/25 px-1.5 text-accent"
+          class="inline-flex h-full items-center justify-center rounded-r-control border-l border-accent/25 px-1.5 text-accent"
           onClick={(event) => {
             event.stopPropagation();
             props.onClear();
