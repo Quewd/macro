@@ -1,9 +1,14 @@
 //! Hermes conversations, read through Hermes' own MCP server
 //! (`hermes mcp-serve --tools`) over stdio, on this machine only.
 //!
-//! Only the read tools in [`READ_TOOLS`] can be called. Nothing here sends a
-//! message.
+//! Only the read tools in [`READ_TOOLS`] can be called freely. A message is
+//! sent only in two steps: [`Hermes::draft`] checks the conversation and holds
+//! the text without sending anything, and [`Hermes::confirm`] sends that one
+//! draft, once, within [`DRAFT_TTL`]. The app shows the draft and asks Eric
+//! before it calls the second step.
 
+use std::collections::HashMap;
+use std::hash::{BuildHasher, Hasher};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -11,11 +16,18 @@ use serde::Serialize;
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader};
 use tokio::sync::Mutex;
+use tokio::time::Instant;
 
 use crate::clip;
 
 /// The only Hermes tools the bridge may call.
-pub const READ_TOOLS: [&str; 2] = ["conversations_list", "messages_read"];
+pub const READ_TOOLS: [&str; 3] = ["conversations_list", "messages_read", "channels_list"];
+/// The one sending tool, reachable only through [`Hermes::confirm`].
+pub const SEND_TOOL: &str = "messages_send";
+/// How long a draft waits for Eric's yes before it is dropped.
+pub const DRAFT_TTL: Duration = Duration::from_secs(120);
+/// Longest message the app may send.
+pub const SEND_LIMIT: usize = 4000;
 /// How long one tool call may take before the connection is dropped.
 const CALL_TIMEOUT: Duration = Duration::from_secs(20);
 /// Most conversations listed.
@@ -38,6 +50,35 @@ pub enum HermesError {
     /// Hermes answered something unexpected, or an error.
     #[error("hermes answered unexpectedly")]
     Protocol,
+    /// The message is empty or longer than [`SEND_LIMIT`].
+    #[error("message empty or too long")]
+    BadText,
+    /// Hermes has no channel to send this conversation's replies to.
+    #[error("no channel for this conversation")]
+    NoChannel,
+    /// The draft is unknown, already sent, or older than [`DRAFT_TTL`].
+    #[error("draft gone")]
+    DraftGone,
+}
+
+/// A message held for Eric's yes; nothing has been sent.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HermesDraft {
+    /// Pass this to [`Hermes::confirm`] to send.
+    pub id: String,
+    /// Who it goes to, as the conversation list names them.
+    pub to: String,
+    /// Where it goes (`photon` = iMessage, `telegram`, ...).
+    pub platform: String,
+    /// Exactly what will be sent.
+    pub text: String,
+}
+
+struct Pending {
+    target: String,
+    text: String,
+    made: Instant,
 }
 
 /// One Hermes conversation.
@@ -135,9 +176,9 @@ impl Connection {
             .await
     }
 
-    /// Call a read tool and return its JSON answer.
+    /// Call a read tool, or the send tool, and return its JSON answer.
     async fn call(&mut self, tool: &str, arguments: Value) -> Result<Value, HermesError> {
-        if !READ_TOOLS.contains(&tool) {
+        if !READ_TOOLS.contains(&tool) && tool != SEND_TOOL {
             return Err(HermesError::NotAllowed(tool.to_owned()));
         }
         let result = self
@@ -167,6 +208,7 @@ type Spawn = dyn Fn() -> std::io::Result<Connection> + Send + Sync;
 pub struct Hermes {
     spawn: Arc<Spawn>,
     connection: Mutex<Option<Connection>>,
+    drafts: Mutex<HashMap<String, Pending>>,
 }
 
 impl Hermes {
@@ -175,6 +217,7 @@ impl Hermes {
         Self {
             spawn,
             connection: Mutex::new(None),
+            drafts: Mutex::new(HashMap::new()),
         }
     }
 
@@ -210,10 +253,15 @@ impl Hermes {
         }))
     }
 
+    /// Call a read tool. Sending is not possible here.
     async fn call(&self, tool: &str, arguments: Value) -> Result<Value, HermesError> {
         if !READ_TOOLS.contains(&tool) {
             return Err(HermesError::NotAllowed(tool.to_owned()));
         }
+        self.invoke(tool, arguments).await
+    }
+
+    async fn invoke(&self, tool: &str, arguments: Value) -> Result<Value, HermesError> {
         let mut slot = self.connection.lock().await;
         if slot.is_none() {
             let mut fresh = (self.spawn)()?;
@@ -266,6 +314,86 @@ impl Hermes {
             .ok_or(HermesError::Protocol)?;
         Ok(list.iter().filter_map(message).collect())
     }
+}
+
+impl Hermes {
+    /// Hold `text` for the conversation `key` and say exactly where it would
+    /// go. Sends nothing.
+    pub async fn draft(&self, key: &str, text: &str) -> Result<HermesDraft, HermesError> {
+        if text.trim().is_empty() || text.chars().count() > SEND_LIMIT {
+            return Err(HermesError::BadText);
+        }
+        let conversation = self
+            .conversations()
+            .await?
+            .into_iter()
+            .find(|c| c.key == key)
+            .ok_or(HermesError::NotFound)?;
+        // Keys are `agent:<profile>:<platform>:<chat type>:<chat id>`; Hermes
+        // sends to `<platform>:<chat id>`, and only to a channel it lists.
+        let chat = key.splitn(5, ':').nth(4).ok_or(HermesError::NoChannel)?;
+        let target = format!("{}:{chat}", conversation.platform);
+        let channels = self.call("channels_list", json!({})).await?;
+        let listed = channels
+            .get("channels")
+            .and_then(Value::as_array)
+            .is_some_and(|list| {
+                list.iter()
+                    .any(|c| c.get("target").and_then(Value::as_str) == Some(target.as_str()))
+            });
+        if !listed {
+            return Err(HermesError::NoChannel);
+        }
+        let id = draft_id();
+        let mut drafts = self.drafts.lock().await;
+        drafts.retain(|_, pending| pending.made.elapsed() < DRAFT_TTL);
+        drafts.insert(
+            id.clone(),
+            Pending {
+                target,
+                text: text.to_owned(),
+                made: Instant::now(),
+            },
+        );
+        Ok(HermesDraft {
+            id,
+            to: conversation.name,
+            platform: conversation.platform,
+            text: text.to_owned(),
+        })
+    }
+
+    /// Send the draft `id`: once, and only within [`DRAFT_TTL`] of drafting.
+    pub async fn confirm(&self, id: &str) -> Result<(), HermesError> {
+        let pending = self
+            .drafts
+            .lock()
+            .await
+            .remove(id)
+            .filter(|pending| pending.made.elapsed() < DRAFT_TTL)
+            .ok_or(HermesError::DraftGone)?;
+        self.invoke(
+            SEND_TOOL,
+            json!({"target": pending.target, "message": pending.text}),
+        )
+        .await
+        .map(|_| ())
+    }
+}
+
+/// A draft id no other page can guess.
+fn draft_id() -> String {
+    let random = |salt: u64| {
+        let mut hasher = std::collections::hash_map::RandomState::new().build_hasher();
+        hasher.write_u64(salt);
+        hasher.write_u128(
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map_or(0, |d| d.as_nanos()),
+        );
+        hasher.finish()
+    };
+    format!("{:016x}{:016x}", random(1), random(2))
 }
 
 fn text_of(value: &Value, field: &str) -> Option<String> {

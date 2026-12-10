@@ -1,6 +1,8 @@
-//! The read-only HTTP face of the session reader, for the app.
+//! The HTTP face of the session reader, for the app.
 //!
-//! Only GETs exist. Every request must carry [`BRIDGE_HEADER`] (so a browser
+//! Everything is a GET except the two Hermes send steps: `POST /hermes/drafts`
+//! (holds a message, sends nothing) and `POST /hermes/drafts/{id}/send` (sends
+//! that one draft after Eric said yes in the app). Every request must carry [`BRIDGE_HEADER`] (so a browser
 //! sends a preflight first) and, from a browser, an app origin; the Host must
 //! be loopback, so a rebound DNS name cannot reach it either.
 
@@ -13,10 +15,10 @@ use axum::extract::{Path, Query, Request, State};
 use axum::http::{HeaderMap, HeaderValue, Method, StatusCode, header};
 use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
-use axum::routing::get;
+use axum::routing::{get, post};
 use serde::{Deserialize, Serialize};
 
-use crate::hermes::{Hermes, HermesConversation, HermesError, HermesMessage};
+use crate::hermes::{Hermes, HermesConversation, HermesDraft, HermesError, HermesMessage};
 use crate::{Item, Page, SessionSummary, Source, discover, files_touched, find, read_page};
 
 /// The header every request must send.
@@ -47,6 +49,8 @@ pub fn router(home: PathBuf, hermes: Arc<Hermes>) -> Router {
         .route("/sessions/{source}/{id}", get(read))
         .route("/hermes/conversations", get(hermes_conversations))
         .route("/hermes/messages", get(hermes_messages))
+        .route("/hermes/drafts", post(hermes_draft))
+        .route("/hermes/drafts/{id}/send", post(hermes_send))
         .layer(middleware::from_fn(guard))
         .with_state(Bridge {
             home: Home(Arc::new(home)),
@@ -92,7 +96,9 @@ async fn guard(request: Request, next: Next) -> Response {
     if request.method() == Method::OPTIONS {
         return with_cors(StatusCode::NO_CONTENT.into_response(), origin.as_deref());
     }
-    if request.method() != Method::GET {
+    let send_step = request.method() == Method::POST
+        && request.uri().path().starts_with("/hermes/drafts");
+    if request.method() != Method::GET && !send_step {
         return StatusCode::METHOD_NOT_ALLOWED.into_response();
     }
     if headers.get(BRIDGE_HEADER).and_then(|h| h.to_str().ok()) != Some("1") {
@@ -108,11 +114,11 @@ fn with_cors(mut response: Response, origin: Option<&str>) -> Response {
         headers.insert(header::VARY, HeaderValue::from_static("origin"));
         headers.insert(
             header::ACCESS_CONTROL_ALLOW_HEADERS,
-            HeaderValue::from_static(BRIDGE_HEADER),
+            HeaderValue::from_static("x-quewd-session-bridge, content-type"),
         );
         headers.insert(
             header::ACCESS_CONTROL_ALLOW_METHODS,
-            HeaderValue::from_static("GET"),
+            HeaderValue::from_static("GET, POST"),
         );
         // Lets an https app page reach this http loopback server.
         headers.insert(
@@ -210,10 +216,41 @@ async fn hermes_messages(
     }
 }
 
+#[derive(Deserialize)]
+struct DraftRequest {
+    key: String,
+    text: String,
+}
+
+async fn hermes_draft(
+    State(bridge): State<Bridge>,
+    axum::Json(request): axum::Json<DraftRequest>,
+) -> Response {
+    match bridge.hermes.draft(&request.key, &request.text).await {
+        Ok(draft) => axum::Json::<HermesDraft>(draft).into_response(),
+        Err(error) => hermes_error(error),
+    }
+}
+
+#[derive(Serialize)]
+struct SentResponse {
+    sent: bool,
+}
+
+async fn hermes_send(State(bridge): State<Bridge>, Path(id): Path<String>) -> Response {
+    match bridge.hermes.confirm(&id).await {
+        Ok(()) => axum::Json(SentResponse { sent: true }).into_response(),
+        Err(error) => hermes_error(error),
+    }
+}
+
 fn hermes_error(error: HermesError) -> Response {
     match error {
         HermesError::NotFound => StatusCode::NOT_FOUND,
         HermesError::NotAllowed(_) => StatusCode::FORBIDDEN,
+        HermesError::BadText => StatusCode::UNPROCESSABLE_ENTITY,
+        HermesError::NoChannel => StatusCode::CONFLICT,
+        HermesError::DraftGone => StatusCode::GONE,
         HermesError::Unavailable(_) | HermesError::Protocol => StatusCode::SERVICE_UNAVAILABLE,
     }
     .into_response()

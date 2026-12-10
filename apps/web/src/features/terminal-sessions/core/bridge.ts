@@ -63,6 +63,14 @@ export type HermesMessage = {
 };
 
 /** A Hermes conversation's title: its name, else where it happens. */
+/** A Hermes message held for Eric's yes; nothing has been sent. */
+export type HermesDraft = {
+  id: string;
+  to: string;
+  platform: string;
+  text: string;
+};
+
 export function hermesTitle(conversation: HermesConversation): string {
   return conversation.name === conversation.platform
     ? hermesPlatformLabel(conversation.platform)
@@ -85,21 +93,35 @@ export function createBridgeClient(fetchFn: Fetch, origin = BRIDGE_ORIGIN) {
   // The bridge is a loopback process, not a Quewd service, so it has no
   // service client; a failed call (bridge not running: web build, other
   // machines) shows nothing.
-  const get = async <T>(path: string): Promise<T | undefined> => {
+  const call = async <T>(
+    path: string,
+    payload?: unknown
+  ): Promise<T | undefined> => {
+    const init: RequestInit =
+      payload === undefined
+        ? { headers: { [BRIDGE_HEADER]: '1' } }
+        : {
+            method: 'POST',
+            headers: {
+              [BRIDGE_HEADER]: '1',
+              'content-type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+          };
     const response = await fromPromise(
-      fetchFn(`${origin}${path}`, { headers: { [BRIDGE_HEADER]: '1' } }),
+      fetchFn(`${origin}${path}`, init),
       () => 'unreachable' as const
     );
     if (response.isErr() || !response.value.ok) return undefined;
-    const body = await fromPromise(
+    const answer = await fromPromise(
       response.value.json() as Promise<T>,
       () => 'unreadable' as const
     );
-    return body.isOk() ? body.value : undefined;
+    return answer.isOk() ? answer.value : undefined;
   };
   return {
     async list(): Promise<TerminalSession[] | undefined> {
-      return (await get<{ sessions: TerminalSession[] }>('/sessions'))
+      return (await call<{ sessions: TerminalSession[] }>('/sessions'))
         ?.sessions;
     },
     read(
@@ -107,23 +129,35 @@ export function createBridgeClient(fetchFn: Fetch, origin = BRIDGE_ORIGIN) {
       id: string,
       after: number
     ): Promise<TerminalPage | undefined> {
-      return get<TerminalPage>(
+      return call<TerminalPage>(
         `/sessions/${sourceSegment(source)}/${encodeURIComponent(id)}?after=${after}`
       );
     },
     async hermesConversations(): Promise<HermesConversation[] | undefined> {
       return (
-        await get<{ conversations: HermesConversation[] }>(
+        await call<{ conversations: HermesConversation[] }>(
           '/hermes/conversations'
         )
       )?.conversations;
     },
     async hermesMessages(key: string): Promise<HermesMessage[] | undefined> {
       return (
-        await get<{ messages: HermesMessage[] }>(
+        await call<{ messages: HermesMessage[] }>(
           `/hermes/messages?key=${encodeURIComponent(key)}`
         )
       )?.messages;
+    },
+    /** Holds `text` for the conversation and says where it would go. Sends nothing. */
+    hermesDraft(key: string, text: string): Promise<HermesDraft | undefined> {
+      return call<HermesDraft>('/hermes/drafts', { key, text });
+    },
+    /** Sends one draft. Call only after Eric confirmed that draft. */
+    async hermesSend(draftId: string): Promise<boolean> {
+      const sent = await call<{ sent: boolean }>(
+        `/hermes/drafts/${encodeURIComponent(draftId)}/send`,
+        {}
+      );
+      return sent?.sent === true;
     },
   };
 }

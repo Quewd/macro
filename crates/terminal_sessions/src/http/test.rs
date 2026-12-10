@@ -114,6 +114,24 @@ async fn nothing_but_reads() {
         .body(Body::empty())
         .unwrap();
     assert_ne!(send(&home, post).await.0, StatusCode::OK);
+    // The send step is guarded like every read: no other site, no plain form post.
+    for (origin, bridge) in [(Some("https://evil.example"), true), (Some("http://localhost:3002"), false)] {
+        let mut request = Request::post("/hermes/drafts/abc/send").header("host", "127.0.0.1:47616");
+        if let Some(origin) = origin {
+            request = request.header("origin", origin);
+        }
+        if bridge {
+            request = request.header(BRIDGE_HEADER, "1");
+        }
+        let (status, ..) = send(&home, request.body(Body::empty()).unwrap()).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+    }
+    let unknown = Request::post("/hermes/drafts/abc/send")
+        .header("host", "127.0.0.1:47616")
+        .header(BRIDGE_HEADER, "1")
+        .body(Body::empty())
+        .unwrap();
+    assert_eq!(send(&home, unknown).await.0, StatusCode::GONE, "no draft, nothing sent");
     let (status, ..) = send(
         &home,
         get("/sessions/claude-code/..%2F..%2Fetc", None, true),

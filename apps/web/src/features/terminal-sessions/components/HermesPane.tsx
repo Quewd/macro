@@ -7,6 +7,7 @@ import {
   hermesTitle,
 } from '../core/bridge';
 import { createHermesMirror } from '../core/live';
+import { HermesComposer } from './HermesComposer';
 
 /** A read-only view of one Hermes conversation, refreshed while open. */
 export function HermesPane(props: {
@@ -30,9 +31,6 @@ export function HermesPane(props: {
       <div class="flex shrink-0 items-center gap-3 border-b border-edge-muted px-4 py-2 text-xs text-ink-muted">
         <span class="font-medium">{t('agentWork.hermes')}</span>
         <span>{hermesPlatformLabel(props.conversation.platform)}</span>
-        <span class="ml-auto text-ink-extra-muted">
-          {t('agentWork.hermesReadOnly')}
-        </span>
       </div>
       <div ref={scroller} class="min-h-0 flex-1 overflow-y-auto px-4 py-4">
         <div class="mx-auto flex max-w-3xl flex-col gap-3">
@@ -70,6 +68,7 @@ export function HermesPane(props: {
           </Show>
         </div>
       </div>
+      <HermesComposer conversationKey={props.conversation.key} />
     </div>
   );
 }

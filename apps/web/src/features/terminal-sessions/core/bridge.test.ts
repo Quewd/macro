@@ -43,6 +43,28 @@ describe('bridge client', () => {
     ).toBe('1');
   });
 
+  it('drafting a Hermes message only drafts; sending names that draft', async () => {
+    const calls: { url: string; init: RequestInit }[] = [];
+    const client = createBridgeClient(async (url, init = {}) => {
+      calls.push({ url, init });
+      const body = url.endsWith('/send')
+        ? { sent: true }
+        : { id: 'd1', to: 'Sam', platform: 'photon', text: 'hi' };
+      return new Response(JSON.stringify(body));
+    }, 'http://bridge');
+    const draft = await client.hermesDraft('k', 'hi');
+    expect(draft?.id).toBe('d1');
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe('http://bridge/hermes/drafts');
+    expect(JSON.parse(calls[0].init.body as string)).toEqual({
+      key: 'k',
+      text: 'hi',
+    });
+    expect(await client.hermesSend('d1')).toBe(true);
+    expect(calls[1].url).toBe('http://bridge/hermes/drafts/d1/send');
+    expect(calls[1].init.method).toBe('POST');
+  });
+
   it('shows nothing when the bridge is not running', async () => {
     const client = createBridgeClient(async () => {
       throw new TypeError('Failed to fetch');
