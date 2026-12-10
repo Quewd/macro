@@ -7,7 +7,7 @@ afterEach(cleanup);
 const classes = (name: string) =>
   screen.getByRole('button', { name }).className.split(/\s+/);
 
-it('gives the selected row the same flat grey fill as hover, with no glow', () => {
+it('raises hover and selected rows onto the plate; selected text turns white', () => {
   render(() => (
     <>
       <ViewSidebar.Item active>Selected</ViewSidebar.Item>
@@ -16,8 +16,11 @@ it('gives the selected row the same flat grey fill as hover, with no glow', () =
   ));
   const selected = classes('Selected');
   const idle = classes('Idle');
-  expect(selected).toContain('bg-hover');
-  expect(idle).toContain('not-disabled:hover:bg-hover');
+  expect(selected).toContain('row-plate');
+  expect(selected).toContain('text-ink');
+  expect(idle).toContain('not-disabled:hover:row-plate');
+  expect(idle).toContain('text-ink-muted');
+  expect(idle).not.toContain('text-ink');
   expect(selected).not.toContain('selected-glow');
   expect(screen.getByRole('button', { name: 'Selected' })).toHaveProperty(
     'ariaCurrent',

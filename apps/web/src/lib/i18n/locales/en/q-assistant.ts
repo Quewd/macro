@@ -5,6 +5,13 @@ export default {
   askAnything: 'Ask anything',
   askAnythingMention:
     'Ask anything, or type @ to mention docs, people, or channels',
+  // Q's actions, top right of its thread
+  activity: 'Activity',
+  settings: 'Q settings',
+  moreActions: 'More',
+  openInNewWindow: 'Open in new window',
+  pause: 'Pause',
+  pauseFailed: 'Q couldn’t be paused',
   needsYou: 'Needs you',
   needsYouClear: 'Nothing needs you right now.',
   mentions: 'Mentions',

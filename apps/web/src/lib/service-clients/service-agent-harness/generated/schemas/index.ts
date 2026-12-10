@@ -395,6 +395,8 @@ export * from './pullRequestSessionsResponse';
 export * from './pullRequestsSessionsResponse';
 export * from './pullRequestUrl';
 export * from './pullRequestUrls';
+export * from './qThreadResponse';
+export * from './qThreadResponseSessionId';
 export * from './querySearchSuggestions';
 export * from './querySearchSuggestionsQuery';
 export * from './queuedActionDto';

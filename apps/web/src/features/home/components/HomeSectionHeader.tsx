@@ -41,7 +41,7 @@ export function HomeSectionHeader(props: {
           type="button"
           aria-expanded={props.open}
           data-home-section-toggle={props.row.sectionId}
-          class="flex h-6 min-w-0 items-center gap-1 rounded-md px-(--sidebar-item-inset) text-xs font-medium text-ink-extra-muted outline-none hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-accent"
+          class="flex h-6 min-w-0 items-center gap-1 rounded-md px-(--sidebar-item-inset) text-sm font-medium text-ink-extra-muted outline-none hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-accent"
           onClick={() => props.onToggle()}
         >
           <span class="truncate">{sectionLabel(props.row.sectionId)}</span>
@@ -148,15 +148,31 @@ export function HomeRecentsMenu(props: {
   );
 }
 
-/** "View all" under Recents, in the rows' rhythm. */
-export function HomeViewAllRow(props: { onViewAll: () => void }) {
+/**
+ * "View all" under Recents: a centred button on the rows' raised plate. It
+ * waits until the list is scrolled to its bottom (`shown`), then rises in;
+ * keyboard focus also shows it.
+ */
+export function HomeViewAllRow(props: {
+  shown: boolean;
+  onViewAll: () => void;
+}) {
   return (
     <div role="row">
-      <div role="gridcell" class="mx-(--sidebar-gutter)">
+      <div
+        role="gridcell"
+        class="mx-(--sidebar-gutter) flex h-(--sidebar-row-height) items-center justify-center touch:h-11"
+      >
         <button
           type="button"
           data-home-view-all=""
-          class="flex h-(--sidebar-row-height) w-full items-center rounded-lg px-(--sidebar-item-inset) text-left text-sm text-ink-extra-muted outline-none hover:bg-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+          data-shown={props.shown ? '' : undefined}
+          class={cn(
+            'row-plate flex h-7 items-center rounded-full px-4 text-sm font-medium text-ink outline-none transition-[opacity,translate] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent hover:text-accent motion-reduce:transition-none touch:h-9',
+            props.shown
+              ? 'translate-y-0 opacity-100'
+              : 'pointer-events-none translate-y-1 opacity-0 focus-visible:pointer-events-auto focus-visible:translate-y-0 focus-visible:opacity-100'
+          )}
           onClick={() => props.onViewAll()}
         >
           {t('viewMenus.homeViewAll')}

@@ -2,6 +2,7 @@ use super::*;
 mod auto_archive;
 mod follower;
 mod list_activity;
+mod q_thread;
 mod queue;
 mod recovery;
 mod search;

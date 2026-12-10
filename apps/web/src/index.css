@@ -1183,12 +1183,25 @@ html:not([data-touch-device='true']) {
   }
 }
 
-/* The selected side-panel row and the active rail icon: Codex's faint
-   selected tile, tinted Quewd blue with a soft glow. */
-@utility selected-glow {
-  background-color: color-mix(in oklab, var(--color-accent) 16%, transparent);
-  box-shadow: 0 0 14px color-mix(in oklab, var(--color-accent) 30%, transparent);
-  color: var(--color-ink);
+/* The raised plate: a sidebar row's hover and selected state and the active
+   rail icon. The composer's own surface and edge (bg-composer and the shared
+   elevation: dark outline, faint inner edge, brighter top edge) at row scale,
+   with a control-sized drop shadow instead of a glow. Same on every device. */
+@utility row-plate {
+  @apply elevation-shadow;
+  --elevation-scale: 0.6;
+  --elevation-ambient-shadow: var(--shadow-control);
+  background-color: var(--color-composer);
+  box-shadow: var(--shadow-elevated);
+}
+
+/* A sidebar's navigation title ("Chat ▾", "Agents ▾"), measured from
+   ChatGPT's "Codex ▾": its capitals stand 1.4x a 14px row's. Pixel size, so
+   the phone menu's title matches. */
+@utility sidebar-title {
+  font-size: 19px;
+  line-height: 24px;
+  letter-spacing: -0.02em;
 }
 
 /* Shared menu appearance follows a DOM Layer, with the normal menu surface

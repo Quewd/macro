@@ -9,6 +9,11 @@ import { RightPanelToggle, rightPanel } from '@components/app/right-panel';
 import { SplitHeaderContextMenu } from '@components/app/split-layout/components/SplitHeaderContextMenu';
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { useListReturn } from '@components/app/split-layout/list-return';
+import {
+  TITLE_BAR_HEIGHT,
+  titleBarControlsEnd,
+  titleRowPadding,
+} from '@components/app/title-bar-layout';
 import { Resize } from '@core/component/Resize';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
@@ -726,7 +731,7 @@ function AsideHost(props: JSX.HTMLAttributes<HTMLDivElement>) {
               // its own darker surface, no line.
               'size-full min-h-0 min-w-0 not-touch:bg-page',
               // The window buttons float over the first split's navigation.
-              underWindowControls() && 'pt-[40px]',
+              underWindowControls() && 'pt-[44px]',
               local.class
             )}
             data-view-shell-aside=""
@@ -900,6 +905,9 @@ function Main(props: ViewShellMainProps) {
   );
 }
 
+/** A desktop title row's own left padding (`not-touch:pl-3`). */
+const TITLE_ROW_PADDING = 12;
+
 function TopBar(
   props: JSX.HTMLAttributes<HTMLDivElement> & {
     floating?: boolean;
@@ -928,14 +936,45 @@ function TopBar(
   const ws = useContext(ViewShellContext);
   const pane = useContext(ViewShellPaneContext);
   const split = useContext(SplitPanelContext);
-  // With no title bar, the window's controls float at the top left. The
-  // first split's title row starts past them while its navigation is hidden.
+  // With no title bar, the window's controls float at the top left: a title
+  // row that starts under them (its split's navigation hidden, or a view
+  // with none) starts its content past them. Desktop app only.
+  const [rowPlace, setRowPlace] = createSignal({ left: 0, top: 0 });
+  createEffect(
+    // A row also moves without resizing (splits swapped, the controls
+    // moved for full screen): measure again when either changes.
+    on([bar, titleBarControlsEnd, () => split?.handle.isFirst?.()], ([row]) => {
+      if (!row || !hasOverlayTitleBar() || split?.isInlinePreview) return;
+      const measure = () => {
+        const { left, top } = row.getBoundingClientRect();
+        const place = rowPlace();
+        if (place.left !== left || place.top !== top)
+          setRowPlace({ left, top });
+      };
+      const resize = new ResizeObserver(measure);
+      resize.observe(row);
+      window.addEventListener('resize', measure);
+      measure();
+      // The layout settles a frame after the change that moved the row.
+      const frame = requestAnimationFrame(measure);
+      onCleanup(() => {
+        cancelAnimationFrame(frame);
+        resize.disconnect();
+        window.removeEventListener('resize', measure);
+      });
+    })
+  );
+  // Only rows on the window's top row (not one lower down, in a dialog).
   const besideWindowControls = () =>
     hasOverlayTitleBar() &&
-    split?.handle.isFirst() === true &&
-    !split.isInlinePreview &&
-    pane !== 'detail' &&
-    ws?.aside.isCollapsed() === true;
+    !split?.isInlinePreview &&
+    rowPlace().top < TITLE_BAR_HEIGHT
+      ? titleRowPadding({
+          rowLeft: rowPlace().left,
+          controlsEnd: titleBarControlsEnd(),
+          ownPadding: TITLE_ROW_PADDING,
+        })
+      : undefined;
   // The far top-right opens and closes the window's third panel, from the
   // title row of the split nearest it.
   const showsRightPanelToggle = () =>
@@ -954,7 +993,8 @@ function TopBar(
           '@container/split-header relative z-10 flex h-12 min-w-0 shrink-0 items-center gap-1 px-2 py-3 not-touch:gap-2 not-touch:py-2 not-touch:pl-3 touch:hidden',
           // A soft fade under the title row, as content scrolls beneath it.
           'not-touch:after:pointer-events-none not-touch:after:absolute not-touch:after:inset-x-0 not-touch:after:top-full not-touch:after:h-4 not-touch:after:bg-linear-to-b not-touch:after:from-panel not-touch:after:to-transparent',
-          besideWindowControls() && 'not-touch:pl-[140px]',
+          // One row with the window's traffic lights, centred on them.
+          hasOverlayTitleBar() && 'not-touch:h-11',
           local.touch && 'touch:flex',
           local.class,
           floats() &&
@@ -963,7 +1003,9 @@ function TopBar(
         style={
           floats() && inset.offset() > 0
             ? { top: `${inset.offset()}px`, 'padding-top': '0px' }
-            : undefined
+            : besideWindowControls() !== undefined
+              ? { 'padding-left': `${besideWindowControls()}px` }
+              : undefined
         }
         data-view-shell-top-bar=""
       >

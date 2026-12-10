@@ -5,6 +5,7 @@ import {
   ReviewNotesDock,
 } from '@app/features/changes/changes';
 import { useBlockEntityCommands } from '@app/features/next-soup/actions';
+import { QHero } from '@app/features/q-assistant/components/QHero';
 import { QNeedsYou } from '@app/features/q-assistant/components/QNeedsYou';
 import { isQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
@@ -13,17 +14,26 @@ import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { FloatRegion } from '@components/app/mobile/float-regions/FloatRegion';
 import { SidePanel, useSidePanel } from '@components/app/side-panel';
 import { SplitPanelContext } from '@components/app/split-layout/context';
+import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useCanAutofocusSplitContent } from '@components/app/split-layout/layoutUtils';
+import {
+  canOpenInNewTab,
+  openInNewTab,
+} from '@components/app/tab-layout/open-in-new-tab';
 import { useNavigatedFromJK } from '@components/app/useNavigatedFromJK';
 import { useBlockId } from '@core/block';
 import { LoadErrorPanel } from '@core/component/EntityLoadGate';
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
+import { toast } from '@core/component/Toast/Toast';
 import { enableAgentSessionActivity } from '@core/constant/featureFlags';
+import { useSettingsState } from '@core/constant/SettingsState';
 import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { nativeNetworkStatus } from '@core/mobile/native-network-status';
 import { createMethodRegistration } from '@core/orchestrator';
 import { blockHandleSignal } from '@core/signal/load';
+import { fireAndForget } from '@core/util/fireAndForget';
+import { buildSimpleEntityUrl } from '@core/util/url';
 import type { NotificationSource } from '@notifications/notification-source';
 import type { AgentSessionResponse } from '@service-agent-harness/generated/schemas';
 import { isSessionArchived } from '@service-agent-harness/session-archive';
@@ -59,6 +69,48 @@ import { useAgentSessionHeader } from './agent-session-header';
 import { StaleRuntimeCredentialNotice } from './StaleRuntimeCredentialNotice';
 import { AgentSidePanelSections } from './sidepanel/AgentSidePanelSections';
 import { Transcript } from './Transcript';
+
+/**
+ * Q's hero and its actions, each wired to what the block already does: the
+ * side panel, Settings > Agents, the new-tab open, and the composer's stop.
+ */
+function QThreadTop() {
+  const { sessionId, turn, issue } = useAgentSession();
+  const sidePanel = useSidePanel();
+  const { openSettings } = useSettingsState();
+  const { openWithSplit } = useSplitLayout();
+  const running = () => {
+    const state = turn();
+    return state === 'starting' || state === 'running' || state === 'blocked';
+  };
+  const openInNewWindow = () => {
+    const id = sessionId();
+    if (!id) return;
+    const content = { type: 'agent' as const, id };
+    if (canOpenInNewTab()) {
+      openInNewTab(() =>
+        openWithSplit(content, { allowDuplicate: true, activate: true })
+      );
+      return;
+    }
+    window.open(buildSimpleEntityUrl(content), '_blank', 'noopener');
+  };
+  const pause = async () => {
+    const result = await issue({ type: 'stop' });
+    if (result?.isErr()) toast.failure(t('qAssistant.pauseFailed'));
+  };
+
+  return (
+    <QHero
+      activityOpen={sidePanel?.isOpen() ?? false}
+      onToggleActivity={() => sidePanel?.toggle()}
+      onOpenSettings={() => openSettings('Agents')}
+      onOpenInNewWindow={openInNewWindow}
+      canPause={running()}
+      onPause={() => fireAndForget(pause(), 'q-hero')}
+    />
+  );
+}
 
 /** The session's header state, then the one device switch. */
 function AgentBlockHeader(props: {
@@ -259,6 +311,7 @@ function AgentBlockContent(props: {
             <ChangesSplit>
               {/* Q's own thread opens with what needs the person. */}
               <Show when={qThread()}>
+                <QThreadTop />
                 <QNeedsYou notificationSource={props.notificationSource} />
               </Show>
               <AgentPanelClearance

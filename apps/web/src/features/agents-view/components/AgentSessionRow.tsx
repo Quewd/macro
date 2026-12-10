@@ -50,8 +50,9 @@ export function AgentSessionRow(props: {
       unread={props.leadingDot === 'unread'}
       failed={props.leadingDot === 'failed'}
       class={cn(
-        'group/agent-session relative text-ink',
-        props.focused && !props.active && 'not-touch:bg-hover',
+        // The row's light grey (white when selected) comes from the Item.
+        'group/agent-session relative',
+        props.focused && !props.active && 'not-touch:row-plate',
         hasMetadata() && 'h-auto min-h-12 items-start py-1.5 touch:h-auto'
       )}
       data-agent-session-row={props.id}

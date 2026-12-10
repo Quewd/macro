@@ -4,7 +4,8 @@ import { useInlinePreviewLayout } from '@app/components/view-shell/use-inline-pr
 import { calendarSearch } from '@app/features/calendar-view/calendar-url';
 import {
   isQThread,
-  startQThread,
+  openQThread,
+  syncQThread,
 } from '@app/features/q-assistant/primitives/q-thread';
 import { ViewTour } from '@app/features/tours/ViewTour';
 import { createSearchParams, SplitRouter } from '@app/lib/split-router';
@@ -22,7 +23,7 @@ import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { lazyNamed } from '@core/util/lazyNamed';
 import { ListEntityMetadataQueryProvider } from '@entity';
-import { onMount, Show } from 'solid-js';
+import { createEffect, onMount, Show } from 'solid-js';
 import { HomeChatStart } from './components/HomeChatStart';
 import { HomeList } from './components/HomeList';
 import { HomeListLayout } from './components/HomeListLayout';
@@ -132,11 +133,16 @@ function HomeViewRoot() {
   // separate thread that lists under Recents.
   const newChat = closePreview;
   // Q: the person's one ongoing thread, created the first time they open it.
-  const openQ = () => {
+  const openQ = async () => {
     const id = userId();
     if (!id) return;
-    home.openStartedSession(startQThread(id));
+    home.openStartedSession(await openQThread(id));
   };
+  // Learn the thread another device started, so Recents hides it here too.
+  createEffect(() => {
+    const id = userId();
+    if (id) void syncQThread(id);
+  });
   const qActive = () => isQThread(userId(), previewTarget()?.blockId);
   registerHomeNewChat(panel.handle.id, newChat);
   const onPreviewEntityChange = (

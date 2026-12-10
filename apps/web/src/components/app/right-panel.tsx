@@ -1,6 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { makePersistedState } from '@app/lib/persistence';
 import { TOKENS } from '@core/hotkey/tokens';
+import { hasOverlayTitleBar } from '@core/util/platform';
 import { Button, cn } from '@ui';
 import {
   createRoot,
@@ -126,7 +127,11 @@ export function RightPanel(
           <div
             data-tauri-drag-region
             data-right-panel-header=""
-            class="flex h-12 shrink-0 items-center gap-1 pr-2 pl-2"
+            class={cn(
+              'flex h-12 shrink-0 items-center gap-1 pr-2 pl-2',
+              // On the macOS title row with the traffic lights.
+              hasOverlayTitleBar() && 'h-11'
+            )}
           >
             <div
               data-tauri-drag-region

@@ -43,7 +43,7 @@ export function isMacDesktopPlatform(): boolean {
   return isDesktopPlatform() && osType() === 'macos';
 }
 
-/** Whether the macOS desktop app draws its 40px title bar over the page. */
+/** Whether the macOS desktop app floats its 44px title row over the page. */
 export function hasOverlayTitleBar(): boolean {
   if (previewsDesktopChrome()) return true;
   return isPlatform('desktop') && osType() === 'macos';

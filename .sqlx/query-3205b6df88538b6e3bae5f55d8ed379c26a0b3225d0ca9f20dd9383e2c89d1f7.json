@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            INSERT INTO user_q_thread (user_id, session_id, modified_at)\n            VALUES ($1, $2, NOW())\n            ON CONFLICT (user_id) DO UPDATE\n            SET session_id = EXCLUDED.session_id,\n                modified_at = NOW()\n            ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3205b6df88538b6e3bae5f55d8ed379c26a0b3225d0ca9f20dd9383e2c89d1f7"
+}

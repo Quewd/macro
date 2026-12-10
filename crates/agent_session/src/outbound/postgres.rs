@@ -13,6 +13,7 @@ mod agent_conversation;
 mod auto_archive;
 mod lineage;
 mod pull_request;
+mod q_thread;
 mod queue;
 mod recovery;
 mod session_task;

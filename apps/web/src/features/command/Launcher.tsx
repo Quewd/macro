@@ -4,7 +4,6 @@ import { createFigDocument } from '@app/features/block-fig/queries/create-fig';
 import { createPsdDocument } from '@app/features/block-psd/queries/create-psd';
 import { createSpreadsheetDocument } from '@app/features/block-spreadsheet/queries/create-spreadsheet';
 import { EMAIL_COMPOSE_TO_INPUT_ID } from '@app/features/email-compose/core/constants';
-import { runHomeNewChat } from '@app/features/home/primitives/home-new-chat';
 import { createAiDesignCommand } from '@app/features/open-design/primitives/create-ai-design-command';
 import { openQapture } from '@app/features/screen-recorder/qapture-open';
 import { NEW_TASK_TITLE_SELECTOR } from '@app/features/task-composer/new-task-title-focus';
@@ -14,6 +13,7 @@ import { globalSplitManager } from '@app/signal/splitLayout';
 import { openNewChannelModal } from '@channel/CreateChannelModal';
 import { DialogClosesOnNavigation } from '@components/app/mobile/close-on-navigation';
 import { useSplitLayout } from '@components/app/split-layout/layout';
+import { startNewChat } from '@components/app/start-new-chat';
 import type { BlockAlias, BlockName } from '@core/block';
 import { getIconConfig } from '@core/component/EntityIcon';
 import { toast } from '@core/component/Toast/Toast';
@@ -959,11 +959,14 @@ export function useCreateCommands(): CreatableBlock[] {
   return [
     createNewChatCommand({
       // Home keeps the new chat beside its list; elsewhere the composer opens.
-      open: (newSplit) => {
-        if (!newSplit && runHomeNewChat(globalSplitManager()?.activeSplitId()))
-          return;
-        openAgentComposer(layout, newSplit);
-      },
+      open: (newSplit) =>
+        startNewChat(
+          {
+            openWithSplit: layout.openWithSplit,
+            activeSplitId: () => globalSplitManager()?.activeSplitId(),
+          },
+          newSplit
+        ),
       close: () => setCreateMenuOpen(false, false),
     }),
     ...createBlocks(useCreateAction()),

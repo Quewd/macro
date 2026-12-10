@@ -34,6 +34,7 @@ use agent_session::inbound::axum_router::pull_requests::{
     PullRequestSessionsResponse, PullRequestUrl, PullRequestUrls, PullRequestsSessionsResponse,
     SessionPullRequestsResponse,
 };
+use agent_session::inbound::axum_router::q_thread::QThreadResponse;
 use agent_session::inbound::axum_router::task::{LinkTaskRequest, LinkedTaskResponse};
 use agent_session::inbound::axum_router::{
     self, AgentSessionFoldedLogResponse, AgentSessionLogEntryDto, AgentSessionLogResponse,
@@ -126,6 +127,8 @@ impl Modify for SecurityAddon {
         axum_router::auto_archive::put_auto_archive_preferences,
         axum_router::auto_archive::get_session_auto_archive,
         axum_router::auto_archive::put_session_auto_archive,
+        axum_router::q_thread::get_q_thread,
+        axum_router::q_thread::put_q_thread,
         model_load::load_agent_models_handler,
         capability_discovery::discover_agent_capabilities_handler,
         agent_harness::inbound::conversations::list_agent_conversations,
@@ -210,6 +213,7 @@ impl Modify for SecurityAddon {
         SandboxSizeBody,
         CodingPreferencesBody,
         AutoArchivePreferencesBody,
+        QThreadResponse,
         AutoArchiveOverridesBody,
         ArchiveCause,
         SessionAutoArchiveResponse,

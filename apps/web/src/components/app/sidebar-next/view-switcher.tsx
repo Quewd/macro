@@ -43,7 +43,7 @@ export function ViewSwitcher(props: ViewSwitcherProps) {
           class="w-max min-w-0 max-w-full"
           data-view-switcher=""
         >
-          <span class="flex min-w-0 items-center gap-2 text-sm font-semibold tracking-[-0.03em] text-ink">
+          <span class="flex min-w-0 items-center gap-2 sidebar-title font-semibold text-ink">
             <span class="truncate">
               {composerMode() === 'code' ? 'Code' : 'Chat'}
             </span>

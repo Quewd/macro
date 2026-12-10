@@ -164,6 +164,16 @@ export class AgentSessionNamespace {
   }
 
   /**
+   * The caller's thread with Q, the built-in assistant: the session every
+   * device opens for Q. Undefined before they first open Q.
+   *
+   * @readonly
+   */
+  qThread(): Promise<AgentSession | undefined> {
+    return AgentSession.qThread(this.client);
+  }
+
+  /**
    * Replace which triggers archive the caller's sessions by default.
    *
    * @write

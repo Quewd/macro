@@ -30,7 +30,7 @@ export function HomePinnedNav(props: {
             data-sidebar-row-icon=""
             class="size-4 shrink-0 text-accent"
           />
-          <span class="truncate text-ink">{t('nav.quewAgent')}</span>
+          <span class="truncate">{t('nav.quewAgent')}</span>
         </ViewSidebar.Item>
       </ViewSidebar.Nav>
     </div>

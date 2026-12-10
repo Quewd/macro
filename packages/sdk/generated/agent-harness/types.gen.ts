@@ -1708,6 +1708,16 @@ export type CreateAgentSessionRequest = {
      * cloning it is the runtime operator's job.
      */
     repoUrl?: string | null;
+    /**
+     * The agent's own id for a conversation it already has on the runtime's
+     * machine (a Claude Code or Codex session started outside Quewd). The
+     * external shape only, and only from a signed-in person. The session
+     * forks that conversation (`session/fork`) and works on the fork; the
+     * conversation itself is never loaded, resumed or written to. Refused
+     * with 409 while another of the person's sessions that is not archived
+     * already is or continues it.
+     */
+    resumeSessionId?: string | null;
     thread?: null | CreateSessionThread;
     /**
      * Absolute directory the bot's harness runs in on its runtime. Present
@@ -2825,6 +2835,16 @@ export type PullRequestsSessionsResponse = {
 };
 
 /**
+ * The caller's one ongoing thread with Q.
+ */
+export type QThreadResponse = {
+    /**
+     * The agent session every device reopens for Q, or `null` before the caller first opens Q.
+     */
+    sessionId?: string | null;
+};
+
+/**
  * A topic for search types without additional supported facets.
  */
 export type QuerySearchSuggestions = {
@@ -3911,6 +3931,26 @@ export type LoadAgentModelsHandlerResponses = {
 
 export type LoadAgentModelsHandlerResponse = LoadAgentModelsHandlerResponses[keyof LoadAgentModelsHandlerResponses];
 
+export type GetAgentQThreadData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/agent-q-thread';
+};
+
+export type GetAgentQThreadErrors = {
+    401: string;
+    500: string;
+};
+
+export type GetAgentQThreadError = GetAgentQThreadErrors[keyof GetAgentQThreadErrors];
+
+export type GetAgentQThreadResponses = {
+    200: QThreadResponse;
+};
+
+export type GetAgentQThreadResponse = GetAgentQThreadResponses[keyof GetAgentQThreadResponses];
+
 export type ListAgentRepositoriesData = {
     body?: never;
     path?: never;
@@ -4895,6 +4935,32 @@ export type LinkAgentSessionPullRequestResponses = {
 };
 
 export type LinkAgentSessionPullRequestResponse = LinkAgentSessionPullRequestResponses[keyof LinkAgentSessionPullRequestResponses];
+
+export type PutAgentQThreadData = {
+    body?: never;
+    path: {
+        /**
+         * ID of the agent session
+         */
+        session_id: string;
+    };
+    query?: never;
+    url: '/agent-sessions/{session_id}/q-thread';
+};
+
+export type PutAgentQThreadErrors = {
+    401: string;
+    403: string;
+    500: string;
+};
+
+export type PutAgentQThreadError = PutAgentQThreadErrors[keyof PutAgentQThreadErrors];
+
+export type PutAgentQThreadResponses = {
+    200: QThreadResponse;
+};
+
+export type PutAgentQThreadResponse = PutAgentQThreadResponses[keyof PutAgentQThreadResponses];
 
 export type GetAgentSessionQueueData = {
     body?: never;

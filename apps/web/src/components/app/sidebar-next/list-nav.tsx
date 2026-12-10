@@ -179,11 +179,11 @@ export const ListNav = (props: ListNavProps) => {
         size="icon-md"
         class={cn(
           // A bare glyph: hover draws a soft circle behind it; the page you
-          // are on sits on Codex's selected tile, glowing Quewd blue. Rail
-          // icons carry no dots.
+          // are on sits on a small raised plate (the rows' plate) with its
+          // icon in Quewd blue, no glow. Rail icons carry no dots.
           'size-10 cursor-default rounded-full',
           // Important: the ghost button's own background would win otherwise.
-          isActive() && 'rounded-xl selected-glow!'
+          isActive() && 'rounded-xl row-plate! text-accent!'
         )}
         aria-description={
           [
