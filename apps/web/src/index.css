@@ -953,6 +953,10 @@ html:not([data-touch-device="true"]) [data-invert] {
   }
 }
 
+/* The phone website (a phone in a browser, not the apps); after `mobile` so it
+   wins where both apply. */
+@custom-variant mobile-web (&:where(html[data-mobile-web] *));
+
 /* Matched on any ancestor rather than `html` so a container can scope a mode to
    its own subtree — the component gallery previews a light theme inside a dark
    app that way. The theme feature only ever writes the attribute to `<html>`,
@@ -1262,6 +1266,11 @@ html[data-theme-light='true'] :is(.glass-input, .elevated-surface) {
   @media (pointer: coarse) {
     html {
       font: -apple-system-body;
+    }
+    /* The phone website (not the apps) keeps a 16px root like ChatGPT's and
+       Claude's phone sites; a larger iOS text size blew every rem up ~20%. */
+    html[data-mobile-web] {
+      font-size: 16px;
     }
   }
 

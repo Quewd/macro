@@ -43,6 +43,7 @@ export default {
   openMenu: 'Open menu',
   closeMenu: 'Close menu',
   newChat: 'New chat',
+  recents: 'Recents',
 
   // Go-to shortcuts
   goTo: 'Go to {{label}}',
