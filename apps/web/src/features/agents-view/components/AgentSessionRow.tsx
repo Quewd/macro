@@ -80,15 +80,17 @@ export function AgentSessionRow(props: {
       <span class="pointer-events-none relative min-w-0 flex-1">
         <span class="flex min-w-0 items-center gap-2">
           <span class="min-w-0 flex-1 truncate">{props.title}</span>
-          <span class="shrink-0 text-xs text-ink-extra-muted tabular-nums">
-            {props.timestamp}
-          </span>
+          <Show when={props.timestamp}>
+            <span class="shrink-0 text-xs text-ink-extra-muted tabular-nums">
+              {props.timestamp}
+            </span>
+          </Show>
           {props.trailing}
         </span>
         {metadata()}
       </span>
       <Show when={hoverAction()}>
-        <span class="relative hidden shrink-0 group-hover/agent-session:flex">
+        <span class="relative hidden shrink-0 group-hover/agent-session:flex has-data-expanded:flex">
           {hoverAction()}
         </span>
       </Show>

@@ -62,6 +62,7 @@ import {
   mergeHomeEntities,
 } from './home-results';
 import { buildHomeSearchRequest } from './home-search';
+import { buildHomeSectionRows, type HomeSectionsLayout } from './home-sections';
 
 export type HomeDataSourceItem = SoupRow<WithNotification<EntityData>>;
 
@@ -231,7 +232,12 @@ export type HomeListDataSource = HomeDataSource & {
  * whose name matches, then the search service's hits.
  */
 export function useHomeDataSource(
-  state: HomeDataSourceInput
+  state: HomeDataSourceInput,
+  /** Desktop Home's sidebar: Pinned, then Recents (Claude's sidebar). */
+  sections?: {
+    layout: Accessor<HomeSectionsLayout>;
+    pinOrder: (entity: EntityData) => number | undefined;
+  }
 ): HomeListDataSource {
   const listsWorkFeed = () => state.tab === 'signal' && !isTouchDevice();
   const usesWorkFeed = () => listsWorkFeed() && !state.search.trim();
@@ -245,8 +251,36 @@ export function useHomeDataSource(
   });
   const active = (): HomeDataSource => (usesWorkFeed() ? workFeed : soup);
 
+  const sectioned = () =>
+    sections !== undefined && !isTouchDevice() && !state.search.trim();
+  const [now, setNow] = createSignal(homeClock());
+  onMount(() => {
+    const timer = setInterval(() => setNow(homeClock()), 60_000);
+    onCleanup(() => clearInterval(timer));
+  });
+  const sectionRows = createSoupRowStore(
+    createMemo<HomeDataSourceItem[]>(() => {
+      if (!sections || !sectioned()) return [];
+      const seen = new Set<string>();
+      const entities: WithNotification<EntityData>[] = [];
+      for (const row of active().items()) {
+        if (row.kind !== 'entity' || seen.has(row.entity.id)) continue;
+        seen.add(row.entity.id);
+        entities.push(row.entity);
+      }
+      return buildHomeSectionRows({
+        entities,
+        pinOrder: sections.pinOrder,
+        lastActivity: homeSortTimestamp,
+        layout: sections.layout(),
+        hasMore: active().hasMore(),
+        now: new Date(now()),
+      });
+    })
+  );
+
   return {
-    items: () => active().items(),
+    items: () => (sectioned() ? sectionRows() : active().items()),
     isLoading: () => active().isLoading(),
     isFetching: () => active().isFetching(),
     error: () => active().error(),

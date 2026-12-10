@@ -281,4 +281,18 @@ export default {
   any: 'Any',
   unavailableTag: 'Unavailable tag',
   unavailableOption: 'Unavailable option',
+  // Home sidebar sections
+  homePinned: 'Pinned',
+  homeRecents: 'Recents',
+  homeViewAll: 'View all',
+  homeRecentsOptions: 'Sort and group Recents',
+  homeGroupBy: 'Group by',
+  homeSortBy: 'Sort by',
+  homeLastActivity: 'Last activity',
+  homeName: 'Name',
+  homeNone: 'None',
+  homeDate: 'Date',
+  homePin: 'Pin',
+  homeUnpin: 'Unpin',
+  homeRowActions: 'More actions',
 };
