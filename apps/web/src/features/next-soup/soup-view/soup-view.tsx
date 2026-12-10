@@ -417,7 +417,7 @@ export const SoupView = (props: SoupViewProps) => {
     isMobileWeb() && !isComponentListView('search');
   const mobileHeaderRem = () => {
     if (isComponentListView('search')) return 6.75;
-    if (showsMobileTitle()) return 5.75;
+    if (showsMobileTitle()) return 7;
     return 3.75;
   };
 
@@ -461,7 +461,8 @@ export const SoupView = (props: SoupViewProps) => {
                     Claude and Grok do; Search shows its field there instead. */}
                 <Show when={showsMobileTitle()}>
                   <h1
-                    class="truncate px-(--mobile-chrome-gutter) text-center text-base font-semibold text-ink"
+                    // Level with the menu button the phone shell pins top left.
+                    class="flex h-11 items-center justify-center truncate px-16 text-base font-semibold text-ink"
                     data-soup-mobile-title=""
                   >
                     {props.viewName}

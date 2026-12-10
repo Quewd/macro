@@ -23,7 +23,12 @@ export const SEARCH_RECENT_LIMIT = 20;
  * channels, email), most recently updated first.
  */
 const SEARCH_RECENT_INPUT = soupInputFromQuery(
-  defineQueryFilters({ include: { includeAgentSessions: true } }),
+  defineQueryFilters(
+    { include: { includeAgentSessions: true } },
+    // Left out of the filter means every one of a kind, as Recently viewed
+    // reads them: channels, chats, documents, email, folders, companies.
+    { skipTargets: ['chanf', 'cf', 'df', 'ef', 'pf', 'ccf'] }
+  ),
   { limit: SEARCH_RECENT_LIMIT, sort: { method: 'UPDATED_AT' } }
 );
 
@@ -107,7 +112,11 @@ export function SearchRecent() {
       </h2>
       <Switch>
         <Match when={query.isPending}>
-          <ListSkeleton.Bar />
+          <div class="flex flex-col gap-4 px-2 py-2" aria-hidden="true">
+            <ListSkeleton.Bar class="w-56" />
+            <ListSkeleton.Bar class="w-72" />
+            <ListSkeleton.Bar class="w-48" />
+          </div>
         </Match>
         <Match when={query.isError && !query.data}>
           <p class="px-2 text-sm text-ink-muted">
