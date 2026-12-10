@@ -1,5 +1,6 @@
 import { useCheckoutCompletionListener } from '@app/features/paywall/use-checkout-completion-listener';
 import { prefetchChannelTarget } from '@channel/queries/prefetch-channel-target';
+import { takeLaunchRoute } from '@components/app/desktop-last-route';
 import {
   getCurrentQueryString,
   SessionExpiredRedirect,
@@ -8,6 +9,7 @@ import { defaultPage } from '@components/app/sidebar-next/default-page';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { hasLoginCookie } from '@core/util/cookies';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { isDesktopPlatform } from '@core/util/platform';
 import { consumePostLoginRedirect } from '@core/util/postLoginRedirect';
 import { thrownResultErrorHasCode } from '@core/util/result';
 import { releaseNotificationCover } from '@macro/tauri/push-api';
@@ -74,6 +76,7 @@ function SessionVerificationFallback(props: {
 function AuthenticatedDestination(props: {
   fallback: string;
   recipientId: string;
+  restoreLastRoute: boolean;
 }) {
   const pending = isNativeMobilePlatform() ? consumePostLoginRedirect() : null;
   const notificationPath = notificationLaunchPath(props.recipientId);
@@ -87,7 +90,17 @@ function AuthenticatedDestination(props: {
       'notification-navigation'
     );
   }
-  return <Navigate href={notificationPath ?? pending ?? props.fallback} />;
+  // The desktop app reopens where it was left, unless this launch carries a
+  // destination of its own (a notification, a pending link, query params).
+  const launchRoute =
+    props.restoreLastRoute && isDesktopPlatform()
+      ? takeLaunchRoute(props.recipientId)
+      : undefined;
+  return (
+    <Navigate
+      href={notificationPath ?? pending ?? launchRoute ?? props.fallback}
+    />
+  );
 }
 
 export function BasePathComponent() {
@@ -139,6 +152,7 @@ export function BasePathComponent() {
         <AuthenticatedDestination
           fallback={redirectPath()}
           recipientId={userInfoQuery.data!.userId}
+          restoreLastRoute={queryString() === ''}
         />
       </Match>
       {/* A failed remote check does not make an authenticated cached session
