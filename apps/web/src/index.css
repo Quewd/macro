@@ -1185,9 +1185,7 @@ html:not([data-touch-device='true']) {
    selected tile, tinted Quewd blue with a soft glow. */
 @utility selected-glow {
   background-color: color-mix(in oklab, var(--color-accent) 16%, transparent);
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--color-accent) 28%, transparent),
-    0 0 14px color-mix(in oklab, var(--color-accent) 30%, transparent);
+  box-shadow: 0 0 14px color-mix(in oklab, var(--color-accent) 30%, transparent);
   color: var(--color-ink);
 }
 
@@ -2082,56 +2080,25 @@ input[type="number"] {
   background-color: var(--color-accent-bg);
 }
 
-/* Quewd blue glass button (docs/BRAND.md section 8b): gradient face, a lit top
-   reflection and a light rim, white label. Used by Button's primary and accent
-   variants. Unlayered so it sits above the utility layer's flat fills. */
-.quewd-glass-blue {
-  isolation: isolate;
-  background-image: var(--quewd-glass-blue-face);
-  color: white;
+/* Quewd black graphite button (matte black, soft blue tint when pressed).
+   Used by Button's filled variants. Unlayered so it sits above the utility
+   layer's flat fills. */
+.quewd-glass-blue,
+[data-button][data-variant="secondary"][data-appearance="default"] {
+  background-image:
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.04) 0 1px, rgb(0 0 0 / 0.08) 1px 3px),
+    linear-gradient(180deg, #2c2d31, #17181b);
+  color: #e8e9eb;
   border-color: transparent;
-  box-shadow: var(--quewd-glass-blue-shadow);
-  text-shadow: 0 1px 1px rgb(2 30 84 / 0.6), 0 0 3px rgb(2 30 84 / 0.35);
-}
-.quewd-glass-blue svg {
-  filter: drop-shadow(0 1px 1px rgb(2 30 84 / 0.6));
-}
-.quewd-glass-blue::before {
-  content: "";
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  top: 1px;
-  height: 46%;
-  opacity: 0.5;
-  border-radius: inherit;
-  border-bottom-left-radius: 40%;
-  border-bottom-right-radius: 40%;
-  background: var(--quewd-glass-blue-reflection);
-  z-index: -1;
-  pointer-events: none;
-}
-.quewd-glass-blue::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  border: 1px solid var(--quewd-glass-blue-rim);
-  z-index: -1;
-  pointer-events: none;
-}
-.quewd-glass-blue:not([data-disabled]):not(:disabled):hover {
-  box-shadow: var(--quewd-glass-blue-shadow-hover);
-}
-.quewd-glass-blue:not([data-disabled]):not(:disabled):hover::before {
-  opacity: 0.65;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.25),
+    0 2px 0 #050506, 0 8px 16px -6px rgb(0 0 0 / 0.8);
 }
 .quewd-glass-blue:not([data-disabled]):not(:disabled):active,
-.quewd-glass-blue[aria-pressed="true"] {
-  box-shadow: var(--quewd-glass-blue-shadow-pressed);
-}
-.quewd-glass-blue:not([data-disabled]):not(:disabled):active::before {
-  opacity: 0.4;
+.quewd-glass-blue[aria-pressed="true"],
+[data-button][data-variant="secondary"][data-appearance="default"]:not(:disabled):active {
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 0.5), 0 0 14px 2px rgb(25 194 255 / 0.35);
 }
 
 /* A branded form keeps its owner's accent on its buttons. */

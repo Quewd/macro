@@ -204,7 +204,7 @@ function AgentBlockContent(props: {
             defaultOpen={false}
             persistKey="agent"
             floating
-            persistentFloating={persistentFloating()}
+            headerToggle={false}
           >
             <AgentSidePanelSections />
             <AgentBlockHeader

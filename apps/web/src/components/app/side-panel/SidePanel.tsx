@@ -10,6 +10,7 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import ArrowLeft from '@icon/system/regular/arrow-left.svg';
 import CircleDashedEmpty from '@icon/system/regular/circle-dashed.svg';
 import InfoIcon from '@icon/system/regular/info.svg';
+import ListChecksIcon from '@icon/system/regular/list-checks.svg';
 import SidePanelIcon from '@icon/system/regular/sidebar-simple.svg';
 import { Accordion } from '@kobalte/core/accordion';
 import { Button, ButtonGroup, CountBadge, Panel, Scroll } from '@ui';
@@ -536,7 +537,7 @@ function SidePanelLayoutInner(
 }
 
 /** Sections report `unseenCount` through the context; zero hides the badge. */
-function Toggle(props: { size?: 'sm' | 'md' } = {}) {
+function Toggle(props: { size?: 'sm' | 'md'; summary?: boolean } = {}) {
   const ctx = useContext(SidePanelContext);
   if (!ctx) {
     throw new Error('<SidePanel.Toggle> must be inside <SidePanel.Root>');
@@ -583,12 +584,24 @@ function Toggle(props: { size?: 'sm' | 'md' } = {}) {
           <Show
             when={isTouchDevice()}
             fallback={
-              <SidePanelIcon
-                class={cn(
-                  'size-4 shrink-0 rotate-180',
-                  ctx.isOpen() && 'text-accent'
-                )}
-              />
+              <Show
+                when={props.summary}
+                fallback={
+                  <SidePanelIcon
+                    class={cn(
+                      'size-4 shrink-0 rotate-180',
+                      ctx.isOpen() && 'text-accent'
+                    )}
+                  />
+                }
+              >
+                <ListChecksIcon
+                  class={cn(
+                    'size-[18px] shrink-0',
+                    ctx.isOpen() && 'text-accent'
+                  )}
+                />
+              </Show>
             }
           >
             <InfoIcon

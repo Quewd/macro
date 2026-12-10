@@ -77,7 +77,7 @@ function imageSrc(uri: string): string {
   return uri;
 }
 
-function mediaItemFromAttachment(
+export function mediaItemFromAttachment(
   part: AttachmentPartData
 ): MediaItem | undefined {
   const kind = attachmentMedium(part);

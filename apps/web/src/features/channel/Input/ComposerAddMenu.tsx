@@ -4,7 +4,7 @@ import { focusInput } from '@core/directive/focusInput';
 import { isMobile } from '@core/mobile/isMobile';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import { Button, cn, Dropdown } from '@ui';
-import { For, type JSX, onCleanup, Show } from 'solid-js';
+import { createSignal, For, type JSX, onCleanup, Show } from 'solid-js';
 
 export type ComposerAddMenuItem = {
   id: string;
@@ -96,6 +96,7 @@ function AddDropdown(props: {
   // closes the mention typeahead the item just opened.
   let pending: (() => void) | undefined;
   let open = false;
+  const [offset, setOffset] = createSignal({ gutter: 8, shift: 0 });
   let disposed = false;
   onCleanup(() => {
     disposed = true;
@@ -106,16 +107,33 @@ function AddDropdown(props: {
     else item.onSelect();
   };
 
+  // Anchored to the whole composer, so the menu opens above what is being
+  // typed rather than over it, as wide as the box.
+  let trigger: HTMLButtonElement | undefined;
+  const composerBox = () =>
+    trigger?.closest<HTMLElement>('[data-composer-box]');
+
   return (
     <Dropdown
-      placement={props.placement ?? 'top-start'}
-      gutter={8}
+      placement="top-start"
+      gutter={offset().gutter}
+      shift={offset().shift}
+      flip={false}
       onOpenChange={(next) => {
         open = next;
+        const box = composerBox()?.getBoundingClientRect();
+        const plus = trigger?.getBoundingClientRect();
+        // The menu hangs off the +, so lift and slide it to the box's top left.
+        if (next && box && plus)
+          setOffset({
+            gutter: plus.top - box.top + 8,
+            shift: box.left - plus.left,
+          });
         if (next) props.onFocusScopeChange?.(true);
       }}
     >
       <Dropdown.Trigger
+        ref={trigger}
         tooltip={t('common.add')}
         data-composer-menu-anchor
         variant="ghost"
@@ -128,6 +146,10 @@ function AddDropdown(props: {
       </Dropdown.Trigger>
       <Dropdown.Content
         class={cn('min-w-56', props.contentClass)}
+        ref={(el: HTMLElement) => {
+          const box = composerBox();
+          if (box) el.style.width = `${box.offsetWidth}px`;
+        }}
         onCloseAutoFocus={(event: Event) => {
           const run = pending;
           pending = undefined;

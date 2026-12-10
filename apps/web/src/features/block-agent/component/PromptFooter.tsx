@@ -1,7 +1,12 @@
+import { toast } from '@core/component/Toast/Toast';
 import { formatDate } from '@core/util/date';
 import { openInNewSplitForMention } from '@core/util/openInNewSplit';
+import { catchToResult } from '@core/util/result';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
-import { Show } from 'solid-js';
+import ReplyIcon from '@icon/system/regular/arrow-bend-up-left.svg';
+import CopyIcon from '@icon/system/regular/copy.svg';
+import PencilIcon from '@icon/system/regular/pencil-simple.svg';
+import { type Component, Show } from 'solid-js';
 import type { PromptOrigin } from '../state/prompt-origin';
 
 /**
@@ -15,7 +20,33 @@ export function PromptFooter(props: {
   /** RFC 3339; absent until the log confirms the prompt. */
   postedAt: string | undefined;
   onOpen?: (options: { newSplit: boolean }) => void;
+  /** The prompt's words; with them the row offers copy, edit and reply. */
+  text?: string;
+  onEdit?: (text: string) => void;
+  onReply?: (text: string) => void;
 }) {
+  const copy = async (text: string) => {
+    const copied = await catchToResult(() =>
+      navigator.clipboard.writeText(text)
+    );
+    if (copied.isErr()) toast.failure('Could not copy');
+    else toast.success('Copied');
+  };
+  const action = (
+    label: string,
+    Icon: Component<{ class?: string }>,
+    run: () => void
+  ) => (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      class="flex size-6 items-center justify-center rounded-md hover:bg-hover hover:text-ink"
+      onClick={run}
+    >
+      <Icon class="size-3.5" />
+    </button>
+  );
   const navHandlers = useSplitNavigationHandler<HTMLButtonElement>((event) =>
     props.onOpen?.({
       newSplit: openInNewSplitForMention(event.shiftKey, false),
@@ -62,6 +93,19 @@ export function PromptFooter(props: {
               {originText(origin())}
             </button>
           </Show>
+        )}
+      </Show>
+      <Show when={props.text}>
+        {(text) => (
+          <div class="flex shrink-0 items-center gap-0.5 not-touch:invisible not-touch:group-hover/prompt:visible not-touch:group-focus-within/prompt:visible">
+            {action('Copy', CopyIcon, () => void copy(text()))}
+            <Show when={props.onEdit}>
+              {(edit) => action('Edit', PencilIcon, () => edit()(text()))}
+            </Show>
+            <Show when={props.onReply}>
+              {(reply) => action('Reply', ReplyIcon, () => reply()(text()))}
+            </Show>
+          </div>
         )}
       </Show>
       <Show when={props.postedAt}>
