@@ -567,9 +567,10 @@ function LinkSharingControls(props: LinkSharingControlsProps) {
                 </div>
               </Tooltip>
             </div>
+            {/* Three long scope labels never fit one joined frame in the
+                panel, so they wrap as separate pills at every width. */}
             <Tabs
-              touch="segmented"
-              wrap={isMobile()}
+              wrap
               aria-label="Link sharing scope"
               size="sm"
               value={scope()}

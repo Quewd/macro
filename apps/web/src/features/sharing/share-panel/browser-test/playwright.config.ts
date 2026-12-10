@@ -32,6 +32,13 @@ export default defineConfig({
       },
     },
     {
+      name: 'mid',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 820, height: 1000 },
+      },
+    },
+    {
       name: 'phone',
       use: { ...devices['iPhone 13'], defaultBrowserType: 'chromium' },
     },
