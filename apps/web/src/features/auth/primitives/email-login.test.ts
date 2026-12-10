@@ -134,3 +134,16 @@ it('does not carry late verification into a replacement attempt', async () => {
     dispose();
   }
 });
+
+it('shows an inline error for an invalid address without sending', async () => {
+  const { login, dispose, context } = setup();
+  try {
+    login.setEmail('abc');
+    login.submitEmail();
+    await pending.at(-1);
+    expect(context.sendEmailCode).not.toHaveBeenCalled();
+    expect(login.sendError()).toBe('Enter a valid email address.');
+  } finally {
+    dispose();
+  }
+});

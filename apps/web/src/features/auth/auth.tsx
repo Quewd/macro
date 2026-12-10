@@ -1,3 +1,4 @@
+import { DesktopDragStrip } from '@app/components/app/DesktopDragStrip';
 import {
   clearSignupDraft,
   Onboarding,
@@ -38,6 +39,7 @@ export function Login(props: { signupMode?: boolean }) {
     props.signupMode === true && !isNativeMobilePlatform();
   return (
     <AuthProvider value={createAppAuthContext()}>
+      <DesktopDragStrip />
       <AuthView
         intent={props.signupMode ? 'signup' : 'login'}
         showApple={getNativeMobilePlatform() === 'ios'}
@@ -67,7 +69,9 @@ export function Login(props: { signupMode?: boolean }) {
         signedIn={(user) => (
           <PostAuthGate
             user={user()}
-            redirect={readRedirectParam(params.redirect)}
+            // `next` comes from app pages that sent a signed-out visitor
+            // here (withAuth); `redirect` from invites and meetings.
+            redirect={readRedirectParam(params.redirect ?? params.next)}
           />
         )}
       />
