@@ -1,23 +1,33 @@
 import { describe, expect, it } from 'vitest';
 import {
   attachCalendarMacroCall,
-  calendarMacroCallUrl,
-  macroCallUrl,
+  calendarQuewdCallUrl,
+  quewdCallUrl,
   removeCalendarMacroCall,
 } from './quewd-call-link';
 
 const URL = 'https://macro.com/app/meet/8m8mGwzHqxzYjeIN5-nJRquRbzyTEhGF';
 const SETUP_URL = URL.replace('/meet/', '/meet/join/');
 
-describe('Macro calendar call links', () => {
+describe('Quewd calendar call links', () => {
+  it('recognizes quewd.com invitation links', () => {
+    const quewd =
+      'https://quewd.com/app/meet/join/8m8mGwzHqxzYjeIN5-nJRquRbzyTEhGF';
+    expect(quewdCallUrl(`${quewd}?source=calendar`)).toBe(quewd);
+    expect(calendarQuewdCallUrl({ conferenceUrl: quewd })).toBe(quewd);
+    expect(
+      quewdCallUrl(quewd.replace('quewd.com', 'quewd.com.evil.test'))
+    ).toBeUndefined();
+  });
+
   it('recognizes shared links in invitations and drops autojoin parameters', () => {
     expect(
-      calendarMacroCallUrl({
+      calendarQuewdCallUrl({
         description: `<p>Join <a href="${URL}?join=true&amp;source=calendar">the call</a></p>`,
       })
     ).toBe(URL);
     expect(
-      macroCallUrl(
+      quewdCallUrl(
         'http://localhost:3003/app/meet/8m8mGwzHqxzYjeIN5-nJRquRbzyTEhGF'
       )
     ).toBe('http://localhost:3003/app/meet/8m8mGwzHqxzYjeIN5-nJRquRbzyTEhGF');
@@ -31,7 +41,7 @@ describe('Macro calendar call links', () => {
       URL,
     ]) {
       expect(
-        calendarMacroCallUrl({ location: `${url}/?source=calendar` })
+        calendarQuewdCallUrl({ location: `${url}/?source=calendar` })
       ).toBe(url);
     }
   });
@@ -49,7 +59,7 @@ describe('Macro calendar call links', () => {
       'https://macro.com/app/meet/join/short',
       `${SETUP_URL}/extra`,
     ]) {
-      expect(macroCallUrl(candidate)).toBeUndefined();
+      expect(quewdCallUrl(candidate)).toBeUndefined();
     }
   });
 
@@ -64,7 +74,7 @@ describe('Macro calendar call links', () => {
     expect(content.location).toBe('Room 2');
     expect(content.description).toContain('<p>Bring the roadmap.</p>');
     expect(content.description).toContain(`<a href="${URL}">${URL}</a>`);
-    expect(calendarMacroCallUrl(content)).toBe(URL);
+    expect(calendarQuewdCallUrl(content)).toBe(URL);
   });
 
   it('does not duplicate the generated link when saving an existing or recurring call', () => {
@@ -86,7 +96,7 @@ describe('Macro calendar call links', () => {
     );
     const updated = attachCalendarMacroCall(legacy, SETUP_URL, URL);
     expect(updated.location).toBe(SETUP_URL);
-    expect(calendarMacroCallUrl(updated)).toBe(SETUP_URL);
+    expect(calendarQuewdCallUrl(updated)).toBe(SETUP_URL);
     expect(removeCalendarMacroCall(updated, SETUP_URL)).toEqual({
       description: '<p>Notes</p>',
       location: '',

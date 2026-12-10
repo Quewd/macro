@@ -1,14 +1,36 @@
 import { isTauri } from './platform';
+import { QUEWD_WEB_ORIGIN } from './webOrigin';
 
 const Hosts = {
-  Prod: 'macro.com',
+  Prod: 'quewd.com',
+  App: 'app.quewd.com',
   Dev: 'dev.macro.com',
-  Staging: 'staging.macro.com',
+  // Links made before the move to quewd.com still open inside the app.
+  LegacyProd: 'macro.com',
+  LegacyStaging: 'staging.macro.com',
   Localhost: 'localhost',
   // The webview's own origin under the http asset scheme (e.g. Windows/Android),
   // where `window.location.hostname` is `tauri.localhost` rather than `localhost`.
   TauriLocalhost: 'tauri.localhost',
 } as const;
+
+/** Hosts that serve the Quewd web app, the configured web origin included. */
+const QUEWD_APP_HOSTS: ReadonlySet<string> = new Set([
+  Hosts.Prod,
+  Hosts.App,
+  Hosts.Dev,
+  Hosts.LegacyProd,
+  Hosts.LegacyStaging,
+  webOriginHostname(),
+]);
+
+function webOriginHostname(): string {
+  try {
+    return cleanHostname(new URL(QUEWD_WEB_ORIGIN).hostname);
+  } catch {
+    return Hosts.Prod;
+  }
+}
 
 function cleanHostname(hostname: string): string {
   // Strip only a leading `www.` (parity with the Rust `strip_prefix("www.")`);
@@ -16,6 +38,18 @@ function cleanHostname(hostname: string): string {
   // e.g. `macro.www.com` -> `macro.com`, letting a foreign host masquerade as
   // a Quewd one.
   return hostname.toLowerCase().replace(/^www\./, '');
+}
+
+/**
+ * Whether a hostname serves Quewd: a known Quewd host (current or legacy), the
+ * configured web origin's host, or the host this app is running on.
+ */
+export function isQuewdHost(hostname: string): boolean {
+  const target = cleanHostname(hostname);
+  return (
+    QUEWD_APP_HOSTS.has(target) ||
+    target === cleanHostname(window.location.hostname)
+  );
 }
 
 export function isValidMacroAppHostname(hostname: string): boolean {
@@ -32,16 +66,14 @@ export function isValidMacroAppHostname(hostname: string): boolean {
   }
   // On Tauri, window.location.hostname is 'localhost' (custom tauri:// scheme)
   // or 'tauri.localhost' (http asset scheme, e.g. Windows/Android), but Quewd
-  // links are built with the real web origin (macro.com, dev.macro.com, or
-  // staging.macro.com). Accept any recognized Quewd host when running inside
-  // the native Tauri app (mirrors APP_LINK_HOSTS on the Rust side).
+  // links are built with the real web origin (quewd.com, or a legacy
+  // macro.com host for links made before the move). Accept any recognized
+  // Quewd host when running inside the native Tauri app.
   if (
     isTauri() &&
     (current === Hosts.Localhost || current === Hosts.TauriLocalhost)
   ) {
-    return (
-      target === Hosts.Prod || target === Hosts.Dev || target === Hosts.Staging
-    );
+    return QUEWD_APP_HOSTS.has(target);
   }
   return false;
 }
@@ -54,7 +86,7 @@ type InternalAppLink = {
 
 /**
  * Parses an absolute URL pointing at the Quewd web app (e.g.
- * `https://macro.com/app/channel/<id>?message=<id>`) into a router path, query
+ * `https://quewd.com/app/channel/<id>?message=<id>`) into a router path, query
  * and fragment; a booking receipt link keeps its private token in the fragment.
  * Returns null for anything that is not a Quewd `/app` URL.
  *

@@ -1,0 +1,54 @@
+import { PaywallMessages } from '@core/constant/PaywallState';
+import { describe, expect, it } from 'vitest';
+import * as docsLinks from './docs-links';
+
+/** Every string reachable from a value, so nested records are checked too. */
+function strings(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (value && typeof value === 'object') {
+    return Object.values(value).flatMap(strings);
+  }
+  return [];
+}
+
+// The raw source of every file under src/lib/constants, tests excluded, so a
+// link hidden in a comment or an unexported constant is caught as well.
+const constantSources = import.meta.glob<string>(['./*.ts', '!./*.test.ts'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
+
+describe('docs links', () => {
+  it('point at Quewd docs', () => {
+    expect(docsLinks.DOCS_BASE).toBe('https://quewd.com/docs');
+    for (const url of strings(docsLinks)) {
+      expect(url.startsWith(docsLinks.DOCS_BASE)).toBe(true);
+    }
+  });
+
+  it('never name macro.com in an exported constant', () => {
+    const offenders = strings(docsLinks).filter((url) =>
+      url.includes('macro.com')
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it('never name macro.com anywhere under src/lib/constants', () => {
+    expect(Object.keys(constantSources).length).toBeGreaterThan(0);
+    const offenders = Object.entries(constantSources)
+      .filter(([, source]) => source.includes('macro.com'))
+      .map(([path]) => path);
+    expect(offenders).toEqual([]);
+  });
+
+  it('build every paywall Learn more link from DOCS_BASE', () => {
+    const urls = Object.values(PaywallMessages).flatMap(({ learnMoreUrl }) =>
+      learnMoreUrl ? [learnMoreUrl] : []
+    );
+    expect(urls.length).toBeGreaterThan(0);
+    for (const url of urls) {
+      expect(url.startsWith(`${docsLinks.DOCS_BASE}/`)).toBe(true);
+    }
+  });
+});

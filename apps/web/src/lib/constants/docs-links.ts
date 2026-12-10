@@ -1,7 +1,7 @@
 import type { ListView } from '@app/constants/list-views';
 
-/** Base URL for the public documentation site. */
-export const DOCS_BASE = 'https://docs.macro.com';
+/** Base URL for Quewd's public documentation. Every docs link builds on it. */
+export const DOCS_BASE = 'https://quewd.com/docs';
 
 /** The operators Mail's search reads, on the Search page. */
 export const EMAIL_SEARCH_DOCS_URL = `${DOCS_BASE}/product/search#search-mail`;

@@ -65,7 +65,7 @@ import {
   parseCalendarDate,
 } from '../utils/event-schedule';
 import {
-  calendarMacroCallUrl,
+  calendarQuewdCallUrl,
   removeCalendarMacroCall,
 } from '../utils/quewd-call-link';
 import {
@@ -510,12 +510,12 @@ export function EventDetails(props: {
   timeFormat: CalendarTimeFormat;
   defaultReminders?: EventReminderOverride[];
 }) {
-  const macroMeetingUrl = () => calendarMacroCallUrl(props.event);
+  const quewdMeetingUrl = () => calendarQuewdCallUrl(props.event);
   const conferenceUrl = createMemo(
-    () => macroMeetingUrl() ?? safeConferenceUrl(props.event.conferenceUrl)
+    () => quewdMeetingUrl() ?? safeConferenceUrl(props.event.conferenceUrl)
   );
   const conferenceLabel = () =>
-    macroMeetingUrl()
+    quewdMeetingUrl()
       ? t('calendar.joinMacroCall')
       : props.event.conferenceProvider === 'google_meet'
         ? t('calendar.joinGoogleMeet')
@@ -527,7 +527,7 @@ export function EventDetails(props: {
     formatOriginalTimeZone(props.event, props.timeFormat)
   );
   const eventContent = createMemo(() =>
-    removeCalendarMacroCall(props.event, macroMeetingUrl())
+    removeCalendarMacroCall(props.event, quewdMeetingUrl())
   );
   const descriptionHtml = createMemo(() =>
     sanitizeCalendarDescription(eventContent().description)
