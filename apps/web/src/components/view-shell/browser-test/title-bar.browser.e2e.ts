@@ -1,42 +1,120 @@
-import { expect, type Locator, test } from '@playwright/test';
+import { appendFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { expect, type Page, test } from '@playwright/test';
 
 const fixture = '/src/components/view-shell/browser-test/title-bar.html';
 
-// `trafficLightPosition` (y: 20) in the Tauri macOS config puts the centers
-// of the window buttons 22px below the top of the window.
-const TRAFFIC_LIGHT_CENTER = 22;
+/** Room the window keeps for its traffic lights (`TRAFFIC_LIGHTS_INSET`). */
+const LIGHTS_INSET = 78;
+const ROW_HEIGHT = 44;
 
-async function centerY(locator: Locator) {
-  const box = await locator.boundingBox();
-  expect(box).toBeTruthy();
+// Optional: where to save the crops and measurements as proof.
+const proofDir = process.env.TITLE_BAR_PROOF_DIR;
 
-  return box!.y + box!.height / 2;
+type Box = { x: number; y: number; width: number; height: number };
+const centreY = (box: Box) => box.y + box.height / 2;
+const overlaps = (a: Box, b: Box) =>
+  a.x < b.x + b.width &&
+  b.x < a.x + a.width &&
+  a.y < b.y + b.height &&
+  b.y < a.y + a.height;
+
+async function box(page: Page, selector: string): Promise<Box> {
+  const found = await page.locator(selector).first().boundingBox();
+  expect(found, selector).toBeTruthy();
+  return found!;
 }
 
-test('centers every title bar control on the macOS traffic lights', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 400 });
-  const pageErrors: string[] = [];
-  page.on('pageerror', (error) => pageErrors.push(error.message));
-  await page.goto(fixture, { waitUntil: 'networkidle' });
-  expect(pageErrors).toEqual([]);
+async function measure(page: Page, aside: string) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(`${fixture}?aside=${aside}`, { waitUntil: 'networkidle' });
+  expect(errors).toEqual([]);
+  await expect(page.locator('[data-desktop-title-bar]')).toBeVisible();
+  // Let the controls publish where they end and the title row follow.
+  await page.waitForTimeout(300);
 
-  const bar = page.locator('[data-desktop-title-bar]');
-  await expect(bar).toBeVisible();
-  const top = (await bar.boundingBox())!.y;
-
-  const controls = [
-    page.getByRole('button', { name: 'Go Back' }),
-    page.getByRole('button', { name: 'Go Forward' }),
-    page.getByRole('tab', { name: 'Home' }),
-    page.getByRole('tab', { name: 'Inbox' }),
-    page.getByRole('button', { name: 'New Tab' }),
-    page.getByRole('button', { name: 'New split below' }),
-    page.getByRole('button', { name: 'New split', exact: true }),
-  ];
-  for (const control of controls) {
-    await expect(control).toBeVisible();
-    expect((await centerY(control)) - top).toBeCloseTo(TRAFFIC_LIGHT_CENTER, 0);
+  const lights = await Promise.all(
+    [0, 1, 2].map((index) =>
+      page.locator('[data-traffic-light]').nth(index).boundingBox()
+    )
+  );
+  const lightsBox: Box = {
+    x: 0,
+    y: 0,
+    width: Math.max(LIGHTS_INSET, ...lights.map((l) => l!.x + l!.width)),
+    height: ROW_HEIGHT,
+  };
+  const controls: Record<string, Box> = {};
+  for (const name of [
+    'Show navigation',
+    'Hide navigation',
+    'Go Back',
+    'Go Forward',
+    'New chat',
+  ]) {
+    const button = page.getByRole('button', { name, exact: true });
+    if (await button.count()) controls[name] = (await button.boundingBox())!;
   }
-});
+  const title = await box(page, '[data-title]');
+  const header = await box(page, '[data-view-shell-top-bar]');
+  const firstRailItem = await box(page, '[data-rail-item]');
+  const lightCentre = centreY(lights[0]!);
+  const result = {
+    aside,
+    lightCentre,
+    lightsBox,
+    lights: lights.map((l) => ({ x: l!.x, y: l!.y, w: l!.width })),
+    controls,
+    title,
+    header,
+    firstRailItemTop: firstRailItem.y,
+  };
+  if (proofDir) {
+    mkdirSync(join(proofDir, 'shots'), { recursive: true });
+    await page.screenshot({
+      path: join(proofDir, 'shots', `desktop-1440-${aside}-top-left.png`),
+      clip: { x: 0, y: 0, width: 560, height: 140 },
+    });
+    appendFileSync(
+      join(proofDir, 'positions.jsonl'),
+      `${JSON.stringify(result)}\n`
+    );
+  }
+  return result;
+}
+
+for (const aside of ['none', 'collapsed', 'open']) {
+  test(`one title row beside the traffic lights (navigation ${aside})`, async ({
+    page,
+  }) => {
+    const m = await measure(page, aside);
+    // The lights centre on the 44px row.
+    expect(m.lightCentre).toBeCloseTo(ROW_HEIGHT / 2, 0);
+
+    // Nothing sits under the lights, and every control centres on them.
+    const boxes = Object.values(m.controls);
+    expect(boxes.length).toBeGreaterThanOrEqual(3);
+    for (const control of [...boxes, m.title]) {
+      expect(overlaps(control, m.lightsBox)).toBe(false);
+    }
+    for (const control of boxes) {
+      expect(centreY(control)).toBeCloseTo(m.lightCentre, 0);
+    }
+
+    // Toggle, Back, Forward and New in a row, evenly spaced.
+    const lefts = boxes.map((b) => b.x);
+    const steps = lefts.slice(1).map((x, i) => x - lefts[i]!);
+    for (const step of steps) expect(step).toBeCloseTo(steps[0]!, 0);
+    expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
+
+    // The page's title row shares the row and starts past the controls.
+    expect(centreY(m.header)).toBeCloseTo(m.lightCentre, 0);
+    const controlsEnd = Math.max(...boxes.map((b) => b.x + b.width));
+    expect(m.title.x).toBeGreaterThan(controlsEnd);
+
+    // The rail starts below the row.
+    expect(m.firstRailItemTop).toBeGreaterThanOrEqual(ROW_HEIGHT);
+  });
+}

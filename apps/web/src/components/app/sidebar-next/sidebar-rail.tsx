@@ -127,7 +127,7 @@ export const SidebarRail = () => {
         'relative flex h-full w-14 shrink-0 flex-col items-center gap-1 overflow-hidden bg-page px-2 pb-3',
         'before:pointer-events-none before:absolute before:right-0 before:bottom-0 before:w-px before:bg-edge-frame',
         // The window buttons float over the rail's top: it starts below them.
-        hasOverlayTitleBar() ? 'pt-[40px] before:top-12' : 'pt-2 before:top-4'
+        hasOverlayTitleBar() ? 'pt-[44px] before:top-12' : 'pt-2 before:top-4'
       )}
     >
       {/* Create is the navigation's New button and Search sits in its

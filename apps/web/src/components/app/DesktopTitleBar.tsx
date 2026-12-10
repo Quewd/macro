@@ -1,10 +1,16 @@
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
+import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import {
   canShellGoBack,
   shellGoBack,
 } from '@components/app/split-layout/shell-back';
 import { TOKENS } from '@core/hotkey/tokens';
+import { fireAndForget } from '@core/util/fireAndForget';
+import { isDesktopPlatform } from '@core/util/platform';
+import NotePencilIcon from '@icon/system/regular/note-pencil.svg';
+import type { UnlistenFn } from '@tauri-apps/api/event';
+import { getCurrentWindow } from '@tauri-apps/api/window';
 import { Button } from '@ui';
 import { createEffect, createSignal, on, onCleanup, Show } from 'solid-js';
 import { splitAside } from '../view-shell/split-aside-registry';
@@ -13,13 +19,14 @@ import {
   QuewdForwardIcon,
   QuewdPanelIcon,
 } from './sidebar-next/quewd-icons';
+import {
+  setTitleBarControlsEnd,
+  TITLE_BAR_HEIGHT,
+  titleBarControlsEnd,
+  titleBarControlsStart,
+} from './title-bar-layout';
 
-/**
- * Where the floating window controls end, from the window's left edge: the
- * traffic lights (82px), the navigation toggle, and Back and Forward. A first
- * split whose navigation is hidden starts its title row past this.
- */
-export const TITLE_BAR_CONTROLS_END = 198;
+const SURFACE = 'desktop-title-bar';
 
 export function DesktopTitleBar() {
   const activeSplit = () => globalSplitManager()?.activeSplit();
@@ -72,48 +79,75 @@ export function DesktopTitleBar() {
     )
   );
 
-  // Collapsed navigation leaves the toggle and arrows side by side over the
-  // page's title row (whose first split makes room for them).
-  const width = () => Math.max(navEdge(), TITLE_BAR_CONTROLS_END);
+  // Full screen hides the traffic lights: the controls move to the edge.
+  const [lightsShown, setLightsShown] = createSignal(true);
+  watchFullscreen((fullscreen) => setLightsShown(!fullscreen));
+  const controlsStart = () => titleBarControlsStart(lightsShown());
+
+  // Pages read where the controls end so their title starts past them.
+  let controls: HTMLDivElement | undefined;
+  createEffect(() => {
+    controlsStart();
+    firstAside()?.canCollapse();
+    const group = controls;
+    if (!group) return;
+    const publish = () =>
+      setTitleBarControlsEnd(group.getBoundingClientRect().right);
+    const resize = new ResizeObserver(publish);
+    resize.observe(group);
+    publish();
+    onCleanup(() => resize.disconnect());
+  });
+  onCleanup(() => setTitleBarControlsEnd(0));
+
+  // The row spans the rail and an open navigation, so all of it drags.
+  const width = () => Math.max(navEdge(), titleBarControlsEnd() + 8);
 
   return (
-    // No bar: the controls float over the top of the rail and navigation,
-    // which run to the window's top edge. They center 20px down, on the
-    // traffic lights (`trafficLightPosition` x 20, y 18 in the Tauri macOS
-    // config: the red light's center 27px in and 20px down, as in Codex),
-    // and the toggle's center sits 96px in.
+    // No bar: one 44px row floats over the top of the rail and navigation,
+    // which start below it. The traffic lights (`trafficLightPosition`
+    // x 16, y 20) centre 22px down, and so does every control after them:
+    // the navigation toggle, Back, Forward and New, evenly spaced (Codex).
     <div
       data-tauri-drag-region
       data-desktop-title-bar
-      class="absolute top-0 left-0 z-window-controls flex h-[40px] items-center justify-between gap-1 pr-2 pl-[82px] select-none"
-      style={{ width: `${width()}px` }}
+      class="absolute top-0 left-0 z-window-controls flex items-center select-none"
+      style={{
+        width: `${width()}px`,
+        height: `${TITLE_BAR_HEIGHT}px`,
+        'padding-left': `${controlsStart()}px`,
+      }}
     >
-      {/* The first split's navigation toggle sits beside the window buttons. */}
-      <Show when={firstAside()?.canCollapse() && firstAside()}>
-        {(aside) => {
-          const label = () =>
-            aside().isCollapsed()
-              ? t('nav.showNavigation')
-              : t('nav.hideNavigation');
-          return (
-            <Button
-              aria-label={label()}
-              tooltip={{
-                content: label(),
-                hotkey: TOKENS.workspace.toggleNavigation,
-              }}
-              variant="ghost"
-              size="icon-sm"
-              data-title-bar-sidebar-toggle=""
-              onClick={() => aside().toggle()}
-            >
-              <QuewdPanelIcon class="size-[18px]" />
-            </Button>
-          );
-        }}
-      </Show>
-      <div data-tauri-drag-region class="h-full min-w-0 flex-1" />
-      <div class="flex items-center gap-1">
+      <div
+        ref={controls}
+        data-tauri-drag-region
+        data-title-bar-controls
+        class="flex items-center gap-px"
+      >
+        {/* The first split's navigation toggle sits beside the window buttons. */}
+        <Show when={firstAside()?.canCollapse() && firstAside()}>
+          {(aside) => {
+            const label = () =>
+              aside().isCollapsed()
+                ? t('nav.showNavigation')
+                : t('nav.hideNavigation');
+            return (
+              <Button
+                aria-label={label()}
+                tooltip={{
+                  content: label(),
+                  hotkey: TOKENS.workspace.toggleNavigation,
+                }}
+                variant="ghost"
+                size="icon-sm"
+                data-title-bar-sidebar-toggle=""
+                onClick={() => aside().toggle()}
+              >
+                <QuewdPanelIcon class="size-[18px]" />
+              </Button>
+            );
+          }}
+        </Show>
         <Button
           aria-label={t('splitMenu.goBack')}
           tooltip={{
@@ -140,7 +174,45 @@ export function DesktopTitleBar() {
         >
           <QuewdForwardIcon class="size-[18px]" />
         </Button>
+        {/* New starts a new chat, as the navigation's and phone menu's New. */}
+        <Button
+          aria-label={t('nav.newChat')}
+          tooltip={{ content: t('nav.newChat') }}
+          variant="ghost"
+          size="icon-sm"
+          data-title-bar-new=""
+          onClick={startNewChat}
+        >
+          <NotePencilIcon class="size-[18px]" />
+        </Button>
       </div>
     </div>
   );
+}
+
+function startNewChat() {
+  const manager = globalSplitManager();
+  if (!manager) return;
+  navigateToSidebarView({
+    viewId: 'home',
+    shiftKey: false,
+    openWithSplit: manager.openWithSplit,
+    referredFrom: 'sidebar',
+  });
+}
+
+/** Reports the window entering and leaving full screen (desktop app only). */
+function watchFullscreen(onChange: (fullscreen: boolean) => void) {
+  if (!isDesktopPlatform()) return;
+  const window = getCurrentWindow();
+  const sync = async () => onChange(await window.isFullscreen());
+  fireAndForget(sync(), SURFACE);
+  const unlisten = window.onResized(() => fireAndForget(sync(), SURFACE));
+  onCleanup(() => fireAndForget(stopListening(unlisten), SURFACE));
+}
+
+async function stopListening(unlisten: Promise<UnlistenFn>): Promise<void> {
+  const stop = await unlisten;
+  // UnlistenFn returns the unlisten IPC promise despite its void type.
+  fireAndForget(stop(), SURFACE);
 }

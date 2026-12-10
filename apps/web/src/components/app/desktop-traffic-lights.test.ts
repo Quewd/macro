@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { TITLE_BAR_HEIGHT, TRAFFIC_LIGHTS_INSET } from './title-bar-layout';
 
 /**
  * Where the red light's centre lands for a `trafficLightPosition`, following
@@ -21,8 +22,15 @@ function redLightCentre(position: { x: number; y: number }) {
   };
 }
 
-/** The reference desktop app's red light centre, from the replica spec. */
-const SPEC_CENTRE = { x: 26.6, y: 19.7 };
+/**
+ * The reference desktop app's red light centre, measured on its window
+ * (08_DOCS/proof/quewd-v2/titlebar/eric-refs): 23pt in, centred on its 44pt
+ * title row.
+ */
+const SPEC_CENTRE = { x: 23, y: 22 };
+
+/** macOS 26 draws the three buttons 23pt apart. */
+const BUTTON_PITCH = 23;
 
 const CONFIGS = [
   'tauri/desktop-cef/tauri.conf.json',
@@ -48,9 +56,15 @@ describe('macOS traffic lights', () => {
   });
 
   it('lines the title-bar controls up with the lights', () => {
-    // The controls row is 40px tall from the window top, so it centres 20px
+    // The title row is 44px tall from the window top, so it centres 22px
     // down; the red light centres at the same height.
     const centre = redLightCentre(configuredPosition(CONFIGS[0]!));
-    expect(centre.y).toBe(40 / 2);
+    expect(centre.y).toBe(TITLE_BAR_HEIGHT / 2);
+  });
+
+  it('keeps all three lights inside the room kept for them', () => {
+    const { x } = configuredPosition(CONFIGS[0]!);
+    const greenRight = x + 2 * BUTTON_PITCH + CLOSE_BUTTON.width;
+    expect(greenRight).toBeLessThanOrEqual(TRAFFIC_LIGHTS_INSET);
   });
 });
