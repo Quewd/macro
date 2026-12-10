@@ -39,6 +39,7 @@ import {
   withSplitPanelOwner,
 } from '@components/app/split-layout/layoutUtils';
 import { loadedChannel, useChannelDirectory } from '@core/context/channels';
+import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import {
@@ -78,6 +79,8 @@ import {
   DEFAULT_HOME_LIST_STATE,
   type HomeListStateSnapshot,
 } from '../persistence';
+import { createHomePins } from '../primitives/home-pins';
+import { createHomeSectionsLayout } from '../primitives/home-sections-layout';
 import {
   type HomeDataSourceItem,
   useHomeDataSource,
@@ -86,6 +89,12 @@ import { HomeDateGroupHeader } from './HomeDateGroupHeader';
 import { HomeEmptyState } from './HomeEmptyState';
 import { HomeListEntity } from './HomeListEntity';
 import { HomeListSkeleton } from './HomeListSkeleton';
+import {
+  HomeRecentsMenu,
+  HomeRowMenu,
+  HomeSectionHeader,
+  HomeViewAllRow,
+} from './HomeSectionHeader';
 
 type HomeActionRow = {
   entity: WithNotification<EntityData>;
@@ -174,8 +183,13 @@ export function HomeList(props: HomeListProps) {
   const panel = useSplitPanelOrThrow();
   const notificationSource = useGlobalNotificationSource();
 
+  const sectionsLayout = createHomeSectionsLayout(useUserId());
+  const pins = createHomePins();
   const source = withSplitPanelOwner(listOwnedSlotName('data-source'), () =>
-    useHomeDataSource(state)
+    useHomeDataSource(state, {
+      layout: sectionsLayout.layout,
+      pinOrder: pins.pinOrder,
+    })
   );
 
   usePending('home.items', source.isLoading);
@@ -804,6 +818,48 @@ export function HomeList(props: HomeListProps) {
                             />
                           )}
                         </Match>
+                        <Match
+                          when={row.kind === 'section-header' ? row : undefined}
+                        >
+                          {(section) => (
+                            <HomeSectionHeader
+                              row={section()}
+                              isFirst={rows()[0]?.id === section().id}
+                              open={sectionsLayout.isOpen(
+                                section().sectionId === 'pinned'
+                                  ? 'pinned'
+                                  : 'recents'
+                              )}
+                              onToggle={() =>
+                                sectionsLayout.toggle(
+                                  section().sectionId === 'pinned'
+                                    ? 'pinned'
+                                    : 'recents'
+                                )
+                              }
+                              actions={
+                                <Show when={section().sectionId === 'recents'}>
+                                  <HomeRecentsMenu
+                                    sortBy={sectionsLayout.layout().sortBy}
+                                    groupBy={sectionsLayout.layout().groupBy}
+                                    onSortBy={sectionsLayout.setSortBy}
+                                    onGroupBy={sectionsLayout.setGroupBy}
+                                  />
+                                </Show>
+                              }
+                            />
+                          )}
+                        </Match>
+                        <Match when={row.kind === 'load-more'}>
+                          <HomeViewAllRow
+                            onViewAll={() => {
+                              sectionsLayout.viewAll();
+                              if (source.hasMore()) {
+                                fireAndForget(source.loadMore(), 'home');
+                              }
+                            }}
+                          />
+                        </Match>
                         <Match when={row.kind === 'entity' ? row : undefined}>
                           {(entityRow) => (
                             <SoupEntityContextMenu
@@ -846,6 +902,28 @@ export function HomeList(props: HomeListProps) {
                                         }
                                         entity={entityRow().entity}
                                         occurrenceKey={entityRow().id}
+                                        compact={!state.search.trim()}
+                                        hoverAction={
+                                          <Show
+                                            when={pins.canPin(
+                                              entityRow().entity
+                                            )}
+                                          >
+                                            <HomeRowMenu
+                                              pinned={pins.isPinned(
+                                                entityRow().entity
+                                              )}
+                                              onTogglePin={() =>
+                                                fireAndForget(
+                                                  pins.toggle(
+                                                    entityRow().entity
+                                                  ),
+                                                  'home'
+                                                )
+                                              }
+                                            />
+                                          </Show>
+                                        }
                                         checked={list.selection.isSelected(
                                           entityRow().id
                                         )}

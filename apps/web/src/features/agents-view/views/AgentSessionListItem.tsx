@@ -30,6 +30,8 @@ type Props = {
   onOpen?: (event: MouseEvent) => void;
   /** Takes the unread dot's place on hover, as a notification's Mark done. */
   hoverAction?: JSX.Element;
+  /** One line: title and dot only, no time, activity, or repo line. */
+  compact?: boolean;
 };
 
 /** Persisted list metadata stays fresh through the session update events. */
@@ -90,7 +92,9 @@ export function AgentSessionListItem(props: Props) {
       hideLeading={hideLeading()}
       onOpen={props.onOpen}
       hoverAction={hoverAction()}
-      timestamp={compactAge(conversationTimestamp(props.entity))}
+      timestamp={
+        props.compact ? '' : compactAge(conversationTimestamp(props.entity))
+      }
       leading={
         <Show
           when={props.surface === 'home'}
@@ -121,14 +125,14 @@ export function AgentSessionListItem(props: Props) {
         </>
       }
     >
-      <Show when={summary()}>
+      <Show when={!props.compact && summary()}>
         {(summary) => (
           <span class="block min-w-0 truncate text-xs text-ink-extra-muted">
             <TextShimmer text={summary()} active />
           </span>
         )}
       </Show>
-      <Show when={details()}>
+      <Show when={!props.compact && details()}>
         {(details) => (
           <AgentSessionCodeDetails
             details={details()}

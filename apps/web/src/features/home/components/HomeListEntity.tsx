@@ -37,6 +37,8 @@ type HomeListEntityProps = BaseListEntityProps & {
    * inbox row about a thread does: it reads as Home's thread row.
    */
   thread?: boolean;
+  /** One line: title and unread dot only, no time or session details. */
+  compact?: boolean;
 };
 
 /** One compact, single-line Home item; the list owns focus and activation. */
@@ -140,19 +142,28 @@ export function HomeListEntity(props: HomeListEntityProps) {
                 mentionsOnly={mentionsOnly()}
                 class="size-3.5"
               />
-              <span
-                data-home-timestamp
-                // Every row shows its time, as the session rows do.
-                class="shrink-0 text-xs font-normal text-ink-extra-muted"
-              >
-                <Entity.Timestamp
-                  entity={props.entity}
-                  overrideTimeStamp={props.timestamp ?? undefined}
-                />
-              </span>
+              <Show when={!props.compact}>
+                <span
+                  data-home-timestamp
+                  // Every row shows its time, as the session rows do.
+                  class="shrink-0 text-xs font-normal text-ink-extra-muted"
+                >
+                  <Entity.Timestamp
+                    entity={props.entity}
+                    overrideTimeStamp={props.timestamp ?? undefined}
+                  />
+                </span>
+              </Show>
               <Show when={hoverAction()}>
                 {/* The action stays in the tab order, shown while focused. */}
-                <span class="invisible flex size-5 shrink-0 items-center justify-center group-focus-within/home-item:visible group-hover/home-item:visible">
+                <span
+                  class={cn(
+                    'flex size-5 shrink-0 items-center justify-center group-focus-within/home-item:flex group-hover/home-item:flex',
+                    props.compact
+                      ? 'hidden has-data-expanded:flex'
+                      : 'invisible group-focus-within/home-item:visible group-hover/home-item:visible'
+                  )}
+                >
                   {hoverAction()}
                 </span>
               </Show>
@@ -163,6 +174,7 @@ export function HomeListEntity(props: HomeListEntityProps) {
             <AgentSessionListItem
               entity={session()}
               surface="home"
+              compact={props.compact}
               active={props.checked || props.highlighted}
               unread={unread()}
               hoverAction={hoverAction()}
