@@ -1,3 +1,4 @@
+import { INVALID_EMAIL_MESSAGE, isValidEmailAddress } from '@core/util/email';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { createSignal, onCleanup } from 'solid-js';
 import type {
@@ -122,7 +123,13 @@ export function createEmailLogin(
   /** Send (or resend) the code; reports whether a code went out. */
   const send = async (): Promise<boolean> => {
     const address = email().trim();
-    if (sending() || !address) return false;
+    if (sending()) return false;
+    // The form is `novalidate`, so a bad address is caught here and shown
+    // inline in Quewd's style instead of the browser's validation bubble.
+    if (!isValidEmailAddress(address)) {
+      setSendError(INVALID_EMAIL_MESSAGE);
+      return false;
+    }
     resetAttempt();
     setSending(true);
     setSendError();

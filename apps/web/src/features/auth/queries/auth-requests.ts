@@ -3,6 +3,11 @@ import {
   metaClickHeaders,
 } from '@app/lib/analytics/metaClickIds';
 import { SERVER_HOSTS } from '@core/constant/servers';
+import {
+  friendlyError,
+  GENERIC_ERROR_MESSAGE,
+  OFFLINE_ERROR_MESSAGE,
+} from '@core/util/friendlyError';
 import { platformFetch } from '@core/util/platformFetch';
 import { authServiceClient } from '@service-auth/client';
 import type { SendCodeResult, VerifyCodeResult } from '../context/auth-context';
@@ -23,6 +28,23 @@ async function isPasswordLogin(email: string) {
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
   return hex === PASSWORD_LOGIN_EMAIL_SHA256;
+}
+
+export const EMAIL_BLOCKED_MESSAGE =
+  'This email can’t sign in right now. Try Google or Microsoft, or contact support.';
+export const EMAIL_RATE_LIMITED_MESSAGE =
+  'Too many tries. Wait a minute and try again.';
+
+/**
+ * Words a failed passwordless request for the sign-in form. The server's body
+ * is transport text (a 403 answers just `closed`), so known statuses get
+ * fixed copy and anything else only passes if it reads like a sentence.
+ */
+export function sendCodeFailureMessage(status: number, body: string): string {
+  if (status === 403) return EMAIL_BLOCKED_MESSAGE;
+  if (status === 429) return EMAIL_RATE_LIMITED_MESSAGE;
+  if (status >= 500) return GENERIC_ERROR_MESSAGE;
+  return friendlyError(body);
 }
 
 const referralCode = () =>
@@ -64,8 +86,14 @@ export async function sendEmailCode(input: {
       }),
     }
   ).catch(() => undefined);
-  if (!response) return { t: 'failed', message: 'Couldn’t reach Quewd.' };
-  if (!response.ok) return { t: 'failed', message: await response.text() };
+  if (!response) return { t: 'failed', message: OFFLINE_ERROR_MESSAGE };
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    return {
+      t: 'failed',
+      message: sendCodeFailureMessage(response.status, body),
+    };
+  }
 
   // 202: the address must sign in through its organization's identity provider.
   if (response.status === 202) {
