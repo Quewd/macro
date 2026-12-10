@@ -518,7 +518,10 @@ impl CallRepository for PgCallRepo {
 
         // Create the share permission. Call access is channel-based by design,
         // so the team default link-share preference intentionally does not
-        // apply: link sharing is off and the channel gets an explicit edit grant.
+        // apply: link sharing is off and the channel gets an explicit comment
+        // grant. Channel members (outside clients included) watch, read, and
+        // comment on the call; Edit comes only from an explicit share, and
+        // only the creator, its Owner, deletes, renames, or reshares it.
         let share_permission_id = uuid::Uuid::now_v7().to_string();
         sqlx::query!(
             r#"
@@ -544,7 +547,7 @@ impl CallRepository for PgCallRepo {
             "#,
             share_permission_id,
             &channel_id.to_string(),
-            AccessLevel::Edit as _,
+            AccessLevel::Comment as _,
         )
         .execute(tx.as_mut())
         .await?;
@@ -566,7 +569,7 @@ impl CallRepository for PgCallRepo {
             entity_access_db_utils::EntityType::Call,
             &channel_id.to_string(),
             entity_access_db_utils::EntityAccessSourceType::Channel,
-            entity_access_db_utils::AccessLevel::Edit,
+            entity_access_db_utils::AccessLevel::Comment,
         )
         .await?;
 
@@ -1282,6 +1285,67 @@ impl CallRepository for PgCallRepo {
         .await?
         .ok_or_else(|| edit::archived_call_conflict(call_id))?;
         Ok((row.share_with_team, row.channel_id))
+    }
+
+    #[tracing::instrument(err, skip(self, user_id))]
+    async fn is_creator_or_creator_teammate<'a>(
+        &self,
+        call_id: &Uuid,
+        user_id: MacroUserIdStr<'a>,
+    ) -> Result<bool, Self::Err> {
+        sqlx::query_scalar!(
+            r#"
+            SELECT EXISTS (
+                SELECT 1
+                FROM (
+                    SELECT created_by FROM calls WHERE id = $1
+                    UNION ALL
+                    SELECT created_by FROM call_records WHERE id = $1
+                ) call
+                WHERE call.created_by = $2
+                   OR EXISTS (
+                       SELECT 1
+                       FROM team_user creator
+                       JOIN team_user member
+                         ON member.team_id = creator.team_id AND member.user_id = $2
+                       WHERE creator.user_id = call.created_by
+                   )
+            ) AS "allowed!"
+            "#,
+            call_id,
+            user_id.as_ref(),
+        )
+        .fetch_one(&self.pool)
+        .await
+    }
+
+    #[tracing::instrument(err, skip(self, user_id))]
+    async fn is_creator_team_admin<'a>(
+        &self,
+        call_id: &Uuid,
+        user_id: MacroUserIdStr<'a>,
+    ) -> Result<bool, Self::Err> {
+        sqlx::query_scalar!(
+            r#"
+            SELECT EXISTS (
+                SELECT 1
+                FROM (
+                    SELECT created_by FROM calls WHERE id = $1
+                    UNION ALL
+                    SELECT created_by FROM call_records WHERE id = $1
+                ) call
+                JOIN team_user creator ON creator.user_id = call.created_by
+                JOIN team_user manager
+                  ON manager.team_id = creator.team_id
+                 AND manager.user_id = $2
+                 AND manager.team_role IN ('admin', 'owner')
+            ) AS "allowed!"
+            "#,
+            call_id,
+            user_id.as_ref(),
+        )
+        .fetch_one(&self.pool)
+        .await
     }
 
     async fn archive_call(

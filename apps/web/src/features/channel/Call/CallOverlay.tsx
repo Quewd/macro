@@ -205,8 +205,11 @@ export function CallOverlay(props: {
   const closePanel = panel.close;
   const togglePanel = panel.toggle;
   const canChat = () => props.showChat !== false && !!callCtx.activeCallId();
+  // Hidden from anyone the server would refuse (an outside channel member).
   const canShareWithTeam = () =>
-    callCtx.activeChannelId() !== null && props.showTeamSharing !== false;
+    callCtx.activeChannelId() !== null &&
+    props.showTeamSharing !== false &&
+    teamShare.mayToggle();
   // The pill's name widens the bar, so it shows only while the bar
   // still fits between the host's footer action and the chat toggle
   // (measured in English with margin; the bar compacts below 640px).

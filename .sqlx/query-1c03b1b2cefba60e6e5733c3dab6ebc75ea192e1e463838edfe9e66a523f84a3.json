@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT EXISTS (\n                SELECT 1\n                FROM (\n                    SELECT created_by FROM calls WHERE id = $1\n                    UNION ALL\n                    SELECT created_by FROM call_records WHERE id = $1\n                ) call\n                JOIN team_user creator ON creator.user_id = call.created_by\n                JOIN team_user manager\n                  ON manager.team_id = creator.team_id\n                 AND manager.user_id = $2\n                 AND manager.team_role IN ('admin', 'owner')\n            ) AS \"allowed!\"\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "allowed!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "1c03b1b2cefba60e6e5733c3dab6ebc75ea192e1e463838edfe9e66a523f84a3"
+}

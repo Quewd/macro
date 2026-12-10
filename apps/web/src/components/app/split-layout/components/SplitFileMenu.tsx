@@ -97,6 +97,12 @@ export type FileOperationName = 'delete' | 'rename' | 'copy' | 'moveToProject';
 
 export type DefaultFileOperation = {
   op: FileOperationName;
+  /**
+   * Whether the caller may run a `rename`, `delete` or `moveToProject`;
+   * omitted, only the entity's Owner may. Set it when the server admits
+   * someone else (a call's team owner or admin renames and deletes it).
+   */
+  allowed?: boolean;
 };
 
 export type CustomFileOperation = {
@@ -858,10 +864,11 @@ export function SplitFileMenu(props: SplitFileMenuProps) {
     const mapped = props.ops
       .map((op) => {
         if (isDefaultFileOperation(op)) {
+          const mayRunOp = () => op.allowed ?? ownsMenuEntity();
           return match(op.op)
             .returnType<SplitFileMenuAction | null>()
             .with('delete', () => {
-              if (!ownsMenuEntity()) return null;
+              if (!mayRunOp()) return null;
               return {
                 label: t('entityActions.delete'),
                 action: () => {
@@ -887,7 +894,7 @@ export function SplitFileMenu(props: SplitFileMenuProps) {
               };
             })
             .with('rename', () => {
-              if (!ownsMenuEntity()) return null;
+              if (!mayRunOp()) return null;
               return {
                 label: t('entityActions.rename'),
                 action: () => {
@@ -936,7 +943,7 @@ export function SplitFileMenu(props: SplitFileMenuProps) {
               };
             })
             .with('moveToProject', () => {
-              if (!ownsMenuEntity()) return null;
+              if (!mayRunOp()) return null;
               return {
                 label: t('entityActions.moveToFolder'),
                 action: () => {

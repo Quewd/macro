@@ -917,10 +917,28 @@ pub async fn get_call_recording_handler<
         .into_response())
 }
 
+/// Permission the call-record routes that remove or reshape a call require
+/// (`DELETE` and `PATCH /call/record/{call_id}`) to reach the service. The
+/// service then admits only the call's Owner (its creator) and, for rename
+/// and delete, an owner or admin of the creator's team; sharing changes stay
+/// the creator's. Channel members, outside clients included, hold Comment
+/// and get 403.
+pub(crate) type ManageCallRecordPermission = ViewAccessLevel;
+
+/// Permission `PATCH /call/record/{call_id}/transcript` requires: an explicit
+/// Edit grant (or Owner). Channel members only view and comment.
+pub(crate) type EditCallTranscriptPermission = EditAccessLevel;
+
+/// Permission `POST /call/record/{call_id}/share-with-team/toggle` requires
+/// to reach the service, which then admits only the creator and the
+/// creator's teammates.
+pub(crate) type ToggleShareWithTeamPermission = ViewAccessLevel;
+
 /// Handler for `DELETE /call/record/{call_id}`.
 ///
 /// Deletes a call record (and its participants/transcripts via cascade).
-/// Access is validated via channel membership (MemberParticipantRole).
+/// Only the call's Owner (its creator) or an owner or admin of the creator's
+/// team may.
 #[utoipa::path(
     delete,
     operation_id = "delete_call_record",
@@ -931,6 +949,7 @@ pub async fn get_call_recording_handler<
     responses(
         (status = 204, description = "Call record deleted"),
         (status = 401, body = ErrorResponse),
+        (status = 403, description = "Not the call's owner or an owner or admin of its creator's team", body = ErrorResponse),
         (status = 404, body = ErrorResponse),
         (status = 500, body = ErrorResponse),
     )
@@ -942,7 +961,7 @@ pub async fn delete_call_record_handler<
     Auth: MacroAuthorizationService,
 >(
     State(state): State<CallRouterState<S, Svc, Auth>>,
-    access: CallAccessLevelExtractor<EditAccessLevel, Svc, Auth>,
+    access: CallAccessLevelExtractor<ManageCallRecordPermission, Svc, Auth>,
 ) -> Result<StatusCode, CallError> {
     state
         .service
@@ -954,7 +973,9 @@ pub async fn delete_call_record_handler<
 /// Handler for `PATCH /call/record/{call_id}`.
 ///
 /// Edits a call record: link/channel share permissions, display name, and
-/// team sharing. Edit access (channel membership) is required for the request.
+/// team sharing. Only the call's Owner (its creator) may change sharing; a
+/// rename also admits an owner or admin of the creator's team. Channel
+/// members view and comment.
 /// `sharePermission.teamShareAccessLevel` only accepts `view` or `null`; while
 /// the call is live it sets the pending share-with-team toggle, and once the
 /// call is archived it is additionally authorized against the call's creator.
@@ -970,7 +991,7 @@ pub async fn delete_call_record_handler<
         (status = 204, description = "Call record updated"),
         (status = 400, description = "Invalid team-share level, contradictory inputs, or the creator has no team", body = ErrorResponse),
         (status = 401, body = ErrorResponse),
-        (status = 403, description = "Team sharing of an archived call may only be changed by its creator", body = ErrorResponse),
+        (status = 403, description = "Not allowed: sharing is the owner's; a rename is the owner's or their team owner's or admin's", body = ErrorResponse),
         (status = 404, body = ErrorResponse),
         (status = 409, description = "Team-sharing facts changed, or the call was archived mid-request; reload and retry", body = ErrorResponse),
         (status = 500, body = ErrorResponse),
@@ -983,7 +1004,7 @@ pub async fn edit_call_record_handler<
     Auth: MacroAuthorizationService,
 >(
     State(state): State<CallRouterState<S, Svc, Auth>>,
-    access: CallAccessLevelExtractor<EditAccessLevel, Svc, Auth>,
+    access: CallAccessLevelExtractor<ManageCallRecordPermission, Svc, Auth>,
     Json(request): Json<EditCallRecordRequest>,
 ) -> Result<StatusCode, CallError> {
     // A scoped session shares nothing; this route's path can't say whether
@@ -1002,8 +1023,8 @@ pub async fn edit_call_record_handler<
 /// Handler for `PATCH /call/record/{call_id}/transcript`.
 ///
 /// Applies per-diarized-speaker `custom_speaker` overrides to the call's
-/// archived transcript rows. Auth uses the same `EditAccessLevel` extractor
-/// as `edit_call_record_handler`.
+/// archived transcript rows. Requires Edit (an explicit grant or the
+/// Owner); channel members only view and comment.
 #[utoipa::path(
     patch,
     operation_id = "edit_call_transcript",
@@ -1027,7 +1048,7 @@ pub async fn edit_call_transcript_handler<
     Auth: MacroAuthorizationService,
 >(
     State(state): State<CallRouterState<S, Svc, Auth>>,
-    access: CallAccessLevelExtractor<EditAccessLevel, Svc, Auth>,
+    access: CallAccessLevelExtractor<EditCallTranscriptPermission, Svc, Auth>,
     Json(request): Json<EditCallTranscriptRequest>,
 ) -> Result<StatusCode, CallError> {
     state
@@ -1042,7 +1063,8 @@ pub async fn edit_call_transcript_handler<
 /// Flips the live call's share-with-team toggle and returns the new value as
 /// the JSON body. The toggle is applied as canonical team sharing (View for
 /// the creator's team) when the call is archived; archived calls answer 409
-/// and are edited through `PATCH /call/record/{call_id}` instead.
+/// and are edited through `PATCH /call/record/{call_id}` instead. Only the
+/// call's creator and members of the creator's team may flip it.
 #[utoipa::path(
     post,
     operation_id = "toggle_share_with_team",
@@ -1053,6 +1075,7 @@ pub async fn edit_call_transcript_handler<
     responses(
         (status = 200, body = bool, content_type = "application/json", description = "New value of the share-with-team toggle"),
         (status = 401, body = ErrorResponse),
+        (status = 403, description = "Neither the call's creator nor on the creator's team", body = ErrorResponse),
         (status = 404, body = ErrorResponse),
         (status = 409, description = "The call is no longer active", body = ErrorResponse),
         (status = 500, body = ErrorResponse),
@@ -1065,7 +1088,7 @@ pub async fn toggle_share_with_team_handler<
     Auth: MacroAuthorizationService,
 >(
     State(state): State<CallRouterState<S, Svc, Auth>>,
-    access: CallAccessLevelExtractor<EditAccessLevel, Svc, Auth>,
+    access: CallAccessLevelExtractor<ToggleShareWithTeamPermission, Svc, Auth>,
 ) -> Result<Json<bool>, CallError> {
     let new_value = state
         .service

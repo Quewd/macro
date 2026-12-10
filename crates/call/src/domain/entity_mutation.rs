@@ -4,7 +4,7 @@
 mod test;
 
 use entity_access::domain::models::{
-    AccessError, EditAccessLevel, EntityAccessReceipt, ViewAccessLevel,
+    AccessError, EntityAccessReceipt, OwnerAccessLevel, RequiredPermission, ViewAccessLevel,
 };
 use entity_mutation::{
     DeleteEntityPermanently, EntityMutationEffect, EntityMutationErrorCode, RenameEntity,
@@ -66,12 +66,12 @@ fn access_error(error: AccessError) -> EntityMutationErrorCode {
 }
 
 /// Reject the mutation while the call is still active.
-async fn require_archived_call<S: CallService>(
+async fn require_archived_call<S: CallService, T: RequiredPermission + Clone>(
     service: &S,
-    edit_receipt: &EntityAccessReceipt<EditAccessLevel>,
+    receipt: &EntityAccessReceipt<T>,
     operation: &str,
 ) -> Result<(), EntityMutationErrorCode> {
-    let view_receipt = edit_receipt
+    let view_receipt = receipt
         .clone()
         .try_into_requirement::<ViewAccessLevel>()
         .map_err(access_error)?;
@@ -98,7 +98,9 @@ where
     B: MacroEventBroker,
     Self: CallService,
 {
-    type Receipt = EditAccessLevel;
+    // Any viewer reaches the service, which admits only the creator and an
+    // owner or admin of the creator's team; channel members hold Comment.
+    type Receipt = ViewAccessLevel;
 
     async fn rename_entity(
         &self,
@@ -135,7 +137,9 @@ where
     B: MacroEventBroker,
     Self: CallService,
 {
-    type Receipt = EditAccessLevel;
+    // Resharing a call is its creator's alone: channel members (outside
+    // clients included) hold Comment.
+    type Receipt = OwnerAccessLevel;
 
     async fn update_share_policy(
         &self,
@@ -144,6 +148,9 @@ where
         policy: UpdateSharePermissionRequestV2,
     ) -> Result<Vec<EntityMutationEffect>, EntityMutationErrorCode> {
         require_archived_call(self, &receipt, "update sharing for").await?;
+        let receipt = receipt
+            .try_into_requirement::<ViewAccessLevel>()
+            .map_err(access_error)?;
         self.edit_call_record(
             receipt,
             EditCallRecordRequest {
@@ -172,7 +179,9 @@ where
     B: MacroEventBroker,
     Self: CallService,
 {
-    type Receipt = EditAccessLevel;
+    // Any viewer reaches the service, which admits only the creator and an
+    // owner or admin of the creator's team; channel members hold Comment.
+    type Receipt = ViewAccessLevel;
 
     async fn delete_entity_permanently(
         &self,

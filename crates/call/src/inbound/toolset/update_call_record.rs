@@ -3,7 +3,7 @@
 use ai_toolset::{AsyncTool, RequestContext, ServiceContext, ToolCallError, ToolResult};
 use ai_toolset::{ToolAnnotated, ToolAnnotations};
 use async_trait::async_trait;
-use entity_access::domain::models::{EditAccessLevel, EntityType};
+use entity_access::domain::models::{EntityType, ViewAccessLevel};
 use entity_access::domain::ports::EntityAccessService;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -18,7 +18,7 @@ use crate::domain::ports::CallService;
 #[serde(rename_all = "camelCase")]
 #[schemars(
     title = "UpdateCallRecord",
-    description = "Rename a recorded call or change whether it is shared with the team, as the call's header menu does. Requires edit access to the call; only the call's creator can change team sharing on a finished call. Find calls with ListEntities or NameSearch."
+    description = "Rename a recorded call or change whether it is shared with the team, as the call's header menu does. Only the call's creator, or an owner or admin of their team, can rename it; only the creator can change its sharing. Find calls with ListEntities or NameSearch."
 )]
 pub struct UpdateCallRecord {
     /// The call to change.
@@ -75,7 +75,7 @@ where
         }
         let receipt = service_context
             .entity_access_service
-            .generate_entity_access_receipt::<EditAccessLevel>(
+            .generate_entity_access_receipt::<ViewAccessLevel>(
                 &request_context.user_id,
                 None,
                 &self.call_id.to_string(),

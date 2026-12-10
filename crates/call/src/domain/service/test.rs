@@ -7,7 +7,7 @@ use chrono::{DateTime, Utc};
 use connection::domain::models::{ConnectionError, InvalidationEvent};
 use connection::domain::ports::ConnectionService;
 use entity_access::domain::models::{
-    EditAccessLevel, EntityAccessReceipt, EntityType, OwnerAccessLevel, ViewAccessLevel,
+    EntityAccessReceipt, EntityType, OwnerAccessLevel, RequiredPermission, ViewAccessLevel,
 };
 use entity_access::domain::ports::NoOpEntityAccessService;
 use entity_mutation::{DeleteEntityPermanently, UpdateEntitySharePolicy};
@@ -1931,7 +1931,7 @@ fn call_record_for_mutation() -> CallRecord {
     }
 }
 
-fn authenticated_mutation_receipt() -> EntityAccessReceipt<EditAccessLevel> {
+fn authenticated_mutation_receipt<T: RequiredPermission>() -> EntityAccessReceipt<T> {
     EntityAccessReceipt::dangerously_assert_authenticated_user(
         user("editor@example.com"),
         &MUTATED_EVENT_CALL_ID.to_string(),
@@ -1939,7 +1939,7 @@ fn authenticated_mutation_receipt() -> EntityAccessReceipt<EditAccessLevel> {
     )
 }
 
-fn internal_mutation_receipt() -> EntityAccessReceipt<EditAccessLevel> {
+fn internal_mutation_receipt<T: RequiredPermission>() -> EntityAccessReceipt<T> {
     EntityAccessReceipt::dangerously_assert_internal_user(
         &MUTATED_EVENT_CALL_ID.to_string(),
         EntityType::Call,
@@ -1960,8 +1960,8 @@ fn build_mutation_service(
     repo: MockCallRepository,
     event_broker: RecordingEventBroker,
 ) -> impl CallService
-+ DeleteEntityPermanently<Receipt = EditAccessLevel>
-+ UpdateEntitySharePolicy<Receipt = EditAccessLevel> {
++ DeleteEntityPermanently<Receipt = ViewAccessLevel>
++ UpdateEntitySharePolicy<Receipt = OwnerAccessLevel> {
     let service: BaseMutationCallService = CallServiceImpl::new(
         repo,
         MockRtcClient::new(),
@@ -2289,7 +2289,7 @@ fn team_share_facts() -> TeamShareFacts {
 
 /// The persisted creator, acting with the same effective Edit access the
 /// channel members in `authenticated_mutation_receipt` have.
-fn creator_mutation_receipt() -> EntityAccessReceipt<EditAccessLevel> {
+fn creator_mutation_receipt<T: RequiredPermission>() -> EntityAccessReceipt<T> {
     EntityAccessReceipt::dangerously_assert_authenticated_user(
         user("creator@example.com"),
         &MUTATED_EVENT_CALL_ID.to_string(),
@@ -2648,6 +2648,7 @@ async fn toggle_share_with_team_publishes_updated_event() {
     repo.expect_get_call_record_by_call_id()
         .times(1)
         .returning(|_| Box::pin(async { Ok(Some(live_record())) }));
+    expect_may_toggle(&mut repo, true);
     repo.expect_toggle_share_with_team()
         .times(1)
         .returning(|call_id| {
@@ -2683,6 +2684,66 @@ async fn toggle_share_with_team_on_archived_call_conflicts_without_events() {
         Err(CallError::Conflict(_))
     ));
     assert!(event_broker.events().is_empty());
+}
+
+/// The repository's answer to "may this caller flip team memory?".
+fn expect_may_toggle(repo: &mut MockCallRepository, allowed: bool) {
+    repo.expect_is_creator_or_creator_teammate()
+        .times(1)
+        .returning(move |call_id, _| {
+            assert_eq!(*call_id, MUTATED_EVENT_CALL_ID);
+            Box::pin(async move { Ok(allowed) })
+        });
+}
+
+/// A channel member who is neither the creator nor on the creator's team (an
+/// outside client) views the call but cannot put it into team memory.
+#[tokio::test]
+async fn toggle_share_with_team_refuses_an_outside_channel_member() {
+    let mut repo = MockCallRepository::new();
+    repo.expect_get_call_record_by_call_id()
+        .times(1)
+        .returning(|_| Box::pin(async { Ok(Some(live_record())) }));
+    expect_may_toggle(&mut repo, false);
+    repo.expect_toggle_share_with_team().never();
+    repo.expect_patch_call_record().never();
+    let event_broker = RecordingEventBroker::default();
+    let service = build_mutation_service(repo, event_broker.clone());
+
+    assert!(matches!(
+        service
+            .toggle_share_with_team(authenticated_mutation_receipt::<ViewAccessLevel>())
+            .await,
+        Err(CallError::Forbidden(_))
+    ));
+    assert!(event_broker.events().is_empty());
+}
+
+/// A teammate of the creator may hold only View or Comment on the call (as
+/// a channel member) and may still flip team memory.
+#[tokio::test]
+async fn toggle_share_with_team_admits_a_viewer_on_the_creators_team() {
+    let mut repo = MockCallRepository::new();
+    repo.expect_get_call_record_by_call_id()
+        .times(1)
+        .returning(|_| Box::pin(async { Ok(Some(live_record())) }));
+    expect_may_toggle(&mut repo, true);
+    repo.expect_toggle_share_with_team()
+        .times(1)
+        .returning(|_| Box::pin(async { Ok((false, Some(MUTATED_EVENT_CHANNEL_ID))) }));
+    repo.expect_get_participants()
+        .times(1)
+        .returning(|_| Box::pin(async { Ok(Vec::new()) }));
+    let event_broker = RecordingEventBroker::default();
+    let service = build_mutation_service(repo, event_broker.clone());
+
+    let share_with_team = service
+        .toggle_share_with_team(authenticated_mutation_receipt::<ViewAccessLevel>())
+        .await
+        .expect("a teammate may flip team memory");
+
+    assert!(!share_with_team);
+    assert_updated_event(&event_broker, Some(MUTATED_EVENT_ACTOR), None, Some(false));
 }
 
 /// Standalone records retain individual access, but cannot enter team memory.
@@ -2832,6 +2893,7 @@ async fn standalone_team_memory_toggle_cannot_enable_but_can_clear_old_intent() 
                 record.share_with_team = old_intent;
                 Box::pin(async move { Ok(Some(record)) })
             });
+        expect_may_toggle(&mut repo, true);
         if old_intent {
             repo.expect_patch_call_record()
                 .times(1)
@@ -2961,6 +3023,131 @@ async fn failed_delete_call_record_does_not_publish_deleted_event() {
             .await
             .is_err()
     );
+    assert!(event_broker.events().is_empty());
+}
+
+/// A channel member's receipt (the same actor as
+/// `authenticated_mutation_receipt`): they view and comment, nothing more.
+fn comment_mutation_receipt() -> EntityAccessReceipt<ViewAccessLevel> {
+    EntityAccessReceipt::try_new_authenticated_user(
+        user("editor@example.com"),
+        entity_access::domain::models::Entity {
+            entity_id: MUTATED_EVENT_CALL_ID.to_string(),
+            entity_type: EntityType::Call,
+        },
+        entity_access::domain::models::EntityPermission::AccessLevel {
+            access_level: AccessLevel::Comment,
+        },
+    )
+    .expect("Comment satisfies View")
+}
+
+/// The repository's answer to "is this caller an owner or admin of the
+/// creator's team?".
+fn expect_creator_team_admin(repo: &mut MockCallRepository, admin: bool) {
+    repo.expect_is_creator_team_admin()
+        .times(1)
+        .returning(move |call_id, _| {
+            assert_eq!(*call_id, MUTATED_EVENT_CALL_ID);
+            Box::pin(async move { Ok(admin) })
+        });
+}
+
+/// An owner or admin of the creator's team deletes a call their staff made
+/// though the channel only granted them Comment.
+#[tokio::test]
+async fn delete_call_record_admits_the_creators_team_admin() {
+    let mut repo = mock_delete_repo(
+        Some(call_record_for_mutation()),
+        Ok(Some(DeletedCallRecordStorageKeys::default())),
+    );
+    expect_creator_team_admin(&mut repo, true);
+    let event_broker = RecordingEventBroker::default();
+    let service = build_mutation_service(repo, event_broker.clone());
+
+    service
+        .delete_call_record(comment_mutation_receipt())
+        .await
+        .expect("the team admin may delete");
+
+    assert_deleted_event(&event_broker);
+}
+
+/// Any other channel member (an outside client, a plain teammate) may not.
+#[tokio::test]
+async fn delete_call_record_refuses_a_channel_member() {
+    let mut repo = MockCallRepository::new();
+    expect_creator_team_admin(&mut repo, false);
+    repo.expect_get_call_record_by_call_id().never();
+    repo.expect_delete_call_record().never();
+    let event_broker = RecordingEventBroker::default();
+    let service = build_mutation_service(repo, event_broker.clone());
+
+    assert!(matches!(
+        service.delete_call_record(comment_mutation_receipt()).await,
+        Err(CallError::Forbidden(_))
+    ));
+    assert!(event_broker.events().is_empty());
+}
+
+/// The creator's team admin may rename a call.
+#[tokio::test]
+async fn edit_call_record_lets_the_creators_team_admin_rename() {
+    let mut repo = mock_edit_repo(
+        Some(call_record_for_mutation()),
+        Some("Weekly sync"),
+        false,
+        Ok(()),
+    );
+    expect_creator_team_admin(&mut repo, true);
+    let event_broker = RecordingEventBroker::default();
+    let service = build_mutation_service(repo, event_broker.clone());
+
+    service
+        .edit_call_record(
+            comment_mutation_receipt(),
+            EditCallRecordRequest {
+                share_permission: None,
+                share_with_team: None,
+                custom_name: Some("Weekly sync".to_string()),
+            },
+        )
+        .await
+        .expect("the team admin may rename");
+}
+
+/// Sharing stays the creator's: a team admin, or anyone without Owner, is
+/// refused before anything loads, and a plain channel member cannot rename.
+#[tokio::test]
+async fn edit_call_record_keeps_sharing_the_creators_and_refuses_members() {
+    let mut repo = MockCallRepository::new();
+    repo.expect_is_creator_team_admin()
+        .times(1)
+        .returning(|_, _| Box::pin(async { Ok(false) }));
+    repo.expect_get_call_record_by_call_id().never();
+    repo.expect_patch_call_record().never();
+    let event_broker = RecordingEventBroker::default();
+    let service = build_mutation_service(repo, event_broker.clone());
+
+    for request in [
+        EditCallRecordRequest {
+            share_permission: None,
+            share_with_team: Some(true),
+            custom_name: None,
+        },
+        EditCallRecordRequest {
+            share_permission: None,
+            share_with_team: None,
+            custom_name: Some("Renamed by a guest".to_string()),
+        },
+    ] {
+        assert!(matches!(
+            service
+                .edit_call_record(comment_mutation_receipt(), request)
+                .await,
+            Err(CallError::Forbidden(_))
+        ));
+    }
     assert!(event_broker.events().is_empty());
 }
 

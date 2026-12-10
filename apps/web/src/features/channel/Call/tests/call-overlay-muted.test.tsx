@@ -116,6 +116,7 @@ vi.mock('../use-toggle-share-with-team', () => ({
   useActiveCallTeamShare: () => ({
     toggle: () => Promise.resolve(),
     canToggle: () => true,
+    mayToggle: () => true,
     isPending: () => false,
   }),
 }));
