@@ -36,6 +36,7 @@ export function RoutineNew(props: {
   template?: ScheduleDraft;
   onCreated(id: string): void;
   onCancel(): void;
+  onOpenList?(): void;
 }) {
   const source = createRoutineCreatorSource();
   const hasPaidAccess = useHasPaidAccess();
@@ -96,6 +97,7 @@ export function RoutineNew(props: {
             }}
             onCreated={props.onCreated}
             onCancel={props.onCancel}
+            onOpenList={props.onOpenList}
           />
         );
       }}

@@ -137,6 +137,7 @@ export function RoutineDetailView(props: {
   initialTab?: 'settings' | 'history';
   onRename(name: string): void;
   onBack(): void;
+  onOpenList?(): void;
   onDelete(): void;
   onCopyPrompt(prompt: string): Promise<void | boolean>;
   onShare?(): void;
@@ -245,6 +246,7 @@ export function RoutineDetailView(props: {
           showHistory={isOwned()}
           onTab={setTab}
           onBack={back}
+          onOpenList={props.onOpenList}
           runCount={props.source.history().length}
           headerActions={
             isOwned() && (

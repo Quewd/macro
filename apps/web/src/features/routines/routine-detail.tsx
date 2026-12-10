@@ -69,6 +69,8 @@ export function RoutineDetail(props: {
   scheduleId: string;
   initialTab?: 'settings' | 'history';
   onBack?: () => void;
+  /** The Routines crumb: open the list. */
+  onOpenList?: () => void;
   onOpen?: (id: string) => void;
 }) {
   const layout = useSplitLayout();
@@ -207,6 +209,9 @@ export function RoutineDetail(props: {
         decisionsEnabled
         initialTab={props.initialTab}
         onBack={back}
+        onOpenList={
+          props.onOpenList ?? (() => openAgentsPage(layout, 'routines'))
+        }
         onDelete={remove}
         onRename={(name) => {
           if (!props.onBack) panel.handle.setDisplayName(name);

@@ -130,9 +130,6 @@ export const NAV_ITEM_PAGES: Readonly<Record<string, NavPage>> = {
   channel: { section: 'messages', panel: 'none', back: 'channels' },
   email: { section: 'messages', panel: 'details', back: 'mail' },
   chat: { section: 'home', panel: 'none', back: 'home' },
-  // Routines live in the Quew workspace on Home; a routine goes Back to the list.
-  routines: { section: 'home', panel: 'none', back: 'agents' },
-  routine: { section: 'home', panel: 'none', back: 'routines' },
   company: { section: 'assets', panel: 'details', back: 'companies' },
 };
 
@@ -165,9 +162,19 @@ export function navPage(pageId: string): NavPage | undefined {
   return section ? { section, panel: 'none' } : undefined;
 }
 
+/**
+ * Back parents for pages outside the sections: Back goes here, but no rail
+ * button lights for them.
+ */
+const NAV_BACK_ONLY: Readonly<Record<string, string>> = {
+  // Routines sit in the Quew workspace; a routine goes Back to the list.
+  routines: 'agents',
+  routine: 'routines',
+};
+
 /** Where Back goes from a page with nothing behind it. */
 export function navBackTarget(pageId: string): string | undefined {
-  return navPage(pageId)?.back;
+  return navPage(pageId)?.back ?? NAV_BACK_ONLY[pageId];
 }
 
 /** The rail buttons on top, in order. Everything else is in More. */

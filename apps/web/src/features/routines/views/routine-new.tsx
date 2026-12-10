@@ -54,6 +54,8 @@ export function RoutineNewView(props: {
   nameOf(userId: string): string;
   onCreated(id: string): void;
   onCancel(): void;
+  /** The Routines crumb's target; defaults to Cancel. */
+  onOpenList?(): void;
 }) {
   const connected = props.slots.createConnectedApps();
   const {
@@ -139,13 +141,16 @@ export function RoutineNewView(props: {
         { duration: reduced ? 0 : 1800, easing: 'ease-out' }
       );
   };
+  // Cancel steps back; the Routines crumb opens the list it names.
+  let leaveTo = () => props.onCancel();
   const leave = () => {
     discard();
-    props.onCancel();
+    leaveTo();
   };
   const [confirming, setConfirming] = createSignal(false);
   /** Leaving drops an unsaved routine; one with anything in it asks first. */
-  const cancel = () => {
+  const cancel = (to: () => void = () => props.onCancel()) => {
+    leaveTo = to;
     const current = draft();
     const started =
       current.name.trim() ||
@@ -191,7 +196,10 @@ export function RoutineNewView(props: {
           disabled={pending()}
           tab="settings"
           onTab={() => {}}
-          onBack={cancel}
+          onBack={() => cancel()}
+          onOpenList={() =>
+            cancel(() => (props.onOpenList ?? props.onCancel)())
+          }
           notice={
             <Show when={draft().template && review()}>
               {(state) => (
@@ -260,7 +268,11 @@ export function RoutineNewView(props: {
           }
           footer={
             <>
-              <Button variant="ghost" disabled={pending()} onClick={cancel}>
+              <Button
+                variant="ghost"
+                disabled={pending()}
+                onClick={() => cancel()}
+              >
                 Cancel
               </Button>
               <Button

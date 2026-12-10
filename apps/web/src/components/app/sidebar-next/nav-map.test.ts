@@ -44,6 +44,13 @@ describe('nav map', () => {
     expect(navBackTarget('tasks')).toBeUndefined();
     expect(navSectionOf('notifications')).toBe('messages');
   });
+
+  it('gives Routines a Back parent without lighting a rail button', () => {
+    expect(navBackTarget('routines')).toBe('agents');
+    expect(navBackTarget('routine')).toBe('routines');
+    expect(navSectionOf('routines')).toBeUndefined();
+    expect(navSectionOf('routine')).toBeUndefined();
+  });
 });
 
 describe('nav map items', () => {

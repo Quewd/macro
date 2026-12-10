@@ -110,6 +110,8 @@ export function RoutineEditor(props: {
   tab: 'settings' | 'history';
   onTab: (tab: 'settings' | 'history') => void;
   onBack: () => void;
+  /** The Routines crumb: open the list it names (falls back to Back). */
+  onOpenList?: () => void;
   /** Right of the header: save state and Run now. */
   headerActions?: JSX.Element;
   /** What the routine does: its agent's instructions or its steps. */
@@ -185,7 +187,7 @@ export function RoutineEditor(props: {
     <ViewBreadcrumbs.Root
       value="routine"
       onChange={(value) => {
-        if (value === 'routines') props.onBack();
+        if (value === 'routines') (props.onOpenList ?? props.onBack)();
         else props.onTab('settings');
       }}
     >

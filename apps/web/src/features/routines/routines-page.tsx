@@ -134,12 +134,14 @@ function RoutinesContent() {
                 })
               }
               onCancel={() => paneGoBack(panel.handle)}
+              onOpenList={() => open()}
             />
           }
         >
           <RoutineDetail
             scheduleId={id}
             onBack={() => paneGoBack(panel.handle)}
+            onOpenList={() => open()}
             onOpen={(id) => open(id)}
           />
         </Show>
