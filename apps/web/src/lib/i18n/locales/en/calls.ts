@@ -197,7 +197,7 @@ export default {
   detailNamedGuest: '{{name}} (guest)',
   detailCallAgain: 'Call again',
   detailJoinCall: 'Join call',
-  detailAttribution: 'Written by Quewd after the call',
+  detailAttribution: 'Written by Q after the call',
   detailGeneratingSummary: 'Generating summary…',
   detailLoadingChat: 'Loading chat…',
   detailEmptyChat: 'No messages were sent during this call.',

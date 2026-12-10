@@ -39,7 +39,7 @@ export function macroMentionUser(): IUser {
     id: MACRO_NEW_PRINCIPAL_ID,
     name: MACRO_AGENT_NAME,
     email: MACRO_AGENT_NAME,
-    searchAliases: [LEGACY_MACRO_AGENT_HANDLE],
+    searchAliases: [LEGACY_MACRO_AGENT_HANDLE, 'quewd'],
   };
 }
 

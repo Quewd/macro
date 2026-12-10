@@ -432,7 +432,7 @@ describe('createMagicChipModel', () => {
   );
 
   it.each(['in-memory', 'macro-inmem', 'sandbox'])(
-    'names the %s session Quewd Agent, not Quewd Agent Agent',
+    'names the %s session Q, not Q Agent',
     async (harness) => {
       serviceClient.get.mockResolvedValue({
         isOk: () => true,
@@ -450,7 +450,7 @@ describe('createMagicChipModel', () => {
         return dispose;
       });
       await settle();
-      expect(model.header()?.agent).toBe('Quewd Agent');
+      expect(model.header()?.agent).toBe('Q');
       dispose();
     }
   );

@@ -341,10 +341,10 @@ describe('Harness', () => {
     }
   );
 
-  it('lists Quewd Agent and Cursor in the harness list', () => {
+  it('lists Q and Cursor in the harness list', () => {
     render(() => <Harness />);
 
-    expect(screen.getByRole('heading', { name: 'Quewd Agent' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Q' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Cursor' })).toBeTruthy();
     expect(
       screen.getByText(/Uses official Quewd tools and MCPs to get the job done/)

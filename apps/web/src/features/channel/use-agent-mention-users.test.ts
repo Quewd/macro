@@ -64,7 +64,7 @@ describe('useAgentMentionUsers', () => {
           id: MACRO_NEW_PRINCIPAL_ID,
           name: MACRO_AGENT_NAME,
           email: MACRO_AGENT_NAME,
-          searchAliases: ['macro'],
+          searchAliases: ['macro', 'quewd'],
         },
       ]);
       dispose();
@@ -76,8 +76,8 @@ describe('useAgentMentionUsers', () => {
       const users = useAgentMentionUsers(() => [
         {
           id: MACRO_AGENT_PRINCIPAL_ID,
-          name: 'Quewd',
-          email: 'Quewd',
+          name: 'Q',
+          email: 'Q',
         },
         {
           id: MACRO_NEW_PRINCIPAL_ID,

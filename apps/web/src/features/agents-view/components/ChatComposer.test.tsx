@@ -906,7 +906,7 @@ it.each([undefined, 'Describe what you want to build'])(
         selector={<button>Model</button>}
       />
     ));
-    expect(screen.getByTestId('editor').textContent).toBe('Message Quewd AI');
+    expect(screen.getByTestId('editor').textContent).toBe('Message Q');
   }
 );
 

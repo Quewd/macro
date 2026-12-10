@@ -62,7 +62,7 @@ const ROWS: Row[] = [
   {
     name: 'Slack',
     kind: 'mcp',
-    description: 'Quewd AI can search conversations and post replies',
+    description: 'Q can search conversations and post replies',
     categories: ['Chat', 'Agent tools'],
     status: 'available',
     actions: ['Import', 'Connect'],

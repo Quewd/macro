@@ -13,16 +13,16 @@ export const MACRO_AGENT_BOT_ID = '00000000-0000-0000-0000-00000000a1a1';
 export const MACRO_AGENT_PRINCIPAL_ID = `bot|${MACRO_AGENT_BOT_ID}`;
 
 /** Display name for Quewd. */
-export const MACRO_AGENT_NAME = 'Quewd';
+export const MACRO_AGENT_NAME = 'Q';
 
 /**
  * User-facing name for Quewd's built-in harness (`in-memory` / `macro-inmem`).
  * Wire slugs stay as they are; this is only what the UI prints.
  */
-export const MACRO_HARNESS_NAME = 'Quewd Agent';
+export const MACRO_HARNESS_NAME = 'Q';
 
-/** Handle used to find Quewd in the mention typeahead (`@quewd`). Old `@macro` mentions are stored by id, so they still resolve. */
-export const MACRO_AGENT_HANDLE = 'quewd';
+/** Handle used to find Quewd in the mention typeahead (`@q`). Old `@macro` mentions are stored by id, so they still resolve. */
+export const MACRO_AGENT_HANDLE = 'q';
 
 /** The previous handle; typing `@macro` still finds Quewd in the mention menu. */
 export const LEGACY_MACRO_AGENT_HANDLE = 'macro';

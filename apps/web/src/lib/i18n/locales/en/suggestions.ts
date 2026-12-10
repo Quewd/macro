@@ -61,11 +61,11 @@ export default {
     other: '{{count}} hours',
   },
   replyDrafted: 'A reply is drafted',
-  draftedByMacro: 'Drafted by Quewd',
+  draftedByMacro: 'Drafted by Q',
   openDraftSuggestion: 'Open in For you',
   draftedFromThread: 'from this thread',
   rewriteDraft: 'Rewrite',
-  rewriteDraftHint: 'Ask Quewd to rewrite this draft',
+  rewriteDraftHint: 'Ask Q to rewrite this draft',
   runFailed:
     'The run didn’t finish. Nothing more will happen unless you retry it.',
   actionFailed: 'Something went wrong on our end. Try again in a moment.',
