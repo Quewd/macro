@@ -174,10 +174,12 @@ function DesktopDialog(props: DialogProps) {
               cn(
                 'justify-center px-2',
                 // Centre screen unless a dialog asks for the top (Eric
-                // 2026-12-10: "it should be center screen").
+                // 2026-12-10: "it should be center screen"). Safe centring:
+                // a dialog taller than the screen starts at its top edge
+                // instead of losing its header above it.
                 props.position === 'top'
                   ? 'items-start pt-[10vh]'
-                  : 'items-center'
+                  : 'items-center-safe'
               )
           )}
         >
