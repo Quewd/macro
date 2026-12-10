@@ -2140,17 +2140,14 @@ input[type="number"] {
   }
 }
 
-/* Phone website: honour the OS "reduce motion" setting for transitions and
-   decorative animation; spinners keep turning so loading stays visible. */
+/* Phone website: honour the OS "reduce motion" setting. Spinners keep turning
+   so loading stays visible; decorative loops and smooth scrolling stop. (No
+   universal selector: the build's costly-selector budget forbids it.) */
 @media (prefers-reduced-motion: reduce) {
-  html[data-mobile-web] *,
-  html[data-mobile-web] *::before,
-  html[data-mobile-web] *::after {
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html[data-mobile-web] {
+    scroll-behavior: auto;
   }
-  html[data-mobile-web] :where(*:not(.animate-spin, [data-spinner]), *:not(.animate-spin, [data-spinner])::before, *:not(.animate-spin, [data-spinner])::after) {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+  html[data-mobile-web] :is(.animate-pulse, .animate-bounce, .animate-ping) {
+    animation: none;
   }
 }
