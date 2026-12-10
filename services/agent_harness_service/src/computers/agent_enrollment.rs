@@ -19,7 +19,7 @@ mod test;
 /// credentials are logged.
 pub(crate) struct AuthAgentEnrollment {
     http: reqwest::Client,
-    base: macro_service_urls::AuthServiceUrl,
+    base: quewd_service_urls::AuthServiceUrl,
     key: HeaderValue,
 }
 
@@ -35,7 +35,7 @@ impl AuthAgentEnrollment {
             http: reqwest::Client::builder()
                 .timeout(Duration::from_secs(60))
                 .build()?,
-            base: macro_service_urls::AuthServiceUrl::new()?,
+            base: quewd_service_urls::AuthServiceUrl::new()?,
             key,
         })
     }

@@ -21,7 +21,7 @@ outbound = [
   "dep:ai_billing",
   "dep:aws-sdk-kms",
   "dep:macro_authorization",
-  "dep:macro_service_urls",
+  "dep:quewd_service_urls",
   "dep:macro_tower_layers",
   "dep:model-entity",
   "dep:model_notifications",
@@ -52,7 +52,7 @@ harness_id = { path = "../harness_id" }
 hosted_runtimes = { path = "../hosted_runtimes", default-features = false, features = ["ports"] }
 isocountry = { workspace = true }
 macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
-macro_service_urls = { path = "../macro_service_urls", optional = true }
+quewd_service_urls = { path = "../macro_service_urls", optional = true }
 macro_tower_layers = { path = "../macro_tower_layers", optional = true }
 macro_user_id = { path = "../macro_user_id" }
 nom = { workspace = true }

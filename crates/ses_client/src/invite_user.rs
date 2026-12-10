@@ -1,4 +1,4 @@
-use macro_service_urls::{AppServiceUrl, macro_env::Environment};
+use quewd_service_urls::{AppServiceUrl, macro_env::Environment};
 
 pub(crate) static INVITE_USER_SUBJECT: &str = "Invitation to Quewd";
 

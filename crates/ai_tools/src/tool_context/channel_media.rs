@@ -12,7 +12,7 @@ pub fn build_channel_media_upload_tool_context() -> anyhow::Result<ToolChannelMe
     Ok(with_client(
         static_file_service_client::StaticFileServiceClient::new(
             quewd_auth::InternalApiKey::new()?.to_string(),
-            macro_service_urls::StaticFileServiceUrl::new()?.to_string(),
+            quewd_service_urls::StaticFileServiceUrl::new()?.to_string(),
         ),
     ))
 }

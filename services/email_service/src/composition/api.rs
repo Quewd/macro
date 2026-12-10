@@ -135,7 +135,7 @@ pub(crate) async fn api_context(deps: ApiDependencies) -> anyhow::Result<ApiCont
     let draft_replies = Arc::new(email::domain::draft_reply::DraftReplyService::new(
         email::outbound::draft_reply_pg::DraftReplyPg::new(db.clone()),
         crate::outbound::draft_reply::HarnessReplyWriter::new(
-            macro_service_urls::AgentHarnessServiceUrl::new()?.as_ref(),
+            quewd_service_urls::AgentHarnessServiceUrl::new()?.as_ref(),
             config.internal_api_key.as_ref(),
         )?,
         email_service.service(),
@@ -286,7 +286,7 @@ pub(crate) async fn api_context(deps: ApiDependencies) -> anyhow::Result<ApiCont
         provider: crate::outbound::inbox_connection::GoogleConnectionProvider {
             gmail: email_api.clone(),
             auth: auth_service_client.clone(),
-            token_info_url: macro_service_urls::GoogleOauthTokenInfoUrl::new()?,
+            token_info_url: quewd_service_urls::GoogleOauthTokenInfoUrl::new()?,
         },
         grants: crate::outbound::inbox_connection::GoogleConnectionGrants {
             db: db.clone(),

@@ -5,7 +5,7 @@
 
 use std::time::Duration;
 
-use macro_service_urls::EmailServiceUrl;
+use quewd_service_urls::EmailServiceUrl;
 use macro_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use team_agents::domain::{models::TeamAgentError, ports::AgentMailboxes};

@@ -47,7 +47,7 @@ use macro_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use macro_service_urls::{
+use quewd_service_urls::{
     AppServiceUrl, AuthServiceUrl, CalendarServiceUrl, ConnectionGatewayUrl,
     DocumentStorageServiceUrl, EmailServiceUrl, LexicalServiceUrl, StaticFileServiceUrl,
     SyncServiceUrl,
@@ -109,7 +109,7 @@ pub async fn build(
     import_jobs: ai_tools::ImportJobs,
     composed: &connectors::composition::Composed,
 ) -> anyhow::Result<CognitionRuntime> {
-    let public_url = macro_service_urls::CognitionPublicUrl::new()?;
+    let public_url = quewd_service_urls::CognitionPublicUrl::new()?;
     let aws_config = macro_aws_config::get_macro_aws_config().await;
     let secretsmanager_client = secretsmanager_client::SecretsManager::new(
         aws_sdk_secretsmanager::Client::new(&aws_config),
@@ -379,7 +379,7 @@ pub async fn build(
         )?,
         static_files: static_file_service_client::StaticFileServiceClient::with_timeout(
             internal_api_key.clone(),
-            macro_service_urls::StaticFileServiceUrl::new()?.to_string(),
+            quewd_service_urls::StaticFileServiceUrl::new()?.to_string(),
             std::time::Duration::from_secs(10),
         ),
     };
@@ -839,11 +839,11 @@ pub async fn build(
         Some(channels_connection_gateway.as_ref().clone()),
         ai_tools::MaybeToolEventBroker::Real(macro_event_broker.clone()),
         ai_tools::FormsToolConfig {
-            app_origin: macro_service_urls::AppServiceUrl::new()?.to_string(),
+            app_origin: quewd_service_urls::AppServiceUrl::new()?.to_string(),
             editing_worker_url: config.ai_editing_worker_url.clone(),
             static_files: static_file_service_client::StaticFileServiceClient::new(
                 internal_api_key.clone(),
-                macro_service_urls::StaticFileServiceUrl::new()?.to_string(),
+                quewd_service_urls::StaticFileServiceUrl::new()?.to_string(),
             ),
         },
     );
@@ -915,7 +915,7 @@ pub async fn build(
             entity_access_service.clone(),
         ),
         coding_agent_tool_context: ai_tools::build_coding_agent_tool_context(
-            macro_service_urls::AgentHarnessServiceUrl::new()?,
+            quewd_service_urls::AgentHarnessServiceUrl::new()?,
             internal_api_key.clone(),
         )?,
         project_tool_context,

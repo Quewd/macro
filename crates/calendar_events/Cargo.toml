@@ -27,7 +27,7 @@ dispatch-sqs = ["dep:aws-sdk-sqs", "dispatch"]
 # The connection-gateway adapter for the calendar refresh ports, which every
 # host that writes calendars composes.
 gateway-refresh = ["dep:connection_gateway_client", "dep:tokio-util", "postgres"]
-google = ["dep:macro_service_urls", "dep:reqwest", "dep:urlencoding"]
+google = ["dep:quewd_service_urls", "dep:reqwest", "dep:urlencoding"]
 # The calendar-service HTTP adapter implementing the mutation port, for hosts
 # that are not the calendar write authority.
 mutation-client = ["dep:reqwest"]
@@ -61,7 +61,7 @@ futures = { workspace = true }
 macro_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
-macro_service_urls = { path = "../macro_service_urls", optional = true }
+quewd_service_urls = { path = "../macro_service_urls", optional = true }
 macro_user_id = { path = "../macro_user_id", optional = true }
 model-entity = { path = "../model-entity", optional = true }
 model_notifications = { path = "../model_notifications", optional = true }

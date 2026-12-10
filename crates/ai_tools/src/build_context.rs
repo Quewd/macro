@@ -41,7 +41,7 @@ use image_generation::outbound::gemini::GeminiImageGenerator;
 use lexical_client::LexicalClient;
 use macro_env::Environment;
 use macro_env_var::{env_var, maybe_env_var};
-use macro_service_urls::{
+use quewd_service_urls::{
     AiEditingWorkerUrl, AppServiceUrl, CalendarServiceUrl, ConnectionGatewayUrl,
     DocumentStorageServiceUrl, EmailServiceUrl, LexicalServiceUrl, SyncServiceUrl,
 };
@@ -131,7 +131,7 @@ pub fn build_image_generator_from_env() -> Arc<dyn ImageGenerator> {
 /// The cognition service owns admission, model access, and usage recording.
 pub fn build_cognition_tool_context() -> anyhow::Result<crate::ToolCognitionToolContext> {
     let client = cognition::outbound::CognitionClient::new(
-        macro_service_urls::DocumentCognitionServiceUrl::new()?.as_ref(),
+        quewd_service_urls::DocumentCognitionServiceUrl::new()?.as_ref(),
         &quewd_auth::InternalApiKey::new()?,
         chat::domain::models::FREE_MODEL,
     )
@@ -426,7 +426,7 @@ pub async fn build_tool_service_context_from_env(
         )?,
         static_files: static_file_service_client::StaticFileServiceClient::with_timeout(
             env.internal_api_key.to_string(),
-            macro_service_urls::StaticFileServiceUrl::new()?.to_string(),
+            quewd_service_urls::StaticFileServiceUrl::new()?.to_string(),
             std::time::Duration::from_secs(10),
         ),
     };
@@ -656,11 +656,11 @@ pub async fn build_tool_service_context_from_env(
         Some(side_effect_clients.connection_gateway.as_ref().clone()),
         crate::tool_context::MaybeToolEventBroker::Real(macro_event_broker.clone()),
         crate::tool_context::FormsToolConfig {
-            app_origin: macro_service_urls::AppServiceUrl::new()?.to_string(),
+            app_origin: quewd_service_urls::AppServiceUrl::new()?.to_string(),
             editing_worker_url: ai_editing_worker_url,
             static_files: static_file_service_client::StaticFileServiceClient::new(
                 quewd_auth::InternalApiKey::new()?.to_string(),
-                macro_service_urls::StaticFileServiceUrl::new()?.to_string(),
+                quewd_service_urls::StaticFileServiceUrl::new()?.to_string(),
             ),
         },
     );
@@ -817,7 +817,7 @@ pub async fn build_tool_service_context_from_env(
             entity_access_service.clone(),
         ),
         coding_agent_tool_context: crate::build_coding_agent_tool_context(
-            macro_service_urls::AgentHarnessServiceUrl::new()?,
+            quewd_service_urls::AgentHarnessServiceUrl::new()?,
             env.internal_api_key.to_string(),
         )?,
         project_tool_context,

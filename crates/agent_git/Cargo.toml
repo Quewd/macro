@@ -11,7 +11,7 @@ required-features = ["cli"]
 
 [features]
 # The `brain-migrations` binary operators use to ask teammates to migrate.
-cli = ["client", "dep:clap", "dep:macro_service_urls", "tokio/macros", "tokio/rt-multi-thread"]
+cli = ["client", "dep:clap", "dep:quewd_service_urls", "tokio/macros", "tokio/rt-multi-thread"]
 client = ["dep:macro_authorization", "dep:macro_tower_layers", "dep:reqwest", "dep:tracing", "dep:urlencoding"]
 default = ["client", "inbound", "outbound"]
 inbound = ["dep:axum", "dep:axum-extra", "dep:macro_authorization", "dep:tracing", "dep:urlencoding"]
@@ -31,7 +31,7 @@ lazy-regex = { workspace = true }
 sha2 = { workspace = true }
 httparse = { workspace = true, optional = true }
 macro_authorization = { path = "../macro_authorization", optional = true }
-macro_service_urls = { path = "../macro_service_urls", optional = true }
+quewd_service_urls = { path = "../macro_service_urls", optional = true }
 macro_tower_layers = { path = "../macro_tower_layers", optional = true }
 macro_user_id = { path = "../macro_user_id" }
 nom = { workspace = true }

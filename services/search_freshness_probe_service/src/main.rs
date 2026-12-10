@@ -2,7 +2,7 @@
 //! all acting as the probe user through the public gateway.
 
 use macro_entrypoint::{MacroEntrypoint, shutdown_signal};
-use macro_service_urls::ApiGatewayUrl;
+use quewd_service_urls::ApiGatewayUrl;
 use search_freshness_probe::config::Config;
 use search_freshness_probe::domain::model::CrowdedPrefix;
 use search_freshness_probe::domain::ports::Rotation;

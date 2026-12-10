@@ -10,7 +10,7 @@ use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccess
 use import::outbound::pg_import_repo::PgImportRepo;
 use macro_entrypoint::{MacroEntrypoint, shutdown_signal};
 use quewd_queues::{SlackImportDlq, SlackImportQueue};
-use macro_service_urls::SearchProcessingServiceUrl;
+use quewd_service_urls::SearchProcessingServiceUrl;
 use slack_import_worker::composition::{
     authorizer::WorkerAuthorizer, channel_sink::ChannelImportSink,
     reference_reconciliation::WorkerReferenceReconciler,

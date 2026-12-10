@@ -6,7 +6,7 @@ version = "0.1.0"
 
 [dependencies]
 quewd_auth = { path = "../macro_auth" }
-macro_service_urls = { path = "../macro_service_urls" }
+quewd_service_urls = { path = "../macro_service_urls" }
 macro_tower_layers = { path = "../macro_tower_layers" }
 macro_user_id = { path = "../macro_user_id" }
 reqwest = { workspace = true, features = ["json"] }

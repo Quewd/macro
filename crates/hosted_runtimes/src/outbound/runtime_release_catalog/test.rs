@@ -197,7 +197,7 @@ fn origin(url: &str) -> crate::domain::runtime_update::BundleOrigin {
 /// guest accepts.
 #[tokio::test]
 async fn presigns_a_bundle_download_from_the_deployed_runtime_bucket() {
-    use macro_service_urls::TeammateRuntimeBucketUrl;
+    use quewd_service_urls::TeammateRuntimeBucketUrl;
     let config = aws_sdk_s3::Config::builder()
         .behavior_version(BehaviorVersion::latest())
         .region(Region::new("us-east-1"))
@@ -234,7 +234,7 @@ async fn presigns_a_bundle_download_from_a_local_stacks_localstack() {
     )));
     assert!(bundle.valid(&origin("http://localstack:4566/local-teammate-runtime")));
     assert!(!bundle.valid(&origin("http://localstack:4566/another-bucket")));
-    assert!(!bundle.valid(&origin(macro_service_urls::TeammateRuntimeBucketUrl::PROD)));
+    assert!(!bundle.valid(&origin(quewd_service_urls::TeammateRuntimeBucketUrl::PROD)));
 }
 
 #[tokio::test]

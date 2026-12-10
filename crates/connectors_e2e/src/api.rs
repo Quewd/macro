@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use macro_service_urls::{AgentHarnessServiceUrl, DocumentCognitionServiceUrl};
+use quewd_service_urls::{AgentHarnessServiceUrl, DocumentCognitionServiceUrl};
 use reqwest::header::{HeaderMap, HeaderValue};
 use reqwest::{Method, StatusCode};
 use rootcause::prelude::*;

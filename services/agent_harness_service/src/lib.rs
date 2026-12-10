@@ -187,7 +187,7 @@ use macro_event_broker::{
     KafkaConsumerAdapter, KafkaEventPublisher, MacroEvent as _, MacroEventBrokerService,
     MacroEventCollection as _, MacroEventConsumerService,
 };
-use macro_service_urls::{
+use quewd_service_urls::{
     AgentHarnessEgressUrl, ConnectionGatewayUrl, LexicalServiceUrl, McpServiceUrl,
     StaticFilePublicUrl, StaticFileServiceUrl,
 };
@@ -257,10 +257,10 @@ struct PendingHarnessWork {
 
 const DEFAULT_POSTHOG_HOST: &str = "https://us.i.posthog.com";
 
-/// TypeSafe's Jev at [`macro_service_urls::TypesafeApiUrl`], so a local stack
+/// TypeSafe's Jev at [`quewd_service_urls::TypesafeApiUrl`], so a local stack
 /// can point it at a stand-in with `OVERRIDE_TYPESAFE_API_URL`.
 fn typesafe_jev(api_key: &str) -> anyhow::Result<jev::outbound::SystemOneJev> {
-    let url = macro_service_urls::TypesafeApiUrl::new()?;
+    let url = quewd_service_urls::TypesafeApiUrl::new()?;
     jev::outbound::SystemOneJev::typesafe_at(api_key, url.as_ref()).with_context(|| {
         format!(
             "TypeSafe's API base {url} is unusable; check {}",
@@ -651,7 +651,7 @@ pub async fn run() -> anyhow::Result<()> {
         .with_preview_mcp(
             url::Url::parse(&format!(
                 "{}/mcp",
-                macro_service_urls::PreviewGatewayUrl::new()?
+                quewd_service_urls::PreviewGatewayUrl::new()?
             ))?,
             matches!(config.environment, Environment::Local),
         )?
@@ -830,7 +830,7 @@ pub async fn run() -> anyhow::Result<()> {
         Arc::clone(&notifications),
         search_service_client::SearchServiceClient::new(
             config.document_storage_service_auth_key.clone(),
-            macro_service_urls::DocumentStorageServiceUrl::new()?.to_string(),
+            quewd_service_urls::DocumentStorageServiceUrl::new()?.to_string(),
         ),
         Arc::clone(&connectors_service),
         owner_zones,
@@ -1003,7 +1003,7 @@ pub async fn run() -> anyhow::Result<()> {
             Arc::new(code_mode::images::StaticFileModelImages(
                 static_file_service_client::StaticFileServiceClient::with_timeout(
                     config.internal_api_key.clone(),
-                    macro_service_urls::StaticFileServiceUrl::new()?.to_string(),
+                    quewd_service_urls::StaticFileServiceUrl::new()?.to_string(),
                     std::time::Duration::from_secs(10),
                 ),
             )),
@@ -1050,7 +1050,7 @@ pub async fn run() -> anyhow::Result<()> {
                 ),
             ),
             session_metadata_realtime.clone(),
-            macro_service_urls::AppServiceUrl::new()?.as_ref(),
+            quewd_service_urls::AppServiceUrl::new()?.as_ref(),
         ),
     );
     let session_pull_requests: Arc<dyn agent_session::domain::pull_request::SessionPullRequests> =
@@ -1079,7 +1079,7 @@ pub async fn run() -> anyhow::Result<()> {
             cognition: tool_context.cognition_tool_context.service.clone(),
             reviews: reviews_cell.clone(),
             gate: owner_tool_gate.clone(),
-            app_url: macro_service_urls::AppServiceUrl::new()?.as_str().into(),
+            app_url: quewd_service_urls::AppServiceUrl::new()?.as_str().into(),
             lessons: Some(tool_context.lessons_tool_context.service.clone()),
         },
     );
@@ -1259,7 +1259,7 @@ pub async fn run() -> anyhow::Result<()> {
         cursor_cloud_agents::outbound::static_file_artifacts::StaticFileArtifactStore::new(
             static_file_service_client::StaticFileServiceClient::new(
                 config.internal_api_key.clone(),
-                macro_service_urls::StaticFileServiceUrl::new()?.to_string(),
+                quewd_service_urls::StaticFileServiceUrl::new()?.to_string(),
             ),
         ),
     )
@@ -1473,7 +1473,7 @@ pub async fn run() -> anyhow::Result<()> {
             messages::outbound::static_media_sizes::StaticFileMediaSizes::new(
                 static_file_service_client::StaticFileServiceClient::with_timeout(
                     config.internal_api_key.clone(),
-                    macro_service_urls::StaticFileServiceUrl::new()?.to_string(),
+                    quewd_service_urls::StaticFileServiceUrl::new()?.to_string(),
                     std::time::Duration::from_secs(10),
                 ),
             ),
@@ -1674,7 +1674,7 @@ pub async fn run() -> anyhow::Result<()> {
     };
     let capsolver = captcha_gateway::Capsolver::new(
         config.capsolver_api_key.as_ref(),
-        macro_service_urls::CapsolverApiUrl::new()?.as_str(),
+        quewd_service_urls::CapsolverApiUrl::new()?.as_str(),
     )?;
     // CAPTCHA solves, Fireworks slot releases and brain answers still being
     // read for their usage outlive their requests; shutdown waits for them.
@@ -1722,11 +1722,11 @@ pub async fn run() -> anyhow::Result<()> {
     );
     // Gemini 4 Neon only where its catalog is on, like the in-process agent,
     // and only to Google's own host.
-    let gemini_4_host = macro_service_urls::GoogleGenerativeAiApiUrl::dev();
+    let gemini_4_host = quewd_service_urls::GoogleGenerativeAiApiUrl::dev();
     let google_brain = brain_gateway::inbound::axum_router::google_router(
         brain_gateway::domain::service::BrainGateway::new(
             brain_gateway::outbound::google::GoogleWire::new(
-                macro_service_urls::GoogleGenerativeAiApiUrl::new()?.as_str(),
+                quewd_service_urls::GoogleGenerativeAiApiUrl::new()?.as_str(),
                 config.google_generative_ai_api_key.as_ref(),
                 config
                     .gemini_4_api_key()

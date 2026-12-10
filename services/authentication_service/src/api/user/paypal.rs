@@ -3,7 +3,7 @@
 
 use axum::{Json, extract::State};
 use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_service_urls::PayPalApiUrl;
+use quewd_service_urls::PayPalApiUrl;
 use model::response::ErrorResponse;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;

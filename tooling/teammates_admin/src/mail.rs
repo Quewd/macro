@@ -16,7 +16,7 @@ use agent_mailbox::outbound::rollout::CreatorRollout;
 use clap::Subcommand;
 use feature_flags::outbound::posthog::PostHogFeatureFlags;
 use macro_env_var::env_vars;
-use macro_service_urls::DeadSimpleApiUrl;
+use quewd_service_urls::DeadSimpleApiUrl;
 use macro_user_id::cowlike::CowLike;
 use macro_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;

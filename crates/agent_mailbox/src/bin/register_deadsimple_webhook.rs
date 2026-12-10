@@ -14,8 +14,8 @@ use agent_mailbox::inbound::webhook::webhook_url;
 use agent_mailbox::outbound::deadsimple::webhooks::{EnsureWebhookError, EnsuredWebhook};
 use agent_mailbox::outbound::deadsimple::{ApiKey, DeadSimple, MailboxOwner};
 use clap::Parser;
-use macro_service_urls::macro_env::Environment;
-use macro_service_urls::{DeadSimpleApiUrl, EmailServiceUrl};
+use quewd_service_urls::macro_env::Environment;
+use quewd_service_urls::{DeadSimpleApiUrl, EmailServiceUrl};
 
 #[derive(Parser)]
 #[command(about = "Register the deadsimple.email message.received webhook for one environment")]

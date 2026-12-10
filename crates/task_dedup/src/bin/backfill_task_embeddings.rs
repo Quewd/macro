@@ -12,7 +12,7 @@ use embedding::{EmbeddingModel, VectorStore};
 use futures::StreamExt;
 use lexical_client::LexicalClient;
 use macro_env_var::env_var;
-use macro_service_urls::LexicalServiceUrl;
+use quewd_service_urls::LexicalServiceUrl;
 use secretsmanager_client::{SecretManager, SecretsManager};
 use task_dedup::outbound::postgres::PgTaskVectorDb;
 
@@ -41,9 +41,9 @@ impl Env {
     /// Resolve the lexical-service URL for the environment.
     fn lexical_service_url(self) -> Result<String> {
         let environment = match self {
-            Env::Local => macro_service_urls::macro_env::Environment::Local,
-            Env::Dev => macro_service_urls::macro_env::Environment::Develop,
-            Env::Prod => macro_service_urls::macro_env::Environment::Production,
+            Env::Local => quewd_service_urls::macro_env::Environment::Local,
+            Env::Dev => quewd_service_urls::macro_env::Environment::Develop,
+            Env::Prod => quewd_service_urls::macro_env::Environment::Production,
         };
 
         Ok(LexicalServiceUrl::new_for_environment(environment)?.to_string())

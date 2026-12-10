@@ -284,7 +284,7 @@ pub const RUNTIME_BUCKET_URL: &str = "/var/lib/macrod/runtime-bucket-url";
 /// the deployed bucket). Not a secret.
 fn write_runtime_bucket_url(
     path: &Path,
-    url: Option<&macro_service_urls::Url>,
+    url: Option<&quewd_service_urls::Url>,
 ) -> rootcause::Result<()> {
     use std::os::unix::fs::PermissionsExt as _;
     let Some(url) = url else {
@@ -414,7 +414,7 @@ struct DeploymentUrls {
 
 impl DeploymentUrls {
     fn from_deployment(deployment: &hosted_runtimes::domain::enrollment::Deployment) -> Self {
-        let trim = |url: &macro_service_urls::Url| url.as_str().trim_end_matches('/').to_owned();
+        let trim = |url: &quewd_service_urls::Url| url.as_str().trim_end_matches('/').to_owned();
         Self {
             egress_url: trim(&deployment.egress_url),
             api_url: trim(&deployment.agent_harness_url),

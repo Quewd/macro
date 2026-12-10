@@ -18,7 +18,7 @@ use anyhow::Context;
 use computer_wake_client::ComputerWakeClient;
 use feature_flags::outbound::posthog::PostHogFeatureFlags;
 use macro_env::Environment;
-use macro_service_urls::{AgentHarnessServiceUrl, DeadSimpleApiUrl, EmailServiceUrl};
+use quewd_service_urls::{AgentHarnessServiceUrl, DeadSimpleApiUrl, EmailServiceUrl};
 use tokio_util::sync::CancellationToken;
 use tokio_util::task::TaskTracker;
 

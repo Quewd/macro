@@ -3,7 +3,7 @@ use entity_registry::NonUserOwners;
 use quewd_auth::InternalApiKey;
 pub use macro_env::Environment;
 use macro_env_var::{env_vars, maybe_env_vars};
-use macro_service_urls::AiEditingWorkerUrl;
+use quewd_service_urls::AiEditingWorkerUrl;
 use secretsmanager_client::LocalOrRemoteSecret;
 
 use crate::cognition::core::constants::DEFAULT_DOCUMENT_BATCH_LIMIT;
@@ -52,7 +52,7 @@ maybe_env_vars!(
     pub struct PipedreamMcpUrl;
     /// Comma-separated browser origins allowed to embed Pipedream's hosted
     /// Connect UI (sent as the Connect token's `allowed_origins`). Defaults
-    /// to the app origin, `macro_service_urls::AppServiceUrl`.
+    /// to the app origin, `quewd_service_urls::AppServiceUrl`.
     pub struct PipedreamAllowedOrigins;
     /// Absolute URL Pipedream posts connect-flow outcomes to, minted into
     /// every Connect token. Must carry the shared secret as a `secret` query
@@ -253,7 +253,7 @@ impl Config {
                 .map(|origin| origin.trim().to_owned())
                 .filter(|origin| !origin.is_empty())
                 .collect()),
-            None => Ok(vec![macro_service_urls::AppServiceUrl::new()?.to_string()]),
+            None => Ok(vec![quewd_service_urls::AppServiceUrl::new()?.to_string()]),
         }
     }
 

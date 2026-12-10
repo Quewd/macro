@@ -138,7 +138,7 @@ use macro_authorization::{
 };
 use macro_env_var::maybe_env_vars;
 use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
-use macro_service_urls::{
+use quewd_service_urls::{
     AiEditingWorkerUrl, ConnectionGatewayUrl, LexicalServiceUrl, StaticFileServiceUrl,
     SyncServiceUrl,
 };
@@ -416,7 +416,7 @@ async fn run_server() -> anyhow::Result<()> {
                         .authentication_service_secret_key
                         .as_ref()
                         .to_string(),
-                    macro_service_urls::AuthServiceUrl::new()?.to_string(),
+                    quewd_service_urls::AuthServiceUrl::new()?.to_string(),
                 ),
             )
             .map_err(|report| anyhow::anyhow!("failed to compose connectors: {report:?}"))?,
@@ -511,7 +511,7 @@ async fn run_server() -> anyhow::Result<()> {
             .authentication_service_secret_key
             .as_ref()
             .to_string(),
-        macro_service_urls::AuthServiceUrl::new()?.to_string(),
+        quewd_service_urls::AuthServiceUrl::new()?.to_string(),
     ));
     let email_service = EmailServiceImpl::new(
         EmailPgRepo::new(db.clone()).with_rule_discovery(Arc::new(
@@ -2705,7 +2705,7 @@ async fn run_server() -> anyhow::Result<()> {
             channels_service.clone(),
             message_commands.clone(),
             entity_access_service.clone(),
-            macro_service_urls::AppServiceUrl::new()?,
+            quewd_service_urls::AppServiceUrl::new()?,
         ),
     ));
     let user_api_key_service = Arc::new(UserApiKeyServiceImpl::new(PgUserApiKeysRepo::new(
@@ -2762,7 +2762,7 @@ async fn run_server() -> anyhow::Result<()> {
     let graphql_calendar_mutation_context = graphql_calendar::CalendarGraphqlMutationContext::new(
         Arc::new(
             calendar_events::outbound::calendar_service_mutations::CalendarServiceMutations::new(
-                macro_service_urls::CalendarServiceUrl::new()
+                quewd_service_urls::CalendarServiceUrl::new()
                     .context("calendar service url")?
                     .to_string(),
                 config.internal_api_key.to_string(),
@@ -3127,7 +3127,7 @@ async fn run_server() -> anyhow::Result<()> {
                     team_agents::outbound::pg_team_agents_repo::PgTeamAgentsRepo::new(db.clone()),
                     Some(flags.clone()),
                     team_agents::outbound::email_service_mail::EmailServiceMailReader::new(
-                        &macro_service_urls::EmailServiceUrl::new()?,
+                        &quewd_service_urls::EmailServiceUrl::new()?,
                         config.internal_api_key.to_string(),
                     )
                     .map_err(|error| anyhow::anyhow!("{error:?}"))?,

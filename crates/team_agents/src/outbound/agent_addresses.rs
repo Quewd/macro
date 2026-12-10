@@ -4,7 +4,7 @@
 //! pool hands out (agent_harness_service). Local stacks override them per
 //! fleet (`OVERRIDE_*`).
 
-use macro_service_urls::{
+use quewd_service_urls::{
     AgentHarnessEgressUrl, AgentHarnessServiceUrl, ApiGatewayUrl, AppServiceUrl, AuthServiceUrl,
     ConnectionGatewayWebsocketUrl, DocumentCognitionServiceUrl, DocumentStorageServiceUrl,
     McpServiceUrl, ScheduledActionServiceUrl, StaticFileServiceUrl, TelemetryIntakeUrl,
@@ -34,7 +34,7 @@ pub const TELEMETRY_ENVIRONMENT_KEY: &str = "OTEL_DEPLOYMENT_ENVIRONMENT";
 #[derive(Clone, Copy)]
 pub struct AgentAddresses {
     /// The deployment the agent's spans are tagged with.
-    pub environment: macro_service_urls::macro_env::Environment,
+    pub environment: quewd_service_urls::macro_env::Environment,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -43,7 +43,7 @@ struct UnreachableAddress {
     name: &'static str,
 }
 
-fn is_loopback(url: &macro_service_urls::Url) -> bool {
+fn is_loopback(url: &quewd_service_urls::Url) -> bool {
     url.host_str().is_some_and(|host| {
         host.eq_ignore_ascii_case("localhost")
             || host.ends_with(".localhost")
@@ -56,7 +56,7 @@ fn is_loopback(url: &macro_service_urls::Url) -> bool {
 
 fn checked(name: &'static str, raw: &str, websocket: bool) -> Result<String, TeamAgentError> {
     let invalid = || TeamAgentError::internal(UnreachableAddress { name });
-    let url = macro_service_urls::Url::parse(raw).map_err(|_| invalid())?;
+    let url = quewd_service_urls::Url::parse(raw).map_err(|_| invalid())?;
     let scheme_ok = if websocket {
         matches!(url.scheme(), "ws" | "wss")
     } else {
@@ -79,7 +79,7 @@ fn checked(name: &'static str, raw: &str, websocket: bool) -> Result<String, Tea
 /// local stack's loopback web app is fine; it must still be plain http(s).
 fn browser_url(name: &'static str, raw: &str) -> Result<String, TeamAgentError> {
     let invalid = || TeamAgentError::internal(UnreachableAddress { name });
-    let url = macro_service_urls::Url::parse(raw).map_err(|_| invalid())?;
+    let url = quewd_service_urls::Url::parse(raw).map_err(|_| invalid())?;
     if !matches!(url.scheme(), "http" | "https")
         || url.host_str().is_none()
         || !url.username().is_empty()
@@ -97,9 +97,9 @@ fn browser_url(name: &'static str, raw: &str) -> Result<String, TeamAgentError> 
 /// computer can't reach (a local stack without a wired collector).
 fn telemetry(
     raw: &str,
-    environment: macro_service_urls::macro_env::Environment,
+    environment: quewd_service_urls::macro_env::Environment,
 ) -> Result<Vec<(&'static str, String)>, TeamAgentError> {
-    let url = macro_service_urls::Url::parse(raw).map_err(|_| {
+    let url = quewd_service_urls::Url::parse(raw).map_err(|_| {
         TeamAgentError::internal(UnreachableAddress {
             name: TELEMETRY_KEY,
         })
@@ -114,7 +114,7 @@ fn telemetry(
 }
 
 fn resolve(
-    environment: macro_service_urls::macro_env::Environment,
+    environment: quewd_service_urls::macro_env::Environment,
 ) -> Result<Vec<(&'static str, String)>, TeamAgentError> {
     let storage = DocumentStorageServiceUrl::new().map_err(TeamAgentError::internal)?;
     let auth = AuthServiceUrl::new().map_err(TeamAgentError::internal)?;

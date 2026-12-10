@@ -6,7 +6,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use chrono::{DateTime, Utc};
-use macro_service_urls::PayPalApiUrl;
+use quewd_service_urls::PayPalApiUrl;
 use serde::Deserialize;
 use serde_json::json;
 

@@ -398,7 +398,7 @@ enum SdkHost {
 impl SdkHost {
     /// Its base URL in this environment.
     fn url(self) -> anyhow::Result<String> {
-        use macro_service_urls::*;
+        use quewd_service_urls::*;
         Ok(match self {
             Self::DocumentContent => {
                 DocumentStorageServiceCloudfrontDistributionUrl::new()?.to_string()
@@ -430,7 +430,7 @@ pub fn sdk_endpoints() -> anyhow::Result<SdkEndpoints> {
         .collect::<anyhow::Result<_>>()?;
     Ok(SdkEndpoints {
         hosts,
-        web_app_url: macro_service_urls::AppServiceUrl::new()?.to_string(),
+        web_app_url: quewd_service_urls::AppServiceUrl::new()?.to_string(),
     })
 }
 

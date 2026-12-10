@@ -1,7 +1,7 @@
 #![deny(missing_docs)]
 //! FusionAuth API client library.
 
-use macro_service_urls::{GoogleOauthRevokeUrl, GoogleOauthTokenUrl};
+use quewd_service_urls::{GoogleOauthRevokeUrl, GoogleOauthTokenUrl};
 
 /// Apple identity provider login.
 pub mod apple;

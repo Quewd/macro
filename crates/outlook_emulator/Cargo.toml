@@ -38,5 +38,5 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 calendar_events = { path = "../calendar_events" }
 email_api_client = { path = "../email_api_client", features = ["outbound-outlook"] }
 fusionauth = { path = "../fusionauth" }
-macro_service_urls = { path = "../macro_service_urls" }
+quewd_service_urls = { path = "../macro_service_urls" }
 models_email = { path = "../models_email" }

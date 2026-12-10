@@ -17,7 +17,7 @@ use email_api_client::domain::models::{
 use email_api_client::domain::ports::AlwaysAllowRateLimiter;
 use email_api_client::domain::service::mailbox::MailboxApiService;
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_service_urls::MicrosoftGraphUrl;
+use quewd_service_urls::MicrosoftGraphUrl;
 use outlook_emulator::{OutlookEmulator, Seed};
 use sqlx::PgPool;
 use std::sync::{

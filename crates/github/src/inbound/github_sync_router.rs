@@ -23,7 +23,7 @@ use entity_access::{
 use macro_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
 };
-use macro_service_urls::AppServiceUrl;
+use quewd_service_urls::AppServiceUrl;
 use reqwest::StatusCode;
 use uuid::Uuid;
 

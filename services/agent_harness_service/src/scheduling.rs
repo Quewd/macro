@@ -16,7 +16,7 @@ use macro_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use macro_service_urls::{ConnectionGatewayUrl, EmailServiceUrl, LexicalServiceUrl};
+use quewd_service_urls::{ConnectionGatewayUrl, EmailServiceUrl, LexicalServiceUrl};
 use macro_user_id::user_id::MacroUserIdStr;
 pub mod config;
 mod routine_analytics;

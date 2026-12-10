@@ -241,7 +241,7 @@ Use an isolated, migrated test database and run the affected packages:
 
 ```sh
 cargo test -p agent_harness_service -p scheduled_action -p mcp_auth_proxy
-cargo test -p macro_service_urls -p xtask_local
+cargo test -p quewd_service_urls -p xtask_local
 just check
 bun run --cwd infra check
 ```

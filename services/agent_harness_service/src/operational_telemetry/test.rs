@@ -339,7 +339,7 @@ async fn serve_local_replay_issuer() {
     use macro_authorization::{PgHarnessAuthorizationRepo, PgHarnessAuthorizer};
 
     let database = database_env_vars::DatabaseUrl::new().unwrap().to_string();
-    let url = macro_service_urls::Url::parse(&database).unwrap();
+    let url = quewd_service_urls::Url::parse(&database).unwrap();
     assert!(matches!(
         url.host_str(),
         Some("localhost" | "127.0.0.1" | "[::1]")

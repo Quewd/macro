@@ -9,7 +9,7 @@ mod test;
 use std::time::Duration;
 
 use quewd_auth::credential::INTERNAL_API_KEY_HEADER;
-use macro_service_urls::AgentHarnessServiceUrl;
+use quewd_service_urls::AgentHarnessServiceUrl;
 use macro_user_id::user_id::MacroUserIdStr;
 use reqwest::header::{HeaderMap, HeaderValue};
 use serde::{Deserialize, Serialize};

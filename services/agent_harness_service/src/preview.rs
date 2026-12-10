@@ -23,7 +23,7 @@ use macro_authorization::{
     MacroAuthorizationState, PgBotAuthorizationRepo, PgBotAuthorizer,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
-use macro_service_urls::ConnectionGatewayUrl;
+use quewd_service_urls::ConnectionGatewayUrl;
 use std::{sync::Arc, time::Duration};
 use tokio::net::TcpListener;
 
@@ -34,8 +34,8 @@ pub async fn build(
     shutdown: tokio_util::sync::CancellationToken,
     tasks: tokio_util::task::TaskTracker,
 ) -> Result<Router, rootcause::Report> {
-    let app_url = macro_service_urls::AppServiceUrl::new()?;
-    let control_url = macro_service_urls::PreviewGatewayUrl::new()?;
+    let app_url = quewd_service_urls::AppServiceUrl::new()?;
+    let control_url = quewd_service_urls::PreviewGatewayUrl::new()?;
     let mut allowed_hosts = Vec::new();
     let mut control_urls = vec![control_url.parse_url()?];
     if matches!(config.environment, macro_env::Environment::Local) {

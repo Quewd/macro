@@ -8,7 +8,7 @@ use document_storage_service_client::DocumentStorageServiceClient;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use macro_env::Environment;
 use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
-use macro_service_urls::{
+use quewd_service_urls::{
     AuthServiceUrl, ConnectionGatewayUrl, DocumentStorageServiceUrl, StaticFileServiceUrl,
 };
 use sqlx::postgres::PgPoolOptions;

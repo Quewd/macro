@@ -463,7 +463,7 @@ fn replay_client(
     }
     rig_core::providers::gemini::Client::builder()
         .api_key("fixture-shared")
-        .base_url(macro_service_urls::GoogleGenerativeAiApiUrl::dev().as_str())
+        .base_url(quewd_service_urls::GoogleGenerativeAiApiUrl::dev().as_str())
         .http_client(
             MeteredHttpClient::new(transport, "google", WireProtocol::Gemini)
                 .with_gemini_replay(replay),

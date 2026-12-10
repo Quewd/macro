@@ -19,7 +19,7 @@ operator = [
   "dep:hosted_runtimes",
   "dep:macro_authorization",
   "dep:macro_env_var",
-  "dep:macro_service_urls",
+  "dep:quewd_service_urls",
   "dep:macro_tower_layers",
   "dep:macro_user_id",
   "dep:semver",
@@ -51,7 +51,7 @@ hosted_runtimes = { path = "../../crates/hosted_runtimes", optional = true, defa
 http = { workspace = true }
 macro_authorization = { path = "../../crates/macro_authorization", optional = true, default-features = false, features = ["axum"] }
 macro_env_var = { path = "../../crates/macro_env_var", optional = true }
-macro_service_urls = { path = "../../crates/macro_service_urls", optional = true }
+quewd_service_urls = { path = "../../crates/macro_service_urls", optional = true }
 macro_tower_layers = { path = "../../crates/macro_tower_layers", optional = true }
 macro_user_id = { path = "../../crates/macro_user_id", optional = true }
 nom = { workspace = true }

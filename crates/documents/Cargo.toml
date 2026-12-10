@@ -74,7 +74,7 @@ axum = [
 backfill_binary = [
   "dep:clap",
   "dep:macro_entrypoint",
-  "dep:macro_service_urls",
+  "dep:quewd_service_urls",
   "markdown_init",
   "outbound",
   "ports",
@@ -156,7 +156,7 @@ macro_entrypoint = { path = "../macro_entrypoint", optional = true }
 macro_env_var = { path = "../macro_env_var" }
 macro_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
-macro_service_urls = { path = "../macro_service_urls", optional = true }
+quewd_service_urls = { path = "../macro_service_urls", optional = true }
 quewd_sync_service_jwt = { path = "../macro_sync_service_jwt" }
 macro_user_id = { path = "../macro_user_id" }
 macro_uuid = { path = "../macro_uuid" }

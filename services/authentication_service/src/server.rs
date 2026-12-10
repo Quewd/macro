@@ -52,7 +52,7 @@ use macro_authorization::{
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
-use macro_service_urls::{
+use quewd_service_urls::{
     AppServiceUrl, ConnectionGatewayUrl, DocumentStorageServiceUrl, EmailServiceUrl,
     GoogleOauthAuthorizationUrl, StaticFilePublicUrl, StaticFileServiceUrl,
 };
@@ -706,15 +706,15 @@ async fn run_server() -> anyhow::Result<()> {
     // The harness and scheduled-action services validate the fleet-wide
     // internal key, not this service's own inbound key.
     let internal_key = config.service_internal_auth_key.to_string();
-    let harness_url = macro_service_urls::AgentHarnessServiceUrl::new()?.to_string();
-    let scheduled_action_url = macro_service_urls::ScheduledActionServiceUrl::new()?.to_string();
+    let harness_url = quewd_service_urls::AgentHarnessServiceUrl::new()?.to_string();
+    let scheduled_action_url = quewd_service_urls::ScheduledActionServiceUrl::new()?.to_string();
     let agent_mailboxes = crate::outbound::agent_mailboxes::EmailServiceAgentMailboxes::new(
-        &macro_service_urls::EmailServiceUrl::new()?,
+        &quewd_service_urls::EmailServiceUrl::new()?,
         internal_key.clone(),
     )
     .map_err(|error| anyhow::anyhow!("{error:?}"))?;
     let agent_connections = crate::outbound::agent_connections::CognitionAgentConnections::new(
-        &macro_service_urls::DocumentCognitionServiceUrl::new()?,
+        &quewd_service_urls::DocumentCognitionServiceUrl::new()?,
         internal_key.clone(),
     )
     .map_err(|error| anyhow::anyhow!("{error:?}"))?;
@@ -790,7 +790,7 @@ async fn run_server() -> anyhow::Result<()> {
         )),
         team_agents::outbound::agent_git_repos::AgentGitRepos::new(
             agent_git::client::AgentGitClient::new(
-                macro_service_urls::AgentGitServiceUrl::new()?.to_string(),
+                quewd_service_urls::AgentGitServiceUrl::new()?.to_string(),
                 internal_key.clone(),
             )
             .map_err(|error| anyhow::anyhow!("{error:?}"))?,
@@ -816,7 +816,7 @@ async fn run_server() -> anyhow::Result<()> {
         team_agents::outbound::pg_team_agents_repo::PgTeamAgentsRepo::new(db.clone()),
         feature_flags.clone(),
         team_agents::outbound::email_service_mail::EmailServiceMailReader::new(
-            &macro_service_urls::EmailServiceUrl::new()?,
+            &quewd_service_urls::EmailServiceUrl::new()?,
             internal_key.clone(),
         )
         .map_err(|error| anyhow::anyhow!("{error:?}"))?,

@@ -50,7 +50,7 @@ use email::{domain::focus::FocusService, outbound::FocusPgRepository};
 use feature_flags::outbound::posthog_local::PostHogLocalFeatureFlags;
 use jev::{domain::JevClassifier, outbound::SystemOneJev};
 use macro_entrypoint::{MacroEntrypoint, shutdown_signal};
-use macro_service_urls::{
+use quewd_service_urls::{
     AgentHarnessServiceUrl, ConnectionGatewayUrl, EmailServiceUrl, TypesafeApiUrl,
 };
 use memory::outbound::pg_memory_repo::PgMemoryRepo;

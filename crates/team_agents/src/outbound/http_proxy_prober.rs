@@ -18,7 +18,7 @@
 
 use std::time::Duration;
 
-use macro_service_urls::{ApiGatewayUrl, Url};
+use quewd_service_urls::{ApiGatewayUrl, Url};
 use reqwest::{Client, Proxy};
 
 use crate::domain::browser_network::{ProxyScheme, ProxyUpstream};

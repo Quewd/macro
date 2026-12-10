@@ -26,7 +26,7 @@ use agent_git::outbound::repo_directories::RepoDirectories;
 use agent_git::outbound::team_admins::TeamRepositoryAdmins;
 use axum::Router;
 use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
-use macro_service_urls::AgentGitServiceUrl;
+use quewd_service_urls::AgentGitServiceUrl;
 use sqlx::PgPool;
 use tokio_util::task::TaskTracker;
 use tower_http::trace::TraceLayer;

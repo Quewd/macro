@@ -7,7 +7,7 @@ use axum::{
     response::Html,
 };
 use macro_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
-use macro_service_urls::NotificationServiceUrl;
+use quewd_service_urls::NotificationServiceUrl;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_error_response::ErrorResponse;
 use serde::{Deserialize, Serialize};

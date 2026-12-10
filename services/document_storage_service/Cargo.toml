@@ -213,7 +213,7 @@ quewd_middleware = { path = "../../crates/macro_middleware", default-features = 
   "cloud_storage",
 ] }
 quewd_queues = { path = "../../crates/macro_queues" }
-macro_service_urls = { path = "../../crates/macro_service_urls" }
+quewd_service_urls = { path = "../../crates/macro_service_urls" }
 quewd_sha_count_client = { path = "../../crates/macro_sha_count_client" }
 quewd_sync_service_jwt = { path = "../../crates/macro_sync_service_jwt" }
 opentelemetry = { workspace = true }

@@ -392,7 +392,7 @@ impl DeploymentSource for ServiceDeployment {
 }
 
 fn resolve_deployment() -> anyhow::Result<Deployment> {
-    use macro_service_urls::{
+    use quewd_service_urls::{
         AgentHarnessEgressUrl, AgentHarnessServiceUrl, AppServiceUrl, DocumentStorageServiceUrl,
         TeammateRuntimeBucketUrl, TelemetryIntakeUrl,
     };
@@ -411,7 +411,7 @@ fn resolve_deployment() -> anyhow::Result<Deployment> {
 /// as the authentication service's `agent_addresses` judges), which a computer
 /// can't reach (a local stack whose collector isn't wired for computers): the
 /// computer then exports no spans.
-fn computer_reachable(url: macro_service_urls::Url) -> Option<macro_service_urls::Url> {
+fn computer_reachable(url: quewd_service_urls::Url) -> Option<quewd_service_urls::Url> {
     let loopback = url.host_str().is_some_and(|host| {
         let host = host.to_ascii_lowercase();
         host == "localhost"
