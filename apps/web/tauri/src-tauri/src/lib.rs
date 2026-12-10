@@ -54,6 +54,8 @@ mod logging;
 #[cfg(target_os = "macos")]
 mod macos_notification_permission;
 mod notification_activation;
+#[cfg(any(target_os = "ios", target_os = "macos"))]
+mod renderer_recovery;
 #[cfg(feature = "cef")]
 pub mod screen_capture;
 mod share_target;
@@ -304,12 +306,12 @@ pub fn run_with_extensions(
                     tracing::warn!(%error, "Failed to record WebContent termination");
                 });
             }
-            // Preserve Tauri's default recovery, but retain the cause in the
-            // native process so the replacement document can report it.
-            let _ = webview.reload().inspect_err(|error| {
-                tracing::error!(%error, "Failed to reload terminated WebContent process");
-            });
+            // Retain the cause in the native process so the replacement
+            // document can report it, then reload with a backoff until the
+            // page comes back (the GPU or network service may be restarting).
+            renderer_recovery::renderer_terminated(webview);
         };
+        builder = builder.plugin(renderer_recovery::plugin());
         #[cfg(feature = "cef")]
         {
             builder = builder
