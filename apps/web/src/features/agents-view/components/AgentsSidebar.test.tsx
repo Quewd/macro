@@ -1,4 +1,8 @@
 import { HomeListEntity } from '@app/features/home/components/HomeListEntity';
+import {
+  SplitPanelContext,
+  type SplitPanelContextType,
+} from '@components/app/split-layout/context';
 import { publishSessionActivity } from '@core/agent-session/session-activity';
 import {
   attachGlobalDOMScope,
@@ -963,6 +967,16 @@ describe('Agents sidebar keyboard list', () => {
     fireEvent.keyUp(document.activeElement ?? document, { key, ...init });
   }
 
+  // The header magnifier opens the global search palette; '/' filters the
+  // list in place, as it does in the app.
+  function openListSearch() {
+    const aside = document.querySelector('[data-view-shell-aside]');
+    if (!(aside instanceof HTMLElement)) throw new Error('no sidebar');
+    aside.tabIndex = -1;
+    aside.focus();
+    press(aside, '/');
+  }
+
   function setup(
     options: {
       conversations?: AgentConversationEntity[];
@@ -985,37 +999,41 @@ describe('Agents sidebar keyboard list', () => {
         <div ref={(element) => attachGlobalDOMScope(element)}>
           <div ref={attachSplit}>
             <div data-view-shell-aside="">
-              <AgentsSidebar
-                onCreateAgent={vi.fn()}
-                onCreateRoutine={vi.fn()}
-                filters={EMPTY_CONVERSATION_FILTERS}
-                grouping={options.grouping ?? 'none'}
-                onFilterChange={vi.fn()}
-                onClearFilters={vi.fn()}
-                onGroupingChange={vi.fn()}
-                activePage="new"
-                onOpenPage={vi.fn()}
-                conversations={options.conversations ?? conversations}
-                archived={options.archived ?? []}
-                modeForConversation={(conversation) =>
-                  conversation.type === 'agent_session' &&
-                  conversation.pullRequestUrl
-                    ? 'code'
-                    : 'chat'
-                }
-                activeConversationId={undefined}
-                search={search()}
-                loading={false}
-                error={false}
-                hasNextPage={options.hasNextPage ?? false}
-                loadingNextPage={false}
-                onSearchChange={setSearch}
-                showUnlistedRuns={false}
-                onShowUnlistedRunsChange={vi.fn()}
-                onOpenConversation={open}
-                onRetry={vi.fn()}
-                onLoadMore={loadMore}
-              />
+              <SplitPanelContext.Provider
+                value={splitPanel as unknown as SplitPanelContextType}
+              >
+                <AgentsSidebar
+                  onCreateAgent={vi.fn()}
+                  onCreateRoutine={vi.fn()}
+                  filters={EMPTY_CONVERSATION_FILTERS}
+                  grouping={options.grouping ?? 'none'}
+                  onFilterChange={vi.fn()}
+                  onClearFilters={vi.fn()}
+                  onGroupingChange={vi.fn()}
+                  activePage="new"
+                  onOpenPage={vi.fn()}
+                  conversations={options.conversations ?? conversations}
+                  archived={options.archived ?? []}
+                  modeForConversation={(conversation) =>
+                    conversation.type === 'agent_session' &&
+                    conversation.pullRequestUrl
+                      ? 'code'
+                      : 'chat'
+                  }
+                  activeConversationId={undefined}
+                  search={search()}
+                  loading={false}
+                  error={false}
+                  hasNextPage={options.hasNextPage ?? false}
+                  loadingNextPage={false}
+                  onSearchChange={setSearch}
+                  showUnlistedRuns={false}
+                  onShowUnlistedRunsChange={vi.fn()}
+                  onOpenConversation={open}
+                  onRetry={vi.fn()}
+                  onLoadMore={loadMore}
+                />
+              </SplitPanelContext.Provider>
             </div>
             <div ref={detail} tabIndex={0} />
           </div>
@@ -1033,9 +1051,7 @@ describe('Agents sidebar keyboard list', () => {
       return row?.getAttribute('aria-label') ?? row?.textContent;
     };
     const enterList = async () => {
-      fireEvent.click(
-        screen.getByRole('button', { name: 'Search conversations' })
-      );
+      openListSearch();
       const field = await screen.findByRole('searchbox', {
         name: 'Search conversations',
       });
@@ -1055,11 +1071,9 @@ describe('Agents sidebar keyboard list', () => {
     };
   }
 
-  it('moves from the search field into the results and keeps the search on Escape', async () => {
+  it('moves from the search field into the results and keeps the search on the first Escape, clears it on the second', async () => {
     const { search, setSearch, list, focusedRow } = setup();
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Search conversations' })
-    );
+    openListSearch();
     const field = await screen.findByRole('searchbox', {
       name: 'Search conversations',
     });
@@ -1076,7 +1090,7 @@ describe('Agents sidebar keyboard list', () => {
     expect(search()).toBe('fix');
 
     press(list(), 'Escape');
-    expect(search()).toBe('fix');
+    expect(search()).toBe('');
   });
 
   it('walks the rows with j, k and the arrows, and opens the focused one with Enter', async () => {

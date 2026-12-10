@@ -345,9 +345,9 @@ describe('PostHog exception frames', () => {
           'https://cdn.example.com/app/vendor.js',
         ])
       ).toEqual([
-        'https://macro.com/app/app-xMZRw8gs.js',
-        'https://macro.com/app/chunk-AbC123.js',
-        'https://macro.com/app/chunk-AbC123.js',
+        'https://quewd.com/app/app-xMZRw8gs.js',
+        'https://quewd.com/app/chunk-AbC123.js',
+        'https://quewd.com/app/chunk-AbC123.js',
         'tauri://localhost',
         'https://cdn.example.com/app/vendor.js',
       ]);

@@ -63,6 +63,7 @@ vi.mock('@core/signal/unfurl', () => ({
 }));
 vi.mock('@core/component/LexicalMarkdown/theme', () => ({
   channelTheme: {},
+  agentChatTheme: {},
 }));
 // The markdown renderer is not under test: it renders each link as the real
 // `LinkWithPreview` anchor, as `StaticMarkdown` does.
