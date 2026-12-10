@@ -17,7 +17,6 @@ import {
   createSignal,
   Match,
   on,
-  onMount,
   Switch,
 } from 'solid-js';
 
@@ -57,9 +56,7 @@ export function GithubConnectPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const isAuthenticated = useIsAuthenticated();
-  const [phase, setPhase] = createSignal<Phase>(
-    isAuthenticated() ? 'starting' : 'signed-out'
-  );
+  const [phase, setPhase] = createSignal<Phase>('starting');
   const link = useGithubLinkStatusQuery({
     enabled: () => phase() !== 'starting' && phase() !== 'signed-out',
   });
@@ -124,13 +121,20 @@ export function GithubConnectPage() {
     await start();
   }
 
-  onMount(() => {
-    if (!isAuthenticated()) {
-      signIn();
-      return;
-    }
-    fireAndForget(begin(), 'github-connect');
-  });
+  // Waits for the sign-in check: a signed-out visitor signs in first, and the
+  // link starts once, when the account is known.
+  createEffect(
+    on(isAuthenticated, (authenticated, previous) => {
+      if (authenticated === undefined || previous === true) return;
+      if (!authenticated) {
+        setPhase('signed-out');
+        signIn();
+        return;
+      }
+      setPhase('starting');
+      fireAndForget(begin(), 'github-connect');
+    })
+  );
 
   return (
     <Switch>
