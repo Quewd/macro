@@ -6,7 +6,7 @@ use crate::domain::events::{
     MessageReactionAddedMetadata, MessageReactionRemovedMetadata,
 };
 use macro_event_broker::{Event, MacroEvent, TopicEvent};
-use macro_event_topics::MacroMessagesTopic;
+use quewd_event_topics::MacroMessagesTopic;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

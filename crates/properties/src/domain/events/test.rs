@@ -1,5 +1,5 @@
 use macro_event_broker::{Event, MacroEvent};
-use macro_event_topics::{MacroPropertiesTopic, Topic};
+use quewd_event_topics::{MacroPropertiesTopic, Topic};
 use serde_json::{Value, json};
 
 use super::*;

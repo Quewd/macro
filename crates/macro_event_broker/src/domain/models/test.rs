@@ -1,4 +1,4 @@
-use macro_event_topics::{MacroDocumentsTopic, MacroExampleTopic, Topic};
+use quewd_event_topics::{MacroDocumentsTopic, MacroExampleTopic, Topic};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use uuid::Uuid;

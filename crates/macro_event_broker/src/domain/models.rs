@@ -2,7 +2,7 @@
 
 use std::marker::PhantomData;
 
-use macro_event_topics::Topic;
+use quewd_event_topics::Topic;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use uuid::Uuid;
 

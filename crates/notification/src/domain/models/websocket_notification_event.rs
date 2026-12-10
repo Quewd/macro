@@ -3,7 +3,7 @@
 use std::borrow::Cow;
 
 use macro_event_broker::{Event, MacroEvent, TopicEvent};
-use macro_event_topics::MacroNotificationsTopic;
+use quewd_event_topics::MacroNotificationsTopic;
 use macro_user_id::user_id::MacroUserIdStr;
 use rootcause::prelude::{Report, ResultExt as _};
 use serde::{Deserialize, Serialize, de::DeserializeOwned};

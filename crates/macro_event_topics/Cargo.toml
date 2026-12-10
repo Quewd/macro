@@ -1,6 +1,6 @@
 [package]
 edition = "2024"
-name = "macro_event_topics"
+name = "quewd_event_topics"
 publish = false
 version = "0.1.0"
 

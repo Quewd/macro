@@ -2,7 +2,7 @@
 
 use crate::domain::models::GithubWebhookReceived;
 use macro_event_broker::{Event, MacroEvent, TopicEvent};
-use macro_event_topics::MacroGithubWebhooksTopic;
+use quewd_event_topics::MacroGithubWebhooksTopic;
 use serde::{Deserialize, Serialize};
 
 /// Facts published to `macro.github_webhooks`.

@@ -1,6 +1,6 @@
 use super::*;
 use macro_event_broker::MacroEvent as _;
-use macro_event_topics::Topic as _;
+use quewd_event_topics::Topic as _;
 use serde_json::json;
 
 #[test]

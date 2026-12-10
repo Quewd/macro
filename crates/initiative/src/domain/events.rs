@@ -5,7 +5,7 @@ use std::{future::Future, pin::Pin};
 use activity::{Actor, Attribution};
 use chrono::{DateTime, Utc};
 use macro_event_broker::{Event, MacroEvent, TopicEvent};
-use macro_event_topics::MacroInitiativesTopic;
+use quewd_event_topics::MacroInitiativesTopic;
 use macro_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 

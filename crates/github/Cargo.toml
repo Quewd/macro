@@ -68,7 +68,7 @@ jsonwebtoken = { workspace = true }
 lru = { workspace = true }
 macro_env = { path = "../macro_env" }
 macro_event_broker = { path = "../macro_event_broker", default-features = false }
-macro_event_topics = { path = "../macro_event_topics" }
+quewd_event_topics = { path = "../macro_event_topics" }
 macro_env_var = { path = "../macro_env_var" }
 macro_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",

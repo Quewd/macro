@@ -1,7 +1,7 @@
 //! Broker envelopes and publication for persisted pull request updates.
 use crate::domain::events::GithubPullRequestUpdated;
 use macro_event_broker::{Event, MacroEvent, TopicEvent};
-use macro_event_topics::MacroGithubPullRequestsTopic;
+use quewd_event_topics::MacroGithubPullRequestsTopic;
 use serde::{Deserialize, Serialize};
 
 /// Facts published to the pull request topic.

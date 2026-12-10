@@ -5,7 +5,7 @@ use std::sync::{
 };
 use std::time::Duration;
 
-use macro_event_topics::{MacroExampleTopic, Topic};
+use quewd_event_topics::{MacroExampleTopic, Topic};
 use opentelemetry::metrics::MeterProvider as _;
 use opentelemetry_sdk::metrics::data::{AggregatedMetrics, MetricData};
 use opentelemetry_sdk::metrics::{InMemoryMetricExporter, SdkMeterProvider};

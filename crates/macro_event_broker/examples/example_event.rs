@@ -2,7 +2,7 @@ use macro_event_broker::{
     Event, EventBrokerError, EventPublisher, GlobalSpawner, MacroEvent, MacroEventBroker,
     MacroEventBrokerService, TopicEvent,
 };
-use macro_event_topics::{MacroExampleTopic, Topic};
+use quewd_event_topics::{MacroExampleTopic, Topic};
 use serde::{Deserialize, Serialize};
 
 /// Publisher used by the example. Real services should use the Kafka adapter.

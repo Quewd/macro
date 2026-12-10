@@ -1,6 +1,6 @@
 //! Port traits defining the broker's inbound and outbound boundaries.
 
-use macro_event_topics::Topic;
+use quewd_event_topics::Topic;
 
 use crate::domain::models::{EventBrokerError, MacroEvent, MessageWrapper};
 

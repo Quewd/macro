@@ -22,7 +22,7 @@ pub use agent_correlation::AgentVerb;
 pub use uuid::Uuid as EventUuid;
 
 pub use domain::models::{Event, EventBrokerError, MacroEvent, MessageWrapper, TopicEvent};
-pub use macro_event_topics::{
+pub use quewd_event_topics::{
     MacroChannelsTopic, MacroDocumentsTopic, MacroEmailTopic, MacroExampleTopic,
     MacroProjectsTopic, Topic,
 };

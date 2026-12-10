@@ -16,7 +16,7 @@ mod test;
 use agent_runtime_protocol::domain::action::AgentActionId;
 use bots::domain::models::BotId;
 use macro_event_broker::{Event, MacroEvent, TopicEvent};
-use macro_event_topics::MacroAgentSessionLifecycleTopic;
+use quewd_event_topics::MacroAgentSessionLifecycleTopic;
 use macro_user_id::user_id::MacroUserIdStr;
 use macro_uuid::Uuid;
 use messages::domain::models::MessageParent;

@@ -30,7 +30,7 @@ sha2 = { workspace = true }
 uuid = { workspace = true }
 tokio = { workspace = true }
 # Source of truth for the declared Kafka topics (local-stack provisioning).
-macro_event_topics = { path = "../../../../crates/macro_event_topics", optional = true }
+quewd_event_topics = { path = "../../../../crates/macro_event_topics", optional = true }
 # AdminClient for creating the declared topics on the local broker. Optional
 # (behind `local-stack`) so plain xtask builds don't spend time compiling the
 # bundled static librdkafka dependency.
@@ -68,4 +68,4 @@ tempfile = { workspace = true }
 # Local Kafka topic provisioning (`run-local` / `kafka-provision`). Off by
 # default so a plain build avoids compiling bundled librdkafka; the just recipes
 # enable it.
-local-stack = ["dep:macro_event_topics", "dep:rdkafka"]
+local-stack = ["dep:quewd_event_topics", "dep:rdkafka"]

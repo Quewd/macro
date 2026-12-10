@@ -5,7 +5,7 @@ mod test;
 
 use chrono::{DateTime, Utc};
 use macro_event_broker::{Event, MacroEvent, TopicEvent};
-use macro_event_topics::MacroProjectsTopic;
+use quewd_event_topics::MacroProjectsTopic;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;
 use serde::{Deserialize, Serialize};

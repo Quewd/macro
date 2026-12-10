@@ -3,7 +3,7 @@
 //! themselves; an event grants nothing and never carries names or values.
 
 use macro_event_broker::{Event, MacroEvent, TopicEvent};
-use macro_event_topics::MacroPasswordVaultTopic;
+use quewd_event_topics::MacroPasswordVaultTopic;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

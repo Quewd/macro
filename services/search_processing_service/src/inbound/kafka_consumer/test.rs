@@ -38,7 +38,7 @@ use documents::domain::events::{
     EmailAttachmentsReleasedMetadata, InteractionReason,
 };
 use macro_event_broker::{Event, EventBrokerError, MacroEvent as _, MessageParts};
-use macro_event_topics::{
+use quewd_event_topics::{
     MacroCalendarTopic, MacroCallsTopic, MacroChannelsTopic, MacroChatsTopic, MacroDocumentsTopic,
     MacroEmailTopic, MacroProjectsTopic, MacroPropertiesTopic, Topic as _,
 };
@@ -209,7 +209,7 @@ fn lifecycle_message(
         events::SessionIdentity,
         model::{AgentSessionId, SessionSource},
     };
-    use macro_event_topics::MacroAgentSessionLifecycleTopic;
+    use quewd_event_topics::MacroAgentSessionLifecycleTopic;
 
     let id = AgentSessionId::new_from_uuid(session);
     let event = event(SessionIdentity {
@@ -1450,7 +1450,7 @@ fn subscribes_to_declared_search_processing_topics_with_durable_group() {
         "search-processing-service"
     );
     let topics = DeclaredMacroEvent::topics();
-    assert!(topics.contains(&macro_event_topics::MacroAgentSessionLifecycleTopic::TOPIC_STR));
+    assert!(topics.contains(&quewd_event_topics::MacroAgentSessionLifecycleTopic::TOPIC_STR));
     assert_eq!(MacroChatsTopic::TOPIC_STR, "macro.chats");
     assert!(topics.contains(&MacroCallsTopic::TOPIC_STR));
     assert!(topics.contains(&MacroChannelsTopic::TOPIC_STR));
@@ -1876,7 +1876,7 @@ fn agent_session_lifecycle_decodes_and_routes_by_session() {
         events::*,
         model::{AgentSessionId, SessionSource},
     };
-    use macro_event_topics::MacroAgentSessionLifecycleTopic;
+    use quewd_event_topics::MacroAgentSessionLifecycleTopic;
 
     let id = AgentSessionId::new_from_uuid(Uuid::from_u128(10));
     let identity = SessionIdentity {
@@ -3219,7 +3219,7 @@ async fn coalesced_event_records_a_process_event_span_with_its_outcome() {
 fn received_record_span_names_its_event() {
     let capture = OtelCapture::install();
     let record = kafka_record(
-        macro_event_topics::MacroAgentSessionLifecycleTopic::TOPIC_STR,
+        quewd_event_topics::MacroAgentSessionLifecycleTopic::TOPIC_STR,
         AGENT_SESSION_ID.to_string(),
         1,
         4,
@@ -3515,7 +3515,7 @@ fn a_record_keeps_one_ledger_key_from_receipt_to_completion() {
     let email = received_thread_backfilled_event(Uuid::from_u128(1), 4);
 
     assert_eq!(
-        subscribed_topic(macro_event_topics::MacroAgentSessionLifecycleTopic::TOPIC_STR),
+        subscribed_topic(quewd_event_topics::MacroAgentSessionLifecycleTopic::TOPIC_STR),
         Some(received.topic)
     );
     assert_eq!(

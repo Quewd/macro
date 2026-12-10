@@ -25,7 +25,7 @@ quewd_auth = { path = "../macro_auth", features = ["testing"] }
 macro_authorization = { path = "../macro_authorization" }
 macro_aws_config = { path = "../macro_aws_config", features = ["sqs"] }
 macro_db_migrator = { path = "../macro_db_migrator" }
-macro_event_topics = { path = "../macro_event_topics" }
+quewd_event_topics = { path = "../macro_event_topics" }
 macro_user_id = { workspace = true }
 outlook_emulator = { path = "../outlook_emulator" }
 rdkafka = { workspace = true }

@@ -22,7 +22,7 @@ use macro_event_broker::{
     Event, KafkaConsumerAdapter, MacroEvent, MacroEventCollection as _, MacroEventConsumerService,
     TopicEvent,
 };
-use macro_event_topics::MacroTeamsTopic;
+use quewd_event_topics::MacroTeamsTopic;
 use macro_user_id::user_id::MacroUserIdStr;
 use rdkafka::consumer::CommitMode;
 use rdkafka::message::{BorrowedMessage, Message};

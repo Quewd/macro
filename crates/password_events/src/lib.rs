@@ -12,7 +12,7 @@ pub mod vault;
 
 use chrono::{DateTime, Utc};
 use macro_event_broker::{Event, MacroEvent, TopicEvent};
-use macro_event_topics::MacroPasswordsTopic;
+use quewd_event_topics::MacroPasswordsTopic;
 use macro_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;

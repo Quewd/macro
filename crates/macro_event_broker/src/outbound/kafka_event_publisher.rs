@@ -4,7 +4,7 @@
 //! adapter maps that transport onto the quewd event broker's domain port.
 
 use kafka_util::{KafkaEventProducer, KafkaProducerError};
-use macro_event_topics::Topic;
+use quewd_event_topics::Topic;
 use rdkafka::Message;
 
 use crate::MessageParts;

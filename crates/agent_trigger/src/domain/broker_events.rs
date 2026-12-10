@@ -13,7 +13,7 @@ use bot_id::BotId;
 use channels::domain::broker_events::{ChannelEventAttachment, ChannelMessagePostedMetadata};
 use channels::domain::models::ChannelType;
 use macro_event_broker::{Event, MacroEvent, TopicEvent};
-use macro_event_topics::MacroAgentSessionsTopic;
+use quewd_event_topics::MacroAgentSessionsTopic;
 use macro_uuid::Uuid;
 use messages::domain::events::{MessageEventAttachment, MessagePostedMetadata};
 use messages::domain::models::MessageParent;

@@ -4,7 +4,7 @@
 mod test;
 
 use macro_event_broker::{Event, MacroEvent, TopicEvent};
-use macro_event_topics::MacroCallNotificationsTopic;
+use quewd_event_topics::MacroCallNotificationsTopic;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

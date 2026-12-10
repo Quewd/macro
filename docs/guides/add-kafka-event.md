@@ -203,7 +203,7 @@ Variants on `macro.documents`, `macro.channels`, `macro.messages`, and
 
 ```sh
 cargo x kafka-topics --check
-cargo test -p macro_event_topics -p <producer> -p <each consumer you touched>   # SQLX_OFFLINE unset
+cargo test -p quewd_event_topics -p <producer> -p <each consumer you touched>   # SQLX_OFFLINE unset
 just rust-check && just clippy
 just run_local
 ```

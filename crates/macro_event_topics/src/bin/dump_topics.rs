@@ -3,7 +3,7 @@
 fn main() {
     println!(
         "{}",
-        serde_json::to_string(&macro_event_topics::all_topic_names())
+        serde_json::to_string(&quewd_event_topics::all_topic_names())
             .expect("serializing topic names cannot fail")
     );
 }
