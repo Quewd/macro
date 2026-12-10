@@ -110,16 +110,19 @@ impl<C: ClientContext> ClientContext for StatisticsContext<C> {
 impl<C: ConsumerContext> ConsumerContext for StatisticsContext<C> {
     fn post_rebalance(&self, base_consumer: &BaseConsumer<Self>, rebalance: &Rebalance<'_>) {
         let now = Instant::now();
+        // A cooperative revoke can take some partitions and leave others.
+        // Ask librdkafka before taking the lock.
+        let still_assigned = matches!(rebalance, Rebalance::Revoke(_))
+            && matches!(
+                base_consumer.rebalance_protocol(),
+                RebalanceProtocol::Cooperative
+            )
+            && base_consumer
+                .assignment()
+                .is_ok_and(|assignment| assignment.count() > 0);
         self.membership.with(|watch| match rebalance {
             Rebalance::Assign(_) => watch.assigned(),
-            // A cooperative revoke can take some partitions and leave others.
-            Rebalance::Revoke(_)
-                if matches!(
-                    base_consumer.rebalance_protocol(),
-                    RebalanceProtocol::Cooperative
-                ) && base_consumer
-                    .assignment()
-                    .is_ok_and(|assignment| assignment.count() > 0) => {}
+            Rebalance::Revoke(_) if still_assigned => {}
             Rebalance::Revoke(_) | Rebalance::Error(_) => watch.unassigned(now),
         });
     }

@@ -28,6 +28,11 @@ assignment with automatic commits and stores off.
   fetcher keeps current while the application isn't receiving, so they work
   where statistics go stale. A high watermark stops once the prefetch queue
   is full.
+- `src/membership.rs` rejoins a grouped consumer that has had no assignment
+  for 330 s (past `max.poll.interval.ms`; an empty assignment counts as in
+  the group). Rebalance callbacks feed it, so `recv` wakes every 5 s to poll
+  afresh. Only consumers subscribed through `KafkaEventConsumer::subscribe`
+  are watched.
 - `KafkaEventProducer::send` records the event type on the `kafka.publish`
   span as `macro.event.type`.
 - With `auto.offset.reset` set, librdkafka silently resets a partition after an

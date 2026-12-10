@@ -614,3 +614,63 @@ async fn a_member_kept_out_of_its_group_rejoins_and_gets_its_partitions_back() {
     );
     assert!(back, "the member never got its partitions back");
 }
+
+/// The must-not-break case: two healthy members share a one-partition topic,
+/// so one of them is validly given nothing. Neither may rejoin.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_healthy_member_given_no_partitions_never_rejoins() {
+    use std::sync::Arc;
+
+    let cluster = MockCluster::new(1).expect("mock cluster");
+    cluster.create_topic("one", 1, 1).expect("topic");
+    let member = || {
+        let mut config = grouped_config::<TestConsumerGroup>(&cluster.bootstrap_servers());
+        config
+            .set("session.timeout.ms", "6000")
+            .set("heartbeat.interval.ms", "500");
+        let consumer: StreamConsumer<_> = config
+            .create_with_context(StatisticsContext {
+                inner: DefaultConsumerContext,
+                observer: None,
+                offset_resets: statistics::offset_resets_counter(),
+                membership: Default::default(),
+            })
+            .expect("consumer");
+        let consumer = Arc::new(KafkaEventConsumer::<TestConsumerGroup> {
+            consumer: ConsumerTransport(Either::Left(consumer)),
+            marker: PhantomData,
+        });
+        consumer.subscribe(&["one"]).expect("subscribe");
+        let parked = Arc::clone(&consumer);
+        let receiver = tokio::spawn(async move {
+            loop {
+                let _ = parked.recv().await;
+            }
+        });
+        (consumer, receiver)
+    };
+    let rejoins = |consumer: &KafkaEventConsumer<TestConsumerGroup>| {
+        either::for_both!(&consumer.consumer.0, inner => {
+            inner.context().membership.with(|watch| watch.rejoins())
+        })
+    };
+    let assigned = |consumer: &KafkaEventConsumer<TestConsumerGroup>| {
+        consumer.assignment().map(|list| list.count()).unwrap_or(0)
+    };
+    let (first, first_receiver) = member();
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(20);
+    while assigned(&first) == 0 && tokio::time::Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    assert_eq!(assigned(&first), 1, "first member holds the partition");
+    // A second member joins mid-run: the group rebalances and one is left empty.
+    let (second, second_receiver) = member();
+    tokio::time::sleep(membership::REJOIN_AFTER * 2).await;
+    let held = assigned(&first) + assigned(&second);
+    let total_rejoins = rejoins(&first) + rejoins(&second);
+    first_receiver.abort();
+    second_receiver.abort();
+    eprintln!("partitions held: {held}, rejoins: {total_rejoins}");
+    assert_eq!(held, 1, "the one partition is held by exactly one member");
+    assert_eq!(total_rejoins, 0, "a healthy member was made to rejoin");
+}

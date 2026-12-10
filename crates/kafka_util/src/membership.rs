@@ -6,16 +6,21 @@
 //! receiving nothing while its group reads as empty. Rebalance callbacks tell
 //! this watch when the member holds an assignment (any assignment, an empty
 //! one included: a member of a group with more members than partitions is
-//! healthy). One left without an assignment for [`REJOIN_AFTER`] subscribes
-//! again, which makes librdkafka leave and join the group afresh.
+//! healthy). They run only while the consumer is polled, which is why `recv`
+//! wakes every [`CHECK_EVERY`]. One left without an assignment for
+//! [`REJOIN_AFTER`] subscribes again, which makes librdkafka leave and join
+//! the group afresh. Only consumers subscribed through
+//! `KafkaEventConsumer::subscribe` are watched.
 
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 /// How long a subscribed member may go without an assignment before it
-/// rejoins: past the broker's 45 s session timeout plus a normal rebalance.
+/// rejoins. An eager rebalance can wait up to `max.poll.interval.ms`
+/// (librdkafka default 300 s, which this crate keeps) for a slow member, and
+/// healthy members hold nothing meanwhile, so this waits past that.
 #[cfg(not(test))]
-pub(crate) const REJOIN_AFTER: Duration = Duration::from_secs(60);
+pub(crate) const REJOIN_AFTER: Duration = Duration::from_secs(330);
 /// Shorter under test, where the mock broker's session timeout is 6 s.
 #[cfg(test)]
 pub(crate) const REJOIN_AFTER: Duration = Duration::from_secs(8);
