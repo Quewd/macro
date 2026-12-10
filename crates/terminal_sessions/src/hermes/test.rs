@@ -188,7 +188,7 @@ async fn bad_sends_are_refused_and_send_nothing() {
 }
 
 #[tokio::test]
-async fn quewd_gets_every_hermes_tool_by_name() {
+async fn quewd_gets_the_read_only_hermes_tools_by_name() {
     let calls = Arc::new(StdMutex::new(Vec::new()));
     let hermes = fake_hermes(calls.clone());
     hermes.tool("events_poll", json!({})).await.unwrap();
@@ -231,4 +231,30 @@ async fn a_send_without_an_answer_is_unknown_not_failed() {
         Err(HermesError::Unknown)
     ));
     assert_eq!(sends(&calls).len(), 1, "tried once, never retried");
+}
+
+/// The generic tool route must not be a way around `send`'s one-channel rule,
+/// cap and audit, nor a way to answer approvals Hermes holds for its owner.
+#[tokio::test]
+async fn the_tool_route_never_sends_or_answers_approvals() {
+    let calls = Arc::new(StdMutex::new(Vec::new()));
+    let hermes = fake_hermes(calls.clone());
+    for name in [
+        SEND_TOOL,
+        "approvals_respond",
+        "permissions_respond",
+        "skills_run",
+    ] {
+        assert!(
+            matches!(
+                hermes
+                    .tool(name, json!({"target": "telegram:1", "message": "hi"}))
+                    .await,
+                Err(HermesError::NotAllowed(_))
+            ),
+            "{name} went through the generic tool route"
+        );
+    }
+    assert!(sends(&calls).is_empty(), "a message went out");
+    assert!(calls.lock().unwrap().is_empty(), "Hermes was asked anyway");
 }

@@ -2,9 +2,11 @@
 //! (`hermes mcp-serve --tools`) over stdio, on this machine only.
 //!
 //! The bridge's own lists use only the read tools in [`READ_TOOLS`]. Quewd
-//! (the app, and its agents and bots) also gets every Hermes tool through
-//! [`Hermes::tool`] and replies through [`Hermes::send`]; who counts as Quewd
-//! is decided by the HTTP gate (`crate::auth`), never here.
+//! (the app, and its agents and bots) also gets the read-only tools in
+//! [`TOOL_ROUTE_TOOLS`] through [`Hermes::tool`], and replies only through
+//! [`Hermes::send`], which keeps the one-channel rule, the cap and the audit.
+//! Who counts as Quewd is decided by the HTTP gate (`crate::auth`), never
+//! here.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -18,6 +20,17 @@ use crate::clip;
 
 /// The only Hermes tools the bridge may call.
 pub const READ_TOOLS: [&str; 3] = ["conversations_list", "messages_read", "channels_list"];
+/// The Hermes tools [`Hermes::tool`] may call: reads only. Sending goes
+/// through [`Hermes::send`]; answering approvals, running skills and every
+/// other tool are refused, so an agent talked into it cannot send as the
+/// owner or approve something held for the owner's yes.
+pub const TOOL_ROUTE_TOOLS: [&str; 5] = [
+    "conversations_list",
+    "messages_read",
+    "channels_list",
+    "events_poll",
+    "web_search",
+];
 /// Hermes' sending tool.
 pub const SEND_TOOL: &str = "messages_send";
 /// Longest message the app may send.
@@ -303,14 +316,18 @@ impl Hermes {
 }
 
 impl Hermes {
-    /// Any Hermes tool, by name, with Hermes' own arguments. For Quewd only:
-    /// the HTTP gate has already checked the caller.
+    /// A read-only Hermes tool from [`TOOL_ROUTE_TOOLS`], by name, with
+    /// Hermes' own arguments. For Quewd only: the HTTP gate has already
+    /// checked the caller. Any other tool is refused without asking Hermes.
     pub async fn tool(&self, name: &str, arguments: Value) -> Result<Value, HermesError> {
         let valid = !name.is_empty()
             && name.len() <= 64
             && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
         if !valid {
             return Err(HermesError::BadTool);
+        }
+        if !TOOL_ROUTE_TOOLS.contains(&name) {
+            return Err(HermesError::NotAllowed(name.to_owned()));
         }
         self.invoke(name, arguments).await
     }

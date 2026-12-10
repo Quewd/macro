@@ -204,7 +204,11 @@ export function createBridgeClient(
     async hermesSends(): Promise<HermesSendRecord[] | undefined> {
       return call<HermesSendRecord[]>('/hermes/sends');
     },
-    /** Any Hermes tool by name, with Hermes' own arguments. */
+    /**
+     * A read-only Hermes tool by name (the bridge allows conversations_list,
+     * messages_read, channels_list, events_poll and web_search), with Hermes'
+     * own arguments. Replies go through `hermesSend`.
+     */
     hermesTool<T = unknown>(name: string, args: object = {}) {
       return call<T>(`/hermes/tools/${encodeURIComponent(name)}`, args);
     },
