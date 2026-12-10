@@ -21,6 +21,7 @@ import {
 import type { HermesConversation } from '@app/features/terminal-sessions/core/bridge';
 import { ViewTour } from '@app/features/tours/ViewTour';
 import { TutorialPill } from '@app/features/video-tutorials';
+import { t } from '@app/lib/i18n';
 import { SplitRouter } from '@app/lib/split-router';
 import { usePending } from '@app/observability/flow';
 import { ChannelDetailLayout } from '@channel/Channel/ChannelDetailLayout';
@@ -446,7 +447,7 @@ function ChannelsViewRoot(props: {
                             <>
                               <ViewShell.TopBar>
                                 <ViewSidebar.Title caret={false}>
-                                  Chat
+                                  {t('channelSections.chat')}
                                 </ViewSidebar.Title>
                               </ViewShell.TopBar>
                               <div class="flex min-h-0 flex-1 items-center justify-center px-6 text-center">

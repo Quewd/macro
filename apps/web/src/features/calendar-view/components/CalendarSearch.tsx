@@ -12,8 +12,8 @@ import {
 } from '@app/features/calendar/utils/conference-link';
 import { closeMenuWithoutCreatingEvent } from '@app/features/calendar/utils/open-event-outside-press';
 import {
-  calendarMacroCallUrl,
-  macroCallUrl,
+  calendarQuewdCallUrl,
+  quewdCallUrl,
 } from '@app/features/calendar/utils/quewd-call-link';
 import { t } from '@app/lib/i18n';
 import { usePending } from '@app/observability/flow';
@@ -73,13 +73,13 @@ const searchEventKey = (eventId: string, occurrenceKey?: string) =>
 
 type CalendarMeetingLink = {
   url: string;
-  kind: 'macro' | 'google' | 'other';
+  kind: 'quewd' | 'google' | 'other';
   /** Another product's name; a Quewd call and another conference link have none. */
   label?: string;
 };
 
 const joinLabel = (link: CalendarMeetingLink) => {
-  if (link.kind === 'macro') return t('calendar.joinMacroCall');
+  if (link.kind === 'quewd') return t('calendar.joinMacroCall');
   return link.label
     ? t('calendar.searchJoin', { name: link.label })
     : t('calendar.searchJoinMeeting');
@@ -109,11 +109,11 @@ function meetingLinkForEvent(
 
   const description =
     details?.description ?? (event.isRecurring ? undefined : event.description);
-  const macro = calendarMacroCallUrl({
+  const quewd = calendarQuewdCallUrl({
     description,
     location: details?.location,
   });
-  if (macro) return { url: macro, kind: 'macro' };
+  if (quewd) return { url: quewd, kind: 'quewd' };
 
   const googleContent =
     googleMeetUrlInText(details?.location) ?? googleMeetUrlInText(description);
@@ -125,9 +125,9 @@ function meetingLinkForEvent(
     details?.conferenceUrl ?? event.conferenceUrl
   );
   if (!conference) return undefined;
-  const macroConference = calendarMacroCallUrl({ conferenceUrl: conference });
-  if (macroConference) {
-    return { url: macroConference, kind: 'macro' };
+  const quewdConference = calendarQuewdCallUrl({ conferenceUrl: conference });
+  if (quewdConference) {
+    return { url: quewdConference, kind: 'quewd' };
   }
   const google = new URL(conference).hostname === 'meet.google.com';
   return {
@@ -369,7 +369,7 @@ function CalendarSearchControl(props: {
       (!event.isRecurring
         ? activeEventDetails().byId.get(event.id)?.location
         : undefined);
-    return location && !macroCallUrl(location.trim()) ? location : undefined;
+    return location && !quewdCallUrl(location.trim()) ? location : undefined;
   };
   const subtitleForEvent = (event: CalendarSearchResult) =>
     [
@@ -719,7 +719,7 @@ function CalendarSearchControl(props: {
                                   }
                                 >
                                   <VideoCameraIcon class="size-3.5" />
-                                  {link().kind === 'macro'
+                                  {link().kind === 'quewd'
                                     ? 'Quewd'
                                     : link().kind === 'google'
                                       ? 'Meet'

@@ -1,6 +1,10 @@
 import { isTauri } from '@core/util/platform';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parseInternalAppLink } from './quewdAppUrl';
+import {
+  isQuewdHost,
+  isValidMacroAppHostname,
+  parseInternalAppLink,
+} from './quewdAppUrl';
 
 vi.mock('@core/util/platform', () => ({
   isTauri: vi.fn(() => false),
@@ -116,5 +120,27 @@ describe('parseInternalAppLink', () => {
   it('rejects invalid urls', () => {
     expect(parseInternalAppLink('not a url')).toBeNull();
     expect(parseInternalAppLink('/app/component/abc')).toBeNull();
+  });
+});
+
+describe('Quewd hosts', () => {
+  it('accepts quewd.com and the legacy macro.com hosts under Tauri', () => {
+    vi.mocked(isTauri).mockReturnValue(true);
+    expect(isValidMacroAppHostname('quewd.com')).toBe(true);
+    expect(isValidMacroAppHostname('www.quewd.com')).toBe(true);
+    expect(isValidMacroAppHostname('app.quewd.com')).toBe(true);
+    expect(isValidMacroAppHostname('macro.com')).toBe(true);
+    expect(isValidMacroAppHostname('evil.com')).toBe(false);
+    expect(parseInternalAppLink('https://quewd.com/app/channel/123')).toEqual({
+      path: '/channel/123',
+      query: '',
+    });
+  });
+
+  it('names Quewd hosts, legacy hosts and the running host', () => {
+    expect(isQuewdHost('quewd.com')).toBe(true);
+    expect(isQuewdHost('macro.com')).toBe(true);
+    expect(isQuewdHost('localhost')).toBe(true);
+    expect(isQuewdHost('quewd.com.evil.com')).toBe(false);
   });
 });

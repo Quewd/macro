@@ -159,9 +159,18 @@ static ALLOWED_DOMAINS: &[&str] = &[
 
 /// hosts whose `/app` urls are Quewd app links. Main-frame navigations to
 /// these are routed through the SPA router instead of loading the remote
-/// site in the webview. Keep in parity with the deep-link hosts in
-/// tauri.conf.json.
-static APP_LINK_HOSTS: &[&str] = &["macro.com", "dev.macro.com", "staging.macro.com"];
+/// site in the webview. quewd.com and app.quewd.com are where the app's
+/// shared links point (`getWebOrigin`); the macro.com hosts stay for links
+/// shared before the move. The deep-link hosts in tauri.conf.json still list
+/// only the macro.com hosts: OS-level app links need a domain association
+/// file served by quewd.com first.
+static APP_LINK_HOSTS: &[&str] = &[
+    "quewd.com",
+    "app.quewd.com",
+    "macro.com",
+    "dev.macro.com",
+    "staging.macro.com",
+];
 
 /// The navigation policy of every webview the app opens.
 fn navigation_plugin() -> MacroNavigationPlugin {

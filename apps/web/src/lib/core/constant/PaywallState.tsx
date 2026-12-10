@@ -1,3 +1,4 @@
+import { DOCS_BASE } from '@app/constants/docs-links';
 import { createSignal } from 'solid-js';
 
 const DAILY_LIMIT = 5;
@@ -28,7 +29,7 @@ export const PaywallMessages: Record<PaywallKey, PaywallMessageMetadata> = {
     title: 'Folder limit reached',
     description:
       'Upgrade to create more folders and keep organizing your workspace.',
-    learnMoreUrl: 'https://docs.macro.com/product/drive',
+    learnMoreUrl: `${DOCS_BASE}/product/drive`,
     learnMoreSubject: 'folders',
   },
   [PaywallKey.FILE_LIMIT]: {
@@ -39,51 +40,51 @@ export const PaywallMessages: Record<PaywallKey, PaywallMessageMetadata> = {
     title: 'Chat limit reached',
     description:
       'Upgrade to keep creating agent chats with access to every AI model.',
-    learnMoreUrl: 'https://docs.macro.com/product/agents',
+    learnMoreUrl: `${DOCS_BASE}/product/agents`,
     learnMoreSubject: 'agents',
   },
   [PaywallKey.IMAGE_LIMIT]: {
     title: 'Image processing limit reached',
     description: `You’ve used ${DAILY_LIMIT} AI image processing requests today. Upgrade for higher limits.`,
-    learnMoreUrl: 'https://docs.macro.com/product/agents',
+    learnMoreUrl: `${DOCS_BASE}/product/agents`,
     learnMoreSubject: 'agents',
   },
   [PaywallKey.O1_LIMIT]: {
     title: 'Smart models require Premium or Max',
     description: 'Upgrade to use Quewd’s most capable AI models.',
-    learnMoreUrl: 'https://docs.macro.com/product/agents',
+    learnMoreUrl: `${DOCS_BASE}/product/agents`,
     learnMoreSubject: 'agents',
   },
   [PaywallKey.CANVAS_CLIKED]: {
     title: 'AI canvases require Premium or Max',
     description:
       'Upgrade to generate diagrams, whiteboards, and visual drafts with AI.',
-    learnMoreUrl: 'https://docs.macro.com/product/canvas',
+    learnMoreUrl: `${DOCS_BASE}/product/canvas`,
     learnMoreSubject: 'canvases',
   },
   [PaywallKey.SAVED_PROMPT]: {
     title: 'Saved prompts require Premium or Max',
     description: 'Upgrade to save reusable prompts for faster workflows.',
-    learnMoreUrl: 'https://docs.macro.com/product/snippets',
+    learnMoreUrl: `${DOCS_BASE}/product/snippets`,
     learnMoreSubject: 'saved prompts',
   },
   [PaywallKey.REMOVE_SIGNATURE]: {
     title: 'Remove the Quewd signature',
     description: 'Upgrade to send emails without the Quewd signature.',
-    learnMoreUrl: 'https://docs.macro.com/product/email',
+    learnMoreUrl: `${DOCS_BASE}/product/email`,
     learnMoreSubject: 'email',
   },
   [PaywallKey.MULTI_INBOX]: {
     title: 'Connect more inboxes',
     description: 'Upgrade your plan to connect more than two inboxes.',
-    learnMoreUrl: 'https://docs.macro.com/product/home',
+    learnMoreUrl: `${DOCS_BASE}/product/home`,
     learnMoreSubject: 'multiple inboxes',
   },
   [PaywallKey.TEAMS]: {
     title: 'Collaborate with your team',
     description:
       'Upgrade to create a team, invite members, and manage access together.',
-    learnMoreUrl: 'https://docs.macro.com/account/teams',
+    learnMoreUrl: `${DOCS_BASE}/account/teams`,
     learnMoreSubject: 'teams',
   },
   [PaywallKey.ROUTINE_LIMIT]: {
