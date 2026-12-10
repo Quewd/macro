@@ -1,12 +1,12 @@
 import { t } from '@app/lib/i18n';
 import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import { useSplitLayout } from '@components/app/split-layout/layout';
+import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
-import { fireAndForget } from '@core/util/fireAndForget';
 import { cn } from '@ui';
 import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
@@ -56,10 +56,7 @@ function MenuRow(props: {
     >
       <Show when={props.icon}>
         {(icon) => (
-          <Dynamic
-            component={icon()}
-            class="size-[22px] shrink-0 text-ink"
-          />
+          <Dynamic component={icon()} class="size-[22px] shrink-0 text-ink" />
         )}
       </Show>
       <span class="min-w-0 flex-1 truncate">{props.label}</span>
@@ -195,86 +192,89 @@ export function MobileWebMenu() {
               </div>
             </div>
             <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-            <nav
-              aria-label={t('nav.sidebar')}
-              class="flex shrink-0 flex-col gap-1 px-3 pt-1.5"
-            >
-              <MenuRow
-                icon={PlusIcon}
-                label={t('nav.newItem')}
-                filled
-                onClick={() => fireAndForget(openNew(), 'mobile-web-menu-new')}
-                attributes={{ 'data-mobile-web-menu-new': '' }}
-              />
-              <For each={sections()}>
-                {(item) => (
-                  <MenuRow
-                    icon={item.icon}
-                    label={item.label}
-                    current={isCurrent(item)}
-                    unread={unread.has(item.id)}
-                    onClick={() => open(item)}
-                    attributes={{ 'data-mobile-web-menu-item': item.id }}
-                  />
-                )}
-              </For>
-              <Show when={more().length > 0}>
+              <nav
+                aria-label={t('nav.sidebar')}
+                class="flex shrink-0 flex-col gap-1 px-3 pt-1.5"
+              >
                 <MenuRow
-                  icon={DotsThreeIcon}
-                  label={t('nav.more')}
-                  onClick={() => setMoreOpen((value) => !value)}
-                  attributes={{
-                    'data-mobile-web-menu-more': '',
-                    'aria-expanded': String(moreOpen()),
-                  }}
-                  trailing={
-                    <CaretDownIcon
-                      class={cn(
-                        'size-4 shrink-0 text-ink-muted transition-transform',
-                        moreOpen() && 'rotate-180'
-                      )}
-                    />
+                  icon={PlusIcon}
+                  label={t('nav.newItem')}
+                  filled
+                  onClick={() =>
+                    fireAndForget(openNew(), 'mobile-web-menu-new')
                   }
+                  attributes={{ 'data-mobile-web-menu-new': '' }}
                 />
-                <Show when={moreOpen()}>
-                  <For each={more()}>
-                    {(item) => (
-                      <MenuRow
-                        icon={item.icon}
-                        label={item.label}
-                        current={foregroundPageId() === item.id}
-                        unread={unread.has(item.id)}
-                        onClick={() => open(item)}
-                        attributes={{ 'data-mobile-web-menu-item': item.id }}
+                <For each={sections()}>
+                  {(item) => (
+                    <MenuRow
+                      icon={item.icon}
+                      label={item.label}
+                      current={isCurrent(item)}
+                      unread={unread.has(item.id)}
+                      onClick={() => open(item)}
+                      attributes={{ 'data-mobile-web-menu-item': item.id }}
+                    />
+                  )}
+                </For>
+                <Show when={more().length > 0}>
+                  <MenuRow
+                    icon={DotsThreeIcon}
+                    label={t('nav.more')}
+                    onClick={() => setMoreOpen((value) => !value)}
+                    attributes={{
+                      'data-mobile-web-menu-more': '',
+                      'aria-expanded': String(moreOpen()),
+                    }}
+                    trailing={
+                      <CaretDownIcon
+                        class={cn(
+                          'size-4 shrink-0 text-ink-muted transition-transform',
+                          moreOpen() && 'rotate-180'
+                        )}
                       />
-                    )}
-                  </For>
+                    }
+                  />
+                  <Show when={moreOpen()}>
+                    <For each={more()}>
+                      {(item) => (
+                        <MenuRow
+                          icon={item.icon}
+                          label={item.label}
+                          current={foregroundPageId() === item.id}
+                          unread={unread.has(item.id)}
+                          onClick={() => open(item)}
+                          attributes={{ 'data-mobile-web-menu-item': item.id }}
+                        />
+                      )}
+                    </For>
+                  </Show>
                 </Show>
-              </Show>
-            </nav>
-            {/* The page's own list: Home's feed, or a view's navigation. */}
-            <div
-              ref={MobileWebMenuState.setSlot}
-              data-mobile-web-menu-section=""
-              // Picking a row of the page's list closes the menu, as a destination
-              // does. A control inside a row (its menu, a checkbox) and the
-              // list's tabs, filters and their popovers leave it open.
-              onClick={(event) => {
-                const target = event.target;
-                if (!(target instanceof Element)) return;
-                // Popovers portal out of the menu but bubble here through Solid.
-                if (!event.currentTarget.contains(target)) return;
-                const row = target.closest('a[href], [data-press-surface]');
-                if (!row) return;
-                const control = target.closest(
-                  'button, input, [role="checkbox"], [aria-haspopup]'
-                );
-                if (control && control !== row && row.contains(control)) return;
-                close();
-              }}
-              class="relative flex shrink-0 flex-col empty:hidden [--mobile-content-inset-top:0px] [--safe-top:0px] not-empty:mt-4"
-            />
-            <MobileWebRecents onPick={close} />
+              </nav>
+              {/* The page's own list: Home's feed, or a view's navigation. */}
+              <div
+                ref={MobileWebMenuState.setSlot}
+                data-mobile-web-menu-section=""
+                // Picking a row of the page's list closes the menu, as a destination
+                // does. A control inside a row (its menu, a checkbox) and the
+                // list's tabs, filters and their popovers leave it open.
+                onClick={(event) => {
+                  const target = event.target;
+                  if (!(target instanceof Element)) return;
+                  // Popovers portal out of the menu but bubble here through Solid.
+                  if (!event.currentTarget.contains(target)) return;
+                  const row = target.closest('a[href], [data-press-surface]');
+                  if (!row) return;
+                  const control = target.closest(
+                    'button, input, [role="checkbox"], [aria-haspopup]'
+                  );
+                  if (control && control !== row && row.contains(control))
+                    return;
+                  close();
+                }}
+                class="relative flex shrink-0 flex-col empty:hidden [--mobile-content-inset-top:0px] [--safe-top:0px] not-empty:mt-4"
+              />
+              <MobileWebRecents onPick={close} />
             </div>
             <div class="shrink-0 px-3 pt-2 pb-[max(12px,var(--safe-bottom,0px))]">
               <button
