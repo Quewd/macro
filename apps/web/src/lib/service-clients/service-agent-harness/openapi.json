@@ -7124,6 +7124,10 @@
             "type": ["string", "null"],
             "description": "Explicit GitHub repository for a managed Cursor session, as one of the\nurls `GET /agent-repositories` lists for the caller. Access is checked\nfor the session owner. On a managed request that names no `botId`,\nthis starts the session as Cursor — the only managed persona that\nhonors a repository. For external sessions this is informational:\ncloning it is the runtime operator's job."
           },
+          "resumeSessionId": {
+            "type": ["string", "null"],
+            "description": "The agent's own id for a conversation it already has on the runtime's\nmachine (a Claude Code or Codex session started outside Quewd). The\nexternal shape only, and only from a signed-in person. The session\nforks that conversation (`session/fork`) and works on the fork; the\nconversation itself is never loaded, resumed or written to. Refused\nwith 409 while another of the person's sessions that is not archived\nalready is or continues it."
+          },
           "thread": {
             "oneOf": [
               {
