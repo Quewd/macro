@@ -1,9 +1,9 @@
-import { Show } from 'solid-js';
-import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-parts';
-import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import type { MobileSearchSession } from '@app/features/command/mobile/mobileSearchState';
 import type { EntitySearchCategory } from '@app/features/command/queries/entity-search';
 import { type TranslationKey, t } from '@app/lib/i18n';
+import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-parts';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
+import { Show } from 'solid-js';
 import { type PillTabItem, PillTabs } from './PillTabs';
 
 const categoryPill = (

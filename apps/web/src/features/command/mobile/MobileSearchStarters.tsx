@@ -1,5 +1,3 @@
-import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-parts';
-import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import {
   type ListSearchSuggestions,
   moveSuggestionHighlight,
@@ -15,7 +13,9 @@ import type { SearchOperatorBinding } from '@app/features/next-soup/core/search-
 import { SearchOperatorSuggestions } from '@app/features/next-soup/soup-view/filters-bar/search-operator-suggestions';
 import { createSearchOperatorValues } from '@app/features/next-soup/soup-view/filters-bar/search-operator-values';
 import { t } from '@app/lib/i18n';
+import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-parts';
 import { PillTabs } from '@components/app/mobile/PillTabs';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { cn } from '@ui';
 import {
   type Accessor,
