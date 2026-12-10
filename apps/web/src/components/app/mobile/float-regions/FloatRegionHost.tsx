@@ -129,6 +129,13 @@ export function FloatRegionHost(props: {
               : 'pb-[max(28px,var(--safe-bottom,0px))]'),
           isPlatform('android') &&
             'pb-[calc(var(--safe-bottom,0px)+var(--mobile-chrome-gutter))]',
+          // Phone website (viewport-fit=cover): clear the home indicator, as
+          // ChatGPT's and Claude's phone sites do. Above the keyboard the
+          // indicator is covered, so the plain gutter is enough.
+          isMobileWeb() &&
+            !virtualKeyboardVisible() &&
+            keyboardInset() === 0 &&
+            'pb-[max(var(--mobile-chrome-gutter),var(--safe-bottom,0px))]',
           virtualKeyboardVisible() && 'pb-(--mobile-chrome-gutter)',
           hiddenByMenu() && 'invisible'
         )}

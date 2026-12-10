@@ -26,6 +26,7 @@ import {
 } from './MobileCreateMenu';
 import type { MobileNavViewId } from './mobile-nav-views';
 import { mobilePageCreateBlock } from './mobile-page-create-action';
+import { pageCreateControl } from './mobile-page-create-control';
 import { useForegroundMobileView } from './use-mobile-nav';
 
 const QUICK_CREATE_VIEWS = [
@@ -127,30 +128,31 @@ export function MobilePageCreateButton() {
     ];
   };
   const viewAction = () => actionForView(foregroundView());
-  const action = (): PageCreateAction =>
-    viewAction() ?? { label: t('mobile.new'), onSelect: openCreateMenu };
-  const actionAriaLabel = () => {
+  const control = () =>
+    pageCreateControl(foregroundView(), viewAction() !== undefined);
+  const actionAriaLabel = (action: PageCreateAction) => {
     const view = foregroundView();
     const key = view ? NEW_ITEM_LABELS[view] : undefined;
-    return viewAction() && key ? t(key) : t('mobile.new');
+    return key ? t(key) : action.label;
   };
 
   return (
-    <Show when={foregroundView() !== 'agents' && !virtualKeyboardVisible()}>
-      <Switch
-        fallback={
-          <MobileCreateButton
-            ariaLabel={actionAriaLabel()}
-            label={action().label}
-            onClick={() => action().onSelect()}
-          />
-        }
-      >
-        <Match when={foregroundView() === 'home'}>
+    <Show when={!virtualKeyboardVisible()}>
+      <Switch>
+        <Match when={control() === 'menu' && foregroundView() === 'home'}>
           <MobileCreateMenu items={quickActions()} />
         </Match>
-        <Match when={foregroundView() === 'calendar'}>
+        <Match when={control() === 'menu' && foregroundView() === 'calendar'}>
           <MobileCreateMenu items={calendarActions()} />
+        </Match>
+        <Match when={control() === 'button' && viewAction()}>
+          {(action) => (
+            <MobileCreateButton
+              ariaLabel={actionAriaLabel(action())}
+              label={action().label}
+              onClick={() => action().onSelect()}
+            />
+          )}
         </Match>
       </Switch>
     </Show>

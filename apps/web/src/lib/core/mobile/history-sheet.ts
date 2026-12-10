@@ -1,0 +1,126 @@
+import { type Accessor, createEffect, on, onCleanup } from 'solid-js';
+import { isMobileWeb } from './isMobileWeb';
+
+/**
+ * History-state key holding the open sheets that pushed an entry, innermost
+ * last. A stack, so a sheet opened over another keeps the outer one's id.
+ */
+export const HISTORY_SHEET_KEY = 'quewdSheets';
+
+/** Sheets whose history entry is still theirs. */
+const LIVE = new Set<string>();
+let nextId = 0;
+let staleListener = false;
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+/** The sheet ids the given history entry was pushed for. */
+export function historySheetIds(state: unknown): string[] {
+  if (!isRecord(state)) return [];
+  const ids = state[HISTORY_SHEET_KEY];
+  return Array.isArray(ids)
+    ? ids.filter((id): id is string => typeof id === 'string')
+    : [];
+}
+
+function withIds(state: unknown, ids: string[]): Record<string, unknown> {
+  const base = isRecord(state) ? { ...state } : {};
+  if (ids.length > 0) base[HISTORY_SHEET_KEY] = ids;
+  else delete base[HISTORY_SHEET_KEY];
+  return base;
+}
+
+/**
+ * Back that lands on an entry left by a sheet that is gone (it closed for a
+ * navigation, which pushed over its entry) shows the same page twice. Step
+ * over it, so one Back is one page.
+ */
+function listenForStaleEntries() {
+  if (staleListener) return;
+  staleListener = true;
+  window.addEventListener('popstate', () => {
+    const ids = historySheetIds(window.history.state);
+    const top = ids.at(-1);
+    if (top !== undefined && !LIVE.has(top)) window.history.back();
+  });
+}
+
+/**
+ * Lets the system Back (Android's Back, the iOS edge swipe, the browser's
+ * Back button) close a sheet before it leaves the page, as on ChatGPT's and
+ * Claude's phone websites.
+ *
+ * Opening pushes a history entry for the same URL; Back pops it and the sheet
+ * closes. Closing the sheet any other way (scrim, Escape, a row) takes its
+ * entry back off, unless a navigation has already pushed over it. Only on the
+ * phone website: the apps own their Back, and desktop has none to catch.
+ */
+export function useHistorySheet(
+  open: Accessor<boolean>,
+  setOpen: (open: boolean) => void,
+  options: { enabled?: () => boolean } = {}
+) {
+  const enabled = options.enabled ?? isMobileWeb;
+  let id: string | undefined;
+  let href: string | undefined;
+
+  const onPopState = () => {
+    if (id === undefined) return;
+    if (historySheetIds(window.history.state).includes(id)) return;
+    // Back took the entry: the sheet closes without popping again.
+    LIVE.delete(id);
+    id = undefined;
+    setOpen(false);
+  };
+
+  const push = () => {
+    listenForStaleEntries();
+    id = `sheet-${++nextId}`;
+    href = window.location.href;
+    LIVE.add(id);
+    const state = window.history.state;
+    window.history.pushState(
+      withIds(state, [...historySheetIds(state), id]),
+      ''
+    );
+    window.addEventListener('popstate', onPopState);
+  };
+
+  const release = () => {
+    if (id === undefined) return;
+    const closing = id;
+    const closingHref = href;
+    id = undefined;
+    LIVE.delete(closing);
+    window.removeEventListener('popstate', onPopState);
+    // Deferred, so a navigation made by the same tap (a menu row) pushes
+    // first; going back then would undo it.
+    setTimeout(() => {
+      const ids = historySheetIds(window.history.state);
+      if (!ids.includes(closing)) return;
+      if (ids.at(-1) === closing && window.location.href === closingHref) {
+        window.history.back();
+        return;
+      }
+      // The page replaced its URL while the sheet was open: keep that URL and
+      // just drop the mark, rather than going back to the old one.
+      window.history.replaceState(
+        withIds(
+          window.history.state,
+          ids.filter((entry) => entry !== closing)
+        ),
+        ''
+      );
+    });
+  };
+
+  createEffect(
+    on(open, (isOpen) => {
+      if (isOpen && id === undefined && enabled()) push();
+      else if (!isOpen) release();
+    })
+  );
+  onCleanup(release);
+}

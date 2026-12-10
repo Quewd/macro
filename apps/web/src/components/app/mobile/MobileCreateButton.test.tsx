@@ -1,6 +1,8 @@
 import { cleanup, render, screen } from '@solidjs/testing-library';
 import { afterEach, expect, it } from 'vitest';
 import { MobileCreateButton } from './MobileCreateButton';
+import type { MobileNavViewId } from './mobile-nav-views';
+import { pageCreateControl } from './mobile-page-create-control';
 
 afterEach(cleanup);
 
@@ -8,4 +10,19 @@ it('is the blue glass button on phones, like New on desktop', () => {
   render(() => <MobileCreateButton label="Task" onClick={() => {}} />);
   const button = screen.getByRole('button', { name: 'Task' });
   expect(button.classList.contains('quewd-glass-blue')).toBe(true);
+});
+
+it('shows a create control only where the page creates something', () => {
+  // Home and Calendar keep their quick-create menus.
+  expect(pageCreateControl('home', true)).toBe('menu');
+  expect(pageCreateControl('calendar', true)).toBe('menu');
+  // Tasks, Email and the rest get their own New button.
+  expect(pageCreateControl('tasks', true)).toBe('button');
+  expect(pageCreateControl('mail', true)).toBe('button');
+  // Notifications, Explore, Search and Settings create nothing: no generic New.
+  for (const view of ['notifications', 'explore', 'search', 'settings'])
+    expect(pageCreateControl(view as MobileNavViewId, false)).toBeUndefined();
+  expect(pageCreateControl(undefined, false)).toBeUndefined();
+  // Q has its own composer.
+  expect(pageCreateControl('agents', true)).toBeUndefined();
 });
