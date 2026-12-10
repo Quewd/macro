@@ -86,3 +86,28 @@ export function MobileWebTopBar(props: {
     </header>
   );
 }
+
+/**
+ * A page's centred title inside its own floating header row on the phone
+ * website (ChatGPT's, Claude's and Grok's phone bars: menu left, title in the
+ * middle, actions right). The row must be `relative`; the title centres on the
+ * whole row, not the gap between its controls, and leaves room for one island
+ * at the left and two at the right. Renders nothing off the phone website.
+ */
+export function MobileWebTitle(props: {
+  children: JSX.Element;
+  hidden?: boolean;
+}) {
+  return (
+    <Show when={isMobileWeb() && !props.hidden}>
+      <h1
+        data-mobile-web-title=""
+        class="pointer-events-none absolute inset-x-0 top-0 m-0 flex h-10 items-center justify-center"
+      >
+        <span class="min-w-0 max-w-[calc(100%-12rem)] truncate text-center text-base font-semibold text-ink">
+          {props.children}
+        </span>
+      </h1>
+    </Show>
+  );
+}

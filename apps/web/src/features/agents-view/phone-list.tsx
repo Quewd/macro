@@ -4,6 +4,7 @@ import { toEntityActionListState } from '@app/features/next-soup/actions';
 import { MaybeSoupEntityActionDrawerManager } from '@app/features/soup';
 import EmptyStateAi from '@app/lib/design/empty-state-ai.svg';
 import { t } from '@app/lib/i18n';
+import { MobileWebTitle } from '@components/app/mobile/mobile-web-menu-parts';
 import { unreadFilterFn } from '@entity/utils/filter';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import StarIcon from '@icon/system/regular/star.svg';
@@ -13,6 +14,7 @@ import {
   children,
   createEffect,
   createMemo,
+  createSignal,
   For,
   type JSX,
   on,
@@ -44,6 +46,19 @@ import {
 import { PhoneListHeader } from './views/mobile/phone-list-header';
 import { ConversationContextMenu } from './views/shared/conversation-context-menu/conversation-context-menu';
 import { PhoneConversationRow } from './views/shared/phone-conversation-row/phone-conversation-row';
+
+/** The phone page title: Q is the assistant, and this is its conversations. */
+const PAGE_TITLE = 'Q';
+/**
+ * Waiting on you and Favorites show this many rows, then "Show all", so the
+ * conversations below stay in reach (ChatGPT's and Claude's phone lists).
+ */
+export const PHONE_SECTION_LIMIT = 5;
+
+/** The first rows of a capped phone section, or all of them once expanded. */
+export function cappedRows<T>(rows: T[], expanded: boolean): T[] {
+  return expanded ? rows : rows.slice(0, PHONE_SECTION_LIMIT);
+}
 
 export function PhoneAgentsList(props: {
   /** The signed-in user, whose nudge delay decides Waiting on you. */
@@ -139,6 +154,21 @@ export function PhoneAgentsList(props: {
       facts
     )
   );
+  const [waitingExpanded, setWaitingExpanded] = createSignal(false);
+  const [favoritesExpanded, setFavoritesExpanded] = createSignal(false);
+  const showAll = (count: number, onClick: () => void) => (
+    <Show when={count > PHONE_SECTION_LIMIT}>
+      <button
+        type="button"
+        data-press-surface=""
+        data-phone-section-show-all=""
+        class="flex h-11 w-full shrink-0 items-center rounded-[10px] px-3 text-left text-sm font-medium text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-ink/50"
+        onClick={onClick}
+      >
+        {`Show all ${count}`}
+      </button>
+    </Show>
+  );
   const exhausted = () => !props.hasNextPage && !props.loading && !props.error;
   const empty = () =>
     exhausted() &&
@@ -198,17 +228,23 @@ export function PhoneAgentsList(props: {
     <div class="flex size-full min-h-0 flex-col">
       <MobileListLayout
         header={
-          <PhoneListHeader
-            archived={props.archived}
-            empty={empty()}
-            search={props.search}
-            onSearchChange={props.onSearchChange}
-            filters={props.filters}
-            onFilterChange={props.onFilterChange}
-            onClearFilters={props.onClearFilters}
-            showUnlistedRuns={props.showUnlistedRuns}
-            onShowUnlistedRunsChange={props.onShowUnlistedRunsChange}
-          />
+          <div class="relative flex min-w-0 flex-col">
+            {/* Q is the assistant's name; the page is its conversations. */}
+            <MobileWebTitle hidden={Boolean(props.search)}>
+              {props.archived ? t('viewMenus.archived') : PAGE_TITLE}
+            </MobileWebTitle>
+            <PhoneListHeader
+              archived={props.archived}
+              empty={empty()}
+              search={props.search}
+              onSearchChange={props.onSearchChange}
+              filters={props.filters}
+              onFilterChange={props.onFilterChange}
+              onClearFilters={props.onClearFilters}
+              showUnlistedRuns={props.showUnlistedRuns}
+              onShowUnlistedRunsChange={props.onShowUnlistedRunsChange}
+            />
+          </div>
         }
       >
         <MaybeSoupEntityActionDrawerManager>
@@ -270,7 +306,15 @@ export function PhoneAgentsList(props: {
                       card
                     />
                     <PhoneListSection.Body>
-                      {renderRows(sections().waiting, true)}
+                      {renderRows(
+                        cappedRows(sections().waiting, waitingExpanded()),
+                        true
+                      )}
+                      <Show when={!waitingExpanded()}>
+                        {showAll(sections().waiting.length, () =>
+                          setWaitingExpanded(true)
+                        )}
+                      </Show>
                     </PhoneListSection.Body>
                   </PhoneListSection.Root>
                 </Show>
@@ -289,7 +333,14 @@ export function PhoneAgentsList(props: {
                       card
                     />
                     <PhoneListSection.Body>
-                      {renderRows(sections().favorites)}
+                      {renderRows(
+                        cappedRows(sections().favorites, favoritesExpanded())
+                      )}
+                      <Show when={!favoritesExpanded()}>
+                        {showAll(sections().favorites.length, () =>
+                          setFavoritesExpanded(true)
+                        )}
+                      </Show>
                     </PhoneListSection.Body>
                   </PhoneListSection.Root>
                 </Show>

@@ -69,7 +69,9 @@ export function ChannelPin(props: {
         </span>
         <span
           class={cn(
-            'max-w-full truncate px-1 text-xs',
+            // Two centred lines, as iOS Messages' pins: "Quewd Support"
+            // keeps its second word instead of an ellipsis.
+            'line-clamp-2 w-22 max-w-full px-1 pb-1 text-center text-xs leading-tight break-words',
             props.unread || (props.mentions ?? 0) > 0
               ? 'text-ink'
               : 'text-ink-muted'
