@@ -11,9 +11,9 @@ fn args() -> JwtValidationArgs {
         audience: Audience::new_testing("macro-app"),
         issuer: Issuer::new_testing("auth.macro.test"),
         jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing(FUSIONAUTH_SECRET)),
-        macro_api_token_issuer: MacroApiTokenIssuer::new_testing("macro-api.test"),
+        macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("macro-api.test"),
         macro_api_token_public_key: LocalOrRemoteSecret::Local(
-            MacroApiTokenPublicKey::new_testing(tests::PUBLIC_KEY),
+            QuewdApiTokenPublicKey::new_testing(tests::PUBLIC_KEY),
         ),
     }
 }

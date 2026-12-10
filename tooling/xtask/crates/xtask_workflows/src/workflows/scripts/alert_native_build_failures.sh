@@ -43,7 +43,7 @@ if [[ -z "$failed_jobs" ]]; then
   exit 0
 fi
 
-if [[ -z "$MACRO_WEBHOOK_URL" || -z "$MACRO_BOT_TOKEN" ]]; then
+if [[ -z "$QUEWD_WEBHOOK_URL" || -z "$MACRO_BOT_TOKEN" ]]; then
   echo 'Configure the Macro Alerts webhook URL and bot token' >&2
   exit 1
 fi
@@ -62,4 +62,4 @@ jq -n --arg content "$message" '{content: $content}' |
   curl --fail-with-body --silent --show-error --retry 3 \
     --header 'Content-Type: application/json' \
     --header "x-quewd-channel-bot-token: $MACRO_BOT_TOKEN" \
-    --data-binary @- "$MACRO_WEBHOOK_URL"
+    --data-binary @- "$QUEWD_WEBHOOK_URL"

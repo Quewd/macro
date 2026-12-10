@@ -20,7 +20,7 @@ export default defineConfig({
   webServer: {
     // The board fixture runs the database-sql wasm engine, which is gitignored
     // and built by `just`, not by Vite.
-    command: `just ensure-database-sql-wasm && MACRO_DEV_HTTPS=false bunx vite --port ${port} --strictPort`,
+    command: `just ensure-database-sql-wasm && QUEWD_DEV_HTTPS=false bunx vite --port ${port} --strictPort`,
     cwd: webDirectory,
     url: `http://localhost:${port}/app/`,
     reuseExistingServer: false,

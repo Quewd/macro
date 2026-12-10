@@ -7,7 +7,7 @@ use quewd_env_var::{env_vars, maybe_env_vars};
 
 env_vars! {
     /// The connection URL for the Quewd database.
-    pub struct MacroDbUrl;
+    pub struct QuewdDbUrl;
     /// Comma-separated Kafka bootstrap servers for the Quewd event broker.
     pub struct KafkaBrokers;
     /// PostHog project key: names the project whose flag definitions the
@@ -32,7 +32,7 @@ pub struct Config {
     #[macro_config_default(Environment::new_or_prod())]
     pub environment: Environment,
     /// The connection URL for the Quewd database.
-    pub macro_db_url: MacroDbUrl,
+    pub macro_db_url: QuewdDbUrl,
     /// Kafka bootstrap servers; the worker reads `macro.email`.
     pub kafka_brokers: KafkaBrokers,
     /// Authenticates the worker's pushes to the connection gateway.

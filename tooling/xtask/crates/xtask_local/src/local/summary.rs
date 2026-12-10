@@ -63,7 +63,7 @@ pub fn logs_command(instance: &Instance, generated_env: &Path) -> String {
     let base_compose = repo_root.join("docker/docker-compose.yml");
     let override_compose = instance.artifact_dir().join("docker-compose.override.yml");
     format!(
-        "MACRO_ENV_FILE={:?} docker compose --project-directory {:?} -p {} -f {:?} -f {:?} --env-file {:?} logs -f",
+        "QUEWD_ENV_FILE={:?} docker compose --project-directory {:?} -p {} -f {:?} -f {:?} --env-file {:?} logs -f",
         generated_env,
         repo_root,
         instance.project_name(),

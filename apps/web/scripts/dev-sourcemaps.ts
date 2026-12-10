@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import type { ServerResponse } from 'node:http';
 import type { Connect, Plugin } from 'vite';
+import { quewdEnv } from './quewd-env';
 
 const PREFIX = '/@macro-sourcemap/';
 const SOURCE_MAP_MARKER = 'sourceMappingURL=';
@@ -50,7 +51,7 @@ export function devExternalSourcemaps(
     apply: (_config, { command, isPreview }) =>
       command === 'serve' &&
       !isPreview &&
-      env.MACRO_DEV_INLINE_SOURCEMAPS !== 'true',
+      quewdEnv(env, 'QUEWD_DEV_INLINE_SOURCEMAPS') !== 'true',
     configureServer(server) {
       server.middlewares.use(middleware);
     },

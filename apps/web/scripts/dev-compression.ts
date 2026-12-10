@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { constants, gzip } from 'node:zlib';
 import type { Connect, Plugin } from 'vite';
+import { quewdEnv } from './quewd-env';
 
 const COMPRESSIBLE =
   /^(text\/|application\/(javascript|json|wasm|xml|manifest\+json)|image\/svg)/;
@@ -24,7 +25,7 @@ export function devCompression(
   return {
     name: 'macro-dev-compression',
     apply: (_config, { command, isPreview }) =>
-      command === 'serve' && !isPreview && env.MACRO_DEV_COMPRESSION !== 'false',
+      command === 'serve' && !isPreview && quewdEnv(env, 'QUEWD_DEV_COMPRESSION') !== 'false',
     configureServer(server) {
       // Before Vite's own middlewares, so module responses pass through it.
       server.middlewares.use(middleware);

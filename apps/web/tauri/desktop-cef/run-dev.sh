@@ -48,7 +48,7 @@ if ! curl -s -o /dev/null "http://localhost:$PORT/app"; then
       NODE_EXTRA_CA_CERTS="$WEB/../../infra/local/certs/ca.pem"
   fi
   # Node, not Bun: Bun hangs on Vite's proxied WebSocket upgrades (docs/development/running-locally.md).
-  (cd "$WEB" && PORT="$PORT" MACRO_DEV_HTTPS=false detach node ../../node_modules/vite/bin/vite.js -c vite.config.ts > "$LOGS/vite.log" 2>&1)
+  (cd "$WEB" && PORT="$PORT" QUEWD_DEV_HTTPS=false detach node ../../node_modules/vite/bin/vite.js -c vite.config.ts > "$LOGS/vite.log" 2>&1)
   until curl -s -o /dev/null "http://localhost:$PORT/app"; do sleep 2; done
 fi
 

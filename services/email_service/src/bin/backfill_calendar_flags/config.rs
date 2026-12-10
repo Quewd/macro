@@ -13,7 +13,7 @@ pub struct Config {
 }
 
 env_vars! {
-    struct MacroIds;
+    struct QuewdIds;
     struct DatabaseUrl;
     struct Concurrency;
 }
@@ -31,7 +31,7 @@ impl Config {
         };
 
         Ok(Self {
-            macro_ids: MacroIds::new().ok().map(|v| v.to_string()),
+            macro_ids: QuewdIds::new().ok().map(|v| v.to_string()),
             database_url: DatabaseUrl::new()
                 .context("DATABASE_URL not set")?
                 .to_string(),

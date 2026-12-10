@@ -12,7 +12,7 @@ Run from `apps/web` unless noted (`bun` is the package manager and runner):
 - **Dev server (against deployed dev backend):** `PORT=3003 bun run dev` (pick
   an unused port in 3000–3009; check `lsof -nP -iTCP:<port> -sTCP:LISTEN -t`
   and never kill another session's server). Trust `infra/local/certs/ca.pem`
-  (`infra/local/certs/README.md`) or use `MACRO_DEV_HTTPS=false` behind
+  (`infra/local/certs/README.md`) or use `QUEWD_DEV_HTTPS=false` behind
   Tailscale Serve. Dev data is real; `.cursor/*.sh` / `run-app` are Cursor Cloud
   only.
 - **Local backend:** `nix develop --command just run_local --instance <name>`

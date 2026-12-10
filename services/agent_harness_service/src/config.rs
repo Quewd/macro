@@ -27,10 +27,10 @@ quewd_env_var::env_vars!(
     /// RSA key Quewd API tokens are signed with - the same one
     /// `authentication_service` signs with. The egress proxy mints
     /// short-lived tokens for session owners inline.
-    pub struct MacroApiTokenPrivateSecretKey;
+    pub struct QuewdApiTokenPrivateSecretKey;
     /// Issuer stamped into minted Quewd API tokens; must match what the
     /// validators expect.
-    pub struct MacroApiTokenIssuer;
+    pub struct QuewdApiTokenIssuer;
     /// Dedicated KMS key the public MCP OAuth broker encrypts the upstream
     /// tokens behind its authorization codes with.
     pub struct McpOauthKmsKeyId;
@@ -297,9 +297,9 @@ pub struct Config {
     /// Optional host-reachable egress origin for external runtimes in local stacks.
     pub external_egress_base_url: Option<String>,
     /// RSA key Quewd API tokens are signed with.
-    pub macro_api_token_private_secret_key: LocalOrRemoteSecret<MacroApiTokenPrivateSecretKey>,
+    pub macro_api_token_private_secret_key: LocalOrRemoteSecret<QuewdApiTokenPrivateSecretKey>,
     /// Issuer stamped into minted Quewd API tokens.
-    pub macro_api_token_issuer: MacroApiTokenIssuer,
+    pub macro_api_token_issuer: QuewdApiTokenIssuer,
     /// S3 bucket the Changes pane's patches are stored in, one object per
     /// capture under `agent-sessions/{session}/changes/`. Required: a
     /// harness that cannot store a patch cannot show a session's changes,

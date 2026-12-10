@@ -6,7 +6,7 @@
 //! Doppler (see [`crate::provision`]). The file lives outside every repository and
 //! is read only by this process, so the token never reaches a commit, a generated
 //! env file, or a container's environment. `enabled = false` in it, or
-//! `MACRO_LOCAL_TELEMETRY=off`, turns telemetry off; so does `CI`. `services =
+//! `QUEWD_LOCAL_TELEMETRY=off`, turns telemetry off; so does `CI`. `services =
 //! true` also forwards the local stack's own telemetry (see [`crate::forwarding`]).
 
 use std::ffi::OsString;
@@ -30,7 +30,9 @@ const LOOPBACK_HOSTS: &[&str] = &["localhost", "127.0.0.1", "[::1]"];
 /// The shared OTLP ingest route, the one CI's `export-ci-telemetry` sends to.
 pub const DEFAULT_ENDPOINT: &str = "https://otlp.macro-internal.com";
 /// The environment variable that turns telemetry off (or on, under CI).
-pub const SWITCH_VAR: &str = "MACRO_LOCAL_TELEMETRY";
+pub const SWITCH_VAR: &str = "QUEWD_LOCAL_TELEMETRY";
+/// The previous name of [`SWITCH_VAR`], read when the new name is unset.
+const LEGACY_SWITCH_VAR: &str = "MACRO_LOCAL_TELEMETRY";
 
 /// Where settings are read, where events are buffered, and how a missing
 /// settings file is provisioned.
@@ -40,7 +42,7 @@ pub struct Paths {
     pub config: PathBuf,
     /// Pending event files, one per recording process.
     pub buffer_dir: PathBuf,
-    /// What `MACRO_LOCAL_TELEMETRY` and `CI` say.
+    /// What `QUEWD_LOCAL_TELEMETRY` and `CI` say.
     pub switch: Switch,
     /// How to write the settings file when it doesn't exist; `None` never writes it.
     pub provision: Option<Provision>,
@@ -87,14 +89,14 @@ pub enum Switch {
     /// Nothing set: on, as the settings file allows.
     #[default]
     Default,
-    /// `MACRO_LOCAL_TELEMETRY=on`: on even under `CI`.
+    /// `QUEWD_LOCAL_TELEMETRY=on`: on even under `CI`.
     On,
-    /// `MACRO_LOCAL_TELEMETRY=off`, or `CI` is set: nothing is written or sent.
+    /// `QUEWD_LOCAL_TELEMETRY=off`, or `CI` is set: nothing is written or sent.
     Off,
 }
 
 impl Switch {
-    /// Read `MACRO_LOCAL_TELEMETRY`, then `CI`.
+    /// Read `QUEWD_LOCAL_TELEMETRY`, then `CI`.
     pub fn from_env() -> Self {
         let value = |name: &str| {
             std::env::var_os(name)
@@ -102,7 +104,8 @@ impl Switch {
                 .filter(|value| !value.is_empty())
         };
         let ci = value("CI").is_some_and(|ci| ci != "0" && ci != "false");
-        Self::parse(value(SWITCH_VAR).as_deref(), ci)
+        let switch = value(SWITCH_VAR).or_else(|| value(LEGACY_SWITCH_VAR));
+        Self::parse(switch.as_deref(), ci)
     }
 
     pub(crate) fn parse(switch: Option<&str>, ci: bool) -> Self {

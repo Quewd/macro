@@ -34,7 +34,7 @@
 ; (protocol activation), so this CLSID is a placeholder that no COM server
 ; registers. Keep it fixed: the smoke check (windows_installer_smoke.ps1)
 ; expects it. This runs on updates too, which keep the existing shortcut.
-!define MACRO_TOAST_ACTIVATOR_CLSID "{C7ABC977-B71E-4CDD-A731-C11732A64F4C}"
+!define QUEWD_TOAST_ACTIVATOR_CLSID "{C7ABC977-B71E-4CDD-A731-C11732A64F4C}"
 
 !macro MacroSetToastActivator shortcut
   ${If} ${FileExists} "${shortcut}"
@@ -46,7 +46,7 @@
         ${IUnknown::QueryInterface} $0 '("${IID_IPropertyStore}",.r2)'
         ${If} $2 P<> 0
           ; VT_CLSID holds a pointer to the GUID.
-          System::Call '*(&g16 "${MACRO_TOAST_ACTIVATOR_CLSID}")p.r3'
+          System::Call '*(&g16 "${QUEWD_TOAST_ACTIVATOR_CLSID}")p.r3'
           System::Call '*${SYSSTRUCT_PROPERTYKEY}(${PKEY_AppUserModel_ToastActivatorCLSID})p.r4'
           !if "${NSIS_PTR_SIZE}" > 4
             System::Call '*${SYSSTRUCT_PROPVARIANT}(${VT_CLSID},,&i8 $3)p.r5'

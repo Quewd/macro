@@ -18,7 +18,7 @@ export default defineConfig({
     },
   },
   webServer: {
-    command: `MACRO_DEV_HTTPS=false bunx vite --config src/features/routines/browser-test/vite.config.ts --port ${PORT} --strictPort`,
+    command: `QUEWD_DEV_HTTPS=false bunx vite --config src/features/routines/browser-test/vite.config.ts --port ${PORT} --strictPort`,
     cwd: WEB_DIRECTORY,
     url: `http://localhost:${PORT}/app/`,
     reuseExistingServer: false,

@@ -21,7 +21,7 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   use: { baseURL: `http://127.0.0.1:${port}` },
   webServer: {
-    command: `MACRO_DEV_HTTPS=false MACRO_DEV_PROXY=false bunx vite --host 127.0.0.1 --port ${port} --strictPort --config ${dir}/canvas-viewport.vite.config.ts`,
+    command: `QUEWD_DEV_HTTPS=false QUEWD_DEV_PROXY=false bunx vite --host 127.0.0.1 --port ${port} --strictPort --config ${dir}/canvas-viewport.vite.config.ts`,
     cwd: webDirectory,
     url: `http://127.0.0.1:${port}/${dir}/canvas-viewport.html`,
     reuseExistingServer: false,

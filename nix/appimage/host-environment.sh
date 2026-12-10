@@ -8,7 +8,7 @@ macro_host_variables=(
 )
 
 macro_capture_host_environment() {
-  [[ ${MACRO_APPIMAGE_HOST_ENV_CAPTURED:-} == 1 ]] && return 0
+  [[ ${QUEWD_APPIMAGE_HOST_ENV_CAPTURED:-} == 1 ]] && return 0
   local variable saved
   for variable in "${macro_host_variables[@]}"; do
     saved="MACRO_APPIMAGE_ORIGINAL_$variable"
@@ -18,11 +18,11 @@ macro_capture_host_environment() {
       export "${saved?}"
     fi
   done
-  export MACRO_APPIMAGE_HOST_ENV_CAPTURED=1
+  export QUEWD_APPIMAGE_HOST_ENV_CAPTURED=1
 }
 
 macro_restore_host_environment() {
-  [[ ${MACRO_APPIMAGE_HOST_ENV_CAPTURED:-} == 1 ]] || return 0
+  [[ ${QUEWD_APPIMAGE_HOST_ENV_CAPTURED:-} == 1 ]] || return 0
   local variable saved
   for variable in "${macro_host_variables[@]}"; do
     saved="MACRO_APPIMAGE_ORIGINAL_$variable"
@@ -34,5 +34,5 @@ macro_restore_host_environment() {
     fi
     unset "$saved"
   done
-  unset MACRO_APPIMAGE_HOST_ENV_CAPTURED APPDIR APPIMAGE APPIMAGE_SILENT_INSTALL APPIMAGE_DEBUG_EXEC _APPIMAGE_SCHEMA_DIR
+  unset QUEWD_APPIMAGE_HOST_ENV_CAPTURED APPDIR APPIMAGE APPIMAGE_SILENT_INSTALL APPIMAGE_DEBUG_EXEC _APPIMAGE_SCHEMA_DIR
 }

@@ -38,7 +38,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `MACRO_DEV_HTTPS=false bunx vite --config src/features/drive-view/browser-test/vite.config.ts --host 127.0.0.1 --port ${port} --strictPort`,
+    command: `QUEWD_DEV_HTTPS=false bunx vite --config src/features/drive-view/browser-test/vite.config.ts --host 127.0.0.1 --port ${port} --strictPort`,
     cwd: webDirectory,
     url: `http://127.0.0.1:${port}/src/features/drive-view/browser-test/drive-redesign.html`,
     reuseExistingServer: false,

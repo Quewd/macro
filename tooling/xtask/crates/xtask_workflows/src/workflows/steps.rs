@@ -610,7 +610,7 @@ pub fn post_to_macro_channel(
     token: Secret,
 ) -> Step<Run> {
     let post = indoc::indoc! {r#"
-        if [[ -z "$MACRO_WEBHOOK_URL" || -z "$MACRO_BOT_TOKEN" ]]; then
+        if [[ -z "$QUEWD_WEBHOOK_URL" || -z "$MACRO_BOT_TOKEN" ]]; then
           echo 'Configure the CHANNEL webhook URL and bot token' >&2
           exit 1
         fi
@@ -618,7 +618,7 @@ pub fn post_to_macro_channel(
           curl --fail-with-body --silent --show-error --retry 3 \
             --header 'Content-Type: application/json' \
             --header "x-quewd-channel-bot-token: $MACRO_BOT_TOKEN" \
-            --data-binary @- "$MACRO_WEBHOOK_URL"
+            --data-binary @- "$QUEWD_WEBHOOK_URL"
     "#}
     .replace("CHANNEL", channel);
     Step::new(name)
@@ -627,7 +627,7 @@ pub fn post_to_macro_channel(
             set_message.trim_end()
         ))
         .shell("bash")
-        .add_env(("MACRO_WEBHOOK_URL", webhook))
+        .add_env(("QUEWD_WEBHOOK_URL", webhook))
         .add_env(("MACRO_BOT_TOKEN", token))
 }
 

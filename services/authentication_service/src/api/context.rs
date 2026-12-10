@@ -412,24 +412,24 @@ env_var! {
 
 env_var! {
     #[derive(Clone)]
-    pub struct MacroApiTokenIssuer;
+    pub struct QuewdApiTokenIssuer;
 }
 env_var! {
     #[derive(Clone)]
-    pub struct MacroApiTokenPrivateSecretKey;
+    pub struct QuewdApiTokenPrivateSecretKey;
 }
 
 env_var! {
     #[derive(Clone)]
-    pub struct MacroApiTokenExpirySeconds;
+    pub struct QuewdApiTokenExpirySeconds;
 }
 
 #[derive(Clone)]
 pub struct MacroApiTokenContext {
     /// The issuer of the macro-api-token
-    pub issuer: MacroApiTokenIssuer,
+    pub issuer: QuewdApiTokenIssuer,
     /// The macro api token private key used to sign macro-api tokens
-    pub macro_api_token_private_key: LocalOrRemoteSecret<MacroApiTokenPrivateSecretKey>,
+    pub macro_api_token_private_key: LocalOrRemoteSecret<QuewdApiTokenPrivateSecretKey>,
     /// The token expiry duration in seconds
     pub expiry_seconds: usize,
 }

@@ -23,8 +23,8 @@ pub struct JwtValidationArgs {
     audience: Audience,
     issuer: Issuer,
     jwt_secret: LocalOrRemoteSecret<JwtSecretKey>,
-    macro_api_token_issuer: MacroApiTokenIssuer,
-    macro_api_token_public_key: LocalOrRemoteSecret<MacroApiTokenPublicKey>,
+    macro_api_token_issuer: QuewdApiTokenIssuer,
+    macro_api_token_public_key: LocalOrRemoteSecret<QuewdApiTokenPublicKey>,
 }
 
 #[derive(Debug, Error)]
@@ -44,11 +44,11 @@ impl JwtValidationArgs {
         let Env {
             audience,
             issuer,
-            macro_api_token_issuer,
+            quewd_api_token_issuer: macro_api_token_issuer,
         } = Env::new()?;
         let (jwt_secret, macro_api_token_public_key) = tokio::try_join!(
             secret_manager.get_maybe_secret_value(env, JwtSecretKey::new()?),
-            secret_manager.get_maybe_secret_value(env, MacroApiTokenPublicKey::new()?)
+            secret_manager.get_maybe_secret_value(env, QuewdApiTokenPublicKey::new()?)
         )
         .map_err(JwtValidationErr::RemoteErr)?;
         Ok(Self {
@@ -64,9 +64,9 @@ impl JwtValidationArgs {
     #[cfg(feature = "testing")]
     pub fn testing_macro_token(issuer: &'static str, public_key: &'static str) -> Self {
         Self {
-            macro_api_token_issuer: MacroApiTokenIssuer::Comptime(issuer),
+            macro_api_token_issuer: QuewdApiTokenIssuer::Comptime(issuer),
             macro_api_token_public_key: LocalOrRemoteSecret::Local(
-                MacroApiTokenPublicKey::Comptime(public_key),
+                QuewdApiTokenPublicKey::Comptime(public_key),
             ),
             ..Self::new_testing()
         }
@@ -80,9 +80,9 @@ impl JwtValidationArgs {
             audience: Audience::Comptime(""),
             issuer: Issuer::Comptime(""),
             jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::Comptime("")),
-            macro_api_token_issuer: MacroApiTokenIssuer::Comptime(""),
+            macro_api_token_issuer: QuewdApiTokenIssuer::Comptime(""),
             macro_api_token_public_key: LocalOrRemoteSecret::Local(
-                MacroApiTokenPublicKey::Comptime(""),
+                QuewdApiTokenPublicKey::Comptime(""),
             ),
         }
     }
@@ -95,7 +95,7 @@ env_var! {
 
 env_var! {
     #[derive(Clone)]
-    struct MacroApiTokenPublicKey;
+    struct QuewdApiTokenPublicKey;
 }
 
 env_var! {
@@ -106,7 +106,7 @@ env_var! {
         #[derive(Debug, Clone)]
         Issuer,
         #[derive(Debug, Clone)]
-        MacroApiTokenIssuer
+        QuewdApiTokenIssuer
     }
 }
 
@@ -283,8 +283,8 @@ static DECODING_KEY: OnceLock<Result<DecodingKey, MacroAuthError>> = OnceLock::n
 #[tracing::instrument(skip_all)]
 fn validate_macro_api_token(
     macro_api_token: &str,
-    public_key: &LocalOrRemoteSecret<MacroApiTokenPublicKey>,
-    issuer: &MacroApiTokenIssuer,
+    public_key: &LocalOrRemoteSecret<QuewdApiTokenPublicKey>,
+    issuer: &QuewdApiTokenIssuer,
 ) -> Result<MacroApiToken, MacroAuthError> {
     // Verify and decode the JWT
     let mut validation = Validation::new(Algorithm::RS256);
@@ -501,9 +501,9 @@ CwIDAQAB
             issuer: Issuer::new_testing("test.macro.com"),
             jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("super_secret_key")),
             macro_api_token_public_key: LocalOrRemoteSecret::Local(
-                MacroApiTokenPublicKey::new_testing(PUBLIC_KEY),
+                QuewdApiTokenPublicKey::new_testing(PUBLIC_KEY),
             ),
-            macro_api_token_issuer: MacroApiTokenIssuer::new_testing("test.macro.com"),
+            macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("test.macro.com"),
         };
 
         let token = create_test_jwt(
@@ -533,9 +533,9 @@ CwIDAQAB
             issuer: Issuer::new_testing("test.macro.com"),
             jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("super_secret_key")),
             macro_api_token_public_key: LocalOrRemoteSecret::Local(
-                MacroApiTokenPublicKey::new_testing(PUBLIC_KEY),
+                QuewdApiTokenPublicKey::new_testing(PUBLIC_KEY),
             ),
-            macro_api_token_issuer: MacroApiTokenIssuer::new_testing("test.macro.com"),
+            macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("test.macro.com"),
         };
 
         let token = create_test_macro_api_token_jwt(
@@ -566,9 +566,9 @@ CwIDAQAB
             issuer: Issuer::new_testing("test.macro.com"),
             jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("super_secret_key")),
             macro_api_token_public_key: LocalOrRemoteSecret::Local(
-                MacroApiTokenPublicKey::new_testing(""),
+                QuewdApiTokenPublicKey::new_testing(""),
             ),
-            macro_api_token_issuer: MacroApiTokenIssuer::new_testing(""),
+            macro_api_token_issuer: QuewdApiTokenIssuer::new_testing(""),
         };
 
         let token = create_test_jwt(
@@ -599,9 +599,9 @@ CwIDAQAB
             issuer: Issuer::new_testing("test.macro.com"),
             jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("super_secret_key")),
             macro_api_token_public_key: LocalOrRemoteSecret::Local(
-                MacroApiTokenPublicKey::new_testing(""),
+                QuewdApiTokenPublicKey::new_testing(""),
             ),
-            macro_api_token_issuer: MacroApiTokenIssuer::new_testing(""),
+            macro_api_token_issuer: QuewdApiTokenIssuer::new_testing(""),
         };
 
         let token = create_test_jwt(
@@ -634,9 +634,9 @@ CwIDAQAB
             issuer: Issuer::new_testing("test.macro.com"),
             jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("super_secret_key")),
             macro_api_token_public_key: LocalOrRemoteSecret::Local(
-                MacroApiTokenPublicKey::new_testing(""),
+                QuewdApiTokenPublicKey::new_testing(""),
             ),
-            macro_api_token_issuer: MacroApiTokenIssuer::new_testing(""),
+            macro_api_token_issuer: QuewdApiTokenIssuer::new_testing(""),
         };
 
         let token = create_test_jwt(
@@ -669,9 +669,9 @@ CwIDAQAB
             issuer: Issuer::new_testing("test.macro.com"),
             jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("super_secret_key")),
             macro_api_token_public_key: LocalOrRemoteSecret::Local(
-                MacroApiTokenPublicKey::new_testing(""),
+                QuewdApiTokenPublicKey::new_testing(""),
             ),
-            macro_api_token_issuer: MacroApiTokenIssuer::new_testing(""),
+            macro_api_token_issuer: QuewdApiTokenIssuer::new_testing(""),
         };
 
         let token = create_test_jwt(
@@ -710,9 +710,9 @@ CwIDAQAB
             issuer: Issuer::new_testing(""),
             jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("")),
             macro_api_token_public_key: LocalOrRemoteSecret::Local(
-                MacroApiTokenPublicKey::new_testing(PUBLIC_KEY),
+                QuewdApiTokenPublicKey::new_testing(PUBLIC_KEY),
             ),
-            macro_api_token_issuer: MacroApiTokenIssuer::new_testing("test.macro.com"),
+            macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("test.macro.com"),
         };
 
         let token = create_test_macro_api_token_jwt(
@@ -743,9 +743,9 @@ CwIDAQAB
             issuer: Issuer::new_testing(""),
             jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("")),
             macro_api_token_public_key: LocalOrRemoteSecret::Local(
-                MacroApiTokenPublicKey::new_testing(PUBLIC_KEY),
+                QuewdApiTokenPublicKey::new_testing(PUBLIC_KEY),
             ),
-            macro_api_token_issuer: MacroApiTokenIssuer::new_testing("test.macro.com"),
+            macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("test.macro.com"),
         };
 
         let token = create_test_macro_api_token_jwt(
@@ -778,9 +778,9 @@ CwIDAQAB
             issuer: Issuer::new_testing(""),
             jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("")),
             macro_api_token_public_key: LocalOrRemoteSecret::Local(
-                MacroApiTokenPublicKey::new_testing(PUBLIC_KEY),
+                QuewdApiTokenPublicKey::new_testing(PUBLIC_KEY),
             ),
-            macro_api_token_issuer: MacroApiTokenIssuer::new_testing("test.macro.com"),
+            macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("test.macro.com"),
         };
 
         let token = create_test_macro_api_token_jwt(

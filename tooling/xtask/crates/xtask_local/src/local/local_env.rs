@@ -770,7 +770,7 @@ impl BootStubEnv {
         env.insert("PUSHES_PER_MINUTE".into(), "30".into());
         // email_service / connection_gateway open their own Postgres pool.
         env.insert(
-            "MACRO_DB_URL".into(),
+            "QUEWD_DB_URL".into(),
             "postgres://user:password@postgres:5432/macrodb".into(),
         );
         // The harness requires Pipedream credentials even when integrations
@@ -865,16 +865,16 @@ impl BootStubEnv {
         // Browser clients exchange FusionAuth sessions for Quewd API tokens
         // for actions such as enabling CRM. Both issuance and validation need
         // the same usable local key pair, even without Doppler.
-        env.insert("MACRO_API_TOKEN_ISSUER".into(), "local".into());
+        env.insert("QUEWD_API_TOKEN_ISSUER".into(), "local".into());
         env.insert(
-            "MACRO_API_TOKEN_PUBLIC_KEY".into(),
-            identity::MACRO_API_TOKEN_PUBLIC_KEY.into(),
+            "QUEWD_API_TOKEN_PUBLIC_KEY".into(),
+            identity::QUEWD_API_TOKEN_PUBLIC_KEY.into(),
         );
         env.insert(
-            "MACRO_API_TOKEN_PRIVATE_SECRET_KEY".into(),
+            "QUEWD_API_TOKEN_PRIVATE_SECRET_KEY".into(),
             identity::MACRO_API_TOKEN_PRIVATE_KEY.into(),
         );
-        env.insert("MACRO_API_TOKEN_EXPIRY_SECONDS".into(), "3600".into());
+        env.insert("QUEWD_API_TOKEN_EXPIRY_SECONDS".into(), "3600".into());
         // email_service's GCP pubsub queue (gmail watch notifications) and
         // its own CloudFront signer for attachment presigned URLs.
         env.insert("GMAIL_GCP_QUEUE".into(), "gmail-gcp-queue-local".into());

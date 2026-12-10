@@ -1,4 +1,5 @@
 import type { ServerOptions } from 'vite';
+import { quewdEnv } from './quewd-env';
 
 /** The stack's backend address is server-only; browsers use the Vite origin. */
 export function localDevServer(
@@ -9,28 +10,27 @@ export function localDevServer(
   const hmr: ServerOptions['hmr'] = env.TAURI_DEV_HOST
     ? { host: env.TAURI_DEV_HOST, protocol: 'ws' }
     : undefined;
-  const target = env.MACRO_LOCAL_BACKEND_PROXY;
+  const target = quewdEnv(env, 'QUEWD_LOCAL_BACKEND_PROXY');
   if (!target) return { hmr };
 
-  const routes = env.MACRO_LOCAL_BACKEND_ROUTES?.split(',');
+  const routes = quewdEnv(env, 'QUEWD_LOCAL_BACKEND_ROUTES')?.split(',');
   if (
     !routes?.length ||
     routes.some((route) => !/^\/[a-z0-9-]+$/.test(route))
   ) {
     throw new Error(
-      'MACRO_LOCAL_BACKEND_ROUTES must list backend path prefixes'
+      'QUEWD_LOCAL_BACKEND_ROUTES must list backend path prefixes'
     );
   }
 
+  const hostname = quewdEnv(env, 'QUEWD_LOCAL_HOSTNAME');
   return {
     hmr,
     // The launcher calls hostname; localhost and IPs remain Vite defaults.
     // Like devHttps, also admit MagicDNS names, so the stack can be reached
     // through Tailscale Serve (https://<machine>.<tailnet>.ts.net:<port>).
     allowedHosts: [
-      ...(env.MACRO_LOCAL_HOSTNAME
-        ? [env.MACRO_LOCAL_HOSTNAME.toLowerCase()]
-        : []),
+      ...(hostname ? [hostname.toLowerCase()] : []),
       '.ts.net',
     ],
     proxy: Object.fromEntries(

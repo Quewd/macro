@@ -66,8 +66,16 @@ impl LocalE2eConfig {
     }
 
     /// Get a configuration value.
+    ///
+    /// A `QUEWD_*` key that is unset is read under its previous `MACRO_*` name.
     pub fn get(&self, key: &str) -> Option<&str> {
-        self.values.get(key).map(String::as_str)
+        self.values
+            .get(key)
+            .or_else(|| {
+                let rest = key.strip_prefix("QUEWD_")?;
+                self.values.get(&format!("MACRO_{rest}"))
+            })
+            .map(String::as_str)
     }
 
     /// Get a required configuration value.

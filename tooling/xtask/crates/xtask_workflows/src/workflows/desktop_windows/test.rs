@@ -54,7 +54,7 @@ fn launch_checks_the_toast_activator_the_installer_sets() {
         include_str!("../../../../../../../apps/web/tauri/src-tauri/windows/installer-hooks.nsh");
     assert!(
         hooks.contains(&format!(
-            "!define MACRO_TOAST_ACTIVATOR_CLSID \"{TOAST_ACTIVATOR_CLSID}\""
+            "!define QUEWD_TOAST_ACTIVATOR_CLSID \"{TOAST_ACTIVATOR_CLSID}\""
         )),
         "{hooks}"
     );

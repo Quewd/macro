@@ -349,7 +349,7 @@ async function recreateHarness(at: Stack, override?: string) {
   const env = join(generated, 'local.generated.env');
   const compose = [
     `COMPOSE_PROJECT_NAME=macro-${at.instance}`,
-    `MACRO_ENV_FILE=${env}`,
+    `QUEWD_ENV_FILE=${env}`,
     'docker compose --project-directory .',
     `--env-file ${env}`,
     '-f docker/docker-compose.yml',

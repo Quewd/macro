@@ -1,5 +1,5 @@
 use super::*;
-use crate::api::context::{MacroApiTokenIssuer, MacroApiTokenPrivateSecretKey};
+use crate::api::context::{QuewdApiTokenIssuer, QuewdApiTokenPrivateSecretKey};
 use axum::{Router, body::Body, extract::FromRef, http::Request, routing::get};
 use quewd_auth::{
     quewd_api_token::encode_macro_api_token, middleware::decode_jwt::JwtValidationArgs,
@@ -63,9 +63,9 @@ fn router() -> Router {
         .with_state(State {
             db,
             tokens: MacroApiTokenContext {
-                issuer: MacroApiTokenIssuer::Comptime("fixture"),
+                issuer: QuewdApiTokenIssuer::Comptime("fixture"),
                 macro_api_token_private_key: LocalOrRemoteSecret::Local(
-                    MacroApiTokenPrivateSecretKey::Comptime(PRIVATE),
+                    QuewdApiTokenPrivateSecretKey::Comptime(PRIVATE),
                 ),
                 expiry_seconds: 3600,
             },

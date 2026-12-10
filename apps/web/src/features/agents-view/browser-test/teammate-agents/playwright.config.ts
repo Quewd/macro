@@ -33,7 +33,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: `MACRO_DEV_HTTPS=false bunx vite --config src/features/agents-view/browser-test/teammate-agents/vite.config.ts --port ${port} --strictPort`,
+    command: `QUEWD_DEV_HTTPS=false bunx vite --config src/features/agents-view/browser-test/teammate-agents/vite.config.ts --port ${port} --strictPort`,
     cwd: webDirectory,
     url: `http://localhost:${port}/app/`,
     reuseExistingServer: false,

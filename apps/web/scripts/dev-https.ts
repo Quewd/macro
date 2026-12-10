@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ServerOptions } from 'node:https';
 import type { Plugin } from 'vite';
+import { quewdEnv } from './quewd-env';
 
 /** Standalone browser development shares the local stack's stable CA. */
 export function devHttps(
@@ -20,10 +21,10 @@ export function devHttps(
     apply: (_config, { command, isPreview }) =>
       command === 'serve' &&
       !isPreview &&
-      !env.MACRO_LOCAL_BACKEND_PROXY &&
+      !quewdEnv(env, 'QUEWD_LOCAL_BACKEND_PROXY') &&
       !env.TAURI_ENV_PLATFORM &&
       !env.TAURI_DEV_HOST &&
-      env.MACRO_DEV_HTTPS !== 'false',
+      quewdEnv(env, 'QUEWD_DEV_HTTPS') !== 'false',
     config() {
       hostname = execFileSync('hostname', { encoding: 'utf8' })
         .trim()

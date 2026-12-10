@@ -18,7 +18,7 @@ export default defineConfig({
   webServer: external
     ? undefined
     : {
-        command: `MACRO_DEV_HTTPS=false bunx vite --port ${port} --strictPort`,
+        command: `QUEWD_DEV_HTTPS=false bunx vite --port ${port} --strictPort`,
         cwd: fileURLToPath(new URL('../../../../', import.meta.url)),
         url: `http://localhost:${port}/app/`,
         reuseExistingServer: false,

@@ -47,9 +47,9 @@ it('proxies real HTTP and WebSocket requests through Vite without rewriting path
       host: '127.0.0.1',
       port: 0,
       ...localDevServer({
-        MACRO_LOCAL_BACKEND_PROXY: target,
-        MACRO_LOCAL_HOSTNAME: 'Wolf-Macro-Google',
-        MACRO_LOCAL_BACKEND_ROUTES: '/auth,/connection-gateway,/i',
+        QUEWD_LOCAL_BACKEND_PROXY: target,
+        QUEWD_LOCAL_HOSTNAME: 'Wolf-Macro-Google',
+        QUEWD_LOCAL_BACKEND_ROUTES: '/auth,/connection-gateway,/i',
       }),
     },
   });

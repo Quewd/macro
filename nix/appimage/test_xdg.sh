@@ -33,7 +33,7 @@ if [[ ${XDG_TEST_CHECK_ENV:-} == 1 ]]; then
   [[ $LD_LIBRARY_PATH == "$XDG_TEST_ORIGINAL_LD" ]]
   [[ -v SSL_CERT_FILE && -z $SSL_CERT_FILE ]]
   [[ ! -v GSETTINGS_SCHEMA_DIR && ! -v GIO_EXTRA_MODULES ]]
-  [[ ! -v MACRO_APPIMAGE_HOST_ENV_CAPTURED && ! -v APPDIR && ! -v APPIMAGE ]]
+  [[ ! -v QUEWD_APPIMAGE_HOST_ENV_CAPTURED && ! -v APPDIR && ! -v APPIMAGE ]]
 fi
 printf "%s\n" "$@" > "$XDG_TEST_BROWSER_LOG"
 ' >> "$PWD/fake-bin/macro-test-browser"

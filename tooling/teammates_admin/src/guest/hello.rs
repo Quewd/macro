@@ -14,7 +14,10 @@ const IMAGE_FILE: &str = "/run/macro/image";
 const HOME_STATUS_FILE: &str = "/home/macro/agent/.local/state/macro-home/status";
 
 /// The commit this daemon was built from, when the build said.
-const COMMIT: Option<&str> = option_env!("MACRO_SOURCE_COMMIT");
+const COMMIT: Option<&str> = match option_env!("QUEWD_SOURCE_COMMIT") {
+    Some(commit) => Some(commit),
+    None => option_env!("MACRO_SOURCE_COMMIT"),
+};
 
 /// Where the hello's facts are read.
 #[derive(Debug, Clone)]

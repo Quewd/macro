@@ -14,6 +14,7 @@ import {
   DEVELOPMENT_PROXY_PREFIX,
   DEVELOPMENT_PROXY_TARGETS,
 } from '../src/lib/core/constant/developmentProxy';
+import { quewdEnv } from './quewd-env';
 
 type ProxyRequest = IncomingMessage | Http2ServerRequest;
 
@@ -188,10 +189,10 @@ export function hostedDevProxy(
       command === 'serve' &&
       (env.MODE ?? mode) === 'development' &&
       !isPreview &&
-      !env.MACRO_LOCAL_BACKEND_PROXY &&
+      !quewdEnv(env, 'QUEWD_LOCAL_BACKEND_PROXY') &&
       !env.TAURI_ENV_PLATFORM &&
       !env.TAURI_DEV_HOST &&
-      env.MACRO_DEV_PROXY !== 'false',
+      quewdEnv(env, 'QUEWD_DEV_PROXY') !== 'false',
     config() {
       // A middleware rather than `server.proxy`: Vite falls back to HTTP/1.1
       // whenever `server.proxy` is set, and remote browsers then fetch

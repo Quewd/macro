@@ -64,7 +64,7 @@ jobs:
             exit 0
           fi
 
-          if [[ -z "$MACRO_WEBHOOK_URL" || -z "$MACRO_BOT_TOKEN" ]]; then
+          if [[ -z "$QUEWD_WEBHOOK_URL" || -z "$MACRO_BOT_TOKEN" ]]; then
             echo 'Configure the Macro Alerts webhook URL and bot token' >&2
             exit 1
           fi
@@ -83,7 +83,7 @@ jobs:
             curl --fail-with-body --silent --show-error --retry 3 \
               --header 'Content-Type: application/json' \
               --header "x-quewd-channel-bot-token: $MACRO_BOT_TOKEN" \
-              --data-binary @- "$MACRO_WEBHOOK_URL"
+              --data-binary @- "$QUEWD_WEBHOOK_URL"
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -92,5 +92,5 @@ jobs:
           SOURCE_WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
           SOURCE_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
           SOURCE_REF: ${{ github.event.workflow_run.head_branch }}
-          MACRO_WEBHOOK_URL: ${{ vars.MACRO_BUILD_ALERT_WEBHOOK_URL }}
+          QUEWD_WEBHOOK_URL: ${{ vars.MACRO_BUILD_ALERT_WEBHOOK_URL }}
           MACRO_BOT_TOKEN: ${{ secrets.MACRO_BUILD_ALERT_BOT_TOKEN }}

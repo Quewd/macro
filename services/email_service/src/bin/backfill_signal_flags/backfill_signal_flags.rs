@@ -12,7 +12,7 @@
 //! - `DATABASE_URL`: The connection string for the PostgreSQL database.
 //!
 //! ## Optional Environment Variables:
-//! - `MACRO_IDS`: Comma-separated Quewd IDs to backfill. When unset, every
+//! - `QUEWD_IDS`: Comma-separated Quewd IDs to backfill. When unset, every
 //!   user with an email link is processed.
 //! - `CONCURRENCY`: Number of users processed concurrently (defaults to 1).
 //! - `FULL_RECOMPUTE`: When `true`, recomputes both directions instead of

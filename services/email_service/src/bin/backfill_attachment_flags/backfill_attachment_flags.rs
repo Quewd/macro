@@ -6,12 +6,12 @@
 //! maintenance (including clearing them on deletes) is handled by the ingest
 //! and delete paths in `email_db_client`. Safe to rerun.
 //!
-//! Without `MACRO_IDS` it walks `email_attachments` in heap order, one short
+//! Without `QUEWD_IDS` it walks `email_attachments` in heap order, one short
 //! transaction per batch, so the whole table is read once and a thread is
 //! never locked for longer than a batch. A batch that hits the statement
 //! timeout runs again as two halves. The progress lines name the block to
 //! resume at; a thread another transaction holds is skipped and counted, so a
-//! second run picks it up. With `MACRO_IDS` it flags the named users'
+//! second run picks it up. With `QUEWD_IDS` it flags the named users'
 //! mailboxes one statement each, to check a run on a small mailbox first; it
 //! refuses a mailbox of more than 20,000 threads and is cancelled after five
 //! minutes.
@@ -20,8 +20,8 @@
 //! - `DATABASE_URL`: The connection string for the PostgreSQL database.
 //!
 //! ## Optional Environment Variables:
-//! - `MACRO_IDS`: Comma-separated Quewd IDs to backfill, instead of the table.
-//! - `CONCURRENCY`: Number of users processed concurrently with `MACRO_IDS`
+//! - `QUEWD_IDS`: Comma-separated Quewd IDs to backfill, instead of the table.
+//! - `CONCURRENCY`: Number of users processed concurrently with `QUEWD_IDS`
 //!   (defaults to 1).
 //! - `START_BLOCK`: Block of `email_attachments` to resume at (defaults to 0).
 //! - `BLOCKS_PER_BATCH`: Blocks each batch reads (defaults to 50, at most

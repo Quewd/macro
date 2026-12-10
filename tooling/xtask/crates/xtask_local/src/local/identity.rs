@@ -20,7 +20,7 @@ pub const JWT_SIGNING_KEY_ID: &str = "d7d09513-a3f5-401c-9685-34ab6c552453";
 pub const JWT_SECRET: &str = "super-secret-jwt-signing-key-for-local-development-only";
 
 /// Public fixture key for local Quewd API tokens, including CRM settings calls.
-pub const MACRO_API_TOKEN_PUBLIC_KEY: &str =
+pub const QUEWD_API_TOKEN_PUBLIC_KEY: &str =
     include_str!("identity/quewd-api-token.local.public.pem");
 
 /// Local-only fixture signing key. Never use this identity in a deployed environment.

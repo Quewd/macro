@@ -98,8 +98,8 @@ use crate::{
     api::{
         self,
         context::{
-            ApiContext, AuthorizationService, MacroApiTokenContext, MacroApiTokenExpirySeconds,
-            MacroApiTokenIssuer, MacroApiTokenPrivateSecretKey, StripeWebhookSecretKey,
+            ApiContext, AuthorizationService, MacroApiTokenContext, QuewdApiTokenExpirySeconds,
+            QuewdApiTokenIssuer, QuewdApiTokenPrivateSecretKey, StripeWebhookSecretKey,
         },
     },
     config::{Config, Environment},
@@ -191,7 +191,7 @@ async fn run_server() -> anyhow::Result<()> {
 
     // Quewd API token
     let macro_api_token_private_key = secretsmanager_client
-        .get_maybe_secret_value(config.environment, MacroApiTokenPrivateSecretKey::new()?)
+        .get_maybe_secret_value(config.environment, QuewdApiTokenPrivateSecretKey::new()?)
         .await?;
 
     let fusionauth_api_key = match config.environment {
@@ -1120,12 +1120,12 @@ async fn run_server() -> anyhow::Result<()> {
             jwt_args,
             authorization_state,
             token_context: MacroApiTokenContext {
-                issuer: MacroApiTokenIssuer::new()?,
+                issuer: QuewdApiTokenIssuer::new()?,
                 macro_api_token_private_key,
-                expiry_seconds: MacroApiTokenExpirySeconds::new()?
+                expiry_seconds: QuewdApiTokenExpirySeconds::new()?
                     .as_ref()
                     .parse()
-                    .context("failed to parse MACRO_API_TOKEN_EXPIRY_SECONDS as usize")?,
+                    .context("failed to parse QUEWD_API_TOKEN_EXPIRY_SECONDS as usize")?,
             },
             internal_api_key,
             stripe_webhook_secret,

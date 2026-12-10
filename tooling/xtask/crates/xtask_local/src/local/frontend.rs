@@ -326,7 +326,7 @@ fn dev_env(instance: &Instance, mode: Mode, traces_enabled: bool) -> Result<Vec<
             instance.port(Port::Frontend).to_string(),
         ),
         ("VITE_LOCAL_SERVERS".to_string(), "ALL".to_string()),
-        ("MACRO_LOCAL_HOSTNAME".to_string(), super::tls::hostname()?),
+        ("QUEWD_LOCAL_HOSTNAME".to_string(), super::tls::hostname()?),
         (
             "NODE_EXTRA_CA_CERTS".to_string(),
             proxy::ca_pem().display().to_string(),
@@ -336,11 +336,11 @@ fn dev_env(instance: &Instance, mode: Mode, traces_enabled: bool) -> Result<Vec<
             "same-origin".to_string(),
         ),
         (
-            "MACRO_LOCAL_BACKEND_PROXY".to_string(),
+            "QUEWD_LOCAL_BACKEND_PROXY".to_string(),
             proxy::url(instance),
         ),
         (
-            "MACRO_LOCAL_BACKEND_ROUTES".to_string(),
+            "QUEWD_LOCAL_BACKEND_ROUTES".to_string(),
             proxy::frontend_path_prefixes().join(","),
         ),
     ];

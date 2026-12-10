@@ -11,7 +11,7 @@ use std::time::Duration;
 const BATCH_TRIES: u32 = 5;
 /// Batches between progress lines.
 const PROGRESS_EVERY: u64 = 20;
-/// Largest mailbox `MACRO_IDS` flags in one statement; the block pass covers
+/// Largest mailbox `QUEWD_IDS` flags in one statement; the block pass covers
 /// larger ones without holding their threads' locks for long.
 const MAILBOX_MAX_THREADS: i64 = 20_000;
 /// SQLSTATE of a statement that ran past `statement_timeout`.
@@ -38,7 +38,7 @@ pub async fn process_macro_id(pool: &sqlx::PgPool, macro_id: &str) -> anyhow::Re
                 LinkFlagBackfill::Flagged(flagged) => flagged,
                 LinkFlagBackfill::TooManyThreads => anyhow::bail!(
                     "link {link_id} has more than {MAILBOX_MAX_THREADS} threads; \
-                     flag it with the block pass (MACRO_IDS unset)"
+                     flag it with the block pass (QUEWD_IDS unset)"
                 ),
             };
 

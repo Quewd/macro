@@ -20,7 +20,7 @@ import { startFixtureServer } from './fixtures/server';
 
 assert.equal(process.platform, 'linux', 'Linux is the initial driver target');
 assert.equal(
-  process.env.MACRO_E2E_NETNS,
+  process.env.QUEWD_E2E_NETNS,
   '1',
   'Use run.sh: native tests must have network isolation'
 );
@@ -189,7 +189,7 @@ try {
     {
       MODE: 'development',
       // The isolated fixture and Tauri dev URL both use loopback HTTP.
-      MACRO_DEV_HTTPS: 'false',
+      QUEWD_DEV_HTTPS: 'false',
       PORT: '3009',
       VITE_LOCAL_SERVERS: 'ALL',
       VITE_LOCAL_BACKEND_ORIGIN: fixture.origin,

@@ -24,9 +24,9 @@ fn signed_execution_token_preserves_owner_agent_and_lifetime() {
         audience: Audience::new_testing(""),
         issuer: Issuer::new_testing(""),
         jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("")),
-        macro_api_token_issuer: MacroApiTokenIssuer::new_testing("execution-test"),
+        macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("execution-test"),
         macro_api_token_public_key: LocalOrRemoteSecret::Local(
-            MacroApiTokenPublicKey::new_testing(tests::PUBLIC_KEY),
+            QuewdApiTokenPublicKey::new_testing(tests::PUBLIC_KEY),
         ),
     };
     let JwtToken::MacroApiToken(claims) = handler(&args, &token).unwrap() else {
@@ -99,9 +99,9 @@ fn signed_routine_token_carries_its_routine_and_rejects_a_forged_one() {
         audience: Audience::new_testing(""),
         issuer: Issuer::new_testing(""),
         jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("")),
-        macro_api_token_issuer: MacroApiTokenIssuer::new_testing("routine-test"),
+        macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("routine-test"),
         macro_api_token_public_key: LocalOrRemoteSecret::Local(
-            MacroApiTokenPublicKey::new_testing(tests::PUBLIC_KEY),
+            QuewdApiTokenPublicKey::new_testing(tests::PUBLIC_KEY),
         ),
     };
     let JwtToken::MacroApiToken(claims) = handler(&args, &token).unwrap() else {
@@ -171,9 +171,9 @@ fn a_signed_scope_survives_decoding_and_cannot_be_dropped() {
         audience: Audience::new_testing(""),
         issuer: Issuer::new_testing(""),
         jwt_secret: LocalOrRemoteSecret::Local(JwtSecretKey::new_testing("")),
-        macro_api_token_issuer: MacroApiTokenIssuer::new_testing("scope-test"),
+        macro_api_token_issuer: QuewdApiTokenIssuer::new_testing("scope-test"),
         macro_api_token_public_key: LocalOrRemoteSecret::Local(
-            MacroApiTokenPublicKey::new_testing(tests::PUBLIC_KEY),
+            QuewdApiTokenPublicKey::new_testing(tests::PUBLIC_KEY),
         ),
     };
     let scoped = mint(Some("generation"));

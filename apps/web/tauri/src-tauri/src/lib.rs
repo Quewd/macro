@@ -78,10 +78,10 @@ enum AppEnvironment {
 
 impl AppEnvironment {
     fn current() -> Self {
-        match env!("MACRO_TAURI_APP_ENV") {
+        match env!("QUEWD_TAURI_APP_ENV") {
             "development" => Self::Development,
             "production" => Self::Production,
-            other => unreachable!("invalid MACRO_TAURI_APP_ENV: {other}"),
+            other => unreachable!("invalid QUEWD_TAURI_APP_ENV: {other}"),
         }
     }
 
@@ -102,10 +102,10 @@ fn bundle_updater(
 ) -> quewd_bundle_updater_plugin::inbound::plugin::MacroBundleUpdaterPlugin {
     use quewd_bundle_updater_plugin::inbound::plugin::MacroBundleUpdaterPlugin;
     // Quewd's own update server, when the build names one in
-    // `MACRO_BUNDLE_UPDATE_BASE_URL`. There is no default: the inherited one
+    // `QUEWD_BUNDLE_UPDATE_BASE_URL`. There is no default: the inherited one
     // was the upstream gateway, which served the upstream web app over
     // Quewd's own bundle.
-    let server = update_server::configured(option_env!("MACRO_BUNDLE_UPDATE_BASE_URL"));
+    let server = update_server::configured(option_env!("QUEWD_BUNDLE_UPDATE_BASE_URL"));
     // The plugin needs a URL even when it never calls one.
     let base_url = server.unwrap_or("http://127.0.0.1/");
     let updater = MacroBundleUpdaterPlugin::new(
@@ -134,25 +134,25 @@ fn bundle_updater(
 /// are numbered by build time and keep comparing by build number alone.
 fn embedded_bundle_git_sha() -> Option<&'static str> {
     if cfg!(desktop) {
-        Some(env!("MACRO_EMBEDDED_BUNDLE_GIT_SHA")).filter(|sha| !sha.is_empty())
+        Some(env!("QUEWD_EMBEDDED_BUNDLE_GIT_SHA")).filter(|sha| !sha.is_empty())
     } else {
         None
     }
 }
 
 fn embedded_bundle_build() -> u64 {
-    env!("MACRO_EMBEDDED_BUNDLE_BUILD")
+    env!("QUEWD_EMBEDDED_BUNDLE_BUILD")
         .parse()
-        .expect("MACRO_EMBEDDED_BUNDLE_BUILD must be an unsigned integer")
+        .expect("QUEWD_EMBEDDED_BUNDLE_BUILD must be an unsigned integer")
 }
 
 /// When this native binary was compiled, in Unix milliseconds. Unlike the
 /// JavaScript build time, OTA bundle updates do not change it.
 #[tauri::command]
 fn get_native_build_time() -> u64 {
-    env!("MACRO_NATIVE_BUILD_TIME_MS")
+    env!("QUEWD_NATIVE_BUILD_TIME_MS")
         .parse()
-        .expect("MACRO_NATIVE_BUILD_TIME_MS must be an unsigned integer")
+        .expect("QUEWD_NATIVE_BUILD_TIME_MS must be an unsigned integer")
 }
 
 /// This module provides debuging utilities and should not be compiled in prodiction builds

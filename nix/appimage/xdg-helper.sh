@@ -2,7 +2,7 @@
 set -e
 helper=${0##*/}
 case "$helper" in xdg-open|xdg-mime) ;; *) exit 2;; esac
-if [[ ${MACRO_APPIMAGE_HOST_ENV_CAPTURED:-} == 1 && -n ${APPDIR:-} ]]; then
+if [[ ${QUEWD_APPIMAGE_HOST_ENV_CAPTURED:-} == 1 && -n ${APPDIR:-} ]]; then
   support_dir="$APPDIR/usr/libexec/macro"
 else
   script=$(realpath "$0")

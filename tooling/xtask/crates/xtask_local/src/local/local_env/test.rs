@@ -19,7 +19,7 @@ fn local_macro_api_tokens_can_be_signed_and_verified() {
 
     let env = local_env();
     let claims = serde_json::json!({
-        "iss": env["MACRO_API_TOKEN_ISSUER"],
+        "iss": env["QUEWD_API_TOKEN_ISSUER"],
         "exp": SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs() + 60,
         "macro_user_id": "macro|local@example.test",
     });
@@ -28,14 +28,14 @@ fn local_macro_api_tokens_can_be_signed_and_verified() {
     let token = jsonwebtoken::encode(
         &header,
         &claims,
-        &EncodingKey::from_rsa_pem(env["MACRO_API_TOKEN_PRIVATE_SECRET_KEY"].as_bytes()).unwrap(),
+        &EncodingKey::from_rsa_pem(env["QUEWD_API_TOKEN_PRIVATE_SECRET_KEY"].as_bytes()).unwrap(),
     )
     .unwrap();
     let mut validation = Validation::new(Algorithm::RS256);
-    validation.set_issuer(&[&env["MACRO_API_TOKEN_ISSUER"]]);
+    validation.set_issuer(&[&env["QUEWD_API_TOKEN_ISSUER"]]);
     let decoded = jsonwebtoken::decode::<serde_json::Value>(
         &token,
-        &DecodingKey::from_rsa_pem(env["MACRO_API_TOKEN_PUBLIC_KEY"].as_bytes()).unwrap(),
+        &DecodingKey::from_rsa_pem(env["QUEWD_API_TOKEN_PUBLIC_KEY"].as_bytes()).unwrap(),
         &validation,
     )
     .unwrap();
@@ -100,7 +100,7 @@ fn emits_required_keys() {
         "POSTHOG_API_KEY",
         "POSTHOG_FEATURE_FLAGS_SECURE_API_KEY",
         "REDIS_HOST",
-        "MACRO_DB_URL",
+        "QUEWD_DB_URL",
         "INTERNAL_API_KEY",
         "PIPEDREAM_CLIENT_ID",
         "PIPEDREAM_CLIENT_SECRET",
@@ -121,10 +121,10 @@ fn emits_required_keys() {
         "STRIPE_SECRET_KEY",
         "STRIPE_PRICE_ID",
         "STRIPE_WEBHOOK_SECRET_KEY",
-        "MACRO_API_TOKEN_ISSUER",
-        "MACRO_API_TOKEN_PUBLIC_KEY",
-        "MACRO_API_TOKEN_PRIVATE_SECRET_KEY",
-        "MACRO_API_TOKEN_EXPIRY_SECONDS",
+        "QUEWD_API_TOKEN_ISSUER",
+        "QUEWD_API_TOKEN_PUBLIC_KEY",
+        "QUEWD_API_TOKEN_PRIVATE_SECRET_KEY",
+        "QUEWD_API_TOKEN_EXPIRY_SECONDS",
         "GMAIL_GCP_QUEUE",
         "EMAIL_SERVICE_CLOUDFRONT_SIGNER_PRIVATE_KEY",
         "EMAIL_SERVICE_CLOUDFRONT_SIGNER_PUBLIC_KEY_ID",
@@ -196,7 +196,7 @@ fn boot_stubs_are_local_only() {
         Some("redis://redis:6379")
     );
     assert_eq!(
-        env.get("MACRO_DB_URL").map(String::as_str),
+        env.get("QUEWD_DB_URL").map(String::as_str),
         Some("postgres://user:password@postgres:5432/macrodb")
     );
     // INTERNAL_API_KEY must agree with the internal-auth key other services

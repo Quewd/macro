@@ -20,7 +20,7 @@ const ATTACHMENT_BUCKET: &str = "email-attachments";
 pub(crate) const UPLOADS_BUCKET: &str = "uploads";
 /// The local stack's public key for Quewd API tokens. The services only
 /// parse it when such a token arrives.
-const MACRO_API_TOKEN_PUBLIC_KEY: &str = include_str!(
+const QUEWD_API_TOKEN_PUBLIC_KEY: &str = include_str!(
     "../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.public.pem"
 );
 /// An RSA key for signing attachment links, which the CDN stand-in does not
@@ -118,7 +118,7 @@ pub(crate) fn service_env(addresses: &Addresses<'_>) -> BTreeMap<String, String>
         ("RUST_LOG", "info".to_owned()),
         ("NO_COLOR", "1".to_owned()),
         ("PORT", addresses.port.to_string()),
-        ("MACRO_DB_URL", addresses.database_url.clone()),
+        ("QUEWD_DB_URL", addresses.database_url.clone()),
         ("REDIS_URI", addresses.redis_url.clone()),
         ("KAFKA_BROKERS", addresses.kafka_brokers.clone()),
         ("LOCAL_AWS_URL", addresses.aws_url.clone()),
@@ -156,10 +156,10 @@ pub(crate) fn service_env(addresses: &Addresses<'_>) -> BTreeMap<String, String>
         ("AUDIENCE", "email-e2e".to_owned()),
         ("ISSUER", "email-e2e".to_owned()),
         ("JWT_SECRET_KEY", "email-e2e".to_owned()),
-        ("MACRO_API_TOKEN_ISSUER", "email-e2e".to_owned()),
+        ("QUEWD_API_TOKEN_ISSUER", "email-e2e".to_owned()),
         (
-            "MACRO_API_TOKEN_PUBLIC_KEY",
-            MACRO_API_TOKEN_PUBLIC_KEY.to_owned(),
+            "QUEWD_API_TOKEN_PUBLIC_KEY",
+            QUEWD_API_TOKEN_PUBLIC_KEY.to_owned(),
         ),
         // Production's values, except where a scenario would only wait.
         ("NOTIFICATIONS_ENABLED", "true".to_owned()),

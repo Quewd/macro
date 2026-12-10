@@ -13,7 +13,7 @@ pub struct Config {
     /// `email_attachments` table is walked in batches.
     pub macro_ids: Option<String>,
     pub database_url: String,
-    /// Number of users processed concurrently when `MACRO_IDS` is set.
+    /// Number of users processed concurrently when `QUEWD_IDS` is set.
     /// Defaults to 1, capped at 50 to bound DB connection usage.
     pub concurrency: usize,
     /// Block of `email_attachments` to start at; an interrupted pass prints it.
@@ -33,7 +33,7 @@ env_vars! {
 }
 
 maybe_env_vars! {
-    struct MacroIds;
+    struct QuewdIds;
     struct Concurrency;
     struct StartBlock;
     struct EndBlock;
@@ -67,10 +67,10 @@ impl Config {
                 "END_BLOCK must be after START_BLOCK"
             );
         }
-        let macro_ids = MacroIds::new().map(|v| v.to_string());
+        let macro_ids = QuewdIds::new().map(|v| v.to_string());
         anyhow::ensure!(
             macro_ids.is_none() || end_block.is_none(),
-            "END_BLOCK bounds the block pass; unset MACRO_IDS to use it"
+            "END_BLOCK bounds the block pass; unset QUEWD_IDS to use it"
         );
         let blocks_per_batch = match BlocksPerBatch::new() {
             Some(v) => v

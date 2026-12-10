@@ -37,7 +37,7 @@ export default defineConfig({
     { name: 'phone-dark', use: { ...PHONE, colorScheme: 'dark' } },
   ],
   webServer: {
-    command: `MACRO_DEV_HTTPS=false bunx vite --config src/features/agent-cards/browser-test/vite.config.ts --port ${port} --strictPort`,
+    command: `QUEWD_DEV_HTTPS=false bunx vite --config src/features/agent-cards/browser-test/vite.config.ts --port ${port} --strictPort`,
     cwd: webDirectory,
     url: `http://localhost:${port}/app/`,
     reuseExistingServer: false,
