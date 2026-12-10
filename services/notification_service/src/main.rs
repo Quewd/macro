@@ -123,7 +123,7 @@ pub async fn main() -> anyhow::Result<()> {
         let event_queue =
             ::notification::outbound::push_notification_event_queue::SqsPushNotificationEventQueue::new(
                 aws_sdk_sqs::Client::new(&aws_config),
-                macro_queues::PushNotificationEventHandlerQueue::new().to_string(),
+                quewd_queues::PushNotificationEventHandlerQueue::new().to_string(),
                 config.notification_queue_max_messages,
                 config.notification_queue_wait_time_seconds,
             );
@@ -155,7 +155,7 @@ pub async fn main() -> anyhow::Result<()> {
 
     let notification_queue = ::notification::outbound::queue::SqsQueue::new(
         aws_sdk_sqs::Client::new(&aws_config),
-        macro_queues::NotificationQueue::new().to_string(),
+        quewd_queues::NotificationQueue::new().to_string(),
     );
     let sns_endpoint_manager =
         ::notification::outbound::sns_endpoint::SnsEndpointManagerAdapter::new(
@@ -291,7 +291,7 @@ pub async fn main() -> anyhow::Result<()> {
             ingress: ::notification::domain::service::SqsNotificationIngress {
                 queue: ::notification::outbound::queue::SqsQueue::new(
                     aws_sdk_sqs::Client::new(&aws_config),
-                    macro_queues::NotificationIngressQueue::new().to_string(),
+                    quewd_queues::NotificationIngressQueue::new().to_string(),
                 ),
             },
         }),
@@ -381,7 +381,7 @@ pub async fn main() -> anyhow::Result<()> {
         ::notification::outbound::repository::DbNotificationRepository::new(db.clone());
     let ingress_delivery_queue = ::notification::outbound::queue::SqsQueue::new(
         aws_sdk_sqs::Client::new(&aws_config),
-        macro_queues::NotificationQueue::new().to_string(),
+        quewd_queues::NotificationQueue::new().to_string(),
     );
     let ingress_service = ::notification::domain::service::NotificationIngressService::new(
         ingress_repository,
@@ -394,7 +394,7 @@ pub async fn main() -> anyhow::Result<()> {
 
     let ingress_queue = ::notification::outbound::queue::SqsQueue::new(
         aws_sdk_sqs::Client::new(&aws_config),
-        macro_queues::NotificationIngressQueue::new().to_string(),
+        quewd_queues::NotificationIngressQueue::new().to_string(),
     );
     let ingress_worker =
         ::notification::inbound::ingress_worker::IngressWorker::new(ingress_service, ingress_queue);

@@ -310,14 +310,14 @@ async fn run_server() -> anyhow::Result<()> {
 
     tracing::trace!("initialized s3 client");
 
-    let search_event_queue = macro_queues::SearchEventQueue::new();
-    let document_delete_queue = macro_queues::DocumentDeleteQueue::new();
-    let contacts_queue = macro_queues::ContactsQueue::new();
-    let notification_queue = macro_queues::NotificationIngressQueue::new();
-    let gmail_ops_queue = macro_queues::GmailOpsQueue::new();
-    let email_scheduled_queue = macro_queues::EmailScheduledQueue::new();
-    let reminder_dispatch_queue = macro_queues::ReminderDispatchQueue::new();
-    let calendar_reminder_dispatch_queue = macro_queues::CalendarReminderDispatchQueue::new();
+    let search_event_queue = quewd_queues::SearchEventQueue::new();
+    let document_delete_queue = quewd_queues::DocumentDeleteQueue::new();
+    let contacts_queue = quewd_queues::ContactsQueue::new();
+    let notification_queue = quewd_queues::NotificationIngressQueue::new();
+    let gmail_ops_queue = quewd_queues::GmailOpsQueue::new();
+    let email_scheduled_queue = quewd_queues::EmailScheduledQueue::new();
+    let reminder_dispatch_queue = quewd_queues::ReminderDispatchQueue::new();
+    let calendar_reminder_dispatch_queue = quewd_queues::CalendarReminderDispatchQueue::new();
     let sqs_client = sqs_client::SQS::new(aws_sdk_sqs::Client::new(&aws_config))
         .search_event_queue(&search_event_queue)
         .document_delete_queue(&document_delete_queue)
@@ -326,7 +326,7 @@ async fn run_server() -> anyhow::Result<()> {
         .email_scheduled_queue(&email_scheduled_queue);
     let webhook_event_queue = webhook::outbound::SqsWebhookQueue::new(
         Arc::new(sqs_client.clone()),
-        macro_queues::WebhookEventQueue::new().to_string(),
+        quewd_queues::WebhookEventQueue::new().to_string(),
         config.webhook_queue_max_messages,
         config.webhook_queue_wait_time_seconds,
     );

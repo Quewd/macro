@@ -9,7 +9,7 @@ use chrono::{DateTime, Utc};
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
 use import::outbound::pg_import_repo::PgImportRepo;
 use macro_entrypoint::{MacroEntrypoint, shutdown_signal};
-use macro_queues::{SlackImportDlq, SlackImportQueue};
+use quewd_queues::{SlackImportDlq, SlackImportQueue};
 use macro_service_urls::SearchProcessingServiceUrl;
 use slack_import_worker::composition::{
     authorizer::WorkerAuthorizer, channel_sink::ChannelImportSink,

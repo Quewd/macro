@@ -54,14 +54,14 @@ async fn run_server() -> anyhow::Result<()> {
         .await
         .context("could not connect to db")?;
 
-    let gmail_inbox_sync_queue = macro_queues::GmailInboxSyncQueue::new();
-    let gmail_inbox_sync_retry_queue = macro_queues::GmailInboxSyncRetryQueue::new();
-    let gmail_ops_queue = macro_queues::GmailOpsQueue::new();
-    let backfill_queue = macro_queues::EmailBackfillQueue::new();
-    let email_scheduled_queue = macro_queues::EmailScheduledQueue::new();
-    let sfs_uploader_queue = macro_queues::SfsUploaderQueue::new();
-    let link_manager_queue = macro_queues::LinkManagerQueue::new();
-    let link_maintenance_queue = macro_queues::LinkMaintenanceQueue::new();
+    let gmail_inbox_sync_queue = quewd_queues::GmailInboxSyncQueue::new();
+    let gmail_inbox_sync_retry_queue = quewd_queues::GmailInboxSyncRetryQueue::new();
+    let gmail_ops_queue = quewd_queues::GmailOpsQueue::new();
+    let backfill_queue = quewd_queues::EmailBackfillQueue::new();
+    let email_scheduled_queue = quewd_queues::EmailScheduledQueue::new();
+    let sfs_uploader_queue = quewd_queues::SfsUploaderQueue::new();
+    let link_manager_queue = quewd_queues::LinkManagerQueue::new();
+    let link_maintenance_queue = quewd_queues::LinkMaintenanceQueue::new();
     let sqs_client = sqs_client::SQS::new(macro_aws_config::sqs_client().await)
         .gmail_inbox_sync_queue(&gmail_inbox_sync_queue)
         .gmail_inbox_sync_retry_queue(&gmail_inbox_sync_retry_queue)
@@ -124,7 +124,7 @@ async fn run_server() -> anyhow::Result<()> {
     );
     let contacts_ingress = std::sync::Arc::new(crate::composition::contacts_producer(
         aws_sdk_sqs::Client::new(&aws_config),
-        macro_queues::ContactsQueue::new().to_string(),
+        quewd_queues::ContactsQueue::new().to_string(),
         config.environment,
         crate::outlook_flags::posthog(&config)?,
     ));

@@ -381,7 +381,7 @@ fn notification_ingress(
     Arc::new(SqsNotificationIngress {
         queue: notification::outbound::queue::SqsQueue::new(
             clients.sqs.clone(),
-            macro_queues::NotificationIngressQueue::new().to_string(),
+            quewd_queues::NotificationIngressQueue::new().to_string(),
         ),
     })
 }
@@ -394,7 +394,7 @@ fn channel_event_dispatcher(
         inner: SqsContactsIngress {
             queue: SqsContactsQueue::new(
                 clients.sqs.clone(),
-                macro_queues::ContactsQueue::new().to_string(),
+                quewd_queues::ContactsQueue::new().to_string(),
             ),
         },
         writes: ContactListWrites::new(clients.environment, clients.feature_flags.clone()),

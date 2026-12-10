@@ -54,11 +54,11 @@ fn slack_import_queues_match_deployment_and_have_redrive() {
 
     let main = QUEUES
         .iter()
-        .find(|queue| queue.name == macro_queues::SlackImportQueue::LOCAL)
+        .find(|queue| queue.name == quewd_queues::SlackImportQueue::LOCAL)
         .unwrap();
     let dlq = QUEUES
         .iter()
-        .find(|queue| queue.name == macro_queues::SlackImportDlq::LOCAL)
+        .find(|queue| queue.name == quewd_queues::SlackImportDlq::LOCAL)
         .unwrap();
     assert_eq!(main.name, "slack-import-queue");
     assert_eq!(dlq.name, "slack-import-dlq");
@@ -88,9 +88,9 @@ fn slack_import_queues_match_deployment_and_have_redrive() {
                 ![
                     main.name,
                     dlq.name,
-                    macro_queues::EmailCrmPopulationQueue::LOCAL,
-                    macro_queues::LinkManagerQueue::LOCAL,
-                    macro_queues::LinkMaintenanceQueue::LOCAL,
+                    quewd_queues::EmailCrmPopulationQueue::LOCAL,
+                    quewd_queues::LinkManagerQueue::LOCAL,
+                    quewd_queues::LinkMaintenanceQueue::LOCAL,
                 ]
                 .contains(&queue.name)
             })
@@ -102,14 +102,14 @@ fn slack_import_queues_match_deployment_and_have_redrive() {
 fn webhook_fifo_queue_uses_a_full_url_override() {
     let queue = QUEUES
         .iter()
-        .find(|queue| queue.name == macro_queues::WebhookEventQueue::LOCAL)
+        .find(|queue| queue.name == quewd_queues::WebhookEventQueue::LOCAL)
         .expect("webhook event queue is cataloged");
 
     assert!(queue.name.ends_with(".fifo"));
     assert_eq!(queue.bindings.len(), 1);
     assert_eq!(
         queue.bindings[0].0,
-        macro_queues::WebhookEventQueue::OVERRIDE_ENV_VAR_NAME
+        quewd_queues::WebhookEventQueue::OVERRIDE_ENV_VAR_NAME
     );
     assert!(matches!(queue.bindings[0].1, QueueForm::Url));
     assert_eq!(
@@ -123,8 +123,8 @@ fn webhook_fifo_queue_uses_a_full_url_override() {
 #[test]
 fn link_manager_queues_keep_the_deployed_visibility_timeout() {
     for name in [
-        macro_queues::LinkManagerQueue::LOCAL,
-        macro_queues::LinkMaintenanceQueue::LOCAL,
+        quewd_queues::LinkManagerQueue::LOCAL,
+        quewd_queues::LinkMaintenanceQueue::LOCAL,
     ] {
         let queue = QUEUES
             .iter()

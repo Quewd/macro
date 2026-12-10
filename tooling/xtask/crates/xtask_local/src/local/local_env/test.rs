@@ -49,11 +49,11 @@ fn slack_import_worker_uses_local_resources_and_starts_paused() {
     let env = local_env();
     assert_eq!(
         env["OVERRIDE_SLACK_IMPORT_QUEUE"],
-        resources::queue_url(macro_queues::SlackImportQueue::LOCAL)
+        resources::queue_url(quewd_queues::SlackImportQueue::LOCAL)
     );
     assert_eq!(
         env["OVERRIDE_SLACK_IMPORT_DLQ"],
-        resources::queue_url(macro_queues::SlackImportDlq::LOCAL)
+        resources::queue_url(quewd_queues::SlackImportDlq::LOCAL)
     );
     assert_eq!(env["UPLOAD_STAGING_BUCKET"], "bulk-upload-staging");
     assert_eq!(
@@ -270,7 +270,7 @@ fn values_are_local_only() {
 fn emits_webhook_fifo_queue_override_url() {
     let env = local_env();
     assert_eq!(
-        env.get(macro_queues::WebhookEventQueue::OVERRIDE_ENV_VAR_NAME)
+        env.get(quewd_queues::WebhookEventQueue::OVERRIDE_ENV_VAR_NAME)
             .map(String::as_str),
         Some("http://localstack:4566/000000000000/webhook-event-queue.fifo")
     );

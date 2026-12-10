@@ -47,5 +47,5 @@ urlencoding = { workspace = true }
 zip = { workspace = true }
 workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
 macro_env_var = { path = "../../crates/macro_env_var" }
-macro_queues = { path = "../../crates/macro_queues" }
+quewd_queues = { path = "../../crates/macro_queues" }
 

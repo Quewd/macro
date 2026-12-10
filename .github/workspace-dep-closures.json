@@ -13416,12 +13416,6 @@
       "crates/macro_event_topics",
       "crates/workspace-hack"
     ],
-    "macro_queues": [
-      "crates/macro_env",
-      "crates/macro_env_var",
-      "crates/macro_queues",
-      "crates/workspace-hack"
-    ],
     "macro_service_urls": [
       "crates/macro_env",
       "crates/macro_env_var",
@@ -15545,6 +15539,12 @@
       "crates/static_file_service_client",
       "crates/system_properties",
       "crates/user_quota",
+      "crates/workspace-hack"
+    ],
+    "quewd_queues": [
+      "crates/macro_env",
+      "crates/macro_env_var",
+      "crates/macro_queues",
       "crates/workspace-hack"
     ],
     "quewd_redis": [

@@ -394,7 +394,7 @@ pub async fn run() -> anyhow::Result<()> {
     let notifications = Arc::new(notification::domain::service::SqsNotificationIngress {
         queue: notification::outbound::queue::SqsQueue::new(
             aws_sdk_sqs::Client::new(&aws_config),
-            macro_queues::NotificationIngressQueue::new().to_string(),
+            quewd_queues::NotificationIngressQueue::new().to_string(),
         ),
     });
     let admission = ai_billing::composition::pg_admission_service(
@@ -1387,7 +1387,7 @@ pub async fn run() -> anyhow::Result<()> {
         inner: contacts::domain::service::SqsContactsIngress {
             queue: contacts::outbound::ingress::SqsContactsQueue::new(
                 aws_sdk_sqs::Client::new(&aws_config),
-                macro_queues::ContactsQueue::new().to_string(),
+                quewd_queues::ContactsQueue::new().to_string(),
             ),
         },
         writes: contacts::domain::list_writes::ContactListWrites::new(

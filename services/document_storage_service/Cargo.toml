@@ -212,7 +212,7 @@ macro_event_broker = { path = "../../crates/macro_event_broker" }
 quewd_middleware = { path = "../../crates/macro_middleware", default-features = false, features = [
   "cloud_storage",
 ] }
-macro_queues = { path = "../../crates/macro_queues" }
+quewd_queues = { path = "../../crates/macro_queues" }
 macro_service_urls = { path = "../../crates/macro_service_urls" }
 quewd_sha_count_client = { path = "../../crates/macro_sha_count_client" }
 quewd_sync_service_jwt = { path = "../../crates/macro_sync_service_jwt" }

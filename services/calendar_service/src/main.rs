@@ -122,7 +122,7 @@ async fn main() -> anyhow::Result<()> {
     let worker_cancellation_token = CancellationToken::new();
     let worker_tracker = TaskTracker::new();
 
-    let backfill_queue = macro_queues::CalendarServiceBackfillQueue::new();
+    let backfill_queue = quewd_queues::CalendarServiceBackfillQueue::new();
     let backfill_queue_client = CalendarBackfillQueueClient::new(
         aws_sdk_sqs::Client::new(&aws_config),
         backfill_queue.to_string(),
@@ -133,7 +133,7 @@ async fn main() -> anyhow::Result<()> {
     // Reauth-required notifications ride the shared email link-manager queue,
     // whose email_service consumer owns the single reconnect-your-inbox
     // notification; the queue URL resolves from per-environment defaults.
-    let link_manager_queue = macro_queues::LinkManagerQueue::new();
+    let link_manager_queue = quewd_queues::LinkManagerQueue::new();
     let reauth_notifier = LinkManagerReauthNotifier::new(
         aws_sdk_sqs::Client::new(&aws_config),
         link_manager_queue.to_string(),

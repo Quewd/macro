@@ -31,7 +31,7 @@ async fn main() -> Result<(), Error> {
         .context("could not connect to db")?;
 
     // Everything the sweep sends goes to the link manager's maintenance lane.
-    let link_maintenance_queue = macro_queues::LinkMaintenanceQueue::new();
+    let link_maintenance_queue = quewd_queues::LinkMaintenanceQueue::new();
     let sqs_client = sqs_client::SQS::new(aws_sdk_sqs::Client::new(
         &macro_aws_config::get_macro_aws_config().await,
     ))

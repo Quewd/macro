@@ -146,7 +146,7 @@ macro_entrypoint = { path = "../../crates/macro_entrypoint" }
 macro_env = { path = "../../crates/macro_env" }
 macro_event_broker = { path = "../../crates/macro_event_broker" }
 macro_env_var = { path = "../../crates/macro_env_var" }
-macro_queues = { path = "../../crates/macro_queues" }
+quewd_queues = { path = "../../crates/macro_queues" }
 quewd_middleware = { path = "../../crates/macro_middleware", default-features = false }
 notification = { path = "../../crates/notification" }
 macro_user_id = { path = "../../crates/macro_user_id" }
