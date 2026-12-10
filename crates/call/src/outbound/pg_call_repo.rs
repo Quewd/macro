@@ -518,7 +518,9 @@ impl CallRepository for PgCallRepo {
 
         // Create the share permission. Call access is channel-based by design,
         // so the team default link-share preference intentionally does not
-        // apply: link sharing is off and the channel gets an explicit edit grant.
+        // apply: link sharing is off and the channel gets an explicit view
+        // grant. Channel members (outside clients included) watch and read the
+        // call; only the creator, its Owner, deletes, renames, or reshares it.
         let share_permission_id = uuid::Uuid::now_v7().to_string();
         sqlx::query!(
             r#"
@@ -544,7 +546,7 @@ impl CallRepository for PgCallRepo {
             "#,
             share_permission_id,
             &channel_id.to_string(),
-            AccessLevel::Edit as _,
+            AccessLevel::View as _,
         )
         .execute(tx.as_mut())
         .await?;
@@ -566,7 +568,7 @@ impl CallRepository for PgCallRepo {
             entity_access_db_utils::EntityType::Call,
             &channel_id.to_string(),
             entity_access_db_utils::EntityAccessSourceType::Channel,
-            entity_access_db_utils::AccessLevel::Edit,
+            entity_access_db_utils::AccessLevel::View,
         )
         .await?;
 
@@ -1282,6 +1284,38 @@ impl CallRepository for PgCallRepo {
         .await?
         .ok_or_else(|| edit::archived_call_conflict(call_id))?;
         Ok((row.share_with_team, row.channel_id))
+    }
+
+    #[tracing::instrument(err, skip(self, user_id))]
+    async fn is_creator_or_creator_teammate<'a>(
+        &self,
+        call_id: &Uuid,
+        user_id: MacroUserIdStr<'a>,
+    ) -> Result<bool, Self::Err> {
+        sqlx::query_scalar!(
+            r#"
+            SELECT EXISTS (
+                SELECT 1
+                FROM (
+                    SELECT created_by FROM calls WHERE id = $1
+                    UNION ALL
+                    SELECT created_by FROM call_records WHERE id = $1
+                ) call
+                WHERE call.created_by = $2
+                   OR EXISTS (
+                       SELECT 1
+                       FROM team_user creator
+                       JOIN team_user member
+                         ON member.team_id = creator.team_id AND member.user_id = $2
+                       WHERE creator.user_id = call.created_by
+                   )
+            ) AS "allowed!"
+            "#,
+            call_id,
+            user_id.as_ref(),
+        )
+        .fetch_one(&self.pool)
+        .await
     }
 
     async fn archive_call(

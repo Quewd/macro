@@ -113,6 +113,37 @@ fn decline_accepts_the_permission_call_access_resolves_to() {
     assert!(viewer.satisfies::<DeclineCallPermission>());
 }
 
+fn permission(access_level: AccessLevel) -> EntityPermission {
+    EntityPermission::AccessLevel { access_level }
+}
+
+/// Channel members hold View (Edit on calls made before the downgrade): only
+/// the creator's Owner grant may delete, rename, or reshare a call record.
+#[test]
+fn only_the_owner_manages_a_call_record() {
+    for level in [AccessLevel::View, AccessLevel::Comment, AccessLevel::Edit] {
+        assert!(
+            !permission(level).satisfies::<super::ManageCallRecordPermission>(),
+            "{level:?} must not delete or reshape a call"
+        );
+    }
+    assert!(permission(AccessLevel::Owner).satisfies::<super::ManageCallRecordPermission>());
+}
+
+/// Renaming transcript speakers needs Edit, which channel members lack.
+#[test]
+fn a_channel_viewer_cannot_rename_transcript_speakers() {
+    assert!(!permission(AccessLevel::View).satisfies::<super::EditCallTranscriptPermission>());
+    assert!(permission(AccessLevel::Owner).satisfies::<super::EditCallTranscriptPermission>());
+}
+
+/// The team-memory toggle reaches the service for any viewer; the service then
+/// admits only the creator and the creator's teammates.
+#[test]
+fn the_team_memory_toggle_reaches_the_service_for_viewers() {
+    assert!(permission(AccessLevel::View).satisfies::<super::ToggleShareWithTeamPermission>());
+}
+
 mod public_routes {
     use std::sync::Arc;
     use std::time::Duration;

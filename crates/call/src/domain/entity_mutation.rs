@@ -4,7 +4,7 @@
 mod test;
 
 use entity_access::domain::models::{
-    AccessError, EditAccessLevel, EntityAccessReceipt, ViewAccessLevel,
+    AccessError, EntityAccessReceipt, OwnerAccessLevel, ViewAccessLevel,
 };
 use entity_mutation::{
     DeleteEntityPermanently, EntityMutationEffect, EntityMutationErrorCode, RenameEntity,
@@ -68,10 +68,10 @@ fn access_error(error: AccessError) -> EntityMutationErrorCode {
 /// Reject the mutation while the call is still active.
 async fn require_archived_call<S: CallService>(
     service: &S,
-    edit_receipt: &EntityAccessReceipt<EditAccessLevel>,
+    owner_receipt: &EntityAccessReceipt<OwnerAccessLevel>,
     operation: &str,
 ) -> Result<(), EntityMutationErrorCode> {
-    let view_receipt = edit_receipt
+    let view_receipt = owner_receipt
         .clone()
         .try_into_requirement::<ViewAccessLevel>()
         .map_err(access_error)?;
@@ -98,7 +98,9 @@ where
     B: MacroEventBroker,
     Self: CallService,
 {
-    type Receipt = EditAccessLevel;
+    // Renaming, resharing, and deleting a call are its creator's: channel
+    // members (outside clients included) hold View.
+    type Receipt = OwnerAccessLevel;
 
     async fn rename_entity(
         &self,
@@ -135,7 +137,9 @@ where
     B: MacroEventBroker,
     Self: CallService,
 {
-    type Receipt = EditAccessLevel;
+    // Renaming, resharing, and deleting a call are its creator's: channel
+    // members (outside clients included) hold View.
+    type Receipt = OwnerAccessLevel;
 
     async fn update_share_policy(
         &self,
@@ -172,7 +176,9 @@ where
     B: MacroEventBroker,
     Self: CallService,
 {
-    type Receipt = EditAccessLevel;
+    // Renaming, resharing, and deleting a call are its creator's: channel
+    // members (outside clients included) hold View.
+    type Receipt = OwnerAccessLevel;
 
     async fn delete_entity_permanently(
         &self,

@@ -371,7 +371,7 @@ impl<
     /// Owner) access is not enough: only the call's actual creator may share it.
     async fn authorize_call_team_share(
         &self,
-        receipt: &EntityAccessReceipt<EditAccessLevel>,
+        receipt: &EntityAccessReceipt<OwnerAccessLevel>,
         call_id: &Uuid,
         request: TeamShareRequest,
     ) -> Result<Option<AuthorizedTeamShareCommand>, CallError> {
@@ -2192,7 +2192,7 @@ impl<
     #[tracing::instrument(err, skip(self))]
     async fn delete_call_record(
         &self,
-        receipt: EntityAccessReceipt<EditAccessLevel>,
+        receipt: EntityAccessReceipt<OwnerAccessLevel>,
     ) -> Result<(), CallError> {
         let entity = receipt.entity();
         if entity.entity_type != EntityType::Call {
@@ -2368,7 +2368,7 @@ impl<
     #[tracing::instrument(err, skip(self))]
     async fn edit_call_record(
         &self,
-        receipt: EntityAccessReceipt<EditAccessLevel>,
+        receipt: EntityAccessReceipt<OwnerAccessLevel>,
         request: EditCallRecordRequest,
     ) -> Result<(), CallError> {
         let entity = receipt.entity();
@@ -2407,7 +2407,7 @@ impl<
         let mut share_permission = request.share_permission;
 
         // While the call is live, team sharing is the pending toggle on the
-        // active call (any Edit-level caller may flip it, like the toggle
+        // active call (the Owner may flip it here; teammates use the toggle
         // endpoint); it becomes canonical state when the call is archived.
         // Once archived, the change is authorized against the persisted
         // creator before any write, so a rejected request publishes nothing.
@@ -2488,7 +2488,7 @@ impl<
     #[tracing::instrument(err, skip(self))]
     async fn toggle_share_with_team(
         &self,
-        receipt: EntityAccessReceipt<EditAccessLevel>,
+        receipt: EntityAccessReceipt<ViewAccessLevel>,
     ) -> Result<bool, CallError> {
         let entity = receipt.entity();
         if entity.entity_type != EntityType::Call {
@@ -2511,6 +2511,22 @@ impl<
         if !record.is_active {
             return Err(CallError::Conflict(
                 "Only active calls have a team memory toggle".to_string(),
+            ));
+        }
+        // Viewing a call (every channel member can) is not enough: whether it
+        // enters team memory is the creator's and their teammates' choice,
+        // never an outside channel member's.
+        let actor = receipt.acting_user_id().ok_or_else(|| {
+            CallError::Forbidden("Only a person can change team memory".to_string())
+        })?;
+        let may_toggle = self
+            .repo
+            .is_creator_or_creator_teammate(&call_id, actor.copied())
+            .await
+            .map_err(|error| CallError::Internal(error.into()))?;
+        if !may_toggle {
+            return Err(CallError::Forbidden(
+                "Only the call's creator and their team can change team memory".to_string(),
             ));
         }
         let (new_value, channel_id) = if record.channel_id.is_none() {

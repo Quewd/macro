@@ -241,7 +241,93 @@ async fn create_call_returns_call(pool: Pool<Postgres>) -> anyhow::Result<()> {
     )
     .fetch_one(&pool)
     .await?;
-    assert_eq!(channel_access_level, "edit");
+    assert_eq!(channel_access_level, "view");
+
+    // Channel members (outside clients included) view the call; only its
+    // creator holds more.
+    let grants = sqlx::query!(
+        r#"
+        SELECT source_id, source_type::text AS "source_type!", access_level::text AS "access_level!"
+        FROM entity_access
+        WHERE entity_id = $1 AND entity_type = 'call'
+        ORDER BY source_type::text
+        "#,
+        id,
+    )
+    .fetch_all(&pool)
+    .await?
+    .into_iter()
+    .map(|row| (row.source_id, row.source_type, row.access_level))
+    .collect::<Vec<_>>();
+    assert_eq!(
+        grants,
+        vec![
+            (CH2.to_string(), "channel".to_string(), "view".to_string()),
+            (
+                USER_B.as_ref().to_string(),
+                "user".to_string(),
+                "owner".to_string()
+            ),
+        ]
+    );
+    Ok(())
+}
+
+/// Put `user_id` on `team_id` as a plain member.
+async fn add_team_member(
+    pool: &Pool<Postgres>,
+    user_id: &str,
+    team_id: &Uuid,
+) -> anyhow::Result<()> {
+    let macro_user_id = Uuid::now_v7();
+    sqlx::query(
+        r#"INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $3, '')"#,
+    )
+    .bind(macro_user_id)
+    .bind(user_id)
+    .bind(format!("{user_id}@test.com"))
+    .execute(pool)
+    .await?;
+    sqlx::query(r#"INSERT INTO "User" (id, email, macro_user_id) VALUES ($1, $2, $3)"#)
+        .bind(user_id)
+        .bind(format!("{user_id}@test.com"))
+        .bind(macro_user_id)
+        .execute(pool)
+        .await?;
+    sqlx::query(r#"INSERT INTO team_user (user_id, team_id, team_role) VALUES ($1, $2, 'member')"#)
+        .bind(user_id)
+        .bind(team_id)
+        .execute(pool)
+        .await?;
+    Ok(())
+}
+
+/// The team-memory switch belongs to the creator and the creator's team: a
+/// channel member outside that team (a client) is refused, live or archived.
+#[sqlx::test(
+    fixtures(path = "../../../fixtures", scripts("call_repo")),
+    migrator = "MACRO_DB_MIGRATIONS"
+)]
+async fn only_the_creator_and_teammates_may_toggle_team_memory(
+    pool: Pool<Postgres>,
+) -> anyhow::Result<()> {
+    let repo = repo(pool.clone());
+    let team = Uuid::now_v7();
+    // CALL1 (live) and CALL_ARCHIVED were both created by user-a.
+    give_user_a_team(&pool, USER_A.as_ref(), &team).await?;
+    add_team_member(&pool, USER_B.as_ref(), &team).await?;
+
+    for call in [CALL1, CALL_ARCHIVED] {
+        assert!(repo.is_creator_or_creator_teammate(&call, USER_A.deref().copied()).await?);
+        assert!(repo.is_creator_or_creator_teammate(&call, USER_B.deref().copied()).await?);
+        // user-c is a channel member but not on the creator's team.
+        assert!(!repo.is_creator_or_creator_teammate(&call, USER_C.deref().copied()).await?);
+    }
+    assert!(
+        !repo
+            .is_creator_or_creator_teammate(&Uuid::now_v7(), USER_A.deref().copied())
+            .await?
+    );
     Ok(())
 }
 
