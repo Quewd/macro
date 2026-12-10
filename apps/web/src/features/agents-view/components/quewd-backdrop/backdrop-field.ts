@@ -107,7 +107,10 @@ export function levelForValue(v: number): number {
   return level;
 }
 
-export function columnFades(cols: number, width: number): Float32Array<ArrayBuffer> {
+export function columnFades(
+  cols: number,
+  width: number
+): Float32Array<ArrayBuffer> {
   const fades = new Float32Array(cols);
   for (let c = 0; c < cols; c++)
     fades[c] = centreFade(((c + 0.5) * PITCH) / width);

@@ -36,6 +36,11 @@ export function QuewdBackdrop() {
       if (t) backdrop.setPointer(local(t.clientX, t.clientY));
     };
     const onLeave = () => backdrop.setPointer(null);
+    // A touch scroll ends with pointercancel + pointerleave while the finger is still down:
+    // only a mouse leaving the page clears the glow; touch ends on touchend/touchcancel.
+    const onMouseLeave = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') backdrop.setPointer(null);
+    };
     const onScroll = (e: Event) => {
       const el = e.target;
       if (el instanceof Element && el.contains(canvas))
@@ -66,8 +71,8 @@ export function QuewdBackdrop() {
     window.addEventListener('touchstart', onTouch, { passive: true });
     window.addEventListener('touchmove', onTouch, { passive: true });
     window.addEventListener('touchend', onLeave, { passive: true });
-    window.addEventListener('pointercancel', onLeave, { passive: true });
-    document.addEventListener('pointerleave', onLeave);
+    window.addEventListener('touchcancel', onLeave, { passive: true });
+    document.addEventListener('pointerleave', onMouseLeave);
     window.addEventListener('scroll', onScroll, {
       capture: true,
       passive: true,
@@ -94,8 +99,8 @@ export function QuewdBackdrop() {
       window.removeEventListener('touchstart', onTouch);
       window.removeEventListener('touchmove', onTouch);
       window.removeEventListener('touchend', onLeave);
-      window.removeEventListener('pointercancel', onLeave);
-      document.removeEventListener('pointerleave', onLeave);
+      window.removeEventListener('touchcancel', onLeave);
+      document.removeEventListener('pointerleave', onMouseLeave);
       window.removeEventListener('scroll', onScroll, { capture: true });
       window.removeEventListener(PRESS_EVENT, onPress);
       document.removeEventListener('visibilitychange', refresh);
