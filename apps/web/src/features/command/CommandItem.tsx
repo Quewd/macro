@@ -12,6 +12,7 @@ import { enqueueDocumentWakeup, isWakeableDocument } from '@queries/preview';
 import { CommandMenuListItem, Hotkey } from '@ui';
 import { createEffect, For, Match, Show, Switch } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
+import { formatCompactAge } from './core/compact-age';
 import type { DisplayHotkeyStep } from './types';
 import {
   type AskAiItem,
@@ -19,6 +20,7 @@ import {
   isAskAiItem,
   isCommandItem,
   isEntityItem,
+  isHeaderItem,
   isSearchItem,
   isUserItem,
   type SearchItem,
@@ -278,7 +280,55 @@ export function ItemDisplay(props: { item: CommandMenuItem }) {
   );
 }
 
+/** Chats show how long ago they were last active, muted, at the row's end. */
+const CHAT_BUCKETS: ReadonlySet<string> = new Set(['agent_session', 'chat']);
+
+function ChatAge(props: { item: CommandMenuItem }) {
+  const age = () => {
+    const item = props.item;
+    if (!isEntityItem(item) || !CHAT_BUCKETS.has(item.bucket)) return;
+    if (!item.sortTimestamp) return;
+    return formatCompactAge(new Date(item.sortTimestamp));
+  };
+  return (
+    <Show when={age()}>
+      {(text) => (
+        <span
+          class="shrink-0 pr-2 text-xs text-ink-muted tabular-nums"
+          data-command-item-age=""
+        >
+          {text()}
+        </span>
+      )}
+    </Show>
+  );
+}
+
+/** A group label ("Quick actions"): 28px, muted, never selected. */
+export function CommandHeaderRow(props: { title: string }) {
+  return (
+    <div
+      role="presentation"
+      class="flex h-7 items-end px-2 pb-1 text-xs font-medium text-ink-muted select-none"
+      data-command-header=""
+    >
+      <span class="truncate">{props.title}</span>
+    </div>
+  );
+}
+
 export function CommandItem(props: CommandItemProps) {
+  return (
+    <Show
+      when={isHeaderItem(props.item) && props.item}
+      fallback={<CommandOptionRow {...props} />}
+    >
+      {(header) => <CommandHeaderRow title={header().title} />}
+    </Show>
+  );
+}
+
+function CommandOptionRow(props: CommandItemProps) {
   return (
     <CommandMenuListItem
       as="div"
@@ -293,7 +343,8 @@ export function CommandItem(props: CommandItemProps) {
       }}
     >
       <ItemDisplay item={props.item} />
-      <div class="ml-auto">
+      <div class="ml-auto flex items-center">
+        <ChatAge item={props.item} />
         <CommandItemHotkey item={props.item} />
       </div>
     </CommandMenuListItem>

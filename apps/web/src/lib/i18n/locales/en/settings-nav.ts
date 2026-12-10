@@ -1,10 +1,11 @@
 export default {
   // Settings nav groups
   groupTeam: 'Team',
-  groupBlocks: 'Blocks',
+  groupBlocks: 'Apps',
   groupPersonal: 'Personal',
   groupWorkspace: 'Workspace',
   groupDeveloper: 'Developer',
+  groupAdvanced: 'Advanced',
   groupAdmin: 'Admin',
 
   // Settings nav tabs
@@ -60,4 +61,9 @@ export default {
   inviteTeam: 'Invite your team',
   inviteAgents: 'Invite agents',
   teamActions: 'Team actions',
+
+  // Profile menu (bottom-left account button)
+  profilePlanLoading: 'Loading plan…',
+  profilePlan: '{{plan}} plan',
+  upgradePlan: 'Upgrade plan',
 };

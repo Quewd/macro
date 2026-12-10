@@ -36,6 +36,7 @@ function displayName(item: CommandMenuItem): string {
       { kind: 'search' },
       { kind: 'ask-ai' },
       { kind: 'new-project' },
+      { kind: 'header' },
       (row) => row.searchText
     )
     .exhaustive();

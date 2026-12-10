@@ -53,6 +53,15 @@ describe('nav map', () => {
   });
 });
 
+describe('nav map search', () => {
+  it('lights no rail button on Search', () => {
+    expect(navSectionOf('search')).toBeUndefined();
+    for (const section of NAV_SECTIONS) {
+      expect(section.pages, section.id).not.toContain('search');
+    }
+  });
+});
+
 describe('nav map items', () => {
   it('keeps Drive folders in Assets and task projects in Quew', () => {
     expect(navPage('project')).toMatchObject({

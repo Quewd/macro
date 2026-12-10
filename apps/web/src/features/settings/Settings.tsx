@@ -57,7 +57,13 @@ import {
   searchSettings,
 } from './core/settings-search';
 import { SettingsTabContent } from './SettingsTabContent';
-import { TeamSidebarAction } from './TeamSidebarAction';
+import {
+  CREATE_TEAM_NAV_TAB,
+  CreateTeamNavDialog,
+  TeamSidebarAction,
+  useHasNoTeam,
+  withCreateTeamItem,
+} from './TeamSidebarAction';
 import { useTeamSettingsGroups } from './teamSettingsGroups';
 
 export function SettingsPanelComponentWrapper() {
@@ -116,6 +122,13 @@ export function SettingsPanel(props: SettingsPanelProps) {
   // Hotkeys and touch pills follow the visible nav, which hides team pages
   // from people without a team.
   const navTabs = createMemo(() => navGroups().flatMap((group) => group.items));
+  // The sidebar also ends the Team group with "Create a team" for people
+  // without one; it opens a dialog, so it stays out of the tabs above.
+  const hasNoTeam = useHasNoTeam();
+  const sidebarGroups = createMemo(() =>
+    withCreateTeamItem(navGroups(), hasNoTeam())
+  );
+  const [createTeamOpen, setCreateTeamOpen] = createSignal(false);
   const agentNotifications = useFeatureFlag(enableAgentNotifications);
   const whatsappLinked = useFeatureFlag(enableWhatsappLinked);
   const outlook = useOutlookAvailable();
@@ -221,7 +234,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
           >
             <ViewShell.Aside>
               <SettingsSidebar
-                groups={navGroups()}
+                groups={sidebarGroups()}
                 results={searchResults()}
                 selectedResultId={
                   searchSelection()?.tab === activeTabId()
@@ -236,8 +249,15 @@ export function SettingsPanel(props: SettingsPanelProps) {
                 searchQuery={searchQuery()}
                 onSearchQueryChange={setSearchQuery}
                 isItemActive={isItemActive}
-                onSelect={selectRoutedTab}
+                onSelect={(tab) => {
+                  if (tab === CREATE_TEAM_NAV_TAB) setCreateTeamOpen(true);
+                  else selectRoutedTab(tab);
+                }}
                 action={<TeamSidebarAction />}
+              />
+              <CreateTeamNavDialog
+                open={createTeamOpen()}
+                onClose={() => setCreateTeamOpen(false)}
               />
             </ViewShell.Aside>
             <ViewShell.Main class="relative">

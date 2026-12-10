@@ -202,6 +202,9 @@ function setup(initialCategory: CategoryFilter = 'dms', crmEnabled = true) {
   });
 }
 
+/** All before anything is typed: the palette's quick actions (no chats here). */
+const EMPTY_PALETTE = ['header:quick-actions', 'quick-action:new-chat'];
+
 describe('command menu contact discovery', () => {
   it.each(['all', 'dms'] as const)(
     'merges a DM found beyond the recent list with its person and CRM alias in %s',
@@ -236,7 +239,9 @@ describe('command menu contact discovery', () => {
       const t = setup(category, false);
       const gabriel = user('gabriel@macro.com', 'Gabriel Birman');
       t.setUsers([gabriel, user('valentina@macro.com', 'Valentina')]);
-      expect(t.ids()).toEqual([]);
+      // Before anything is typed, All lists the palette's quick actions.
+      const untyped = category === 'all' ? EMPTY_PALETTE : [];
+      expect(t.ids()).toEqual(untyped);
 
       t.setQuery('Gabriel');
       expect(t.ids()).toEqual([`search:${category}:Gabriel`, gabriel.id]);
@@ -247,7 +252,7 @@ describe('command menu contact discovery', () => {
       ]);
 
       t.setQuery('');
-      expect(t.ids()).toEqual([]);
+      expect(t.ids()).toEqual(untyped);
       t.setQuery('Gabriel');
       t.setCategory('channels');
       expect(t.ids()).not.toContain(gabriel.id);
@@ -344,7 +349,7 @@ describe('command menu contact discovery', () => {
       expect(t.ids()).toEqual([`search:${category}:jack`, dm.id, 'crm-jack']);
 
       t.setQuery('');
-      expect(t.ids()).toEqual([dm.id]);
+      expect(t.ids()).toEqual(category === 'all' ? EMPTY_PALETTE : [dm.id]);
     }
   );
 
@@ -388,6 +393,9 @@ describe('command menu contact discovery', () => {
       'dm-rivera',
     ]);
     t.setQuery('');
+    // Untyped, All lists quick actions; DMs keeps the roster order.
+    expect(t.ids()).toEqual(EMPTY_PALETTE);
+    t.setCategory('dms');
     expect(t.ids()).toEqual(['dm-adams', 'group-plan', 'dm-rivera']);
     t.setTeam([]);
     expect(t.ids()).toEqual(['dm-rivera', 'dm-adams', 'group-plan']);
