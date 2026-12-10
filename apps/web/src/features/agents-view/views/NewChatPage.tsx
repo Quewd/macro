@@ -49,6 +49,7 @@ import {
 } from '../../block-agent/state/session-config';
 import { createChatUsage } from '../../usage/chat-usage';
 import { ChatComposer } from '../components/ChatComposer';
+import { QuewdBackdrop } from '../components/quewd-backdrop/QuewdBackdrop';
 import { type AgentKind, kindForMode, modeForKind } from '../core/agent-kind';
 import {
   type AgentsMode,
@@ -867,6 +868,7 @@ export function NewChatPage(props: {
       }
     >
       <section class="page newchat" data-active aria-label="New conversation">
+        <QuewdBackdrop />
         <div ref={tourTarget(AGENTS_TOUR.composer)} class="col">
           <div class="greeting">
             <ComposerGreeting wireframe={coding()}>

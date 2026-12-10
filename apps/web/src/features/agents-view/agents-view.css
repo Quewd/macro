@@ -300,6 +300,7 @@
 
 	/* New Chat */
 	:where(.agents-scope) .newchat {
+		position: relative;
 		align-items: center;
 		justify-content: center;
 		padding: 24px 24px 64px;
@@ -318,6 +319,8 @@
 
 	.agents-view .newchat > .col {
 		grid-row: 2;
+		position: relative;
+		z-index: 1;
 	}
 
 	:where(.agents-scope) .newchat .col {

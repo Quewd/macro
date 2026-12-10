@@ -12,6 +12,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { markHighlightInheritance } from '@core/util/highlightInheritance';
 import { getPlatform } from '@core/util/platform';
 import { installPlatformFetch } from '@core/util/platformFetch';
+import { installPressFeedback } from '@core/util/pressFeedback';
 import { recoverFromFailedLoad } from '@core/util/reloadForNewerBuild';
 import { Telemetry } from '@macro-inc/observability';
 import { initializeGraphqlSoupCache } from '@service-storage/graphql-soup';
@@ -38,6 +39,7 @@ const renderApp = () => {
     ? 'true'
     : 'false';
   markHighlightInheritance();
+  installPressFeedback();
 
   // Track current input modality (keyboard / mouse / touch) on the document element.
   // Used by hotkeys and other modality-aware behaviors.
