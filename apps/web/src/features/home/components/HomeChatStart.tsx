@@ -3,7 +3,7 @@ import {
   ViewShell,
   ViewSidebar,
 } from '@app/components/view-shell';
-import { t } from '@app/lib/i18n';
+import { ComposerModeTitle } from '@app/features/agents-view/components/ComposerModeItems';
 import { DebugSuspense } from '@channel/DebugSuspense';
 import { MobileWebSearchButton } from '@components/app/mobile/MobileWebSearchButton';
 import { MobileWebTopBar } from '@components/app/mobile/mobile-web-menu-parts';
@@ -22,7 +22,7 @@ export function HomeChatStart() {
     <ChatInputProvider>
       <Show when={isMobileWeb()}>
         <MobileWebTopBar
-          title={t('nav.newChat')}
+          title={<ComposerModeTitle />}
           trailing={<MobileWebSearchButton />}
         />
       </Show>

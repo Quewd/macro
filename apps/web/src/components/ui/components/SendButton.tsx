@@ -41,7 +41,8 @@ export function SendButton(props: SendButtonProps) {
       aria-label={local['aria-label'] ?? 'Send'}
       tooltip={local.tooltip ?? 'Send'}
       class={cn(
-        'border-0',
+        // Quewd blue glass, whatever the other filled buttons wear.
+        'quewd-send-blue border-0',
         local.appearance === 'composer' &&
           local.actionLabel &&
           'not-touch:w-auto! not-touch:aspect-auto! not-touch:px-3 not-touch:gap-1.5',

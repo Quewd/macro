@@ -4,7 +4,12 @@ import {
   DictationFeedback,
   DictationPanel,
 } from '@app/features/dictation/components/dictation-controls';
+import { VoiceModeButton } from '@app/features/dictation/components/voice-mode-button';
 import { createComposerDictation } from '@app/features/dictation/composer-dictation';
+import {
+  createVoiceMode,
+  isVoiceModeSupported,
+} from '@app/features/dictation/voice-mode';
 import { t } from '@app/lib/i18n';
 import { InputProvider } from '@channel/Input/context';
 import { Input } from '@channel/Input/Input';
@@ -77,6 +82,8 @@ export function ChatComposer(props: {
   /** Full new-session views share Home's settings row below the composer. */
   settingsPlacement?: 'inside' | 'below';
   drawerOpen?: boolean;
+  /** Keep the two-row layout (text above, controls below), as a new conversation's box. */
+  expanded?: boolean;
   placeholder?: string;
 }) {
   const attachments = () => props.attachments ?? [];
@@ -197,6 +204,16 @@ export function ChatComposer(props: {
   }
 
   const dictation = createComposerDictation(() => editor.lexical);
+  // Voice mode: spoken words fill the box live and a pause sends them.
+  const voice = createVoiceMode({
+    onTranscript: (text) => editor.controls.setMarkdown(text),
+    onSend: (text) => send(text),
+    onError: (message) => toast.failure(message),
+  });
+  const voiceAvailable = () =>
+    isVoiceModeSupported() &&
+    !props.session?.readOnly &&
+    !(props.session?.busy && props.session.onStop);
   const itemDrop = createComposerItemDrop({
     editor: () => editor.lexical,
     enabled: () =>
@@ -403,6 +420,17 @@ export function ChatComposer(props: {
   );
   const sendControl = () => (
     <Show
+      when={
+        !(voiceAvailable() && (voice.listening() || !hasContent())) ||
+        dictation.active()
+      }
+      fallback={<VoiceModeButton voice={voice} disabled={disabled()} />}
+    >
+      {submitControl()}
+    </Show>
+  );
+  const submitControl = () => (
+    <Show
       when={props.session?.busy && props.session.onStop && !hasContent()}
       fallback={
         <Show
@@ -557,6 +585,7 @@ export function ChatComposer(props: {
                       data-composer-compact={
                         !(props.session && !isTouchDevice()) &&
                         !drawerOpen() &&
+                        !(props.expanded && !collapsed()) &&
                         isCompact()
                       }
                       data-composer-coding={drawerOpen() || undefined}

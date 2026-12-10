@@ -35,8 +35,10 @@
   --sidebar-row-height: 2rem;
   --sidebar-row-gap: 0.125rem;
   --sidebar-label-gap: 0.375rem;
-  /* Where a row's content starts after its leading dot slot (inset + 6px dot + gap). */
-  --sidebar-dot-content-x: calc(var(--sidebar-item-inset) + 0.375rem + var(--sidebar-label-gap));
+  /* Where every row's content starts. Unread dots sit at the trailing edge,
+     so nothing holds a leading slot and titles, headers and sub-lines share
+     this one left edge. */
+  --sidebar-dot-content-x: var(--sidebar-item-inset);
   --sidebar-section-gap: 1.5rem;
   --sidebar-section-content-gap: 0.25rem;
   --sidebar-content-inset: calc(var(--sidebar-gutter) + var(--sidebar-item-inset));
@@ -2099,6 +2101,49 @@ input[type="number"] {
 [data-button][data-variant="secondary"][data-appearance="default"]:not(:disabled):active {
   box-shadow:
     inset 0 1px 3px rgb(0 0 0 / 0.5), 0 0 14px 2px rgb(25 194 255 / 0.35);
+}
+
+/* Send stays Quewd blue glass (docs/BRAND.md 8b) while other filled buttons
+   are graphite: a deep-to-azure face, a lit top reflection, a light rim and a
+   white arrow. Disabled is the same button, dimmed by SendButton. */
+.quewd-glass-blue.quewd-send-blue {
+  isolation: isolate;
+  background-image: var(--quewd-glass-blue-face);
+  color: white;
+  box-shadow: var(--quewd-glass-blue-shadow);
+}
+.quewd-glass-blue.quewd-send-blue svg {
+  filter: drop-shadow(0 1px 1px rgb(2 30 84 / 0.6));
+}
+.quewd-glass-blue.quewd-send-blue::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 1px;
+  height: 46%;
+  opacity: 0.5;
+  border-radius: inherit;
+  border-bottom-left-radius: 40%;
+  border-bottom-right-radius: 40%;
+  background: var(--quewd-glass-blue-reflection);
+  z-index: -1;
+  pointer-events: none;
+}
+.quewd-glass-blue.quewd-send-blue::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid var(--quewd-glass-blue-rim);
+  z-index: -1;
+  pointer-events: none;
+}
+.quewd-glass-blue.quewd-send-blue:not([data-disabled]):not(:disabled):hover {
+  box-shadow: var(--quewd-glass-blue-shadow-hover);
+}
+.quewd-glass-blue.quewd-send-blue:not([data-disabled]):not(:disabled):active {
+  box-shadow: var(--quewd-glass-blue-shadow-pressed);
 }
 
 /* A branded form keeps its owner's accent on its buttons. */

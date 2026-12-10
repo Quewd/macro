@@ -38,6 +38,10 @@ import {
   NEW_CONVERSATION_ATTACHMENTS_KEY,
 } from '../primitives/composer-draft';
 import { createPreferredRepository } from '../primitives/preferred-repository';
+import {
+  composerMode,
+  setComposerMode,
+} from '../primitives/workspace-mode';
 import { AgentPicker } from './AgentPicker';
 import { type AgentRequest, NewChatPage } from './NewChatPage';
 
@@ -338,6 +342,23 @@ vi.mock('../components/ChatComposer', () => ({
             </button>
           )}
         </For>
+        {/* Stands in for the top-left view menu's Chat / Code rows, which
+            set the shared composer mode this page reads. */}
+        <div role="radiogroup" aria-label="Conversation mode">
+          <For each={['chat', 'code'] as const}>
+            {(value) => (
+              <label>
+                <input
+                  type="radio"
+                  name="mode"
+                  checked={composerMode() === value}
+                  onClick={() => setComposerMode(value)}
+                />
+                {value === 'chat' ? 'Chat' : 'Code'}
+              </label>
+            )}
+          </For>
+        </div>
         <div
           data-testid="drawer"
           data-placement={props.settingsPlacement}
@@ -369,12 +390,9 @@ vi.mock('../components/ChatComposer', () => ({
   },
 }));
 
-/** Most cases exercise an explicit Chat or Code choice; Auto has its own. */
-let startInChat = true;
-
 beforeEach(() => {
   localStorage.clear();
-  startInChat = true;
+  setComposerMode('chat');
   mocks.renderRealComposer = undefined;
   mocks.userId = () => 'user';
   mocks.chooseAgentMode.mockClear();
@@ -390,10 +408,12 @@ function page(
   mode?: ComposerMode
 ) {
   const onStart = vi.fn();
+  setComposerMode(mode ?? 'chat');
   render(() => (
     <NewChatPage
       compact={mocks.touch}
-      mode={mode}
+      // Only a caller that still controls the mode can ask for Auto.
+      mode={mode === 'auto' ? 'auto' : undefined}
       roster={buildAgentRoster({
         agents,
         runtimes,
@@ -408,8 +428,6 @@ function page(
       onOpenRoster={vi.fn()}
     />
   ));
-  const chat = screen.queryByRole('radio', { name: 'Chat' });
-  if (mode === undefined && startInChat && chat) fireEvent.click(chat);
   return onStart;
 }
 function openAgents() {
@@ -606,20 +624,6 @@ describe('agent-led new conversation', () => {
       fireEvent.keyDown(search, { key: 'Escape' });
       await waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
     }
-  });
-  it('starts in Auto without an agent, model, or effort to pick', () => {
-    startInChat = false;
-    page();
-    expect(
-      (screen.getByRole('radio', { name: 'Auto' }) as HTMLInputElement).checked
-    ).toBe(true);
-    expect(
-      screen.getByRole('heading', { name: 'What should we work on?' })
-    ).toBeTruthy();
-    expect(
-      screen.queryByRole('button', { name: 'Choose an agent or model' })
-    ).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Repository' })).toBeNull();
   });
   it.each([false, true])(
     'opens the Auto model directly in the list and returns real models to cards (touch: %s)',
@@ -851,56 +855,12 @@ describe('agent-led new conversation', () => {
       translated.mockRestore();
     }
   });
-  it('offers only Chat and Code without the Auto flag', () => {
-    mocks.autoEnabled = false;
+  it('opens in Chat and offers no Auto', () => {
     const send = page();
     expect(screen.queryByRole('radio', { name: 'Auto' })).toBeNull();
     expect(
       (screen.getByRole('radio', { name: 'Chat' }) as HTMLInputElement).checked
     ).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-    expect(mocks.chooseAgentMode).not.toHaveBeenCalled();
-    expect(send).toHaveBeenCalledWith(
-      expect.objectContaining({
-        botId: undefined,
-        modelOverride: 'chat-default',
-      })
-    );
-  });
-  it('sends a coding prompt in Auto to the usual coding agent with its defaults', async () => {
-    mocks.chooseAgentMode.mockResolvedValueOnce('code');
-    const send = page(true, [], false, [], undefined);
-    fireEvent.click(screen.getByRole('radio', { name: 'Auto' }));
-    fireEvent.input(screen.getByRole('textbox', { name: 'Draft' }), {
-      target: { value: 'Fix the login bug' },
-    });
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-    await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
-    expect(mocks.chooseAgentMode).toHaveBeenCalledWith('Fix the login bug');
-    expect(send).toHaveBeenCalledWith({
-      onFailure: expect.any(Function),
-      prompt: 'Fix the login bug',
-      botId: CURSOR_BOT_ID,
-      repoUrl: undefined,
-    });
-  });
-  it('sends any other prompt in Auto to the chat agent with its model', async () => {
-    mocks.chooseAgentMode.mockResolvedValueOnce('chat');
-    const send = page();
-    fireEvent.click(screen.getByRole('radio', { name: 'Auto' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-    await waitFor(() => expect(send).toHaveBeenCalledTimes(1));
-    expect(send).toHaveBeenCalledWith({
-      onFailure: expect.any(Function),
-      prompt: 'Prompt',
-      botId: undefined,
-      repoUrl: undefined,
-      modelOverride: 'chat-default',
-    });
-  });
-  it('skips the choice in Auto when no coding agent can start', () => {
-    const send = page(false);
-    fireEvent.click(screen.getByRole('radio', { name: 'Auto' }));
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(mocks.chooseAgentMode).not.toHaveBeenCalled();
     expect(send).toHaveBeenCalledWith(
@@ -1325,28 +1285,6 @@ describe('agent-led new conversation', () => {
         expect.objectContaining({ botId: 'ben-agent' })
       );
     });
-  });
-  it('selects an @mentioned agent from Auto, showing its selector', () => {
-    startInChat = false;
-    const send = page();
-    expect(
-      screen.queryByRole('button', { name: 'Choose an agent or model' })
-    ).toBeNull();
-    fireEvent.change(screen.getByRole('textbox', { name: 'Mention' }), {
-      target: { value: `bot|${CURSOR_BOT_ID}` },
-    });
-    expect(
-      (screen.getByRole('radio', { name: 'Code' }) as HTMLInputElement).checked
-    ).toBe(true);
-    expect(
-      screen.getByRole('button', { name: 'Choose an agent or model' })
-        .textContent
-    ).toContain('Cursor');
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-    expect(mocks.chooseAgentMode).not.toHaveBeenCalled();
-    expect(send).toHaveBeenLastCalledWith(
-      expect.objectContaining({ prompt: 'Prompt', botId: CURSOR_BOT_ID })
-    );
   });
   it('blocks the send on an @mentioned unavailable agent instead of sending it elsewhere', () => {
     const send = page(false);

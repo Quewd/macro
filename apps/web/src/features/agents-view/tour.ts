@@ -4,7 +4,6 @@ import { defineViewTour } from '@app/features/tours/core/view-tour';
 import { defineTourTargets } from '@ui/components/Tour';
 
 export const AGENTS_TOUR = defineTourTargets('agents', [
-  'modeSwitch',
   'rosterNav',
   'picker',
   'composer',
@@ -22,21 +21,12 @@ export const agentsTour = defineViewTour({
   title: 'Agents',
   steps: [
     {
-      target: AGENTS_TOUR.modeSwitch,
+      target: AGENTS_TOUR.picker,
       entry: APP_TOUR.createMenu,
       entryLabel: 'Choose Create → Agent to start a conversation',
-      title: 'Choose Auto, Chat, or Code',
-      description:
-        'Auto sends each prompt to your usual chat agent, or to your usual coding agent when it needs code work. Chat starts an agent that works with your documents and apps. Code starts a coding agent on a repository. Filter the sidebar to find either kind.',
-    },
-    {
-      target: AGENTS_TOUR.picker,
-      // Auto has no picker; choosing Chat or Code shows it.
-      entry: [AGENTS_TOUR.modeSwitch, APP_TOUR.createMenu],
-      entryLabel: 'Choose Chat or Code to pick an agent',
       title: 'Choose your agent and model',
       description:
-        'Open this picker to choose an agent for the current mode. In Chat, Quewd’s models are listed here too; each agent’s submenu lets you choose a model for that conversation.',
+        'Choose Chat or Code from the menu at the top left, then open this picker to choose an agent for that mode. In Chat, Quewd’s models are listed here too; each agent’s submenu lets you choose a model for that conversation.',
     },
     {
       target: AGENTS_TOUR.agentList,

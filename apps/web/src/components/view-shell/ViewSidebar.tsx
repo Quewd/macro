@@ -379,7 +379,7 @@ function Nav(props: JSX.HTMLAttributes<HTMLElement>) {
 function Item(
   props: JSX.ButtonHTMLAttributes<HTMLButtonElement> & {
     active?: boolean;
-    /** Shows the unread dot in the row's leading slot. */
+    /** Shows the unread dot at the row's trailing edge, beside its time. */
     unread?: boolean;
     /** Shows a red dot in the same slot (the last turn failed); wins over unread. */
     failed?: boolean;
@@ -432,17 +432,17 @@ function Item(
         local.class
       )}
     >
-      {/* Rows carry no icons; the leading slot holds only the unread dot, in
-          the same place on every row. */}
-      <span
-        data-view-sidebar-dot=""
-        class="flex h-5 w-1.5 shrink-0 items-center justify-center"
-      >
-        <Show when={local.unread || local.failed}>
-          <RowDot failed={local.failed} />
-        </Show>
-      </span>
       {local.children}
+      {/* The unread (or failed) dot sits at the row's top-right, beside its
+          time, as in Codex; rows keep one left edge with or without it. */}
+      <Show when={local.unread || local.failed}>
+        <span
+          data-view-sidebar-dot=""
+          class="pointer-events-none flex h-5 w-1.5 shrink-0 items-center justify-center"
+        >
+          <RowDot failed={local.failed} />
+        </span>
+      </Show>
     </Dynamic>
   );
 }
@@ -477,16 +477,16 @@ function RowDot(props: { failed?: boolean; class?: string }) {
 
 /**
  * The row dot for rows that are not a ViewSidebar.Item. It sits where an
- * Item's leading slot puts it: at the row's inset, centered on the first
- * line. The row must be `relative` and leave the slot free (start its content
- * at `--sidebar-dot-content-x`).
+ * Item puts it: at the row's trailing inset, centered on the first line. The
+ * row must be `relative`; its content starts at `--sidebar-dot-content-x`,
+ * the same left edge as every Item.
  */
 function UnreadDot(props: { failed?: boolean; class?: string }) {
   return (
     <RowDot
       failed={props.failed}
       class={cn(
-        'pointer-events-none absolute left-(--sidebar-item-inset) top-[calc(var(--sidebar-row-height)/2)] -translate-y-1/2',
+        'pointer-events-none absolute right-(--sidebar-item-inset) top-[calc(var(--sidebar-row-height)/2)] -translate-y-1/2',
         props.class
       )}
     />

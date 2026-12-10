@@ -1,11 +1,11 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
+import NotePencilIcon from '@icon/system/regular/note-pencil.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, type ButtonProps, cn } from '@ui';
 import { createSignal, Show, splitProps } from 'solid-js';
-import { ViewSidebar } from './ViewSidebar';
 
 async function openCreatePalette() {
   const { setCreateMenuOpen } = await import('@app/features/command/Launcher');
@@ -80,13 +80,15 @@ export function ViewCreateButton(
           : (rest.onClick as ButtonProps['onClick'])
       }
       aria-haspopup={sidebar() ? 'dialog' : rest['aria-haspopup']}
-      variant="primary"
+      // The navigation's New is a plain row with its icon, as ChatGPT's
+      // "New chat"; views keep the primary New in their title rows.
+      variant={sidebar() ? 'ghost' : 'primary'}
       size={local.iconOnly ? 'icon-md' : 'md'}
       aria-label={label()}
       tooltip={tooltip()}
       class={cn(
         sidebar() &&
-          'h-(--sidebar-row-height) w-full min-w-0 justify-start gap-(--sidebar-label-gap) px-(--sidebar-item-inset) text-left',
+          'h-(--sidebar-row-height) w-full min-w-0 justify-start gap-2 rounded-lg px-(--sidebar-item-inset) text-left text-sm font-normal text-ink hover:bg-hover',
         !sidebar() &&
           local.iconOnly === undefined &&
           !local.menu &&
@@ -95,9 +97,10 @@ export function ViewCreateButton(
       )}
     >
       <Show when={sidebar()} fallback={<PlusIcon class="size-4" />}>
-        <ViewSidebar.Icon>
-          <PlusIcon class="size-4" />
-        </ViewSidebar.Icon>
+        <NotePencilIcon
+          data-sidebar-row-icon=""
+          class="size-4 shrink-0 text-ink"
+        />
       </Show>
       <Show when={!local.iconOnly}>
         <span

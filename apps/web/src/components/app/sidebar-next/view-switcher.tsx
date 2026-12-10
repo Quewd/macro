@@ -1,4 +1,6 @@
 import type { ViewSwitcherProps } from '@app/components/view-shell';
+import { ComposerModeItems } from '@app/features/agents-view/components/ComposerModeItems';
+import type { AgentsMode } from '@app/features/agents-view/core/mode';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import {
   navigateToSidebarView,
@@ -69,6 +71,22 @@ export function ViewSwitcher(props: ViewSwitcherProps) {
     });
   };
 
+  // Chat or Code brings Home forward when another page is open.
+  const pickedMode = (mode: AgentsMode) => {
+    analytics.track('sidebar_click', {
+      view: `mode-${mode}`,
+      source: 'view_switcher',
+    });
+    const current = panel.handle.content().id;
+    if (current === 'home' || current === 'agents') return;
+    navigateToSidebarView({
+      viewId: 'home',
+      shiftKey: false,
+      openWithSplit: layout.openWithSplit,
+      referredFrom: 'sidebar',
+    });
+  };
+
   const item = (navItem: SidebarNextMenuItem) => (
     <Dropdown.Item
       class="gap-2"
@@ -109,7 +127,8 @@ export function ViewSwitcher(props: ViewSwitcherProps) {
           <CaretDownIcon class="size-3 shrink-0 transition-transform in-data-expanded:rotate-180" />
         </Show>
       </Dropdown.Trigger>
-      <Dropdown.Content class="min-w-[14rem]">
+      <Dropdown.Content class="min-w-[16rem]">
+        <ComposerModeItems onPicked={pickedMode} />
         <Dropdown.Group>
           <For each={visibleNavItems(gates())}>{item}</For>
         </Dropdown.Group>

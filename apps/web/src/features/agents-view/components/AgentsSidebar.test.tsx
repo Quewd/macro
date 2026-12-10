@@ -871,7 +871,7 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
     expect(view.container.querySelector('[data-kind="code"]')).toBeTruthy();
   });
 
-  it('shows unread in the leading slot on every surface, and only the working spinner beside the time', () => {
+  it('shows unread in the row dot slot on every surface, and only the working spinner beside the time', () => {
     unreadFilter.mockReturnValue(true);
     const { view, setEntity } = setup();
     const dot = () => screen.getByLabelText('Unread');
