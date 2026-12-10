@@ -4,9 +4,9 @@ paths:
   - "apps/web/src/components/app/**"
   - "apps/web/src/components/view-shell/**"
   - "apps/web/src/features/**/views/**"
-  - "apps/web/src/features/**/components/**"
+  - "apps/web/src/features/**/*.tsx"
   - "apps/web/src/features/theme/**"
-globs: "apps/web/src/components/app/**,apps/web/src/components/view-shell/**,apps/web/src/features/**/views/**,apps/web/src/features/**/components/**,apps/web/src/features/theme/**"
+globs: "apps/web/src/components/app/**,apps/web/src/components/view-shell/**,apps/web/src/features/**/views/**,apps/web/src/features/**/*.tsx,apps/web/src/features/theme/**"
 alwaysApply: false
 ---
 
@@ -17,9 +17,9 @@ lock them to the shared pieces.
 
 ## Navigation and Back
 
-- **FE-81** The split router (`lib/split-router`) and split layout
-  (`components/app/split-layout`) own all navigation; pages open content through
-  the pane handle or `openWithSplit`, never `window.history`, `history.back()`,
+- **FE-81** The split router (`lib/split-router`, wired in
+  `components/app/split-layout/split-router/`) and split layout own all navigation; pages open content through
+  the pane handle or `useSplitLayout().openWithSplit`, never `window.history`, `history.back()`,
   `navigate(-1)` as Back, or a one-off link.
 - **FE-82** Back is `SplitBackButton` (headers: `MobileHeader.Back`; commands:
   `shellGoBack` in `split-layout/shell-back.ts`): pane history first, else the
@@ -40,10 +40,10 @@ lock them to the shared pieces.
 
 - **FE-84** Black surfaces plus the Quewd blue ramp `#19C2FF` / `#089DEF` /
   `#0768D9`, as tokens in `features/theme/themes/quewd-dark.ts`; use token
-  classes (`surface-*`, `content-*`, `accent`), never hex in components, never
+  classes (`ink`, `panel`, `page`, `edge`, `accent`), never hex in components, never
   gold or violet. The backdrop is `features/agents-view/components/quewd-backdrop/`.
-- Buttons press through `@ui` `Button` and `lib/core/util/pressFeedback.ts`;
-  no one-off styles or nav logic (FE-60 to FE-75 still apply).
+- Controls are `@ui` `Button`; press feedback is app-wide (`installPressFeedback`,
+  `lib/core/util/pressFeedback.ts`), never per-control. No one-off styles or nav logic (FE-60 to FE-75 still apply).
 
 ## Names
 

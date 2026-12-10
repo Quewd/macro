@@ -7,7 +7,7 @@ frontend). `AGENTS.md` symlinks to `CLAUDE.md`; edit `CLAUDE.md` only.
 
 1. Read [CODING.md](CODING.md), then the affected subtree's `AGENTS.md` (if it
    has one) and only the task-relevant guides below.
-2. Explore the code and callers you will change.
+2. Explore the code and callers you will change before editing.
 3. Rules in `.agents/rules/` load automatically for matching paths; prefer them
    over older code patterns. Real files live in `.agents/` (tool dirs symlink).
 
@@ -15,22 +15,20 @@ frontend). `AGENTS.md` symlinks to `CLAUDE.md`; edit `CLAUDE.md` only.
 
 | Path | Contents |
 | --- | --- |
-| `apps/web/` | Web & Tauri app ([web guide](apps/web/AGENTS.md)). Other apps: `apps/`, `packages/`. |
+| `apps/web/` | Web & Tauri app ([web guide](apps/web/AGENTS.md)). Other apps/packages live under `apps/`, `packages/`. |
 | `services/`, `crates/` | Deployable services/workers (`Cargo.toml` package names) and reusable backend libraries; MacroDB migrations in `crates/macro_db_client/migrations/`. |
 | `packages/{muppet,teammate,starter-agent}/` | Hosted agent teammate runtime (`docs/design/agent-teammates.md`). |
-| `infra/`, `tooling/` | Pulumi/local infra; dev scripts and `just` recipes. |
+| `infra/`, `tooling/` | Pulumi/local infra and dev scripts / imported `just` recipes. |
 | `checks/`, `rules/ast-grep/` | Python repo checks and ast-grep code rules run by `just check` and CI. |
 | `.agents/{rules,skills,agents,templates}/` | Path-scoped rules, task skills, subagents (`auditor`, `browser-verifier`, `db-reviewer`, `prior-art`), and doc templates. |
 | `postmortems/`, `docs/` | Bug-fix postmortems ([format](postmortems/README.md)) and guides/architecture/runbooks ([index](docs/README.md)). |
 
 ## Quewd V2
 
-- Web, from `apps/web`: `bun type-check`, `bun biome check`, `bun run test`,
-  `bun run build`. Rust: `cargo check`/`test`/`clippy -p <crate>`, `just rust-check`.
-- Local stack: colima VM, `apps/web/tauri/desktop-cef/local-backend.sh`.
-- Shell, Back, phone web, look, names: [quewd-shell](.agents/rules/web/quewd-shell.md).
-  Rust errors: [CS-46, CS-57](.agents/rules/rust/libraries.md).
-- Never push to the upstream `macro-inc` remote.
+- Web (`apps/web`): `bun check`, `bun run test`, `bun run build`. Rust:
+  `cargo check`/`test`/`clippy`, `just rust-check`. Stack (colima): `apps/web/tauri/desktop-cef/local-backend.sh`.
+- Rules: [shell, look, names](.agents/rules/web/quewd-shell.md); [Rust errors](.agents/rules/rust/libraries.md).
+  `origin` is macro-inc: never push.
 
 ## Read when relevant
 
@@ -44,7 +42,7 @@ frontend). `AGENTS.md` symlinks to `CLAUDE.md`; edit `CLAUDE.md` only.
 **Working with the user**
 
 - Do only what was asked; questions get answers, not edits. Be brief (no essays
-  or estimates). Disagree when wrong; no flattery.
+  or time estimates). Disagree when wrong; no flattery.
 - Commit small logical chunks on a feature branch without asking (never `main`);
   push or open a PR only when asked. Once authorized, finish in-scope review
   fixes and follow-up pushes without per-fix confirmation.
@@ -86,8 +84,8 @@ frontend). `AGENTS.md` symlinks to `CLAUDE.md`; edit `CLAUDE.md` only.
 - Leave browser checks/screenshots to the user when requested; keep requested
   previews running and stop verification-only browsers/stacks. Report what you
   tested and any blocked checks.
-- Update stale docs (touched `AGENTS.md`, `docs/`, the app agent guide, READMEs,
-  rules, skills) in the same change.
+- Update stale docs (touched `AGENTS.md`, `docs/`, [app agent guide](docs/agent-guide/README.md),
+  READMEs, rules, skills) in the same change.
 
 ## Keeping guidance current
 
@@ -103,6 +101,6 @@ stale, or the user gives reusable feedback (tell the user in one line):
   line with the next free ID when ID-bearing.
 - Create a subdirectory `AGENTS.md` (with `ln -s AGENTS.md CLAUDE.md`) only when
   that directory has non-obvious invariants, boundaries, or gotchas — never
-  boilerplate listings, PR logs, pixel specs, or runbooks.
+  boilerplate directory listings, PR logs, pixel specs, or runbooks.
   `checks/checks/python/agents_md_guardrails.py` enforces symlink parity, links,
   and size budgets across `CLAUDE.md`, `AGENTS.md`, and `.agents/rules/`.
