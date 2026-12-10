@@ -6110,6 +6110,7 @@ dependencies = [
  "tracing-opentelemetry",
  "tracing-subscriber",
  "unfurl",
+ "unique_names",
  "url",
  "utoipa",
  "uuid",
@@ -17412,6 +17413,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "unicode-segmentation",
+ "unique_names",
  "utoipa",
  "uuid",
  "workspace-hack",
@@ -22274,6 +22276,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "terminal_sessions"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "futures",
+ "http-body-util",
+ "reqwest 0.13.4",
+ "secret_masking",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 2.0.18",
+ "tokio",
+ "toml 0.8.23",
+ "tower 0.5.3",
+ "workspace-hack",
+]
+
+[[package]]
 name = "termtree"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -23377,6 +23399,13 @@ name = "unicode-xid"
 version = "0.2.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ebc1c04c71510c7f702b52b7c350734c9ff1295c464a03335b00bb84fc54f853"
+
+[[package]]
+name = "unique_names"
+version = "0.1.0"
+dependencies = [
+ "workspace-hack",
+]
 
 [[package]]
 name = "unit-prefix"

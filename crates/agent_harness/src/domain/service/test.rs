@@ -899,6 +899,7 @@ async fn disconnected_session_of(
     agent_session::domain::ports::AgentSessionRepo::create(
         repo,
         CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,
@@ -3145,6 +3146,7 @@ async fn a_prompt_through_control_resumes_a_disconnected_session() {
 
 fn open_external_request(workspace: &str) -> OpenExternalAgentSession {
     OpenExternalAgentSession {
+        fork_from: None,
         origin: trigger_context::TriggerOrigin::Unknown,
         id: None,
         profile: None,
@@ -3777,6 +3779,64 @@ async fn open_managed_session_spawns_at_the_users_default_size() {
             .expect("the session row exists")
             .sandbox_size,
         SandboxSize::Small
+    );
+}
+
+#[tokio::test]
+async fn open_external_session_records_the_terminal_conversation_as_its_fork_source() {
+    let (service, repo, _containers, _announcer, _runtimes) = harness();
+    let id = AgentSessionId::new();
+    let terminal = agent_client_protocol::schema::v1::SessionId::new("0f3c2a1e-terminal");
+
+    let opened = service
+        .open_external_session(OpenExternalAgentSession {
+            id: Some(id),
+            fork_from: Some(terminal.clone()),
+            ..open_external_request("/Users/me/project")
+        })
+        .await
+        .expect("the session opens");
+
+    assert_eq!(
+        opened.acp_session_id, None,
+        "the terminal's id is never the session's own: it would be loaded in place"
+    );
+    assert_eq!(
+        repo.get(id).await.expect("the row exists").acp_session_id,
+        None
+    );
+    assert_eq!(
+        repo.fork_source(id).await.expect("the row exists"),
+        Some(terminal),
+        "the first opening forks the terminal's conversation"
+    );
+}
+
+#[tokio::test]
+async fn open_external_session_refuses_a_terminal_conversation_already_continued() {
+    let (service, _repo, _containers, _announcer, _runtimes) = harness();
+    let terminal = agent_client_protocol::schema::v1::SessionId::new("terminal-busy");
+    service
+        .open_external_session(OpenExternalAgentSession {
+            id: Some(AgentSessionId::new()),
+            fork_from: Some(terminal.clone()),
+            ..open_external_request("/Users/me/project")
+        })
+        .await
+        .expect("the first continuation opens");
+
+    let error = service
+        .open_external_session(OpenExternalAgentSession {
+            id: Some(AgentSessionId::new()),
+            fork_from: Some(terminal),
+            ..open_external_request("/Users/me/project")
+        })
+        .await
+        .expect_err("a second continuation is refused");
+
+    assert!(
+        matches!(error, AgentSessionError::ForkSourceInUse),
+        "unexpected error: {error:?}"
     );
 }
 

@@ -225,6 +225,18 @@ impl SessionOpener for RecordingOpener {
         request: OpenExternalAgentSession,
     ) -> crate::domain::error::Result<AgentSession> {
         session_owner_user(&request.owner)?;
+        // Mirrors the store: a conversation already continued is not
+        // continued again.
+        if request.fork_from.is_some()
+            && self
+                .opened
+                .lock()
+                .unwrap()
+                .iter()
+                .any(|opened| opened.fork_from == request.fork_from)
+        {
+            return Err(crate::domain::error::AgentSessionError::ForkSourceInUse);
+        }
         let session = AgentSession {
             origin: Default::default(),
             repo_branch: None,
@@ -2060,4 +2072,97 @@ async fn an_allowance_refusal_leaves_the_create_span_without_error_status() {
             span.status
         );
     }
+}
+
+#[test]
+fn a_resume_session_id_is_an_agent_id_not_a_path() {
+    assert!(super::parse_resume_session_id("0f3c2a1e-77aa-4bb0-9e1d-2c3f4a5b6c7d").is_ok());
+    assert!(super::parse_resume_session_id("rollout_2026-12-09").is_ok());
+    for bad in ["", "../../etc/passwd", "a b", "id;rm", &"x".repeat(129)] {
+        assert!(
+            matches!(
+                super::parse_resume_session_id(bad),
+                Err(CreateSessionApiError::InvalidResumeSession)
+            ),
+            "{bad:?} is refused"
+        );
+    }
+}
+
+fn continue_body(resume_session_id: &str) -> String {
+    serde_json::json!({
+        "botId": BotId::TEST_A.as_uuid(),
+        "workspace": "/Users/me/project",
+        "resumeSessionId": resume_session_id,
+    })
+    .to_string()
+}
+
+#[tokio::test]
+async fn a_person_continues_a_terminal_session_as_a_fork_of_it() {
+    let opener = Arc::new(RecordingOpener::default());
+
+    let response = router(opener.clone())
+        .oneshot(as_user(OWNER, continue_body("terminal-1")))
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let opened = opener.opened.lock().unwrap();
+    assert_eq!(
+        opened[0].fork_from,
+        Some(agent_client_protocol::schema::v1::SessionId::new(
+            "terminal-1"
+        )),
+        "the terminal's id is the fork source, never the session's own"
+    );
+}
+
+#[tokio::test]
+async fn a_terminal_session_already_continued_is_refused() {
+    let opener = Arc::new(RecordingOpener::default());
+    let first = router(opener.clone())
+        .oneshot(as_user(OWNER, continue_body("terminal-busy")))
+        .await
+        .unwrap();
+    assert_eq!(first.status(), StatusCode::CREATED);
+
+    let second = router(opener.clone())
+        .oneshot(as_user(OWNER, continue_body("terminal-busy")))
+        .await
+        .unwrap();
+
+    assert_eq!(second.status(), StatusCode::CONFLICT);
+    assert_eq!(opener.opened.lock().unwrap().len(), 1);
+}
+
+#[tokio::test]
+async fn a_bot_may_not_continue_a_terminal_session() {
+    let opener = Arc::new(RecordingOpener::default());
+    let request = as_bot(
+        serde_json::json!({
+            "workspace": "/srv/agent",
+            "owner": OWNER,
+            "resumeSessionId": "terminal-1",
+        })
+        .to_string(),
+    );
+
+    let response = router(opener.clone()).oneshot(request).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+    assert!(opener.opened.lock().unwrap().is_empty(), "nothing opens");
+}
+
+#[tokio::test]
+async fn a_harness_may_not_continue_a_terminal_session() {
+    let opener = Arc::new(RecordingOpener::default());
+
+    let response = router(opener.clone())
+        .oneshot(as_harness_for(OWNER, continue_body("terminal-1")))
+        .await
+        .unwrap();
+
+    assert_eq!(response.status(), StatusCode::FORBIDDEN);
+    assert!(opener.opened.lock().unwrap().is_empty(), "nothing opens");
 }

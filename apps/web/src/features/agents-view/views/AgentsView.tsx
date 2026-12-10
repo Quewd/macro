@@ -66,6 +66,22 @@ import {
   loadDesignText,
   withDesignInstructions,
 } from '@app/features/open-design/core/compose-design-instructions';
+import { ContinueHereButton } from '@app/features/terminal-sessions/components/ContinueHereButton';
+import { HermesPane } from '@app/features/terminal-sessions/components/HermesPane';
+import {
+  HermesSection,
+  hermesConversationKey,
+} from '@app/features/terminal-sessions/components/HermesSection';
+import { TerminalSessionPane } from '@app/features/terminal-sessions/components/TerminalSessionPane';
+import {
+  TerminalSessionsSection,
+  terminalSessionKey,
+} from '@app/features/terminal-sessions/components/TerminalSessionsSection';
+import type {
+  HermesConversation,
+  TerminalSession,
+} from '@app/features/terminal-sessions/core/bridge';
+import { createContinueHere } from '@app/features/terminal-sessions/primitives/continue-here';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
 import {
@@ -589,10 +605,60 @@ function AgentsWorkspace(props: AgentsViewProps) {
     return undefined;
   };
 
+  // A session started outside the app (terminal Claude Code or Codex) shows
+  // over whatever was open when it was picked, until anything else opens.
+  const [terminalPick, setTerminalPick] = createSignal<{
+    session: TerminalSession;
+    over: string | undefined;
+    page: AgentsPage;
+  }>();
+  const terminal = () => {
+    const pick = terminalPick();
+    if (!pick || props.dmChannelId) return;
+    if (selected()?.activeConversationId !== pick.over) return;
+    if (page() !== pick.page) return;
+    return pick.session;
+  };
+  // A Hermes conversation shows the same way.
+  const [hermesPick, setHermesPick] = createSignal<{
+    conversation: HermesConversation;
+    over: string | undefined;
+    page: AgentsPage;
+  }>();
+  const hermesOpen = () => {
+    const pick = hermesPick();
+    if (!pick || props.dmChannelId) return;
+    if (selected()?.activeConversationId !== pick.over) return;
+    if (page() !== pick.page) return;
+    return pick.conversation;
+  };
+  const localOpen = () => !!terminal() || !!hermesOpen();
+  const openHermes = (conversation: HermesConversation) => {
+    setTerminalPick(undefined);
+    setHermesPick({
+      conversation,
+      over: selected()?.activeConversationId,
+      page: page(),
+    });
+  };
+  const openTerminal = (session: TerminalSession) => {
+    setHermesPick(undefined);
+    setTerminalPick({
+      session,
+      over: selected()?.activeConversationId,
+      page: page(),
+    });
+  };
+  const continueHere = createContinueHere((sessionId) => {
+    setTerminalPick(undefined);
+    openConversation({ id: sessionId, type: 'agent_session' });
+  });
   const openListedConversation = (
     conversation: AgentConversationEntity,
     event?: MouseEvent
   ) => {
+    setTerminalPick(undefined);
+    setHermesPick(undefined);
     markRowNotificationsSeenOnOpen(conversation, notifications);
     openConversation(
       conversation,
@@ -686,11 +752,33 @@ function AgentsWorkspace(props: AgentsViewProps) {
           onOpenTeammate={teammateDm.openTeammate}
         />
       }
+      localSessions={
+        <>
+          <TerminalSessionsSection
+            search={search()}
+            activeKey={(() => {
+              const open = terminal();
+              return open ? terminalSessionKey(open) : undefined;
+            })()}
+            onOpen={openTerminal}
+          />
+          <HermesSection
+            search={search()}
+            activeKey={(() => {
+              const open = hermesOpen();
+              return open ? hermesConversationKey(open) : undefined;
+            })()}
+            onOpen={openHermes}
+          />
+        </>
+      }
       onCreateRoutine={() =>
         layout.popoverSplit({ type: 'component', id: 'routine-compose' })
       }
       modeForConversation={modeForConversation}
-      activeConversationId={selected()?.activeConversationId}
+      activeConversationId={
+        localOpen() ? undefined : selected()?.activeConversationId
+      }
       search={search()}
       onSearchChange={setSearch}
       conversations={partitioned().conversations}
@@ -817,8 +905,53 @@ function AgentsWorkspace(props: AgentsViewProps) {
           </ViewShell.Aside>
 
           <ViewShell.Main class="overflow-hidden">
+            <Show when={hermesOpen()} keyed>
+              {(conversation) => (
+                <main class="main">
+                  <HermesPane
+                    conversation={conversation}
+                    onBack={
+                      mobileLayout()
+                        ? () => setHermesPick(undefined)
+                        : undefined
+                    }
+                  />
+                </main>
+              )}
+            </Show>
+            <Show when={terminal()} keyed>
+              {(session) => (
+                <main class="main">
+                  <TerminalSessionPane
+                    session={session}
+                    continueAction={(live) => (
+                      <Show when={continueHere.agentFor(live)} keyed>
+                        {(found) => (
+                          <ContinueHereButton
+                            working={live.working}
+                            pending={continueHere.pending()}
+                            failed={continueHere.failed(live)}
+                            onContinue={() =>
+                              fireAndForget(
+                                continueHere.start(live, found.bot.id),
+                                'agents.continue-here'
+                              )
+                            }
+                          />
+                        )}
+                      </Show>
+                    )}
+                    onBack={
+                      mobileLayout()
+                        ? () => setTerminalPick(undefined)
+                        : undefined
+                    }
+                  />
+                </main>
+              )}
+            </Show>
             <Show
-              when={page() === 'archived' && !props.dmChannelId}
+              when={!localOpen() && page() === 'archived' && !props.dmChannelId}
               fallback={
                 <>
                   <ViewTour tour={agentsTour} />
@@ -826,8 +959,9 @@ function AgentsWorkspace(props: AgentsViewProps) {
                     class="main touch:pt-[calc(var(--mobile-content-inset-top,var(--safe-top,0px))+0.5rem)] touch:[&>*]:[--mobile-content-inset-top:0px]"
                     classList={{
                       hidden:
-                        mobileLayout() &&
-                        (mobileList() || page() === 'archived'),
+                        localOpen() ||
+                        (mobileLayout() &&
+                          (mobileList() || page() === 'archived')),
                     }}
                   >
                     <Show

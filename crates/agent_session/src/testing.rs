@@ -99,6 +99,9 @@ pub struct InMemoryAgentSessionRepo {
     generated_names: Arc<Mutex<std::collections::HashSet<AgentSessionId>>>,
     /// Session -> whether it is billed, mirroring `agent_session.billing`.
     billings: Arc<Mutex<HashMap<AgentSessionId, crate::domain::model::SessionBilling>>>,
+    /// Session -> the conversation it forked, mirroring
+    /// `agent_session.fork_from_acp_session_id`.
+    fork_sources: Arc<Mutex<HashMap<AgentSessionId, SessionId>>>,
     /// While set, appends of a `disconnected` event wait here; see
     /// [`InMemoryAgentSessionRepo::hold_disconnects`].
     disconnect_hold: Arc<Mutex<Option<DisconnectHold>>>,
@@ -291,6 +294,27 @@ impl FromIterator<AgentSessionLog> for InMemoryAgentSessionRepo {
 impl AgentSessionRepo for InMemoryAgentSessionRepo {
     async fn create(&self, params: CreateAgentSessionParams) -> Result<AgentSession> {
         let now = chrono::Utc::now();
+        // Mirrors the store: a conversation an unarchived session of the same
+        // owner already is, or forked, is not forked again.
+        if let Some(source) = &params.fork_from {
+            let sessions = self
+                .sessions
+                .lock()
+                .expect("in-memory session store is not poisoned");
+            let forks = self
+                .fork_sources
+                .lock()
+                .expect("in-memory session store is not poisoned");
+            let in_use = sessions.values().any(|session| {
+                session.owner_id == params.owner_id
+                    && !session.is_archived()
+                    && (session.acp_session_id.as_ref() == Some(source)
+                        || forks.get(&session.id) == Some(source))
+            });
+            if in_use {
+                return Err(AgentSessionError::ForkSourceInUse);
+            }
+        }
         let session = AgentSession {
             origin: params.origin.clone(),
             repo_branch: params.repo_branch,
@@ -325,6 +349,12 @@ impl AgentSessionRepo for InMemoryAgentSessionRepo {
             .lock()
             .expect("in-memory session store is not poisoned")
             .insert(session.id, params.billing);
+        if let Some(source) = params.fork_from {
+            self.fork_sources
+                .lock()
+                .expect("in-memory session store is not poisoned")
+                .insert(session.id, source);
+        }
         if let Some(hash) = params.egress_token_hash {
             self.egress_token_hashes
                 .lock()
@@ -500,6 +530,15 @@ impl AgentSessionRepo for InMemoryAgentSessionRepo {
             handle: "test-agent".to_owned(),
             avatar_url: None,
         })
+    }
+
+    async fn fork_source(&self, id: AgentSessionId) -> Result<Option<SessionId>> {
+        Ok(self
+            .fork_sources
+            .lock()
+            .expect("in-memory session store is not poisoned")
+            .get(&id)
+            .cloned())
     }
 
     async fn set_acp_session_id(

@@ -303,6 +303,7 @@ async fn a_prompt_runs_end_to_end_through_the_real_session_machine() {
     let id = AgentSessionId::new();
     sessions
         .create_session(CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,
@@ -454,6 +455,7 @@ async fn manager_admission_rejects_turns_without_wedging_the_session() {
     let id = AgentSessionId::new();
     sessions
         .create_session(CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,
@@ -561,6 +563,7 @@ async fn a_restarted_manager_rebuilds_the_conversation_from_the_log() {
     let id = AgentSessionId::new();
     sessions
         .create_session(CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,
@@ -720,6 +723,7 @@ async fn instructions_reach_every_turn_including_after_a_reattach() {
     let id = AgentSessionId::new();
     sessions
         .create_session(CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,
@@ -798,6 +802,7 @@ async fn a_session_without_instructions_hands_the_engine_none() {
     let id = AgentSessionId::new();
     sessions
         .create_session(CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,
@@ -864,6 +869,7 @@ async fn identity_reaches_every_turn_including_after_a_reattach() {
     let id = AgentSessionId::new();
     sessions
         .create_session(CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,
@@ -1055,6 +1061,7 @@ async fn turn_features(
     let id = AgentSessionId::new();
     sessions
         .create_session(CreateAgentSessionParams {
+            fork_from: None,
             billing,
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,
@@ -1188,6 +1195,7 @@ async fn an_idle_release_rebuilds_the_conversation_without_losing_or_repeating_i
     let id = AgentSessionId::new();
     sessions
         .create_session(CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,
@@ -1477,6 +1485,7 @@ async fn mcp_tool_calls_rebuild_identically_and_the_session_releases() {
     let id = AgentSessionId::new();
     sessions
         .create_session(CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,
@@ -1698,6 +1707,7 @@ async fn failed_turn_rebuilds_identically(engine: Arc<dyn TurnEngine>) {
     let id = AgentSessionId::new();
     sessions
         .create_session(CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,
@@ -1834,6 +1844,7 @@ async fn a_view_presented_mid_turn_rebuilds_identically() {
     let id = AgentSessionId::new();
     sessions
         .create_session(CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,

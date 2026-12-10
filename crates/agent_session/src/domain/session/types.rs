@@ -88,6 +88,11 @@ pub(super) enum SessionOpening {
     New,
     Resume(SessionId),
     Load(SessionId),
+    /// A `session/fork` of a conversation the agent already has (a terminal
+    /// session continued in Quewd). The source is only ever forked: the
+    /// agent answers with a new session id, and that new id is what this
+    /// session persists, loads and resumes from then on.
+    Fork,
     /// A `session/resume` of the session already live on this connection,
     /// sent only to hand the agent a new MCP server list. Unlike a resume
     /// that opens the connection, a refusal leaves the session live on the
@@ -98,7 +103,7 @@ pub(super) enum SessionOpening {
 /// What the agent said it can do about a session it has seen before, distilled
 /// from the `initialize` response.
 ///
-/// Only these two facts decide how a session opens, and one connection's
+/// Only these facts decide how a session opens, and one connection's
 /// answer serves every session on it. The handshake also retains its frames
 /// so each session can establish its own durable initialization context.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -107,6 +112,9 @@ pub struct SessionRestoreSupport {
     pub resume: bool,
     /// The agent offers `session/load`.
     pub load: bool,
+    /// The agent offers `session/fork`, the only way a session imported from
+    /// a terminal opens.
+    pub fork: bool,
 }
 
 impl SessionRestoreSupport {
@@ -119,6 +127,11 @@ impl SessionRestoreSupport {
                 .resume
                 .is_some(),
             load: response.agent_capabilities.load_session,
+            fork: response
+                .agent_capabilities
+                .session_capabilities
+                .fork
+                .is_some(),
         }
     }
 }
@@ -337,6 +350,10 @@ pub enum StopReason {
     InitializationUnintelligible(String),
     /// The agent cannot restore a previously opened ACP session.
     ResumeUnsupported,
+    /// The session continues a conversation the agent already has, and the
+    /// agent does not offer `session/fork`. It is never resumed or loaded in
+    /// place instead: that would write into the other client's transcript.
+    ForkUnsupported,
     /// The agent refused `session/new`.
     SessionRefused,
     /// The agent answered `session/new` with something unintelligible; the
@@ -381,6 +398,9 @@ impl std::fmt::Display for StopReason {
             Self::ResumeUnsupported => {
                 formatter.write_str("the agent supports neither session/resume nor session/load")
             }
+            Self::ForkUnsupported => formatter.write_str(
+                "the agent does not support session/fork, so this conversation cannot be continued here",
+            ),
             Self::SessionRefused => formatter.write_str("the agent refused session/new"),
             Self::SessionUnintelligible(detail) => {
                 write!(

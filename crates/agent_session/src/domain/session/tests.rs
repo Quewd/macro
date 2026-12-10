@@ -1,10 +1,10 @@
 //! Machine behavior and the actor's log boundary.
 
 use agent_client_protocol::schema::v1::{
-    AgentCapabilities, HttpHeader, InitializeResponse, McpServer, McpServerHttp,
-    NewSessionResponse, PermissionOption, PermissionOptionKind, RequestId,
+    AgentCapabilities, ForkSessionResponse, HttpHeader, InitializeResponse, McpServer,
+    McpServerHttp, NewSessionResponse, PermissionOption, PermissionOptionKind, RequestId,
     RequestPermissionOutcome, RequestPermissionRequest, RequestPermissionResponse, Response,
-    ResumeSessionResponse, SelectedPermissionOutcome, SessionCapabilities,
+    ResumeSessionResponse, SelectedPermissionOutcome, SessionCapabilities, SessionForkCapabilities,
     SessionResumeCapabilities, ToolCallUpdate, ToolCallUpdateFields,
 };
 use agent_client_protocol::{JsonRpcMessage, RawJsonRpcMessage};
@@ -1451,6 +1451,7 @@ fn a_session_on_an_initialized_connection_opens_without_handshaking() {
         restore: SessionRestoreSupport {
             resume: false,
             load: false,
+            fork: false,
         },
     });
 
@@ -1476,6 +1477,7 @@ fn a_ready_connection_still_picks_resume_for_a_session_that_has_one() {
         restore: SessionRestoreSupport {
             resume: true,
             load: false,
+            fork: false,
         },
     });
 
@@ -1496,6 +1498,7 @@ fn a_ready_connection_that_cannot_restore_stops_the_session() {
         restore: SessionRestoreSupport {
             resume: false,
             load: false,
+            fork: false,
         },
     });
 
@@ -1520,6 +1523,7 @@ fn the_session_that_ran_the_handshake_ignores_being_told_it_is_ready() {
         restore: SessionRestoreSupport {
             resume: true,
             load: true,
+            fork: false,
         },
     });
 
@@ -1543,7 +1547,8 @@ fn the_handshake_result_is_announced_for_the_connection() {
         announced,
         Some(SessionRestoreSupport {
             resume: false,
-            load: true
+            load: true,
+            fork: false,
         })
     );
 }
@@ -1691,6 +1696,7 @@ fn late_load_response_from_a_previous_actor_cannot_select_history() {
             restore: SessionRestoreSupport {
                 resume: false,
                 load: true,
+                fork: false,
             },
         });
         let Effect::Send {
@@ -2439,4 +2445,142 @@ fn only_the_runtimes_closed_notification_for_the_live_session_reports_a_delibera
         "a disconnect is not a deliberate close"
     );
     assert!(matches!(effects[..], [Effect::Stop { .. }]));
+}
+
+/// `(method, params.sessionId)` of every request in `effects`.
+fn sent_session_requests(effects: &[Effect<u32>]) -> Vec<(String, Option<String>)> {
+    effects
+        .iter()
+        .filter_map(|effect| match effect {
+            Effect::Send {
+                message: ToRuntimeMessage::Acp(AcpMessage(RawJsonRpcMessage::Request(request))),
+                ..
+            } => {
+                let session_id = request.params.clone().and_then(|params| {
+                    params.into_value()["sessionId"]
+                        .as_str()
+                        .map(ToOwned::to_owned)
+                });
+                Some((request.method.to_string(), session_id))
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+/// An agent offering every way to open a session it has seen before.
+fn initialized_offering_fork() -> Input<u32> {
+    initialized_with(
+        InitializeResponse::new(PROTOCOL_VERSION).agent_capabilities(
+            AgentCapabilities::new()
+                .load_session(true)
+                .session_capabilities(
+                    SessionCapabilities::new()
+                        .resume(SessionResumeCapabilities::new())
+                        .fork(SessionForkCapabilities::new()),
+                ),
+        ),
+    )
+}
+
+fn continuing_terminal() -> SessionMachine<u32> {
+    SessionMachine::new(
+        AgentSessionId::TEST_A,
+        "/Users/me/project".to_owned(),
+        Vec::new(),
+        PermissionPolicy::AutoAccept,
+    )
+    .with_fork_from(Some("terminal-session".into()))
+}
+
+#[test]
+fn a_continued_terminal_session_forks_it_and_runs_on_the_fork() {
+    let mut machine = continuing_terminal();
+    machine.handle(command("carry on", 1));
+    machine.handle(acp_ready());
+
+    let opening = machine.handle(initialized_offering_fork());
+    assert_eq!(
+        sent_session_requests(&opening),
+        [(
+            "session/fork".to_owned(),
+            Some("terminal-session".to_owned())
+        )],
+        "the terminal's conversation is forked, even though the agent could load or resume it"
+    );
+
+    let forked = machine.handle(frame(RawJsonRpcMessage::response(
+        request_id(1),
+        Ok(serde_json::to_value(ForkSessionResponse::new("forked-session")).unwrap()),
+    )));
+    assert!(
+        forked.iter().any(|effect| matches!(
+            effect,
+            Effect::PersistAcpSession { session_id } if session_id.to_string() == "forked-session"
+        )),
+        "the fork's id is the session's from now on"
+    );
+    assert_eq!(
+        sent_session_requests(&forked),
+        [("session/load".to_owned(), Some("forked-session".to_owned()))],
+        "the fork is loaded, so its replay shows the conversation so far"
+    );
+}
+
+#[test]
+fn a_continued_terminal_session_stops_when_the_agent_cannot_fork() {
+    let mut machine = continuing_terminal();
+    machine.handle(command("carry on", 1));
+    machine.handle(acp_ready());
+    let initialized = InitializeResponse::new(PROTOCOL_VERSION).agent_capabilities(
+        AgentCapabilities::new()
+            .load_session(true)
+            .session_capabilities(
+                SessionCapabilities::new().resume(SessionResumeCapabilities::new()),
+            ),
+    );
+
+    let effects = machine.handle(initialized_with(initialized));
+
+    assert!(
+        sent_session_requests(&effects).is_empty(),
+        "nothing is sent: a load or resume would write into the terminal's transcript"
+    );
+    assert!(matches!(
+        effects[..],
+        [
+            Effect::Log { .. },
+            Effect::Initialized { .. },
+            Effect::Complete {
+                token: 1,
+                result: Err(AgentSessionError::ForkUnsupported(_))
+            },
+            Effect::Stop {
+                reason: StopReason::ForkUnsupported
+            }
+        ]
+    ));
+}
+
+#[test]
+fn a_session_with_its_own_acp_session_never_forks() {
+    let mut machine = SessionMachine::resume(
+        AgentSessionId::TEST_A,
+        "forked-session".into(),
+        "/Users/me/project".to_owned(),
+        Vec::new(),
+        PermissionPolicy::AutoAccept,
+    )
+    .with_fork_from(Some("terminal-session".into()));
+    machine.handle(acp_ready());
+
+    let opening = machine.handle(initialized_offering_fork());
+
+    assert_eq!(
+        sent_session_requests(&opening),
+        [(
+            "session/resume".to_owned(),
+            Some("forked-session".to_owned())
+        )]
+    );
 }

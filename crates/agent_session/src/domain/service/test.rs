@@ -892,6 +892,10 @@ impl AgentSessionRepo for BlockingPromptLogs {
         self.repo.set_acp_session_id(id, acp_session_id).await
     }
 
+    async fn fork_source(&self, id: AgentSessionId) -> Result<Option<SessionId>> {
+        self.repo.fork_source(id).await
+    }
+
     async fn set_egress_token_hash(&self, id: AgentSessionId, hash: &str) -> Result<()> {
         self.repo.set_egress_token_hash(id, hash).await
     }
@@ -1278,6 +1282,7 @@ async fn close_claiming_an_attach_reservation_prevents_actor_start() {
         .service
         .activate_reserved(
             session,
+            None,
             RuntimeAttachment::solo(PendingTransport),
             reservation,
             claim,
@@ -1320,6 +1325,7 @@ async fn shutdown_prevents_a_reserved_attach_from_spawning() {
         .service
         .activate_reserved(
             session,
+            None,
             RuntimeAttachment::solo(PendingTransport),
             reservation,
             claim,
@@ -2428,6 +2434,7 @@ async fn assert_restore_persistence_failure_does_not_send_prompt(failure: Restor
             restore: SessionRestoreSupport {
                 resume: false,
                 load: true,
+                fork: false,
             },
             context: Arc::new(InitializationContext {
                 request: ToRuntimeMessage::Acp(AcpMessage(
@@ -3320,7 +3327,7 @@ async fn shared_ready_restores_session_credentials_before_loading_and_closure_re
     );
     let init_id = RequestId::Str("shared-initialize".into());
     actor.dispatch(Input::SharedReady {
-        restore: SessionRestoreSupport { resume: false, load: true },
+        restore: SessionRestoreSupport { resume: false, load: true, fork: false },
         context: Arc::new(InitializationContext {
             request: ToRuntimeMessage::Acp(AcpMessage(RawJsonRpcMessage::request(
                 "initialize".into(), serde_json::json!({"protocolVersion":1}), init_id.clone(),
@@ -3347,4 +3354,219 @@ async fn shared_ready_restores_session_credentials_before_loading_and_closure_re
         authenticate_session(&repo, "resumed-token-hash").await,
         Err(AgentSessionError::Disconnected(_))
     ));
+}
+
+/// The params for a session of the test owner that continues `fork_from`.
+fn continuing_params(
+    id: AgentSessionId,
+    fork_from: Option<SessionId>,
+) -> crate::domain::model::CreateAgentSessionParams {
+    let template = test_agent_session(id);
+    crate::domain::model::CreateAgentSessionParams {
+        purpose: crate::domain::model::SessionPurpose::Standalone,
+        id,
+        owner_id: template.owner_id,
+        bot_id: template.bot_id,
+        thread_id: None,
+        originating_message_id: None,
+        model: template.model,
+        harness: template.harness,
+        repo_url: None,
+        repo_branch: None,
+        workspace: "/Users/me/project".to_owned(),
+        sandbox_size: template.sandbox_size,
+        instructions: None,
+        mcp_servers: template.mcp_servers,
+        egress_token_hash: None,
+        origin: Default::default(),
+        billing: Default::default(),
+        fork_from,
+    }
+}
+
+/// Receive the actor's next request, recording `(method, params.sessionId)`.
+async fn next_request(
+    outbound: &mut mpsc::Receiver<ToRuntimeMessage>,
+    sent: &mut Vec<(String, Option<String>)>,
+) -> agent_client_protocol::schema::v1::RequestId {
+    let ToRuntimeMessage::Acp(AcpMessage(agent_client_protocol::RawJsonRpcMessage::Request(
+        request,
+    ))) = tokio::time::timeout(std::time::Duration::from_secs(5), outbound.recv())
+        .await
+        .expect("the actor sends a request")
+        .expect("the transport is open")
+    else {
+        panic!("expected a request")
+    };
+    let session_id = request.params.clone().and_then(|params| {
+        params.into_value()["sessionId"]
+            .as_str()
+            .map(ToOwned::to_owned)
+    });
+    sent.push((request.method.to_string(), session_id));
+    request.id
+}
+
+/// The must-not-break rule for a terminal session continued in Quewd: the
+/// app forks the terminal's conversation and works on the fork. It never
+/// sends `session/load` or `session/resume` for the terminal's own id, which
+/// would append to the terminal's transcript.
+#[tokio::test]
+async fn opening_a_continued_terminal_session_forks_it_and_never_loads_or_resumes_it() {
+    use agent_client_protocol::RawJsonRpcMessage;
+    use agent_client_protocol::schema::v1::{
+        AgentCapabilities, ForkSessionResponse, InitializeResponse, SessionCapabilities,
+        SessionForkCapabilities, SessionResumeCapabilities,
+    };
+
+    let repo = InMemoryAgentSessionRepo::new();
+    let service = AgentSessionServiceImpl::new(
+        repo.clone(),
+        FoldedMessageService::new(repo.clone()),
+        NoOpRealtime,
+        NoOpAgentSessionNameGenerator,
+        Arc::new(NoOpTurnObserver),
+        Arc::new(NoopLifecyclePublisher),
+        ReplicaId::mint(),
+    );
+    let id = AgentSessionId::new();
+    let terminal = SessionId::new("terminal-0f3c2a1e");
+    crate::domain::ports::AgentSessionRepo::create(
+        &repo,
+        continuing_params(id, Some(terminal.clone())),
+    )
+    .await
+    .expect("the session is created with its fork source");
+    assert_eq!(
+        repo.get(id).await.unwrap().acp_session_id,
+        None,
+        "the terminal's id is never the session's own"
+    );
+
+    let (outbound_tx, mut outbound) = mpsc::channel(16);
+    let (inbound, inbound_rx) = mpsc::channel(16);
+    service
+        .attach_session(
+            id,
+            RuntimeAttachment::solo(RecordingTransport {
+                outbound: outbound_tx,
+                inbound: inbound_rx,
+            }),
+        )
+        .await
+        .expect("the runtime attaches");
+
+    let mut sent = Vec::new();
+    inbound
+        .send(ToServerMessage::Event {
+            event: SystemEvent::AcpReady,
+        })
+        .await
+        .unwrap();
+    let initialize = next_request(&mut outbound, &mut sent).await;
+    // The agent offers load and resume as well; the session must fork anyway.
+    inbound
+        .send(ToServerMessage::Acp(AcpMessage(
+            RawJsonRpcMessage::response(
+                initialize,
+                Ok(serde_json::to_value(
+                    InitializeResponse::new(PROTOCOL_VERSION).agent_capabilities(
+                        AgentCapabilities::new()
+                            .load_session(true)
+                            .session_capabilities(
+                                SessionCapabilities::new()
+                                    .resume(SessionResumeCapabilities::new())
+                                    .fork(SessionForkCapabilities::new()),
+                            ),
+                    ),
+                )
+                .unwrap()),
+            ),
+        )))
+        .await
+        .unwrap();
+
+    let open = next_request(&mut outbound, &mut sent).await;
+    assert_eq!(
+        sent.last().cloned(),
+        Some(("session/fork".to_owned(), Some(terminal.to_string()))),
+        "the session opens by forking the terminal's conversation"
+    );
+    inbound
+        .send(ToServerMessage::Acp(AcpMessage(
+            RawJsonRpcMessage::response(
+                open,
+                Ok(serde_json::to_value(ForkSessionResponse::new("forked-77")).unwrap()),
+            ),
+        )))
+        .await
+        .unwrap();
+
+    let load = next_request(&mut outbound, &mut sent).await;
+    assert_eq!(
+        sent.last().cloned(),
+        Some(("session/load".to_owned(), Some("forked-77".to_owned()))),
+        "the fork, not the terminal, is loaded, and its replay is the history"
+    );
+    assert_eq!(
+        repo.get(id).await.unwrap().acp_session_id,
+        Some(SessionId::new("forked-77")),
+        "the fork's id was persisted before it was loaded"
+    );
+    inbound
+        .send(ToServerMessage::Acp(AcpMessage(
+            RawJsonRpcMessage::response(load, Ok(serde_json::json!({}))),
+        )))
+        .await
+        .unwrap();
+
+    for (method, session_id) in &sent {
+        assert!(
+            !(matches!(method.as_str(), "session/load" | "session/resume")
+                && session_id.as_deref() == Some(terminal.to_string().as_str())),
+            "{method} named the terminal's own session: {sent:?}"
+        );
+    }
+    assert_eq!(
+        repo.fork_source(id).await.unwrap(),
+        Some(terminal),
+        "the source is kept only as the fork source"
+    );
+}
+
+#[tokio::test]
+async fn a_conversation_already_continued_is_not_continued_again() {
+    let repo = InMemoryAgentSessionRepo::new();
+    let terminal = SessionId::new("terminal-busy");
+    let first = AgentSessionId::new();
+    crate::domain::ports::AgentSessionRepo::create(
+        &repo,
+        continuing_params(first, Some(terminal.clone())),
+    )
+    .await
+    .expect("the first continuation is created");
+
+    let second = AgentSessionId::new();
+    let refused = crate::domain::ports::AgentSessionRepo::create(
+        &repo,
+        continuing_params(second, Some(terminal.clone())),
+    )
+    .await
+    .expect_err("a second continuation of a live one is refused");
+    assert!(
+        matches!(refused, AgentSessionError::ForkSourceInUse),
+        "unexpected error: {refused:?}"
+    );
+
+    // Nor is a conversation that already is a live session's own.
+    repo.set_acp_session_id(first, SessionId::new("forked-1"))
+        .await
+        .unwrap();
+    let refused = crate::domain::ports::AgentSessionRepo::create(
+        &repo,
+        continuing_params(second, Some(SessionId::new("forked-1"))),
+    )
+    .await
+    .expect_err("forking a live session's own conversation is refused");
+    assert!(matches!(refused, AgentSessionError::ForkSourceInUse));
 }

@@ -1995,6 +1995,15 @@ pub struct CreateAgentSessionRequest {
     /// a session is a control action instead, and reads as one in its
     /// transcript.
     pub model: Option<String>,
+    /// The agent's own id for a conversation it already has on the runtime's
+    /// machine (a Claude Code or Codex session started outside Quewd). The
+    /// external shape only, and only from a signed-in person. The session
+    /// forks that conversation (`session/fork`) and works on the fork; the
+    /// conversation itself is never loaded, resumed or written to. Refused
+    /// with 409 while another of the person's sessions that is not archived
+    /// already is or continues it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resume_session_id: Option<String>,
     /// What opened the session, copied from the trigger event by the runtime
     /// answering it. Honored only from a harness, and only as a description.
     /// Internal to runtimes, so not part of the public API.
@@ -2090,6 +2099,11 @@ pub enum CreateSessionApiError {
     InvalidWorkspace(&'static str),
     /// The request mixed the managed and external shapes.
     MixedSessionShape,
+    /// `resumeSessionId` is not an agent session id.
+    InvalidResumeSession,
+    /// `resumeSessionId` came from a bot or a harness: only a person
+    /// continues their own terminal session.
+    ResumeNotForCaller,
     /// The thread named neither a parent nor a channel.
     ThreadParentRequired,
     /// A first prompt's id, files or tab arrived without the prompt itself.
@@ -2147,6 +2161,14 @@ impl IntoResponse for CreateSessionApiError {
                 "owner is not a user id".to_owned(),
             ),
             Self::InvalidWorkspace(reason) => (StatusCode::UNPROCESSABLE_ENTITY, reason.to_owned()),
+            Self::InvalidResumeSession => (
+                StatusCode::UNPROCESSABLE_ENTITY,
+                "resumeSessionId must be 1-128 letters, digits, '-' or '_'".to_owned(),
+            ),
+            Self::ResumeNotForCaller => (
+                StatusCode::FORBIDDEN,
+                "only a signed-in person may continue a terminal session".to_owned(),
+            ),
             Self::MixedSessionShape => (
                 StatusCode::UNPROCESSABLE_ENTITY,
                 "a managed session may take an id, prompt, persona and instructions; naming a \
@@ -2184,6 +2206,9 @@ impl IntoResponse for CreateSessionApiError {
                 StatusCode::CONFLICT,
                 "this bot already has a session for this thread".to_owned(),
             ),
+            Self::Domain(error @ AgentSessionError::ForkSourceInUse) => {
+                (StatusCode::CONFLICT, error.to_string())
+            }
             Self::Domain(AgentSessionError::SessionIdTaken(_)) => {
                 (StatusCode::CONFLICT, "this id is already taken".to_owned())
             }
@@ -2221,6 +2246,22 @@ impl IntoResponse for CreateSessionApiError {
         };
         (status, message).into_response()
     }
+}
+
+/// An agent's own session id: 1-128 letters, digits, `-` or `_`. Never a
+/// path: the id reaches the agent, which names files after it.
+fn parse_resume_session_id(
+    id: &str,
+) -> Result<agent_client_protocol::schema::v1::SessionId, CreateSessionApiError> {
+    let valid = !id.is_empty()
+        && id.len() <= 128
+        && id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
+    if !valid {
+        return Err(CreateSessionApiError::InvalidResumeSession);
+    }
+    Ok(agent_client_protocol::schema::v1::SessionId::new(id))
 }
 
 /// Reject paths a harness cannot meaningfully run in. Rejection over
@@ -2493,7 +2534,10 @@ async fn create_agent_session<
     // persona; the domain resolver owns its user/team/channel authorization
     // policy. External-only fields remain invalid on this shape.
     let Some(workspace) = request.workspace else {
-        if request.thread.is_some() || request.owner.is_some() {
+        if request.thread.is_some()
+            || request.owner.is_some()
+            || request.resume_session_id.is_some()
+        {
             return Err(CreateSessionApiError::MixedSessionShape);
         }
         let owner = resolve_owner(&caller.authorization, None, state.non_user_owners)?;
@@ -2686,6 +2730,18 @@ async fn create_agent_session<
     }
 
     validate_workspace(&workspace)?;
+    // Continuing a terminal session is a person's act on their own machine's
+    // conversation; a bot or harness never names one.
+    if request.resume_session_id.is_some()
+        && !matches!(caller.authorization, UserBotOrHarnessAuthorization::User(_))
+    {
+        return Err(CreateSessionApiError::ResumeNotForCaller);
+    }
+    let fork_from = request
+        .resume_session_id
+        .as_deref()
+        .map(parse_resume_session_id)
+        .transpose()?;
     let owner = resolve_owner(&caller.authorization, request.owner, state.non_user_owners)?;
 
     let thread = request
@@ -2717,6 +2773,7 @@ async fn create_agent_session<
             owner,
             thread: thread.clone(),
             instructions,
+            fork_from,
             origin: match &caller.authorization {
                 UserBotOrHarnessAuthorization::Harness(_) => request.origin,
                 UserBotOrHarnessAuthorization::User(_) | UserBotOrHarnessAuthorization::Bot(_) => {

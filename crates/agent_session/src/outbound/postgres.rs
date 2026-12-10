@@ -449,6 +449,7 @@ impl<B: BotFacts + 'static> AgentSessionRepo for PgAgentSessionRepo<B> {
             egress_token_hash,
             origin,
             billing,
+            fork_from,
         } = params;
         let mcp_servers_json = serde_json::to_value(mcp_servers.servers())
             .context("serialize agent session mcp servers")?;
@@ -477,6 +478,38 @@ impl<B: BotFacts + 'static> AgentSessionRepo for PgAgentSessionRepo<B> {
             return Err(AgentSessionError::UnknownOwner);
         }
 
+        if let Some(source) = &fork_from {
+            // Serializes concurrent forks of one conversation for one owner,
+            // so the check below and the insert are as one. Released at
+            // commit or rollback.
+            sqlx::query!(
+                "SELECT pg_advisory_xact_lock(hashtextextended('agent_session_fork:' || $1::TEXT || ':' || $2::TEXT, 0))",
+                owner_user.as_ref(),
+                source.to_string(),
+            )
+            .execute(&mut *transaction)
+            .await
+            .context("lock the conversation being forked")?;
+            let in_use = sqlx::query_scalar!(
+                r#"
+                SELECT EXISTS (
+                    SELECT 1 FROM agent_session
+                    WHERE owner_id = $1
+                      AND archived_at IS NULL
+                      AND (acp_session_id = $2 OR fork_from_acp_session_id = $2)
+                ) AS "in_use!"
+                "#,
+                owner_user.as_ref(),
+                source.to_string(),
+            )
+            .fetch_one(&mut *transaction)
+            .await
+            .context("check whether the conversation is already open")?;
+            if in_use {
+                return Err(AgentSessionError::ForkSourceInUse);
+            }
+        }
+
         let source_id = source::insert_source(&mut transaction, &origin).await?;
         let (status, status_event_name) = status_columns(&SessionStatus::NoMessages);
         let conversation = sqlx::query_scalar!(
@@ -500,9 +533,9 @@ impl<B: BotFacts + 'static> AgentSessionRepo for PgAgentSessionRepo<B> {
                 harness, repo_url, workspace, sandbox_size, instructions,
                 acp_session_id, status, status_event_name, egress_token_hash,
                 mcp_scope, mcp_servers, repo_branch, for_warming, source, visibility, source_id,
-                billing
+                billing, fork_from_acp_session_id
             )
-            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23)
+            VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24)
             RETURNING
                 id, name, archived_by::TEXT AS "archived_by?", archived_at, owner_id, thread_id, originating_message_id, bot_id,
                 model, harness, repo_url, repo_branch, pull_request_url, task_id, source, visibility, workspace, sandbox_size, instructions,
@@ -542,6 +575,7 @@ impl<B: BotFacts + 'static> AgentSessionRepo for PgAgentSessionRepo<B> {
             <&str>::from(visibility),
             source_id,
             <&str>::from(billing),
+            fork_from.as_ref().map(ToString::to_string),
         )
         .fetch_one(&mut *transaction)
         .await
@@ -994,6 +1028,18 @@ impl<B: BotFacts + 'static> AgentSessionRepo for PgAgentSessionRepo<B> {
             return Err(anyhow::anyhow!("agent session not found").into());
         }
         Ok(())
+    }
+
+    async fn fork_source(&self, id: AgentSessionId) -> Result<Option<SessionId>> {
+        let source = sqlx::query_scalar!(
+            "SELECT fork_from_acp_session_id FROM agent_session WHERE id = $1",
+            id.as_uuid(),
+        )
+        .fetch_optional(&self.pool)
+        .await
+        .context("failed to read the session's fork source")?
+        .ok_or_else(|| anyhow::anyhow!("agent session not found"))?;
+        Ok(source.map(SessionId::from))
     }
 
     async fn set_egress_token_hash(&self, id: AgentSessionId, hash: &str) -> Result<()> {

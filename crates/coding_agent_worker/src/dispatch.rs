@@ -279,6 +279,7 @@ impl WorkExecutor for Dispatcher {
                     // Likewise the model: an external session runs on
                     // whatever this runtime is configured with.
                     model: None,
+                    resume_session_id: None,
                     origin: *origin,
                 };
                 let created = match phase(
@@ -367,6 +368,7 @@ impl WorkExecutor for Dispatcher {
                     thread: None,
                     instructions: None,
                     model: None,
+                    resume_session_id: None,
                     origin,
                 };
                 phase(

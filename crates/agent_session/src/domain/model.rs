@@ -440,6 +440,12 @@ pub struct CreateAgentSessionParams {
     pub origin: trigger_context::TriggerOrigin,
     /// Whether the session's in-process turns are billed to its owner.
     pub billing: SessionBilling,
+    /// A conversation another client (a terminal) holds that this session
+    /// continues: its first opening is a `session/fork` of it, and the fork's
+    /// new id becomes the session's ACP session. Stored with the row, never
+    /// loaded or resumed, and refused while a session of the same owner that
+    /// has not been archived already is or continues it.
+    pub fork_from: Option<agent_client_protocol::schema::v1::SessionId>,
 }
 
 /// Who or what archived a session.

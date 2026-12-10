@@ -19,6 +19,7 @@ async fn external_session(repo: &InMemoryAgentSessionRepo) -> AgentSessionId {
     agent_session::domain::ports::AgentSessionRepo::create(
         repo,
         CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin: trigger_context::TriggerOrigin::Unknown,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,

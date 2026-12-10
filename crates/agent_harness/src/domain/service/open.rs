@@ -110,6 +110,9 @@ where
             .inner
             .sessions
             .create_session(CreateAgentSessionParams {
+                // A terminal conversation continued here is forked when the
+                // session first opens; recorded with the row, in one insert.
+                fork_from: request.fork_from,
                 billing: Default::default(),
                 purpose: agent_session::domain::model::SessionPurpose::Standalone,
                 repo_branch: None,
@@ -485,6 +488,7 @@ where
         let session = self
             .sessions
             .create_session(CreateAgentSessionParams {
+                fork_from: None,
                 billing: Default::default(),
                 purpose: if announcement.reply_placement == ReplyPlacement::Timeline {
                     agent_session::domain::model::SessionPurpose::AgentDm

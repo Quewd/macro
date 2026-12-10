@@ -51,6 +51,8 @@ export type DesktopAgentsSidebarProps = ConversationFiltersProps & {
   activePage?: AgentsPage;
   /** The team's agent teammates, above the conversation lists. */
   teammates?: JSX.Element;
+  /** Agent sessions running on this computer outside the app. */
+  localSessions?: JSX.Element;
   onOpenPage: (page: AgentsPage) => void;
   onCreateAgent: (kind: AgentKind) => void;
   onCreateRoutine: () => void;
@@ -247,6 +249,7 @@ export function DesktopAgentsSidebar(props: DesktopAgentsSidebarProps) {
               </ViewSidebar.Nav>
             </section>
           </Show>
+          {props.localSessions}
           <Show when={listState.favorites().length > 0}>
             <CollapsibleSection.Root
               open={favoritesOpen()}

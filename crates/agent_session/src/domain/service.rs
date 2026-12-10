@@ -694,6 +694,7 @@ impl<R, Folds, Rt, Namer> AgentSessionServiceImpl<R, Folds, Rt, Namer> {
     async fn activate_reserved<Connector>(
         &self,
         session: AgentSession,
+        fork_from: Option<agent_client_protocol::schema::v1::SessionId>,
         mut attachment: RuntimeAttachment<Connector>,
         reservation: AttachReservation,
         claim: SessionClaim,
@@ -768,6 +769,7 @@ impl<R, Folds, Rt, Namer> AgentSessionServiceImpl<R, Folds, Rt, Namer> {
             }),
             Arc::clone(&self.tool_catalog),
         )
+        .with_fork_from(fork_from)
         .with_initial_model(initial_model)
         .with_opened(opened);
         self.tasks.spawn(
@@ -1344,7 +1346,13 @@ where
         };
         let activated = async {
             let session = self.repo.get(id).await?;
-            self.activate_reserved(session, attachment, reservation, claim)
+            // Only a session with no ACP session of its own yet can fork: once
+            // the fork's id is persisted it is restored by that id instead.
+            let fork_from = match session.acp_session_id {
+                Some(_) => None,
+                None => self.repo.fork_source(id).await?,
+            };
+            self.activate_reserved(session, fork_from, attachment, reservation, claim)
                 .await
         }
         .await;
@@ -2457,6 +2465,10 @@ where
         acp_session_id: SessionId,
     ) -> Result<()> {
         self.repo.set_acp_session_id(id, acp_session_id).await
+    }
+
+    async fn fork_source(&self, id: AgentSessionId) -> Result<Option<SessionId>> {
+        self.repo.fork_source(id).await
     }
 
     async fn set_repo_url(&self, id: AgentSessionId, repo_url: Option<String>) -> Result<()> {

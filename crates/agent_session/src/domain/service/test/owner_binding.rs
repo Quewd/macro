@@ -23,6 +23,7 @@ async fn owner_activation_failure_releases_reservation_without_starting_actor() 
         .service
         .activate_reserved(
             session,
+            None,
             RuntimeAttachment::solo(RejectOwner).on_activate(Box::new(move |actual| {
                 assert_eq!(actual.session, claim.session);
                 assert_eq!(actual.replica, claim.replica);

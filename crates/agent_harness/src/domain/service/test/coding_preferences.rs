@@ -217,6 +217,7 @@ async fn an_external_open_ends_with_the_tasks_workflow() {
 
     let session = service
         .open_external_session(OpenExternalAgentSession {
+            fork_from: None,
             origin: trigger_context::TriggerOrigin::Unknown,
             instructions: Some("Ad hoc.".to_owned()),
             ..open_external_request("/srv/agent")

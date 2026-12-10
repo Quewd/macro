@@ -118,6 +118,7 @@ pub(super) fn new_session(
     originating_message_id: Option<Uuid>,
 ) -> CreateAgentSessionParams {
     CreateAgentSessionParams {
+        fork_from: None,
         billing: Default::default(),
         origin: trigger_context::TriggerOrigin::Unknown,
         purpose: crate::domain::model::SessionPurpose::Standalone,
@@ -3895,4 +3896,68 @@ async fn a_turn_ending_moves_the_session_but_a_reconnect_does_not(pool: PgPool) 
     project(TurnState::Idle).await.unwrap();
     assert!(!moved().await, "a reconnect is not activity");
     repo.release(&claim).await.unwrap();
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_fork_source_is_stored_with_the_row_and_never_as_its_acp_session(pool: PgPool) {
+    let repo = test_repo(&pool);
+    let bot_id = create_test_bot(&pool).await;
+    let terminal = SessionId::from("terminal-session-1");
+
+    let session = create_session(
+        &repo,
+        CreateAgentSessionParams {
+            fork_from: Some(terminal.clone()),
+            ..new_session(bot_id, None, None)
+        },
+    )
+    .await;
+
+    assert_eq!(session.acp_session_id, None);
+    assert_eq!(
+        repo.fork_source(session.id)
+            .await
+            .expect("read fork source"),
+        Some(terminal)
+    );
+    let plain = create_session(&repo, new_session(bot_id, None, None)).await;
+    assert_eq!(
+        repo.fork_source(plain.id).await.expect("read fork source"),
+        None
+    );
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn a_conversation_in_use_by_a_live_session_is_not_forked_again(pool: PgPool) {
+    let repo = test_repo(&pool);
+    let bot_id = create_test_bot(&pool).await;
+    let terminal = SessionId::from("terminal-busy");
+    let continuing = |source: &SessionId| CreateAgentSessionParams {
+        fork_from: Some(source.clone()),
+        ..new_session(bot_id, None, None)
+    };
+
+    let first = create_session(&repo, continuing(&terminal)).await;
+    let refused = AgentSessionRepo::create(&repo, continuing(&terminal))
+        .await
+        .expect_err("the same conversation is not continued twice");
+    assert!(
+        matches!(refused, AgentSessionError::ForkSourceInUse),
+        "unexpected error: {refused:?}"
+    );
+
+    // A live session's own conversation is not forked either.
+    repo.set_acp_session_id(first.id, SessionId::from("forked-1"))
+        .await
+        .expect("persist the fork's id");
+    let refused = AgentSessionRepo::create(&repo, continuing(&SessionId::from("forked-1")))
+        .await
+        .expect_err("a live session's own conversation is not forked");
+    assert!(matches!(refused, AgentSessionError::ForkSourceInUse));
+
+    // Once the session that continued it is archived, it may be continued again.
+    repo.set_archived(first.id, true)
+        .await
+        .expect("archive the first continuation");
+    create_session(&repo, continuing(&terminal)).await;
 }

@@ -123,6 +123,14 @@ pub enum AgentSessionError {
         "agent session {0} cannot be restored because the agent supports neither session/resume nor session/load"
     )]
     ResumeUnsupported(AgentSessionId),
+    #[error(
+        "agent session {0} continues a conversation from another client, and the agent does not support session/fork"
+    )]
+    ForkUnsupported(AgentSessionId),
+    /// The conversation a new session would continue is already continued by,
+    /// or already is, a session that has not ended.
+    #[error("that conversation is already open in another session")]
+    ForkSourceInUse,
     /// The answer names an elicitation the live connection is not holding:
     /// already answered, cancelled by a stop, lost with the connection, or
     /// never asked.
