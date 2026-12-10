@@ -1,0 +1,34 @@
+-- Channel members view the calls made in their channel; only the call's
+-- creator (its Owner) deletes, renames, or reshares it. Calls used to grant
+-- their own channel Edit, so downgrade those grants to View: the
+-- `entity_access` row access checks read and the `ChannelSharePermission`
+-- row the sharing menu shows. Only a call's own channel is touched; a channel
+-- the creator later shared the call to keeps the level they chose.
+--
+-- One row per call in each table, found through the call tables' keys and the
+-- grants' unique indexes, so the update is small and index-driven.
+SET LOCAL lock_timeout = '5s';
+
+UPDATE entity_access ea
+SET access_level = 'view', updated_at = NOW()
+FROM (
+    SELECT id, channel_id FROM calls WHERE channel_id IS NOT NULL
+    UNION
+    SELECT id, channel_id FROM call_records WHERE channel_id IS NOT NULL
+) call
+WHERE ea.entity_id = call.id
+  AND ea.entity_type = 'call'
+  AND ea.source_id = call.channel_id::text
+  AND ea.source_type = 'channel'
+  AND ea.access_level = 'edit';
+
+UPDATE "ChannelSharePermission" csp
+SET access_level = 'view'
+FROM (
+    SELECT share_permission_id, channel_id FROM calls WHERE channel_id IS NOT NULL
+    UNION
+    SELECT share_permission_id, channel_id FROM call_records WHERE channel_id IS NOT NULL
+) call
+WHERE csp.share_permission_id = call.share_permission_id
+  AND csp.channel_id = call.channel_id::text
+  AND csp.access_level = 'edit';
