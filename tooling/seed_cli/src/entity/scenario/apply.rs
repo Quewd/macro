@@ -16,7 +16,7 @@ use comms_db_client::messages::seed_message::SeedMessageOptions;
 use comms_db_client::model::SimpleMention;
 use entity_access_db_utils::{AccessLevel, EntityAccessSourceType, EntityType};
 use lexical_client::parse_markdown::MarkdownSnapshotOptions;
-use macro_db_client::document::v2::create::CreateDocumentArgs;
+use quewd_db_client::document::v2::create::CreateDocumentArgs;
 use macro_user_id::user_id::MacroUserIdStr;
 use model::document::FileType;
 use model::item::ShareableItemType;

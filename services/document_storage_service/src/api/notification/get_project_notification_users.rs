@@ -34,7 +34,7 @@ pub async fn handler(
     Path(Params { project_id }): Path<Params>,
 ) -> Result<Response, Response> {
     let users =
-        macro_db_client::notification::project::get_project_notification_users(&db, &project_id)
+        quewd_db_client::notification::project::get_project_notification_users(&db, &project_id)
             .await
             .map_err(|e| {
                 tracing::error!(error=?e, "unable to get project notification users");

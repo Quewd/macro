@@ -10,7 +10,7 @@ use bots::domain::models::{AgentChannelScope, AgentMcpServers, CreateAgentReques
 use bots::domain::ports::{BotError, BotService, HarnessAgentDeletion, HarnessAssignments};
 use harness_id::HarnessId;
 use hosted_runtimes::domain::ports::DefaultAgent;
-use macro_db_client::user::get_user_name::get_user_names;
+use quewd_db_client::user::get_user_name::get_user_names;
 use macro_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 use uuid::Uuid;

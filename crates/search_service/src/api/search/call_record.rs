@@ -38,7 +38,7 @@ pub(in crate::api::search) async fn enrich_call_records(
         .collect();
 
     let metadata_rows =
-        macro_db_client::call_record::get::get_call_records_metadata(&ctx.db, user_id, &call_ids)
+        quewd_db_client::call_record::get::get_call_records_metadata(&ctx.db, user_id, &call_ids)
             .await
             .map_err(SearchError::InternalError)?;
 

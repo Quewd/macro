@@ -51,7 +51,7 @@ pub async fn get_batch_preview_handler(
         .map(|user| &user.macro_user_id);
 
     let document_preview_results =
-        macro_db_client::document::preview::batch_get_document_preview_v2(
+        quewd_db_client::document::preview::batch_get_document_preview_v2(
             &ctx.db,
             &document_ids,
             viewer_id,

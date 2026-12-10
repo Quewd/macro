@@ -9,10 +9,10 @@ all = ["cloud_storage", "tracking"]
 cloud_storage = [
   "dep:entity_access_db_utils",
   "dep:macro_user_id",
-  "macro_db_client",
+  "quewd_db_client",
 ]
 default = ["all"]
-macro_db_client = ["dep:macro_db_client", "dep:sqlx"]
+quewd_db_client = ["dep:quewd_db_client", "dep:sqlx"]
 tracking = ["dep:ip_extractor"]
 
 [dependencies]
@@ -21,7 +21,7 @@ anyhow = { workspace = true }
 axum = { workspace = true, features = ["macros"] }
 entity_access_db_utils = { path = "../entity_access_db_utils", optional = true }
 ip_extractor = { path = "../ip_extractor", optional = true }
-macro_db_client = { path = "../macro_db_client", optional = true }
+quewd_db_client = { path = "../macro_db_client", optional = true }
 macro_user_id = { path = "../macro_user_id", optional = true }
 macro_uuid = { path = "../macro_uuid" }
 model = { path = "../model" }

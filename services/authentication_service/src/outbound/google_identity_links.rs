@@ -129,7 +129,7 @@ impl IdentityLinkAttempts for PgIdentityLinkAttempts {
 
     async fn due(&self, limit: i64) -> Result<Vec<DueAttempt>, Self::Err> {
         Ok(
-            macro_db_client::in_progress_user_link::identity_link_attempts_to_release(
+            quewd_db_client::in_progress_user_link::identity_link_attempts_to_release(
                 &self.0, limit,
             )
             .await?
@@ -144,7 +144,7 @@ impl IdentityLinkAttempts for PgIdentityLinkAttempts {
     }
 
     async fn retry_under_way(&self, attempt: &DueAttempt) -> Result<bool, Self::Err> {
-        macro_db_client::in_progress_user_link::has_live_attempt_for_address(
+        quewd_db_client::in_progress_user_link::has_live_attempt_for_address(
             &self.0,
             attempt.id,
             attempt.fusionauth_user_id,
@@ -168,7 +168,7 @@ impl IdentityLinkAttempts for PgIdentityLinkAttempts {
     }
 
     async fn finish(&self, attempt: Uuid) -> Result<(), Self::Err> {
-        macro_db_client::in_progress_user_link::delete_in_progress_user_link(&self.0, &attempt)
+        quewd_db_client::in_progress_user_link::delete_in_progress_user_link(&self.0, &attempt)
             .await
     }
 }

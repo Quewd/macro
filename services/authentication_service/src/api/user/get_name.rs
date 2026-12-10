@@ -4,7 +4,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use macro_db_client::user::get_user_name::get_user_name;
+use quewd_db_client::user::get_user_name::get_user_name;
 
 use crate::api::context::{ApiContext, AuthorizationService};
 

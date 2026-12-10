@@ -39,7 +39,7 @@ pub async fn handler(
     extract::Json(req): extract::Json<UpsertUserDocumentViewLocationRequest>,
 ) -> impl IntoResponse {
     if let Err(e) =
-        macro_db_client::user_document_view_location::upsert::upsert_user_document_view_location(
+        quewd_db_client::user_document_view_location::upsert::upsert_user_document_view_location(
             &ctx.db,
             user.authorization.user.macro_user_id.as_ref(),
             &document_id,

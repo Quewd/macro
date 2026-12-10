@@ -28,7 +28,7 @@ pub async fn get_document_list_handler(
     user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> impl IntoResponse {
     let document_search_response_date: Vec<GetDocumentListResult> =
-        match macro_db_client::document::get_document_list(
+        match quewd_db_client::document::get_document_list(
             ctx.db.clone(),
             user.authorization.user.macro_user_id.as_ref(),
         )

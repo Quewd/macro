@@ -91,7 +91,7 @@ pub async fn list_documents_with_access_handler(
         None => AccessLevel::View,
     };
 
-    let documents = match macro_db_client::document::list_documents_with_access(
+    let documents = match quewd_db_client::document::list_documents_with_access(
         &ctx.db,
         user.authorization.user.macro_user_id.as_ref(),
         &filters,

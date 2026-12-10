@@ -38,7 +38,7 @@ pub async fn handler(
     tracing::info!("verify_email_link");
 
     // verify email
-    let link = macro_db_client::in_progress_email_link::get_in_progress_email_link(
+    let link = quewd_db_client::in_progress_email_link::get_in_progress_email_link(
         &ctx.db,
         &verification_id,
     )
@@ -66,7 +66,7 @@ pub async fn handler(
     };
 
     // check if user already exists
-    match macro_db_client::user::get::get_user_id_by_email(ctx.db.clone(), &link.email).await {
+    match quewd_db_client::user::get::get_user_id_by_email(ctx.db.clone(), &link.email).await {
         Ok(_) => {
             return Err((
                 StatusCode::BAD_REQUEST,
@@ -92,7 +92,7 @@ pub async fn handler(
     }
 
     // set email link to validated
-    macro_db_client::macro_user_email_verification::upsert_macro_user_email_verification(
+    quewd_db_client::macro_user_email_verification::upsert_macro_user_email_verification(
         &ctx.db,
         &link.macro_user_id.to_string(),
         &link.email,
@@ -121,7 +121,7 @@ pub async fn handler(
         })?;
 
     // delete link
-    if let Err(e) = macro_db_client::in_progress_email_link::delete_in_progress_email_link(
+    if let Err(e) = quewd_db_client::in_progress_email_link::delete_in_progress_email_link(
         &ctx.db,
         &verification_id,
     )

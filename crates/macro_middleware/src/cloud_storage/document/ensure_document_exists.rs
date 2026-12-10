@@ -21,7 +21,7 @@ pub(in crate::cloud_storage::document) async fn get_basic_document(
     db: &Pool<Postgres>,
     document_id: &str,
 ) -> Result<DocumentBasic, (StatusCode, String)> {
-    let result: DocumentBasic = macro_db_client::document::get_basic_document(db, document_id)
+    let result: DocumentBasic = quewd_db_client::document::get_basic_document(db, document_id)
         .await
         .map_err(|e| {
             tracing::error!(error=?e, "failed to get document");

@@ -9,7 +9,7 @@ use axum::{
     response::IntoResponse,
 };
 use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_db_client::document::get_user_documents;
+use quewd_db_client::document::get_user_documents;
 use model::response::{GenericErrorResponse, GenericResponse};
 use sqlx::PgPool;
 

@@ -275,7 +275,7 @@ impl MailboxInitializationRepository for PgMailboxInitialization {
                 // A vanished owner is a changed snapshot: the retry takes the
                 // link over instead.
                 .ok_or(InitializationError::Changed)?;
-                let promoted = macro_db_client::shared_inbox::promote_link_to_shared(
+                let promoted = quewd_db_client::shared_inbox::promote_link_to_shared(
                     &mut tx,
                     existing.id,
                     existing.owner.as_ref(),
@@ -304,7 +304,7 @@ impl MailboxInitializationRepository for PgMailboxInitialization {
                 .await
                 .map_err(unavailable)?;
                 if existing.owner_account_exists {
-                    macro_db_client::macro_user_links::insert_edge(
+                    quewd_db_client::macro_user_links::insert_edge(
                         &mut *tx,
                         existing.owner.as_ref(),
                         owner.as_ref(),
@@ -375,7 +375,7 @@ impl MailboxInitializationRepository for PgMailboxInitialization {
                 calendar_disabled_at = CASE WHEN $4 THEN NULL ELSE email_link_microsoft_scopes.calendar_disabled_at END,updated_at = now()"#,
             link_id,grant.generation,&grant.scopes,grant.calendar_requested).execute(&mut *tx).await.map_err(unavailable)?;
         if owner != request.actor {
-            macro_db_client::macro_user_links::insert_edge(
+            quewd_db_client::macro_user_links::insert_edge(
                 &mut *tx,
                 request.actor.as_ref(),
                 owner.as_ref(),

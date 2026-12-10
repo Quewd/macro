@@ -44,7 +44,7 @@ pub async fn handler(
 ) -> impl IntoResponse {
     tracing::info!("revert_delete document");
 
-    if let Err(e) = macro_db_client::document::revert_delete::revert_delete_document(
+    if let Err(e) = quewd_db_client::document::revert_delete::revert_delete_document(
         &db,
         &document_id,
         document_context.project_id.as_deref(),

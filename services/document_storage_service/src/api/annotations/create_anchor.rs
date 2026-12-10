@@ -11,7 +11,7 @@ use axum::{
 use connection_gateway_client::ConnectionGatewayClient;
 use entity_access::inbound::axum_extractors::DocumentAccessExtractor;
 use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_db_client::annotations::create_anchor::create_unthreaded_anchor;
+use quewd_db_client::annotations::create_anchor::create_unthreaded_anchor;
 use model::{
     annotations::{
         AnnotationIncrementalUpdate,

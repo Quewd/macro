@@ -102,7 +102,7 @@ pub async fn process(ctx: context::Context, bucket: &str, key: &str) -> Result<(
 
     // Get docx upload job for job id using document id
     tracing::trace!("getting docx upload job");
-    let job = macro_db_client::docx_unzip::get_job_for_docx_upload(
+    let job = quewd_db_client::docx_unzip::get_job_for_docx_upload(
         &ctx.db,
         &document_key_parts.document_id,
     )
@@ -128,7 +128,7 @@ pub async fn process(ctx: context::Context, bucket: &str, key: &str) -> Result<(
         return Err(e);
     }
 
-    if let Err(e) = macro_db_client::docx_unzip::update_uploaded_status(
+    if let Err(e) = quewd_db_client::docx_unzip::update_uploaded_status(
         &ctx.db,
         &document_key_parts.document_id,
     )
@@ -176,7 +176,7 @@ pub async fn process(ctx: context::Context, bucket: &str, key: &str) -> Result<(
         })
         .collect();
 
-    macro_db_client::docx_unzip::save_bom_parts_to_db(
+    quewd_db_client::docx_unzip::save_bom_parts_to_db(
         &ctx.db,
         &save_bom_parts,
         document_key_parts.document_bom_id,

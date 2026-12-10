@@ -104,7 +104,7 @@ impl<B: MacroEventBroker> EntityLifecycleService for DssEntityLifecycleAdapter<B
         let thread_id = uuid::Uuid::parse_str(&entity.entity_id)
             .map_err(|error| LifecycleError::InvalidInput(format!("invalid thread id: {error}")))?;
         let mut transaction = self.db.begin().await.map_err(|error| internal!(error))?;
-        macro_db_client::share_permission::edit::edit_thread_permission(
+        quewd_db_client::share_permission::edit::edit_thread_permission(
             &mut transaction,
             &thread_id,
             &permission.share_permission_id,
@@ -124,10 +124,10 @@ impl<B: MacroEventBroker> EntityLifecycleService for DssEntityLifecycleAdapter<B
         _actor: &EntityMutationActor,
         entity: &Entity<'static>,
     ) -> Result<Vec<Entity<'static>>, LifecycleError> {
-        let document = macro_db_client::document::get_basic_document(&self.db, &entity.entity_id)
+        let document = quewd_db_client::document::get_basic_document(&self.db, &entity.entity_id)
             .await
             .map_err(row_error)?;
-        macro_db_client::document::revert_delete::revert_delete_document(
+        quewd_db_client::document::revert_delete::revert_delete_document(
             &self.db,
             &entity.entity_id,
             document.project_id.as_deref(),
@@ -146,11 +146,11 @@ impl<B: MacroEventBroker> EntityLifecycleService for DssEntityLifecycleAdapter<B
         _actor: &EntityMutationActor,
         entity: &Entity<'static>,
     ) -> Result<Vec<Entity<'static>>, LifecycleError> {
-        let document = macro_db_client::document::get_basic_document(&self.db, &entity.entity_id)
+        let document = quewd_db_client::document::get_basic_document(&self.db, &entity.entity_id)
             .await
             .map_err(row_error)?;
         if document.file_type.as_deref() == Some("docx") {
-            let bom_parts = macro_db_client::document::get_bom_parts(&self.db, &entity.entity_id)
+            let bom_parts = quewd_db_client::document::get_bom_parts(&self.db, &entity.entity_id)
                 .await
                 .map_err(|error| internal!(error))?;
             self.redis
@@ -160,7 +160,7 @@ impl<B: MacroEventBroker> EntityLifecycleService for DssEntityLifecycleAdapter<B
                 .await
                 .map_err(|error| internal!(error))?;
         }
-        macro_db_client::document::delete_document(&self.db, &entity.entity_id)
+        quewd_db_client::document::delete_document(&self.db, &entity.entity_id)
             .await
             .map_err(|error| internal!(error))?;
         comms_db_client::entity_mentions::delete_entity_mentions_by_source(

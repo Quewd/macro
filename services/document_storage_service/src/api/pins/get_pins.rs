@@ -23,7 +23,7 @@ pub async fn get_pins_handler(
     State(ctx): State<ApiContext>,
     user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> impl IntoResponse {
-    let pins = match macro_db_client::pins::get_pins(
+    let pins = match quewd_db_client::pins::get_pins(
         ctx.db.clone(),
         user.authorization.user.macro_user_id.as_ref(),
     )

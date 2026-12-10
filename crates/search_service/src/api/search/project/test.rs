@@ -1,5 +1,5 @@
 use super::*;
-use macro_db_client::projects::get_project_history::ProjectHistoryInfo;
+use quewd_db_client::projects::get_project_history::ProjectHistoryInfo;
 use models_opensearch::SearchEntityType;
 use opensearch_client::search::model::{Highlight, SearchHit};
 

@@ -38,7 +38,7 @@ impl ContactNameReader for DbContactNames {
         ) else {
             return Ok(Vec::new());
         };
-        let names = macro_db_client::user::get_user_name::get_user_names_with_email(
+        let names = quewd_db_client::user::get_user_name::get_user_names_with_email(
             &self.db,
             viewer.as_ref(),
             ids,

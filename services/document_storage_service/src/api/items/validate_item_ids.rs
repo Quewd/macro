@@ -23,7 +23,7 @@ pub async fn handler(
         ));
     }
 
-    let items = match macro_db_client::item_access::validate_user_accessible_items(
+    let items = match quewd_db_client::item_access::validate_user_accessible_items(
         &ctx.db, &user_id, req.items,
     )
     .await

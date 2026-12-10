@@ -4,7 +4,7 @@ use axum::extract::State;
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use macro_authorization::{InternalOnly, MacroAuthorizationExtractor};
-use macro_db_client::notification::get_basic_cloud_storage_documents_metadata;
+use quewd_db_client::notification::get_basic_cloud_storage_documents_metadata;
 use model::document_storage_service_internal::{
     DocumentMetadata, GetDocumentsMetadataRequest, GetDocumentsMetadataResponse,
 };

@@ -168,12 +168,12 @@ pub(in crate::api::documents) async fn get_versioned_url(
     let document_version_id = match document_version_id {
         Some(v) if !is_static => v,
         _ if is_static => {
-            macro_db_client::document::get_document_version_id(&state.db, document_id)
+            quewd_db_client::document::get_document_version_id(&state.db, document_id)
                 .await?
                 .0
         }
         _ => {
-            macro_db_client::document::get_latest_document_version_id(&state.db, document_id)
+            quewd_db_client::document::get_latest_document_version_id(&state.db, document_id)
                 .await?
                 .0
         }
@@ -208,10 +208,10 @@ async fn get_docx_urls(
     let start_shas = std::time::Instant::now();
     // Get all shas
     let shas: Vec<String> = if let Some(document_version_id) = document_version_id {
-        macro_db_client::document::document_shas::get_document_shas(&state.db, document_version_id)
+        quewd_db_client::document::document_shas::get_document_shas(&state.db, document_version_id)
             .await?
     } else {
-        macro_db_client::document::document_shas::get_document_shas_by_document_id(
+        quewd_db_client::document::document_shas::get_document_shas_by_document_id(
             &state.db,
             document_id,
         )

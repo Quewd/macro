@@ -5,7 +5,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use macro_authorization::{InternalOnly, MacroAuthorizationExtractor, UserOrInternal};
-use macro_db_client::user::get_user_name::get_user_names;
+use quewd_db_client::user::get_user_name::get_user_names;
 
 use crate::api::context::{ApiContext, AuthorizationService};
 

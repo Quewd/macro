@@ -32,7 +32,7 @@ pub async fn delete_history_handler(
     user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(Params { item_type, item_id }): Path<Params>,
 ) -> impl IntoResponse {
-    if let Err(e) = macro_db_client::history::delete_user_history(
+    if let Err(e) = quewd_db_client::history::delete_user_history(
         &ctx.db,
         user.authorization.user.macro_user_id.as_ref(),
         item_id.as_str(),

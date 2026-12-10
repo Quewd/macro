@@ -170,7 +170,7 @@ impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionGatew
         account: &Uuid,
     ) -> Result<(), Report> {
         let deleted =
-            macro_db_client::user::delete_user::delete_user(&self.db, user.as_ref(), account)
+            quewd_db_client::user::delete_user::delete_user(&self.db, user.as_ref(), account)
                 .await
                 .context("failed to delete user profile")?;
         tracing::info!(organization_id = ?deleted.organization_id, "deleted user profile row");
@@ -180,7 +180,7 @@ impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionGatew
     #[tracing::instrument(skip(self), err)]
     async fn delete_billing_customer(&self, account: &Uuid) -> Result<(), Report> {
         let customer_id =
-            match macro_db_client::macro_user::get_macro_user(&self.db, &account.to_string()).await
+            match quewd_db_client::macro_user::get_macro_user(&self.db, &account.to_string()).await
             {
                 Ok(account) => account.stripe_customer_id,
                 // A retry after the account row is gone has nothing left to delete.
@@ -234,7 +234,7 @@ impl<T: TeamService, O: OnboardingRepo, C: ContactListIngress> UserDeletionGatew
 
     #[tracing::instrument(skip(self), err)]
     async fn delete_account(&self, account: &Uuid) -> Result<(), Report> {
-        macro_db_client::macro_user::delete_macro_user(&self.db, account)
+        quewd_db_client::macro_user::delete_macro_user(&self.db, account)
             .await
             .into_rootcause()
             .context("failed to delete macro user")?;

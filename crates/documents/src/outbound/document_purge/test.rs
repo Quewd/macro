@@ -24,7 +24,7 @@ struct CapturingQueue {
 
 impl DocumentPurgeQueue for Arc<CapturingQueue> {
     async fn enqueue(&self, document_id: String, owner: Owner) -> Result<(), DocumentError> {
-        let stored = macro_db_client::document::get_deleted_document_info(&self.pool, &document_id)
+        let stored = quewd_db_client::document::get_deleted_document_info(&self.pool, &document_id)
             .await
             .unwrap();
         assert_eq!(stored.owner, owner);
@@ -40,7 +40,7 @@ struct RecordingPartReferences {
 
 impl DocxPartReferences for Arc<RecordingPartReferences> {
     async fn release(&self, mut shas: Vec<String>) -> Result<(), DocumentError> {
-        let deleted = macro_db_client::document::get_deleted_document_info(&self.pool, DOCX).await;
+        let deleted = quewd_db_client::document::get_deleted_document_info(&self.pool, DOCX).await;
         assert!(matches!(deleted, Err(sqlx::Error::RowNotFound)));
         shas.sort();
         self.released.lock().unwrap().push(shas);
@@ -142,7 +142,7 @@ async fn releases_each_docx_part_reference_once_the_rows_are_gone(pool: PgPool) 
         ]]
     );
     assert!(
-        macro_db_client::document::get_bom_parts(&pool, DOCX)
+        quewd_db_client::document::get_bom_parts(&pool, DOCX)
             .await
             .unwrap()
             .is_empty()

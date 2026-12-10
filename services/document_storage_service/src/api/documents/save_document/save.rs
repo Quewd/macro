@@ -28,7 +28,7 @@ pub async fn save_document(
 ) -> Result<DocumentResponseMetadata, (StatusCode, String, Option<(String, i64)>)> {
     tracing::trace!("saving document");
 
-    let document_metadata: DocumentMetadata = match macro_db_client::document::save_document(
+    let document_metadata: DocumentMetadata = match quewd_db_client::document::save_document(
         db,
         document_id,
         file_type,

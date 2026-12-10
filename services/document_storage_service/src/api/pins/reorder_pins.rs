@@ -27,7 +27,7 @@ pub async fn reorder_pins_handler(
     user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     extract::Json(req): extract::Json<Vec<ReorderPinRequest>>,
 ) -> impl IntoResponse {
-    match macro_db_client::pins::reorder_pins(
+    match quewd_db_client::pins::reorder_pins(
         ctx.db.clone(),
         user.authorization.user.macro_user_id.as_ref(),
         req,

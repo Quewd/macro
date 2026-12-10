@@ -13,8 +13,8 @@ use lambda_runtime::{
     Error, LambdaEvent,
     tracing::{self},
 };
-use macro_db_client::document::get_all_documents::{ExpiredDocument, get_documents_to_delete};
-use macro_db_client::projects::ProjectToDelete;
+use quewd_db_client::document::get_all_documents::{ExpiredDocument, get_documents_to_delete};
+use quewd_db_client::projects::ProjectToDelete;
 use macro_event_broker::MacroEventBroker;
 use model_owner::Owner;
 use projects::domain::events::{ProjectMacroEvent, ProjectPermanentlyDeletedMetadata};
@@ -395,7 +395,7 @@ async fn handle_projects(ctx: &context::Context) -> anyhow::Result<()> {
     let date = chrono::Utc::now().naive_utc() - chrono::Duration::days(30);
 
     let projects_to_delete =
-        macro_db_client::projects::get_projects_to_delete(&ctx.db, &date).await?;
+        quewd_db_client::projects::get_projects_to_delete(&ctx.db, &date).await?;
 
     if projects_to_delete.is_empty() {
         tracing::info!("no projects to delete");
@@ -415,7 +415,7 @@ async fn handle_projects(ctx: &context::Context) -> anyhow::Result<()> {
 
     // We can actually perform the project deletion here as we will automatically be queuing all
     // the items in the project for deletion as well
-    macro_db_client::projects::delete::delete_projects_bulk(&ctx.db, &project_ids)
+    quewd_db_client::projects::delete::delete_projects_bulk(&ctx.db, &project_ids)
         .await
         .context("unable to delete projects")?;
 
@@ -444,7 +444,7 @@ async fn handle_crm_trash(ctx: &context::Context) -> anyhow::Result<()> {
 async fn handle_chats(ctx: &context::Context) -> anyhow::Result<()> {
     let date = chrono::Utc::now().naive_utc() - chrono::Duration::days(30);
 
-    let chats_to_delete = macro_db_client::chat::get_chats_to_delete(&ctx.db, &date).await?;
+    let chats_to_delete = quewd_db_client::chat::get_chats_to_delete(&ctx.db, &date).await?;
 
     if chats_to_delete.is_empty() {
         tracing::info!("no chats to delete");

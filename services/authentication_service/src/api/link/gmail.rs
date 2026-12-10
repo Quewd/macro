@@ -25,7 +25,7 @@ use crate::{
         permissions_extractor::DbPermissionsExtractor,
     },
 };
-use macro_db_client::in_progress_user_link::BeginInboxLinkError;
+use quewd_db_client::in_progress_user_link::BeginInboxLinkError;
 
 #[cfg(test)]
 mod test;
@@ -183,7 +183,7 @@ pub async fn init_gmail_link_handler(
         .split_ascii_whitespace()
         .map(ToOwned::to_owned)
         .collect();
-    let link_id = macro_db_client::in_progress_user_link::begin_google_link(
+    let link_id = quewd_db_client::in_progress_user_link::begin_google_link(
         &ctx.db,
         initiator,
         &requested_google_scopes,
@@ -325,7 +325,7 @@ pub async fn check_gmail_link_status_handler(
     authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
 ) -> Result<Json<GmailLinkStatusResponse>, GmailLinkStatusError> {
     // Check if the user has an email link in db
-    if macro_db_client::email::check_user_email_link(
+    if quewd_db_client::email::check_user_email_link(
         &ctx.db,
         &authorization.authorization.user.macro_user_id,
     )

@@ -41,7 +41,7 @@ pub async fn handler(
     user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(Params { document_id }): Path<Params>,
 ) -> impl IntoResponse {
-    let processing_result = match macro_db_client::document::get_document_process_content(
+    let processing_result = match quewd_db_client::document::get_document_process_content(
         &db,
         &document_id,
         "pdf_preprocess",

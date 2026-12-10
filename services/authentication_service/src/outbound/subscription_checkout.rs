@@ -269,7 +269,7 @@ impl<I: GtmInviteService> CheckoutGateway for StripeCheckoutGateway<I> {
         &self,
         user: &MacroUserIdStr<'_>,
     ) -> Result<Option<Self::Customer>, Self::Error> {
-        macro_db_client::user::get::get_stripe_customer_id_by_user_id(&self.db, user)
+        quewd_db_client::user::get::get_stripe_customer_id_by_user_id(&self.db, user)
             .await?
             .map(|id| id.parse().map_err(StripeCheckoutError::from))
             .transpose()

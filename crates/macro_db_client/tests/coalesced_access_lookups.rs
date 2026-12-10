@@ -11,7 +11,7 @@ use std::{
 };
 
 use futures::future::join_all;
-use macro_db_client::{
+use quewd_db_client::{
     call_record::get::get_accessible_call_ids,
     item_access::get_accessible_items::get_user_accessible_items,
 };

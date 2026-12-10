@@ -33,7 +33,7 @@ pub async fn get_item_ids_handler(
         ));
     }
 
-    let items = match macro_db_client::item_access::get_accessible_items::get_user_accessible_items(
+    let items = match quewd_db_client::item_access::get_accessible_items::get_user_accessible_items(
         &ctx.db,
         &user_id,
         item_type,

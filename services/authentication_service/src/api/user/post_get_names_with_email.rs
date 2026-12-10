@@ -5,7 +5,7 @@ use axum::{
     http::StatusCode,
 };
 use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_db_client::user::get_user_name::get_user_names_with_email;
+use quewd_db_client::user::get_user_name::get_user_names_with_email;
 use macro_user_id::user_id::MacroUserId;
 use macro_user_id::{cowlike::CowLike, lowercased::Lowercase};
 

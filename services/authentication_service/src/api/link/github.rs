@@ -207,7 +207,7 @@ pub async fn init_github_link_handler(
     // TODO: this should probably be a middleware or extractor
     // Check count of in-progress links
     let count =
-        macro_db_client::in_progress_user_link::count_existing_in_progress_user_links_for_user(
+        quewd_db_client::in_progress_user_link::count_existing_in_progress_user_links_for_user(
             &ctx.db,
             fusion_user_id,
         )
@@ -218,7 +218,7 @@ pub async fn init_github_link_handler(
     }
 
     // Create in-progress link
-    let link_id = macro_db_client::in_progress_user_link::create_in_progress_user_link(
+    let link_id = quewd_db_client::in_progress_user_link::create_in_progress_user_link(
         &ctx.db,
         fusion_user_id,
     )

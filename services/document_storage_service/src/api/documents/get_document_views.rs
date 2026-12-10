@@ -42,7 +42,7 @@ pub async fn get_document_views_handler(
     user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     document_context: Extension<DocumentBasic>,
 ) -> Result<Response, Response> {
-    let users = macro_db_client::document::get_document_views(&db, &document_context.document_id)
+    let users = quewd_db_client::document::get_document_views(&db, &document_context.document_id)
         .await
         .map_err(|e| {
             tracing::error!(error=?e, "unable to get document views");
@@ -50,7 +50,7 @@ pub async fn get_document_views_handler(
         })?;
 
     let count =
-        macro_db_client::document::get_document_view_count(&db, &document_context.document_id)
+        quewd_db_client::document::get_document_view_count(&db, &document_context.document_id)
             .await
             .map_err(|e| {
                 tracing::error!(error=?e, "unable to get document view count");

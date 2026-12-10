@@ -21,7 +21,7 @@ pub(in crate::api::search) async fn filter_chats(
 ) -> Result<FilterChatResponse, SearchError> {
     let chat_ids_response: Vec<UserAccessibleItem> = if !filters.chat_ids.is_empty() {
         // Item ids are provided, we want to get the list of those that are accessible to the user
-        macro_db_client::item_access::validate_user_accessible_items(
+        quewd_db_client::item_access::validate_user_accessible_items(
             &ctx.db,
             user_id,
             filters
@@ -40,7 +40,7 @@ pub(in crate::api::search) async fn filter_chats(
         // Otherwise, we need a list of all items the user has access to including what they own
         let should_exclude_owner = filters.project_ids.is_empty() && filters.owners.is_empty();
         // No filters are provided, we want to get the list of everything the has access to but does not own
-        macro_db_client::item_access::get_accessible_items::get_user_accessible_items(
+        quewd_db_client::item_access::get_accessible_items::get_user_accessible_items(
             &ctx.db,
             user_id,
             Some("chat".to_string()),
@@ -63,7 +63,7 @@ pub(in crate::api::search) async fn filter_chats(
 
     // If project_ids are provided, we need to filter to only ids that are in those projects
     let chat_ids = if !filters.project_ids.is_empty() {
-        macro_db_client::items::filter::filter_items_by_project_ids(
+        quewd_db_client::items::filter::filter_items_by_project_ids(
             &ctx.db,
             &chat_ids,
             ShareableItemType::Chat,
@@ -83,7 +83,7 @@ pub(in crate::api::search) async fn filter_chats(
     }
 
     let chat_ids = if !filters.owners.is_empty() {
-        macro_db_client::items::filter::filter_items_by_owner_ids(
+        quewd_db_client::items::filter::filter_items_by_owner_ids(
             &ctx.db,
             &chat_ids,
             ShareableItemType::Chat,

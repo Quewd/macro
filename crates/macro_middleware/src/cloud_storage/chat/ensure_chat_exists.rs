@@ -21,7 +21,7 @@ pub(in crate::cloud_storage::chat) async fn get_basic_chat(
     db: &Pool<Postgres>,
     chat_id: &str,
 ) -> Result<ChatBasic, (StatusCode, String)> {
-    let result: ChatBasic = macro_db_client::chat::get_basic_chat(db, chat_id)
+    let result: ChatBasic = quewd_db_client::chat::get_basic_chat(db, chat_id)
         .await
         .map_err(|e| {
             tracing::error!(error=?e, "failed to get chat");

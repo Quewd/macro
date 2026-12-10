@@ -84,7 +84,7 @@ pub async fn handler(
 
     let start_time = std::time::Instant::now();
     let project =
-        macro_db_client::document::initialize_onboarding_documents::create_project_transaction(
+        quewd_db_client::document::initialize_onboarding_documents::create_project_transaction(
             &mut transaction,
             user_context.authorization.user.macro_user_id.copied(),
             PROJECT_NAME,
@@ -107,7 +107,7 @@ pub async fn handler(
 
     let start_time = std::time::Instant::now();
     let db_documents =
-        macro_db_client::document::initialize_onboarding_documents::create_onboarding_documents(
+        quewd_db_client::document::initialize_onboarding_documents::create_onboarding_documents(
             &mut transaction,
             user_context.authorization.user.macro_user_id.clone(),
             &project.id,
@@ -220,7 +220,7 @@ pub async fn handler(
     tracing::trace!(elapsed_time=?start_time.elapsed(), "copied documents");
 
     // Set the onboarding status to true so we don't do this again
-    macro_db_client::user::onboarding_status::set_onboarding_status(
+    quewd_db_client::user::onboarding_status::set_onboarding_status(
         &mut transaction,
         user_context.authorization.user.macro_user_id.as_ref(),
     )

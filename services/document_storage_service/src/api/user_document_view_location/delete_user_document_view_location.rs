@@ -35,7 +35,7 @@ pub async fn handler(
     user: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Path(Params { document_id }): Path<Params>,
 ) -> impl IntoResponse {
-    match macro_db_client::user_document_view_location::delete::delete_user_document_view_location(
+    match quewd_db_client::user_document_view_location::delete::delete_user_document_view_location(
         &ctx.db,
         user.authorization.user.macro_user_id.as_ref(),
         &document_id,

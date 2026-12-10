@@ -68,7 +68,7 @@ pub async fn upsert_history_handler(
 
     if item_type != "thread" {
         // Update the item's last accessed time
-        if let Err(e) = macro_db_client::history::upsert_item_last_accessed(
+        if let Err(e) = quewd_db_client::history::upsert_item_last_accessed(
             &mut transaction,
             item_id.as_str(),
             item_type.as_str(),
@@ -83,7 +83,7 @@ pub async fn upsert_history_handler(
         }
     }
 
-    if let Err(e) = macro_db_client::history::upsert_user_history(
+    if let Err(e) = quewd_db_client::history::upsert_user_history(
         &mut transaction,
         user.authorization.user.macro_user_id.clone(),
         item_id.as_str(),
@@ -100,7 +100,7 @@ pub async fn upsert_history_handler(
 
     // If the item is a document, track the document view
     if item_type == "document"
-        && let Err(e) = macro_db_client::document::track_document::track_document(
+        && let Err(e) = quewd_db_client::document::track_document::track_document(
             &mut transaction,
             item_id.as_str(),
             Some(user.authorization.user.macro_user_id.as_ref()),

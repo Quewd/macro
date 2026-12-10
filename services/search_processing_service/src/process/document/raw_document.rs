@@ -4,7 +4,7 @@ use anyhow::Context;
 use chrono::Utc;
 use document_sub_type::DocumentSubType;
 use lexical_client::types::MarkdownParseResult;
-use macro_db_client::document::get_document_version_id;
+use quewd_db_client::document::get_document_version_id;
 use model::document::{DocumentMetadata, FileType};
 use model_owner::Owner;
 use models_properties::EntityType;

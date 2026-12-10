@@ -421,7 +421,7 @@ where
         user: &MacroUserIdStr<'_>,
     ) -> Result<SubscriptionHistory, AccessError> {
         let Some(customer) =
-            macro_db_client::user::get::get_stripe_customer_id_by_user_id(&self.pool, user)
+            quewd_db_client::user::get::get_stripe_customer_id_by_user_id(&self.pool, user)
                 .await
                 .map_err(|error| AccessError(anyhow::anyhow!(error)))?
         else {

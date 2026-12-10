@@ -525,7 +525,7 @@ async fn a_full_cap_counts_every_provider_and_says_when_a_place_frees(db: PgPool
     .fetch_one(&db)
     .await
     .unwrap();
-    let refused = macro_db_client::in_progress_user_link::begin_google_link(
+    let refused = quewd_db_client::in_progress_user_link::begin_google_link(
         &db,
         owner,
         &["openid".to_string(), "email".to_string()],
@@ -533,7 +533,7 @@ async fn a_full_cap_counts_every_provider_and_says_when_a_place_frees(db: PgPool
     .await
     .unwrap_err();
     match refused {
-        macro_db_client::in_progress_user_link::BeginInboxLinkError::TooManyPending {
+        quewd_db_client::in_progress_user_link::BeginInboxLinkError::TooManyPending {
             retry_at,
         } => assert_eq!(retry_at, oldest.and_utc() + Duration::hours(24)),
         other => panic!("expected the cap, got {other:?}"),

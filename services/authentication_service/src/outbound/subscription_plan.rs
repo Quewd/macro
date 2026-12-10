@@ -89,7 +89,7 @@ impl<Customers: CustomerRepository, Teams: teams::domain::team_repo::TeamReposit
         &self,
         user: &MacroUserIdStr<'_>,
     ) -> Result<PersonalSubscription, PlanChangeError> {
-        let id = macro_db_client::user::get::get_stripe_customer_id_by_user_id(&self.db, user)
+        let id = quewd_db_client::user::get::get_stripe_customer_id_by_user_id(&self.db, user)
             .await
             .map_err(anyhow::Error::from)?
             .ok_or(PlanChangeError::MissingCustomer)?;

@@ -11,7 +11,7 @@ guide](../../docs/development/database.md), `migration-review` and
 
 ## Checks
 
-- `cargo test -p macro_db_client` (`SQLX_OFFLINE` unset; local MacroDB from
+- `cargo test -p quewd_db_client` (`SQLX_OFFLINE` unset; local MacroDB from
   `just setup_macrodb`).
 - `sqlx migrate add --source crates/macro_db_client/migrations <name>`; after
   schema or query changes, `nix develop --command just prepare_db` and commit

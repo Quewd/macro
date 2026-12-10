@@ -18,7 +18,7 @@ required-features = ["backfill_binary"]
 purge = [
   "ports",
   "outbound",
-  "dep:macro_db_client",
+  "dep:quewd_db_client",
   "dep:quewd_sha_count_client",
   "dep:sqs_client",
   "dep:comms_db_client",
@@ -35,7 +35,7 @@ ai_tools = [
   "dep:loro",
   "dep:macro_tower_layers",
   "dep:messages",
-  "dep:macro_db_client",
+  "dep:quewd_db_client",
   "dep:model_file_type",
   "dep:pptx_engine",
   "dep:psd_engine",
@@ -82,7 +82,7 @@ backfill_binary = [
 default = ["ai_tools", "axum", "inbound", "outbound", "ports", "service"]
 document_create = ["dep:base64", "dep:sha2", "ports"]
 import_copies = ["dep:entity_registry_db_utils", "dep:sha2", "dep:sqlx"]
-import_copies_test_support = ["dep:macro_db_client", "import_copies"]
+import_copies_test_support = ["dep:quewd_db_client", "import_copies"]
 document_create_adapters = [
   "dep:comms_db_client",
   "dep:reqwest",
@@ -117,7 +117,7 @@ service = [
 
 [dependencies]
 agent_correlation = { path = "../agent_correlation" }
-macro_db_client = { path = "../macro_db_client", optional = true }
+quewd_db_client = { path = "../macro_db_client", optional = true }
 quewd_sha_count_client = { path = "../macro_sha_count_client", optional = true }
 sqs_client = { path = "../sqs_client", optional = true }
 activity = { path = "../activity", default-features = false }

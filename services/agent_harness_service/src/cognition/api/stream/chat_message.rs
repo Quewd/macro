@@ -30,7 +30,7 @@ use chat::domain::ports::MessageService;
 use futures::StreamExt;
 use macro_auth::headers::AccessTokenExtractor;
 use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_db_client::dcs::create_chat;
+use quewd_db_client::dcs::create_chat;
 use macro_event_broker::MacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use memory::domain::MemoryService;

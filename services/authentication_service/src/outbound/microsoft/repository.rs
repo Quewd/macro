@@ -1,5 +1,5 @@
 use crate::domain::microsoft::{token::EncryptedMicrosoftToken, *};
-use macro_db_client::in_progress_user_link::{
+use quewd_db_client::in_progress_user_link::{
     BeginInboxLinkError, InboxLinkAttempt, begin_inbox_link,
 };
 use sqlx::PgPool;

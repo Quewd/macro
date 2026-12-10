@@ -91,7 +91,7 @@ impl DocxExportStore for ApiContext {
 
     #[tracing::instrument(skip_all, fields(document_id = %document_id), err)]
     async fn parts(&self, document_id: &str) -> Result<Vec<BomPart>, Self::Err> {
-        Ok(macro_db_client::document::get_document_bom(self.db.clone(), document_id).await?)
+        Ok(quewd_db_client::document::get_document_bom(self.db.clone(), document_id).await?)
     }
 
     #[tracing::instrument(skip_all, fields(document_id = %document_id), err)]
@@ -105,7 +105,7 @@ impl DocxExportStore for ApiContext {
     }
 
     async fn without_parts(&self, document_id: &str) -> Result<UploadWithoutParts, Self::Err> {
-        let document = macro_db_client::document::get_basic_document(&self.db, document_id)
+        let document = quewd_db_client::document::get_basic_document(&self.db, document_id)
             .await
             .map_err(anyhow::Error::from)?;
         if let Some(key) = kept_original_key(&self.s3_client, &document.owner, document_id).await? {

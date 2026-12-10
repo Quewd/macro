@@ -8,7 +8,7 @@ use macro_authorization::{InternalOnly, MacroAuthorizationExtractor};
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use macro_db_client::user::update_user_name::update_user_name;
+use quewd_db_client::user::update_user_name::update_user_name;
 
 use model::{authentication::webhooks::update_name::UpdateNameWebhook, response::EmptyResponse};
 

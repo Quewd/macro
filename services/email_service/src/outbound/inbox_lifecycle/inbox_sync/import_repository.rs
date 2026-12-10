@@ -180,7 +180,7 @@ impl InboxSyncNotificationFacts for PgInboxSync {
             .map_err(Into::into)
     }
     async fn primaries(&self, owner: &str, link: Uuid) -> Result<Vec<String>, Self::Err> {
-        macro_db_client::macro_user_links::get_primaries_for_link(&self.0, owner, link)
+        quewd_db_client::macro_user_links::get_primaries_for_link(&self.0, owner, link)
             .await
             .map_err(Into::into)
     }

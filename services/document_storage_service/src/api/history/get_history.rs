@@ -24,7 +24,7 @@ pub async fn get_history_handler(
 ) -> impl IntoResponse {
     tracing::info!("get_history_handler");
 
-    let history = match macro_db_client::history::get_user_history(
+    let history = match quewd_db_client::history::get_user_history(
         &ctx.db,
         user.authorization.user.macro_user_id.as_ref(),
     )

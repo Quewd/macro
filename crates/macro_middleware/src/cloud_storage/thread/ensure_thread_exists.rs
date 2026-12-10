@@ -43,7 +43,7 @@ pub async fn insert_thread_share_permissions(
 ) -> anyhow::Result<EmailThreadPermission> {
     // Ensure permissions don't already exist
     let permission =
-        macro_db_client::share_permission::get::get_email_thread_permission(db, thread_id)
+        quewd_db_client::share_permission::get::get_email_thread_permission(db, thread_id)
             .await
             .context("failed to get email thread permission from db")?;
 
@@ -53,7 +53,7 @@ pub async fn insert_thread_share_permissions(
 
     // Get the thread owner
     let owner_result: Option<String> =
-        macro_db_client::share_permission::get::get_macro_id_from_thread_id(db, thread_id)
+        quewd_db_client::share_permission::get::get_macro_id_from_thread_id(db, thread_id)
             .await
             .context("Failed to get thread owner for email")?;
 
@@ -79,7 +79,7 @@ pub async fn insert_thread_share_permissions(
 
     let mut tx = db.begin().await.context("Failed to start transaction")?;
 
-    let permission = macro_db_client::share_permission::create::create_thread_permission(
+    let permission = quewd_db_client::share_permission::create::create_thread_permission(
         &mut tx,
         owner_id.copied(),
         thread_id,

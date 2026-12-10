@@ -7,10 +7,10 @@ use documents_hex::domain::create::{NewDocumentMetadata, NewMarkdownTextDocument
 use documents_hex::domain::models::DocumentError;
 use documents_hex::domain::ports::create::DocumentCreationService as _;
 use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_db_client::instructions::create::{
+use quewd_db_client::instructions::create::{
     CreateInstructionsError, insert_instructions_document,
 };
-use macro_db_client::instructions::get::get_instructions_document;
+use quewd_db_client::instructions::get::get_instructions_document;
 use model::response::GenericErrorResponse;
 use model_owner::CreationPrincipal;
 use models_dcs::constants::INSTRUCTIONS_FILE_NAME;

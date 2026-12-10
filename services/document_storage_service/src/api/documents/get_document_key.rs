@@ -67,7 +67,7 @@ pub async fn get_document_key_handler(
     let key = match file_type {
         FileType::Pdf => {
             let document_version_id =
-                match macro_db_client::document::get_document_version_id(&state.db, &document_id)
+                match quewd_db_client::document::get_document_version_id(&state.db, &document_id)
                     .await
                 {
                     Ok(document_version_id) => document_version_id.0,

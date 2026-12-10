@@ -34,7 +34,7 @@ pub(crate) async fn upsert_chat_message_by_ids(
     message_id: &str,
     index_override: Option<&str>,
 ) -> anyhow::Result<()> {
-    let info = macro_db_client::chat::get::get_chat_message_info(db, chat_id, message_id)
+    let info = quewd_db_client::chat::get::get_chat_message_info(db, chat_id, message_id)
         .await
         .context("failed to get chat message info")?;
 
@@ -101,7 +101,7 @@ async fn remove_missing_chat_message(
     // The history query returns every chat row, trashed or not; the user id
     // only joins view history, which is not read here.
     let chat_exists =
-        macro_db_client::chat::get::get_chat_history_info(db, "", &[chat_id.to_owned()])
+        quewd_db_client::chat::get::get_chat_history_info(db, "", &[chat_id.to_owned()])
             .await
             .context("failed to check whether the chat still exists")?
             .contains_key(chat_id);

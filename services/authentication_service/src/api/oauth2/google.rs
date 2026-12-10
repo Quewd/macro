@@ -124,7 +124,7 @@ async fn link_user(
     link_id: &Uuid,
 ) -> Result<GoogleLinkOutcome, GoogleLinkError> {
     let in_progress =
-        macro_db_client::in_progress_user_link::get_in_progress_user_link(&ctx.db, link_id)
+        quewd_db_client::in_progress_user_link::get_in_progress_user_link(&ctx.db, link_id)
             .await
             .map_err(|e| {
                 if pending_link_missing(&e) {
@@ -219,7 +219,7 @@ async fn link_user(
     // account — attaching it to the requester would capture the owner's sign-in. Only
     // mailboxes with no macro user of their own link under the requester.
     let mailbox_account =
-        macro_db_client::user::get::get_macro_user_id_by_email(&ctx.db, &user_info_email)
+        quewd_db_client::user::get::get_macro_user_id_by_email(&ctx.db, &user_info_email)
             .await
             .map_err(|e| {
                 (
@@ -278,7 +278,7 @@ async fn link_user(
     // Stash the linked identity and Google's actual grant (which may be a
     // subset of what was requested). /email/init applies these capabilities
     // atomically to the durable link and schedules any newly unlocked work.
-    if let Err(e) = macro_db_client::in_progress_user_link::set_linked_google_grant(
+    if let Err(e) = quewd_db_client::in_progress_user_link::set_linked_google_grant(
         &ctx.db,
         link_id,
         &user_info_email,

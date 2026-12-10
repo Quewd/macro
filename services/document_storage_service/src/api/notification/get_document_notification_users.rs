@@ -34,7 +34,7 @@ pub async fn handler(
     Path(Params { document_id }): Path<Params>,
 ) -> Result<Response, Response> {
     let users =
-        macro_db_client::notification::document::get_document_notification_users(&db, &document_id)
+        quewd_db_client::notification::document::get_document_notification_users(&db, &document_id)
             .await
             .map_err(|e| {
                 tracing::error!(error=?e, "unable to get document notification users");

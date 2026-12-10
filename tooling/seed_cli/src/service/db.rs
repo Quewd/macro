@@ -126,9 +126,9 @@ impl SeedDb {
     #[tracing::instrument(skip(self), err)]
     pub async fn create_document<'a>(
         &self,
-        args: macro_db_client::document::v2::create::CreateDocumentArgs<'a>,
+        args: quewd_db_client::document::v2::create::CreateDocumentArgs<'a>,
     ) -> anyhow::Result<DocumentMetadata> {
-        macro_db_client::document::v2::create::create_document(&self.inner, args).await
+        quewd_db_client::document::v2::create::create_document(&self.inner, args).await
     }
 
     /// Create a channel in the database.
@@ -195,7 +195,7 @@ impl SeedDb {
         item_id: &str,
         item_type: &str,
     ) -> anyhow::Result<()> {
-        let share_permission_id = macro_db_client::share_permission::get::get_share_permission_id(
+        let share_permission_id = quewd_db_client::share_permission::get::get_share_permission_id(
             &self.inner,
             item_id,
             item_type,
@@ -204,7 +204,7 @@ impl SeedDb {
 
         let channel_id_str = channel_id.to_string();
         if let Err(e) =
-            macro_db_client::share_permission::channel_permission::create::insert_channel_share_permission(
+            quewd_db_client::share_permission::channel_permission::create::insert_channel_share_permission(
                 &self.inner,
                 &share_permission_id,
                 &channel_id_str,
@@ -347,7 +347,7 @@ impl SeedDb {
         channel_id: &str,
         access_level: AccessLevel,
     ) -> anyhow::Result<()> {
-        match macro_db_client::share_permission::get::get_share_permission_id(
+        match quewd_db_client::share_permission::get::get_share_permission_id(
             &self.inner,
             item_id,
             item_type,
@@ -356,7 +356,7 @@ impl SeedDb {
         {
             Ok(share_permission_id) => {
                 if let Err(e) =
-                    macro_db_client::share_permission::channel_permission::create::insert_channel_share_permission(
+                    quewd_db_client::share_permission::channel_permission::create::insert_channel_share_permission(
                         &self.inner,
                         &share_permission_id,
                         channel_id,
@@ -433,7 +433,7 @@ impl SeedDb {
         share_permission: &SharePermissionV2,
     ) -> anyhow::Result<()> {
         let mut transaction = self.inner.begin().await?;
-        macro_db_client::share_permission::create::create_project_permission(
+        quewd_db_client::share_permission::create::create_project_permission(
             &mut transaction,
             project_id,
             share_permission,
@@ -451,7 +451,7 @@ impl SeedDb {
         share_permission: &SharePermissionV2,
     ) -> anyhow::Result<()> {
         let mut transaction = self.inner.begin().await?;
-        macro_db_client::share_permission::create::create_chat_permission(
+        quewd_db_client::share_permission::create::create_chat_permission(
             &mut transaction,
             chat_id,
             share_permission,
@@ -478,7 +478,7 @@ impl SeedDb {
         .execute(transaction.as_mut())
         .await?;
 
-        macro_db_client::share_permission::channel_permission::create::create_channel_share_permissions(
+        quewd_db_client::share_permission::channel_permission::create::create_channel_share_permissions(
             &mut transaction,
             &args.share_permission_id,
             &vec![models_permissions::share_permission::channel_share_permission::ChannelSharePermission {

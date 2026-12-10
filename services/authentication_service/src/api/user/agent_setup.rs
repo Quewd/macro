@@ -78,7 +78,7 @@ pub async fn handler(
     authorization: MacroAuthorizationExtractor<AuthorizationService, AccountHolderOrInternal>,
 ) -> Result<Json<AgentSetupResponse>, (StatusCode, Json<ErrorResponse<'static>>)> {
     let macro_user_id = &authorization.authorization.user.macro_user_id;
-    let user = macro_db_client::user::get::get_legacy_user_info(&ctx.db, macro_user_id)
+    let user = quewd_db_client::user::get::get_legacy_user_info(&ctx.db, macro_user_id)
         .await
         .map_err(|e| {
             tracing::error!(error=?e, "unable to load user");

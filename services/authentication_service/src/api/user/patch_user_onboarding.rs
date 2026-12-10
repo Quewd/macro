@@ -84,10 +84,10 @@ pub async fn handler(
             .map_err(|_| PatchUserOnboardingError::InvalidMacroUserId)?
             .lowercase();
 
-    macro_db_client::user::patch::patch_user_onboarding(
+    quewd_db_client::user::patch::patch_user_onboarding(
         &ctx.db,
         &user_id,
-        &macro_db_client::user::patch::UserOnboarding {
+        &quewd_db_client::user::patch::UserOnboarding {
             first_name: &req.first_name,
             last_name: &req.last_name,
             title: &req.title,

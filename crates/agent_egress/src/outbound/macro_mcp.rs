@@ -369,7 +369,7 @@ impl MacroApiTokenSigner {
         // owner with no row is a session created wrong, which is ours to fix,
         // not something the sandbox can retry its way out of.
         let (fusion_root_id, macro_user_id) =
-            macro_db_client::user::get::get_user_macro_user_id_and_id_by_email(
+            quewd_db_client::user::get::get_user_macro_user_id_and_id_by_email(
                 &self.pool,
                 owner.email_str(),
             )
@@ -379,7 +379,7 @@ impl MacroApiTokenSigner {
                     "session owner has no user row to mint a token for: {error}"
                 ))
             })?;
-        let organization_id = macro_db_client::user::get_user_organization::get_user_organization(
+        let organization_id = quewd_db_client::user::get_user_organization::get_user_organization(
             self.pool.clone(),
             &macro_user_id,
         )

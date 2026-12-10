@@ -144,7 +144,7 @@ pub(in crate::api::search) async fn filter_channels(
 
     // filter through org_id if provided
     let channel_ids = if let Some(org_id) = filters.org_id {
-        macro_db_client::items::filter::filter_channels_by_org_id(&ctx.db, &channel_ids, org_id)
+        quewd_db_client::items::filter::filter_channels_by_org_id(&ctx.db, &channel_ids, org_id)
             .await?
     } else {
         channel_ids

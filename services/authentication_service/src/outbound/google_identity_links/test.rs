@@ -115,7 +115,7 @@ async fn a_link_is_still_needed_by_the_addresss_account_or_the_requesters_inbox(
 
 #[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn a_retry_of_the_same_address_defers_the_release_until_it_ends(pool: sqlx::PgPool) {
-    use macro_db_client::in_progress_user_link as attempts_db;
+    use quewd_db_client::in_progress_user_link as attempts_db;
     let requester = Uuid::from_u128(0xa1);
     let other = Uuid::from_u128(0xa3);
     for (id, email) in [

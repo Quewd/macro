@@ -23,7 +23,7 @@ pub async fn get_instructions_handler(
     State(ctx): State<ApiContext>,
     user_context: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
 ) -> impl IntoResponse {
-    match macro_db_client::instructions::get::get_instructions_document(
+    match quewd_db_client::instructions::get::get_instructions_document(
         &ctx.db,
         user_context.authorization.user.macro_user_id.copied(),
     )

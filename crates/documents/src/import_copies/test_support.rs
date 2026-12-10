@@ -69,7 +69,7 @@ pub async fn save_version(
     file_type: model::document::FileType,
     content: &[u8],
 ) -> anyhow::Result<()> {
-    macro_db_client::document::save_document(
+    quewd_db_client::document::save_document(
         pool,
         &id.to_string(),
         file_type,
@@ -144,7 +144,7 @@ pub async fn highlight(pool: &PgPool, id: Uuid, owner: &str) -> anyhow::Result<U
         PdfHighlightRectAnchorRequest,
     };
     let anchor = Uuid::now_v7();
-    macro_db_client::annotations::create_anchor::create_unthreaded_anchor(
+    quewd_db_client::annotations::create_anchor::create_unthreaded_anchor(
         pool,
         owner,
         &id.to_string(),
@@ -189,6 +189,6 @@ pub async fn highlight_saved(pool: &PgPool, anchor: Uuid) -> Result<bool, sqlx::
 
 /// Restore document `id` from its owner's trash, as their restore does.
 pub async fn restore(pool: &PgPool, id: Uuid) -> anyhow::Result<()> {
-    macro_db_client::document::revert_delete::revert_delete_document(pool, &id.to_string(), None)
+    quewd_db_client::document::revert_delete::revert_delete_document(pool, &id.to_string(), None)
         .await
 }

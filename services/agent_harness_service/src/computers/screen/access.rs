@@ -129,7 +129,7 @@ impl People for MacroPeople {
 
     async fn person(&self, user: &MacroUserIdStr<'_>) -> Result<Option<Person>, LookupError> {
         let account =
-            match macro_db_client::user::get::get_legacy_user_info(&self.pool, &user.0).await {
+            match quewd_db_client::user::get::get_legacy_user_info(&self.pool, &user.0).await {
                 Ok(account) => account,
                 Err(error)
                     if matches!(
@@ -141,7 +141,7 @@ impl People for MacroPeople {
                 }
                 Err(error) => return Err(LookupError::Account(rootcause::report!("{error:#}"))),
             };
-        let names = macro_db_client::user::get_user_name::get_user_names(
+        let names = quewd_db_client::user::get_user_name::get_user_names(
             &self.pool,
             &vec![user.as_ref().to_owned()],
         )

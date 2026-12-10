@@ -703,7 +703,7 @@ impl Repository for PgRepository {
         transaction.commit().await.map_err(database_error)
     }
     async fn teams(&self, actor: &Actor) -> Result<Vec<TeamId>, Error> {
-        let teams = macro_db_client::team::get::get_user_teams(&self.pool, actor.user_id.as_ref())
+        let teams = quewd_db_client::team::get::get_user_teams(&self.pool, actor.user_id.as_ref())
             .await
             .map_err(|_| Error::Unavailable)?;
         let ids: Vec<_> = teams.iter().map(|team| team.id).collect();

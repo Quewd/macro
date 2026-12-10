@@ -6,7 +6,7 @@ use axum::{
     response::Response,
 };
 use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_db_client::user::onboarding_status::get_onboarding_status;
+use quewd_db_client::user::onboarding_status::get_onboarding_status;
 use sqlx::PgPool;
 
 pub async fn handler(

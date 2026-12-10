@@ -9,7 +9,7 @@ use axum::{
     response::IntoResponse,
 };
 use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_db_client::document::build_pdf_modification_data::{
+use quewd_db_client::document::build_pdf_modification_data::{
     get_complete_pdf_modification_data, get_pdf_modification_data_for_document,
 };
 use model::{

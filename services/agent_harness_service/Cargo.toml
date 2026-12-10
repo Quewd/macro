@@ -153,7 +153,7 @@ macro_authorization = { path = "../../crates/macro_authorization", features = ["
 macro_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
 macro_config = { path = "../../crates/macro_config" }
 quewd_cors = { path = "../../crates/macro_cors" }
-macro_db_client = { path = "../../crates/macro_db_client" }
+quewd_db_client = { path = "../../crates/macro_db_client" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
 macro_env = { path = "../../crates/macro_env" }
 macro_env_var = { path = "../../crates/macro_env_var" }

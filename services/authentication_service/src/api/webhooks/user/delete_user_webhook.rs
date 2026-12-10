@@ -40,7 +40,7 @@ pub async fn handler(
 
     // if fusionauth_user_id is part of an account_merge_request, return early as we are in
     // the process of merging the accounts
-    if macro_db_client::account_merge_request::check_merge_request_for_to_merge_macro_user_id(
+    if quewd_db_client::account_merge_request::check_merge_request_for_to_merge_macro_user_id(
         &ctx.db,
         &fusionauth_user_id,
     )
@@ -57,7 +57,7 @@ pub async fn handler(
         return Ok(StatusCode::OK.into_response());
     }
 
-    let macro_user = match macro_db_client::macro_user::get_macro_user(&ctx.db, &fusionauth_user_id)
+    let macro_user = match quewd_db_client::macro_user::get_macro_user(&ctx.db, &fusionauth_user_id)
         .await
     {
         Ok(user) => user,
@@ -80,7 +80,7 @@ pub async fn handler(
     };
 
     let user_ids: Vec<String> =
-        macro_db_client::user::get::get_user_profiles_by_fusionauth_user_id(
+        quewd_db_client::user::get::get_user_profiles_by_fusionauth_user_id(
             &ctx.db,
             &fusionauth_user_id,
         )
@@ -120,7 +120,7 @@ pub async fn handler(
 )]
 async fn delete_user(
     ctx: ApiContext,
-    macro_user: macro_db_client::macro_user::MacroUser,
+    macro_user: quewd_db_client::macro_user::MacroUser,
     fusionauth_user_id: String,
     user_ids: Vec<String>,
 ) -> anyhow::Result<()> {
@@ -180,7 +180,7 @@ async fn delete_user(
         .map(|user_id| {
             let db = ctx.db.clone();
             async move {
-                let result = macro_db_client::user::get::get_user_profile(&db, &user_id).await;
+                let result = quewd_db_client::user::get::get_user_profile(&db, &user_id).await;
                 (user_id, result)
             }
         })
