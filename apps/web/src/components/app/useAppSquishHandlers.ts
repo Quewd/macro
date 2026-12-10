@@ -30,6 +30,14 @@ declare global {
   }
 }
 
+/** Touch phone/tablet browsers (e.g. Android Chrome); not a resized desktop window. */
+function isCoarsePointerWeb() {
+  return (
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(pointer: coarse)').matches === true
+  );
+}
+
 function getViewportHeight() {
   return window.visualViewport?.height ?? window.innerHeight;
 }
@@ -150,8 +158,11 @@ export function useAppSquishHandlers() {
         );
       });
     });
-  } else if (isIOS) {
-    // iOS Safari visual viewport events are only useful after editable focus.
+  } else if (isIOS || isCoarsePointerWeb()) {
+    // iOS Safari and Android Chrome (interactive-widget=resizes-visual leaves
+    // the layout viewport full height under the keyboard) both report the
+    // keyboard only through the visual viewport. Its events are only useful
+    // after editable focus.
     // A later shrink is the keyboard show signal; focusout remains the reset.
     let viewportHeightBeforeFocus: number | undefined;
     let deferredResetTimeoutId: number | undefined;

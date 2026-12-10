@@ -2139,3 +2139,18 @@ input[type="number"] {
     inset-inline: min(0px, calc((100% - 44px) / 2));
   }
 }
+
+/* Phone website: honour the OS "reduce motion" setting for transitions and
+   decorative animation; spinners keep turning so loading stays visible. */
+@media (prefers-reduced-motion: reduce) {
+  html[data-mobile-web] *,
+  html[data-mobile-web] *::before,
+  html[data-mobile-web] *::after {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  html[data-mobile-web] :where(*:not(.animate-spin, [data-spinner]), *:not(.animate-spin, [data-spinner])::before, *:not(.animate-spin, [data-spinner])::after) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
