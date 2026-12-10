@@ -6,6 +6,7 @@ import type { EmailMessage } from '@app/features/email-message/core/email-messag
 import type { UserMentionRecord } from '@core/component/LexicalMarkdown/utils/mentionsUtils';
 import { setEditorStateFromHtml } from '@core/component/LexicalMarkdown/utils/setEditorStateFromHtml';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import { $generateHtmlFromNodes } from '@lexical/html';
 import {
   $appendWatermarkNodeToLast,
@@ -1051,7 +1052,10 @@ export function createReplyComposer(
     onViewScheduled: ({ threadId }) => {
       const container = dom.container();
       if (container?.isConnected) {
-        container.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+        container.scrollIntoView({
+          block: 'nearest',
+          behavior: smoothScroll(),
+        });
         return;
       }
       if (threadId) props.host?.showThread?.(threadId);

@@ -4,6 +4,7 @@ import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component
 import { aiChatTheme } from '@core/component/LexicalMarkdown/theme';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { isMobileWidth } from '@core/mobile/mobileWidth';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import { PulsingStar } from '@entity/components/PulsingStar';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import type { Accessor, JSXElement } from 'solid-js';
@@ -163,7 +164,7 @@ export function ChatMessages(props: ChatMessagesProps) {
           ) as HTMLElement;
           if (scrollContainer) {
             messageElement.scrollIntoView({
-              behavior: 'smooth',
+              behavior: smoothScroll(),
               block: 'center',
             });
           }

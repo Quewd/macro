@@ -15,6 +15,7 @@ import { CommentsContext, ThreadBody } from '@core/comments/Thread';
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 import { createTheme } from '@core/component/LexicalMarkdown/theme';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import CaretLeftIcon from '@icon/system/regular/caret-left.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
 import { usePostTypingUpdateMutation } from '@queries/messages/typing';
@@ -188,7 +189,7 @@ export function CommentThreadDrawer() {
     const root = commentState.threads[target];
     if (root) {
       firstMarkElement(root)?.scrollIntoView({
-        behavior: 'smooth',
+        behavior: smoothScroll(),
         block: 'center',
       });
     }

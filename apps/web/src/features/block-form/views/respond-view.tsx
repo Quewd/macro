@@ -39,6 +39,7 @@ import { resolvedWidget } from '../core/question-types';
 import { createRespond } from '../primitives/create-respond';
 import { BookingStepView } from './booking-step-view';
 import '../components/respond/branding.css';
+import { smoothScroll } from '@core/util/scrollBehavior';
 
 /**
  * The respond page (RFC 02 §4), shared by the app split, the public route
@@ -117,8 +118,8 @@ export function RespondView(props: {
     queueMicrotask(() => {
       if (disposed) return;
       const container = props.scrollContainer?.();
-      if (container) container.scrollTo({ top: 0, behavior: 'smooth' });
-      else root?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      if (container) container.scrollTo({ top: 0, behavior: smoothScroll() });
+      else root?.scrollIntoView({ block: 'start', behavior: smoothScroll() });
     });
   }
 
@@ -129,7 +130,7 @@ export function RespondView(props: {
       const first = Object.keys(respond.problems())[0];
       if (!first) return;
       const field = document.getElementById(fieldId(scope, first));
-      field?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      field?.scrollIntoView({ block: 'center', behavior: smoothScroll() });
       field?.focus({ preventScroll: true });
     });
   }

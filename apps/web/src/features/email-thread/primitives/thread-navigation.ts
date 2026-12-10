@@ -1,5 +1,6 @@
 import type { ReplyType } from '@app/features/email-compose/core/reply-type';
 import type { EmailMessage } from '@app/features/email-message/core/email-message';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import { createCallback } from '@solid-primitives/rootless';
 import { debounce } from '@solid-primitives/scheduled';
 import {
@@ -191,11 +192,11 @@ export function createThreadNavigation(
       focus?: boolean;
       align?: ScrollAlign;
     } = {
-      behavior: 'smooth',
+      behavior: smoothScroll(),
       focus: true,
     }
   ) => {
-    opts = { focus: true, behavior: 'smooth', align: 'nearest', ...opts };
+    opts = { focus: true, behavior: smoothScroll(), align: 'nearest', ...opts };
     const messages = untrack(context.messages.list);
     const container = untrack(context.messagesListRef);
 
@@ -366,7 +367,7 @@ export function createThreadNavigation(
         armKeyboardPointer();
         setListAnchor(undefined);
         return performScrollToMessage(id, {
-          behavior: 'smooth',
+          behavior: smoothScroll(),
           focus: true,
         });
       })

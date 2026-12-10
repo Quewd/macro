@@ -6,6 +6,7 @@ import {
 import { REVEAL_NODE_COMMAND } from '@core/component/LexicalMarkdown/plugins/heading-folds';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import ReplaceAll from '@icon/system/regular/arrow-bend-double-up-right.svg';
 import Replace from '@icon/system/regular/arrow-bend-up-right.svg';
 import CaretDown from '@icon/system/regular/caret-down.svg';
@@ -105,7 +106,7 @@ export function FindAndReplace(props: { hotkeyScope?: string } = {}) {
     if (!matchElement) return;
 
     matchElement.scrollIntoView({
-      behavior: 'smooth',
+      behavior: smoothScroll(),
       block: 'center',
       inline: 'nearest',
     });

@@ -7,6 +7,7 @@
  */
 
 import { createRenderQueue } from '@app/lib/utils/create-render-queue';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import ArrowsInIcon from '@icon/system/regular/arrows-in.svg';
 import ArrowsOutIcon from '@icon/system/regular/arrows-out.svg';
 import CaretRightIcon from '@icon/system/regular/caret-right.svg';
@@ -218,7 +219,7 @@ function Stack(props: DiffListProps) {
     if (!line) return;
     releaseAnchor();
     revealed = line;
-    line.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    line.scrollIntoView({ block: 'center', behavior: smoothScroll() });
   };
   // Wait for a quiet scroll interval so resize corrections do not interrupt
   // the initial smooth jump. Scroll events extend the interval on every frame.
@@ -282,7 +283,7 @@ function Stack(props: DiffListProps) {
         pendingSelection = undefined;
         anchoredPath = path;
         scrollingToAnchor = true;
-        card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        card.scrollIntoView({ block: 'start', behavior: smoothScroll() });
         settleAnchor();
         setFlashing(path);
         clearFlash();
