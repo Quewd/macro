@@ -864,7 +864,7 @@ function AgentsWorkspace(props: AgentsViewProps) {
                           <ContinueHereButton
                             working={live.working}
                             pending={continueHere.pending()}
-                            failed={continueHere.failed()}
+                            failed={continueHere.failed(live)}
                             onContinue={() =>
                               fireAndForget(
                                 continueHere.start(live, found.bot.id),

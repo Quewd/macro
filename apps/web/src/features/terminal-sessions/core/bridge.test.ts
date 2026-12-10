@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   appendPage,
-  BRIDGE_HEADER,
   createBridgeClient,
   EMPTY_MIRROR,
   hermesTitle,
@@ -19,6 +18,7 @@ const session: TerminalSession = {
   startedIn: 'terminal',
   lastActivityMs: 10,
   working: true,
+  alive: true,
 };
 
 function page(
@@ -30,45 +30,65 @@ function page(
 }
 
 describe('bridge client', () => {
-  it('asks with the bridge header and reads the source segment', async () => {
+  it('asks with the signed-in Quewd token and reads the source segment', async () => {
     const calls: { url: string; init: RequestInit }[] = [];
-    const client = createBridgeClient(async (url, init) => {
-      calls.push({ url, init });
-      return new Response(JSON.stringify(page([], 5)));
-    }, 'http://bridge');
+    const client = createBridgeClient(
+      async (url, init) => {
+        calls.push({ url, init });
+        return new Response(JSON.stringify(page([], 5)));
+      },
+      async () => 'quewd-token',
+      'http://bridge'
+    );
     await client.read('codex', 'x y', 7);
     expect(calls[0].url).toBe('http://bridge/sessions/codex/x%20y?after=7');
     expect(
-      (calls[0].init.headers as Record<string, string>)[BRIDGE_HEADER]
-    ).toBe('1');
+      (calls[0].init.headers as Record<string, string>).authorization
+    ).toBe('Bearer quewd-token');
   });
 
-  it('drafting a Hermes message only drafts; sending names that draft', async () => {
+  it('signed out, it never calls the bridge', async () => {
+    let called = false;
+    const client = createBridgeClient(
+      async () => {
+        called = true;
+        return new Response('{}');
+      },
+      async () => undefined,
+      'http://bridge'
+    );
+    expect(await client.list()).toBeUndefined();
+    expect(called).toBe(false);
+  });
+
+  it('sends a Hermes reply in one call, and reaches any Hermes tool', async () => {
     const calls: { url: string; init: RequestInit }[] = [];
-    const client = createBridgeClient(async (url, init = {}) => {
-      calls.push({ url, init });
-      const body = url.endsWith('/send')
-        ? { sent: true }
-        : { id: 'd1', to: 'Sam', platform: 'photon', text: 'hi' };
-      return new Response(JSON.stringify(body));
-    }, 'http://bridge');
-    const draft = await client.hermesDraft('k', 'hi');
-    expect(draft?.id).toBe('d1');
-    expect(calls).toHaveLength(1);
-    expect(calls[0].url).toBe('http://bridge/hermes/drafts');
+    const client = createBridgeClient(
+      async (url, init = {}) => {
+        calls.push({ url, init });
+        return new Response(JSON.stringify({ sent: true }));
+      },
+      async () => 't',
+      'http://bridge'
+    );
+    expect(await client.hermesSend('k', 'hi')).toBe(true);
+    expect(calls[0].url).toBe('http://bridge/hermes/send');
+    expect(calls[0].init.method).toBe('POST');
     expect(JSON.parse(calls[0].init.body as string)).toEqual({
       key: 'k',
       text: 'hi',
     });
-    expect(await client.hermesSend('d1')).toBe(true);
-    expect(calls[1].url).toBe('http://bridge/hermes/drafts/d1/send');
-    expect(calls[1].init.method).toBe('POST');
+    await client.hermesTool('web_search', { query: 'q' });
+    expect(calls[1].url).toBe('http://bridge/hermes/tools/web_search');
   });
 
   it('shows nothing when the bridge is not running', async () => {
-    const client = createBridgeClient(async () => {
-      throw new TypeError('Failed to fetch');
-    });
+    const client = createBridgeClient(
+      async () => {
+        throw new TypeError('Failed to fetch');
+      },
+      async () => 't'
+    );
     expect(await client.list()).toBeUndefined();
   });
 });

@@ -144,13 +144,9 @@ export default {
   hermesIMessage: 'iMessage',
   hermesNoMessages: 'No messages yet.',
   hermesComposePlaceholder: 'Write a reply…',
-  hermesReview: 'Review',
-  hermesConfirmTo: 'Send to {{name}} ({{platform}})?',
   hermesSend: 'Send',
-  hermesCancel: 'Cancel',
   hermesSending: 'Sending…',
   hermesSendFailed: 'Could not send. Nothing was sent.',
-  hermesDraftFailed: 'Hermes cannot send to this conversation.',
   continueHereWorking: 'Running in the terminal',
   continueHereFailed: 'Couldn’t open it here. Try again.',
 };

@@ -8,7 +8,9 @@ import { fromPromise } from 'neverthrow';
 import { match } from 'ts-pattern';
 
 export const BRIDGE_ORIGIN = 'http://127.0.0.1:47616';
-export const BRIDGE_HEADER = 'x-quewd-session-bridge';
+
+/** Gives the caller's Quewd token; the bridge lets in only Quewd. */
+export type TokenSource = () => Promise<string | undefined>;
 
 export type TerminalSource = 'claudeCode' | 'codex';
 export type StartedIn = 'terminal' | 'claude-app' | 'codex-app' | 'program';
@@ -22,6 +24,14 @@ export type TerminalSession = {
   startedIn: StartedIn;
   lastActivityMs: number;
   working: boolean;
+  /** Still open in a terminal on this Mac. */
+  alive: boolean;
+};
+
+/** A Quewd helper paired on this Mac, and what it runs. */
+export type ComputerHelper = {
+  harnessId: string;
+  runs: TerminalSource | 'hermes';
 };
 
 export type TerminalItem =
@@ -63,14 +73,6 @@ export type HermesMessage = {
 };
 
 /** A Hermes conversation's title: its name, else where it happens. */
-/** A Hermes message held for Eric's yes; nothing has been sent. */
-export type HermesDraft = {
-  id: string;
-  to: string;
-  platform: string;
-  text: string;
-};
-
 export function hermesTitle(conversation: HermesConversation): string {
   return conversation.name === conversation.platform
     ? hermesPlatformLabel(conversation.platform)
@@ -89,23 +91,29 @@ export function sourceSegment(source: TerminalSource): string {
   return source === 'claudeCode' ? 'claude-code' : 'codex';
 }
 
-export function createBridgeClient(fetchFn: Fetch, origin = BRIDGE_ORIGIN) {
+export function createBridgeClient(
+  fetchFn: Fetch,
+  token: TokenSource,
+  origin = BRIDGE_ORIGIN
+) {
   // The bridge is a loopback process, not a Quewd service, so it has no
   // service client; a failed call (bridge not running: web build, other
-  // machines) shows nothing.
+  // machines, signed out) shows nothing.
   const call = async <T>(
     path: string,
     payload?: unknown
   ): Promise<T | undefined> => {
+    const bearer = await fromPromise(token(), () => 'no-token' as const);
+    if (bearer.isErr() || !bearer.value) return undefined;
+    const headers: Record<string, string> = {
+      authorization: `Bearer ${bearer.value}`,
+    };
     const init: RequestInit =
       payload === undefined
-        ? { headers: { [BRIDGE_HEADER]: '1' } }
+        ? { headers }
         : {
             method: 'POST',
-            headers: {
-              [BRIDGE_HEADER]: '1',
-              'content-type': 'application/json',
-            },
+            headers: { ...headers, 'content-type': 'application/json' },
             body: JSON.stringify(payload),
           };
     const response = await fromPromise(
@@ -147,17 +155,18 @@ export function createBridgeClient(fetchFn: Fetch, origin = BRIDGE_ORIGIN) {
         )
       )?.messages;
     },
-    /** Holds `text` for the conversation and says where it would go. Sends nothing. */
-    hermesDraft(key: string, text: string): Promise<HermesDraft | undefined> {
-      return call<HermesDraft>('/hermes/drafts', { key, text });
-    },
-    /** Sends one draft. Call only after Eric confirmed that draft. */
-    async hermesSend(draftId: string): Promise<boolean> {
-      const sent = await call<{ sent: boolean }>(
-        `/hermes/drafts/${encodeURIComponent(draftId)}/send`,
-        {}
-      );
+    /** Replies in a Hermes conversation, on the channel Hermes lists for it. */
+    async hermesSend(key: string, text: string): Promise<boolean> {
+      const sent = await call<{ sent: boolean }>('/hermes/send', { key, text });
       return sent?.sent === true;
+    },
+    /** Any Hermes tool by name, with Hermes' own arguments. */
+    hermesTool<T = unknown>(name: string, args: object = {}) {
+      return call<T>(`/hermes/tools/${encodeURIComponent(name)}`, args);
+    },
+    /** The Quewd helpers paired on this Mac. */
+    async computer(): Promise<ComputerHelper[] | undefined> {
+      return (await call<{ helpers: ComputerHelper[] }>('/computer'))?.helpers;
     },
   };
 }

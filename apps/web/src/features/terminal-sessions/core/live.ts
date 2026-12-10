@@ -1,4 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
+import { getMacroApiToken } from '@service-auth/fetch';
 import { type Accessor, createSignal, onCleanup, untrack } from 'solid-js';
 import {
   appendPage,
@@ -15,10 +16,16 @@ const LIST_EVERY_MS = 5000;
 const TAIL_EVERY_MS = 2000;
 const HERMES_EVERY_MS = 10000;
 const HERMES_TAIL_EVERY_MS = 5000;
+/** Rounds skipped after a failed Hermes call before trying again. */
+const FAILURE_BACKOFF_ROUNDS = 3;
 
 let shared: BridgeClient | undefined;
 export function bridgeClient(): BridgeClient {
-  shared ??= createBridgeClient((url, init) => fetch(url, init));
+  shared ??= createBridgeClient(
+    (url, init) => fetch(url, init),
+    // The signed-in person's Quewd token; signed out = no bridge.
+    () => getMacroApiToken().catch(() => undefined)
+  );
   return shared;
 }
 
@@ -88,9 +95,24 @@ export function createHermesConversationList(client = bridgeClient()) {
     []
   );
   let stopped = false;
+  let busy = false;
+  let skip = 0;
   const load = async () => {
-    const next = await client.hermesConversations();
-    if (!stopped) setConversations(next ?? []);
+    if (busy || stopped) return;
+    // After a failure, wait a few rounds before asking again.
+    if (skip > 0) {
+      skip--;
+      return;
+    }
+    busy = true;
+    try {
+      const next = await client.hermesConversations();
+      if (stopped) return;
+      if (next === undefined) skip = FAILURE_BACKOFF_ROUNDS;
+      setConversations(next ?? []);
+    } finally {
+      busy = false;
+    }
   };
   fireAndForget(load(), 'hermes.list');
   const timer = setInterval(
@@ -109,11 +131,27 @@ export function createHermesMirror(key: string, client = bridgeClient()) {
   const [messages, setMessages] = createSignal<HermesMessage[]>([]);
   const [loaded, setLoaded] = createSignal(false);
   let stopped = false;
+  let busy = false;
+  let skip = 0;
   const load = async () => {
-    const next = await client.hermesMessages(key);
-    if (stopped || !next) return;
-    setMessages(next);
-    setLoaded(true);
+    if (busy || stopped) return;
+    if (skip > 0) {
+      skip--;
+      return;
+    }
+    busy = true;
+    try {
+      const next = await client.hermesMessages(key);
+      if (stopped) return;
+      if (!next) {
+        skip = FAILURE_BACKOFF_ROUNDS;
+        return;
+      }
+      setMessages(next);
+      setLoaded(true);
+    } finally {
+      busy = false;
+    }
   };
   fireAndForget(load(), 'hermes.read');
   const timer = setInterval(
