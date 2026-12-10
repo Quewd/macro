@@ -16,10 +16,10 @@ import {
 
 /**
  * Where the floating window controls end, from the window's left edge: the
- * traffic lights (82px), the navigation toggle, and Back and Forward. A first
+ * traffic lights (80px), the navigation toggle, and Back and Forward. A first
  * split whose navigation is hidden starts its title row past this.
  */
-export const TITLE_BAR_CONTROLS_END = 198;
+export const TITLE_BAR_CONTROLS_END = 196;
 
 export function DesktopTitleBar() {
   const activeSplit = () => globalSplitManager()?.activeSplit();
@@ -78,14 +78,12 @@ export function DesktopTitleBar() {
 
   return (
     // No bar: the controls float over the top of the rail and navigation,
-    // which run to the window's top edge. They center 20px down, on the
-    // traffic lights (`trafficLightPosition` x 20, y 18 in the Tauri macOS
-    // config: the red light's center 27px in and 20px down, as in Codex),
-    // and the toggle's center sits 96px in.
+    // which run to the window's top edge. `pt-1` centers them 22px down, on
+    // the traffic lights (`trafficLightPosition` in the Tauri macOS config).
     <div
       data-tauri-drag-region
       data-desktop-title-bar
-      class="absolute top-0 left-0 z-window-controls flex h-[40px] items-center justify-between gap-1 pr-2 pl-[82px] select-none"
+      class="absolute top-0 left-0 z-window-controls flex h-[40px] items-center justify-between gap-1 pt-1 pr-2 pl-[80px] select-none"
       style={{ width: `${width()}px` }}
     >
       {/* The first split's navigation toggle sits beside the window buttons. */}

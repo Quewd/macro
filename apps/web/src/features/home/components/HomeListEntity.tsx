@@ -142,7 +142,8 @@ export function HomeListEntity(props: HomeListEntityProps) {
               />
               <span
                 data-home-timestamp
-                class="hidden shrink-0 text-xs font-normal text-ink-extra-muted group-hover/home-item:block"
+                // Every row shows its time, as the session rows do.
+                class="shrink-0 text-xs font-normal text-ink-extra-muted"
               >
                 <Entity.Timestamp
                   entity={props.entity}

@@ -63,7 +63,6 @@ mod staged_upload;
 mod sync_stream;
 #[cfg(test)]
 mod test;
-mod update_server;
 mod whatsapp_passkey;
 #[cfg(desktop)]
 mod window_state;
@@ -85,44 +84,23 @@ impl AppEnvironment {
         }
     }
 
+    fn auth_service_url(self) -> &'static str {
+        match self {
+            Self::Development => "https://dev-gateway.macro.com/auth/",
+            Self::Production => "https://gateway.macro.com/auth/",
+        }
+    }
+
+    fn bundle_update_base_url(self) -> &'static str {
+        option_env!("MACRO_BUNDLE_UPDATE_BASE_URL")
+            .filter(|url| !url.trim().is_empty())
+            .unwrap_or_else(|| self.auth_service_url())
+    }
+
     fn web_origin(self) -> &'static str {
         match self {
             Self::Development => "https://dev.macro.com",
             Self::Production => "https://macro.com",
-        }
-    }
-}
-
-/// The OTA bundle updater. Without an update server of Quewd's own it never
-/// checks or restores a downloaded bundle, so the embedded bundle runs.
-fn bundle_updater(
-    embedded_bundle_build: u64,
-    bundle_routes: BundleRoutes,
-    recording: bool,
-) -> macro_bundle_updater_plugin::inbound::plugin::MacroBundleUpdaterPlugin {
-    use macro_bundle_updater_plugin::inbound::plugin::MacroBundleUpdaterPlugin;
-    // Quewd's own update server, when the build names one in
-    // `MACRO_BUNDLE_UPDATE_BASE_URL`. There is no default: the inherited one
-    // was the upstream gateway, which served the upstream web app over
-    // Quewd's own bundle.
-    let server = update_server::configured(option_env!("MACRO_BUNDLE_UPDATE_BASE_URL"));
-    // The plugin needs a URL even when it never calls one.
-    let base_url = server.unwrap_or("http://127.0.0.1/");
-    let updater = MacroBundleUpdaterPlugin::new(
-        base_url.parse().expect("valid url"),
-        embedded_bundle_build,
-        bundle_routes,
-    )
-    .with_embedded_git_sha(embedded_bundle_git_sha())
-    // Builds without this feature (just ios-dev, ios-build-no-update)
-    // must never check for or apply OTA bundles on their own; manual
-    // checks from settings still work.
-    .with_auto_update(cfg!(feature = "auto_apply_update") && !recording);
-    match server {
-        Some(_) => updater,
-        None => {
-            tracing::info!("no Quewd bundle update server in this build; OTA updates are off");
-            updater.without_update_server()
         }
     }
 }
@@ -456,11 +434,21 @@ pub fn run_with_extensions(
         )
         .plugin(navigation.clone())
         .manage(navigation.clone())
-        .plugin(bundle_updater(
-            embedded_bundle_build,
-            bundle_routes.clone(),
-            recording,
-        ));
+        .plugin(
+            macro_bundle_updater_plugin::inbound::plugin::MacroBundleUpdaterPlugin::new(
+                AppEnvironment::current()
+                    .bundle_update_base_url()
+                    .parse()
+                    .expect("valid url"),
+                embedded_bundle_build,
+                bundle_routes.clone(),
+            )
+            .with_embedded_git_sha(embedded_bundle_git_sha())
+            // Builds without this feature (just ios-dev, ios-build-no-update)
+            // must never check for or apply OTA bundles on their own; manual
+            // checks from settings still work.
+            .with_auto_update(cfg!(feature = "auto_apply_update") && !recording),
+        );
 
     #[cfg(target_os = "ios")]
     {

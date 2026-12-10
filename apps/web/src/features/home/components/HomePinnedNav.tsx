@@ -4,7 +4,8 @@ import { QuewdSwirlIcon } from '@components/app/sidebar-next/quewd-icons';
 
 /**
  * Home's fixed row above its sessions, as in Claude or Codex: the Quew agent,
- * then a dashed line. Quew itself is the rail icon.
+ * on the same rhythm as New above it and the rows below. Quew itself is the
+ * rail icon.
  */
 export function HomePinnedNav(props: {
   /** Opens the agent's new-session screen beside the list. */
@@ -15,7 +16,8 @@ export function HomePinnedNav(props: {
   return (
     <div
       data-home-pinned
-      class="mx-(--sidebar-gutter) my-(--sidebar-row-gap) flex flex-col gap-(--sidebar-row-gap)"
+      // Same 4px rhythm as New above it and the rows below.
+      class="mx-(--sidebar-gutter) my-(--sidebar-row-gap)"
     >
       <ViewSidebar.Nav aria-label={t('nav.home')}>
         <ViewSidebar.Item
@@ -31,10 +33,6 @@ export function HomePinnedNav(props: {
           <span class="truncate text-ink">{t('nav.quewAgent')}</span>
         </ViewSidebar.Item>
       </ViewSidebar.Nav>
-      <div
-        aria-hidden="true"
-        class="mx-2 my-1 border-t border-dashed border-edge-frame"
-      />
     </div>
   );
 }

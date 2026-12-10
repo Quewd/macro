@@ -62,12 +62,6 @@ fn build(
 
 /// Shows, unminimizes and focuses each startup window, recreating any that no
 /// longer exist. Called when another launch of the app hands off to this one.
-/// The label of the first startup window, the one menu actions go to.
-pub(crate) fn main_label(app: &AppHandle<AppRuntime>) -> Option<String> {
-    let windows = app.try_state::<StartupWindows>()?;
-    windows.configs.first().map(|config| config.label.clone())
-}
-
 pub(crate) fn reveal(app: &AppHandle<AppRuntime>) {
     let handle = app.clone();
     let dispatched = app.run_on_main_thread(move || {

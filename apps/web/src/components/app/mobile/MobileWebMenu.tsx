@@ -1,7 +1,6 @@
 import { t } from '@app/lib/i18n';
 import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import { useSplitLayout } from '@components/app/split-layout/layout';
-import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
@@ -35,8 +34,6 @@ function MenuRow(props: {
   icon?: (props: { class?: string }) => JSX.Element;
   label: string;
   current?: boolean;
-  /** Claude's New row: a filled surface even when not current. */
-  filled?: boolean;
   unread?: boolean;
   trailing?: JSX.Element;
   onClick: () => void;
@@ -47,10 +44,7 @@ function MenuRow(props: {
       type="button"
       data-press-surface=""
       aria-current={props.current ? 'page' : undefined}
-      class={cn(
-        'relative flex h-10 w-full shrink-0 items-center gap-3 rounded-[10px] px-3 text-left text-[17px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:bg-ink/8 aria-[current=page]:font-medium',
-        props.filled && 'bg-ink/8'
-      )}
+      class="relative flex h-10 w-full shrink-0 items-center gap-3 rounded-[10px] px-3 text-left text-[17px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:bg-ink/8 aria-[current=page]:font-medium"
       onClick={() => props.onClick()}
       {...props.attributes}
     >
@@ -137,13 +131,16 @@ export function MobileWebMenu() {
       referredFrom: 'sidebar',
     });
   };
-  // The same centred New menu as the desktop's New button (chat, task, doc...).
-  const openNew = async () => {
+  // New starts a new chat with Q, as ChatGPT's New chat; Home with nothing
+  // open is that screen.
+  const openNew = () => {
     close();
-    const { setCreateMenuOpen } = await import(
-      '@app/features/command/Launcher'
-    );
-    setCreateMenuOpen(true);
+    navigateToSidebarView({
+      viewId: 'home',
+      shiftKey: false,
+      openWithSplit: layout.openWithSplit,
+      referredFrom: 'sidebar',
+    });
   };
   const search = () => {
     close();
@@ -199,10 +196,7 @@ export function MobileWebMenu() {
                 <MenuRow
                   icon={PlusIcon}
                   label={t('nav.newItem')}
-                  filled
-                  onClick={() =>
-                    fireAndForget(openNew(), 'mobile-web-menu-new')
-                  }
+                  onClick={openNew}
                   attributes={{ 'data-mobile-web-menu-new': '' }}
                 />
                 <For each={sections()}>

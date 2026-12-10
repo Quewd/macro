@@ -672,7 +672,7 @@ export function HomeList(props: HomeListProps) {
         aria-multiselectable="true"
         aria-activedescendant={list.focus.key()}
         tabIndex={0}
-        class="soup-list relative mt-3 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden outline-none touch:mt-0"
+        class="soup-list relative mt-(--sidebar-row-gap) flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden outline-none touch:mt-0"
       >
         <Show when={source.warning()}>
           {(warning) => (

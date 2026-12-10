@@ -33,10 +33,7 @@ function historyHotkeys(
   arrow: 'arrowleft' | 'arrowright',
   optionKey: ValidHotkey
 ): ValidHotkey[] {
-  if (isDesktopPlatform() && IS_MAC) {
-    const bracket = arrow === 'arrowleft' ? 'cmd+[' : 'cmd+]';
-    return [`cmd+${arrow}`, bracket, optionKey];
-  }
+  if (isDesktopPlatform() && IS_MAC) return [`cmd+${arrow}`, optionKey];
 
   return [optionKey];
 }
@@ -49,9 +46,6 @@ function historyHotkeys(
  * pages with them).
  */
 function focusKeepsMetaArrow(event: KeyboardEvent | undefined) {
-  // Cmd+[ and Cmd+] indent and outdent while typing, so text keeps them.
-  if (event?.metaKey && (event.key === '[' || event.key === ']'))
-    return isTypingTarget(document.activeElement);
   if (!event?.key.startsWith('Arrow')) return false;
 
   const focused = document.activeElement;
@@ -61,11 +55,6 @@ function focusKeepsMetaArrow(event: KeyboardEvent | undefined) {
   return !!focused?.closest(
     '[contenteditable]:not([contenteditable="false"]), [data-owns-meta-arrow-keys]'
   );
-}
-
-function isTypingTarget(focused: Element | null) {
-  if (isEditableInput(focused)) return true;
-  return !!focused?.closest('[contenteditable]:not([contenteditable="false"])');
 }
 
 export function registerSplitHotkeys(args: {
