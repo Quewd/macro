@@ -13,7 +13,10 @@ import { t } from '@app/lib/i18n';
 import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { FloatRegion } from '@components/app/mobile/float-regions/FloatRegion';
 import { SidePanel, useSidePanel } from '@components/app/side-panel';
-import { QuewdWordmark } from '@components/app/sidebar-next/quewd-icons';
+import {
+  QuewdSwirlIcon,
+  QuewdWordmark,
+} from '@components/app/sidebar-next/quewd-icons';
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useCanAutofocusSplitContent } from '@components/app/split-layout/layoutUtils';
@@ -127,6 +130,10 @@ function AgentBlockHeader(props: {
   });
   const mark = () =>
     props.qThread() ? <QuewdWordmark class="text-[15px]" /> : undefined;
+  const icon = () =>
+    props.qThread() ? (
+      <QuewdSwirlIcon class="size-4 shrink-0 text-accent" />
+    ) : undefined;
   useBlockEntityCommands({ resolveEntity: header.entity });
 
   return (
@@ -137,6 +144,7 @@ function AgentBlockHeader(props: {
           session={props.session()}
           header={header}
           titleMark={mark()}
+          titleIcon={icon()}
         />
       }
     >
@@ -144,6 +152,7 @@ function AgentBlockHeader(props: {
         session={props.session()}
         header={header}
         titleMark={mark()}
+        titleIcon={icon()}
       />
     </Show>
   );

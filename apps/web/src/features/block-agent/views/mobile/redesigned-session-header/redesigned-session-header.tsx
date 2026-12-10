@@ -26,6 +26,8 @@ export function MobileAgentSessionHeader(props: {
   onDelete?: () => void;
   /** Drawn in place of the title text, as quewd's wordmark on its own thread. */
   titleMark?: JSX.Element;
+  /** Replaces the model icon, as quewd's swirl on its own thread. */
+  titleIcon?: JSX.Element;
 }) {
   const { sessionId, metadata } = useAgentSession();
   const layout = useSplitLayout();
@@ -98,10 +100,12 @@ export function MobileAgentSessionHeader(props: {
             <Show
               when={details()}
               fallback={
-                <ProviderIcon
-                  model={metadata()?.model ?? props.session?.model}
-                  class="size-4 shrink-0"
-                />
+                props.titleIcon ?? (
+                  <ProviderIcon
+                    model={metadata()?.model ?? props.session?.model}
+                    class="size-4 shrink-0"
+                  />
+                )
               }
             >
               {(code) => (

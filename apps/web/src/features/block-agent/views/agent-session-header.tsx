@@ -30,6 +30,8 @@ export function AgentSessionHeader(props: {
   header: AgentSessionHeaderState;
   /** Drawn in place of the title text, as quewd's wordmark on its own thread. */
   titleMark?: JSX.Element;
+  /** Replaces the model icon, as quewd's swirl on its own thread. */
+  titleIcon?: JSX.Element;
 }) {
   const { sessionId, metadata } = useAgentSession();
   const { actions } = props.header;
@@ -40,10 +42,12 @@ export function AgentSessionHeader(props: {
         <StaticSplitLabel
           weight="normal"
           icon={
-            <ProviderIcon
-              model={metadata()?.model ?? props.session?.model}
-              class="size-4 shrink-0"
-            />
+            props.titleIcon ?? (
+              <ProviderIcon
+                model={metadata()?.model ?? props.session?.model}
+                class="size-4 shrink-0"
+              />
+            )
           }
           label={props.header.title()}
           mark={props.titleMark}
