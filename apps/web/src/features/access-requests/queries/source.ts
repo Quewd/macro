@@ -132,9 +132,9 @@ export function createSharingSource(
     // A grants error from before losing access no longer applies.
     error: () =>
       mutation.isError
-        ? 'Could not update access. Refresh and try again.'
+        ? 'Couldn’t update access. Refresh and try again.'
         : state.isError || (grantsReadable() && grants.isError)
-          ? 'Could not load access requests.'
+          ? 'Couldn’t load access requests.'
           : undefined,
     async refresh() {
       mutation.reset();

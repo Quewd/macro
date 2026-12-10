@@ -176,7 +176,7 @@ it('tells the user when joining fails', async () => {
   incoming.join(incoming.calls()[0]);
 
   await waitFor(() =>
-    expect(mocks.toastFailure).toHaveBeenCalledWith('Failed to join call')
+    expect(mocks.toastFailure).toHaveBeenCalledWith('Couldn’t join Qonnect')
   );
 });
 

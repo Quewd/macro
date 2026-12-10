@@ -120,7 +120,7 @@ async function uploadAttachmentDocument(
     result.destination !== 'dss' ||
     result.type !== 'document'
   ) {
-    toast.failure(`Failed to attach ${file.name}`);
+    toast.failure(`Couldn’t attach ${file.name}`);
     return undefined;
   }
   return { documentId: result.documentId };
@@ -163,7 +163,7 @@ export function EmailDraftComposer(props: EmailDraftComposerProps) {
     if (sendingLink()) return undefined;
     if (emailLinksQuery.isPending) return 'Resolving sender...';
     if (!queryReadyGate(emailLinksQuery)) {
-      return 'Could not load your inboxes. Try again.';
+      return 'Couldn’t load your inboxes. Try again.';
     }
     if (explicitFrom()) {
       return `${explicitFrom()} is unavailable. Choose a connected sending inbox.`;
@@ -172,7 +172,7 @@ export function EmailDraftComposer(props: EmailDraftComposerProps) {
       if (replyInboxQuery.isPending || replyInboxQuery.isFetching) {
         return 'Resolving sender...';
       }
-      return 'Could not resolve the reply sender. Try again or choose a sending inbox.';
+      return 'Couldn’t resolve the reply sender. Try again or choose a sending inbox.';
     }
     return 'Connect an inbox to send email.';
   };

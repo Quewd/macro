@@ -202,7 +202,7 @@ function VisibilityControl(props: RecordVisibilityActionProps) {
       </Show>
       <Show when={failed() && !confirming()}>
         <span role="alert" class="text-xs text-failure">
-          Could not restore. Try again.
+          Couldn’t restore. Try again.
         </span>
       </Show>
       <ConfirmDialog
@@ -273,7 +273,7 @@ function VisibilityControl(props: RecordVisibilityActionProps) {
             </Show>
             <Show when={failed()}>
               <p role="alert" class="mt-3 text-failure">
-                Could not save the change. Try again or cancel.
+                Couldn’t save the change. Try again or cancel.
               </p>
             </Show>
           </>

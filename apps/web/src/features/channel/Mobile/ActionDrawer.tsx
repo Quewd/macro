@@ -88,13 +88,13 @@ function buildActionItems(
     },
     {
       id: 'create-task',
-      label: 'Create task',
+      label: 'Create Quew',
       icon: TaskIcon,
       onClick: actions?.onCreateTask,
     },
     {
       id: 'ask-macro',
-      label: 'Ask Quewd',
+      label: 'Ask Q',
       icon: SparkleIcon,
       onClick: actions?.onChat,
     },

@@ -352,11 +352,11 @@ describe('CallOverlay muted microphone badges', () => {
       <CallOverlay onLeave={() => undefined} accessMode="guest" />
     ));
     fireEvent.click(
-      screen.getByRole('button', { name: 'Open chat and participants' })
+      screen.getByRole('button', { name: 'Open messages and participants' })
     );
     fireEvent.click(screen.getByRole('radio', { name: /Participants/ }));
     expect(
-      screen.getByRole('list', { name: 'In-call participants' })
+      screen.getByRole('list', { name: 'Qonnect participants' })
     ).toBeTruthy();
     expect(screen.queryByTestId('user-avatar')).toBeNull();
     expect(mocks.profilePictures).not.toHaveBeenCalled();
@@ -364,7 +364,7 @@ describe('CallOverlay muted microphone badges', () => {
 
     render(() => <CallOverlay onLeave={() => undefined} accessMode="member" />);
     fireEvent.click(
-      screen.getByRole('button', { name: 'Open chat and participants' })
+      screen.getByRole('button', { name: 'Open messages and participants' })
     );
     fireEvent.click(screen.getByRole('radio', { name: /Participants/ }));
     expect(screen.getAllByTestId('user-avatar').length).toBeGreaterThan(0);
@@ -383,11 +383,11 @@ describe('CallOverlay muted microphone badges', () => {
     try {
       screen.getByRole('button', { name: 'Previous focus' }).focus();
       const trigger = screen.getByRole('button', {
-        name: 'Open chat and participants',
+        name: 'Open messages and participants',
       });
       fireEvent.click(trigger);
       await vi.advanceTimersByTimeAsync(500);
-      fireEvent.keyDown(screen.getByRole('radio', { name: 'Chat' }), {
+      fireEvent.keyDown(screen.getByRole('radio', { name: 'Messages' }), {
         key: 'Escape',
       });
       await vi.advanceTimersByTimeAsync(500);
@@ -410,7 +410,7 @@ describe('CallOverlay muted microphone badges', () => {
       />
     ));
     fireEvent.click(
-      screen.getByRole('button', { name: 'Open chat and participants' })
+      screen.getByRole('button', { name: 'Open messages and participants' })
     );
     expect(
       await screen.findByRole('textbox', { name: 'Message this call' })
@@ -423,7 +423,7 @@ describe('CallOverlay muted microphone badges', () => {
     setUpCallState();
     render(() => <CallOverlay onLeave={() => undefined} />);
     fireEvent.click(
-      screen.getByRole('button', { name: 'Open chat and participants' })
+      screen.getByRole('button', { name: 'Open messages and participants' })
     );
     expect(
       screen.queryByRole('textbox', { name: 'Message this call' })
@@ -435,13 +435,13 @@ describe('CallOverlay muted microphone badges', () => {
     controls.setChannelId(null);
     render(() => <CallOverlay onLeave={() => undefined} showChat={false} />);
     fireEvent.click(
-      screen.getByRole('button', { name: 'Open chat and participants' })
+      screen.getByRole('button', { name: 'Open messages and participants' })
     );
     expect(
-      screen.getByRole('list', { name: 'In-call participants' })
+      screen.getByRole('list', { name: 'Qonnect participants' })
     ).toBeTruthy();
     expect(
-      screen.getByRole('radio', { name: 'Chat' }).hasAttribute('disabled')
+      screen.getByRole('radio', { name: 'Messages' }).hasAttribute('disabled')
     ).toBe(true);
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.queryByText('call-id')).toBeNull();
@@ -454,7 +454,7 @@ describe('CallOverlay muted microphone badges', () => {
     ));
     const video = screen.getByTestId('track-local-camera');
     const toggle = screen.getByRole('button', {
-      name: 'Open chat and participants',
+      name: 'Open messages and participants',
     });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(toggle);
@@ -466,7 +466,7 @@ describe('CallOverlay muted microphone badges', () => {
     fireEvent.click(screen.getByRole('radio', { name: /Participants/ }));
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(composer.isConnected).toBe(true);
-    fireEvent.click(screen.getByRole('radio', { name: 'Chat' }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Messages' }));
     expect(screen.getByRole('textbox', { name: 'Message this call' })).toBe(
       composer
     );
@@ -843,7 +843,7 @@ describe('CallParticipantsList live roster', () => {
     const agent = createRemoteParticipant('agent-1', {}, 'Recorder', true);
     const controls = setUpCallState([guest, agent]);
     render(() => <CallParticipantsList localName="Local attendee" />);
-    const list = screen.getByRole('list', { name: 'In-call participants' });
+    const list = screen.getByRole('list', { name: 'Qonnect participants' });
     expect(within(list).getAllByRole('listitem')).toHaveLength(2);
     expect(list.textContent).toContain('Local attendee');
     expect(list.textContent).toContain('Guest attendee');

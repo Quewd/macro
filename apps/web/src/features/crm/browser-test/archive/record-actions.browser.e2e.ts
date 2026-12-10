@@ -29,7 +29,7 @@ test('a company emails its team, adds a task and asks Quewd about itself', async
 }) => {
   await page.goto('/?kind=company');
   const topBar = page.locator('header');
-  for (const name of ['Ask Quewd', 'Share', 'Copy company link']) {
+  for (const name of ['Ask Q', 'Share', 'Copy company link']) {
     await expect(
       topBar.getByRole('button', { name, exact: true })
     ).toBeVisible();
@@ -39,7 +39,7 @@ test('a company emails its team, adds a task and asks Quewd about itself', async
   const heading = page.getByLabel('Company details', { exact: true });
   await heading.getByRole('button', { name: 'Email', exact: true }).click();
   await heading.getByRole('button', { name: 'Task', exact: true }).click();
-  await topBar.getByRole('button', { name: 'Ask Quewd', exact: true }).click();
+  await topBar.getByRole('button', { name: 'Ask Q', exact: true }).click();
   await topBar.getByRole('button', { name: 'Share', exact: true }).click();
 
   // The archived second person is not on the team the email goes to.
@@ -66,7 +66,7 @@ test('a person is emailed, tasked with their company, and asked about', async ({
 }) => {
   await page.goto('/?kind=contact');
   const topBar = page.locator('header');
-  for (const name of ['Ask Quewd', 'Share', 'Copy contact link']) {
+  for (const name of ['Ask Q', 'Share', 'Copy contact link']) {
     await expect(
       topBar.getByRole('button', { name, exact: true })
     ).toBeVisible();
@@ -76,7 +76,7 @@ test('a person is emailed, tasked with their company, and asked about', async ({
   const heading = page.getByLabel('Contact details', { exact: true });
   await heading.getByRole('button', { name: 'Email', exact: true }).click();
   await heading.getByRole('button', { name: 'Task', exact: true }).click();
-  await topBar.getByRole('button', { name: 'Ask Quewd', exact: true }).click();
+  await topBar.getByRole('button', { name: 'Ask Q', exact: true }).click();
 
   expect(await opened(page)).toEqual([
     { action: 'email', recipients: ['person1@example.com'] },
@@ -205,7 +205,7 @@ test('on a phone the top bar keeps every action and the details sheet holds Arch
     await page.goto(`/?kind=${kind}`);
     const heading = page.getByLabel(label, { exact: true });
     for (const control of [
-      button(page, 'Ask Quewd'),
+      button(page, 'Ask Q'),
       button(page, 'Share'),
       button(page, `Copy ${kind} link`),
       heading.getByRole('button', { name: 'Email', exact: true }),

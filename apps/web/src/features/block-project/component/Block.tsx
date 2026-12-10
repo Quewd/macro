@@ -80,7 +80,7 @@ const Block: Component = () => {
       }
     } catch (error) {
       console.error('Upload error:', error);
-      toast.failure('Upload failed. Please try again.');
+      toast.failure('Upload failed. Try again.');
     }
   };
 

@@ -107,7 +107,7 @@ export function useUserCardActions(
       try {
         await navigator.clipboard.writeText(value);
       } catch (error) {
-        toast.failure('Failed to copy to clipboard');
+        toast.failure('Couldn’t copy to clipboard');
         throw error;
       }
     },

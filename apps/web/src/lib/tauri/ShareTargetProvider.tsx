@@ -154,7 +154,7 @@ export function ShareTargetProvider(props: {
     } catch (error) {
       console.error('failed to clear shared files', error);
       if (props.os === 'android')
-        toast.failure('Unable to clear this share. Please try again.');
+        toast.failure('Couldn’t clear this share. Try again.');
     }
   };
 

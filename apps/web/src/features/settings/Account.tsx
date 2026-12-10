@@ -80,12 +80,12 @@ async function uploadProfilePicture(
     const url = staticFileIdEndpoint(id);
     const response = await authServiceClient.putProfilePicture({ url });
     if (response.isErr()) {
-      toast.failure('Failed to upload profile picture');
+      toast.failure('Couldn’t upload profile picture');
       return;
     }
     return { id, url };
   } catch (_error) {
-    toast.failure('Failed to upload profile picture');
+    toast.failure('Couldn’t upload profile picture');
     return;
   }
 }
@@ -94,12 +94,12 @@ async function removeProfilePicture(): Promise<boolean> {
   try {
     const response = await authServiceClient.putProfilePicture({ url: '' });
     if (response.isErr()) {
-      toast.failure('Failed to remove profile picture');
+      toast.failure('Couldn’t remove profile picture');
       return false;
     }
     return true;
   } catch (_error) {
-    toast.failure('Failed to remove profile picture');
+    toast.failure('Couldn’t remove profile picture');
     return false;
   }
 }
@@ -381,11 +381,11 @@ export function Account() {
 
       if (!deleted) {
         setIsDeleting(false);
-        toast.failure('Unable to delete your account. Please try again.');
+        toast.failure('Couldn’t delete your account. Try again.');
       }
     } catch {
       setIsDeleting(false);
-      toast.failure('Unable to delete your account. Please try again.');
+      toast.failure('Couldn’t delete your account. Try again.');
     }
   };
 

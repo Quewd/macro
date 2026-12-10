@@ -132,7 +132,7 @@ describe('queryErrorMessage', () => {
       'This table is no longer available. Choose a database and update the question.'
     );
     expect(
-      queryErrorMessage({ kind: 'fetch', message: 'Failed to fetch' }, false)
+      queryErrorMessage({ kind: 'fetch', message: 'Couldn’t fetch' }, false)
     ).toBe('Your data could not be reached. Check your connection.');
     expect(queryErrorMessage({ kind: 'table-unavailable' }, false)).toBe(
       'Choose an available table before asking this question.'

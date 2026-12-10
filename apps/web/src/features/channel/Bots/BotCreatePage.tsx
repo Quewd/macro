@@ -134,7 +134,7 @@ export function BotCreate(props: { channelId?: string; onBack: () => void }) {
           },
           onError: () => {
             setStage('form');
-            toast.failure('Failed to create bot');
+            toast.failure('Couldn’t create bot');
           },
         }
       );
@@ -166,7 +166,7 @@ export function BotCreate(props: { channelId?: string; onBack: () => void }) {
         },
         onError: () => {
           setStage('form');
-          toast.failure('Failed to create bot');
+          toast.failure('Couldn’t create bot');
         },
       }
     );

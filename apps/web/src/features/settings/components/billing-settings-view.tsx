@@ -405,7 +405,7 @@ export function BillingSettingsView(props: {
               role="alert"
               class="flex flex-wrap items-center gap-3 text-sm text-ink-muted"
             >
-              <p>Couldn't confirm your Premium offer. Please try again.</p>
+              <p>Couldn't confirm your Premium offer. Try again.</p>
               <Button
                 variant="ghost"
                 size="sm"

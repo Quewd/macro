@@ -90,7 +90,7 @@ export function CursorDefaultModel(props: { triggerClass?: string }) {
     } catch (error) {
       toast.failure(
         (error instanceof ThrownResultError && error.message) ||
-          'Failed to set your default model'
+          'Couldn’t set your default model'
       );
     }
   };
@@ -103,7 +103,7 @@ export function CursorDefaultModel(props: { triggerClass?: string }) {
     } catch (error) {
       toast.failure(
         (error instanceof ThrownResultError && error.message) ||
-          'Failed to set your default effort'
+          'Couldn’t set your default effort'
       );
     }
   };
@@ -130,7 +130,7 @@ export function CursorDefaultModel(props: { triggerClass?: string }) {
         when={!cursorModels.isError}
         fallback={
           <div class="flex items-center gap-2">
-            <p class="text-xs text-negative">Could not load Cursor models.</p>
+            <p class="text-xs text-negative">Couldn’t load Cursor models.</p>
             <Button
               type="button"
               variant="secondary"

@@ -237,7 +237,7 @@ describe('company import', () => {
     expect(state.pipelineData()?.csv.rows).toHaveLength(2);
     await state.run();
     expect(state.completed()).toBe(3);
-    expect(state.error()).toContain('Could not add Stage, Owner');
+    expect(state.error()).toContain('Couldn’t add Stage, Owner');
     expect(state.runnable()).toBe(true);
     failInsert = false;
     await state.run();

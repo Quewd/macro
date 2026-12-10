@@ -55,7 +55,7 @@ function InteractiveInvitation() {
           },
           get error() {
             return failed()
-              ? 'Could not save your response. Please try again.'
+              ? 'Couldn’t save your response. Try again.'
               : undefined;
           },
           respond: setResponse,

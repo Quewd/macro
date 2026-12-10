@@ -49,13 +49,13 @@ export function RepositoriesPromotion(props: { class?: string }) {
           reconnect
             ? reauthenticateGithub.mutateAsync(callbackUrl)
             : initGithubLink.mutateAsync(callbackUrl),
-        reconnect ? 'Failed to reconnect GitHub' : 'Failed to connect GitHub'
+        reconnect ? 'Couldn’t reconnect GitHub' : 'Couldn’t connect GitHub'
       );
     } catch {
       toast.failure(
         reconnect
-          ? 'Failed to start GitHub reconnect flow'
-          : 'Failed to start GitHub connect flow'
+          ? 'Couldn’t start GitHub reconnect flow'
+          : 'Couldn’t start GitHub connect flow'
       );
     }
   };

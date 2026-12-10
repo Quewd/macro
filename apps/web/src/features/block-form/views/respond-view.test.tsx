@@ -570,7 +570,7 @@ describe('RespondView', () => {
     const INTRO_CALL = { profileId: 'profile-1', eventTypeId: 'intro-call' };
     const UNLOCKED = {
       sectionId: 'call',
-      title: 'Book a call',
+      title: 'Book a Qonnect',
       description: 'Thirty minutes with the team.',
       target: INTRO_CALL,
     };
@@ -605,7 +605,7 @@ describe('RespondView', () => {
         detail.layout.sections[0],
         {
           id: 'call',
-          title: 'Book a call',
+          title: 'Book a Qonnect',
           description: 'Thirty minutes with the team.',
           kind: 'booking',
           gateRules: null,
@@ -651,7 +651,7 @@ describe('RespondView', () => {
         screen.getByRole('button', { name: 'Continue to booking' })
       );
       expect(
-        await screen.findByRole('heading', { name: 'Book a call' })
+        await screen.findByRole('heading', { name: 'Book a Qonnect' })
       ).toBeTruthy();
       expect(screen.getByRole('heading', { name: 'Intro call' })).toBeTruthy();
       expect(screen.getByText('Select a date & time')).toBeTruthy();

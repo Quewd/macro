@@ -209,7 +209,7 @@ type DeletePropertyDefinitionParams = {
   definitionId: string;
 };
 
-const deleteFailed = () => toast.failure('Failed to delete property');
+const deleteFailed = () => toast.failure('Couldn’t delete property');
 
 export function useDeletePropertyDefinitionMutation(
   callbacks?: CatalogMutationCallbacks<void, DeletePropertyDefinitionParams>
@@ -246,7 +246,7 @@ export function useCreatePropertyDefinitionMutation(
         console.error('Failed to create property definition', error);
         // The caller says why a name or an option value was refused.
         if (isCatalogErrorCode(error, 'CONFLICT')) return;
-        toast.failure('Failed to create property');
+        toast.failure('Couldn’t create property');
       },
     },
     callbacks

@@ -133,7 +133,7 @@ export function TouchSelectionToolbar(props: {
       // rich (html + lexical) payload. keepEditorFocus keeps the editor
       // selection alive for it.
       onSelect: () => {
-        if (!document.execCommand('copy')) toast.failure('Could not copy');
+        if (!document.execCommand('copy')) toast.failure('Couldn’t copy');
         props.setPopupVisible(false);
       },
     });
@@ -142,7 +142,7 @@ export function TouchSelectionToolbar(props: {
         key: 'cut',
         content: () => <>Cut</>,
         onSelect: () => {
-          if (!document.execCommand('cut')) toast.failure('Could not cut');
+          if (!document.execCommand('cut')) toast.failure('Couldn’t cut');
           props.setPopupVisible(false);
         },
       });

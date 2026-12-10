@@ -256,7 +256,7 @@ describe('no-op receipts with the normalized cache', () => {
 
 describe('offline entity notification clears', () => {
   const offline = () =>
-    new CombinedError({ networkError: new TypeError('Failed to fetch') });
+    new CombinedError({ networkError: new TypeError('Couldn’t fetch') });
 
   it('queues the known notifications by ID when the entity write cannot reach the server', async () => {
     const { operation, visible } = setup(false, ['a']);

@@ -141,7 +141,7 @@ export function createDatabaseApiSource(args: {
       client.invalidateQueries({ queryKey: key }, { throwOnError: true }),
       (): DatabaseReadFailure => ({
         kind: 'fetch',
-        message: 'Could not refresh this table.',
+        message: 'Couldn’t refresh this table.',
       })
     );
   return {
@@ -168,7 +168,7 @@ export function createDatabaseApiSource(args: {
         table.isError ||
         rows.isError ||
         (retained()().length > 0 && held.isError)
-          ? { kind: 'fetch', message: 'Could not read this table.' }
+          ? { kind: 'fetch', message: 'Couldn’t read this table.' }
           : undefined,
       refresh,
       retain: (ids) => setRetained(() => ids),

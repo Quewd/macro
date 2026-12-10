@@ -21,7 +21,7 @@ export function useUnknownHeaderTools(onShare: () => void) {
       await downloadFile(blob, downloadName());
     } catch (e) {
       console.error('error downloading file', e);
-      toast.failure('Error downloading file');
+      toast.failure('Couldn’t download that file. Try again.');
     }
   });
 

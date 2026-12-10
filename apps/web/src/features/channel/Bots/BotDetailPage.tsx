@@ -177,7 +177,7 @@ export function BotDetail(props: { botId: string; onBack: () => void }) {
         setInitialChannelIds([...channelIds()]);
       }
     } catch {
-      toast.failure('Failed to update bot');
+      toast.failure('Couldn’t update bot');
     } finally {
       setSaving(false);
     }
@@ -195,7 +195,7 @@ export function BotDetail(props: { botId: string; onBack: () => void }) {
       toast.success('Bot deleted');
       props.onBack();
     } catch {
-      toast.failure('Failed to delete bot');
+      toast.failure('Couldn’t delete bot');
     }
   };
 

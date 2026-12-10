@@ -43,7 +43,7 @@ export const InviteModal = () => {
     if (!url) return;
     copyReferralUrl(url).catch((error) => {
       Telemetry.error(error, { surface: 'team-invitations' });
-      toast.failure('Failed to copy link');
+      toast.failure('Couldn’t copy link');
     });
   };
 

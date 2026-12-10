@@ -355,7 +355,7 @@ function MenuScenario() {
               item('gif', 'GIF'),
             ],
           },
-          { items: [item('task', 'New task'), item('poll', 'New poll')] },
+          { items: [item('task', 'New Quew'), item('poll', 'New poll')] },
         ]}
       />
     </>

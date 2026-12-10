@@ -312,7 +312,7 @@ describe('Harness', () => {
       if (outcome === 'error') {
         rejectModels(new Error('Cursor is unavailable'));
         await waitFor(() =>
-          expect(screen.getByText(/Could not load Cursor models/)).toBeTruthy()
+          expect(screen.getByText(/Couldn’t load Cursor models/)).toBeTruthy()
         );
         expect(screen.queryByText('Settings suspended')).toBeNull();
         expect(screen.getByRole('button', { name: 'Retry' })).toBeTruthy();
@@ -341,10 +341,10 @@ describe('Harness', () => {
     }
   );
 
-  it('lists Quewd Agent and Cursor in the harness list', () => {
+  it('lists Q and Cursor in the harness list', () => {
     render(() => <Harness />);
 
-    expect(screen.getByRole('heading', { name: 'Quewd Agent' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Q' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Cursor' })).toBeTruthy();
     expect(
       screen.getByText(/Uses official Quewd tools and MCPs to get the job done/)
@@ -591,7 +591,7 @@ describe('Harness', () => {
     const dialog = screen.getByRole('dialog');
     expect(within(dialog).getByText('Remove Dev box?')).toBeTruthy();
     expect(
-      within(dialog).getByText(/Agents using this machine will stop running/)
+      within(dialog).getByText(/Agents using this computer will stop running/)
     ).toBeTruthy();
     expect(harnessMocks.deleteHarness).not.toHaveBeenCalled();
 
@@ -628,7 +628,7 @@ describe('Harness', () => {
 
     harnessMocks.deleteHarness.mockRejectedValueOnce(
       new ThrownResultError([
-        { code: 'NOT_FOUND', message: 'Resource not found' },
+        { code: 'NOT_FOUND', message: 'We couldn’t find that' },
       ])
     );
     fireEvent.click(screen.getByRole('button', { name: 'Remove' }));

@@ -310,7 +310,7 @@ for (const viewport of [
       .click();
     await page.getByRole('button', { name: 'Public booking page' }).click();
     await expect(
-      page.getByText('We could not load this booking page.')
+      page.getByText('We couldn’t load this booking page.')
     ).toBeVisible();
     const retry = page.getByRole('button', { name: 'Try again' });
     const box = await retry.boundingBox();
@@ -344,7 +344,7 @@ for (const viewport of [
     await page.getByRole('gridcell', { name: /\b15, \d{4}$/ }).click();
 
     await expect(page.getByRole('alert')).toHaveText(
-      'Availability could not be loaded. Please retry or contact the host.'
+      'Availability couldn’t be loaded. Try again or contact the host.'
     );
     await expect(page.getByText('No times available')).toHaveCount(0);
     const retry = page.getByRole('button', { name: 'Try again' });

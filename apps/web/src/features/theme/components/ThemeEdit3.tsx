@@ -146,7 +146,7 @@ export default function ThemeEdit3() {
       await navigator.clipboard.writeText(JSON.stringify(theme, null, 2));
       return true;
     } catch {
-      toast.failure('Failed to copy theme JSON');
+      toast.failure('Couldn’t copy theme JSON');
       return false;
     }
   };

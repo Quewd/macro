@@ -308,7 +308,7 @@ export function createEmailSendSchedule(options: {
           );
           return;
         } else {
-          notices.feedback.failure('Failed to undo scheduled send');
+          notices.feedback.failure('Couldn’t undo scheduled send');
           return;
         }
       } catch (refreshError) {
@@ -339,7 +339,7 @@ export function createEmailSendSchedule(options: {
     } catch (error) {
       notices.reportError(error);
       notices.feedback.alert(
-        'Schedule cancelled, but the draft could not be reopened. Check Drafts.'
+        'Schedule cancelled, but the draft couldn’t be reopened. Check Drafts.'
       );
     }
   };
@@ -391,8 +391,8 @@ export function createEmailSendSchedule(options: {
       if (!draftId) {
         notices.feedback.failure(
           action === 'update'
-            ? 'Failed to update schedule'
-            : 'Failed to schedule email',
+            ? 'Couldn’t update schedule'
+            : 'Couldn’t schedule email',
           {
             subtext:
               'Draft is not ready to schedule. Resolve any save or connection errors and try again',
@@ -419,8 +419,8 @@ export function createEmailSendSchedule(options: {
         if (!(await reconcileScheduleFailure(requested))) {
           notices.feedback.failure(
             action === 'update'
-              ? 'Failed to update schedule'
-              : 'Failed to schedule email'
+              ? 'Couldn’t update schedule'
+              : 'Couldn’t schedule email'
           );
           return false;
         }
@@ -593,7 +593,7 @@ export function createEmailSendSchedule(options: {
         try {
           const authoritative = await options.reconcile?.();
           if (authoritative?.type !== 'editing') {
-            notices.feedback.failure('Failed to cancel schedule');
+            notices.feedback.failure('Couldn’t cancel schedule');
             return false;
           }
         } catch (refreshError) {
@@ -627,7 +627,7 @@ export function createEmailSendSchedule(options: {
     } catch (error) {
       notices.reportError(error);
       notices.feedback.failure(
-        'Could not check delivery status. Try again when you have service.'
+        'Couldn’t check delivery status. Try again when you have service.'
       );
     }
   };

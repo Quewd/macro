@@ -105,7 +105,7 @@ export default {
   icon_rss: 'Feed',
   icon_phone: 'Phone',
   'icon_phone-call': 'Call',
-  'icon_video-camera': 'Video call',
+  'icon_video-camera': 'Video Qonnect',
   icon_microphone: 'Microphone',
   'icon_speaker-high': 'Speaker',
   'icon_share-network': 'Share',

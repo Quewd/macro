@@ -97,7 +97,7 @@ export function fakeCalendarCache(initial: OccurrenceFragment[]) {
   markCalendarCacheAnswered(host);
 
   const fetchChanges = vi.fn(async (): Promise<CalendarChangesPage> => {
-    if (delta.mode === 'fail') throw new Error('Failed to fetch');
+    if (delta.mode === 'fail') throw new Error('Couldn’t fetch');
     if (delta.mode === 'hold') await held.promise;
     seq += 1;
     return {

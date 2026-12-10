@@ -11,12 +11,12 @@ export default {
   // Draft reply: Quewd writes a reply to the latest message as a saved draft.
   draftReply: 'Draft reply',
   writingReply: 'Writing a reply…',
-  draftReplyFailed: 'Failed to draft a reply',
+  draftReplyFailed: 'Couldn’t draft a reply',
   draftReplyRetry: 'Try again',
   draftReplyExists: 'This thread already has a draft',
   // The trash on a saved reply's card in a thread on touch.
   deleteDraft: 'Delete draft',
-  deleteDraftFailed: 'Failed to delete draft',
+  deleteDraftFailed: 'Couldn’t delete draft',
   deleteDraftScheduled: 'Cancel the schedule before deleting this draft.',
   // The subject above an open thread, cut to three lines.
   showFullSubject: 'Show full subject',

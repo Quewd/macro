@@ -160,7 +160,7 @@ function AgentBlockContent(props: {
               when={accessDenied()}
               fallback={
                 <LoadErrorPanel
-                  title="Unable to load this agent session"
+                  title="Couldn’t load this agent session"
                   onRetry={loadRetryable() ? retryLoad : undefined}
                 />
               }
@@ -176,7 +176,7 @@ function AgentBlockContent(props: {
           {(error) => (
             <EmptyStatePanel
               centered
-              title="Unable to start this agent"
+              title="Couldn’t start this agent"
               description={error()}
               primaryAction={
                 retryStartup()

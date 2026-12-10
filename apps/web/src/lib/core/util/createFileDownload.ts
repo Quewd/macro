@@ -144,7 +144,7 @@ export function createFileDownload(
             span.error('Unable to save file');
             if (controller === request) {
               setPhase('ready');
-              finishTrace('failed', 'Unable to save file');
+              finishTrace('failed', 'Couldn’t save file');
             }
             return;
           }
@@ -181,9 +181,9 @@ export function createFileDownload(
       if (canceled) return;
       Telemetry.error(error, { surface: 'file-download' });
       toast.failure(
-        action === 'share' ? 'Unable to share file' : 'Unable to download file',
+        action === 'share' ? 'Couldn’t share file' : 'Couldn’t download file',
         {
-          subtext: 'Please try again.',
+          subtext: 'Try again.',
         }
       );
     } finally {
@@ -342,7 +342,7 @@ export function createFileDownload(
       if (result.isErr()) {
         setPhase('error');
         finishTrace('failed', result.error);
-        toast.failure('Unable to download file', {
+        toast.failure('Couldn’t download file', {
           subtext: 'Try again. The file may no longer be available.',
         });
         return;
@@ -362,7 +362,7 @@ export function createFileDownload(
       setPhase('error');
       finishTrace('failed', error);
       Telemetry.error(error, { surface: 'file-download' });
-      toast.failure('Unable to download file', {
+      toast.failure('Couldn’t download file', {
         subtext: 'Try again. The file may no longer be available.',
       });
     }

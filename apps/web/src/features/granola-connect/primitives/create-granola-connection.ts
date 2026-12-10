@@ -44,7 +44,7 @@ export function createGranolaConnection() {
       }
       await connectConnector({ key: GRANOLA_KEY });
     } catch {
-      toast.failure('Failed to connect Granola');
+      toast.failure('Couldn’t connect Granola');
     } finally {
       setConnecting(false);
     }
@@ -54,7 +54,7 @@ export function createGranolaConnection() {
     try {
       await remove.mutateAsync({ key: GRANOLA_KEY });
     } catch {
-      toast.failure('Failed to disconnect Granola');
+      toast.failure('Couldn’t disconnect Granola');
     }
   };
 

@@ -93,7 +93,7 @@ function StepBody(props: { finishing: boolean; onFinish(): void }) {
           tabindex="-1"
           class="mt-5 font-[Roboto_Slab_Variable] text-[clamp(1.75rem,8vw,3rem)] font-[315] leading-[1.12] tracking-tight outline-none text-balance"
         >
-          Put your busywork on autopilot.
+          Hand off the busywork.
         </h1>
         <p class="mx-auto mt-6 max-w-[440px] text-sm leading-6 text-ink-muted text-balance sm:text-[15px]">
           <Show

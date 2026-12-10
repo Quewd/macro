@@ -13,12 +13,12 @@ export default {
   mailTitle: 'Learn how to use Quewd Mail',
   mailBlock: 'Quewd Mail',
   mailSnippet:
-    'Every account in one inbox, plus channels, tasks, routines and agents',
+    'Every account in one inbox, plus channels, Quews, routines and agents',
   mailLength: '1:42',
   crmTitle: 'Learn how to use Quewd CRM',
   crmBlock: 'Quewd CRM',
   crmSnippet:
-    'A pipeline that updates itself: kanban, routines after calls, AI chat',
+    'A pipeline that updates itself: kanban, routines after Qonnects, AI chat',
   crmLength: '1:26',
   githubTitle: 'Learn how to use Quewd with GitHub',
   githubBlock: 'GitHub in Quewd',
@@ -45,20 +45,20 @@ export default {
   canvasSnippet:
     'Shapes and sketches, @mention anything as live pills, agents edit it too',
   canvasLength: '0:50',
-  tasksTitle: 'Learn how to use Quewd Tasks',
-  tasksBlock: 'Quewd Tasks',
+  tasksTitle: 'Learn how to use Quewd Quews',
+  tasksBlock: 'Quewd Quews',
   tasksSnippet:
     'List, board and timeline, projects and tags, linked to email, docs and channels',
   tasksLength: '1:57',
   chatTitle: 'Learn how to use Quewd Chat',
   chatBlock: 'Quewd Chat',
   chatSnippet:
-    'Mention anything, turn messages into tasks, inline replies and a real inbox',
+    'Mention anything, turn messages into Quews, inline replies and a real inbox',
   chatLength: '1:30',
   callsTitle: 'Learn how to use Qonnect',
   callsBlock: 'Qonnect',
   callsSnippet:
-    'Calls with transcripts and summaries, shared with your team and its agents',
+    'Qonnects with transcripts and summaries, shared with your team and its agents',
   callsLength: '1:10',
   schedulingTitle: 'Learn how to use Quewd Scheduling',
   schedulingBlock: 'Quewd Scheduling',
@@ -82,7 +82,7 @@ export default {
   whatsappLength: '0:43',
   agentsTitle: 'Learn how to use Quewd Agents',
   agentsBlock: 'Quewd Agents',
-  agentsSnippet: 'Agents in your channels, tasks for agents and unified memory',
+  agentsSnippet: 'Agents in your channels, Quews for agents and unified memory',
   agentsLength: '1:05',
   driveTitle: 'Learn how to use Quewd Assets',
   driveBlock: 'Quewd Assets',

@@ -38,7 +38,7 @@ export default {
   select: 'Select an item to view its details',
   empty: 'No passwords here yet',
   loading: 'Loading passwords…',
-  failed: 'Could not complete this action. Please try again.',
+  failed: 'Couldn’t complete this action. Try again.',
   unreachable: "Can't reach Quewd. Check your connection.",
   serviceUnavailable:
     'Passwords is temporarily unavailable. Try again in a minute.',
@@ -116,7 +116,7 @@ export default {
   totpRequired: 'Enter the secret key.',
   totpFailed: 'The item was saved, but its verification code was not added.',
   retryTotp: 'Add verification code',
-  codeFailed: 'Could not load the code.',
+  codeFailed: 'Couldn’t load the code.',
   addTotp: 'Add verification code',
   noTeamTitle: 'Passwords is for teams',
   noTeamBody: 'Join or create a team to keep shared logins here.',
@@ -165,7 +165,7 @@ export default {
   noRecipients: 'No matching people or teams',
   selectRecipient: 'Choose a person or team',
   loadingRecipients: 'Loading team members…',
-  recipientsError: 'Some team members could not be loaded.',
+  recipientsError: 'Some team members couldn’t be loaded.',
   unavailableRecipient: 'Unavailable member',
   permission: 'Permission',
   view: 'Can view',
@@ -198,7 +198,7 @@ export default {
   loadCode: 'Show verification code',
   lock: 'Lock Passwords',
   folderCreated: 'Folder created',
-  folderCreateFailed: 'Could not create the folder',
+  folderCreateFailed: 'Couldn’t create the folder',
   seconds: { other: '{{count}} seconds remaining' },
   agentAccess: 'Agent access',
   agentRequested_view: '{{name}} asked to view this item',
@@ -337,7 +337,7 @@ export default {
   importError_too_many_entries: 'The archive has too many files.',
   importError_too_many_items: 'The export has more than 20,000 items.',
   importError_path_traversal: 'The archive contains unsafe file names.',
-  importError_invalid_zip: 'The archive could not be opened.',
+  importError_invalid_zip: 'The archive couldn’t be opened.',
   importError_missing_export_data:
     'The archive is not a 1Password or Bitwarden export.',
   importError_encrypted_bitwarden:
@@ -346,5 +346,5 @@ export default {
     'This export version is not supported. From 1Password, export a .1pux file or a 1Password 8 CSV; from Bitwarden, an unencrypted JSON, CSV or .zip.',
   importError_invalid_json: 'The file is not valid JSON (line {{line}}).',
   importError_invalid_csv: 'The file is not valid CSV (row {{row}}).',
-  importError_unreadable: 'The file could not be read. Try again.',
+  importError_unreadable: 'The file couldn’t be read. Try again.',
 };

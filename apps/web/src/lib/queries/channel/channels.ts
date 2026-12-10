@@ -173,7 +173,7 @@ export function usePatchChannelMutation(callbacks?: PatchChannelCallbacks) {
         },
         onError: (error) => {
           console.error('failed to update channel settings', error);
-          toast.failure('Failed to update channel settings');
+          toast.failure('Couldn’t update channel settings');
         },
         onSettled: (_data, _error, variables, _result, context) => {
           if (isCurrentQueryAccount(mutationQueryAccount(context)))

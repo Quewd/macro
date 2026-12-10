@@ -80,7 +80,7 @@ export function ProjectSummary(props: ParentProps<ProjectWorkspaceProps>) {
       await props.commands.rename(props.project.id, name);
     } catch (error) {
       setError(
-        error instanceof Error ? error.message : 'Could not save project.'
+        error instanceof Error ? error.message : 'Couldn’t save project.'
       );
     }
   };

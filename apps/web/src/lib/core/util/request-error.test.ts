@@ -12,7 +12,7 @@ describe('isResponseFreeNetworkError', () => {
   it('accepts a known response-free GraphQL transport failure', () => {
     expect(
       isResponseFreeNetworkError(
-        new CombinedError({ networkError: new TypeError('Failed to fetch') })
+        new CombinedError({ networkError: new TypeError('Couldn’t fetch') })
       )
     ).toBe(true);
   });
@@ -28,7 +28,7 @@ describe('isResponseFreeNetworkError', () => {
     ).toBe(false);
   });
 
-  it.each([undefined, new TypeError('Failed to fetch')])(
+  it.each([undefined, new TypeError('Couldn’t fetch')])(
     'preserves GraphQL errors with or without a transport failure',
     (networkError) => {
       expect(
@@ -65,7 +65,7 @@ describe('isTransientRequestError', () => {
   });
 
   it('treats an untyped request failure as transient', () => {
-    expect(isTransientRequestError(new Error('Failed to fetch'))).toBe(true);
+    expect(isTransientRequestError(new Error('Couldn’t fetch'))).toBe(true);
   });
 
   it.each([
@@ -187,7 +187,7 @@ describe('isAccessRequestError', () => {
       ]),
       expected: false,
     },
-    { error: new Error('Failed to fetch'), expected: false },
+    { error: new Error('Couldn’t fetch'), expected: false },
   ])('classifies $error.message', ({ error, expected }) => {
     expect(isAccessRequestError(error)).toBe(expected);
   });

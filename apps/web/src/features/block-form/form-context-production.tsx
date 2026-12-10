@@ -71,7 +71,7 @@ function exportTableCsv(
           message:
             failure.kind === 'too-large'
               ? 'This table is too large for CSV export.'
-              : 'Could not export this table.',
+              : 'Couldn’t export this table.',
         })
       )
       .andThen((blob) =>

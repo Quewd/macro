@@ -22,8 +22,8 @@ export function useProjectShareModal(
     try {
       await commands.setMembers(id, memberIds);
     } catch (error) {
-      toast.failure('Could not update collaborators', {
-        subtext: 'Please try again',
+      toast.failure('Couldn’t update collaborators', {
+        subtext: 'Try again',
       });
       throw error;
     }
@@ -80,8 +80,8 @@ export function ProjectShareLauncher(props: {
       () => !source.loading() && !source.project(),
       (unavailable) => {
         if (!unavailable) return;
-        toast.failure('Could not open sharing for this project', {
-          subtext: 'Please try again',
+        toast.failure('Couldn’t open sharing for this project', {
+          subtext: 'Try again',
         });
         props.onClose();
       }

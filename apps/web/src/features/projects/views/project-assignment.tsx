@@ -42,7 +42,7 @@ export function ProjectAssignment(props: {
       );
     } catch (error) {
       setError(
-        error instanceof Error ? error.message : 'Could not set project.'
+        error instanceof Error ? error.message : 'Couldn’t set project.'
       );
     }
   };
@@ -106,7 +106,7 @@ export function ProjectAssignment(props: {
         </Show>
         <Show when={source.error()}>
           <p role="alert" class="text-sm text-failure">
-            Could not load projects.
+            Couldn’t load projects.
           </p>
           <Button
             variant="ghost"

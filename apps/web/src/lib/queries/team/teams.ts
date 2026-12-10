@@ -213,7 +213,7 @@ function _useCreateTeamMutation(callbacks?: CreateTeamCallbacks) {
 
         onError: (error) => {
           console.error('Failed to create team', error);
-          toast.failure('Failed to create team');
+          toast.failure('Couldn’t create team');
         },
       },
       callbacks
@@ -271,7 +271,7 @@ export function usePatchTeamMutation(callbacks?: PatchTeamCallbacks) {
 
         onError: (error) => {
           console.error('Failed to update team', error);
-          toast.failure('Failed to update team');
+          toast.failure('Couldn’t update team');
         },
       },
       callbacks
@@ -343,7 +343,7 @@ export function useToggleAutoJoinDomainMutation(
           toast.failure(
             isGenericDomainError(error)
               ? error.message
-              : 'Failed to update auto-join'
+              : 'Couldn’t update auto-join'
           );
         },
       },
@@ -400,7 +400,7 @@ export function useToggleNonAdminInvitesMutation(
 
         onError: (error) => {
           console.error('Failed to toggle member invites', error);
-          toast.failure('Failed to update member invites');
+          toast.failure('Couldn’t update member invites');
         },
       },
       callbacks
@@ -448,7 +448,7 @@ export function useDeleteTeamMutation(callbacks?: DeleteTeamCallbacks) {
 
         onError: (error, _args, context) => {
           console.error('Failed to delete team', error);
-          toast.failure('Failed to delete team');
+          toast.failure('Couldn’t delete team');
 
           if (context?.previousTeams) {
             queryClient.setQueryData(
@@ -584,7 +584,7 @@ export function useCreateTeamWithInvitesMutation(
 
         onError: (error, _args, context) => {
           console.error('Failed to create team', error);
-          toast.failure('Failed to create team');
+          toast.failure('Couldn’t create team');
 
           if (context?.previousTeams) {
             queryClient.setQueryData(

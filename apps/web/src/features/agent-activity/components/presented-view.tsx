@@ -15,7 +15,7 @@ export function PresentedView(props: { view: View }) {
         Telemetry.error(err, { surface: 'agent-activity-view' });
         return (
           <p class="text-xs text-ink-extra-muted" role="status">
-            Unable to display this view.
+            Couldn’t display this view.
           </p>
         );
       }}

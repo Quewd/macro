@@ -143,7 +143,7 @@ describe('project creation', () => {
     });
     expect(failedProjectDraft(draft, 'offline')).toEqual({
       ...draft,
-      error: 'Could not create project.',
+      error: 'Couldn’t create project.',
     });
   });
 });

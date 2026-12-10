@@ -110,7 +110,7 @@ test('an expired session code leaves the visitor on sign-in', async ({
 }) => {
   await openFixture(page, '/?page=login&token=expired');
   await expect(page.getByRole('status', { name: 'Notifications' })).toHaveText(
-    'Sign-in failed. Please try again.'
+    'Sign-in failed. Try again.'
   );
   await expect(
     page.getByRole('button', { name: 'Continue with Google' })
@@ -182,7 +182,7 @@ test('a returning visitor on sign-up can switch to sign in', async ({
   ).toBeVisible();
   await page.getByRole('button', { name: 'Sign in instead' }).click();
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Welcome to Quewd' })
+    page.getByRole('heading', { level: 1, name: 'Sign in to Quewd' })
   ).toBeVisible();
   await page.getByRole('button', { name: 'Continue with email' }).click();
   await signInWithCode(page, 'returning@acme.com', '424242');

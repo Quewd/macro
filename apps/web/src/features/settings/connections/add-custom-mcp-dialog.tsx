@@ -36,7 +36,7 @@ export function AddCustomMcpDialog(props: {
           props.onAdded?.();
         },
         onError: () => {
-          toast.failure('Failed to add server');
+          toast.failure('Couldn’t add server');
         },
       }
     );

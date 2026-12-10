@@ -209,7 +209,7 @@ export function ConnectedRuntimesSection(props: {
           </For>
           <Show when={props.error}>
             <MachineCardError>
-              Could not load your machines. Try refreshing this page.
+              Couldn’t load your machines. Try refreshing this page.
             </MachineCardError>
           </Show>
         </SettingsCard>

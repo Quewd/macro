@@ -94,7 +94,7 @@ async function copyText(text: string) {
     await navigator.clipboard.writeText(text);
     return true;
   } catch {
-    toast.failure('Could not copy link');
+    toast.failure('Couldn’t copy link');
     return false;
   }
 }

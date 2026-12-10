@@ -137,7 +137,7 @@ export function createFakeAuth(
           return {
             t: 'failed',
             message:
-              'Failed to login. Check your email and password then try again.',
+              'Couldn’t login. Check your email and password then try again.',
           };
         signIn(email);
         return { t: 'signed-in' };

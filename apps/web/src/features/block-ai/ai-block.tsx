@@ -319,7 +319,7 @@ export default function AiBlock(props: { share?: string }) {
       const response = await fetch(url);
       await downloadFile(await response.blob(), downloadName());
     } catch {
-      toast.failure('Error downloading file');
+      toast.failure('Couldn’t download that file. Try again.');
     }
   };
 

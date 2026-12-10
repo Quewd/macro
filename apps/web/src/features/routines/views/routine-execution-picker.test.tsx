@@ -526,7 +526,7 @@ describe('routine execution picker', () => {
     setCatalogs({ 'in-memory': { status: 'error', models: [] } });
     const { onChange } = mount({ kind: 'model', model: 'saved-model' });
     expect(screen.getByRole('status').textContent).toContain(
-      'Could not load models'
+      'Couldn’t load models'
     );
     setCatalogs({ 'in-memory': { status: 'success', models: [] } });
     expect(screen.getByRole('status').textContent).toContain(

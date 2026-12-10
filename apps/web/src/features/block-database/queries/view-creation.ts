@@ -96,7 +96,7 @@ export function prepareViewCreation(
           kind: 'ops',
           error: {
             code: 'NETWORK_ERROR',
-            message: 'Could not check whether the view was saved. Try again.',
+            message: 'Couldn’t check whether the view was saved. Try again.',
             refusal: null,
           },
         })

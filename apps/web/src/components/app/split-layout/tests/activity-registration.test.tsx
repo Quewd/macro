@@ -166,7 +166,7 @@ vi.mock('@app/features/task-composer/compose-task', () => ({
           {props.initialTitle}
         </div>
         <input
-          aria-label="Task title"
+          aria-label="Quew title"
           value={title()}
           onInput={(event) => setTitle(event.currentTarget.value)}
         />
@@ -333,7 +333,7 @@ describe('contextual task composer registration', () => {
       expect(
         await screen.findByText('crm:company:acme composer: Follow up')
       ).toBeTruthy();
-      const title = screen.getByRole('textbox', { name: 'Task title' });
+      const title = screen.getByRole('textbox', { name: 'Quew title' });
       fireEvent.input(title, { target: { value: 'Draft saved' } });
 
       setFlagEnabled(enabled);
@@ -341,7 +341,7 @@ describe('contextual task composer registration', () => {
       expect(
         screen.getByText('crm:company:acme composer: Follow up')
       ).toBeTruthy();
-      expect(screen.getByRole('textbox', { name: 'Task title' })).toBe(title);
+      expect(screen.getByRole('textbox', { name: 'Quew title' })).toBe(title);
       expect(title).toHaveProperty('value', 'Draft saved');
 
       const next = resolveComponent('task-compose', {
@@ -395,7 +395,7 @@ describe('contextual task composer registration', () => {
           <Dynamic component={component.element} />
         </Suspense>
       ));
-      const title = await screen.findByRole('textbox', { name: 'Task title' });
+      const title = await screen.findByRole('textbox', { name: 'Quew title' });
       const description = screen.getByRole('textbox', {
         name: 'Task description',
       });
@@ -404,7 +404,7 @@ describe('contextual task composer registration', () => {
         target: { value: 'Discuss the renewal' },
       });
       setEnabled(!initiallyEnabled);
-      expect(screen.getByRole('textbox', { name: 'Task title' })).toBe(title);
+      expect(screen.getByRole('textbox', { name: 'Quew title' })).toBe(title);
       expect(screen.getByRole('textbox', { name: 'Task description' })).toBe(
         description
       );
@@ -448,7 +448,7 @@ describe('contextual task composer registration', () => {
           <Dynamic component={component.element} />
         </Suspense>
       ));
-      await screen.findByRole('textbox', { name: 'Task title' });
+      await screen.findByRole('textbox', { name: 'Quew title' });
       fireEvent.click(screen.getByRole('button', { name: 'Save task' }));
       expect(state.saveTask).toHaveBeenCalledExactlyOnceWith({
         title: 'Follow up',

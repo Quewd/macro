@@ -33,7 +33,7 @@ export function createShownProjectDelete(options: ShownProjectDeleteOptions) {
     } catch (failure) {
       if (!alive || options.project().id !== projectId) return;
       setError(
-        failure instanceof Error ? failure.message : 'Could not delete project.'
+        failure instanceof Error ? failure.message : 'Couldn’t delete project.'
       );
       return;
     }

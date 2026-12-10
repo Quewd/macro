@@ -60,6 +60,6 @@ it('does not present an uncertain prompt as completed work', () => {
       />
     </ToolErrorContext.Provider>
   ));
-  expect(view.getByText('Could not confirm')).toBeTruthy();
+  expect(view.getByText('Couldn’t confirm')).toBeTruthy();
   expect(view.queryByText('Complete')).toBeNull();
 });

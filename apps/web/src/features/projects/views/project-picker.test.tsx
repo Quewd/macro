@@ -106,7 +106,7 @@ it('clears the project and reports per-task failures', async () => {
   fireEvent.click(screen.getByText('No project'));
   expect(mock.assignTasks).toHaveBeenCalledWith(undefined, ['task']);
   await vi.waitFor(() =>
-    expect(mock.failure).toHaveBeenCalledWith('Could not set project', {
+    expect(mock.failure).toHaveBeenCalledWith('Couldn’t set project', {
       subtext: 'You need edit access to this task.',
     })
   );

@@ -207,7 +207,10 @@ const TRANSIENT_FAILURES: [string, ResultError<BaseFetchErrorCode>][] = [
 ];
 
 const REFUSALS: [string, ResultError<BaseFetchErrorCode>][] = [
-  ['a missing booking', { code: 'NOT_FOUND', message: 'Resource not found' }],
+  [
+    'a missing booking',
+    { code: 'NOT_FOUND', message: 'We couldn’t find that' },
+  ],
   ['a refused token', { code: 'FORBIDDEN', message: 'Forbidden' }],
   [
     'a rejected request',

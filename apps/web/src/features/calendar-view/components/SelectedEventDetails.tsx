@@ -31,6 +31,7 @@ import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { toast } from '@core/component/Toast/Toast';
 import { isMobile } from '@core/mobile/isMobile';
+import { friendlyError } from '@core/util/friendlyError';
 import { openExternalUrl } from '@core/util/url';
 import ArrowBendUpRightIcon from '@icon/system/regular/arrow-bend-up-right.svg';
 import DownloadSimpleIcon from '@icon/system/regular/download-simple.svg';
@@ -390,7 +391,9 @@ function deleteScopeOptions(): {
 }
 
 function reportDeleteFailure(error: Error) {
-  toast.failure(t('calendar.deleteEventFailed'), { subtext: error.message });
+  toast.failure(t('calendar.deleteEventFailed'), {
+    subtext: friendlyError(error.message, '') || undefined,
+  });
 }
 
 function DeleteEventDialog(

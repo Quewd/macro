@@ -45,8 +45,7 @@ const GOOGLE_QUESTIONS: TrustQuestion[] = [
     answer: () => (
       <>
         Data received through Google Workspace APIs is not used to develop or
-        train generalized AI models. Quewd also maintains zero data retention
-        agreements with OpenAI and Anthropic for model processing.
+        train generalized AI models.
       </>
     ),
   },
@@ -108,18 +107,6 @@ const MICROSOFT_QUESTIONS: TrustQuestion[] = [
 
 const SECURITY_QUESTIONS: TrustQuestion[] = [
   {
-    title: 'What does zero data retention mean?',
-    answer: () => (
-      <>
-        When you use an agent, information needed for your request is processed
-        by its model provider. Our agreements with OpenAI and Anthropic provide
-        zero data retention and no training on that data. This concerns model
-        processing: Quewd still stores the workspace content needed to provide
-        the service.
-      </>
-    ),
-  },
-  {
     title: 'Who can access production data?',
     answer: () => (
       <>
@@ -133,29 +120,12 @@ const SECURITY_QUESTIONS: TrustQuestion[] = [
     title: 'Can my team review the security evidence?',
     answer: () => (
       <>
-        Yes. Our security program includes SOC 2, ISO 27001, and Google CASA
-        Tier 2, with external audits and penetration testing. Visit our{' '}
-        <EvidenceLink href="https://security.macro.com">
-          Trust Center
-        </EvidenceLink>{' '}
-        for security information. Our{' '}
+        Yes. Ask us about how we protect your data. Our{' '}
         <EvidenceLink href="https://quewd.com/dpa">
           Data Processing Agreement
         </EvidenceLink>{' '}
         describes confidentiality, safeguards, subprocessors, and data return or
         deletion.
-      </>
-    ),
-  },
-  {
-    title: 'Is Quewd open source?',
-    answer: () => (
-      <>
-        Quewd is open source: you can inspect our{' '}
-        <EvidenceLink href="https://github.com/macro-inc/macro">
-          code on GitHub
-        </EvidenceLink>
-        .
       </>
     ),
   },
@@ -213,9 +183,8 @@ export function OnboardingTrustDetails(props: {
                 in a separate environment.
               </p>
               <p>
-                Quewd is open source. Our security program includes independent
-                audits and penetration testing. The FAQs below link to our code,
-                security information, and data policies.
+                The FAQs below link to our security information and data
+                policies.
               </p>
             </>
           }
@@ -282,10 +251,6 @@ export function OnboardingTrustDetails(props: {
         More detail in our{' '}
         <EvidenceLink href="https://quewd.com/privacy/">
           Privacy Policy
-        </EvidenceLink>{' '}
-        and{' '}
-        <EvidenceLink href="https://security.macro.com">
-          Trust Center
         </EvidenceLink>
         .
       </p>

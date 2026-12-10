@@ -83,7 +83,7 @@ it('says why setup failed and offers Retry setup', async () => {
 
   expect(mocks.shown[0]).toMatchObject({
     kind: 'failure',
-    title: "Maya's Agent Box could not be set up",
+    title: "Maya's Agent Box couldn’t be set up",
     options: { subtext: 'The host ran out of disk.' },
   });
   expect(mocks.shown[0]?.options.actions?.[0]?.label).toBe('Retry setup');

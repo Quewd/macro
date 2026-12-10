@@ -178,7 +178,7 @@ describe('UserTooltip clipboard action', () => {
 
     expect(button.querySelector('svg')).toBe(copyIcon);
     expect(mocks.toastFailure).toHaveBeenCalledWith(
-      'Failed to copy to clipboard'
+      'Couldn’t copy to clipboard'
     );
     expect(mocks.toastSuccess).not.toHaveBeenCalled();
     expect(mocks.onClose).not.toHaveBeenCalled();

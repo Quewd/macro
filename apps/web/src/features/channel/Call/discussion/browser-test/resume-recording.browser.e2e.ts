@@ -102,7 +102,7 @@ async function expectStopInPill(page: Page, phone: boolean) {
   else await expect(pill(page)).toHaveRole('button');
 }
 
-const NOTICE = { name: 'This call is recorded and transcribed' };
+const NOTICE = { name: 'This Qonnect is recorded and transcribed' };
 
 /** Confirm the owner's resume in its dialog. */
 async function confirmResume(page: Page, project?: string) {

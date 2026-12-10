@@ -33,7 +33,7 @@ export function useSetCalendarColor() {
           (error) => error
         );
         if (saved.isErr()) {
-          toast.failure('Could not save the calendar color');
+          toast.failure('Couldn’t save the calendar color');
           return;
         }
         // The account's choice replaces a color this browser still held.

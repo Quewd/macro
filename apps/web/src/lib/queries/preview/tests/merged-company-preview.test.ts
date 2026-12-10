@@ -63,7 +63,7 @@ function preview(
     preferGetMethod: false,
     fetch: async (_url, init) => {
       requests.push(String(init?.body));
-      if (offline) throw new TypeError('Failed to fetch');
+      if (offline) throw new TypeError('Couldn’t fetch');
       return Response.json({
         data: { user: { id: 'viewer', soup: { items: [] } } },
         ...(errors ? { errors } : {}),

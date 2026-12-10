@@ -32,7 +32,7 @@ export function createConnectAction(options: {
       });
       if (outcome === 'connected') options.onConnected?.();
     } catch {
-      toast.failure(`Failed to connect ${name}`);
+      toast.failure(`Couldn’t connect ${name}`);
     } finally {
       setBusy(false);
     }

@@ -264,7 +264,7 @@ test('a brand-new teammate says what will show', async ({ page }) => {
   const { sidebar } = await open(page, 'pane=mail&state=empty');
   await expect(sidebar.getByText('Setting up Atlas’s mailbox…')).toBeVisible();
   await choose(sidebar, 'tasks');
-  await expect(sidebar.getByText('No tasks yet')).toBeVisible();
+  await expect(sidebar.getByText('No Quews yet')).toBeVisible();
   await choose(sidebar, 'costs');
   await expect(sidebar.getByText('No usage this month')).toBeVisible();
 });
@@ -549,8 +549,8 @@ test('an empty pane puts its message near the top, not mid-height', async ({
     const title = (await sidebar.getByText(text).boundingBox())!;
     return title.y - pane.y;
   };
-  await expect(sidebar.getByText('No tasks yet')).toBeVisible();
-  const tasks = await top('No tasks yet');
+  await expect(sidebar.getByText('No Quews yet')).toBeVisible();
+  const tasks = await top('No Quews yet');
   await shot(page, 'tasks-empty');
   expect(tasks).toBeLessThan(80);
   await choose(sidebar, 'costs');

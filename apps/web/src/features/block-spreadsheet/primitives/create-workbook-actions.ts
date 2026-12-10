@@ -45,7 +45,7 @@ export function createWorkbookActions(options: {
       action();
     } catch (error) {
       setNotice(
-        error instanceof Error ? error.message : 'Unable to update this sheet.'
+        error instanceof Error ? error.message : 'Couldn’t update this sheet.'
       );
     }
   }
@@ -72,7 +72,7 @@ export function createWorkbookActions(options: {
       setSheetDialog(undefined);
     } catch (error) {
       setSheetError(
-        error instanceof Error ? error.message : 'Unable to update this sheet.'
+        error instanceof Error ? error.message : 'Couldn’t update this sheet.'
       );
     }
   }
@@ -111,7 +111,7 @@ export function createWorkbookActions(options: {
         setNotice(
           error instanceof Error
             ? error.message
-            : 'Unable to read this workbook.'
+            : 'Couldn’t read this workbook.'
         );
     } finally {
       if (pending === current) {
@@ -157,7 +157,7 @@ export function createWorkbookActions(options: {
       setImportError(
         error instanceof Error
           ? error.message
-          : 'Unable to import this workbook.'
+          : 'Couldn’t import this workbook.'
       );
     } finally {
       setImporting(false);
@@ -199,7 +199,7 @@ export function createWorkbookActions(options: {
         setNotice(
           error instanceof Error
             ? error.message
-            : 'Unable to export this workbook.'
+            : 'Couldn’t export this workbook.'
         );
     } finally {
       if (pending === current) {

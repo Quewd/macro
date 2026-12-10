@@ -76,7 +76,7 @@ export function createThreadCompletionAdapter(
               onClick: () => {
                 fireAndForget(
                   handle.undo({
-                    onError: () => toast.failure('Failed to undo'),
+                    onError: () => toast.failure('Couldn’t undo'),
                   }),
                   'email-thread'
                 );
@@ -119,7 +119,7 @@ export function createThreadCompletionAdapter(
     },
     onError: (params) => {
       toast.failure(
-        params.archive ? 'Failed to mark as done' : 'Failed to mark as not done'
+        params.archive ? 'Couldn’t mark as done' : 'Couldn’t mark as not done'
       );
     },
   });
@@ -197,7 +197,7 @@ export function createThreadCompletionAdapter(
                 // The unarchive itself succeeded, so keep that outcome and
                 // let the override fall back to the server's done state.
                 setDoneOverride(allIds, undefined);
-                toast.failure('Failed to mark as not done');
+                toast.failure('Couldn’t mark as not done');
               }
             }
           },

@@ -17,7 +17,7 @@ export function CredentialField(props: {
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1500);
     } catch {
-      toast.failure(`Failed to copy ${props.label.toLowerCase()}`);
+      toast.failure(`Couldn’t copy ${props.label.toLowerCase()}`);
     }
   };
 

@@ -633,7 +633,7 @@ function makeRenameMutationOp(
   );
 }
 
-// A rename whose renamed row could not be read back: the row is left out of
+// A rename whose renamed row couldn’t be read back: the row is left out of
 // its effects, and its error sits under it.
 const RENAMED_WITHOUT_ROW = {
   renameEntities: {
@@ -644,7 +644,7 @@ function renamedRowUnreadable(response?: Response): CombinedError {
   return new CombinedError({
     graphQLErrors: [
       {
-        message: 'A changed item could not be read back',
+        message: 'A changed item couldn’t be read back',
         path: ['renameEntities', 'results', 0, 'effects', 0, 'item'],
       },
     ],
@@ -4046,7 +4046,7 @@ describe('normalizedCacheExchange', () => {
         })
         .mockReturnValueOnce(reread.promise);
       const commit = host.commitOptimisticWrite.bind(host);
-      // The parent link could not be applied, so the commit changed no reader.
+      // The parent link couldn’t be applied, so the commit changed no reader.
       host.commitOptimisticWrite = async (...args) => ({
         ...(await commit(...args)),
         affectedOps: [],
@@ -4990,7 +4990,7 @@ describe('normalizedCacheExchange', () => {
             expect.objectContaining({ transactionId: '1' }),
             expect.objectContaining({
               error: expect.objectContaining({
-                message: expect.stringContaining('Unable to prepare'),
+                message: expect.stringContaining('Couldn’t prepare'),
               }),
             }),
             false
@@ -6825,12 +6825,12 @@ describe('normalizedCacheExchange', () => {
         ['applies the rows a write returned', undefined, 2],
         ['applies nothing from an HTTP 5xx', 503, 0],
       ])(
-        '%s when another could not be read back',
+        '%s when another couldn’t be read back',
         async (_case, status, actions) => {
           const error = new CombinedError({
             graphQLErrors: [
               {
-                message: 'A changed item could not be read back',
+                message: 'A changed item couldn’t be read back',
                 path: ['renameEntities', 'results', 0, 'effects', 2, 'item'],
               },
             ],

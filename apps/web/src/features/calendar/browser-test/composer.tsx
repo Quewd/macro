@@ -94,7 +94,7 @@ const planTask: PlanTaskSlot | undefined =
           if (planMode === 'hold') return new Promise(() => {});
           if (planMode === 'refuse')
             return Promise.resolve(
-              'You need edit access to plan time on this task'
+              'You need edit access to plan time on this Quew'
             );
           window.plannedTasks = [
             ...(window.plannedTasks ?? []),

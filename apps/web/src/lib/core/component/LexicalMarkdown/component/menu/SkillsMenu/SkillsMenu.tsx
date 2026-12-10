@@ -498,7 +498,7 @@ function SkillsMenuInner(props: SkillsMenuProps) {
                       fallback={
                         <div class="px-3.5 pb-2 text-xs text-ink-extra-muted">
                           {pullRequestQuery.error !== null
-                            ? 'Could not load pull requests'
+                            ? 'Couldn’t load pull requests'
                             : pullRequestQuery.isPending
                               ? 'Loading pull requests…'
                               : 'No matching pull requests'}

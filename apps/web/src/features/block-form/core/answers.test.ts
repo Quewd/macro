@@ -347,7 +347,7 @@ describe('a booking step', () => {
       ...layout.sections,
       {
         id: 'call',
-        title: 'Book a call',
+        title: 'Book a Qonnect',
         description: '',
         kind: 'booking',
         gateRules: null,

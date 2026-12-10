@@ -35,11 +35,14 @@ export default function Unauthorized(
 
   const title = () =>
     props.messages?.title ??
-    `You don't have access to this ${props.noun ?? 'file'}`;
+    `You don’t have access to this ${props.noun ?? 'file'}`;
   const description = () => {
     const email = currentUserEmail();
     if (!email) return undefined;
-    return props.messages?.signedIn(email) ?? `Signed in as ${email}`;
+    return (
+      props.messages?.signedIn(email) ??
+      `You’re signed in as ${email}. Ask the owner to share it with you.`
+    );
   };
 
   return (

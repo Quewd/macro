@@ -1803,8 +1803,8 @@ describe('pipeline sharing', () => {
     );
     const { toast } = await import('@core/component/Toast/Toast');
     await vi.waitFor(() =>
-      expect(toast.alert).toHaveBeenCalledWith('Failed to change team access', {
-        subtext: 'Please try again',
+      expect(toast.alert).toHaveBeenCalledWith('Couldn’t change team access', {
+        subtext: 'Try again',
       })
     );
     expect(control.getAttribute('data-value')).toBe('NONE');

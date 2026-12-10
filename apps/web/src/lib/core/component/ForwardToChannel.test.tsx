@@ -435,7 +435,7 @@ describe('forwarding with selected access', () => {
 
     expect(onSubmit).not.toHaveBeenCalled();
     expect(mocks.failure).toHaveBeenCalledWith(
-      'Failed to set channel permissions'
+      'Couldn’t set channel permissions'
     );
     expect(logError).toHaveBeenCalledWith(
       'Failed to set channel permissions',

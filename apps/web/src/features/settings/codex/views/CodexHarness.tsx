@@ -107,9 +107,9 @@ function CodexHarnessContent() {
           error={
             error() ??
             (connection.isError
-              ? 'Could not load your Codex connection. Refresh to retry.'
+              ? 'Couldn’t load your Codex connection. Refresh to retry.'
               : status.isError
-                ? 'Could not check sign-in. Cancel and try again.'
+                ? 'Couldn’t check sign-in. Cancel and try again.'
                 : undefined)
           }
           onConnect={() => fireAndForget(startLogin(), 'codex-settings')}

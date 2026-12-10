@@ -45,7 +45,7 @@ export function GmailReauthenticationPrompt() {
       titleColor: 'var(--color-failure)',
       dismissLabel: t('common.maybeLater'),
       content(): string {
-        return `Sync stopped for ${link.email_address}. Reconnect to restore ${reconnectScopes(link) === 'gmail_and_calendar' ? 'email and calendar' : 'email'} sync.`;
+        return `Syncing paused for ${link.email_address}. Reconnect to resume ${reconnectScopes(link) === 'gmail_and_calendar' ? 'email and calendar' : 'email'} sync.`;
       },
       actions: [
         {

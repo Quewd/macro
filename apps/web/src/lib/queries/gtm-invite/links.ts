@@ -5,6 +5,7 @@
  */
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { friendlyError } from '@core/util/friendlyError';
 import { throwOnErr } from '@core/util/result';
 import { authServiceClient } from '@service-auth/client';
 import type { CreateGtmInviteLinkRequest } from '@service-auth/generated/schemas/createGtmInviteLinkRequest';
@@ -59,7 +60,9 @@ export function useCreateGtmInviteLinkMutation(
           fireAndForget(invalidateGtmInviteLinks(), 'gtm-invite');
         },
         onError: (error) => {
-          toast.failure(error.message || "Couldn't create the invite link");
+          toast.failure(
+            friendlyError(error.message, 'Couldn’t create the invite link')
+          );
         },
       },
       callbacks
@@ -86,7 +89,9 @@ export function useRevokeGtmInviteLinkMutation(
           fireAndForget(invalidateGtmInviteLinks(), 'gtm-invite');
         },
         onError: (error) => {
-          toast.failure(error.message || "Couldn't revoke the invite link");
+          toast.failure(
+            friendlyError(error.message, 'Couldn’t revoke the invite link')
+          );
         },
       },
       callbacks

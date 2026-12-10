@@ -100,7 +100,7 @@ export function createEditSteps(options: EditStepsOptions) {
       dirtySinceSave = true;
       setSaveState('error');
       options.notifyError(
-        e instanceof Error ? e.message : 'The document could not be saved'
+        e instanceof Error ? e.message : 'The document couldn’t be saved'
       );
     }
   };

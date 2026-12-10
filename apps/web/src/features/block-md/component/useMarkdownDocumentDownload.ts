@@ -42,7 +42,7 @@ export function useCopyDocumentAsMarkdown() {
       return true;
     } catch (error) {
       console.error('Failed to copy markdown', error);
-      toast.failure('Failed to copy markdown');
+      toast.failure('Couldn’t copy markdown');
       return false;
     }
   });

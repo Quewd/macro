@@ -392,7 +392,7 @@ describe('calendar week without a cache host', () => {
 
   it('counts a failed server read', async () => {
     const record = vi.spyOn(cacheReadSummary, 'record');
-    mocks.directPage.mockRejectedValue(new TypeError('Failed to fetch'));
+    mocks.directPage.mockRejectedValue(new TypeError('Couldn’t fetch'));
 
     const query = renderWeek();
     await until(() => query.isError);

@@ -31,7 +31,7 @@ async function copyTeamInviteLink(
     if (options.announce) toast.success('Invite link copied');
     return true;
   }
-  toast.failure('Could not copy invite link');
+  toast.failure('Couldn’t copy invite link');
   return false;
 }
 

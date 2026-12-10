@@ -34,7 +34,7 @@ export function AgentConversationControls(props: {
     onSuccess: props.onChanged,
     onError: () =>
       toast.failure(
-        'Could not update this conversation. Refresh and try again.'
+        'Couldn’t update this conversation. Refresh and try again.'
       ),
   });
   const failure = () => {

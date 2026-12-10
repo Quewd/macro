@@ -469,7 +469,7 @@ export function DatabaseRecordsView(props: DatabaseRecordsViewProps) {
               title={
                 outcomeUnknown()
                   ? 'This row may already be saved.'
-                  : `Could not save ${failure().label}.`
+                  : `Couldn’t save ${failure().label}.`
               }
               message={
                 outcomeUnknown()
@@ -555,7 +555,7 @@ export function DatabaseRecordsView(props: DatabaseRecordsViewProps) {
           </Match>
           <Match when={!controller.snapshot()}>
             <DatabaseLoadFailure
-              title="This table could not be loaded"
+              title="This table couldn’t be loaded"
               message={loadFailureMessage()}
               onRetry={() => fireAndForget(controller.refresh(), 'database')}
             />

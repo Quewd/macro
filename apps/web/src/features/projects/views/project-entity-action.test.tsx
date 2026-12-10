@@ -104,7 +104,7 @@ it('keeps only the projects that failed to delete for a retry', async () => {
     await screen.findByRole('button', { name: 'Delete 2 projects' })
   );
   expect(
-    await screen.findByText('Deleted 1 of 2. The rest could not be deleted.')
+    await screen.findByText('Deleted 1 of 2. The rest couldn’t be deleted.')
   ).toBeTruthy();
   expect(view.shown()).toBe(true);
 
@@ -144,9 +144,7 @@ it.each([
     await screen.findByRole('button', { name: 'Delete 2 projects' })
   );
 
-  expect(
-    await screen.findByText('Could not delete. Please try again.')
-  ).toBeTruthy();
+  expect(await screen.findByText('Couldn’t delete. Try again.')).toBeTruthy();
   expect(view.shown()).toBe(true);
   expect(
     screen.getByRole('button', { name: 'Delete 2 projects' })

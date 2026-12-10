@@ -53,7 +53,7 @@ export function LeftoverRow(props: { leftover: Leftover }) {
   const setEnabled = (enabled: boolean) =>
     update.mutate(
       { key: props.leftover.key, enabled },
-      { onError: () => toast.failure(`Failed to update ${failureNoun()}`) }
+      { onError: () => toast.failure(`Couldn’t update ${failureNoun()}`) }
     );
 
   const remove = (connected: boolean) =>
@@ -61,9 +61,7 @@ export function LeftoverRow(props: { leftover: Leftover }) {
       { key: props.leftover.key },
       {
         onError: () =>
-          toast.failure(
-            connected ? 'Failed to disconnect' : 'Failed to remove'
-          ),
+          toast.failure(connected ? 'Couldn’t disconnect' : 'Couldn’t remove'),
       }
     );
 
@@ -91,7 +89,7 @@ export function LeftoverRow(props: { leftover: Leftover }) {
       { key: props.leftover.key, name },
       {
         onSuccess: () => setRenaming(false),
-        onError: () => toast.failure('Failed to update server'),
+        onError: () => toast.failure('Couldn’t update server'),
       }
     );
   };

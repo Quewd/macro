@@ -55,7 +55,7 @@ export function MailboxOperationsNotice(props: {
               {actionDescription(operation.action)}:{' '}
               {operation.state === 'pending'
                 ? 'Waiting for mailbox confirmation.'
-                : 'Could not apply this change. Try the action again.'}
+                : 'Couldn’t apply this change. Try the action again.'}
             </p>
           )}
         </For>

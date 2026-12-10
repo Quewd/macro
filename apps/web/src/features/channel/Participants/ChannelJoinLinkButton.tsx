@@ -64,7 +64,7 @@ export function ChannelJoinLinkButton(props: {
       );
     } catch (error) {
       console.error('Failed to copy channel join link', error);
-      toast.failure('Failed to copy channel join link');
+      toast.failure('Couldn’t copy channel join link');
       return;
     }
 

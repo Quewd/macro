@@ -176,7 +176,7 @@ export function AgentComposerAddMenu(props: {
               {
                 id: 'retry',
                 label: 'Retry connections',
-                description: 'Connections could not be loaded',
+                description: 'Connections couldn’t be loaded',
                 icon: <PlugsIcon />,
                 onSelect: connections.retry,
               },

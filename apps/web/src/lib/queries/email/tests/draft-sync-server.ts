@@ -72,14 +72,14 @@ type ServerAttempt = {
 
 /** A fault that stops the request before the server works on it. */
 function failBefore(fault: Fault | undefined) {
-  if (fault?.kind === 'network') throw new TypeError('Failed to fetch');
+  if (fault?.kind === 'network') throw new TypeError('Couldn’t fetch');
   if (fault?.kind === 'graphql' && !fault.applied)
     throw new Refusal(fault.code, 'email draft mutation failed');
 }
 
 /** A fault that loses or replaces the answer after the server did the work. */
 function failAfter(fault: Fault | undefined) {
-  if (fault?.kind === 'lost') throw new TypeError('Failed to fetch');
+  if (fault?.kind === 'lost') throw new TypeError('Couldn’t fetch');
   if (fault?.kind === 'graphql')
     throw new Refusal(fault.code, 'email draft mutation failed');
 }

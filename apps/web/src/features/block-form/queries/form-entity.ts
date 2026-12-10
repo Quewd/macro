@@ -44,7 +44,7 @@ function outcomeOf(
 ): Result<void, FormWriteFailure> {
   if (error || !result)
     return err({
-      message: 'The change could not be sent. Check your connection.',
+      message: 'The change couldn’t be sent. Check your connection.',
     });
   if (result.__typename === 'GraphqlMutationError')
     return err({ message: result.message });
@@ -124,7 +124,7 @@ export function restoreForm(
 ): ResultAsync<void, FormWriteFailure> {
   return ResultAsync.fromPromise(
     restoreEntity({ type: 'FORM', id: formId }),
-    () => ({ message: 'The form could not be restored.' })
+    () => ({ message: 'The form couldn’t be restored.' })
   ).map(() => refreshFormLists('form-restore'));
 }
 

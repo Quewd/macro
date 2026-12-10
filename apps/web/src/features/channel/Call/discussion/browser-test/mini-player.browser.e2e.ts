@@ -74,7 +74,7 @@ for (const layout of ['auto', 'grid', 'speaker', 'sidebar']) {
     });
 
     await page
-      .getByRole('button', { name: 'Return to call', exact: true })
+      .getByRole('button', { name: 'Return to Qonnect', exact: true })
       .click();
     await page
       .getByRole('button', { name: 'Unpin Participant 1', exact: true })
@@ -113,7 +113,7 @@ test('mini-player distinguishes a pinned camera from a pinned shared screen', as
   ).toHaveCount(0);
 
   await page
-    .getByRole('button', { name: 'Return to call', exact: true })
+    .getByRole('button', { name: 'Return to Qonnect', exact: true })
     .click();
   await page
     .getByRole('button', { name: "Pin Participant 2's screen", exact: true })

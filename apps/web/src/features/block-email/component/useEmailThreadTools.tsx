@@ -246,7 +246,7 @@ export function useEmailThreadTools(props: EmailThreadToolsOptions) {
               restored: props.onTrashUndone
                 ? undefined
                 : () => toast.success('Restored from Trash'),
-              failed: () => toast.failure('Failed to restore from Trash'),
+              failed: () => toast.failure('Couldn’t restore from Trash'),
             });
             props.onTrashUndone?.(thread.db_id, undone);
             fireAndForget(undone, 'email.trash.undo');
@@ -259,7 +259,7 @@ export function useEmailThreadTools(props: EmailThreadToolsOptions) {
     });
 
     handle.done.catch(() => {
-      toast.failure('Failed to move to Trash');
+      toast.failure('Couldn’t move to Trash');
     });
   };
 
@@ -342,7 +342,7 @@ export function useEmailThreadTools(props: EmailThreadToolsOptions) {
       condition: offersDraftReply,
     },
     createTask: {
-      label: 'Create task',
+      label: 'Create Quew',
       icon: TaskIcon,
       action: () => props.onCreateTask?.(),
       condition: () => !!props.onCreateTask && !!emailCtx.thread()?.db_id,

@@ -62,7 +62,7 @@ export function createEmailAttachmentOpener() {
     if (response.isErr()) {
       span.error('Attachment unavailable');
       toast.failure('Attachment unavailable', {
-        subtext: 'Please try again',
+        subtext: 'Try again',
       });
       return Telemetry.error(
         new Error(

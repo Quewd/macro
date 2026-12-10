@@ -206,7 +206,7 @@ export function TaskBoardView(props: {
                     await props.data.saveProperty(task().id, value, apiValues);
                   } catch (error) {
                     toast.failure(
-                      `Could not update ${value.displayName.toLowerCase()}`
+                      `Couldn’t update ${value.displayName.toLowerCase()}`
                     );
                     throw error;
                   }
@@ -239,7 +239,7 @@ export function TaskBoardView(props: {
             props.onOpen(task(), event);
           }}
         >
-          {task().name || 'Untitled task'}
+          {task().name || 'Untitled Quew'}
         </button>
         <TaskTimerCount taskId={task().id} />
         <div data-kanban-no-drag class="flex shrink-0 items-center">
@@ -273,7 +273,7 @@ export function TaskBoardView(props: {
           role="alert"
           class="flex items-center gap-2 px-4 py-2 text-sm text-failure"
         >
-          Could not load all tasks.
+          Couldn’t load all tasks.
           <Button
             variant="ghost"
             size="sm"
@@ -285,7 +285,7 @@ export function TaskBoardView(props: {
       </Show>
       <Show when={props.data.definitionError()}>
         <div role="alert" class="px-4 py-2 text-sm text-failure">
-          Could not load task properties. Moving tasks is unavailable.
+          Couldn’t load task properties. Moving tasks is unavailable.
           <Button
             variant="ghost"
             size="sm"

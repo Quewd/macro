@@ -99,7 +99,7 @@ describe('CodingPreferencesSetting', () => {
 
     await waitFor(() =>
       expect(toastFailure).toHaveBeenCalledWith(
-        'Could not update coding preferences'
+        'Couldn’t update coding preferences'
       )
     );
     expect(openPullRequests).toHaveProperty('checked', false);

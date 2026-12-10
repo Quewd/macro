@@ -783,7 +783,7 @@ const openEntity = async (
       );
     } catch (error) {
       console.error('Failed to load conversation notifications', error);
-      toast.failure('Unable to open conversation. Please try again.');
+      toast.failure('Couldn’t open conversation. Try again.');
       return;
     }
   }

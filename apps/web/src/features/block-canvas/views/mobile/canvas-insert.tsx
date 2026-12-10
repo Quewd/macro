@@ -48,7 +48,7 @@ function AssetPickerSheet(props: {
                       class="min-h-11 p-3 text-left text-ink-muted"
                       onClick={reset}
                     >
-                      Could not load files. Try again
+                      Couldn’t load files. Try again
                     </button>
                   )}
                 >

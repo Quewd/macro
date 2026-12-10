@@ -44,7 +44,9 @@ vi.mock('@service-cognition/client', () => ({
 
 import { connectConnector } from './connect';
 
-const NOT_FOUND = err([{ code: 'NOT_FOUND', message: 'Resource not found' }]);
+const NOT_FOUND = err([
+  { code: 'NOT_FOUND', message: 'We couldn’t find that' },
+]);
 
 function connector(key: string, status: Connector['status'] = 'connected') {
   return ok<Connector>({
@@ -221,7 +223,7 @@ describe('connecting on a page', () => {
     'closes the reserved tab when the server refuses %s',
     async (key) => {
       mocks.start.mockResolvedValue(
-        err([{ code: 'NOT_FOUND', message: 'Resource not found' }])
+        err([{ code: 'NOT_FOUND', message: 'We couldn’t find that' }])
       );
       await expect(connectConnector({ key })).rejects.toThrow();
       expect(mocks.closeTab).toHaveBeenCalled();
@@ -242,7 +244,7 @@ describe('connecting on a page', () => {
 
 describe('polling a page that cannot report back', () => {
   const tab = { closed: false, close: vi.fn(), location: { href: '' } };
-  const blip = err([{ code: 'NETWORK_ERROR', message: 'Failed to fetch' }]);
+  const blip = err([{ code: 'NETWORK_ERROR', message: 'Couldn’t fetch' }]);
   const linear = connector('app/linear');
 
   beforeEach(() => {

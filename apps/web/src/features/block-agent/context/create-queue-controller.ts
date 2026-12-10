@@ -143,7 +143,7 @@ export function createQueueController(options: {
       .editQueued(sessionId, actionId, prompt)
       .catch(() => undefined);
     if (result === undefined || (result.isErr() && !isDispatched(result))) {
-      toast.failure('The queued message could not be edited');
+      toast.failure('The queued message couldn’t be edited');
       return false;
     }
     return true;
@@ -156,7 +156,7 @@ export function createQueueController(options: {
       .removeQueued(sessionId, actionId)
       .catch(() => undefined);
     if (result === undefined || (result.isErr() && !isDispatched(result))) {
-      toast.failure('The queued message could not be removed');
+      toast.failure('The queued message couldn’t be removed');
     }
   };
 

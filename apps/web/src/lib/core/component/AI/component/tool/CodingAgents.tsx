@@ -79,7 +79,7 @@ export const dispatchCodingAgentHandler = createToolRenderer({
         fallback={
           <DispatchStatus>
             {error()
-              ? 'Could not confirm coding agent dispatch'
+              ? 'Couldn’t confirm coding agent dispatch'
               : 'Starting coding agent…'}
           </DispatchStatus>
         }

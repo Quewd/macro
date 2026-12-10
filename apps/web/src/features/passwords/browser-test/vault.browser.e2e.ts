@@ -662,7 +662,7 @@ test.describe('desktop creation', () => {
     const field = page.getByLabel('Folder name', { exact: true });
     await field.fill('Unreachable folder');
     await field.press('Enter');
-    const failure = page.getByText('Could not create the folder');
+    const failure = page.getByText('Couldn’t create the folder');
     await expect(failure).toBeVisible();
     await expect(
       tree.getByRole('button', { name: 'Unreachable folder', exact: true })

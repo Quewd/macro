@@ -10,7 +10,7 @@ export default function Gone() {
         <Question class="size-10" />
       </div>
       <p class="text-ink-muted text-center max-w-xs">
-        Whoops! It looks like the file was not successfully uploaded.
+        That file didn’t finish uploading. Upload it again to open it.
       </p>
       <span class="text-accent">410</span>
     </div>

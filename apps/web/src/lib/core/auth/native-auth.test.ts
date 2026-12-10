@@ -85,7 +85,7 @@ describe('native browser authentication', () => {
     const session = createNativeAuthSession('login');
     await expect(session.authenticate('https://example.com')).resolves.toEqual({
       success: false,
-      error: 'Unable to start authentication',
+      error: 'Couldn’t start authentication',
     });
     mocks.invoke.mockResolvedValueOnce({
       success: false,
@@ -149,7 +149,7 @@ describe('native browser authentication', () => {
       openDesktopAuthSession('https://gateway.macro.com/auth/login/sso')
     ).resolves.toEqual({
       success: false,
-      error: 'Unable to start authentication',
+      error: 'Couldn’t start authentication',
     });
   });
 

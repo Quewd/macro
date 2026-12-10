@@ -21,7 +21,7 @@ export default {
   commentsResolved: 'Resolved',
   commentsFilter: 'Comment status',
   commentPlaceholder: 'Add a comment…',
-  commentsFailed: 'Could not load comments.',
+  commentsFailed: 'Couldn’t load comments.',
   skipBack: 'Back 5 seconds',
   skipForward: 'Forward 5 seconds',
   commentAt: 'At {{time}}',

@@ -627,7 +627,7 @@ test('a refused dismissal leaves the row and says it didn’t work', async ({
 
   await expect(composer).toHaveAttribute('data-suggestion-state', 'open');
   await expect(composer.getByRole('alert')).toHaveText(
-    'That didn’t work. Try again.'
+    'Something went wrong on our end. Try again in a moment.'
   );
   await expectEqualHeights(page);
 });
@@ -1074,7 +1074,7 @@ test('a refused Run still says what the run sends beside the failure', async ({
   await inDialog(page, suggestion, 'Run');
 
   await expect(suggestion.getByRole('alert')).toHaveText(
-    'Posts the weekly status summary in #ops · That didn’t work. Try again.'
+    'Posts the weekly status summary in #ops · Something went wrong on our end. Try again in a moment.'
   );
   await expect(suggestion.locator('[data-suggestion-sends]')).toHaveText(
     'Posts the weekly status summary in #ops'

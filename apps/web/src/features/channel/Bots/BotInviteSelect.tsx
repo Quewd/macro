@@ -94,7 +94,7 @@ export function BotInviteSelect(props: {
       if (props.onInvited) props.onInvited();
       else focusInput();
     } catch {
-      toast.failure('Failed to invite bot');
+      toast.failure('Couldn’t invite bot');
     }
   };
 

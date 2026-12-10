@@ -81,7 +81,7 @@ describe('useForwardEventEmail', () => {
       closeDetails: vi.fn(),
     });
 
-    expect(mocks.failure).toHaveBeenCalledWith('Failed to forward event');
+    expect(mocks.failure).toHaveBeenCalledWith('Couldn’t forward event');
     expect(mocks.openWithSplit).not.toHaveBeenCalled();
   });
 });

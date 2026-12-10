@@ -149,7 +149,7 @@ describe('composing a draft', () => {
     const draftId = composer.draftId()!;
     expect((await localOf(draftId))?.status).toBe('failed');
     expect(composer.banner()).toMatchObject({
-      message: 'Draft could not be synced',
+      message: 'Draft couldn’t be synced',
       failed: true,
       action: 'retry',
     });

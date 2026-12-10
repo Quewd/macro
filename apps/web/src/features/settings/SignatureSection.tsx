@@ -35,9 +35,9 @@ function saveSignatureErrorMessage(error: Error): string {
     error instanceof ThrownResultError
       ? error.errors.find((e) => e.code === SIGNATURE_IMAGES_UNRESOLVED_CODE)
       : undefined;
-  if (!unresolved) return 'Failed to save signature. Please try again.';
+  if (!unresolved) return 'Couldn’t save signature. Try again.';
 
-  return 'Unable to save images. Add accessible image URLs in HTML, or use the image button in Rich text.';
+  return 'Couldn’t save images. Add accessible image URLs in HTML, or use the image button in Rich text.';
 }
 
 /**
@@ -91,9 +91,9 @@ export function SignatureSection(props: {
     },
     onError: (error, { settings }) => {
       if (settings.signature === undefined) {
-        toast.failure('Failed to update setting.');
+        toast.failure('Couldn’t update setting.');
       } else if (settings.signature === '') {
-        toast.failure('Failed to remove signature. Please try again.');
+        toast.failure('Couldn’t remove signature. Try again.');
       } else {
         setSaveError(saveSignatureErrorMessage(error));
       }
@@ -115,11 +115,10 @@ export function SignatureSection(props: {
           "Couldn't import images from your Gmail signature. Add accessible image URLs in HTML, or use the image button in Rich text."
         );
       } else {
-        toast.failure('Failed to import signature. Please try again.');
+        toast.failure('Couldn’t import signature. Try again.');
       }
     },
-    onError: () =>
-      toast.failure('Failed to import signature. Please try again.'),
+    onError: () => toast.failure('Couldn’t import signature. Try again.'),
   });
 
   const saveSignature = () => {

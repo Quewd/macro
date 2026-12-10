@@ -141,8 +141,8 @@ function BlockedDomainsRows() {
         onError: () =>
           feedback.failure(
             isBlocked
-              ? `Could not block ${value}. Try again.`
-              : `Could not unblock ${value}. Try again.`
+              ? `Couldn’t block ${value}. Try again.`
+              : `Couldn’t unblock ${value}. Try again.`
           ),
       }
     );
@@ -162,7 +162,7 @@ function BlockedDomainsRows() {
       <Switch>
         <Match when={blocked.isError()}>
           <div class="px-4 py-3 text-sm text-ink-muted">
-            Blocked domains could not be loaded. Reload to try again.
+            Blocked domains couldn’t be loaded. Reload to try again.
           </div>
         </Match>
         <Match when={blocked.isPending()}>
@@ -174,7 +174,7 @@ function BlockedDomainsRows() {
           <Show when={failedDomains().length > 0}>
             <div class="space-y-2 px-4 py-3">
               <p role="alert" class="break-words text-sm text-failure">
-                Could not block {failedDomains().join(', ')}.
+                Couldn’t block {failedDomains().join(', ')}.
               </p>
               <Button
                 variant="outline"

@@ -269,7 +269,7 @@ export function useDispatchAgentAction() {
       return true;
     } catch (e) {
       console.error('Failed to generate prompt', e);
-      toast.failure('Failed to generate prompt');
+      toast.failure('Couldn’t generate prompt');
       return false;
     }
   };

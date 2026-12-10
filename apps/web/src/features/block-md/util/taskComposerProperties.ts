@@ -151,7 +151,7 @@ export async function createTaskWithProperties(
 
   if (!createdTask) {
     if (options?.showFailureToast !== false)
-      toast.failure('Failed to create Task');
+      toast.failure('Couldn’t create Task');
     return null;
   }
 

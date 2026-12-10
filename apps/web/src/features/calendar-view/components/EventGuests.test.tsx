@@ -580,7 +580,7 @@ describe('forwarding the invitation from event details', () => {
 
     await waitFor(() => expect(mocks.failure).toHaveBeenCalledTimes(1));
     const [message, options] = mocks.failure.mock.calls[0];
-    expect(message).toBe('Could not forward the invitation');
+    expect(message).toBe('Couldn’t forward the invitation');
     expect(
       options.actions.map((action: { label: string }) => action.label)
     ).toEqual(['Retry']);
@@ -611,7 +611,7 @@ describe('forwarding the invitation from event details', () => {
 
     await waitFor(() => expect(mocks.failure).toHaveBeenCalledTimes(1));
     const [message, options] = mocks.failure.mock.calls[0];
-    expect(message).toBe('Could not forward the invitation');
+    expect(message).toBe('Couldn’t forward the invitation');
     expect(options.actions).toBeUndefined();
   });
 

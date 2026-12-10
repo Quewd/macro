@@ -33,7 +33,7 @@ export default {
   kindAccess: 'Access',
   kindAgent: 'Agent',
   kindPing: 'Ping',
-  kindTask: 'Task',
+  kindTask: 'Quew',
   kindPullRequest: 'Pull request',
   kindEvent: 'Event',
   kindReminder: 'Reminder',
@@ -58,7 +58,7 @@ export default {
     other: 'Couldn’t mark these notifications as done',
   },
   undo: 'Undo',
-  undoFailed: 'Failed to undo',
+  undoFailed: 'Couldn’t undo',
 
   // Clearing
   clear: 'Clear notifications',
@@ -133,7 +133,7 @@ export default {
   categoryMessages: 'Messages',
   categoryComments: 'Comments',
   categoryEmail: 'Email',
-  categoryTasks: 'Tasks',
+  categoryTasks: 'Quews',
   categoryPullRequests: 'Pull requests',
   categoryCalendar: 'Calendar',
   categoryAccess: 'Access requests',

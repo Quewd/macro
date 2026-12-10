@@ -172,8 +172,8 @@ test.describe('events on the calendar grid', () => {
 });
 
 test.describe('task due flags on the calendar grid', () => {
-  const hiddenDue = { name: 'Includes tasks due' };
-  const hiddenOverdue = { name: 'Includes overdue tasks' };
+  const hiddenDue = { name: 'Includes Quews due' };
+  const hiddenOverdue = { name: 'Includes overdue Quews' };
 
   // Class web-cal-grid-rendering: when this fails, a day whose due flags all
   // fold into "+N more" behind its events shows no sign that a task is due

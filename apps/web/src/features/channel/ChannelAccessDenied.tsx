@@ -91,7 +91,7 @@ export function ChannelAccessDenied(props: {
                 role="alert"
                 class="mt-6 flex items-center gap-2 text-sm text-ink-muted"
               >
-                <span>Could not load your request to join.</span>
+                <span>Couldn’t load your request to join.</span>
                 <Button
                   variant="ghost"
                   size="sm"

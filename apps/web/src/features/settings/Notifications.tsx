@@ -86,7 +86,7 @@ export function Notifications() {
       }
     } catch (error) {
       console.error('Could not update notification permission', error);
-      toast.failure('Could not update notifications. Try again.');
+      toast.failure('Couldn’t update notifications. Try again.');
     } finally {
       setPushPending(false);
     }
@@ -96,7 +96,7 @@ export function Notifications() {
     try {
       await setTypeEnabled.mutateAsync({ type, enabled });
     } catch {
-      toast.failure('Could not update notification preference');
+      toast.failure('Couldn’t update notification preference');
     }
   };
 
@@ -104,7 +104,7 @@ export function Notifications() {
     try {
       await unmuteItem.mutateAsync(item);
     } catch {
-      toast.failure('Could not unmute item');
+      toast.failure('Couldn’t unmute item');
     }
   };
 
@@ -216,7 +216,7 @@ export function Notifications() {
       >
         <SettingsCard>
           <Show when={mutedEntitiesQuery.isError}>
-            <SettingsRow label="Could not load snoozed items">
+            <SettingsRow label="Couldn’t load snoozed items">
               <button
                 type="button"
                 onClick={() =>

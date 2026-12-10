@@ -365,7 +365,7 @@ async function joinFromNotification(channelId: string, callId: string) {
     await joinChannelCall(channelId, { kind: 'join', callId });
   } catch (error) {
     Telemetry.error(error, { surface: 'channel-call' });
-    toast.failure('Failed to join call');
+    toast.failure('Couldn’t join Qonnect');
   }
 }
 

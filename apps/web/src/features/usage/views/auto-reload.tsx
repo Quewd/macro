@@ -17,7 +17,7 @@ export function AutoReloadView(props: {
     if (props.context.summary()?.billingAccess === 'team-member')
       return 'Only the account that pays for this plan can change automatic reload.';
     if (props.context.autoReload.suspended())
-      return 'Your last automatic reload could not be charged. Update your payment method, then save to try again.';
+      return 'Your last automatic reload couldn’t be charged. Update your payment method, then save to try again.';
   };
   const save = async (enabled: boolean) => {
     const settings = enabled

@@ -1154,7 +1154,7 @@ describe('booking order', () => {
   const introBooking: CollaborativeSection = {
     kind: 'booking',
     id: BOOKING,
-    title: 'Book a call',
+    title: 'Book a Qonnect',
     description: '',
     target: {
       profileId: '0199a000-0000-7000-8000-000000000031',

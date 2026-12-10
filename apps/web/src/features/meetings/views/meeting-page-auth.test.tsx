@@ -141,7 +141,7 @@ it.each([
       fireEvent.input(screen.getByRole('textbox', { name: 'Your name' }), {
         target: { value: 'Guest' },
       });
-    const joinButton = screen.getByRole('button', { name: 'Join call' });
+    const joinButton = screen.getByRole('button', { name: 'Join Qonnect' });
     await screen.findByText('Camera unavailable');
     await waitFor(() =>
       expect(joinButton.hasAttribute('disabled')).toBe(false)
@@ -209,7 +209,7 @@ it('waits for confirmed membership before rendering setup or requesting devices'
   expect(screen.getByRole('button', { name: 'Sign in' })).toBeTruthy();
   setAuthenticated(true);
   await waitFor(() => expect(request).toHaveBeenCalled());
-  expect(screen.getByRole('button', { name: 'Join call' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Join Qonnect' })).toBeTruthy();
   expect(join).not.toHaveBeenCalled();
   expect(warmup).toHaveBeenCalledOnce();
 });
@@ -276,7 +276,7 @@ it('treats a hang-up on the native call screen as Leave', async () => {
       />
     </MeetingSessionProvider>
   ));
-  fireEvent.click(screen.getByRole('button', { name: 'Join call' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Join Qonnect' }));
   await screen.findByText('In the native call');
 
   // Native drops the call before telling JS it was ended there.
@@ -351,7 +351,7 @@ it('offers no waiting-room media choices the native call would ignore', async ()
   ).toBeNull();
   expect(screen.queryByRole('button', { name: /camera/i })).toBeNull();
   expect(request).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Join call' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Join Qonnect' }));
   await waitFor(() => expect(connect).toHaveBeenCalledOnce());
   expect(connect).toHaveBeenCalledWith(expect.anything(), {
     microphoneEnabled: true,

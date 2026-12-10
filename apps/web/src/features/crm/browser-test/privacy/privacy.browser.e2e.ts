@@ -582,7 +582,7 @@ for (const [query, reason] of [
   ['no-team', 'Join a team to share email with CRM.'],
   [
     'contributing&status-unavailable',
-    'Could not check CRM email sharing. Try again.',
+    'Couldn’t check CRM email sharing. Try again.',
   ],
 ]) {
   test(`thread privacy explains why it is disabled: ${query || 'no consent'}`, async ({
@@ -674,7 +674,7 @@ test('failed status refresh preserves the cached exclusion and disables actions'
   await page
     .getByRole('button', { name: 'Fail thread status refresh' })
     .click();
-  const reason = 'Could not check CRM email sharing. Try again.';
+  const reason = 'Couldn’t check CRM email sharing. Try again.';
   await page
     .getByRole('button', { name: 'Thread actions', exact: true })
     .click();

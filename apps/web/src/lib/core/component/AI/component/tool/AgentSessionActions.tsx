@@ -55,7 +55,7 @@ function sharingHandler<T extends SharingTool>(name: T, label: string) {
               showToggle={!!ctx.response}
               status={
                 error()
-                  ? 'Could not confirm'
+                  ? 'Couldn’t confirm'
                   : ctx.response
                     ? 'Complete'
                     : undefined
@@ -77,7 +77,7 @@ export const createAgentSessionHandler = createToolRenderer({
         fallback={
           <p role="status" class="py-2 text-sm text-ink-muted">
             {error()
-              ? 'Could not confirm session creation'
+              ? 'Couldn’t confirm session creation'
               : 'Starting agent session…'}
           </p>
         }
@@ -116,7 +116,7 @@ export const manageAgentSessionHandler = createToolRenderer({
       }
     };
     const status = () => {
-      if (error()) return 'Could not confirm';
+      if (error()) return 'Couldn’t confirm';
       const result = ctx.response?.data;
       if (!result) return undefined;
       if (result.status === 'queued') return 'Queued';

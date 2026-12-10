@@ -180,7 +180,7 @@ export function CreateChannelModal() {
     } catch (cause) {
       console.error('Failed to create channel', cause);
       setError('Failed to create channel. Try again.');
-      toast.failure('Failed to create channel');
+      toast.failure('Couldn’t create channel');
     }
   }
 

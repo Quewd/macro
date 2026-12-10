@@ -248,7 +248,7 @@ describe('calendar mention card for a Quewd call', () => {
     expect(view.container.textContent).not.toContain('/meet/join/');
     expect(view.container.textContent).toContain('Agenda');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Join Quewd call' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Join Qonnect' }));
     expect(mocks.openExternalUrl).toHaveBeenCalledWith(callUrl);
   });
 
@@ -257,9 +257,7 @@ describe('calendar mention card for a Quewd call', () => {
     const view = renderCard();
 
     expect(view.container.textContent).toContain('Room 2');
-    expect(
-      screen.getByRole('button', { name: 'Join Quewd call' })
-    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Join Qonnect' })).toBeTruthy();
   });
 
   // Channel shares carry the meeting, not a way into its call: the .ics
@@ -270,9 +268,7 @@ describe('calendar mention card for a Quewd call', () => {
 
     expect(view.container.textContent).not.toContain('/meet/join/');
     expect(view.container.textContent).toContain('Agenda');
-    expect(
-      screen.queryByRole('button', { name: 'Join Quewd call' })
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Join Qonnect' })).toBeNull();
   });
 
   it('leaves a Google Meet link where it was', () => {
@@ -281,9 +277,7 @@ describe('calendar mention card for a Quewd call', () => {
     const view = renderCard();
 
     expect(view.container.textContent).toContain(meetUrl);
-    expect(
-      screen.queryByRole('button', { name: 'Join Quewd call' })
-    ).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Join Qonnect' })).toBeNull();
   });
 
   // Native apps route the link in-app, behind the sheet.
@@ -304,7 +298,7 @@ describe('calendar mention card for a Quewd call', () => {
     ));
 
     fireEvent.click(
-      await screen.findByRole('button', { name: 'Join Quewd call' })
+      await screen.findByRole('button', { name: 'Join Qonnect' })
     );
 
     expect(mocks.openExternalUrl).toHaveBeenCalledWith(callUrl);

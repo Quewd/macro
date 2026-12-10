@@ -312,7 +312,7 @@ export function ComposeTaskTitleEditor(props: {
       </Show>
       <Show when={showPlaceholder()}>
         <div class="pointer-events-none absolute top-0 text-xl/7 font-medium text-ink-placeholder">
-          {props.placeholder ?? 'New task'}
+          {props.placeholder ?? 'New Quew'}
         </div>
       </Show>
     </div>

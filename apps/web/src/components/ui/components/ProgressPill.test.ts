@@ -11,11 +11,11 @@ describe('ProgressPill', () => {
       createComponent(ProgressPill, {
         value: 0,
         max: 0,
-        label: 'No tasks',
+        label: 'No Quews',
       })
     );
-    const pill = getByRole('progressbar', { name: 'No tasks' });
-    expect(pill.textContent).toBe('No tasks');
+    const pill = getByRole('progressbar', { name: 'No Quews' });
+    expect(pill.textContent).toBe('No Quews');
     expect(pill.getAttribute('aria-valuenow')).toBe('0');
     expect(pill.getAttribute('aria-valuemax')).toBe('0');
     const circles = pill.querySelectorAll('circle');

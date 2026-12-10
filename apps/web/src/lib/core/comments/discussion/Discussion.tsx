@@ -246,7 +246,7 @@ export function DiscussionThreadView(props: {
         await navigator.clipboard.writeText(url);
         return true;
       } catch {
-        toast.failure('Could not copy link');
+        toast.failure('Couldn’t copy link');
         return false;
       }
     };
@@ -279,7 +279,7 @@ export function DiscussionThreadView(props: {
                 toast.failure(
                   error instanceof Error
                     ? error.message
-                    : 'Unable to delete comment.'
+                    : 'Couldn’t delete comment.'
                 );
               }
             }

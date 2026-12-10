@@ -1247,13 +1247,13 @@ it.each([true, false])(
     const changed = {
       ...baseline,
       shareWithTeam: !sharing,
-      title: 'Task title',
+      title: 'Quew title',
       descriptionMarkdown: 'Task prose',
     };
     expect(areTemplateFieldsDirty(changed, baseline)).toBe(true);
     const reset = restoreTemplateFields(changed, baseline);
     expect(reset.shareWithTeam).toBe(sharing);
-    expect(reset.title).toBe('Task title');
+    expect(reset.title).toBe('Quew title');
     expect(reset.descriptionMarkdown).toBe('Task prose');
     expect(areTemplateFieldsDirty(reset, baseline)).toBe(false);
   }

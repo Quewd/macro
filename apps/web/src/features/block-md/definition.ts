@@ -12,7 +12,7 @@ export const definition = defineBlock({
   description: 'write markdown notes',
   defaultFilename: 'New Document',
   aliases: [
-    { name: 'task', defaultFileName: 'New Task' },
+    { name: 'task', defaultFileName: 'New Quew' },
     { name: 'snippet', defaultFileName: 'New Snippet' },
     { name: 'skill', defaultFileName: 'New Skill' },
   ],

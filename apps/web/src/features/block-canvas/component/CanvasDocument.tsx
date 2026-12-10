@@ -79,7 +79,7 @@ function CanvasDocumentLoader(props: CanvasDocumentProps) {
           importCanvasMarkdown
         );
       } catch {
-        return { kind: 'error', message: 'Could not read canvas file' };
+        return { kind: 'error', message: 'Couldn’t read canvas file' };
       }
     }
   );

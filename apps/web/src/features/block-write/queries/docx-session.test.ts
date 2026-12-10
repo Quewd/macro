@@ -94,7 +94,7 @@ describe('createDocxSession', () => {
       'CONFLICT',
       'This document is still processing. Try opening it again shortly.',
     ],
-    ['SERVER_ERROR', 'Unable to open this document.'],
+    ['SERVER_ERROR', 'Couldn’t open this document.'],
   ])(
     'says why the original couldn’t be downloaded (%s)',
     async (code, message) => {

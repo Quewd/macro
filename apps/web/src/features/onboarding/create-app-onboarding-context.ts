@@ -343,8 +343,8 @@ export function createAppOnboardingContext(): OnboardingContext {
         throw error;
       }
       if (await copied) return;
-      toast.failure('Could not copy invite link');
-      throw new Error('Could not copy invite link');
+      toast.failure('Couldn’t copy invite link');
+      throw new Error('Couldn’t copy invite link');
     },
     sendReferralInvites: async (emails) => {
       const { sent } = await sendReferrals.mutateAsync(emails);
@@ -360,7 +360,7 @@ export function createAppOnboardingContext(): OnboardingContext {
       }
       await copyLink(
         `${getWebOrigin()}/app/signup?referral_code=${code}`,
-        'Failed to copy link'
+        'Couldn’t copy link'
       );
     },
 
@@ -385,9 +385,7 @@ export function createAppOnboardingContext(): OnboardingContext {
             });
             window.location.href = result;
           } catch {
-            toast.failure(
-              "Couldn't open billing management. Please try again."
-            );
+            toast.failure("Couldn't open billing management. Try again.");
           }
         },
         retry: () => {

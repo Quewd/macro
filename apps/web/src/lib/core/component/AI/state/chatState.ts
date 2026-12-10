@@ -74,7 +74,7 @@ function streamErrorToast(streamError: string | undefined): SideEffect {
         message: 'Too much context. Remove attachments or start a new chat',
       };
     default:
-      return { type: 'toast', message: 'Failed to respond to message' };
+      return { type: 'toast', message: 'Couldn’t respond to message' };
   }
 }
 

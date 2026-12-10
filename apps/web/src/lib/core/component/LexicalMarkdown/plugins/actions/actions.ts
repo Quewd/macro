@@ -427,7 +427,7 @@ export const ACTIONS: Action[] = [
             if ($isAwaitNode(placeholder)) placeholder.remove();
           });
           Telemetry.error('database.insert.failed', { error: String(error) });
-          toast.failure('The database could not be inserted. Try again.');
+          toast.failure('The database couldn’t be inserted. Try again.');
         }
       });
     },

@@ -126,9 +126,9 @@ describe('voice memo panel', () => {
     const row = screen.getByRole('group', { name: 'Recording voice memo' });
     expect(row.contains(document.activeElement)).toBe(true);
     // Shown in the row and announced by the live region.
-    expect(
-      screen.getAllByText('Could not attach the voice memo.')
-    ).toHaveLength(2);
+    expect(screen.getAllByText('Couldn’t attach the voice memo.')).toHaveLength(
+      2
+    );
     fireEvent.keyDown(row, { key: 'Enter' });
     expect(memo.retry).toHaveBeenCalledOnce();
   });
@@ -218,7 +218,7 @@ describe('announcements', () => {
     setPhase('failed');
     await settle();
     expect(screen.getByRole('status')).toBe(status);
-    expect(status.textContent).toBe('Could not attach the voice memo.');
+    expect(status.textContent).toBe('Couldn’t attach the voice memo.');
   });
 
   it('announces a failed transcription', async () => {

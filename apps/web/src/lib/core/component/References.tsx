@@ -359,7 +359,7 @@ export function ReferenceList(props: {
         )
         .with('document', () => {
           if (!isAccessiblePreviewItem(parent) || parent.type !== 'document') {
-            toast.failure('Failed to open reference');
+            toast.failure('Couldn’t open reference');
             return;
           }
           const location = documentCommentLocation(messageId, {
@@ -391,7 +391,7 @@ export function ReferenceList(props: {
             }
           )
         )
-        .otherwise(() => toast.failure('Failed to open reference'));
+        .otherwise(() => toast.failure('Couldn’t open reference'));
     }
   );
 
@@ -427,7 +427,7 @@ export function ReferenceList(props: {
         blockId: item.id,
       });
     } else {
-      toast.failure('Failed to open reference');
+      toast.failure('Couldn’t open reference');
     }
   };
 

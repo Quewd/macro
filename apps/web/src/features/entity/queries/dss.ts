@@ -392,7 +392,7 @@ export function createBulkDeleteDssItemsMutation() {
         context?.searchSnapshot.rollback();
       }
       console.error(`Failed to delete dss items`, entities, error);
-      toast.failure(partialFailure ? error.message : 'Failed to delete items');
+      toast.failure(partialFailure ? error.message : 'Couldn’t delete items');
     },
   }));
 }
@@ -671,7 +671,7 @@ function invalidateAfterMove(
   failed?: boolean
 ) {
   if (failed) {
-    toast.failure('Failed to move item');
+    toast.failure('Couldn’t move item');
   }
 
   // Destination folder's list queries don't contain the entities yet, so match by project id in the key
@@ -759,7 +759,7 @@ function useDssFolderMove<Variables extends object>(
           const hasProjects = entities.some(({ type }) => type === 'project');
           if (projectId !== null)
             return invalidateAfterMove(projectId, hasProjects, failed);
-          if (failed) toast.failure('Failed to remove items from folder');
+          if (failed) toast.failure('Couldn’t remove items from folder');
           invalidateSoupQueriesReferencing(context?.sourceProjectIds ?? []);
           queryClient.invalidateQueries({ queryKey: ['entity'] });
           if (hasProjects)

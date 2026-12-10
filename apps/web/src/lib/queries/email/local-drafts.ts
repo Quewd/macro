@@ -89,7 +89,7 @@ export async function clearLocalDrafts(): Promise<void> {
     if (quarantineError)
       throw new AggregateError(
         [quarantineError, error],
-        'Unable to clear local drafts'
+        'Couldn’t clear local drafts'
       );
   } finally {
     clearTimeout(timer);

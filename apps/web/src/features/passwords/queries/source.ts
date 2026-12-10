@@ -194,7 +194,11 @@ export function createPasswordSource(
             const fallback =
               unavailableError(response.status) ??
               (response.status >= 500
-                ? ({ code: 'SERVER_ERROR', message: 'Server error' } as const)
+                ? ({
+                    code: 'SERVER_ERROR',
+                    message:
+                      'Something went wrong on our end. Try again in a moment.',
+                  } as const)
                 : statusError(response.status));
             if (![403, 409, 503].includes(response.status)) return fallback;
             const failure: unknown = await response

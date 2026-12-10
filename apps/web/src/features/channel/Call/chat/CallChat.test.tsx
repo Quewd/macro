@@ -325,7 +325,7 @@ it('keeps a failed guest send available to retry with the same id', async () => 
   const snapshot = { value: 'Hello', mentions: [], attachments: [] };
   await expect(mocks.composer?.onSend?.(snapshot)).rejects.toThrow('network');
   expect(screen.getByRole('alert').textContent).toContain(
-    'Message could not be sent'
+    'Message couldn’t be sent'
   );
   await mocks.composer?.onSend?.(snapshot);
   expect(send.mock.calls).toEqual([

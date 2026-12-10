@@ -253,7 +253,7 @@ describe('table creation and navigation', () => {
     fireEvent.input(name, { target: { value: 'Team' } });
     fireEvent.keyDown(name, { key: 'Enter' });
     expect((await screen.findByRole('alert')).textContent).toBe(
-      'Could not rename this table. Its name may have changed. Check your connection, or reopen Rename table and try again.'
+      'Couldn’t rename this table. Its name may have changed. Check your connection, or reopen Rename table and try again.'
     );
     setTables((current) => current.map((table) => ({ ...table })));
     expect(screen.getByLabelText('Table name')).toBe(name);
@@ -415,7 +415,7 @@ describe('table creation and navigation', () => {
     expect(create).toHaveBeenCalledTimes(1);
     settle(err({ code: 'NETWORK_ERROR', message: 'Offline', refusal: null }));
     expect((await screen.findByRole('alert')).textContent).toBe(
-      'Could not create this table. Check your connection and try again.'
+      'Couldn’t create this table. Check your connection and try again.'
     );
     expect((name as HTMLInputElement).value).toBe('Projects');
     expect((name as HTMLInputElement).readOnly).toBe(false);

@@ -108,8 +108,8 @@ export default function SpreadsheetDemo() {
         referredFrom: 'entity-actions-menu',
       }),
     onSaveFailure: (action) =>
-      toast.failure('Could not save spreadsheet', {
-        subtext: `Your changes are still here. Try ${action === 'share' ? 'sharing' : 'Ask Quewd'} again.`,
+      toast.failure('Couldn’t save spreadsheet', {
+        subtext: `Your changes are still here. Try ${action === 'share' ? 'sharing' : 'Ask Q'} again.`,
       }),
   });
 
@@ -152,7 +152,7 @@ export default function SpreadsheetDemo() {
             onClick={() => fireAndForget(actions.ask(), 'spreadsheet-draft')}
           >
             <ChatWithAgentIcon class="size-3.5" />
-            Ask Quewd
+            Ask Q
           </Button>
           <Button
             variant="secondary"

@@ -65,7 +65,7 @@ function agentName(session: {
   if (!harness) return undefined;
   const known = harnessDisplayName(harness);
   const base = known === harness ? harnessTitle(harness) : known;
-  return base.endsWith(' Agent') ? base : `${base} Agent`;
+  return base === 'Q' || base.endsWith(' Agent') ? base : `${base} Agent`;
 }
 
 /**

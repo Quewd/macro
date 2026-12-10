@@ -350,7 +350,7 @@ function SessionContent(props: {
                           when={accessDenied()}
                           fallback={
                             <LoadErrorPanel
-                              title="Unable to load this session"
+                              title="Couldn’t load this session"
                               onRetry={loadRetryable() ? retryLoad : undefined}
                             />
                           }
@@ -366,7 +366,7 @@ function SessionContent(props: {
                       {(error) => (
                         <EmptyStatePanel
                           centered
-                          title="The agent could not be started"
+                          title="The agent couldn’t be started"
                           description={error()}
                           primaryAction={
                             retryStartup()

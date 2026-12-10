@@ -173,7 +173,7 @@ export function PipelineDialog(props: {
               </EntityComposer.Main>
               <Show when={error()}>
                 <p role="alert" class="px-2 text-sm text-failure">
-                  Could not create this pipeline. Please try again.
+                  Couldn’t create this pipeline. Try again.
                 </p>
               </Show>
               <EntityComposer.Footer class="items-center">

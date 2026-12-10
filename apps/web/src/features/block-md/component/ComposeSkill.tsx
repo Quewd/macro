@@ -238,7 +238,7 @@ export function ComposeSkill(props: ComposeSkillProps) {
       await navigator.clipboard.writeText(url);
       linkCopied = true;
     } catch {
-      toast.failure('Failed to copy link to clipboard');
+      toast.failure('Couldn’t copy link to clipboard');
     }
 
     toast.success('Skill created', {
@@ -290,7 +290,7 @@ export function ComposeSkill(props: ComposeSkillProps) {
     setIsCreating(false);
 
     if (!documentId) {
-      toast.failure('Failed to create Skill');
+      toast.failure('Couldn’t create Skill');
       return null;
     }
 

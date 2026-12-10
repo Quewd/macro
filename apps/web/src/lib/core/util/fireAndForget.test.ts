@@ -77,7 +77,7 @@ describe('fireAndForget', () => {
     ],
     [
       'a urql network error that is not navigation',
-      () => new CombinedError({ networkError: new Error('Failed to fetch') }),
+      () => new CombinedError({ networkError: new Error('Couldn’t fetch') }),
     ],
     [
       'a urql error with GraphQL errors beside navigation',

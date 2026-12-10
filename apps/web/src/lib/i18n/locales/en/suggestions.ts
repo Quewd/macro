@@ -61,14 +61,14 @@ export default {
     other: '{{count}} hours',
   },
   replyDrafted: 'A reply is drafted',
-  draftedByMacro: 'Drafted by Quewd',
+  draftedByMacro: 'Drafted by Q',
   openDraftSuggestion: 'Open in For you',
   draftedFromThread: 'from this thread',
   rewriteDraft: 'Rewrite',
-  rewriteDraftHint: 'Ask Quewd to rewrite this draft',
+  rewriteDraftHint: 'Ask Q to rewrite this draft',
   runFailed:
     'The run didn’t finish. Nothing more will happen unless you retry it.',
-  actionFailed: 'That didn’t work. Try again.',
+  actionFailed: 'Something went wrong on our end. Try again in a moment.',
   suggestionChanged:
     'This suggestion was updated just now. Check it, then try again.',
   loading: 'Loading your suggestions',
@@ -81,12 +81,12 @@ export default {
   refreshFailed: 'Couldn’t refresh. Try again.',
   caughtUpTitle: 'You’re all caught up',
   caughtUpBody: {
-    one: '{{count}} thing done today. New suggestions show up here as mail, meetings and tasks come in.',
+    one: '{{count}} thing done today. New suggestions show up here as mail, meetings and Quews come in.',
     other:
-      '{{count}} things done today. New suggestions show up here as mail, meetings and tasks come in.',
+      '{{count}} things done today. New suggestions show up here as mail, meetings and Quews come in.',
   },
   caughtUpBodyNone:
-    'New suggestions show up here as mail, meetings and tasks come in.',
+    'New suggestions show up here as mail, meetings and Quews come in.',
   dateNothingNeeded: '{{date}} · Nothing needs you right now',
   seeDone: 'See what’s done',
   browseRoutines: 'Browse routines',

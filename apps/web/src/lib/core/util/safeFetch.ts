@@ -141,14 +141,20 @@ export type BaseFetchErrorCode =
 export function statusError(status: number): ResultError<BaseFetchErrorCode> {
   return match(status)
     .returnType<ResultError<BaseFetchErrorCode>>()
-    .with(404, () => ({ code: 'NOT_FOUND', message: 'Resource not found' }))
-    .with(401, () => ({ code: 'UNAUTHORIZED', message: 'Unauthorized access' }))
-    .with(403, () => ({ code: 'FORBIDDEN', message: 'Forbidden' }))
-    .with(409, () => ({ code: 'CONFLICT', message: 'Resource conflict' }))
-    .with(410, () => ({ code: 'GONE', message: 'Resource deleted' }))
+    .with(404, () => ({ code: 'NOT_FOUND', message: 'We couldn’t find that' }))
+    .with(401, () => ({ code: 'UNAUTHORIZED', message: 'Sign in to see this' }))
+    .with(403, () => ({
+      code: 'FORBIDDEN',
+      message: 'You don’t have access to this',
+    }))
+    .with(409, () => ({
+      code: 'CONFLICT',
+      message: 'That changed while you were working. Refresh and try again.',
+    }))
+    .with(410, () => ({ code: 'GONE', message: 'That was deleted' }))
     .with(500, () => ({
       code: 'SERVER_ERROR',
-      message: 'Internal server error',
+      message: 'Something went wrong on our end. Try again in a moment.',
     }))
     .otherwise(() => ({
       code: 'HTTP_ERROR',
@@ -385,19 +391,27 @@ export async function safeFetch<
       // a failure reading it is not retried.
       if (error instanceof TypeError) {
         const failure = fetchErr([
-          { code: 'NETWORK_ERROR', message: 'Network error occurred' },
+          {
+            code: 'NETWORK_ERROR',
+            message:
+              'Can’t reach Quewd right now. Check your connection and try again.',
+          },
         ]);
         if (responded) return failure;
         lastError = failure;
       } else if (error instanceof SyntaxError) {
         return fetchErr([
-          { code: 'INVALID_JSON', message: 'Invalid JSON in response' },
+          {
+            code: 'INVALID_JSON',
+            message: 'We got an unreadable reply. Try again.',
+          },
         ]);
       } else {
+        console.error('safeFetch failed', redactLinkTokens(String(error)));
         return fetchErr([
           {
             code: 'UNKNOWN_ERROR',
-            message: redactLinkTokens(`An unknown error occurred: ${error}`),
+            message: 'Something went wrong on our end. Try again in a moment.',
           },
         ]);
       }
@@ -417,7 +431,7 @@ export async function safeFetch<
     fetchErr([
       {
         code: 'UNKNOWN_ERROR',
-        message: 'Retry failed for an unknown reason',
+        message: 'Something went wrong on our end. Try again in a moment.',
       },
     ])
   );

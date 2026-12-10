@@ -21,7 +21,7 @@ export async function downloadFile(
     return { saved: true };
   } catch (error) {
     console.error('Unable to save file', error);
-    toast.failure('Unable to save file');
+    toast.failure('Couldn’t save file');
     return { saved: false };
   }
 }

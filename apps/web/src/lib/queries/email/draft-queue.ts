@@ -409,7 +409,7 @@ export async function saveEmailDraftQueued(
       kind: 'rejected',
       code: rejection(
         outcome.code,
-        'Failed to save draft',
+        'Couldn’t save draft',
         input.args.threadDbId
       ),
     };
@@ -508,7 +508,7 @@ async function queueDraftDelete(
     if (outcome.code !== 'NETWORK') await abandon();
     return {
       kind: 'rejected',
-      code: rejection(outcome.code, 'Failed to delete draft', input.threadId),
+      code: rejection(outcome.code, 'Couldn’t delete draft', input.threadId),
     };
   }
   if (outcome.kind === 'queued') {

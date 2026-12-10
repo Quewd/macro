@@ -84,7 +84,7 @@ it('shows a failed status read without throwing into the composer error boundary
     });
   });
   await vi.waitFor(() =>
-    expect(status.state()?.message).toBe('Unable to read local draft status.')
+    expect(status.state()?.message).toBe('Couldn’t read local draft status.')
   );
   expect(status.state()?.failed).toBe(true);
 });

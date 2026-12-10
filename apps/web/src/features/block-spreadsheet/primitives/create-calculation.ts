@@ -326,7 +326,7 @@ export function createCalculation(
           setWorkbookValues(results);
           sent.clear();
           setError(
-            cause instanceof Error ? cause.message : 'Unable to calculate.'
+            cause instanceof Error ? cause.message : 'Couldn’t calculate.'
           );
         })
         .finally(() => {
@@ -414,7 +414,7 @@ export function createCalculation(
               setValues({});
               setWorkbookValues({});
               setError(
-                cause instanceof Error ? cause.message : 'Unable to calculate.'
+                cause instanceof Error ? cause.message : 'Couldn’t calculate.'
               );
             }
           } finally {

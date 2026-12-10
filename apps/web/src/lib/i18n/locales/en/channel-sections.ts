@@ -1,5 +1,5 @@
 export default {
-  chat: 'Chat',
+  chat: 'Messages',
   conversations: 'Conversations',
   search: 'Search conversations',
   notJoined: 'Not joined',
@@ -51,14 +51,13 @@ export default {
   deleteSharedConfirmBody:
     'This section will be removed for everyone. Channels and messages will not be deleted.',
   unnamedChannel: 'the channel',
-  deleteLabelFailed: 'Failed to delete label',
-  moveChannelFailed: 'Failed to move channel',
-  markLabelReadFailed: 'Failed to mark channel label as read',
+  deleteLabelFailed: 'Couldn’t delete label',
+  moveChannelFailed: 'Couldn’t move channel',
+  markLabelReadFailed: 'Couldn’t mark channel label as read',
   muteAllChannels: 'Mute all channels',
   unmuteAllChannels: 'Unmute all channels',
   snoozeAllChannels: 'Snooze all channels',
-  notificationsFailed:
-    'Could not update section notifications. Please try again.',
+  notificationsFailed: 'Couldn’t update section notifications. Try again.',
   deleteForEveryone: 'Delete for everyone',
   sectionName: 'Section name',
   manageSections: 'Manage sections',
@@ -119,7 +118,7 @@ export default {
   patternExample: 'e.g. support',
   matchedChannels: 'Matched channels',
   matchingChannelsLoading: 'Matching channels…',
-  matchesUnavailable: 'Could not load matches.',
+  matchesUnavailable: 'Couldn’t load matches.',
   noMatchingChannels: 'No channels match yet.',
   moreChannelsMatched: {
     one: '+{{count}} more channel matched',
@@ -127,7 +126,7 @@ export default {
   },
   saving: 'Saving…',
   saveSection: 'Save section',
-  saveSectionFailed: 'Could not save section. Please try again.',
+  saveSectionFailed: 'Couldn’t save section. Try again.',
   sort: 'Sort',
   filter: 'Filter',
   lastViewed: 'Last viewed',
@@ -135,7 +134,7 @@ export default {
   dateCreated: 'Date created',
   alphabetical: 'Alphabetical',
   customOrder: 'Custom order',
-  reorderFavoritesFailed: 'Could not reorder favorites. Please try again.',
+  reorderFavoritesFailed: 'Couldn’t reorder favorites. Try again.',
   unreadOnly: 'Unread only',
   unreadMentions: {
     one: '{{count}} unread mention',
@@ -147,7 +146,7 @@ export default {
   addChannelsTo: 'Add channels to “{{name}}”',
   searchChannels: 'Search channels',
   loadingChannels: 'Loading channels…',
-  channelsUnavailable: 'Could not load channels.',
+  channelsUnavailable: 'Couldn’t load channels.',
   noChannelsToAdd: 'No more channels are available to add.',
   teamChannelsOnly: 'Team channels only',
   addPersonalChannelsHint:
@@ -159,8 +158,8 @@ export default {
     other: 'Add {{count}} channels',
   },
   addChannelsFailed: {
-    one: '{{count}} channel could not be added. Retry to add it.',
-    other: '{{count}} channels could not be added. Retry to add them.',
+    one: '{{count}} channel couldn’t be added. Retry to add it.',
+    other: '{{count}} channels couldn’t be added. Retry to add them.',
   },
   editRule: 'Edit rule',
   showAllChannels: 'Show all channels',
@@ -207,8 +206,8 @@ export default {
   kindThreadReplies: 'Thread replies',
   kindMentions: '@mentions',
   kindReactions: 'Emoji reactions',
-  kindCalls: 'Calls',
+  kindCalls: 'Qonnects',
   kindJoinRequests: 'Join requests',
   notificationSettingsSaved: 'Notification settings saved',
-  notificationSettingsFailed: 'Failed to update notification settings',
+  notificationSettingsFailed: 'Couldn’t update notification settings',
 };

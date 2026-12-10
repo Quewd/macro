@@ -114,7 +114,7 @@ export async function uploadInputAttachments(options: {
     if (!options.tracker.attachments().some((item) => item.id === pendingId)) {
       if (previewSrc) URL.revokeObjectURL(previewSrc);
       // Not quiet: the caller's own failure says nothing about the limit.
-      toast.failure(`Could not attach ${file.name}: attachment limit reached`);
+      toast.failure(`Couldn’t attach ${file.name}: attachment limit reached`);
       continue;
     }
 
@@ -129,7 +129,7 @@ export async function uploadInputAttachments(options: {
       if (!isActive()) continue;
 
       if (result.failed) {
-        failure(result.reason ?? `Failed to upload ${file.name}`);
+        failure(result.reason ?? `Couldn’t upload ${file.name}`);
         continue;
       }
 
@@ -137,7 +137,7 @@ export async function uploadInputAttachments(options: {
       if (!isActive()) continue;
       const uploaded = buildUploadedAttachment(file, pendingKind, result);
       if (!uploaded) {
-        failure(`Failed to upload ${file.name}`);
+        failure(`Couldn’t upload ${file.name}`);
         continue;
       }
 

@@ -1,6 +1,6 @@
 import CopyIcon from '@icon/system/regular/copy.svg';
-import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import DotsIcon from '@icon/system/regular/dots-three.svg';
+import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import MagnifyingGlassIcon from '@icon/system/regular/magnifying-glass.svg';
 import PlayIcon from '@icon/system/regular/play.svg';
 import StopIcon from '@icon/system/regular/stop.svg';
@@ -112,7 +112,7 @@ function SoundRow(props: {
       </Show>
       <Show when={props.failed}>
         <Badge variant="outline" size="xs" class="text-failure">
-          Could not play
+          Couldn’t play
         </Badge>
       </Show>
       <span class="w-16 shrink-0 text-right text-xs text-ink-muted">
@@ -198,7 +198,8 @@ export function QuewdSounds() {
     listSounds
   );
   const player = createPlayer();
-  const folders = () => packs()?.packs.find((p) => p.name === library())?.folders ?? [];
+  const folders = () =>
+    packs()?.packs.find((p) => p.name === library())?.folders ?? [];
   return (
     <section
       data-quewd-sounds=""
@@ -253,7 +254,9 @@ export function QuewdSounds() {
                 label={f.name}
                 count={f.count}
                 active={folder() === f.name}
-                onClick={() => setFolder(folder() === f.name ? undefined : f.name)}
+                onClick={() =>
+                  setFolder(folder() === f.name ? undefined : f.name)
+                }
               />
             )}
           </For>

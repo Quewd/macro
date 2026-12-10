@@ -283,7 +283,7 @@ test('other participants see the pill but no stop recording, and it says Recordi
   // Their pill is a status, not a button: no action, not in the tab order.
   await expect(pill(page)).toHaveRole('status');
   await expect(pill(page)).toHaveAccessibleName(
-    'This call is being recorded and transcribed'
+    'This Qonnect is being recorded and transcribed'
   );
   expect(
     await pill(page).evaluate((el) => ({ tag: el.tagName, tab: el.tabIndex }))
@@ -339,7 +339,7 @@ test('stop recording lifts the consent ask for a participant', async ({
 }, testInfo) => {
   await open(page, 'recording=participant&consent=ask');
   const notice = page.getByRole('dialog', {
-    name: 'This call is recorded and transcribed',
+    name: 'This Qonnect is recorded and transcribed',
   });
   await expect(notice).toBeVisible({ timeout: 30_000 });
   await shot(page, 'consent-before', testInfo.project.name);

@@ -27,7 +27,7 @@ for (const viewport of [
         )
       );
       await page.reload();
-      await expect(heading(page, 'Connect your tools.')).toBeVisible();
+      await expect(heading(page, 'Bring in your tools.')).toBeVisible();
       const next = page.getByRole('button', { name: 'Continue', exact: true });
       const catalog = page.getByRole('region', {
         name: 'Available integrations',

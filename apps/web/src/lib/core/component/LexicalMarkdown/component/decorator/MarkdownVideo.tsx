@@ -214,7 +214,7 @@ export function MarkdownVideo(props: VideoDecoratorProps) {
           ([key]) => {
             if (key !== props.key) return false;
             setUploading(false);
-            toast.failure('Failed to upload video');
+            toast.failure('Couldn’t upload video');
             return true;
           },
           COMMAND_PRIORITY_LOW

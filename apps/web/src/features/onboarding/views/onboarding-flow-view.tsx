@@ -19,7 +19,6 @@ import { StepFallback } from '../components/step-fallback';
 import { OnboardingTrustDetails } from '../components/trust-details';
 import { useOnboardingContext } from '../context/onboarding-context';
 import type { CheckoutHandoff, CheckoutReturn } from '../core/checkout';
-import { canBypassOnboarding } from '../core/staff';
 import {
   isStoryStep,
   type OnboardingStep,
@@ -224,10 +223,6 @@ export function OnboardingFlowView(props: {
     if (!memberOnPlanStep()) return;
     untrack(() => choosePlan(() => finish.finishFree()));
   });
-  const viewerEmail = () => {
-    const viewer = context.viewer();
-    return viewer.t === 'signed-in' ? viewer.viewer.email : undefined;
-  };
   const showPlanOffer = () => {
     const viewer = context.viewer();
     return (
@@ -254,7 +249,7 @@ export function OnboardingFlowView(props: {
       onBack={back()}
       overlay={
         <Show
-          when={(LOCAL_ONLY || canBypassOnboarding(viewerEmail())) && step()}
+          when={LOCAL_ONLY && step()}
         >
           {(current) => (
             <BypassButton

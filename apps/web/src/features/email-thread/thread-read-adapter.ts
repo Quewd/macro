@@ -75,7 +75,7 @@ export function createThreadReadAdapter(
     if (threadId() === unreadThreadId && readToggleVersion === version) {
       toggleUnread(false);
     }
-    toast.failure('Failed to mark as unread');
+    toast.failure('Couldn’t mark as unread');
   };
   // The inline thread can close before the write settles. Queue admission
   // releases the toggle while the cache still owns the network request.
@@ -140,7 +140,7 @@ export function createThreadReadAdapter(
             toggleUnread(true);
             setThreadMarkedRead(false);
           }
-          toast.failure('Failed to mark as read');
+          toast.failure('Couldn’t mark as read');
         },
       }
     );

@@ -78,7 +78,7 @@ describe('readCalendarViewport after the server showed newer data', () => {
   it('answers from the older cache when the server cannot answer either', async () => {
     const host = answeredHost();
     const direct = vi.fn(async () => {
-      throw new TypeError('Failed to fetch');
+      throw new TypeError('Couldn’t fetch');
     });
     const { result, span } = read(host, {
       sync: sync('behind'),
@@ -104,7 +104,7 @@ describe('readCalendarViewport after the server showed newer data', () => {
     );
     const fetchPage = vi.fn(async () => page());
     const direct = vi.fn(async () => {
-      throw new TypeError('Failed to fetch');
+      throw new TypeError('Couldn’t fetch');
     });
     const { result } = read(host, {
       sync: sync('behind'),
@@ -112,7 +112,7 @@ describe('readCalendarViewport after the server showed newer data', () => {
       direct,
     });
 
-    await expect(result).rejects.toThrow('Failed to fetch');
+    await expect(result).rejects.toThrow('Couldn’t fetch');
     expect(fetchPage).not.toHaveBeenCalled();
     expect(direct).toHaveBeenCalledOnce();
   });
@@ -137,7 +137,7 @@ describe('readCalendarViewport after the server showed newer data', () => {
     const host = answeredHost();
     const late = Promise.withResolvers<CalendarCatchUp>();
     const direct = vi.fn(async () => {
-      throw new TypeError('Failed to fetch');
+      throw new TypeError('Couldn’t fetch');
     });
     const { result, span } = read(host, {
       sync: { caughtUp: () => false, catchUp: () => late.promise },
@@ -185,7 +185,7 @@ describe('readCalendarViewport after the server showed newer data', () => {
     const catchUp = vi.fn(async (): Promise<CalendarCatchUp> => 'behind');
     const { result, span } = read(host, {
       direct: async () => {
-        throw new TypeError('Failed to fetch');
+        throw new TypeError('Couldn’t fetch');
       },
       sync: { caughtUp: () => caughtUp, catchUp },
     });
@@ -329,7 +329,7 @@ describe('readCalendarViewport after the server showed newer data', () => {
       const { result } = read(host, {
         signal: stop.signal,
         direct: async () => {
-          throw new TypeError('Failed to fetch');
+          throw new TypeError('Couldn’t fetch');
         },
         sync: { caughtUp: () => caughtUp, catchUp },
       });
@@ -367,7 +367,7 @@ describe('readCalendarViewport after the server showed newer data', () => {
       const { result } = read(host, {
         signal: stop.signal,
         direct: async () => {
-          throw new TypeError('Failed to fetch');
+          throw new TypeError('Couldn’t fetch');
         },
         fetchPage,
         sync: {
@@ -416,7 +416,7 @@ describe('readCalendarViewport after the server showed newer data', () => {
     const fetchPage = vi.fn(async () => page());
     const { result } = read(host, {
       direct: async () => {
-        throw new TypeError('Failed to fetch');
+        throw new TypeError('Couldn’t fetch');
       },
       fetchPage,
     });
@@ -482,7 +482,7 @@ describe('readCalendarViewport after the server showed newer data', () => {
 
 describe('a ready cache path once its viewport stops waiting', () => {
   const offline = async () => {
-    throw new TypeError('Failed to fetch');
+    throw new TypeError('Couldn’t fetch');
   };
   const gap = () =>
     covered({

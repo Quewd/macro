@@ -1,6 +1,7 @@
 import { UserCardTrigger } from '@core/component/UserCardTrigger';
 import { getDisplayNameParts, getShownEmailFor, tryMacroId } from '@core/user';
 import type { UserMentionDecoratorProps } from '@macro-inc/lexical-core';
+import { firstPartyBotName } from '@queries/bots/first-party-bot-name';
 import { useBotProfile } from '@queries/bots/profiles';
 import { queryReadyGate } from '@queries/gate';
 import { cn } from '@ui';
@@ -37,7 +38,8 @@ export function UserMention(props: UserMentionDecoratorProps) {
     userId().startsWith('bot|') ? userId().slice('bot|'.length) : '';
   const bot = useBotProfile(botId);
   const botName = () =>
-    botId() && queryReadyGate(bot) ? bot.data?.name : undefined;
+    firstPartyBotName(botId()) ??
+    (botId() && queryReadyGate(bot) ? bot.data?.name : undefined);
 
   const email = createMemo(() => getShownEmailFor(userId(), propEmail()));
 

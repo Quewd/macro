@@ -175,7 +175,7 @@ async function copyLink(link: string) {
     return true;
   } catch (error) {
     Telemetry.error(error, { surface: 'pptx-editor' });
-    toast.failure('Could not copy link');
+    toast.failure('Couldn’t copy link');
     return false;
   }
 }

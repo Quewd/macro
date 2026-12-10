@@ -271,7 +271,7 @@ describe('database page actions', () => {
       },
     });
     await waitFor(() =>
-      expect(toast.failure).toHaveBeenCalledWith('Could not read this file.')
+      expect(toast.failure).toHaveBeenCalledWith('Couldn’t read this file.')
     );
     fireEvent.change(input, {
       target: {
@@ -376,7 +376,7 @@ describe('database page actions', () => {
     expect(remove).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
     expect((await within(dialog).findByRole('alert')).textContent).toBe(
-      'Could not delete this database. Try again.'
+      'Couldn’t delete this database. Try again.'
     );
     fireEvent.click(within(dialog).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

@@ -956,7 +956,7 @@ test('a failed person restore puts focus back on Restore', async ({ page }) => {
   await page.evaluate(() => window.archiveFixture.failNext());
   const restore = page.getByRole('button', { name: 'Restore', exact: true });
   await restore.press('Enter');
-  await expect(page.getByText('Could not restore. Try again.')).toBeVisible();
+  await expect(page.getByText('Couldn’t restore. Try again.')).toBeVisible();
   await expect(restore).toBeFocused();
 });
 

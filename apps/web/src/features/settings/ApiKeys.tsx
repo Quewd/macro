@@ -142,9 +142,7 @@ export function ApiKeys() {
             return await createKey.mutateAsync({ name });
           } catch (error) {
             toast.failure(
-              error instanceof Error
-                ? error.message
-                : 'Failed to create API key'
+              error instanceof Error ? error.message : 'Couldn’t create API key'
             );
             return undefined;
           }
@@ -166,7 +164,7 @@ export function ApiKeys() {
             toast.success('API key deleted');
             setPendingDelete(null);
           } catch {
-            toast.failure('Failed to delete API key');
+            toast.failure('Couldn’t delete API key');
           }
         }}
         onClose={() => !deleteKey.isPending && setPendingDelete(null)}

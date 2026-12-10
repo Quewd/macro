@@ -39,7 +39,7 @@ export function createMacroDatabaseApi(
       client.fetchQuery(databaseDetailQueryOptions(databaseId)),
       (): DatabaseReadFailure => ({
         kind: 'fetch',
-        message: 'Could not load the database schema.',
+        message: 'Couldn’t load the database schema.',
       })
     );
   return {

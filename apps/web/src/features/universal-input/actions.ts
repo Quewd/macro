@@ -191,7 +191,7 @@ export function createInputActions(
         emailAddress: selectedInbox(fields())?.email_address,
       });
     } catch {
-      toast.failure('Could not connect Google. Please try again.');
+      toast.failure('Couldn’t connect Google. Try again.');
     } finally {
       setConnectingGoogle(false);
     }

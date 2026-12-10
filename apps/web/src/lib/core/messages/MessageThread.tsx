@@ -106,7 +106,7 @@ export function MessageThread(
       fireAndForget(
         reportGuestMutation(
           transport.remove({ parent: input.parent, id: input.messageID }),
-          'Failed to delete message'
+          'Couldn’t delete message'
         ),
         'message-thread'
       );
@@ -128,7 +128,7 @@ export function MessageThread(
               id: input.messageID,
               content: input.content,
             }),
-            'Failed to update message'
+            'Couldn’t update message'
           ),
           'message-thread'
         );
@@ -170,7 +170,7 @@ export function MessageThread(
               emoji: input.emoji,
               add: true,
             }),
-            'Failed to add reaction'
+            'Couldn’t add reaction'
           ),
           'message-thread'
         );
@@ -188,7 +188,7 @@ export function MessageThread(
               emoji: input.emoji,
               add: false,
             }),
-            'Failed to remove reaction'
+            'Couldn’t remove reaction'
           ),
           'message-thread'
         );
@@ -332,7 +332,7 @@ export function MessageThreadById(
           >
             {missing()
               ? 'This thread is unavailable.'
-              : 'Could not load thread.'}
+              : 'Couldn’t load thread.'}
           </MessageLoadError>
         </Show>
       }

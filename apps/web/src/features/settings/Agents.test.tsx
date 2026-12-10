@@ -472,7 +472,7 @@ describe('Agents', () => {
         rejectModels(new Error('Cursor is unavailable'));
         await waitFor(() =>
           expect(
-            screen.getByText(/Could not load models for Cursor/)
+            screen.getByText(/Couldn’t load models for Cursor/)
           ).toBeTruthy()
         );
         expect(screen.queryByText('Settings suspended')).toBeNull();
@@ -544,7 +544,7 @@ describe('Agents', () => {
       render(() => <Agents {...agentsPageProps} />);
       expect(
         within(screen.getByRole('region', { name: 'Your agents' })).getByText(
-          'Could not load your agents. Try refreshing this page.'
+          'Couldn’t load your agents. Try refreshing this page.'
         )
       ).toBeTruthy();
     } finally {
@@ -891,9 +891,7 @@ describe('Agents', () => {
   });
 
   it('reports avatar upload failures and allows retrying without losing the form', async () => {
-    avatarMocks.upload.mockRejectedValueOnce(
-      new Error('Failed to upload file')
-    );
+    avatarMocks.upload.mockRejectedValueOnce(new Error('Couldn’t upload file'));
     render(() => <Agents {...agentsPageProps} />);
     fireEvent.click(screen.getByRole('button', { name: 'Add agent' }));
     fireEvent.input(screen.getByLabelText('Name'), {
@@ -906,7 +904,7 @@ describe('Agents', () => {
     fireEvent.change(input, { target: { files: [file] } });
     await waitFor(() =>
       expect(agentMocks.toastFailure).toHaveBeenCalledWith(
-        'Failed to upload file'
+        'Couldn’t upload file'
       )
     );
     expect(screen.getByLabelText('Name')).toHaveProperty('value', 'Grungus');
@@ -1703,7 +1701,7 @@ describe('Agents', () => {
 
     fireEvent.click(within(dialog).getByRole('radio', { name: 'In Cursor' }));
     expect(
-      within(dialog).getByText(/Could not load models for Cursor/)
+      within(dialog).getByText(/Couldn’t load models for Cursor/)
     ).toBeTruthy();
     fireEvent.click(
       within(dialog).getByRole('button', { name: 'Retry models for Cursor' })

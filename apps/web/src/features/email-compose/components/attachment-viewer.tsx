@@ -54,7 +54,7 @@ export function createAttachmentViewer() {
           })
           .catch(() => {
             tab?.close();
-            toast.failure('Unable to open this attachment');
+            toast.failure('Couldn’t open this attachment');
           });
       };
     }

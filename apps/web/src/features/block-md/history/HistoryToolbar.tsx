@@ -36,7 +36,7 @@ export function HistoryToolbar(props: { onClose: () => void }) {
       insertSplit({ type: 'md', id: copied.documentId }, 'fork');
       history.exit();
     } catch {
-      toast.failure('Failed to fork document');
+      toast.failure('Couldn’t fork document');
     }
   };
 

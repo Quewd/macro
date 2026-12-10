@@ -50,12 +50,12 @@ export function ProjectPicker(props: {
       if (!failed.length) return;
       toast.failure(
         failed.length === 1
-          ? 'Could not set project'
-          : `${failed.length} tasks could not be updated`,
+          ? 'Couldn’t set project'
+          : `${failed.length} tasks couldn’t be updated`,
         { subtext: failed[0].error }
       );
     } catch (error) {
-      toast.failure('Could not set project', {
+      toast.failure('Couldn’t set project', {
         subtext: error instanceof Error ? error.message : undefined,
       });
     }
@@ -134,7 +134,7 @@ export function ProjectPicker(props: {
         <Switch>
           <Match when={source.error()}>
             <div role="alert" class="text-center py-4 text-ink-muted">
-              Could not load projects
+              Couldn’t load projects
             </div>
           </Match>
           <Match when={source.loading() && !source.rows()?.length}>

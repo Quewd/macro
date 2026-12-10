@@ -58,7 +58,7 @@ function SessionVerificationFallback(props: {
 
   return (
     <div class="flex flex-col items-center justify-center gap-4 size-full text-ink-muted">
-      <p class="text-sm">Unable to connect. Please check your network.</p>
+      <p class="text-sm">Couldn’t connect. Please check your network.</p>
       <Button
         class="mt-2"
         disabled={retrying()}

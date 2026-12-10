@@ -414,7 +414,11 @@ describe('a refused Take over', () => {
     await vi.advanceTimersByTimeAsync(0);
 
     expect(screen.queryByRole('button', { name: /Taking over/ })).toBeNull();
-    expect(screen.getByText('That didn’t work. Try again.')).toBeTruthy();
+    expect(
+      screen.getByText(
+        'Something went wrong on our end. Try again in a moment.'
+      )
+    ).toBeTruthy();
     unmount();
   });
 

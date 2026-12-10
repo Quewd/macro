@@ -7,7 +7,7 @@ test.beforeEach(({ page }) => serveFromNode(page));
 // dismissing press reaches the grid. The modal ones keep it from the grid
 // here; on the page a modal layer has let it through too.
 const MENUS = [
-  { name: 'New event, call, or booking link', role: 'menu' },
+  { name: 'New event, Qonnect, or booking link', role: 'menu' },
   { name: 'Work calendar color', role: 'dialog' },
   { name: 'Modal menu', role: 'menu' },
   { name: 'Choose month', role: 'dialog' },

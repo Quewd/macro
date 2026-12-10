@@ -96,7 +96,7 @@ export async function copyImageToClipboard(
           noteUrlFallback();
           return true;
         } catch {
-          toast.failure('Failed to copy image');
+          toast.failure('Couldn’t copy image');
           return false;
         }
       }
@@ -124,7 +124,7 @@ export async function copyImageToClipboard(
       noteUrlFallback();
       return true;
     } catch {
-      toast.failure('Failed to copy image');
+      toast.failure('Couldn’t copy image');
       return false;
     }
   }
@@ -174,6 +174,6 @@ export async function downloadImage(
     if (isPlatform('desktop')) toast.success('Downloaded image');
   } catch (err) {
     console.error('Download failed:', err);
-    toast.failure('Failed to download image');
+    toast.failure('Couldn’t download image');
   }
 }

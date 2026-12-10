@@ -215,7 +215,7 @@ export function ChannelsMobileView(props: {
     } catch (error) {
       if (request !== opening) return;
       console.error('Failed to open conversation', error);
-      toast.failure('Unable to open conversation. Please try again.');
+      toast.failure('Couldn’t open conversation. Try again.');
     } finally {
       releaseRowPress?.();
     }

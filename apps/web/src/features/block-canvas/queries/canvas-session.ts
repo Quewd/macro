@@ -101,7 +101,7 @@ function serializeSnapshot<T>(
 function openFailure(cause: unknown): string {
   if (thrownResultErrorHasCode(cause, 'NETWORK_ERROR'))
     return "Couldn't connect to open this canvas. Check your connection and try again.";
-  return cause instanceof Error ? cause.message : 'Unable to open this canvas.';
+  return cause instanceof Error ? cause.message : 'Couldn’t open this canvas.';
 }
 
 /** Durable scene ownership uses the same engine, WAL and transport as documents. */
@@ -142,7 +142,7 @@ export function createCanvasSession(options: CanvasSessionOptions) {
           setState({
             t: 'error',
             message:
-              'Unable to recover the shared canvas. Local changes were preserved.',
+              'Couldn’t recover the shared canvas. Local changes were preserved.',
           });
           return result;
         }
@@ -157,11 +157,11 @@ export function createCanvasSession(options: CanvasSessionOptions) {
           setState({
             t: 'error',
             message:
-              'Unable to recover canvas changes. Your local data was preserved.',
+              'Couldn’t recover canvas changes. Your local data was preserved.',
           });
         else if (!disposed)
           setFailure(
-            'Unable to recover canvas changes. Keep this tab open and download a copy.'
+            'Couldn’t recover canvas changes. Keep this tab open and download a copy.'
           );
         return err([
           {
@@ -241,7 +241,7 @@ export function createCanvasSession(options: CanvasSessionOptions) {
         } catch {
           failedUpdates.add(update);
           setFailure(
-            'Canvas changes could not be saved locally. Keep this tab open.'
+            'Canvas changes couldn’t be saved locally. Keep this tab open.'
           );
         } finally {
           setAppends((value) => value - 1);
@@ -469,7 +469,7 @@ export function createCanvasSession(options: CanvasSessionOptions) {
           setFailure(
             cause instanceof Error
               ? cause.message
-              : 'Unable to reconnect to this canvas.'
+              : 'Couldn’t reconnect to this canvas.'
           );
       }
     };

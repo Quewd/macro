@@ -33,7 +33,7 @@ export function contactCreationError(cause: unknown): string {
       return 'Check the name and email, then try again.';
     }
   }
-  return 'Failed to create contact. Try again.';
+  return 'Couldn’t create contact. Try again.';
 }
 
 /** Explicitly select any company, including one without a domain. */

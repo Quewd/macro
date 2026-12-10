@@ -253,7 +253,7 @@ export function createSpreadsheetSession(
       setError(
         ready()
           ? 'Connection interrupted. Reconnecting…'
-          : 'Unable to connect to this spreadsheet. Reconnecting…'
+          : 'Couldn’t connect to this spreadsheet. Reconnecting…'
       );
       return;
     }

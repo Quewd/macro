@@ -75,7 +75,7 @@ it('reads the shared layout document as the builder edits it, and writes it back
       {
         kind: 'booking' as const,
         id: 'call',
-        title: 'Book a call',
+        title: 'Book a Qonnect',
         description: '',
         target: { profileId: 'profile-1', eventTypeId: 'intro-call' },
       },
@@ -197,7 +197,7 @@ describe('the booking step', () => {
         {
           kind: 'booking',
           id: 'call',
-          title: 'Book a call',
+          title: 'Book a Qonnect',
           description: 'Thirty minutes with the team.',
           target: { profileId: 'profile-1', eventTypeId: 'intro-call' },
         },
@@ -207,7 +207,7 @@ describe('the booking step', () => {
       sections: [
         {
           id: 'call',
-          title: 'Book a call',
+          title: 'Book a Qonnect',
           description: 'Thirty minutes with the team.',
           kind: 'booking',
           gateRules: null,
@@ -223,7 +223,7 @@ describe('the booking step', () => {
         {
           kind: 'booking',
           id: 'call',
-          title: 'Book a call',
+          title: 'Book a Qonnect',
           description: 'Thirty minutes with the team.',
           target: { profileId: 'profile-1', eventTypeId: 'intro-call' },
         },
@@ -240,7 +240,7 @@ describe('the booking step', () => {
         {
           kind: 'booking',
           id: 'call',
-          title: 'Book a call',
+          title: 'Book a Qonnect',
           description: '',
         },
       ],
@@ -294,7 +294,7 @@ describe('the booking step', () => {
         row: 'row-1',
         booking: {
           section: 'call',
-          title: 'Book a call',
+          title: 'Book a Qonnect',
           description: '',
           target: { profileId: 'profile-1', eventTypeId: 'intro-call' },
         },
@@ -304,7 +304,7 @@ describe('the booking step', () => {
       responseId: 'response-1',
       booking: {
         sectionId: 'call',
-        title: 'Book a call',
+        title: 'Book a Qonnect',
         description: '',
         target: { profileId: 'profile-1', eventTypeId: 'intro-call' },
       },
@@ -338,7 +338,7 @@ describe('the booking step', () => {
         answers: [],
         booking: {
           section: 'call',
-          title: 'Book a call',
+          title: 'Book a Qonnect',
           description: '',
           target: { profileId: 'profile-1', eventTypeId: 'intro-call' },
         },
@@ -349,7 +349,7 @@ describe('the booking step', () => {
       answers: [],
       booking: {
         sectionId: 'call',
-        title: 'Book a call',
+        title: 'Book a Qonnect',
         description: '',
         target: { profileId: 'profile-1', eventTypeId: 'intro-call' },
       },

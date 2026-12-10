@@ -34,8 +34,7 @@ export function FatalError(props: FatalErrorProps) {
             </Show>
 
             <p class="text-ink-muted text-sm mb-6">
-              We apologize for the inconvenience. Please try again or contact
-              support.
+              We apologize for the inconvenience. Try again or contact support.
             </p>
 
             <div class="flex flex-row gap-3 justify-center">

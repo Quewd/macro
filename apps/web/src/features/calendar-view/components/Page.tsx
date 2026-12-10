@@ -488,7 +488,7 @@ export function Page(props: {
             toast.failure(guestEditsRestrictedMessage());
             return;
           }
-          toast.failure('Failed to update event', {
+          toast.failure('Couldn’t update event', {
             subtext: error.message,
           });
         },

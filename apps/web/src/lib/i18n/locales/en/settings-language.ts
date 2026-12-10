@@ -12,5 +12,5 @@ export default {
   automatic: 'Automatic ({{language}})',
   teamAutomatic: 'Automatic (each person’s browser language)',
   updated: 'Language updated',
-  updateFailed: 'Could not update the language',
+  updateFailed: 'Couldn’t update the language',
 };

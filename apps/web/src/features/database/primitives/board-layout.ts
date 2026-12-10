@@ -65,14 +65,14 @@ export function boardViewState(
     .returnType<BoardViewState>()
     .with([{ kind: 'failed' }, P._], () => ({
       kind: 'failed',
-      title: 'This board could not be loaded',
+      title: 'This board couldn’t be loaded',
       message: 'Check your connection, then try again.',
       retry: engine.retry,
     }))
     .with([P._, { kind: 'failed' }], ([, failed]) => ({
       kind: 'failed',
-      title: 'This board could not be loaded',
-      message: 'The order of its cards could not be read.',
+      title: 'This board couldn’t be loaded',
+      message: 'The order of its cards couldn’t be read.',
       retry: failed.retry,
     }))
     .with(

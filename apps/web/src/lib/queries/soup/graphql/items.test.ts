@@ -2591,7 +2591,7 @@ describe('createGraphqlSoupItemsQuery', () => {
         ),
       }));
       const error = new CombinedError({
-        networkError: new TypeError('Failed to fetch'),
+        networkError: new TypeError('Couldn’t fetch'),
       });
       return {
         ...root,
@@ -2679,7 +2679,7 @@ describe('createGraphqlSoupItemsQuery', () => {
     it.each([
       new CombinedError({ graphQLErrors: ['Forbidden'] }),
       new CombinedError({
-        networkError: new TypeError('Failed to fetch'),
+        networkError: new TypeError('Couldn’t fetch'),
         graphQLErrors: ['Resolver failed'],
       }),
       ...[401, 403, 503].map(

@@ -192,13 +192,13 @@ export const ValidNestingCombinations: BlockCombinationRules = {
 
 export const LoadErrors = {
   UNAUTHORIZED: err<never, ResultError<'UNAUTHORIZED'>[]>([
-    { code: 'UNAUTHORIZED', message: 'Unauthorized access' },
+    { code: 'UNAUTHORIZED', message: 'Sign in to see this' },
   ]),
   MISSING: err<never, ResultError<'MISSING'>[]>([
     { code: 'MISSING', message: 'Not found' },
   ]),
   INVALID: err<never, ResultError<'INVALID'>[]>([
-    { code: 'INVALID', message: 'Unable to load invalid document' },
+    { code: 'INVALID', message: 'Couldn’t load invalid document' },
   ]),
   GONE: err<never, ResultError<'GONE'>[]>([
     { code: 'GONE', message: 'Document no longer exists' },
@@ -673,7 +673,7 @@ function styledConsoleError(message: string, code: string) {
 
 function buildBlockAccessError(kind: string) {
   return [
-    `Unable to access block
+    `Couldn’t access block
 If you are using block signal in an async method or component, you need to destructure ${kind} before a return or callback or the first \`await\`:
 `,
     `function Component() {

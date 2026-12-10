@@ -137,7 +137,7 @@ describe('composer model discovery', () => {
         runtime: { label: 'Cursor', connected: true },
       }));
       expect(source.available()).toBe(false);
-      expect(source.message()).toBe('Could not load models from this machine.');
+      expect(source.message()).toBe('Couldn’t load models from this machine.');
       setError(
         new ThrownResultError([
           {

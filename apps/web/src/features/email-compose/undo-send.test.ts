@@ -113,8 +113,8 @@ it.each([
     'Too late to undo',
     { subtext: 'Delivery has already started' },
   ],
-  [new Error('storage unavailable'), 'Failed to undo send', undefined],
-  [new Error('restore failed'), 'Failed to undo send', undefined],
+  [new Error('storage unavailable'), 'Couldn’t undo send', undefined],
+  [new Error('restore failed'), 'Couldn’t undo send', undefined],
   [
     new EmailSendDeliveryUnconfirmed(),
     'Delivery unconfirmed; check your sent mail. We will not resend automatically.',

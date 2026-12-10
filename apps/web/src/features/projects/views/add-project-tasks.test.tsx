@@ -35,7 +35,7 @@ vi.mock('@property/editors/selectors/PropertyEntitySelector', () => ({
     setSelectedOptions(ids: Set<string>): void;
   }) => (
     <>
-      <input aria-label="Search tasks" />
+      <input aria-label="Search Quews" />
       <button onClick={() => props.setSelectedOptions(new Set(['one', 'two']))}>
         Select tasks
       </button>
@@ -81,12 +81,12 @@ it('adds selected tasks and closes only after the request settles', async () => 
   mock.assignTasks.mockReturnValue(result.promise);
   render(() => <AddProjectTasks project={project} />);
   fireEvent.keyDown(
-    screen.getByRole('button', { name: 'Add existing tasks' }),
+    screen.getByRole('button', { name: 'Add existing Quews' }),
     { key: 'Enter' }
   );
   expect(screen.getByTestId('excluded').textContent).toBe('linked');
   fireEvent.click(screen.getByText('Select tasks'));
-  fireEvent.click(screen.getByRole('button', { name: 'Add 2 tasks' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add 2 Quews' }));
   expect(mock.assignTasks).toHaveBeenCalledWith('project', ['one', 'two']);
   expect(screen.getByRole('button', { name: 'Cancel' })).toHaveProperty(
     'disabled',
@@ -106,18 +106,18 @@ it('keeps only failed tasks selected for retry', async () => {
     .mockResolvedValueOnce([{ taskId: 'two' }]);
   render(() => <AddProjectTasks project={project} />);
   fireEvent.keyDown(
-    screen.getByRole('button', { name: 'Add existing tasks' }),
+    screen.getByRole('button', { name: 'Add existing Quews' }),
     { key: 'Enter' }
   );
   fireEvent.click(screen.getByText('Select tasks'));
-  fireEvent.click(screen.getByRole('button', { name: 'Add 2 tasks' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add 2 Quews' }));
   expect(await screen.findByRole('alert')).toHaveProperty(
     'textContent',
-    '1 task could not be added. You need edit access to this task.'
+    '1 Quew couldn’t be added. You need edit access to this task.'
   );
   expect(screen.getByTestId('selection').textContent).toBe('two');
   expect(screen.getByRole('menu')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: 'Add 1 task' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add 1 Quew' }));
   await vi.waitFor(() => expect(screen.queryByRole('menu')).toBeNull());
   expect(mock.assignTasks).toHaveBeenLastCalledWith('project', ['two']);
 });
@@ -128,11 +128,11 @@ it('keeps a late answer for one project out of the next project', async () => {
   const [current, setCurrent] = createSignal(project);
   render(() => <AddProjectTasks project={current()} />);
   fireEvent.keyDown(
-    screen.getByRole('button', { name: 'Add existing tasks' }),
+    screen.getByRole('button', { name: 'Add existing Quews' }),
     { key: 'Enter' }
   );
   fireEvent.click(screen.getByText('Select tasks'));
-  fireEvent.click(screen.getByRole('button', { name: 'Add 2 tasks' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add 2 Quews' }));
   setCurrent({ ...project, id: 'next', name: 'Next', taskIds: [] });
   result.resolve([
     { taskId: 'one' },
@@ -152,11 +152,11 @@ it('preserves the selection after a request failure and allows canceling', async
   mock.assignTasks.mockRejectedValue(new Error('Offline'));
   render(() => <AddProjectTasks project={project} />);
   fireEvent.keyDown(
-    screen.getByRole('button', { name: 'Add existing tasks' }),
+    screen.getByRole('button', { name: 'Add existing Quews' }),
     { key: 'Enter' }
   );
   fireEvent.click(screen.getByText('Select tasks'));
-  fireEvent.click(screen.getByRole('button', { name: 'Add 2 tasks' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add 2 Quews' }));
   expect(await screen.findByRole('alert')).toHaveProperty(
     'textContent',
     'Offline'
@@ -168,7 +168,7 @@ it('preserves the selection after a request failure and allows canceling', async
 
 it('opens an anchored task dropdown and dismisses without assigning', () => {
   render(() => <AddProjectTasks project={project} />);
-  const trigger = screen.getByRole('button', { name: 'Add existing tasks' });
+  const trigger = screen.getByRole('button', { name: 'Add existing Quews' });
   fireEvent.keyDown(trigger, { key: 'Enter' });
   expect(screen.getByRole('menu')).toBeTruthy();
   expect(screen.queryByRole('dialog')).toBeNull();
@@ -189,18 +189,18 @@ it('keeps phone picker actions reachable and confirms the draft selection', asyn
     '[data-corvu-drawer-content], .mobile-create-menu, .mobile-create-menu-overlay { transition-duration: 0s; animation-name: none !important; }';
   document.head.append(style);
   render(() => <AddProjectTasks project={project} inline />);
-  fireEvent.click(screen.getByRole('button', { name: 'Task' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Add existing tasks' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Quew' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add existing Quews' }));
   const sheet = await screen.findByRole('dialog', {
-    name: 'Add existing tasks',
+    name: 'Add existing Quews',
   });
   fireEvent.transitionEnd(sheet);
   sheet.scrollTo = vi.fn();
-  const add = screen.getByRole('button', { name: 'Add 0 tasks' });
+  const add = screen.getByRole('button', { name: 'Add 0 Quews' });
   expect(add).toHaveProperty('disabled', true);
   expect(add.closest('[data-drawer-scroll-body]')).toBeNull();
   fireEvent.click(screen.getByText('Select tasks'));
-  fireEvent.click(screen.getByRole('button', { name: 'Add 2 tasks' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add 2 Quews' }));
   expect(mock.assignTasks).toHaveBeenCalledWith('project', ['one', 'two']);
   await vi.waitFor(() => expect(sheet.hasAttribute('data-open')).toBe(false));
   style.remove();

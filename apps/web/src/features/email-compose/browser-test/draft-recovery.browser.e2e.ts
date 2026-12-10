@@ -11,7 +11,7 @@ async function exerciseRecovery(page: Page) {
   await page.getByRole('button', { name: 'Reject background save' }).click();
   const notice = page
     .getByRole('status')
-    .filter({ hasText: 'Draft could not be saved' });
+    .filter({ hasText: 'Draft couldn’t be saved' });
   await expect(notice).toBeVisible();
   await editor.fill('Newest edits after rejection');
   await page.getByRole('button', { name: 'Show transient notice' }).click();
@@ -101,7 +101,7 @@ async function sendAfterFailedSync(page: Page) {
   await expect(page.getByTestId('save-count')).toHaveText('1');
   await page.getByRole('button', { name: 'Reject background save' }).click();
   await expect(
-    page.getByRole('status').filter({ hasText: 'Draft could not be saved' })
+    page.getByRole('status').filter({ hasText: 'Draft couldn’t be saved' })
   ).toBeVisible();
   await editor.fill('Newest edits after a failed sync');
   await page.getByRole('button', { name: 'Send', exact: true }).click();

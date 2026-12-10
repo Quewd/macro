@@ -129,7 +129,7 @@ export function TasksHeader(props: TasksHeaderProps) {
     scopeId: panel.splitHotkeyScope,
     enabled: () => panel.isPanelActive() && !isTouchDevice(),
     search: {
-      description: 'Search tasks',
+      description: 'Search Quews',
       run: () => {
         focusSearch?.();
         return true;
@@ -157,7 +157,7 @@ export function TasksHeader(props: TasksHeaderProps) {
         />
         <TasksCreateAction presentation="toolbar" />
         <ListHeaderSearch
-          label="Search tasks"
+          label="Search Quews"
           value={state.search}
           onValueChange={(search) => setState('search', search)}
           focusResults={props.focusSearchResults}

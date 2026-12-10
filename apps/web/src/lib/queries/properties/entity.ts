@@ -288,7 +288,7 @@ export function useDeleteEntityPropertyMutation(
         },
         onError(error, variables) {
           console.error('Failed to delete property', error);
-          toast.failure('Failed to delete property');
+          toast.failure('Couldn’t delete property');
           return invalidatePropertiesForEntity(
             variables.entityType,
             variables.entityId
@@ -331,7 +331,7 @@ export function useAddEntityPropertyMutation(
     },
     onError: async (error, variables, context) => {
       console.error('Failed to add property', error);
-      toast.failure('Failed to add property');
+      toast.failure('Couldn’t add property');
       await invalidatePropertiesForEntity(
         variables.entityType,
         variables.entityId
@@ -426,7 +426,7 @@ export function useBulkUpdateEntityPropertyOptionsMutation(
           toast.failure(
             thrownResultErrorHasCode(error, 'FORBIDDEN')
               ? 'Edit permissions are required to update tags'
-              : 'Failed to update tags'
+              : 'Couldn’t update tags'
           );
           return invalidatePropertiesForEntity(
             variables.entityType,
@@ -562,7 +562,7 @@ function handleCommittedPropertySave(
 
 function reportBulkPropertySaveFailure(error: Error): void {
   console.error('Failed to bulk save properties', error);
-  toast.failure('Failed to save properties');
+  toast.failure('Couldn’t save properties');
 }
 
 /** Transport-neutral mutation interface exposed to property consumers. */

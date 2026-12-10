@@ -11,7 +11,7 @@ export const copyBranchNameToClipboard = async (
     documentId,
   });
   if (!result.isOk()) {
-    toast.failure('Failed to copy branch name');
+    toast.failure('Couldn’t copy branch name');
     return false;
   }
   try {
@@ -20,7 +20,7 @@ export const copyBranchNameToClipboard = async (
     if (!options.silent) toast.success('Branch name copied to clipboard');
     return true;
   } catch {
-    toast.failure('Could not copy branch name');
+    toast.failure('Couldn’t copy branch name');
     return false;
   }
 };

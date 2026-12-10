@@ -339,7 +339,7 @@ describe('Chat session input', () => {
       );
       try {
         const hint =
-          'Type @ to mention docs, people, or channels, / for skills';
+          'Message Q, or type @ to mention docs, people, or channels';
         expect(screen.getByTestId('editor').textContent).toBe(hint);
         vi.advanceTimersByTime(30000);
         expect(screen.getByTestId('editor').textContent).toBe(hint);
@@ -906,7 +906,7 @@ it.each([undefined, 'Describe what you want to build'])(
         selector={<button>Model</button>}
       />
     ));
-    expect(screen.getByTestId('editor').textContent).toBe('Message Quewd AI');
+    expect(screen.getByTestId('editor').textContent).toBe('Message Q');
   }
 );
 

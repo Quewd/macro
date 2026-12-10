@@ -4,7 +4,7 @@ export default {
   turnOn: 'Turn on',
   turnOff: 'Turn off',
   runStarted: 'Run started',
-  runFailed: 'Failed to start run',
+  runFailed: 'Couldn’t start run',
   // Why a run didn't start; {{apps}} is the routine's apps, as a list.
   appsNotConnected: {
     one: "This routine needs {{apps}} connected. Connect it under Connections on the routine's page, then run it again.",
@@ -17,6 +17,6 @@ export default {
       "The agent this routine runs on can't use apps. Remove {{apps}} from the routine or pick another agent, then run it again.",
   },
   duplicated: 'Duplicated',
-  duplicateFailed: 'Failed to duplicate routine',
-  keepFailed: 'Failed to keep the routine',
+  duplicateFailed: 'Couldn’t duplicate routine',
+  keepFailed: 'Couldn’t keep the routine',
 };

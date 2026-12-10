@@ -27,10 +27,12 @@ export function CallsCallDetail() {
                 class="gap-1.5"
                 isActive={item.isActive()}
                 onClick={item.onSelect}
-                tooltip={data()?.name ?? 'Call Recording'}
+                tooltip={data()?.name ?? 'Qonnect Recording'}
               >
                 <PhoneCallIcon class="size-4 shrink-0" />
-                <span class="truncate">{data()?.name ?? 'Call Recording'}</span>
+                <span class="truncate">
+                  {data()?.name ?? 'Qonnect Recording'}
+                </span>
               </ViewBreadcrumbs.Button>
             )}
           </ViewBreadcrumbs.Item>

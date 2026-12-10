@@ -735,8 +735,8 @@ export function createReplyComposer(
     props.notices.reportError(error);
     const failureMessage =
       operation === 'save' && props.drafts.saveLocalDraft
-        ? 'Draft could not be synced'
-        : `Failed to ${operation} draft`;
+        ? 'Draft couldn’t be synced'
+        : `Couldn’t ${operation} draft`;
     if (!session.serverConfirmed()) {
       // A best-effort pre-send save may fail while delivery still succeeds.
       // Background saves and explicit draft actions report their own failure.
@@ -984,7 +984,7 @@ export function createReplyComposer(
       props.notices.feedback.failure(
         error instanceof Error
           ? error.message
-          : 'Could not change inbox. Retry the same inbox to recover.',
+          : 'Couldn’t change inbox. Retry the same inbox to recover.',
         {
           actions: [
             {
@@ -1167,7 +1167,7 @@ export function createReplyComposer(
 
       if (props.accounts.failed()) {
         props.notices.feedback.failure(
-          'Email failed to send: Could not load email accounts'
+          'Email failed to send: Couldn’t load email accounts'
         );
         props.notices.reportError('Failed to load email links');
         return;
@@ -1451,7 +1451,7 @@ export function createReplyComposer(
         markDoneUndoHandle = undefined;
         await doneHandle?.undo({
           onError: () =>
-            props.notices.feedback.failure('Failed to restore thread to inbox'),
+            props.notices.feedback.failure('Couldn’t restore thread to inbox'),
         });
       };
       const undoSend = (draftId: string) =>
@@ -1743,7 +1743,7 @@ export function createReplyComposer(
     props.notices.feedback.alert(message);
     if (omittedAttachments) {
       props.notices.feedback.alert(
-        'Previously saved attachments could not be copied to the new draft. Please attach those files again.'
+        'Previously saved attachments couldn’t be copied to the new draft. Please attach those files again.'
       );
     }
     void autosave.save().catch(() => {});

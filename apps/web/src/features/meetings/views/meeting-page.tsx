@@ -449,7 +449,7 @@ export function MeetingPage(props: {
                       ? 'Rejoin call'
                       : props.startCall
                         ? 'Start call'
-                        : 'Join call'}
+                        : 'Join Qonnect'}
                 </Button>
                 <p class="text-xs text-ink-muted">
                   Calls are recorded and transcribed for the organizer and Quewd

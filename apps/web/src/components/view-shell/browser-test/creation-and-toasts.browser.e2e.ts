@@ -32,7 +32,7 @@ for (const viewport of [
       const menu = page.getByRole('menu');
       await expect(
         menu.getByText(
-          'Choose a parent task and break its work into a smaller step.'
+          'Choose a parent Quew and break its work into a smaller step.'
         )
       ).toBeVisible();
       const bounds = await menu.boundingBox();

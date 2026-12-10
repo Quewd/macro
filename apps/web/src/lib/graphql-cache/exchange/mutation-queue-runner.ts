@@ -800,7 +800,7 @@ export function createMutationQueueRunner(
       const failure = new CombinedError({
         graphQLErrors: [
           {
-            message: 'Unable to prepare the saved mutation for replay',
+            message: 'Couldn’t prepare the saved mutation for replay',
             extensions: { code: 'LOCAL_RECOVERY_FAILED' },
           },
         ],

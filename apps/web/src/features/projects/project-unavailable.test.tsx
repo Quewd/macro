@@ -35,26 +35,26 @@ it('lets a viewer without access request it and reloads the project once granted
   source = fake.source;
   const reload = Promise.withResolvers<void>();
   const view = renderUnavailable(vi.fn(() => reload.promise));
-  expect(view.getByText("You don't have access to this project")).toBeTruthy();
+  expect(view.getByText('You don’t have access to this project')).toBeTruthy();
   expect(view.queryByRole('alert')).toBeNull();
   fireEvent.click(view.getByRole('button', { name: 'Request access' }));
   expect(source.submit).toHaveBeenCalledWith('view', undefined);
   fake.setState((current) => ({ ...current, accessLevel: 'view' }));
   expect(view.onRetry).toHaveBeenCalledOnce();
   // The request view holds while the project reloads.
-  expect(view.getByText("You don't have access to this project")).toBeTruthy();
+  expect(view.getByText('You don’t have access to this project')).toBeTruthy();
   expect(view.queryByText(/Project unavailable/)).toBeNull();
   // A reload that leaves the project unavailable offers Try again.
   reload.resolve();
   expect(await view.findByRole('button', { name: 'Try again' })).toBeTruthy();
-  expect(view.queryByText("You don't have access to this project")).toBeNull();
+  expect(view.queryByText('You don’t have access to this project')).toBeNull();
 });
 
 it('keeps the unavailable notice for a project whose request state cannot load', () => {
   source = {
     ...fakeSharingSource().source,
     state: () => undefined,
-    error: () => 'Could not load access requests.',
+    error: () => 'Couldn’t load access requests.',
   };
   const view = renderUnavailable();
   expect(view.getByRole('alert').textContent).toContain('Project unavailable');

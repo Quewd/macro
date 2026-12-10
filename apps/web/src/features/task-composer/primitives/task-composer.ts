@@ -585,7 +585,7 @@ export function createTaskComposer(
     if (!createdTask) {
       if (!started) {
         setErrorMessage(
-          'Unable to save this draft on your device. Keep the composer open and try again.'
+          'Couldn’t save this draft on your device. Keep the composer open and try again.'
         );
         return;
       }
@@ -656,12 +656,12 @@ export function createTaskComposer(
     ed && initializeEditorEmpty(ed);
   };
 
-  onMount(() => host.setDisplayName('New task'));
+  onMount(() => host.setDisplayName('New Quew'));
 
   registerHotkey({
     hotkey: 'cmd+enter',
     scopeId: composeHotkeyScope,
-    description: 'Create task',
+    description: 'Create Quew',
     keyDownHandler: () => {
       fireAndForget(createTask(), 'compose-task');
       return true;

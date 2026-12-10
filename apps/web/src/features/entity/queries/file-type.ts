@@ -38,7 +38,7 @@ export function createUpdateFileTypeMutation() {
     mutationFn: async ({ id, fileType }) => {
       const success = await setFileType({ id, fileType });
       if (!success) {
-        throw new Error('Failed to update file type');
+        throw new Error('Couldn’t update file type');
       }
       return true;
     },
@@ -48,7 +48,7 @@ export function createUpdateFileTypeMutation() {
       return { generation };
     },
     onError: (_error, { id, oldFileType }, context) => {
-      toast.failure('Failed to update file type');
+      toast.failure('Couldn’t update file type');
       if (context) {
         if (cacheSessionGeneration.isCurrent(context.generation))
           rollbackFileTypeUpdate(oldFileType, id);

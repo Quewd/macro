@@ -25,8 +25,8 @@ export async function assignProjectTasks(
           result.status === 'fulfilled'
             ? undefined
             : projectId
-              ? 'Could not set the project. You need edit access to the task and the project.'
-              : 'Could not remove this task from its project.',
+              ? 'Couldn’t set the project. You need edit access to the task and the project.'
+              : 'Couldn’t remove this task from its project.',
       }))
     );
   }

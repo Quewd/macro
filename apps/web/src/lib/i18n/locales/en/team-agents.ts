@@ -13,11 +13,11 @@ export default {
   cloneBrainCopied: 'Copied · expires in {{minutes}} min',
   cloneBrainFailed: "Couldn't copy. Try again",
   voiceTitle: 'Voice for {{name}}',
-  voiceNextCall: 'The new voice is used from its next call.',
+  voiceNextCall: 'The new voice is used from its next Qonnect.',
   voiceLoadFailed: "Couldn't load the current voice.",
   saveVoice: 'Save voice',
   savingVoice: 'Saving…',
-  voiceSaved: '{{name}} will use the new voice on its next call',
+  voiceSaved: '{{name}} will use the new voice on its next Qonnect',
   voiceInvalid: "That voice isn't available. Choose another one.",
   voiceSaveFailed:
     "Couldn't save the voice. Your choice is still selected; try again.",
@@ -82,7 +82,7 @@ export default {
   railDismissDraft: 'Dismiss {{name}}',
   connectClaudeTitle: 'Connect {{name}} to your Claude plan',
   connectClaudeBody:
-    '{{name}} uses your Claude Pro or Max plan instead of Quewd credits, starting with its next task.',
+    '{{name}} uses your Claude Pro or Max plan instead of Quewd credits, starting with its next Quew.',
   connectClaudeFootnote:
     "Only {{name}}'s computer keeps this sign-in. Revoke it any time in claude.ai settings.",
   claudeSignedIn: '{{name}} now uses your Claude plan',

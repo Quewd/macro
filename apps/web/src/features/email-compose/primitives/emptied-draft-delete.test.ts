@@ -221,7 +221,7 @@ async function expectSavedLocally(
   });
   expect(
     failure.mock.calls.filter(
-      ([message]) => message === 'Draft could not be saved on this device'
+      ([message]) => message === 'Draft couldn’t be saved on this device'
     )
   ).toEqual([]);
 }
@@ -322,7 +322,7 @@ it.each(unqueuedDeletes)(
       const emptied = await emptySavedDraft(root, saves);
       await vi.waitFor(() =>
         expect(context.notices.feedback.failure).toHaveBeenCalledWith(
-          'Failed to delete draft'
+          'Couldn’t delete draft'
         )
       );
       root.state.context.setRecipients('to', [recipient('new@example.com')]);
@@ -388,7 +388,7 @@ it.each(providers)(
       const emptied = await emptySavedReply(reply, saves);
       await vi.waitFor(() =>
         expect(context.notices.feedback.failure).toHaveBeenCalledWith(
-          'Failed to delete draft'
+          'Couldn’t delete draft'
         )
       );
       reply.edit('Second version');

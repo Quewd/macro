@@ -6,7 +6,7 @@ export default {
   on: 'On',
   create: 'Create routine',
   search: 'Search routines',
-  loadFailed: 'Could not load routines.',
+  loadFailed: 'Couldn’t load routines.',
   retry: 'Retry',
   activity: 'When something happens',
   schedule: 'On a schedule',
@@ -16,7 +16,7 @@ export default {
   noMatches: 'No matching routines',
   noRoutines: 'No routines yet',
   createHint:
-    'Create a routine to act on new email, tasks and messages, or on a schedule.',
+    'Create a routine to act on new email, Quews and messages, or on a schedule.',
   columnName: 'Name',
   columnTrigger: 'Trigger',
   columnSteps: 'Steps',

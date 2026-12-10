@@ -187,7 +187,7 @@ describe('uploadInputAttachments', () => {
     });
 
     expect(tracker.attachments()).toEqual([]);
-    expect(toastFailureMock).toHaveBeenCalledWith('Failed to upload spec.md');
+    expect(toastFailureMock).toHaveBeenCalledWith('Couldn’t upload spec.md');
   });
 
   it('leaves a quiet upload failure to the caller, with no toast', async () => {

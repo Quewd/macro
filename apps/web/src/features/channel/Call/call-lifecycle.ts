@@ -223,7 +223,7 @@ export function joinFailureMessage(error: unknown, intent: CallJoinIntent) {
       : "Couldn't join the call. Try again.";
   }
 
-  return 'Unable to join the call. Please check your connection.';
+  return 'Couldn’t join the call. Please check your connection.';
 }
 
 function shouldRejoin(reason?: DisconnectReason) {

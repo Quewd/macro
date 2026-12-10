@@ -220,11 +220,11 @@ export function createCompanyImport(
     setPending(false);
     const messages = [
       failed.size
-        ? `${failed.size} could not be imported. They may use an unsupported domain, such as gmail.com. Successful rows will not be retried.`
+        ? `${failed.size} couldn’t be imported. They may use an unsupported domain, such as gmail.com. Successful rows will not be retried.`
         : '',
       pipelineSaved
         ? ''
-        : `Could not add ${pipelineData()?.fields.join(', ')} to the pipeline. Import again to retry.`,
+        : `Couldn’t add ${pipelineData()?.fields.join(', ')} to the pipeline. Import again to retry.`,
     ];
     setError(messages.filter(Boolean).join(' '));
   }

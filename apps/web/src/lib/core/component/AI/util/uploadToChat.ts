@@ -168,8 +168,8 @@ export function useUploadAttachment(): UploadQueue {
 
             const errorMessage =
               result.error === 'upload'
-                ? `Failed to upload ${filename}`
-                : `Failed to process ${filename} (extraction error)`;
+                ? `Couldn’t upload ${filename}`
+                : `Couldn’t process ${filename} (extraction error)`;
             toast.failure(errorMessage);
             console.error('Upload result error:', result);
           }
@@ -186,7 +186,7 @@ export function useUploadAttachment(): UploadQueue {
 
           // Show error toast
           toast.failure(
-            `Failed to upload ${filename}: ${error.message || 'Unknown error'}`
+            `Couldn’t upload ${filename}: ${error.message || 'Unknown error'}`
           );
           console.error('Upload error:', error);
         });

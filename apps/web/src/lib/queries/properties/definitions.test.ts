@@ -35,7 +35,7 @@ import { loadPropertyDefinitionsWithOptions } from './definitions';
 
 const CACHED = { data: { user: { propertyDefinitions: [] } } };
 const offline = () => ({
-  error: new CombinedError({ networkError: new Error('Failed to fetch') }),
+  error: new CombinedError({ networkError: new Error('Couldn’t fetch') }),
 });
 const refused = () => ({
   error: new CombinedError({
@@ -65,7 +65,7 @@ describe('loading definitions with their options once', () => {
     soup.answers = { 'cache-first': offline(), 'cache-only': CACHED };
     await expect(
       loadPropertyDefinitionsWithOptions({ scope: 'all' })
-    ).rejects.toThrow('Failed to fetch');
+    ).rejects.toThrow('Couldn’t fetch');
     expect(soup.policies).toEqual(['cache-first']);
   });
 
@@ -76,7 +76,7 @@ describe('loading definitions with their options once', () => {
     };
     await expect(
       loadPropertyDefinitionsWithOptions({ scope: 'all' })
-    ).rejects.toThrow('Failed to fetch');
+    ).rejects.toThrow('Couldn’t fetch');
     expect(soup.policies).toEqual(['cache-first']);
   });
 

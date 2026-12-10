@@ -27,7 +27,7 @@ const LISTS = [
     list: 'tasks',
     name: 'Tasks',
     element: (page: Page) => page.getByRole('grid', { name: 'Tasks' }),
-    control: 'All tasks',
+    control: 'All Quews',
   },
   {
     list: 'home',
@@ -235,7 +235,7 @@ test('Tasks: an arrow held while a page loads still moves the keyboard into the 
 }) => {
   const { opened } = await open(page, 'tasks&hold');
 
-  await page.getByRole('button', { name: 'All tasks', exact: true }).click();
+  await page.getByRole('button', { name: 'All Quews', exact: true }).click();
   await page.keyboard.press('ArrowDown');
   await expect(page.getByRole('grid', { name: 'Tasks' })).toBeFocused();
 
@@ -248,8 +248,8 @@ test('Tasks: Shift+Down after a click on a pane control moves the keyboard into 
 }) => {
   const { opened, pressed } = await open(page, 'tasks');
 
-  await page.getByRole('button', { name: 'All tasks', exact: true }).click();
-  await expect(pressed).toHaveText('All tasks');
+  await page.getByRole('button', { name: 'All Quews', exact: true }).click();
+  await expect(pressed).toHaveText('All Quews');
   await page.keyboard.press('Shift+ArrowDown');
   await expect(page.getByRole('grid', { name: 'Tasks' })).toBeFocused();
 
@@ -448,7 +448,7 @@ const TOOLBAR_LISTS = [
     target: (page: Page) => page.getByRole('grid', { name: 'Tasks' }),
     checkbox: (page: Page) =>
       page.getByRole('grid', { name: 'Tasks' }).getByRole('checkbox').first(),
-    elsewhere: 'All tasks',
+    elsewhere: 'All Quews',
   },
   {
     list: 'soup',

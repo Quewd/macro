@@ -537,7 +537,7 @@ it('tells an unreachable vault from a server error and a rejected batch', async 
     );
     expect(result.isErr() && result.error).toEqual(failure);
   }
-  mocks.fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+  mocks.fetch.mockRejectedValueOnce(new TypeError('Couldn’t fetch'));
   const offline = await createPasswordSource('team', CURRENT).importBatch(
     'import',
     batch
@@ -585,7 +585,7 @@ it('reports an unreachable vault on a username read as unreachable, with its cod
     'NETWORK_ERROR'
   );
   expect(mocks.spanError).toHaveBeenCalledWith('passwords.username failed');
-  mocks.fetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+  mocks.fetch.mockRejectedValueOnce(new TypeError('Couldn’t fetch'));
   const offline = await createPasswordSource('team', CURRENT).username('item');
   expect(offline.isErr() && offline.error).toBe('unreachable');
 });
@@ -621,7 +621,7 @@ it('tells a gateway that got no answer from a service that answered 503', async 
       status,
       headers: { 'Content-Type': 'application/json' },
     });
-  expect(await username(new TypeError('Failed to fetch'))).toBe('unreachable');
+  expect(await username(new TypeError('Couldn’t fetch'))).toBe('unreachable');
   expect(await username(new Response('', { status: 502 }))).toBe('unreachable');
   expect(await username(new Response('', { status: 504 }))).toBe('unreachable');
   expect(await username(json(503, PasswordErrorCode.vault_unavailable))).toBe(

@@ -327,7 +327,7 @@ describe('call controls', () => {
 
   it('leaves the call', () => {
     const { leave } = setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Leave call' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Leave Qonnect' }));
     expect(leave).toHaveBeenCalledOnce();
   });
 });

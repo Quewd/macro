@@ -491,7 +491,7 @@ export async function blockSenderWithToast(
   );
 
   if (result.isErr()) {
-    toast.failure('Failed to block sender', { subtext: senderEmail });
+    toast.failure('Couldn’t block sender', { subtext: senderEmail });
     return;
   }
 
@@ -511,7 +511,7 @@ export async function blockSenderWithToast(
             linkId
           );
           if (undoResult.isErr()) {
-            toast.failure('Failed to unblock sender', { subtext: senderEmail });
+            toast.failure('Couldn’t unblock sender', { subtext: senderEmail });
           } else {
             toast.success('Sender unblock queued');
           }
@@ -553,7 +553,7 @@ async function upsertSenderFilterWithToast(
   );
 
   if (result.isErr()) {
-    toast.failure(`Failed to mark sender as ${label}`, {
+    toast.failure(`Couldn’t mark sender as ${label}`, {
       subtext: senderEmail,
     });
     return;
@@ -580,7 +580,7 @@ async function upsertSenderFilterWithToast(
             linkId
           );
           if (undoResult.isErr()) {
-            toast.failure('Failed to undo', { subtext: senderEmail });
+            toast.failure('Couldn’t undo', { subtext: senderEmail });
           } else {
             fireAndForget(
               invalidateSenderFilterLists(

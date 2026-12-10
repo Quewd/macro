@@ -73,7 +73,7 @@ export function createBookingPageLeave(options: {
         setError(
           error instanceof Error
             ? error.message
-            : 'Could not save your booking page.'
+            : 'Couldn’t save your booking page.'
         );
     } finally {
       if (!disposed) setSaving(false);

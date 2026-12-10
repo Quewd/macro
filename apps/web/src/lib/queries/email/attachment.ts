@@ -190,7 +190,7 @@ export const useUploadDraftAttachmentsMutation = (
               console.error('Unable to remove draft attachment after failure');
             }
           }
-          toast.failure('Failed to save attachments');
+          toast.failure('Couldn’t save attachments');
         },
       },
       callbacks
@@ -226,7 +226,7 @@ export const useRemoveDraftAttachmentMutation = (
     ...withCallbacks<void, Error, RemoveDraftAttachmentParams>(
       {
         onError() {
-          toast.failure('Failed to remove draft attachment');
+          toast.failure('Couldn’t remove draft attachment');
         },
       },
       callbacks
@@ -264,7 +264,7 @@ export const useAddForwardedAttachmentsMutation = (
     ...withCallbacks<void, Error, AddForwardedAttachmentsParams>(
       {
         onError() {
-          toast.failure('Failed to add forwarded attachments');
+          toast.failure('Couldn’t add forwarded attachments');
         },
       },
       callbacks
@@ -300,7 +300,7 @@ export const useRemoveForwardedAttachmentMutation = (
     ...withCallbacks<void, Error, RemoveForwardedAttachmentParams>(
       {
         onError() {
-          toast.failure('Failed to remove forwarded attachment');
+          toast.failure('Couldn’t remove forwarded attachment');
         },
       },
       callbacks

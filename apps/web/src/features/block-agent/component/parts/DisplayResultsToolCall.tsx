@@ -20,7 +20,7 @@ export function DisplayResultsToolCall(props: {
   const failed = () => props.common.status === 'failed' || props.error != null;
   const unavailable = () => (
     <p class="text-xs text-ink-extra-muted" role="status">
-      Unable to display these results.
+      Couldn’t display these results.
     </p>
   );
 

@@ -495,7 +495,9 @@ describe('BasePathComponent', () => {
     const container = renderRoute();
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain('Unable to connect.');
+      expect(container.textContent).toContain(
+        'Couldn’t connect. Please check your network.'
+      );
     });
     expect(mocks.navigate).not.toHaveBeenCalled();
   });
@@ -514,7 +516,9 @@ describe('BasePathComponent', () => {
     });
     await flush();
 
-    expect(container.textContent).not.toContain('Unable to connect.');
+    expect(container.textContent).not.toContain(
+      'Couldn’t connect. Please check your network.'
+    );
   });
 
   it('enters the app after session verification succeeds', async () => {
@@ -526,7 +530,9 @@ describe('BasePathComponent', () => {
     const container = renderRoute();
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain('Unable to connect.');
+      expect(container.textContent).toContain(
+        'Couldn’t connect. Please check your network.'
+      );
     });
 
     container.querySelector('button')?.click();

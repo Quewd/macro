@@ -83,7 +83,7 @@ describe('bridge client', () => {
   it('shows nothing when the bridge is not running', async () => {
     const client = createBridgeClient(
       async () => {
-        throw new TypeError('Failed to fetch');
+        throw new TypeError('Couldn’t fetch');
       },
       async () => 't'
     );

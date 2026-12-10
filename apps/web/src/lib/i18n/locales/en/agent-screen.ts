@@ -102,7 +102,7 @@ export default {
   noticeTunnelFailed: 'Couldn’t reach the computer’s screen. Reconnecting…',
   noticeTooManySockets:
     'Too many screens are open for this computer. Close one, then try again.',
-  noticeUnknown: 'That didn’t work. Try again.',
+  noticeUnknown: 'Something went wrong on our end. Try again in a moment.',
   noticePasteUnsupported:
     'Couldn’t paste: the computer’s clipboard takes only Western European characters. Type it instead.',
   noticeTakeOverUnavailable:

@@ -358,7 +358,7 @@ export function MarkdownPopup(props: {
     if (!instruction) return;
     const nodeIds = resolveSelectedNodeIds();
     if (nodeIds.length === 0) {
-      toast.failure('Could not resolve the selected nodes');
+      toast.failure('Couldn’t resolve the selected nodes');
       return;
     }
     // The highlight is already tracking the selection; flagging the run
@@ -462,7 +462,7 @@ export function MarkdownPopup(props: {
       { discrete: true }
     );
     if (next) return next;
-    toast.failure('Could not link the task in this document');
+    toast.failure('Couldn’t link the task in this document');
     if (mentionUuid) {
       fireAndForget(
         untrackMention(blockId, mentionUuid, 'document'),
@@ -473,7 +473,7 @@ export function MarkdownPopup(props: {
   };
 
   // Opens the task composer on the highlighted snippet, as a channel
-  // message's "Create task" does, and can link the task after the snippet.
+  // message's "Create Quew" does, and can link the task after the snippet.
   const handleCreateTask = () => {
     if (convertsCheckboxes()) {
       handleConvertToTasks();
@@ -553,7 +553,7 @@ export function MarkdownPopup(props: {
       await navigator.clipboard.writeText(location);
     } catch (error) {
       Telemetry.error(error, { surface: 'markdown-editor' });
-      toast.failure('Could not copy link');
+      toast.failure('Couldn’t copy link');
       return;
     }
     // Desktop gets the inline check-icon flip; on touch the toolbar is

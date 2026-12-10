@@ -177,7 +177,7 @@ describe('EntityLoadGate', () => {
       isPending: () => false,
     });
 
-    expect(container.textContent).toContain('Unable to load this view');
+    expect(container.textContent).toContain('Couldn’t load this view');
   });
 
   it('does not blame the connection for a failure while online', () => {
@@ -188,7 +188,7 @@ describe('EntityLoadGate', () => {
       isPending: () => false,
     });
 
-    expect(container.textContent).toContain('Something went wrong');
+    expect(container.textContent).toContain('That didn’t load');
     expect(container.textContent).not.toContain('internet connection');
   });
 
@@ -246,7 +246,7 @@ describe('EntityLoadGate', () => {
       isPending: () => true,
     });
 
-    expect(container.textContent).toContain('Unable to load this view');
+    expect(container.textContent).toContain('Couldn’t load this view');
   });
 
   it('renders loaded content while offline', () => {
@@ -285,7 +285,7 @@ describe('EntityLoadGate', () => {
       container.remove();
     };
 
-    expect(container.textContent).toContain('Unable to load this view');
+    expect(container.textContent).toContain('Couldn’t load this view');
     expect(container.querySelector('button')).toBeNull();
 
     network.set('online');

@@ -39,7 +39,7 @@ describe('call view errors', () => {
       intent: { kind: 'join', callId: 'call-1' },
       error: new Error('offline'),
     };
-    error = 'Unable to join the call. Please check your connection.';
+    error = 'Couldn’t join the call. Please check your connection.';
     expect(call.joinError()).toBe(error);
   });
 
@@ -50,7 +50,7 @@ describe('call view errors', () => {
       intent: { kind: 'join', callId: 'call-1' },
       error: new Error('offline'),
     };
-    error = 'Unable to join the call. Please check your connection.';
+    error = 'Couldn’t join the call. Please check your connection.';
     let selected = 'call-1';
     const call = useCall(() => 'channel-1', { callId: () => selected });
     expect(call.joinError()).toBe(error);

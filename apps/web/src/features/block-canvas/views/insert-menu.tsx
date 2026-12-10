@@ -174,7 +174,7 @@ export function CanvasInsertMenu(props: {
                     class="p-3 text-ink-muted"
                     onClick={reset}
                   >
-                    Could not load files. Try again
+                    Couldn’t load files. Try again
                   </button>
                 )}
               >

@@ -61,9 +61,7 @@ export function CursorConnectPage(props: { onClose: () => void }) {
       setApiKey('');
       toast.success('Cursor connected');
     } catch (error) {
-      toast.failure(
-        failureMessage(error, 'Failed to save your Cursor API key')
-      );
+      toast.failure(failureMessage(error, 'Couldn’t save your Cursor API key'));
     }
   };
 
@@ -79,7 +77,7 @@ export function CursorConnectPage(props: { onClose: () => void }) {
     try {
       await disconnect.mutateAsync();
     } catch (error) {
-      toast.failure(failureMessage(error, 'Failed to disconnect Cursor'));
+      toast.failure(failureMessage(error, 'Couldn’t disconnect Cursor'));
     }
   };
 
@@ -132,7 +130,7 @@ export function CursorConnectPage(props: { onClose: () => void }) {
                   fallback={
                     <p class="text-xs">
                       {status.isError
-                        ? 'Could not load your Cursor connection. Try refreshing this page.'
+                        ? 'Couldn’t load your Cursor connection. Try refreshing this page.'
                         : 'Loading…'}
                     </p>
                   }

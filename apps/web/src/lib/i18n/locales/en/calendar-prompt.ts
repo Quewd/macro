@@ -14,5 +14,5 @@ export default {
   timeZoneContent:
     'This device is on {{device}} time. Your agents, routines and new events use {{current}} time.',
   timeZoneAction: 'Use {{device}} time',
-  timeZoneSaveFailed: 'Could not save your time zone',
+  timeZoneSaveFailed: 'Couldn’t save your time zone',
 };

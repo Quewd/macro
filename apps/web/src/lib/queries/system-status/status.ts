@@ -4,6 +4,7 @@
  * and setter.
  */
 import { toast } from '@core/component/Toast/Toast';
+import { friendlyError } from '@core/util/friendlyError';
 import { throwOnErr } from '@core/util/result';
 import { authServiceClient } from '@service-auth/client';
 import type { CurrentSystemStatus } from '@service-auth/generated/schemas/currentSystemStatus';
@@ -141,7 +142,7 @@ export function useSetSystemStatusMutation() {
       queryClient.invalidateQueries({ queryKey: systemStatusKeys._def });
     },
     onError: (error: Error) => {
-      toast.failure(error.message || "Couldn't update the status");
+      toast.failure(friendlyError(error.message, 'Couldn’t update the status'));
     },
   }));
 }

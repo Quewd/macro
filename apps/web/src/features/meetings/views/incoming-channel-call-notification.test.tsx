@@ -59,13 +59,13 @@ it('joins or declines only the action pressed', async () => {
   ));
 
   await userEvent.click(
-    screen.getByRole('button', { name: 'Join call from Ada Lovelace' })
+    screen.getByRole('button', { name: 'Join Qonnect from Ada Lovelace' })
   );
   expect(onJoin).toHaveBeenCalledOnce();
   expect(onDecline).not.toHaveBeenCalled();
 
   await userEvent.click(
-    screen.getByRole('button', { name: 'Decline call from Ada Lovelace' })
+    screen.getByRole('button', { name: 'Decline Qonnect from Ada Lovelace' })
   );
   expect(onDecline).toHaveBeenCalledOnce();
   expect(onJoin).toHaveBeenCalledOnce();

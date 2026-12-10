@@ -622,7 +622,7 @@ export function createFormCollaborationSession(
     if (disposed) return;
     if (initial.isErr()) {
       if (!started)
-        setState({ kind: 'error', message: 'Unable to connect to this form.' });
+        setState({ kind: 'error', message: 'Couldn’t connect to this form.' });
       return;
     }
     await accept(initial.value);
@@ -649,7 +649,7 @@ export function createFormCollaborationSession(
         setReachable(false);
       }
       if (!started)
-        setState({ kind: 'error', message: 'Unable to connect to this form.' });
+        setState({ kind: 'error', message: 'Couldn’t connect to this form.' });
     }
   }
 

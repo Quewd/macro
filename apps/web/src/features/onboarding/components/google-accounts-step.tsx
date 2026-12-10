@@ -91,7 +91,7 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
                 <br /> Disconnect anytime.
               </span>
               <span class="hidden sm:inline">
-                Sync your inbox and calendar securely.
+                Sync your inbox and calendar, securely.
                 <br /> You can disconnect anytime.
               </span>
             </Match>
@@ -211,24 +211,22 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
       >
         <div data-privacy-item class="flex min-w-0 flex-col items-center">
           <LockIcon class="size-5 text-ink-muted" aria-hidden="true" />
-          <h2 class="mt-3 text-xs font-medium leading-5 text-ink">
-            Zero retention
-          </h2>
+          <h2 class="mt-3 text-xs font-medium leading-5 text-ink">Encrypted</h2>
           <p class="mt-1 text-[11px] leading-[1.6] text-ink-extra-muted sm:text-xs">
-            Agreements with
+            In transit
             <br />
-            OpenAI &amp; Anthropic
+            and at rest
           </p>
         </div>
         <div data-privacy-item class="flex min-w-0 flex-col items-center">
           <ShieldIcon class="size-5 text-ink-muted" aria-hidden="true" />
           <h2 class="mt-3 text-xs font-medium leading-5 text-ink">
-            Audited security
+            Access checked
           </h2>
           <p class="mt-1 text-[11px] leading-[1.6] text-ink-extra-muted sm:text-xs">
-            SOC 2 · ISO 27001
+            On every item,
             <br />
-            CASA Tier 2
+            not just the app.
           </p>
         </div>
         <div data-privacy-item class="flex min-w-0 flex-col items-center">

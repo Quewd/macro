@@ -149,9 +149,9 @@ function AgentTypingEntry(props: {
     setStopping(true);
     try {
       const result = await live.issue({ type: 'stop' });
-      if (result?.isErr()) toast.failure('The agent could not be stopped');
+      if (result?.isErr()) toast.failure('The agent couldn’t be stopped');
     } catch {
-      toast.failure('The agent could not be stopped');
+      toast.failure('The agent couldn’t be stopped');
     } finally {
       setStopping(false);
     }

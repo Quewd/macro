@@ -130,18 +130,18 @@ it('switches the launcher with the flag while forwarding sandbox choices and clo
   const [enabled, setEnabled] = createSignal(false);
   host.carouselFlag = enabled;
   const onClose = vi.fn();
-  const blocks = CREATABLE_BLOCKS.filter((item) => item.label === 'Task');
+  const blocks = CREATABLE_BLOCKS.filter((item) => item.blockName === 'task');
   const view = render(() => (
     <LauncherInner blocks={blocks} onClose={onClose} />
   ));
-  await view.findByText('Details: Task');
+  await view.findByText('Details: Quew');
   setEnabled(true);
-  fireEvent.click(await view.findByText('Carousel: Task'));
+  fireEvent.click(await view.findByText('Carousel: Quew'));
   expect(onClose).toHaveBeenCalledExactlyOnceWith(false);
-  expect(view.queryByText('Details: Task')).toBeNull();
+  expect(view.queryByText('Details: Quew')).toBeNull();
   setEnabled(false);
-  await view.findByText('Details: Task');
-  expect(view.queryByText('Carousel: Task')).toBeNull();
+  await view.findByText('Details: Quew');
+  expect(view.queryByText('Carousel: Quew')).toBeNull();
 });
 afterEach(() => {
   cleanup();
@@ -242,11 +242,11 @@ it.each([
 );
 
 it.each([
-  { blockName: 'md', message: 'Could not create the document' },
-  { blockName: 'snippet', message: 'Could not create the snippet' },
-  { blockName: 'canvas', message: 'Could not create the canvas' },
-  { blockName: 'slides', message: 'Could not create the deck' },
-  { blockName: 'code', message: 'Could not create the code file' },
+  { blockName: 'md', message: 'Couldn’t create the document' },
+  { blockName: 'snippet', message: 'Couldn’t create the snippet' },
+  { blockName: 'canvas', message: 'Couldn’t create the canvas' },
+  { blockName: 'slides', message: 'Couldn’t create the deck' },
+  { blockName: 'code', message: 'Couldn’t create the code file' },
 ] as const)(
   'tells the user when a $blockName cannot be created',
   async ({ blockName, message }) => {

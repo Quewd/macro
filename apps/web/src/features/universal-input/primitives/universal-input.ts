@@ -285,7 +285,7 @@ export function createUniversalInput(source: InputCapabilities) {
         setExtractionError(
           failure instanceof Error
             ? failure.message
-            : 'Could not extract fields. Fill them in to continue.'
+            : 'Couldn’t extract fields. Fill them in to continue.'
         );
         setExtracted({ revision: input.revision, intent: input.intent });
       }
@@ -475,7 +475,7 @@ export function createUniversalInput(source: InputCapabilities) {
         setSubmissionError(
           failure instanceof Error
             ? failure.message
-            : 'Could not complete the action. Your draft is saved.'
+            : 'Couldn’t complete the action. Your draft is saved.'
         );
     } finally {
       if (!disposed) {

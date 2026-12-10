@@ -13,7 +13,7 @@ function purchaseRejection(error: unknown) {
     error.errors.find((e) => e.code === 'CREDIT_PURCHASE_REJECTED')?.message;
   return message
     ? `${message.charAt(0).toUpperCase()}${message.slice(1)}.`
-    : "Couldn't buy credits. Please try again.";
+    : "Couldn't buy credits. Try again.";
 }
 
 export function CreditPurchaseView(props: {

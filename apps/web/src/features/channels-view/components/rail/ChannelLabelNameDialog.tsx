@@ -47,7 +47,7 @@ function LabelNameDialog(
       setError(
         error instanceof Error
           ? error.message
-          : 'Could not save label. Please try again.'
+          : 'Couldn’t save label. Try again.'
       );
     } finally {
       setPending(false);

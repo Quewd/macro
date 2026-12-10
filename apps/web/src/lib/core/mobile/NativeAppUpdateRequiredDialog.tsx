@@ -47,7 +47,7 @@ export function NativeAppUpdateRequiredDialog(props: {
           </p>
           <Show when={linkFailed()}>
             <p role="alert" class="text-sm text-ink">
-              Unable to open the store. Please try again later.
+              Couldn’t open the store. Try again later.
             </p>
           </Show>
           <div class="flex justify-end gap-2">

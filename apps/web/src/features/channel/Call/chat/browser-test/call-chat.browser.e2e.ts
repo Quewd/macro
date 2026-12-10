@@ -178,7 +178,7 @@ async function open(page: Page, access: 'guest' | 'member', errors: string[]) {
   await expect(chat.locator('[data-message-id]').first()).toBeVisible({
     timeout: 60_000,
   });
-  await expect(chat.getByText('Loading chat…')).toHaveCount(0);
+  await expect(chat.getByText('Loading messages…')).toHaveCount(0);
   return chat;
 }
 
@@ -238,7 +238,7 @@ test('first member message renders on a meeting page without app providers', asy
   await send(page, LINK);
   await expect.poll(() => fake.messages.length).toBe(1);
   await expect(chat.locator(`a[href="${LINK}"]`)).toBeVisible();
-  await expect(chat.getByText('Loading chat…')).toHaveCount(0);
+  await expect(chat.getByText('Loading messages…')).toHaveCount(0);
   expect(fake.errors).toEqual([]);
 });
 

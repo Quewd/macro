@@ -206,7 +206,7 @@ describe('pending GraphQL Done undo', () => {
       expect(undo.canRedo()).toBe(false);
       expect(mocks.toast.dismiss).toHaveBeenCalledWith(1);
       expect(mocks.toast.failure).toHaveBeenCalledExactlyOnceWith(
-        'Failed to mark as done'
+        'Couldn’t mark as done'
       );
     }
   );
@@ -838,7 +838,7 @@ describe('pending delegated Done', () => {
       expect(undo.canRedo()).toBe(false);
       expect(mocks.toast.dismiss).toHaveBeenCalledWith(1);
       expect(mocks.toast.failure).toHaveBeenCalledExactlyOnceWith(
-        'Failed to mark as done'
+        'Couldn’t mark as done'
       );
     }
   );

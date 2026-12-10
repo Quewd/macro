@@ -88,7 +88,9 @@ it('does not retry checkout after losing the HTTP response', async () => {
       plan: 'premium',
       onboardingTrial: false,
     })
-  ).rejects.toThrow('Network error occurred');
+  ).rejects.toThrow(
+    'Can’t reach Quewd right now. Check your connection and try again.'
+  );
   expect(fetch).toHaveBeenCalledTimes(1);
 });
 

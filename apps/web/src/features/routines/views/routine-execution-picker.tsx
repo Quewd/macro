@@ -49,8 +49,8 @@ export function RoutineExecutionPickerBoundary(props: {
     <ErrorBoundary
       fallback={(_, reset) => (
         <div role="status" class="text-xs text-ink-muted">
-          {savedSelection(props.target)}. Could not load model and agent
-          choices. Your selection is unchanged.
+          {savedSelection(props.target)}. Couldn’t load model and agent choices.
+          Your selection is unchanged.
           <button type="button" class="ml-2 underline" onClick={reset}>
             Retry choices
           </button>
@@ -90,7 +90,7 @@ export function RoutineExecutionPickerView(props: Props): JSX.Element {
   const catalog = props.createModels(selected);
   const warning = (): string | undefined => {
     if (props.rosterError) {
-      return 'Could not load agents. Your saved selection is unchanged.';
+      return 'Couldn’t load agents. Your saved selection is unchanged.';
     }
     if (props.rosterLoading)
       return 'Loading agents. Your selection is unchanged.';

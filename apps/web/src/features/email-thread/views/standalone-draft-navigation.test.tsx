@@ -84,7 +84,7 @@ it.each(['accepted', 'rejected'] as const)(
         pending.reject(new Error('Deletion failed'));
         await waitFor(() =>
           expect(compose.notices.feedback.failure).toHaveBeenCalledWith(
-            'Failed to delete draft'
+            'Couldn’t delete draft'
           )
         );
       }

@@ -299,7 +299,7 @@ it.each(inboxes)(
     const { session, queued, progress } = await queue(inbox);
     await progress.reached('pending');
     vi.mocked(readEmailSendStatus).mockRejectedValue(
-      new TypeError('Failed to fetch')
+      new TypeError('Couldn’t fetch')
     );
     await deliverInAnotherTab(session, queued);
     await progress.reached('untracked');

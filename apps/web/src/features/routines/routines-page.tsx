@@ -58,7 +58,7 @@ function RoutinesContent() {
     },
   });
   const source = createRoutineListSource((error) =>
-    toast.alert('Could not update routine', { subtext: getErrorMessage(error) })
+    toast.alert('Couldn’t update routine', { subtext: getErrorMessage(error) })
   );
   const menu = useRoutineRowMenuActions(source, {
     open: (id) => open(id),

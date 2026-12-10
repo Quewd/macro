@@ -2141,7 +2141,7 @@ describe('database table view', () => {
     const input = screen.getByRole('textbox', { name: 'Edit Name' });
     fireEvent.input(input, { target: { value: 'Hire a team' } });
     fireEvent.keyDown(input, { key: 'Enter' });
-    await screen.findByText('Could not save Name.');
+    await screen.findByText('Couldn’t save Name.');
     fireEvent.click(screen.getByRole('button', { name: 'Open Plan launch' }));
     const planLaunch = await screen.findByRole('dialog', {
       name: 'Plan launch',

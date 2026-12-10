@@ -78,11 +78,11 @@ function createDefaultEffects(): ChannelMessageActionEffects {
     copyToClipboard: (text) => navigator.clipboard.writeText(text),
     notifyCopyLinkFailure: (error) => {
       console.error('failed to copy link', error);
-      toast.failure('Failed to copy link');
+      toast.failure('Couldn’t copy link');
     },
     notifyCopyMessageTextFailure: (error) => {
       console.error('failed to copy message text', error);
-      toast.failure('Failed to copy message');
+      toast.failure('Couldn’t copy message');
     },
   };
 }

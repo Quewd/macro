@@ -92,7 +92,7 @@ export function runLabel(run: ImportRun | undefined): string {
   return match(run.status)
     .with('running', () => 'Finding channels and checking members…')
     .with('ready', () => 'Channels ready to import')
-    .with('failed', () => 'Could not find channels')
+    .with('failed', () => 'Couldn’t find channels')
     .with('importing', () => 'Importing channels…')
     .with('completed', () => 'Import complete')
     .with('dismissed', () => 'Find public Slack channels to import.')

@@ -49,7 +49,7 @@ export function CompanyListsSection(props: { companyId: string }) {
             role="alert"
             class="flex items-center justify-between gap-2 text-xs text-ink-muted"
           >
-            <span>Could not load lists.</span>
+            <span>Couldn’t load lists.</span>
             <Button
               variant="ghost"
               size="xs"

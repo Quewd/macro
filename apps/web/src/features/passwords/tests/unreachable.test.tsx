@@ -137,7 +137,7 @@ it('names the missing connection on the username row instead of calling the user
 
 it.each([
   ['unreachable', UNREACHABLE],
-  ['failed', 'Could not complete this action. Please try again.'],
+  ['failed', 'Couldn’t complete this action. Try again.'],
   [
     'folderMissing',
     'That folder was deleted. The item is now in All items; save again.',

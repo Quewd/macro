@@ -114,7 +114,7 @@ export function RoutineDetail(props: {
       // to: go to the routines list, never through history.
       onFinish: () =>
         panel.handle.replace({ next: routineContent(), mergeHistory: true }),
-      onError: () => toast.failure('Failed to delete'),
+      onError: () => toast.failure('Couldn’t delete'),
     });
   };
   const owner = getOwner();
@@ -230,7 +230,7 @@ export function RoutineDetail(props: {
         }
         onCopyPrompt={async (prompt) => {
           const copied = await writeClipboardData({ 'text/plain': prompt });
-          if (!copied) toast.alert('Could not copy prompt');
+          if (!copied) toast.alert('Couldn’t copy prompt');
           return copied;
         }}
         onShare={sharing().enabled ? share : undefined}

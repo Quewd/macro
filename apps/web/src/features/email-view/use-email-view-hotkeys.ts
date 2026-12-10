@@ -73,7 +73,7 @@ export function useEmailViewHotkeys(options: UseEmailViewHotkeysOptions) {
       // A held key would undo one action per repeat.
       if (e?.repeat) return true;
       fireAndForget(
-        undo.undo({ onError: () => toast.failure('Failed to undo') }),
+        undo.undo({ onError: () => toast.failure('Couldn’t undo') }),
         'email-view-hotkeys'
       );
       return true;

@@ -282,7 +282,7 @@ describe('mobile channel activation', () => {
       fireEvent.click(screen.getByRole('button', { name: 'One' }));
       await waitFor(() =>
         expect(mocks.failure).toHaveBeenCalledExactlyOnceWith(
-          'Unable to open conversation. Please try again.'
+          'Couldn’t open conversation. Try again.'
         )
       );
       expect(log).toHaveBeenCalledWith('Failed to open conversation', error);

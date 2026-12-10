@@ -53,7 +53,7 @@ export function PaywallView(props: {
         <Match when={props.availability === 'error'}>
           <div class="flex flex-col items-start gap-3">
             <p role="alert" class="text-sm text-ink-muted">
-              Couldn't load your available plans. Please try again.
+              Couldn't load your available plans. Try again.
             </p>
             <Button size="sm" variant="secondary" onClick={props.onRetry}>
               Try again

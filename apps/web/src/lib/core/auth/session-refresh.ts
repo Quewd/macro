@@ -93,7 +93,7 @@ const REFRESH_REJECTED_BODIES = new Set([
 
 const classifyRefreshError: ErrorResponseHandler<never> = async (response) => {
   if (response.status === 401) {
-    return { code: 'UNAUTHORIZED', message: 'Unauthorized access' };
+    return { code: 'UNAUTHORIZED', message: 'Sign in to see this' };
   }
   if (response.status === 400) {
     let body = '';

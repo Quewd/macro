@@ -72,7 +72,9 @@ export function loadFailureOf(error: unknown): FormLoadFailure {
     kind: 'failed',
     message:
       first?.message ??
-      (error instanceof Error ? error.message : 'Unknown error'),
+      (error instanceof Error
+        ? error.message
+        : 'Something went wrong on our end. Try again in a moment.'),
   };
 }
 
@@ -110,7 +112,10 @@ function refusalOf(code: FormErrorCode): FormRefusal {
 /** A refused write in the words the UI shows, naming the question it refused. */
 export function writeFailureOf(errors: FormsError[]): FormWriteFailure {
   const [first] = errors;
-  if (!first) return { message: 'Something went wrong. Try again.' };
+  if (!first)
+    return {
+      message: 'Something went wrong on our end. Try again in a moment.',
+    };
   const refusal = first.refusal;
   return {
     message: refusal?.message ?? first.message,

@@ -19,6 +19,8 @@ export function openNativePipedreamConnectUI(
     close();
     options.onEvent(event);
   });
+  // TODO(quewd-v2): use getLegacyAppOrigin() (claude/quewd-v2-scrub-a, 5e65237d1)
+  // instead of getWebOrigin() until phase C; lead applies it at merge.
   const url = new URL('/app/pipedream-connect.html', getWebOrigin());
   // Fragments never reach the host's access logs or Referer headers.
   url.hash = new URLSearchParams({
@@ -51,9 +53,7 @@ export function openNativePipedreamConnectUI(
             Quewd did not pick it up, choose Done and Quewd will check for it.
           </Dialog.Description>
           <Show when={openFailed()}>
-            <p role="alert">
-              Could not open your browser. Try again or cancel.
-            </p>
+            <p role="alert">Couldn’t open your browser. Try again or cancel.</p>
           </Show>
           <div class="flex gap-2">
             <Button

@@ -66,7 +66,7 @@ export function NewCallButton(props: { presentation?: 'sidebar' | 'toolbar' }) {
                 });
           channelId = result.channel_id;
         } catch {
-          toast.failure('Failed to create channel for call');
+          toast.failure('Couldn’t create channel for call');
           return;
         }
       }
@@ -76,7 +76,7 @@ export function NewCallButton(props: { presentation?: 'sidebar' | 'toolbar' }) {
       reset();
     } catch (err) {
       console.error('Failed to start call', err);
-      toast.failure('Failed to start call');
+      toast.failure('Couldn’t start call');
     } finally {
       setIsSubmitting(false);
     }

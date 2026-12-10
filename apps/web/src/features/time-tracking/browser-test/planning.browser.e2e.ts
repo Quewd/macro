@@ -364,7 +364,7 @@ test.describe("B's typed line", () => {
     await input.fill('tue 2pm 1h');
     await input.press('Enter');
     await expect(page.getByRole('alert')).toHaveText(
-      'You need edit access to plan time on this task'
+      'You need edit access to plan time on this Quew'
     );
     await expect(input).toBeFocused();
     await page.keyboard.type(' 30m');

@@ -213,7 +213,7 @@ it('shows a person’s tasks as task rows that open from anywhere, their status 
 it('reads the breakdown again by task, with the people under each task', () => {
   const { onOpenTask } = renderTime();
 
-  fireEvent.click(screen.getByRole('radio', { name: 'Task' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Quew' }));
 
   expect(inputs.at(-1)).toMatchObject({ groupBy: 'TASK', thenBy: 'PERSON' });
   const group = screen.getByRole('button', { name: /^Draft the plan/ });
@@ -264,7 +264,7 @@ it('says when the export failed', async () => {
 
   await waitFor(() =>
     expect(toast.failure).toHaveBeenCalledWith(
-      'Could not export the time. Try again.'
+      'Couldn’t export the time. Try again.'
     )
   );
   expect(save).not.toHaveBeenCalled();
@@ -286,7 +286,7 @@ it('never shows the last period under the name of a new one whose read failed', 
   await screen.findByText('Logged in October');
   expect(screen.queryByText('2h 15m')).toBeNull();
   expect(screen.queryByText('alice')).toBeNull();
-  expect(screen.getByText('Could not load the time logged')).toBeTruthy();
+  expect(screen.getByText('Couldn’t load the time logged')).toBeTruthy();
   expect(screen.getByText('Try again')).toBeTruthy();
 });
 
@@ -310,7 +310,7 @@ it('changes the period and says when the project held more tasks than a report c
   expect(screen.getByText('Logged in October')).toBeTruthy();
   expect(
     screen.getByText(
-      'This project has more tasks than one report can count, so these totals leave some of them out.'
+      'This project has more Quews than one report can count, so these totals leave some of them out.'
     )
   ).toBeTruthy();
 });

@@ -118,7 +118,7 @@ export function createCrmExport(
         setError(
           cause instanceof Error
             ? cause.message
-            : 'Could not prepare the export. Please retry.'
+            : 'Couldn’t prepare the export. Try again.'
         );
     } finally {
       if (!signal.aborted) setPending(false);

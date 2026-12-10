@@ -27,7 +27,7 @@ export default {
   dontAskConfirmBody:
     'Agents set to bypass can run commands and edit files on this machine without approval. Only turn this on if you trust everyone who can create agents on this machine.',
   dontAskConfirm: 'Turn on',
-  dontAskFailed: 'Could not change this setting. Try again.',
+  dontAskFailed: 'Couldn’t change this setting. Try again.',
   explain:
     'Users can run agents on this computer, using its files and credentials. Readers can see what is on it but cannot run agents. You can only share it with teammates.',
   teamMachine: 'Team machine',
@@ -50,8 +50,8 @@ export default {
   viaAgent: 'Asked by an agent on their behalf',
   approve: 'Approve',
   deny: 'Deny',
-  loadFailed: 'Could not load who has access. Try again.',
-  writeFailed: 'Could not change access. Try again.',
+  loadFailed: 'Couldn’t load who has access. Try again.',
+  writeFailed: 'Couldn’t change access. Try again.',
   shutDownTitle: {
     one: 'Shut down {{names}}?',
     other: 'Shut down {{count}} agents?',
@@ -73,7 +73,7 @@ export default {
   requestSent: 'Access requested. The owner will be notified.',
   alreadyRequested:
     'You already asked for access. The owner has been notified.',
-  requestFailed: 'Could not request access. Try again.',
+  requestFailed: 'Couldn’t request access. Try again.',
   stoppedNoAccess: 'Stopped: no access to {{name}}',
   stoppedNoAccessHint:
     'Its owner no longer has access to the computer it lives on. It runs again once access is given back.',

@@ -344,7 +344,7 @@ describe('project Soup source', () => {
         expect(f.source.rows()).toHaveLength(empty ? 0 : 1)
       );
       const error = new CombinedError({
-        networkError: new TypeError('Failed to fetch'),
+        networkError: new TypeError('Couldn’t fetch'),
       });
       f.fail(error);
       await expect(f.source.refresh()).rejects.toBe(error);
@@ -458,7 +458,7 @@ describe('project Soup source', () => {
     const f = offlineFixture();
     await vi.waitFor(() => expect(f.source.rows()).toHaveLength(1));
     const error = new CombinedError({
-      networkError: new TypeError('Failed to fetch'),
+      networkError: new TypeError('Couldn’t fetch'),
     });
     f.fail(error);
     await f.source.loadMore();

@@ -272,7 +272,7 @@ export default function PptxBlock(props: { share?: string }) {
       const response = await fetch(url);
       download(await response.blob(), downloadName());
     } catch {
-      toast.failure('Error downloading file');
+      toast.failure('Couldn’t download that file. Try again.');
     }
   };
 

@@ -82,7 +82,7 @@ export function UsageSettingsView(props: { context: UsageContext }) {
               <div class="flex flex-col gap-3 p-6" role="status">
                 <p class="text-sm text-ink-muted">
                   {props.context.failed()
-                    ? "Couldn't load usage. Please try again."
+                    ? "Couldn't load usage. Try again."
                     : 'Loading usage…'}
                 </p>
                 <Show when={props.context.failed()}>
@@ -164,7 +164,7 @@ export function UsageSettingsView(props: { context: UsageContext }) {
                       ? undefined
                       : summary().creditScope === 'team'
                         ? 'Credits are shared by your entire team.'
-                        : 'Buy credits or turn on automatic reload to continue using Quewd AI when you reach usage limits'
+                        : 'Buy credits or turn on automatic reload to continue using Q when you reach usage limits'
                   }
                 >
                   <Show

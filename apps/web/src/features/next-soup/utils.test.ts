@@ -1657,7 +1657,7 @@ describe('getChannelEntityTarget', () => {
       content: {
         messageId: 'agent-msg',
         sender: null,
-        senderDisplayName: 'Quewd Agent',
+        senderDisplayName: 'Q',
       },
     } as UnifiedNotification['notification_metadata'];
     const olderNotification = sendNotification('older-notification', 'older');

@@ -49,7 +49,7 @@ export function useChannelBotManagement(
       await navigator.clipboard.writeText(channelWebhookUrl(options.channelId));
       toast.success('Webhook URL copied');
     } catch {
-      toast.failure('Failed to copy webhook URL');
+      toast.failure('Couldn’t copy webhook URL');
     }
   };
 

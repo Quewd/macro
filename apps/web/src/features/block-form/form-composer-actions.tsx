@@ -148,7 +148,7 @@ export async function startFormInMessage(editor: LexicalEditor) {
     'composer'
   );
   if (created.isErr()) {
-    toast.failure('Could not create the form');
+    toast.failure('Couldn’t create the form');
     return;
   }
   const { id } = created.value.form;

@@ -165,7 +165,7 @@ async function copyEmail(email: string) {
     return true;
   } catch (error) {
     Telemetry.error(error, { surface: 'email-participants' });
-    toast.failure('Failed to copy email');
+    toast.failure('Couldn’t copy email');
     return false;
   }
 }

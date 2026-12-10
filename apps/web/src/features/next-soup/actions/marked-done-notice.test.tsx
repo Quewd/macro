@@ -65,11 +65,11 @@ it('leaves the keyboard where it was when its Undo is clicked', async () => {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   render(() => (
     <>
-      <input aria-label="Task title" />
+      <input aria-label="Quew title" />
       <ToastRegion />
     </>
   ));
-  const field = screen.getByRole('textbox', { name: 'Task title' });
+  const field = screen.getByRole('textbox', { name: 'Quew title' });
   field.focus();
   const [done] = markDoneInARow(1);
 
@@ -116,7 +116,7 @@ it('leaves 3 seconds after the latest done', () => {
 it('opens the next done in front of a toast that opened after the notice', () => {
   render(() => <ToastRegion />);
   markDoneInARow(1);
-  toast.failure('Failed to mark as done', { stack: true });
+  toast.failure('Couldn’t mark as done', { stack: true });
   const [latest] = markDoneInARow(1);
   vi.advanceTimersByTime(200);
 

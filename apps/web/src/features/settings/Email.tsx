@@ -110,7 +110,7 @@ export function EmailCard(props: { class?: string } = {}) {
       clearSignatureState(linkId);
       toast.success('Inbox removed');
     },
-    onError: () => toast.failure('Failed to remove inbox. Please try again.'),
+    onError: () => toast.failure('Couldn’t remove inbox. Try again.'),
   });
   const [removeTarget, setRemoveTarget] = createSignal<{
     id: string;
@@ -150,7 +150,7 @@ export function EmailCard(props: { class?: string } = {}) {
             : 'Re-sync started'
         );
       },
-      () => toast.failure('Failed to start re-sync')
+      () => toast.failure('Couldn’t start re-sync')
     );
     setResyncingIds((prev) => {
       const next = new Set(prev);

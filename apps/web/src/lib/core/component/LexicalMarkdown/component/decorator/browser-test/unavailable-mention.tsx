@@ -187,7 +187,7 @@ const loadedDatabaseId = '01a16d55-0000-7000-8000-00000000000e';
       data: { database: { id: loadedDatabaseId, name: 'Roadmap' } },
       dataUpdatedAt: Date.now(),
       error: new ThrownResultError([
-        { code: 'NETWORK_ERROR', message: 'Failed to fetch' },
+        { code: 'NETWORK_ERROR', message: 'Couldn’t fetch' },
       ]),
       errorUpdatedAt: Date.now(),
       fetchStatus: 'idle',

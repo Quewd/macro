@@ -156,7 +156,7 @@ export function usePendingNotificationNavigationEffect(
             });
           }
           finishNotificationNavigation(intent, 'failed');
-          toast.failure('Failed to open notification.');
+          toast.failure('Couldn’t open notification.');
         }
       );
     fireAndForget(

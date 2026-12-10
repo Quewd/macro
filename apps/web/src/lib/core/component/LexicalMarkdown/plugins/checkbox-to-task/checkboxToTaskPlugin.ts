@@ -55,7 +55,10 @@ async function createTaskFromCheckbox(
     return err({
       tag: 'ApiError',
       nodeKey: checkbox.nodeKey,
-      message: error instanceof Error ? error.message : 'Unknown error',
+      message:
+        error instanceof Error
+          ? error.message
+          : 'Something went wrong on our end. Try again in a moment.',
     });
   }
 }

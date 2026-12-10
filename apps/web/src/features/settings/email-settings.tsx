@@ -403,7 +403,7 @@ function ReadReceiptsRow(props: { link: EmailLink }) {
               linkId: props.link.id,
               settings: { read_receipts_enabled: checked },
             },
-            { onError: () => toast.failure('Failed to update read receipts.') }
+            { onError: () => toast.failure('Couldn’t update read receipts.') }
           )
         }
       />

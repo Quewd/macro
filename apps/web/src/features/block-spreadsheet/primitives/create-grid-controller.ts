@@ -583,7 +583,7 @@ export function createGridController(source: GridSource) {
     } catch (error) {
       if (current === operation)
         setNotice(
-          error instanceof Error ? error.message : 'Unable to copy cells.'
+          error instanceof Error ? error.message : 'Couldn’t copy cells.'
         );
     }
   }
@@ -696,7 +696,7 @@ export function createGridController(source: GridSource) {
       setNotice(`Pasted ${rows.length * width} cells`);
     } catch (error) {
       setNotice(
-        error instanceof Error ? error.message : 'Unable to paste this table.'
+        error instanceof Error ? error.message : 'Couldn’t paste this table.'
       );
     }
   }

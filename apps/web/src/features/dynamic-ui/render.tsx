@@ -144,7 +144,7 @@ export function Compose(props: { view: ComposedView }): JSX.Element {
         });
         return (
           <div class="border-edge-muted text-ink-extra-muted rounded border border-dashed p-3 text-xs">
-            Failed to render view: {String(err)}
+            Couldn’t render view: {String(err)}
           </div>
         );
       }}

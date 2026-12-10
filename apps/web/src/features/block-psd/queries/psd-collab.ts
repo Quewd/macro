@@ -271,7 +271,7 @@ export function createPsdCollabSession(
       : await manager.initializeFromSnapshot(initial.snapshot);
     if (disposed) return;
     if (result.isErr()) {
-      setState({ t: 'error', message: 'This document could not be shared.' });
+      setState({ t: 'error', message: 'This document couldn’t be shared.' });
       return;
     }
     if (!started) await start();
@@ -316,7 +316,7 @@ export function createPsdCollabSession(
       if (!started)
         setState({
           t: 'error',
-          message: 'Unable to connect to this document.',
+          message: 'Couldn’t connect to this document.',
         });
       return;
     }
@@ -331,7 +331,7 @@ export function createPsdCollabSession(
     } catch (cause) {
       console.error('[psd] collaboration failed to resync', cause);
       if (!disposed)
-        setState({ t: 'error', message: 'This document could not be shared.' });
+        setState({ t: 'error', message: 'This document couldn’t be shared.' });
     }
   }
 
@@ -341,7 +341,7 @@ export function createPsdCollabSession(
     } catch (cause) {
       console.error('[psd] collaboration failed to open', cause);
       if (!disposed)
-        setState({ t: 'error', message: 'Unable to share this document.' });
+        setState({ t: 'error', message: 'Couldn’t share this document.' });
     }
   }
   fireAndForget(open(), 'psd-collab');

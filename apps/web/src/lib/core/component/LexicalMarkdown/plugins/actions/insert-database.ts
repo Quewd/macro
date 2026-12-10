@@ -54,7 +54,7 @@ export async function insertNewDatabase(
     const name = 'Untitled database';
     const created = await createDatabase({ name, source: 'slash-menu' });
     if (created.isErr()) {
-      toast.failure('Your database could not be created. Try again.');
+      toast.failure('Your database couldn’t be created. Try again.');
       return;
     }
 

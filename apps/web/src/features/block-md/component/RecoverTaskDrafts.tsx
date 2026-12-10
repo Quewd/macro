@@ -31,13 +31,13 @@ export function RecoverTaskDrafts(props: {
             <Button
               variant="secondary"
               class="mt-2 max-w-full"
-              tooltip={draft.draft.title || 'Untitled task'}
+              tooltip={draft.draft.title || 'Untitled Quew'}
               disabled={pending().includes(draft.id)}
               onClick={() => props.onOpen(draft.id)}
             >
               <span class="truncate">
                 {pending().includes(draft.id) ? 'Creating: ' : 'Recover: '}
-                {draft.draft.title || 'Untitled task'}
+                {draft.draft.title || 'Untitled Quew'}
               </span>
             </Button>
           )}

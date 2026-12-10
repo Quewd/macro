@@ -29,8 +29,8 @@ async function exerciseBanner(page: Page) {
 
   // A refused discard is the user's to retry.
   await page.getByRole('button', { name: 'copy delete-failed' }).click();
-  await expect(alert(page)).toContainText('Draft could not be synced');
-  await expect(alert(page)).toContainText('Discard could not be confirmed.');
+  await expect(alert(page)).toContainText('Draft couldn’t be synced');
+  await expect(alert(page)).toContainText('Discard couldn’t be confirmed.');
   await expect(
     alert(page).getByRole('button', { name: 'Keep editing' })
   ).toBeVisible();
@@ -41,7 +41,7 @@ async function exerciseBanner(page: Page) {
   // So is a save the server refused.
   await page.getByRole('button', { name: 'copy failed' }).click();
   await expect(alert(page)).toContainText(
-    'The server could not save this draft.'
+    'The server couldn’t save this draft.'
   );
   await alert(page).getByRole('button', { name: 'Retry', exact: true }).click();
   await expect(alert(page)).toHaveCount(0);

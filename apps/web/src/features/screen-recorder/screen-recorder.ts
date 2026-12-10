@@ -45,7 +45,7 @@ function describeStartError(error: unknown): string {
   if (error instanceof DOMException && error.name === 'NotAllowedError') {
     return 'Qapture was not allowed to record. Check Screen Recording, microphone and camera access for Quewd in System Settings.';
   }
-  return 'Qapture could not start.';
+  return 'Qapture couldn’t start.';
 }
 
 let recorder: ScreenRecorder | undefined;

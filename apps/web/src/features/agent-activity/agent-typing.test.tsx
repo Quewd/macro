@@ -221,9 +221,7 @@ it('allows Stop to be retried after its request rejects', async () => {
 
   await fireEvent.click(stop);
   await waitFor(() => {
-    expect(mocks.failure).toHaveBeenCalledWith(
-      'The agent could not be stopped'
-    );
+    expect(mocks.failure).toHaveBeenCalledWith('The agent couldn’t be stopped');
     expect(stop.disabled).toBe(false);
   });
   await fireEvent.click(stop);

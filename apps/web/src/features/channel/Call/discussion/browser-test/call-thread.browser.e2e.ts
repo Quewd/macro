@@ -187,11 +187,11 @@ async function open(
 async function openNarrowPanel(page: Page) {
   if (process.env.CALL_FULL_HOST !== 'true') return;
   const toggle = page.getByRole('button', {
-    name: 'Open chat and participants',
+    name: 'Open messages and participants',
   });
   await expect(toggle).toBeVisible({ timeout: 30_000 });
   await expect(
-    page.getByRole('complementary', { name: 'Call sidebar' })
+    page.getByRole('complementary', { name: 'Qonnect sidebar' })
   ).toBeHidden();
   await expect(page.locator('[data-call-participant-stage]')).toBeVisible();
   await toggle.click();
@@ -274,7 +274,7 @@ test('sending from the panel replies in the call thread, never to the channel', 
     fullOverlay: process.env.CALL_FULL_HOST === 'true',
   });
 
-  await expect(page.getByText('Replying in the call thread')).toHaveCount(0);
+  await expect(page.getByText('Replying in the Qonnect thread')).toHaveCount(0);
   const composer = page.locator('[data-markdown-editable]');
   await composer.click();
   await page.keyboard.type('From the call');
@@ -284,7 +284,7 @@ test('sending from the panel replies in the call thread, never to the channel', 
   expect(posted[0]).toMatchObject({ thread_id: CALL_ID });
 
   // The composer stays on the call thread, empty and ready for the next one.
-  await expect(page.getByText('Replying in the call thread')).toHaveCount(0);
+  await expect(page.getByText('Replying in the Qonnect thread')).toHaveCount(0);
   await expect(composer).toHaveText('');
 });
 
@@ -332,7 +332,7 @@ test('dismissing an explicit reply returns to the unflagged call-thread composer
   });
   const message = page.getByText('A call message', { exact: true });
   await expect(message).toBeVisible({ timeout: 30_000 });
-  await expect(page.getByText('Replying in the call thread')).toHaveCount(0);
+  await expect(page.getByText('Replying in the Qonnect thread')).toHaveCount(0);
   const editor = await page.locator('[data-markdown-editable]').elementHandle();
   await message.hover();
   await page
@@ -351,7 +351,7 @@ test('dismissing an explicit reply returns to the unflagged call-thread composer
   expect(await editor?.evaluate((element) => element.isConnected)).toBe(true);
   await dismiss.click();
   await expect(dismiss).toHaveCount(0);
-  await expect(page.getByText('Replying in the call thread')).toHaveCount(0);
+  await expect(page.getByText('Replying in the Qonnect thread')).toHaveCount(0);
   expect(await editor?.evaluate((element) => element.isConnected)).toBe(true);
   await page.locator('[data-markdown-editable]').click();
   await page.keyboard.type('Back in the call');
@@ -431,7 +431,7 @@ for (const shell of ['docked', 'overlay'] as const) {
       });
       const panel = page.getByRole(
         testInfo.project.name === 'phone' ? 'dialog' : 'complementary',
-        { name: 'Call sidebar' }
+        { name: 'Qonnect sidebar' }
       );
       const composer = page.locator('[data-input-id^="thread-reply-input"]');
       const phase = process.env.CALL_REPRO_PHASE ?? 'after';
@@ -468,7 +468,7 @@ for (const shell of ['docked', 'overlay'] as const) {
         await page
           .getByRole('button', {
             name: fullOverlay
-              ? 'Close chat and participants'
+              ? 'Close messages and participants'
               : 'Leave call view',
           })
           .last()
@@ -476,7 +476,7 @@ for (const shell of ['docked', 'overlay'] as const) {
         await page
           .getByRole('button', {
             name: fullOverlay
-              ? 'Open chat and participants'
+              ? 'Open messages and participants'
               : 'Return to call view',
           })
           .click();
@@ -607,7 +607,7 @@ for (const width of [1280, 600]) {
         theme,
       });
       const button = page.getByRole('button', {
-        name: 'Open chat and participants',
+        name: 'Open messages and participants',
       });
       await expect(button).toBeVisible({ timeout: 30_000 });
       if (process.env.CALL_REPRO_DIR)
@@ -658,7 +658,7 @@ for (const phone of [false, true]) {
       chat: phone ? 'on' : 'off',
     });
     const toggle = page.getByRole('button', {
-      name: 'Open chat and participants',
+      name: 'Open messages and participants',
     });
     await expect(toggle).toBeVisible({ timeout: 30_000 });
     const box = await toggle.locator('svg').first().boundingBox();
@@ -720,7 +720,7 @@ test('rebuilt call panel keeps a long thread, bottom composer and draft across t
       (await page
         .getByRole(
           testInfo.project.name === 'phone' ? 'dialog' : 'complementary',
-          { name: 'Call sidebar' }
+          { name: 'Qonnect sidebar' }
         )
         .boundingBox())!.width
     )
@@ -732,7 +732,7 @@ test('rebuilt call panel keeps a long thread, bottom composer and draft across t
         : page.viewportSize()!.width - 24
   );
   await expect(
-    page.getByText('Replying in the call thread', { exact: true })
+    page.getByText('Replying in the Qonnect thread', { exact: true })
   ).toHaveCount(0);
   if (testInfo.project.name === 'phone') await composer.click();
   await editor.fill('A preserved call draft');
@@ -752,11 +752,11 @@ test('rebuilt call panel keeps a long thread, bottom composer and draft across t
   if (testInfo.project.name === 'phone') await page.keyboard.press('Escape');
   else
     await page
-      .getByRole('complementary', { name: 'Call sidebar' })
-      .getByRole('button', { name: 'Close chat and participants' })
+      .getByRole('complementary', { name: 'Qonnect sidebar' })
+      .getByRole('button', { name: 'Close messages and participants' })
       .click();
   await page
-    .getByRole('button', { name: 'Open chat and participants' })
+    .getByRole('button', { name: 'Open messages and participants' })
     .click();
   await expect(editor).toHaveText('A preserved call draft');
   // Virtualized older rows can change estimates; preserve the actual reading anchor.
@@ -794,14 +794,14 @@ test('call duration pill follows header width, not viewport width', async ({
       });
     if (width < 560)
       await expect(
-        page.getByRole('button', { name: 'Open call', exact: true })
+        page.getByRole('button', { name: 'Open Qonnect', exact: true })
       ).toBeHidden();
     else
       await expect(
-        page.getByRole('button', { name: 'Open call', exact: true })
+        page.getByRole('button', { name: 'Open Qonnect', exact: true })
       ).toBeVisible();
     await expect(
-      page.getByRole('button', { name: 'Open chat and participants' })
+      page.getByRole('button', { name: 'Open messages and participants' })
     ).toBeVisible();
     await page.unrouteAll({ behavior: 'wait' });
   }
@@ -842,7 +842,7 @@ test('call thread survives crossing the docked width threshold', async ({
       await expect(latest).toBeInViewport();
       await expect(editor).toHaveText('Preserved across widths');
       await expect(
-        page.getByText('Back to call thread', { exact: true })
+        page.getByText('Back to Qonnect thread', { exact: true })
       ).toHaveCount(0);
       expect(
         await composer.evaluate((el, previous) => el === previous, original)
@@ -874,12 +874,12 @@ test('call thread survives crossing the docked width threshold', async ({
     ]);
     await expect(latest).not.toBeInViewport();
     await expect(
-      page.getByText('Back to call thread', { exact: true })
+      page.getByText('Back to Qonnect thread', { exact: true })
     ).toBeVisible();
     const previous = await scroll.evaluate((el) => el.scrollTop);
     await page.setViewportSize({ width: 720, height: 860 });
     await expect(
-      page.getByRole('complementary', { name: 'Call sidebar' })
+      page.getByRole('complementary', { name: 'Qonnect sidebar' })
     ).toHaveCSS('width', '696px');
     await page.setViewportSize({ width: 1280, height: 860 });
     await expect

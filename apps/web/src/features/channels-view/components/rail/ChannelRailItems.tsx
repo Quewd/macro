@@ -113,7 +113,9 @@ export function ChannelCallIndicator(props: {
     <Show when={props.status}>
       {(status) => (
         <span
-          aria-label={status() === 'incoming' ? 'Incoming call' : 'Active call'}
+          aria-label={
+            status() === 'incoming' ? 'Incoming call' : 'Active Qonnect'
+          }
           class={cn(
             'flex size-4 shrink-0 items-center justify-center text-accent',
             props.class
@@ -187,7 +189,7 @@ export function IncomingCallActions(props: {
                 callId: callId(),
               }).catch((error) => {
                 console.error('Failed to join call', error);
-                toast.failure('Failed to join call');
+                toast.failure('Couldn’t join Qonnect');
               });
             }}
           >

@@ -90,7 +90,7 @@ test.describe('desktop', () => {
     );
 
     await pill.click();
-    await expect(page.getByText('After the call ends')).toBeVisible();
+    await expect(page.getByText('After the Qonnect ends')).toBeVisible();
     await expect(choice(page, 'Share with channel')).toBeChecked();
     await expect(choice(page, 'Share with team')).not.toBeChecked();
     await expect(menuItem(page, 'Stop recording')).toBeVisible();

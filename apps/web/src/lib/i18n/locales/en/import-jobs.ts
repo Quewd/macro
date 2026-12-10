@@ -15,8 +15,8 @@ export default {
     other: 'Reading {{count}} issues',
   },
   scanningTasks: {
-    one: 'Reading {{count}} task',
-    other: 'Reading {{count}} tasks',
+    one: 'Reading {{count}} Quew',
+    other: 'Reading {{count}} Quews',
   },
   scanningRecords: {
     one: 'Reading {{count}} record',
@@ -52,7 +52,7 @@ export default {
   viewDetails: 'View details',
   reconnected: '{{source}} is reconnected',
   reconnectedNext: 'Ask the agent to plan the import again.',
-  reconnectFailed: '{{source}} could not be reconnected',
+  reconnectFailed: '{{source}} couldn’t be reconnected',
   failed: 'Import failed',
   failedAccessLost: 'Failed: {{source}} access lost',
   failedConnectionUnavailable: 'Failed: couldn’t use {{source}}',

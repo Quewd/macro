@@ -32,7 +32,7 @@ export function MobileIncomingCallCard(props: {
     >
       <div
         role="progressbar"
-        aria-label="Time until incoming call dismisses"
+        aria-label="Time until incoming Qonnect dismisses"
         aria-valuemin={0}
         aria-valuemax={MEETING_INVITATION_RING_MS / 1000}
         aria-valuenow={remainingSeconds()}

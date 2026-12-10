@@ -113,7 +113,7 @@ it('reports a clipboard that refuses the link', async () => {
   } as UnifiedNotification;
 
   expect(await copyNotificationLink(notification)).toBe(false);
-  expect(mocks.failure).toHaveBeenCalledWith('Could not copy link');
+  expect(mocks.failure).toHaveBeenCalledWith('Couldn’t copy link');
 });
 
 it('does not expose a legacy generic reminder URL', async () => {

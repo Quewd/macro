@@ -133,7 +133,7 @@ function ConnectionsContent(props: IntegrationsViewProps) {
       }
       await connectConnector({ key });
     } catch {
-      toast.failure(`Failed to connect ${appSlug}`);
+      toast.failure(`Couldn’t connect ${appSlug}`);
     }
   }
   const slackConnected = () =>

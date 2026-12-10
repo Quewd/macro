@@ -27,7 +27,7 @@ export function createInsightsState(
     } catch (e) {
       if (request === id)
         setError(
-          e instanceof Error ? e.message : 'Could not load insights. Try again.'
+          e instanceof Error ? e.message : 'Couldn’t load insights. Try again.'
         );
     } finally {
       if (request === id) setLoading(false);

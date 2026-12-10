@@ -69,7 +69,7 @@ async function createAndOpenAgent(seed: {
 }) {
   const manager = globalSplitManager();
   if (!seed.replaceSplit && !manager) {
-    toast.failure('Unable to open chat');
+    toast.failure('Couldn’t open chat');
     return false;
   }
   // Unsent text with no session settings is a draft for the new-conversation

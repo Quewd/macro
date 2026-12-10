@@ -404,7 +404,7 @@ it('reads a commit with no merge code as unconfirmed, since it may have gone thr
 it('reads a review whose answer never came as unanswered, not as a refusal', async () => {
   const commands = commandsWith({
     previewCrmMerge: vi.fn(async () =>
-      err([{ code: 'NETWORK_ERROR', message: 'Failed to fetch' }])
+      err([{ code: 'NETWORK_ERROR', message: 'Couldn’t fetch' }])
     ),
   });
 

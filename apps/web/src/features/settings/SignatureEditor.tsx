@@ -164,7 +164,7 @@ export default function SignatureEditor(props: {
         editor.insertEmbed(at, 'image', staticFileIdEndpoint(id), 'user');
         at += 1;
       } catch {
-        toast.failure('Failed to upload image');
+        toast.failure('Couldn’t upload image');
       }
     }
     if (quill === editor) editor.setSelection(at, 0, 'silent');

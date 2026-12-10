@@ -48,7 +48,7 @@ export function EmailForm(props: {
       </AuthButton>
       <AuthButton variant="secondary" onClick={props.onBack}>
         <ArrowLeft class="size-5 shrink-0" />
-        Back to sign in
+        Back to sign-in options
       </AuthButton>
     </form>
   );

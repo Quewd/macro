@@ -154,7 +154,7 @@ export function SlackChannelImportCard(
 
   function findChannels(): void {
     discover.mutate('slack', {
-      onError: () => toast.failure('Failed to find Slack channels'),
+      onError: () => toast.failure('Couldn’t find Slack channels'),
     });
   }
 
@@ -180,7 +180,7 @@ export function SlackChannelImportCard(
       { importIds: ids, discardIds: [] },
       {
         onSuccess: () => setSelected(new Set<string>()),
-        onError: () => toast.failure('Failed to import Slack channels'),
+        onError: () => toast.failure('Couldn’t import Slack channels'),
       }
     );
   }
@@ -212,7 +212,7 @@ export function SlackChannelImportCard(
           </div>
           <Show when={query.isError}>
             <div role="alert" class="text-sm text-failure">
-              Could not load Slack import progress.
+              Couldn’t load Slack import progress.
               <Button
                 variant="ghost"
                 size="sm"

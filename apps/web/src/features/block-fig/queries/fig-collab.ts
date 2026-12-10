@@ -264,7 +264,7 @@ export function createDesignCollabSession(
       : await manager.initializeFromSnapshot(initial.snapshot);
     if (disposed) return;
     if (result.isErr()) {
-      setState({ t: 'error', message: 'This design could not be shared.' });
+      setState({ t: 'error', message: 'This design couldn’t be shared.' });
       return;
     }
     if (!started) await start();
@@ -307,7 +307,7 @@ export function createDesignCollabSession(
     if (disposed) return;
     if (initial.isErr()) {
       if (!started)
-        setState({ t: 'error', message: 'Unable to connect to this design.' });
+        setState({ t: 'error', message: 'Couldn’t connect to this design.' });
       return;
     }
     await accept(initial.value);
@@ -321,7 +321,7 @@ export function createDesignCollabSession(
     } catch (cause) {
       console.error('[fig] collaboration failed to resync', cause);
       if (!disposed)
-        setState({ t: 'error', message: 'This design could not be shared.' });
+        setState({ t: 'error', message: 'This design couldn’t be shared.' });
     }
   }
 
@@ -331,7 +331,7 @@ export function createDesignCollabSession(
     } catch (cause) {
       console.error('[fig] collaboration failed to open', cause);
       if (!disposed)
-        setState({ t: 'error', message: 'Unable to share this design.' });
+        setState({ t: 'error', message: 'Couldn’t share this design.' });
     }
   }
   fireAndForget(open(), 'fig-collab');

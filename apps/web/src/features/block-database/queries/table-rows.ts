@@ -82,7 +82,7 @@ function schemaReadFailure(thrown: unknown): DatabaseReadFailure {
   return thrownResultErrorHasCode(thrown, 'NOT_FOUND') ||
     thrownResultErrorHasCode(thrown, 'GONE')
     ? TABLE_UNAVAILABLE
-    : { kind: 'fetch', message: 'The table’s schema could not be read.' };
+    : { kind: 'fetch', message: 'The table’s schema couldn’t be read.' };
 }
 
 function sameIds(left: readonly string[], right: readonly string[]) {

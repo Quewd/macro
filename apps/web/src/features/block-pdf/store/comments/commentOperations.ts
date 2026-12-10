@@ -117,7 +117,7 @@ export function useDeleteMessageCommentThread() {
       await deleteThread(String(threadId));
     } catch (error) {
       console.error('Unable to delete comment thread', error);
-      toast.failure('Unable to delete comment');
+      toast.failure('Couldn’t delete comment');
       return false;
     }
     analytics.track('comment_delete', { blockType: 'pdf' });

@@ -123,7 +123,7 @@ function DatabaseFormsMenu(props: {
           fallback={
             <Dropdown.Item disabled>
               {forms.isError
-                ? 'Could not load forms'
+                ? 'Couldn’t load forms'
                 : forms.isSuccess
                   ? 'No forms for this table'
                   : 'Loading forms…'}

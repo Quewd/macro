@@ -184,7 +184,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
       toast.failure(
         error instanceof Error
           ? error.message
-          : "Couldn't start checkout. Please try again."
+          : "Couldn't start checkout. Try again."
       );
     }
   };
@@ -227,7 +227,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
       toast.success(planChangeMessage(previousTier, plan));
     } catch (error) {
       console.error(error);
-      toast.failure("Couldn't change your plan. Please try again.");
+      toast.failure("Couldn't change your plan. Try again.");
     }
   };
 
@@ -239,7 +239,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
       toast.success('Your subscription is cancelled.');
     } catch (error) {
       console.error(error);
-      toast.failure("Couldn't cancel your subscription. Please try again.");
+      toast.failure("Couldn't cancel your subscription. Try again.");
     }
   };
 
@@ -269,7 +269,7 @@ function LiveBilling(props: { controls?: JSX.Element }) {
       window.location.href = url;
     } catch (error) {
       console.error(error);
-      toast.failure("Couldn't open billing management. Please try again.");
+      toast.failure("Couldn't open billing management. Try again.");
     }
   };
 

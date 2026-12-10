@@ -22,7 +22,7 @@ export class BulkDeleteFailure extends Error {
         ? `Deleted ${deletedEntities.length} of ${entities.length} items; ${failedEntities.length} failed`
         : cause instanceof Error
           ? cause.message
-          : 'Failed to delete items',
+          : 'Couldn’t delete items',
       { cause }
     );
     this.name = 'BulkDeleteFailure';

@@ -460,7 +460,7 @@ function ChangesNotices() {
         <Match when={state().kind === 'load_error'}>
           <ChangesNotice
             icon={<WarningCircleIcon />}
-            title="The changes could not be loaded"
+            title="The changes couldn’t be loaded"
             detail="The changes service did not answer. Try again in a moment."
             onRefresh={() => fireAndForget(model.refresh(), 'changes')}
             refreshing={model.refreshing()}
@@ -488,7 +488,7 @@ function ChangesNotices() {
           {(current) => (
             <ChangesNotice
               icon={<WarningCircleIcon />}
-              title="The changes could not be captured"
+              title="The changes couldn’t be captured"
               detail={current().message}
               onRefresh={() => fireAndForget(model.refresh(), 'changes')}
               refreshing={model.refreshing()}

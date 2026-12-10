@@ -166,7 +166,7 @@ export function TaskGanttView(props: {
         <Match when={true}>
           <Show when={error()}>
             <p role="status" class="px-3 py-2 text-xs text-ink-muted">
-              Could not refresh tasks. Showing the last loaded timeline.
+              Couldn’t refresh tasks. Showing the last loaded timeline.
             </p>
           </Show>
           <Gantt.Root range={range()} labelWidth={0} hours={props.startDates}>

@@ -49,7 +49,7 @@ export async function exportTheme(themeId?: string): Promise<boolean> {
     return true;
   } catch (error) {
     Telemetry.error(error, { surface: 'theme-export' });
-    toast.failure('Failed to copy theme to clipboard');
+    toast.failure('Couldn’t copy theme to clipboard');
     return false;
   }
 }
@@ -83,7 +83,7 @@ export async function importThemeFromClipboard(): Promise<void> {
     applyTheme(id);
   } catch (e) {
     console.error('Failed to import theme:', e);
-    toast.alert('Failed to import theme from clipboard.');
+    toast.alert('Couldn’t import theme from clipboard.');
   }
 }
 

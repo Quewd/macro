@@ -139,7 +139,7 @@ export function useEnsureTagSetMutation(
       onError(error) {
         if (quietEnsureFailure(error)) return;
         console.error('Failed to provision tag set', error);
-        toast.failure('Failed to set up tags');
+        toast.failure('Couldn’t set up tags');
       },
     },
     callbacks
@@ -152,7 +152,7 @@ type UpdatePropertyOptionParams = {
   body: UpdatePropertyOptionRequest;
 };
 
-const updateLabelFailed = () => toast.failure('Failed to update label');
+const updateLabelFailed = () => toast.failure('Couldn’t update label');
 
 /** Rename / recolor a label in place. The option id is preserved so the change propagates. */
 export function useUpdatePropertyOptionMutation(
@@ -198,7 +198,7 @@ export function nextTagDisplayOrder(set: Pick<TagSetResponse, 'options'>) {
   );
 }
 
-const createTagFailed = () => toast.failure('Failed to create tag');
+const createTagFailed = () => toast.failure('Couldn’t create tag');
 
 /**
  * Create a tag in the caller's personal or team set. Resolves with the tag
@@ -248,7 +248,7 @@ type DeletePropertyOptionParams = {
   optionId: string;
 };
 
-const deleteLabelFailed = () => toast.failure('Failed to delete label');
+const deleteLabelFailed = () => toast.failure('Couldn’t delete label');
 
 /** Delete a label. */
 export function useDeletePropertyOptionMutation(
@@ -295,7 +295,7 @@ export function usePromoteTagMutation(
         // into the "replace with the team label?" confirmation.
         if (parseTagNameConflict(error)) return;
         console.error('Failed to share label with team', error);
-        toast.failure('Failed to share label with team');
+        toast.failure('Couldn’t share label with team');
       },
     },
     callbacks
@@ -321,7 +321,7 @@ export function useMergeTagMutation(
     {
       onError(error) {
         console.error('Failed to replace label with the team label', error);
-        toast.failure('Failed to replace label');
+        toast.failure('Couldn’t replace label');
       },
     },
     callbacks

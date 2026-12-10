@@ -119,7 +119,7 @@ export function MeetingCallHeading(props: {
       </div>
       <Show when={editing() && error()}>
         <p role="alert" class="mt-2 text-xs text-failure">
-          Could not rename the call. Try again.
+          Couldn’t rename the call. Try again.
         </p>
       </Show>
     </div>

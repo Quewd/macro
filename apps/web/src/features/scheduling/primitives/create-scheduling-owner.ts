@@ -128,7 +128,7 @@ export function createSchedulingOwner(
     try {
       await fn();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not save your changes.');
+      setError(e instanceof Error ? e.message : 'Couldn’t save your changes.');
     }
   };
   const bookingAction = async (id: string, fn: () => Promise<void>) => {

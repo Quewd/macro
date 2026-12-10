@@ -307,7 +307,7 @@ export function SpreadsheetEditor(props: {
       setDropdownDialog(undefined);
     } catch (error) {
       setDropdownError(
-        error instanceof Error ? error.message : 'Unable to save the dropdown.'
+        error instanceof Error ? error.message : 'Couldn’t save the dropdown.'
       );
     }
   }
@@ -788,7 +788,7 @@ export function SpreadsheetEditor(props: {
       actions.setNotice(
         error instanceof Error
           ? error.message
-          : 'Unable to change rows or columns.'
+          : 'Couldn’t change rows or columns.'
       );
     } finally {
       setStructureBusy(false);
@@ -869,7 +869,7 @@ export function SpreadsheetEditor(props: {
       actions.importCsv(text);
       revealSelection();
     } catch {
-      actions.setNotice('Unable to read this CSV file.');
+      actions.setNotice('Couldn’t read this CSV file.');
     }
   }
 

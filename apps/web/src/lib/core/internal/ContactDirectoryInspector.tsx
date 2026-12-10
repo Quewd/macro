@@ -43,7 +43,7 @@ export function ContactDirectoryInspector(props: {
       </div>
       <Show when={props.directory.error()}>
         <p role="alert" class="text-sm mb-2">
-          Unable to load contacts. Cached rows, if any, remain visible.
+          Couldn’t load contacts. Cached rows, if any, remain visible.
         </p>
         <Button
           variant="secondary"

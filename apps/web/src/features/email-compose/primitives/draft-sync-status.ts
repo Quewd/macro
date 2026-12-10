@@ -80,7 +80,7 @@ export function createDraftSyncStatus(options: {
     const draft = local();
     if (saved.error)
       return {
-        message: 'Unable to read local draft status.',
+        message: 'Couldn’t read local draft status.',
         detail: 'Retry to check the saved draft.',
         failed: true,
         action: 'retry',
@@ -106,17 +106,17 @@ export function createDraftSyncStatus(options: {
     return {
       message:
         disk === 'failed'
-          ? 'Changes could not be saved on this device'
-          : 'Draft could not be synced',
+          ? 'Changes couldn’t be saved on this device'
+          : 'Draft couldn’t be synced',
       detail:
         disk === 'failed'
           ? 'Keep this editor open until saving succeeds.'
           : discardFailed()
-            ? 'Discard could not be confirmed.'
+            ? 'Discard couldn’t be confirmed.'
             : draft?.status === 'unconfirmed'
-              ? 'The last save could not be confirmed.'
+              ? 'The last save couldn’t be confirmed.'
               : draft?.status === 'failed'
-                ? 'The server could not save this draft.'
+                ? 'The server couldn’t save this draft.'
                 : undefined,
       failed,
       action: discardFailed() ? 'retry-discard' : 'retry',
@@ -143,7 +143,7 @@ export function createDraftSyncStatus(options: {
     error: () =>
       actionError() ??
       (saved.error
-        ? 'Unable to read local draft status. Retry to check the saved draft.'
+        ? 'Couldn’t read local draft status. Retry to check the saved draft.'
         : undefined),
     retry: () => {
       fireAndForget(

@@ -35,7 +35,7 @@ export default {
   decline: 'Decline',
   withdraw: 'Withdraw',
   revealToken: 'Reveal token',
-  actionFailed: 'Something went wrong. Try again.',
+  actionFailed: 'Something went wrong on our end. Try again in a moment.',
 
   confirmTitle: 'Approve account manager',
   confirmManaged:

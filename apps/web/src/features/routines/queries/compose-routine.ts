@@ -29,7 +29,7 @@ export type ComposerContext = {
   codeSteps: boolean;
 };
 
-export const COMPOSE_FAILED = 'Couldn’t draft that routine. Please try again.';
+export const COMPOSE_FAILED = 'Couldn’t draft that routine. Try again.';
 const TOO_LARGE =
   'This routine is too large for AI to draft. Shorten it and try again.';
 const TIMED_OUT =

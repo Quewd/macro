@@ -229,7 +229,7 @@ export function createPipelineImport(
       setError(
         cause instanceof PipelineImportRefusal
           ? cause.message
-          : 'Could not finish the import. Retry to add the rows that are still missing.'
+          : 'Couldn’t finish the import. Retry to add the rows that are still missing.'
       );
     }
     try {

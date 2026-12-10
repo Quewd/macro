@@ -90,7 +90,7 @@ describe('credit purchase', () => {
       500,
       '{"error":"internal error"}',
       'SERVER_ERROR',
-      'Internal server error',
+      'Something went wrong on our end. Try again in a moment.',
     ],
   ])(
     'reports a %i response for the purchase views',

@@ -506,7 +506,7 @@ const bulkRenameOnSettled = (
   if (!hasFailed) return;
 
   console.error(`Failed rename`, params, data, error);
-  toast.failure('Failed to rename');
+  toast.failure('Couldn’t rename');
 
   if (!onMutateResult) {
     // most likely nothing to rollback, but it's possible there were mutations that succeeded before the OnMutate failed

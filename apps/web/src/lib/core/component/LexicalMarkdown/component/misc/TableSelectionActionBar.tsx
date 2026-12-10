@@ -175,7 +175,7 @@ export function TableSelectionActionBar() {
     const data = readSelectionData();
     if (!currentEditor || !data) return;
     if (!(await writeClipboardData(data))) {
-      toast.failure('Failed to cut cells');
+      toast.failure('Couldn’t cut cells');
       return;
     }
     // Clear the selected cells via the same path as backspacing a table

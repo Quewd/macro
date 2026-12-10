@@ -50,7 +50,7 @@ it('previews a pipeline by name, and a trashed or missing one as deleted', async
   });
 
   getCrmPipeline.mockResolvedValueOnce(
-    err([{ code: 'NOT_FOUND', message: 'Resource not found' }])
+    err([{ code: 'NOT_FOUND', message: 'We couldn’t find that' }])
   );
   const missing = await fetchRestPreviewBatch([
     { type: 'crm_pipeline', id: 'gone' },

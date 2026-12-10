@@ -72,7 +72,7 @@ export function createDatabaseTransfers(props: {
       (failure) =>
         toast.failure(
           failure.kind === 'unreadable'
-            ? 'Could not read this file.'
+            ? 'Couldn’t read this file.'
             : databaseCsvMessage(failure)
         )
     );
@@ -105,7 +105,7 @@ export function createDatabaseTransfers(props: {
         toast.failure(
           failure.kind === 'too-large'
             ? 'This table is too large for CSV export.'
-            : 'Could not export this table.'
+            : 'Couldn’t export this table.'
         )
     );
   }
