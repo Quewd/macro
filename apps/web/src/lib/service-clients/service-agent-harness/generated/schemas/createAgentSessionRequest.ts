@@ -14,6 +14,7 @@ import type { CreateAgentSessionRequestPromptActionId } from './createAgentSessi
 import type { CreateAgentSessionRequestPromptClientId } from './createAgentSessionRequestPromptClientId';
 import type { CreateAgentSessionRequestRepoBranch } from './createAgentSessionRequestRepoBranch';
 import type { CreateAgentSessionRequestRepoUrl } from './createAgentSessionRequestRepoUrl';
+import type { CreateAgentSessionRequestResumeSessionId } from './createAgentSessionRequestResumeSessionId';
 import type { CreateAgentSessionRequestThread } from './createAgentSessionRequestThread';
 import type { CreateAgentSessionRequestWorkspace } from './createAgentSessionRequestWorkspace';
 import type { PromptAttachment } from './promptAttachment';
@@ -97,6 +98,14 @@ this starts the session as Cursor — the only managed persona that
 honors a repository. For external sessions this is informational:
 cloning it is the runtime operator's job. */
   repoUrl?: CreateAgentSessionRequestRepoUrl;
+  /** The agent's own id for a conversation it already has on the runtime's
+machine (a Claude Code or Codex session started outside Quewd). The
+external shape only, and only from a signed-in person. The session
+forks that conversation (`session/fork`) and works on the fork; the
+conversation itself is never loaded, resumed or written to. Refused
+with 409 while another of the person's sessions that is not archived
+already is or continues it. */
+  resumeSessionId?: CreateAgentSessionRequestResumeSessionId;
   thread?: CreateAgentSessionRequestThread;
   /** Absolute directory the bot's harness runs in on its runtime. Present
 for an external session, absent for a managed one, which runs in the

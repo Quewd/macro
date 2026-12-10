@@ -222,6 +222,7 @@ export * from './createAgentSessionRequestPromptActionId';
 export * from './createAgentSessionRequestPromptClientId';
 export * from './createAgentSessionRequestRepoBranch';
 export * from './createAgentSessionRequestRepoUrl';
+export * from './createAgentSessionRequestResumeSessionId';
 export * from './createAgentSessionRequestThread';
 export * from './createAgentSessionRequestWorkspace';
 export * from './createAgentSessionResponse';
