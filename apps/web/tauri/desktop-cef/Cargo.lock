@@ -6645,6 +6645,7 @@ name = "quewd-desktop-cef"
 version = "0.1.0"
 dependencies = [
  "app",
+ "block2 0.6.2",
  "getrandom 0.3.4",
  "navigation_plugin",
  "objc2 0.6.5",

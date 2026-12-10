@@ -31,8 +31,11 @@ tauri = { version = "2.11", features = ["devtools", "protocol-asset", "unstable"
 stream_deck_pedal = { path = "stream_deck_pedal" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
+# The completion block of AVCaptureDevice's permission prompt (src/media_permission.rs).
+block2 = "0.6"
 tauri-runtime-cef = { git = "https://github.com/macro-inc/tauri", rev = "92842818", features = ["devtools", "unstable"] }
-# The teleprompter's display names and window level (src/teleprompter.rs).
+# The teleprompter's display names and window level (src/teleprompter.rs), and
+# AVCaptureDevice (src/media_permission.rs).
 objc2 = "0.6"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSGraphics", "NSResponder", "NSScreen", "NSWindow", "objc2-core-foundation"] }
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSDictionary", "NSEnumerator", "NSGeometry", "NSString", "NSValue", "objc2-core-foundation"] }
