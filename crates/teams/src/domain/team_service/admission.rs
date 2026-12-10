@@ -13,7 +13,7 @@
 //! member's personal plan ends, refunded for its unused time.
 
 use channels::domain::ports::ChannelService;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use notification::domain::service::NotificationIngress;
 use roles_and_permissions::domain::{

@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::events::{InitiativeEventPublisher, InitiativeMacroEvent, InitiativeTopicEvent};
-use macro_event_broker::MacroEvent;
+use quewd_event_broker::MacroEvent;
 use std::{
     future::Future,
     pin::Pin,

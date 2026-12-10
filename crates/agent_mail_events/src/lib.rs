@@ -9,7 +9,7 @@
 mod test;
 
 use chrono::{DateTime, Utc};
-use macro_event_broker::{Event, MacroEvent, TopicEvent};
+use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroAgentMailTopic;
 use macro_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};

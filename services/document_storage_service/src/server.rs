@@ -137,7 +137,7 @@ use macro_authorization::{
     PgHarnessAuthorizer, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use macro_env_var::maybe_env_vars;
-use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use quewd_service_urls::{
     AiEditingWorkerUrl, ConnectionGatewayUrl, LexicalServiceUrl, StaticFileServiceUrl,
     SyncServiceUrl,

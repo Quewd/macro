@@ -31,7 +31,7 @@ use email::domain::events::{EmailMacroEvent, EmailTopicEvent};
 use github_pull_requests::broker::{GithubPullRequestMacroEvent, GithubPullRequestTopicEvent};
 use initiative::domain::events::{InitiativeMacroEvent, InitiativeTopicEvent};
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
 };
 use macro_user_id::user_id::MacroUserIdStr;
@@ -64,7 +64,7 @@ type SoupRealtimeKafkaAdapter = KafkaConsumerAdapter<SoupRealtimeConsumerGroup, 
 type SoupRealtimeKafkaConsumer =
     MacroEventConsumerService<DeclaredMacroEvent, SoupRealtimeKafkaAdapter>;
 
-macro_event_broker::declare_topics!(
+quewd_event_broker::declare_topics!(
     DeclaredMacroEvent:
         GithubPullRequestMacroEvent,
         DocumentMacroEvent,

@@ -8,7 +8,7 @@
 use documents_hex::domain::released_attachments::{
     ReleasedAttachmentRepo, ReleasedAttachmentService,
 };
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use sqlx::PgPool;
 use std::time::Duration;
 use tokio::time::MissedTickBehavior;

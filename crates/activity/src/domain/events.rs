@@ -12,7 +12,7 @@
 mod test;
 
 use chrono::{DateTime, Utc};
-use macro_event_broker::{Event, MacroEvent, TopicEvent};
+use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroActivityTopic;
 use model_entity::EntityType;
 use serde::{Deserialize, Serialize};

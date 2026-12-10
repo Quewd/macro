@@ -32,7 +32,7 @@ use crate::domain::events::EmailMacroEvent;
 use crate::domain::message_labels::gmail_ops::GmailOpsLinks;
 use anyhow::anyhow;
 use delete_message::delete_message;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use models_email::gmail::inbox_sync::{InboxSyncOperation, InboxSyncPubsubMessage};
 use models_email::service::link::Link;
 use models_email::service::pubsub::{DetailedError, FailureReason, ProcessingError};

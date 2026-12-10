@@ -27,7 +27,7 @@ default = ["kafka"]
 docs = ["dep:aquamarine"]
 # The Kafka publishers and consumer. Off for crates that only need the
 # notification ports, so librdkafka stays out of the self-hosted `macrod`.
-kafka = ["dep:kafka_util", "dep:rdkafka", "macro_event_broker/outbound"]
+kafka = ["dep:kafka_util", "dep:rdkafka", "quewd_event_broker/outbound"]
 redis-tests = []
 schema = ["dep:utoipa", "macro_user_id/schema", "notification_state/schema"]
 
@@ -53,7 +53,7 @@ last_online_tracker = { path = "../last_online_tracker" }
 macro_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
-macro_event_broker = { path = "../macro_event_broker", default-features = false }
+quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 quewd_service_urls = { path = "../macro_service_urls" }
 macro_user_id = { path = "../macro_user_id" }

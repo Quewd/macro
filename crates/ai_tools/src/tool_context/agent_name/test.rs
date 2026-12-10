@@ -4,7 +4,7 @@ use bots::{
     outbound::pg_bots_repo::PgBotsRepo,
 };
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_event_broker::NoopMacroEventBroker;
+use quewd_event_broker::NoopMacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 

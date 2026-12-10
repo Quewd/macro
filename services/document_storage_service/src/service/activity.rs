@@ -15,7 +15,7 @@ use documents_hex::domain::events::DocumentMacroEvent;
 use email::domain::events::EmailMacroEvent;
 use forms::domain::events::FormMacroEvent;
 use initiative::domain::events::InitiativeMacroEvent;
-use macro_event_broker::MacroEvent as _;
+use quewd_event_broker::MacroEvent as _;
 use messages::outbound::broker::MessageMacroEvent;
 use password_events::PasswordMacroEvent;
 use projects_hex::domain::events::ProjectMacroEvent;
@@ -26,7 +26,7 @@ use time_tracking::domain::events::TimeEntryMacroEvent;
 mod source {
     use super::*;
 
-    macro_event_broker::declare_topics!(
+    quewd_event_broker::declare_topics!(
         ActivitySourceEvent:
             DocumentMacroEvent,
             ChannelMacroEvent,
@@ -56,7 +56,7 @@ pub(crate) async fn ingest(
     event: ActivitySourceEvent,
     editing_activity: &impl documents_hex::domain::ports::EditingActivityStore,
 ) -> Ingest {
-    fn arm<E: activity::ActivitySource>(envelope: &macro_event_broker::Event<E>) -> Ingest {
+    fn arm<E: activity::ActivitySource>(envelope: &quewd_event_broker::Event<E>) -> Ingest {
         envelope.event.ingest(envelope.event_id)
     }
 

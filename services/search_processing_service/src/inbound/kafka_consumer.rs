@@ -71,7 +71,7 @@ use documents::domain::events::DocumentMacroEvent;
 use kafka_util::{
     GroupName, InitialOffset, KafkaEventConsumer, Prefetch, consumer_span, record_span_error,
 };
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection, MacroEventConsumerService,
 };
 use messages::outbound::broker::MessageMacroEvent;
@@ -139,7 +139,7 @@ impl GroupName for SearchProcessingConsumerGroup {
 type LaneConsumer<L> =
     MacroEventConsumerService<L, KafkaConsumerAdapter<SearchProcessingConsumerGroup, L>>;
 
-macro_event_broker::declare_topics!(
+quewd_event_broker::declare_topics!(
     DeclaredMacroEvent:
         AgentSessionLifecycleMacroEvent,
         CalendarMacroEvent,
@@ -153,9 +153,9 @@ macro_event_broker::declare_topics!(
         PropertyMacroEvent,
 );
 
-macro_event_broker::declare_topics!(EmailLaneEvent: EmailMacroEvent);
+quewd_event_broker::declare_topics!(EmailLaneEvent: EmailMacroEvent);
 
-macro_event_broker::declare_topics!(
+quewd_event_broker::declare_topics!(
     LiveLaneEvent:
         AgentSessionLifecycleMacroEvent,
         CalendarMacroEvent,

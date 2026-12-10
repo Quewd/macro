@@ -1,7 +1,7 @@
 //! A small, retry-safe first database. Blueprint and provisioning policy live here.
 
 use chrono::{DateTime, Utc};
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use models_databases::OptionId;
 use models_databases::position::{Position, PositionError, key_between};
 use models_databases::views::{Lane, LaneKey, ViewLayout, ViewQuery};

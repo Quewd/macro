@@ -10,7 +10,7 @@
 use std::time::Duration;
 
 use kafka_util::{InitialOffset, KafkaEventConsumer, Ungrouped};
-use macro_event_broker::{
+use quewd_event_broker::{
     EventBrokerError, KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection,
     MacroEventConsumerService,
 };
@@ -27,7 +27,7 @@ const TOPIC_METADATA_TIMEOUT: Duration = Duration::from_secs(10);
 type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredMacroEvent>;
 type VaultEventConsumer = MacroEventConsumerService<DeclaredMacroEvent, IndependentKafkaConsumer>;
 
-macro_event_broker::declare_topics!(DeclaredMacroEvent: PasswordVaultMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredMacroEvent: PasswordVaultMacroEvent);
 
 /// Independent consumer of vault hints, from the end of every partition.
 pub struct VaultTopicConsumer {

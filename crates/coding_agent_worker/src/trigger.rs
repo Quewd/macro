@@ -10,7 +10,7 @@ use agent_trigger::domain::broker_events::{
 };
 use agent_trigger::domain::task_assignment::assignment_instructions;
 use bot_id::BotId;
-use macro_event_broker::Event;
+use quewd_event_broker::Event;
 use macro_user_id::user_id::MacroUserIdStr;
 use macro_uuid::Uuid;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};

@@ -1,7 +1,7 @@
 //! Delivery of committed vault access-request events: an inbox notification
 //! to reviewers for a new request, and a private `macro.passwords` hint to the
 //! requesting agent for a resolution. Neither grants anything.
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_notifications::PasswordAccessRequestedMetadata;
 use notification::domain::{models::SendNotificationRequestBuilder, service::NotificationIngress};

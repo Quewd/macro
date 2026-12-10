@@ -22,7 +22,7 @@ use entity_access::domain::models::{
     EntityPermission, OwnerAccessLevel, ViewAccessLevel,
 };
 use entity_access_management::domain::ports::EntityAccessManagementService;
-use macro_event_broker::{MacroEventBroker, NoopMacroEventBroker};
+use quewd_event_broker::{MacroEventBroker, NoopMacroEventBroker};
 use macro_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use model_owner::Owner;

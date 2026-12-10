@@ -2,7 +2,7 @@
 //! subscription and reads its terms.
 
 use channels::domain::ports::ChannelService;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use notification::domain::service::NotificationIngress;
 use roles_and_permissions::domain::port::UserRolesAndPermissionsService;
 

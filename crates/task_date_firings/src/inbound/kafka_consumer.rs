@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use chrono::Utc;
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
 };
 use models_properties::EntityType;
@@ -37,7 +37,7 @@ impl GroupName for TaskDateFiringsGroup {
     const INITIAL_OFFSET: InitialOffset = InitialOffset::Latest;
 }
 
-macro_event_broker::declare_topics!(DeclaredMacroEvent: PropertyMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredMacroEvent: PropertyMacroEvent);
 
 type FiringsKafkaAdapter = KafkaConsumerAdapter<TaskDateFiringsGroup, DeclaredMacroEvent>;
 

@@ -24,7 +24,7 @@ use entity_access::domain::models::{
     MemberParticipantRole, ParticipantRole,
 };
 use harnesses::domain::ports::HarnessTeamAgents;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 

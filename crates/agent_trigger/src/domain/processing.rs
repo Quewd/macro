@@ -3,7 +3,7 @@
 use agent_session::domain::error::AgentSessionError;
 use agent_session::domain::ports::AgentSessionRepo;
 use channels::domain::models::ChannelType;
-use macro_event_broker::{EventBrokerError, MacroEvent as _, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, MacroEvent as _, MacroEventBroker};
 use macro_uuid::Uuid;
 use messages::domain::events::MessagePostedMetadata;
 use messages::domain::models::MessageParent;

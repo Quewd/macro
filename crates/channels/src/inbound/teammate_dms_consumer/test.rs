@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::{dm::EnsureDmsSummary, ports::ChannelMutationErr};
-use macro_event_broker::{Event, MacroEvent as _, MacroEventCollection as _, MessageParts};
+use quewd_event_broker::{Event, MacroEvent as _, MacroEventCollection as _, MessageParts};
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Default)]

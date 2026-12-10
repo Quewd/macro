@@ -14,7 +14,7 @@ use entity_access::domain::models::{
     ParticipantRole,
 };
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker, NoopMacroEventBroker};
+use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker, NoopMacroEventBroker};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use std::sync::{Arc, Mutex};

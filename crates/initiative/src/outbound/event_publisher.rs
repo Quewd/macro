@@ -1,6 +1,6 @@
 //! Initiative event publication through Quewd's shared event broker.
 
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use std::{future::Future, pin::Pin};
 
 use crate::domain::{

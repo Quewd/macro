@@ -21,7 +21,7 @@
 //! lists drop the trashed ones and nothing else reacts per document.
 
 use super::events::{DocumentMacroEvent, EmailAttachmentsReleasedMetadata};
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use std::future::Future;
 
 pub mod orphans;

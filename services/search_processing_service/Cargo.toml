@@ -15,7 +15,7 @@ processing = [
   "dep:documents",
   "dep:email",
   "dep:kafka_util",
-  "dep:macro_event_broker",
+  "dep:quewd_event_broker",
   "dep:quewd_event_topics",
   "dep:models_properties",
   "dep:opentelemetry",
@@ -29,7 +29,7 @@ processing = [
 ]
 service = [
   "dep:documents",
-  "dep:macro_event_broker",
+  "dep:quewd_event_broker",
   "quewd_db_client",
   "dep:models_properties",
   "dep:properties",
@@ -86,7 +86,7 @@ macro_entrypoint = { path = "../../crates/macro_entrypoint" }
 quewd_env = { path = "../../crates/macro_env" }
 macro_env_var = { path = "../../crates/macro_env_var" }
 calendar_events = { path = "../../crates/calendar_events" }
-macro_event_broker = { path = "../../crates/macro_event_broker", default-features = false, features = [
+quewd_event_broker = { path = "../../crates/macro_event_broker", default-features = false, features = [
   "outbound",
 ], optional = true }
 quewd_event_topics = { path = "../../crates/macro_event_topics", optional = true }

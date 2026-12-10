@@ -45,8 +45,8 @@ pub(super) async fn host(pool: &PgPool) -> Host {
         )),
     );
     // All event delivery is confined to an unavailable loopback endpoint.
-    let broker = macro_event_broker::MacroEventBrokerService::new(
-        macro_event_broker::KafkaEventPublisher::new("127.0.0.1:1").unwrap(),
+    let broker = quewd_event_broker::MacroEventBrokerService::new(
+        quewd_event_broker::KafkaEventPublisher::new("127.0.0.1:1").unwrap(),
         tokio_util::task::TaskTracker::new(),
     );
     let s3_config = aws_sdk_s3::Config::builder()

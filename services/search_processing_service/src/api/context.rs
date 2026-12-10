@@ -2,7 +2,7 @@ use axum::extract::FromRef;
 use macro_authorization::{
     MacroAuthorizationServiceImpl, MacroAuthorizationState, NoopMacroAuthJwtValidator,
 };
-use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use std::sync::Arc;
 use tokio_util::task::TaskTracker;
 

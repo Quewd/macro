@@ -4,7 +4,7 @@
 use databases::domain::models::TableDetail;
 use databases::domain::ports::{DatabaseMetadataReads, DatabaseRowReads, DatabasesService};
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt};
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use models_forms::{FormCollaboration, FormPublicationProblem};
 
 use super::layout::{asks_for_a_file, form_detail, validate_layout};

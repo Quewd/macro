@@ -11,7 +11,7 @@
 use document_sub_type::DocumentSubType;
 use documents::domain::events::{DocumentMacroEvent, DocumentTopicEvent};
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, consumer_span, record_span_error};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
 };
 use models_properties::EntityType;
@@ -41,7 +41,7 @@ impl GroupName for TeammateTasksConsumerGroup {
     const INITIAL_OFFSET: InitialOffset = InitialOffset::Latest;
 }
 
-macro_event_broker::declare_topics!(TaskEvents: PropertyMacroEvent, DocumentMacroEvent);
+quewd_event_broker::declare_topics!(TaskEvents: PropertyMacroEvent, DocumentMacroEvent);
 
 type TasksKafkaAdapter = KafkaConsumerAdapter<TeammateTasksConsumerGroup, TaskEvents>;
 type TasksConsumer = MacroEventConsumerService<TaskEvents, TasksKafkaAdapter>;

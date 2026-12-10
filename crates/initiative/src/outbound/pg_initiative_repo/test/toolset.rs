@@ -18,7 +18,7 @@ use entity_access::{
     },
     outbound::PgAccessRepository,
 };
-use macro_event_broker::MacroEvent;
+use quewd_event_broker::MacroEvent;
 use std::{
     collections::HashMap,
     sync::{Arc, Mutex},

@@ -6,7 +6,7 @@ use email::domain::{
     },
     events::{EmailMacroEvent, LinkConnectedMetadata},
 };
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use std::sync::Arc;
 
 pub struct InitialConnectionBackfill<R, Q, H, E> {

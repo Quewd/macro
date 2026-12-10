@@ -1,6 +1,6 @@
 use ::activity::{Action, Actor, activity_id};
 use chrono::{TimeZone as _, Utc};
-use macro_event_broker::Event;
+use quewd_event_broker::Event;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use models_databases::TableId;

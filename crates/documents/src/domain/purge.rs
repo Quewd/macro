@@ -5,7 +5,7 @@ use super::{
     events::{DocumentMacroEvent, DocumentPurgedMetadata},
     models::DocumentError,
 };
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use model_owner::Owner;
 use rootcause::{Report, prelude::*};
 use shared_entity_registry::{OwnedPurgeOutcome, PurgeOwnedEntity};

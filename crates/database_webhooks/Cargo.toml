@@ -48,5 +48,5 @@ tower = { workspace = true }
 databases = { path = "../databases", features = ["postgres"] }
 entity_access = { path = "../entity_access", default-features = false, features = ["outbound"] }
 macro_db_migrator = { path = "../macro_db_migrator" }
-macro_event_broker = { path = "../macro_event_broker", default-features = false }
+quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

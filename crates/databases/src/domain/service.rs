@@ -28,7 +28,7 @@ use entity_access::domain::models::{
     AccessLevel, EditAccessLevel, EntityAccessAuth, EntityAccessReceipt, EntityPermission,
     OwnerAccessLevel, RequiredPermission, ViewAccessLevel,
 };
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use models_properties::service::property_option::PropertyOptionValue;
 use models_properties::service::property_value::PropertyValue;
 use models_properties::shared::DataType;

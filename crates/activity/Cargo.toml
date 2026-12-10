@@ -19,7 +19,7 @@ consumer = [
   "dep:rdkafka",
   "dep:tokio",
   "dep:tracing",
-  "macro_event_broker/outbound",
+  "quewd_event_broker/outbound",
 ]
 default = ["consumer", "outbound", "realtime"]
 outbound = ["dep:sqlx", "dep:tracing", "dep:entity_access"]
@@ -45,7 +45,7 @@ chrono = { workspace = true }
 chrono-tz = { workspace = true }
 futures = { workspace = true, optional = true }
 kafka_util = { path = "../kafka_util", optional = true }
-macro_event_broker = { path = "../macro_event_broker", default-features = false }
+quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 macro_user_id = { path = "../macro_user_id" }
 model-entity = { path = "../model-entity" }

@@ -8,7 +8,7 @@ use entity_access_management::domain::ports::EntityAccessManagementService;
 use entity_registry::{BotFacts, EntityRegistryResult, OwnerGrantPolicy};
 use entity_registry_db_utils::OwnedEntityRegistrar;
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_event_broker::NoopMacroEventBroker;
+use quewd_event_broker::NoopMacroEventBroker;
 use sqlx::PgPool;
 
 use super::*;

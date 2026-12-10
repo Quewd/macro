@@ -1,7 +1,7 @@
 //! Broker envelope and publication for verified GitHub App deliveries.
 
 use crate::domain::models::GithubWebhookReceived;
-use macro_event_broker::{Event, MacroEvent, TopicEvent};
+use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroGithubWebhooksTopic;
 use serde::{Deserialize, Serialize};
 
@@ -55,7 +55,7 @@ impl MacroEvent for GithubWebhookMacroEvent {
 pub struct BrokerGithubWebhookPublisher<B>(pub B);
 
 #[cfg(feature = "sync")]
-impl<B: macro_event_broker::MacroEventBroker> crate::domain::ports::GithubWebhookPublisher
+impl<B: quewd_event_broker::MacroEventBroker> crate::domain::ports::GithubWebhookPublisher
     for BrokerGithubWebhookPublisher<B>
 {
     fn publish_received(

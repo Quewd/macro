@@ -9,7 +9,7 @@ use crate::domain::{
     ports::{EmailMessageEnqueuer, EmailRepo},
 };
 use frecency::domain::ports::FrecencyQueryService;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use std::collections::{HashSet, VecDeque};
 use std::ops::Range;
 use uuid::Uuid;

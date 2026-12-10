@@ -5,7 +5,7 @@ use crate::domain::events::{
     MessageMentionedMetadata, MessagePatchedMetadata, MessagePostedMetadata,
     MessageReactionAddedMetadata, MessageReactionRemovedMetadata,
 };
-use macro_event_broker::{Event, MacroEvent, TopicEvent};
+use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroMessagesTopic;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
@@ -142,7 +142,7 @@ impl<Broker> BrokerMessagePublisher<Broker> {
 }
 
 #[cfg(feature = "ports")]
-impl<Broker: macro_event_broker::MacroEventBroker> crate::domain::ports::MessageEventPublisher
+impl<Broker: quewd_event_broker::MacroEventBroker> crate::domain::ports::MessageEventPublisher
     for BrokerMessagePublisher<Broker>
 {
     async fn publish(

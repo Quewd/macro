@@ -3,7 +3,7 @@
 use std::borrow::Cow;
 
 use ::email::domain::events::{EmailEventOrigin, EmailMacroEvent, EmailTopicEvent};
-use macro_event_broker::MacroEvent as _;
+use quewd_event_broker::MacroEvent as _;
 use rootcause::Report;
 use uuid::Uuid;
 

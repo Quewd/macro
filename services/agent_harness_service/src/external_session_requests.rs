@@ -14,7 +14,7 @@ use agent_session::domain::ports::{
 };
 use agent_trigger::domain::broker_events::{AgentSessionMacroEvent, AgentSessionRequestedEvent};
 use harnesses::outbound::pg_harness_repo::PgHarnessRepo;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use model_owner::Owner;
 
 /// How long a runtime gets to create the session before the request is

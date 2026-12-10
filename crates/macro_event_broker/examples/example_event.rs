@@ -1,4 +1,4 @@
-use macro_event_broker::{
+use quewd_event_broker::{
     Event, EventBrokerError, EventPublisher, GlobalSpawner, MacroEvent, MacroEventBroker,
     MacroEventBrokerService, TopicEvent,
 };

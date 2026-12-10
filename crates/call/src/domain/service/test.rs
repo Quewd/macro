@@ -11,7 +11,7 @@ use entity_access::domain::models::{
 };
 use entity_access::domain::ports::NoOpEntityAccessService;
 use entity_mutation::{DeleteEntityPermanently, UpdateEntitySharePolicy};
-use macro_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
 use macro_user_id::cowlike::CowLike;
 use macro_user_id::user_id::MacroUserIdStr;
 use models_permissions::share_permission::access_level::AccessLevel;
@@ -672,7 +672,7 @@ fn mock_get_or_create_repo_with_recording(
     repo
 }
 
-type BaseGetOrCreateCallService<Cn, B = macro_event_broker::NoopMacroEventBroker> = CallServiceImpl<
+type BaseGetOrCreateCallService<Cn, B = quewd_event_broker::NoopMacroEventBroker> = CallServiceImpl<
     MockCallRepository,
     MockRtcClient,
     Cn,

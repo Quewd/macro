@@ -8,7 +8,7 @@ use rootcause::Report;
 use uuid::Uuid;
 
 use crate::domain::events::{CalendarEventMetadata, CalendarMacroEvent, CalendarTopicEvent};
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 
 use super::{
     ics::{

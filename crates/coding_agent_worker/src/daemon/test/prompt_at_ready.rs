@@ -54,7 +54,7 @@ struct ControlPlane {
 impl ControlPlane {
     /// Publish one trigger event: to every open stream, and to the log a
     /// stream resuming with `Last-Event-ID` replays.
-    fn publish(&self, event: &macro_event_broker::Event<AgentTriggerTopicEvent>) {
+    fn publish(&self, event: &quewd_event_broker::Event<AgentTriggerTopicEvent>) {
         let mut published = self.published.lock().unwrap();
         let entry = (event.event_id, serde_json::to_string(event).unwrap());
         published.push(entry.clone());
@@ -295,8 +295,8 @@ async fn computer_ready(
 }
 
 /// The composer asking `AGENT` for a new session.
-fn session_request(session: AgentSessionId) -> macro_event_broker::Event<AgentTriggerTopicEvent> {
-    macro_event_broker::Event::new(AgentTriggerTopicEvent::New(
+fn session_request(session: AgentSessionId) -> quewd_event_broker::Event<AgentTriggerTopicEvent> {
+    quewd_event_broker::Event::new(AgentTriggerTopicEvent::New(
         NewAgentSessionEvent::Requested(AgentSessionRequestedEvent {
             repo_url: None,
             bot_id: AGENT,

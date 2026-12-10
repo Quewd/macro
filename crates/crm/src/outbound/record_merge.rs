@@ -2376,7 +2376,7 @@ pub struct PropertyMergeEffects<Broker>(pub Broker);
 
 impl<Broker> crate::domain::record_merge::service::MergeEffects for PropertyMergeEffects<Broker>
 where
-    Broker: macro_event_broker::MacroEventBroker + Send + Sync,
+    Broker: quewd_event_broker::MacroEventBroker + Send + Sync,
 {
     fn properties_changed(&self, changes: &[ChangedEntityProperty]) {
         use properties::domain::events::{EntityPropertyUpdatedMetadata, PropertyMacroEvent};

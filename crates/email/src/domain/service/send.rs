@@ -4,7 +4,7 @@ use crate::domain::{
     ports::{EmailMessageEnqueuer, EmailRepo},
 };
 use frecency::domain::ports::FrecencyQueryService;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 
 use super::EmailServiceImpl;
 

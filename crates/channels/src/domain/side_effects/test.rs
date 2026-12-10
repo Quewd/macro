@@ -1311,12 +1311,12 @@ struct PublishedEvent {
 }
 
 impl MacroEventBroker for TestEventBroker {
-    fn send_event<E: macro_event_broker::MacroEvent + ?Sized>(
+    fn send_event<E: quewd_event_broker::MacroEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<
-        tokio::task::JoinHandle<Result<(), macro_event_broker::EventBrokerError>>,
-        macro_event_broker::EventBrokerError,
+        tokio::task::JoinHandle<Result<(), quewd_event_broker::EventBrokerError>>,
+        quewd_event_broker::EventBrokerError,
     > {
         self.published.lock().unwrap().push(PublishedEvent {
             topic: event.topic().to_string(),
@@ -1469,7 +1469,7 @@ async fn silent_message_posted_notifies_no_mention_but_still_publishes_it() {
 
 #[test]
 fn broker_events_map_participant_joined_to_participant_added() {
-    use macro_event_broker::MacroEvent as _;
+    use quewd_event_broker::MacroEvent as _;
     let channel_id = Uuid::new_v4();
     let events = broker_events_for_event(&ChannelEvent::ParticipantJoined {
         channel_id,
@@ -1490,7 +1490,7 @@ fn broker_events_map_participant_joined_to_participant_added() {
 
 #[test]
 fn broker_events_carry_the_requesters_name_on_a_request_to_join() {
-    use macro_event_broker::MacroEvent as _;
+    use quewd_event_broker::MacroEvent as _;
     let channel_id = Uuid::new_v4();
     let events = broker_events_for_event(&ChannelEvent::AccessRequested {
         request: ChannelAccessRequest {
@@ -1523,7 +1523,7 @@ fn broker_events_carry_the_requesters_name_on_a_request_to_join() {
 
 #[test]
 fn broker_events_map_channel_updated() {
-    use macro_event_broker::MacroEvent as _;
+    use quewd_event_broker::MacroEvent as _;
     let channel_id = Uuid::new_v4();
     let events = broker_events_for_event(&ChannelEvent::ChannelUpdated {
         channel_id,
@@ -1569,7 +1569,7 @@ fn broker_events_skip_entity_mention_events() {
 
 #[test]
 fn mention_broker_events_map_message_posted_mentions() {
-    use macro_event_broker::MacroEvent as _;
+    use quewd_event_broker::MacroEvent as _;
     let channel_id = Uuid::new_v4();
     let message_id = Uuid::new_v4();
     let now = Utc::now();
@@ -1622,7 +1622,7 @@ fn mention_broker_events_map_message_posted_mentions() {
 
 #[test]
 fn mention_broker_events_map_entity_mention_created_and_deleted() {
-    use macro_event_broker::MacroEvent as _;
+    use quewd_event_broker::MacroEvent as _;
     let mention = entity_mention("bot", "bot-1");
 
     let created = mention_broker_events_for_event(&ChannelEvent::EntityMentionCreated {

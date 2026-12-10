@@ -15,7 +15,7 @@ use lambda_runtime::{
 };
 use quewd_db_client::document::get_all_documents::{ExpiredDocument, get_documents_to_delete};
 use quewd_db_client::projects::ProjectToDelete;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use model_owner::Owner;
 use projects::domain::events::{ProjectMacroEvent, ProjectPermanentlyDeletedMetadata};
 

@@ -30,7 +30,7 @@ use email::domain::events::{
     ThreadReadMetadata, ThreadSpamChangedMetadata, ThreadTrashedMetadata, ThreadsReindexReason,
     ThreadsReindexRequestedMetadata,
 };
-use macro_event_broker::{Event, EventBrokerError, MacroEventCollection as _, MessageParts};
+use quewd_event_broker::{Event, EventBrokerError, MacroEventCollection as _, MessageParts};
 use macro_user_id::user_id::MacroUserIdStr;
 use messages::domain::events::{
     MessageAttachmentCreatedMetadata, MessageDeletedMetadata, MessageEventAttachment,

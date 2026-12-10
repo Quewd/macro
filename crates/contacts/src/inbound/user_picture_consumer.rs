@@ -19,7 +19,7 @@ use crate::domain::{
     service::picture_fanout::{UserPictureFanout, coalesce_users},
 };
 use kafka_util::{GroupName, KafkaEventConsumer};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
 };
 use macro_user_id::user_id::MacroUserIdStr;
@@ -42,7 +42,7 @@ type UserPictureKafkaAdapter = KafkaConsumerAdapter<UserPictureConsumerGroup, De
 type UserPictureKafkaConsumer =
     MacroEventConsumerService<DeclaredMacroEvent, UserPictureKafkaAdapter>;
 
-macro_event_broker::declare_topics!(DeclaredMacroEvent: UserMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredMacroEvent: UserMacroEvent);
 
 /// How long a batch keeps collecting records after its first one.
 const BATCH_WINDOW: Duration = Duration::from_millis(250);

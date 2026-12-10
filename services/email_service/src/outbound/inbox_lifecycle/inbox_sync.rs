@@ -16,7 +16,7 @@ use crate::outbound::persistence_error::InboxPersistenceError;
 use email::domain::mailbox::inbox_sync::*;
 use email_api_client::domain::models::EmailApiError;
 use futures::future::BoxFuture;
-use macro_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
 use macro_user_id::user_id::MacroUserIdStr;
 use models_email::api::refresh::RefreshEmailEvent;
 use models_email::gmail::inbox_sync::InboxSyncPubsubMessage;

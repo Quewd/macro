@@ -1,5 +1,5 @@
 use super::*;
-use macro_event_broker::NoopMacroEventBroker;
+use quewd_event_broker::NoopMacroEventBroker;
 use passwords::domain::models::{ItemId, TeamId};
 use uuid::Uuid;
 

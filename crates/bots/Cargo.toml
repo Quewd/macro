@@ -38,7 +38,7 @@ realtime = [
   "dep:rdkafka",
   "dep:serde_json",
   "inbound",
-  "macro_event_broker/outbound",
+  "quewd_event_broker/outbound",
   "outbound",
 ]
 ports = ["dep:channels", "dep:entity_access", "entity_access/ports", "dep:rootcause", "dep:tokio", "messages/ports"]
@@ -65,7 +65,7 @@ hex = { workspace = true }
 kafka_util = { path = "../kafka_util", optional = true }
 macro_authorization = { path = "../macro_authorization", optional = true, default-features = false }
 messages = { path = "../messages" }
-macro_event_broker = { path = "../macro_event_broker", default-features = false }
+quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 mockall = { workspace = true, optional = true }
 model-entity = { path = "../model-entity", optional = true }
 quewd_event_topics = { path = "../macro_event_topics" }

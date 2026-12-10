@@ -4,7 +4,7 @@ use email_api_client::domain::{
     models::{AccessToken, EmailApiError, MailboxAccess, TokenError, TokenFreshness},
     ports::MailboxTokenSource,
 };
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use models_email::service::{
     link::{Link, UserProvider},

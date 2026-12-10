@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::events::CallTopicEvent;
 use crate::domain::records::{CallProvider, ExternalCallId};
-use macro_event_broker::{EventBrokerError, MacroEvent};
+use quewd_event_broker::{EventBrokerError, MacroEvent};
 use std::sync::{Arc, Mutex};
 
 const CALL_ID: Uuid = Uuid::from_u128(0x0198a1b2_c3d4_7e5f_8061_728394a5b6c7);

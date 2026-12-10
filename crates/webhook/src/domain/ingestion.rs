@@ -25,7 +25,7 @@ use documents::domain::events::DocumentTopicEvent;
 use entity_access::domain::models::{AccessError, EntityType};
 use entity_access::domain::ports::EntityAccessService;
 use futures::future::join_all;
-use macro_event_broker::Event;
+use quewd_event_broker::Event;
 use macro_user_id::user_id::MacroUserIdStr;
 use messages::domain::models::MessageParent;
 use messages::outbound::broker::MessageTopicEvent;

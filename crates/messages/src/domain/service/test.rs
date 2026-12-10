@@ -2080,7 +2080,7 @@ async fn a_reaction_publishes_once_when_added_and_once_when_removed_but_not_on_r
     #[cfg(feature = "broker")]
     {
         use crate::outbound::broker::{MessageTopicEvent, topic_events};
-        use macro_event_broker::MacroEvent as _;
+        use quewd_event_broker::MacroEvent as _;
         let facts: Vec<_> = events
             .iter()
             .flat_map(topic_events)

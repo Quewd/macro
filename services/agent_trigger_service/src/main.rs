@@ -37,7 +37,7 @@ use jev::outbound::SystemOneJev;
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, consumer_span, record_span_error};
 use lexical_client::LexicalClient;
 use macro_entrypoint::{MacroEntrypoint, shutdown_signal};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, KafkaEventPublisher, MacroEventBrokerService, MacroEventCollection,
     MacroEventConsumerService,
 };
@@ -82,7 +82,7 @@ type Trigger = AgentTriggerService<
         PgPeopleDirectory<PgBotsRepo>,
     >,
 >;
-type Publisher = MacroEventBrokerService<KafkaEventPublisher, macro_event_broker::GlobalSpawner>;
+type Publisher = MacroEventBrokerService<KafkaEventPublisher, quewd_event_broker::GlobalSpawner>;
 type ChannelTypes = ChannelRepoTypeLookup<PgChannelsRepo>;
 
 type TriggerKafkaAdapter<M> = KafkaConsumerAdapter<AgentTriggerConsumerGroup, M>;
@@ -231,7 +231,7 @@ async fn run() -> anyhow::Result<()> {
     let channel_types = ChannelRepoTypeLookup::new(PgChannelsRepo::new(pool.clone()));
     let publisher = MacroEventBrokerService::new(
         KafkaEventPublisher::new(config.kafka_brokers.as_ref())?,
-        macro_event_broker::GlobalSpawner,
+        quewd_event_broker::GlobalSpawner,
     );
     let project_assignments = ProjectAssignmentService::new(
         PropertiesServiceImpl::new(

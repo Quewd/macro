@@ -48,7 +48,7 @@ quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
 quewd_env = { path = "../../crates/macro_env" }
 macro_env_var = { path = "../../crates/macro_env_var" }
-macro_event_broker = { path = "../../crates/macro_event_broker" }
+quewd_event_broker = { path = "../../crates/macro_event_broker" }
 quewd_queues = { path = "../../crates/macro_queues" }
 quewd_service_urls = { path = "../../crates/macro_service_urls" }
 models_email = { path = "../../crates/models_email" }

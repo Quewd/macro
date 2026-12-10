@@ -13389,19 +13389,6 @@
       "crates/macro_env_var",
       "crates/workspace-hack"
     ],
-    "macro_event_broker": [
-      "crates/agent_correlation",
-      "crates/cowlike",
-      "crates/kafka_util",
-      "crates/macro_auth",
-      "crates/macro_env",
-      "crates/macro_env_var",
-      "crates/macro_event_broker",
-      "crates/macro_event_topics",
-      "crates/macro_user_id",
-      "crates/remote_env_var",
-      "crates/workspace-hack"
-    ],
     "macro_user_id": [
       "crates/cowlike",
       "crates/macro_user_id"
@@ -15446,6 +15433,19 @@
     "quewd_env": [
       "crates/macro_env",
       "crates/macro_env_var",
+      "crates/workspace-hack"
+    ],
+    "quewd_event_broker": [
+      "crates/agent_correlation",
+      "crates/cowlike",
+      "crates/kafka_util",
+      "crates/macro_auth",
+      "crates/macro_env",
+      "crates/macro_env_var",
+      "crates/macro_event_broker",
+      "crates/macro_event_topics",
+      "crates/macro_user_id",
+      "crates/remote_env_var",
       "crates/workspace-hack"
     ],
     "quewd_event_topics": [

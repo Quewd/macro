@@ -2,7 +2,7 @@
 //! vault's metadata changed, keyed by vault. Live readers re-read the ids as
 //! themselves; an event grants nothing and never carries names or values.
 
-use macro_event_broker::{Event, MacroEvent, TopicEvent};
+use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroPasswordVaultTopic;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;

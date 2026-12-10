@@ -94,11 +94,11 @@ impl EventConsumer<DeclaredMacroEvent> for RecordedConsumer {
     async fn recv(
         &self,
     ) -> Result<
-        macro_event_broker::MessageWrapper<OwnedMessage, DeclaredMacroEvent>,
+        quewd_event_broker::MessageWrapper<OwnedMessage, DeclaredMacroEvent>,
         rootcause::Report,
     > {
         let next = self.0.lock().expect("records").pop_front();
-        next.map(macro_event_broker::MessageWrapper::new)
+        next.map(quewd_event_broker::MessageWrapper::new)
             .ok_or_else(|| rootcause::report!("no more records"))
     }
 }
@@ -135,7 +135,7 @@ async fn a_published_candidate_carries_its_records_trace_context() {
         opentelemetry_sdk::propagation::TraceContextPropagator::new(),
     );
     let event =
-        macro_event_broker::Event::new(ChannelTopicEvent::Deleted(ChannelDeletedMetadata {
+        quewd_event_broker::Event::new(ChannelTopicEvent::Deleted(ChannelDeletedMetadata {
             channel_id: uuid::Uuid::nil(),
             actor: channel_sender::ChannelSender::try_from("macro|owner@example.com".to_string())
                 .expect("valid channel sender"),

@@ -50,7 +50,7 @@ entity_access_management = { path = "../entity_access_management", default-featu
   "ports",
 ] }
 entity_mutation = { path = "../entity_mutation" }
-macro_event_broker = { path = "../macro_event_broker", default-features = false }
+quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 macro_user_id = { path = "../macro_user_id" }
 model = { path = "../model" }

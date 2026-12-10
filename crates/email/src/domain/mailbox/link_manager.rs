@@ -16,7 +16,7 @@ use super::inbox_sync::build_notification_recipients;
 use super::lifecycle::InboxLifecycleError;
 use crate::domain::events::{EmailMacroEvent, LinkReauthRequiredMetadata};
 use anyhow::{Context, anyhow};
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use models_email::service::link::Link;
 use models_email::service::pubsub::LinkManagerMessage;
 use std::future::Future;

@@ -154,7 +154,7 @@ macro_authorization = { path = "../macro_authorization", optional = true, defaul
 quewd_aws_config = { path = "../macro_aws_config", features = ["s3"] }
 macro_entrypoint = { path = "../macro_entrypoint", optional = true }
 macro_env_var = { path = "../macro_env_var" }
-macro_event_broker = { path = "../macro_event_broker", default-features = false }
+quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }
 quewd_sync_service_jwt = { path = "../macro_sync_service_jwt" }
@@ -232,7 +232,7 @@ http-body-util = { workspace = true }
 kafka_util = { path = "../kafka_util" }
 macro_db_migrator = { path = "../macro_db_migrator" }
 # Examples need the Kafka adapter (outbound); the library itself only uses ports.
-macro_event_broker = { path = "../macro_event_broker" }
+quewd_event_broker = { path = "../macro_event_broker" }
 mockall = { workspace = true }
 rdkafka = { workspace = true }
 serde_json = { workspace = true }

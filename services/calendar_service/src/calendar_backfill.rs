@@ -21,7 +21,7 @@ use calendar_events::domain::{
 };
 use calendar_events::outbound::{google::GoogleCalendarClient, pg::PgCalendarRepository};
 use chrono::Utc;
-use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use models_email::email::service::link::Link;
 use redis::aio::MultiplexedConnection;
 use sqlx::PgPool;

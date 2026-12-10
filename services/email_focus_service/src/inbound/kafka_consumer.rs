@@ -31,7 +31,7 @@ use email::domain::{
     },
 };
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, Prefetch};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
 };
 use macro_user_id::user_id::MacroUserIdStr;
@@ -50,7 +50,7 @@ mod classifications;
 #[cfg(test)]
 mod test;
 
-macro_event_broker::declare_topics!(FocusEvent: EmailMacroEvent);
+quewd_event_broker::declare_topics!(FocusEvent: EmailMacroEvent);
 
 type FocusConsumer =
     MacroEventConsumerService<FocusEvent, KafkaConsumerAdapter<EmailFocusGroup, FocusEvent>>;

@@ -1131,7 +1131,7 @@ fn requested_session_candidate_for(
     use agent_trigger::domain::broker_events::{
         AgentSessionRequestedEvent, AgentTriggerTopicEvent, NewAgentSessionEvent,
     };
-    let event = macro_event_broker::Event::new(AgentTriggerTopicEvent::New(
+    let event = quewd_event_broker::Event::new(AgentTriggerTopicEvent::New(
         NewAgentSessionEvent::Requested(AgentSessionRequestedEvent {
             origin: trigger_context::TriggerOrigin::Unknown,
             repo_url: None,

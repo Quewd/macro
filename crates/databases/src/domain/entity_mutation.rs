@@ -10,7 +10,7 @@ use entity_mutation::{
     MoveEntity, RenameEntity, RestoreEntity, TrashEntity, capability::MoveEntityRequest,
     project_refs,
 };
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};
 

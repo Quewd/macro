@@ -13,7 +13,7 @@ use entity_access::domain::models::{
     AccessLevel, EditAccessLevel, Entity, EntityAccessReceipt, EntityPermission, EntityType,
     ViewAccessLevel,
 };
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 
 use super::{FormsServiceImpl, database_error, internal_receipt, repository_error};
 use crate::domain::models::{DatabaseId, Form, FormError, FormId};

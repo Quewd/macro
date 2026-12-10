@@ -12,7 +12,7 @@ use crate::{
 };
 use channels::domain::models::ChannelType;
 use entity_mutation::EntityMutationActor;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use quewd_sha_count_client::Redis;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_entity::{Entity, EntityType};

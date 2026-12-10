@@ -7,7 +7,7 @@ use anyhow::Context;
 use document_storage_service_client::DocumentStorageServiceClient;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_env::Environment;
-use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use quewd_service_urls::{
     AuthServiceUrl, ConnectionGatewayUrl, DocumentStorageServiceUrl, StaticFileServiceUrl,
 };

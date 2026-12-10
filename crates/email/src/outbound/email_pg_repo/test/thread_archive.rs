@@ -6,13 +6,13 @@ use crm::domain::service::NoOpCrmService;
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
 
 struct RecordingBroker(Arc<std::sync::Mutex<Vec<serde_json::Value>>>);
-impl macro_event_broker::MacroEventBroker for RecordingBroker {
-    fn send_event<E: macro_event_broker::MacroEvent + ?Sized>(
+impl quewd_event_broker::MacroEventBroker for RecordingBroker {
+    fn send_event<E: quewd_event_broker::MacroEvent + ?Sized>(
         &self,
         event: &E,
     ) -> Result<
-        tokio::task::JoinHandle<Result<(), macro_event_broker::EventBrokerError>>,
-        macro_event_broker::EventBrokerError,
+        tokio::task::JoinHandle<Result<(), quewd_event_broker::EventBrokerError>>,
+        quewd_event_broker::EventBrokerError,
     > {
         self.0
             .lock()

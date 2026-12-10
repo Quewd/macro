@@ -7,7 +7,7 @@ use std::sync::Arc;
 use collab_surface::domain::ports::OwnedSurfaceService;
 use databases::domain::ports::{DatabaseMetadataReads, DatabaseRowReads, DatabasesService};
 use entity_access::domain::ports::AccessibleForms;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use sqlx::PgPool;
 use static_file_service_client::StaticFileServiceClient;
 

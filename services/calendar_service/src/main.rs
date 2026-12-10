@@ -23,7 +23,7 @@ use macro_authorization::{
 };
 use macro_entrypoint::MacroEntrypoint;
 use quewd_env::Environment;
-use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use quewd_service_urls::{
     AppServiceUrl, AuthServiceUrl, ConnectionGatewayUrl, DocumentStorageServiceUrl,
 };

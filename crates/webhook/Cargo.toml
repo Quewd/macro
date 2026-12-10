@@ -11,7 +11,7 @@ consumer = [
   "dep:tokio",
   "dep:tokio-retry",
   "ingestion",
-  "macro_event_broker/outbound",
+  "quewd_event_broker/outbound",
 ]
 default = ["consumer", "inbound", "outbound", "ports", "stream"]
 inbound = [
@@ -70,7 +70,7 @@ stream = [
   "dep:uuid",
   "ingestion",
   "inbound",
-  "macro_event_broker/outbound",
+  "quewd_event_broker/outbound",
 ]
 worker = ["dep:tokio", "ports"]
 
@@ -94,7 +94,7 @@ kafka_util = { path = "../kafka_util", optional = true }
 macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
-macro_event_broker = { path = "../macro_event_broker", default-features = false }
+quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 macro_user_id = { path = "../macro_user_id" }
 macro_uuid = { path = "../macro_uuid", optional = true }

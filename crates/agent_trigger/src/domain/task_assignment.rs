@@ -12,7 +12,7 @@ use crate::domain::fanout::{Admission, FanoutGuard};
 use agent_session::domain::lineage::SessionLineageRepo;
 use agent_session::domain::ports::AgentSessionRepo;
 use bot_id::{BotId, BotIdStr};
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use macro_uuid::Uuid;
 use messages::domain::{

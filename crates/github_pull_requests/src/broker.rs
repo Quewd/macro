@@ -1,6 +1,6 @@
 //! Broker envelopes and publication for persisted pull request updates.
 use crate::domain::events::GithubPullRequestUpdated;
-use macro_event_broker::{Event, MacroEvent, TopicEvent};
+use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroGithubPullRequestsTopic;
 use serde::{Deserialize, Serialize};
 
@@ -46,7 +46,7 @@ impl MacroEvent for GithubPullRequestMacroEvent {
 /// Publishes PR facts through the shared event broker.
 pub struct BrokerGithubPullRequestPublisher<B>(pub B);
 #[cfg(feature = "ports")]
-impl<B: macro_event_broker::MacroEventBroker> crate::domain::ports::GithubPullRequestEventPublisher
+impl<B: quewd_event_broker::MacroEventBroker> crate::domain::ports::GithubPullRequestEventPublisher
     for BrokerGithubPullRequestPublisher<B>
 {
     fn publish_updated(

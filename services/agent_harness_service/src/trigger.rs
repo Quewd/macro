@@ -25,7 +25,7 @@ use entity_registry::OwnerGrantPolicy;
 use entity_registry_db_utils::OwnedEntityRegistrar;
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, consumer_span, record_span_error};
 use lexical_client::LexicalClient;
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, KafkaEventPublisher, MacroEventBrokerService, MacroEventCollection,
     MacroEventConsumerService,
 };
@@ -69,7 +69,7 @@ type Trigger = AgentTriggerService<
         PgPeopleDirectory<PgBotsRepo>,
     >,
 >;
-type Publisher = MacroEventBrokerService<KafkaEventPublisher, macro_event_broker::GlobalSpawner>;
+type Publisher = MacroEventBrokerService<KafkaEventPublisher, quewd_event_broker::GlobalSpawner>;
 type ChannelTypes = ChannelRepoTypeLookup<PgChannelsRepo>;
 
 type TriggerKafkaAdapter<M> = KafkaConsumerAdapter<AgentTriggerConsumerGroup, M>;
@@ -230,7 +230,7 @@ async fn run(
             PgChannelsRepo::new(pool.clone()),
             bots::domain::service::BotServiceImpl::new(
                 PgBotsRepo::new(pool.clone()),
-                macro_event_broker::NoopMacroEventBroker,
+                quewd_event_broker::NoopMacroEventBroker,
                 crate::computers::harness_service(&pool),
             ),
             PgAgentSessionRepo::new(
@@ -243,7 +243,7 @@ async fn run(
     let channel_types = ChannelRepoTypeLookup::new(PgChannelsRepo::new(pool.clone()));
     let publisher = MacroEventBrokerService::new(
         KafkaEventPublisher::new(&kafka_brokers)?,
-        macro_event_broker::GlobalSpawner,
+        quewd_event_broker::GlobalSpawner,
     );
     let project_assignments = ProjectAssignmentService::new(
         PropertiesServiceImpl::new(

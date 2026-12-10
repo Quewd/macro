@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use entity_access::domain::ports::{AccessibleDatabases, EntityAccessService};
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use properties::outbound::properties_pg_repo::PropertiesPgRepo;
 use sqlx::PgPool;
 

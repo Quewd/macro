@@ -19,7 +19,7 @@ use entity_access::domain::models::{
     EntityType, OwnerAccessLevel, ViewAccessLevel,
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_event_broker::{MacroEventBroker, NoopMacroEventBroker};
+use quewd_event_broker::{MacroEventBroker, NoopMacroEventBroker};
 use macro_user_id::cowlike::CowLike;
 use macro_user_id::user_id::MacroUserIdStr;
 use models_permissions::share_permission::SharePermissionV2;

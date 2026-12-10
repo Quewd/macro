@@ -11,7 +11,7 @@ use entity_access::domain::models::{
     ViewAccessLevel,
 };
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
-use macro_event_broker::NoopMacroEventBroker;
+use quewd_event_broker::NoopMacroEventBroker;
 
 /// Grants a reply into `inbox` for any message, as an edit share would.
 struct GrantsInbox(Uuid);

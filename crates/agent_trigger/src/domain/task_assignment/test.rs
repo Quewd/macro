@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::sources::{MessageTriggerEvents, TriggerEvents};
 use chrono::Utc;
-use macro_event_broker::{Event, MacroEvent, MacroEventCollection};
+use quewd_event_broker::{Event, MacroEvent, MacroEventCollection};
 use messages::domain::ports::MessageError;
 use models_properties::EntityReference;
 use properties::domain::events::{PropertyMacroEvent, PropertyTopicEvent};
@@ -357,8 +357,8 @@ impl MacroEventBroker for RecordedEvents {
         &self,
         event: &E,
     ) -> Result<
-        tokio::task::JoinHandle<Result<(), macro_event_broker::EventBrokerError>>,
-        macro_event_broker::EventBrokerError,
+        tokio::task::JoinHandle<Result<(), quewd_event_broker::EventBrokerError>>,
+        quewd_event_broker::EventBrokerError,
     > {
         self.0
             .lock()

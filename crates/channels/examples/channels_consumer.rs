@@ -1,7 +1,7 @@
 //! Kafka consumer example for the `macro.channels` topic.
 //!
 //! Connects with the same `KAFKA_BROKERS` env var and environment-driven
-//! transport as [`macro_event_broker::KafkaEventPublisher`] (plaintext for
+//! transport as [`quewd_event_broker::KafkaEventPublisher`] (plaintext for
 //! `ENVIRONMENT=local`, TLS + SASL/OAUTHBEARER with MSK IAM otherwise),
 //! subscribes to the [`ChannelMacroEvent`] topic and prints every channel event
 //! it receives.
@@ -26,7 +26,7 @@
 use anyhow::Context as _;
 use channels::domain::broker_events::{ChannelMacroEvent, ChannelTopicEvent};
 use kafka_util::{GroupName, KafkaEventConsumer};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
 };
 use rdkafka::consumer::CommitMode;
@@ -50,7 +50,7 @@ impl GroupName for ChannelsConsumerGroup {
 /// Bounded capacity of the channel between the poll loop and the processor.
 const CHANNEL_CAPACITY: usize = 128;
 
-macro_event_broker::declare_topics!(DeclaredMacroEvent: ChannelMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredMacroEvent: ChannelMacroEvent);
 
 type ChannelsKafkaAdapter = KafkaConsumerAdapter<ChannelsConsumerGroup, DeclaredMacroEvent>;
 type ChannelsConsumerService = MacroEventConsumerService<DeclaredMacroEvent, ChannelsKafkaAdapter>;

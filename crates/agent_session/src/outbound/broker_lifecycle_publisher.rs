@@ -6,7 +6,7 @@ mod test;
 use std::pin::Pin;
 
 use crate::domain::events::{AgentSessionLifecycleEvent, AgentSessionLifecycleMacroEvent};
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 
 use crate::domain::ports::AgentSessionLifecyclePublisher;
 

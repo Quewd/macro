@@ -39,7 +39,7 @@ use super::{
     },
 };
 use crate::domain::events::{CalendarEventMetadata, CalendarMacroEvent, CalendarTopicEvent};
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 
 const EMPTY_PATCH: &str = "the patch changes nothing";
 

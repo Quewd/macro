@@ -13,7 +13,7 @@ use crm::domain::{
 };
 use email_api_client::domain::models::{EmailApiError, MessageWithCalendarParts};
 use futures::future::BoxFuture;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use models_email::service::{backfill::*, link::Link, pubsub::ProcessingError};
 use uuid::Uuid;

@@ -12,7 +12,7 @@ use lambda_runtime::{
     tracing::{self},
 };
 use macro_entrypoint::MacroEntrypoint;
-use macro_event_broker::{GlobalSpawner, KafkaEventPublisher};
+use quewd_event_broker::{GlobalSpawner, KafkaEventPublisher};
 use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
 

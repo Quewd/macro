@@ -42,7 +42,7 @@ use entity_access::domain::models::{
 };
 use entity_access_management::domain::ports::EntityAccessManagementService;
 use frecency::domain::ports::FrecencyQueryService;
-use macro_event_broker::{MacroEventBroker, NoopMacroEventBroker};
+use quewd_event_broker::{MacroEventBroker, NoopMacroEventBroker};
 use macro_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use models_pagination::{PaginatedCursor, SimpleSortMethod};

@@ -1,5 +1,5 @@
 use super::super::*;
-use macro_event_broker::{EventBrokerError, MacroEvent};
+use quewd_event_broker::{EventBrokerError, MacroEvent};
 use macro_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 use models_email::{db, service};
 use std::collections::{HashMap, VecDeque};

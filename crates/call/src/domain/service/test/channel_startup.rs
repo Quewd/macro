@@ -269,7 +269,7 @@ async fn ended_call_does_not_ring_recipients() {
         ring_status_base_url: None,
         egress_s3_config: None,
         recording: crate::domain::models::CallRecordingSettings::default(),
-        event_broker: macro_event_broker::NoopMacroEventBroker,
+        event_broker: quewd_event_broker::NoopMacroEventBroker,
     };
     startup
         .spawn(

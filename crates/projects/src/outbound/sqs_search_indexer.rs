@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use documents::domain::events::{DocumentMacroEvent, DocumentPurgedMetadata};
 use futures::StreamExt;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 
 use crate::domain::ports::ProjectSearchIndexer;
 

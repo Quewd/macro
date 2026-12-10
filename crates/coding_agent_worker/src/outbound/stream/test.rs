@@ -326,7 +326,7 @@ async fn a_trigger_with_a_traceparent_still_decodes() {
     };
 
     let event: crate::trigger::TriggerEvent =
-        macro_event_broker::Event::new(AgentTriggerTopicEvent::New(
+        quewd_event_broker::Event::new(AgentTriggerTopicEvent::New(
             NewAgentSessionEvent::Requested(AgentSessionRequestedEvent {
                 repo_url: None,
                 bot_id: bot_id::BotId::TEST_A,

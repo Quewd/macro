@@ -9,7 +9,7 @@ use databases::domain::catalog::{self, PropertyType};
 use databases::domain::models::TableDetail;
 use databases::domain::ports::{DatabaseMetadataReads, DatabaseRowReads, DatabasesService};
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt, ViewAccessLevel};
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use models_databases::ColumnKind;
 use models_databases::views::{FilterGroup, SchemaColumn, ViewLayout, ViewQuery, check};
 use models_forms::{MAX_TEXT_LENGTH, MAX_TITLE_LENGTH};

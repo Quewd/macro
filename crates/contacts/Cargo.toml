@@ -36,7 +36,7 @@ ports = []
 picture-fanout = [
   "dep:connection_gateway_client",
   "dep:kafka_util",
-  "dep:macro_event_broker",
+  "dep:quewd_event_broker",
   "dep:model-entity",
   "dep:rdkafka",
   "dep:user_events",
@@ -54,7 +54,7 @@ macro_authorization = { path = "../macro_authorization", default-features = fals
 ], optional = true }
 connection_gateway_client = { path = "../connection_gateway_client", optional = true }
 kafka_util = { path = "../kafka_util", optional = true }
-macro_event_broker = { path = "../macro_event_broker", features = [
+quewd_event_broker = { path = "../macro_event_broker", features = [
   "outbound",
 ], optional = true }
 model-entity = { path = "../model-entity", optional = true }

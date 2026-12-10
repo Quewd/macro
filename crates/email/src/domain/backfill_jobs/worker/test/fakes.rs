@@ -9,7 +9,7 @@ use ::crm::domain::{
 };
 use email_api_client::domain::models::{EmailApiError, MessageWithCalendarParts};
 use futures::future::BoxFuture;
-use macro_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
 use macro_user_id::{email::EmailStr, user_id::MacroUserIdStr};
 use models_email::service::link::{Link, UserProvider};
 use std::{

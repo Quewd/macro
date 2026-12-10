@@ -20,7 +20,7 @@ use channels::domain::{
 use entity_access::domain::models::{
     AdminTeamRole, EntityAccessReceipt, MemberTeamRole, OwnerTeamRole,
 };
-use macro_event_broker::{MacroEventBroker, NoopMacroEventBroker};
+use quewd_event_broker::{MacroEventBroker, NoopMacroEventBroker};
 use macro_user_id::{
     cowlike::CowLike,
     email::{Email, ReadEmailParts},

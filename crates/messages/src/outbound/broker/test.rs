@@ -4,7 +4,7 @@ use crate::domain::{
     ports::{MessageChange, MessageEvent, MessageEventPublisher},
 };
 use chrono::Utc;
-use macro_event_broker::{EventBrokerError, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, MacroEventBroker};
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Default)]

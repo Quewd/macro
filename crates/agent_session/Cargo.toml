@@ -71,7 +71,7 @@ nom = { workspace = true, optional = true }
 agent_fold = { path = "../folds/agent_fold" }
 # Only the domain vocabulary; `outbound` would pull rdkafka into every
 # consumer of this crate.
-macro_event_broker = { path = "../macro_event_broker", default-features = false }
+quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 agent_runtime_protocol = { path = "../agent_runtime_protocol" }
 axum = { workspace = true, optional = true }

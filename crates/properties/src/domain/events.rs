@@ -8,7 +8,7 @@ mod test;
 
 use activity::Actor;
 use chrono::{DateTime, Utc};
-use macro_event_broker::{Event, MacroEvent, TopicEvent};
+use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroPropertiesTopic;
 use macro_user_id::user_id::MacroUserIdStr;
 use models_properties::service::property_change_source::PropertyChangeSource;

@@ -8,7 +8,7 @@ use databases::domain::ports::{DatabaseMetadataReads, DatabaseRowReads, Database
 use entity_access::domain::models::{
     EditAccessLevel, EntityAccessReceipt, OwnerAccessLevel, ViewAccessLevel,
 };
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use models_databases::{ColumnChange, ColumnKind, DatabaseOp, NewColumn, TableChange};
 
 use super::layout::{form_detail, question_columns};

@@ -26,7 +26,7 @@ outbound = [
   "dep:computer_wake_client",
   "dep:feature_flags",
   "dep:http",
-  "dep:macro_event_broker",
+  "dep:quewd_event_broker",
   "dep:quewd_service_urls",
   "dep:quewd_tower_layers",
   "dep:reqwest",
@@ -51,7 +51,7 @@ hmac = { workspace = true, optional = true }
 http = { workspace = true, optional = true }
 lazy-regex = { workspace = true }
 macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
-macro_event_broker = { path = "../macro_event_broker", optional = true }
+quewd_event_broker = { path = "../macro_event_broker", optional = true }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }
 quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
 macro_user_id = { path = "../macro_user_id" }

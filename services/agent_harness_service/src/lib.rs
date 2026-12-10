@@ -183,7 +183,7 @@ use macro_authorization::{
     PgHarnessAuthorizer, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use macro_entrypoint::shutdown_signal;
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, KafkaEventPublisher, MacroEvent as _, MacroEventBrokerService,
     MacroEventCollection as _, MacroEventConsumerService,
 };
@@ -233,7 +233,7 @@ impl GroupName for AgentHarnessConsumerGroup {
     const GROUP_NAME: &'static str = "agent-harness-service";
 }
 
-macro_event_broker::declare_topics!(DeclaredMacroEvent: AgentSessionMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredMacroEvent: AgentSessionMacroEvent);
 
 type HarnessKafkaAdapter = KafkaConsumerAdapter<AgentHarnessConsumerGroup, DeclaredMacroEvent>;
 type HarnessConsumer = MacroEventConsumerService<DeclaredMacroEvent, HarnessKafkaAdapter>;
@@ -374,7 +374,7 @@ pub async fn run() -> anyhow::Result<()> {
     let broker = MacroEventBrokerService::new(
         KafkaEventPublisher::new(config.kafka_brokers.as_ref())
             .context("failed to create kafka event publisher")?,
-        macro_event_broker::GlobalSpawner,
+        quewd_event_broker::GlobalSpawner,
     );
     // A session's viewers hear its list-field changes as Soup patches, which the GraphQL process
     // already streams to each of them: their Soup lists re-read the row. Signals run off the
@@ -1946,7 +1946,7 @@ pub async fn run() -> anyhow::Result<()> {
             PgChannelsRepo::new(pool.clone()),
             bots::domain::service::BotServiceImpl::new(
                 PgBotsRepo::new(pool.clone()),
-                macro_event_broker::NoopMacroEventBroker,
+                quewd_event_broker::NoopMacroEventBroker,
                 computers::harness_service(&pool),
             ),
             PgBotsRepo::new(pool.clone()),

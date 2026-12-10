@@ -1,4 +1,4 @@
-use macro_event_broker::{Event, MacroEvent};
+use quewd_event_broker::{Event, MacroEvent};
 use quewd_event_topics::{MacroPropertiesTopic, Topic};
 use serde_json::{Value, json};
 

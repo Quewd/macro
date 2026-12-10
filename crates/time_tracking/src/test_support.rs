@@ -848,7 +848,7 @@ impl RecordingPublisher {
 
 impl TimeEntryEventPublisher for RecordingPublisher {
     fn publish(&self, event: TimeEntryMacroEvent) {
-        use macro_event_broker::MacroEvent;
+        use quewd_event_broker::MacroEvent;
         self.0
             .lock()
             .unwrap()

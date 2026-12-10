@@ -1,5 +1,5 @@
 use super::*;
-use macro_event_broker::{Event, MessageParts};
+use quewd_event_broker::{Event, MessageParts};
 use user_events::UserPictureChangedMetadata;
 
 struct TestMessage<'a> {

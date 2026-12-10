@@ -1,7 +1,7 @@
 //! Kafka consumer example for the `macro.projects` topic.
 //!
 //! Connects with the same `KAFKA_BROKERS` env var and environment-driven
-//! transport as [`macro_event_broker::KafkaEventPublisher`] (plaintext for
+//! transport as [`quewd_event_broker::KafkaEventPublisher`] (plaintext for
 //! `ENVIRONMENT=local`, TLS + SASL/OAUTHBEARER with MSK IAM otherwise),
 //! subscribes to the [`ProjectMacroEvent`] topic and prints every project
 //! lifecycle event it receives.
@@ -25,7 +25,7 @@
 
 use anyhow::Context as _;
 use kafka_util::{GroupName, KafkaEventConsumer};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
 };
 use projects::domain::events::{ProjectMacroEvent, ProjectTopicEvent};
@@ -50,7 +50,7 @@ impl GroupName for ProjectsConsumerGroup {
 /// Bounded capacity of the channel between the poll loop and the processor.
 const CHANNEL_CAPACITY: usize = 128;
 
-macro_event_broker::declare_topics!(DeclaredMacroEvent: ProjectMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredMacroEvent: ProjectMacroEvent);
 
 type ProjectsKafkaAdapter = KafkaConsumerAdapter<ProjectsConsumerGroup, DeclaredMacroEvent>;
 type ProjectsConsumerService = MacroEventConsumerService<DeclaredMacroEvent, ProjectsKafkaAdapter>;

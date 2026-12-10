@@ -10,7 +10,7 @@
 use std::{future::Future, time::Duration};
 
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection, MacroEventConsumerService,
 };
 use rdkafka::consumer::CommitMode;
@@ -28,7 +28,7 @@ use crate::domain::{
 mod source {
     use super::BotMacroEvent;
 
-    macro_event_broker::declare_topics!(BotSourceEvent: BotMacroEvent);
+    quewd_event_broker::declare_topics!(BotSourceEvent: BotMacroEvent);
 }
 use source::BotSourceEvent;
 

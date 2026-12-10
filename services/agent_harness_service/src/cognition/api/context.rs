@@ -73,8 +73,8 @@ pub type DcsAttachmentProvider = AttachmentProvider<
 >;
 
 /// Kafka-backed event broker with publish tasks tracked for graceful shutdown.
-pub type DcsEventBroker = macro_event_broker::MacroEventBrokerService<
-    macro_event_broker::KafkaEventPublisher,
+pub type DcsEventBroker = quewd_event_broker::MacroEventBrokerService<
+    quewd_event_broker::KafkaEventPublisher,
     tokio_util::task::TaskTracker,
 >;
 

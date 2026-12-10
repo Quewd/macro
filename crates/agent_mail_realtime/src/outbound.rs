@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use agent_mail_events::AgentMailMacroEvent;
 use kafka_util::{InitialOffset, KafkaEventConsumer, Ungrouped};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection, MacroEventConsumerService,
 };
 use opentelemetry::trace::TraceContextExt as _;
@@ -26,7 +26,7 @@ const TOPIC_METADATA_TIMEOUT: Duration = Duration::from_secs(10);
 type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredMacroEvent>;
 type MailEventConsumer = MacroEventConsumerService<DeclaredMacroEvent, IndependentKafkaConsumer>;
 
-macro_event_broker::declare_topics!(DeclaredMacroEvent: AgentMailMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredMacroEvent: AgentMailMacroEvent);
 
 /// Independent consumer of agent mail hints, from the end of every partition.
 pub struct AgentMailTopicConsumer {

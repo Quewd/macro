@@ -1,6 +1,6 @@
 use connection_gateway_client::client::ConnectionGatewayClient;
 use email::domain::events::EmailMacroEvent;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 /// shared utils across different pubsub workers
 use models_email::api::refresh::RefreshEmailEvent;
 

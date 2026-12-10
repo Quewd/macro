@@ -6,7 +6,7 @@ Typed publish and consume over Quewd's Kafka event topics, ports and adapters
 
 ## Checks
 
-- `cargo test -p macro_event_broker` (`SQLX_OFFLINE` unset).
+- `cargo test -p quewd_event_broker` (`SQLX_OFFLINE` unset).
 
 ## Gotchas
 

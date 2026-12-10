@@ -29,7 +29,7 @@ use crate::domain::stream::{StreamCandidateEvent, StreamFeed};
 use crate::topics::DeclaredMacroEvent;
 use kafka_util::progress::{Progress, ProgressSample, assess};
 use kafka_util::{ConsumerStatistics, InitialOffset, KafkaEventConsumer, Ungrouped};
-use macro_event_broker::{
+use quewd_event_broker::{
     EventConsumer, KafkaConsumerAdapter, MacroEvent as _, MacroEventConsumerService,
 };
 use std::sync::Arc;

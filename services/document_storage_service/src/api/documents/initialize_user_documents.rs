@@ -5,7 +5,7 @@ use axum::{
 };
 use futures::StreamExt;
 use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use macro_user_id::cowlike::CowLike;
 use model::{
     document::BasicDocument,

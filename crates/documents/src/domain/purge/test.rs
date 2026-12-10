@@ -3,7 +3,7 @@ use std::sync::{
     atomic::{AtomicBool, Ordering},
 };
 
-use macro_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
 use model_owner::Owner;
 use shared_entity_registry::{OwnedPurgeOutcome, PurgeOwnedEntity};
 use tokio::task::JoinHandle;

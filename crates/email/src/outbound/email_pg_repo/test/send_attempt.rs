@@ -317,7 +317,7 @@ fn service(
         enqueuer: crate::domain::ports::NoOpEnqueuer,
         crm_service: crm::domain::service::NoOpCrmService,
         entity_access_management_service: (),
-        macro_event_broker: macro_event_broker::NoopMacroEventBroker,
+        macro_event_broker: quewd_event_broker::NoopMacroEventBroker,
         sent_undo_delay_secs: 5,
         sender_provider: std::sync::Arc::new(
             crate::domain::senders::UnavailableEmailSenderProvider,

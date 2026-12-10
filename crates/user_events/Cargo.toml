@@ -8,7 +8,7 @@ version = "0.1.0"
 schema = ["dep:utoipa", "macro_user_id/schema"]
 
 [dependencies]
-macro_event_broker = { path = "../macro_event_broker", default-features = false }
+quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 macro_user_id = { path = "../macro_user_id" }
 serde = { workspace = true }

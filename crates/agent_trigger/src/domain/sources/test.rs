@@ -1,7 +1,7 @@
 use super::*;
 use channel_sender::ChannelSender;
 use chrono::Utc;
-use macro_event_broker::MessageParts;
+use quewd_event_broker::MessageParts;
 use macro_user_id::user_id::MacroUserIdStr;
 use messages::domain::events::MessagePostedMetadata;
 use messages::domain::models::MessageParent;
@@ -24,12 +24,12 @@ impl MessageParts for Record {
     }
 }
 
-fn record<E: macro_event_broker::MacroEvent>(event: &E) -> Record
+fn record<E: quewd_event_broker::MacroEvent>(event: &E) -> Record
 where
     E::EventPayload: serde::Serialize,
 {
     Record {
-        topic: <<E::EventPayload as macro_event_broker::TopicEvent>::Topic as macro_event_broker::Topic>::TOPIC_STR,
+        topic: <<E::EventPayload as quewd_event_broker::TopicEvent>::Topic as quewd_event_broker::Topic>::TOPIC_STR,
         key: event.key().to_owned(),
         payload: serde_json::to_vec(event.event()).unwrap(),
     }

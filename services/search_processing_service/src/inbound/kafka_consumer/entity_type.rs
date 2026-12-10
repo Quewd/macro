@@ -2,7 +2,7 @@
 //! the consumer's metrics, derived from the decoded event or its topic, never
 //! from an id.
 
-use macro_event_broker::{MacroEvent, Topic as _, TopicEvent};
+use quewd_event_broker::{MacroEvent, Topic as _, TopicEvent};
 use strum::IntoEnumIterator as _;
 
 use super::DeclaredMacroEvent;

@@ -7,7 +7,7 @@
 use std::time::Duration;
 
 use kafka_util::{InitialOffset, KafkaEventConsumer, Ungrouped};
-use macro_event_broker::{
+use quewd_event_broker::{
     EventBrokerError, KafkaConsumerAdapter, MacroEventCollection, MacroEventConsumerService,
 };
 use rdkafka::message::Message as _;
@@ -23,7 +23,7 @@ type IndependentKafkaConsumer = KafkaConsumerAdapter<Ungrouped, DeclaredMacroEve
 type ActivityEventConsumer =
     MacroEventConsumerService<DeclaredMacroEvent, IndependentKafkaConsumer>;
 
-macro_event_broker::declare_topics!(DeclaredMacroEvent: ActivityMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredMacroEvent: ActivityMacroEvent);
 
 /// Independent consumer of activity topic events.
 ///

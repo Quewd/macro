@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod test;
 
-use macro_event_broker::{Event, MacroEvent, TopicEvent};
+use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroCallNotificationsTopic;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;

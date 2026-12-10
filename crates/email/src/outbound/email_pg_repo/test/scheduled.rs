@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::scheduled::{EmailSchedulingRepo, EmailSchedulingService, ScheduleChange};
 use crate::domain::service::EmailServiceImpl;
 use email_db_client::messages::scheduled::get::get_and_start_processing_scheduled_message;
-use macro_event_broker::NoopMacroEventBroker;
+use quewd_event_broker::NoopMacroEventBroker;
 
 fn identity() -> (Uuid, Uuid) {
     (

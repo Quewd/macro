@@ -11,7 +11,7 @@
 #[cfg(test)]
 mod test;
 
-use macro_event_broker::{Event, MacroEvent, TopicEvent};
+use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroMentionsTopic;
 use serde::{Deserialize, Serialize};
 

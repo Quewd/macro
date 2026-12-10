@@ -789,7 +789,7 @@ pub struct CalendarProjectionRelay<R, B, N> {
 }
 impl<
     R: CalendarProjectionOutbox,
-    B: macro_event_broker::MacroEventBroker,
+    B: quewd_event_broker::MacroEventBroker,
     N: CalendarRefreshNotifier,
 > CalendarProjectionRelay<R, B, N>
 {

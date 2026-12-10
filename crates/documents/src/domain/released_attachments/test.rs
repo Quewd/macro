@@ -1,5 +1,5 @@
 use super::*;
-use macro_event_broker::{EventBrokerError, MacroEvent};
+use quewd_event_broker::{EventBrokerError, MacroEvent};
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 

@@ -2,7 +2,7 @@
 //! Kafka topic.
 
 use agent_mail_events::{AgentMailMacroEvent, MailChangedMetadata, MailReceivedMetadata};
-use macro_event_broker::{EventBrokerError, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, MacroEventBroker};
 use macro_user_id::cowlike::CowLike;
 use macro_user_id::user_id::MacroUserIdStr;
 

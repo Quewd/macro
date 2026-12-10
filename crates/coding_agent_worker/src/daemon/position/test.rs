@@ -18,7 +18,7 @@ fn request(bot: BotId, minted: SystemTime) -> TriggerEvent {
     let random: [u8; 10] = Uuid::new_v4().as_bytes()[..10].try_into().unwrap();
     let id = uuid::Builder::from_unix_timestamp_millis(u64::try_from(millis).unwrap(), &random)
         .into_uuid();
-    macro_event_broker::Event::with_event_id(
+    quewd_event_broker::Event::with_event_id(
         id,
         AgentTriggerTopicEvent::New(NewAgentSessionEvent::Requested(
             AgentSessionRequestedEvent {

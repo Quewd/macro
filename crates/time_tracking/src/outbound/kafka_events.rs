@@ -3,7 +3,7 @@
 #[cfg(test)]
 mod test;
 
-use macro_event_broker::{MacroEvent, MacroEventBroker};
+use quewd_event_broker::{MacroEvent, MacroEventBroker};
 
 use crate::domain::events::{TimeEntryEventPublisher, TimeEntryMacroEvent};
 

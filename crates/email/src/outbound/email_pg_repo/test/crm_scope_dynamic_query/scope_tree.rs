@@ -15,7 +15,7 @@ use entity_access::domain::models::{
 };
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
 use item_filters::ast::{CrmScope, LiteralTree};
-use macro_event_broker::NoopMacroEventBroker;
+use quewd_event_broker::NoopMacroEventBroker;
 use models_pagination::{CursorVal, CursorWithValAndFilter};
 
 const ALICE: &str = "macro|alice@team.example.com";

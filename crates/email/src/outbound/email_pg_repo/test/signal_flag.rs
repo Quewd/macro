@@ -9,7 +9,7 @@ use entity_access_management::domain::{
     models::EntityAccessManagementError, ports::EntityAccessManagementService,
 };
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
-use macro_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
 use model_entity::EntityType;
 use std::sync::{Arc, Mutex};
 

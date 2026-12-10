@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::events::{EmailMacroEvent, ThreadBackfilledMetadata};
 use crate::domain::mailbox::connection::ConnectionSourceError;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use models_email::service::{
     backfill::*,
     link,

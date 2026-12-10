@@ -12,7 +12,7 @@ use std::time::Duration;
 
 use chrono::{DateTime, Utc};
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
 };
 use models_properties::EntityType;
@@ -36,7 +36,7 @@ impl GroupName for PlannedSessionsGroup {
     const INITIAL_OFFSET: InitialOffset = InitialOffset::Latest;
 }
 
-macro_event_broker::declare_topics!(DeclaredMacroEvent: PropertyMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredMacroEvent: PropertyMacroEvent);
 
 type PlannedSessionsKafkaAdapter = KafkaConsumerAdapter<PlannedSessionsGroup, DeclaredMacroEvent>;
 

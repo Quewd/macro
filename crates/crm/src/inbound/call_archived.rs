@@ -15,7 +15,7 @@ use call::domain::{
     ports::CallRecordQueryService,
 };
 use kafka_util::{GroupName, KafkaEventConsumer};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection, MacroEventConsumerService,
 };
 use rdkafka::consumer::CommitMode;
@@ -33,7 +33,7 @@ mod test;
 mod source {
     use super::CallMacroEvent;
 
-    macro_event_broker::declare_topics!(CallSourceEvent: CallMacroEvent);
+    quewd_event_broker::declare_topics!(CallSourceEvent: CallMacroEvent);
 }
 use source::CallSourceEvent;
 

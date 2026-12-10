@@ -20,7 +20,7 @@ use email::{
     outbound::mailbox_pg::PgMailboxSync,
 };
 use feature_flags::outbound::posthog::PostHogFeatureFlags;
-use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use tokio_util::task::TaskTracker;
 
 /// The contacts queue every email path publishes through: legacy messages

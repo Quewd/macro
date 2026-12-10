@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{EventBrokerError, MacroEvent, MacroEventBroker};
 use serde_json::{Value, json};
 use sqlx::{Pool, Postgres};
 use tokio::sync::Semaphore;

@@ -385,8 +385,8 @@ pub async fn build_tool_service_context_from_env(
         pool.clone(),
     )));
     let session_update_tracker = event_task_tracker.clone();
-    let macro_event_broker = macro_event_broker::MacroEventBrokerService::new(
-        macro_event_broker::KafkaEventPublisher::new(env.kafka_brokers.as_ref())
+    let macro_event_broker = quewd_event_broker::MacroEventBrokerService::new(
+        quewd_event_broker::KafkaEventPublisher::new(env.kafka_brokers.as_ref())
             .context("failed to create kafka event publisher")?,
         event_task_tracker,
     );

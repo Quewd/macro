@@ -18,7 +18,7 @@ use crate::domain::{
 };
 use anyhow::Context as _;
 use kafka_util::{GroupName, KafkaEventConsumer};
-use macro_event_broker::{
+use quewd_event_broker::{
     Event, KafkaConsumerAdapter, MacroEvent, MacroEventCollection as _, MacroEventConsumerService,
     TopicEvent,
 };
@@ -42,7 +42,7 @@ type TeammateDmsKafkaAdapter = KafkaConsumerAdapter<TeammateDmsConsumerGroup, De
 type TeammateDmsKafkaConsumer =
     MacroEventConsumerService<DeclaredMacroEvent, TeammateDmsKafkaAdapter>;
 
-macro_event_broker::declare_topics!(DeclaredMacroEvent: TeamsMacroEventForDms);
+quewd_event_broker::declare_topics!(DeclaredMacroEvent: TeamsMacroEventForDms);
 
 /// Maximum in-process attempts per event before the consumer bails out.
 const MAX_ATTEMPTS: u32 = 5;

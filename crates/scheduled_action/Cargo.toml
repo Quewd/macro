@@ -34,7 +34,7 @@ mention_utils = { path = "../mention_utils" }
 entity_access = { path = "../entity_access", default-features = false, features = ["inbound", "outbound"] }
 entity_access_db_utils = { path = "../entity_access_db_utils" }
 kafka_util = { path = "../kafka_util" }
-macro_event_broker = { path = "../macro_event_broker", features = ["outbound"] }
+quewd_event_broker = { path = "../macro_event_broker", features = ["outbound"] }
 messages = { path = "../messages", features = ["broker", "outbound"] }
 models_properties = { path = "../models_properties" }
 properties = { path = "../properties", default-features = false, features = ["outbound"] }

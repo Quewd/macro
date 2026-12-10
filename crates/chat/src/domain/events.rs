@@ -7,7 +7,7 @@
 #[cfg(test)]
 mod test;
 
-use macro_event_broker::{Event, MacroEvent, TopicEvent};
+use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroChatsTopic;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_owner::Owner;

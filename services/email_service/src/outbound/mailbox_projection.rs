@@ -16,7 +16,7 @@ use email::domain::{
     models::calendar_invitation::CalendarInvitation,
 };
 use email_db_client::attachments::provider::upload::ClaimedAttachment;
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use model_notifications::NewEmailMetadata;

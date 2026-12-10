@@ -80,8 +80,8 @@ fn effects_with_contacts<
     MailboxEffects {
         attachments,
         invitations: email::outbound::invitation_pg::InvitationPgRepository(db.clone()),
-        broker: macro_event_broker::MacroEventBrokerService::new(
-            macro_event_broker::KafkaEventPublisher::new("127.0.0.1:9").unwrap(),
+        broker: quewd_event_broker::MacroEventBrokerService::new(
+            quewd_event_broker::KafkaEventPublisher::new("127.0.0.1:9").unwrap(),
             tokio_util::task::TaskTracker::new(),
         ),
         notification: Arc::new(notification::domain::service::SqsNotificationIngress {

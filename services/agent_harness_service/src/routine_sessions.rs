@@ -12,7 +12,7 @@ use axum::Router;
 use bots::domain::models::AgentMcpServer;
 use connectors::{ConnectionManagementService, ConnectorId, ConnectorKey, McpConnectionsService};
 use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use scheduled_action::domain::ports::DraftApps;
 

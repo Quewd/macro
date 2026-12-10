@@ -7,7 +7,7 @@ use call::domain::notification_events::{CallNotificationEvent, CallNotificationM
 use channel_sender::ChannelSender;
 use channels::domain::broker_events::{ChannelDeletedMetadata, ChannelTopicEvent};
 use documents::domain::events::{DocumentDeletedMetadata, DocumentTopicEvent};
-use macro_event_broker::{
+use quewd_event_broker::{
     Event, EventBrokerError, MacroEvent as _, MacroEventCollection as _, MessageParts,
 };
 use macro_user_id::user_id::MacroUserIdStr;
@@ -191,7 +191,7 @@ impl FlakyIngestionService {
 impl WebhookEventIngestionService for FlakyIngestionService {
     async fn ingest_call_notification_event(
         &self,
-        _event: macro_event_broker::Event<call::domain::notification_events::CallNotificationEvent>,
+        _event: quewd_event_broker::Event<call::domain::notification_events::CallNotificationEvent>,
     ) -> Result<(), WebhookEventIngestionError> {
         self.ingest()
     }

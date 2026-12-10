@@ -48,7 +48,7 @@ use macro_authorization::{
 use quewd_cache_client::MacroCache;
 use quewd_env::Environment;
 use macro_env_var::env_var;
-use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use native_app_service::{domain::service::NativeAppServiceImpl, outbound::DefaultBundleFetcher};
 use notification::outbound::queue::SqsQueue;
 use notification::{

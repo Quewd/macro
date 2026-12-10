@@ -18,7 +18,7 @@ use channels::domain::broker_events::{ChannelMacroEvent, ChannelTopicEvent};
 use documents::domain::events::{DocumentMacroEvent, DocumentTopicEvent};
 use email::domain::events::{EmailMacroEvent, EmailTopicEvent};
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
-use macro_event_broker::{
+use quewd_event_broker::{
     EventConsumer, KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _,
     MacroEventConsumerService, MessageWrapper,
 };
@@ -34,7 +34,7 @@ use tracing::Instrument as _;
 use crate::domain::ports::ResolveSuggestions;
 use crate::domain::resolution::{Item, ResolutionEvent};
 
-macro_event_broker::declare_topics!(
+quewd_event_broker::declare_topics!(
     SuggestionEvent: DocumentMacroEvent,
     ChannelMacroEvent,
     MessageMacroEvent,

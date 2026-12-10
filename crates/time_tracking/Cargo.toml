@@ -13,7 +13,7 @@ consumer = [
   "dep:rdkafka",
   "dep:system_properties",
   "dep:tokio",
-  "macro_event_broker/outbound",
+  "quewd_event_broker/outbound",
 ]
 default = []
 inbound = [
@@ -47,7 +47,7 @@ entity_access = { path = "../entity_access", default-features = false, features 
 feature_flags = { path = "../feature_flags", optional = true }
 kafka_util = { path = "../kafka_util", optional = true }
 macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
-macro_event_broker = { path = "../macro_event_broker", default-features = false }
+quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 macro_user_id = { path = "../macro_user_id" }
 model-entity = { path = "../model-entity", optional = true }

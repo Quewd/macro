@@ -12,7 +12,7 @@
 //! error *without* committing, so the supervising restart loop redelivers the
 //! event and retries durably. Undecodable messages are logged and skipped
 //! rather than wedging the partition. The transport mirrors
-//! [`macro_event_broker::KafkaEventPublisher`]: plaintext for
+//! [`quewd_event_broker::KafkaEventPublisher`]: plaintext for
 //! `ENVIRONMENT=local`, TLS + SASL/OAUTHBEARER with MSK IAM otherwise.
 //!
 //! For local testing, run with `RUST_LOG=webhook=trace` to see every received
@@ -25,7 +25,7 @@ use crate::domain::ingestion::{WebhookEventIngestionError, WebhookEventIngestion
 use crate::topics::DeclaredMacroEvent;
 use anyhow::Context as _;
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
 };
 use rdkafka::consumer::CommitMode;

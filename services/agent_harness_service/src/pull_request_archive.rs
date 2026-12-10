@@ -9,7 +9,7 @@ use std::time::Duration;
 use agent_session::domain::auto_archive::AutoArchive;
 use github_pull_requests::broker::{GithubPullRequestMacroEvent, GithubPullRequestTopicEvent};
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, consumer_span, record_span_error};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
 };
 use rdkafka::consumer::CommitMode;
@@ -27,7 +27,7 @@ impl GroupName for PullRequestArchiveConsumerGroup {
     const INITIAL_OFFSET: InitialOffset = InitialOffset::Latest;
 }
 
-macro_event_broker::declare_topics!(DeclaredMacroEvent: GithubPullRequestMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredMacroEvent: GithubPullRequestMacroEvent);
 
 type ArchiveKafkaAdapter =
     KafkaConsumerAdapter<PullRequestArchiveConsumerGroup, DeclaredMacroEvent>;

@@ -1,6 +1,6 @@
 //! Kafka transport for addressed activity announcements.
 
-use macro_event_broker::{Event, MacroEvent, MacroEventBroker};
+use quewd_event_broker::{Event, MacroEvent, MacroEventBroker};
 use rootcause::prelude::{Report, ResultExt as _};
 use tokio_util::task::AbortOnDropHandle;
 

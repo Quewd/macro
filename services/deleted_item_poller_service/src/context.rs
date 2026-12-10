@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use macro_event_broker::{GlobalSpawner, KafkaEventPublisher, MacroEventBrokerService};
+use quewd_event_broker::{GlobalSpawner, KafkaEventPublisher, MacroEventBrokerService};
 
 pub type PollerEventBroker = MacroEventBrokerService<KafkaEventPublisher, GlobalSpawner>;
 

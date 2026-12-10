@@ -37,7 +37,7 @@ use documents::domain::events::{
     DocumentSyncContentUpdatedMetadata, DocumentTopicEvent, DocumentUpdatedMetadata,
     EmailAttachmentsReleasedMetadata, InteractionReason,
 };
-use macro_event_broker::{Event, EventBrokerError, MacroEvent as _, MessageParts};
+use quewd_event_broker::{Event, EventBrokerError, MacroEvent as _, MessageParts};
 use quewd_event_topics::{
     MacroCalendarTopic, MacroCallsTopic, MacroChannelsTopic, MacroChatsTopic, MacroDocumentsTopic,
     MacroEmailTopic, MacroProjectsTopic, MacroPropertiesTopic, Topic as _,

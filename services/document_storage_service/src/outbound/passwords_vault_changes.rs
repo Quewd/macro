@@ -1,7 +1,7 @@
 //! Publishes committed vault metadata changes to `macro.password_vault` as
 //! id-only hints for live readers. Best effort: a failed publish is logged
 //! and dropped, never failing the change, and readers re-read on resubscribe.
-use macro_event_broker::MacroEventBroker;
+use quewd_event_broker::MacroEventBroker;
 use password_events::vault::{
     AgentAccessChangedMetadata, FoldersChangedMetadata, ItemsChangedMetadata, MAX_IDS_PER_EVENT,
     PasswordVaultMacroEvent, PasswordVaultTopicEvent,

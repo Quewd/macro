@@ -15,7 +15,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer, consumer_span, record_span_error};
-use macro_event_broker::{
+use quewd_event_broker::{
     KafkaConsumerAdapter, MacroEvent as _, MacroEventCollection as _, MacroEventConsumerService,
 };
 use macro_user_id::user_id::MacroUserIdStr;
@@ -46,7 +46,7 @@ impl GroupName for AgentWakeConsumerGroup {
     const INITIAL_OFFSET: InitialOffset = InitialOffset::Latest;
 }
 
-macro_event_broker::declare_topics!(DeclaredMacroEvent: MessageMacroEvent);
+quewd_event_broker::declare_topics!(DeclaredMacroEvent: MessageMacroEvent);
 
 type WakeKafkaAdapter = KafkaConsumerAdapter<AgentWakeConsumerGroup, DeclaredMacroEvent>;
 type WakeConsumer = MacroEventConsumerService<DeclaredMacroEvent, WakeKafkaAdapter>;

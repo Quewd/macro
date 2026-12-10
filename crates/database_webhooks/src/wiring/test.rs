@@ -7,7 +7,7 @@ use entity_access::domain::models::{EntityAccessReceipt, EntityType, ViewAccessL
 use entity_access::domain::service::EntityAccessServiceImpl;
 use entity_access::outbound::PgAccessRepository;
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_event_broker::domain::service::NoopMacroEventBroker;
+use quewd_event_broker::domain::service::NoopMacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use models_databases::{CellValue, CellWrite, DatabaseId, RowId};
 use serde_json::json;

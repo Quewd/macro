@@ -13,7 +13,7 @@ use documents::domain::events::DocumentMacroEvent;
 use email::domain::events::EmailMacroEvent;
 use github::broker::GithubWebhookMacroEvent;
 use kafka_util::{GroupName, InitialOffset, KafkaEventConsumer};
-use macro_event_broker::{
+use quewd_event_broker::{
     EventBrokerError, EventConsumer, KafkaConsumerAdapter, MacroEvent as _,
     MacroEventCollection as _, MacroEventConsumerService, MessageWrapper,
 };
@@ -27,7 +27,7 @@ use tracing::Instrument as _;
 use crate::domain::event_runs::{EventIngestion, EventIngestionResult};
 use crate::domain::event_trigger::{EventPayload, IncomingEvent, MessageFact};
 
-macro_event_broker::declare_topics!(
+quewd_event_broker::declare_topics!(
     DeclaredMacroEvent: DocumentMacroEvent,
     ChannelMacroEvent,
     MessageMacroEvent,

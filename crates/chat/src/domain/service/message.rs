@@ -5,7 +5,7 @@ mod test;
 
 use agent::types::ChatMessageContent;
 use attachment::{Attachable, AttachmentService, FormattedParts};
-use macro_event_broker::{MacroEventBroker, NoopMacroEventBroker};
+use quewd_event_broker::{MacroEventBroker, NoopMacroEventBroker};
 use macro_user_id::cowlike::CowLike;
 use macro_user_id::user_id::MacroUserIdStr;
 use model::chat::{AttachmentType, NewChatMessage};
