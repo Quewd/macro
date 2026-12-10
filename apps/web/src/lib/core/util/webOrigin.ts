@@ -13,3 +13,17 @@ export function getWebOrigin(): string {
   if (isTauri()) return QUEWD_WEB_ORIGIN;
   return window.location.origin;
 }
+
+/**
+ * The origin the deployed web app answers on today. Only for URLs a server or
+ * provider allow-lists exactly (OAuth and checkout returns, crash-frame
+ * rewriting); these move with the domain change (phase C).
+ */
+export function getLegacyAppOrigin(): string {
+  if (isTauri()) {
+    return import.meta.env.MODE === 'development'
+      ? 'https://dev.macro.com'
+      : 'https://macro.com';
+  }
+  return window.location.origin;
+}

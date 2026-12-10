@@ -10,7 +10,7 @@ import { idToDisplayName } from '@core/user/util';
 import { getDefaultTimezone } from '@core/util/cron';
 import { writeClipboardData } from '@core/util/dataTransfer';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { getWebOrigin } from '@core/util/webOrigin';
+import { getLegacyAppOrigin, getWebOrigin } from '@core/util/webOrigin';
 import { Telemetry } from '@macro-inc/observability';
 import {
   useAiBillingPlansQuery,
@@ -404,7 +404,7 @@ export function createAppOnboardingContext(): OnboardingContext {
     },
     startCheckout: (tier, terms, interval) =>
       checkout.mutateAsync(
-        onboardingCheckoutRequest(getWebOrigin(), tier, terms, interval)
+        onboardingCheckoutRequest(getLegacyAppOrigin(), tier, terms, interval)
       ),
     syncPayPalSubscription: (args) => syncPayPal.mutateAsync(args),
     completeOnboarding: async ({ skipped }) => {

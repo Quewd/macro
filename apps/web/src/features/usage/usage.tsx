@@ -2,7 +2,7 @@ import { useAiUsageLimitState } from '@core/constant/AiUsageLimitState';
 import { DEV_MODE_ENV, LOCAL_ONLY } from '@core/constant/featureFlags';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { getWebOrigin } from '@core/util/webOrigin';
+import { getLegacyAppOrigin } from '@core/util/webOrigin';
 import {
   useAiBillingPlansQuery,
   useAiBillingSummaryQuery,
@@ -36,7 +36,7 @@ export function Usage() {
   const previewing = usagePreview.active;
   const available = () => !usagePreview.beforeLaunch();
   // Stripe can't return to the native app's own origin.
-  const returnUrl = `${getWebOrigin()}/app/settings/usage`;
+  const returnUrl = `${getLegacyAppOrigin()}/app/settings/usage`;
   const usageSummary = () => {
     const snapshot = usagePreview.withPreview(
       summary.isSuccess ? summary.data : undefined,

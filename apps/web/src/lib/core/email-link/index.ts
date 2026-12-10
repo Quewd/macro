@@ -10,7 +10,7 @@ import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { formatDate, formatTime } from '@core/util/date';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isPlatform } from '@core/util/platform';
-import { getWebOrigin } from '@core/util/webOrigin';
+import { getLegacyAppOrigin } from '@core/util/webOrigin';
 import { Telemetry } from '@macro-inc/observability';
 import { useInitGmailLink } from '@queries/auth';
 import { useInitOutlookLink } from '@queries/auth/outlook-link';
@@ -449,7 +449,7 @@ export function useAddInboxFlow() {
 
     const desktop = isPlatform('desktop');
     const callbackUrl = desktop
-      ? new URL(DESKTOP_INBOX_LINK_RETURN_PATH, getWebOrigin()).href
+      ? new URL(DESKTOP_INBOX_LINK_RETURN_PATH, getLegacyAppOrigin()).href
       : `${window.location.origin}${ROUTER_BASE_CONCAT}inbox-link-callback`;
     const result = await initialize(
       callbackUrl,

@@ -1,5 +1,5 @@
 import { throwOnErr } from '@core/util/result';
-import { getWebOrigin } from '@core/util/webOrigin';
+import { getLegacyAppOrigin } from '@core/util/webOrigin';
 import { authServiceClient } from '@service-auth/client';
 import { queryOptions, useMutation, useQuery } from '@tanstack/solid-query';
 import type { Accessor } from 'solid-js';
@@ -23,7 +23,7 @@ export function useInitOutlookLink() {
  * app: the link is copied for someone else, often on another device, so a
  * desktop deep link or native callback would not reach them.
  */
-const adminConsentReturnUrl = () => `${getWebOrigin()}/app/inbox-link-callback`;
+const adminConsentReturnUrl = () => `${getLegacyAppOrigin()}/app/inbox-link-callback`;
 
 /** Per user: Outlook follows the server's `enable-outlook` flag. */
 const emailConnectionProvidersQuery = () =>
