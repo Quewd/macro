@@ -58,6 +58,24 @@ mod free_title {
     }
 
     #[test]
+    fn names_a_leading_mention_instead_of_its_json() {
+        assert_eq!(
+            title_from_prompt(
+                "\n\n<m-user-mention>{\"userId\":\"bot|01a25811-c722-795f-a144-027a076ed2cd\",\"email\":\"Claude\",\"displayName\":\"Claude\"}</m-user-mention> setup test from the setup session, not typed by Eric"
+            )
+            .as_deref(),
+            Some("@Claude setup test from the setup")
+        );
+        assert_eq!(
+            title_from_prompt(
+                "<m-user-mention>{\"userId\":\"macro|dana@example.com\",\"email\":\"dana@example.com\"}</m-user-mention> please review the deck"
+            )
+            .as_deref(),
+            Some("@dana please review the deck")
+        );
+    }
+
+    #[test]
     fn says_nothing_for_an_empty_or_default_prompt() {
         assert_eq!(title_from_prompt("  \n ```\n```  "), None);
         assert_eq!(title_from_prompt("agent session"), None);

@@ -1,10 +1,15 @@
 //! Optional naming is independently admitted, never a prerequisite for runtime execution.
 
-use std::sync::Arc;
+use std::{fmt::Formatter, sync::Arc};
 
 use ai_billing::{AiAdmissionService, AiFeature};
 use ai_usage::UsageContext;
 use jev::domain::{JevError, YesNoClassifier, YesNoQuestion};
+use mention_utils::parse::{
+    ParsedAgentSessionMention, ParsedBookingLinkMention, ParsedContactMention, ParsedDateMention,
+    ParsedDocumentMention, ParsedGroupMention, ParsedLink, ParsedPullRequestMention,
+    ParsedUserMention, ParsedXmlText, PlainTextFormatter, XmlFormatter,
+};
 
 use super::{model::AgentSession, ports::AgentSessionNameGenerator, retitle::ConversationDigest};
 
@@ -184,6 +189,9 @@ const FREE_TITLE_WORDS: usize = 6;
 /// (not admitted, or the model is out of reach). `None` when nothing is left
 /// or it would just repeat the default name.
 pub fn title_from_prompt(prompt: &str) -> Option<String> {
+    // Mentions become their names first, so a message that opens with one
+    // reads "@Claude ..." rather than the mention's JSON.
+    let prompt = TitleTextFormatter::format_xml_text(ParsedXmlText::parse_lenient(prompt)).0;
     let mut plain = String::with_capacity(prompt.len());
     let mut in_tag = false;
     let mut chars = prompt.chars().peekable();
@@ -224,4 +232,74 @@ pub fn title_from_prompt(prompt: &str) -> Option<String> {
     let title = title.trim().to_owned();
     (!title.is_empty() && !title.eq_ignore_ascii_case(super::model::DEFAULT_AGENT_SESSION_NAME))
         .then_some(title)
+}
+
+/// Writes message markup as readable text for a title: a person or bot
+/// mention as `@Name`, everything else as its plain text.
+struct TitleTextFormatter;
+
+impl XmlFormatter for TitleTextFormatter {
+    fn format_plain_text(s: &str, f: &mut Formatter<'_>) -> std::fmt::Result {
+        PlainTextFormatter::format_plain_text(s, f)
+    }
+
+    fn format_link(link: &ParsedLink<'_>, f: &mut Formatter<'_>) -> std::fmt::Result {
+        PlainTextFormatter::format_link(link, f)
+    }
+
+    fn format_doc(doc: &ParsedDocumentMention<'_>, f: &mut Formatter<'_>) -> std::fmt::Result {
+        PlainTextFormatter::format_doc(doc, f)
+    }
+
+    fn format_user(user: &ParsedUserMention<'_>, f: &mut Formatter<'_>) -> std::fmt::Result {
+        let name = [user.display_name.as_deref(), user.email.as_deref()]
+            .into_iter()
+            .flatten()
+            .map(str::trim)
+            .find(|name| !name.is_empty())
+            .map(|name| name.split('@').next().unwrap_or(name));
+        match name {
+            Some(name) => write!(f, "@{name}"),
+            None => {
+                write!(f, "@")?;
+                PlainTextFormatter::format_user(user, f)
+            }
+        }
+    }
+
+    fn format_contact(
+        contact: &ParsedContactMention<'_>,
+        f: &mut Formatter<'_>,
+    ) -> std::fmt::Result {
+        PlainTextFormatter::format_contact(contact, f)
+    }
+
+    fn format_date(date: &ParsedDateMention<'_>, f: &mut Formatter<'_>) -> std::fmt::Result {
+        PlainTextFormatter::format_date(date, f)
+    }
+
+    fn format_group(group: &ParsedGroupMention<'_>, f: &mut Formatter<'_>) -> std::fmt::Result {
+        PlainTextFormatter::format_group(group, f)
+    }
+
+    fn format_agent_session(
+        session: &ParsedAgentSessionMention<'_>,
+        f: &mut Formatter<'_>,
+    ) -> std::fmt::Result {
+        PlainTextFormatter::format_agent_session(session, f)
+    }
+
+    fn format_pull_request(
+        pr: &ParsedPullRequestMention<'_>,
+        f: &mut Formatter<'_>,
+    ) -> std::fmt::Result {
+        PlainTextFormatter::format_pull_request(pr, f)
+    }
+
+    fn format_booking_link(
+        link: &ParsedBookingLinkMention<'_>,
+        f: &mut Formatter<'_>,
+    ) -> std::fmt::Result {
+        PlainTextFormatter::format_booking_link(link, f)
+    }
 }
