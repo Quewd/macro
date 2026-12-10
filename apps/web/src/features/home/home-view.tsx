@@ -2,6 +2,10 @@ import { useViewShell } from '@app/components/view-shell';
 import { SidebarCreateHeader } from '@app/components/view-shell/SidebarCreateButton';
 import { useInlinePreviewLayout } from '@app/components/view-shell/use-inline-preview-layout';
 import { calendarSearch } from '@app/features/calendar-view/calendar-url';
+import {
+  isQThread,
+  startQThread,
+} from '@app/features/q-assistant/primitives/q-thread';
 import { ViewTour } from '@app/features/tours/ViewTour';
 import { createSearchParams, SplitRouter } from '@app/lib/split-router';
 import { TraceFlow } from '@app/observability/flow';
@@ -13,6 +17,7 @@ import type { PreviewSelection } from '@components/app/previewTarget';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
+import { useUserId } from '@core/context/user';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { lazyNamed } from '@core/util/lazyNamed';
@@ -32,6 +37,7 @@ import {
   HomeViewProvider,
   useHomeView,
 } from './home-view-context';
+import { registerHomeNewChat } from './primitives/home-new-chat';
 import { homeTour } from './tour';
 import type { HomeViewStateOptions } from './types';
 
@@ -69,6 +75,10 @@ function HomeListPane(props: {
     options?: HomePreviewOptions
   ) => void;
   onNewChat: () => void;
+  /** Opens Q's one ongoing thread. */
+  onOpenQ: () => void;
+  /** Q's thread is the one shown. */
+  qActive: boolean;
 }) {
   const shell = useViewShell();
   const showContent = () => {
@@ -94,9 +104,9 @@ function HomeListPane(props: {
           <HomeList
             pinned={
               <HomePinnedNav
-                agentActive={!props.hasPreview}
+                agentActive={props.qActive}
                 onOpenAgent={() => {
-                  props.onNewChat();
+                  props.onOpenQ();
                   showContent();
                 }}
               />
@@ -114,10 +124,21 @@ function HomeListPane(props: {
 function HomeViewRoot() {
   const inlinePreviewLayout = useInlinePreviewLayout();
   const panel = useSplitPanelOrThrow();
-  const { previewTarget, calendarOpen, openPreview, closePreview } =
-    useHomeView();
+  const home = useHomeView();
+  const { previewTarget, calendarOpen, openPreview, closePreview } = home;
+  const userId = useUserId();
 
+  // New chat: a fresh composer beside the list; its first message starts a
+  // separate thread that lists under Recents.
   const newChat = closePreview;
+  // Q: the person's one ongoing thread, created the first time they open it.
+  const openQ = () => {
+    const id = userId();
+    if (!id) return;
+    home.openStartedSession(startQThread(id));
+  };
+  const qActive = () => isQThread(userId(), previewTarget()?.blockId);
+  registerHomeNewChat(panel.handle.id, newChat);
   const onPreviewEntityChange = (
     entity: PreviewSelection | undefined,
     options?: HomePreviewOptions
@@ -146,6 +167,8 @@ function HomeViewRoot() {
                     hasPreview={previewTarget() !== undefined || calendarOpen()}
                     onPreviewEntityChange={onPreviewEntityChange}
                     onNewChat={newChat}
+                    onOpenQ={openQ}
+                    qActive={qActive()}
                   />
                 </DebugSuspense>
               }

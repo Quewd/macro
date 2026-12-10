@@ -237,6 +237,8 @@ export function useHomeDataSource(
   sections?: {
     layout: Accessor<HomeSectionsLayout>;
     pinOrder: (entity: EntityData) => number | undefined;
+    /** Rows the sections leave out (Q's own thread). */
+    hidden?: (entity: EntityData) => boolean;
   }
 ): HomeListDataSource {
   const listsWorkFeed = () => state.tab === 'signal' && !isTouchDevice();
@@ -265,6 +267,7 @@ export function useHomeDataSource(
       const entities: WithNotification<EntityData>[] = [];
       for (const row of active().items()) {
         if (row.kind !== 'entity' || seen.has(row.entity.id)) continue;
+        if (sections.hidden?.(row.entity)) continue;
         seen.add(row.entity.id);
         entities.push(row.entity);
       }

@@ -1,6 +1,9 @@
+import { startQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { t } from '@app/lib/i18n';
 import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import { useSplitLayout } from '@components/app/split-layout/layout';
+import { useUserId } from '@core/context/user';
+import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
@@ -18,6 +21,7 @@ import {
 } from '../sidebar-next/nav-items';
 import { navSectionForRailId, navSectionOf } from '../sidebar-next/nav-map';
 import { ProfileRowContent, ProfileSheet } from '../sidebar-next/profile-menu';
+import { QuewdSwirlIcon } from '../sidebar-next/quewd-icons';
 import { useNavItemGates } from '../sidebar-next/use-nav-item-gates';
 import { useNavigationUnread } from '../use-navigation-unread';
 import { MobileDrawer } from './MobileDrawer';
@@ -34,6 +38,8 @@ function MenuRow(props: {
   icon?: (props: { class?: string }) => JSX.Element;
   label: string;
   current?: boolean;
+  /** Claude's New row: a filled surface even when not current. */
+  filled?: boolean;
   unread?: boolean;
   trailing?: JSX.Element;
   onClick: () => void;
@@ -44,7 +50,10 @@ function MenuRow(props: {
       type="button"
       data-press-surface=""
       aria-current={props.current ? 'page' : undefined}
-      class="relative flex h-10 w-full shrink-0 items-center gap-3 rounded-[10px] px-3 text-left text-[17px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:bg-ink/8 aria-[current=page]:font-medium"
+      class={cn(
+        'relative flex h-10 w-full shrink-0 items-center gap-3 rounded-[10px] px-3 text-left text-[17px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:bg-ink/8 aria-[current=page]:font-medium',
+        props.filled && 'bg-ink/8'
+      )}
       onClick={() => props.onClick()}
       {...props.attributes}
     >
@@ -73,6 +82,7 @@ function MenuRow(props: {
  */
 export function MobileWebMenu() {
   const layout = useSplitLayout();
+  const userId = useUserId();
   const gates = useNavItemGates();
   const unread = useNavigationUnread();
   const [moreOpen, setMoreOpen] = createSignal(false);
@@ -131,16 +141,22 @@ export function MobileWebMenu() {
       referredFrom: 'sidebar',
     });
   };
-  // New starts a new chat with Q, as ChatGPT's New chat; Home with nothing
-  // open is that screen.
-  const openNew = () => {
+  // The same centred New menu as the desktop's New button (chat, task, doc...).
+  const openNew = async () => {
     close();
-    navigateToSidebarView({
-      viewId: 'home',
-      shiftKey: false,
-      openWithSplit: layout.openWithSplit,
-      referredFrom: 'sidebar',
-    });
+    const { setCreateMenuOpen } = await import(
+      '@app/features/command/Launcher'
+    );
+    setCreateMenuOpen(true);
+  };
+  const openQ = () => {
+    const id = userId();
+    if (!id) return;
+    close();
+    layout.openWithSplit(
+      { type: 'agent', id: startQThread(id) },
+      { referredFrom: 'sidebar' }
+    );
   };
   const search = () => {
     close();
@@ -196,8 +212,18 @@ export function MobileWebMenu() {
                 <MenuRow
                   icon={PlusIcon}
                   label={t('nav.newItem')}
-                  onClick={openNew}
+                  filled
+                  onClick={() =>
+                    fireAndForget(openNew(), 'mobile-web-menu-new')
+                  }
                   attributes={{ 'data-mobile-web-menu-new': '' }}
+                />
+                {/* Q: the person's one ongoing thread, apart from New chat. */}
+                <MenuRow
+                  icon={QuewdSwirlIcon}
+                  label={t('nav.quewAgent')}
+                  onClick={openQ}
+                  attributes={{ 'data-mobile-web-menu-q': '' }}
                 />
                 <For each={sections()}>
                   {(item) => (

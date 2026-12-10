@@ -550,4 +550,15 @@ export default {
   taskTemplateSaved: 'Quew template saved',
   taskTemplateUnavailableProperties:
     'Some template properties are no longer available and were not applied.',
+  createNewTypeToFilter: 'Create new… (type to filter)',
+  newChatLabel: 'New chat',
+  newChatDescription: 'Start a new chat thread',
+  newChatHint: 'A separate thread, listed in Recents',
+  newChatTagline: 'A fresh conversation, apart from Q',
+  newChatDetails:
+    'Starts its own thread. It shows in Recents, and Q can still help you keep track of it.',
+  newChatExample1: 'Ask a quick question',
+  newChatExample2: 'Draft a reply',
+  newChatExample3: 'Plan a task',
+  newChatShortTagline: 'Separate thread',
 };

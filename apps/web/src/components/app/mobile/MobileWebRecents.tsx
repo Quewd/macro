@@ -1,5 +1,6 @@
 import { selectRecentAgentConversations } from '@app/features/agents-view/core/recent-conversations';
 import { agentConversationsSoupInput } from '@app/features/agents-view/queries/agent-conversations-query';
+import { qThreadId } from '@app/features/q-assistant/primitives/q-thread';
 import { t } from '@app/lib/i18n';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useUserId } from '@core/context/user';
@@ -30,7 +31,10 @@ export function MobileWebRecents(props: { onPick: () => void }) {
       query.isPending ? [] : (query.data?.entities ?? []),
       userId(),
       ''
-    ).slice(0, RECENTS_LIMIT)
+    )
+      // Q's thread has its own row above.
+      .filter((conversation) => conversation.id !== qThreadId(userId()))
+      .slice(0, RECENTS_LIMIT)
   );
 
   return (

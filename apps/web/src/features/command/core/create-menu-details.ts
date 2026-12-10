@@ -2,6 +2,9 @@ import { type TranslationKey, t } from '@app/lib/i18n';
 import type { CreatableBlock } from '../types';
 import { creatableDescription, creatableId } from './creatable';
 
+/** The stable catalog id of the create panel's first entry, New chat. */
+export const NEW_CHAT_CREATABLE_ID = 'New chat';
+
 export type CreateMenuGroupId =
   | 'docs'
   | 'organization'
@@ -33,6 +36,8 @@ export const CREATE_MENU_GROUPS: readonly CreateMenuGroup[] = [
   group('ai', 'create.groupAiLabel', 'create.groupAiTagline'),
   group('other', 'create.groupOtherLabel', 'create.groupOtherTagline'),
 ];
+
+const AI_GROUP = group('ai', 'create.groupAiLabel', 'create.groupAiTagline');
 
 function group(
   id: CreateMenuGroup['id'],
@@ -213,6 +218,11 @@ const DETAILS: Record<string, CreateMenuDetails> = {
       'create.reminderExample3',
     ]
   ),
+  'New chat': details('ai', 'create.newChatTagline', 'create.newChatDetails', [
+    'create.newChatExample1',
+    'create.newChatExample2',
+    'create.newChatExample3',
+  ]),
   Agent: details('ai', 'create.agentTagline', 'create.agentDetails', [
     'create.agentExample1',
     'create.agentExample2',
@@ -292,6 +302,27 @@ export function groupRecentCreateMenuItems(
   items: CreatableBlock[],
   recentItems: CreatableBlock[]
 ): CreateMenuSection[] {
+  // New chat always leads the panel, ahead of recent choices.
+  const newChat = items.find(
+    (item) => creatableId(item) === NEW_CHAT_CREATABLE_ID
+  );
+  if (newChat) {
+    const rest = groupRecentCreateMenuItemsAfterNewChat(
+      items.filter((item) => item !== newChat),
+      recentItems.filter((item) => item !== newChat)
+    );
+    const [head, ...tail] = rest;
+    return head
+      ? [{ ...head, items: [newChat, ...head.items] }, ...tail]
+      : [{ group: AI_GROUP, items: [newChat] }];
+  }
+  return groupRecentCreateMenuItemsAfterNewChat(items, recentItems);
+}
+
+function groupRecentCreateMenuItemsAfterNewChat(
+  items: CreatableBlock[],
+  recentItems: CreatableBlock[]
+): CreateMenuSection[] {
   const recent = recentItems.filter((item) => items.includes(item));
   const categories = groupCreateMenuItems(
     items.filter((item) => !recent.includes(item))
@@ -329,6 +360,7 @@ const SHORT_TAGLINES: Record<string, TranslationKey> = {
   Task: 'create.taskShortTagline',
   Project: 'create.projectShortTagline',
   Reminder: 'create.reminderShortTagline',
+  'New chat': 'create.newChatShortTagline',
   Agent: 'create.agentShortTagline',
   Routine: 'create.routineShortTagline',
   Skill: 'create.skillShortTagline',

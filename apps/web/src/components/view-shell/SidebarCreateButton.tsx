@@ -64,10 +64,8 @@ export function SidebarCreateButton(props: {
         </ViewSidebar.Action>
       }
     >
-      {/* A labelled New (Home's "New chat") does what it says. */}
       <ViewCreateButton
         presentation="sidebar"
-        ownAction
         aria-label={props.label}
         ref={props.ref}
         {...pressHandlers((event) => {

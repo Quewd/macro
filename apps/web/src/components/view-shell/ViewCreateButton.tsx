@@ -22,22 +22,18 @@ export function ViewCreateButton(
     presentation?: 'sidebar' | 'toolbar';
     menu?: boolean;
     iconOnly?: boolean;
-    /** The navigation's New runs the caller's own action, not the palette. */
-    ownAction?: boolean;
   }
 ) {
   const [local, rest] = splitProps(props, [
     'presentation',
     'menu',
     'iconOnly',
-    'ownAction',
     'class',
     'children',
     'aria-label',
     'tooltip',
   ]);
   const sidebar = () => local.presentation === 'sidebar';
-  const palette = () => sidebar() && !local.ownAction;
   const label = () => local['aria-label'] ?? t('create.new');
   const [labelElement, setLabelElement] = createSignal<HTMLSpanElement>();
   const labelSize = createElementSize(labelElement);
@@ -64,10 +60,12 @@ export function ViewCreateButton(
 
   // The navigation's New opens the app-wide create palette (the same one as
   // C), centred on screen, rather than the view's own menu; each view keeps
-  // its menu on the New in its title row.
+  // its menu on the New in its title row. Only the palette: its first option,
+  // New chat, is what starts a chat.
   const sidebarRest = () => {
     const {
       onClick: _click,
+      onMouseDown: _mouseDown,
       onPointerDown: _pointerDown,
       onKeyDown: _keyDown,
       ...others
@@ -77,13 +75,13 @@ export function ViewCreateButton(
 
   return (
     <Button
-      {...(palette() ? sidebarRest() : rest)}
+      {...(sidebar() ? sidebarRest() : rest)}
       onClick={
-        palette()
+        sidebar()
           ? () => fireAndForget(openCreatePalette(), 'view-sidebar-new')
           : (rest.onClick as ButtonProps['onClick'])
       }
-      aria-haspopup={palette() ? 'dialog' : rest['aria-haspopup']}
+      aria-haspopup={sidebar() ? 'dialog' : rest['aria-haspopup']}
       // The navigation's New is a plain row with its icon, as ChatGPT's
       // "New chat"; views keep the primary New in their title rows.
       variant={sidebar() ? 'ghost' : 'primary'}

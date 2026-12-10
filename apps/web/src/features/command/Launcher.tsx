@@ -4,11 +4,13 @@ import { createFigDocument } from '@app/features/block-fig/queries/create-fig';
 import { createPsdDocument } from '@app/features/block-psd/queries/create-psd';
 import { createSpreadsheetDocument } from '@app/features/block-spreadsheet/queries/create-spreadsheet';
 import { EMAIL_COMPOSE_TO_INPUT_ID } from '@app/features/email-compose/core/constants';
+import { runHomeNewChat } from '@app/features/home/primitives/home-new-chat';
 import { createAiDesignCommand } from '@app/features/open-design/primitives/create-ai-design-command';
 import { openQapture } from '@app/features/screen-recorder/qapture-open';
 import { NEW_TASK_TITLE_SELECTOR } from '@app/features/task-composer/new-task-title-focus';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
+import { globalSplitManager } from '@app/signal/splitLayout';
 import { openNewChannelModal } from '@channel/CreateChannelModal';
 import { DialogClosesOnNavigation } from '@components/app/mobile/close-on-navigation';
 import { useSplitLayout } from '@components/app/split-layout/layout';
@@ -88,6 +90,7 @@ import {
   sortLauncherBlocks,
 } from './core/launcher-history';
 import { createCallCommand } from './create-call-command';
+import { createNewChatCommand } from './create-new-chat-command';
 import { createQaptureCommand } from './create-qapture-command';
 import { MobileCreateSheet } from './mobile/MobileCreateSheet';
 import type { CreatableBlock, CreatableName, OpenCreatedItem } from './types';
@@ -952,7 +955,17 @@ export const CREATABLE_BLOCKS = createBlocks(runCreateAction);
 /** Router-backed commands are bound once in each host's component owner. */
 export function useCreateCommands(): CreatableBlock[] {
   const navigate = useNavigate();
+  const layout = useSplitLayout();
   return [
+    createNewChatCommand({
+      // Home keeps the new chat beside its list; elsewhere the composer opens.
+      open: (newSplit) => {
+        if (!newSplit && runHomeNewChat(globalSplitManager()?.activeSplitId()))
+          return;
+        openAgentComposer(layout, newSplit);
+      },
+      close: () => setCreateMenuOpen(false, false),
+    }),
     ...createBlocks(useCreateAction()),
     createCallCommand({
       navigate,
@@ -1356,13 +1369,20 @@ export const LauncherShell = (
   onMount(() => {
     if (!ref) return;
     attachHotkeys(ref);
-    queueMicrotask(() => {
-      if (searchMode()) {
-        searchInputRef?.focus({ preventScroll: true });
-      } else {
-        ref.focus({ preventScroll: true });
-      }
-    });
+    // The panel opens on its list of options, not on a focused search box:
+    // typing moves into the filter (see onKeyDown below).
+    queueMicrotask(() => ref.focus({ preventScroll: true }));
+    const typeToFilter = (event: KeyboardEvent) => {
+      if (!searchMode() || !searchInputRef) return;
+      if (event.target === searchInputRef) return;
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key.length !== 1 || event.key === ' ') return;
+      // Focus moves before the key's default action, so the character lands
+      // in the filter.
+      searchInputRef.focus({ preventScroll: true });
+    };
+    ref.addEventListener('keydown', typeToFilter, true);
+    onCleanup(() => ref.removeEventListener('keydown', typeToFilter, true));
   });
 
   onCleanup(hkGroup.dispose);
@@ -1421,11 +1441,20 @@ export const LauncherShell = (
             }
           >
             <div class="min-w-0 flex h-7 flex-1 items-center gap-2">
-              <MagnifyingGlassIcon class="size-4 shrink-0 text-ink-extra-muted" />
+              {/* Until something is typed this reads as the panel's title. */}
+              <Show
+                when={searchQuery()}
+                fallback={
+                  <PlusIcon class="size-4 shrink-0 text-ink-extra-muted" />
+                }
+              >
+                <MagnifyingGlassIcon class="size-4 shrink-0 text-ink-extra-muted" />
+              </Show>
               <CommandMenuSearchInput
                 ref={searchInputRef}
                 type="text"
-                placeholder={t('create.searchCreateOptions')}
+                data-create-menu-filter=""
+                placeholder={t('create.createNewTypeToFilter')}
                 value={searchQuery()}
                 onInput={(event) => {
                   setSearchQuery(event.currentTarget.value);

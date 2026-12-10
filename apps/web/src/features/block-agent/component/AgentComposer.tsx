@@ -65,6 +65,8 @@ export function AgentComposer(props: {
    */
   autofocus?: boolean;
   input?: Component<AgentInputProps>;
+  /** Replaces the default hint, as Q's own thread does. */
+  placeholder?: string;
 }) {
   const Input = props.input ?? AgentInput;
   const {
@@ -374,7 +376,7 @@ export function AgentComposer(props: {
         placeholder={
           readOnly()
             ? 'You have view-only access to this agent session'
-            : 'Message the agent, @mention anything'
+            : (props.placeholder ?? 'Message the agent, @mention anything')
         }
         readOnly={readOnly()}
         autofocus={props.autofocus}

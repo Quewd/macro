@@ -5,7 +5,10 @@ import {
   ReviewNotesDock,
 } from '@app/features/changes/changes';
 import { useBlockEntityCommands } from '@app/features/next-soup/actions';
+import { QNeedsYou } from '@app/features/q-assistant/components/QNeedsYou';
+import { isQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
+import { t } from '@app/lib/i18n';
 import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { FloatRegion } from '@components/app/mobile/float-regions/FloatRegion';
 import { SidePanel, useSidePanel } from '@components/app/side-panel';
@@ -16,6 +19,7 @@ import { useBlockId } from '@core/block';
 import { LoadErrorPanel } from '@core/component/EntityLoadGate';
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
 import { enableAgentSessionActivity } from '@core/constant/featureFlags';
+import { useUserId } from '@core/context/user';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { nativeNetworkStatus } from '@core/mobile/native-network-status';
 import { createMethodRegistration } from '@core/orchestrator';
@@ -135,6 +139,10 @@ function AgentBlockContent(props: {
     startupError,
     retryStartup,
   } = useAgentSession();
+  const userId = useUserId();
+  const blockId = useBlockId();
+  // Q's own thread: known from the block's id before the session loads.
+  const qThread = () => isQThread(userId(), sessionId() ?? blockId);
   const canAutofocusSplitContent = useCanAutofocusSplitContent();
   const { navigatedFromJK } = useNavigatedFromJK();
   const activityFlag = useFeatureFlag(enableAgentSessionActivity);
@@ -209,12 +217,20 @@ function AgentBlockContent(props: {
             <AgentSidePanelSections />
             <AgentBlockHeader
               session={session}
-              title={() => metadata()?.title ?? undefined}
+              title={() =>
+                qThread()
+                  ? t('nav.quewAgent')
+                  : (metadata()?.title ?? undefined)
+              }
             />
             <AgentPreviewBanner />
             {/* The Changes pane opens beside the transcript; closed, the
                 transcript keeps the whole width. */}
             <ChangesSplit>
+              {/* Q's own thread opens with what needs the person. */}
+              <Show when={qThread()}>
+                <QNeedsYou notificationSource={props.notificationSource} />
+              </Show>
               <AgentPanelClearance
                 enabled={persistentFloating()}
                 class="flex min-h-0 flex-1 @min-[900px]/agent-session:pr-(--details-clearance)"
@@ -253,6 +269,9 @@ function AgentBlockContent(props: {
                         stale={session()?.runtimeCredentialStale ?? false}
                       />
                       <AgentComposer
+                        placeholder={
+                          qThread() ? t('qAssistant.messageQ') : undefined
+                        }
                         autofocus={
                           canAutofocusSplitContent &&
                           !navigatedFromJK() &&

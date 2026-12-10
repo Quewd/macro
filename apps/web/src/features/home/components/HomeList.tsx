@@ -1,4 +1,5 @@
 import { useInlinePreviewLayout } from '@app/components/view-shell/use-inline-preview-layout';
+import { qThreadId } from '@app/features/q-assistant/primitives/q-thread';
 import { TutorialSidebarItem } from '@app/features/video-tutorials';
 import { usePending } from '@app/observability/flow';
 import { markRowNotificationsSeenOnOpen } from '@notifications/mark-row-seen';
@@ -183,12 +184,15 @@ export function HomeList(props: HomeListProps) {
   const panel = useSplitPanelOrThrow();
   const notificationSource = useGlobalNotificationSource();
 
-  const sectionsLayout = createHomeSectionsLayout(useUserId());
+  const userId = useUserId();
+  const sectionsLayout = createHomeSectionsLayout(userId);
   const pins = createHomePins();
   const source = withSplitPanelOwner(listOwnedSlotName('data-source'), () =>
     useHomeDataSource(state, {
       layout: sectionsLayout.layout,
       pinOrder: pins.pinOrder,
+      // Q's thread opens from its own row, not from Recents.
+      hidden: (entity) => entity.id === qThreadId(userId()),
     })
   );
 

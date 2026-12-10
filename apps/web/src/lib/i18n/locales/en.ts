@@ -45,6 +45,7 @@ import notificationsInbox from './en/notifications-inbox';
 import passwords from './en/passwords';
 import planRaise from './en/plan-raise';
 import promptBlock from './en/prompt-block';
+import qAssistant from './en/q-assistant';
 import routineDrafts from './en/routine-drafts';
 import routineFilters from './en/routine-filters';
 import routineMenu from './en/routine-menu';
@@ -160,4 +161,5 @@ export default {
   tutorials,
   video,
   viewMenus,
+  qAssistant,
 };
