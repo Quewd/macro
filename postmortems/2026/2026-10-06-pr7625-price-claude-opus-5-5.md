@@ -8,7 +8,7 @@ crates:
   - "macro_db_client"
 paths:
   - "crates/ai_usage/src/outbound/pg_usage_repo/test.rs"
-  - "crates/macro_db_client/migrations/20261006165207_seed_claude_opus_5_5_pricing.sql"
+  - "crates/quewd_db_client/migrations/20261006165207_seed_claude_opus_5_5_pricing.sql"
 severity: user-facing
 source: enriched
 ---

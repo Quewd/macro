@@ -11,8 +11,8 @@ crates:
   - "web"
 paths:
   - "apps/web/src/lib/service-clients/service-auth/openapi.json"
-  - "crates/macro_auth/src/middleware/decode_jwt.rs"
-  - "crates/macro_auth/src/middleware/decode_jwt/fusionauth_access_token_test.rs"
+  - "crates/quewd_auth/src/middleware/decode_jwt.rs"
+  - "crates/quewd_auth/src/middleware/decode_jwt/fusionauth_access_token_test.rs"
   - "packages/sdk-docs/reference/generated/auth/types.gen/type-aliases/RefreshErrors.md"
   - "packages/sdk/generated/auth/types.gen.ts"
   - "packages/sdk/specs/auth.json"
@@ -46,7 +46,7 @@ Authentication logs showed recurring JWT decode errors on the refresh endpoint f
 
 ## Prevention
 
-`crates/macro_auth/src/middleware/decode_jwt/fusionauth_access_token_test.rs` and `services/authentication_service/src/api/jwt/refresh/test.rs` cover token validation and refresh behavior.
+`crates/quewd_auth/src/middleware/decode_jwt/fusionauth_access_token_test.rs` and `services/authentication_service/src/api/jwt/refresh/test.rs` cover token validation and refresh behavior.
 
 ## Prior art
 

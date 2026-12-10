@@ -7,13 +7,13 @@ version = "0.1.0"
 [dependencies]
 anyhow = { workspace = true }
 aws-sdk-sqs = { workspace = true }
-quewd_aws_config = { path = "../../crates/macro_aws_config" }
+quewd_aws_config = { path = "../../crates/quewd_aws_config" }
 aws_lambda_events = { workspace = true, features = ["eventbridge"] }
 lambda_runtime = { workspace = true }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-quewd_env = { path = "../../crates/macro_env" }
-quewd_env_var = { path = "../../crates/macro_env_var" }
-quewd_queues = { path = "../../crates/macro_queues" }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
+quewd_env = { path = "../../crates/quewd_env" }
+quewd_env_var = { path = "../../crates/quewd_env_var" }
+quewd_queues = { path = "../../crates/quewd_queues" }
 sqlx = { workspace = true }
 sqs_client = { path = "../../crates/sqs_client", default-features = false, features = ["email", "sfs_delete"] }
 tokio = { workspace = true }

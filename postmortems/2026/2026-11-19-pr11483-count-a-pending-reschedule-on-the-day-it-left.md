@@ -17,8 +17,8 @@ paths:
   - "crates/calendar_scheduling/src/domain/service/test.rs"
   - "crates/calendar_scheduling/src/outbound/postgres.rs"
   - "crates/calendar_scheduling/src/outbound/postgres/test.rs"
-  - "crates/macro_db_client/migrations/20261119171842_scheduling_booking_processing.down.sql"
-  - "crates/macro_db_client/migrations/20261119171842_scheduling_booking_processing.up.sql"
+  - "crates/quewd_db_client/migrations/20261119171842_scheduling_booking_processing.down.sql"
+  - "crates/quewd_db_client/migrations/20261119171842_scheduling_booking_processing.up.sql"
 severity: user-facing
 source: enriched
 ---

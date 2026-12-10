@@ -30,12 +30,12 @@ dashmap = { workspace = true }
 futures = { workspace = true }
 feature_flags = { path = "../feature_flags" }
 genai_telemetry = { path = "../genai_telemetry" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../quewd_user_id" }
 model_owner = { path = "../model_owner" }
 roles_and_permissions = { path = "../roles_and_permissions", default-features = false, features = ["ports"] }
 http = { workspace = true }
 http-body-util = { workspace = true }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../quewd_uuid" }
 mcp_toolset = { path = "../mcp_toolset" }
 lessons = { path = "../lessons" }
 memory = { path = "../memory" }
@@ -73,5 +73,5 @@ tracing-opentelemetry = { workspace = true }
 tracing-subscriber = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time", "test-util"] }
 trigger_context = { path = "../trigger_context" }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 sha2 = { workspace = true }

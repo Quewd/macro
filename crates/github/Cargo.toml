@@ -66,20 +66,20 @@ hex = { workspace = true }
 hmac = { workspace = true }
 jsonwebtoken = { workspace = true }
 lru = { workspace = true }
-quewd_env = { path = "../macro_env" }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false }
-quewd_event_topics = { path = "../macro_event_topics" }
-quewd_env_var = { path = "../macro_env_var" }
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_env = { path = "../quewd_env" }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false }
+quewd_event_topics = { path = "../quewd_event_topics" }
+quewd_env_var = { path = "../quewd_env_var" }
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
-quewd_service_urls = { path = "../macro_service_urls" }
+quewd_service_urls = { path = "../quewd_service_urls" }
 model-entity = { path = "../model-entity", optional = true }
 model_notifications = { path = "../model_notifications", optional = true }
 notification = { path = "../notification", optional = true }
 regex = { workspace = true }
 reqwest = { workspace = true, optional = true }
-quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
+quewd_tower_layers = { path = "../quewd_tower_layers", optional = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }
@@ -93,9 +93,9 @@ url = { workspace = true }
 uuid = { workspace = true }
 
 fusionauth = { path = "../fusionauth", optional = true }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../quewd_user_id" }
 models_properties = { path = "../models_properties" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../quewd_uuid" }
 redis = { workspace = true, features = ["aio", "tokio-comp"], optional = true }
 tokio = { workspace = true, features = ["rt", "sync", "time"], optional = true }
 
@@ -114,7 +114,7 @@ foreign_entity = { path = "../foreign_entity", default-features = false, feature
 github_pull_requests = { path = "../github_pull_requests", default-features = false, features = [
   "service",
 ] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 mockall = { workspace = true }
 model = { path = "../model" }
 model_owner = { path = "../model_owner" }

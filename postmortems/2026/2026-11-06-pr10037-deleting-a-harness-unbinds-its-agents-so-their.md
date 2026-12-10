@@ -12,7 +12,7 @@ paths:
   - "crates/bots/src/domain/service.rs"
   - "crates/bots/src/outbound/pg_bots_repo/tests.rs"
   - "crates/harnesses/AGENTS.md"
-  - "crates/macro_db_client/migrations/20261106203941_unbind_agents_from_deleted_harnesses.sql"
+  - "crates/quewd_db_client/migrations/20261106203941_unbind_agents_from_deleted_harnesses.sql"
 severity: user-facing
 source: enriched
 ---

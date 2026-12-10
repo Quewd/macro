@@ -6,10 +6,10 @@ publish = false
 
 [dependencies]
 chrono = { workspace = true }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../quewd_uuid" }
 serde_json = { workspace = true }
 sqlx = { workspace = true }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }

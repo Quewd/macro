@@ -43,9 +43,9 @@ paths:
   - "crates/documents/src/outbound/pg_released_attachments/test.rs"
   - "crates/email/AGENTS.md"
   - "crates/email/src/outbound/mailbox_pg/purge/test.rs"
-  - "crates/macro_db_client/AGENTS.md"
-  - "crates/macro_db_client/migrations/20261116200143_trash_released_email_attachment_documents.sql"
-  - "crates/macro_db_client/tests/released_email_attachment_documents.rs"
+  - "crates/quewd_db_client/AGENTS.md"
+  - "crates/quewd_db_client/migrations/20261116200143_trash_released_email_attachment_documents.sql"
+  - "crates/quewd_db_client/tests/released_email_attachment_documents.rs"
   - "crates/soup_realtime/src/inbound/kafka_consumer.rs"
   - "crates/soup_realtime/src/inbound/kafka_consumer/test.rs"
   - "crates/webhook/src/domain/ingestion.rs"
@@ -86,7 +86,7 @@ _not recorded_
 
 ## Prevention
 
-`crates/macro_db_client/tests/released_email_attachment_documents.rs` covers the queue trigger. `crates/documents/src/domain/released_attachments/test.rs` and `crates/documents/src/outbound/pg_released_attachments/test.rs` cover processing and trash decisions.
+`crates/quewd_db_client/tests/released_email_attachment_documents.rs` covers the queue trigger. `crates/documents/src/domain/released_attachments/test.rs` and `crates/documents/src/outbound/pg_released_attachments/test.rs` cover processing and trash decisions.
 
 ## Prior art
 

@@ -8,16 +8,16 @@ version = "0.1.0"
 anyhow = { workspace = true }
 aws_lambda_events = { workspace = true, features = ["sqs"] }
 lambda_runtime = { workspace = true }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-quewd_env_var = { path = "../../crates/macro_env_var" }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
+quewd_env_var = { path = "../../crates/quewd_env_var" }
 entity_registry_db_utils = { path = "../../crates/entity_registry/entity_registry_db_utils" }
-quewd_uuid = { path = "../../crates/macro_uuid" }
+quewd_uuid = { path = "../../crates/quewd_uuid" }
 sqlx = { workspace = true }
 tokio = { workspace = true }
 tracing = { workspace = true }
 workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
 
 [dev-dependencies]
-quewd_db_migrator = { path = "../../crates/macro_db_migrator" }
+quewd_db_migrator = { path = "../../crates/quewd_db_migrator" }
 tokio = { workspace = true }
 

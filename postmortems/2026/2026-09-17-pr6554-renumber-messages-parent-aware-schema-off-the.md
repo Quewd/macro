@@ -6,7 +6,7 @@ area: "db"
 crates:
   - "macro_db_client"
 paths:
-  - "crates/macro_db_client/migrations/20260917175816_messages_parent_aware_schema.sql"
+  - "crates/quewd_db_client/migrations/20260917175816_messages_parent_aware_schema.sql"
 severity: user-facing
 source: enriched
 ---
@@ -27,7 +27,7 @@ The messages-parent schema and OAuth grants migrations shared integer version
 
 ## Fix
 
-`crates/macro_db_client/migrations/20260917175816_messages_parent_aware_schema.sql`
+`crates/quewd_db_client/migrations/20260917175816_messages_parent_aware_schema.sql`
 moves the messages migration to an unused later version. The OAuth grants migration
 keeps the version already recorded in development.
 

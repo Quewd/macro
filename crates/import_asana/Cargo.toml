@@ -8,7 +8,7 @@ publish = false
 async-trait = { workspace = true }
 chrono = { workspace = true }
 http = { workspace = true }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../quewd_user_id" }
 connectors = { path = "../connectors" }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }

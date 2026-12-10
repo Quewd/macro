@@ -166,12 +166,12 @@ members = [
   "crates/integration_tests/local_e2e",
   "crates/lessons",
   "crates/loops_client",
-  "crates/macro_authorization",
-  "crates/macro_config",
-  "crates/macro_event_broker",
-  "crates/macro_event_topics",
-  "crates/macro_queues",
-  "crates/macro_sync_service_jwt",
+  "crates/quewd_authorization",
+  "crates/quewd_config",
+  "crates/quewd_event_broker",
+  "crates/quewd_event_topics",
+  "crates/quewd_queues",
+  "crates/quewd_sync_service_jwt",
   "crates/maybe_send",
   "crates/memory",
   "crates/media_shape",
@@ -290,7 +290,7 @@ computer_id = { path = "crates/computer_id" }
 harnessd_protocol = { path = "crates/harnessd_protocol" }
 pairing_id = { path = "crates/pairing_id" }
 openbao_client = { path = "crates/openbao_client" }
-quewd_user_id = { path = "crates/macro_user_id" }
+quewd_user_id = { path = "crates/quewd_user_id" }
 model-entity = { path = "crates/model-entity" }
 aes = "0.8.4"
 aes-gcm = { version = "0.10.3", features = ["zeroize"] }

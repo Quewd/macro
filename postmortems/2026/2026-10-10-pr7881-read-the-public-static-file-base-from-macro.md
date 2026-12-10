@@ -8,8 +8,8 @@ crates:
   - "macro_service_urls"
   - "static_file_service"
 paths:
-  - "crates/macro_service_urls/src/lib.rs"
-  - "crates/macro_service_urls/src/test.rs"
+  - "crates/quewd_service_urls/src/lib.rs"
+  - "crates/quewd_service_urls/src/test.rs"
   - "infra/packages/service/src/ecr.ts"
   - "infra/stacks/cloud-storage-cache/index.ts"
   - "services/agent_harness_service/src/config.rs"
@@ -38,7 +38,7 @@ The image attachment engine became unconditional but read a local-only setting. 
 
 ## Fix
 
-Use `StaticFilePublicUrl` from `crates/macro_service_urls/src/lib.rs` for browser-facing file URLs. Supply the named instance proxy URL in local environment generation.
+Use `StaticFilePublicUrl` from `crates/quewd_service_urls/src/lib.rs` for browser-facing file URLs. Supply the named instance proxy URL in local environment generation.
 
 ## How it was found
 
@@ -46,7 +46,7 @@ Production deployment logs showed missing-variable exits and image-pull failures
 
 ## Prevention
 
-Cover URL defaults and local instance environment behavior in `crates/macro_service_urls/src/test.rs` and `local_env/test.rs`.
+Cover URL defaults and local instance environment behavior in `crates/quewd_service_urls/src/test.rs` and `local_env/test.rs`.
 
 ## Prior art
 

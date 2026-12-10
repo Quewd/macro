@@ -35,8 +35,8 @@ paths:
   - "crates/email_db_client/src/links/delete/test.rs"
   - "crates/email_db_client/src/links/insert.rs"
   - "crates/email_db_client/src/links/update.rs"
-  - "crates/macro_db_client/migrations/20261012153820_email_links_deleting_at.down.sql"
-  - "crates/macro_db_client/migrations/20261012153820_email_links_deleting_at.up.sql"
+  - "crates/quewd_db_client/migrations/20261012153820_email_links_deleting_at.down.sql"
+  - "crates/quewd_db_client/migrations/20261012153820_email_links_deleting_at.up.sql"
   - "services/email_service/src/pubsub/link_manager/process.rs"
 severity: user-facing
 source: enriched

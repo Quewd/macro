@@ -86,7 +86,7 @@ paths:
   - "crates/coding_agent_worker/src/tui/ui/pages/sessions.rs"
   - "crates/harnesses/src/domain/models.rs"
   - "crates/harnesses/src/outbound/pg_harness_repo.rs"
-  - "crates/macro_db_client/migrations/20261202212050_agent_session_runtime_credential_stale.sql"
+  - "crates/quewd_db_client/migrations/20261202212050_agent_session_runtime_credential_stale.sql"
   - "packages/sdk/generated/agent-harness/types.gen.ts"
   - "packages/sdk/generated/storage/types.gen.ts"
   - "packages/sdk/specs/agent-harness.json"

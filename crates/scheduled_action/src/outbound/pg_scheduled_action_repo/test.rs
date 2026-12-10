@@ -1213,7 +1213,7 @@ async fn bot_owner_create_writes_bot_and_sponsor_grants(pool: PgPool) {
 }
 
 const BACKFILL_SQL: &str = include_str!(
-    "../../../../../crates/macro_db_client/migrations/20260929195914_backfill_scheduled_action_owner_grants.sql"
+    "../../../../../crates/quewd_db_client/migrations/20260929195914_backfill_scheduled_action_owner_grants.sql"
 );
 
 async fn insert_legacy_action(pool: &PgPool, id: Uuid, owner: &str) {

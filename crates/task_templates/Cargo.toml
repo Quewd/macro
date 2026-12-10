@@ -7,7 +7,7 @@ publish = false
 [dependencies]
 chrono = { workspace = true }
 entity_templates = { path = "../entity_templates" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../quewd_uuid" }
 rootcause = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

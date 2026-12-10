@@ -16,7 +16,7 @@ paths:
   - "crates/ai_billing/src/domain/service/test.rs"
   - "crates/ai_billing/src/outbound/pg_billing_repo.rs"
   - "crates/ai_billing/src/outbound/pg_billing_repo/test.rs"
-  - "crates/macro_db_client/migrations/20260918172140_ai_billing_period_allowance.sql"
+  - "crates/quewd_db_client/migrations/20260918172140_ai_billing_period_allowance.sql"
 severity: user-facing
 source: enriched
 ---

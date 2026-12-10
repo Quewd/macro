@@ -31,7 +31,7 @@ paths:
   - "crates/email/src/outbound/email_pg_repo/test/message.rs"
   - "crates/email_db_client/src/messages/scheduled/get.rs"
   - "crates/email_db_client/src/messages/scheduled/upsert.rs"
-  - "crates/macro_db_client/migrations/20260816035007_add_actor_to_email_scheduled_messages.sql"
+  - "crates/quewd_db_client/migrations/20260816035007_add_actor_to_email_scheduled_messages.sql"
   - "crates/models_email/src/email/db/message.rs"
   - "crates/models_email/src/email/service/message.rs"
   - "services/email_service/src/api/email/drafts/scheduled/upsert.rs"

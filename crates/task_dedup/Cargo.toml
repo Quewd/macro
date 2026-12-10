@@ -58,19 +58,19 @@ uuid = { workspace = true }
 # Optional — only compiled in for the `backfill` feature (the backfill binary).
 aws-sdk-secretsmanager = { workspace = true, optional = true }
 clap = { workspace = true, optional = true }
-quewd_aws_config = { path = "../macro_aws_config", optional = true }
+quewd_aws_config = { path = "../quewd_aws_config", optional = true }
 secretsmanager_client = { path = "../secretsmanager_client", optional = true }
 tokio = { workspace = true, features = [
   "macros",
   "rt-multi-thread",
 ], optional = true }
-quewd_env_var = { path = "../macro_env_var", optional = true }
+quewd_env_var = { path = "../quewd_env_var", optional = true }
 
-quewd_service_urls = { path = "../macro_service_urls" }
+quewd_service_urls = { path = "../quewd_service_urls" }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 automod = { workspace = true }
-quewd_db_migrator = { path = "../macro_db_migrator" }
-quewd_env_var = { path = "../macro_env_var" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
+quewd_env_var = { path = "../quewd_env_var" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

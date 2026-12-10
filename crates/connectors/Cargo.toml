@@ -25,12 +25,12 @@ connect_client = { path = "../connect_client" }
 feature_flags = { path = "../feature_flags" }
 futures.workspace = true
 http.workspace = true
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = [
   "axum",
 ] }
-quewd_env = { path = "../macro_env" }
-quewd_env_var = { path = "../macro_env_var", optional = true }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_env = { path = "../quewd_env" }
+quewd_env_var = { path = "../quewd_env_var", optional = true }
+quewd_user_id = { path = "../quewd_user_id" }
 mcp_toolset = { path = "../mcp_toolset" }
 model-error-response = { path = "../model-error-response" }
 oauth2 = { version = "5.0", default-features = false }
@@ -50,7 +50,7 @@ utoipa.workspace = true
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 model_user = { path = "../model_user" }
 proptest.workspace = true
 rmcp = { workspace = true, features = ["server"] }

@@ -25,8 +25,8 @@ paths:
   - "crates/crm/src/inbound/axum_router/team_settings.rs"
   - "crates/crm/src/outbound/companies_repo.rs"
   - "crates/crm/src/outbound/companies_repo/test/team_settings.rs"
-  - "crates/macro_db_client/migrations/20260908210000_crm_legacy_stage_ids.down.sql"
-  - "crates/macro_db_client/migrations/20260908210000_crm_legacy_stage_ids.up.sql"
+  - "crates/quewd_db_client/migrations/20260908210000_crm_legacy_stage_ids.down.sql"
+  - "crates/quewd_db_client/migrations/20260908210000_crm_legacy_stage_ids.up.sql"
   - "packages/sdk/generated/storage/types.gen.ts"
   - "packages/sdk/specs/storage.json"
 severity: user-facing

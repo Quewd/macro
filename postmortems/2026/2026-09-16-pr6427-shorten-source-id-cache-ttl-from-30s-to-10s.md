@@ -8,8 +8,8 @@ crates:
   - "macro_db_client"
 paths:
   - "crates/entity_access/src/outbound/pg_access_repo/queries.rs"
-  - "crates/macro_db_client/src/item_access/get_accessible_items.rs"
-  - "crates/macro_db_client/src/item_access/validate_accessible_items.rs"
+  - "crates/quewd_db_client/src/item_access/get_accessible_items.rs"
+  - "crates/quewd_db_client/src/item_access/validate_accessible_items.rs"
 severity: user-facing
 source: enriched
 ---

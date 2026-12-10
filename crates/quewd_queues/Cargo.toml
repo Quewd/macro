@@ -1,0 +1,11 @@
+[package]
+edition = "2024"
+name = "quewd_queues"
+publish = false
+version = "0.1.0"
+
+[dependencies]
+quewd_env = { path = "../quewd_env" }
+paste = { workspace = true }
+serde = { workspace = true }
+workspace-hack = { version = "0.1", path = "../workspace-hack" }

@@ -9,17 +9,17 @@ cli = ["dep:clap", "dep:quewd_env_var", "dep:quewd_entrypoint"]
 
 [dependencies]
 clap = { workspace = true, features = ["derive"], optional = true }
-quewd_env_var = { path = "../macro_env_var", optional = true }
+quewd_env_var = { path = "../quewd_env_var", optional = true }
 model-entity = { path = "../model-entity" }
 rootcause = { workspace = true }
 sqlx = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }
 tracing = { workspace = true }
-quewd_entrypoint = { path = "../macro_entrypoint", optional = true }
+quewd_entrypoint = { path = "../quewd_entrypoint", optional = true }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 rand = { workspace = true }
 
 [[bin]]

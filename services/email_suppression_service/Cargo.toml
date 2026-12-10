@@ -8,9 +8,9 @@ version = "0.1.0"
 anyhow = { workspace = true }
 aws_lambda_events = { workspace = true, features = ["sns"] }
 lambda_runtime = { workspace = true }
-quewd_db_client = { path = "../../crates/macro_db_client" }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-quewd_env_var = { path = "../../crates/macro_env_var" }
+quewd_db_client = { path = "../../crates/quewd_db_client" }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
+quewd_env_var = { path = "../../crates/quewd_env_var" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sqlx = { workspace = true }
@@ -22,4 +22,4 @@ workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
 
 [dev-dependencies]
 tracing-subscriber = { workspace = true }
-quewd_db_migrator = { path = "../../crates/macro_db_migrator" }
+quewd_db_migrator = { path = "../../crates/quewd_db_migrator" }

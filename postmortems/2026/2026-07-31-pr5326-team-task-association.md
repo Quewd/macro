@@ -18,7 +18,7 @@ paths:
   - "crates/github/src/domain/service/sync/test.rs"
   - "crates/github/src/outbound/pg_github_sync_repo.rs"
   - "crates/github/src/outbound/pg_github_sync_repo/test.rs"
-  - "crates/macro_db_client/migrations/20260731123644_add_team_id_to_github_pr_tasks.sql"
+  - "crates/quewd_db_client/migrations/20260731123644_add_team_id_to_github_pr_tasks.sql"
 severity: user-facing
 source: enriched
 ---

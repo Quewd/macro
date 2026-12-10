@@ -112,7 +112,7 @@ paths:
   - "crates/import_notion/src/outbound/rest.rs"
   - "crates/import_notion/src/outbound/rest/test.rs"
   - "crates/import_notion/src/outbound/rest/wire.rs"
-  - "crates/macro_db_client/AGENTS.md"
+  - "crates/quewd_db_client/AGENTS.md"
 paths_total: 113
 severity: user-facing
 source: enriched

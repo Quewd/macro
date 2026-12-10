@@ -50,14 +50,14 @@ hmac = { workspace = true }
 itertools = { workspace = true }
 kafka_util = { path = "../kafka_util", optional = true }
 last_online_tracker = { path = "../last_online_tracker" }
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false }
-quewd_event_topics = { path = "../macro_event_topics" }
-quewd_service_urls = { path = "../macro_service_urls" }
-quewd_user_id = { path = "../macro_user_id" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false }
+quewd_event_topics = { path = "../quewd_event_topics" }
+quewd_service_urls = { path = "../quewd_service_urls" }
+quewd_user_id = { path = "../quewd_user_id" }
+quewd_uuid = { path = "../quewd_uuid" }
 model-entity = { path = "../model-entity" }
 model-error-response = { path = "../model-error-response", optional = true }
 model_user = { path = "../model_user", optional = true }
@@ -95,7 +95,7 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 opentelemetry_sdk = { workspace = true, features = ["trace", "testing"] }
 tracing-subscriber = { workspace = true }
 http-body-util = { workspace = true }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 rate_limit = { path = "../rate_limit", features = ["testing"] }
 tokio = { workspace = true, features = ["macros", "rt", "test-util"] }
 tower = { workspace = true }

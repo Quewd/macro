@@ -5,8 +5,8 @@ edition = "2024"
 publish = false
 
 [dependencies]
-quewd_env = { path = "../macro_env" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_env = { path = "../quewd_env" }
+quewd_user_id = { path = "../quewd_user_id" }
 rootcause = { workspace = true }
 reqwest = { workspace = true }
 serde = { workspace = true }

@@ -13,7 +13,7 @@ kafka = ["dep:kafka_util", "dep:quewd_event_broker", "dep:rdkafka"]
 broadcast = { path = "../broadcast" }
 opentelemetry = { workspace = true, features = ["trace"] }
 kafka_util = { path = "../kafka_util", optional = true }
-quewd_event_broker = { path = "../macro_event_broker", optional = true }
+quewd_event_broker = { path = "../quewd_event_broker", optional = true }
 password_events = { path = "../password_events" }
 rdkafka = { workspace = true, optional = true }
 rootcause = { workspace = true }

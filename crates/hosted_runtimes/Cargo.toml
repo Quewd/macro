@@ -56,10 +56,10 @@ futures = { workspace = true }
 harness_id = { path = "../harness_id" }
 hex = { workspace = true }
 harnesses = { path = "../harnesses", optional = true, default-features = false, features = ["outbound"] }
-quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false }
-quewd_aws_config = { path = "../macro_aws_config", optional = true, features = ["s3"] }
-quewd_env = { path = "../macro_env", optional = true }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false }
+quewd_aws_config = { path = "../quewd_aws_config", optional = true, features = ["s3"] }
+quewd_env = { path = "../quewd_env", optional = true }
+quewd_user_id = { path = "../quewd_user_id" }
 model-error-response = { path = "../model-error-response", optional = true }
 rand = { workspace = true }
 rootcause = { workspace = true }
@@ -91,8 +91,8 @@ firecracker_host_api = { path = "../firecracker_host_api", features = ["client",
 opentelemetry_sdk = { workspace = true, features = ["metrics", "testing", "trace"] }
 tracing-subscriber = { workspace = true }
 clap = { workspace = true }
-quewd_db_migrator = { path = "../macro_db_migrator" }
-quewd_service_urls = { path = "../macro_service_urls" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
+quewd_service_urls = { path = "../quewd_service_urls" }
 model_user = { path = "../model_user" }
 proptest = { workspace = true }
 tempfile = { workspace = true }

@@ -23,17 +23,17 @@ anyhow = { workspace = true }
 aws-sdk-secretsmanager = { workspace = true }
 axum = { workspace = true, features = ["macros"] }
 doppler-config = { workspace = true }
-quewd_auth = { path = "../../crates/macro_auth" }
-quewd_authorization = { path = "../../crates/macro_authorization" }
-quewd_aws_config = { path = "../../crates/macro_aws_config" }
-quewd_config = { path = "../../crates/macro_config" }
-quewd_cors = { path = "../../crates/macro_cors" }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-quewd_env = { path = "../../crates/macro_env" }
-quewd_middleware = { path = "../../crates/macro_middleware", default-features = false, features = [
+quewd_auth = { path = "../../crates/quewd_auth" }
+quewd_authorization = { path = "../../crates/quewd_authorization" }
+quewd_aws_config = { path = "../../crates/quewd_aws_config" }
+quewd_config = { path = "../../crates/quewd_config" }
+quewd_cors = { path = "../../crates/quewd_cors" }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
+quewd_env = { path = "../../crates/quewd_env" }
+quewd_middleware = { path = "../../crates/quewd_middleware", default-features = false, features = [
   "tracking",
 ] }
-quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
+quewd_tower_layers = { path = "../../crates/quewd_tower_layers" }
 model = { path = "../../crates/model" }
 bytes = { workspace = true }
 futures = { workspace = true }
@@ -54,5 +54,5 @@ workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
 [dev-dependencies]
 http-body-util = { workspace = true }
 jsonwebtoken = { workspace = true }
-quewd_auth = { path = "../../crates/macro_auth", features = ["testing"] }
+quewd_auth = { path = "../../crates/quewd_auth", features = ["testing"] }
 uuid = { workspace = true }

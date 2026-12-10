@@ -10,7 +10,7 @@ paths:
   - "crates/access_requests/AGENTS.md"
   - "crates/access_requests/src/domain/service.rs"
   - "crates/access_requests/tests/workflow.rs"
-  - "crates/macro_db_client/migrations/20261029215933_restore_task_owner_grants.sql"
+  - "crates/quewd_db_client/migrations/20261029215933_restore_task_owner_grants.sql"
 severity: user-facing
 source: enriched
 ---

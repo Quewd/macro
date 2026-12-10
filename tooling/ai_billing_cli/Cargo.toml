@@ -11,9 +11,9 @@ path = "src/main.rs"
 [dependencies]
 ai_billing = { path = "../../crates/ai_billing", features = ["pg-admission"] }
 clap = { workspace = true }
-quewd_env_var = { path = "../../crates/macro_env_var" }
-quewd_user_id = { path = "../../crates/macro_user_id" }
-quewd_uuid = { path = "../../crates/macro_uuid" }
+quewd_env_var = { path = "../../crates/quewd_env_var" }
+quewd_user_id = { path = "../../crates/quewd_user_id" }
+quewd_uuid = { path = "../../crates/quewd_uuid" }
 rootcause = { workspace = true }
 sqlx = { workspace = true }
 tokio = { workspace = true }

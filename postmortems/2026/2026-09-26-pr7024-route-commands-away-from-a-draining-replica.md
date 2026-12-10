@@ -24,7 +24,7 @@ paths:
   - "crates/agent_session/src/outbound/postgres.rs"
   - "crates/agent_session/src/outbound/postgres/test.rs"
   - "crates/agent_session/src/testing.rs"
-  - "crates/macro_db_client/migrations/20260925222628_harness_replica_draining.sql"
+  - "crates/quewd_db_client/migrations/20260925222628_harness_replica_draining.sql"
   - "services/agent_harness_service/src/main.rs"
 severity: user-facing
 source: enriched

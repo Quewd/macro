@@ -41,7 +41,7 @@ paths:
   - "crates/graphql_soup/src/lib.rs"
   - "crates/graphql_soup/src/loaders.rs"
   - "crates/graphql_soup/src/loaders/test.rs"
-  - "crates/macro_event_topics/src/lib.rs"
+  - "crates/quewd_event_topics/src/lib.rs"
   - "crates/soup_realtime/Cargo.toml"
   - "crates/soup_realtime/src/domain/ports.rs"
   - "crates/soup_realtime/src/domain/service.rs"

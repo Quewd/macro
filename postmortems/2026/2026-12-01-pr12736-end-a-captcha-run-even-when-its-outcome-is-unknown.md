@@ -7,7 +7,7 @@ crates:
   - "agent_harness_service"
   - "macro_db_client"
 paths:
-  - "crates/macro_db_client/migrations/20261201071833_agent_captcha_run_unknown_observed_outcome.sql"
+  - "crates/quewd_db_client/migrations/20261201071833_agent_captcha_run_unknown_observed_outcome.sql"
   - "docs/design/agent-teammates-captcha.md"
   - "services/agent_harness_service/AGENTS.md"
   - "services/agent_harness_service/src/captcha_gateway.rs"

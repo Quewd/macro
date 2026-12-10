@@ -10,9 +10,9 @@ crates:
 paths:
   - ".sqlx/query-61476d62bb45b5b8940a971f94953eaf35886831c2f5cb934f0c092f678509be.json"
   - "apps/web/src/features/channel/Attachments/AttachmentChipRow.tsx"
-  - "crates/macro_db_client/fixtures/document_preview.sql"
-  - "crates/macro_db_client/src/document/preview.rs"
-  - "crates/macro_db_client/src/document/preview/test.rs"
+  - "crates/quewd_db_client/fixtures/document_preview.sql"
+  - "crates/quewd_db_client/src/document/preview.rs"
+  - "crates/quewd_db_client/src/document/preview/test.rs"
   - "services/document_storage_service/src/api/documents/get_batch_preview.rs"
 severity: user-facing
 source: enriched
@@ -32,7 +32,7 @@ The fallback document preview query selected trashed documents without applying 
 
 ## Fix
 
-`crates/macro_db_client/src/document/preview.rs` scopes trashed previews to the recorded owner. Other viewers receive the deleted preview, and `AttachmentChipRow.tsx` sizes the rendered chip to its content.
+`crates/quewd_db_client/src/document/preview.rs` scopes trashed previews to the recorded owner. Other viewers receive the deleted preview, and `AttachmentChipRow.tsx` sizes the rendered chip to its content.
 
 ## How it was found
 
@@ -40,7 +40,7 @@ _not recorded_
 
 ## Prevention
 
-`crates/macro_db_client/src/document/preview/test.rs` and `fixtures/document_preview.sql` cover the trashed case for owners and other viewers.
+`crates/quewd_db_client/src/document/preview/test.rs` and `fixtures/document_preview.sql` cover the trashed case for owners and other viewers.
 
 ## Prior art
 

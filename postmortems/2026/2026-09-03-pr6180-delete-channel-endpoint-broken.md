@@ -8,7 +8,7 @@ crates:
   - "macro_db_client"
 paths:
   - "crates/channels/src/outbound/pg_channels_repo/tests.rs"
-  - "crates/macro_db_client/migrations/20260903174515_cascade_contacts_backfill_outbox_on_channel_delete.sql"
+  - "crates/quewd_db_client/migrations/20260903174515_cascade_contacts_backfill_outbox_on_channel_delete.sql"
 severity: user-facing
 source: enriched
 ---

@@ -7,8 +7,8 @@ crates:
   - "macro_service_urls"
   - "mcp-chatgpt-worker"
 paths:
-  - "crates/macro_service_urls/src/lib.rs"
-  - "crates/macro_service_urls/src/test.rs"
+  - "crates/quewd_service_urls/src/lib.rs"
+  - "crates/quewd_service_urls/src/test.rs"
   - "infra/packages/shared/src/service_urls.ts"
   - "services/mcp-chatgpt-worker/AGENTS.md"
   - "services/mcp-chatgpt-worker/wrangler.jsonc"

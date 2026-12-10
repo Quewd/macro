@@ -6,8 +6,8 @@ version = "0.1.0"
 
 [dependencies]
 lambda_runtime = { workspace = true }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-quewd_env_var = { path = "../../crates/macro_env_var" }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
+quewd_env_var = { path = "../../crates/quewd_env_var" }
 notification = { path = "../../crates/notification" }
 serde = { workspace = true }
 sqlx = { workspace = true }

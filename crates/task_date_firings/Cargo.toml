@@ -8,8 +8,8 @@ publish = false
 chrono = { workspace = true }
 chrono-tz = { workspace = true }
 kafka_util = { path = "../kafka_util" }
-quewd_event_broker = { path = "../macro_event_broker", features = ["outbound"] }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_event_broker = { path = "../quewd_event_broker", features = ["outbound"] }
+quewd_user_id = { path = "../quewd_user_id" }
 model_owner = { path = "../model_owner" }
 models_properties = { path = "../models_properties" }
 properties = { path = "../properties", default-features = false, features = ["outbound"] }
@@ -25,5 +25,5 @@ uuid = { workspace = true, features = ["v5", "v7"] }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "test-util"] }

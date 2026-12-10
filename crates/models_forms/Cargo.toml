@@ -13,7 +13,7 @@ schema = ["dep:schemars", "models_databases/schema"]
 schemars = { workspace = true, optional = true }
 chrono = { workspace = true, features = ["serde"] }
 lazy-regex = { workspace = true }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../quewd_uuid" }
 model-entity = { path = "../model-entity" }
 models_databases = { path = "../models_databases" }
 serde = { workspace = true }

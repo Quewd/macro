@@ -17,9 +17,9 @@ paths:
   - ".sqlx/query-b95abaa6170b1dddfc84415f18cc427b7b90e6ae80ed351bec9de9a64538b7ad.json"
   - ".sqlx/query-be960f30dc2f0cf4420679420265f803996ee7e00277b60f96d6c7e5994275ee.json"
   - ".sqlx/query-e6fecd74eb164b652a0e2fcd1f097d5a734b4fe55fc3395fc55c23e7030a6db7.json"
-  - "crates/macro_db_client/migrations/20261119053512_in_progress_user_link_identity_release.sql"
-  - "crates/macro_db_client/src/in_progress_user_link.rs"
-  - "crates/macro_db_client/src/in_progress_user_link/test.rs"
+  - "crates/quewd_db_client/migrations/20261119053512_in_progress_user_link_identity_release.sql"
+  - "crates/quewd_db_client/src/in_progress_user_link.rs"
+  - "crates/quewd_db_client/src/in_progress_user_link/test.rs"
   - "services/authentication_service/AGENTS.md"
   - "services/authentication_service/src/api/internal/remove_link.rs"
   - "services/authentication_service/src/api/internal/remove_link/test.rs"
@@ -59,7 +59,7 @@ _not recorded_
 
 ## Prevention
 
-`crates/macro_db_client/src/in_progress_user_link/test.rs` and the authentication service's identity-link and remove-link tests cover tracking and release.
+`crates/quewd_db_client/src/in_progress_user_link/test.rs` and the authentication service's identity-link and remove-link tests cover tracking and release.
 
 ## Prior art
 

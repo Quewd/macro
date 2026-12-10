@@ -5,10 +5,10 @@ publish = false
 version = "0.1.0"
 
 [dependencies]
-quewd_auth = { path = "../macro_auth" }
-quewd_service_urls = { path = "../macro_service_urls" }
-quewd_tower_layers = { path = "../macro_tower_layers" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_auth = { path = "../quewd_auth" }
+quewd_service_urls = { path = "../quewd_service_urls" }
+quewd_tower_layers = { path = "../quewd_tower_layers" }
+quewd_user_id = { path = "../quewd_user_id" }
 reqwest = { workspace = true, features = ["json"] }
 serde = { workspace = true }
 strum = { workspace = true }

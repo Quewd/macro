@@ -28,7 +28,7 @@ paths:
   - "crates/crm/src/domain/service/test.rs"
   - "crates/crm/src/outbound/companies_repo/email_privacy.rs"
   - "crates/crm/src/outbound/companies_repo/test/blocked_domains.rs"
-  - "crates/macro_db_client/migrations/20261125081204_crm_companies_hidden_team_index.sql"
+  - "crates/quewd_db_client/migrations/20261125081204_crm_companies_hidden_team_index.sql"
   - "docs/agent-guide/crm.md"
   - "packages/sdk/generated/storage/types.gen.ts"
   - "packages/sdk/specs/storage.json"

@@ -9,7 +9,7 @@ crates:
   - "system_properties"
 paths:
   - "apps/docs/concepts/properties.mdx"
-  - "crates/macro_db_client/migrations/20261103174124_rename_relevant_documents_to_relevant_docs.sql"
+  - "crates/quewd_db_client/migrations/20261103174124_rename_relevant_documents_to_relevant_docs.sql"
   - "crates/system_properties/src/domain/model/constants/system_property_key.rs"
 severity: user-facing
 source: enriched

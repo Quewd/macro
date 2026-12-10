@@ -9,8 +9,8 @@ description = "Test support: a scripted stand-in for the Gemini GenerateContent 
 axum = { workspace = true }
 clap = { workspace = true }
 lazy-regex = { workspace = true }
-quewd_entrypoint = { path = "../macro_entrypoint" }
-quewd_env = { path = "../macro_env" }
+quewd_entrypoint = { path = "../quewd_entrypoint" }
+quewd_env = { path = "../quewd_env" }
 regex = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

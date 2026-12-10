@@ -8,8 +8,8 @@ version = "0.1.0"
 aws-msk-iam-sasl-signer = { workspace = true }
 aws-types = { workspace = true }
 either = { workspace = true }
-quewd_env = { path = "../macro_env" }
-quewd_env_var = { path = "../macro_env_var" }
+quewd_env = { path = "../quewd_env" }
+quewd_env_var = { path = "../quewd_env_var" }
 nom = { workspace = true }
 opentelemetry = { workspace = true, features = ["metrics", "trace"] }
 rdkafka = { workspace = true }

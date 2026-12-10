@@ -14,7 +14,7 @@ paths:
   - "apps/web/src/features/calendar-view/calendar-view.tsx"
   - "crates/calendar_events/AGENTS.md"
   - "crates/calendar_events/src/outbound/pg/test/join_requests.rs"
-  - "crates/macro_db_client/migrations/20261031034808_calendar_event_join_request_removed_notification_cleanup.sql"
+  - "crates/quewd_db_client/migrations/20261031034808_calendar_event_join_request_removed_notification_cleanup.sql"
   - "crates/model_notifications/src/metadata/calendar_join_request.rs"
   - "docs/agent-guide/calendar.md"
 severity: user-facing

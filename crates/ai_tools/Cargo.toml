@@ -17,7 +17,7 @@ import_attio = { path = "../import_attio" }
 import_jira = { path = "../import_jira" }
 import_asana = { path = "../import_asana" }
 
-quewd_entrypoint = { path = "../macro_entrypoint" }
+quewd_entrypoint = { path = "../quewd_entrypoint" }
 lessons = { path = "../lessons" }
 memory = { path = "../memory" }
 clap = { workspace = true, features = ["derive"] }
@@ -25,7 +25,7 @@ favorites = { path = "../favorites", features = ["ai_tools", "postgres"] }
 forms = { path = "../forms", features = ["ai_tools", "gateway", "postgres", "scheduling", "static_files"] }
 routines = { path = "../routines" }
 agent_correlation = { path = "../agent_correlation" }
-quewd_auth = { path = "../macro_auth" }
+quewd_auth = { path = "../quewd_auth" }
 agent_code_mode = { path = "../agent_code_mode" }
 dynamic_ui = { path = "../dynamic_ui" }
 ai_billing = { path = "../ai_billing", features = ["pg-admission"] }
@@ -83,12 +83,12 @@ import_notion = { path = "../import_notion" }
 item_filters = { path = "../item_filters" }
 lexical_client = { path = "../lexical_client" }
 lexical_mention_extractor = { path = "../lexical_mention_extractor" }
-quewd_aws_config = { path = "../macro_aws_config" }
-quewd_env_var = { path = "../macro_env_var" }
-quewd_event_broker = { path = "../macro_event_broker" }
+quewd_aws_config = { path = "../quewd_aws_config" }
+quewd_env_var = { path = "../quewd_env_var" }
+quewd_event_broker = { path = "../quewd_event_broker" }
 messages = { path = "../messages", features = ["ai_tools", "broker", "delivery", "static_media"] }
-quewd_queues = { path = "../macro_queues" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_queues = { path = "../quewd_queues" }
+quewd_user_id = { path = "../quewd_user_id" }
 connectors = { path = "../connectors" }
 url = { workspace = true }
 model = { path = "../model" }
@@ -127,11 +127,11 @@ tracing.workspace = true
 unicode-segmentation.workspace = true
 uuid.workspace = true
 web_search = { path = "../web_search" }
-quewd_env = { path = "../macro_env" }
+quewd_env = { path = "../quewd_env" }
 secretsmanager_client = { path = "../secretsmanager_client" }
 aws-sdk-secretsmanager = { workspace = true }
 
-quewd_service_urls = { path = "../macro_service_urls" }
+quewd_service_urls = { path = "../quewd_service_urls" }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
@@ -139,8 +139,8 @@ connectors = { path = "../connectors", features = ["test-fakes"] }
 aws-sdk-s3 = { workspace = true }
 wiremock = { workspace = true }
 harnesses = { path = "../harnesses", default-features = false, features = ["test-utils"] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 calendar_scheduling = { path = "../calendar_scheduling", features = ["inbound"] }
-quewd_authorization = { path = "../macro_authorization", features = ["axum"] }
+quewd_authorization = { path = "../quewd_authorization", features = ["axum"] }
 model_user = { path = "../model_user" }
 tracing-subscriber = { workspace = true }

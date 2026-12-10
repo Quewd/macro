@@ -19,15 +19,15 @@ entity_registry = { path = "../../crates/entity_registry/entity_registry" }
 entity_registry_db_utils = { path = "../../crates/entity_registry/entity_registry_db_utils" }
 lambda_runtime = { workspace = true }
 lexical_client = { path = "../../crates/lexical_client" }
-quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-quewd_env_var = { path = "../../crates/macro_env_var" }
-quewd_queues = { path = "../../crates/macro_queues" }
-quewd_uuid = { path = "../../crates/macro_uuid" }
+quewd_aws_config = { path = "../../crates/quewd_aws_config", features = ["s3"] }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
+quewd_env_var = { path = "../../crates/quewd_env_var" }
+quewd_queues = { path = "../../crates/quewd_queues" }
+quewd_uuid = { path = "../../crates/quewd_uuid" }
 model = { path = "../../crates/model" }
 model_owner = { path = "../../crates/model_owner" }
 s3_key = { path = "../../crates/s3_key" }
-quewd_service_urls = { path = "../../crates/macro_service_urls" }
+quewd_service_urls = { path = "../../crates/quewd_service_urls" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sha2 = { workspace = true }

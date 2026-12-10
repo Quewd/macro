@@ -49,12 +49,12 @@ aws-sdk-sqs = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
 axum-extra = { workspace = true, optional = true }
 reqwest = { workspace = true, optional = true }
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
 connection_gateway_client = { path = "../connection_gateway_client", optional = true }
 kafka_util = { path = "../kafka_util", optional = true }
-quewd_event_broker = { path = "../macro_event_broker", features = [
+quewd_event_broker = { path = "../quewd_event_broker", features = [
   "outbound",
 ], optional = true }
 model-entity = { path = "../model-entity", optional = true }
@@ -62,10 +62,10 @@ rdkafka = { workspace = true, optional = true }
 user_events = { path = "../user_events", optional = true }
 chrono = { workspace = true }
 feature_flags = { path = "../feature_flags" }
-quewd_env = { path = "../macro_env" }
-quewd_user_id = { path = "../macro_user_id" }
-quewd_db_client = { path = "../macro_db_client", optional = true }
-quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
+quewd_env = { path = "../quewd_env" }
+quewd_user_id = { path = "../quewd_user_id" }
+quewd_db_client = { path = "../quewd_db_client", optional = true }
+quewd_tower_layers = { path = "../quewd_tower_layers", optional = true }
 models_pagination = { path = "../models_pagination", optional = true }
 non_empty = { path = "../non_empty", optional = true }
 opentelemetry = { workspace = true, features = ["trace"], optional = true }
@@ -88,7 +88,7 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 [dev-dependencies]
 futures = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt", "test-util"] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 opentelemetry_sdk = { workspace = true, features = ["testing", "trace"] }
 http-body-util = { workspace = true }
 rate_limit = { path = "../rate_limit", features = ["axum", "testing"] }

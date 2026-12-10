@@ -13,7 +13,7 @@ paths:
   - "crates/call/src/domain/entity_mutation.rs"
   - "crates/call/src/inbound/axum_router.rs"
   - "crates/call/src/inbound/toolset/update_call_record.rs"
-  - "crates/macro_db_client/migrations/20261210125848_downgrade_call_channel_edit_grants.sql"
+  - "crates/quewd_db_client/migrations/20261210125848_downgrade_call_channel_edit_grants.sql"
   - "apps/web/src/features/channel/Call/use-toggle-share-with-team.ts"
   - "apps/web/src/features/block-call/primitives/can-manage-call.ts"
   - "apps/web/src/components/app/split-layout/components/SplitFileMenu.tsx"

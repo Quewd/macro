@@ -7,8 +7,8 @@ crates:
   - "macro_db_client"
 paths:
   - ".pi/agents/db-checker.md"
-  - "crates/macro_db_client/migrations/20260906060601_cursor_session_replay.down.sql"
-  - "crates/macro_db_client/migrations/20260906060601_cursor_session_replay.up.sql"
+  - "crates/quewd_db_client/migrations/20260906060601_cursor_session_replay.down.sql"
+  - "crates/quewd_db_client/migrations/20260906060601_cursor_session_replay.up.sql"
 severity: user-facing
 source: enriched
 ---

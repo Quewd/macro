@@ -40,7 +40,7 @@ paths:
   - "crates/coding_agent_worker/README.md"
   - "crates/coding_agent_worker/src/herdr/acp_agent.rs"
   - "crates/coding_agent_worker/src/herdr/acp_agent/test.rs"
-  - "crates/macro_db_client/migrations/20261110150952_agent_session_turn_interrupted.sql"
+  - "crates/quewd_db_client/migrations/20261110150952_agent_session_turn_interrupted.sql"
 severity: user-facing
 source: enriched
 ---

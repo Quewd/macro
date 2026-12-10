@@ -30,10 +30,10 @@ hex = { workspace = true }
 lazy-regex = { workspace = true }
 sha2 = { workspace = true }
 httparse = { workspace = true, optional = true }
-quewd_authorization = { path = "../macro_authorization", optional = true }
-quewd_service_urls = { path = "../macro_service_urls", optional = true }
-quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_authorization = { path = "../quewd_authorization", optional = true }
+quewd_service_urls = { path = "../quewd_service_urls", optional = true }
+quewd_tower_layers = { path = "../quewd_tower_layers", optional = true }
+quewd_user_id = { path = "../quewd_user_id" }
 nom = { workspace = true }
 reqwest = { workspace = true, optional = true }
 rootcause = { workspace = true }
@@ -59,8 +59,8 @@ opentelemetry_sdk = { workspace = true, features = ["testing", "trace"] }
 rand = { workspace = true }
 rustix = { workspace = true, features = ["event", "process"] }
 flate2 = { workspace = true }
-quewd_authorization = { path = "../macro_authorization", features = ["postgres"] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_authorization = { path = "../quewd_authorization", features = ["postgres"] }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 axum = { workspace = true }
 reqwest = { workspace = true }
 sqlx = { workspace = true }

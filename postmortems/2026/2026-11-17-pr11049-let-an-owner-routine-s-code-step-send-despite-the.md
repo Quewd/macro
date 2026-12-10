@@ -14,10 +14,10 @@ paths:
   - "crates/calendar_events/src/inbound/mutation_router/test.rs"
   - "crates/code_execution/AGENTS.md"
   - "crates/email/src/inbound/axum/send_router/test.rs"
-  - "crates/macro_authorization/AGENTS.md"
-  - "crates/macro_authorization/src/domain/models.rs"
-  - "crates/macro_authorization/src/inbound/axum/program.rs"
-  - "crates/macro_authorization/src/inbound/axum/program/test.rs"
+  - "crates/quewd_authorization/AGENTS.md"
+  - "crates/quewd_authorization/src/domain/models.rs"
+  - "crates/quewd_authorization/src/inbound/axum/program.rs"
+  - "crates/quewd_authorization/src/inbound/axum/program/test.rs"
   - "docs/architecture/email.md"
 severity: user-facing
 source: enriched

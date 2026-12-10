@@ -640,7 +640,7 @@ input_file: crates/cursor_cloud_agents/fixtures/real/todo_plan.sse
             "./crates/properties/README.md",
             "./crates/comms_db_client/README.md",
             "./crates/notification_db_client/README.md",
-            "./crates/macro_db_client/README.md",
+            "./crates/quewd_db_client/README.md",
             "./apps/web/src/lib/core/component/AI/component/tool/ReadMetadata.tsx",
             "./crates/teams/README.md",
             "./crates/email_db_client/README.md",

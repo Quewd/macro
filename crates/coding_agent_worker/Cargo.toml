@@ -36,12 +36,12 @@ hex = { workspace = true }
 firecracker_host_api = { path = "../firecracker_host_api" }
 hosted_runtimes = { path = "../hosted_runtimes", default-features = false }
 lazy-regex = { workspace = true }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false }
-quewd_env_var = { path = "../macro_env_var" }
-quewd_service_urls = { path = "../macro_service_urls" }
-quewd_tower_layers = { path = "../macro_tower_layers" }
-quewd_user_id = { path = "../macro_user_id" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false }
+quewd_env_var = { path = "../quewd_env_var" }
+quewd_service_urls = { path = "../quewd_service_urls" }
+quewd_tower_layers = { path = "../quewd_tower_layers" }
+quewd_user_id = { path = "../quewd_user_id" }
+quewd_uuid = { path = "../quewd_uuid" }
 opentelemetry = { workspace = true, features = ["trace"] }
 opentelemetry_sdk = { workspace = true, features = ["trace", "rt-tokio"] }
 # OTLP/HTTP for a computer's telemetry intake; rustls, as the guest has no OpenSSL.

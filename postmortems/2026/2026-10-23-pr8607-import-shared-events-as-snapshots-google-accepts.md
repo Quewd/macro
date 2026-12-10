@@ -84,7 +84,7 @@ paths:
   - "crates/graphql_calendar/src/mutation.rs"
   - "crates/graphql_calendar/src/objects.rs"
   - "crates/graphql_calendar/src/test_fixtures.rs"
-  - "crates/macro_db_client/migrations/20261022230315_calendar_event_snapshot.sql"
+  - "crates/quewd_db_client/migrations/20261022230315_calendar_event_snapshot.sql"
   - "docs/agent-guide/calendar.md"
   - "packages/sdk-docs/reference/generated/calendar/types.gen/type-aliases/CalendarEvent.md"
   - "packages/sdk-docs/reference/generated/calendar/types.gen/type-aliases/CalendarMutationErrorCode.md"

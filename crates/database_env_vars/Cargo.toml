@@ -6,7 +6,7 @@ version = "0.1.0"
 
 [dependencies]
 tracing = { workspace = true }
-quewd_env_var = { path = "../macro_env_var" }
+quewd_env_var = { path = "../quewd_env_var" }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [package.metadata.cargo-shear]

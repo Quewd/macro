@@ -58,18 +58,18 @@ chrono-tz = { workspace = true }
 connection_gateway_client = { path = "../connection_gateway_client", optional = true }
 email_utils = { path = "../email_utils" }
 futures = { workspace = true }
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
-quewd_service_urls = { path = "../macro_service_urls", optional = true }
-quewd_user_id = { path = "../macro_user_id", optional = true }
+quewd_service_urls = { path = "../quewd_service_urls", optional = true }
+quewd_user_id = { path = "../quewd_user_id", optional = true }
 model-entity = { path = "../model-entity", optional = true }
 model_notifications = { path = "../model_notifications", optional = true }
 models_pagination = { path = "../models_pagination", optional = true }
 notification = { path = "../notification", optional = true }
 reqwest = { workspace = true, optional = true }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false }
-quewd_event_topics = { path = "../macro_event_topics" }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false }
+quewd_event_topics = { path = "../quewd_event_topics" }
 rootcause = { workspace = true }
 schemars = { workspace = true, optional = true }
 specta = { workspace = true, optional = true, features = ["chrono", "uuid"] }
@@ -92,8 +92,8 @@ opentelemetry_sdk = { workspace = true, features = ["testing", "trace"] }
 tracing-opentelemetry = { workspace = true }
 tracing-subscriber = { workspace = true }
 http-body-util = { workspace = true }
-quewd_db_migrator = { path = "../macro_db_migrator" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
+quewd_user_id = { path = "../quewd_user_id" }
 model_user = { path = "../model_user" }
 tokio = { workspace = true }
 tower = { workspace = true }

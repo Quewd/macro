@@ -50,7 +50,7 @@ paths:
   - "crates/hosted_runtimes/src/domain/service/test/charging.rs"
   - "crates/hosted_runtimes/src/inbound/axum_router.rs"
   - "crates/hosted_runtimes/src/outbound/pg.rs"
-  - "crates/macro_db_client/migrations/20261118190000_computer_agent_redeliver.sql"
+  - "crates/quewd_db_client/migrations/20261118190000_computer_agent_redeliver.sql"
   - "crates/team_agents/src/domain/models.rs"
   - "crates/team_agents/src/domain/ports.rs"
   - "crates/team_agents/src/domain/service.rs"

@@ -19,7 +19,7 @@ paths:
   - "crates/email_e2e/src/infra/sqs.rs"
   - "crates/email_e2e/src/stack.rs"
   - "crates/email_e2e/tests/maintenance.rs"
-  - "crates/macro_queues/src/lib.rs"
+  - "crates/quewd_queues/src/lib.rs"
   - "crates/models_email/src/email/service/pubsub.rs"
   - "crates/models_email/src/email/service/pubsub/test.rs"
   - "crates/sqs_client/src/email.rs"

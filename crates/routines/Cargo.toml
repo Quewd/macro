@@ -11,9 +11,9 @@ async-trait.workspace = true
 chrono.workspace = true
 chrono-tz.workspace = true
 cron.workspace = true
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"] }
-quewd_tower_layers = { path = "../macro_tower_layers" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = ["axum"] }
+quewd_tower_layers = { path = "../quewd_tower_layers" }
+quewd_user_id = { path = "../quewd_user_id" }
 reqwest.workspace = true
 routine_program = { path = "../routine_program" }
 schemars.workspace = true

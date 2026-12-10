@@ -17,8 +17,8 @@ paths:
   - "crates/email/src/outbound/mailbox_pg/projection.rs"
   - "crates/email/src/outbound/mailbox_pg/test.rs"
   - "crates/email/src/outbound/mailbox_pg/test/projection_retries.rs"
-  - "crates/macro_db_client/migrations/20261120082138_email_projection_outbox_unfinished_claims.down.sql"
-  - "crates/macro_db_client/migrations/20261120082138_email_projection_outbox_unfinished_claims.up.sql"
+  - "crates/quewd_db_client/migrations/20261120082138_email_projection_outbox_unfinished_claims.down.sql"
+  - "crates/quewd_db_client/migrations/20261120082138_email_projection_outbox_unfinished_claims.up.sql"
   - "docs/runbooks/outlook-sync.md"
 severity: user-facing
 source: enriched

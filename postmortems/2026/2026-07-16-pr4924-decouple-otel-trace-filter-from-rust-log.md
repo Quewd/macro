@@ -6,7 +6,7 @@ area: "macro_entrypoint"
 crates:
   - "macro_entrypoint"
 paths:
-  - "crates/macro_entrypoint/src/lib.rs"
+  - "crates/quewd_entrypoint/src/lib.rs"
 severity: user-facing
 source: enriched
 ---
@@ -25,7 +25,7 @@ Cloud storage APM traces disappeared after log filtering was lowered to warnings
 
 ## Fix
 
-`crates/macro_entrypoint/src/lib.rs` applies log and span filters on separate layers. The exporter uses the optional `OTEL_TRACE_FILTER` and defaults to INFO.
+`crates/quewd_entrypoint/src/lib.rs` applies log and span filters on separate layers. The exporter uses the optional `OTEL_TRACE_FILTER` and defaults to INFO.
 
 ## How it was found
 

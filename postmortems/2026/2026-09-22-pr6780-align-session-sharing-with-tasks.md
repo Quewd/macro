@@ -98,7 +98,7 @@ paths:
   - "crates/entity_access/src/outbound/pg_access_repo/queries/agent_session_access/test.rs"
   - "crates/entity_access_db_utils/src/channel_share.rs"
   - "crates/entity_access_db_utils/src/lib.rs"
-  - "crates/macro_db_client/migrations/20260922144230_agent_session_sharing.sql"
+  - "crates/quewd_db_client/migrations/20260922144230_agent_session_sharing.sql"
   - "crates/share_permission_db_utils/fixtures/team_share.sql"
   - "crates/share_permission_db_utils/src/team_share.rs"
   - "crates/share_permission_db_utils/src/team_share/test.rs"

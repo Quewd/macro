@@ -35,8 +35,8 @@ entity_access = { path = "../entity_access", default-features = false, features 
 ] }
 indexmap = { workspace = true }
 item_filters = { path = "../item_filters" }
-quewd_authorization = { path = "../macro_authorization" }
-quewd_db_client = { path = "../macro_db_client" }
+quewd_authorization = { path = "../quewd_authorization" }
+quewd_db_client = { path = "../quewd_db_client" }
 models_properties = { path = "../models_properties" }
 models_soup = { path = "../models_soup" }
 properties = { path = "../properties", default-features = false, features = [
@@ -45,7 +45,7 @@ properties = { path = "../properties", default-features = false, features = [
 rate_limit = { path = "../rate_limit" }
 system_properties = { path = "../system_properties" }
 readonly_pool = { path = "../readonly_pool" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../quewd_user_id" }
 model = { path = "../model" }
 model-entity = { path = "../model-entity" }
 models_email = { path = "../models_email" }
@@ -67,7 +67,7 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 bot_id = { path = "../bot_id" }
-quewd_auth = { path = "../macro_auth", features = ["testing"] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_auth = { path = "../quewd_auth", features = ["testing"] }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 tower = { workspace = true }
 tracing-subscriber = { workspace = true }

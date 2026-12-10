@@ -28,8 +28,8 @@ base64 = { workspace = true }
 bytes = { workspace = true }
 static_file_service_client = { path = "../static_file_service_client" }
 futures = { workspace = true }
-quewd_tower_layers = { path = "../macro_tower_layers" }
-quewd_env_var = { path = "../macro_env_var" }
+quewd_tower_layers = { path = "../quewd_tower_layers" }
+quewd_env_var = { path = "../quewd_env_var" }
 # `stream` on top of the workspace features: the run stream is consumed as
 # `bytes_stream`, which reqwest gates behind it.
 reqwest = { workspace = true, features = ["stream"] }

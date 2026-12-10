@@ -7,7 +7,7 @@ crates:
   - "macro_db_client"
 paths:
   - ".agents/skills/upgrade-model/SKILL.md"
-  - "crates/macro_db_client/migrations/20261019221542_upgrade_retired_claude_models.sql"
+  - "crates/quewd_db_client/migrations/20261019221542_upgrade_retired_claude_models.sql"
 severity: user-facing
 source: enriched
 ---

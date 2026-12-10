@@ -35,7 +35,7 @@ paths:
   - "crates/gmail_emulator/src/state.rs"
   - "crates/gmail_emulator/src/test/control.rs"
   - "crates/gmail_emulator/src/test/faults.rs"
-  - "crates/macro_db_client/migrations/20261203120002_email_scheduled_delivery_provider_ids.sql"
+  - "crates/quewd_db_client/migrations/20261203120002_email_scheduled_delivery_provider_ids.sql"
   - "services/email_scheduled_service/README.md"
   - "services/email_scheduled_service/src/outbound.rs"
   - "services/email_scheduled_service/src/test.rs"

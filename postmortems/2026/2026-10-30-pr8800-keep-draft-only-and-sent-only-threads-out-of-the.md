@@ -75,7 +75,7 @@ paths:
   - "crates/email_db_client/src/threads/update/test.rs"
   - "crates/graphql_email/src/loaders/test.rs"
   - "crates/graphql_email/src/objects.rs"
-  - "crates/macro_db_client/migrations/20261030161353_email_thread_received_mail.sql"
+  - "crates/quewd_db_client/migrations/20261030161353_email_thread_received_mail.sql"
   - "docs/agent-guide/email.md"
   - "packages/sdk-docs/reference/generated/email/types.gen/type-aliases/ApiThread.md"
   - "packages/sdk/generated/email/types.gen.ts"

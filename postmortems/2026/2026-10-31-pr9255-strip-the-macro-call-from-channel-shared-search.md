@@ -12,8 +12,8 @@ paths:
   - ".sqlx/query-e37f4ad26cedd8187256b56fe295ccb90bee8396e070a7c535b8a6350c539a3d.json"
   - "Cargo.lock"
   - "crates/calendar_events/AGENTS.md"
-  - "crates/macro_db_client/src/calendar_event/get_events_for_search.rs"
-  - "crates/macro_db_client/src/calendar_event/get_events_for_search/test.rs"
+  - "crates/quewd_db_client/src/calendar_event/get_events_for_search.rs"
+  - "crates/quewd_db_client/src/calendar_event/get_events_for_search/test.rs"
   - "crates/search_service/AGENTS.md"
   - "crates/search_service/Cargo.toml"
   - "crates/search_service/src/api/search/calendar_event.rs"
@@ -44,7 +44,7 @@ _not recorded_
 
 ## Prevention
 
-`crates/macro_db_client/src/calendar_event/get_events_for_search/test.rs` checks meeting access, and `crates/search_service/src/api/search/calendar_event/test.rs` checks description filtering.
+`crates/quewd_db_client/src/calendar_event/get_events_for_search/test.rs` checks meeting access, and `crates/search_service/src/api/search/calendar_event/test.rs` checks description filtering.
 
 ## Prior art
 

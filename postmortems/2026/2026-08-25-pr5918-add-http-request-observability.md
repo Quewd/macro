@@ -10,9 +10,9 @@ crates:
 paths:
   - "Cargo.lock"
   - "crates/agent_session/src/inbound/axum_router.rs"
-  - "crates/macro_tower_layers/Cargo.toml"
-  - "crates/macro_tower_layers/src/lib.rs"
-  - "crates/macro_tower_layers/src/test.rs"
+  - "crates/quewd_tower_layers/Cargo.toml"
+  - "crates/quewd_tower_layers/src/lib.rs"
+  - "crates/quewd_tower_layers/src/test.rs"
   - "services/agent_harness_service/Cargo.toml"
   - "services/agent_harness_service/src/api.rs"
 severity: user-facing
@@ -41,7 +41,7 @@ Traces showed the resume request being written with no response before timeout a
 
 ## Prevention
 
-`crates/macro_tower_layers/src/test.rs` checks the matched route template and the request span's structured fields.
+`crates/quewd_tower_layers/src/test.rs` checks the matched route template and the request span's structured fields.
 
 ## Prior art
 

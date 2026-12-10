@@ -76,7 +76,7 @@ paths:
   - "crates/agent_session/src/testing.rs"
   - "crates/agent_trigger/src/domain/service/test.rs"
   - "crates/coding_agent_worker/src/dispatch.rs"
-  - "crates/macro_db_client/migrations/20260917192903_agent_session_repo_branch.sql"
+  - "crates/quewd_db_client/migrations/20260917192903_agent_session_repo_branch.sql"
   - "docs/AGENT_GUIDE/ai-chat.md"
   - "packages/sdk/generated/agent-harness/types.gen.ts"
   - "packages/sdk/specs/agent-harness.json"

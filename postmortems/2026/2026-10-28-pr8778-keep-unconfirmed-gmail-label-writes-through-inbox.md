@@ -53,7 +53,7 @@ paths:
   - "crates/email_db_client/src/messages/update/test.rs"
   - "crates/email_db_client/src/threads/insert.rs"
   - "crates/email_db_client/src/threads/insert/test.rs"
-  - "crates/macro_db_client/migrations/20261024154458_gmail_pending_label_writes.sql"
+  - "crates/quewd_db_client/migrations/20261024154458_gmail_pending_label_writes.sql"
   - "crates/models_email/src/email/service/pubsub.rs"
   - "crates/models_email/src/gmail/gmail_ops.rs"
   - "crates/models_email/src/gmail/gmail_ops/test.rs"

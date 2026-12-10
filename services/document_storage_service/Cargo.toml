@@ -196,32 +196,32 @@ jsonwebtoken = { workspace = true }
 lexical_client = { path = "../../crates/lexical_client" }
 lexical_mention_extractor = { path = "../../crates/lexical_mention_extractor" }
 lru = { workspace = true }
-quewd_auth = { path = "../../crates/macro_auth" }
-quewd_authorization = { path = "../../crates/macro_authorization", features = [
+quewd_auth = { path = "../../crates/quewd_auth" }
+quewd_authorization = { path = "../../crates/quewd_authorization", features = [
   "postgres",
 ] }
-quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
-quewd_axum_utils = { path = "../../crates/macro_axum_utils" }
-quewd_config = { path = "../../crates/macro_config" }
-quewd_cors = { path = "../../crates/macro_cors" }
-quewd_db_client = { path = "../../crates/macro_db_client" }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-quewd_env = { path = "../../crates/macro_env" }
-quewd_env_var = { path = "../../crates/macro_env_var" }
-quewd_event_broker = { path = "../../crates/macro_event_broker" }
-quewd_middleware = { path = "../../crates/macro_middleware", default-features = false, features = [
+quewd_aws_config = { path = "../../crates/quewd_aws_config", features = ["s3"] }
+quewd_axum_utils = { path = "../../crates/quewd_axum_utils" }
+quewd_config = { path = "../../crates/quewd_config" }
+quewd_cors = { path = "../../crates/quewd_cors" }
+quewd_db_client = { path = "../../crates/quewd_db_client" }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
+quewd_env = { path = "../../crates/quewd_env" }
+quewd_env_var = { path = "../../crates/quewd_env_var" }
+quewd_event_broker = { path = "../../crates/quewd_event_broker" }
+quewd_middleware = { path = "../../crates/quewd_middleware", default-features = false, features = [
   "cloud_storage",
 ] }
-quewd_queues = { path = "../../crates/macro_queues" }
-quewd_service_urls = { path = "../../crates/macro_service_urls" }
-quewd_sha_count_client = { path = "../../crates/macro_sha_count_client" }
-quewd_sync_service_jwt = { path = "../../crates/macro_sync_service_jwt" }
+quewd_queues = { path = "../../crates/quewd_queues" }
+quewd_service_urls = { path = "../../crates/quewd_service_urls" }
+quewd_sha_count_client = { path = "../../crates/quewd_sha_count_client" }
+quewd_sync_service_jwt = { path = "../../crates/quewd_sync_service_jwt" }
 opentelemetry = { workspace = true }
 tracing-opentelemetry = { workspace = true }
-quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
-quewd_user_id = { path = "../../crates/macro_user_id" }
+quewd_tower_layers = { path = "../../crates/quewd_tower_layers" }
+quewd_user_id = { path = "../../crates/quewd_user_id" }
 connectors = { path = "../../crates/connectors" }
-quewd_uuid = { path = "../../crates/macro_uuid" }
+quewd_uuid = { path = "../../crates/quewd_uuid" }
 mockall = { workspace = true }
 model = { path = "../../crates/model" }
 model-entity = { path = "../../crates/model-entity" }
@@ -344,7 +344,7 @@ sync_service_bebop_schema = { path = "../sync_service/bebop-schema" }
 tokio-tungstenite = { workspace = true }
 flate2 = "1"
 frecency = { path = "../../crates/frecency", features = ["mock"] }
-quewd_auth = { path = "../../crates/macro_auth", features = ["testing"] }
+quewd_auth = { path = "../../crates/quewd_auth", features = ["testing"] }
 opentelemetry = { workspace = true, features = ["trace"] }
 opentelemetry_sdk = { workspace = true, features = ["testing", "trace"] }
 tracing-opentelemetry = { workspace = true }

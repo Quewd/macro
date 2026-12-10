@@ -36,7 +36,7 @@ paths:
   - "crates/bots/src/outbound/pg_bots_repo.rs"
   - "crates/bots/src/outbound/pg_bots_repo/tests.rs"
   - "crates/bots/src/outbound/pg_bots_repo/tests/agent_enabled.rs"
-  - "crates/macro_db_client/migrations/20261105072859_enable_configured_bot_agents.sql"
+  - "crates/quewd_db_client/migrations/20261105072859_enable_configured_bot_agents.sql"
   - "docs/agent-guide/settings.md"
   - "packages/sdk/generated/storage/types.gen.ts"
   - "packages/sdk/specs/storage.json"
@@ -61,7 +61,7 @@ the flag even for a configured chat agent.
 
 `crates/bots/src/outbound/pg_bots_repo.rs` enables the flag in the same statement as the
 configuration write.
-`crates/macro_db_client/migrations/20261105072859_enable_configured_bot_agents.sql`
+`crates/quewd_db_client/migrations/20261105072859_enable_configured_bot_agents.sql`
 backfills configured agents, and the frontend and API describe the flag's mention
 behavior.
 

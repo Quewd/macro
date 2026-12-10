@@ -9,7 +9,7 @@ schema = ["dep:utoipa"]
 
 [dependencies]
 bot_id = { path = "../bot_id" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../quewd_user_id" }
 serde = { workspace = true }
 uuid = { workspace = true }
 utoipa = { workspace = true, optional = true }

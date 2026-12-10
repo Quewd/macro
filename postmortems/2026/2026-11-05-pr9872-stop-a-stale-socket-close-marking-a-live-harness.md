@@ -38,7 +38,7 @@ paths:
   - "crates/harnesses/src/inbound/axum_router/test.rs"
   - "crates/harnesses/src/outbound/pg_harness_repo.rs"
   - "crates/harnesses/src/outbound/pg_harness_repo/tests.rs"
-  - "crates/macro_db_client/migrations/20261105153310_create_harness_runtime_connections.sql"
+  - "crates/quewd_db_client/migrations/20261105153310_create_harness_runtime_connections.sql"
   - "infra/stacks/monitoring/AGENTS.md"
   - "infra/stacks/monitoring/README.md"
   - "infra/stacks/monitoring/index.ts"

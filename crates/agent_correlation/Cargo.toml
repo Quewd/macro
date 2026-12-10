@@ -13,7 +13,7 @@ postgres = ["dep:sqlx"]
 async-trait = { workspace = true }
 axum = { workspace = true, optional = true }
 lazy-regex = { workspace = true }
-quewd_auth = { path = "../macro_auth", optional = true }
+quewd_auth = { path = "../quewd_auth", optional = true }
 rootcause = { workspace = true }
 serde = { workspace = true }
 sqlx = { workspace = true, optional = true }
@@ -26,7 +26,7 @@ uuid = { workspace = true }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
-quewd_auth = { path = "../macro_auth", features = ["testing"] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_auth = { path = "../quewd_auth", features = ["testing"] }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 serde_json = { workspace = true }
 tower = { workspace = true, features = ["util"] }

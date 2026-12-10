@@ -14,10 +14,10 @@ chrono-tz = { workspace = true }
 futures = { workspace = true }
 schemars = { workspace = true }
 jev = { path = "../jev" }
-quewd_authorization = { path = "../macro_authorization" }
-quewd_env_var = { path = "../macro_env_var" }
-quewd_tower_layers = { path = "../macro_tower_layers" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_authorization = { path = "../quewd_authorization" }
+quewd_env_var = { path = "../quewd_env_var" }
+quewd_tower_layers = { path = "../quewd_tower_layers" }
+quewd_user_id = { path = "../quewd_user_id" }
 reqwest = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true, features = ["preserve_order"] }

@@ -6,7 +6,7 @@ area: "repo"
 crates:
   - "macro_db_client"
 paths:
-  - "crates/macro_db_client/src/chat_history/mod.rs"
+  - "crates/quewd_db_client/src/chat_history/mod.rs"
 severity: user-facing
 source: enriched
 ---

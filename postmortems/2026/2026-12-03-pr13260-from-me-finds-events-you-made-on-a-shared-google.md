@@ -20,7 +20,7 @@ paths:
   - "crates/calendar_events/src/domain/ports.rs"
   - "crates/calendar_events/src/domain/service.rs"
   - "crates/calendar_events/src/outbound/pg/test/organizer_calendar.rs"
-  - "crates/macro_db_client/src/calendar_event/get_event_for_index.rs"
+  - "crates/quewd_db_client/src/calendar_event/get_event_for_index.rs"
   - "crates/opensearch_client/src/search/calendar_events.rs"
   - "crates/opensearch_client/src/search/calendar_events/test.rs"
   - "crates/opensearch_client/src/search/unified.rs"

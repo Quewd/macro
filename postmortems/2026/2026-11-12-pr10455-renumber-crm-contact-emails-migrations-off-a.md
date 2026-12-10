@@ -6,8 +6,8 @@ area: "db"
 crates:
   - "macro_db_client"
 paths:
-  - "crates/macro_db_client/migrations/20261110150962_crm_contact_emails.sql"
-  - "crates/macro_db_client/migrations/20261110150963_crm_contact_emails_backfill.sql"
+  - "crates/quewd_db_client/migrations/20261110150962_crm_contact_emails.sql"
+  - "crates/quewd_db_client/migrations/20261110150963_crm_contact_emails_backfill.sql"
 severity: user-facing
 source: enriched
 ---

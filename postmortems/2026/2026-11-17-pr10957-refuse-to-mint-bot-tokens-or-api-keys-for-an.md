@@ -16,7 +16,7 @@ paths:
   - "crates/bots/src/inbound/channel_webhook_router.rs"
   - "crates/bots/src/inbound/channel_webhook_router/tests.rs"
   - "crates/code_execution/AGENTS.md"
-  - "crates/macro_authorization/AGENTS.md"
+  - "crates/quewd_authorization/AGENTS.md"
   - "crates/user_api_key/AGENTS.md"
   - "crates/user_api_key/src/domain/models.rs"
   - "crates/user_api_key/src/inbound/axum_router.rs"

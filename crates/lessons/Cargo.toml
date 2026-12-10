@@ -10,10 +10,10 @@ anyhow = { workspace = true }
 async-trait = { workspace = true }
 axum = { workspace = true }
 chrono = { workspace = true }
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = [
   "axum",
 ] }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../quewd_user_id" }
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

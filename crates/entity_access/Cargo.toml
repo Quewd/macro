@@ -42,21 +42,21 @@ uuid = { workspace = true }
 # Domain models (always included)
 bot_id = { path = "../bot_id" }
 rootcause = { workspace = true }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../quewd_user_id" }
 model-entity = { path = "../model-entity" }
 models_entity_access_management = { path = "../models_entity_access_management" }
 models_permissions = { path = "../models_permissions" }
 
 clap = { workspace = true, optional = true }
 database_env_vars = { path = "../database_env_vars", optional = true }
-quewd_entrypoint = { path = "../macro_entrypoint", optional = true }
+quewd_entrypoint = { path = "../quewd_entrypoint", optional = true }
 
 # Async runtime (for ports)
 tokio = { workspace = true, optional = true }
 
 # Axum dependencies (for inbound)
 axum = { workspace = true, optional = true }
-quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = ["axum"] }
 model = { path = "../model", optional = true }
 model-error-response = { path = "../model-error-response", optional = true }
 model_owner = { path = "../model_owner" }
@@ -72,7 +72,7 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 harness_id = { path = "../harness_id" }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 model_user = { path = "../model_user" }
 rootcause = { workspace = true }
 sqlx = { workspace = true, features = ["postgres", "runtime-tokio-rustls"] }

@@ -13,8 +13,8 @@ chrono = { workspace = true }
 chrono-tz = { workspace = true }
 clap = { workspace = true }
 jsonwebtoken = { workspace = true }
-quewd_entrypoint = { path = "../macro_entrypoint" }
-quewd_env = { path = "../macro_env" }
+quewd_entrypoint = { path = "../quewd_entrypoint" }
+quewd_env = { path = "../quewd_env" }
 mail-builder = { workspace = true }
 mailparse = { workspace = true }
 nom = { workspace = true }
@@ -38,5 +38,5 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 calendar_events = { path = "../calendar_events" }
 email_api_client = { path = "../email_api_client", features = ["outbound-outlook"] }
 fusionauth = { path = "../fusionauth" }
-quewd_service_urls = { path = "../macro_service_urls" }
+quewd_service_urls = { path = "../quewd_service_urls" }
 models_email = { path = "../models_email" }

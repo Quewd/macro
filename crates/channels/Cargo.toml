@@ -118,13 +118,13 @@ futures = { workspace = true, optional = true }
 indexmap = { workspace = true, optional = true }
 item_filters = { path = "../item_filters", default-features = false }
 kafka_util = { path = "../kafka_util", optional = true }
-quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false }
-quewd_event_topics = { path = "../macro_event_topics" }
-quewd_user_id = { path = "../macro_user_id" }
-quewd_uuid = { path = "../macro_uuid", optional = true }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false }
+quewd_event_topics = { path = "../quewd_event_topics" }
+quewd_user_id = { path = "../quewd_user_id" }
+quewd_uuid = { path = "../quewd_uuid", optional = true }
 messages = { path = "../messages", features = ["broker"] }
 model-entity = { path = "../model-entity", optional = true }
 model-error-response = { path = "../model-error-response", optional = true }
@@ -162,10 +162,10 @@ bot_id = { path = "../bot_id", features = ["test-utils"] }
 messages = { path = "../messages", features = ["test-utils"] }
 http-body-util = { workspace = true }
 kafka_util = { path = "../kafka_util" }
-quewd_db_migrator = { path = "../macro_db_migrator" }
-quewd_env_var = { path = "../macro_env_var" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
+quewd_env_var = { path = "../quewd_env_var" }
 # Examples need the Kafka adapter (outbound); the library itself only uses ports.
-quewd_event_broker = { path = "../macro_event_broker" }
+quewd_event_broker = { path = "../quewd_event_broker" }
 mockall = { workspace = true }
 rdkafka = { workspace = true }
 rootcause = { workspace = true }

@@ -7,7 +7,7 @@ description = "Test support: drives Quewd's connectors on dev through its public
 
 [dependencies]
 lazy-regex = { workspace = true }
-quewd_service_urls = { path = "../macro_service_urls" }
+quewd_service_urls = { path = "../quewd_service_urls" }
 reqwest = { workspace = true }
 rootcause = { workspace = true }
 serde = { workspace = true }

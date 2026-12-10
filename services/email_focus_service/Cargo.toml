@@ -25,17 +25,17 @@ feature_flags = { path = "../../crates/feature_flags" }
 futures = { workspace = true }
 jev = { path = "../../crates/jev", features = ["outbound"] }
 kafka_util = { path = "../../crates/kafka_util" }
-quewd_auth = { path = "../../crates/macro_auth" }
-quewd_aws_config = { path = "../../crates/macro_aws_config" }
-quewd_authorization = { path = "../../crates/macro_authorization", default-features = false, features = ["axum"] }
-quewd_config = { path = "../../crates/macro_config" }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-quewd_env = { path = "../../crates/macro_env" }
-quewd_env_var = { path = "../../crates/macro_env_var" }
-quewd_event_broker = { path = "../../crates/macro_event_broker", features = ["outbound"] }
-quewd_service_urls = { path = "../../crates/macro_service_urls" }
-quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
-quewd_user_id = { path = "../../crates/macro_user_id" }
+quewd_auth = { path = "../../crates/quewd_auth" }
+quewd_aws_config = { path = "../../crates/quewd_aws_config" }
+quewd_authorization = { path = "../../crates/quewd_authorization", default-features = false, features = ["axum"] }
+quewd_config = { path = "../../crates/quewd_config" }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
+quewd_env = { path = "../../crates/quewd_env" }
+quewd_env_var = { path = "../../crates/quewd_env_var" }
+quewd_event_broker = { path = "../../crates/quewd_event_broker", features = ["outbound"] }
+quewd_service_urls = { path = "../../crates/quewd_service_urls" }
+quewd_tower_layers = { path = "../../crates/quewd_tower_layers" }
+quewd_user_id = { path = "../../crates/quewd_user_id" }
 memory = { path = "../../crates/memory" }
 models_email = { path = "../../crates/models_email" }
 opentelemetry = { workspace = true, features = ["trace"] }
@@ -54,5 +54,5 @@ uuid = { workspace = true }
 workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
 
 [dev-dependencies]
-quewd_db_migrator = { path = "../../crates/macro_db_migrator" }
+quewd_db_migrator = { path = "../../crates/quewd_db_migrator" }
 wiremock = { workspace = true }

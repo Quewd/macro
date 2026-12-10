@@ -33,7 +33,7 @@ paths:
   - "crates/calendar_events/src/outbound/google/test.rs"
   - "crates/calendar_events/src/outbound/pg.rs"
   - "crates/calendar_events/src/outbound/pg/test.rs"
-  - "crates/macro_db_client/migrations/20260908191815_calendar_per_calendar_sync_error.sql"
+  - "crates/quewd_db_client/migrations/20260908191815_calendar_per_calendar_sync_error.sql"
   - "docs/AGENT_GUIDE/surfaces.md"
   - "packages/sdk/generated/email/types.gen.ts"
   - "packages/sdk/specs/email.json"

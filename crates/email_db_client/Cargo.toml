@@ -11,8 +11,8 @@ doppleganger = { workspace = true }
 email_utils = { path = "../email_utils" }
 futures = { workspace = true }
 item_filters = { path = "../item_filters", default-features = false }
-quewd_user_id = { path = "../macro_user_id" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_user_id = { path = "../quewd_user_id" }
+quewd_uuid = { path = "../quewd_uuid" }
 models_email = { path = "../models_email" }
 serde_json = { workspace = true }
 sqlx = { workspace = true }
@@ -21,4 +21,4 @@ tracing = { workspace = true }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }

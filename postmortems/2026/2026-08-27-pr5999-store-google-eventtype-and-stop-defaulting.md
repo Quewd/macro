@@ -41,7 +41,7 @@ paths:
   - "crates/calendar_events/src/outbound/google/test.rs"
   - "crates/calendar_events/src/outbound/pg.rs"
   - "crates/calendar_events/src/outbound/pg/test.rs"
-  - "crates/macro_db_client/migrations/20260827175401_calendar_event_event_type.sql"
+  - "crates/quewd_db_client/migrations/20260827175401_calendar_event_event_type.sql"
   - "packages/sdk/generated/email/index.ts"
   - "packages/sdk/generated/email/types.gen.ts"
   - "packages/sdk/generated/storage/index.ts"

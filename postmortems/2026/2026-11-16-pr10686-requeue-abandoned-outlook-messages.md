@@ -6,8 +6,8 @@ area: "email"
 crates:
   - "macro_db_client"
 paths:
-  - "crates/macro_db_client/migrations/20261113112204_revive_abandoned_outlook_messages.down.sql"
-  - "crates/macro_db_client/migrations/20261113112204_revive_abandoned_outlook_messages.up.sql"
+  - "crates/quewd_db_client/migrations/20261113112204_revive_abandoned_outlook_messages.down.sql"
+  - "crates/quewd_db_client/migrations/20261113112204_revive_abandoned_outlook_messages.up.sql"
 severity: user-facing
 source: enriched
 ---

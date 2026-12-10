@@ -21,7 +21,7 @@ paths:
   - "crates/calendar_events/src/outbound/google/test.rs"
   - "crates/calendar_events/src/outbound/pg.rs"
   - "crates/calendar_events/src/outbound/pg/test.rs"
-  - "crates/macro_db_client/migrations/20260923032706_calendar_watch_unsupported.sql"
+  - "crates/quewd_db_client/migrations/20260923032706_calendar_watch_unsupported.sql"
 severity: user-facing
 source: enriched
 ---

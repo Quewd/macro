@@ -8,7 +8,7 @@ crates:
   - "macro_db_client"
 paths:
   - "crates/crm/tests/sales_backfill.rs"
-  - "crates/macro_db_client/migrations/20261007223904_repair_sales_column_positions.sql"
+  - "crates/quewd_db_client/migrations/20261007223904_repair_sales_column_positions.sql"
 severity: user-facing
 source: enriched
 ---

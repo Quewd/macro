@@ -57,7 +57,7 @@ paths:
   - "crates/email_api_client/src/outbound/outlook/drafts/test.rs"
   - "crates/email_api_client/src/outbound/outlook/messages.rs"
   - "crates/email_api_client/src/outbound/outlook/transport.rs"
-  - "crates/macro_db_client/migrations/20261124160212_email_mailbox_draft_base_content.sql"
+  - "crates/quewd_db_client/migrations/20261124160212_email_mailbox_draft_base_content.sql"
   - "crates/outlook_emulator/AGENTS.md"
   - "crates/outlook_emulator/src/control.rs"
   - "crates/outlook_emulator/src/test/drafts.rs"

@@ -6,7 +6,7 @@ area: "teams"
 crates:
   - "macro_db_client"
 paths:
-  - "crates/macro_db_client/migrations/20260722164812_add_unique_team_auto_join_domain_index.sql"
+  - "crates/quewd_db_client/migrations/20260722164812_add_unique_team_auto_join_domain_index.sql"
 severity: user-facing
 source: enriched
 ---

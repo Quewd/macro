@@ -9,7 +9,7 @@ version = "0.1.0"
 anyhow = { workspace = true }
 aws-sdk-lambda = { workspace = true }
 aws-sdk-s3 = { workspace = true }
-quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
+quewd_aws_config = { path = "../../crates/quewd_aws_config", features = ["s3"] }
 aws-sdk-sqs = { workspace = true }
 aws_lambda_events = { workspace = true, features = ["s3"] }
 bots = { path = "../../crates/bots", default-features = false, features = ["outbound"] }
@@ -23,10 +23,10 @@ entity_registry_db_utils = { path = "../../crates/entity_registry/entity_registr
 futures = { workspace = true }
 lambda_client = { path = "../../crates/lambda_client" }
 lambda_runtime = { workspace = true }
-quewd_db_client = { path = "../../crates/macro_db_client" }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-quewd_sha_count_client = { path = "../../crates/macro_sha_count_client" }
-quewd_uuid = { path = "../../crates/macro_uuid" }
+quewd_db_client = { path = "../../crates/quewd_db_client" }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
+quewd_sha_count_client = { path = "../../crates/quewd_sha_count_client" }
+quewd_uuid = { path = "../../crates/quewd_uuid" }
 model = { path = "../../crates/model" }
 model_owner = { path = "../../crates/model_owner" }
 opentelemetry = { workspace = true, features = ["trace"] }
@@ -46,6 +46,6 @@ tracing-opentelemetry = { workspace = true }
 urlencoding = { workspace = true }
 zip = { workspace = true }
 workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
-quewd_env_var = { path = "../../crates/macro_env_var" }
-quewd_queues = { path = "../../crates/macro_queues" }
+quewd_env_var = { path = "../../crates/quewd_env_var" }
+quewd_queues = { path = "../../crates/quewd_queues" }
 

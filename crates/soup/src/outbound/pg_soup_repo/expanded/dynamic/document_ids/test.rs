@@ -295,7 +295,7 @@ fn ids(items: &[SoupItem<()>]) -> Vec<Uuid> {
 }
 
 #[sqlx::test(
-    fixtures("../../../../../../../macro_db_client/fixtures/mixed_items_expanded.sql"),
+    fixtures("../../../../../../../quewd_db_client/fixtures/mixed_items_expanded.sql"),
     migrator = "MACRO_DB_MIGRATIONS"
 )]
 async fn flat_pages_match_bound_id_sets(pool: PgPool) -> anyhow::Result<()> {
@@ -367,7 +367,7 @@ async fn flat_pages_match_bound_id_sets(pool: PgPool) -> anyhow::Result<()> {
 }
 
 #[sqlx::test(
-    fixtures("../../../../../../../macro_db_client/fixtures/mixed_items_expanded.sql"),
+    fixtures("../../../../../../../quewd_db_client/fixtures/mixed_items_expanded.sql"),
     migrator = "MACRO_DB_MIGRATIONS"
 )]
 async fn flat_continuations_keep_bound_id_sets(pool: PgPool) -> anyhow::Result<()> {
@@ -418,7 +418,7 @@ async fn grouped_page(
 
 #[sqlx::test(
     fixtures(
-        "../../../../../../../macro_db_client/fixtures/mixed_items_expanded.sql",
+        "../../../../../../../quewd_db_client/fixtures/mixed_items_expanded.sql",
         "test/tasks.sql"
     ),
     migrator = "MACRO_DB_MIGRATIONS"
@@ -509,7 +509,7 @@ fn task_pages() -> Vec<Uuid> {
 
 #[sqlx::test(
     fixtures(
-        "../../../../../../../macro_db_client/fixtures/mixed_items_expanded.sql",
+        "../../../../../../../quewd_db_client/fixtures/mixed_items_expanded.sql",
         "test/task_pages.sql"
     ),
     migrator = "MACRO_DB_MIGRATIONS"

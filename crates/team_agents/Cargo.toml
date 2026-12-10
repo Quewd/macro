@@ -51,10 +51,10 @@ futures = { workspace = true }
 harness_id = { path = "../harness_id" }
 hosted_runtimes = { path = "../hosted_runtimes", default-features = false, features = ["ports"] }
 isocountry = { workspace = true }
-quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
-quewd_service_urls = { path = "../macro_service_urls", optional = true }
-quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_service_urls = { path = "../quewd_service_urls", optional = true }
+quewd_tower_layers = { path = "../quewd_tower_layers", optional = true }
+quewd_user_id = { path = "../quewd_user_id" }
 nom = { workspace = true }
 opentelemetry = { workspace = true, features = ["metrics"] }
 model-entity = { path = "../model-entity", optional = true }
@@ -91,7 +91,7 @@ team_agents = { path = ".", features = ["inbound"] }
 tower = { workspace = true }
 axum = { workspace = true }
 harness_id = { path = "../harness_id", features = ["test-utils"] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 serde_json = { workspace = true }
 sqlx = { workspace = true }
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread", "test-util"] }

@@ -21,7 +21,7 @@ paths:
   - "crates/email_api_client/src/outbound/outlook/calendar/test.rs"
   - "crates/email_api_client/src/outbound/outlook/calendar/test/mutations.rs"
   - "crates/email_api_client/src/outbound/outlook/calendar/test/sync.rs"
-  - "crates/macro_db_client/migrations/20261105222458_outlook_members_reader_revision.sql"
+  - "crates/quewd_db_client/migrations/20261105222458_outlook_members_reader_revision.sql"
 severity: user-facing
 source: enriched
 ---

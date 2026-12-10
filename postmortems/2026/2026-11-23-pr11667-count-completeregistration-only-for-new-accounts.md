@@ -35,7 +35,7 @@ paths:
   - "apps/web/src/lib/analytics/signupCompletion.test.ts"
   - "apps/web/src/lib/core/auth/email.ts"
   - "crates/cal/src/outbound/analytics_client.rs"
-  - "crates/macro_cache_client/src/auth.rs"
+  - "crates/quewd_cache_client/src/auth.rs"
   - "crates/model/src/authentication/webhooks.rs"
   - "crates/model/src/authentication/webhooks/test.rs"
   - "services/authentication_service/src/api.rs"

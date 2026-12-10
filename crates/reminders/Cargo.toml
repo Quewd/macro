@@ -34,9 +34,9 @@ axum = { workspace = true, optional = true }
 axum-extra = { workspace = true, optional = true, features = ["query"] }
 chrono = { workspace = true, features = ["serde"] }
 entity_access = { path = "../entity_access", optional = true, default-features = false, features = ["ports"] }
-quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
-quewd_user_id = { path = "../macro_user_id" }
-quewd_uuid = { path = "../macro_uuid", optional = true }
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_user_id = { path = "../quewd_user_id" }
+quewd_uuid = { path = "../quewd_uuid", optional = true }
 model-entity = { path = "../model-entity" }
 rootcause = { workspace = true }
 model-error-response = { path = "../model-error-response", optional = true }
@@ -58,7 +58,7 @@ crm = { path = "../crm", default-features = false, features = ["ports"] }
 email = { path = "../email", default-features = false, features = ["outbound"] }
 entity_access_management = { path = "../entity_access_management" }
 frecency = { path = "../frecency", features = ["postgres"] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 model_user = { path = "../model_user" }
 serde_json = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

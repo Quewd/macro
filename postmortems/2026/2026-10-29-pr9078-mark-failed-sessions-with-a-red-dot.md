@@ -23,9 +23,9 @@ paths:
   - "crates/folds/agent_fold/src/domain/model/metadata.rs"
   - "crates/folds/agent_fold/src/domain/test/interactions.rs"
   - "crates/folds/agent_fold/src/domain/test/notifications.rs"
-  - "crates/macro_db_client/AGENTS.md"
-  - "crates/macro_db_client/migrations/20261028231646_agent_session_failed_turn.sql"
-  - "crates/macro_db_client/migrations/20261028234010_validate_agent_session_failed_turn.sql"
+  - "crates/quewd_db_client/AGENTS.md"
+  - "crates/quewd_db_client/migrations/20261028231646_agent_session_failed_turn.sql"
+  - "crates/quewd_db_client/migrations/20261028234010_validate_agent_session_failed_turn.sql"
   - "docs/agent-guide/ai-chat.md"
   - "packages/sdk/generated/agent-fold/index.ts"
 severity: user-facing

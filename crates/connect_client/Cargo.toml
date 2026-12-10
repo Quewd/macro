@@ -6,7 +6,7 @@ publish = false
 
 [dependencies]
 chrono = { workspace = true }
-quewd_tower_layers = { path = "../macro_tower_layers" }
+quewd_tower_layers = { path = "../quewd_tower_layers" }
 reqwest = { workspace = true }
 rootcause = { workspace = true }
 serde = { workspace = true }

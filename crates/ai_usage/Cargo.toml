@@ -9,12 +9,12 @@ rootcause = { workspace = true }
 anyhow = { workspace = true }
 axum = { workspace = true }
 chrono = { workspace = true }
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = [
   "axum",
 ] }
-quewd_env_var = { path = "../macro_env_var" }
-quewd_user_id = { path = "../macro_user_id", features = ["schema"] }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_env_var = { path = "../quewd_env_var" }
+quewd_user_id = { path = "../quewd_user_id", features = ["schema"] }
+quewd_uuid = { path = "../quewd_uuid" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 sqlx = { workspace = true }
@@ -26,4 +26,4 @@ utoipa = { workspace = true }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }

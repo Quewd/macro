@@ -32,8 +32,8 @@ paths:
   - "apps/web/src/lib/queries/email/link.test.tsx"
   - "apps/web/src/lib/queries/email/link.ts"
   - "apps/web/src/lib/service-clients/service-auth/client.ts"
-  - "crates/macro_db_client/migrations/20261002191525_calendar_event_source_reference_indexes.sql"
-  - "crates/macro_db_client/migrations/20261002191555_calendar_event_schedule_source_index.sql"
+  - "crates/quewd_db_client/migrations/20261002191525_calendar_event_source_reference_indexes.sql"
+  - "crates/quewd_db_client/migrations/20261002191555_calendar_event_schedule_source_index.sql"
   - "docs/AGENT_GUIDE/surfaces.md"
 severity: user-facing
 source: enriched

@@ -13,7 +13,7 @@ postgres = ["dep:sqlx", "model_owner/sqlx"]
 axum = { workspace = true, optional = true }
 bot_id = { path = "../../bot_id" }
 chrono = { workspace = true }
-quewd_authorization = { path = "../../macro_authorization", default-features = false }
+quewd_authorization = { path = "../../quewd_authorization", default-features = false }
 model-entity = { path = "../../model-entity" }
 model_owner = { path = "../../model_owner" }
 rootcause = { workspace = true }
@@ -26,7 +26,7 @@ workspace-hack = { version = "0.1", path = "../../workspace-hack" }
 
 [dev-dependencies]
 harness_id = { path = "../../harness_id" }
-quewd_db_migrator = { path = "../../macro_db_migrator" }
-quewd_user_id = { path = "../../macro_user_id" }
+quewd_db_migrator = { path = "../../quewd_db_migrator" }
+quewd_user_id = { path = "../../quewd_user_id" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 uuid = { workspace = true, features = ["v7"] }

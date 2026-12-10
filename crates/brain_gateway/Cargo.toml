@@ -14,8 +14,8 @@ bytes = { workspace = true }
 chrono = { workspace = true }
 futures = { workspace = true }
 lazy-regex = { workspace = true }
-quewd_tower_layers = { path = "../macro_tower_layers" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_tower_layers = { path = "../quewd_tower_layers" }
+quewd_user_id = { path = "../quewd_user_id" }
 reqwest = { workspace = true, features = ["stream"] }
 rootcause = { workspace = true }
 serde_json = { workspace = true }

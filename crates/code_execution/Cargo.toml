@@ -7,7 +7,7 @@ publish = false
 [dependencies]
 url = { workspace = true }
 axum = { workspace = true }
-quewd_tower_layers = { path = "../macro_tower_layers" }
+quewd_tower_layers = { path = "../quewd_tower_layers" }
 secret_masking = { path = "../secret_masking" }
 opentelemetry = { workspace = true, features = ["trace"] }
 tracing-opentelemetry = { workspace = true }

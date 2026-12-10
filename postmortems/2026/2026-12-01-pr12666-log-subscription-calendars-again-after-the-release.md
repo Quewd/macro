@@ -9,7 +9,7 @@ crates:
 paths:
   - "crates/calendar_events/AGENTS.md"
   - "crates/calendar_events/src/outbound/pg/test/outlook.rs"
-  - "crates/macro_db_client/migrations/20261201001618_log_subscription_calendars_after_release.sql"
+  - "crates/quewd_db_client/migrations/20261201001618_log_subscription_calendars_after_release.sql"
 severity: user-facing
 source: enriched
 ---

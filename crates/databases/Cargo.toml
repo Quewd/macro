@@ -77,12 +77,12 @@ database_env_vars = { path = "../database_env_vars", optional = true }
 entity_access = { path = "../entity_access", optional = true, default-features = false, features = ["ports"] }
 entity_access_db_utils = { path = "../entity_access_db_utils", optional = true }
 entity_mutation = { path = "../entity_mutation", optional = true }
-quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
-quewd_entrypoint = { path = "../macro_entrypoint", optional = true }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false }
-quewd_event_topics = { path = "../macro_event_topics" }
-quewd_user_id = { path = "../macro_user_id" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_entrypoint = { path = "../quewd_entrypoint", optional = true }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false }
+quewd_event_topics = { path = "../quewd_event_topics" }
+quewd_user_id = { path = "../quewd_user_id" }
+quewd_uuid = { path = "../quewd_uuid" }
 model-entity = { path = "../model-entity" }
 model-error-response = { path = "../model-error-response", optional = true }
 models_databases = { path = "../models_databases" }
@@ -108,7 +108,7 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 entity_access = { path = "../entity_access", default-features = false, features = ["outbound"] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 model_owner = { path = "../model_owner" }
 # The palette the fakes colour new options from.
 properties = { path = "../properties", default-features = false }

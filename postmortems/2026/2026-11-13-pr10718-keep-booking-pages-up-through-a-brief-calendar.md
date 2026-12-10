@@ -35,7 +35,7 @@ paths:
   - "crates/calendar_scheduling/src/outbound/macro_services.rs"
   - "crates/calendar_scheduling/src/outbound/macro_services/sync_health.rs"
   - "crates/calendar_scheduling/src/outbound/macro_services/test.rs"
-  - "crates/macro_db_client/migrations/20261113163021_calendar_sync_error_kind.sql"
+  - "crates/quewd_db_client/migrations/20261113163021_calendar_sync_error_kind.sql"
   - "docs/agent-guide/calendar.md"
 severity: user-facing
 source: enriched

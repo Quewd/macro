@@ -52,7 +52,7 @@ paths:
   - "crates/email_api_client/src/domain/service/raw_message.rs"
   - "crates/email_api_client/src/domain/service/send.rs"
   - "crates/email_api_client/src/domain/service/sync.rs"
-  - "crates/macro_entrypoint/src/test.rs"
+  - "crates/quewd_entrypoint/src/test.rs"
   - "crates/universal_input/src/domain/fallback.rs"
   - "rules/ast-grep/rust-span-field-recorded-once.yml"
   - "services/agent_harness_service/src/code_mode/reviews.rs"

@@ -50,14 +50,14 @@ entity_access = { path = "../entity_access", default-features = false, features 
 entity_access_db_utils = { path = "../entity_access_db_utils", optional = true }
 feature_flags = { path = "../feature_flags", optional = true }
 futures = { workspace = true, optional = true }
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false }
-quewd_event_topics = { path = "../macro_event_topics" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false }
+quewd_event_topics = { path = "../quewd_event_topics" }
+quewd_user_id = { path = "../quewd_user_id" }
 model_owner = { path = "../model_owner" }
-quewd_uuid = { path = "../macro_uuid", optional = true }
+quewd_uuid = { path = "../quewd_uuid", optional = true }
 model-entity = { path = "../model-entity", optional = true }
 model_notifications = { path = "../model_notifications", optional = true }
 models_permissions = { path = "../models_permissions", optional = true }
@@ -82,7 +82,7 @@ chrono = { workspace = true }
 entity_access = { path = "../entity_access", default-features = false, features = [
   "outbound",
 ] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 mockall = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

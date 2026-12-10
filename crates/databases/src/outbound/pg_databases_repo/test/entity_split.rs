@@ -8,27 +8,27 @@ use models_properties::service::property_value::PropertyValue;
 
 const SPLIT_UP: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../macro_db_client/migrations/20261005183743_separate_database_entity.up.sql"
+    "/../quewd_db_client/migrations/20261005183743_separate_database_entity.up.sql"
 ));
 const SPLIT_DOWN: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../macro_db_client/migrations/20261005183743_separate_database_entity.down.sql"
+    "/../quewd_db_client/migrations/20261005183743_separate_database_entity.down.sql"
 ));
 const FOLDERS_UP: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../macro_db_client/migrations/20261102210628_databases_in_folders.sql"
+    "/../quewd_db_client/migrations/20261102210628_databases_in_folders.sql"
 ));
 const CLAIMS_DOWN: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../macro_db_client/migrations/20261203120000_database_sync_claims.down.sql"
+    "/../quewd_db_client/migrations/20261203120000_database_sync_claims.down.sql"
 ));
 const SYNCS_DOWN: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../macro_db_client/migrations/20261201010242_database_syncs.down.sql"
+    "/../quewd_db_client/migrations/20261201010242_database_syncs.down.sql"
 ));
 const WEBHOOKS_DOWN: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../macro_db_client/migrations/20261014153433_database_webhooks.down.sql"
+    "/../quewd_db_client/migrations/20261014153433_database_webhooks.down.sql"
 ));
 
 fn batch(database_id: DatabaseId, writes: Vec<Write>) -> Writes {

@@ -16,7 +16,7 @@ paths:
   - "crates/hosted_runtimes/AGENTS.md"
   - "crates/hosted_runtimes/src/domain/service.rs"
   - "crates/hosted_runtimes/src/domain/service/test/first_start.rs"
-  - "crates/macro_db_client/migrations/20261118214813_agent_computers_setup_completed.sql"
+  - "crates/quewd_db_client/migrations/20261118214813_agent_computers_setup_completed.sql"
   - "crates/team_agents/AGENTS.md"
   - "crates/team_agents/src/domain/service.rs"
   - "crates/team_agents/src/domain/service/test.rs"

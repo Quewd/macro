@@ -11,7 +11,7 @@ paths:
   - "crates/ai_billing/src/domain/admission/test.rs"
   - "crates/ai_usage/src/domain/counting.rs"
   - "crates/ai_usage/src/domain/counting/test.rs"
-  - "crates/macro_db_client/src/history/upsert_history.rs"
+  - "crates/quewd_db_client/src/history/upsert_history.rs"
   - "docs/AGENT_GUIDE/ai-chat.md"
   - "docs/AI_QUOTA_ENFORCEMENT.md"
 severity: user-facing

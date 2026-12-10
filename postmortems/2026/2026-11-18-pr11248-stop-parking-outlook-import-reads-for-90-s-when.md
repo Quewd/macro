@@ -25,7 +25,7 @@ paths:
   - "crates/email_api_client/AGENTS.md"
   - "crates/email_api_client/src/outbound/microsoft_gate.rs"
   - "crates/email_api_client/src/outbound/microsoft_gate/test.rs"
-  - "crates/macro_db_client/migrations/20261118101003_email_message_reconciliation_import_queued_index.sql"
+  - "crates/quewd_db_client/migrations/20261118101003_email_message_reconciliation_import_queued_index.sql"
   - "docs/runbooks/outlook-sync.md"
   - "infra/stacks/monitoring/monitors/outlook-sync.ts"
   - "services/calendar_service/src/main.rs"

@@ -11,7 +11,7 @@ paths:
   - "crates/calendar_events/AGENTS.md"
   - "crates/calendar_events/src/outbound/pg/test/join_requests.rs"
   - "crates/calendar_events/src/outbound/pg/test/outlook.rs"
-  - "crates/macro_db_client/migrations/20261030230443_calendar_event_join_request_notification_cleanup.sql"
+  - "crates/quewd_db_client/migrations/20261030230443_calendar_event_join_request_notification_cleanup.sql"
   - "crates/notification/AGENTS.md"
   - "crates/notification/src/outbound/repository/test.rs"
   - "docs/agent-guide/calendar.md"

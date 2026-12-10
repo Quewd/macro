@@ -5,7 +5,7 @@ per (source, document/chat/project), read newest first by `crates/soup`.
 Triggers on `entity_access`, `"Document"`, `"Chat"`, `"Project"` and
 `document_sub_type` keep it current for every writer, including cascades and
 replica-mode loads; the inputs stay authoritative. The functions live in
-`crates/macro_db_client/migrations/*_source_items.sql` (see its header).
+`crates/quewd_db_client/migrations/*_source_items.sql` (see its header).
 Rollout and recovery: `crates/soup/SOURCE_ITEMS_ROLLOUT.md` and
 `docs/runbooks/source-items.md`.
 

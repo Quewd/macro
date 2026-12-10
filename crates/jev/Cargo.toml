@@ -16,8 +16,8 @@ ai_billing = { path = "../ai_billing", optional = true }
 ai_usage = { path = "../ai_usage" }
 async-trait = { workspace = true, optional = true }
 futures = { workspace = true, optional = true }
-quewd_env_var = { path = "../macro_env_var", optional = true }
-quewd_user_id = { path = "../macro_user_id", optional = true }
+quewd_env_var = { path = "../quewd_env_var", optional = true }
+quewd_user_id = { path = "../quewd_user_id", optional = true }
 reqwest = { workspace = true, optional = true }
 schemars = { workspace = true }
 serde = { workspace = true }
@@ -29,6 +29,6 @@ utoipa = { workspace = true }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
-quewd_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../quewd_user_id" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "test-util"] }
 wiremock = { workspace = true }

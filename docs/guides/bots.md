@@ -103,4 +103,4 @@ the token in `x-quewd-bot-token` and `x-quewd-bot-scope: user`. Add
   [`goalert-bot`](../../services/bots_service/goalert-bot/README.md) (threads, edits,
   acting as a user).
 - Server code: [`crates/bots`](../../crates/bots/AGENTS.md). Who a bot may act
-  as is decided in `crates/macro_authorization/src/domain/bot_authorizer.rs`.
+  as is decided in `crates/quewd_authorization/src/domain/bot_authorizer.rs`.

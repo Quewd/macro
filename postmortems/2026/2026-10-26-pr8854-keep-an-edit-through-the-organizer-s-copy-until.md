@@ -21,7 +21,7 @@ paths:
   - "crates/calendar_events/src/domain/mutations/test/organizer_copy.rs"
   - "crates/calendar_events/src/outbound/pg.rs"
   - "crates/calendar_events/src/outbound/pg/test/organizer_calendar.rs"
-  - "crates/macro_db_client/migrations/20261026194846_calendar_events_content_updated_at.sql"
+  - "crates/quewd_db_client/migrations/20261026194846_calendar_events_content_updated_at.sql"
   - "docs/agent-guide/calendar.md"
 severity: user-facing
 source: enriched

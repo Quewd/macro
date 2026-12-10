@@ -62,14 +62,14 @@ chrono = { workspace = true }
 connection_gateway_client = { path = "../connection_gateway_client", optional = true }
 entity_access = { path = "../entity_access", default-features = false, optional = true }
 initiative = { path = "../initiative", default-features = false, features = ["ports"], optional = true }
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false, optional = true }
-quewd_event_topics = { path = "../macro_event_topics", optional = true }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false, optional = true }
+quewd_event_topics = { path = "../quewd_event_topics", optional = true }
+quewd_user_id = { path = "../quewd_user_id" }
 media_shape = { path = "../media_shape", optional = true }
-quewd_uuid = { path = "../macro_uuid", optional = true }
+quewd_uuid = { path = "../quewd_uuid", optional = true }
 mention_utils = { path = "../mention_utils" }
 mockall = { workspace = true, optional = true }
 model = { path = "../model", optional = true }
@@ -97,8 +97,8 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 initiative = { path = "../initiative", default-features = false, features = ["postgres"] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
+quewd_uuid = { path = "../quewd_uuid" }
 models_permissions = { path = "../models_permissions" }
 image = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

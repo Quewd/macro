@@ -34,7 +34,7 @@ mention_utils = { path = "../mention_utils" }
 entity_access = { path = "../entity_access", default-features = false, features = ["inbound", "outbound"] }
 entity_access_db_utils = { path = "../entity_access_db_utils" }
 kafka_util = { path = "../kafka_util" }
-quewd_event_broker = { path = "../macro_event_broker", features = ["outbound"] }
+quewd_event_broker = { path = "../quewd_event_broker", features = ["outbound"] }
 messages = { path = "../messages", features = ["broker", "outbound"] }
 models_properties = { path = "../models_properties" }
 properties = { path = "../properties", default-features = false, features = ["outbound"] }
@@ -49,17 +49,17 @@ thiserror = { workspace = true }
 serde = { workspace = true }
 strum = { workspace = true }
 serde_json = { workspace = true }
-quewd_authorization = { path = "../macro_authorization", features = [
+quewd_authorization = { path = "../quewd_authorization", features = [
   "postgres",
 ] }
 sqlx = { workspace = true }
-quewd_user_id = { path = "../macro_user_id"}
+quewd_user_id = { path = "../quewd_user_id"}
 cron = { workspace = true }
 anyhow = { workspace = true }
 shown_text = { path = "../shown_text" }
 suggestions_db_utils = { path = "../suggestions_db_utils" }
 suggestions = { path = "../suggestions" }
-quewd_uuid = { path = "../macro_uuid"}
+quewd_uuid = { path = "../quewd_uuid"}
 chrono = { workspace = true}
 chrono-tz = { workspace = true }
 tokio = { workspace = true, features = ["signal"] }
@@ -77,11 +77,11 @@ entity_registry = { path = "../entity_registry/entity_registry", features = ["ax
 entity_registry_db_utils = { path = "../entity_registry/entity_registry_db_utils" }
 utoipa = { workspace = true, features = ["axum_extras", "chrono"] }
 tower = { workspace = true }
-quewd_tower_layers = { path = "../macro_tower_layers" }
+quewd_tower_layers = { path = "../quewd_tower_layers" }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 bot_id = { path = "../bot_id", features = ["test-utils"] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 opentelemetry_sdk = { workspace = true, features = ["trace", "testing"] }
 tracing-subscriber = { workspace = true }

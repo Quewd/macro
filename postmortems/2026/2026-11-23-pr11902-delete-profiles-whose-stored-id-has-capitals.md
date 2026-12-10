@@ -8,8 +8,8 @@ crates:
   - "macro_db_client"
 paths:
   - ".sqlx/query-9dbe4b192519e7c736a47bd39b923e20d91946ef943fb9843527233b340fd229.json"
-  - "crates/macro_db_client/src/user/delete_user.rs"
-  - "crates/macro_db_client/src/user/delete_user/test.rs"
+  - "crates/quewd_db_client/src/user/delete_user.rs"
+  - "crates/quewd_db_client/src/user/delete_user/test.rs"
   - "services/authentication_service/AGENTS.md"
   - "services/authentication_service/src/service/user/delete_user.rs"
   - "services/authentication_service/src/service/user/delete_user/test.rs"
@@ -39,7 +39,7 @@ _not recorded_
 
 ## Prevention
 
-Add mixed-case profile and deletion workflow cases in `crates/macro_db_client/src/user/delete_user/test.rs` and `services/authentication_service/src/service/user/delete_user/test.rs`.
+Add mixed-case profile and deletion workflow cases in `crates/quewd_db_client/src/user/delete_user/test.rs` and `services/authentication_service/src/service/user/delete_user/test.rs`.
 
 ## Prior art
 

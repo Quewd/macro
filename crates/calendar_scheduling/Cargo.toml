@@ -34,10 +34,10 @@ strum = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
 sqlx = { workspace = true, optional = true }
 utoipa = { workspace = true, optional = true }
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = ["axum"], optional = true }
 calendar_events = { path = "../calendar_events", optional = true }
 teams = { path = "../teams", default-features = false, features = ["ports"], optional = true }
-quewd_user_id = { path = "../macro_user_id", optional = true }
+quewd_user_id = { path = "../quewd_user_id", optional = true }
 agent_correlation = { path = "../agent_correlation", optional = true }
 tokio = { workspace = true, optional = true, features = ["rt"] }
 

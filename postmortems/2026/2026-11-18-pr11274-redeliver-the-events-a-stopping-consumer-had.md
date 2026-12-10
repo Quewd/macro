@@ -9,7 +9,7 @@ crates:
   - "search_processing_service"
 paths:
   - "crates/kafka_util/src/lib.rs"
-  - "crates/macro_event_broker/src/outbound/kafka_event_consumer.rs"
+  - "crates/quewd_event_broker/src/outbound/kafka_event_consumer.rs"
   - "services/search_processing_service/AGENTS.md"
   - "services/search_processing_service/README.md"
   - "services/search_processing_service/src/inbound/kafka_consumer.rs"

@@ -512,7 +512,7 @@ input_file: crates/cursor_cloud_agents/fixtures/real/file_edits.sse
             "apps/web/src/features/block-chat/README.md",
             "crates/chat/README.md",
             "crates/comms_db_client/README.md",
-            "crates/macro_db_client/README.md",
+            "crates/quewd_db_client/README.md",
             "crates/teams/README.md",
             "services/unfurl_service/README.md",
             "services/sync-service/README.md",

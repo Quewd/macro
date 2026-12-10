@@ -103,7 +103,7 @@ calendar_events = { path = "../../crates/calendar_events", features = ["gateway-
 computer_wake_client = { path = "../../crates/computer_wake_client" }
 anyhow = { workspace = true }
 authentication_service_client = { path = "../../crates/authentication_service_client" }
-quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3", "sqs"] }
+quewd_aws_config = { path = "../../crates/quewd_aws_config", features = ["s3", "sqs"] }
 aws-sdk-s3 = { workspace = true }
 aws-sdk-secretsmanager = { workspace = true }
 aws-sdk-sqs = { workspace = true }
@@ -134,23 +134,23 @@ html-escape = { workspace = true }
 http-body-util = { workspace = true }
 infer = { workspace = true }
 lol_html = { workspace = true }
-quewd_auth = { path = "../../crates/macro_auth" }
-quewd_authorization = { path = "../../crates/macro_authorization", features = [
+quewd_auth = { path = "../../crates/quewd_auth" }
+quewd_authorization = { path = "../../crates/quewd_authorization", features = [
   "postgres",
 ] }
-quewd_cors = { path = "../../crates/macro_cors" }
-quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
-quewd_config = { path = "../../crates/macro_config" }
-quewd_db_client = { path = "../../crates/macro_db_client" }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-quewd_env = { path = "../../crates/macro_env" }
-quewd_event_broker = { path = "../../crates/macro_event_broker" }
-quewd_env_var = { path = "../../crates/macro_env_var" }
-quewd_queues = { path = "../../crates/macro_queues" }
-quewd_middleware = { path = "../../crates/macro_middleware", default-features = false }
+quewd_cors = { path = "../../crates/quewd_cors" }
+quewd_tower_layers = { path = "../../crates/quewd_tower_layers" }
+quewd_config = { path = "../../crates/quewd_config" }
+quewd_db_client = { path = "../../crates/quewd_db_client" }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
+quewd_env = { path = "../../crates/quewd_env" }
+quewd_event_broker = { path = "../../crates/quewd_event_broker" }
+quewd_env_var = { path = "../../crates/quewd_env_var" }
+quewd_queues = { path = "../../crates/quewd_queues" }
+quewd_middleware = { path = "../../crates/quewd_middleware", default-features = false }
 notification = { path = "../../crates/notification" }
-quewd_user_id = { path = "../../crates/macro_user_id" }
-quewd_uuid = { path = "../../crates/macro_uuid" }
+quewd_user_id = { path = "../../crates/quewd_user_id" }
+quewd_uuid = { path = "../../crates/quewd_uuid" }
 mime_guess = "2.0.5"
 nom = { workspace = true }
 channels = { path = "../../crates/channels", features = ["outbound"] }
@@ -208,7 +208,7 @@ utoipa = { workspace = true }
 utoipa-swagger-ui = { workspace = true }
 uuid = { workspace = true }
 
-quewd_service_urls = { path = "../../crates/macro_service_urls" }
+quewd_service_urls = { path = "../../crates/quewd_service_urls" }
 workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
 
 [dev-dependencies]
@@ -216,6 +216,6 @@ opentelemetry = { workspace = true, features = ["trace"] }
 opentelemetry_sdk = { workspace = true, features = ["trace", "testing"] }
 tracing-opentelemetry = { workspace = true }
 tracing-subscriber = { workspace = true }
-quewd_auth = { path = "../../crates/macro_auth", features = ["testing"] }
-quewd_db_migrator = { path = "../../crates/macro_db_migrator" }
+quewd_auth = { path = "../../crates/quewd_auth", features = ["testing"] }
+quewd_db_migrator = { path = "../../crates/quewd_db_migrator" }
 wiremock = { workspace = true }

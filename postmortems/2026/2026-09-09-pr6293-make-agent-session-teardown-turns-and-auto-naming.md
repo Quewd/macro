@@ -13,8 +13,8 @@ paths:
   - "crates/agent_session/src/domain/service.rs"
   - "crates/agent_session/src/domain/session/actors.rs"
   - "crates/cursor_cloud_agents/src/domain/service.rs"
-  - "crates/macro_entrypoint/src/lib.rs"
-  - "crates/macro_entrypoint/src/test.rs"
+  - "crates/quewd_entrypoint/src/lib.rs"
+  - "crates/quewd_entrypoint/src/test.rs"
   - "docs/AGENT_GUIDE/observability.md"
 severity: user-facing
 source: enriched
@@ -42,7 +42,7 @@ A report about a missing stop button led to a trace showing a pipe closure after
 
 ## Prevention
 
-`crates/macro_entrypoint/src/test.rs` adds two regression tests for the default logging filter.
+`crates/quewd_entrypoint/src/test.rs` adds two regression tests for the default logging filter.
 
 ## Prior art
 

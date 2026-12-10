@@ -10,7 +10,7 @@ chrono = { workspace = true }
 entity_templates = { path = "../entity_templates" }
 chrono-tz = { workspace = true }
 entity_access = { path = "../entity_access" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../quewd_uuid" }
 initiative = { path = "../initiative", default-features = false, features = ["inbound"] }
 system_properties = { path = "../system_properties" }
 models_properties = { path = "../models_properties" }

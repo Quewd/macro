@@ -15,7 +15,7 @@ paths:
   - "crates/calendar_events/src/outbound/pg/outlook.rs"
   - "crates/calendar_events/src/outbound/pg/test/outlook.rs"
   - "crates/email_api_client/src/outbound/outlook/calendar/test/sync.rs"
-  - "crates/macro_db_client/migrations/20261118010438_calendar_projection_team_ooo_hint.sql"
+  - "crates/quewd_db_client/migrations/20261118010438_calendar_projection_team_ooo_hint.sql"
   - "docs/design/calendar-team-sharing.md"
 severity: user-facing
 source: enriched

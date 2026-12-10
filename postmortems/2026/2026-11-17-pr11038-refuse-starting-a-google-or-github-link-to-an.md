@@ -7,7 +7,7 @@ crates:
   - "authentication_service"
   - "macro_authorization"
 paths:
-  - "crates/macro_authorization/AGENTS.md"
+  - "crates/quewd_authorization/AGENTS.md"
   - "services/authentication_service/AGENTS.md"
   - "services/authentication_service/src/api.rs"
   - "services/authentication_service/src/api/link.rs"

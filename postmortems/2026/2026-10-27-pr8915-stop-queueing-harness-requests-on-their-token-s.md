@@ -8,9 +8,9 @@ crates:
 paths:
   - ".sqlx/query-42f75f261b91698eb160964f5d5ba56c19602fb2c113bde6d00ecf62ee87812d.json"
   - ".sqlx/query-66c2f489de73168edfd5f8d914d43721e763b29dd24efbd66562a30ed94bcc62.json"
-  - "crates/macro_authorization/AGENTS.md"
-  - "crates/macro_authorization/src/outbound/pg_harness_authorization.rs"
-  - "crates/macro_authorization/src/outbound/pg_harness_authorization/test.rs"
+  - "crates/quewd_authorization/AGENTS.md"
+  - "crates/quewd_authorization/src/outbound/pg_harness_authorization.rs"
+  - "crates/quewd_authorization/src/outbound/pg_harness_authorization/test.rs"
 severity: user-facing
 source: enriched
 ---

@@ -33,8 +33,8 @@ harness_id = { path = "../harness_id", features = ["schema", "sqlx"] }
 harness_token = { path = "../harness_token" }
 harnessd_protocol = { workspace = true }
 hex = { workspace = true }
-quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false }
+quewd_user_id = { path = "../quewd_user_id" }
 mockall = { workspace = true, optional = true }
 model-error-response = { path = "../model-error-response", optional = true }
 models_permissions = { path = "../models_permissions", optional = true }
@@ -54,7 +54,7 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 harness_id = { path = "../harness_id", features = ["test-utils"] }
 harnesses = { path = ".", features = ["test-utils"] }
 tower = { workspace = true }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 
 # The crate depends on itself in tests to turn on `test-utils`, which shear reads as unused.

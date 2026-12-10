@@ -14,7 +14,7 @@ paths:
   - "crates/calendar_events/src/outbound/pg/outlook.rs"
   - "crates/calendar_events/src/outbound/pg/test/changes.rs"
   - "crates/calendar_events/src/outbound/pg/test/outlook.rs"
-  - "crates/macro_db_client/migrations/20261105002046_log_outlook_calendars_for_their_sync_error.sql"
+  - "crates/quewd_db_client/migrations/20261105002046_log_outlook_calendars_for_their_sync_error.sql"
 severity: user-facing
 source: enriched
 ---

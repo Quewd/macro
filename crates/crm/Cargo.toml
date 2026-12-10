@@ -107,7 +107,7 @@ url = { workspace = true, optional = true }
 call = { path = "../call", default-features = false, features = ["ports"], optional = true }
 entity_access = { path = "../entity_access", default-features = false }
 kafka_util = { path = "../kafka_util", optional = true }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false, optional = true }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false, optional = true }
 messages = { path = "../messages", default-features = false, features = ["ports"], optional = true }
 activity = { path = "../activity", default-features = false, features = ["outbound"], optional = true }
 favorites = { path = "../favorites", optional = true }
@@ -122,7 +122,7 @@ tokio = { workspace = true, optional = true }
 # AI toolset dependencies
 ai_toolset = { path = "../ai_toolset", optional = true }
 async-trait = { workspace = true, optional = true }
-quewd_user_id = { path = "../macro_user_id", optional = true }
+quewd_user_id = { path = "../quewd_user_id", optional = true }
 models_properties = { path = "../models_properties", optional = true }
 properties = { path = "../properties", default-features = false, features = [
   "ports",
@@ -133,8 +133,8 @@ strum = { workspace = true }
 
 # Axum / inbound dependencies
 axum = { workspace = true, optional = true }
-quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
-quewd_uuid = { path = "../macro_uuid", optional = true }
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_uuid = { path = "../quewd_uuid", optional = true }
 model-error-response = { path = "../model-error-response", optional = true }
 models_pagination = { path = "../models_pagination", optional = true }
 utoipa = { workspace = true, optional = true }
@@ -153,11 +153,11 @@ agent_correlation = { path = "../agent_correlation" }
 databases = { path = "../databases", features = ["postgres", "gateway"] }
 entity_access = { path = "../entity_access", default-features = false, features = ["outbound"] }
 harness_id = { path = "../harness_id" }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false }
 
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 messages = { path = "../messages", default-features = false, features = ["outbound", "test-utils"] }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../quewd_user_id" }
 model_user = { path = "../model_user" }
 properties = { path = "../properties", default-features = false, features = [
   "outbound",

@@ -6,11 +6,11 @@ area: "scheduling"
 crates:
   - "macro_db_client"
 paths:
-  - "crates/macro_db_client/AGENTS.md"
-  - "crates/macro_db_client/migrations/20261201165416_calendarless_booking_page_removals.down.sql"
-  - "crates/macro_db_client/migrations/20261201165416_calendarless_booking_page_removals.up.sql"
-  - "crates/macro_db_client/migrations/20261201170119_delete_unused_calendarless_booking_pages.down.sql"
-  - "crates/macro_db_client/migrations/20261201170119_delete_unused_calendarless_booking_pages.up.sql"
+  - "crates/quewd_db_client/AGENTS.md"
+  - "crates/quewd_db_client/migrations/20261201165416_calendarless_booking_page_removals.down.sql"
+  - "crates/quewd_db_client/migrations/20261201165416_calendarless_booking_page_removals.up.sql"
+  - "crates/quewd_db_client/migrations/20261201170119_delete_unused_calendarless_booking_pages.down.sql"
+  - "crates/quewd_db_client/migrations/20261201170119_delete_unused_calendarless_booking_pages.up.sql"
 severity: user-facing
 source: enriched
 ---

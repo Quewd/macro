@@ -73,7 +73,7 @@ paths:
   - "crates/import/src/domain/service/workspace/run/test/hubspot/deals.rs"
   - "crates/import/src/domain/service/workspace/run/test/hubspot/resume.rs"
   - "crates/import/src/domain/service/workspace/run/test/hubspot/teammates.rs"
-  - "crates/macro_db_client/migrations/20261202160236_crm_import_requests.sql"
+  - "crates/quewd_db_client/migrations/20261202160236_crm_import_requests.sql"
   - "crates/slack_integration/src/outbound/import_ledger.rs"
   - "crates/teams/AGENTS.md"
   - "crates/teams/src/domain/model/error.rs"

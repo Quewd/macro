@@ -7,8 +7,8 @@ crates:
   - "macro_db_client"
 paths:
   - ".agents/skills/migration-review/SKILL.md"
-  - "crates/macro_db_client/migrations/20261109212700_unify_suggestion_generation.sql"
-  - "crates/macro_db_client/migrations/20261110011716_delete_suggestions_with_their_kind_rows.sql"
+  - "crates/quewd_db_client/migrations/20261109212700_unify_suggestion_generation.sql"
+  - "crates/quewd_db_client/migrations/20261110011716_delete_suggestions_with_their_kind_rows.sql"
 severity: user-facing
 source: enriched
 ---

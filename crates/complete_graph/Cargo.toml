@@ -48,11 +48,11 @@ graphql_team_agent_mail = { path = "../graphql_team_agent_mail" }
 graphql_passwords = { path = "../graphql_passwords" }
 graphql_time_tracking = { path = "../graphql_time_tracking" }
 graphql_work_feed = { path = "../graphql_work_feed" }
-quewd_authorization = { path = "../macro_authorization", features = [
+quewd_authorization = { path = "../quewd_authorization", features = [
   "axum",
   "outbound",
 ] }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../quewd_user_id" }
 model-entity = { path = "../model-entity" }
 model_notifications = { path = "../model_notifications" }
 notification = { path = "../notification" }
@@ -79,7 +79,7 @@ bot_id = { path = "../bot_id" }
 crm = { path = "../crm", default-features = false, features = ["ports"] }
 databases = { path = "../databases", default-features = false, features = ["ports"] }
 databases_sql = { path = "../databases_sql" }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 models_databases = { path = "../models_databases" }
 attention_feed = { path = "../attention_feed", features = ["inbound"] }
 notification_inbox = { path = "../notification_inbox" }

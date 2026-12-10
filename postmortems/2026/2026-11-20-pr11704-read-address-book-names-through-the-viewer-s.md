@@ -8,10 +8,10 @@ crates:
 paths:
   - ".sqlx/query-039cee00e19f73d0699d04933834137f83b5eae4755d35e04355a43e780295a9.json"
   - ".sqlx/query-f380bb436b98b88fcea7f017a0677f3cfd1df62693d899f49174c8c4063d574e.json"
-  - "crates/macro_db_client/AGENTS.md"
-  - "crates/macro_db_client/src/user/get_user_name.rs"
-  - "crates/macro_db_client/src/user/get_user_name/names_with_email.sql"
-  - "crates/macro_db_client/src/user/get_user_name/tests.rs"
+  - "crates/quewd_db_client/AGENTS.md"
+  - "crates/quewd_db_client/src/user/get_user_name.rs"
+  - "crates/quewd_db_client/src/user/get_user_name/names_with_email.sql"
+  - "crates/quewd_db_client/src/user/get_user_name/tests.rs"
 severity: user-facing
 source: enriched
 ---

@@ -20,7 +20,7 @@ outbound = ["hosted_runtimes/ports"]
 [dependencies]
 axum = { workspace = true, optional = true }
 hosted_runtimes = { path = "../hosted_runtimes", default-features = false }
-quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false }
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false }
 serde = { workspace = true }
 strum = { workspace = true }
 thiserror = { workspace = true }

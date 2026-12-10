@@ -12,11 +12,11 @@ paths:
   - "Cargo.lock"
   - "crates/calendar_events/src/domain/mutations/replacement.rs"
   - "crates/calendar_events/src/domain/outlook.rs"
-  - "crates/macro_tower_layers/Cargo.toml"
-  - "crates/macro_tower_layers/src/lib.rs"
-  - "crates/macro_tower_layers/src/test.rs"
-  - "crates/macro_tower_layers/src/thread_cpu.rs"
-  - "crates/macro_tower_layers/src/thread_cpu/test.rs"
+  - "crates/quewd_tower_layers/Cargo.toml"
+  - "crates/quewd_tower_layers/src/lib.rs"
+  - "crates/quewd_tower_layers/src/test.rs"
+  - "crates/quewd_tower_layers/src/thread_cpu.rs"
+  - "crates/quewd_tower_layers/src/thread_cpu/test.rs"
   - "docs/runbooks/agent-harness-runtimes.md"
   - "services/calendar_service/AGENTS.md"
   - "services/calendar_service/Cargo.toml"
@@ -48,7 +48,7 @@ Production and development logs, task metrics, and spans showed warning delays c
 
 ## Prevention
 
-Update `crates/macro_tower_layers/src/test.rs`, `thread_cpu/test.rs`, and `services/calendar_service/src/calendar_outbox/test.rs`.
+Update `crates/quewd_tower_layers/src/test.rs`, `thread_cpu/test.rs`, and `services/calendar_service/src/calendar_outbox/test.rs`.
 
 ## Prior art
 

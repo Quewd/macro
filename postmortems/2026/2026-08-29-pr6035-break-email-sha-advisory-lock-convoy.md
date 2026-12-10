@@ -14,8 +14,8 @@ paths:
   - "crates/documents/src/outbound/pg_document_repo.rs"
   - "crates/documents/src/outbound/pg_document_repo/create.rs"
   - "crates/documents/src/outbound/pg_document_repo/tests.rs"
-  - "crates/macro_db_client/migrations/20260829020240_document_instance_sha_index.sql"
-  - "crates/macro_db_client/migrations/20260829020258_document_instance_document_id_created_at_index.sql"
+  - "crates/quewd_db_client/migrations/20260829020240_document_instance_sha_index.sql"
+  - "crates/quewd_db_client/migrations/20260829020258_document_instance_document_id_created_at_index.sql"
 severity: user-facing
 source: enriched
 ---

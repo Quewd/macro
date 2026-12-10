@@ -11,7 +11,7 @@ paths:
   - "apps/web/src/lib/core/component/AI/constant/model.test.ts"
   - "apps/web/src/lib/core/component/AI/constant/model.ts"
   - "apps/web/src/lib/core/component/AI/util/storage.test.ts"
-  - "crates/macro_db_client/migrations/20260728161706_seed_gpt_5_6_pricing.sql"
+  - "crates/quewd_db_client/migrations/20260728161706_seed_gpt_5_6_pricing.sql"
 severity: user-facing
 source: enriched
 ---

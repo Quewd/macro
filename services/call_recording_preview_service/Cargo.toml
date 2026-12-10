@@ -9,15 +9,15 @@ anyhow = { workspace = true }
 aws-sdk-s3 = { workspace = true }
 aws_lambda_events = { workspace = true, features = ["s3"] }
 lambda_runtime = { workspace = true }
-quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
+quewd_aws_config = { path = "../../crates/quewd_aws_config", features = ["s3"] }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
 sqlx = { workspace = true }
 tokio = { workspace = true, features = ["fs", "process", "time"] }
 tracing = { workspace = true }
 urlencoding = { workspace = true }
 uuid = { workspace = true }
 workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
-quewd_env_var = { path = "../../crates/macro_env_var" }
+quewd_env_var = { path = "../../crates/quewd_env_var" }
 
 [dev-dependencies]
-quewd_db_migrator = { path = "../../crates/macro_db_migrator" }
+quewd_db_migrator = { path = "../../crates/quewd_db_migrator" }

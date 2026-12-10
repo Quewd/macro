@@ -1,0 +1,23 @@
+[package]
+edition = "2024"
+name = "quewd_config"
+publish = false
+version = "0.1.0"
+
+[dependencies]
+quewd_config_derive = { path = "../quewd_config_derive" }
+quewd_env = { path = "../quewd_env" }
+remote_env_var = { path = "../remote_env_var" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+thiserror = { workspace = true }
+workspace-hack = { version = "0.1", path = "../workspace-hack" }
+
+[dev-dependencies]
+quewd_env_var = { path = "../quewd_env_var" }
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[package.metadata.cargo-shear]
+# `quewd_env_var` macros expand to `#[tracing::instrument]`.
+ignored = ["tracing"]

@@ -12,7 +12,7 @@ paths:
   - "crates/entity_access/src/outbound/pg_access_repo.rs"
   - "crates/entity_access/src/outbound/pg_access_repo/queries/document_access.rs"
   - "crates/entity_access/src/outbound/pg_access_repo/queries/document_access/test.rs"
-  - "crates/macro_db_client/fixtures/document_access_via_email_thread.sql"
+  - "crates/quewd_db_client/fixtures/document_access_via_email_thread.sql"
 severity: user-facing
 source: enriched
 ---
@@ -39,7 +39,7 @@ _not recorded_
 
 ## Prevention
 
-Update `crates/entity_access/src/outbound/pg_access_repo/queries/document_access/test.rs` and `crates/macro_db_client/fixtures/document_access_via_email_thread.sql` for attachment permission inheritance.
+Update `crates/entity_access/src/outbound/pg_access_repo/queries/document_access/test.rs` and `crates/quewd_db_client/fixtures/document_access_via_email_thread.sql` for attachment permission inheritance.
 
 ## Prior art
 

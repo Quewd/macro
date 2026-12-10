@@ -30,9 +30,9 @@ memchr = { workspace = true }
 pinned_tls = { path = "../../crates/pinned_tls" }
 reqwest = { workspace = true, features = ["stream"] }
 opentelemetry = { workspace = true, features = ["metrics", "trace"] }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-quewd_env = { path = "../../crates/macro_env" }
-quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
+quewd_env = { path = "../../crates/quewd_env" }
+quewd_tower_layers = { path = "../../crates/quewd_tower_layers" }
 rootcause = { workspace = true }
 rustix = { workspace = true, features = ["event", "fs", "mount", "process"] }
 rustls = { workspace = true, features = ["std"] }

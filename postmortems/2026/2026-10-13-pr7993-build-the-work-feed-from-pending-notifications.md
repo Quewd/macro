@@ -7,8 +7,8 @@ crates:
   - "macro_db_client"
   - "soup"
 paths:
-  - "crates/macro_db_client/migrations/20261013193738_user_notification_user_pending_idx.down.sql"
-  - "crates/macro_db_client/migrations/20261013193738_user_notification_user_pending_idx.up.sql"
+  - "crates/quewd_db_client/migrations/20261013193738_user_notification_user_pending_idx.down.sql"
+  - "crates/quewd_db_client/migrations/20261013193738_user_notification_user_pending_idx.up.sql"
   - "crates/soup/fixtures/work_feed.sql"
   - "crates/soup/src/domain/models.rs"
   - "crates/soup/src/outbound/pg_soup_repo/work_feed.rs"

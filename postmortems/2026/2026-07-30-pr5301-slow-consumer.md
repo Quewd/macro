@@ -7,8 +7,8 @@ crates:
   - "macro_event_broker"
   - "soup_realtime"
 paths:
-  - "crates/macro_event_broker/src/domain/models.rs"
-  - "crates/macro_event_broker/src/outbound/kafka_event_consumer.rs"
+  - "crates/quewd_event_broker/src/domain/models.rs"
+  - "crates/quewd_event_broker/src/outbound/kafka_event_consumer.rs"
   - "crates/soup_realtime/src/domain/ports.rs"
   - "crates/soup_realtime/src/domain/service.rs"
   - "crates/soup_realtime/src/domain/service/test.rs"

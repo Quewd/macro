@@ -23,7 +23,7 @@ paths:
   - "crates/email/src/outbound/mailbox_pg/test/outlook_import.rs"
   - "crates/email/src/outbound/mailbox_pg/test/reauthorization.rs"
   - "crates/email/src/outbound/mailbox_pg/test/retries.rs"
-  - "crates/macro_db_client/migrations/20261124213120_microsoft_grant_refresh_refused_at.sql"
+  - "crates/quewd_db_client/migrations/20261124213120_microsoft_grant_refresh_refused_at.sql"
   - "docs/runbooks/outlook-sync.md"
   - "services/authentication_service/AGENTS.md"
   - "services/authentication_service/src/domain/microsoft.rs"

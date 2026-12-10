@@ -13,12 +13,12 @@ chrono = { workspace = true }
 database_env_vars = { path = "../../crates/database_env_vars" }
 entity_access = { path = "../../crates/entity_access", default-features = false, features = ["outbound"] }
 import = { path = "../../crates/import" }
-quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
-quewd_config = { path = "../../crates/macro_config" }
-quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-quewd_queues = { path = "../../crates/macro_queues" }
-quewd_service_urls = { path = "../../crates/macro_service_urls" }
-quewd_user_id = { path = "../../crates/macro_user_id" }
+quewd_aws_config = { path = "../../crates/quewd_aws_config", features = ["s3"] }
+quewd_config = { path = "../../crates/quewd_config" }
+quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
+quewd_queues = { path = "../../crates/quewd_queues" }
+quewd_service_urls = { path = "../../crates/quewd_service_urls" }
+quewd_user_id = { path = "../../crates/quewd_user_id" }
 messages = { path = "../../crates/messages", features = ["outbound"] }
 rootcause = { workspace = true }
 serde_json = { workspace = true }

@@ -285,7 +285,7 @@ input_file: crates/cursor_cloud_agents/fixtures/real/read_and_search.sse
             "services/email_service/src/bin/find_unused_sfs_ids/README.md",
             "services/email_service/src/bin/backfill_sfs_attachments/README.md",
             "apps/web/src/features/block-md/README.md",
-            "crates/macro_db_client/README.md",
+            "crates/quewd_db_client/README.md",
             "services/email_sfs_delete_handler/README.md",
             "services/docx_unzip_handler/README.md",
             "apps/web/src/features/block-code/README.md",

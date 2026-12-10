@@ -8,7 +8,7 @@ crates:
   - "macro_db_client"
 paths:
   - "crates/connectors/src/outbound/overlays/test.rs"
-  - "crates/macro_db_client/migrations/20261122192418_overlays_that_refuse_registration.sql"
+  - "crates/quewd_db_client/migrations/20261122192418_overlays_that_refuse_registration.sql"
 severity: user-facing
 source: enriched
 ---

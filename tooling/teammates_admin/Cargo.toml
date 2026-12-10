@@ -49,11 +49,11 @@ firecracker_host_api = { path = "../../crates/firecracker_host_api" }
 futures = { workspace = true }
 hosted_runtimes = { path = "../../crates/hosted_runtimes", optional = true, default-features = false, features = ["inbound"] }
 http = { workspace = true }
-quewd_authorization = { path = "../../crates/macro_authorization", optional = true, default-features = false, features = ["axum"] }
-quewd_env_var = { path = "../../crates/macro_env_var", optional = true }
-quewd_service_urls = { path = "../../crates/macro_service_urls", optional = true }
-quewd_tower_layers = { path = "../../crates/macro_tower_layers", optional = true }
-quewd_user_id = { path = "../../crates/macro_user_id", optional = true }
+quewd_authorization = { path = "../../crates/quewd_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_env_var = { path = "../../crates/quewd_env_var", optional = true }
+quewd_service_urls = { path = "../../crates/quewd_service_urls", optional = true }
+quewd_tower_layers = { path = "../../crates/quewd_tower_layers", optional = true }
+quewd_user_id = { path = "../../crates/quewd_user_id", optional = true }
 nom = { workspace = true }
 opentelemetry = { workspace = true, features = ["trace"] }
 opentelemetry-http = { workspace = true }

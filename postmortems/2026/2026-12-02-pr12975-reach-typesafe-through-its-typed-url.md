@@ -12,7 +12,7 @@ paths:
   - "crates/ai_tools/src/memory.rs"
   - "crates/jev/src/outbound/system_one.rs"
   - "crates/jev/src/outbound/system_one/test.rs"
-  - "crates/macro_service_urls/src/lib.rs"
+  - "crates/quewd_service_urls/src/lib.rs"
   - "services/agent_harness_service/src/cognition/server.rs"
   - "services/agent_harness_service/src/lib.rs"
   - "services/agent_harness_service/src/scheduling.rs"

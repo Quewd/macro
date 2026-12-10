@@ -38,7 +38,7 @@ paths:
   - "crates/call/src/inbound/axum_router/test.rs"
   - "crates/call/src/outbound/pg_call_repo.rs"
   - "crates/call/src/outbound/pg_call_repo/test.rs"
-  - "crates/macro_db_client/migrations/20260927210829_call_declines.sql"
+  - "crates/quewd_db_client/migrations/20260927210829_call_declines.sql"
   - "crates/models_soup/src/call_record/test.rs"
   - "crates/soup/src/domain/service/tests.rs"
   - "docs/AGENT_GUIDE/channels.md"

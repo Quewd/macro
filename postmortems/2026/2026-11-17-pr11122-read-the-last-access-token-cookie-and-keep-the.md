@@ -10,10 +10,10 @@ crates:
 paths:
   - "crates/agent_correlation/src/inbound/test.rs"
   - "crates/decode_jwt/src/test.rs"
-  - "crates/macro_auth/AGENTS.md"
-  - "crates/macro_auth/src/credential.rs"
-  - "crates/macro_auth/src/credential/test.rs"
-  - "crates/macro_auth/src/headers.rs"
+  - "crates/quewd_auth/AGENTS.md"
+  - "crates/quewd_auth/src/credential.rs"
+  - "crates/quewd_auth/src/credential/test.rs"
+  - "crates/quewd_auth/src/headers.rs"
 severity: user-facing
 source: enriched
 ---

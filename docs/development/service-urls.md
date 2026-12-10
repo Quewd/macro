@@ -7,7 +7,7 @@ them. Adding a service URL end to end is in the
 
 ## Typed third-party hosts
 
-A third-party host our code calls is typed in `crates/macro_service_urls`, like
+A third-party host our code calls is typed in `crates/quewd_service_urls`, like
 a service URL, when a test double exists for it: the provider's host in every
 environment, with `OVERRIDE_<SNAKE_NAME>` as the only way to point elsewhere.
 These types are not in the hand-copied table.
@@ -49,7 +49,7 @@ overrides live in `xtask_local`'s `local_env.rs`.
 
 A new or changed service URL updates every copy:
 
-- `crates/macro_service_urls/src/lib.rs`
+- `crates/quewd_service_urls/src/lib.rs`
 - `infra/packages/shared/src/service_urls.ts`
 - `apps/web/src/lib/core/constant/servers.ts`
 - `packages/sdk/src/config.ts`

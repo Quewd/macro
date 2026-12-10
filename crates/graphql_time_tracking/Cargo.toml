@@ -11,7 +11,7 @@ entity_access = { path = "../entity_access", default-features = false, features 
 futures = { workspace = true }
 graphql_common = { path = "../graphql_common" }
 graphql_soup = { path = "../graphql_soup" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../quewd_user_id" }
 model-entity = { path = "../model-entity" }
 serde_json = { workspace = true }
 time_tracking = { path = "../time_tracking", default-features = false }

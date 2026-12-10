@@ -13,8 +13,8 @@ paths:
   - "crates/email/src/domain/mailbox/telemetry.rs"
   - "crates/email/src/outbound/mailbox_pg.rs"
   - "crates/email/src/outbound/mailbox_pg/test/retries.rs"
-  - "crates/macro_db_client/migrations/20261120051357_email_message_reconciliation_unfinished_claims.down.sql"
-  - "crates/macro_db_client/migrations/20261120051357_email_message_reconciliation_unfinished_claims.up.sql"
+  - "crates/quewd_db_client/migrations/20261120051357_email_message_reconciliation_unfinished_claims.down.sql"
+  - "crates/quewd_db_client/migrations/20261120051357_email_message_reconciliation_unfinished_claims.up.sql"
   - "docs/runbooks/outlook-sync.md"
 severity: user-facing
 source: enriched

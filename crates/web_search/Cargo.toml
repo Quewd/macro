@@ -22,12 +22,12 @@ async-trait.workspace = true
 axum = { workspace = true, optional = true }
 axum-extra = { workspace = true, optional = true }
 chrono.workspace = true
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
-quewd_env_var = { path = "../macro_env_var" }
-quewd_user_id = { path = "../macro_user_id" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_env_var = { path = "../quewd_env_var" }
+quewd_user_id = { path = "../quewd_user_id" }
+quewd_uuid = { path = "../quewd_uuid" }
 rate_limit = { path = "../rate_limit", default-features = false, features = [
   "axum",
 ], optional = true }

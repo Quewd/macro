@@ -31,9 +31,9 @@ ai_usage = { path = "../ai_usage" }
 ai_toolset = { path = "../ai_toolset" }
 attachment = { path = "../attachment" }
 genai_telemetry = { path = "../genai_telemetry" }
-quewd_env_var = { path = "../macro_env_var" }
-quewd_service_urls = { path = "../macro_service_urls" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_env_var = { path = "../quewd_env_var" }
+quewd_service_urls = { path = "../quewd_service_urls" }
+quewd_user_id = { path = "../quewd_user_id" }
 prompt = { path = "../prompt" }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 tokio-util.workspace = true

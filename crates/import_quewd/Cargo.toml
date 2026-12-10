@@ -8,10 +8,10 @@ publish = false
 ai_toolset = { path = "../ai_toolset", optional = true }
 async-trait = { workspace = true }
 axum = { workspace = true, optional = true }
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = ["axum"], optional = true }
 tracing = { workspace = true, optional = true }
 connectors = { path = "../connectors", optional = true }
-quewd_user_id = { path = "../macro_user_id", optional = true }
+quewd_user_id = { path = "../quewd_user_id", optional = true }
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 sqlx = { workspace = true, features = ["json"], optional = true }

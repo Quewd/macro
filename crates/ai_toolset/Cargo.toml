@@ -13,7 +13,7 @@ async-trait = { workspace = true }
 thiserror = { workspace = true }
 anyhow = { workspace = true }
 bot_id = { path = "../bot_id" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_user_id = { path = "../quewd_user_id" }
 genai_telemetry = { path = "../genai_telemetry" }
 axum = { workspace = true }
 axum-macros = { workspace = true }

@@ -6,8 +6,8 @@ area: "db"
 crates:
   - "macro_db_client"
 paths:
-  - "crates/macro_db_client/migrations/20260930171728_slack_archive_import.sql"
-  - "crates/macro_db_client/tests/slack_archive_unique_keys.sql"
+  - "crates/quewd_db_client/migrations/20260930171728_slack_archive_import.sql"
+  - "crates/quewd_db_client/tests/slack_archive_unique_keys.sql"
 severity: user-facing
 source: enriched
 ---
@@ -34,7 +34,7 @@ The syntax error was reproduced on an isolated PostgreSQL 14.22 instance.
 
 ## Prevention
 
-`crates/macro_db_client/tests/slack_archive_unique_keys.sql` covers null-key uniqueness, duplicate parts, distinct records, and the conflict target.
+`crates/quewd_db_client/tests/slack_archive_unique_keys.sql` covers null-key uniqueness, duplicate parts, distinct records, and the conflict target.
 
 ## Prior art
 

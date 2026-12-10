@@ -17,7 +17,7 @@ utoipa = ["dep:utoipa"]
 [dependencies]
 zeroize = { workspace = true }
 agent-client-protocol = { workspace = true }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../quewd_uuid" }
 axum = { workspace = true, features = ["ws"], optional = true }
 futures = { workspace = true, optional = true }
 schemars = { workspace = true }

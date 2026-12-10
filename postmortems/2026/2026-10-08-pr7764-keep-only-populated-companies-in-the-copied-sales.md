@@ -6,7 +6,7 @@ area: "crm"
 crates:
   - "macro_db_client"
 paths:
-  - "crates/macro_db_client/migrations/20261008034542_restrict_legacy_sales_to_populated_rows.sql"
+  - "crates/quewd_db_client/migrations/20261008034542_restrict_legacy_sales_to_populated_rows.sql"
 severity: user-facing
 source: enriched
 ---

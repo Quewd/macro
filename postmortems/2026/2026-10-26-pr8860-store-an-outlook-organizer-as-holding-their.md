@@ -11,7 +11,7 @@ paths:
   - "crates/calendar_events/src/outbound/pg/test/outlook.rs"
   - "crates/email_api_client/src/outbound/outlook/calendar/normalize.rs"
   - "crates/email_api_client/src/outbound/outlook/calendar/test.rs"
-  - "crates/macro_db_client/migrations/20261026191007_outlook_organizers_hold_their_meetings.sql"
+  - "crates/quewd_db_client/migrations/20261026191007_outlook_organizers_hold_their_meetings.sql"
   - "docs/agent-guide/calendar.md"
 severity: user-facing
 source: enriched

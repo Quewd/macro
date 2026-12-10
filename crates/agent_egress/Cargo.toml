@@ -44,17 +44,17 @@ http-body-util = { workspace = true }
 lru = { workspace = true }
 # Signing Quewd API tokens, with the same shared vocabulary
 # `authentication_service` mints through.
-quewd_auth = { path = "../macro_auth" }
+quewd_auth = { path = "../quewd_auth" }
 # The owner's `User` row, which carries the FusionAuth id the exchange needs.
-quewd_db_client = { path = "../macro_db_client" }
-quewd_tower_layers = { path = "../macro_tower_layers" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_db_client = { path = "../quewd_db_client" }
+quewd_tower_layers = { path = "../quewd_tower_layers" }
+quewd_user_id = { path = "../quewd_user_id" }
 # The connection services that decide what a session may reach, and the
 # address-guarded HTTP client for upstream MCP servers.
 connectors = { path = "../connectors" }
 # The MCP client identity the actor transport handshakes with.
 mcp_toolset = { path = "../mcp_toolset" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../quewd_uuid" }
 model_owner = { path = "../model_owner" }
 nom = { workspace = true }
 rand = { workspace = true }

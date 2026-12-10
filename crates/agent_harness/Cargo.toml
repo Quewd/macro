@@ -54,14 +54,14 @@ github_pull_requests = { path = "../github_pull_requests", default-features = fa
 ] }
 feature_flags = { path = "../feature_flags" }
 jev = { path = "../jev" }
-quewd_env_var = { path = "../macro_env_var" }
+quewd_env_var = { path = "../quewd_env_var" }
 # The owner's custom MCP server rows, listed so a sandbox can be told they exist.
 connectors = { path = "../connectors" }
-quewd_event_broker = { path = "../macro_event_broker", features = ["outbound"] }
-quewd_authorization = { path = "../macro_authorization", features = ["axum"] }
-quewd_tower_layers = { path = "../macro_tower_layers" }
-quewd_user_id = { path = "../macro_user_id" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_event_broker = { path = "../quewd_event_broker", features = ["outbound"] }
+quewd_authorization = { path = "../quewd_authorization", features = ["axum"] }
+quewd_tower_layers = { path = "../quewd_tower_layers" }
+quewd_user_id = { path = "../quewd_user_id" }
+quewd_uuid = { path = "../quewd_uuid" }
 model = { path = "../model" }
 model-entity = { path = "../model-entity" }
 model_notifications = { path = "../model_notifications" }
@@ -98,8 +98,8 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 [dev-dependencies]
 entity_registry = { path = "../entity_registry/entity_registry" }
 entity_registry_db_utils = { path = "../entity_registry/entity_registry_db_utils" }
-quewd_db_migrator = { path = "../macro_db_migrator" }
-quewd_env = { path = "../macro_env" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
+quewd_env = { path = "../quewd_env" }
 bots = { path = "../bots", default-features = false, features = ["test-utils"] }
 channels = { path = "../channels", default-features = false, features = ["outbound"] }
 messages = { path = "../messages", features = ["test-utils"] }

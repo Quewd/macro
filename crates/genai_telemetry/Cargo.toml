@@ -5,7 +5,7 @@ publish = false
 version = "0.1.0"
 
 [dependencies]
-quewd_env_var = { path = "../macro_env_var" }
+quewd_env_var = { path = "../quewd_env_var" }
 opentelemetry = { workspace = true, features = ["trace"] }
 serde_json = { workspace = true }
 strum = { workspace = true }

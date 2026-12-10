@@ -8,9 +8,9 @@ publish = false
 ai_toolset = { path = "../ai_toolset" }
 async-trait = { workspace = true }
 jev = { path = "../jev", features = ["batches"] }
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"] }
-quewd_tower_layers = { path = "../macro_tower_layers" }
-quewd_user_id = { path = "../macro_user_id" }
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = ["axum"] }
+quewd_tower_layers = { path = "../quewd_tower_layers" }
+quewd_user_id = { path = "../quewd_user_id" }
 reqwest = { workspace = true }
 rootcause = { workspace = true }
 schemars = { workspace = true }

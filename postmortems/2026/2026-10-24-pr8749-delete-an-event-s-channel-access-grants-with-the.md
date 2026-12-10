@@ -10,8 +10,8 @@ paths:
   - "crates/calendar_events/AGENTS.md"
   - "crates/calendar_events/src/outbound/pg/test.rs"
   - "crates/calendar_events/src/outbound/pg/test/channel_grants.rs"
-  - "crates/macro_db_client/migrations/20261024085045_calendar_event_channel_grant_cleanup.sql"
-  - "crates/macro_db_client/migrations/20261024085050_delete_orphaned_calendar_event_grants.sql"
+  - "crates/quewd_db_client/migrations/20261024085045_calendar_event_channel_grant_cleanup.sql"
+  - "crates/quewd_db_client/migrations/20261024085050_delete_orphaned_calendar_event_grants.sql"
   - "docs/guides/add-entity.md"
 severity: user-facing
 source: enriched
@@ -31,7 +31,7 @@ Sharing created a grant for the sharer's event row, but deleting the row did not
 
 ## Fix
 
-`crates/macro_db_client/migrations/20261024085045_calendar_event_channel_grant_cleanup.sql` adds an after-delete trigger that cleans up access rows and removes existing orphans. Cleanup follows the event row regardless of which deletion path removed it.
+`crates/quewd_db_client/migrations/20261024085045_calendar_event_channel_grant_cleanup.sql` adds an after-delete trigger that cleans up access rows and removes existing orphans. Cleanup follows the event row regardless of which deletion path removed it.
 
 ## How it was found
 

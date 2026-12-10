@@ -31,7 +31,7 @@ paths:
   - "crates/calendar_events/src/outbound/google/test.rs"
   - "crates/calendar_events/src/outbound/pg.rs"
   - "crates/calendar_events/src/outbound/pg/test.rs"
-  - "crates/macro_db_client/migrations/20260810154320_calendar_override_attendees.sql"
+  - "crates/quewd_db_client/migrations/20260810154320_calendar_override_attendees.sql"
   - "packages/sdk/generated/email/index.ts"
   - "packages/sdk/generated/email/types.gen.ts"
   - "packages/sdk/specs/email.json"

@@ -9,7 +9,7 @@ crates:
   - "task_date_firings"
 paths:
   - "apps/docs/product/routines.mdx"
-  - "crates/macro_db_client/migrations/20261201132354_backfill_task_date_firings_again.sql"
+  - "crates/quewd_db_client/migrations/20261201132354_backfill_task_date_firings_again.sql"
   - "crates/task_date_firings/AGENTS.md"
 severity: user-facing
 source: enriched

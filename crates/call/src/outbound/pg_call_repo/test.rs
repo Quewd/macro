@@ -348,7 +348,7 @@ async fn only_the_creator_and_teammates_may_toggle_team_memory(
 }
 
 const DOWNGRADE_CALL_CHANNEL_EDIT_GRANTS: &str = include_str!(
-    "../../../../macro_db_client/migrations/20261210125848_downgrade_call_channel_edit_grants.sql"
+    "../../../../quewd_db_client/migrations/20261210125848_downgrade_call_channel_edit_grants.sql"
 );
 
 /// The downgrade migration on the real schema (every migration applied by

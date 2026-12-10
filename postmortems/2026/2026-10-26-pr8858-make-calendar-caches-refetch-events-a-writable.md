@@ -9,7 +9,7 @@ crates:
 paths:
   - "crates/calendar_events/AGENTS.md"
   - "crates/calendar_events/src/outbound/pg/test/organizer_calendar.rs"
-  - "crates/macro_db_client/migrations/20261026184741_log_events_organized_by_a_writable_calendar.sql"
+  - "crates/quewd_db_client/migrations/20261026184741_log_events_organized_by_a_writable_calendar.sql"
 severity: user-facing
 source: enriched
 ---

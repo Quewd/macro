@@ -19,8 +19,8 @@ paths:
   - "crates/email/src/outbound/mailbox_pg/test/import_pacing.rs"
   - "crates/email/src/outbound/mailbox_pg/watches.rs"
   - "crates/email/src/outbound/mailbox_pg/watches/test.rs"
-  - "crates/macro_db_client/migrations/20261120173819_email_sync_streams_import_round_claim_index.down.sql"
-  - "crates/macro_db_client/migrations/20261120173819_email_sync_streams_import_round_claim_index.up.sql"
+  - "crates/quewd_db_client/migrations/20261120173819_email_sync_streams_import_round_claim_index.down.sql"
+  - "crates/quewd_db_client/migrations/20261120173819_email_sync_streams_import_round_claim_index.up.sql"
   - "docs/runbooks/outlook-sync.md"
   - "services/email_service/src/mailbox_sync_worker/test.rs"
 severity: user-facing

@@ -29,8 +29,8 @@ paths:
   - "crates/agent_session/src/outbound/postgres/recovery.rs"
   - "crates/agent_session/src/outbound/postgres/test.rs"
   - "crates/agent_session/src/outbound/postgres/test/recovery.rs"
-  - "crates/macro_db_client/migrations/20261002221926_index_agent_session_manager.down.sql"
-  - "crates/macro_db_client/migrations/20261002221926_index_agent_session_manager.up.sql"
+  - "crates/quewd_db_client/migrations/20261002221926_index_agent_session_manager.down.sql"
+  - "crates/quewd_db_client/migrations/20261002221926_index_agent_session_manager.up.sql"
   - "docs/AGENT_GUIDE/ai-chat.md"
   - "services/agent_harness_service/src/main.rs"
 severity: user-facing

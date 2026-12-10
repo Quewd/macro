@@ -90,12 +90,12 @@ google_token = { path = "../google_token", optional = true }
 item_filters = { path = "../item_filters" }
 lol_html = { workspace = true }
 scraper = { workspace = true }
-quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false }
-quewd_event_topics = { path = "../macro_event_topics" }
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = ["axum"], optional = true }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false }
+quewd_event_topics = { path = "../quewd_event_topics" }
 entity_mutation = { path = "../entity_mutation" }
-quewd_user_id = { path = "../macro_user_id" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_user_id = { path = "../quewd_user_id" }
+quewd_uuid = { path = "../quewd_uuid" }
 model-entity = { path = "../model-entity" }
 non_empty = { path = "../non_empty", optional = true }
 model-error-response = { path = "../model-error-response", optional = true }
@@ -130,13 +130,13 @@ tokio = { workspace = true, features = ["test-util", "net", "io-util"] }
 rustls = { workspace = true }
 tokio-rustls = { workspace = true }
 email_api_client = { path = "../email_api_client", features = ["outbound-outlook"] }
-quewd_service_urls = { path = "../macro_service_urls" }
+quewd_service_urls = { path = "../quewd_service_urls" }
 outlook_emulator = { path = "../outlook_emulator" }
 models_email = { path = "../models_email" }
 email_db_client = { path = "../email_db_client" }
 crm = { path = "../crm", features = ["outbound"] }
 frecency = { path = "../frecency", features = ["outbound", "postgres"] }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 serde_json = { workspace = true }
 opentelemetry_sdk = { workspace = true, features = ["trace", "testing"] }
 tracing-subscriber = { workspace = true, features = ["env-filter"] }

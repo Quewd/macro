@@ -69,14 +69,14 @@ chrono = { workspace = true }
 channels = { path = "../channels", default-features = false, features = ["ports"] }
 contacts = { path = "../contacts", default-features = false, optional = true }
 database_env_vars = { path = "../database_env_vars", optional = true }
-quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
-quewd_entrypoint = { path = "../macro_entrypoint", optional = true }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false }
-quewd_event_topics = { path = "../macro_event_topics" }
-quewd_user_id = { path = "../macro_user_id" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_entrypoint = { path = "../quewd_entrypoint", optional = true }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false }
+quewd_event_topics = { path = "../quewd_event_topics" }
+quewd_user_id = { path = "../quewd_user_id" }
+quewd_uuid = { path = "../quewd_uuid" }
 model_owner = { path = "../model_owner" }
 models_permissions = { path = "../models_permissions" }
 non_empty = { path = "../non_empty" }
@@ -122,7 +122,7 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 wiremock = { workspace = true }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 models_pagination = { path = "../models_pagination" }
 tokio = { workspace = true }
 tower = { workspace = true }

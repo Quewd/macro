@@ -10,8 +10,8 @@ crates:
 paths:
   - ".sqlx/query-7400849a711418e11e6f7ee24ad84446bc71a0e0cfe5d6b379e191d1be1f831e.json"
   - "crates/calendar_events/AGENTS.md"
-  - "crates/macro_db_client/src/calendar_event/get_events_for_search.rs"
-  - "crates/macro_db_client/src/calendar_event/get_events_for_search/test.rs"
+  - "crates/quewd_db_client/src/calendar_event/get_events_for_search.rs"
+  - "crates/quewd_db_client/src/calendar_event/get_events_for_search/test.rs"
   - "crates/search_service/AGENTS.md"
 severity: user-facing
 source: enriched
@@ -33,7 +33,7 @@ provider copies of the same meeting.
 
 ## Fix
 
-`crates/macro_db_client/src/calendar_event/get_events_for_search.rs` compares the
+`crates/quewd_db_client/src/calendar_event/get_events_for_search.rs` compares the
 normalized `calendar_meeting_uid` through the existing index. A usable snapshot counts
 as a held row, and a cancelled copy does not suppress the shared result.
 
@@ -43,7 +43,7 @@ _not recorded_
 
 ## Prevention
 
-`crates/macro_db_client/src/calendar_event/get_events_for_search/test.rs` tests
+`crates/quewd_db_client/src/calendar_event/get_events_for_search/test.rs` tests
 excluding a shared meeting held under a wrapped UID.
 
 ## Prior art

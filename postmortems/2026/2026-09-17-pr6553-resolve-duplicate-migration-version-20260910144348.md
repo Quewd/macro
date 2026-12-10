@@ -6,7 +6,7 @@ area: "db"
 crates:
   - "macro_db_client"
 paths:
-  - "crates/macro_db_client/migrations/20260917174100_messages_parent_aware_schema.sql"
+  - "crates/quewd_db_client/migrations/20260917174100_messages_parent_aware_schema.sql"
 severity: user-facing
 source: enriched
 ---

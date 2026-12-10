@@ -13,8 +13,8 @@ chrono = { workspace = true }
 chrono-tz = { workspace = true }
 clap = { workspace = true }
 jsonwebtoken = { workspace = true }
-quewd_entrypoint = { path = "../macro_entrypoint" }
-quewd_env = { path = "../macro_env" }
+quewd_entrypoint = { path = "../quewd_entrypoint" }
+quewd_env = { path = "../quewd_env" }
 mail-builder = { workspace = true }
 mailparse = { workspace = true }
 nom = { workspace = true }

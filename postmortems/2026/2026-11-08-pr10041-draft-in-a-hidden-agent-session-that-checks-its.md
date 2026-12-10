@@ -64,7 +64,7 @@ paths:
   - "crates/agent_session/src/inbound/routine_sessions.rs"
   - "crates/agent_session/src/inbound/routine_sessions/test.rs"
   - "crates/agent_session/src/testing.rs"
-  - "crates/macro_db_client/migrations/20261107024822_scheduled_action_draft.sql"
+  - "crates/quewd_db_client/migrations/20261107024822_scheduled_action_draft.sql"
   - "crates/scheduled_action/AGENTS.md"
   - "crates/scheduled_action/Cargo.toml"
   - "crates/scheduled_action/src/domain/drafts.rs"

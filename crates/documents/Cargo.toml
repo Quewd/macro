@@ -117,8 +117,8 @@ service = [
 
 [dependencies]
 agent_correlation = { path = "../agent_correlation" }
-quewd_db_client = { path = "../macro_db_client", optional = true }
-quewd_sha_count_client = { path = "../macro_sha_count_client", optional = true }
+quewd_db_client = { path = "../quewd_db_client", optional = true }
+quewd_sha_count_client = { path = "../quewd_sha_count_client", optional = true }
 sqs_client = { path = "../sqs_client", optional = true }
 activity = { path = "../activity", default-features = false }
 bot_id = { path = "../bot_id" }
@@ -148,18 +148,18 @@ foreign_entity = { path = "../foreign_entity", default-features = false, feature
   "ports",
 ], optional = true }
 github_pull_requests = { path = "../github_pull_requests", default-features = false, optional = true }
-quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
+quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
-quewd_aws_config = { path = "../macro_aws_config", features = ["s3"] }
-quewd_entrypoint = { path = "../macro_entrypoint", optional = true }
-quewd_env_var = { path = "../macro_env_var" }
-quewd_event_broker = { path = "../macro_event_broker", default-features = false }
-quewd_event_topics = { path = "../macro_event_topics" }
-quewd_service_urls = { path = "../macro_service_urls", optional = true }
-quewd_sync_service_jwt = { path = "../macro_sync_service_jwt" }
-quewd_user_id = { path = "../macro_user_id" }
-quewd_uuid = { path = "../macro_uuid" }
+quewd_aws_config = { path = "../quewd_aws_config", features = ["s3"] }
+quewd_entrypoint = { path = "../quewd_entrypoint", optional = true }
+quewd_env_var = { path = "../quewd_env_var" }
+quewd_event_broker = { path = "../quewd_event_broker", default-features = false }
+quewd_event_topics = { path = "../quewd_event_topics" }
+quewd_service_urls = { path = "../quewd_service_urls", optional = true }
+quewd_sync_service_jwt = { path = "../quewd_sync_service_jwt" }
+quewd_user_id = { path = "../quewd_user_id" }
+quewd_uuid = { path = "../quewd_uuid" }
 system_skills = { path = "../system_skills" }
 model = { path = "../model" }
 model-entity = { path = "../model-entity" }
@@ -205,7 +205,7 @@ ai_usage = { path = "../ai_usage", optional = true }
 async-trait = { workspace = true, optional = true }
 lexical_client = { path = "../lexical_client", optional = true }
 loro = { workspace = true, optional = true }
-quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
+quewd_tower_layers = { path = "../quewd_tower_layers", optional = true }
 messages = { path = "../messages", optional = true, features = ["ports"] }
 model_file_type = { path = "../model_file_type", optional = true }
 ai_engine = { path = "../ai_engine", optional = true }
@@ -230,9 +230,9 @@ bot_id = { path = "../bot_id", features = ["test-utils"] }
 embedding = { path = "../embedding" }
 http-body-util = { workspace = true }
 kafka_util = { path = "../kafka_util" }
-quewd_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
 # Examples need the Kafka adapter (outbound); the library itself only uses ports.
-quewd_event_broker = { path = "../macro_event_broker" }
+quewd_event_broker = { path = "../quewd_event_broker" }
 mockall = { workspace = true }
 rdkafka = { workspace = true }
 serde_json = { workspace = true }

@@ -12,7 +12,7 @@ paths:
   - "crates/calendar_events/AGENTS.md"
   - "crates/calendar_events/src/outbound/pg/test/join_requests.rs"
   - "crates/calendar_events/src/outbound/pg/test/outlook.rs"
-  - "crates/macro_db_client/migrations/20261031013525_calendar_event_join_request_answer_notification_cleanup.sql"
+  - "crates/quewd_db_client/migrations/20261031013525_calendar_event_join_request_answer_notification_cleanup.sql"
   - "crates/model_notifications/src/metadata/calendar_join_request.rs"
   - "crates/model_notifications/src/metadata/test.rs"
   - "crates/notification/AGENTS.md"

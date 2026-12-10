@@ -9,7 +9,7 @@ crates:
   - "pipedream_mcp"
   - "src"
 paths:
-  - "crates/macro_db_client/migrations/20261030154833_pipedream_connections_cascade_with_user.sql"
+  - "crates/quewd_db_client/migrations/20261030154833_pipedream_connections_cascade_with_user.sql"
   - "crates/pipedream_mcp/fixtures/users.sql"
   - "crates/pipedream_mcp/src/outbound/pg_connection_repo/test.rs"
 severity: user-facing
