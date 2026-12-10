@@ -57,9 +57,10 @@ async function measure(page: Page, aside: string) {
     const button = page.getByRole('button', { name, exact: true });
     if (await button.count()) controls[name] = (await button.boundingBox())!;
   }
-  const title = await box(page, '[data-title]');
+  const title = await box(page, '[data-title="split-1"]');
   const header = await box(page, '[data-view-shell-top-bar]');
   const firstRailItem = await box(page, '[data-rail-item]');
+  const rightPanelRow = await box(page, '[data-right-panel-header]');
   const lightCentre = centreY(lights[0]!);
   const result = {
     aside,
@@ -70,12 +71,17 @@ async function measure(page: Page, aside: string) {
     title,
     header,
     firstRailItemTop: firstRailItem.y,
+    rightPanelRow,
   };
   if (proofDir) {
     mkdirSync(join(proofDir, 'shots'), { recursive: true });
     await page.screenshot({
       path: join(proofDir, 'shots', `desktop-1440-${aside}-top-left.png`),
       clip: { x: 0, y: 0, width: 560, height: 140 },
+    });
+    await page.screenshot({
+      path: join(proofDir, 'shots', `desktop-1440-${aside}-full-row.png`),
+      clip: { x: 0, y: 0, width: 1440, height: 140 },
     });
     appendFileSync(
       join(proofDir, 'positions.jsonl'),
@@ -90,8 +96,8 @@ for (const aside of ['none', 'collapsed', 'open']) {
     page,
   }) => {
     const m = await measure(page, aside);
-    // The lights centre on the 44px row.
-    expect(m.lightCentre).toBeCloseTo(ROW_HEIGHT / 2, 0);
+    // The lights centre on the 44px row (within half a point, as Codex's).
+    expect(Math.abs(m.lightCentre - ROW_HEIGHT / 2)).toBeLessThanOrEqual(0.5);
 
     // Nothing sits under the lights, and every control centres on them.
     const boxes = Object.values(m.controls);
@@ -100,7 +106,9 @@ for (const aside of ['none', 'collapsed', 'open']) {
       expect(overlaps(control, m.lightsBox)).toBe(false);
     }
     for (const control of boxes) {
-      expect(centreY(control)).toBeCloseTo(m.lightCentre, 0);
+      expect(Math.abs(centreY(control) - m.lightCentre)).toBeLessThanOrEqual(
+        0.5
+      );
     }
 
     // Toggle, Back, Forward and New in a row, evenly spaced.
@@ -110,11 +118,49 @@ for (const aside of ['none', 'collapsed', 'open']) {
     expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
 
     // The page's title row shares the row and starts past the controls.
-    expect(centreY(m.header)).toBeCloseTo(m.lightCentre, 0);
+    expect(Math.abs(centreY(m.header) - m.lightCentre)).toBeLessThanOrEqual(
+      0.5
+    );
     const controlsEnd = Math.max(...boxes.map((b) => b.x + b.width));
     expect(m.title.x).toBeGreaterThan(controlsEnd);
+
+    // The third panel's row is the same row.
+    expect(
+      Math.abs(centreY(m.rightPanelRow) - m.lightCentre)
+    ).toBeLessThanOrEqual(0.5);
 
     // The rail starts below the row.
     expect(m.firstRailItemTop).toBeGreaterThanOrEqual(ROW_HEIGHT);
   });
 }
+
+test('a split swapped into first place starts its title past the controls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${fixture}?aside=none&splits=2`, {
+    waitUntil: 'networkidle',
+  });
+  await page.waitForTimeout(300);
+  const controls = await box(page, '[data-title-bar-controls]');
+  const controlsEnd = controls.x + controls.width;
+  expect((await box(page, '[data-title="split-1"]')).x).toBeGreaterThan(
+    controlsEnd
+  );
+
+  // Swapped at the same width: the second split now starts at the rail.
+  await page.evaluate(() => window.swapSplits());
+  await page.waitForTimeout(300);
+  const title = await box(page, '[data-title="split-2"]');
+  const header = await box(
+    page,
+    '[data-split-id="split-2"] [data-view-shell-top-bar]'
+  );
+  expect(header.x).toBeLessThan(controlsEnd);
+  expect(title.x).toBeGreaterThan(controlsEnd);
+  if (proofDir)
+    await page.screenshot({
+      path: join(proofDir, 'shots', 'desktop-1440-swapped-top-left.png'),
+      clip: { x: 0, y: 0, width: 560, height: 140 },
+    });
+});

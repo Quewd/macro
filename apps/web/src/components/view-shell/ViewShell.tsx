@@ -10,6 +10,7 @@ import { SplitHeaderContextMenu } from '@components/app/split-layout/components/
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { useListReturn } from '@components/app/split-layout/list-return';
 import {
+  TITLE_BAR_HEIGHT,
   titleBarControlsEnd,
   titleRowPadding,
 } from '@components/app/title-bar-layout';
@@ -938,24 +939,38 @@ function TopBar(
   // With no title bar, the window's controls float at the top left: a title
   // row that starts under them (its split's navigation hidden, or a view
   // with none) starts its content past them. Desktop app only.
-  const [rowLeft, setRowLeft] = createSignal(0);
-  createEffect(() => {
-    const row = bar();
-    if (!row || !hasOverlayTitleBar() || split?.isInlinePreview) return;
-    const measure = () => setRowLeft(row.getBoundingClientRect().left);
-    const resize = new ResizeObserver(measure);
-    resize.observe(row);
-    window.addEventListener('resize', measure);
-    measure();
-    onCleanup(() => {
-      resize.disconnect();
-      window.removeEventListener('resize', measure);
-    });
-  });
+  const [rowPlace, setRowPlace] = createSignal({ left: 0, top: 0 });
+  createEffect(
+    // A row also moves without resizing (splits swapped, the controls
+    // moved for full screen): measure again when either changes.
+    on([bar, titleBarControlsEnd, () => split?.handle.isFirst?.()], ([row]) => {
+      if (!row || !hasOverlayTitleBar() || split?.isInlinePreview) return;
+      const measure = () => {
+        const { left, top } = row.getBoundingClientRect();
+        const place = rowPlace();
+        if (place.left !== left || place.top !== top)
+          setRowPlace({ left, top });
+      };
+      const resize = new ResizeObserver(measure);
+      resize.observe(row);
+      window.addEventListener('resize', measure);
+      measure();
+      // The layout settles a frame after the change that moved the row.
+      const frame = requestAnimationFrame(measure);
+      onCleanup(() => {
+        cancelAnimationFrame(frame);
+        resize.disconnect();
+        window.removeEventListener('resize', measure);
+      });
+    })
+  );
+  // Only rows on the window's top row (not one lower down, in a dialog).
   const besideWindowControls = () =>
-    hasOverlayTitleBar() && !split?.isInlinePreview
+    hasOverlayTitleBar() &&
+    !split?.isInlinePreview &&
+    rowPlace().top < TITLE_BAR_HEIGHT
       ? titleRowPadding({
-          rowLeft: rowLeft(),
+          rowLeft: rowPlace().left,
           controlsEnd: titleBarControlsEnd(),
           ownPadding: TITLE_ROW_PADDING,
         })

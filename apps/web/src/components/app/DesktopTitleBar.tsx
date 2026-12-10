@@ -1,6 +1,5 @@
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
-import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import {
   canShellGoBack,
   shellGoBack,
@@ -19,6 +18,7 @@ import {
   QuewdForwardIcon,
   QuewdPanelIcon,
 } from './sidebar-next/quewd-icons';
+import { startNewChat } from './start-new-chat';
 import {
   setTitleBarControlsEnd,
   TITLE_BAR_HEIGHT,
@@ -86,18 +86,18 @@ export function DesktopTitleBar() {
 
   // Pages read where the controls end so their title starts past them.
   let controls: HTMLDivElement | undefined;
-  createEffect(() => {
-    controlsStart();
-    firstAside()?.canCollapse();
-    const group = controls;
-    if (!group) return;
-    const publish = () =>
-      setTitleBarControlsEnd(group.getBoundingClientRect().right);
-    const resize = new ResizeObserver(publish);
-    resize.observe(group);
-    publish();
-    onCleanup(() => resize.disconnect());
-  });
+  createEffect(
+    on([controlsStart, () => firstAside()?.canCollapse()], () => {
+      const group = controls;
+      if (!group) return;
+      const publish = () =>
+        setTitleBarControlsEnd(group.getBoundingClientRect().right);
+      const resize = new ResizeObserver(publish);
+      resize.observe(group);
+      publish();
+      onCleanup(() => resize.disconnect());
+    })
+  );
   onCleanup(() => setTitleBarControlsEnd(0));
 
   // The row spans the rail and an open navigation, so all of it drags.
@@ -106,7 +106,7 @@ export function DesktopTitleBar() {
   return (
     // No bar: one 44px row floats over the top of the rail and navigation,
     // which start below it. The traffic lights (`trafficLightPosition`
-    // x 16, y 20) centre 22px down, and so does every control after them:
+    // x 16, y 25) centre 22.5px down, the controls after them 22px down:
     // the navigation toggle, Back, Forward and New, evenly spaced (Codex).
     <div
       data-tauri-drag-region
@@ -181,7 +181,7 @@ export function DesktopTitleBar() {
           variant="ghost"
           size="icon-sm"
           data-title-bar-new=""
-          onClick={startNewChat}
+          onClick={newChat}
         >
           <NotePencilIcon class="size-[18px]" />
         </Button>
@@ -190,25 +190,34 @@ export function DesktopTitleBar() {
   );
 }
 
-function startNewChat() {
+function newChat() {
   const manager = globalSplitManager();
-  if (!manager) return;
-  navigateToSidebarView({
-    viewId: 'home',
-    shiftKey: false,
-    openWithSplit: manager.openWithSplit,
-    referredFrom: 'sidebar',
-  });
+  if (manager) startNewChat(manager);
 }
 
 /** Reports the window entering and leaving full screen (desktop app only). */
 function watchFullscreen(onChange: (fullscreen: boolean) => void) {
   if (!isDesktopPlatform()) return;
   const window = getCurrentWindow();
-  const sync = async () => onChange(await window.isFullscreen());
+  // A drag-resize sends many events: ask once a frame, and keep only the
+  // latest answer so a late reply never undoes a newer one.
+  let asked = 0;
+  let frame = 0;
+  const sync = async () => {
+    const request = ++asked;
+    const fullscreen = await window.isFullscreen();
+    if (request === asked) onChange(fullscreen);
+  };
+  const schedule = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => fireAndForget(sync(), SURFACE));
+  };
   fireAndForget(sync(), SURFACE);
-  const unlisten = window.onResized(() => fireAndForget(sync(), SURFACE));
-  onCleanup(() => fireAndForget(stopListening(unlisten), SURFACE));
+  const unlisten = window.onResized(schedule);
+  onCleanup(() => {
+    cancelAnimationFrame(frame);
+    fireAndForget(stopListening(unlisten), SURFACE);
+  });
 }
 
 async function stopListening(unlisten: Promise<UnlistenFn>): Promise<void> {

@@ -9,7 +9,7 @@ export const TITLE_BAR_HEIGHT = 44;
 
 /**
  * Room kept for the traffic lights from the window's left edge. With
- * `trafficLightPosition` x 16 the green light ends about 76px in.
+ * `trafficLightPosition` x 16 the green light ends about 75px in.
  */
 export const TRAFFIC_LIGHTS_INSET = 78;
 

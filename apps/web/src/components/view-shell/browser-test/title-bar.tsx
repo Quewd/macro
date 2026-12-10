@@ -5,6 +5,7 @@ localStorage.setItem('quewd:preview-desktop-chrome', '1');
 import '@app/index.css';
 import { setGlobalSplitManager } from '@app/signal/splitLayout';
 import { DesktopTitleBar } from '@components/app/DesktopTitleBar';
+import { RightPanel, rightPanel } from '@components/app/right-panel';
 import {
   SplitPanelContext,
   type SplitPanelContextType,
@@ -12,7 +13,7 @@ import {
 import type { SplitManager } from '@components/app/split-layout/layoutManager';
 import { useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { Button } from '@ui';
-import { For, Show } from 'solid-js';
+import { createSignal, For, Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import desktopConfig from '../../../../tauri/desktop-cef/tauri.conf.json';
 import { ViewShell } from '../ViewShell';
@@ -27,8 +28,25 @@ if (asideMode === 'collapsed')
   localStorage.setItem('macro:pref:view-sidebar:collapsed:title-bar', 'true');
 else localStorage.removeItem('macro:pref:view-sidebar:collapsed:title-bar');
 
+// `?splits=2` adds a second split of the same width; `swapSplits()` swaps
+// their places without resizing either, as the split menu's Swap does.
+const twoSplits = search.get('splits') === '2';
+const [swapped, setSwapped] = createSignal(false);
+declare global {
+  interface Window {
+    swapSplits: () => void;
+  }
+}
+window.swapSplits = () => setSwapped((value) => !value);
+// The third panel open, as in the reference: its row shares the title row.
+rightPanel.open();
+const splitIds = () => {
+  if (!twoSplits) return ['split-1'];
+  return swapped() ? ['split-2', 'split-1'] : ['split-1', 'split-2'];
+};
+
 setGlobalSplitManager({
-  splits: () => [{ id: 'split-1' }],
+  splits: () => splitIds().map((id) => ({ id })),
   activeSplit: () => ({
     canGoBack: () => true,
     canGoForward: () => false,
@@ -39,13 +57,13 @@ setGlobalSplitManager({
 
 /**
  * Where macOS draws the window buttons for the configured
- * `trafficLightPosition`, following tauri-runtime-cef's inset (see
- * desktop-traffic-lights.test.ts): 14pt-wide buttons from x, the red one
- * centred y + 2 down, 23pt apart as on macOS 26. Decorative only.
+ * `trafficLightPosition`, as measured on the real window (see
+ * desktop-traffic-lights.test.ts): 13pt lights, the red one centred 6.5pt
+ * right of x and 2.5pt above y, 23pt apart as on macOS 26. Decorative only.
  */
 function TrafficLights() {
   const position = desktopConfig.app.windows[0]!.trafficLightPosition;
-  const centreY = position.y + 2;
+  const centreY = position.y - 2.5;
   return (
     <div aria-hidden="true" class="pointer-events-none">
       <For each={['#ff5f57', '#febc2e', '#28c840']}>
@@ -54,7 +72,7 @@ function TrafficLights() {
             data-traffic-light
             class="absolute z-50 size-[13px] rounded-full"
             style={{
-              left: `${position.x + 7 - 6.5 + index() * 23}px`,
+              left: `${position.x + index() * 23}px`,
               top: `${centreY - 6.5}px`,
               background: color,
             }}
@@ -85,12 +103,12 @@ function Rail() {
   );
 }
 
-function Split() {
-  const [attachHotkeys, hotkeyScope] = useHotkeyDOMScope('title-bar');
+function Split(props: { id: string; title: string; aside: string }) {
+  const [attachHotkeys, hotkeyScope] = useHotkeyDOMScope(props.id);
   const panel = {
     handle: {
-      id: 'split-1',
-      isFirst: () => true,
+      id: props.id,
+      isFirst: () => splitIds()[0] === props.id,
       isPopover: () => false,
     },
     isPanelActive: () => true,
@@ -100,15 +118,16 @@ function Split() {
     <SplitPanelContext.Provider value={panel}>
       <div
         ref={attachHotkeys}
-        data-split-id="split-1"
-        class="h-full min-w-0 flex-1 bg-panel text-ink"
+        data-split-id={props.id}
+        class="h-full min-w-0 flex-1 basis-0 bg-panel text-ink"
+        style={{ order: splitIds().indexOf(props.id) }}
       >
         <ViewShell.Root
-          asidePreferenceKey={asideMode === 'none' ? undefined : 'title-bar'}
-          aside={asideMode === 'none' ? false : { width: 280 }}
+          asidePreferenceKey={props.aside === 'none' ? undefined : 'title-bar'}
+          aside={props.aside === 'none' ? false : { width: 280 }}
           main={{ preferredWidth: 640 }}
         >
-          <Show when={asideMode !== 'none'}>
+          <Show when={props.aside !== 'none'}>
             <ViewShell.Aside>
               <ViewSidebar.Header>
                 <ViewSidebar.Title>Home</ViewSidebar.Title>
@@ -117,8 +136,11 @@ function Split() {
           </Show>
           <ViewShell.Main>
             <ViewShell.TopBar ownActions>
-              <div data-title class="flex min-w-0 items-center gap-1 text-sm">
-                <span>Home</span>
+              <div
+                data-title={props.id}
+                class="flex min-w-0 items-center gap-1 text-sm"
+              >
+                <span>{props.title}</span>
                 <span class="text-ink-muted">›</span>
                 <span class="truncate">Do not use any tools and</span>
               </div>
@@ -145,7 +167,15 @@ render(
       <DesktopTitleBar />
       <TrafficLights />
       <Rail />
-      <Split />
+      <div class="flex h-full min-w-0 flex-1">
+        <Split id="split-1" title="Home" aside={asideMode} />
+        <Show when={twoSplits}>
+          <Split id="split-2" title="Inbox" aside="none" />
+        </Show>
+      </div>
+      <RightPanel header={<span class="text-sm">Outputs</span>}>
+        <p class="p-3 text-sm">Create an output</p>
+      </RightPanel>
     </div>
   ),
   document.getElementById('root')!

@@ -4,6 +4,7 @@ import { globalSplitManager } from '@app/signal/splitLayout';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { hasOverlayTitleBar } from '@core/util/platform';
 import { openExternalUrl } from '@core/util/url';
 import ArrowClockwiseIcon from '@icon/system/regular/arrow-clockwise.svg';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
@@ -160,6 +161,8 @@ function BrowserPanel(props: {
         class={cn(
           'flex shrink-0',
           props.docked ? 'h-12' : 'h-10',
+          // Docked, the tabs share the macOS title row with the traffic lights.
+          props.docked && hasOverlayTitleBar() && 'h-11',
           'items-center gap-0.5 border-b border-edge-muted pr-1.5 pl-2'
         )}
       >
