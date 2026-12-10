@@ -77,7 +77,9 @@ for (const touch of [false, true]) {
       await page.waitForTimeout(1800);
       expect(await navigationOpen(page)).toBe(true);
       if (shots)
-        await page.screenshot({ path: `${shots}/phone-${tag}-after-scroll.png` });
+        await page.screenshot({
+          path: `${shots}/phone-${tag}-after-scroll.png`,
+        });
     });
   });
 }

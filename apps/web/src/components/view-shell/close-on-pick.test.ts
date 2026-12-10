@@ -38,7 +38,9 @@ const press = (element: Element) => {
   element.dispatchEvent(
     new MouseEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 })
   );
-  element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+  element.dispatchEvent(
+    new MouseEvent('mousedown', { bubbles: true, button: 0 })
+  );
   element.dispatchEvent(
     new MouseEvent('click', { bubbles: true, button: 0, detail: 1 })
   );
@@ -61,7 +63,9 @@ describe('closeOnPick', () => {
     const close = vi.fn();
     closeOnPick(container, close, phone);
     const main = container.querySelector('[data-main="b"]')!;
-    main.addEventListener('mousedown', () => select(container, '[data-main="b"]'));
+    main.addEventListener('mousedown', () =>
+      select(container, '[data-main="b"]')
+    );
     press(main);
     await settle();
     expect(close).toHaveBeenCalledTimes(1);
@@ -122,11 +126,15 @@ describe('closeOnPick', () => {
     closeOnPick(container, close, phone);
     const search = container.querySelector('input')!;
     press(search);
-    search.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'a' }));
+    search.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'a' })
+    );
     const row = container.querySelector('[data-row="a"]')!;
     row.remove();
     await settle();
-    search.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, key: 'Backspace' }));
+    search.dispatchEvent(
+      new KeyboardEvent('keydown', { bubbles: true, key: 'Backspace' })
+    );
     container.append(row.cloneNode(true));
     await settle();
     expect(close).not.toHaveBeenCalled();
@@ -140,10 +148,14 @@ describe('closeOnPick', () => {
     random.dispatchEvent(
       new MouseEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 })
     );
-    container.querySelector('[data-scroller]')!.dispatchEvent(new Event('scroll'));
+    container
+      .querySelector('[data-scroller]')!
+      .dispatchEvent(new Event('scroll'));
     const general = container.querySelector('[data-channel="general"]')!;
     general.remove();
-    container.querySelector('[data-scroller]')!.prepend(general.cloneNode(true));
+    container
+      .querySelector('[data-scroller]')!
+      .prepend(general.cloneNode(true));
     await settle();
     expect(close).not.toHaveBeenCalled();
   });
