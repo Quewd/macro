@@ -28,7 +28,7 @@ outbound = [
   "dep:http",
   "dep:macro_event_broker",
   "dep:quewd_service_urls",
-  "dep:macro_tower_layers",
+  "dep:quewd_tower_layers",
   "dep:reqwest",
   "dep:serde",
   "dep:serde_json",
@@ -53,7 +53,7 @@ lazy-regex = { workspace = true }
 macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
 macro_event_broker = { path = "../macro_event_broker", optional = true }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }
-macro_tower_layers = { path = "../macro_tower_layers", optional = true }
+quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
 macro_user_id = { path = "../macro_user_id" }
 opentelemetry = { workspace = true, features = ["metrics", "trace"] }
 reqwest = { workspace = true, optional = true }

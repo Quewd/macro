@@ -13407,10 +13407,6 @@
       "crates/remote_env_var",
       "crates/workspace-hack"
     ],
-    "macro_tower_layers": [
-      "crates/macro_tower_layers",
-      "crates/workspace-hack"
-    ],
     "macro_user_id": [
       "crates/cowlike",
       "crates/macro_user_id"
@@ -15588,6 +15584,10 @@
     ],
     "quewd_sync_service_jwt": [
       "crates/macro_sync_service_jwt"
+    ],
+    "quewd_tower_layers": [
+      "crates/macro_tower_layers",
+      "crates/workspace-hack"
     ],
     "rate_limit": [
       "crates/rate_limit",

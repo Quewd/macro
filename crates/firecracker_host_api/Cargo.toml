@@ -17,7 +17,7 @@ test-support = ["client"]
 # `client::HostClient`: mTLS REST and exec against an agent.
 client = [
   "dep:futures",
-  "dep:macro_tower_layers",
+  "dep:quewd_tower_layers",
   "dep:pinned_tls",
   "dep:reqwest",
   "dep:rustls",
@@ -31,7 +31,7 @@ chrono = { workspace = true }
 computer_id = { path = "../computer_id" }
 computer_types = { path = "../computer_types" }
 futures = { workspace = true, optional = true }
-macro_tower_layers = { path = "../macro_tower_layers", optional = true }
+quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
 pairing_id = { path = "../pairing_id" }
 pinned_tls = { path = "../pinned_tls", optional = true }
 reqwest = { workspace = true, optional = true }

@@ -180,7 +180,7 @@ async fn forward(State(routes): State<Arc<Routes>>, request: Request) -> Respons
     headers.insert(CODE_EXECUTION_HEADER, HeaderValue::from_static("1"));
     let body = reqwest::Body::wrap_stream(request.into_body().into_data_stream());
     async move {
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         let started = Instant::now();
         let answer = routes
             .client

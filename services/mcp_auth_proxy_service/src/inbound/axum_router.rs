@@ -1020,7 +1020,7 @@ where
             ));
 
     mount_at_root_and_prefix(oauth.merge(mcp_route))
-        .layer(macro_tower_layers::LegacyHeaderNamesLayer)
+        .layer(quewd_tower_layers::LegacyHeaderNamesLayer)
         .layer(mcp_cors_layer())
 }
 

@@ -44,7 +44,7 @@ macro_authorization = { path = "../../crates/macro_authorization", features = [
 quewd_aws_config = { path = "../../crates/macro_aws_config" }
 quewd_config = { path = "../../crates/macro_config" }
 quewd_cors = { path = "../../crates/macro_cors" }
-macro_tower_layers = { path = "../../crates/macro_tower_layers" }
+quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
 macro_env = { path = "../../crates/macro_env" }
 macro_env_var = { path = "../../crates/macro_env_var" }

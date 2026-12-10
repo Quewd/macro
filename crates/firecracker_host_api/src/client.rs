@@ -157,7 +157,7 @@ impl HostClient {
         );
         async {
             let mut headers = reqwest::header::HeaderMap::new();
-            macro_tower_layers::inject_trace_headers(&mut headers);
+            quewd_tower_layers::inject_trace_headers(&mut headers);
             let mut request = self
                 .http
                 .request(method, format!("{}{path}", self.url))
@@ -327,7 +327,7 @@ impl HostClient {
             .replacen("https://", "wss://", 1)
             .replacen("http://", "ws://", 1);
         let mut upgrade = url.into_client_request()?;
-        macro_tower_layers::inject_trace_headers(upgrade.headers_mut());
+        quewd_tower_layers::inject_trace_headers(upgrade.headers_mut());
         let connector = match &self.tls {
             Some(tls) => tokio_tungstenite::Connector::Rustls(tls.clone()),
             None => tokio_tungstenite::Connector::Plain,

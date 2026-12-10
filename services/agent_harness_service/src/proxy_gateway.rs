@@ -88,7 +88,7 @@ pub(crate) fn router(gateway: ProxyGateway) -> Router {
         .route("/brain/proxy/usage", post(usage))
         .with_state(Arc::new(gateway))
         .layer(
-            macro_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
+            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
                 .into_inner(),
         )
 }

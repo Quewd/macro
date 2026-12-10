@@ -177,7 +177,7 @@ fn facts(response: SubscriptionResponse) -> Result<PayPalSubscriptionFacts, PayP
 /// `PAYPAL-REQUEST-ID` must be at most 108 characters; ours are uuids.
 fn trace_headers() -> reqwest::header::HeaderMap {
     let mut headers = reqwest::header::HeaderMap::new();
-    macro_tower_layers::inject_trace_headers(&mut headers);
+    quewd_tower_layers::inject_trace_headers(&mut headers);
     headers
 }
 

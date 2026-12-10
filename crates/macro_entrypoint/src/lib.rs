@@ -356,7 +356,7 @@ impl MacroEntrypoint {
 const DEFAULT_OTLP_ENDPOINT: &str = "http://127.0.0.1:4317";
 
 /// Wraps the OTel layer so `tracing::error!` events on a span (e.g.
-/// `macro_tower_layers::CustomOnFailure`'s "response failed", or an
+/// `quewd_tower_layers::CustomOnFailure`'s "response failed", or an
 /// `#[instrument(err)]` failure) become an OTLP exception with a message and
 /// stack trace, and set the span's error status message. Without these, a
 /// span can be marked errored (from the HTTP status) with no `error.message`

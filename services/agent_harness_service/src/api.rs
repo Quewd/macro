@@ -31,7 +31,7 @@ use axum::http::StatusCode;
 use axum::routing::get;
 use entity_access::domain::ports::EntityAccessService;
 use macro_authorization::MacroAuthorizationService;
-use macro_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_tower_layers::MacroRequestIdAndTracingLayer;
 use tower_http::{CompressionLevel, compression::CompressionLayer};
 use utoipa::OpenApi;
 use utoipa_swagger_ui::SwaggerUi;

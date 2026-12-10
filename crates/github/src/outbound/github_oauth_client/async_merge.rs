@@ -103,7 +103,7 @@ impl GithubOauthImpl {
             sha: &'a str,
         }
         let mut headers = HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         let response = self
             .client
             .put(format!(
@@ -136,7 +136,7 @@ impl GithubOauthImpl {
         request: &ReadGithubPullRequestMergeStatus,
     ) -> Result<GithubAsyncMergeResult, GithubError> {
         let mut headers = HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         let response = self
             .client
             .get(format!(

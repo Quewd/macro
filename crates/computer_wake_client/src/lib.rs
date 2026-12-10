@@ -131,7 +131,7 @@ impl ComputerWakeClient {
             .pop_if_empty()
             .extend(["internal", "computers", "agents", agent.as_ref(), "wake"]);
         let mut headers = HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         let response = self
             .client
             .post(url)

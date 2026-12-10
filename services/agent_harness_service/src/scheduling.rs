@@ -1272,7 +1272,7 @@ where
     let router = mount_router(authed_routes)
         .layer(quewd_cors::cors_layer())
         .layer(
-            macro_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
+            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
                 .into_inner(),
         );
     Ok(SchedulingRuntime { router, lifecycle })

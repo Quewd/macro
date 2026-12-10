@@ -46,7 +46,7 @@ pub fn build_router(state: ApiContext) -> Router {
         .layer(
             ServiceBuilder::new()
                 .layer(
-                    macro_tower_layers::MacroRequestIdAndTracingLayer::new(
+                    quewd_tower_layers::MacroRequestIdAndTracingLayer::new(
                         std::time::Duration::from_millis(200),
                     )
                     .into_inner(),

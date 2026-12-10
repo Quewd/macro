@@ -152,7 +152,7 @@ impl DeadSimple {
 
     fn request(&self, method: Method, path: &str) -> RequestBuilder {
         let mut trace_headers = http::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut trace_headers);
+        quewd_tower_layers::inject_trace_headers(&mut trace_headers);
         self.client
             .request(method, format!("{}{path}", self.base_url))
             .bearer_auth(&self.api_key.0)

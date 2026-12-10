@@ -67,7 +67,7 @@ impl HttpProxyProber {
     /// Whether the gateway answers without a proxy.
     async fn gateway_answers(&self) -> bool {
         let mut headers = reqwest::header::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         self.direct
             .get(self.gateway.clone())
             .headers(headers)
@@ -149,7 +149,7 @@ impl ProxyProber for HttpProxyProber {
         let response = match Self::client(upstream) {
             Ok(client) => {
                 let mut headers = reqwest::header::HeaderMap::new();
-                macro_tower_layers::inject_trace_headers(&mut headers);
+                quewd_tower_layers::inject_trace_headers(&mut headers);
                 client
                     .get(self.gateway.clone())
                     .headers(headers)

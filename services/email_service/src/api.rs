@@ -5,7 +5,7 @@ pub(crate) mod read_receipts;
 use anyhow::Context;
 use axum::Router;
 use context::ApiContext;
-use macro_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_tower_layers::MacroRequestIdAndTracingLayer;
 use std::time::Duration;
 use tower::ServiceBuilder;
 use tower_http::compression::CompressionLayer;

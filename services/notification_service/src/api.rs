@@ -2,7 +2,7 @@ use crate::api::context::{ApiContext, AuthorizationService};
 use ::notification::inbound::http::NotificationRouterState;
 use anyhow::Context;
 use axum::Router;
-use macro_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_tower_layers::MacroRequestIdAndTracingLayer;
 use model::version::{ServiceNameState, VersionedApiServiceName, validate_api_version};
 use std::time::Duration;
 use tower::ServiceBuilder;

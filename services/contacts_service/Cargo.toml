@@ -58,7 +58,7 @@ macro_user_id = { path = "../../crates/macro_user_id" }
 quewd_config = { path = "../../crates/macro_config" }
 database_env_vars = { path = "../../crates/database_env_vars" }
 doppler-config = { workspace = true }
-macro_tower_layers = { path = "../../crates/macro_tower_layers" }
+quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
 
 [features]
 mock = []

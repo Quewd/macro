@@ -56,7 +56,7 @@ impl InternalCleanup {
     async fn call(&self, method: reqwest::Method, user: &MacroUserIdStr<'_>) -> Result<(), Report> {
         let url = format!("{}/{}", self.route, urlencoding::encode(user.as_ref()));
         let mut trace_headers = reqwest::header::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut trace_headers);
+        quewd_tower_layers::inject_trace_headers(&mut trace_headers);
         let response = self
             .client
             .request(method, url)

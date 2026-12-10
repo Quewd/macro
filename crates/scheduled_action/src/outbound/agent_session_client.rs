@@ -112,7 +112,7 @@ impl AgentSessionClient {
             .map_err(|_| RoutineSessionError::OperationFailed)?;
         // The harness continues this trace, so a run is one trace end to end.
         let mut headers = reqwest::header::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         let response = self
             .client
             .post(url)

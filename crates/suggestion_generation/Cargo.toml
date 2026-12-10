@@ -18,7 +18,7 @@ futures = { workspace = true }
 suggestions = { path = "../suggestions" }
 macro_authorization = { path = "../macro_authorization", features = ["postgres"] }
 macro_user_id = { path = "../macro_user_id" }
-macro_tower_layers = { path = "../macro_tower_layers" }
+quewd_tower_layers = { path = "../macro_tower_layers" }
 macro_uuid = { path = "../macro_uuid" }
 rootcause = { workspace = true }
 routine_program = { path = "../routine_program" }

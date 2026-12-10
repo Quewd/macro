@@ -85,7 +85,7 @@ impl Exporter {
 /// server still joins the trace.
 pub(crate) fn trace_headers(parent: Option<&str>) -> reqwest::header::HeaderMap {
     let mut headers = reqwest::header::HeaderMap::new();
-    macro_tower_layers::inject_trace_headers(&mut headers);
+    quewd_tower_layers::inject_trace_headers(&mut headers);
     if !headers.contains_key("traceparent")
         && let Some(parent) =
             parent.filter(|parent| hosted_runtimes::domain::telemetry::is_valid_traceparent(parent))

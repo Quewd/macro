@@ -17,7 +17,7 @@ const SPAN_PREFIX: &str = "teammates.guest.";
 const TRACEPARENT: &str = "traceparent";
 
 /// The current span's W3C context on an outbound request, as
-/// `macro_tower_layers::inject_trace_headers` does; not that crate itself,
+/// `quewd_tower_layers::inject_trace_headers` does; not that crate itself,
 /// which would bring tower and axum into the guest's build.
 pub(crate) fn inject_trace_headers(headers: &mut http::HeaderMap) {
     use tracing_opentelemetry::OpenTelemetrySpanExt as _;
@@ -29,7 +29,7 @@ pub(crate) fn inject_trace_headers(headers: &mut http::HeaderMap) {
 }
 
 /// Make `span` a child of the harness span a valid `traceparent` names, as
-/// `macro_tower_layers::adopt_remote_parent` does for a header; without one
+/// `quewd_tower_layers::adopt_remote_parent` does for a header; without one
 /// it stays as it was. Call it before the span is entered or given a child.
 pub(crate) fn adopt_remote_parent(span: &tracing::Span, traceparent: Option<&str>) {
     use opentelemetry::trace::TraceContextExt as _;

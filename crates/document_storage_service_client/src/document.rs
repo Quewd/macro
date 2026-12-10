@@ -101,7 +101,7 @@ impl DocumentStorageServiceClient {
     #[tracing::instrument(name = "dss.mark_document_upload_ready", skip(self), err)]
     pub async fn mark_document_upload_ready(&self, document_id: &str) -> Result<bool> {
         let mut headers = reqwest::header::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         let response = self
             .client
             .post(format!(

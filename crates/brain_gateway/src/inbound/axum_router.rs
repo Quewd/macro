@@ -91,7 +91,7 @@ where
         // Adopts the caller's traceparent, so the call's span joins the
         // brain's trace.
         .layer(
-            macro_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
+            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
                 .into_inner(),
         )
 }
@@ -113,7 +113,7 @@ where
         .route("/brain/google/{*rest}", any(unsupported_google))
         .with_state(Arc::new(gateway))
         .layer(
-            macro_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
+            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
                 .into_inner(),
         )
 }

@@ -41,7 +41,7 @@ async fn read_pages(
     let mut position = None;
     loop {
         let mut headers = reqwest::header::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         let response = http.post(format!("{api_base_url}/graphql"))
             .headers(headers).bearer_auth(token)
             .header("Accept", "application/vnd.github+json")

@@ -95,7 +95,7 @@ pub fn host_router<Operations: HostOperations>(state: HostRouterState<Operations
             post(power::<Operations>),
         )
         .layer(
-            macro_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_secs(5))
+            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_secs(5))
                 .into_inner(),
         )
         .with_state(state)
@@ -476,7 +476,7 @@ async fn bridge(
                 return;
             };
             if let Frame::Start(request) = &mut frame {
-                stamp_trace_id(request, macro_tower_layers::current_trace_id());
+                stamp_trace_id(request, quewd_tower_layers::current_trace_id());
             }
             let allowed = match &frame {
                 Frame::Start(_) => !started,

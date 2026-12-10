@@ -31,7 +31,7 @@ quewd_config = { path = "../../crates/macro_config" }
 quewd_cors = { path = "../../crates/macro_cors" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
 macro_env = { path = "../../crates/macro_env" }
-macro_tower_layers = { path = "../../crates/macro_tower_layers" }
+quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
 reqwest = { workspace = true, features = ["stream"] }
 scraper = { workspace = true }
 serde = { workspace = true }

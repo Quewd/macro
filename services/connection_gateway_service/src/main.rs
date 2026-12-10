@@ -39,7 +39,7 @@ use macro_authorization::{
 };
 use macro_entrypoint::MacroEntrypoint;
 use macro_env::Environment;
-use macro_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_tower_layers::MacroRequestIdAndTracingLayer;
 use service::dynamodb::create_dynamo_db_connection_manager;
 use service::redis::poll_messages;
 use sqlx::postgres::PgPoolOptions;

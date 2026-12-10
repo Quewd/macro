@@ -499,7 +499,7 @@ where
         }
         // Its sessions' tool calls arrive without this trace's context: they
         // record its id, kept with the generation, to be joined to it.
-        if let Some(trace) = run_span.in_scope(macro_tower_layers::current_trace_id)
+        if let Some(trace) = run_span.in_scope(quewd_tower_layers::current_trace_id)
             && let Err(error) = repo.traced(generation, &trace).await
         {
             tracing::warn!(?error, "could not keep a generation's trace id");

@@ -98,7 +98,7 @@ impl RoutineClient {
         body: Option<Value>,
     ) -> Result<Vec<u8>> {
         let mut trace_headers = reqwest::header::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut trace_headers);
+        quewd_tower_layers::inject_trace_headers(&mut trace_headers);
         let mut request = self
             .client
             .request(method, self.base.join(path)?)

@@ -150,7 +150,7 @@ impl ActorMcpTransport for HttpActorMcpTransport {
                     serde_json::from_value(request["params"].clone())
                         .map_err(|error| EgressError::Internal(rootcause::report!(error).into()))?;
                 let mut trace_headers = http::HeaderMap::new();
-                macro_tower_layers::inject_trace_headers(&mut trace_headers);
+                quewd_tower_layers::inject_trace_headers(&mut trace_headers);
                 let meta = params.meta.get_or_insert_with(Default::default);
                 for (name, value) in &trace_headers {
                     if let Ok(value) = value.to_str() {

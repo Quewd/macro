@@ -30,7 +30,7 @@ impl StaticFileServiceClient {
         anyhow::ensure!(len > 0, "an empty range");
         let full_url = format!("{}/file/{}", self.url, file_id);
         let mut headers = reqwest::header::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         let mut response = self
             .client
             .get(&full_url)

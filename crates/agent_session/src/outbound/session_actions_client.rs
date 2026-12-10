@@ -77,7 +77,7 @@ impl SessionActions for CodingAgentsClient {
                     .join(&path)
                     .map_err(|_| SessionActionError::Unconfirmed)?;
                 let mut headers = reqwest::header::HeaderMap::new();
-                macro_tower_layers::inject_trace_headers(&mut headers);
+                quewd_tower_layers::inject_trace_headers(&mut headers);
                 let mut response = self
                     .client
                     .request(method, url)

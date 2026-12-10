@@ -262,7 +262,7 @@ impl GithubOauthImpl {
         variables: serde_json::Value,
     ) -> Result<GraphqlResponse<T>, GithubError> {
         let mut trace_headers = reqwest::header::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut trace_headers);
+        quewd_tower_layers::inject_trace_headers(&mut trace_headers);
         let response = self
             .client
             .post(format!("{}/graphql", self.api_base_url()))

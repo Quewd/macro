@@ -8,7 +8,7 @@ use axum::middleware::Next;
 use axum::response::IntoResponse as _;
 use github::inbound::github_sync_router::GithubSyncRouterState;
 use quewd_axum_utils::compose_layers;
-use macro_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_tower_layers::MacroRequestIdAndTracingLayer;
 use model::version::{ServiceNameState, VersionedApiServiceName, validate_api_version};
 use search_service::SearchHandlerState;
 use std::time::Duration;

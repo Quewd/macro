@@ -14,7 +14,7 @@ bytes = { workspace = true }
 chrono = { workspace = true }
 futures = { workspace = true }
 lazy-regex = { workspace = true }
-macro_tower_layers = { path = "../macro_tower_layers" }
+quewd_tower_layers = { path = "../macro_tower_layers" }
 macro_user_id = { path = "../macro_user_id" }
 reqwest = { workspace = true, features = ["stream"] }
 rootcause = { workspace = true }

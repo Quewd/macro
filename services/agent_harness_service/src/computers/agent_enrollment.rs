@@ -49,7 +49,7 @@ impl AuthAgentEnrollment {
         route: &str,
     ) -> Result<Option<AgentEnrollment>, AgentEnrollmentError> {
         let mut headers = reqwest::header::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         let response = self
             .http
             .post(format!(

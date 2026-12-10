@@ -27,7 +27,7 @@ impl Extractor for Single<'_> {
 /// The current span's `traceparent`, when it is in a trace.
 pub(crate) fn current() -> Option<String> {
     let mut headers = axum::http::HeaderMap::new();
-    macro_tower_layers::inject_trace_headers(&mut headers);
+    quewd_tower_layers::inject_trace_headers(&mut headers);
     headers
         .get(TRACEPARENT)
         .and_then(|value| value.to_str().ok())

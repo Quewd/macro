@@ -7,7 +7,7 @@ use calendar_events::inbound::replacement_router::{
     CalendarReplacementRouterState, calendar_replacement_router,
 };
 use context::ApiContext;
-use macro_tower_layers::MacroRequestIdAndTracingLayer;
+use quewd_tower_layers::MacroRequestIdAndTracingLayer;
 use std::time::Duration;
 use tower::ServiceBuilder;
 use tower_http::compression::CompressionLayer;

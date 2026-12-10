@@ -16,7 +16,7 @@ schemars = { workspace = true }
 jev = { path = "../jev" }
 macro_authorization = { path = "../macro_authorization" }
 macro_env_var = { path = "../macro_env_var" }
-macro_tower_layers = { path = "../macro_tower_layers" }
+quewd_tower_layers = { path = "../macro_tower_layers" }
 macro_user_id = { path = "../macro_user_id" }
 reqwest = { workspace = true }
 serde = { workspace = true }

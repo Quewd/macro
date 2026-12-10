@@ -47,7 +47,7 @@ lru = { workspace = true }
 quewd_auth = { path = "../macro_auth" }
 # The owner's `User` row, which carries the FusionAuth id the exchange needs.
 quewd_db_client = { path = "../macro_db_client" }
-macro_tower_layers = { path = "../macro_tower_layers" }
+quewd_tower_layers = { path = "../macro_tower_layers" }
 macro_user_id = { path = "../macro_user_id" }
 # The connection services that decide what a session may reach, and the
 # address-guarded HTTP client for upstream MCP servers.

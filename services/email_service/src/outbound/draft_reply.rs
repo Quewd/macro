@@ -84,7 +84,7 @@ impl ReplyWriter for HarnessReplyWriter {
             trigger: request.trigger,
         };
         let mut headers = reqwest::header::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         let response = self
             .client
             .post(self.url.clone())

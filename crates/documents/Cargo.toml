@@ -33,7 +33,7 @@ ai_tools = [
   "dep:fig_engine",
   "dep:async-trait",
   "dep:loro",
-  "dep:macro_tower_layers",
+  "dep:quewd_tower_layers",
   "dep:messages",
   "dep:quewd_db_client",
   "dep:model_file_type",
@@ -205,7 +205,7 @@ ai_usage = { path = "../ai_usage", optional = true }
 async-trait = { workspace = true, optional = true }
 lexical_client = { path = "../lexical_client", optional = true }
 loro = { workspace = true, optional = true }
-macro_tower_layers = { path = "../macro_tower_layers", optional = true }
+quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
 messages = { path = "../messages", optional = true, features = ["ports"] }
 model_file_type = { path = "../model_file_type", optional = true }
 ai_engine = { path = "../ai_engine", optional = true }

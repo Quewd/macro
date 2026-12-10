@@ -90,7 +90,7 @@ impl Harness {
 
     fn request(&self, method: Method, path: &str) -> reqwest::RequestBuilder {
         let mut headers = HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         headers.insert(INTERNAL_API_KEY_HEADER, self.key.clone());
         self.client
             .request(method, format!("{}{path}", self.base))

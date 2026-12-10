@@ -130,7 +130,7 @@ pub(crate) fn router(gateway: FireworksGateway) -> Router {
         .with_state(Arc::new(gateway))
         // Adopts the caller's traceparent, so `brain_fireworks.chat` joins the run's trace.
         .layer(
-            macro_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
+            quewd_tower_layers::MacroRequestIdAndTracingLayer::new(Duration::from_millis(200))
                 .into_inner(),
         )
 }
@@ -170,7 +170,7 @@ async fn chat(
         otel.status_code = Empty,
     );
     // The agent's wake sends its trace context, so the call is in the wake's trace.
-    macro_tower_layers::adopt_remote_parent(&span, &headers);
+    quewd_tower_layers::adopt_remote_parent(&span, &headers);
     match forward(&gateway, &headers, body, &span)
         .instrument(span.clone())
         .await

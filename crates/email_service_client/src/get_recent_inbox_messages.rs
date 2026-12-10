@@ -108,7 +108,7 @@ impl EmailServiceClient {
         url: reqwest::Url,
     ) -> anyhow::Result<RecentInboxMessagesResponse> {
         let mut trace_headers = reqwest::header::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut trace_headers);
+        quewd_tower_layers::inject_trace_headers(&mut trace_headers);
 
         let response = self
             .client

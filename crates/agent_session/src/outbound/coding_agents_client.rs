@@ -104,7 +104,7 @@ impl CodingAgentsClient {
             .join(operation.path())
             .map_err(|_| CodingAgentError::OperationFailed)?;
         let mut headers = reqwest::header::HeaderMap::new();
-        macro_tower_layers::inject_trace_headers(&mut headers);
+        quewd_tower_layers::inject_trace_headers(&mut headers);
         let builder = if operation == Operation::Updates {
             self.client.get(url).header(
                 INTERNAL_MACRO_USER_ID_HEADER,
