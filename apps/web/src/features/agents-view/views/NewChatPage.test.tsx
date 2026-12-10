@@ -38,10 +38,7 @@ import {
   NEW_CONVERSATION_ATTACHMENTS_KEY,
 } from '../primitives/composer-draft';
 import { createPreferredRepository } from '../primitives/preferred-repository';
-import {
-  composerMode,
-  setComposerMode,
-} from '../primitives/workspace-mode';
+import { composerMode, setComposerMode } from '../primitives/workspace-mode';
 import { AgentPicker } from './AgentPicker';
 import { type AgentRequest, NewChatPage } from './NewChatPage';
 
@@ -2054,7 +2051,7 @@ describe('agent-led new conversation', () => {
           onOpenRoster={vi.fn()}
         />
       ));
-      screen.getByRole('textbox', { name: 'Message Q' }).focus();
+      screen.getByRole('textbox', { name: 'Message quewd' }).focus();
       await user.click(
         screen.getByRole('button', { name: 'Choose an agent or model' })
       );

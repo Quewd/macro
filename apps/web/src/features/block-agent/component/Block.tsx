@@ -13,6 +13,7 @@ import { t } from '@app/lib/i18n';
 import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { FloatRegion } from '@components/app/mobile/float-regions/FloatRegion';
 import { SidePanel, useSidePanel } from '@components/app/side-panel';
+import { QuewdWordmark } from '@components/app/sidebar-next/quewd-icons';
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useCanAutofocusSplitContent } from '@components/app/split-layout/layoutUtils';
@@ -116,18 +117,34 @@ function QThreadTop() {
 function AgentBlockHeader(props: {
   session: Accessor<AgentSessionResponse | undefined>;
   title: Accessor<string | undefined>;
+  /** quewd's own thread: named quewd, drawn as the wordmark. */
+  qThread: Accessor<boolean>;
 }) {
-  const header = useAgentSessionHeader(props);
+  const header = useAgentSessionHeader({
+    session: props.session,
+    title: props.title,
+    fixedTitle: () => (props.qThread() ? t('nav.quewAgent') : undefined),
+  });
+  const mark = () =>
+    props.qThread() ? <QuewdWordmark class="text-[15px]" /> : undefined;
   useBlockEntityCommands({ resolveEntity: header.entity });
 
   return (
     <Show
       when={isTouchDevice()}
       fallback={
-        <AgentSessionHeader session={props.session()} header={header} />
+        <AgentSessionHeader
+          session={props.session()}
+          header={header}
+          titleMark={mark()}
+        />
       }
     >
-      <MobileAgentSessionHeader session={props.session()} header={header} />
+      <MobileAgentSessionHeader
+        session={props.session()}
+        header={header}
+        titleMark={mark()}
+      />
     </Show>
   );
 }
@@ -299,6 +316,7 @@ function AgentBlockContent(props: {
             <AgentSidePanelSections />
             <AgentBlockHeader
               session={session}
+              qThread={qThread}
               title={() =>
                 qThread()
                   ? t('nav.quewAgent')

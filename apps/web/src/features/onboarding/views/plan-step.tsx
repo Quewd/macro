@@ -73,8 +73,8 @@ export function PlanStep(props: {
             ? trial.existingSubscription()
               ? 'You have an existing subscription. Review your subscription and payment details to restore access.'
               : trialEligible()
-                ? `Q, every tool and 100 GB of storage. Your first 30 days are on us, then ${PRO_PRICE_LABEL}.`
-                : `Q, every tool and 100 GB of storage. ${PRO_PRICE_LABEL}.`
+                ? `quewd, every tool and 100 GB of storage. Your first 30 days are on us, then ${PRO_PRICE_LABEL}.`
+                : `quewd, every tool and 100 GB of storage. ${PRO_PRICE_LABEL}.`
             : "We're confirming your access so you can continue to Quewd."}
         </p>
       </header>

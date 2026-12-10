@@ -48,7 +48,7 @@ import { ConversationContextMenu } from './views/shared/conversation-context-men
 import { PhoneConversationRow } from './views/shared/phone-conversation-row/phone-conversation-row';
 
 /** The phone page title: Q is the assistant, and this is its conversations. */
-const PAGE_TITLE = 'Q';
+const PAGE_TITLE = 'quewd';
 /**
  * Waiting on you and Favorites show this many rows, then "Show all", so the
  * conversations below stay in reach (ChatGPT's and Claude's phone lists).

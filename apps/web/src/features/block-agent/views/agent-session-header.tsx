@@ -15,7 +15,7 @@ import { BlockLiveIndicators } from '@core/component/LiveIndicators';
 import ShareIcon from '@icon/share.svg';
 import type { AgentSessionResponse } from '@service-agent-harness/generated/schemas';
 import { Button } from '@ui';
-import { Show } from 'solid-js';
+import { type JSX, Show } from 'solid-js';
 import { AgentPullRequestChip } from '../component/AgentPullRequestChip';
 import { AgentTaskChip } from '../component/AgentTaskChip';
 import type { AgentSessionHeaderState } from '../component/agent-session-header';
@@ -28,6 +28,8 @@ import { useAgentSession } from '../context/AgentSessionContext';
 export function AgentSessionHeader(props: {
   session: AgentSessionResponse | undefined;
   header: AgentSessionHeaderState;
+  /** Drawn in place of the title text, as quewd's wordmark on its own thread. */
+  titleMark?: JSX.Element;
 }) {
   const { sessionId, metadata } = useAgentSession();
   const { actions } = props.header;
@@ -44,6 +46,7 @@ export function AgentSessionHeader(props: {
             />
           }
           label={props.header.title()}
+          mark={props.titleMark}
         />
       </SplitHeaderLeft>
 

@@ -84,12 +84,15 @@ export function useAgentSessionHeader(props: {
   session: Accessor<AgentSessionResponse | undefined>;
   /** The fold's session title, preferred over the harness fallback. */
   title: Accessor<string | undefined>;
+  /** A name that wins over the session's own, as quewd's own thread has. */
+  fixedTitle?: Accessor<string | undefined>;
 }): AgentSessionHeaderState {
   // The session, not `useBlockId()`: a block created from the launcher mounts
   // against a placeholder and keeps reporting it (see `Block.tsx`), so the
   // block id is the one thing here that is not a shareable session id.
   const { sessionId, userId } = useAgentSession();
-  const title = () => agentSessionTitle(props.session(), props.title());
+  const title = () =>
+    props.fixedTitle?.() ?? agentSessionTitle(props.session(), props.title());
   const permissions = () =>
     userId() && props.session()?.ownerId === userId()
       ? Permissions.OWNER

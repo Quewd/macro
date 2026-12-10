@@ -42,13 +42,19 @@
 </main>
 <script>
   (function () {
-    // The page that failed to load. Only http(s) addresses; anything else
-    // falls back to the app's home.
+    // The page that failed to load: this origin, quewd.com or a local stack
+    // only; anything else falls back to the app's home.
+    function allowed(url) {
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return false;
+      var host = url.hostname;
+      return url.origin === location.origin || host === 'quewd.com' ||
+        host.slice(-10) === '.quewd.com' || host === 'localhost';
+    }
     function target() {
       var raw = new URLSearchParams(location.search).get('return');
       try {
         var url = new URL(raw || '', location.href);
-        if (url.protocol === 'http:' || url.protocol === 'https:') return url.href;
+        if (allowed(url)) return url.href;
       } catch (e) {}
       return '/app/';
     }

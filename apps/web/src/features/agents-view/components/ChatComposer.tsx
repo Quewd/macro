@@ -368,7 +368,7 @@ export function ChatComposer(props: {
               t('qAssistant.askAnything')
             : (props.placeholder ?? t('qAssistant.askAnythingMention'))
         }
-        ariaLabel="Message Q"
+        ariaLabel="Message quewd"
         autofocus={
           !isTouchDevice() &&
           (props.autoFocus ?? props.session?.autofocus ?? true)
@@ -577,7 +577,7 @@ export function ChatComposer(props: {
                   <Show when={canAttach()}>
                     <Input.DropOverlay
                       class="rounded-[28px] touch:rounded-[32px]"
-                      hint="Drop files to send to Q"
+                      hint="Drop files to send to quewd"
                     />
                   </Show>
                   <div

@@ -441,7 +441,7 @@ function Item(
           shell.aside.collapse();
       }}
       class={cn(
-        'relative flex h-(--sidebar-row-height) w-full min-w-0 shrink-0 items-center justify-start gap-(--sidebar-label-gap) rounded-lg border-0 px-(--sidebar-item-inset) py-0 text-left text-sm leading-5 font-normal transition-none touch:h-11',
+        'relative flex h-(--sidebar-row-height) w-full min-w-0 shrink-0 items-center justify-start gap-(--sidebar-label-gap) rounded-[var(--radius-control,10px)] border-0 px-(--sidebar-item-inset) py-0 text-left text-sm leading-5 font-normal transition-none touch:h-11',
         // outline-none leaves the outline style at none; focus restores it.
         'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent disabled:opacity-50',
         // Rows read light grey. Hover raises the row onto the composer's

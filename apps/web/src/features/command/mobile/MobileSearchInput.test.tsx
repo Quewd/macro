@@ -66,7 +66,7 @@ it('keeps the same focused input through mode changes', () => {
   expect(screen.getByPlaceholderText('Search…')).toBe(input);
   fireEvent.input(input, { target: { value: 'teo update' } });
   expect(SearchState.mode()).toBe('full-text');
-  expect(screen.queryByText('Ask Q')).toBeNull();
+  expect(screen.queryByText('Ask quewd')).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Close search' }));
   expect(SearchState.isOpen()).toBe(false);
   expect(SearchState.query()).toBe('');

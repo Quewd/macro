@@ -396,7 +396,7 @@ export function AgentInput(props: AgentInputProps) {
                   sits on the composer's edge, not inside it. */}
               <Input.DropOverlay
                 class="rounded-[26.25px] touch:rounded-3xl"
-                hint="Drop files to send to Q"
+                hint="Drop files to send to quewd"
               />
             </Show>
             <div
@@ -437,7 +437,7 @@ export function AgentInput(props: AgentInputProps) {
                     onConnect={itemDrop.onConnect}
                     initialValue={markdown()}
                     disabled={props.readOnly}
-                    placeholder={props.placeholder ?? 'Message Q'}
+                    placeholder={props.placeholder ?? 'Message quewd'}
                     autofocus={
                       !props.readOnly &&
                       !isMobile() &&

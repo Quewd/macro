@@ -168,7 +168,7 @@ export function HomeViewAllRow(props: {
           data-home-view-all=""
           data-shown={props.shown ? '' : undefined}
           class={cn(
-            'row-plate flex h-7 items-center rounded-full px-4 text-sm font-medium text-ink outline-none transition-[opacity,translate] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent hover:text-accent motion-reduce:transition-none touch:h-9',
+            'row-plate flex h-7 items-center rounded-[var(--radius-control,10px)] px-4 text-sm font-medium text-ink outline-none transition-[opacity,translate] duration-200 ease-out focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent hover:text-accent motion-reduce:transition-none touch:h-9',
             props.shown
               ? 'translate-y-0 opacity-100'
               : 'pointer-events-none translate-y-1 opacity-0 focus-visible:pointer-events-auto focus-visible:translate-y-0 focus-visible:opacity-100'

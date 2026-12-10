@@ -87,7 +87,38 @@ it('a navigation that pushes after the close is not undone', async () => {
   expect(back).not.toHaveBeenCalled();
   expect(window.location.hash).toBe('#q-thread');
   back.mockRestore();
-  closeSheetsForNavigation(0);
+});
+
+it('a row that leads nowhere new still takes the entry off after the grace', async () => {
+  const sheet = mountSheet();
+  sheet.setOpen(true);
+  const url = window.location.href;
+  closeSheetsForNavigation(40);
+  sheet.setOpen(false);
+  await tick();
+  // Still waiting for a push that may come.
+  expect(historySheetIds(window.history.state)).toHaveLength(1);
+  const pop = popped();
+  await pop;
+  expect(historySheetIds(window.history.state)).toHaveLength(0);
+  expect(window.location.href).toBe(url);
+});
+
+it('the grace is only for the sheet that closed with the tap', async () => {
+  const a = mountSheet();
+  a.setOpen(true);
+  closeSheetsForNavigation(5000);
+  a.setOpen(false);
+  window.history.pushState({}, '', '#elsewhere');
+  await tick();
+  const b = mountSheet();
+  b.setOpen(true);
+  expect(historySheetIds(window.history.state)).toHaveLength(1);
+  const pop = popped();
+  b.setOpen(false);
+  await pop;
+  expect(historySheetIds(window.history.state)).toHaveLength(0);
+  expect(window.location.hash).toBe('#elsewhere');
 });
 
 it('does nothing when disabled (desktop, the apps)', () => {

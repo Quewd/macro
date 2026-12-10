@@ -68,6 +68,8 @@ function MobileHeaderRoot(props: ParentProps<{ trailing?: JSX.Element }>) {
  */
 function Title(props: {
   label: string;
+  /** Drawn in place of the label text, e.g. a wordmark; the label still names the pane. */
+  mark?: JSX.Element;
   iconType?: EntityIconSelector;
   /** Replaces the entity icon when it renders something, e.g. the session's model. */
   icon?: JSX.Element;
@@ -140,7 +142,7 @@ function Title(props: {
               props.weight === 'normal' ? 'font-normal' : 'font-semibold'
             )}
           >
-            {props.label}
+            {props.mark ?? props.label}
           </span>
           <Show when={panel.titleFileMenuTrigger()}>
             <CaretDownIcon class="size-3.5 shrink-0 text-ink-muted" />

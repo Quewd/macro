@@ -10,7 +10,7 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { handleFileFolderDrop } from '@core/util/upload';
 import { createSignal } from 'solid-js';
 
-export const PANE_DROP_HINT = 'Drop files to send to Q';
+export const PANE_DROP_HINT = 'Drop files to send to quewd';
 
 export const carriesFiles = (transfer: DataTransfer | null | undefined) =>
   !!transfer && Array.from(transfer.types ?? []).includes('Files');

@@ -174,8 +174,8 @@ export default {
   filterSourceDefault: 'Assets files',
   filterScopeAll: 'All files',
   filterScopeAttachments: 'Email attachments',
-  askAi: 'Ask Q',
-  askAiTooltip: 'Ask Q about this view or selection',
+  askAi: 'Ask AI',
+  askAiTooltip: 'Ask quewd about this view or selection',
 
   // Bulk & item actions
   move: 'Move',

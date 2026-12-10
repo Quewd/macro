@@ -91,7 +91,7 @@ export function ViewCreateButton(
       class={cn(
         sidebar() &&
           // A sidebar row: light grey, raised onto the plate on hover.
-          'h-(--sidebar-row-height) w-full min-w-0 justify-start gap-2 rounded-lg px-(--sidebar-item-inset) text-left text-sm font-normal text-ink-muted hover:row-plate! hover:text-ink-muted',
+          'h-(--sidebar-row-height) w-full min-w-0 justify-start gap-2 rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-left text-sm font-normal text-ink-muted hover:row-plate! hover:text-ink-muted',
         !sidebar() &&
           local.iconOnly === undefined &&
           !local.menu &&

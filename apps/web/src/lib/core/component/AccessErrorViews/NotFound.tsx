@@ -32,7 +32,7 @@ export default function NotFound(props: { message?: string }) {
       title="We can’t find that"
       description={props.message ?? 'It may have been moved or deleted.'}
       primaryAction={{ label: 'Go home', onClick: () => leave('/') }}
-      secondaryAction={{ label: 'Ask Q', onClick: () => leave('/agents') }}
+      secondaryAction={{ label: 'Ask quewd', onClick: () => leave('/agents') }}
     />
   );
 }

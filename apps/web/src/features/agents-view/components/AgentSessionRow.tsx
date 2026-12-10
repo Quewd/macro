@@ -62,7 +62,7 @@ export function AgentSessionRow(props: {
       <button
         id={props.domId}
         type="button"
-        class="absolute inset-0 rounded-lg outline-none focus-visible:outline-2 focus-visible:outline-accent"
+        class="absolute inset-0 rounded-[var(--radius-control,10px)] outline-none focus-visible:outline-2 focus-visible:outline-accent"
         aria-label={props.title}
         aria-description={[
           props.failed

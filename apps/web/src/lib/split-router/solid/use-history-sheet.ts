@@ -11,20 +11,30 @@ export const HISTORY_SHEET_KEY = 'quewdSheets';
 const LIVE = new Set<string>();
 let nextId = 0;
 let staleListener = false;
-/** Until when a sheet closing now is closing for a navigation still on its way. */
-let navigationPendingUntil = 0;
-/** Long enough for a route that loads before it pushes (a new Q thread). */
+/**
+ * The grace the next closing sheet gives a navigation still on its way, set by
+ * closeSheetsForNavigation and taken by that one sheet only.
+ */
+let navigationGraceMs: number | undefined;
+/** Long enough for a route that loads before it pushes (a new quewd thread). */
 const NAVIGATION_GRACE_MS = 2000;
 
 /**
  * Call right before closing a sheet for a navigation that may push later than
- * the same tap (the router resolves some routes first). The closing sheet then
- * leaves its entry for that push to land over, instead of going Back, which
- * would undo the navigation when it arrives; the stale-entry step keeps one
- * Back one page.
+ * the same tap (the router resolves some routes first). That sheet, and only
+ * that one, leaves its entry for the push to land over instead of going Back,
+ * which would undo the navigation when it arrives; the stale-entry step keeps
+ * one Back one page. If nothing has pushed when the grace runs out (the row
+ * led to the page already showing), the sheet takes its entry off as usual.
  */
-export function closeSheetsForNavigation(now: number = Date.now()) {
-  navigationPendingUntil = now + NAVIGATION_GRACE_MS;
+export function closeSheetsForNavigation(
+  graceMs: number = NAVIGATION_GRACE_MS
+) {
+  navigationGraceMs = graceMs;
+  // Only a sheet closed by the same tap takes it.
+  setTimeout(() => {
+    navigationGraceMs = undefined;
+  });
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -117,12 +127,14 @@ export function useHistorySheet(
     id = undefined;
     LIVE.delete(closing);
     window.removeEventListener('popstate', onPopState);
+    const grace = navigationGraceMs ?? 0;
+    navigationGraceMs = undefined;
     // Deferred, so a navigation made by the same tap (a menu row) pushes
-    // first; going back then would undo it.
+    // first; going back then would undo it. A row whose page pushes later
+    // (closeSheetsForNavigation) waits its grace.
     setTimeout(() => {
       const ids = historySheetIds(window.history.state);
       if (!ids.includes(closing)) return;
-      if (Date.now() < navigationPendingUntil) return;
       if (ids.at(-1) === closing && window.location.href === closingHref) {
         window.history.back();
         return;
@@ -136,7 +148,7 @@ export function useHistorySheet(
         ),
         ''
       );
-    });
+    }, grace);
   };
 
   createEffect(

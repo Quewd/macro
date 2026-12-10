@@ -24,7 +24,7 @@ export default {
   settings: 'Settings',
   messages: 'Messages',
   profile: 'Profile',
-  quewAgent: 'Q',
+  quewAgent: 'quewd',
   newItem: 'New',
 
   // A view's own navigation: the sidebar toggle, and back to the list
@@ -120,6 +120,4 @@ export default {
     'Quewd is still on the version you had. Restart Quewd to try installing the update again.',
   updateDownloading: 'Downloading…',
   updateTryAgain: 'Try again',
-
-  // The connection bar under the title bar
 };
