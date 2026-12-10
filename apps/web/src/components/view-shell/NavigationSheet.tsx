@@ -14,6 +14,7 @@ import {
   Show,
   splitProps,
 } from 'solid-js';
+import { closeOnPick } from './close-on-pick';
 import { useViewShellInternal } from './view-shell-context';
 
 /** A narrow sheet's share of the screen, so its rows read at a glance. */
@@ -100,6 +101,7 @@ export function NavigationSheet(props: JSX.HTMLAttributes<HTMLDivElement>) {
           <MobileDrawer.Content
             ref={(element: HTMLDivElement) => {
               setSheet(element);
+              onCleanup(closeOnPick(element, () => ws.aside.collapse()));
               onCleanup(() =>
                 setSheet((current) =>
                   current === element ? undefined : current

@@ -36,6 +36,7 @@ import {
   untrack,
   useContext,
 } from 'solid-js';
+import { closeOnPick } from './close-on-pick';
 import { createFrameWidth } from './create-frame-width';
 import { createSidebarMotion } from './create-sidebar-motion';
 import { NavigationSheet } from './NavigationSheet';
@@ -772,6 +773,9 @@ function AsideHost(props: JSX.HTMLAttributes<HTMLDivElement>) {
             ref={(element) => {
               overlayAside = element;
               asideTarget(element);
+              // Picking a row closes phone navigation, the way a chat app's
+              // drawer does.
+              onCleanup(closeOnPick(element, () => ws.aside.collapse()));
             }}
             style={{ width: `${overlayWidth()}px` }}
             data-view-shell-aside=""
