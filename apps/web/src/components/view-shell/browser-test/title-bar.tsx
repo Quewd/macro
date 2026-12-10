@@ -11,6 +11,7 @@ import {
   type SplitPanelContextType,
 } from '@components/app/split-layout/context';
 import type { SplitManager } from '@components/app/split-layout/layoutManager';
+import type { FullscreenSource } from '@components/app/window-fullscreen';
 import { useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { Button } from '@ui';
 import { createSignal, For, Show } from 'solid-js';
@@ -38,6 +39,27 @@ declare global {
   }
 }
 window.swapSplits = () => setSwapped((value) => !value);
+
+// A stand-in for the app window: `setFullscreen` enters or leaves full
+// screen, which hides the traffic lights, as macOS does.
+const [fullscreen, setFullscreenState] = createSignal(false);
+const resizeHandlers = new Set<() => void>();
+declare global {
+  interface Window {
+    setFullscreen: (fullscreen: boolean) => void;
+  }
+}
+window.setFullscreen = (next) => {
+  setFullscreenState(next);
+  for (const handler of resizeHandlers) handler();
+};
+const fakeWindow: FullscreenSource = {
+  isFullscreen: () => Promise.resolve(fullscreen()),
+  onResized: (handler) => {
+    resizeHandlers.add(handler);
+    return Promise.resolve(() => resizeHandlers.delete(handler));
+  },
+};
 // The third panel open, as in the reference: its row shares the title row.
 rightPanel.open();
 const splitIds = () => {
@@ -164,8 +186,10 @@ function Split(props: { id: string; title: string; aside: string }) {
 render(
   () => (
     <div class="relative flex h-screen w-full bg-page text-ink">
-      <DesktopTitleBar />
-      <TrafficLights />
+      <DesktopTitleBar fullscreen={fakeWindow} />
+      <Show when={!fullscreen()}>
+        <TrafficLights />
+      </Show>
       <Rail />
       <div class="flex h-full min-w-0 flex-1">
         <Split id="split-1" title="Home" aside={asideMode} />

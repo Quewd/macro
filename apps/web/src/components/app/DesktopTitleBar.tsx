@@ -5,10 +5,8 @@ import {
   shellGoBack,
 } from '@components/app/split-layout/shell-back';
 import { TOKENS } from '@core/hotkey/tokens';
-import { fireAndForget } from '@core/util/fireAndForget';
 import { isDesktopPlatform } from '@core/util/platform';
 import NotePencilIcon from '@icon/system/regular/note-pencil.svg';
-import type { UnlistenFn } from '@tauri-apps/api/event';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import { Button } from '@ui';
 import { createEffect, createSignal, on, onCleanup, Show } from 'solid-js';
@@ -25,10 +23,12 @@ import {
   titleBarControlsEnd,
   titleBarControlsStart,
 } from './title-bar-layout';
+import { type FullscreenSource, watchFullscreen } from './window-fullscreen';
 
-const SURFACE = 'desktop-title-bar';
-
-export function DesktopTitleBar() {
+export function DesktopTitleBar(props: {
+  /** The window to follow into full screen; the app's own by default. */
+  fullscreen?: FullscreenSource;
+}) {
   const activeSplit = () => globalSplitManager()?.activeSplit();
   const firstAside = () => splitAside(globalSplitManager()?.splits().at(0)?.id);
   // Where the navigation ends: the controls span the rail and navigation.
@@ -81,7 +81,12 @@ export function DesktopTitleBar() {
 
   // Full screen hides the traffic lights: the controls move to the edge.
   const [lightsShown, setLightsShown] = createSignal(true);
-  watchFullscreen((fullscreen) => setLightsShown(!fullscreen));
+  const fullscreenSource =
+    props.fullscreen ?? (isDesktopPlatform() ? getCurrentWindow() : undefined);
+  if (fullscreenSource)
+    watchFullscreen(fullscreenSource, (fullscreen) =>
+      setLightsShown(!fullscreen)
+    );
   const controlsStart = () => titleBarControlsStart(lightsShown());
 
   // Pages read where the controls end so their title starts past them.
@@ -106,7 +111,7 @@ export function DesktopTitleBar() {
   return (
     // No bar: one 44px row floats over the top of the rail and navigation,
     // which start below it. The traffic lights (`trafficLightPosition`
-    // x 16, y 25) centre 22.5px down, the controls after them 22px down:
+    // x 16, y 24) centre about 22px down, as do the controls after them:
     // the navigation toggle, Back, Forward and New, evenly spaced (Codex).
     <div
       data-tauri-drag-region
@@ -193,35 +198,4 @@ export function DesktopTitleBar() {
 function newChat() {
   const manager = globalSplitManager();
   if (manager) startNewChat(manager);
-}
-
-/** Reports the window entering and leaving full screen (desktop app only). */
-function watchFullscreen(onChange: (fullscreen: boolean) => void) {
-  if (!isDesktopPlatform()) return;
-  const window = getCurrentWindow();
-  // A drag-resize sends many events: ask once a frame, and keep only the
-  // latest answer so a late reply never undoes a newer one.
-  let asked = 0;
-  let frame = 0;
-  const sync = async () => {
-    const request = ++asked;
-    const fullscreen = await window.isFullscreen();
-    if (request === asked) onChange(fullscreen);
-  };
-  const schedule = () => {
-    cancelAnimationFrame(frame);
-    frame = requestAnimationFrame(() => fireAndForget(sync(), SURFACE));
-  };
-  fireAndForget(sync(), SURFACE);
-  const unlisten = window.onResized(schedule);
-  onCleanup(() => {
-    cancelAnimationFrame(frame);
-    fireAndForget(stopListening(unlisten), SURFACE);
-  });
-}
-
-async function stopListening(unlisten: Promise<UnlistenFn>): Promise<void> {
-  const stop = await unlisten;
-  // UnlistenFn returns the unlisten IPC promise despite its void type.
-  fireAndForget(stop(), SURFACE);
 }

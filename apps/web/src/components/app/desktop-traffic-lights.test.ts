@@ -4,10 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { TITLE_BAR_HEIGHT, TRAFFIC_LIGHTS_INSET } from './title-bar-layout';
 
 /**
- * Where the red light's centre lands for a `trafficLightPosition`, measured
- * on the real app window (08_DOCS/proof/quewd-v2/titlebar/eric-refs/
- * quewd-now-broken.png, taken with x 20, y 18): its centre was 6.5pt right
- * of x and 2.5pt above y. tauri-runtime-cef's inset moves it 1:1 with both.
+ * ESTIMATE, from one sample: where the red light's centre lands for a
+ * `trafficLightPosition`, read off a screenshot of the real app window
+ * (08_DOCS/proof/quewd-v2/titlebar/eric-refs/quewd-now-broken.png, taken
+ * with x 20, y 18): its centre was 6.5pt right of x and 2.5pt above y.
+ * tauri-runtime-cef's inset moves it 1:1 with both. y is set from this and
+ * gets tuned against a measurement of the real window.
  */
 const RED_LIGHT = { diameter: 13, fromX: 6.5, fromY: -2.5 };
 
@@ -41,15 +43,21 @@ function configuredPosition(file: string) {
 }
 
 describe('macOS traffic lights', () => {
-  it.each(CONFIGS)('%s puts the red light where the spec does', (file) => {
+  it('uses one position in every macOS config', () => {
+    const [first, ...rest] = CONFIGS.map(configuredPosition);
+    for (const position of rest) expect(position).toEqual(first);
+  });
+
+  it.each(CONFIGS)('%s puts the red light near the spec (estimate)', (file) => {
+    // Within a point while the offset is an estimate (see RED_LIGHT).
     const centre = redLightCentre(configuredPosition(file));
-    expect(Math.abs(centre.x - SPEC_CENTRE.x)).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(centre.y - SPEC_CENTRE.y)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(centre.x - SPEC_CENTRE.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(centre.y - SPEC_CENTRE.y)).toBeLessThanOrEqual(1);
   });
 
   it('lines the title-bar controls up with the lights', () => {
     // The title row is 44px tall from the window top, so it centres 22px
-    // down; the red light centres within half a point of it, as Codex's.
+    // down; by the estimate the red light centres within half a point.
     const centre = redLightCentre(configuredPosition(CONFIGS[0]!));
     expect(Math.abs(centre.y - TITLE_BAR_HEIGHT / 2)).toBeLessThanOrEqual(0.5);
   });

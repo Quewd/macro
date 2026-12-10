@@ -164,3 +164,31 @@ test('a split swapped into first place starts its title past the controls', asyn
       clip: { x: 0, y: 0, width: 560, height: 140 },
     });
 });
+
+test('full screen hides the lights: the controls and title move to the edge', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${fixture}?aside=collapsed`, { waitUntil: 'networkidle' });
+  await page.waitForTimeout(300);
+  const toggle = page.getByRole('button', { name: 'Show navigation' });
+  expect((await toggle.boundingBox())!.x).toBeGreaterThanOrEqual(LIGHTS_INSET);
+
+  await page.evaluate(() => window.setFullscreen(true));
+  await page.waitForTimeout(300);
+  await expect(page.locator('[data-traffic-light]')).toHaveCount(0);
+  expect((await toggle.boundingBox())!.x).toBeLessThan(LIGHTS_INSET);
+  const controls = await box(page, '[data-title-bar-controls]');
+  const title = await box(page, '[data-title="split-1"]');
+  expect(title.x).toBeGreaterThan(controls.x + controls.width);
+  if (proofDir)
+    await page.screenshot({
+      path: join(proofDir, 'shots', 'desktop-1440-fullscreen-top-left.png'),
+      clip: { x: 0, y: 0, width: 560, height: 140 },
+    });
+
+  // Leaving full screen brings the lights' room back.
+  await page.evaluate(() => window.setFullscreen(false));
+  await page.waitForTimeout(300);
+  expect((await toggle.boundingBox())!.x).toBeGreaterThanOrEqual(LIGHTS_INSET);
+});

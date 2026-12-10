@@ -26,7 +26,7 @@
         "titleBarStyle": "Overlay",
         "trafficLightPosition": {
           "x": 16,
-          "y": 25
+          "y": 24
         },
         "hiddenTitle": true,
         "fullscreen": false,
