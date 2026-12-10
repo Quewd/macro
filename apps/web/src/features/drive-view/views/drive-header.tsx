@@ -6,6 +6,7 @@ import {
   ListHeader,
   ListHeaderSearch,
 } from '@app/components/view-shell/ListHeader';
+import { t } from '@app/lib/i18n';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
@@ -91,7 +92,7 @@ export function DriveHeader() {
         <Show when={!state.projectId()}>
           <ListHeaderSearch
             label="Search Assets"
-            placeholder="Search files"
+            placeholder={t('drive.searchDrivePlaceholder')}
             value={state.value().search}
             focusResults={() => panel.panelRef()?.focus()}
             onValueChange={state.setSearch}

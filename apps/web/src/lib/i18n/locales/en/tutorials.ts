@@ -15,8 +15,8 @@ export default {
   mailSnippet:
     'Every account in one inbox, plus channels, Quews, routines and agents',
   mailLength: '1:42',
-  crmTitle: 'Learn how to use Quewd CRM',
-  crmBlock: 'Quewd CRM',
+  crmTitle: 'Learn how to use Quewd Customers',
+  crmBlock: 'Quewd Customers',
   crmSnippet:
     'A pipeline that updates itself: kanban, routines after Qonnects, AI chat',
   crmLength: '1:26',

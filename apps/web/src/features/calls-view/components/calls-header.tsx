@@ -30,7 +30,7 @@ export function CallsHeader() {
     scopeId: panel.splitHotkeyScope,
     enabled: panel.isPanelActive,
     search: {
-      description: 'Search calls',
+      description: t('calls.searchPlaceholder'),
       run: () => {
         focusSearch?.();
         return true;
@@ -77,7 +77,7 @@ export function CallsHeader() {
         </HeaderActionGroup>
         <NewCallButton />
         <ListHeaderSearch
-          label="Search calls"
+          label={t('calls.searchPlaceholder')}
           value={view.searchText()}
           onValueChange={view.setSearchText}
           focusResults={() => panel.panelRef()?.focus()}

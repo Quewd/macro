@@ -134,7 +134,7 @@ export function CrmItemDetail(props: { sourceName: string }) {
                 <ViewShell.TopBar class="touch:flex">
                   <ViewShell.TopBarTitle>
                     <ViewBreadcrumbs.Outlet
-                      aria-label="CRM item location"
+                      aria-label="Customer item location"
                       fallback={<EntityDetailBreadcrumbSkeleton />}
                     />
                   </ViewShell.TopBarTitle>
@@ -161,7 +161,7 @@ export function CrmItemDetail(props: { sourceName: string }) {
                 target={target()}
                 previewHeaderLeading={
                   <ViewBreadcrumbs.Outlet
-                    aria-label="CRM item location"
+                    aria-label="Customer item location"
                     class="max-w-[min(40vw,24rem)] overflow-hidden"
                   />
                 }
@@ -174,7 +174,7 @@ export function CrmItemDetail(props: { sourceName: string }) {
                 value={value()}
                 order={records().length + 1}
                 headerLeading={
-                  <ViewBreadcrumbs.Outlet aria-label="CRM item location" />
+                  <ViewBreadcrumbs.Outlet aria-label="Customer item location" />
                 }
               />
             )}
