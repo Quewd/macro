@@ -31,7 +31,7 @@ import {
 } from '../sidebar-next/nav-items';
 import { navSectionForRailId, navSectionOf } from '../sidebar-next/nav-map';
 import { ProfileRowContent, ProfileSheet } from '../sidebar-next/profile-menu';
-import { QuewdSwirlIcon } from '../sidebar-next/quewd-icons';
+import { QuewdSwirlIcon, QuewdWordmark } from '../sidebar-next/quewd-icons';
 import { useNavItemGates } from '../sidebar-next/use-nav-item-gates';
 import { useNavigationUnread } from '../use-navigation-unread';
 import { MobileDrawer } from './MobileDrawer';
@@ -47,6 +47,8 @@ import { MobileWebMenuState } from './mobile-web-menu-state';
 function MenuRow(props: {
   icon?: (props: { class?: string }) => JSX.Element;
   label: string;
+  /** Drawn in place of the label text, which then names the row for screen readers. */
+  mark?: JSX.Element;
   current?: boolean;
   /** Claude's New row: a filled surface even when not current. */
   filled?: boolean;
@@ -63,7 +65,7 @@ function MenuRow(props: {
       class={cn(
         // Light grey rows; the current one sits on the raised plate in white,
         // as the desktop sidebar's selected row.
-        'relative flex h-10 w-full shrink-0 items-center gap-3 rounded-[10px] px-3 text-left text-[17px] text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:row-plate aria-[current=page]:font-medium aria-[current=page]:text-ink',
+        'relative flex h-10 w-full shrink-0 items-center gap-3 rounded-[var(--radius-control,10px)] px-3 text-left text-[17px] text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:row-plate aria-[current=page]:font-medium aria-[current=page]:text-ink',
         props.filled && 'bg-ink/8'
       )}
       onClick={() => props.onClick()}
@@ -72,7 +74,12 @@ function MenuRow(props: {
       <Show when={props.icon}>
         {(icon) => <Dynamic component={icon()} class="size-[22px] shrink-0" />}
       </Show>
-      <span class="min-w-0 flex-1 truncate">{props.label}</span>
+      <Show
+        when={props.mark}
+        fallback={<span class="min-w-0 flex-1 truncate">{props.label}</span>}
+      >
+        <span class="flex min-w-0 flex-1">{props.mark}</span>
+      </Show>
       <Show when={props.unread}>
         <span
           aria-label={t('nav.unreadItems')}
@@ -233,10 +240,11 @@ export function MobileWebMenu() {
                   }
                   attributes={{ 'data-mobile-web-menu-new': '' }}
                 />
-                {/* Q: the person's one ongoing thread, apart from New chat. */}
+                {/* quewd: the person's one ongoing thread, apart from New chat. */}
                 <MenuRow
                   icon={QuewdSwirlIcon}
                   label={t('nav.quewAgent')}
+                  mark={<QuewdWordmark class="text-[19px]" />}
                   onClick={openQ}
                   attributes={{ 'data-mobile-web-menu-q': '' }}
                 />
@@ -315,7 +323,7 @@ export function MobileWebMenu() {
               <button
                 type="button"
                 data-mobile-web-menu-profile=""
-                class="flex h-12 w-full items-center gap-3 rounded-[10px] px-3 text-left text-base text-ink"
+                class="flex h-12 w-full items-center gap-3 rounded-[var(--radius-control,10px)] px-3 text-left text-base text-ink"
                 onClick={() => setProfileOpen(true)}
               >
                 <ProfileRowContent />

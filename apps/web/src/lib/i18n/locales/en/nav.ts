@@ -24,7 +24,7 @@ export default {
   settings: 'Settings',
   messages: 'Messages',
   profile: 'Profile',
-  quewAgent: 'Q',
+  quewAgent: 'quewd',
   newItem: 'New',
 
   // A view's own navigation: the sidebar toggle, and back to the list

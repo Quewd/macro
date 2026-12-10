@@ -11,7 +11,7 @@ export function VoiceModeButton(props: {
   disabled?: boolean;
 }) {
   const label = () =>
-    props.voice.listening() ? 'Stop and send' : 'Talk to Q (voice mode)';
+    props.voice.listening() ? 'Stop and send' : 'Talk to quewd (voice mode)';
   return (
     <Button
       variant="primary"

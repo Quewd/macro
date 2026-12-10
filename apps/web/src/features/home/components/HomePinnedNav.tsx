@@ -1,6 +1,9 @@
 import { ViewSidebar } from '@app/components/view-shell';
 import { t } from '@app/lib/i18n';
-import { QuewdSwirlIcon } from '@components/app/sidebar-next/quewd-icons';
+import {
+  QuewdSwirlIcon,
+  QuewdWordmark,
+} from '@components/app/sidebar-next/quewd-icons';
 
 /**
  * Home's fixed row above its sessions, as in Claude or Codex: the Quew agent,
@@ -25,12 +28,12 @@ export function HomePinnedNav(props: {
           active={props.agentActive}
           onClick={() => props.onOpenAgent()}
         >
-          {/* Q with its swirl, as ChatGPT's top rows carry an icon. */}
+          {/* The assistant: its swirl, then the white quewd wordmark. */}
           <QuewdSwirlIcon
             data-sidebar-row-icon=""
             class="size-4 shrink-0 text-accent"
           />
-          <span class="truncate">{t('nav.quewAgent')}</span>
+          <QuewdWordmark class="text-[15px]" />
         </ViewSidebar.Item>
       </ViewSidebar.Nav>
     </div>

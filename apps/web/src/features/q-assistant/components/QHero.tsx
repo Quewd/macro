@@ -1,5 +1,8 @@
 import { t } from '@app/lib/i18n';
-import { QuewdSwirlIcon } from '@components/app/sidebar-next/quewd-icons';
+import {
+  QuewdSwirlIcon,
+  QuewdWordmark,
+} from '@components/app/sidebar-next/quewd-icons';
 import { ContextMenuContent, MenuItem } from '@core/component/ContextMenu';
 import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
 import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
@@ -22,7 +25,7 @@ function QAction(
       data-q-action=""
       aria-label={props.label}
       // Round raised-plate button: the sidebar's plate at icon size.
-      class="row-plate flex size-8 items-center justify-center rounded-full text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent data-[expanded]:text-ink aria-pressed:text-accent touch:size-9"
+      class="row-plate flex size-8 items-center justify-center rounded-[var(--radius-control,10px)] text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent data-[expanded]:text-ink aria-pressed:text-accent touch:size-9"
       onClick={props.onClick}
       aria-pressed={props['aria-pressed']}
     >
@@ -32,8 +35,9 @@ function QAction(
 }
 
 /**
- * The top of Q's own thread: a soft brand-blue wash, the swirl turning slowly
- * in its centre (still under reduced motion), and Q's actions top right.
+ * The top of quewd's own thread: a soft brand-blue wash, the swirl turning slowly
+ * in its centre (still under reduced motion) over the white wordmark, and its
+ * actions top right.
  * Every action is wired to something the app already does; see the props.
  */
 export function QHero(props: {
@@ -42,7 +46,7 @@ export function QHero(props: {
   onToggleActivity: () => void;
   /** Settings > Agents: name, instructions, model, where it runs. */
   onOpenSettings: () => void;
-  /** Q's thread on its own, in a new window or tab. */
+  /** quewd's thread on its own, in a new window or tab. */
   onOpenInNewWindow: () => void;
   /** Stops the turn in flight; off when Q is idle. */
   canPause: boolean;
@@ -78,7 +82,7 @@ export function QHero(props: {
           <DropdownMenu.Trigger
             data-q-action=""
             aria-label={t('qAssistant.moreActions')}
-            class="row-plate flex size-8 items-center justify-center rounded-full text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent data-[expanded]:text-ink aria-pressed:text-accent touch:size-9"
+            class="row-plate flex size-8 items-center justify-center rounded-[var(--radius-control,10px)] text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-accent data-[expanded]:text-ink aria-pressed:text-accent touch:size-9"
           >
             <DotsThreeIcon class="size-4" />
           </DropdownMenu.Trigger>
@@ -118,6 +122,7 @@ export function QHero(props: {
           )}
         />
       </div>
+      <QuewdWordmark class="relative mt-3 text-[28px] touch:text-2xl" />
     </section>
   );
 }

@@ -183,7 +183,8 @@ export const ListNav = (props: ListNavProps) => {
           // icon in Quewd blue, no glow. Rail icons carry no dots.
           'size-10 cursor-default rounded-full',
           // Important: the ghost button's own background would win otherwise.
-          isActive() && 'rounded-xl row-plate! text-accent!'
+          isActive() &&
+            'rounded-[var(--radius-control,10px)] row-plate! text-accent!'
         )}
         aria-description={
           [

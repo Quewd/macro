@@ -36,9 +36,9 @@ describe('sessionRepositoryUrl', () => {
 
 describe('harnessDisplayName', () => {
   it('names Quewd runtimes after the product', () => {
-    expect(harnessDisplayName('in-memory')).toBe('Q');
-    expect(harnessDisplayName('macro-inmem')).toBe('Q');
-    expect(harnessDisplayName('sandbox')).toBe('Q');
+    expect(harnessDisplayName('in-memory')).toBe('quewd');
+    expect(harnessDisplayName('macro-inmem')).toBe('quewd');
+    expect(harnessDisplayName('sandbox')).toBe('quewd');
   });
 
   it('names the Cursor runtime', () => {
@@ -52,9 +52,9 @@ describe('harnessDisplayName', () => {
 
 describe('harnessTitle', () => {
   it('uses the product name for Quewd slugs instead of title-casing them', () => {
-    expect(harnessTitle('macro-inmem')).toBe('Q');
-    expect(harnessTitle('in-memory')).toBe('Q');
-    expect(harnessTitle('sandbox')).toBe('Q');
+    expect(harnessTitle('macro-inmem')).toBe('quewd');
+    expect(harnessTitle('in-memory')).toBe('quewd');
+    expect(harnessTitle('sandbox')).toBe('quewd');
   });
 
   it('title-cases other slugs', () => {
@@ -80,8 +80,8 @@ describe('sessionHarnessTitle', () => {
   });
 
   it('uses the product name for Quewd slugs', () => {
-    expect(sessionHarnessTitle({ harness: 'macro-inmem' })).toBe('Q');
-    expect(sessionHarnessTitle({ harness: 'in-memory' })).toBe('Q');
+    expect(sessionHarnessTitle({ harness: 'macro-inmem' })).toBe('quewd');
+    expect(sessionHarnessTitle({ harness: 'in-memory' })).toBe('quewd');
   });
 });
 

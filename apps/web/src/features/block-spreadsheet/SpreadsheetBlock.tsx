@@ -157,7 +157,7 @@ function SpreadsheetBlockContent(props: { share?: string }) {
                     <HeaderActionGroup label="Spreadsheet actions">
                       <ChatWithAgentButton
                         grouped
-                        label="Ask Q"
+                        label="Ask quewd"
                         disabled={!store.ready()}
                         entity={{
                           type: 'document',

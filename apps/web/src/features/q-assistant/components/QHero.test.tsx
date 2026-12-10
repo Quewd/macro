@@ -17,19 +17,19 @@ const setup = (canPause = false) => {
   return { ...handlers, view };
 };
 
-it('shows the swirl with a looping spin that stops under reduced motion, and no name', () => {
+it('shows the swirl with a looping spin that stops under reduced motion, over the quewd wordmark', () => {
   const { view } = setup();
   const spin = view.container.querySelector('[data-q-swirl-spin]');
   const classes = spin?.getAttribute('class') ?? '';
   expect(classes).toContain('animate-[spin_14s_linear_infinite]');
   expect(classes).toContain('motion-reduce:animate-none');
-  expect(view.container.querySelector('[data-q-hero]')?.textContent).toBe('');
+  expect(screen.getByRole('img', { name: 'quewd' }).textContent).toBe('quewd.');
 });
 
 it('wires Activity and Settings to their handlers', () => {
   const { onToggleActivity, onOpenSettings } = setup();
   fireEvent.click(screen.getByRole('button', { name: 'Activity' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Q settings' }));
+  fireEvent.click(screen.getByRole('button', { name: 'quewd settings' }));
   expect(onToggleActivity).toHaveBeenCalledOnce();
   expect(onOpenSettings).toHaveBeenCalledOnce();
 });
