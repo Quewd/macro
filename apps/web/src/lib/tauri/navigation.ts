@@ -10,7 +10,7 @@ import { useNavigate } from '@solidjs/router';
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import { createEffect, onCleanup } from 'solid-js';
-import { registerMacroLinkInterceptor } from './macroLinkInterceptor';
+import { registerQuewdLinkInterceptor } from './quewdLinkInterceptor';
 
 type NavigateEvent = {
   path: string;
@@ -26,7 +26,7 @@ export function useTauriNavigationEffect() {
     // Send side of the same `navigate` bridge as the listener below: route
     // Quewd `/app` links opened via `openExternalUrl` in-app instead of the
     // system browser.
-    const unregisterInterceptor = registerMacroLinkInterceptor();
+    const unregisterInterceptor = registerQuewdLinkInterceptor();
 
     const unlisten = listen<NavigateEvent>('navigate', (ev) => {
       if (handlePipedreamCallback(ev.payload.path, ev.payload.query)) return;

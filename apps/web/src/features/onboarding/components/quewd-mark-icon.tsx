@@ -3,7 +3,7 @@ import type { JSX } from 'solid-js';
 
 // The Quewd swirl. The component names are kept: sign-in, invite and
 // onboarding screens import them.
-export function MacroMarkIcon(props: {
+export function QuewdMarkIcon(props: {
   style?: JSX.CSSProperties;
   class?: string;
 }) {
@@ -23,7 +23,7 @@ export function MacroMarkTile() {
         'box-shadow': 'var(--quewd-glass-blue-shadow)',
       }}
     >
-      <MacroMarkIcon class="size-9" />
+      <QuewdMarkIcon class="size-9" />
     </div>
   );
 }

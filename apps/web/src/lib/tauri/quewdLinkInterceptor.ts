@@ -10,10 +10,10 @@ import { emit } from '@tauri-apps/api/event';
  * instead of letting it fall through to `window.open` — which bypasses the
  * webview's navigation hook and would open the link in the system browser.
  *
- * Returns false for non-Tauri and non-Macro-`/app` URLs so `openExternalUrl`
+ * Returns false for non-Tauri and non-Quewd-`/app` URLs so `openExternalUrl`
  * keeps handling them.
  */
-export function openMacroLinkInApp(url: string): boolean {
+export function openQuewdLinkInApp(url: string): boolean {
   if (!isTauri()) return false;
   // Imported links use an origin-relative href so it also works in previews.
   // Tauri's asset origin does not serve the web app's /app routes.
@@ -23,7 +23,7 @@ export function openMacroLinkInApp(url: string): boolean {
   const parsed = parseInternalAppLink(target);
   if (!parsed) return false;
   emit('navigate', parsed).catch((e) => {
-    console.error('failed to emit navigate event for macro link', e);
+    console.error('failed to emit navigate event for Quewd link', e);
     // The navigate event never dispatched, so nothing routed in-app. Fall back
     // to the system browser rather than leaving the link silently unhandled
     // (openExternalUrl has already returned by the time this rejects).
@@ -33,9 +33,9 @@ export function openMacroLinkInApp(url: string): boolean {
 }
 
 /**
- * Wires {@link openMacroLinkInApp} into `openExternalUrl`. Called from the Tauri
+ * Wires {@link openQuewdLinkInApp} into `openExternalUrl`. Called from the Tauri
  * navigation setup; returns the unregister disposer.
  */
-export function registerMacroLinkInterceptor(): () => void {
-  return registerExternalUrlInterceptor(openMacroLinkInApp);
+export function registerQuewdLinkInterceptor(): () => void {
+  return registerExternalUrlInterceptor(openQuewdLinkInApp);
 }

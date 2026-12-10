@@ -25,8 +25,8 @@ vi.mock('@core/util/postLoginRedirect', () => ({
 vi.mock('@solidjs/router', () => ({ useNavigate: () => mocks.navigate }));
 vi.mock('@tauri-apps/api/core', () => ({ invoke: mocks.invoke }));
 vi.mock('@tauri-apps/api/event', () => ({ listen: mocks.listen }));
-vi.mock('./macroLinkInterceptor', () => ({
-  registerMacroLinkInterceptor: () => () => {},
+vi.mock('./quewdLinkInterceptor', () => ({
+  registerQuewdLinkInterceptor: () => () => {},
 }));
 
 import { registerPipedreamCallback } from '@core/pipedream/connect-callback';

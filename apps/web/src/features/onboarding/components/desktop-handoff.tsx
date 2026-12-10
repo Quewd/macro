@@ -2,7 +2,7 @@ import ArrowRightIcon from '@icon/system/regular/arrow-right.svg';
 import AndroidLogoIcon from '@phosphor-icons/core/assets/fill/android-logo-fill.svg?component-solid';
 import AppleLogoIcon from '@phosphor-icons/core/assets/fill/apple-logo-fill.svg?component-solid';
 import { Show } from 'solid-js';
-import { MacroMarkIcon } from './quewd-mark-icon';
+import { QuewdMarkIcon } from './quewd-mark-icon';
 
 /**
  * The last screen for someone who onboarded in a phone browser: the app is
@@ -27,7 +27,7 @@ export function DesktopHandoff(props: {
             'var(--onboarding-intro-shadow, inset .5px .5px 1px #ffffff1c, inset -.5px -.5px 1px #0008, 0 1px 1px #131313, 0 4px 10px #0005)',
         }}
       >
-        <MacroMarkIcon class="h-6 w-8 overflow-visible" />
+        <QuewdMarkIcon class="h-6 w-8 overflow-visible" />
       </div>
       <h1
         tabindex="-1"

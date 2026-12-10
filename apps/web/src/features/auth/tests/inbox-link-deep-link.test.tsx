@@ -19,8 +19,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@tauri-apps/api/event', () => ({ listen: mocks.listen }));
 vi.mock('@tauri-apps/api/core', () => ({ invoke: mocks.invoke }));
-vi.mock('@app/lib/tauri/macroLinkInterceptor', () => ({
-  registerMacroLinkInterceptor: () => () => {},
+vi.mock('@app/lib/tauri/quewdLinkInterceptor', () => ({
+  registerQuewdLinkInterceptor: () => () => {},
 }));
 vi.mock('@core/util/platform', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@core/util/platform')>()),
