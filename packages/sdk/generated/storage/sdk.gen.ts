@@ -677,7 +677,8 @@ export class Sdk extends HeyApiClient {
      * Handler for `DELETE /call/record/{call_id}`.
      *
      * Deletes a call record (and its participants/transcripts via cascade).
-     * Access is validated via channel membership (MemberParticipantRole).
+     * Only the call's Owner (its creator) or an owner or admin of the creator's
+     * team may.
      */
     public deleteCallRecord<ThrowOnError extends boolean = false>(options: Options<DeleteCallRecordData, ThrowOnError>): RequestResult<DeleteCallRecordResponses, DeleteCallRecordErrors, ThrowOnError> {
         return (options.client ?? this.client).delete<DeleteCallRecordResponses, DeleteCallRecordErrors, ThrowOnError>({ url: '/call/record/{call_id}', ...options });
@@ -698,7 +699,9 @@ export class Sdk extends HeyApiClient {
      * Handler for `PATCH /call/record/{call_id}`.
      *
      * Edits a call record: link/channel share permissions, display name, and
-     * team sharing. Edit access (channel membership) is required for the request.
+     * team sharing. Only the call's Owner (its creator) may change sharing; a
+     * rename also admits an owner or admin of the creator's team. Channel
+     * members view and comment.
      * `sharePermission.teamShareAccessLevel` only accepts `view` or `null`; while
      * the call is live it sets the pending share-with-team toggle, and once the
      * call is archived it is additionally authorized against the call's creator.
@@ -807,7 +810,8 @@ export class Sdk extends HeyApiClient {
      * Flips the live call's share-with-team toggle and returns the new value as
      * the JSON body. The toggle is applied as canonical team sharing (View for
      * the creator's team) when the call is archived; archived calls answer 409
-     * and are edited through `PATCH /call/record/{call_id}` instead.
+     * and are edited through `PATCH /call/record/{call_id}` instead. Only the
+     * call's creator and members of the creator's team may flip it.
      */
     public toggleShareWithTeam<ThrowOnError extends boolean = false>(options: Options<ToggleShareWithTeamData, ThrowOnError>): RequestResult<ToggleShareWithTeamResponses, ToggleShareWithTeamErrors, ThrowOnError> {
         return (options.client ?? this.client).post<ToggleShareWithTeamResponses, ToggleShareWithTeamErrors, ThrowOnError>({ url: '/call/record/{call_id}/share-with-team/toggle', ...options });
@@ -817,8 +821,8 @@ export class Sdk extends HeyApiClient {
      * Handler for `PATCH /call/record/{call_id}/transcript`.
      *
      * Applies per-diarized-speaker `custom_speaker` overrides to the call's
-     * archived transcript rows. Auth uses the same `EditAccessLevel` extractor
-     * as `edit_call_record_handler`.
+     * archived transcript rows. Requires Edit (an explicit grant or the
+     * Owner); channel members only view and comment.
      */
     public editCallTranscript<ThrowOnError extends boolean = false>(options: Options<EditCallTranscriptData, ThrowOnError>): RequestResult<EditCallTranscriptResponses, EditCallTranscriptErrors, ThrowOnError> {
         return (options.client ?? this.client).patch<EditCallTranscriptResponses, EditCallTranscriptErrors, ThrowOnError>({

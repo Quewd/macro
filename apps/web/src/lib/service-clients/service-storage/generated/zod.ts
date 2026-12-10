@@ -1872,7 +1872,7 @@ export const listOccurrencesResponse = zod
               isSnapshot: zod
                 .boolean()
                 .describe(
-                  "Whether this is a snapshot of a meeting shared with the owner, which\nMacro added to their calendar as a private copy: the meeting's changes\nnever reach it, and nothing done to it reaches the meeting."
+                  "Whether this is a snapshot of a meeting shared with the owner, which\nQuewd added to their calendar as a private copy: the meeting's changes\nnever reach it, and nothing done to it reaches the meeting."
                 ),
               location: zod
                 .string()
@@ -5060,7 +5060,8 @@ export const getCallRecordResponse = zod
 
 /**
  * Deletes a call record (and its participants/transcripts via cascade).
-Access is validated via channel membership (MemberParticipantRole).
+Only the call's Owner (its creator) or an owner or admin of the creator's
+team may.
  * @summary Handler for `DELETE /call/record/{call_id}`.
  */
 export const deleteCallRecordParams = zod.object({
@@ -5069,7 +5070,9 @@ export const deleteCallRecordParams = zod.object({
 
 /**
  * Edits a call record: link/channel share permissions, display name, and
-team sharing. Edit access (channel membership) is required for the request.
+team sharing. Only the call's Owner (its creator) may change sharing; a
+rename also admits an owner or admin of the creator's team. Channel
+members view and comment.
 `sharePermission.teamShareAccessLevel` only accepts `view` or `null`; while
 the call is live it sets the pending share-with-team toggle, and once the
 call is archived it is additionally authorized against the call's creator.
@@ -5470,7 +5473,8 @@ export const getCallRingStateResponse = zod
  * Flips the live call's share-with-team toggle and returns the new value as
 the JSON body. The toggle is applied as canonical team sharing (View for
 the creator's team) when the call is archived; archived calls answer 409
-and are edited through `PATCH /call/record/{call_id}` instead.
+and are edited through `PATCH /call/record/{call_id}` instead. Only the
+call's creator and members of the creator's team may flip it.
  * @summary Handler for `POST /call/record/{call_id}/share-with-team/toggle`.
  */
 export const toggleShareWithTeamParams = zod.object({
@@ -5481,8 +5485,8 @@ export const toggleShareWithTeamResponse = zod.boolean();
 
 /**
  * Applies per-diarized-speaker `custom_speaker` overrides to the call's
-archived transcript rows. Auth uses the same `EditAccessLevel` extractor
-as `edit_call_record_handler`.
+archived transcript rows. Requires Edit (an explicit grant or the
+Owner); channel members only view and comment.
  * @summary Handler for `PATCH /call/record/{call_id}/transcript`.
  */
 export const editCallTranscriptParams = zod.object({
@@ -8253,7 +8257,7 @@ export const importCrmCompaniesCsvBody = zod
       .describe('An existing company pipeline the caller can edit.'),
   })
   .describe(
-    'A companies CSV to import: exactly one of its text or a CSV file in\nMacro, and at most one of `pipelineId` or `newPipeline` for its Stage,\nOwner and Revenue values (a new private pipeline when neither is given).'
+    'A companies CSV to import: exactly one of its text or a CSV file in\nQuewd, and at most one of `pipelineId` or `newPipeline` for its Stage,\nOwner and Revenue values (a new private pipeline when neither is given).'
   );
 
 export const importCrmCompaniesCsvResponseCreatedMin = 0;
@@ -30616,7 +30620,7 @@ export const commentOnDocumentTextParams = zod.object({
 
 export const commentOnDocumentTextBody = zod
   .object({
-    content: zod.string().describe('Comment body in macro markdown.'),
+    content: zod.string().describe('Comment body in Quewd markdown.'),
     mentions: zod
       .array(
         zod
@@ -44124,7 +44128,7 @@ export const externalChatResponse = zod
         .min(externalChatResponseDisappearingSecondsMin)
         .nullish()
         .describe(
-          "The provider's disappearing-messages timer in seconds while it is on;\nMacro keeps the messages anyway. `null` when off or unknown."
+          "The provider's disappearing-messages timer in seconds while it is on;\nQuewd keeps the messages anyway. `null` when off or unknown."
         ),
       limits: zod
         .object({
@@ -59178,7 +59182,7 @@ export const postItemsSoupBody = zod
         speaker_ids: zod
           .array(zod.string())
           .optional()
-          .describe('Speaker macro user ids. Empty to include all.'),
+          .describe('Speaker Quewd user ids. Empty to include all.'),
         status: zod
           .union([
             zod.null(),

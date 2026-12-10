@@ -29451,6 +29451,10 @@ export type DeleteCallRecordData = {
 
 export type DeleteCallRecordErrors = {
     401: ErrorResponse;
+    /**
+     * Not the call's owner or an owner or admin of its creator's team
+     */
+    403: ErrorResponse;
     404: ErrorResponse;
     500: ErrorResponse;
 };
@@ -29511,7 +29515,7 @@ export type EditCallRecordErrors = {
     400: ErrorResponse;
     401: ErrorResponse;
     /**
-     * Team sharing of an archived call may only be changed by its creator
+     * Not allowed: sharing is the owner's; a rename is the owner's or their team owner's or admin's
      */
     403: ErrorResponse;
     404: ErrorResponse;
@@ -29817,6 +29821,10 @@ export type ToggleShareWithTeamData = {
 
 export type ToggleShareWithTeamErrors = {
     401: ErrorResponse;
+    /**
+     * Neither the call's creator nor on the creator's team
+     */
+    403: ErrorResponse;
     404: ErrorResponse;
     /**
      * The call is no longer active
@@ -31919,6 +31927,7 @@ export type SetCrmCompanyNameErrors = {
     400: ErrorResponse;
     401: ErrorResponse;
     404: ErrorResponse;
+    409: ErrorResponse;
     500: ErrorResponse;
 };
 
