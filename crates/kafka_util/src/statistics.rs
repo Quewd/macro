@@ -120,11 +120,32 @@ impl<C: ConsumerContext> ConsumerContext for StatisticsContext<C> {
             && base_consumer
                 .assignment()
                 .is_ok_and(|assignment| assignment.count() > 0);
-        self.membership.with(|watch| match rebalance {
-            Rebalance::Assign(_) => watch.assigned(),
-            Rebalance::Revoke(_) if still_assigned => {}
-            Rebalance::Revoke(_) | Rebalance::Error(_) => watch.unassigned(now),
+        let group = self.membership.with(|watch| {
+            match rebalance {
+                Rebalance::Assign(_) => watch.assigned(),
+                Rebalance::Revoke(_) if still_assigned => {}
+                Rebalance::Revoke(_) | Rebalance::Error(_) => watch.unassigned(now),
+            }
+            watch.group()
         });
+        match rebalance {
+            Rebalance::Assign(partitions) => tracing::info!(
+                messaging.consumer.group.name = group,
+                partitions = partitions.count(),
+                "kafka consumer assigned partitions"
+            ),
+            Rebalance::Revoke(partitions) => tracing::info!(
+                messaging.consumer.group.name = group,
+                partitions = partitions.count(),
+                still_assigned,
+                "kafka consumer partitions revoked"
+            ),
+            Rebalance::Error(error) => tracing::warn!(
+                messaging.consumer.group.name = group,
+                error = ?error,
+                "kafka consumer rebalance failed"
+            ),
+        }
     }
 }
 

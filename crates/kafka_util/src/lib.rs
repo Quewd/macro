@@ -484,7 +484,8 @@ impl<T> KafkaEventConsumer<T> {
             // that arrived without waking the receive. This is a liveness
             // watchdog over librdkafka, which offers no signal to wait on.
             let received = either::for_both!(&self.consumer.0, consumer => {
-                tokio::time::timeout(membership::CHECK_EVERY, consumer.recv()).await
+                let check_every = consumer.context().membership.with(|watch| watch.timings.check_every);
+                tokio::time::timeout(check_every, consumer.recv()).await
             });
             match received {
                 Ok(message) => return message,
@@ -506,6 +507,11 @@ impl<T> KafkaEventConsumer<T> {
                     out_for_secs = out_for.as_secs(),
                     "kafka consumer has had no partitions too long; rejoining its group"
                 );
+                opentelemetry::global::meter("kafka_util")
+                    .u64_counter(membership::REJOINS)
+                    .with_description("Kafka consumers made to rejoin a group they were left out of")
+                    .build()
+                    .add(1, &[opentelemetry::KeyValue::new("messaging.consumer.group.name", group)]);
                 consumer.unsubscribe();
                 let topics: Vec<&str> = topics.iter().map(String::as_str).collect();
                 if let Err(error) = consumer.subscribe(&topics) {

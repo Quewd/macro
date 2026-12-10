@@ -1,5 +1,13 @@
 use super::*;
 
+const PROD: Timings = Timings::PRODUCTION;
+
+struct Group;
+
+impl crate::GroupName for Group {
+    const GROUP_NAME: &'static str = "group";
+}
+
 fn subscribed(now: Instant) -> Watch {
     let mut watch = Watch::default();
     watch.subscribed("group", &["topic"], now);
@@ -11,7 +19,7 @@ fn a_member_with_partitions_never_rejoins() {
     let start = Instant::now();
     let mut watch = subscribed(start);
     watch.assigned();
-    assert_eq!(watch.check(start + REJOIN_AFTER * 10), Verdict::Wait);
+    assert_eq!(watch.check(start + PROD.rejoin_after * 10), Verdict::Wait);
 }
 
 #[test]
@@ -20,7 +28,7 @@ fn a_member_given_no_partitions_is_still_in_the_group() {
     let start = Instant::now();
     let mut watch = subscribed(start);
     watch.assigned();
-    assert_eq!(watch.check(start + REJOIN_AFTER * 2), Verdict::Wait);
+    assert_eq!(watch.check(start + PROD.rejoin_after * 2), Verdict::Wait);
 }
 
 #[test]
@@ -30,7 +38,7 @@ fn a_member_that_lost_its_partitions_waits_out_a_normal_rebalance() {
     watch.assigned();
     watch.unassigned(start);
     assert_eq!(
-        watch.check(start + REJOIN_AFTER - Duration::from_secs(1)),
+        watch.check(start + PROD.rejoin_after - Duration::from_secs(1)),
         Verdict::Wait
     );
 }
@@ -42,8 +50,8 @@ fn a_member_left_out_of_its_group_rejoins() {
     watch.assigned();
     watch.unassigned(start);
     assert_eq!(
-        watch.check(start + REJOIN_AFTER),
-        Verdict::Rejoin(REJOIN_AFTER)
+        watch.check(start + PROD.rejoin_after),
+        Verdict::Rejoin(PROD.rejoin_after)
     );
 }
 
@@ -52,8 +60,8 @@ fn a_member_that_never_got_its_first_assignment_rejoins() {
     let start = Instant::now();
     let mut watch = subscribed(start);
     assert_eq!(
-        watch.check(start + REJOIN_AFTER + Duration::from_secs(5)),
-        Verdict::Rejoin(REJOIN_AFTER + Duration::from_secs(5))
+        watch.check(start + PROD.rejoin_after + Duration::from_secs(5)),
+        Verdict::Rejoin(PROD.rejoin_after + Duration::from_secs(5))
     );
 }
 
@@ -63,18 +71,18 @@ fn getting_partitions_back_in_time_cancels_the_rejoin() {
     let mut watch = subscribed(start);
     watch.unassigned(start);
     watch.assigned();
-    assert_eq!(watch.check(start + REJOIN_AFTER * 2), Verdict::Wait);
+    assert_eq!(watch.check(start + PROD.rejoin_after * 2), Verdict::Wait);
 }
 
 #[test]
 fn an_unreachable_group_is_retried_once_per_grace_period_not_in_a_loop() {
     let start = Instant::now();
     let mut watch = subscribed(start);
-    let first = start + REJOIN_AFTER;
+    let first = start + PROD.rejoin_after;
     assert!(matches!(watch.check(first), Verdict::Rejoin(_)));
-    assert_eq!(watch.check(first + CHECK_EVERY), Verdict::Wait);
+    assert_eq!(watch.check(first + PROD.check_every), Verdict::Wait);
     assert!(matches!(
-        watch.check(first + REJOIN_AFTER),
+        watch.check(first + PROD.rejoin_after),
         Verdict::Rejoin(_)
     ));
 }
@@ -87,7 +95,7 @@ fn repeated_revokes_keep_the_first_loss_time() {
     watch.unassigned(start);
     watch.unassigned(start + Duration::from_secs(30));
     assert!(matches!(
-        watch.check(start + REJOIN_AFTER),
+        watch.check(start + PROD.rejoin_after),
         Verdict::Rejoin(_)
     ));
 }
@@ -98,5 +106,21 @@ fn an_unsubscribed_consumer_is_never_rejoined() {
     let start = Instant::now();
     let mut watch = Watch::default();
     watch.unassigned(start);
-    assert_eq!(watch.check(start + REJOIN_AFTER * 2), Verdict::Wait);
+    assert_eq!(watch.check(start + PROD.rejoin_after * 2), Verdict::Wait);
+}
+
+#[test]
+fn the_production_wait_outlasts_a_slow_eager_rebalance() {
+    // librdkafka's own default, which grouped consumers keep.
+    let native = crate::grouped_config::<Group>("broker:9092")
+        .create_native_config()
+        .expect("native config");
+    let max_poll: u64 = native
+        .get("max.poll.interval.ms")
+        .expect("max.poll.interval.ms")
+        .parse()
+        .expect("milliseconds");
+    assert_eq!(Watch::default().timings, PROD);
+    assert!(PROD.rejoin_after > Duration::from_millis(max_poll));
+    assert!(PROD.check_every * 10 <= PROD.rejoin_after);
 }

@@ -32,7 +32,10 @@ assignment with automatic commits and stores off.
   for 330 s (past `max.poll.interval.ms`; an empty assignment counts as in
   the group). Rebalance callbacks feed it, so `recv` wakes every 5 s to poll
   afresh. Only consumers subscribed through `KafkaEventConsumer::subscribe`
-  are watched.
+  are watched. Each rejoin logs a warning and counts in
+  `kafka.consumer.rejoins` (`messaging.consumer.group.name`); assigns and
+  revokes log at info. The mock broker recovers by itself, so its tests
+  cannot reproduce a member stranded outside its group.
 - `KafkaEventProducer::send` records the event type on the `kafka.publish`
   span as `macro.event.type`.
 - With `auto.offset.reset` set, librdkafka silently resets a partition after an

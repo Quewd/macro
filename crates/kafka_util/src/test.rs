@@ -4,6 +4,18 @@ use rdkafka::producer::FutureRecord;
 
 struct TestConsumerGroup;
 
+/// Watch timings for the mock broker, whose session timeout is 6 s.
+const FAST: membership::Timings = membership::Timings {
+    rejoin_after: Duration::from_secs(8),
+    check_every: Duration::from_millis(250),
+};
+
+fn fast_membership() -> std::sync::Arc<membership::Membership> {
+    let membership = std::sync::Arc::new(membership::Membership::default());
+    membership.with(|watch| watch.timings = FAST);
+    membership
+}
+
 impl GroupName for TestConsumerGroup {
     const GROUP_NAME: &'static str = "consumer-group";
 }
@@ -406,7 +418,7 @@ async fn idle_member_rejoins_after_its_coordinator_comes_back() {
             inner: DefaultConsumerContext,
             observer: None,
             offset_resets: statistics::offset_resets_counter(),
-            membership: Default::default(),
+            membership: fast_membership(),
         })
         .expect("consumer");
     let consumer = Arc::new(KafkaEventConsumer::<TestConsumerGroup> {
@@ -484,7 +496,7 @@ async fn idle_member_rejoins_after_its_broker_restarts() {
             inner: DefaultConsumerContext,
             observer: None,
             offset_resets: statistics::offset_resets_counter(),
-            membership: Default::default(),
+            membership: fast_membership(),
         })
         .expect("consumer");
     let consumer = Arc::new(KafkaEventConsumer::<TestConsumerGroup> {
@@ -544,7 +556,7 @@ async fn a_member_kept_out_of_its_group_rejoins_and_gets_its_partitions_back() {
             inner: DefaultConsumerContext,
             observer: None,
             offset_resets: statistics::offset_resets_counter(),
-            membership: Default::default(),
+            membership: fast_membership(),
         })
         .expect("consumer");
     let consumer = Arc::new(KafkaEventConsumer::<TestConsumerGroup> {
@@ -597,7 +609,7 @@ async fn a_member_kept_out_of_its_group_rejoins_and_gets_its_partitions_back() {
         wait_for(false, Duration::from_secs(20)).await,
         "partitions lost"
     );
-    let deadline = tokio::time::Instant::now() + membership::REJOIN_AFTER * 3;
+    let deadline = tokio::time::Instant::now() + FAST.rejoin_after * 3;
     while rejoins(&consumer) == 0 && tokio::time::Instant::now() < deadline {
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
@@ -633,7 +645,7 @@ async fn a_healthy_member_given_no_partitions_never_rejoins() {
                 inner: DefaultConsumerContext,
                 observer: None,
                 offset_resets: statistics::offset_resets_counter(),
-                membership: Default::default(),
+                membership: fast_membership(),
             })
             .expect("consumer");
         let consumer = Arc::new(KafkaEventConsumer::<TestConsumerGroup> {
@@ -665,7 +677,7 @@ async fn a_healthy_member_given_no_partitions_never_rejoins() {
     assert_eq!(assigned(&first), 1, "first member holds the partition");
     // A second member joins mid-run: the group rebalances and one is left empty.
     let (second, second_receiver) = member();
-    tokio::time::sleep(membership::REJOIN_AFTER * 2).await;
+    tokio::time::sleep(FAST.rejoin_after * 2).await;
     let held = assigned(&first) + assigned(&second);
     let total_rejoins = rejoins(&first) + rejoins(&second);
     first_receiver.abort();
