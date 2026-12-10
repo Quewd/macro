@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::agent_session_settings::AgentSessionNotificationKind::{
     Ping, TurnEnded, WaitingForInput,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 const WORKER: Uuid = Uuid::from_u128(0x62000000_0000_0000_0000_000000000001);
 const MANAGER: Uuid = Uuid::from_u128(0x62000000_0000_0000_0000_000000000002);

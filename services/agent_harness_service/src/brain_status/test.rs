@@ -3,7 +3,7 @@ use std::sync::Mutex;
 use axum::{body::Body, http::Request};
 use chrono::{DateTime, DurationRound as _};
 use feature_flags::{FlagSnapshot, FlagValue, outbound::fake::FakeFeatureFlags};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use serde_json::{Value, json};
 use sqlx::PgPool;

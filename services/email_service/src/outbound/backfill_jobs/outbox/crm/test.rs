@@ -4,7 +4,7 @@ use axum::{Json, Router, extract::State, http::StatusCode};
 use crm::domain::email_policy_api::EmailPolicyActor;
 use crm::domain::email_privacy::{EmailPrivacyChange, EmailPrivacyRepository};
 use crm::outbound::companies_repo::CompaniesRepositoryImpl;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_email::email::service::backfill::{BackfillOperation, BackfillPubsubMessage};
 use serde_json::{Value, json};
 use sqlx::PgPool;

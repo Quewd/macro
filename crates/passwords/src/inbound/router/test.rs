@@ -6,7 +6,7 @@ use axum::{
     http::Request,
 };
 use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use model_user::UserContext;
 use rootcause::Report;
 use tower::ServiceExt;

@@ -40,5 +40,5 @@ http-body-util = { workspace = true }
 tower = { workspace = true }
 model_owner = { path = "../model_owner" }
 bot_id = { path = "../bot_id", features = ["test-utils"] }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 uuid = { workspace = true }

@@ -5,7 +5,7 @@ use super::retries::{Provider, outcomes, queue, row, sync};
 use super::{fixture, snapshot};
 use crate::telemetry_capture::Telemetry;
 use email_api_client::domain::models::{Attention, MailboxState};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_email::email::service::address::ContactInfo;
 use models_email::email::service::attachment::Attachment;
 use sqlx::PgPool;

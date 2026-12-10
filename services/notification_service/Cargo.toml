@@ -106,6 +106,6 @@ workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
 [dev-dependencies]
 attention_feed = { path = "../../crates/attention_feed", features = ["outbound", "test-utils"] }
 quewd_auth = { path = "../../crates/macro_auth", features = ["testing"] }
-macro_db_migrator = { path = "../../crates/macro_db_migrator" }
+quewd_db_migrator = { path = "../../crates/macro_db_migrator" }
 rate_limit = { path = "../../crates/rate_limit", features = ["testing"] }
 work_feed = { path = "../../crates/work_feed" }

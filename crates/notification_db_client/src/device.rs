@@ -158,7 +158,7 @@ pub async fn delete_user_device_by_endpoint(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use macro_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
     use sqlx::{Pool, Postgres};
 
     #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]

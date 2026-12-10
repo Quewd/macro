@@ -1,5 +1,5 @@
 use super::*;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_search_cursor::SearchCursorOption;
 
 /// Organization channels no longer exist, so an `org_id` filter matches no

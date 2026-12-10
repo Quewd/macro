@@ -82,6 +82,6 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 bot_id = { path = "../bot_id", features = ["test-utils"] }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 opentelemetry_sdk = { workspace = true, features = ["trace", "testing"] }
 tracing-subscriber = { workspace = true }

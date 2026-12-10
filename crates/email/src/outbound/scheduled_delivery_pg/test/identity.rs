@@ -2,7 +2,7 @@ use super::support as delivery;
 use crate::domain::scheduled_delivery::identity::{reconcile_message, reconcile_sent_thread};
 use email_db_client::messages::update::mark_message_as_sent;
 use email_db_client::threads::provider_identity::lock_provider_thread;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::{PgPool, types::Uuid};
 
 const LINK: Uuid = Uuid::from_u128(0x019a0000_0000_7000_8000_000000000001);

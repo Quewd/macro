@@ -1,4 +1,4 @@
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use notification_state::NotificationState;
 use serde_json::json;
 use sqlx::{Pool, Postgres};

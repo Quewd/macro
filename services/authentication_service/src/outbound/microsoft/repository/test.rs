@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::microsoft::token::MicrosoftRefreshToken;
 use chrono::{Duration, Utc};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 async fn owner(db: &PgPool) -> Uuid {
     let id = quewd_uuid::generate_uuid_v7();

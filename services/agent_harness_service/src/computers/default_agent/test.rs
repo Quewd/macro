@@ -13,7 +13,7 @@ use hosted_runtimes::domain::ports::ComputerRepo;
 use hosted_runtimes::domain::ports::Harnesses;
 use hosted_runtimes::domain::spec::{CatalogEntryId, ComputerResources, DiskGib, MemoryGib, Vcpus};
 use hosted_runtimes::outbound::pg::PgComputerRepo;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use quewd_event_broker::NoopMacroEventBroker;
 use sqlx::PgPool;
 use std::collections::HashMap;

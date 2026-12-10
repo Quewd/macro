@@ -1,6 +1,6 @@
 use comms_db_client::messages::create_message::{CreateMessageOptions, create_message};
 use comms_db_client::messages::get_messages::get_channel_messages;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 

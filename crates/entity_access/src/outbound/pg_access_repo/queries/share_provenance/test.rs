@@ -3,7 +3,7 @@ use crate::domain::models::{AccessError, MAX_SHARE_PROVENANCE_ENTITIES};
 use crate::domain::ports::EntityShareProvenanceLookup;
 use crate::domain::service::EntityAccessServiceImpl;
 use crate::outbound::pg_access_repo::PgAccessRepository;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 
 const FIXTURE: &str = r#"

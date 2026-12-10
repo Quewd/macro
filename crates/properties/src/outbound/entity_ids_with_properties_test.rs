@@ -4,7 +4,7 @@ use super::entity_properties_get_query::{
     EntityIdsWithPropertiesFilter, get_entity_ids_with_properties,
 };
 use chrono::{DateTime, TimeZone, Utc};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_properties::EntityType;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;

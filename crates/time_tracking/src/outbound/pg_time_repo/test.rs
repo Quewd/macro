@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex};
 
 use chrono::{TimeDelta, TimeZone};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use tokio::sync::oneshot;
 
 use super::*;

@@ -46,7 +46,7 @@ pub async fn get_email_by_code(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use macro_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
     #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
     async fn test_upsert_notification_email_unsubscribe_code(

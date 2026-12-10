@@ -7,7 +7,7 @@ use calendar_events::domain::ports::CalendarRepository;
 use calendar_events::domain::team::{CalendarTeamRepository, TeamCalendarCoverage};
 use calendar_events::outbound::pg::PgCalendarRepository;
 use calendar_events::outbound::pg_team::PgCalendarTeamRepository;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use quewd_event_broker::NoopMacroEventBroker;
 use sqlx::PgPool;
 use std::sync::{Arc, Mutex};

@@ -136,7 +136,7 @@ models_email = { path = "../models_email" }
 email_db_client = { path = "../email_db_client" }
 crm = { path = "../crm", features = ["outbound"] }
 frecency = { path = "../frecency", features = ["outbound", "postgres"] }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 serde_json = { workspace = true }
 opentelemetry_sdk = { workspace = true, features = ["trace", "testing"] }
 tracing-subscriber = { workspace = true, features = ["env-filter"] }

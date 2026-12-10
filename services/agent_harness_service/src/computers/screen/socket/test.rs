@@ -229,7 +229,7 @@ mod over_the_wire {
     use computer_screen::outbound::pg::PgScreenRepo;
     use futures::{SinkExt as _, StreamExt as _};
     use harness_id::HarnessId;
-    use macro_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
     use sqlx::PgPool;
     use team_agents::domain::activity::{ActivityKind, ActivityLine, ActivityStore as _};
     use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};

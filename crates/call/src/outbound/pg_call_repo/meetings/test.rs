@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::meetings::MeetingCallAllocation;
 use crate::domain::ports::CallRepository;
 use chrono::{Duration, Utc};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 const OWNER: &str = "macro|user-b@test.com";
 const PARTICIPANT_EMAIL: &str = "user-c@test.com";

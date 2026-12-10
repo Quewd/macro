@@ -3,7 +3,7 @@
 use super::*;
 use activity::{Activity, Actor, CommonAction, EntityType, SeenLog};
 use chrono::{Duration, NaiveTime, Utc};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use memory::domain::models::MemoryKind;
 use sqlx::PgPool;
 use std::sync::Mutex;

@@ -14,7 +14,7 @@ use axum::{
 use entity_access::domain::models::AccessLevel;
 use futures_util::{SinkExt, StreamExt};
 use http_body_util::BodyExt;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use std::sync::{Arc, Mutex};
 use tokio::{
     net::{TcpListener, TcpStream},

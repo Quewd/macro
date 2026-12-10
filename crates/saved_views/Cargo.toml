@@ -20,4 +20,4 @@ thiserror = { workspace = true }
 async-trait = { workspace = true }
 
 [dev-dependencies]
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }

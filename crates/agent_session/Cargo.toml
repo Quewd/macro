@@ -127,7 +127,7 @@ model_user = { path = "../model_user" }
 non_empty = { path = "../non_empty" }
 agent_fold = { path = "../folds/agent_fold", features = ["test-utils"] }
 axum = { workspace = true, features = ["ws"] }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 opentelemetry = { workspace = true, features = ["trace"] }
 opentelemetry_sdk = { workspace = true, features = ["testing", "trace"] }
 tracing-opentelemetry = { workspace = true }

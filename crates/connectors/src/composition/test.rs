@@ -4,7 +4,7 @@
 use super::*;
 use crate::domain::models::{AddedBy, ConnectorKey, ServerUrl, Status};
 use crate::domain::service::{ConnectionManagementService, McpConnectionsService};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 
 const OWNER: &str = "macro|owner@example.com";

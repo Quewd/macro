@@ -60,7 +60,7 @@ zip = { workspace = true, features = ["bzip2"] }
 workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
 
 [dev-dependencies]
-macro_db_migrator = { path = "../../crates/macro_db_migrator" }
+quewd_db_migrator = { path = "../../crates/macro_db_migrator" }
 aws-sdk-s3 = { workspace = true }
 docx_engine = { path = "../../crates/docx_engine" }
 opentelemetry = { workspace = true, features = ["trace"] }
@@ -72,4 +72,4 @@ tracing-subscriber = { workspace = true }
 
 [package.metadata.cargo-shear]
 # Named only in `#[sqlx::test(migrator = "...")]` strings.
-ignored = ["macro_db_migrator"]
+ignored = ["quewd_db_migrator"]

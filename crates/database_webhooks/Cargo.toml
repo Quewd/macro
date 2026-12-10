@@ -47,6 +47,6 @@ tower = { workspace = true }
 # The real databases service and entity access, for the end-to-end test.
 databases = { path = "../databases", features = ["postgres"] }
 entity_access = { path = "../entity_access", default-features = false, features = ["outbound"] }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

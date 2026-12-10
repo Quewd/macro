@@ -4,7 +4,7 @@ use std::sync::{
 };
 
 use chrono::{Duration, NaiveDate};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use serde_json::Value;
 use sqlx::{Pool, Postgres};
 

@@ -3,7 +3,7 @@ use bots::{
     domain::{models::CreateBotRequest, service::BotServiceImpl},
     outbound::pg_bots_repo::PgBotsRepo,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use quewd_event_broker::NoopMacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;

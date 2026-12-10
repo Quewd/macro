@@ -3,7 +3,7 @@ use crate::domain::service::MessageService;
 use crate::domain::service::guest_chat::{
     GuestCallAccess, GuestCallAuthorizer, GuestChatApi, GuestChatPost, GuestChatService,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use std::sync::Arc;
 
 const USER: &str = "macro|message-test@example.com";

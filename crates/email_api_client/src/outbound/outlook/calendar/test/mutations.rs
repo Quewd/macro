@@ -5,7 +5,7 @@ use calendar_events::{
 };
 use chrono::{Days, Duration};
 use chrono_tz::America::Los_Angeles;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use quewd_event_broker::NoopMacroEventBroker;
 use sqlx::PgPool;
 use std::sync::{Arc, Mutex};

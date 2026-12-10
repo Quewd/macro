@@ -1,5 +1,5 @@
 use chrono::TimeZone;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::cowlike::CowLike;
 use uuid::Uuid;
 

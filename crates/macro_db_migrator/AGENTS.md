@@ -7,7 +7,7 @@ guide](../../docs/development/database.md).
 
 ## Checks
 
-- `cargo test -p macro_db_migrator` with a local database.
+- `cargo test -p quewd_db_migrator` with a local database.
 
 ## Gotchas
 

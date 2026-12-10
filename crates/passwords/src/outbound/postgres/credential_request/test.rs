@@ -13,7 +13,7 @@ use crate::{
     },
     outbound::postgres::test::support::folder_fixture,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 const LIMITS: RequestLimits = RequestLimits {

@@ -5,7 +5,7 @@
 use crate::domain::mailbox::claim::MessageClaim;
 use crate::domain::mailbox::{MailboxSyncRepository, MessageLease};
 use crate::outbound::mailbox_pg::PgMailboxSync;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 

@@ -4,7 +4,7 @@ use super::properties_pg_repo::PropertiesPgRepo;
 use super::property_definition_queries;
 use crate::domain::model::{CreatePropertyDefinitionOutcome, PropertyDefinitionOwner};
 use crate::domain::ports::PropertiesRepo;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use models_properties::service::property_option::{PropertyOption, PropertyOptionValue};
 use models_properties::{DataType, EntityType};

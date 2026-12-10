@@ -108,7 +108,7 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 entity_access = { path = "../entity_access", default-features = false, features = ["outbound"] }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 model_owner = { path = "../model_owner" }
 # The palette the fakes colour new options from.
 properties = { path = "../properties", default-features = false }

@@ -1,5 +1,5 @@
 use super::*;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 fn actor() -> MacroUserIdStr<'static> {
     MacroUserIdStr::parse_from_str("macro|outlook-test@example.com").unwrap()

@@ -5,7 +5,7 @@ use crate::outbound::pg_billing_repo::PgBillingRepo;
 use ai_usage::AiFeature;
 use ai_usage::domain::ports::InvocationFunding;
 use chrono::Duration;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 const DOLLAR: u64 = 1_000_000_000_000;
 

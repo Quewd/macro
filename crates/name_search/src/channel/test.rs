@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 
 use super::*;

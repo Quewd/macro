@@ -2,7 +2,7 @@
 use super::*;
 use crate::{PermissionServiceImpl, PropertiesPgRepo};
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 const OWNER: &str = "macro|owner@example.com";

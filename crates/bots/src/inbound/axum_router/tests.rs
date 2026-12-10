@@ -25,7 +25,7 @@ use quewd_authorization::{
     MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
     NoUserApiKeyAuthorizer, ValidatedIdentity,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use quewd_event_broker::NoopMacroEventBroker;
 use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use rootcause::Report;

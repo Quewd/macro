@@ -6,7 +6,7 @@ mod user_cleanup;
 use chrono::{SubsecRound, Utc};
 use entity_registry::{BotFacts, EntityRegistryResult, OwnerGrantPolicy};
 use entity_registry_db_utils::OwnedEntityRegistrar;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use quewd_uuid::Uuid;
 use model_owner::Owner;

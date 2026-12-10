@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::{BillingPeriod, OVERAGE_CHARGE_THRESHOLD_CENTS};
 use chrono::DurationRound;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 fn payer() -> MacroUserIdStr<'static> {
     MacroUserIdStr::try_from("macro|payer@example.com".to_string()).unwrap()

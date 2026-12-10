@@ -92,7 +92,7 @@ opentelemetry_sdk = { workspace = true, features = ["testing", "trace"] }
 tracing-opentelemetry = { workspace = true }
 tracing-subscriber = { workspace = true }
 http-body-util = { workspace = true }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 macro_user_id = { path = "../macro_user_id" }
 model_user = { path = "../model_user" }
 tokio = { workspace = true }

@@ -3,7 +3,7 @@ use crate::outbound::inbox_source::recording::{Recorded, RecordingContactLists};
 use contacts::domain::models::list::InboxProvider;
 use email_api_client::domain::models::{EmailApiError, RateLimitOrigin};
 use email_db_client::attachments::provider::upload::new_email_media_atts;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_email::service::link::UserProvider;
 use sqlx::PgPool;
 use std::sync::atomic::{AtomicUsize, Ordering};

@@ -26,7 +26,7 @@ workspace-hack = { version = "0.1", path = "../../workspace-hack" }
 
 [dev-dependencies]
 harness_id = { path = "../../harness_id" }
-macro_db_migrator = { path = "../../macro_db_migrator" }
+quewd_db_migrator = { path = "../../macro_db_migrator" }
 macro_user_id = { path = "../../macro_user_id" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 uuid = { workspace = true, features = ["v7"] }

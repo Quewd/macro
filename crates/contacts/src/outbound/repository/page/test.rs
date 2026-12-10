@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::{ports::ContactsPageService, service::ContactsDomainService};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 mod case_lookup;

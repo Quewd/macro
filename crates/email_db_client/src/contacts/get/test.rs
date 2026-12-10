@@ -4,7 +4,7 @@ use crate::contacts::get::{
     link_has_any_message_with,
 };
 use anyhow::Result;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_email::db::address::EmailRecipientType;
 use models_email::email::service::address::ContactInfoWithInteraction;
 use sqlx::types::Uuid;

@@ -1,4 +1,4 @@
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use readonly_pool::ReadOnlyPool;
 use sqlx::PgPool;

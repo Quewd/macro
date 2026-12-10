@@ -43,7 +43,7 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
 http-body-util = { workspace = true }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 model_user = { path = "../model_user" }
 rootcause = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

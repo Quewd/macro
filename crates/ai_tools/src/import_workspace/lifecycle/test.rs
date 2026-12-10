@@ -2,7 +2,7 @@
 use super::*;
 use entity_registry::{BotFacts, EntityRegistryResult, OwnerGrantPolicy};
 use entity_registry_db_utils::OwnedEntityRegistrar;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use model_owner::Owner;
 use sqlx::PgPool;
 use uuid::Uuid;

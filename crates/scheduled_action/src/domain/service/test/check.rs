@@ -6,7 +6,7 @@ use agent_session::domain::routines::{
     RoutinePromptAccepted, RoutineSessionAction, RoutineSessions, ValidateRoutineSession,
     ValidatedRoutineSession,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 use super::*;

@@ -62,7 +62,7 @@ pub async fn get_chat(
 mod tests {
     use super::*;
 
-    use macro_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
     use sqlx::{Pool, Postgres};
 
     #[ignore]

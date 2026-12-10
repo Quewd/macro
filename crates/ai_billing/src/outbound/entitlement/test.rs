@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::BillingPeriod;
 use crate::domain::period::{PeriodEvidence, SubscriptionActivity};
 use chrono::{DateTime, Duration};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use roles_and_permissions::domain::service::UserRolesAndPermissionsServiceImpl;
 use roles_and_permissions::outbound::pgpool::MacroDB;
 use sqlx::PgPool;

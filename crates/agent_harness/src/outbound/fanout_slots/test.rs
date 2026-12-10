@@ -1,5 +1,5 @@
 use super::*;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use std::num::NonZeroU16;
 
 /// An agent teammate's account: a user with a `team_agents` row.

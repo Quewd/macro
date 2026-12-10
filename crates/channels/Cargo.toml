@@ -162,7 +162,7 @@ bot_id = { path = "../bot_id", features = ["test-utils"] }
 messages = { path = "../messages", features = ["test-utils"] }
 http-body-util = { workspace = true }
 kafka_util = { path = "../kafka_util" }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 quewd_env_var = { path = "../macro_env_var" }
 # Examples need the Kafka adapter (outbound); the library itself only uses ports.
 quewd_event_broker = { path = "../macro_event_broker" }

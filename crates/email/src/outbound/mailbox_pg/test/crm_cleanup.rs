@@ -8,7 +8,7 @@ use crate::domain::mailbox::*;
 use email_api_client::domain::models::{
     MailboxChangePage, MailboxState, ProviderId, StreamPosition, StreamToken,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_email::email::service::address::ContactInfo;
 use sqlx::PgPool;
 use uuid::Uuid;

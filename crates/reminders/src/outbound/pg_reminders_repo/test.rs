@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::email_followup::EmailFollowup;
 use chrono::{Duration, TimeZone};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 mod email_collection;
 const USER_A: &str = "macro|reminders-a@macro.com";

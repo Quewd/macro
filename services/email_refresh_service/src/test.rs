@@ -2,7 +2,7 @@ use crate::outbound::postgres::{
     fetch_inactive_link_ids, fetch_ownerless_link_ids, fetch_unused_link_ids,
 };
 use anyhow::Result;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 

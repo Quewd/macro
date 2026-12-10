@@ -7,7 +7,7 @@ use jev::domain::{
     Probability, YesNoClassifier, YesNoQuestion,
     decisions::{DecisionService, DecisionServiceImpl},
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};

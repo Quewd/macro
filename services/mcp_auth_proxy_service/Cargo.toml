@@ -71,6 +71,6 @@ zeroize = { workspace = true, optional = true }
 jsonwebtoken = { workspace = true }
 async-trait = { workspace = true }
 quewd_auth = { path = "../../crates/macro_auth", features = ["testing"] }
-macro_db_migrator = { path = "../../crates/macro_db_migrator" }
+quewd_db_migrator = { path = "../../crates/macro_db_migrator" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 wiremock = { workspace = true }

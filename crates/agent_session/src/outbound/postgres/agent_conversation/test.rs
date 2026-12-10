@@ -1,5 +1,5 @@
 use super::*;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 async fn channel(pool: &PgPool) -> Uuid {
     let id = quewd_uuid::generate_uuid_v7();

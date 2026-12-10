@@ -6,7 +6,7 @@ use email_api_client::domain::models::{
     EmailApiError, GateLimit, MailFolder, MailFolderCatalog, MailboxChangePage, MailboxMessage,
     ProviderId, RateLimitOrigin, RoundStart, StreamPosition, StreamToken,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use std::sync::{Arc, Mutex};
 use uuid::Uuid;

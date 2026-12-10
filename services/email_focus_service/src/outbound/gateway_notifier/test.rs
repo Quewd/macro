@@ -1,6 +1,6 @@
 use std::collections::BTreeSet;
 
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 use tokio::{sync::mpsc, time::Instant};
 use wiremock::{Mock, MockServer, ResponseTemplate, matchers};

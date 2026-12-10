@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::models::{Notification, SendNotificationRequestBuilder, TaggedContent};
 use crate::outbound::repository::NotificationDbOps;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 use uuid::Uuid;

@@ -6,7 +6,7 @@ use quewd_authorization::{
     CODE_EXECUTION_HEADER, CredentialOrigin, InternalIdentityClaims, MacroAuthorizationError,
     ValidatedCredential, ValidatedIdentity,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_owner::CreationPrincipal;
 use model_user::UserContext;

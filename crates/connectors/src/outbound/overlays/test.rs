@@ -1,5 +1,5 @@
 use super::*;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 /// The seeded table comes back as the domain's overlays: `sentry` is at its
 /// vendor's server, any spelling of that URL finds it, and an app the table

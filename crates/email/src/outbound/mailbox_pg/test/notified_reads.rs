@@ -11,7 +11,7 @@ use crate::domain::mailbox::*;
 use crate::outbound::mailbox_pg::PgMailboxSync;
 use chrono::Utc;
 use email_api_client::domain::models::ProviderId;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use outlook_emulator::{NewMessage, OutlookEmulator, Seed};
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;

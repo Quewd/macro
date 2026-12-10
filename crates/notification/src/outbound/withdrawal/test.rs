@@ -3,7 +3,7 @@ use crate::{
     domain::models::{Notification, SendNotificationRequestBuilder, TaggedContent},
     outbound::repository::NotificationDbOps,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use serde::{Deserialize, Serialize};

@@ -91,7 +91,7 @@ team_agents = { path = ".", features = ["inbound"] }
 tower = { workspace = true }
 axum = { workspace = true }
 harness_id = { path = "../harness_id", features = ["test-utils"] }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 serde_json = { workspace = true }
 sqlx = { workspace = true }
 tokio = { workspace = true, features = ["io-util", "macros", "net", "rt-multi-thread", "test-util"] }

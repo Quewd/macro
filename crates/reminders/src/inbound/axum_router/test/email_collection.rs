@@ -12,7 +12,7 @@ use email::domain::{
     models::EmailErr,
 };
 use entity_access::domain::models::ViewAccessLevel;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use std::collections::HashSet;
 

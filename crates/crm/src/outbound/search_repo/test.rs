@@ -7,7 +7,7 @@
 
 use super::{CrmSearchRepositoryImpl, escape_regex};
 use crate::domain::search_repo::{CrmCompanySearchCursor, CrmSearchRepository};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 

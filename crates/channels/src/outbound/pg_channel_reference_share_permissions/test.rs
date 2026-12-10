@@ -1,6 +1,6 @@
 use super::*;
 use entity_access_db_utils::{EntityAccessSourceType, insert_entity_access_row};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 const PDF_DOCUMENT_ID: &str = "20000000-0000-0000-0000-000000000001";
 const MD_DOCUMENT_ID: &str = "20000000-0000-0000-0000-000000000002";

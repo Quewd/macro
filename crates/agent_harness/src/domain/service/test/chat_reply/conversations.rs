@@ -3,7 +3,7 @@ mod notifications;
 
 use super::*;
 use crate::domain::model::ReplyPlacement;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 fn direct_command() -> OpenSession {
     let mut command = chat_open_command();

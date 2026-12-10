@@ -1,6 +1,6 @@
 use activity::domain::ports::EntityActivityReads;
 use chrono::TimeZone;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use models_databases::views::{
     Conjunction, FilterCondition, FilterGroup, FilterNode, FilterTest, PresenceOperator,

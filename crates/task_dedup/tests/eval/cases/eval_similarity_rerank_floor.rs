@@ -21,7 +21,7 @@ use std::collections::HashMap;
 use embedding::embedding_provider::openai::{DIMS, TextEmbedding3Small};
 use embedding::{Content, EmbeddingModel, KeyedEmbedding, RerankModel, VectorStore};
 use futures::StreamExt;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use task_dedup::outbound::cohere::CohereReranker;
 use task_dedup::outbound::postgres::PgTaskVectorDb;

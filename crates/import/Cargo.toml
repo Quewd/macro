@@ -61,7 +61,7 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 connectors = { path = "../connectors", features = ["test-fakes"] }
 documents = { path = "../documents", default-features = false, features = ["import_copies_test_support"] }
 import_attio = { path = "../import_attio", features = ["standin"] }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 model_user = { path = "../model_user" }
 tower = { workspace = true, features = ["util"] }
 tracing-subscriber = { workspace = true }

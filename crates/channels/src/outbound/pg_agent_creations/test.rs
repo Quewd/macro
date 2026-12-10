@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::models::ReferencedShareItemType;
 use chrono::{Duration, SubsecRound};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 const CHANNEL: Uuid = Uuid::from_u128(100);
 const THREAD_ROOT: Uuid = Uuid::from_u128(1);

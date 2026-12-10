@@ -50,7 +50,7 @@ utoipa.workspace = true
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
 
 [dev-dependencies]
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 model_user = { path = "../model_user" }
 proptest.workspace = true
 rmcp = { workspace = true, features = ["server"] }

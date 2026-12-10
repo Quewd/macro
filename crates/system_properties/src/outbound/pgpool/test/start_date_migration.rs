@@ -1,7 +1,7 @@
 //! The Start Date migration keeps every team and personal property already
 //! named Start Date working, and loses none of its values.
 
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::{Pool, Postgres};
 use uuid::Uuid;
 

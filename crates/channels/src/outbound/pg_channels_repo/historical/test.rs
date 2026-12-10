@@ -11,7 +11,7 @@ use crate::domain::{
     ports::{ChannelListRepo, ChannelRepo, ChannelService},
     service::ChannelServiceImpl,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_pagination::{Query, SimpleSortMethod};
 use sqlx::PgPool;
 use std::{

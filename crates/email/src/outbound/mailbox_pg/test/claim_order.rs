@@ -10,7 +10,7 @@ use crate::domain::mailbox::{MailboxSyncRepository, StreamLease};
 use crate::outbound::mailbox_pg::PgMailboxSync;
 use email_api_client::domain::models::{FolderRole, MailFolder, ProviderId};
 use email_api_client::domain::models::{MailboxChangePage, StreamPosition, StreamToken};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 

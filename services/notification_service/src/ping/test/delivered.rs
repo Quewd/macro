@@ -14,7 +14,7 @@ use attention_feed::inbound::viewers::EntityAccessFeedViewers;
 use attention_feed::outbound::notifications::ReaderFeedNotifications;
 use attention_feed::test_support::{FakeMail, FakeSignals};
 use chrono::Utc;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use messages::domain::ports::NoMessageEventPublisher;
 use messages::domain::service::MessageService;

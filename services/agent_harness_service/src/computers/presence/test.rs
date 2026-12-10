@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use agent_harness::domain::ports::{HarnessPresence, RuntimeConnectionId};
 use agent_session::domain::model::ReplicaId;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 use crate::harness_bindings::PgHarnessPresence;
 

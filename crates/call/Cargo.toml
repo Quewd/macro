@@ -115,7 +115,7 @@ subtle = { workspace = true }
 [dev-dependencies]
 entity_access = { path = "../entity_access", default-features = false, features = ["outbound"] }
 base64 = { workspace = true }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 mockall = { workspace = true }
 model_user = { path = "../model_user" }
 rate_limit = { path = "../rate_limit", features = ["axum", "testing"] }

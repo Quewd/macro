@@ -12,7 +12,7 @@ use crate::domain::email_privacy::{EmailBlockScope, EmailPrivacyChange, EmailPri
 use crate::domain::email_rules::{EmailPolicyActorKind, EmailPolicyAuditAction};
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
 use chrono::Utc;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 

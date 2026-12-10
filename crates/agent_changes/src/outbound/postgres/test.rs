@@ -1,6 +1,6 @@
 use super::*;
 use crate::domain::model::FileChangeKind;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 const OWNER: &str = "macro|changes-owner@example.com";
 

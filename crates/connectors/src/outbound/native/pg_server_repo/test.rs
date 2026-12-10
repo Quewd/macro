@@ -6,7 +6,7 @@ use crate::outbound::guarded_http::McpHttp;
 use crate::outbound::native::models::GITHUB_MCP_SERVER_URL;
 use crate::outbound::native::ports::OAuthClient;
 use crate::outbound::native::source::NativeSource;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use oauth2::basic::BasicTokenType;
 use oauth2::{AccessToken, StandardTokenResponse, TokenResponse as _};
 use rmcp::transport::auth::VendorExtraTokenFields;

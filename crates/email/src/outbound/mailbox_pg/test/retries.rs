@@ -13,7 +13,7 @@ use email_api_client::domain::models::{
     MailboxMessage, MailboxState, ProviderId, RateLimitOrigin, RoundStart, StreamPosition,
     StreamToken,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};

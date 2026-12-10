@@ -1,6 +1,6 @@
 use super::*;
 use crate::outbound::postgres::test::folder_fixture;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 
 async fn item(repository: &PgRepository, base: &Record, name: &str, kind: ItemKind) -> Record {

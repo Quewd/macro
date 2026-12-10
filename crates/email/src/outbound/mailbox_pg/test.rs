@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::mailbox::claim::StreamClaim;
 use crate::domain::mailbox::schedule::POLL_INTERVALS;
 use email_api_client::domain::models::FolderRole;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 mod claim_order;
 mod crm_cleanup;

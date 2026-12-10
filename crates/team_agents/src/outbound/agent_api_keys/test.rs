@@ -1,4 +1,4 @@
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use user_api_key::domain::models::hash_key;
 use user_api_key::domain::service::UserApiKeyServiceImpl;

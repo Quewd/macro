@@ -8,7 +8,7 @@ mod initial_properties;
 mod task_access;
 #[cfg(feature = "toolset")]
 mod toolset;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::cowlike::CowLike;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;

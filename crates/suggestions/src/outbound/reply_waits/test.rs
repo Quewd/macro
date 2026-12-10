@@ -1,6 +1,6 @@
 use chrono::{DateTime, TimeZone, Utc};
 use email::outbound::EmailPgRepo;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 use super::*;
 use crate::outbound::pg_suggestion_repo::test::insert_user;

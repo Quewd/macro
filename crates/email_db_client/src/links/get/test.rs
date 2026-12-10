@@ -3,7 +3,7 @@ use crate::links::get::{
     fetch_link_by_macro_id_and_email_address, fetch_owned_link_for_message,
     fetch_owned_link_for_thread, fetch_readable_owned_inboxes, fetch_search_inboxes_for_macro_id,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use models_email::email::db;
 use models_email::service::backfill::BackfillJobStatus;

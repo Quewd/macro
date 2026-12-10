@@ -155,7 +155,7 @@ entity_access = { path = "../entity_access", default-features = false, features 
 harness_id = { path = "../harness_id" }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 messages = { path = "../messages", default-features = false, features = ["outbound", "test-utils"] }
 macro_user_id = { path = "../macro_user_id" }
 model_user = { path = "../model_user" }

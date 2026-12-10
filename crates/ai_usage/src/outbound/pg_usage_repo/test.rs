@@ -4,7 +4,7 @@ use crate::domain::{
     AiFeature, CompletionUsage, SYSTEM_USER_ID, Usage, UsageApiParams, UsageContext,
 };
 use chrono::Utc;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 fn completion(feature: AiFeature, model: &str, input: u64, output: u64) -> CompletionUsage {

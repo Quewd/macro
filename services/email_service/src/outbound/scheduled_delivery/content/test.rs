@@ -8,7 +8,7 @@ use email::domain::{
     send_attempt::{EmailSendRepo, PreparedSend, SendAttemptId, SendSnapshot},
 };
 use email::outbound::EmailPgRepo;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
 

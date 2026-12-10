@@ -79,7 +79,7 @@ agent_mailbox_fake_vendor = { path = "../agent_mailbox_fake_vendor" }
 axum = { workspace = true }
 quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"] }
 reqwest = { workspace = true, features = ["json"] }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 model_user = { path = "../model_user" }
 opentelemetry_sdk = { workspace = true, features = ["metrics", "testing"] }
 serde_json = { workspace = true }

@@ -6,7 +6,7 @@ use crate::domain::models::{ResolvedDraftInput, UpsertedContacts};
 use crate::domain::ports::EmailRepo;
 use crate::outbound::EmailPgRepo;
 use chrono::{DateTime, TimeDelta, Utc};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::cowlike::CowLike;
 use sqlx::{Pool, Postgres};
 

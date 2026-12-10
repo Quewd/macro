@@ -2,7 +2,7 @@ use super::*;
 use crate::cognition::api::context::test::{
     ADMISSION_TEST_USER, TestAdmission, admission_errors, test_api_context, test_model_access,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 fn admission_request(chat_id: Option<String>) -> HttpSendChatMessageRequest {
     HttpSendChatMessageRequest {

@@ -8,7 +8,7 @@ fn classify_provider_init_error(error: EmailApiError) -> ConnectionError {
     email::domain::mailbox::connection::classify_provider_init_error(error)
 }
 
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 async fn insert_email_link(pool: &PgPool) -> Uuid {

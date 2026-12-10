@@ -1,7 +1,7 @@
 use super::*;
 use crate::links::get::fetch_link_by_id;
 use crate::links::insert::upsert_link;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::email::EmailStr;
 use macro_user_id::user_id::MacroUserIdStr;
 use models_email::email::service::link::{Link, UserProvider};

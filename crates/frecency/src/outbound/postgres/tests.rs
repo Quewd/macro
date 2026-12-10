@@ -5,7 +5,7 @@ use crate::domain::models::{
 use super::*;
 use chrono::Utc;
 use item_filters::ChatFilters;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use model_entity::EntityType;
 use std::collections::VecDeque;

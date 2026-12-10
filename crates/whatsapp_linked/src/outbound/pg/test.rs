@@ -16,7 +16,7 @@ use external_chat::domain::{
     timeline::TimelineRepository,
 };
 use external_chat::outbound::pg::PgExternalChatRepository;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use std::sync::Arc;
 
 mod changes;

@@ -2,7 +2,7 @@ use std::collections::HashSet;
 
 use super::*;
 use bot_id::BotId;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 

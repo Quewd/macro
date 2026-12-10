@@ -4,7 +4,7 @@ use crate::{
     domain::{agent::ports::RequestLimits, ports::Repository},
     outbound::postgres::test::support::folder_fixture,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 const LIMITS: RequestLimits = RequestLimits {
     denied_cooldown: chrono::TimeDelta::hours(1),

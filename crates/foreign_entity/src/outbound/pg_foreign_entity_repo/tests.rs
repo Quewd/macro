@@ -5,7 +5,7 @@ use std::sync::Arc;
 use chrono::Utc;
 use filter_ast::Expr;
 use item_filters::ast::{LiteralTree, foreign_entity::ForeignEntityLiteral};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_pagination::{Cursor, CursorVal, Query, SimpleSortMethod};
 use serde_json::json;
 use sqlx::PgPool;

@@ -114,7 +114,7 @@ foreign_entity = { path = "../foreign_entity", default-features = false, feature
 github_pull_requests = { path = "../github_pull_requests", default-features = false, features = [
   "service",
 ] }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 mockall = { workspace = true }
 model = { path = "../model" }
 model_owner = { path = "../model_owner" }

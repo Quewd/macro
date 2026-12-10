@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use quewd_uuid::generate_uuid_v7;
 
 use super::*;

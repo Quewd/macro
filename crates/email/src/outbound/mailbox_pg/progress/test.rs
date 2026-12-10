@@ -6,7 +6,7 @@ use email_api_client::domain::models::{
     StreamPosition,
 };
 use email_api_client::domain::request_count;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;

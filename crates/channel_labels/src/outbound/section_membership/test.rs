@@ -1,5 +1,5 @@
 use super::*;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 const ENG_API: Uuid = Uuid::from_u128(0x72000000_0000_0000_0000_000000000001);
 const DM: Uuid = Uuid::from_u128(0x72000000_0000_0000_0000_000000000002);

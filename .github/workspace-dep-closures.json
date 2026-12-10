@@ -13359,10 +13359,6 @@
       "crates/loops_client",
       "crates/workspace-hack"
     ],
-    "macro_db_migrator": [
-      "crates/macro_db_migrator",
-      "crates/workspace-hack"
-    ],
     "macro_user_id": [
       "crates/cowlike",
       "crates/macro_user_id"
@@ -15415,6 +15411,10 @@
       "crates/static_file_service_client",
       "crates/system_properties",
       "crates/user_quota",
+      "crates/workspace-hack"
+    ],
+    "quewd_db_migrator": [
+      "crates/macro_db_migrator",
       "crates/workspace-hack"
     ],
     "quewd_entrypoint": [

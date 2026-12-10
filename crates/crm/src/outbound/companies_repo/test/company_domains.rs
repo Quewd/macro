@@ -13,7 +13,7 @@ use crate::outbound::{
 };
 use chrono::{Duration, Utc};
 use entity_access::domain::models::{EditAccessLevel, TeamRole};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 

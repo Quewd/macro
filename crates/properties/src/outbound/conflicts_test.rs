@@ -10,7 +10,7 @@ use crate::domain::error::PropertiesErr;
 use crate::domain::ports::{MockNotificationService, MockPermissionService};
 use crate::domain::service::PropertiesService;
 use crate::domain::service_impl::PropertiesServiceImpl;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_properties::api::requests::{
     AddPropertyOptionRequest, AddStringOptionRequest, CreatePropertyDefinitionRequest,
     CreatePropertyScope, PropertyDataType, SelectStringOption, UpdatePropertyOptionRequest,

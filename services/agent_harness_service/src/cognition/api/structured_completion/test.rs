@@ -7,7 +7,7 @@ use crate::cognition::service::structured_completion::{
     ToolFreeCompletion, ToolFreeCompletionError, ToolFreeRequest,
 };
 use axum::{Router, routing::post};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use serde_json::json;
 use std::sync::Mutex;

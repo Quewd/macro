@@ -2,7 +2,7 @@ use super::*;
 use agent_session::domain::model::AgentSessionId;
 use harnesses::domain::ports::HarnessRepo as _;
 use harnesses::outbound::pg_harness_repo::PgHarnessRepo;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::types::Uuid;
 use std::sync::atomic::{AtomicBool, Ordering};
 

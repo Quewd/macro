@@ -20,7 +20,7 @@ mod agent_session_settings {
     use super::super::EntityAccessLinks;
     use entity_access::domain::service::EntityAccessServiceImpl;
     use entity_access::outbound::PgAccessRepository;
-    use macro_db_migrator::MACRO_DB_MIGRATIONS;
+    use quewd_db_migrator::MACRO_DB_MIGRATIONS;
     use macro_user_id::user_id::MacroUserIdStr;
     use notification::domain::agent_session_settings::{
         AgentSessionNotificationKind, AgentSessionNotificationSettings,

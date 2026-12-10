@@ -24,7 +24,7 @@ gmail_emulator = { path = "../gmail_emulator" }
 quewd_auth = { path = "../macro_auth", features = ["testing"] }
 quewd_authorization = { path = "../macro_authorization" }
 quewd_aws_config = { path = "../macro_aws_config", features = ["sqs"] }
-macro_db_migrator = { path = "../macro_db_migrator" }
+quewd_db_migrator = { path = "../macro_db_migrator" }
 quewd_event_topics = { path = "../macro_event_topics" }
 macro_user_id = { workspace = true }
 outlook_emulator = { path = "../outlook_emulator" }

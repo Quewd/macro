@@ -1,5 +1,5 @@
 use super::*;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 async fn user(pool: &PgPool, email: &str) -> MacroUserIdStr<'static> {
     let id = MacroUserIdStr::try_from_email(email).unwrap();

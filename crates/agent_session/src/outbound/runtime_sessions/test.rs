@@ -1,5 +1,5 @@
 use super::*;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 const BUSY: &str = "00000000-0000-0000-0000-00000000b001";
 const QUEUED: &str = "00000000-0000-0000-0000-00000000b002";

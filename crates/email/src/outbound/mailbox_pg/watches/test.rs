@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::mailbox::claim::StreamClaim;
 use crate::domain::mailbox::schedule::POLL_INTERVALS;
 use email_api_client::domain::models::EmailApiError;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sha2::{Digest, Sha256};
 
 async fn setup(db: &PgPool) -> (PgMailboxSync, Uuid, WatchLease, Uuid) {

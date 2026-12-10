@@ -3,7 +3,7 @@ use crate::domain::channel_settings::ChannelNotificationKind::{
     Mention, Reaction, TopLevelMessage,
 };
 use chrono::Duration;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use std::collections::BTreeSet;
 
 const PROJECTS: ChannelSection = ChannelSection::Label {

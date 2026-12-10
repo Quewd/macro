@@ -4,7 +4,7 @@ use crate::domain::model::PlanPrices;
 mod personal_plans;
 mod plans;
 mod seat_requests;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 use std::str::FromStr;

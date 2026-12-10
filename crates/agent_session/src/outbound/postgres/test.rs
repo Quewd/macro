@@ -22,7 +22,7 @@ use bots::outbound::pg_bots_repo::PgBotsRepo;
 use entity_access_db_utils::AccessLevel;
 use entity_registry::OwnerGrantPolicy;
 use entity_registry_db_utils::OwnedEntityRegistrar;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 const CREDENTIAL: &str = "Bearer placeholder-session-credential";
 

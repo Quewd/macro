@@ -1,7 +1,7 @@
 use authentication_service_client::error::AuthServiceClientError;
 use email_api_client::domain::models::{TokenError, TokenFreshness};
 use email_api_client::domain::ports::ProviderTokenSource;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 

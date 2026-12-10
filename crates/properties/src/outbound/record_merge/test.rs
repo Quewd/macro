@@ -1,4 +1,4 @@
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_properties::EntityType;
 use serde_json::{Value, json};
 use sqlx::PgPool;

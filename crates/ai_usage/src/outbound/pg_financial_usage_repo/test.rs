@@ -5,7 +5,7 @@ use crate::domain::{
 };
 use crate::outbound::PgUsageRepo;
 use chrono::Duration;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 fn publication() -> RatePublication {
     let effective_at = DateTime::from_timestamp(1_800_000_000, 0).unwrap();

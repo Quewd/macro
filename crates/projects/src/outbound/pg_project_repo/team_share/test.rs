@@ -1,7 +1,7 @@
 use bot_id::BotId;
 use entity_access_management::domain::ports::EntityAccessManagementRepository;
 use entity_access_management::outbound::PgRepository;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_entity::EntityType;
 use model_owner::Owner;

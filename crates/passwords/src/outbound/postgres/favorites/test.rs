@@ -1,6 +1,6 @@
 use super::*;
 use crate::outbound::postgres::test::{another_team, folder_fixture};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn preferences_seed_once_and_follow_item_and_membership_lifecycle(pool: PgPool) {

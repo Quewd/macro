@@ -1,6 +1,6 @@
 use super::super::test::{create_test_bot, new_session, test_repo};
 use super::*;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use trigger_context::TriggerOrigin;
 use trigger_context::origin::{AgentActor, Caller, Lineage, RoutineCause};
 

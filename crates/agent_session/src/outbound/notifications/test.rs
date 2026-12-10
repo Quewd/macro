@@ -1,6 +1,6 @@
 use super::*;
 use agent_runtime_protocol::domain::notification::NotificationEvent;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn outbox_is_transactional_deduplicated_and_cascades(pool: PgPool) {

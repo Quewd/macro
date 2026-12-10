@@ -6,7 +6,7 @@
 use super::*;
 use axum::body::Body;
 use axum::http::Request;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_search::SimpleSearchResponse;
 use models_search::unified::{
     UnifiedSearchIndex, UnifiedSearchResponse, entity_filters_from_include,

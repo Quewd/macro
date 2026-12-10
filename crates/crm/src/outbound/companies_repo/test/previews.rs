@@ -19,7 +19,7 @@ use quewd_authorization::{
     NoBotAuthorizer, USER_API_KEY_HEADER, UserApiKeyAuthorizer, ValidatedCredential,
     ValidatedIdentity,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use model_user::UserContext;
 use rootcause::Report;

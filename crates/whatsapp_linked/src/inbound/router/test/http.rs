@@ -29,7 +29,7 @@ use quewd_authorization::{
     HarnessAuthentication, HarnessAuthorizationOwner, InternalIdentityClaims,
     MacroAuthorizationError, MacroUserAuthentication, ValidatedCredential, ValidatedIdentity,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use model_user::UserContext;
 use rootcause::Report;
 use sqlx::PgPool;

@@ -3,7 +3,7 @@ use crate::domain::model::{AnnounceOrigin, ReplyOutcome};
 use agent_fold::domain::model::TurnId;
 use agent_session::domain::agent_conversation::{AgentConversation, AgentConversationRepo};
 use channels::{domain::agent_dm::AgentDmRepo, outbound::pg_channels_repo::PgChannelsRepo};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]

@@ -20,7 +20,7 @@ use crate::domain::time_zone::{TimeZoneFacts, TimeZoneSettingsChange, TimeZoneUp
 use crate::outbound::pg_team::PgCalendarTeamRepository;
 use crate::test_spans::{attribute, recorded_span};
 use chrono::{Duration, SubsecRound, TimeZone};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 fn complete_grant() -> GoogleScopeSet {
     GoogleScopeSet::parse(&GOOGLE_CALENDAR_SCOPES.join(" "))

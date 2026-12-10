@@ -5,7 +5,7 @@ use crate::outbound::pg_soup_repo::expanded::dynamic::{
 };
 use filter_ast::Expr;
 use item_filters::ast::form::FormLiteral;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
 use models_pagination::{Identify, Query, SimpleSortMethod};
 

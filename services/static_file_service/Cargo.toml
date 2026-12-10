@@ -66,11 +66,11 @@ quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
 workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
 
 [dev-dependencies]
-macro_db_migrator = { path = "../../crates/macro_db_migrator" }
+quewd_db_migrator = { path = "../../crates/macro_db_migrator" }
 sha2 = { workspace = true }
 quewd_auth = { path = "../../crates/macro_auth", features = ["testing"] }
 tower = { workspace = true, features = ["util"] }
 
 [package.metadata.cargo-shear]
 # Named only in `#[sqlx::test(migrator = "...")]` strings.
-ignored = ["macro_db_migrator"]
+ignored = ["quewd_db_migrator"]

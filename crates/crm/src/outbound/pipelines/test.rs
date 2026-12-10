@@ -4,7 +4,7 @@ use crate::domain::pipelines::{
     CreatePipeline, ImportRefusal, PipelineCreated, PipelineRepo, import_blueprint,
 };
 use databases::outbound::pg_cell_store::PgCellStore;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 use properties::PropertiesPgRepo;
 

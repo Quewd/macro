@@ -9,7 +9,7 @@ use crate::domain::email_rules::{
     EmailInclusionRule, EmailRuleDefinitionError, EmailRuleSet, MAX_EMAIL_RULE_BYTES,
 };
 use crate::outbound::companies_repo::CompaniesRepositoryImpl;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 use uuid::Uuid;
 

@@ -12,7 +12,7 @@ use chrono::{DateTime, Utc};
 use email_api_client::domain::models::{
     EmailApiError, MailboxSubscription, MailboxWatchDetails, ProviderId,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use outlook_emulator::{Fault, FaultError, OutlookEmulator, Route, Seed};
 use sqlx::PgPool;
 

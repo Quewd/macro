@@ -58,7 +58,7 @@ use super::{
 };
 
 #[cfg(feature = "outbound")]
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 fn user(email: &'static str) -> MacroUserIdStr<'static> {
     MacroUserIdStr::try_from_email(email).unwrap()

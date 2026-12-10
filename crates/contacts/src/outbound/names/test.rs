@@ -10,7 +10,7 @@ use crate::{
     },
     outbound::{gateway::ConnectionGatewayNotifier, repository::DbContactsRepository},
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use std::sync::Arc;
 
 #[sqlx::test(

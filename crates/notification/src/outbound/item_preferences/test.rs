@@ -2,7 +2,7 @@ use super::*;
 use crate::outbound::repository::NotificationDbOps;
 use chrono::Duration;
 use cowlike::CowLike;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 fn user(email: &str) -> MacroUserIdStr<'static> {
     MacroUserIdStr::parse_from_str(&format!("macro|{email}@example.com"))

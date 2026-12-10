@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::channel_agents::{ChannelAgent, ChannelAgentKind, ChannelAgentRepo};
 use crate::domain::ports::ChannelRepo;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 fn user() -> MacroUserIdStr<'static> {

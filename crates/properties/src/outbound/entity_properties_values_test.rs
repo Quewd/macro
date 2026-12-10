@@ -4,7 +4,7 @@ use super::properties_pg_repo::PropertiesPgRepo;
 use super::{entity_properties_get_query, entity_property_queries, property_option_queries};
 use crate::domain::ports::PropertiesRepo;
 use chrono::Datelike;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use models_properties::service::property_value::PropertyValue;
 use models_properties::{DataType, EntityReference, EntityType};
 use sqlx::{Pool, Postgres};

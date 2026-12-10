@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::channel_settings::ChannelNotificationKind::{
     CallStarted, JoinRequest, Mention, Reaction, ThreadReply, TopLevelMessage,
 };
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 
 const GENERAL: Uuid = Uuid::from_u128(0x61000000_0000_0000_0000_000000000001);
 const RANDOM: Uuid = Uuid::from_u128(0x61000000_0000_0000_0000_000000000002);

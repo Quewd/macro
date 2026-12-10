@@ -16,7 +16,7 @@ use external_chat::domain::models::{
 use external_chat::domain::ports::ExternalChatResult;
 use external_chat::domain::service::ExternalChatService;
 use external_chat::outbound::pg::PgExternalChatRepository;
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::{Connection, PgConnection, PgPool};
 use uuid::Uuid;
 use whatsapp_fake_server::{FakePhone, FakeWhatsApp};

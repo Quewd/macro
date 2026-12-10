@@ -23,7 +23,7 @@ futures = { workspace = true }
 lexical_client = { path = "../../crates/lexical_client" }
 quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
 quewd_db_client = { path = "../../crates/macro_db_client" }
-macro_db_migrator = { path = "../../crates/macro_db_migrator" }
+quewd_db_migrator = { path = "../../crates/macro_db_migrator" }
 quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
 quewd_env = { path = "../../crates/macro_env" }
 quewd_env_var = { path = "../../crates/macro_env_var" }

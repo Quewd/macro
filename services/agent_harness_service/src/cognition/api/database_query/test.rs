@@ -3,7 +3,7 @@ use crate::cognition::api::context::test::{
     TestAdmission, admission_errors, authorized_request, test_api_context,
 };
 use axum::{Router, routing::post};
-use macro_db_migrator::MACRO_DB_MIGRATIONS;
+use quewd_db_migrator::MACRO_DB_MIGRATIONS;
 use serde_json::json;
 use tower::ServiceExt;
 
