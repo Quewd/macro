@@ -1605,3 +1605,38 @@ it('keeps collection sheet visibility independent of the saved desktop sidebar p
   setTouch(false);
   expect(shell?.aside.isCollapsed()).toBe(true);
 });
+
+describe('title row icons', () => {
+  function topBar() {
+    measurement.width = () => 1200;
+    render(() => (
+      <ViewShell.Root asidePreferenceKey="title-row">
+        <ViewShell.Main>
+          <ViewShell.TopBar>
+            <button type="button">Page control</button>
+          </ViewShell.TopBar>
+        </ViewShell.Main>
+      </ViewShell.Root>
+    ));
+    return document.querySelector('[data-view-shell-top-bar]')!;
+  }
+
+  it('ends a desktop title row in More and Share', () => {
+    measurement.touch = () => false;
+    const bar = topBar();
+    expect(bar.querySelector('[data-title-row-actions]')).not.toBeNull();
+    expect(bar.querySelector('[aria-label="More actions"]')).not.toBeNull();
+    expect(bar.querySelector('[aria-label="Share"]')).not.toBeNull();
+  });
+
+  it('leaves them off a touch top bar, which keeps only its page controls', () => {
+    measurement.touch = () => true;
+    const bar = topBar();
+    expect(bar.querySelector('[data-title-row-actions]')).toBeNull();
+    expect(bar.querySelector('[aria-label="More actions"]')).toBeNull();
+    expect(bar.querySelector('[aria-label="Share"]')).toBeNull();
+    expect(
+      Array.from(bar.querySelectorAll('button'), (b) => b.textContent)
+    ).toContain('Page control');
+  });
+});

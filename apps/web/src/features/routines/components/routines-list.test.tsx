@@ -240,6 +240,19 @@ describe('routines list', () => {
     expect(screen.queryByRole('region', { name: 'Templates' })).toBeNull();
   });
 
+  it('keeps Search and Create behind View options on desktop', () => {
+    setup();
+    expect(screen.queryByRole('button', { name: 'Create routine' })).toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Search routines' })
+    ).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'View options' }));
+    expect(screen.getByRole('button', { name: 'Create routine' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Search routines' })
+    ).toBeTruthy();
+  });
+
   it('opens a blank routine without a templates section', () => {
     const props = setup();
     fireEvent.click(titleRowButton('Create routine'));
