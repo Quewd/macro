@@ -20,7 +20,10 @@ import {
 } from '@components/app/createPreviewSelectionGuard';
 import { useGlobalBlockOrchestrator } from '@components/app/GlobalAppState';
 import { MobileTopEdgeFade } from '@components/app/mobile/MobileEdgeFade';
-import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-parts';
+import {
+  MobileWebMenuButton,
+  MobileWebTitle,
+} from '@components/app/mobile/mobile-web-menu-parts';
 import { PullToRefresh } from '@components/app/mobile/PullToRefresh';
 import {
   SwipableRow,
@@ -34,6 +37,7 @@ import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component
 import { toast } from '@core/component/Toast/Toast';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { deepEqual } from '@core/util/compareUtils';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -1141,17 +1145,26 @@ export function NotificationsView(props: NotificationsViewProps) {
           ref={setListFrame}
           class="relative flex size-full min-h-0 min-w-0 flex-col"
           style={{
-            '--mobile-content-inset-top':
-              'calc(var(--safe-top, 0px) + 3.75rem)',
+            // The phone website adds a title row above the pills.
+            '--mobile-content-inset-top': isMobileWeb()
+              ? 'calc(var(--safe-top, 0px) + 6.5rem)'
+              : 'calc(var(--safe-top, 0px) + 3.75rem)',
           }}
         >
           <header class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex shrink-0 flex-col px-(--mobile-chrome-gutter) pt-[calc(var(--safe-top,0px)+0.5rem)]">
+            {/* Phone website: menu left, centred title, as on the Quew and Q
+                lists; the filters and All/Unread sit on the row below. */}
+            <Show when={isMobileWeb()}>
+              <div class="relative mb-2 flex h-10 items-center">
+                <MobileWebMenuButton />
+                <MobileWebTitle>{t('nav.notifications')}</MobileWebTitle>
+              </div>
+            </Show>
             <InboxStatusPills
               status={filters.filters().status}
               onChange={filters.setStatus}
               leading={
                 <>
-                  <MobileWebMenuButton />
                   <InboxFilterDrawer {...filterControls} />
                   <InboxClearDrawer
                     unreadOnly={filters.filters().status === 'unread'}
