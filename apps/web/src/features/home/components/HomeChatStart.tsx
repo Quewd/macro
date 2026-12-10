@@ -7,10 +7,8 @@ import { DebugSuspense } from '@channel/DebugSuspense';
 import { DragDropWrapper } from '@core/component/AI/component/DragDrop';
 import { ChatInputProvider } from '@core/component/AI/context';
 import { t } from '@app/lib/i18n';
-import {
-  MobileWebSearchButton,
-  MobileWebTopBar,
-} from '@components/app/mobile/mobile-web-menu-parts';
+import { MobileWebTopBar } from '@components/app/mobile/mobile-web-menu-parts';
+import { MobileWebSearchButton } from '@components/app/mobile/MobileWebSearchButton';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { Show } from 'solid-js';
 import { HomeAgentComposer } from '../home-agent-composer';

@@ -1,9 +1,6 @@
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
-import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
-import { useSplitLayout } from '@components/app/split-layout/layout';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
-import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
 import { Button } from '@ui';
 import { type JSX, type ParentProps, Show, useContext } from 'solid-js';
@@ -88,30 +85,5 @@ export function MobileWebTopBar(props: {
         {props.trailing}
       </div>
     </header>
-  );
-}
-
-/** The phone website's top bar action: Search, as an island. */
-export function MobileWebSearchButton() {
-  const layout = useSplitLayout();
-  return (
-    <Button
-      aria-label={t('nav.search')}
-      data-mobile-web-search-button=""
-      variant="ghost"
-      size="icon-md"
-      finish="island"
-      class="shrink-0"
-      onClick={() =>
-        navigateToSidebarView({
-          viewId: 'search',
-          shiftKey: false,
-          openWithSplit: layout.openWithSplit,
-          referredFrom: 'sidebar',
-        })
-      }
-    >
-      <SearchIcon class="size-6 shrink-0" />
-    </Button>
   );
 }
