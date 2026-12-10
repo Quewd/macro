@@ -18,7 +18,8 @@ lock them to the shared pieces.
 ## Navigation and Back
 
 - **FE-81** The split router (`lib/split-router`, wired in
-  `components/app/split-layout/split-router/`) and split layout own all navigation; pages open content through
+  `components/app/split-layout/split-router/`) and split layout own all
+  navigation; pages open content through
   the pane handle or `useSplitLayout().openWithSplit`, never `window.history`, `history.back()`,
   `navigate(-1)` as Back, or a one-off link.
 - **FE-82** Back is `SplitBackButton` (headers: `MobileHeader.Back`; commands:
@@ -42,7 +43,7 @@ lock them to the shared pieces.
   `#0768D9`, as tokens in `features/theme/themes/quewd-dark.ts`; use token
   classes (`ink`, `panel`, `page`, `edge`, `accent`), never hex in components, never
   gold or violet. The backdrop is `features/agents-view/components/quewd-backdrop/`.
-- Controls are `@ui` `Button`; press feedback is app-wide (`installPressFeedback`,
+- Controls are `@ui` `Button`; press feedback is app-wide (`installPressFeedback` in `index.tsx`,
   `lib/core/util/pressFeedback.ts`), never per-control. No one-off styles or nav logic (FE-60 to FE-75 still apply).
 
 ## Names
