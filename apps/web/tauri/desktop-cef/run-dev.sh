@@ -26,7 +26,8 @@ PIDFILE="$LOGS/app-$APP_ID.pid"
 detach() { perl -MPOSIX -e 'exit 0 if fork; POSIX::setsid() or die "setsid: $!"; exec @ARGV or die "exec: $!"' "$@" < /dev/null; }
 
 if [ "${1:-}" = stop ]; then
-  [ -f "$PIDFILE" ] && kill -TERM -- "-$(cat "$PIDFILE")" 2>/dev/null && rm -f "$PIDFILE" && echo "stopped $APP_NAME" || echo "$APP_NAME is not running"
+  if [ -f "$PIDFILE" ] && kill -TERM -- "-$(cat "$PIDFILE")" 2>/dev/null; then echo "stopped $APP_NAME"; else echo "$APP_NAME is not running"; fi
+  rm -f "$PIDFILE"
   exit 0
 fi
 
