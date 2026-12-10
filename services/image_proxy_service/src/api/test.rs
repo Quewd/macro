@@ -6,7 +6,7 @@ use axum::http::header::{AUTHORIZATION, COOKIE};
 use axum::http::{Request, StatusCode};
 use http_body_util::BodyExt;
 use jsonwebtoken::{Algorithm, EncodingKey, Header};
-use macro_auth::middleware::decode_jwt::{JwtValidationArgs, MacroAccessToken};
+use quewd_auth::middleware::decode_jwt::{JwtValidationArgs, MacroAccessToken};
 use macro_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
     MacroAuthorizationState,
@@ -461,8 +461,8 @@ const MACRO_API_PUBLIC_KEY: &str = include_str!(
 
 /// An agent run's Quewd API credential, signing `scope` if any.
 fn agent_credential(scope: Option<&str>) -> String {
-    macro_auth::macro_api_token::encode_macro_api_token(
-        macro_auth::macro_api_token::EncodeMacroApiTokenArgs {
+    quewd_auth::macro_api_token::encode_macro_api_token(
+        quewd_auth::macro_api_token::EncodeMacroApiTokenArgs {
             fusionauth_id: "fixture".into(),
             macro_user_id: TEST_USER_ID.into(),
             organization_id: None,
@@ -555,7 +555,7 @@ async fn a_scoped_credential_is_refused_every_fetch() {
                     COOKIE,
                     format!(
                         "{}={}",
-                        macro_auth::credential::access_token_cookie_name(),
+                        quewd_auth::credential::access_token_cookie_name(),
                         agent_credential(Some("no_send"))
                     ),
                 )

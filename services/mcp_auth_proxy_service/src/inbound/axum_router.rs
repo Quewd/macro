@@ -15,7 +15,7 @@ use axum::{
     routing,
 };
 use axum_extra::extract::cookie::{Cookie, CookieJar, SameSite};
-use macro_auth::middleware::decode_jwt::JwtValidationArgs;
+use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use serde::Deserialize;
 use tower_http::cors::{AllowOrigin, CorsLayer};
 

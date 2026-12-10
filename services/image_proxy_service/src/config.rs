@@ -1,5 +1,5 @@
 use anyhow::Context;
-use macro_auth::InternalApiKey;
+use quewd_auth::InternalApiKey;
 
 pub use macro_env::Environment;
 

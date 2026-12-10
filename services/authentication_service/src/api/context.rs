@@ -41,7 +41,7 @@ use gtm_invite::{
     domain::service::GtmInviteServiceImpl, outbound::pg_gtm_invite_repo::PgGtmInviteRepo,
 };
 use loops_client::LoopsClient;
-use macro_auth::{InternalApiKey, middleware::decode_jwt::JwtValidationArgs};
+use quewd_auth::{InternalApiKey, middleware::decode_jwt::JwtValidationArgs};
 use macro_authorization::{
     MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
 };

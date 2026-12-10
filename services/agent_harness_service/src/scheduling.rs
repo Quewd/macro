@@ -11,7 +11,7 @@ use entity_registry::OwnerGrantPolicy;
 use entity_registry_db_utils::OwnedEntityRegistrar;
 use github::outbound::pg_installation_claims::PgGithubInstallationClaims;
 use jev::domain::JevClassifier;
-use macro_auth::middleware::decode_jwt::JwtValidationArgs;
+use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use macro_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,

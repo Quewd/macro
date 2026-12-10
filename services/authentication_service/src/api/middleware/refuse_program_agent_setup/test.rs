@@ -5,7 +5,7 @@ use axum::{
     http::{Request, StatusCode},
     routing::post,
 };
-use macro_auth::{
+use quewd_auth::{
     macro_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token},
     middleware::decode_jwt::JwtValidationArgs,
 };

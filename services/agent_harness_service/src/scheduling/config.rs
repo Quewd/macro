@@ -6,7 +6,7 @@
 //! and prod environments, surfacing any missing or mistyped values at CI time.
 
 use anyhow::Context;
-use macro_auth::InternalApiKey;
+use quewd_auth::InternalApiKey;
 pub use macro_env::Environment;
 use macro_env_var::env_vars;
 use secretsmanager_client::LocalOrRemoteSecret;

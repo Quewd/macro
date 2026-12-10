@@ -3,7 +3,7 @@
 use super::context::AuthorizationService;
 use super::hide_sign_in_emails_from_programs;
 use axum::{Json, Router, body::Body, http::Request, routing::get};
-use macro_auth::{
+use quewd_auth::{
     macro_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token},
     middleware::decode_jwt::JwtValidationArgs,
 };

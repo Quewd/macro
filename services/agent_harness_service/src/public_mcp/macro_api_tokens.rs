@@ -4,7 +4,7 @@
 use agent_egress::outbound::macro_mcp::{MINTED_TOKEN_LIFETIME_SECONDS, MacroApiTokenSigner};
 use ai_toolset::ToolCaller;
 use anyhow::Context;
-use macro_auth::middleware::decode_jwt::{JwtToken, JwtValidationArgs, handler};
+use quewd_auth::middleware::decode_jwt::{JwtToken, JwtValidationArgs, handler};
 use macro_user_id::user_id::MacroUserIdStr;
 use mcp_auth_proxy::domain::{
     models::AccessToken,

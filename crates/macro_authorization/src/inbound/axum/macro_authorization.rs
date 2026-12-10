@@ -5,7 +5,7 @@ use ::axum::{
     http::{StatusCode, request::Parts},
 };
 
-use macro_auth::credential::{CredentialKind, TokenSource};
+use quewd_auth::credential::{CredentialKind, TokenSource};
 
 use crate::{MacroAuthorization, MacroAuthorizationService};
 
@@ -75,7 +75,7 @@ where
 {
     // The one reading of the request's credential, shared with the agent
     // scope check, so the two can't pick different ones.
-    let credential = macro_auth::credential::request_credential(parts)
+    let credential = quewd_auth::credential::request_credential(parts)
         .map_err(|error| status_rejection(StatusCode::BAD_REQUEST, error.code()))?;
     let user_token = match credential.kind {
         CredentialKind::Internal => {

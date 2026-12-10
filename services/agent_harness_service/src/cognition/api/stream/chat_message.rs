@@ -28,7 +28,7 @@ use axum::response::IntoResponse;
 use chat::domain::events::{ChatCreatedMetadata, ChatMacroEvent};
 use chat::domain::ports::MessageService;
 use futures::StreamExt;
-use macro_auth::headers::AccessTokenExtractor;
+use quewd_auth::headers::AccessTokenExtractor;
 use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::dcs::create_chat;
 use macro_event_broker::MacroEventBroker;

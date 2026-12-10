@@ -4,7 +4,7 @@ use axum::{
     body::Body,
     http::{Request, StatusCode},
 };
-use macro_auth::{
+use quewd_auth::{
     InternalApiKey,
     macro_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token},
 };

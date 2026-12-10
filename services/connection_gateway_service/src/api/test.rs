@@ -8,7 +8,7 @@ use axum::{
     routing::{get, post},
 };
 use http_body_util::BodyExt;
-use macro_auth::middleware::decode_jwt::JwtValidationArgs;
+use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 #[allow(deprecated)]
 use macro_authorization::LEGACY_DSS_INTERNAL_API_KEY_HEADER;
 use macro_authorization::{

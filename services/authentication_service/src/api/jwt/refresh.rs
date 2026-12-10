@@ -12,7 +12,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use fusionauth::{FusionAuthClient, error::FusionAuthClientError};
-use macro_auth::{
+use quewd_auth::{
     error::MacroAuthError,
     middleware::decode_jwt::{
         JwtValidationArgs, validate_fusionauth_access_token_allow_expired,

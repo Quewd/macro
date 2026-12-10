@@ -1,6 +1,6 @@
 use crate::config::Config;
 use axum::extract::FromRef;
-use macro_auth::InternalApiKey;
+use quewd_auth::InternalApiKey;
 use macro_authorization::{
     MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
 };

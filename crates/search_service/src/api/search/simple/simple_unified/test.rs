@@ -1329,7 +1329,7 @@ fn unreachable_state(lanes: SearchLanes) -> SearchHandlerState {
         authorization_state: macro_authorization::MacroAuthorizationState::new(
             std::sync::Arc::new(macro_authorization::MacroAuthorizationServiceImpl::new(
                 macro_authorization::MacroAuthJwtValidator::new(
-                    macro_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
+                    quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
                 ),
                 macro_authorization::InternalAuthConfig {
                     api_key: "test-internal-key".to_string(),

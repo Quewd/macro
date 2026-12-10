@@ -46,7 +46,7 @@ use github_pull_requests::{
     outbound::pg_github_pull_request_repo::PgGithubPullRequestRepo,
 };
 use loops_client::LoopsClient;
-use macro_auth::middleware::decode_jwt::JwtValidationArgs;
+use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use macro_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,

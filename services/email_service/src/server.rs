@@ -5,7 +5,7 @@ use crate::api;
 use crate::composition::api::{ApiDependencies, api_context};
 use anyhow::Context;
 use document_storage_service_client::DocumentStorageServiceClient;
-use macro_auth::middleware::decode_jwt::JwtValidationArgs;
+use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use macro_env::Environment;
 use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use macro_service_urls::{

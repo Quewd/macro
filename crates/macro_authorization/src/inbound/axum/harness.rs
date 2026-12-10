@@ -12,7 +12,7 @@ use super::{
 };
 
 /// Header carrying a harness authentication token.
-pub use macro_auth::credential::HARNESS_TOKEN_HEADER;
+pub use quewd_auth::credential::HARNESS_TOKEN_HEADER;
 /// Header carrying the Quewd user ID a harness claims to act for.
 pub const HARNESS_FOR_MACRO_USER_ID_HEADER: &str = "x-quewd-harness-for-macro-user-id";
 

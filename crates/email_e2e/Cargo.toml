@@ -21,7 +21,7 @@ chrono = { workspace = true }
 hex = { workspace = true }
 lexical_client = { path = "../lexical_client" }
 gmail_emulator = { path = "../gmail_emulator" }
-macro_auth = { path = "../macro_auth", features = ["testing"] }
+quewd_auth = { path = "../macro_auth", features = ["testing"] }
 macro_authorization = { path = "../macro_authorization" }
 macro_aws_config = { path = "../macro_aws_config", features = ["sqs"] }
 macro_db_migrator = { path = "../macro_db_migrator" }

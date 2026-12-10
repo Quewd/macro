@@ -19,7 +19,7 @@ use anyhow::Context;
 use config::Config;
 use email_formatting::EmailDigestNotification;
 use hmac::{Hmac, Mac};
-use macro_auth::middleware::decode_jwt::JwtValidationArgs;
+use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use macro_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,

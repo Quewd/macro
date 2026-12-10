@@ -196,7 +196,7 @@ jsonwebtoken = { workspace = true }
 lexical_client = { path = "../../crates/lexical_client" }
 lexical_mention_extractor = { path = "../../crates/lexical_mention_extractor" }
 lru = { workspace = true }
-macro_auth = { path = "../../crates/macro_auth" }
+quewd_auth = { path = "../../crates/macro_auth" }
 macro_authorization = { path = "../../crates/macro_authorization", features = [
   "postgres",
 ] }
@@ -344,7 +344,7 @@ sync_service_bebop_schema = { path = "../sync_service/bebop-schema" }
 tokio-tungstenite = { workspace = true }
 flate2 = "1"
 frecency = { path = "../../crates/frecency", features = ["mock"] }
-macro_auth = { path = "../../crates/macro_auth", features = ["testing"] }
+quewd_auth = { path = "../../crates/macro_auth", features = ["testing"] }
 opentelemetry = { workspace = true, features = ["trace"] }
 opentelemetry_sdk = { workspace = true, features = ["testing", "trace"] }
 tracing-opentelemetry = { workspace = true }

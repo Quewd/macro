@@ -1,6 +1,6 @@
 #![recursion_limit = "256"]
 use anyhow::Context;
-use macro_auth::middleware::decode_jwt::JwtValidationArgs;
+use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use macro_entrypoint::MacroEntrypoint;
 
 mod api;

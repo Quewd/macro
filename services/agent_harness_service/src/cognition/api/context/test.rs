@@ -685,7 +685,7 @@ pub async fn test_api_context(pool: sqlx::Pool<sqlx::Postgres>) -> std::sync::Ar
     let authorization_state =
         MacroAuthorizationState::new(Arc::new(MacroAuthorizationServiceImpl::new(
             MacroAuthJwtValidator::new(
-                macro_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
+                quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
             ),
             macro_authorization::InternalAuthConfig {
                 api_key: "testing".to_string(),

@@ -1,7 +1,7 @@
 use super::*;
 use crate::api::context::{MacroApiTokenIssuer, MacroApiTokenPrivateSecretKey};
 use axum::{Router, body::Body, extract::FromRef, http::Request, routing::get};
-use macro_auth::{
+use quewd_auth::{
     macro_api_token::encode_macro_api_token, middleware::decode_jwt::JwtValidationArgs,
 };
 use macro_authorization::{

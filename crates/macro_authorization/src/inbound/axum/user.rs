@@ -21,7 +21,7 @@ maybe_env_vars! {
     struct LocalFusionUserId;
 }
 
-/// A user's JWT as [`macro_auth::credential::request_credential`] found it.
+/// A user's JWT as [`quewd_auth::credential::request_credential`] found it.
 pub(super) struct UserToken {
     pub(super) token: String,
     /// Sent as a bearer or query parameter, not only as the ambient cookie.

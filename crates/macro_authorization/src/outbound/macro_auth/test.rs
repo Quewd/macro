@@ -1,6 +1,6 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use ::macro_auth::{
+use ::quewd_auth::{
     error::MacroAuthError,
     macro_api_token::MacroApiToken,
     middleware::decode_jwt::{JwtToken, JwtValidationArgs, MacroAccessToken},

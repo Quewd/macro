@@ -19,7 +19,7 @@ use crate::test_support::{
     code_challenge_for, query_param,
 };
 use axum::{Router, routing::get};
-use macro_auth::middleware::decode_jwt::JwtValidationArgs;
+use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 
 const BODY_LIMIT: usize = 64 * 1024;
 

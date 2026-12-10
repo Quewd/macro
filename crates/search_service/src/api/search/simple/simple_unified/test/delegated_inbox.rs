@@ -147,7 +147,7 @@ fn state(
         authorization_state: macro_authorization::MacroAuthorizationState::new(
             std::sync::Arc::new(macro_authorization::MacroAuthorizationServiceImpl::new(
                 macro_authorization::MacroAuthJwtValidator::new(
-                    macro_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
+                    quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
                 ),
                 macro_authorization::InternalAuthConfig {
                     api_key: INTERNAL_KEY.to_string(),

@@ -114,7 +114,7 @@ http-body-util = { workspace = true }
 jsonwebtoken = { workspace = true }
 lazy-regex = { workspace = true }
 loops_client = { path = "../../crates/loops_client" }
-macro_auth = { path = "../../crates/macro_auth" }
+quewd_auth = { path = "../../crates/macro_auth" }
 macro_authorization = { path = "../../crates/macro_authorization", features = [
   "postgres",
 ] }
@@ -210,7 +210,7 @@ database_env_vars = { path = "../../crates/database_env_vars" }
 
 [dev-dependencies]
 cool_asserts = "2"
-macro_auth = { path = "../../crates/macro_auth", features = ["testing"] }
+quewd_auth = { path = "../../crates/macro_auth", features = ["testing"] }
 macro_db_migrator = { path = "../../crates/macro_db_migrator" }
 serde_urlencoded = { workspace = true }
 tracing-subscriber = { workspace = true }

@@ -13359,15 +13359,6 @@
       "crates/loops_client",
       "crates/workspace-hack"
     ],
-    "macro_auth": [
-      "crates/cowlike",
-      "crates/macro_auth",
-      "crates/macro_env",
-      "crates/macro_env_var",
-      "crates/macro_user_id",
-      "crates/remote_env_var",
-      "crates/workspace-hack"
-    ],
     "macro_authorization": [
       "crates/bot_id",
       "crates/bot_token",
@@ -15363,6 +15354,15 @@
     "psd_engine": [
       "crates/fig_engine",
       "crates/psd_engine"
+    ],
+    "quewd_auth": [
+      "crates/cowlike",
+      "crates/macro_auth",
+      "crates/macro_env",
+      "crates/macro_env_var",
+      "crates/macro_user_id",
+      "crates/remote_env_var",
+      "crates/workspace-hack"
     ],
     "quewd_axum_utils": [
       "crates/macro_axum_utils",

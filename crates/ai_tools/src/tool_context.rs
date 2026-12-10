@@ -2322,7 +2322,7 @@ pub fn build_routine_tool_context() -> anyhow::Result<RoutineToolContext> {
     Ok(RoutineToolContext {
         service: Some(routines::outbound::RoutineClient::new(
             macro_service_urls::ScheduledActionServiceUrl::new()?.as_ref(),
-            &macro_auth::InternalApiKey::new()?,
+            &quewd_auth::InternalApiKey::new()?,
         )?),
     })
 }

@@ -60,7 +60,7 @@ pub async fn build(
     );
     let auth = MacroAuthorizationServiceImpl::new(
         MacroAuthJwtValidator::new(
-            macro_auth::middleware::decode_jwt::JwtValidationArgs::new_with_secret_manager(
+            quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_with_secret_manager(
                 config.environment,
                 &secrets,
             )

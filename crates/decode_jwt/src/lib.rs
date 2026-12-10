@@ -15,7 +15,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use axum_extra::either::Either;
-use macro_auth::{
+use quewd_auth::{
     error::MacroAuthError,
     headers::AccessTokenExtractor,
     middleware::decode_jwt::{JwtToken, JwtValidationArgs},
@@ -130,7 +130,7 @@ impl DecodedJwt {
             }
         };
 
-        let jwt = macro_auth::middleware::decode_jwt::handler(jwt_validation_args, &access_token)
+        let jwt = quewd_auth::middleware::decode_jwt::handler(jwt_validation_args, &access_token)
             .map_err(|e| match e {
             MacroAuthError::JwtExpired => DecodeJwtError::Expired,
             other => DecodeJwtError::Invalid(other),

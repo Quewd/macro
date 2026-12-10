@@ -2,7 +2,7 @@ use super::*;
 use crate::domain::Correlation;
 use async_trait::async_trait;
 use axum::http::Request;
-use macro_auth::macro_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
+use quewd_auth::macro_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 const PRIVATE: &str = include_str!(
@@ -235,7 +235,7 @@ async fn propagate_scopes_the_signed_routine_run() {
         )
         .layer(axum::middleware::from_fn_with_state(state, propagate));
     let routine = Uuid::from_u128(0x7001);
-    let run = macro_auth::macro_api_token::RoutineRun {
+    let run = quewd_auth::macro_api_token::RoutineRun {
         routine_id: routine,
         run_id: Uuid::from_u128(0x7002),
         root_id: Uuid::from_u128(0x7003),
@@ -557,7 +557,7 @@ async fn a_service_without_a_database_enforces_the_signed_scope() {
 }
 
 /// The scope check reads the request's credentials as authentication does,
-/// through `macro_auth::credential`, and holds the request to every scope
+/// through `quewd_auth::credential`, and holds the request to every scope
 /// any verified token in it signs: a scoped token in the ambient cookie
 /// scopes the request whatever else it carries, however the query spells
 /// its key. Tokens of different users are refused.
@@ -602,7 +602,7 @@ async fn a_scoped_token_in_the_cookie_scopes_the_request_whatever_else_it_carrie
         agent_scope: None,
     })
     .unwrap();
-    let cookie_name = macro_auth::credential::access_token_cookie_name();
+    let cookie_name = quewd_auth::credential::access_token_cookie_name();
     let scoped_cookie = format!("{cookie_name}={scoped}");
     let cases: Vec<(String, Option<String>, Option<String>, StatusCode)> = vec![
         (
@@ -749,7 +749,7 @@ async fn propagate_refuses_tokens_of_different_users() {
     let cookie = |token: &str| {
         format!(
             "{}={token}",
-            macro_auth::credential::access_token_cookie_name()
+            quewd_auth::credential::access_token_cookie_name()
         )
     };
     type Case<'a> = (String, Vec<(&'a str, String)>, StatusCode);

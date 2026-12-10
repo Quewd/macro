@@ -1,4 +1,4 @@
-use macro_auth::InternalApiKey;
+use quewd_auth::InternalApiKey;
 
 #[test]
 fn internal_api_key_supports_comptime_clone_and_as_ref() {

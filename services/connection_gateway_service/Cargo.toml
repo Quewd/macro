@@ -52,7 +52,7 @@ futures = { workspace = true }
 http-body-util = { workspace = true }
 itertools = { workspace = true }
 last_online_tracker = { path = "../../crates/last_online_tracker" }
-macro_auth = { path = "../../crates/macro_auth" }
+quewd_auth = { path = "../../crates/macro_auth" }
 macro_authorization = { path = "../../crates/macro_authorization", features = [
   "postgres",
 ] }
@@ -95,4 +95,4 @@ doppler-config = { workspace = true }
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }
 cool_asserts = "2"
-macro_auth = { path = "../../crates/macro_auth", features = ["testing"] }
+quewd_auth = { path = "../../crates/macro_auth", features = ["testing"] }

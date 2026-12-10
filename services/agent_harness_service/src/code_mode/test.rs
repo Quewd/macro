@@ -654,7 +654,7 @@ const PUBLIC: &str = include_str!(
 /// correlation, so services with no database hold the run to it too.
 #[sqlx::test(migrator = "macro_db_migrator::MACRO_DB_MIGRATIONS")]
 async fn a_run_signs_its_sessions_scope_into_its_credential(pool: sqlx::PgPool) {
-    use macro_auth::middleware::decode_jwt::{JwtToken, JwtValidationArgs, handler};
+    use quewd_auth::middleware::decode_jwt::{JwtToken, JwtValidationArgs, handler};
     sqlx::raw_sql(
         r#"
         INSERT INTO macro_user (id, username, email, stripe_customer_id)

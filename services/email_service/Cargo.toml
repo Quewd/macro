@@ -134,7 +134,7 @@ html-escape = { workspace = true }
 http-body-util = { workspace = true }
 infer = { workspace = true }
 lol_html = { workspace = true }
-macro_auth = { path = "../../crates/macro_auth" }
+quewd_auth = { path = "../../crates/macro_auth" }
 macro_authorization = { path = "../../crates/macro_authorization", features = [
   "postgres",
 ] }
@@ -216,6 +216,6 @@ opentelemetry = { workspace = true, features = ["trace"] }
 opentelemetry_sdk = { workspace = true, features = ["trace", "testing"] }
 tracing-opentelemetry = { workspace = true }
 tracing-subscriber = { workspace = true }
-macro_auth = { path = "../../crates/macro_auth", features = ["testing"] }
+quewd_auth = { path = "../../crates/macro_auth", features = ["testing"] }
 macro_db_migrator = { path = "../../crates/macro_db_migrator" }
 wiremock = { workspace = true }

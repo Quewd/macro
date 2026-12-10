@@ -7,8 +7,8 @@ use axum::http::Request;
 use axum::http::StatusCode;
 use axum::routing::get;
 use http_body_util::BodyExt;
-use macro_auth::headers::{AccessTokenCookieExtractor, AccessTokenExtractor};
-use macro_auth::middleware::decode_jwt::JwtValidationArgs;
+use quewd_auth::headers::{AccessTokenCookieExtractor, AccessTokenExtractor};
+use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use tower::util::ServiceExt;
 
 use super::*;

@@ -16,7 +16,7 @@ use crate::is_program_run;
 ///
 /// Only a Quewd API JWT carries those signed claims, so this reads the
 /// request's credential once, through the cached
-/// [`macro_auth::credential::request_credential`] the route's own
+/// [`quewd_auth::credential::request_credential`] the route's own
 /// authentication uses, and checks the signature of the user token it
 /// authenticates with: no database lookup and no second credential
 /// extraction. A user API key, bot, harness or internal credential carries
@@ -30,9 +30,9 @@ pub async fn request_is_program<Svc: MacroAuthorizationService>(
         return (request, true);
     }
     let (mut parts, body) = request.into_parts();
-    let token = match macro_auth::credential::request_credential(&mut parts) {
-        Ok(macro_auth::credential::RequestCredential {
-            kind: macro_auth::credential::CredentialKind::UserToken { token, .. },
+    let token = match quewd_auth::credential::request_credential(&mut parts) {
+        Ok(quewd_auth::credential::RequestCredential {
+            kind: quewd_auth::credential::CredentialKind::UserToken { token, .. },
             ..
         }) => Some(token),
         _ => None,

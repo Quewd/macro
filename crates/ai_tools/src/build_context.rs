@@ -132,7 +132,7 @@ pub fn build_image_generator_from_env() -> Arc<dyn ImageGenerator> {
 pub fn build_cognition_tool_context() -> anyhow::Result<crate::ToolCognitionToolContext> {
     let client = cognition::outbound::CognitionClient::new(
         macro_service_urls::DocumentCognitionServiceUrl::new()?.as_ref(),
-        &macro_auth::InternalApiKey::new()?,
+        &quewd_auth::InternalApiKey::new()?,
         chat::domain::models::FREE_MODEL,
     )
     .map_err(rootcause::Report::into_anyhow)?;
@@ -659,7 +659,7 @@ pub async fn build_tool_service_context_from_env(
             app_origin: macro_service_urls::AppServiceUrl::new()?.to_string(),
             editing_worker_url: ai_editing_worker_url,
             static_files: static_file_service_client::StaticFileServiceClient::new(
-                macro_auth::InternalApiKey::new()?.to_string(),
+                quewd_auth::InternalApiKey::new()?.to_string(),
                 macro_service_urls::StaticFileServiceUrl::new()?.to_string(),
             ),
         },

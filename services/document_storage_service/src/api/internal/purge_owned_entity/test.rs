@@ -13,7 +13,7 @@ use axum::{
 use bot_id::BotId;
 use entity_registry::{OwnedPurgeOutcome, Owner, PurgeOwnedEntity};
 use jsonwebtoken::{Algorithm, EncodingKey, Header};
-use macro_auth::middleware::decode_jwt::{JwtValidationArgs, MacroAccessToken};
+use quewd_auth::middleware::decode_jwt::{JwtValidationArgs, MacroAccessToken};
 use macro_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer,

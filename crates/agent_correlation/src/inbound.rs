@@ -12,7 +12,7 @@ use axum::{
     middleware::Next,
     response::{IntoResponse, Response},
 };
-use macro_auth::{
+use quewd_auth::{
     credential::CredentialKind,
     macro_api_token::MacroApiToken,
     middleware::decode_jwt::{JwtToken, JwtValidationArgs},
@@ -70,7 +70,7 @@ where
 }
 
 /// The request's Quewd API tokens whose signatures verify, as
-/// [`macro_auth::credential::request_credential`] reads them: the one the
+/// [`quewd_auth::credential::request_credential`] reads them: the one the
 /// request authenticates with, if it is one, and every other the request
 /// carries. A request is held to every scope any of them is in, so sending
 /// an unscoped token beside a scoped one gains nothing. Tokens of different
@@ -84,7 +84,7 @@ fn verified_api_tokens(
     parts: &mut Parts,
     jwt: &JwtValidationArgs,
 ) -> Result<VerifiedTokens, CorrelationRejection> {
-    let credential = macro_auth::credential::request_credential(parts)
+    let credential = quewd_auth::credential::request_credential(parts)
         .map_err(|_| CorrelationRejection(CorrelationError::ConflictingCredentials))?;
     let authenticating_token = match &credential.kind {
         CredentialKind::UserToken { token, .. } => Some(token.as_str()),
@@ -101,7 +101,7 @@ fn verified_api_tokens(
     // token that doesn't verify (expired, or another kind of bearer) signs
     // nothing.
     for token in &credential.user_tokens {
-        match macro_auth::middleware::decode_jwt::handler(jwt, token) {
+        match quewd_auth::middleware::decode_jwt::handler(jwt, token) {
             Ok(JwtToken::MacroApiToken(decoded)) => {
                 users.push(decoded.macro_user_id.clone());
                 if Some(token.as_str()) == authenticating_token {

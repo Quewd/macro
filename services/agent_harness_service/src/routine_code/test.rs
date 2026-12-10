@@ -319,8 +319,8 @@ impl RoutineCredentials for SignedTokens {
         _: Option<ai_usage::RoutineUsage>,
     ) -> anyhow::Result<String> {
         let (agent_id, scope) = routine_claims(acts_as, dry_run);
-        macro_auth::macro_api_token::encode_macro_api_token(
-            macro_auth::macro_api_token::EncodeMacroApiTokenArgs {
+        quewd_auth::macro_api_token::encode_macro_api_token(
+            quewd_auth::macro_api_token::EncodeMacroApiTokenArgs {
                 fusionauth_id: "fixture".into(),
                 macro_user_id: "macro|owner@example.com".into(),
                 organization_id: None,
@@ -426,7 +426,7 @@ async fn a_dry_run_token_is_refused_every_write() {
             axum::routing::post(|| async { axum::http::StatusCode::OK }),
         )
         .layer(axum::middleware::from_fn_with_state(
-            macro_auth::middleware::decode_jwt::JwtValidationArgs::testing_macro_token(
+            quewd_auth::middleware::decode_jwt::JwtValidationArgs::testing_macro_token(
                 "fixture", PUBLIC,
             ),
             agent_correlation::inbound::enforce_signed_scope,

@@ -15,7 +15,7 @@ use super::{
 };
 
 /// Header carrying a bot authentication token.
-pub use macro_auth::credential::BOT_TOKEN_HEADER;
+pub use quewd_auth::credential::BOT_TOKEN_HEADER;
 /// Header carrying the access scope for a bot-authorized request.
 pub const BOT_SCOPE_HEADER: &str = "x-quewd-bot-scope";
 /// Header carrying the Quewd user ID a bot claims to act for.

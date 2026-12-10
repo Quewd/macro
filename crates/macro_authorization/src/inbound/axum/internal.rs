@@ -15,7 +15,7 @@ use super::{
 };
 
 /// Header carrying the shared key for standard internal service authorization.
-pub use macro_auth::credential::INTERNAL_API_KEY_HEADER;
+pub use quewd_auth::credential::INTERNAL_API_KEY_HEADER;
 /// Header carrying the acting Quewd user ID for standard internal authorization.
 pub const INTERNAL_MACRO_USER_ID_HEADER: &str = "x-internal-macro-user-id";
 /// Header carrying the acting organization ID for standard internal authorization.
@@ -26,7 +26,7 @@ pub const INTERNAL_FUSIONAUTH_USER_ID_HEADER: &str = "x-internal-fusionauth-user
 /// Legacy DSS header carrying the internal service authorization key.
 #[deprecated(note = "migrate callers to INTERNAL_API_KEY_HEADER")]
 pub const LEGACY_DSS_INTERNAL_API_KEY_HEADER: &str =
-    macro_auth::credential::LEGACY_DSS_INTERNAL_API_KEY_HEADER;
+    quewd_auth::credential::LEGACY_DSS_INTERNAL_API_KEY_HEADER;
 /// Legacy DSS header carrying the acting Quewd user ID.
 #[deprecated(note = "migrate callers to INTERNAL_MACRO_USER_ID_HEADER")]
 pub const LEGACY_DSS_INTERNAL_MACRO_USER_ID_HEADER: &str = "x-document-storage-service-user-id";

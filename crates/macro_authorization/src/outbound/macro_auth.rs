@@ -1,7 +1,7 @@
 #[cfg(test)]
 mod test;
 
-use ::macro_auth::{
+use ::quewd_auth::{
     error::MacroAuthError,
     middleware::decode_jwt::{self, JwtToken, JwtValidationArgs},
 };

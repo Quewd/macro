@@ -33,7 +33,7 @@ axum = { workspace = true, features = ["tower-log", "ws"] }
 chrono = { workspace = true }
 database_env_vars = { path = "../../crates/database_env_vars" }
 doppler-config = { workspace = true }
-macro_auth = { path = "../../crates/macro_auth" }
+quewd_auth = { path = "../../crates/macro_auth" }
 macro_authorization = { path = "../../crates/macro_authorization", features = [
   "postgres",
 ] }
@@ -68,7 +68,7 @@ workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
 [dev-dependencies]
 macro_db_migrator = { path = "../../crates/macro_db_migrator" }
 sha2 = { workspace = true }
-macro_auth = { path = "../../crates/macro_auth", features = ["testing"] }
+quewd_auth = { path = "../../crates/macro_auth", features = ["testing"] }
 tower = { workspace = true, features = ["util"] }
 
 [package.metadata.cargo-shear]

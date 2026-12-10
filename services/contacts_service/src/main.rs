@@ -133,7 +133,7 @@ async fn main() -> anyhow::Result<()> {
         outbox_worker.run().await;
     });
 
-    let jwt_args = macro_auth::middleware::decode_jwt::JwtValidationArgs::new_with_secret_manager(
+    let jwt_args = quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_with_secret_manager(
         config.environment,
         &secretsmanager_client,
     )

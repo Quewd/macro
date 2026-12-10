@@ -12,7 +12,7 @@ inbound = [
   "dep:askama",
   "dep:axum",
   "dep:axum-extra",
-  "dep:macro_auth",
+  "dep:quewd_auth",
   "dep:macro_authorization",
   "dep:macro_tower_layers",
   "dep:macro_user_id",
@@ -43,7 +43,7 @@ chrono = { workspace = true, optional = true }
 cursor_api_key = { path = "../../crates/cursor_api_key", optional = true }
 fusionauth = { path = "../../crates/fusionauth", optional = true }
 macro_authorization = { path = "../../crates/macro_authorization", default-features = false, optional = true }
-macro_auth = { path = "../../crates/macro_auth", optional = true }
+quewd_auth = { path = "../../crates/macro_auth", optional = true }
 macro_tower_layers = { path = "../../crates/macro_tower_layers", optional = true }
 macro_user_id = { path = "../../crates/macro_user_id", optional = true }
 model = { path = "../../crates/model", optional = true }
@@ -70,7 +70,7 @@ zeroize = { workspace = true, optional = true }
 [dev-dependencies]
 jsonwebtoken = { workspace = true }
 async-trait = { workspace = true }
-macro_auth = { path = "../../crates/macro_auth", features = ["testing"] }
+quewd_auth = { path = "../../crates/macro_auth", features = ["testing"] }
 macro_db_migrator = { path = "../../crates/macro_db_migrator" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }
 wiremock = { workspace = true }

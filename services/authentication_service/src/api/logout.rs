@@ -14,7 +14,7 @@ use axum::{
 };
 use cookie::Cookie;
 use fusionauth::FusionAuthClient;
-use macro_auth::{
+use quewd_auth::{
     headers::AccessTokenExtractor,
     middleware::decode_jwt::{JwtValidationArgs, fusionauth_user_of_access_token_allow_expired},
 };

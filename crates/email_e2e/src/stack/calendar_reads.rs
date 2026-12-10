@@ -22,7 +22,7 @@ use calendar_events::inbound::join_request_router::{
 use calendar_events::inbound::team_router::{CalendarTeamRouterState, team_calendar_router};
 use calendar_events::outbound::pg::PgCalendarRepository;
 use calendar_events::outbound::pg_team::PgCalendarTeamRepository;
-use macro_auth::middleware::decode_jwt::JwtValidationArgs;
+use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use macro_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer,
