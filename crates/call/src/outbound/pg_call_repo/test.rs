@@ -280,12 +280,14 @@ async fn add_team_member(
     team_id: &Uuid,
 ) -> anyhow::Result<()> {
     let macro_user_id = Uuid::now_v7();
+    // `stripe_customer_id` is unique; the team owner already took ''.
     sqlx::query(
-        r#"INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $3, '')"#,
+        r#"INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $3, $4)"#,
     )
     .bind(macro_user_id)
     .bind(user_id)
     .bind(format!("{user_id}@test.com"))
+    .bind(format!("cus_{macro_user_id}"))
     .execute(pool)
     .await?;
     sqlx::query(r#"INSERT INTO "User" (id, email, macro_user_id) VALUES ($1, $2, $3)"#)
