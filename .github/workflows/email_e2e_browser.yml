@@ -1636,7 +1636,7 @@ jobs:
         name: decide what to post
         run: |
           node --disable-warning=ExperimentalWarning --input-type=module-typescript <<'NODE_SCRIPT'
-          // Tells the Macro Alerts channel when an email end-to-end workflow turns red
+          // Tells the Quewd Alerts channel when an email end-to-end workflow turns red
           // on `main`, and when it turns green again. The last job of `email_e2e.yml`,
           // `email_e2e_browser.yml` and `email_e2e_full_stack.yml` runs it after every
           // other job, as does that of `channels_e2e.yml`, on a push to `main` and in

@@ -26,7 +26,7 @@ jobs:
         name: decide what to post
         run: |
           node --disable-warning=ExperimentalWarning --input-type=module-typescript <<'NODE_SCRIPT'
-          // Tells the Macro Alerts channel when Dev stops deploying, and when it
+          // Tells the Quewd Alerts channel when Dev stops deploying, and when it
           // deploys again. `Dev Deploy Alert` runs it when a `Deploy on Push` run ends,
           // and every quarter of an hour.
           //
@@ -66,8 +66,8 @@ jobs:
           // The script posts only when that differs from what the channel was last told:
           // failing while the channel shows Dev deploying posts the failure, and
           // deploying while it shows Dev failing posts that it deploys again. The job
-          // records what the channel shows in its last step, "Macro Alerts shows Dev
-          // failing" or "Macro Alerts shows Dev deploying", which runs only once a post
+          // records what the channel shows in its last step, "Quewd Alerts shows Dev
+          // failing" or "Quewd Alerts shows Dev deploying", which runs only once a post
           // succeeded or none was needed, so a run of the workflow succeeds only once it
           // recorded. The newest record among its recent successful runs and the
           // earlier attempts of its recent runs started again by hand, read through the
