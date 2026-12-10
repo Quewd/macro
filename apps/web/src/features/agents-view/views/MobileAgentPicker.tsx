@@ -1,3 +1,4 @@
+import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import {
   buildModelCatalog,
@@ -16,6 +17,7 @@ import { createMemo, createSignal, For, Show } from 'solid-js';
 import { AgentIcon } from '../components/AgentGlyph';
 import { AgentPickerIdentity } from '../components/AgentPickerIdentity';
 import { agentPickerGroups } from '../core/agent-picker-groups';
+import { localAgentSetupChoices } from '../core/local-agent-kinds';
 import { MACRO_PERSONA_ID, type RosterAgent } from '../core/roster';
 import { createComposerModels } from '../queries/composer-models';
 import type { AgentPickerProps } from './AgentPicker';
@@ -64,6 +66,10 @@ export function MobileAgentPicker(props: AgentPickerProps) {
         matches(`${agent.name} ${agent.runtime.label}`)
       )
     );
+  // Every local agent kind (Claude Code, Codex, Hermes...) is listed with its
+  // logo, saved or not, as on desktop; picking an unsaved one opens its setup.
+  const setupChoices = () =>
+    localAgentSetupChoices(props.agents).filter((agent) => matches(agent.name));
   const searchLabel = () =>
     browsing() || showAll()
       ? 'Search models'
@@ -306,6 +312,31 @@ export function MobileAgentPicker(props: AgentPickerProps) {
                   </div>
                 )}
               </For>
+              <Show when={!props.loading && setupChoices().length > 0}>
+                <div data-agent-setup-choices="">
+                  <MobileDrawer.Label class="px-4 pb-1 font-medium text-ink-muted">
+                    {t('agentControls.setUpOnComputer')}
+                  </MobileDrawer.Label>
+                  <MobileDrawer.Section
+                    class="rounded-none bg-transparent p-0"
+                    role="group"
+                    aria-label={t('agentControls.setUpOnComputer')}
+                  >
+                    <For each={setupChoices()}>
+                      {(agent) => (
+                        <MobileDrawer.Item
+                          onClick={() => {
+                            changeOpen(false);
+                            props.onConnect(agent);
+                          }}
+                        >
+                          <AgentPickerIdentity agent={agent} selected={false} />
+                        </MobileDrawer.Item>
+                      )}
+                    </For>
+                  </MobileDrawer.Section>
+                </div>
+              </Show>
               <Show when={!props.loading && !macro() && groups().length === 0}>
                 <p role="status" class="px-4 py-3 text-sm text-ink-muted">
                   {query() ? 'No matching agents' : 'No agents available'}

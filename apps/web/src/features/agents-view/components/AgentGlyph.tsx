@@ -7,6 +7,7 @@ import CodeIcon from '@icon/system/regular/code.svg';
 import RobotIcon from '@icon/system/regular/robot.svg';
 import CodexLogo from '@icon/wide-codex-ide.svg';
 import CursorIcon from '@icon/wide-cursor-ide.svg';
+import HermesLogo from '@icon/wide-hermes.svg';
 import { cn } from '@ui';
 import { type JSX, Show } from 'solid-js';
 import { match } from 'ts-pattern';
@@ -27,7 +28,7 @@ const MACRO_IDS: ReadonlySet<string> = new Set([
   MACRO_CODER_BOT_ID,
 ]);
 
-/** A local agent without a shipped logo wears its initial. */
+/** A local agent without a shipped logo (OpenCode, OpenClaw) wears its initial. */
 function Monogram(props: { letter: string; class?: string }) {
   return (
     <span
@@ -47,13 +48,18 @@ function Monogram(props: { letter: string; class?: string }) {
  * (Claude Code, Codex), its initial, or a robot.
  */
 export function AgentIcon(props: {
-  agent: Pick<GlyphAgent, 'id' | 'botId'> & { name?: string };
+  agent: Pick<GlyphAgent, 'id' | 'botId'> & { name?: string; harness?: string };
   class?: string;
 }) {
   const id = () => props.agent.botId ?? props.agent.id;
   const cls = () => props.class ?? 'ph';
   const local = () =>
-    localAgentKind({ id: props.agent.id, name: props.agent.name });
+    localAgentKind({
+      id: props.agent.id,
+      botId: props.agent.botId,
+      name: props.agent.name,
+      harness: props.agent.harness,
+    });
   return (
     <Show
       when={MACRO_IDS.has(id())}
@@ -61,22 +67,14 @@ export function AgentIcon(props: {
         <Show
           when={id() === CURSOR_BOT_ID}
           fallback={
-            <Show
-              when={local()}
-              fallback={<RobotIcon class={cls()} />}
-              keyed
-            >
+            <Show when={local()} fallback={<RobotIcon class={cls()} />} keyed>
               {(slug) =>
                 match(slug)
                   .with('claude-code', () => <ClaudeLogo class={cls()} />)
                   .with('codex', () => <CodexLogo class={cls()} />)
-                  .with('hermes', () => <Monogram letter="H" class={cls()} />)
-                  .with('opencode', () => (
-                    <Monogram letter="O" class={cls()} />
-                  ))
-                  .with('openclaw', () => (
-                    <Monogram letter="C" class={cls()} />
-                  ))
+                  .with('hermes', () => <HermesLogo class={cls()} />)
+                  .with('opencode', () => <Monogram letter="O" class={cls()} />)
+                  .with('openclaw', () => <Monogram letter="C" class={cls()} />)
                   .exhaustive()
               }
             </Show>
