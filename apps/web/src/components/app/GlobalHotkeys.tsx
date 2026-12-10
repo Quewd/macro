@@ -66,8 +66,12 @@ import {
 } from '@theme/utils/themeUtils';
 import { ResultAsync } from 'neverthrow';
 import { type Component, onCleanup, Show } from 'solid-js';
+import { splitAside } from '../view-shell/split-aside-registry';
+import { sidebarContent } from './app-sidebar/sidebar';
+import { useDesktopMenuActions } from './desktop-menu-actions';
 import { rightPanel } from './right-panel';
 import { useSplitLayout } from './split-layout/layout';
+import { canShellGoBack, shellGoBack } from './split-layout/shell-back';
 
 // `keyword` is the English name, kept as a search term in every language;
 // `label` is the displayed (translated) name.
@@ -446,6 +450,40 @@ export default function GlobalShortcuts() {
     }
     openSettings(tab);
   };
+
+  // The Quewd items of the macOS menu bar.
+  useDesktopMenuActions({
+    'new-chat': () => {
+      // Home with nothing open is the new-chat screen.
+      openWithSplit(sidebarContent('home'), {
+        resume: false,
+        mergeHistory: false,
+      });
+    },
+    search: () => {
+      if (!CommandState.isOpen()) {
+        analytics.track('command_menu_open', { from: 'desktop_menu' });
+        CommandState.toggle();
+      }
+    },
+    settings: () => openSettingsAt(),
+    'toggle-sidebar': () => {
+      const aside = splitAside(globalSplitManager()?.activeSplitId());
+      if (aside?.canCollapse()) aside.toggle();
+    },
+    back: () => {
+      if (canShellGoBack()) shellGoBack();
+    },
+    forward: () => {
+      const split = globalSplitManager()?.activeSplit();
+      if (split?.canGoForward()) split.goForward();
+    },
+    'keyboard-shortcuts': () =>
+      fireAndForget(
+        toggleKeyboardShortcuts(getShortcutSheet(activeScope())),
+        'desktop-menu-action'
+      ),
+  });
 
   registerHotkey({
     hotkeyToken: TOKENS.global.toggleSettings,
