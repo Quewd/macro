@@ -45,8 +45,7 @@ const GOOGLE_QUESTIONS: TrustQuestion[] = [
     answer: () => (
       <>
         Data received through Google Workspace APIs is not used to develop or
-        train generalized AI models. Quewd also maintains zero data retention
-        agreements with OpenAI and Anthropic for model processing.
+        train generalized AI models.
       </>
     ),
   },
@@ -107,18 +106,6 @@ const MICROSOFT_QUESTIONS: TrustQuestion[] = [
 ];
 
 const SECURITY_QUESTIONS: TrustQuestion[] = [
-  {
-    title: 'What does zero data retention mean?',
-    answer: () => (
-      <>
-        When you use an agent, information needed for your request is processed
-        by its model provider. Our agreements with OpenAI and Anthropic provide
-        zero data retention and no training on that data. This concerns model
-        processing: Quewd still stores the workspace content needed to provide
-        the service.
-      </>
-    ),
-  },
   {
     title: 'Who can access production data?',
     answer: () => (

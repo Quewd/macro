@@ -211,13 +211,11 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
       >
         <div data-privacy-item class="flex min-w-0 flex-col items-center">
           <LockIcon class="size-5 text-ink-muted" aria-hidden="true" />
-          <h2 class="mt-3 text-xs font-medium leading-5 text-ink">
-            Zero retention
-          </h2>
+          <h2 class="mt-3 text-xs font-medium leading-5 text-ink">Encrypted</h2>
           <p class="mt-1 text-[11px] leading-[1.6] text-ink-extra-muted sm:text-xs">
-            Agreements with
+            In transit
             <br />
-            OpenAI &amp; Anthropic
+            and at rest
           </p>
         </div>
         <div data-privacy-item class="flex min-w-0 flex-col items-center">
