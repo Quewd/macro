@@ -24,6 +24,7 @@ pub mod auth;
 pub mod computer;
 pub mod hermes;
 pub mod http;
+pub mod sends;
 use serde_json::Value;
 
 /// A transcript written to this recently counts as a session still working.

@@ -71,7 +71,7 @@ describe('bridge client', () => {
       async () => 't',
       'http://bridge'
     );
-    expect(await client.hermesSend('k', 'hi')).toBe(true);
+    expect(await client.hermesSend('k', 'hi')).toMatchObject({ kind: 'sent' });
     expect(calls[0].url).toBe('http://bridge/hermes/send');
     expect(calls[0].init.method).toBe('POST');
     expect(JSON.parse(calls[0].init.body as string)).toEqual({
@@ -90,6 +90,29 @@ describe('bridge client', () => {
       async () => 't'
     );
     expect(await client.list()).toBeUndefined();
+  });
+});
+
+describe('hermes send outcome', () => {
+  const answering = (response: Response) =>
+    createBridgeClient(
+      async () => response,
+      async () => 't',
+      'http://bridge'
+    );
+  it('names the exact channel it went to', async () => {
+    const client = answering(
+      new Response(JSON.stringify({ target: 'photon:g1', chatType: 'group' }))
+    );
+    expect(await client.hermesSend('k', 'hi')).toEqual({
+      kind: 'sent',
+      target: 'photon:g1',
+      chatType: 'group',
+    });
+  });
+  it('a send with no answer is unknown, not failed', async () => {
+    const client = answering(new Response('', { status: 504 }));
+    expect(await client.hermesSend('k', 'hi')).toEqual({ kind: 'unknown' });
   });
 });
 

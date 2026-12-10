@@ -20,11 +20,15 @@ export function HermesComposer(props: {
     if (busy() || text().trim() === '') return;
     setError(undefined);
     setBusy(true);
-    const sent = await client().hermesSend(props.conversationKey, text());
+    const result = await client().hermesSend(props.conversationKey, text());
     setBusy(false);
-    if (sent) {
+    if (result.kind === 'sent') {
       setText('');
       props.onSent?.();
+    } else if (result.kind === 'unknown') {
+      // It may have gone out: clear the box so it is not sent twice.
+      setText('');
+      setError(t('agentWork.hermesSendUnknown'));
     } else {
       setError(t('agentWork.hermesSendFailed'));
     }

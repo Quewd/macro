@@ -3,9 +3,11 @@
 //! Only Quewd gets in: every request needs a Quewd bearer token that Quewd's
 //! own authentication service vouches for (a person, or an agent or bot
 //! acting for them; see [`crate::auth`]), a loopback Host (so a rebound DNS
-//! name cannot reach it), and from a browser, an exact Quewd app origin.
-//! Past the gate, Quewd reaches everything: every session, every Hermes
-//! conversation and tool, and replies.
+//! name cannot reach it), and an exact Quewd app origin (agents send the
+//! app's origin too; a request without one is refused). Past the gate, Quewd
+//! reaches everything: every session, every Hermes conversation and tool,
+//! and replies. Replies are rate-limited and every one is written to an
+//! audit log Eric can read (`GET /hermes/sends`).
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -20,8 +22,9 @@ use axum::routing::{get, post};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::auth::Access;
+use crate::auth::{Access, Caller};
 use crate::hermes::{Hermes, HermesConversation, HermesError, HermesMessage};
+use crate::sends::{Audit, SendRecord};
 use crate::{Item, Page, SessionSummary, Source, discover, files_touched, find, read_page};
 
 /// The port the bridge listens on, on 127.0.0.1.
@@ -34,6 +37,7 @@ struct Home(Arc<PathBuf>);
 struct Bridge {
     home: Home,
     hermes: Arc<Hermes>,
+    audit: Arc<Audit>,
 }
 
 impl axum::extract::FromRef<Bridge> for Home {
@@ -52,9 +56,11 @@ pub fn router(home: PathBuf, hermes: Arc<Hermes>, access: Arc<Access>) -> Router
         .route("/hermes/conversations", get(hermes_conversations))
         .route("/hermes/messages", get(hermes_messages))
         .route("/hermes/send", post(hermes_send))
+        .route("/hermes/sends", get(hermes_sends))
         .route("/hermes/tools/{name}", post(hermes_tool))
         .layer(middleware::from_fn_with_state(access, guard))
         .with_state(Bridge {
+            audit: Arc::new(Audit::new(home.join(crate::sends::AUDIT_FILE))),
             home: Home(Arc::new(home)),
             hermes,
         })
@@ -76,7 +82,7 @@ fn bearer(headers: &HeaderMap) -> Option<&str> {
         .strip_prefix("Bearer ")
 }
 
-async fn guard(State(access): State<Arc<Access>>, request: Request, next: Next) -> Response {
+async fn guard(State(access): State<Arc<Access>>, mut request: Request, next: Next) -> Response {
     let headers = request.headers();
     if !loopback_host(headers) {
         return StatusCode::FORBIDDEN.into_response();
@@ -85,9 +91,7 @@ async fn guard(State(access): State<Arc<Access>>, request: Request, next: Next) 
         .get(header::ORIGIN)
         .and_then(|o| o.to_str().ok())
         .map(str::to_owned);
-    if let Some(origin) = &origin
-        && !access.origin_allowed(origin)
-    {
+    if !origin.as_deref().is_some_and(|o| access.origin_allowed(o)) {
         return StatusCode::FORBIDDEN.into_response();
     }
     if request.method() == Method::OPTIONS {
@@ -96,13 +100,14 @@ async fn guard(State(access): State<Arc<Access>>, request: Request, next: Next) 
     if request.method() != Method::GET && request.method() != Method::POST {
         return StatusCode::METHOD_NOT_ALLOWED.into_response();
     }
-    let allowed = match bearer(headers) {
-        Some(token) => access.allows(token).await,
-        None => false,
+    let caller = match bearer(headers) {
+        Some(token) => access.caller(token).await,
+        None => None,
     };
-    if !allowed {
+    let Some(caller) = caller else {
         return with_cors(StatusCode::UNAUTHORIZED.into_response(), origin.as_deref());
-    }
+    };
+    request.extensions_mut().insert(caller);
     with_cors(next.run(request).await, origin.as_deref())
 }
 
@@ -113,7 +118,7 @@ fn with_cors(mut response: Response, origin: Option<&str>) -> Response {
         headers.insert(header::VARY, HeaderValue::from_static("origin"));
         headers.insert(
             header::ACCESS_CONTROL_ALLOW_HEADERS,
-            HeaderValue::from_static("authorization, content-type"),
+            HeaderValue::from_static("authorization, content-type, x-quewd-agent"),
         );
         headers.insert(
             header::ACCESS_CONTROL_ALLOW_METHODS,
@@ -236,19 +241,44 @@ struct SendRequest {
     text: String,
 }
 
-#[derive(Serialize)]
-struct SentResponse {
-    sent: bool,
-}
+/// The agent a caller says it is (`x-quewd-agent`), for the audit log only.
+const AGENT_HEADER: &str = "x-quewd-agent";
 
 async fn hermes_send(
     State(bridge): State<Bridge>,
+    axum::Extension(caller): axum::Extension<Caller>,
+    headers: HeaderMap,
     axum::Json(request): axum::Json<SendRequest>,
 ) -> Response {
-    match bridge.hermes.send(&request.key, &request.text).await {
-        Ok(()) => axum::Json(SentResponse { sent: true }).into_response(),
+    let agent = headers
+        .get(AGENT_HEADER)
+        .and_then(|h| h.to_str().ok())
+        .map(|a| a.chars().take(128).collect::<String>());
+    if !bridge.audit.take_turn().await {
+        bridge
+            .audit
+            .write(SendRecord::new(&caller, agent, &request.key, None, &request.text, "rate-limited"))
+            .await;
+        return StatusCode::TOO_MANY_REQUESTS.into_response();
+    }
+    let result = bridge.hermes.send(&request.key, &request.text).await;
+    let (target, outcome) = match &result {
+        Ok(sent) => (Some(sent.target.clone()), "sent"),
+        Err(HermesError::Unknown) => (None, "unknown"),
+        Err(_) => (None, "refused"),
+    };
+    bridge
+        .audit
+        .write(SendRecord::new(&caller, agent, &request.key, target, &request.text, outcome))
+        .await;
+    match result {
+        Ok(sent) => axum::Json(sent).into_response(),
         Err(error) => hermes_error(error),
     }
+}
+
+async fn hermes_sends(State(bridge): State<Bridge>) -> Response {
+    axum::Json(bridge.audit.recent().await).into_response()
 }
 
 async fn hermes_tool(
@@ -269,6 +299,9 @@ fn hermes_error(error: HermesError) -> Response {
         HermesError::BadText => StatusCode::UNPROCESSABLE_ENTITY,
         HermesError::NoChannel => StatusCode::CONFLICT,
         HermesError::BadTool => StatusCode::NOT_FOUND,
+        HermesError::Ambiguous => StatusCode::CONFLICT,
+        // It may have gone out: say so, never "failed".
+        HermesError::Unknown => StatusCode::GATEWAY_TIMEOUT,
         HermesError::Unavailable(_) | HermesError::Protocol => StatusCode::SERVICE_UNAVAILABLE,
     }
     .into_response()

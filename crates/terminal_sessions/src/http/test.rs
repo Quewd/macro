@@ -41,11 +41,22 @@ async fn send(
     home: &tempfile::TempDir,
     request: Request<Body>,
 ) -> (StatusCode, axum::http::HeaderMap, String) {
+    send_with(
+        home,
+        crate::hermes::Hermes::new(Arc::new(|| Err(std::io::Error::other("no hermes here")))),
+        request,
+    )
+    .await
+}
+
+async fn send_with(
+    home: &tempfile::TempDir,
+    hermes: crate::hermes::Hermes,
+    request: Request<Body>,
+) -> (StatusCode, axum::http::HeaderMap, String) {
     let response = router(
         home.path().to_owned(),
-        Arc::new(crate::hermes::Hermes::new(Arc::new(|| {
-            Err(std::io::Error::other("no hermes here"))
-        }))),
+        Arc::new(hermes),
         Arc::new(Access::new(settings(), fake_quewd(Arc::default()))),
     )
     .oneshot(request)
@@ -87,7 +98,7 @@ async fn the_signed_in_app_lists_and_reads_sessions() {
 async fn quewd_agents_and_bots_get_everything_too() {
     let home = home();
     for token in [AGENT_TOKEN, TEAM_BOT_TOKEN] {
-        let (status, _, body) = send(&home, get("/sessions", None, Some(token))).await;
+        let (status, _, body) = send(&home, get("/sessions", Some(APP), Some(token))).await;
         assert_eq!(status, StatusCode::OK, "{token}");
         assert!(body.contains(ID));
     }
@@ -98,17 +109,18 @@ async fn without_quewd_auth_nothing_is_read() {
     let home = home();
     for (request, expected) in [
         (get("/sessions", Some(APP), None), StatusCode::UNAUTHORIZED),
-        (get("/sessions", None, None), StatusCode::UNAUTHORIZED),
+        (get("/sessions", None, None), StatusCode::FORBIDDEN),
+        (get("/sessions", None, Some(PERSON_TOKEN)), StatusCode::FORBIDDEN),
         (
-            get("/sessions", None, Some("stranger-token")),
+            get("/sessions", Some(APP), Some("stranger-token")),
             StatusCode::UNAUTHORIZED,
         ),
         (
-            get("/sessions", None, Some("forged")),
+            get("/sessions", Some(APP), Some("forged")),
             StatusCode::UNAUTHORIZED,
         ),
         (
-            get("/hermes/conversations", None, None),
+            get("/hermes/conversations", Some(APP), None),
             StatusCode::UNAUTHORIZED,
         ),
         (
@@ -143,6 +155,7 @@ async fn without_quewd_auth_nothing_is_read() {
     assert_eq!(send(&home, rebound).await.0, StatusCode::FORBIDDEN);
     let send_without_auth = Request::post("/hermes/send")
         .header("host", "127.0.0.1:47616")
+        .header("origin", APP)
         .header("content-type", "application/json")
         .body(Body::from(r#"{"key":"k","text":"hi"}"#))
         .unwrap();
@@ -159,7 +172,7 @@ async fn ids_never_become_paths() {
         &home,
         get(
             "/sessions/claude-code/..%2F..%2Fetc",
-            None,
+            Some(APP),
             Some(PERSON_TOKEN),
         ),
     )
@@ -176,4 +189,56 @@ async fn hermes_without_hermes_says_unavailable() {
     )
     .await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE);
+}
+
+fn post_send(token: Option<&str>, agent: Option<&str>) -> Request<Body> {
+    let mut request = Request::post("/hermes/send")
+        .header("host", "127.0.0.1:47616")
+        .header("origin", APP)
+        .header("content-type", "application/json");
+    if let Some(token) = token {
+        request = request.header("authorization", format!("Bearer {token}"));
+    }
+    if let Some(agent) = agent {
+        request = request.header("x-quewd-agent", agent);
+    }
+    request
+        .body(Body::from(
+            serde_json::json!({"key": crate::hermes::test::KEY, "text": "on my way"}).to_string(),
+        ))
+        .unwrap()
+}
+
+#[tokio::test]
+async fn an_agent_reply_goes_out_once_and_is_audited() {
+    let home = home();
+    let calls = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let (status, _, body) = send_with(
+        &home,
+        crate::hermes::test::fake_hermes(calls.clone()),
+        post_send(Some(AGENT_TOKEN), Some("support-bot")),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(body.contains(r#""chatType":"dm""#), "{body}");
+    let log = std::fs::read_to_string(home.path().join(crate::sends::AUDIT_FILE)).unwrap();
+    assert!(log.contains("support-bot") && log.contains(r#""outcome":"sent""#), "{log}");
+    assert!(!log.contains("on my way"), "the text itself is never logged");
+}
+
+#[tokio::test]
+async fn an_unauthenticated_send_reaches_nothing() {
+    let home = home();
+    let calls = Arc::new(std::sync::Mutex::new(Vec::new()));
+    for token in [None, Some("forged"), Some("stranger-token")] {
+        let (status, ..) = send_with(
+            &home,
+            crate::hermes::test::fake_hermes(calls.clone()),
+            post_send(token, None),
+        )
+        .await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+    }
+    assert!(calls.lock().unwrap().is_empty(), "Hermes was never called");
+    assert!(!home.path().join(crate::sends::AUDIT_FILE).exists());
 }

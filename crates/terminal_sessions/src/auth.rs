@@ -63,7 +63,7 @@ pub const DEFAULT_ORIGINS: [&str; 3] = [
 pub struct Access {
     verify: Arc<Verify>,
     settings: Settings,
-    seen: Mutex<HashMap<u64, (bool, Instant)>>,
+    seen: Mutex<HashMap<u64, (Option<Caller>, Instant)>>,
     salt: std::collections::hash_map::RandomState,
 }
 
@@ -106,27 +106,33 @@ impl Access {
 
     /// Whether `token` is a Quewd token of someone this Mac trusts.
     pub async fn allows(&self, token: &str) -> bool {
+        self.caller(token).await.is_some()
+    }
+
+    /// Who `token` belongs to, if it is a Quewd token of someone this Mac
+    /// trusts.
+    pub async fn caller(&self, token: &str) -> Option<Caller> {
         if token.is_empty() {
-            return false;
+            return None;
         }
         let key = {
             let mut hasher = self.salt.build_hasher();
             hasher.write(token.as_bytes());
             hasher.finish()
         };
-        if let Some((allowed, at)) = self.seen.lock().await.get(&key).copied() {
-            let fresh_for = if allowed { ALLOWED_FOR } else { REFUSED_FOR };
+        if let Some((caller, at)) = self.seen.lock().await.get(&key).cloned() {
+            let fresh_for = if caller.is_some() { ALLOWED_FOR } else { REFUSED_FOR };
             if at.elapsed() < fresh_for {
-                return allowed;
+                return caller;
             }
         }
-        let allowed = (self.verify)(token.to_owned())
+        let caller = (self.verify)(token.to_owned())
             .await
-            .is_some_and(|caller| self.trusts(&caller));
+            .filter(|caller| self.trusts(caller));
         let mut seen = self.seen.lock().await;
         seen.retain(|_, (_, at)| at.elapsed() < ALLOWED_FOR);
-        seen.insert(key, (allowed, Instant::now()));
-        allowed
+        seen.insert(key, (caller.clone(), Instant::now()));
+        caller
     }
 
     fn trusts(&self, caller: &Caller) -> bool {

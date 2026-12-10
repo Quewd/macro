@@ -147,6 +147,8 @@ export default {
   hermesSend: 'Send',
   hermesSending: 'Sending…',
   hermesSendFailed: 'Could not send. Nothing was sent.',
+  hermesSendUnknown:
+    'Hermes did not answer, so it may have gone out. Check the conversation before sending again.',
   continueHereWorking: 'Running in the terminal',
   continueHereFailed: 'Couldn’t open it here. Try again.',
 };

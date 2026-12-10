@@ -28,6 +28,29 @@ export type TerminalSession = {
   alive: boolean;
 };
 
+/** Where a Hermes reply went. */
+export type HermesSent = { target: string; chatType: string };
+
+/** How a Hermes reply ended. */
+export type HermesSendResult =
+  | ({ kind: 'sent' } & HermesSent)
+  | { kind: 'unknown' }
+  | { kind: 'failed' };
+
+/** One line of the bridge's send audit log (the text is only hashed). */
+export type HermesSendRecord = {
+  atMs: number;
+  userId: string;
+  agent?: string | null;
+  conversation: string;
+  target?: string | null;
+  textSha256: string;
+  outcome: 'sent' | 'unknown' | 'refused' | 'rate-limited';
+};
+
+/** The bridge's answer when a send may have gone out. */
+const GATEWAY_TIMEOUT = 504;
+
 /** A Quewd helper paired on this Mac, and what it runs. */
 export type ComputerHelper = {
   harnessId: string;
@@ -101,10 +124,10 @@ export function createBridgeClient(
   // The bridge is a loopback process, not a Quewd service, so it has no
   // service client; a failed call (bridge not running: web build, other
   // machines, signed out) shows nothing.
-  const call = async <T>(
+  const send = async (
     path: string,
     payload?: unknown
-  ): Promise<T | undefined> => {
+  ): Promise<Response | undefined> => {
     const bearer = await fromPromise(token(), () => 'no-token' as const);
     if (bearer.isErr() || !bearer.value) return undefined;
     const headers: Record<string, string> = {
@@ -122,13 +145,22 @@ export function createBridgeClient(
       fetchFn(`${origin}${path}`, init),
       () => 'unreachable' as const
     );
-    if (response.isErr() || !response.value.ok) return undefined;
+    return response.isOk() ? response.value : undefined;
+  };
+  const read = async <T>(
+    response: Response | undefined
+  ): Promise<T | undefined> => {
+    if (!response?.ok) return undefined;
     const answer = await fromPromise(
-      response.value.json() as Promise<T>,
+      response.json() as Promise<T>,
       () => 'unreadable' as const
     );
     return answer.isOk() ? answer.value : undefined;
   };
+  const call = async <T>(
+    path: string,
+    payload?: unknown
+  ): Promise<T | undefined> => read<T>(await send(path, payload));
   return {
     async list(): Promise<TerminalSession[] | undefined> {
       return (await call<{ sessions: TerminalSession[] }>('/sessions'))
@@ -157,10 +189,20 @@ export function createBridgeClient(
         )
       )?.messages;
     },
-    /** Replies in a Hermes conversation, on the channel Hermes lists for it. */
-    async hermesSend(key: string, text: string): Promise<boolean> {
-      const sent = await call<{ sent: boolean }>('/hermes/send', { key, text });
-      return sent?.sent === true;
+    /**
+     * Replies in a Hermes conversation, on the one channel Hermes lists for
+     * it. `unknown`: Hermes took it but never answered, so it may have gone
+     * out; never resend without checking the conversation.
+     */
+    async hermesSend(key: string, text: string): Promise<HermesSendResult> {
+      const response = await send('/hermes/send', { key, text });
+      if (response?.status === GATEWAY_TIMEOUT) return { kind: 'unknown' };
+      const sent = await read<HermesSent>(response);
+      return sent ? { kind: 'sent', ...sent } : { kind: 'failed' };
+    },
+    /** Every reply sent through the bridge, newest last. */
+    async hermesSends(): Promise<HermesSendRecord[] | undefined> {
+      return call<HermesSendRecord[]>('/hermes/sends');
     },
     /** Any Hermes tool by name, with Hermes' own arguments. */
     hermesTool<T = unknown>(name: string, args: object = {}) {

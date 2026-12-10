@@ -53,6 +53,23 @@ pub enum HermesError {
     /// Not a tool name Hermes could have.
     #[error("bad tool name")]
     BadTool,
+    /// Hermes lists more than one channel this conversation could mean.
+    #[error("more than one channel for this conversation")]
+    Ambiguous,
+    /// The send was handed to Hermes but no answer came back: it may have
+    /// gone out. Never retried, and the caller must not resend blindly.
+    #[error("send outcome unknown")]
+    Unknown,
+}
+
+/// Where a reply went.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Sent {
+    /// Hermes' exact target, `<platform>:<chat id>`.
+    pub target: String,
+    /// `dm` or `group`, as Hermes lists the channel.
+    pub chat_type: String,
 }
 
 /// One Hermes conversation.
@@ -298,8 +315,10 @@ impl Hermes {
         self.invoke(name, arguments).await
     }
 
-    /// Reply in the conversation `key`. Only to a channel Hermes lists for it.
-    pub async fn send(&self, key: &str, text: &str) -> Result<(), HermesError> {
+    /// Reply in the conversation `key`. Only to the one channel Hermes lists
+    /// for it (same platform, chat id and chat type). A send Hermes took but
+    /// did not answer is [`HermesError::Unknown`], never "failed".
+    pub async fn send(&self, key: &str, text: &str) -> Result<Sent, HermesError> {
         if text.trim().is_empty() || text.chars().count() > SEND_LIMIT {
             return Err(HermesError::BadText);
         }
@@ -309,29 +328,47 @@ impl Hermes {
             .into_iter()
             .find(|c| c.key == key)
             .ok_or(HermesError::NotFound)?;
-        let target = self.target(key, &conversation.platform).await?;
-        self.invoke(SEND_TOOL, json!({"target": target, "message": text}))
+        let sent = self.channel(key, &conversation.platform).await?;
+        match self
+            .invoke(SEND_TOOL, json!({"target": sent.target, "message": text}))
             .await
-            .map(|_| ())
+        {
+            Ok(_) => Ok(sent),
+            // Hermes could not even start: nothing went out.
+            Err(error @ HermesError::Unavailable(_)) => Err(error),
+            Err(_) => Err(HermesError::Unknown),
+        }
     }
 
-    /// Keys are `agent:<profile>:<platform>:<chat type>:<chat id>`; Hermes
-    /// sends to `<platform>:<chat id>`, and only to a channel it lists.
-    async fn target(&self, key: &str, platform: &str) -> Result<String, HermesError> {
-        let chat = key.splitn(5, ':').nth(4).ok_or(HermesError::NoChannel)?;
+    /// Keys are `agent:<profile>:<platform>:<chat type>:<chat id>`. The
+    /// target is the one channel Hermes lists with that platform, chat id
+    /// and chat type; none or several is an error, never a guess.
+    async fn channel(&self, key: &str, platform: &str) -> Result<Sent, HermesError> {
+        let mut parts = key.splitn(5, ':').skip(3);
+        let (Some(chat_type), Some(chat)) = (parts.next(), parts.next()) else {
+            return Err(HermesError::NoChannel);
+        };
         let target = format!("{platform}:{chat}");
         let channels = self.call("channels_list", json!({})).await?;
-        let listed = channels
+        let matches: Vec<&Value> = channels
             .get("channels")
             .and_then(Value::as_array)
-            .is_some_and(|list| {
+            .map(|list| {
                 list.iter()
-                    .any(|c| c.get("target").and_then(Value::as_str) == Some(target.as_str()))
-            });
-        if listed {
-            Ok(target)
-        } else {
-            Err(HermesError::NoChannel)
+                    .filter(|c| {
+                        c.get("target").and_then(Value::as_str) == Some(target.as_str())
+                            && c.get("chat_type").and_then(Value::as_str) == Some(chat_type)
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        match matches.as_slice() {
+            [_] => Ok(Sent {
+                target,
+                chat_type: chat_type.to_owned(),
+            }),
+            [] => Err(HermesError::NoChannel),
+            _ => Err(HermesError::Ambiguous),
         }
     }
 }
@@ -383,4 +420,4 @@ fn message(value: &Value) -> Option<HermesMessage> {
 }
 
 #[cfg(test)]
-mod test;
+pub(crate) mod test;

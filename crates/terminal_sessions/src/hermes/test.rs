@@ -5,11 +5,12 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 
 use super::*;
 
-const KEY: &str = "agent:main:photon:dm:any;-;+15550000000";
+pub(crate) const KEY: &str = "agent:main:photon:dm:any;-;+15550000000";
+const GROUP_KEY: &str = "agent:main:photon:group:g1";
 
 /// A fake `hermes mcp-serve` on a pipe that records every tool it is asked
 /// to call.
-fn fake_hermes(calls: Arc<StdMutex<Vec<String>>>) -> Hermes {
+pub(crate) fn fake_hermes(calls: Arc<StdMutex<Vec<String>>>) -> Hermes {
     Hermes::new(Arc::new(move || {
         let (client, server) = tokio::io::duplex(1 << 16);
         let (server_read, mut server_write) = tokio::io::split(server);
@@ -31,17 +32,32 @@ fn fake_hermes(calls: Arc<StdMutex<Vec<String>>>) -> Hermes {
                             name.clone()
                         };
                         calls.lock().unwrap().push(record);
+                        // A Hermes that takes a send and dies before answering.
+                        if name == "messages_send"
+                            && request["params"]["arguments"]["target"]
+                                .as_str()
+                                .is_some_and(|t| t.ends_with(":drop"))
+                        {
+                            return;
+                        }
                         let body = match name.as_str() {
                             "conversations_list" => json!({"conversations": [
                                 {"session_key": KEY, "platform": "photon", "display_name": "any;-;+15550000000", "user_name": "+15550000000", "updated_at": "2026-12-08T07:11:46"},
-                                {"session_key": "agent:main:local:dm:x", "platform": "tui", "display_name": ""}
+                                {"session_key": "agent:main:local:dm:x", "platform": "tui", "display_name": ""},
+                                {"session_key": GROUP_KEY, "platform": "photon", "display_name": "Family"},
+                                {"session_key": "agent:main:photon:dm:twice", "platform": "photon", "display_name": "Twice"},
+                                {"session_key": "agent:main:photon:dm:drop", "platform": "photon", "display_name": "Drop"}
                             ]}),
                             "messages_read" => json!({"messages": [
                                 {"role": "user", "content": "hi", "timestamp": "2026-12-08T07:10:00"},
                                 {"role": "assistant", "content": "key is sk-ant-api03-abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJ", "timestamp": "2026-12-08T07:11:00"}
                             ]}),
                             "channels_list" => json!({"count": 1, "channels": [
-                                {"target": "photon:any;-;+15550000000", "platform": "photon", "name": "+15550000000", "chat_type": "dm"}
+                                {"target": "photon:any;-;+15550000000", "platform": "photon", "name": "+15550000000", "chat_type": "dm"},
+                                {"target": "photon:g1", "platform": "photon", "name": "Family", "chat_type": "group"},
+                                {"target": "photon:twice", "platform": "photon", "name": "Twice", "chat_type": "dm"},
+                                {"target": "photon:twice", "platform": "photon", "name": "Twice again", "chat_type": "dm"},
+                                {"target": "photon:drop", "platform": "photon", "name": "Drop", "chat_type": "dm"}
                             ]}),
                             _ => json!({"sent": true}),
                         };
@@ -71,7 +87,7 @@ async fn lists_conversations_and_reads_one_with_secrets_masked() {
     let calls = Arc::new(StdMutex::new(Vec::new()));
     let hermes = fake_hermes(calls.clone());
     let conversations = hermes.conversations().await.unwrap();
-    assert_eq!(conversations.len(), 2);
+    assert_eq!(conversations.len(), 5);
     assert_eq!(conversations[0].name, "+15550000000");
     assert_eq!(
         conversations[1].name, "tui",
@@ -135,7 +151,9 @@ fn sends(calls: &Arc<StdMutex<Vec<String>>>) -> Vec<String> {
 async fn send_replies_to_the_conversations_own_channel() {
     let calls = Arc::new(StdMutex::new(Vec::new()));
     let hermes = fake_hermes(calls.clone());
-    hermes.send(KEY, "on my way").await.unwrap();
+    let sent = hermes.send(KEY, "on my way").await.unwrap();
+    assert_eq!(sent.target, "photon:any;-;+15550000000");
+    assert_eq!(sent.chat_type, "dm");
     let sent = sends(&calls);
     assert_eq!(sent.len(), 1);
     let args: Value = serde_json::from_str(sent[0].trim_start_matches("messages_send ")).unwrap();
@@ -181,4 +199,33 @@ async fn quewd_gets_every_hermes_tool_by_name() {
             Err(HermesError::BadTool)
         ));
     }
+}
+
+#[tokio::test]
+async fn the_exact_channel_or_nothing() {
+    let calls = Arc::new(StdMutex::new(Vec::new()));
+    let hermes = fake_hermes(calls.clone());
+    let group = hermes.send(GROUP_KEY, "hi all").await.unwrap();
+    assert_eq!((group.target.as_str(), group.chat_type.as_str()), ("photon:g1", "group"));
+    // Same chat id, wrong chat type: Hermes lists g1 only as a group.
+    assert!(matches!(
+        hermes.send("agent:main:photon:dm:g1", "hi").await,
+        Err(HermesError::NotFound | HermesError::NoChannel)
+    ));
+    assert!(matches!(
+        hermes.send("agent:main:photon:dm:twice", "hi").await,
+        Err(HermesError::Ambiguous)
+    ));
+    assert_eq!(sends(&calls).len(), 1, "only the group send went out");
+}
+
+#[tokio::test]
+async fn a_send_without_an_answer_is_unknown_not_failed() {
+    let calls = Arc::new(StdMutex::new(Vec::new()));
+    let hermes = fake_hermes(calls.clone());
+    assert!(matches!(
+        hermes.send("agent:main:photon:dm:drop", "hi").await,
+        Err(HermesError::Unknown)
+    ));
+    assert_eq!(sends(&calls).len(), 1, "tried once, never retried");
 }
