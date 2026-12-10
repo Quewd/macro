@@ -59,7 +59,6 @@ export function MobileWebMenuSection(props: ParentProps) {
   );
 }
 
-
 /**
  * The phone website's top bar for a page without a header of its own
  * (quewd.com's phone bar, ChatGPT's): the menu at the left edge, the title in

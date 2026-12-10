@@ -7,15 +7,8 @@ import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import NewChatIcon from '@icon/system/regular/note-pencil.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
 import { cn } from '@ui';
-import {
-  createMemo,
-  createSignal,
-  For,
-  type JSX,
-  Show,
-} from 'solid-js';
+import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
-import { ProfileRowContent, ProfileSheet } from '../sidebar-next/profile-menu';
 import {
   isNavItemAvailable,
   moreMenuItems,
@@ -24,6 +17,7 @@ import {
   visibleNavItems,
 } from '../sidebar-next/nav-items';
 import { navSectionForRailId, navSectionOf } from '../sidebar-next/nav-map';
+import { ProfileRowContent, ProfileSheet } from '../sidebar-next/profile-menu';
 import { useNavItemGates } from '../sidebar-next/use-nav-item-gates';
 import { useNavigationUnread } from '../use-navigation-unread';
 import { MobileDrawer } from './MobileDrawer';

@@ -1,9 +1,9 @@
 import { t } from '@app/lib/i18n';
+import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-parts';
 import { HeaderIsland } from '@components/app/split-layout/components/HeaderIsland';
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { SplitPanel } from '@components/app/split-panel';
 import { TOKENS } from '@core/hotkey/tokens';
-import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-parts';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -79,54 +79,61 @@ export function ViewSidebarToggle(props: {
   return (
     <Show when={visible()}>
       <Show when={!opensMobileWebMenu()} fallback={<MobileWebMenuButton />}>
-      <Button
-        aria-label={label()}
-        tooltip={{
-          content: label(),
-          hotkey: TOKENS.workspace.toggleNavigation,
-        }}
-        variant="ghost"
-        size={
-          props.size ?? (props.presentation === 'pill' ? 'icon-md' : 'icon-xs')
-        }
-        // The same chrome island as the touch filter button beside it.
-        finish={props.presentation === 'pill' ? 'island' : undefined}
-        class={cn(
-          'shrink-0',
-          props.action === 'collapse' && 'ml-auto',
-          props.action === 'collapse' &&
-            ws?.aside.isOverlay() &&
-            'motion-safe:animate-[dialog-overlay-open_60ms_ease-out_80ms_both]'
-        )}
-        ref={(element) => {
-          if (props.action === 'expand') {
-            toggleTarget(element);
-            ws?.registerNavigationTrigger(element);
+        <Button
+          aria-label={label()}
+          tooltip={{
+            content: label(),
+            hotkey: TOKENS.workspace.toggleNavigation,
+          }}
+          variant="ghost"
+          size={
+            props.size ??
+            (props.presentation === 'pill' ? 'icon-md' : 'icon-xs')
           }
-        }}
-        data-view-sidebar-toggle={props.action}
-        onClick={() => {
-          const shell = ws?.root();
-          if (props.action === 'expand') ws?.aside.expand();
-          else ws?.aside.collapse();
-          const nextAction = props.action === 'expand' ? 'collapse' : 'expand';
-          if (ws?.aside.isSheet()) return;
-          queueMicrotask(() =>
-            shell
-              ?.querySelector<HTMLButtonElement>(
-                `[data-view-sidebar-toggle="${nextAction}"]`
-              )
-              ?.focus({ preventScroll: true })
-          );
-        }}
-      >
-        {/* Touch opens navigation as a sheet, behind the familiar menu icon. */}
-        <Show when={isTouchDevice()} fallback={<SidebarIcon class="size-4" />}>
-          <ListIcon
-            class={props.presentation === 'pill' ? 'size-6 shrink-0' : 'size-4'}
-          />
-        </Show>
-      </Button>
+          // The same chrome island as the touch filter button beside it.
+          finish={props.presentation === 'pill' ? 'island' : undefined}
+          class={cn(
+            'shrink-0',
+            props.action === 'collapse' && 'ml-auto',
+            props.action === 'collapse' &&
+              ws?.aside.isOverlay() &&
+              'motion-safe:animate-[dialog-overlay-open_60ms_ease-out_80ms_both]'
+          )}
+          ref={(element) => {
+            if (props.action === 'expand') {
+              toggleTarget(element);
+              ws?.registerNavigationTrigger(element);
+            }
+          }}
+          data-view-sidebar-toggle={props.action}
+          onClick={() => {
+            const shell = ws?.root();
+            if (props.action === 'expand') ws?.aside.expand();
+            else ws?.aside.collapse();
+            const nextAction =
+              props.action === 'expand' ? 'collapse' : 'expand';
+            if (ws?.aside.isSheet()) return;
+            queueMicrotask(() =>
+              shell
+                ?.querySelector<HTMLButtonElement>(
+                  `[data-view-sidebar-toggle="${nextAction}"]`
+                )
+                ?.focus({ preventScroll: true })
+            );
+          }}
+        >
+          {/* Touch opens navigation as a sheet, behind the familiar menu icon. */}
+          <Show
+            when={isTouchDevice()}
+            fallback={<SidebarIcon class="size-4" />}
+          >
+            <ListIcon
+              class={
+                props.presentation === 'pill' ? 'size-6 shrink-0' : 'size-4'
+              }
+            />
+          </Show>
+        </Button>
       </Show>
     </Show>
   );

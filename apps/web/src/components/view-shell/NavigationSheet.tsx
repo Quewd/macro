@@ -2,8 +2,8 @@ import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import { MobileWebMenuSection } from '@components/app/mobile/mobile-web-menu-parts';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
-import { cn } from '@ui';
 import { autoUpdate } from '@floating-ui/dom';
+import { cn } from '@ui';
 import {
   createEffect,
   createMemo,
@@ -86,49 +86,53 @@ export function NavigationSheet(props: JSX.HTMLAttributes<HTMLDivElement>) {
         </MobileWebMenuSection>
       }
     >
-    <MobileDrawer
-      side="left"
-      open={ws.aside.isOverlay()}
-      onOpenChange={(open) => (open ? ws.aside.expand() : ws.aside.collapse())}
-      restoreFocus
-      finalFocusEl={ws.navigationTrigger()}
-    >
-      <MobileDrawer.Portal mount={document.body}>
-        <MobileDrawer.Overlay />
-        <MobileDrawer.Content
-          ref={(element: HTMLDivElement) => {
-            setSheet(element);
-            onCleanup(() =>
-              setSheet((current) => (current === element ? undefined : current))
-            );
-          }}
-          aria-label={t('nav.sidebar')}
-          opaque
-          style={{
-            left: `${bounds()?.left ?? 0}px`,
-            top: `${bounds()?.top ?? 0}px`,
-            width: `${bounds()?.width ?? ws.aside.layout().width}px`,
-            height: `${bounds()?.height ?? 0}px`,
-            bottom: 'auto',
-          }}
-        >
-          <MobileDrawer.ScrollBody class="overflow-hidden">
-            <div
-              {...rest}
-              class={
-                local.class
-                  ? `flex min-h-0 flex-1 flex-col ${local.class}`
-                  : 'flex min-h-0 flex-1 flex-col'
-              }
-              data-view-shell-aside
-              data-view-shell-navigation-sheet
-            >
-              {local.children}
-            </div>
-          </MobileDrawer.ScrollBody>
-        </MobileDrawer.Content>
-      </MobileDrawer.Portal>
-    </MobileDrawer>
+      <MobileDrawer
+        side="left"
+        open={ws.aside.isOverlay()}
+        onOpenChange={(open) =>
+          open ? ws.aside.expand() : ws.aside.collapse()
+        }
+        restoreFocus
+        finalFocusEl={ws.navigationTrigger()}
+      >
+        <MobileDrawer.Portal mount={document.body}>
+          <MobileDrawer.Overlay />
+          <MobileDrawer.Content
+            ref={(element: HTMLDivElement) => {
+              setSheet(element);
+              onCleanup(() =>
+                setSheet((current) =>
+                  current === element ? undefined : current
+                )
+              );
+            }}
+            aria-label={t('nav.sidebar')}
+            opaque
+            style={{
+              left: `${bounds()?.left ?? 0}px`,
+              top: `${bounds()?.top ?? 0}px`,
+              width: `${bounds()?.width ?? ws.aside.layout().width}px`,
+              height: `${bounds()?.height ?? 0}px`,
+              bottom: 'auto',
+            }}
+          >
+            <MobileDrawer.ScrollBody class="overflow-hidden">
+              <div
+                {...rest}
+                class={
+                  local.class
+                    ? `flex min-h-0 flex-1 flex-col ${local.class}`
+                    : 'flex min-h-0 flex-1 flex-col'
+                }
+                data-view-shell-aside
+                data-view-shell-navigation-sheet
+              >
+                {local.children}
+              </div>
+            </MobileDrawer.ScrollBody>
+          </MobileDrawer.Content>
+        </MobileDrawer.Portal>
+      </MobileDrawer>
     </Show>
   );
 }

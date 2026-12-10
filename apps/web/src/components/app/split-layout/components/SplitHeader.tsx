@@ -38,11 +38,11 @@ import {
   type PriorityCollapseController,
   PriorityCollapseOverflowSensor,
 } from '../../../priority-collapse/PriorityCollapseOverflowSensor';
+import { MobileWebMenuButton } from '../../mobile/mobile-web-menu-parts';
 import { SplitLayoutContext, SplitPanelContext } from '../context';
 import type { SplitContent } from '../layoutManager';
 import { projectLocation } from '../project-back-navigation';
 import { canSpotlight } from '../utils/canSpotlight';
-import { MobileWebMenuButton } from '../../mobile/mobile-web-menu-parts';
 import { HeaderIsland } from './HeaderIsland';
 import { SplitBackButton, splitBackFallback } from './SplitBackButton';
 import { SplitHeaderContextMenu } from './SplitHeaderContextMenu';

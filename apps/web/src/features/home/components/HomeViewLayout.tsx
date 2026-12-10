@@ -26,10 +26,7 @@ export function HomeViewLayout(props: {
       <ViewShell.Main
         class={props.inlinePreview ? 'overflow-hidden' : undefined}
       >
-        <Show
-          when={props.inlinePreview || isMobileWeb()}
-          fallback={props.list}
-        >
+        <Show when={props.inlinePreview || isMobileWeb()} fallback={props.list}>
           {props.children}
         </Show>
         {/* The phone website opens on a new chat; the feed is in its menu. */}
