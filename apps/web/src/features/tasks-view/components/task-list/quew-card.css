@@ -1,7 +1,8 @@
 /* Quew task card: the Quewd task card's own measurements.
  * 640 x 134, padding 16. Its surface (fill, radius, rim, shadow) is the
- * sidebar promo card's: composerCardClass() in @ui, so the two cannot drift. Rows: person 24,
- * 8 gap, status 20 over a 16 sub-line, 8 gap, time bar 24. Right column 190.
+ * sidebar promo card's (`ComposerSurface card` in @ui), so the two cannot
+ * drift. Rows: person 24, 8 gap, status 20 over a 16 sub-line, 8 gap, time
+ * bar 24. Right column 190.
  * Dark is this build's default; light follows the theme switch. */
 .quew-card-row {
   --quew-card-ring: color-mix(in srgb, var(--quewd-brand-azure) 65%, #fff);
@@ -60,13 +61,19 @@
     translate 220ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* A selected card takes a 1px brand edge and a faint brand wash over the
- * surface. The focused card (keyboard or pointer) takes the card's 2px ring,
- * 4px in. Hover lifts it: scale 1.015, 2px rise; a press is 0.97. The shadow
- * stays the promo card's. */
+/* A selected card takes a 1px brand edge (its own layer: the glass rim owns
+ * ::after) and a faint brand wash over the surface. The focused card
+ * (keyboard or pointer) takes the card's 2px ring, 4px in. Hover lifts it:
+ * scale 1.015, 2px rise; a press is 0.97. The shadow stays the promo card's. */
+.quew-card-row[data-quew-checked='true'] .quew-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--quewd-brand-azure);
+  border-radius: inherit;
+  pointer-events: none;
+}
 .quew-card-row[data-quew-checked='true'] .quew-card {
-  outline: 1px solid var(--quewd-brand-azure);
-  outline-offset: -1px;
   background-image: linear-gradient(
     color-mix(in srgb, var(--quewd-brand-azure) 5%, transparent),
     color-mix(in srgb, var(--quewd-brand-azure) 5%, transparent)
