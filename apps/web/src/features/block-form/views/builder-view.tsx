@@ -7,6 +7,7 @@ import {
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import CalendarCheck from '@icon/system/regular/calendar-check.svg';
 import Database from '@icon/system/regular/database.svg';
@@ -427,7 +428,7 @@ function BuilderCanvas(
     const question = viewport?.querySelector<HTMLElement>(
       `[data-form-question="${selected}"]`
     );
-    question?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    question?.scrollIntoView({ block: 'nearest', behavior: smoothScroll() });
     question
       ?.querySelector<HTMLInputElement>('input[aria-label="Question"]')
       ?.focus({ preventScroll: true });
@@ -548,7 +549,7 @@ function BuilderCanvas(
       const card = viewport?.querySelector<HTMLElement>(
         `[data-form-section="${sectionId}"]`
       );
-      card?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      card?.scrollIntoView({ block: 'center', behavior: smoothScroll() });
       card?.focus({ preventScroll: true });
     });
 

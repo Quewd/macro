@@ -2112,3 +2112,38 @@ input[type="number"] {
 .form-branded .quewd-glass-blue::after {
   display: none;
 }
+
+@layer base {
+  /* iOS zooms the page when a focused text field is under 16px. Touch devices
+     keep every text-entry control at 16px or more, so pinch zoom can stay on
+     (WCAG 1.4.4) without focus zoom. Important in the base layer outranks an
+     important utility (`!text-xs`). One tag per selector keeps each rule
+     filed under its tag (see scripts/costly-selectors.ts). */
+  @media (pointer: coarse) {
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="button"], [type="submit"], [type="reset"], [type="image"]),
+    textarea,
+    select,
+    [contenteditable="true"],
+    [contenteditable=""],
+    [contenteditable="plaintext-only"] {
+      font-size: max(16px, 1em) !important;
+    }
+  }
+
+  /* Reduced motion safety net (WCAG 2.3.3): no smooth scrolling, transitions
+     end at once, animations play a single cycle. Spinners keep turning, since
+     a frozen spinner reads as a hang. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+    .animate-spin {
+      animation-duration: 1s !important;
+      animation-iteration-count: infinite !important;
+    }
+  }
+}

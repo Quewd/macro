@@ -9,6 +9,7 @@ import { t } from '@app/lib/i18n';
 import { MessageLoadError } from '@core/messages/MessageLoadError';
 import { formatVideoTimestamp } from '@core/util/duration';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import CheckCircleIcon from '@icon/system/regular/check-circle.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import FilmStripIcon from '@icon/system/regular/film-strip.svg';
@@ -185,7 +186,7 @@ export function CommentsPanel(props: { review: VideoReview }) {
 
         list
           ?.querySelector(`[data-thread="${CSS.escape(threadId)}"]`)
-          ?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          ?.scrollIntoView({ block: 'nearest', behavior: smoothScroll() });
       }
     )
   );

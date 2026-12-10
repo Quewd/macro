@@ -1,3 +1,4 @@
+import { smoothScroll } from '@core/util/scrollBehavior';
 import { type Accessor, createEffect, createSignal, onCleanup } from 'solid-js';
 
 type ActivityDirection = 'start' | 'end';
@@ -94,7 +95,7 @@ export function useOffscreenActivity(options: {
 
     root.scrollTo({
       top: root.scrollTop + targetCenter - rootCenter,
-      behavior: 'smooth',
+      behavior: smoothScroll(),
     });
   };
 

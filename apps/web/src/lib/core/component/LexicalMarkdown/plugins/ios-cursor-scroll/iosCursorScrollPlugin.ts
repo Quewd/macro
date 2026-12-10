@@ -7,6 +7,7 @@ import {
   virtualKeyboardHeight,
   virtualKeyboardVisible,
 } from '@core/mobile/virtualKeyboard';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import type { LexicalEditor } from 'lexical';
 import type { Accessor } from 'solid-js';
 import { createEffect, createRoot, on } from 'solid-js';
@@ -44,7 +45,7 @@ export function iosCursorScrollPlugin(options: IosCursorScrollPluginOptions) {
         if (caretRect.bottom > safeZoneBottom) {
           const scrollAmount = caretRect.bottom - safeZoneBottom;
           // For some reason, setting this to 'instant' makes it scroll to the wrong location???
-          scrollEl.scrollBy({ top: scrollAmount, behavior: 'smooth' });
+          scrollEl.scrollBy({ top: scrollAmount, behavior: smoothScroll() });
         }
       });
     };

@@ -1,5 +1,5 @@
 import { makePersisted } from '@solid-primitives/storage';
-import { createMemo, createRoot, createSignal } from 'solid-js';
+import { createEffect, createMemo, createRoot, createSignal } from 'solid-js';
 import {
   currentThemeIdFor,
   DEFAULT_DARK_THEME,
@@ -12,6 +12,7 @@ import type {
   ThemeV1,
   ThemeV3,
 } from '../types/themeTypes';
+import { convertOklchTo, tryGetOklch } from '../utils/colorUtil';
 import { resolveThemeColors } from '../utils/resolvedThemeColors';
 import { normalizeThemeColorTokens } from '../utils/themeColorTokens';
 import {
@@ -39,6 +40,31 @@ export const [htmlColor, setHtmlColor] = makePersisted(
   }>({ color: '' }),
   { name: 'html-color-theme' }
 );
+
+/** Default page color, matching index.html's theme-color and boot shell. */
+export const DEFAULT_THEME_COLOR_META = '#0b0b0f';
+
+/** Points the browser chrome color (Safari/Chrome bars, iOS status bar) at the
+ *  page color, so they match the app instead of flashing a default. */
+export function syncThemeColorMeta(color: string | undefined): void {
+  if (typeof document === 'undefined') return;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  meta.setAttribute('content', themeColorMetaValue(color));
+}
+
+/** The page color as sRGB hex: browser chrome parsers don't all read OKLCH. */
+export function themeColorMetaValue(color: string | undefined): string {
+  if (!color) return DEFAULT_THEME_COLOR_META;
+  const { l, c, h } = tryGetOklch(color, tryGetOklch(DEFAULT_THEME_COLOR_META));
+  return convertOklchTo(l, c, h, 'hex');
+}
+
+// index.html paints the saved color before the bundle loads; this keeps it in
+// step with live theme switches.
+createRoot(() => {
+  createEffect(() => syncThemeColorMeta(htmlColor().color));
+});
 
 export const [userThemes, setUserThemes] = makePersisted(
   createSignal<ThemeV3[]>([]),
