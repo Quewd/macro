@@ -2157,3 +2157,42 @@ input[type="number"] {
 .form-branded .quewd-glass-blue::after {
   display: none;
 }
+
+/* Phone website: iOS Safari zooms the page when a focused field is under
+   16px, so every text field is at least 16px (reading text stays 15px). */
+@media (pointer: coarse) {
+  html[data-mobile-web] :is(
+      input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+      textarea,
+      select,
+      [contenteditable='true'],
+      [data-markdown-editable]
+    ) {
+    font-size: max(16px, 1em);
+  }
+
+  /* 44px touch targets without changing layout: small buttons and links grow
+     an invisible hit area to 44px. Only elements that are already positioned
+     (`relative`/`absolute`) get it, so nothing re-anchors. */
+  html[data-mobile-web]
+    :is(button, [role='button'], [role='tab'], [role='menuitem'], a[href]):is(.relative, .absolute):not(
+      [data-no-hit-area]
+    )::after {
+    content: '';
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: min(0px, calc((100% - 44px) / 2));
+  }
+}
+
+/* Phone website: honour the OS "reduce motion" setting. Spinners keep turning
+   so loading stays visible; decorative loops and smooth scrolling stop. (No
+   universal selector: the build's costly-selector budget forbids it.) */
+@media (prefers-reduced-motion: reduce) {
+  html[data-mobile-web] {
+    scroll-behavior: auto;
+  }
+  html[data-mobile-web] :is(.animate-pulse, .animate-bounce, .animate-ping) {
+    animation: none;
+  }
+}
