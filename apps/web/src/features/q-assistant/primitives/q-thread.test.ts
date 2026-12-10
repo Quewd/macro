@@ -1,4 +1,14 @@
+import { err } from 'neverthrow';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
+const harness = vi.hoisted(() => ({
+  getQThread: vi.fn(),
+  setQThread: vi.fn(),
+}));
+vi.mock('@service-agent-harness/client', () => ({
+  agentHarnessServiceClient: harness,
+}));
+
 import {
   ensureQThread,
   isQThread,
@@ -87,4 +97,32 @@ describe('Q’s thread across devices', () => {
       'session-g'
     );
   });
+});
+
+describe('Q’s thread on a backend without the Q thread route', () => {
+  afterEach(() => resetQThreadSync());
+
+  for (const [name, failure] of [
+    [
+      'answers 404',
+      () => Promise.resolve(err({ code: 'NOT_FOUND', status: 404 })),
+    ],
+    [
+      'cannot be reached',
+      () => Promise.reject(new TypeError('Failed to fetch')),
+    ],
+  ] as const) {
+    it(`keeps this browser’s one thread when the server ${name}`, async () => {
+      harness.getQThread.mockImplementation(failure);
+      harness.setQThread.mockImplementation(failure);
+      const user = `user-${name}`;
+      const create = vi.fn(() => 'session-browser');
+
+      await expect(openQThread(user, create)).resolves.toBe('session-browser');
+      resetQThreadSync();
+      await expect(openQThread(user, create)).resolves.toBe('session-browser');
+      expect(create).toHaveBeenCalledOnce();
+      expect(qThreadId(user)).toBe('session-browser');
+    });
+  }
 });
