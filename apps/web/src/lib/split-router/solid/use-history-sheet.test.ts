@@ -1,8 +1,12 @@
 import { createRoot, createSignal } from 'solid-js';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { createBrowserHistory } from '../history/browser';
 import type { ExternalChange } from '../history/types';
-import { historySheetIds, useHistorySheet } from './use-history-sheet';
+import {
+  closeSheetsForNavigation,
+  historySheetIds,
+  useHistorySheet,
+} from './use-history-sheet';
 
 const popped = () =>
   new Promise<void>((resolve) =>
@@ -61,6 +65,29 @@ it('a navigation made while closing is not undone', async () => {
   await tick();
   await tick();
   expect(window.location.hash).toBe('#next');
+});
+
+it('a navigation that pushes after the close is not undone', async () => {
+  const sheet = mountSheet();
+  sheet.setOpen(true);
+  // Browsers run Back as a later task: one called here would land after the
+  // route's push below and undo it, so the close must not call it at all.
+  const back = vi.spyOn(window.history, 'back');
+  closeSheetsForNavigation();
+  sheet.setOpen(false);
+  // The route resolves first (a new Q thread), then pushes: after the
+  // sheet's deferred release has run.
+  await new Promise<void>((resolve) =>
+    setTimeout(() => {
+      window.history.pushState({}, '', '#q-thread');
+      resolve();
+    }, 0)
+  );
+  await tick();
+  expect(back).not.toHaveBeenCalled();
+  expect(window.location.hash).toBe('#q-thread');
+  back.mockRestore();
+  closeSheetsForNavigation(0);
 });
 
 it('does nothing when disabled (desktop, the apps)', () => {

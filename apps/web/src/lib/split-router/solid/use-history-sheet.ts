@@ -11,6 +11,21 @@ export const HISTORY_SHEET_KEY = 'quewdSheets';
 const LIVE = new Set<string>();
 let nextId = 0;
 let staleListener = false;
+/** Until when a sheet closing now is closing for a navigation still on its way. */
+let navigationPendingUntil = 0;
+/** Long enough for a route that loads before it pushes (a new Q thread). */
+const NAVIGATION_GRACE_MS = 2000;
+
+/**
+ * Call right before closing a sheet for a navigation that may push later than
+ * the same tap (the router resolves some routes first). The closing sheet then
+ * leaves its entry for that push to land over, instead of going Back, which
+ * would undo the navigation when it arrives; the stale-entry step keeps one
+ * Back one page.
+ */
+export function closeSheetsForNavigation(now: number = Date.now()) {
+  navigationPendingUntil = now + NAVIGATION_GRACE_MS;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -107,6 +122,7 @@ export function useHistorySheet(
     setTimeout(() => {
       const ids = historySheetIds(window.history.state);
       if (!ids.includes(closing)) return;
+      if (Date.now() < navigationPendingUntil) return;
       if (ids.at(-1) === closing && window.location.href === closingHref) {
         window.history.back();
         return;

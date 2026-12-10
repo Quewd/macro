@@ -1,5 +1,6 @@
 import { startQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { t } from '@app/lib/i18n';
+import { closeSheetsForNavigation } from '@app/lib/split-router/solid/use-history-sheet';
 import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useEmail, useUserId } from '@core/context/user';
@@ -112,6 +113,13 @@ export function MobileWebMenu() {
   const [moreOpen, setMoreOpen] = createSignal(false);
   const [profileOpen, setProfileOpen] = createSignal(false);
   const close = () => MobileWebMenuState.setOpen(false);
+  // A row that goes somewhere: routes can push after the menu's Back entry is
+  // released (a new Q thread, a lazy page), so keep that entry for the push
+  // to land over rather than going Back over the new page.
+  const closeForNavigation = () => {
+    closeSheetsForNavigation();
+    close();
+  };
 
   // The rail's buttons in its order, each followed by its section's bell.
   const sections = createMemo(() => {
@@ -156,7 +164,7 @@ export function MobileWebMenu() {
   };
 
   const open = (item: SidebarNextMenuItem) => {
-    close();
+    closeForNavigation();
     navigateToSidebarView({
       viewId: item.id,
       params: item.params,
@@ -176,14 +184,14 @@ export function MobileWebMenu() {
   const openQ = () => {
     const id = userId();
     if (!id) return;
-    close();
+    closeForNavigation();
     layout.openWithSplit(
       { type: 'agent', id: startQThread(id) },
       { referredFrom: 'sidebar' }
     );
   };
   const search = () => {
-    close();
+    closeForNavigation();
     navigateToSidebarView({
       viewId: 'search',
       shiftKey: false,
@@ -314,11 +322,11 @@ export function MobileWebMenu() {
                   );
                   if (control && control !== row && row.contains(control))
                     return;
-                  close();
+                  closeForNavigation();
                 }}
                 class="relative flex shrink-0 flex-col empty:hidden [--mobile-content-inset-top:0px] [--safe-top:0px] not-empty:mt-4"
               />
-              <MobileWebRecents onPick={close} />
+              <MobileWebRecents onPick={closeForNavigation} />
             </div>
             <div class="shrink-0 px-3 pt-2 pb-[max(12px,var(--safe-bottom,0px))]">
               <MenuAccount onClick={() => setProfileOpen(true)} />
