@@ -221,7 +221,7 @@ fn an_exact_unimportable_property_cannot_bind_another_columns_alias() {
             },
         ],
     );
-    let plan = crate::domain::macro_cells::ColumnPlan::new(&source, Uuid::from_u128(7));
+    let plan = crate::domain::quewd_cells::ColumnPlan::new(&source, Uuid::from_u128(7));
     let columns = bindings(&source, &plan, ColumnId::from_uuid(Uuid::from_u128(1)));
     let translated = translate_with_schema(&view, &source, &columns);
     assert!(translated.view.query.filter.is_none());

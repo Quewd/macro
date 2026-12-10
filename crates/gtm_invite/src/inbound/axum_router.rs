@@ -15,7 +15,7 @@ pub mod dto;
 /// The signed-in user's offer.
 pub mod get_offer;
 /// Extractor that admits only Quewd staff.
-pub mod gtm_macro_staff;
+pub mod gtm_quewd_staff;
 /// List links for the dashboard.
 pub mod list_links;
 /// Attribute the signed-in user to a link.

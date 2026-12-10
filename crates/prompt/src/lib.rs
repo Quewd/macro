@@ -5,7 +5,7 @@
 //! lifetime. Prompts chain together via [`StaticPrompt::compose`].
 #![deny(missing_docs)]
 
-pub mod about_macro;
+pub mod about_quewd;
 pub mod agent_identity;
 pub mod agent_session;
 pub mod channel_mention;
@@ -35,7 +35,7 @@ pub static BASE_PROMPT: ComposedPrompt = tone::PROMPT
     .compose(&citations::PROMPT)
     .compose(&mentions::PROMPT)
     .compose(&do_not::PROMPT)
-    .compose(&about_macro::PROMPT);
+    .compose(&about_quewd::PROMPT);
 
 /// [`BASE_PROMPT`] without its tone section, for agent sessions, whose
 /// preamble ([`agent_session`]) sets their own tone.
@@ -43,7 +43,7 @@ static SESSION_BASE_PROMPT: ComposedPrompt = math::PROMPT
     .compose(&citations::PROMPT)
     .compose(&mentions::PROMPT)
     .compose(&do_not::PROMPT)
-    .compose(&about_macro::PROMPT);
+    .compose(&about_quewd::PROMPT);
 
 /// The tool-enabled prompt for hosts whose tools all execute directly in the
 /// agent loop (the channel-mention bot, the MCP server): [`BASE_PROMPT`] with
@@ -91,7 +91,7 @@ pub static DATABASE_READ_ONLY_TOOL_USE_PROMPT: ComposedPrompt =
 /// SDK's `@agent` guidance, which the MCP server appends.
 static MCP_STATIC_INSTRUCTIONS: ComposedPrompt = citations::PROMPT
     .compose(&do_not::PROMPT)
-    .compose(&about_macro::PROMPT)
+    .compose(&about_quewd::PROMPT)
     .compose(&pull_requests::PROMPT);
 
 /// Builds the instructions surfaced to external MCP clients via the server

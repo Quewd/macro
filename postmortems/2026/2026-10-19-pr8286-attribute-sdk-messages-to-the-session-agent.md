@@ -37,7 +37,7 @@ paths:
   - "crates/agent_code_mode/src/domain/service.rs"
   - "crates/agent_code_mode/src/domain/service/test.rs"
   - "crates/agent_egress/AGENTS.md"
-  - "crates/agent_egress/src/outbound/macro_mcp.rs"
+  - "crates/agent_egress/src/outbound/quewd_mcp.rs"
   - "crates/agent_harness/src/inbound/runtime_gateway/test.rs"
   - "crates/agent_session/src/inbound/axum_router/test.rs"
   - "crates/agent_session/src/inbound/coding_agents/test.rs"
@@ -63,7 +63,7 @@ paths:
   - "crates/local_e2e_test_support/src/jwt.rs"
   - "crates/quewd_auth/AGENTS.md"
   - "crates/quewd_auth/Cargo.toml"
-  - "crates/quewd_auth/src/macro_api_token.rs"
+  - "crates/quewd_auth/src/quewd_api_token.rs"
   - "crates/quewd_auth/src/middleware/decode_jwt.rs"
   - "crates/quewd_auth/src/middleware/decode_jwt/agent_test.rs"
   - "crates/quewd_authorization/AGENTS.md"
@@ -91,7 +91,7 @@ paths:
   - "services/agent_harness_service/src/code_mode.rs"
   - "services/agent_harness_service/src/code_mode/test.rs"
   - "services/authentication_service/AGENTS.md"
-  - "services/authentication_service/src/api/jwt/macro_api_token.rs"
+  - "services/authentication_service/src/api/jwt/quewd_api_token.rs"
   - "services/scheduled_action/src/inbound/axum_router/test.rs"
 severity: user-facing
 source: enriched

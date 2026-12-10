@@ -559,7 +559,7 @@ impl GithubPullRequestRepository for PgGithubPullRequestRepo {
         // link-derived user set before filtering its team, so stale statistics cannot
         // turn a people lookup into a scan of every member of the source team.
         let rows = sqlx::query_file!(
-            "src/outbound/pg_github_pull_request_repo/linked_macro_users.sql",
+            "src/outbound/pg_github_pull_request_repo/linked_quewd_users.sql",
             github_user_ids,
             source_user,
             team_id,

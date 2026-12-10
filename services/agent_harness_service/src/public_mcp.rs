@@ -1,7 +1,7 @@
 //! Public workspace MCP and OAuth, hosted on the harness's public listener.
 mod agent_keys;
 mod analytics;
-mod macro_api_tokens;
+mod quewd_api_tokens;
 mod markdown_images;
 #[cfg(test)]
 mod test;
@@ -230,8 +230,8 @@ async fn build_auth_proxy(
     let redis_client = redis::Client::open(config.redis_uri.as_ref().to_owned())
         .context("failed to initialize redis client for MCP auth proxy")?;
     let legacy_clients = Arc::new(RedisClientRegistry::new(redis_client.clone()));
-    let macro_api_tokens = macro_api_tokens::SignedMacroApiTokens {
-        signer: agent_egress::outbound::macro_mcp::MacroApiTokenSigner::new(
+    let macro_api_tokens = quewd_api_tokens::SignedMacroApiTokens {
+        signer: agent_egress::outbound::quewd_mcp::MacroApiTokenSigner::new(
             db.clone(),
             config.macro_api_token_issuer.as_ref(),
             config.macro_api_token_private_secret_key.as_ref(),

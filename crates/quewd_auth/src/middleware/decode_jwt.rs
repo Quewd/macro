@@ -16,7 +16,7 @@ use quewd_user_id::{cowlike::CowLike, lowercased::Lowercase, user_id::MacroUserI
 use remote_env_var::{LocalOrRemoteSecret, SecretManager};
 use thiserror::Error;
 
-use crate::{error::MacroAuthError, macro_api_token::MacroApiToken};
+use crate::{error::MacroAuthError, quewd_api_token::MacroApiToken};
 
 #[derive(Clone)]
 pub struct JwtValidationArgs {

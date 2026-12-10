@@ -19,7 +19,7 @@ paths:
   - "apps/web/src/lib/core/component/LexicalMarkdown/component/decorator/MagicChip/MagicChipPullRequest.test.tsx"
   - "apps/web/src/lib/core/component/LexicalMarkdown/component/decorator/MagicChip/MagicChipPullRequest.tsx"
   - "apps/web/src/lib/queries/storage/github-pull-requests.ts"
-  - "crates/prompt/src/about_macro.rs"
+  - "crates/prompt/src/about_quewd.rs"
   - "crates/prompt/src/coding_agents.rs"
   - "crates/prompt/src/coding_agents.txt"
   - "crates/prompt/src/lib.rs"

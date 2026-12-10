@@ -362,7 +362,7 @@ async fn sharing_an_incomplete_source_reuses_only_that_sources_private_outputs()
 #[tokio::test]
 async fn a_shared_retry_reapplies_only_the_assignee_to_a_marked_notion_task() {
     use crate::domain::service::notion_workspace::write::write_tasks;
-    use import_notion::domain::macro_cells::Person;
+    use import_notion::domain::quewd_cells::Person;
     let person = id('a');
     let people: PeopleMap = [(
         person.clone(),
@@ -442,7 +442,7 @@ async fn a_shared_retry_reapplies_only_the_assignee_to_a_marked_notion_task() {
 #[tokio::test]
 async fn an_assignee_replay_failure_is_reported_even_when_other_rows_succeed() {
     use crate::domain::service::notion_workspace::write::write_tasks;
-    use import_notion::domain::macro_cells::Person;
+    use import_notion::domain::quewd_cells::Person;
     let person = id('a');
     let people: PeopleMap = [(
         person.clone(),
@@ -525,7 +525,7 @@ async fn an_assignee_replay_failure_is_reported_even_when_other_rows_succeed() {
 #[tokio::test]
 async fn a_shared_retry_preserves_assignments_without_an_omission_notice() {
     use crate::domain::service::notion_workspace::write::write_tasks;
-    use import_notion::domain::macro_cells::Person;
+    use import_notion::domain::quewd_cells::Person;
     let person = id('a');
     let people: PeopleMap = [(
         person.clone(),

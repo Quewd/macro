@@ -29,7 +29,7 @@ use crate::inbox::{Mail, Provider};
 use crate::infra::postgres::Database;
 use crate::infra::redis::RedisDatabase;
 use crate::infra::sqs::Queues;
-use crate::macro_services::{HeldRequest, MacroServices, ServiceRequest};
+use crate::quewd_services::{HeldRequest, MacroServices, ServiceRequest};
 use crate::process::ServiceProcess;
 use crate::recording_proxy::RecordingProxy;
 use crate::tls::TlsFront;

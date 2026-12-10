@@ -10,8 +10,8 @@ paths:
   - "packages/sdk/README.md"
   - "packages/sdk/src/entities/api-keys/namespace.ts"
   - "services/authentication_service/AGENTS.md"
-  - "services/authentication_service/src/api/jwt/macro_api_token.rs"
-  - "services/authentication_service/src/api/jwt/macro_api_token/test.rs"
+  - "services/authentication_service/src/api/jwt/quewd_api_token.rs"
+  - "services/authentication_service/src/api/jwt/quewd_api_token/test.rs"
 severity: user-facing
 source: enriched
 ---

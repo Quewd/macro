@@ -2,7 +2,7 @@ use super::*;
 use crate::api::context::{MacroApiTokenIssuer, MacroApiTokenPrivateSecretKey};
 use axum::{Router, body::Body, extract::FromRef, http::Request, routing::get};
 use quewd_auth::{
-    macro_api_token::encode_macro_api_token, middleware::decode_jwt::JwtValidationArgs,
+    quewd_api_token::encode_macro_api_token, middleware::decode_jwt::JwtValidationArgs,
 };
 use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
@@ -14,10 +14,10 @@ use tower::ServiceExt;
 use uuid::Uuid;
 
 const PRIVATE: &str = include_str!(
-    "../../../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.private.pem"
+    "../../../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.private.pem"
 );
 const PUBLIC: &str = include_str!(
-    "../../../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.public.pem"
+    "../../../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.public.pem"
 );
 
 #[derive(Clone)]

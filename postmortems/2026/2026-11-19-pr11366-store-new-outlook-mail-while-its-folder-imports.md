@@ -57,7 +57,7 @@ paths:
   - "crates/email_e2e/coverage/checks.tsv"
   - "crates/email_e2e/coverage/entrypoints.tsv"
   - "crates/email_e2e/coverage/proofs.tsv"
-  - "crates/email_e2e/src/macro_services.rs"
+  - "crates/email_e2e/src/quewd_services.rs"
   - "crates/email_e2e/src/stack.rs"
   - "crates/email_e2e/tests/sync_backfill.rs"
   - "crates/quewd_db_client/migrations/20261118174721_outlook_live_pass_stream_kind.sql"

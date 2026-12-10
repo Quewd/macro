@@ -19,7 +19,7 @@ paths:
   - "crates/connectors/src/inbound/axum_router/test.rs"
   - "crates/connectors/src/inbound/test_support.rs"
   - "crates/connectors/src/outbound/hosted_connections.rs"
-  - "crates/connectors/src/outbound/macro_connect/source.rs"
+  - "crates/connectors/src/outbound/quewd_connect/source.rs"
   - "crates/connectors/src/outbound/pipedream/source.rs"
   - "crates/connectors/src/outbound/pipedream/source/test.rs"
   - "crates/team_agents/AGENTS.md"

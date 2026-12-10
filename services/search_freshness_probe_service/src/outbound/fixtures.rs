@@ -12,7 +12,7 @@ use reqwest::{Method, StatusCode};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use super::macro_api::{ApiError, Call, MacroApi};
+use super::quewd_api::{ApiError, Call, MacroApi};
 use super::search::UnifiedSearch;
 use crate::domain::model::{EntityId, EntityType, Token};
 use crate::domain::ports::FixtureWrites;

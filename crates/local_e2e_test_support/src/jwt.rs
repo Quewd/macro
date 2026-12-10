@@ -1,5 +1,5 @@
 use anyhow::Context;
-use quewd_auth::macro_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
+use quewd_auth::quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
 
 use crate::{LocalE2eConfig, SeedUser};
 

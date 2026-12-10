@@ -21,11 +21,11 @@ pub const JWT_SECRET: &str = "super-secret-jwt-signing-key-for-local-development
 
 /// Public fixture key for local Quewd API tokens, including CRM settings calls.
 pub const MACRO_API_TOKEN_PUBLIC_KEY: &str =
-    include_str!("identity/macro-api-token.local.public.pem");
+    include_str!("identity/quewd-api-token.local.public.pem");
 
 /// Local-only fixture signing key. Never use this identity in a deployed environment.
 pub const MACRO_API_TOKEN_PRIVATE_KEY: &str =
-    include_str!("identity/macro-api-token.local.private.pem");
+    include_str!("identity/quewd-api-token.local.private.pem");
 
 /// An RSA key for signing email attachment links. The stack's storage checks
 /// no signature, but the email service signs every link it hands out. A test

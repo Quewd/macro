@@ -1,6 +1,6 @@
 //! Reserve destinations, columns and saved presets before any body conversion.
 
-use import_notion::domain::macro_cells::{MAX_NAME, date_range_properties};
+use import_notion::domain::quewd_cells::{MAX_NAME, date_range_properties};
 use import_notion::domain::views::{self, ViewLossKind, ViewScope, ViewType};
 use models_databases::views::ViewId;
 

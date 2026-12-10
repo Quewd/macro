@@ -18,7 +18,7 @@ paths:
   - "crates/email_e2e/src/host/test.rs"
   - "crates/email_e2e/src/lambda.rs"
   - "crates/email_e2e/src/lib.rs"
-  - "crates/email_e2e/src/macro_services.rs"
+  - "crates/email_e2e/src/quewd_services.rs"
   - "crates/email_e2e/src/recording_proxy.rs"
   - "crates/email_e2e/src/stack.rs"
   - "crates/email_e2e/src/stack/calendar_reads.rs"

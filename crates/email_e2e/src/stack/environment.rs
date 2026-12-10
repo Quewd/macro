@@ -8,7 +8,7 @@ use outlook_emulator::OutlookEmulator;
 use rootcause::prelude::*;
 
 use crate::infra::sqs::Queues;
-use crate::macro_services::{CONNECTION_GATEWAY, DOCUMENT_STORAGE, MacroServices, STATIC_FILES};
+use crate::quewd_services::{CONNECTION_GATEWAY, DOCUMENT_STORAGE, MacroServices, STATIC_FILES};
 
 /// The key the scenario's requests and the services' calls to each other
 /// carry.
@@ -21,7 +21,7 @@ pub(crate) const UPLOADS_BUCKET: &str = "uploads";
 /// The local stack's public key for Quewd API tokens. The services only
 /// parse it when such a token arrives.
 const MACRO_API_TOKEN_PUBLIC_KEY: &str = include_str!(
-    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.public.pem"
+    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.public.pem"
 );
 /// An RSA key for signing attachment links, which the CDN stand-in does not
 /// check. A test fixture, not a secret.

@@ -2,7 +2,7 @@
 
 pub mod entities;
 pub mod fixtures;
-pub mod macro_api;
+pub mod quewd_api;
 pub mod metrics;
 pub mod properties;
 pub mod search;

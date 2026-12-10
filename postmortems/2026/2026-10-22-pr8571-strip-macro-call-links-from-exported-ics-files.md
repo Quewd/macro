@@ -10,7 +10,7 @@ paths:
   - "crates/calendar_events/src/domain/ics.rs"
   - "crates/calendar_events/src/domain/ics/test.rs"
   - "crates/calendar_events/src/domain/meeting_links.rs"
-  - "crates/calendar_scheduling/src/outbound/macro_services.rs"
+  - "crates/calendar_scheduling/src/outbound/quewd_services.rs"
   - "docs/agent-guide/calendar.md"
 severity: user-facing
 source: enriched

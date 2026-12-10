@@ -15,7 +15,7 @@ use std::time::{Duration, Instant};
 use agent_session::domain::model::AgentSessionId;
 use futures::{FutureExt, StreamExt, stream};
 use import_notion::domain::inventory::{all_users, inventory};
-use import_notion::domain::macro_cells::{PeopleMap, Person};
+use import_notion::domain::quewd_cells::{PeopleMap, Person};
 use import_notion::domain::model::{
     ImportScope, NotionDataSource, NotionId, NotionPage, NotionUser, PageMarkdown, Paged, RowsPage,
     SearchHit, SearchObject,

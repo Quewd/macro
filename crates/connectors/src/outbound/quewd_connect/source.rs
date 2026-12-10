@@ -10,7 +10,7 @@ use crate::domain::ports::{
 use crate::outbound::hosted_connections::{
     Grant, HostedRepo, HostedRow, Provider, Revocation, RevokeGrant, revoke_replaced,
 };
-use crate::outbound::macro_connect::vendor::ConnectVendor;
+use crate::outbound::quewd_connect::vendor::ConnectVendor;
 use connect_client::wire;
 use quewd_user_id::user_id::MacroUserIdStr;
 use mcp_toolset::McpServer;

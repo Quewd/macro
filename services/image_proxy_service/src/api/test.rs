@@ -453,16 +453,16 @@ async fn generic_proxy_http_success_and_ua_retries_preserve_deployed_contract() 
 }
 
 const MACRO_API_PRIVATE_KEY: &str = include_str!(
-    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.private.pem"
+    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.private.pem"
 );
 const MACRO_API_PUBLIC_KEY: &str = include_str!(
-    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.public.pem"
+    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.public.pem"
 );
 
 /// An agent run's Quewd API credential, signing `scope` if any.
 fn agent_credential(scope: Option<&str>) -> String {
-    quewd_auth::macro_api_token::encode_macro_api_token(
-        quewd_auth::macro_api_token::EncodeMacroApiTokenArgs {
+    quewd_auth::quewd_api_token::encode_macro_api_token(
+        quewd_auth::quewd_api_token::EncodeMacroApiTokenArgs {
             fusionauth_id: "fixture".into(),
             macro_user_id: TEST_USER_ID.into(),
             organization_id: None,

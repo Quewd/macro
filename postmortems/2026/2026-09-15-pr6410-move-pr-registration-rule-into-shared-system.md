@@ -8,7 +8,7 @@ crates:
   - "prompt"
 paths:
   - "crates/agent_harness/src/outbound/agent_prompt_composer.rs"
-  - "crates/prompt/src/about_macro.rs"
+  - "crates/prompt/src/about_quewd.rs"
   - "docs/AGENT_GUIDE/channels.md"
 severity: user-facing
 source: enriched

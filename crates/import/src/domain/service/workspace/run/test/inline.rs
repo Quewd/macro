@@ -511,7 +511,7 @@ async fn a_teammates_source_uses_its_authorized_recorded_table_and_fidelity_repo
     for notion in [page_id('b'), page_id('c')] {
         writer.saved_views.lock().unwrap().push((
             database,
-            ViewId::from_uuid(import_notion::domain::macro_cells::derived_id(
+            ViewId::from_uuid(import_notion::domain::quewd_cells::derived_id(
                 database,
                 &format!("view/{notion}"),
             )),
@@ -709,7 +709,7 @@ async fn a_changed_schema_on_resume_stops_only_its_source_and_falls_back_in_card
     )
     .await;
     let import_id = rows[1];
-    let database = import_notion::domain::macro_cells::derived_id(import_id, "database");
+    let database = import_notion::domain::quewd_cells::derived_id(import_id, "database");
     repo.record_written(
         &owner,
         &[

@@ -10,7 +10,7 @@ use reqwest::Method;
 use serde::Serialize;
 
 use super::entities::{create_markdown, purge_document, purge_unshared};
-use super::macro_api::{ApiError, Call, MacroApi, NO_BODY};
+use super::quewd_api::{ApiError, Call, MacroApi, NO_BODY};
 use crate::domain::model::{EntityId, MARKER, Token};
 use crate::domain::ports::PropertyWrites;
 

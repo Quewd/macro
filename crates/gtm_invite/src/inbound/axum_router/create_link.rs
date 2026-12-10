@@ -6,7 +6,7 @@ use quewd_authorization::MacroAuthorizationService;
 
 use super::GtmInviteRouterState;
 use super::dto::{CreateGtmInviteLinkRequest, GtmInviteLink};
-use super::gtm_macro_staff::GtmMacroStaffExtractor;
+use super::gtm_quewd_staff::GtmMacroStaffExtractor;
 use crate::domain::models::GtmInviteError;
 use crate::domain::ports::GtmInviteService;
 

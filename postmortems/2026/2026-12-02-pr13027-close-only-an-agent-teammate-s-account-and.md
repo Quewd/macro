@@ -21,7 +21,7 @@ paths:
   - "crates/connectors/src/lib.rs"
   - "crates/connectors/src/outbound/github_link.rs"
   - "crates/connectors/src/outbound/hosted_connections.rs"
-  - "crates/connectors/src/outbound/macro_connect/source.rs"
+  - "crates/connectors/src/outbound/quewd_connect/source.rs"
   - "crates/connectors/src/outbound/native/source.rs"
   - "crates/connectors/src/outbound/pipedream/source.rs"
   - "crates/team_agents/AGENTS.md"

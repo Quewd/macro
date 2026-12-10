@@ -1,7 +1,7 @@
 //! Filters must retain rows after the importer's text normalization.
 
 use super::*;
-use crate::domain::macro_cells::{ColumnPlan, PeopleMap};
+use crate::domain::quewd_cells::{ColumnPlan, PeopleMap};
 use crate::domain::model::{
     NotionDataSource, NotionId, NotionPage, NotionParent, NotionPropertyKind, NotionPropertySchema,
 };

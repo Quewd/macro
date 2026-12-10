@@ -5,7 +5,7 @@ use std::collections::HashMap;
 
 use connectors::McpConnectionsService;
 use futures::FutureExt;
-use import_notion::domain::macro_cells::PeopleMap;
+use import_notion::domain::quewd_cells::PeopleMap;
 use import_notion::domain::model::NotionId;
 use import_notion::domain::ports::{NotionApi, NotionConnections};
 use quewd_user_id::user_id::MacroUserIdStr;
@@ -218,11 +218,11 @@ where
             let (kind, name) = match item.decision {
                 NotionDecision::Tasks => (
                     crate::domain::models::WrittenKind::TasksFolder,
-                    import_notion::domain::macro_cells::capped_name(&item.title),
+                    import_notion::domain::quewd_cells::capped_name(&item.title),
                 ),
                 _ => (
                     crate::domain::models::WrittenKind::BodiesFolder,
-                    import_notion::domain::macro_cells::capped_name(&format!(
+                    import_notion::domain::quewd_cells::capped_name(&format!(
                         "{} pages",
                         item.title
                     )),

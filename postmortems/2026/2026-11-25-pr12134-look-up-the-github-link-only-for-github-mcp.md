@@ -13,7 +13,7 @@ paths:
   - "crates/agent_egress/AGENTS.md"
   - "crates/agent_egress/src/domain/service.rs"
   - "crates/agent_egress/src/outbound/github_tokens.rs"
-  - "crates/agent_egress/src/outbound/macro_mcp.rs"
+  - "crates/agent_egress/src/outbound/quewd_mcp.rs"
   - "crates/agent_egress/src/outbound/mcp_credentials.rs"
   - "crates/authentication_service_client/src/github_access_token.rs"
   - "crates/connectors/src/domain/models.rs"

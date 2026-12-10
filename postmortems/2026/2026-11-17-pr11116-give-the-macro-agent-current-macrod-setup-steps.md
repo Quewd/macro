@@ -20,7 +20,7 @@ paths:
   - "crates/ai_tools/src/self_knowledge.rs"
   - "crates/ai_tools/src/self_knowledge/test.rs"
   - "crates/coding_agent_worker/src/tui/platform.rs"
-  - "crates/prompt/src/about_macro.rs"
+  - "crates/prompt/src/about_quewd.rs"
 severity: user-facing
 source: enriched
 ---

@@ -13,7 +13,7 @@ use std::{
 use agent::structured_output::{DynamicSchema, dynamic_structured_completion};
 use agent::{Message, PredefinedModel};
 use agent_code_mode::domain::symbol_reference;
-use agent_egress::outbound::macro_mcp::MacroApiTokenSigner;
+use agent_egress::outbound::quewd_mcp::MacroApiTokenSigner;
 use code_execution::domain::{
     CheckError, ExecuteRequest, Outcome, ProgramChecker, ProgramExecutor, ProgramImports,
     RunEnvironment, SdkEndpoints, SourceFile, Unattended, operations, sdk_declaration_files,
@@ -95,7 +95,7 @@ impl RoutineCredentials for MacroApiTokenSigner {
     ) -> anyhow::Result<String> {
         let (agent_id, scope) = routine_claims(acts_as, dry_run);
         let run = run.and_then(|usage| {
-            Some(quewd_auth::macro_api_token::RoutineRun {
+            Some(quewd_auth::quewd_api_token::RoutineRun {
                 routine_id: usage.routine_id,
                 run_id: usage.run_id?,
                 root_id: usage.root_id,

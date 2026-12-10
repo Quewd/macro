@@ -299,10 +299,10 @@ async fn a_step_waits_for_a_free_slot_before_its_credential_and_gives_up_after_f
 }
 
 const PRIVATE: &str = include_str!(
-    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.private.pem"
+    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.private.pem"
 );
 const PUBLIC: &str = include_str!(
-    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.public.pem"
+    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.public.pem"
 );
 
 /// Signs each token with the claims the real signer signs, under the local
@@ -319,8 +319,8 @@ impl RoutineCredentials for SignedTokens {
         _: Option<ai_usage::RoutineUsage>,
     ) -> anyhow::Result<String> {
         let (agent_id, scope) = routine_claims(acts_as, dry_run);
-        quewd_auth::macro_api_token::encode_macro_api_token(
-            quewd_auth::macro_api_token::EncodeMacroApiTokenArgs {
+        quewd_auth::quewd_api_token::encode_macro_api_token(
+            quewd_auth::quewd_api_token::EncodeMacroApiTokenArgs {
                 fusionauth_id: "fixture".into(),
                 macro_user_id: "macro|owner@example.com".into(),
                 organization_id: None,

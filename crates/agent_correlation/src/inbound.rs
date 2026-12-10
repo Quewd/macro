@@ -14,7 +14,7 @@ use axum::{
 };
 use quewd_auth::{
     credential::CredentialKind,
-    macro_api_token::MacroApiToken,
+    quewd_api_token::MacroApiToken,
     middleware::decode_jwt::{JwtToken, JwtValidationArgs},
 };
 use serde::Serialize;

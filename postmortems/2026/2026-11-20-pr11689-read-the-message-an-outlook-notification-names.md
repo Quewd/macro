@@ -30,7 +30,7 @@ paths:
   - "crates/email/src/outbound/mailbox_pg/test/notified_reads.rs"
   - "crates/email/src/outbound/mailbox_pg/watches.rs"
   - "crates/email/src/outbound/mailbox_pg/watches/test.rs"
-  - "crates/email_e2e/src/macro_services.rs"
+  - "crates/email_e2e/src/quewd_services.rs"
   - "crates/quewd_db_client/migrations/20261120201736_email_message_reconciliation_from_notification.down.sql"
   - "crates/quewd_db_client/migrations/20261120201736_email_message_reconciliation_from_notification.up.sql"
   - "crates/quewd_db_client/migrations/20261120201737_email_message_reconciliation_live_queued_index.down.sql"

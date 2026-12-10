@@ -1,5 +1,5 @@
 use super::*;
-use crate::macro_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
+use crate::quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
 
 #[test]
 fn signed_execution_token_preserves_owner_agent_and_lifetime() {

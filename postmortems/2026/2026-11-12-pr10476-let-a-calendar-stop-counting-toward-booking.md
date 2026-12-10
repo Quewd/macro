@@ -53,8 +53,8 @@ paths:
   - "crates/calendar_events/src/outbound/pg/test/team_sharing.rs"
   - "crates/calendar_events/src/outbound/pg_team.rs"
   - "crates/calendar_scheduling/README.md"
-  - "crates/calendar_scheduling/src/outbound/macro_services.rs"
-  - "crates/calendar_scheduling/src/outbound/macro_services/test.rs"
+  - "crates/calendar_scheduling/src/outbound/quewd_services.rs"
+  - "crates/calendar_scheduling/src/outbound/quewd_services/test.rs"
   - "docs/agent-guide/calendar.md"
   - "docs/design/calendar-team-sharing.md"
   - "packages/sdk/generated/calendar/types.gen.ts"
@@ -86,7 +86,7 @@ _not recorded_
 
 ## Prevention
 
-`crates/calendar_scheduling/src/outbound/macro_services/test.rs` covers booking availability. Calendar event model and team availability tests plus `connected-calendars.test.tsx` cover the shared preference.
+`crates/calendar_scheduling/src/outbound/quewd_services/test.rs` covers booking availability. Calendar event model and team availability tests plus `connected-calendars.test.tsx` cover the shared preference.
 
 ## Prior art
 

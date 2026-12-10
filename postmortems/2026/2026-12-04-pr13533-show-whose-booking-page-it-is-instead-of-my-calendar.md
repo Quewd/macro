@@ -23,7 +23,7 @@ paths:
   - "crates/calendar_scheduling/src/domain/service/test.rs"
   - "crates/calendar_scheduling/src/domain/service/test/page_name.rs"
   - "crates/calendar_scheduling/src/inbound/router/test.rs"
-  - "crates/calendar_scheduling/src/outbound/macro_services.rs"
+  - "crates/calendar_scheduling/src/outbound/quewd_services.rs"
   - "crates/teams/src/outbound/team_repo.rs"
   - "docs/agent-guide/calendar.md"
 severity: user-facing

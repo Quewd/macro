@@ -43,15 +43,15 @@ fn resource_metadata_defaults_to_http_without_forwarded_proto() {
 }
 
 const PRIVATE: &str = include_str!(
-    "../../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.private.pem"
+    "../../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.private.pem"
 );
 const PUBLIC: &str = include_str!(
-    "../../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.public.pem"
+    "../../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.public.pem"
 );
 
 fn agent_token(scope: Option<&str>) -> String {
-    quewd_auth::macro_api_token::encode_macro_api_token(
-        quewd_auth::macro_api_token::EncodeMacroApiTokenArgs {
+    quewd_auth::quewd_api_token::encode_macro_api_token(
+        quewd_auth::quewd_api_token::EncodeMacroApiTokenArgs {
             fusionauth_id: "fixture".into(),
             macro_user_id: "macro|owner@example.com".into(),
             organization_id: None,

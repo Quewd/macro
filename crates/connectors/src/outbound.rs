@@ -12,7 +12,7 @@ pub mod guarded_http;
 /// The table both hosted sources keep their connections in.
 pub(crate) mod hosted_connections;
 /// Quewd Connect as a source of connections.
-pub(crate) mod macro_connect;
+pub(crate) mod quewd_connect;
 /// MCP servers users connect to directly by URL.
 pub(crate) mod native;
 /// The overlay table, for the domain's catalog.

@@ -9,7 +9,7 @@ use models_search::unified::{
 use models_search::{MatchType, SearchOn};
 use reqwest::Method;
 
-use super::macro_api::{ApiError, Call, MacroApi};
+use super::quewd_api::{ApiError, Call, MacroApi};
 use crate::domain::model::{EntityId, EntityType, MARKER, SearchQuery, is_probe_title};
 use crate::domain::ports::Search;
 

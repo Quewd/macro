@@ -2,14 +2,14 @@ use super::*;
 use crate::domain::Correlation;
 use async_trait::async_trait;
 use axum::http::Request;
-use quewd_auth::macro_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
+use quewd_auth::quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 const PRIVATE: &str = include_str!(
-    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.private.pem"
+    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.private.pem"
 );
 const PUBLIC: &str = include_str!(
-    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.public.pem"
+    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.public.pem"
 );
 
 struct Repository {
@@ -235,7 +235,7 @@ async fn propagate_scopes_the_signed_routine_run() {
         )
         .layer(axum::middleware::from_fn_with_state(state, propagate));
     let routine = Uuid::from_u128(0x7001);
-    let run = quewd_auth::macro_api_token::RoutineRun {
+    let run = quewd_auth::quewd_api_token::RoutineRun {
         routine_id: routine,
         run_id: Uuid::from_u128(0x7002),
         root_id: Uuid::from_u128(0x7003),

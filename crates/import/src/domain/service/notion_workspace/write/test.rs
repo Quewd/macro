@@ -1,7 +1,7 @@
 use quewd_user_id::cowlike::CowLike;
 
 use super::*;
-use import_notion::domain::macro_cells::Person;
+use import_notion::domain::quewd_cells::Person;
 
 fn id(hex: char) -> NotionId {
     NotionId::parse(&hex.to_string().repeat(32)).unwrap()

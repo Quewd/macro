@@ -16,7 +16,7 @@ paths:
   - "crates/calendar_events/src/domain/service/test.rs"
   - "crates/connection_gateway_client/src/client/calendar.rs"
   - "crates/email_e2e/src/lib.rs"
-  - "crates/email_e2e/src/macro_services.rs"
+  - "crates/email_e2e/src/quewd_services.rs"
   - "crates/email_e2e/tests/calendar_shares.rs"
   - "crates/email_e2e/tests/calendar_team.rs"
   - "services/calendar_service/AGENTS.md"

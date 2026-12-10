@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use crate::domain::models::{FidelityWarning, ImportNotice, ImportNoticeKind};
 use futures::{FutureExt, StreamExt, stream};
 use import_notion::domain::inventory::all_rows;
-use import_notion::domain::macro_cells::{
+use import_notion::domain::quewd_cells::{
     ColumnNames, ColumnPlan, ColumnShape, PeopleMap, capped_name, derived_id,
 };
 use import_notion::domain::model::{

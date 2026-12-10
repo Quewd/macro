@@ -77,7 +77,7 @@ paths:
   - "crates/calendar_scheduling/src/domain/availability/test.rs"
   - "crates/calendar_scheduling/src/domain/service.rs"
   - "crates/calendar_scheduling/src/domain/service/test.rs"
-  - "crates/calendar_scheduling/src/outbound/macro_services.rs"
+  - "crates/calendar_scheduling/src/outbound/quewd_services.rs"
   - "crates/client/README.md"
   - "crates/client/cache-core/src/calendar.rs"
   - "crates/client/cache-core/src/calendar/test.rs"

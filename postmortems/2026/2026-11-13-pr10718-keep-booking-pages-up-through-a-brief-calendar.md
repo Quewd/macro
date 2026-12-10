@@ -32,9 +32,9 @@ paths:
   - "crates/calendar_events/src/outbound/pg/test/sync_health.rs"
   - "crates/calendar_scheduling/AGENTS.md"
   - "crates/calendar_scheduling/README.md"
-  - "crates/calendar_scheduling/src/outbound/macro_services.rs"
-  - "crates/calendar_scheduling/src/outbound/macro_services/sync_health.rs"
-  - "crates/calendar_scheduling/src/outbound/macro_services/test.rs"
+  - "crates/calendar_scheduling/src/outbound/quewd_services.rs"
+  - "crates/calendar_scheduling/src/outbound/quewd_services/sync_health.rs"
+  - "crates/calendar_scheduling/src/outbound/quewd_services/test.rs"
   - "crates/quewd_db_client/migrations/20261113163021_calendar_sync_error_kind.sql"
   - "docs/agent-guide/calendar.md"
 severity: user-facing

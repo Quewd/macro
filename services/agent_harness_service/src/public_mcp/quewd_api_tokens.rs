@@ -1,7 +1,7 @@
 //! The Quewd API tokens the OAuth broker issues to MCP servers that hand their
 //! bearer straight to Quewd's APIs.
 
-use agent_egress::outbound::macro_mcp::{MINTED_TOKEN_LIFETIME_SECONDS, MacroApiTokenSigner};
+use agent_egress::outbound::quewd_mcp::{MINTED_TOKEN_LIFETIME_SECONDS, MacroApiTokenSigner};
 use ai_toolset::ToolCaller;
 use anyhow::Context;
 use quewd_auth::middleware::decode_jwt::{JwtToken, JwtValidationArgs, handler};

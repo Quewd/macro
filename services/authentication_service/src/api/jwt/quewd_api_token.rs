@@ -5,7 +5,7 @@ use axum::{
     http::{HeaderMap, StatusCode},
     response::{IntoResponse, Response},
 };
-use quewd_auth::macro_api_token::EncodeMacroApiTokenArgs;
+use quewd_auth::quewd_api_token::EncodeMacroApiTokenArgs;
 use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor, is_program_run};
 use sqlx::PgPool;
 use utoipa::ToSchema;
@@ -103,14 +103,14 @@ pub async fn handler(
         };
 
     let macro_api_token =
-        quewd_auth::macro_api_token::encode_macro_api_token(EncodeMacroApiTokenArgs {
+        quewd_auth::quewd_api_token::encode_macro_api_token(EncodeMacroApiTokenArgs {
             agent_correlation_id: None,
             agent_session_id: None,
             // Programs are refused above, so these claims are empty here; they
             // are still copied so a relaxed refusal could never shed them.
             routine_id: agent_correlation::context::current_routine(),
             routine_run: agent_correlation::context::current_routine_run().map(|run| {
-                quewd_auth::macro_api_token::RoutineRun {
+                quewd_auth::quewd_api_token::RoutineRun {
                     routine_id: run.routine_id,
                     run_id: run.run_id,
                     root_id: run.root_id,

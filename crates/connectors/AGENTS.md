@@ -18,7 +18,7 @@ or tell which one holds a connection.
   tests first.
 - `src/domain/policy.rs` alone reads the `macro-connect` flag; the string is
   in no other Rust file (CI checks). `crates/connect_client` is a pinned copy,
-  never edited, used only from `src/outbound/macro_connect/`.
+  never edited, used only from `src/outbound/quewd_connect/`.
 - Every call to a user's server goes through `McpHttp`
   (`outbound/guarded_http.rs`), which refuses non-public addresses on the
   address actually connected to; the egress proxy shares it.

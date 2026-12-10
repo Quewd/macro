@@ -6,16 +6,16 @@ use axum::{
 };
 use quewd_auth::{
     InternalApiKey,
-    macro_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token},
+    quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token},
 };
 use sha2::Digest as _;
 use tower::ServiceExt;
 
 const PRIVATE: &str = include_str!(
-    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.private.pem"
+    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.private.pem"
 );
 const PUBLIC: &str = include_str!(
-    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/macro-api-token.local.public.pem"
+    "../../../../tooling/xtask/crates/xtask_local/src/local/identity/quewd-api-token.local.public.pem"
 );
 
 /// The real router over clients that are never called: every request below

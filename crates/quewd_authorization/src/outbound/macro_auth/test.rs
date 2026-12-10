@@ -2,7 +2,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use ::quewd_auth::{
     error::MacroAuthError,
-    macro_api_token::MacroApiToken,
+    quewd_api_token::MacroApiToken,
     middleware::decode_jwt::{JwtToken, JwtValidationArgs, MacroAccessToken},
 };
 use jsonwebtoken::{Algorithm, EncodingKey, Header, encode};

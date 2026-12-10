@@ -6,7 +6,7 @@ use models_databases::{ColumnId, ColumnKind};
 
 use super::model::*;
 use super::{filter, layout};
-use crate::domain::macro_cells::{ColumnPlan, capped_name};
+use crate::domain::quewd_cells::{ColumnPlan, capped_name};
 use crate::domain::model::{NotionDataSource, NotionPropertyKind};
 
 /// Bind stable ids and original names using the columns/cells the importer

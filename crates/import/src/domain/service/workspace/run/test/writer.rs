@@ -512,10 +512,10 @@ impl WorkspaceWriter for Writer {
         Ok(NewDatabase {
             database_id: id,
             table: models_databases::TableId::from_uuid(
-                import_notion::domain::macro_cells::derived_id(id, "table"),
+                import_notion::domain::quewd_cells::derived_id(id, "table"),
             ),
             title_column: models_databases::ColumnId::from_uuid(
-                import_notion::domain::macro_cells::derived_id(id, "title"),
+                import_notion::domain::quewd_cells::derived_id(id, "title"),
             ),
         })
     }

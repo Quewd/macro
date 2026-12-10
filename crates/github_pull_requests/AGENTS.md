@@ -39,7 +39,7 @@ changeset/diff path (`changes`). GitHub App auth, webhooks and account linking â
 - Exact id-only filters take the private id-driven query, not the general scan; measure
   generic and stale-statistics plans before changing it.
 - `linkedMacroUsers` comes from current GitHub links in one lookup scoped to the record's
-  source (`linked_macro_users.sql`, fenced against stale statistics). Outsiders get no
+  source (`linked_quewd_users.sql`, fenced against stale statistics). Outsiders get no
   team identities, personal records only their owner; the viewer wins a shared GitHub
   account, else the lowest Quewd id. Spans record counts, never Quewd ids.
 

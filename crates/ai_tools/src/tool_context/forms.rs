@@ -11,7 +11,7 @@ use ::forms::{
 use calendar_scheduling::{
     domain::service::Service as SchedulingService,
     outbound::{
-        macro_services::{MacroCalendars, MacroDirectory},
+        quewd_services::{MacroCalendars, MacroDirectory},
         postgres::PostgresRepository,
     },
 };

@@ -18,7 +18,7 @@ paths:
   - "crates/agent_inmem/src/outbound/rig_engine/opener.rs"
   - "crates/agent_inmem/src/outbound/rig_engine/test.rs"
   - "crates/agent_inmem/src/rig_engine.rs"
-  - "crates/prompt/src/about_macro.rs"
+  - "crates/prompt/src/about_quewd.rs"
   - "crates/prompt/src/agent_session.rs"
   - "crates/prompt/src/citations.rs"
   - "crates/prompt/src/lib.rs"

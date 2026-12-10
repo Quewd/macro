@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 use super::GtmInviteRouterState;
 use super::dto::GtmInviteLink;
-use super::gtm_macro_staff::GtmMacroStaffExtractor;
+use super::gtm_quewd_staff::GtmMacroStaffExtractor;
 use crate::domain::models::GtmInviteError;
 use crate::domain::ports::GtmInviteService;
 

@@ -573,8 +573,8 @@ pub fn build_calendar_tool_context(
 /// here, only the connected accounts a personal link can book on.
 pub type ToolBookingLinkService = calendar_scheduling::domain::service::Service<
     calendar_scheduling::outbound::postgres::PostgresRepository,
-    calendar_scheduling::outbound::macro_services::MacroBookingAccounts<ToolCalendarReadService>,
-    calendar_scheduling::outbound::macro_services::MacroDirectory<ToolTeamService>,
+    calendar_scheduling::outbound::quewd_services::MacroBookingAccounts<ToolCalendarReadService>,
+    calendar_scheduling::outbound::quewd_services::MacroDirectory<ToolTeamService>,
 >;
 /// Booking-link tool dependencies.
 pub type ToolBookingLinkToolContext =
@@ -587,12 +587,12 @@ pub fn build_booking_link_tool_context(
     calendar_scheduling::inbound::toolset::BookingLinkToolContext {
         service: Arc::new(calendar_scheduling::domain::service::Service::new(
             calendar_scheduling::outbound::postgres::PostgresRepository::new(pool.clone()),
-            calendar_scheduling::outbound::macro_services::MacroBookingAccounts(Arc::new(
+            calendar_scheduling::outbound::quewd_services::MacroBookingAccounts(Arc::new(
                 calendar_events::domain::service::CalendarService::new(
                     calendar_events::outbound::pg::PgCalendarRepository::new(pool.clone()),
                 ),
             )),
-            calendar_scheduling::outbound::macro_services::MacroDirectory(TeamRepositoryImpl::new(
+            calendar_scheduling::outbound::quewd_services::MacroDirectory(TeamRepositoryImpl::new(
                 pool,
             )),
         )),

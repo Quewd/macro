@@ -16,7 +16,7 @@ use crate::outbound::github_link::GithubLinkSource;
 use crate::outbound::github_link::auth_service::AuthServiceGithubLink;
 use crate::outbound::guarded_http::{AddressPolicy, McpHttp};
 use crate::outbound::hosted_connections::{HostedRepo, Provider, RevokeGrant};
-use crate::outbound::macro_connect::{ConnectSource, ConnectVendorClient};
+use crate::outbound::quewd_connect::{ConnectSource, ConnectVendorClient};
 use crate::outbound::native::oauth::OAuthService;
 use crate::outbound::native::pg_server_repo::PgServerRepo;
 use crate::outbound::native::redis_state_store::RedisOAuthStateStore;
@@ -40,7 +40,7 @@ mod test;
 
 // The types a process fills [`ConnectorsConfig`] with, named here so the
 // composition root never reaches into a source's module.
-pub use crate::outbound::macro_connect::ConnectConfig;
+pub use crate::outbound::quewd_connect::ConnectConfig;
 pub use crate::outbound::native::models::{AesKey, OAuthClientMetadata};
 #[cfg(feature = "providers")]
 pub use crate::outbound::native::provider_registry::PreRegisteredProviders;

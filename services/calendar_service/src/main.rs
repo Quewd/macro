@@ -320,7 +320,7 @@ async fn main() -> anyhow::Result<()> {
     );
     let scheduling_service = Arc::new(calendar_scheduling::domain::service::Service::new(
         calendar_scheduling::outbound::postgres::PostgresRepository::new(db.clone()),
-        calendar_scheduling::outbound::macro_services::MacroCalendars::with_meeting_links(
+        calendar_scheduling::outbound::quewd_services::MacroCalendars::with_meeting_links(
             calendar_service.clone(),
             calendar_mutation_service.clone(),
             meeting_links.clone(),
@@ -330,7 +330,7 @@ async fn main() -> anyhow::Result<()> {
                 Environment::Local => None,
             },
         ),
-        calendar_scheduling::outbound::macro_services::MacroDirectory(
+        calendar_scheduling::outbound::quewd_services::MacroDirectory(
             teams::outbound::team_repo::TeamRepositoryImpl::new(db.clone()),
         ),
     ));

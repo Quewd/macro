@@ -1,5 +1,5 @@
 use super::*;
-use crate::macro_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
+use crate::quewd_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token};
 
 const FUSIONAUTH_SECRET: &str = "fusionauth-secret";
 const ISSUED_AT: u64 = 1_700_000_000;

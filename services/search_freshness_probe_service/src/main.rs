@@ -12,7 +12,7 @@ use search_freshness_probe::domain::watch::Schedule;
 use search_freshness_probe::inbound::health;
 use search_freshness_probe::outbound::entities::{Documents, Messages, Projects};
 use search_freshness_probe::outbound::fixtures::{AgentSessions, Calls};
-use search_freshness_probe::outbound::macro_api::MacroApi;
+use search_freshness_probe::outbound::quewd_api::MacroApi;
 use search_freshness_probe::outbound::metrics::ProbeMetrics;
 use search_freshness_probe::outbound::properties::Properties;
 use search_freshness_probe::outbound::search::UnifiedSearch;

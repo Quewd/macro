@@ -4,7 +4,7 @@
 pub mod github_tokens;
 
 /// Answering the reserved `macro` slug with Quewd's own MCP server.
-pub mod macro_mcp;
+pub mod quewd_mcp;
 
 /// Resolving an owner's connected apps and custom servers, within what the
 /// session's agent was given, through the connectors service.

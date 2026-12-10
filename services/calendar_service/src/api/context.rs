@@ -26,12 +26,12 @@ pub type CalendarTeamSvc = calendar_events::domain::team::CalendarTeamServiceImp
 /// Booking policy backed by calendar services and the team directory.
 pub type SchedulingService = calendar_scheduling::domain::service::Service<
     calendar_scheduling::outbound::postgres::PostgresRepository,
-    calendar_scheduling::outbound::macro_services::MacroCalendars<
+    calendar_scheduling::outbound::quewd_services::MacroCalendars<
         CalendarGrantService,
         CalendarMutationSvc,
         calendar_scheduling::outbound::meeting_links::HttpMeetingLinks,
     >,
-    calendar_scheduling::outbound::macro_services::MacroDirectory<
+    calendar_scheduling::outbound::quewd_services::MacroDirectory<
         teams::outbound::team_repo::TeamRepositoryImpl,
     >,
 >;
