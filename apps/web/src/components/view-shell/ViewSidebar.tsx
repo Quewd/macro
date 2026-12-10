@@ -69,7 +69,7 @@ type SearchControls = {
 
 const SearchControlsContext = createContext<SearchControls>();
 
-/** Macro's search palette, loaded on demand: the command feature imports this shell. */
+/** Quewd's search palette, loaded on demand: the command feature imports this shell. */
 async function openSearchPalette() {
   const { CommandState } = await import('@app/features/command');
   CommandState.open();

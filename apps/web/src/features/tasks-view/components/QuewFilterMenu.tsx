@@ -27,7 +27,7 @@ const CLIENT_LIMIT = 8;
 
 /**
  * Quew's filters: whose tasks (me or team), projects, due, client and time.
- * Macro's task, project and time views, kept as filters on the one task list.
+ * Quewd's task, project and time views, kept as filters on the one task list.
  */
 export function QuewFilterMenu() {
   const { state, setState, setTab } = useTasksView();

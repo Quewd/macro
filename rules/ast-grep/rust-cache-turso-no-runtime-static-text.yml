@@ -32,7 +32,7 @@ rule:
     # `extern crate self as std` would make the atomic paths below name a
     # local module.
     - kind: extern_crate_declaration
-    # Macro arguments and `macro_rules!` bodies are token trees, where a
+    # Quewd arguments and `macro_rules!` bodies are token trees, where a
     # static is not a `static_item`: refuse the `static` token itself, except
     # in a `'static` lifetime and in `thread_local!`, whose values cannot be
     # borrowed for `'static`. Only the token tree directly under it: a block

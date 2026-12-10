@@ -27,7 +27,7 @@ After a voice change, `mySettings` and the About section of each wake could name
 
 ## Root cause
 
-Macro commits `config/voice.json` to the remote's main, and the checkout only gets it at its next pull. Calls read it there (`currentVoiceFile`); settings and About read the checkout, and settings' comment claimed it read the voice as calls do.
+Quewd commits `config/voice.json` to the remote's main, and the checkout only gets it at its next pull. Calls read it there (`currentVoiceFile`); settings and About read the checkout, and settings' comment claimed it read the voice as calls do.
 
 ## Fix
 

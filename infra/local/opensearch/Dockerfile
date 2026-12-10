@@ -3,7 +3,7 @@
 # from analysis-icu, which the stock image does not ship. Baking it at build time
 # (vs installing on every container start) keeps startup fast and offline-safe.
 #
-# Every other bundled plugin is removed: Macro uses only core search and
+# Every other bundled plugin is removed: Quewd uses only core search and
 # analysis-icu, and loading the rest took about 4 of the node's 10 seconds to
 # start. Without the security plugin there is no security to disable, so the
 # compose service sets no `plugins.security.*` options.

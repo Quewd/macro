@@ -1,6 +1,6 @@
 ---
 pr: 13447
-title: "fix(teammate): search the web through Macro, not a search engine's page"
+title: "fix(teammate): search the web through Quewd, not a search engine's page"
 date: 2026-12-03
 area: "teammate"
 crates:
@@ -20,7 +20,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(teammate): search the web through Macro, not a search engine's page
+# fix(teammate): search the web through Quewd, not a search engine's page
 
 [#13447](https://github.com/macro-inc/macro/pull/13447), merged 2026-12-03.
 

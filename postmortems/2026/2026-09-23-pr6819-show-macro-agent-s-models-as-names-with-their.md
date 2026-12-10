@@ -1,6 +1,6 @@
 ---
 pr: 6819
-title: "fix(web): show Macro Agent's models as names with their provider logo"
+title: "fix(web): show Quewd Agent's models as names with their provider logo"
 date: 2026-09-23
 area: "web"
 crates:
@@ -30,7 +30,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(web): show Macro Agent's models as names with their provider logo
+# fix(web): show Quewd Agent's models as names with their provider logo
 
 [#6819](https://github.com/macro-inc/macro/pull/6819), merged 2026-09-23.
 

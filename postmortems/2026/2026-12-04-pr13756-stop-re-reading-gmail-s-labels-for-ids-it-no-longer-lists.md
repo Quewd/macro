@@ -51,7 +51,7 @@ Gmail keeps the ids of some labels deleted long ago on old messages without list
 
 ## Fix
 
-Inbox sync remembers, per mailbox for the catalog window, the ids a fresh read of Gmail's catalog still lacked; a label it hasn't seen is still read. Backfill counts a thread's unlisted ids on its span and logs one INFO line per import; the per-message line is DEBUG. Macro keeps leaving these ids off, as Gmail does.
+Inbox sync remembers, per mailbox for the catalog window, the ids a fresh read of Gmail's catalog still lacked; a label it hasn't seen is still read. Backfill counts a thread's unlisted ids on its span and logs one INFO line per import; the per-message line is DEBUG. Quewd keeps leaving these ids off, as Gmail does.
 
 ## How it was found
 

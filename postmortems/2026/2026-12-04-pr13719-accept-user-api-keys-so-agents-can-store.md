@@ -24,7 +24,7 @@ An agent teammate's screenshot never reached chat. `images.upload` failed with a
 
 ## Root cause
 
-Agents call Macro with a user API key (through their relay). The static file service built its authorization with `NoUserApiKeyAuthorizer`, because it had no MacroDB pool to look keys up in, so every user API key was `InvalidCredentials`. The screenshot PR (#13563) added `images.upload` and tested it against a stand-in for the static file service, which never exercised the real authorizer.
+Agents call Quewd with a user API key (through their relay). The static file service built its authorization with `NoUserApiKeyAuthorizer`, because it had no MacroDB pool to look keys up in, so every user API key was `InvalidCredentials`. The screenshot PR (#13563) added `images.upload` and tested it against a stand-in for the static file service, which never exercised the real authorizer.
 
 ## Fix
 

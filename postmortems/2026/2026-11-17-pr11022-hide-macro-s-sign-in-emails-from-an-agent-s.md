@@ -1,6 +1,6 @@
 ---
 pr: 11022
-title: "fix(email): hide Macro's sign-in emails from an agent's program"
+title: "fix(email): hide Quewd's sign-in emails from an agent's program"
 date: 2026-11-17
 area: "email"
 crates:
@@ -36,7 +36,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(email): hide Macro's sign-in emails from an agent's program
+# fix(email): hide Quewd's sign-in emails from an agent's program
 
 [#11022](https://github.com/macro-inc/macro/pull/11022), merged 2026-11-17.
 

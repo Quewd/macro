@@ -35,7 +35,7 @@ A calendar event mention's chip said when the event starts in English
 event by a weekday: on a Friday, a meeting the Monday after next read
 "Monday". On desktop, focusing the chip opened its card, but Tab went on to
 the next mention, so the card's buttons (Ask to join, Add to calendar,
-Download .ics, Join Macro call, Open) needed a mouse, and Escape closed the
+Download .ics, Join Quewd call, Open) needed a mouse, and Escape closed the
 card with the keyboard sent to the message list.
 
 ## Root cause

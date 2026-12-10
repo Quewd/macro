@@ -1,6 +1,6 @@
 ---
 pr: 13600
-title: "fix(suggestions): give an open For you the keyboard from Drafted by Macro"
+title: "fix(suggestions): give an open For you the keyboard from Drafted by Quewd"
 date: 2026-12-04
 area: "suggestions"
 crates:
@@ -21,14 +21,14 @@ severity: user-facing
 source: written
 ---
 
-# fix(suggestions): give an open For you the keyboard from Drafted by Macro
+# fix(suggestions): give an open For you the keyboard from Drafted by Quewd
 
 [#13600](https://github.com/macro-inc/macro/pull/13600), opened 2026-12-04.
 
 ## Symptom
 
 With For you already open in another split, pressing a reply draft's
-**Drafted by Macro** footer scrolled For you to the suggestion but left the
+**Drafted by Quewd** footer scrolled For you to the suggestion but left the
 keyboard on the footer in the thread. When another column fitted, For you was
 not even made the active split.
 

@@ -5,7 +5,7 @@ import { t } from '@app/lib/i18n';
  * bar, a page's side panel and Back all read this map, so moving a button here
  * moves it everywhere.
  *
- * Every Macro destination stays: a page that is not a section's own button
+ * Every Quewd destination stays: a page that is not a section's own button
  * belongs to a section (its button lights while the page is open) and is
  * reached from inside that section, the More menu, or Search (⌘K).
  */
@@ -105,7 +105,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       return t('nav.drive');
     },
     placement: 'top',
-    // Clients (Macro's companies) and passwords are kept with the drive.
+    // Clients (Quewd's companies) and passwords are kept with the drive.
     pages: ['documents', 'folders', 'companies', 'passwords'],
   },
   {
@@ -122,7 +122,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
 /** Items opened inside a section: their panel, and where Back goes. */
 export const NAV_ITEM_PAGES: Readonly<Record<string, NavPage>> = {
   task: { section: 'quew', panel: 'details-sticky', back: 'tasks' },
-  // Task projects are initiatives; `project` is Macro's legacy Drive folder.
+  // Task projects are initiatives; `project` is Quewd's legacy Drive folder.
   initiative: { section: 'quew', panel: 'details', back: 'tasks' },
   project: { section: 'assets', panel: 'details', back: 'documents' },
   md: { section: 'assets', panel: 'details', back: 'documents' },

@@ -1,6 +1,6 @@
 ---
 pr: 9493
-title: "fix(calendar): leave a Macro call link out of day view chip locations"
+title: "fix(calendar): leave a Quewd call link out of day view chip locations"
 date: 2026-11-03
 area: "calendar"
 crates:
@@ -14,7 +14,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(calendar): leave a Macro call link out of day view chip locations
+# fix(calendar): leave a Quewd call link out of day view chip locations
 
 [#9493](https://github.com/macro-inc/macro/pull/9493), merged 2026-11-03.
 

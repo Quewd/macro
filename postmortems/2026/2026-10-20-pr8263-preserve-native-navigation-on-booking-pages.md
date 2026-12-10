@@ -29,7 +29,7 @@ The focused booking route did not provide a persistent navigation control indepe
 
 ## Fix
 
-The booking shell adds a sticky Back to Macro button outside the loading boundaries. It replaces the route through the native hash router and respects safe-area insets.
+The booking shell adds a sticky Back to Quewd button outside the loading boundaries. It replaces the route through the native hash router and respects safe-area insets.
 
 ## How it was found
 

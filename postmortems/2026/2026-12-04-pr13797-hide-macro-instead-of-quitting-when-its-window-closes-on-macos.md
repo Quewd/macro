@@ -1,6 +1,6 @@
 ---
 pr: 13797
-title: "fix(desktop): hide Macro instead of quitting when its window closes on macOS"
+title: "fix(desktop): hide Quewd instead of quitting when its window closes on macOS"
 date: 2026-12-04
 area: "desktop"
 crates:
@@ -13,13 +13,13 @@ severity: user-facing
 source: written
 ---
 
-# fix(desktop): hide Macro instead of quitting when its window closes on macOS
+# fix(desktop): hide Quewd instead of quitting when its window closes on macOS
 
 [#13797](https://github.com/macro-inc/macro/pull/13797), merged _not yet_.
 
 ## Symptom
 
-On macOS, closing the Macro window (its close button, Cmd+W on the last tab, Window > Close Window) quit the app instead of hiding it as macOS apps do.
+On macOS, closing the Quewd window (its close button, Cmd+W on the last tab, Window > Close Window) quit the app instead of hiding it as macOS apps do.
 
 ## Root cause
 

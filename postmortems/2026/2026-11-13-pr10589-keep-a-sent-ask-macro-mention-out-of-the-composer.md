@@ -1,6 +1,6 @@
 ---
 pr: 10589
-title: "fix(agents): keep a sent Ask Macro mention out of the composer on Back"
+title: "fix(agents): keep a sent Ask Quewd mention out of the composer on Back"
 date: 2026-11-13
 area: "agents"
 crates:
@@ -13,13 +13,13 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(agents): keep a sent Ask Macro mention out of the composer on Back
+# fix(agents): keep a sent Ask Quewd mention out of the composer on Back
 
 [#10589](https://github.com/macro-inc/macro/pull/10589), merged 2026-11-13.
 
 ## Symptom
 
-After sending an Ask Macro mention, revisiting the Agents view could put it back in the composer or overwrite a newer draft.
+After sending an Ask Quewd mention, revisiting the Agents view could put it back in the composer or overwrite a newer draft.
 
 ## Root cause
 

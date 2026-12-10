@@ -30,7 +30,7 @@ source: written
 
 ## Symptom
 
-After the person deleted a reply Macro had drafted, its For you card still
+After the person deleted a reply Quewd had drafted, its For you card still
 said "A reply is drafted" and offered Open draft, also after a reload.
 
 ## Root cause

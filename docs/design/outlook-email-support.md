@@ -222,7 +222,7 @@ Preserve independent read, flagged, draft, sent, inbox, trash, and junk facts.
 Do not replace them with one mutually exclusive folder-state enum: a sent copy
 can also appear in an inbox. Keep actual folder membership and sent-by-mailbox
 provenance separate; moving a sent message must not erase its sending history.
-Store typed organization entries with stable Macro IDs and kinds: folder or tag.
+Store typed organization entries with stable Quewd IDs and kinds: folder or tag.
 Gmail user labels and Outlook categories are tags; Outlook folders retain their
 own identity, parent, and well-known role. The same display name never merges a
 folder with a tag. Preserve raw provider values in a private binding record.
@@ -664,7 +664,7 @@ identity as distinct message properties. Preserve those facts in conversion.
 | Archive | Move Inbox messages to the mailbox's Archive folder; leave already-filed messages in their folders. |
 | Trash | Move to Deleted Items. |
 | Restore | Move to Inbox; label the action accordingly rather than implying recovery of the original folder. |
-| User folder/category | Preserve distinct provider identities and kinds; implement the organization actions present in Macro's Gmail experience. |
+| User folder/category | Preserve distinct provider identities and kinds; implement the organization actions present in Quewd's Gmail experience. |
 
 Domain commands describe intent, such as `SetRead` or `MoveToTrash`, and expand
 thread actions into the relevant messages. The Gmail adapter can translate the
@@ -836,7 +836,7 @@ Review the proposed decisions above before enabling their dependent features.
 | 0. Validate provider behavior | Disposable personal and Microsoft 365 mailboxes; small Graph/OAuth spikes; sanitized fixtures; final capability and identity contracts. | Prove cross-tenant consent, folder moves/deltas, immutable IDs, draft correlation, reply grouping, and send reconciliation. Revise this design where evidence disagrees. |
 | 1. Provider boundary and schema | Typed mailbox gateway, intent/capability model, provider-tagged pending links, additive sync/delivery storage, fresh migrations. | Gmail contract tests pass; mixed-provider routing and incompatible bindings are covered. No Outlook rows exposed to incompatible deployed readers. |
 | 2. Auth lifecycle | Grant service, runtime token endpoint/client, refresh coordination, reconnect/disconnect, issuer validation. | Credential gate passes, including concurrent refresh and lifecycle races. |
-| 3. Import and read path | Graph reads/conversion, folder catalog, durable delta work, shared message/attachment ingestion. | A connected mailbox imports into existing Macro threads and search; crash/replay tests pass. |
+| 3. Import and read path | Graph reads/conversion, folder catalog, durable delta work, shared message/attachment ingestion. | A connected mailbox imports into existing Quewd threads and search; crash/replay tests pass. |
 | 4. Continuous sync | Webhook ingress, renewal/cleanup workers, periodic sweeps, cursor recovery, current/error status. | Folder moves, offline edits, missed notifications, and expired subscriptions converge. |
 | 5. Mailbox writes and delivery | Intent-based mutations, durable Graph drafts/send outcomes, attachment preparation, scheduled sends. | Mutation and send gates pass with injected failures and real test-account round trips. |
 | 6. Feature parity | Existing calendar/invitation and contacts behavior, sender policies, organization actions, imported drafts, and Quewd collaboration. | Every current Gmail product feature has a tested counterpart or an explicitly resolved provider limitation. |

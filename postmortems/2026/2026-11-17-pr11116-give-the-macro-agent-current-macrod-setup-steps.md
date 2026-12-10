@@ -1,6 +1,6 @@
 ---
 pr: 11116
-title: "fix(ai-tools): give the Macro agent current macrod setup steps"
+title: "fix(ai-tools): give the Quewd agent current macrod setup steps"
 date: 2026-11-17
 area: "ai-tools"
 crates:
@@ -25,7 +25,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(ai-tools): give the Macro agent current macrod setup steps
+# fix(ai-tools): give the Quewd agent current macrod setup steps
 
 [#11116](https://github.com/macro-inc/macro/pull/11116), merged 2026-11-17.
 

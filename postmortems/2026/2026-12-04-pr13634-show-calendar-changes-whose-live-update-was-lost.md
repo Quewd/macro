@@ -35,7 +35,7 @@ With calendar reads on the local cache, the only path from a change on the serve
 
 ## How it was found
 
-Reported on dev after the cache rollout: an Outlook attendee copy changed by a Google organizer reached Macro's change log within 16 to 33 s, but the open week never updated until a reload; forcing a delta showed each change in 2 to 7 s.
+Reported on dev after the cache rollout: an Outlook attendee copy changed by a Google organizer reached Quewd's change log within 16 to 33 s, but the open week never updated until a reload; forcing a delta showed each change in 2 to 7 s.
 
 ## Prevention
 

@@ -1,6 +1,6 @@
 ---
 pr: 8307
-title: "fix(email): stop squishing the Macro logo in digest and invite emails"
+title: "fix(email): stop squishing the Quewd logo in digest and invite emails"
 date: 2026-10-19
 area: "email"
 crates:
@@ -22,7 +22,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(email): stop squishing the Macro logo in digest and invite emails
+# fix(email): stop squishing the Quewd logo in digest and invite emails
 
 [#8307](https://github.com/macro-inc/macro/pull/8307), merged 2026-10-19.
 

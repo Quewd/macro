@@ -30,7 +30,7 @@ Mail sent to an agent teammate could go unanswered with the owner never told: ma
 
 ## Root cause
 
-`catchUp` wrote no ledger when Macro had kept nothing, so the next reconnect was still a "first start" and marked everything handled. `mailTurn` called `mailLedger.done` in a `finally`, however the turn ended. `replyToMyEmail` never looked at the message's injection risk.
+`catchUp` wrote no ledger when Quewd had kept nothing, so the next reconnect was still a "first start" and marked everything handled. `mailTurn` called `mailLedger.done` in a `finally`, however the turn ended. `replyToMyEmail` never looked at the message's injection risk.
 
 ## Fix
 

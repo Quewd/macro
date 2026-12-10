@@ -967,7 +967,7 @@ async fn create_channel_on_behalf_attributes_created_to_the_bot() {
 }
 
 /// Signup on main called `create_channel(Sender::new_from_user(owner))`.
-/// That is the path that made "Created # Macro Support x …" render as You.
+/// That is the path that made "Created # Quewd Support x …" render as You.
 #[tokio::test]
 async fn signup_support_channel_via_user_create_channel_attributes_created_to_owner() {
     let channel_id = Uuid::new_v4();

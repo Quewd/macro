@@ -1,6 +1,6 @@
 ---
 pr: 13476
-title: "fix(teammate): turn Macro links a teammate sends into mention chips, and talk about work as people do"
+title: "fix(teammate): turn Quewd links a teammate sends into mention chips, and talk about work as people do"
 date: 2026-12-04
 area: "teammate"
 crates:
@@ -18,7 +18,7 @@ severity: user-facing
 source: written
 ---
 
-# fix(teammate): turn Macro links a teammate sends into mention chips, and talk about work as people do
+# fix(teammate): turn Quewd links a teammate sends into mention chips, and talk about work as people do
 
 [#13476](https://github.com/macro-inc/macro/pull/13476), merged 2026-12-04.
 
@@ -26,13 +26,13 @@ source: written
 
 On a call a teammate narrated its machinery ("it's queued for after this
 call", "the drawing task runs separately"), and messages could carry raw
-links to Macro items instead of mention chips.
+links to Quewd items instead of mention chips.
 
 ## Root cause
 
 The call rules and the `hand_off` wording described work as runs and
 queues, and nothing in the charter told the agent to talk about work in
-people's terms. Text the agent sent went to Macro as written, so a link it
+people's terms. Text the agent sent went to Quewd as written, so a link it
 pasted stayed a link.
 
 ## Fix
@@ -40,7 +40,7 @@ pasted stayed a link.
 The charter and the call rules say to talk about work the way a person
 would, never about queues, jobs, runs or hand-offs, and to claim work only
 once it was handed off. Messages, replies, a call's chat and job task
-bodies and comments turn raw links to Macro items into mention chips
+bodies and comments turn raw links to Quewd items into mention chips
 (`chat/links.ts` `mentionLinks`).
 
 ## How it was found

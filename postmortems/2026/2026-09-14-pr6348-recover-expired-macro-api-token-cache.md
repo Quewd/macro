@@ -1,6 +1,6 @@
 ---
 pr: 6348
-title: "fix(web): recover expired Macro API token cache"
+title: "fix(web): recover expired Quewd API token cache"
 date: 2026-09-14
 area: "web"
 crates:
@@ -14,7 +14,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(web): recover expired Macro API token cache
+# fix(web): recover expired Quewd API token cache
 
 [#6348](https://github.com/macro-inc/macro/pull/6348), merged 2026-09-14.
 

@@ -1,6 +1,6 @@
 ---
 pr: 12685
-title: "fix(email): end desktop inbox connects on a Macro page"
+title: "fix(email): end desktop inbox connects on a Quewd page"
 date: 2026-12-01
 area: "email"
 crates:
@@ -28,7 +28,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(email): end desktop inbox connects on a Macro page
+# fix(email): end desktop inbox connects on a Quewd page
 
 [#12685](https://github.com/macro-inc/macro/pull/12685), merged 2026-12-01.
 
@@ -42,7 +42,7 @@ The desktop inbox connection returned directly to a custom-scheme callback with 
 
 ## Fix
 
-The flow first opens `inbox-link-return.html`, which launches the native callback and provides a manual Return to Macro action. The app records handled link IDs so a repeated callback only brings it forward.
+The flow first opens `inbox-link-return.html`, which launches the native callback and provides a manual Return to Quewd action. The app records handled link IDs so a repeated callback only brings it forward.
 
 ## How it was found
 

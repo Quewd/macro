@@ -47,7 +47,7 @@ Two independent changes, each checked only by this main-only suite:
 
 The ten routes get the `[plumbing]` line and `[[entry_point]]` waiver the
 earlier agent mailbox routes have: an agent teammate's mailbox at the mail
-vendor, and Macro's index of it, is not a function of a user's inbox, and the
+vendor, and Quewd's index of it, is not a function of a user's inbox, and the
 stack starts no double of the vendor.
 
 ## How it was found

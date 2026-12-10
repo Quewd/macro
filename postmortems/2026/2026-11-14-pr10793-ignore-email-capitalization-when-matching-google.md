@@ -28,7 +28,7 @@ A mixed-case Google address could prevent reconnecting an inbox or retrieving it
 
 ## Root cause
 
-Google link display names preserved capitalization, while Macro stored lowercase addresses and the link lookup used exact matching.
+Google link display names preserved capitalization, while Quewd stored lowercase addresses and the link lookup used exact matching.
 
 ## Fix
 

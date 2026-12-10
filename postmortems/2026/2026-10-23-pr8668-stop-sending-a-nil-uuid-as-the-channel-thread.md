@@ -28,7 +28,7 @@ A cold app load sent a Home Signal request that returned HTTP 422 before user in
 
 ## Root cause
 
-`home-query.ts` fell back to a nil UUID for `channelThreadParticipantId`, which the API parses as a Macro user ID.
+`home-query.ts` fell back to a nil UUID for `channelThreadParticipantId`, which the API parses as a Quewd user ID.
 
 ## Fix
 

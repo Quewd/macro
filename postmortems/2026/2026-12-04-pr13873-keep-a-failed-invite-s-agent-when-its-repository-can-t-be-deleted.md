@@ -20,7 +20,7 @@ source: written
 
 ## Symptom
 
-A failed agent invite whose git repository delete failed left the repository orphaned. Nothing in Macro referenced it any more, so no removal could delete it later.
+A failed agent invite whose git repository delete failed left the repository orphaned. Nothing in Quewd referenced it any more, so no removal could delete it later.
 
 ## Root cause
 

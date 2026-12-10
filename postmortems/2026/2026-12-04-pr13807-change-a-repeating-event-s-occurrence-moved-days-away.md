@@ -52,7 +52,7 @@ now uses the same lookup, and each write's span records `instance_lookup`
 ## How it was found
 
 Two refused edits in production, 26 s apart, on the same occurrence. The stored
-series showed it moved three days later by a Macro edit 15 minutes before, not
+series showed it moved three days later by a Quewd edit 15 minutes before, not
 removed. On dev, a throwaway weekly series on a real Google calendar did the
 same: after one occurrence moved three days, every edit of it was refused and
 a "this event" delete answered 204 and left it in place.

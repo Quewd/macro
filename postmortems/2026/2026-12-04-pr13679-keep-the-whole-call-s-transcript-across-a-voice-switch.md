@@ -22,7 +22,7 @@ source: written
 
 After a teammate changed its voice mid-call, the transcript page it saved for
 the call started at the switch. Everything said before was missing whenever
-Macro had no transcript of its own for the call.
+Quewd had no transcript of its own for the call.
 
 ## Root cause
 

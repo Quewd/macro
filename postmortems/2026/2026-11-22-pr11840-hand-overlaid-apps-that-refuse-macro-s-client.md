@@ -1,6 +1,6 @@
 ---
 pr: 11840
-title: "fix(connectors): hand overlaid apps that refuse Macro's client back to Pipedream"
+title: "fix(connectors): hand overlaid apps that refuse Quewd's client back to Pipedream"
 date: 2026-11-22
 area: "connectors"
 crates:
@@ -13,7 +13,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(connectors): hand overlaid apps that refuse Macro's client back to Pipedream
+# fix(connectors): hand overlaid apps that refuse Quewd's client back to Pipedream
 
 [#11840](https://github.com/macro-inc/macro/pull/11840), merged 2026-11-22.
 

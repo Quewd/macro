@@ -1,6 +1,6 @@
 ---
 pr: 12585
-title: "fix(macrod): keep running sessions' Macro access across reconnects"
+title: "fix(macrod): keep running sessions' Quewd access across reconnects"
 date: 2026-12-03
 area: "macrod"
 crates:
@@ -99,7 +99,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(macrod): keep running sessions' Macro access across reconnects
+# fix(macrod): keep running sessions' Quewd access across reconnects
 
 [#12585](https://github.com/macro-inc/macro/pull/12585), merged 2026-12-03.
 

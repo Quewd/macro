@@ -1,6 +1,6 @@
 ---
 pr: 9036
-title: "fix(whatsapp): show owners as their Macro user and group subjects as text"
+title: "fix(whatsapp): show owners as their Quewd user and group subjects as text"
 date: 2026-10-28
 area: "whatsapp"
 crates:
@@ -22,7 +22,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(whatsapp): show owners as their Macro user and group subjects as text
+# fix(whatsapp): show owners as their Quewd user and group subjects as text
 
 [#9036](https://github.com/macro-inc/macro/pull/9036), merged 2026-10-28.
 

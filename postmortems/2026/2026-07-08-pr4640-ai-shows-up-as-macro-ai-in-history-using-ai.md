@@ -1,6 +1,6 @@
 ---
 pr: 4640
-title: "fix: ai shows up as \"Macro (AI)\" in history using AI namespace"
+title: "fix: ai shows up as \"Quewd (AI)\" in history using AI namespace"
 date: 2026-07-08
 area: "repo"
 crates: []
@@ -15,7 +15,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix: ai shows up as "Macro (AI)" in history using AI namespace
+# fix: ai shows up as "Quewd (AI)" in history using AI namespace
 
 [#4640](https://github.com/macro-inc/macro/pull/4640), merged 2026-07-08.
 

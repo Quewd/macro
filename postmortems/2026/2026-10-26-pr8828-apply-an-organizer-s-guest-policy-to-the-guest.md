@@ -1,6 +1,6 @@
 ---
 pr: 8828
-title: "fix(calendar): apply an organizer's guest policy to the guest copies Macro holds"
+title: "fix(calendar): apply an organizer's guest policy to the guest copies Quewd holds"
 date: 2026-10-26
 area: "calendar"
 crates:
@@ -28,7 +28,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(calendar): apply an organizer's guest policy to the guest copies Macro holds
+# fix(calendar): apply an organizer's guest policy to the guest copies Quewd holds
 
 [#8828](https://github.com/macro-inc/macro/pull/8828), merged 2026-10-26.
 

@@ -1,6 +1,6 @@
 ---
 pr: 9241
-title: "fix(calendar): join a Macro call from the mention card instead of its raw link"
+title: "fix(calendar): join a Quewd call from the mention card instead of its raw link"
 date: 2026-10-30
 area: "calendar"
 crates:
@@ -14,7 +14,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(calendar): join a Macro call from the mention card instead of its raw link
+# fix(calendar): join a Quewd call from the mention card instead of its raw link
 
 [#9241](https://github.com/macro-inc/macro/pull/9241), merged 2026-10-30.
 

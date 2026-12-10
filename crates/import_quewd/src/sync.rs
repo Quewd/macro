@@ -110,7 +110,7 @@ impl BrandCompanies for NoCompanies {
 }
 
 /// The CRM company id a brand maps to inside a team: `UUIDv5(team, "quewd:brand:<id>")`,
-/// the convention Macro's imports use, so a replay finds the same record.
+/// the convention Quewd's imports use, so a replay finds the same record.
 pub fn company_id(team: &Uuid, brand_id: &str) -> Uuid {
     Uuid::new_v5(team, format!("{SOURCE}:brand:{brand_id}").as_bytes())
 }

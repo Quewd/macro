@@ -1,6 +1,6 @@
 ---
 pr: 7808
-title: "fix(agent): introduce the Macro agent as a teammate, not a teammate"
+title: "fix(agent): introduce the Quewd agent as a teammate, not a teammate"
 date: 2026-10-09
 area: "agent"
 crates:
@@ -14,7 +14,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(agent): introduce the Macro agent as a teammate, not a teammate
+# fix(agent): introduce the Quewd agent as a teammate, not a teammate
 
 [#7808](https://github.com/macro-inc/macro/pull/7808), merged 2026-10-09.
 

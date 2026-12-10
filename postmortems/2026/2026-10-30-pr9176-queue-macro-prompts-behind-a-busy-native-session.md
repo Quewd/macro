@@ -1,6 +1,6 @@
 ---
 pr: 9176
-title: "fix(macrod): queue Macro prompts behind a busy native session"
+title: "fix(macrod): queue Quewd prompts behind a busy native session"
 date: 2026-10-30
 area: "macrod"
 crates:
@@ -15,7 +15,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(macrod): queue Macro prompts behind a busy native session
+# fix(macrod): queue Quewd prompts behind a busy native session
 
 [#9176](https://github.com/macro-inc/macro/pull/9176), merged 2026-10-30.
 

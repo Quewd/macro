@@ -1,6 +1,6 @@
 ---
 pr: 5637
-title: "fix(calendar): request only the Google Calendar scopes Macro uses"
+title: "fix(calendar): request only the Google Calendar scopes Quewd uses"
 date: 2026-08-13
 area: "calendar"
 crates:
@@ -13,7 +13,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(calendar): request only the Google Calendar scopes Macro uses
+# fix(calendar): request only the Google Calendar scopes Quewd uses
 
 [#5637](https://github.com/macro-inc/macro/pull/5637), merged 2026-08-13.
 

@@ -1,6 +1,6 @@
 ---
 pr: 9524
-title: "fix(connections): stop labeling Macro Connect grants as Pipedream"
+title: "fix(connections): stop labeling Quewd Connect grants as Pipedream"
 date: 2026-11-04
 area: "connections"
 crates:
@@ -16,13 +16,13 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(connections): stop labeling Macro Connect grants as Pipedream
+# fix(connections): stop labeling Quewd Connect grants as Pipedream
 
 [#9524](https://github.com/macro-inc/macro/pull/9524), merged 2026-11-04.
 
 ## Symptom
 
-The provider settings page labeled Macro Connect grants as Powered by Pipedream.
+The provider settings page labeled Quewd Connect grants as Powered by Pipedream.
 
 ## Root cause
 

@@ -4,7 +4,7 @@ name = "models_forms"
 publish = false
 version = "0.1.0"
 
-# The wire vocabulary of Macro Forms, shared by the service, the web client
+# The wire vocabulary of Quewd Forms, shared by the service, the web client
 # and the SDK. Answers and gate rules are `models_databases` types unchanged.
 [features]
 schema = ["dep:schemars", "models_databases/schema"]

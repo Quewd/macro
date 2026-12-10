@@ -1,6 +1,6 @@
 ---
 pr: 10242
-title: "fix(mcp): load the Macro MCP server in Claude Code sessions"
+title: "fix(mcp): load the Quewd MCP server in Claude Code sessions"
 date: 2026-11-12
 area: "mcp"
 crates: []
@@ -10,7 +10,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(mcp): load the Macro MCP server in Claude Code sessions
+# fix(mcp): load the Quewd MCP server in Claude Code sessions
 
 [#10242](https://github.com/macro-inc/macro/pull/10242), merged 2026-11-12.
 

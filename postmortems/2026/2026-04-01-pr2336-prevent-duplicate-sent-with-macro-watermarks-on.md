@@ -1,6 +1,6 @@
 ---
 pr: 2336
-title: "fix(email): prevent duplicate Sent with Macro watermarks on failed validation"
+title: "fix(email): prevent duplicate Sent with Quewd watermarks on failed validation"
 date: 2026-04-01
 area: "email"
 crates: []
@@ -11,7 +11,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(email): prevent duplicate Sent with Macro watermarks on failed validation
+# fix(email): prevent duplicate Sent with Quewd watermarks on failed validation
 
 [#2336](https://github.com/macro-inc/macro/pull/2336), merged 2026-04-01.
 

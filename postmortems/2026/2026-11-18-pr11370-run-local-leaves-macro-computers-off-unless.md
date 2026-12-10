@@ -1,6 +1,6 @@
 ---
 pr: 11370
-title: "fix(xtask): run_local leaves Macro computers off unless --computers docker"
+title: "fix(xtask): run_local leaves Quewd computers off unless --computers docker"
 date: 2026-11-18
 area: "xtask"
 crates: []
@@ -21,7 +21,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(xtask): run_local leaves Macro computers off unless --computers docker
+# fix(xtask): run_local leaves Quewd computers off unless --computers docker
 
 [#11370](https://github.com/macro-inc/macro/pull/11370), merged 2026-11-18.
 

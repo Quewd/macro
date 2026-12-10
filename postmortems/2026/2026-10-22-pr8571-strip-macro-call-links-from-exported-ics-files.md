@@ -1,6 +1,6 @@
 ---
 pr: 8571
-title: "fix(calendar): strip Macro call links from exported .ics files"
+title: "fix(calendar): strip Quewd call links from exported .ics files"
 date: 2026-10-22
 area: "calendar"
 crates:
@@ -16,7 +16,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(calendar): strip Macro call links from exported .ics files
+# fix(calendar): strip Quewd call links from exported .ics files
 
 [#8571](https://github.com/macro-inc/macro/pull/8571), merged 2026-10-22.
 

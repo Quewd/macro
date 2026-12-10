@@ -1,6 +1,6 @@
 ---
 pr: 8471
-title: "fix(tasks): open a task's linked PR in Macro instead of GitHub"
+title: "fix(tasks): open a task's linked PR in Quewd instead of GitHub"
 date: 2026-10-21
 area: "tasks"
 crates:
@@ -13,7 +13,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(tasks): open a task's linked PR in Macro instead of GitHub
+# fix(tasks): open a task's linked PR in Quewd instead of GitHub
 
 [#8471](https://github.com/macro-inc/macro/pull/8471), merged 2026-10-21.
 

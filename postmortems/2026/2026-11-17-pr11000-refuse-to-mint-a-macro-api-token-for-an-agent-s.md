@@ -1,6 +1,6 @@
 ---
 pr: 11000
-title: "fix(auth): refuse to mint a Macro API token for an agent's program"
+title: "fix(auth): refuse to mint a Quewd API token for an agent's program"
 date: 2026-11-17
 area: "auth"
 crates:
@@ -16,7 +16,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(auth): refuse to mint a Macro API token for an agent's program
+# fix(auth): refuse to mint a Quewd API token for an agent's program
 
 [#11000](https://github.com/macro-inc/macro/pull/11000), merged 2026-11-17.
 

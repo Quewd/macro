@@ -25,7 +25,7 @@ that the hosted flow could not accept.
 ## Root cause
 
 The authorize template exposed the passwordless option whenever the application
-had passwordless enabled. Macro needs that application setting for its own
+had passwordless enabled. Quewd needs that application setting for its own
 email-code sign-in, so disabling passwordless would break the working flow.
 
 ## Fix

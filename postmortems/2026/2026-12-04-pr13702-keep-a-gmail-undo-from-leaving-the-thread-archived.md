@@ -28,7 +28,7 @@ source: written
 
 ## Symptom
 
-After Trash and then Undo on a Gmail thread, the thread came back to the inbox and then vanished a few seconds later. It was in neither the inbox nor Trash: it had been archived, at Gmail as well as in Macro. Report spam followed by Not spam could end the same way.
+After Trash and then Undo on a Gmail thread, the thread came back to the inbox and then vanished a few seconds later. It was in neither the inbox nor Trash: it had been archived, at Gmail as well as in Quewd. Report spam followed by Not spam could end the same way.
 
 ## Root cause
 

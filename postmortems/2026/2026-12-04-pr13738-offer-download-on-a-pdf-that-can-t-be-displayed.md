@@ -40,7 +40,7 @@ shows only Share, and Drive's row menu leaves PDFs out.
 The failed panel had only Try again. Every other way to download a PDF goes
 through its open viewer, which bakes markup and comments into the file, so
 Drive's row menu leaves PDFs out on purpose. A PDF the viewer can't open had
-no way out. A Word file Macro can't preview already offers Download in its
+no way out. A Word file Quewd can't preview already offers Download in its
 panel.
 
 ## Fix

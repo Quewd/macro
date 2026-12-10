@@ -1,6 +1,6 @@
 ---
 pr: 13666
-title: "fix(agents): show an Ask Macro composer over the Agents page without a second entry"
+title: "fix(agents): show an Ask Quewd composer over the Agents page without a second entry"
 date: 2026-12-04
 area: "agents"
 crates:
@@ -12,13 +12,13 @@ severity: user-facing
 source: written
 ---
 
-# fix(agents): show an Ask Macro composer over the Agents page without a second entry
+# fix(agents): show an Ask Quewd composer over the Agents page without a second entry
 
 [#13666](https://github.com/macro-inc/macro/pull/13666), merged 2026-12-04.
 
 ## Symptom
 
-Since #13661, an Ask Macro or launcher composer opened while the Agents page
+Since #13661, an Ask Quewd or launcher composer opened while the Agents page
 (roster or Connections) was showing could push a second composer entry, so the
 first Back from it appeared to do nothing.
 
@@ -46,7 +46,7 @@ Code review of #13661.
 
 None automated. The mocked `AgentsView.test.tsx` harness runs the entry effect
 first, so a unit test there passes with either branch. A backend-free browser
-test of Ask Macro over the roster would cover it.
+test of Ask Quewd over the roster would cover it.
 
 ## Prior art
 

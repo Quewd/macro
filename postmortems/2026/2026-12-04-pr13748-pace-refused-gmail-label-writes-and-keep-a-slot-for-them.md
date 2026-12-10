@@ -44,7 +44,7 @@ source: written
 
 ## Symptom
 
-On busy Gmail inboxes, changes made in Macro (archive, read, star, labels) reached Gmail many minutes late, and the label-write queues kept retrying the same writes.
+On busy Gmail inboxes, changes made in Quewd (archive, read, star, labels) reached Gmail many minutes late, and the label-write queues kept retrying the same writes.
 
 ## Root cause
 

@@ -42,7 +42,7 @@ source: written
 
 ## Symptom
 
-On busy Gmail inboxes, changes made in Macro (archive, read, star, labels) reached Gmail many minutes late. Label writes were refused as rate-limited and retried over and over on the queue's visibility timeout.
+On busy Gmail inboxes, changes made in Quewd (archive, read, star, labels) reached Gmail many minutes late. Label writes were refused as rate-limited and retried over and over on the queue's visibility timeout.
 
 ## Root cause
 

@@ -22,7 +22,7 @@ source: written
 
 ## Symptom
 
-After **Drafted by Macro** brought up For you on a suggestion, the arrow keys
+After **Drafted by Quewd** brought up For you on a suggestion, the arrow keys
 did nothing: For you showed the suggestion and was the active split, but its
 list didn't scroll until the person clicked or tabbed into it.
 

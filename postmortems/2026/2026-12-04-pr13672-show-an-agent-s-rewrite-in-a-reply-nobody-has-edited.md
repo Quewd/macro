@@ -35,7 +35,7 @@ source: written
 
 ## Symptom
 
-Rewrite on a reply draft Macro wrote opened an agent that reported rewriting
+Rewrite on a reply draft Quewd wrote opened an agent that reported rewriting
 the draft in place, but the reply in the open thread kept the old text, and
 the draft later held the old text again.
 

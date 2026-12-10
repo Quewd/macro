@@ -1,6 +1,6 @@
 ---
 pr: 9249
-title: "fix(calendar): strip the Macro call from channel-shared mention previews"
+title: "fix(calendar): strip the Quewd call from channel-shared mention previews"
 date: 2026-10-31
 area: "calendar"
 crates:
@@ -18,7 +18,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(calendar): strip the Macro call from channel-shared mention previews
+# fix(calendar): strip the Quewd call from channel-shared mention previews
 
 [#9249](https://github.com/macro-inc/macro/pull/9249), merged 2026-10-31.
 

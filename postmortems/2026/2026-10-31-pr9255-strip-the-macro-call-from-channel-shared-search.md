@@ -1,6 +1,6 @@
 ---
 pr: 9255
-title: "fix(calendar): strip the Macro call from channel-shared search rows"
+title: "fix(calendar): strip the Quewd call from channel-shared search rows"
 date: 2026-10-31
 area: "calendar"
 crates:
@@ -22,7 +22,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(calendar): strip the Macro call from channel-shared search rows
+# fix(calendar): strip the Quewd call from channel-shared search rows
 
 [#9255](https://github.com/macro-inc/macro/pull/9255), merged 2026-10-31.
 

@@ -47,7 +47,7 @@ _not recorded_
 
 ## Fix
 
-Removed legacy Macro prompt calls from `service-cognition/client.ts` and removed their generated client methods and schemas. The email draft schemas and OpenAPI definition now include a send time field.
+Removed legacy Quewd prompt calls from `service-cognition/client.ts` and removed their generated client methods and schemas. The email draft schemas and OpenAPI definition now include a send time field.
 
 ## How it was found
 

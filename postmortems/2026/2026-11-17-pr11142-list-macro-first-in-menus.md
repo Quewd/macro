@@ -1,6 +1,6 @@
 ---
 pr: 11142
-title: "fix(mentions): list Macro first in @ menus"
+title: "fix(mentions): list Quewd first in @ menus"
 date: 2026-11-17
 area: "mentions"
 crates:
@@ -19,7 +19,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(mentions): list Macro first in @ menus
+# fix(mentions): list Quewd first in @ menus
 
 [#11142](https://github.com/macro-inc/macro/pull/11142), merged 2026-11-17.
 

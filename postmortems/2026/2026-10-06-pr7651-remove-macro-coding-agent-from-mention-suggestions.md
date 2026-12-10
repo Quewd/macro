@@ -1,6 +1,6 @@
 ---
 pr: 7651
-title: "fix(agents): remove Macro Coding Agent from mention suggestions"
+title: "fix(agents): remove Quewd Coding Agent from mention suggestions"
 date: 2026-10-06
 area: "agents"
 crates:
@@ -18,7 +18,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(agents): remove Macro Coding Agent from mention suggestions
+# fix(agents): remove Quewd Coding Agent from mention suggestions
 
 [#7651](https://github.com/macro-inc/macro/pull/7651), merged 2026-10-06.
 

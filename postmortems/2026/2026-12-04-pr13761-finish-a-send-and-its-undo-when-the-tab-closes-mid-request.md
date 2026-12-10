@@ -28,7 +28,7 @@ source: written
 
 ## Symptom
 
-An email sent just before closing Macro did not go out until Macro was opened
+An email sent just before closing Quewd did not go out until Quewd was opened
 again on the same device. An Undo pressed just before closing could be lost
 too, and the message then went out when its Undo window ended.
 

@@ -1,6 +1,6 @@
 ---
 pr: 11947
-title: "fix(ios): hand shares from the share sheet to Macro reliably"
+title: "fix(ios): hand shares from the share sheet to Quewd reliably"
 date: 2026-12-01
 area: "ios"
 crates:
@@ -23,7 +23,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(ios): hand shares from the share sheet to Macro reliably
+# fix(ios): hand shares from the share sheet to Quewd reliably
 
 [#11947](https://github.com/macro-inc/macro/pull/11947), merged 2026-12-01.
 

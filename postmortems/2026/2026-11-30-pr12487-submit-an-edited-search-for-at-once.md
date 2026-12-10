@@ -27,7 +27,7 @@ source: enriched
 
 ## Symptom
 
-Editing Search for in Command K could hide results and block Search Macro or Cmd/Ctrl+Enter until extraction finished.
+Editing Search for in Command K could hide results and block Search Quewd or Cmd/Ctrl+Enter until extraction finished.
 
 ## Root cause
 

@@ -1,6 +1,6 @@
 ---
 pr: 12825
-title: "fix(agents): stop telling coding agents to put Macro links in pull requests"
+title: "fix(agents): stop telling coding agents to put Quewd links in pull requests"
 date: 2026-12-01
 area: "agents"
 crates:
@@ -17,7 +17,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(agents): stop telling coding agents to put Macro links in pull requests
+# fix(agents): stop telling coding agents to put Quewd links in pull requests
 
 [#12825](https://github.com/macro-inc/macro/pull/12825), merged 2026-12-01.
 

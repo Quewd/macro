@@ -1,6 +1,6 @@
 ---
 pr: 8908
-title: "fix(channels): restore the Macro loading indicator"
+title: "fix(channels): restore the Quewd loading indicator"
 date: 2026-10-27
 area: "channels"
 crates:
@@ -14,7 +14,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(channels): restore the Macro loading indicator
+# fix(channels): restore the Quewd loading indicator
 
 [#8908](https://github.com/macro-inc/macro/pull/8908), merged 2026-10-27.
 

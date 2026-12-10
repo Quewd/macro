@@ -26,7 +26,7 @@ Backfill for a second linked Gmail account could pull messages from the primary 
 
 ## Root cause
 
-The two links shared the same user IDs, while `TokenCacheKey` and the authentication lookup used the Macro user ID to select the mailbox.
+The two links shared the same user IDs, while `TokenCacheKey` and the authentication lookup used the Quewd user ID to select the mailbox.
 
 ## Fix
 

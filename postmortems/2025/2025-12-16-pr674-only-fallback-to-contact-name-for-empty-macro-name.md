@@ -1,6 +1,6 @@
 ---
 pr: 674
-title: "fix(auth-service): Only fallback to contact name for empty Macro name"
+title: "fix(auth-service): Only fallback to contact name for empty Quewd name"
 date: 2025-12-16
 area: "auth-service"
 crates: []
@@ -14,7 +14,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(auth-service): Only fallback to contact name for empty Macro name
+# fix(auth-service): Only fallback to contact name for empty Quewd name
 
 [#674](https://github.com/macro-inc/macro/pull/674), merged 2025-12-16.
 

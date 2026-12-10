@@ -21,16 +21,16 @@ source: written
 
 ## Symptom
 
-Events Macro created or edited on an Outlook calendar showed their whole
+Events Quewd created or edited on an Outlook calendar showed their whole
 description on one line, in Outlook and in the invitation guests received. A
 booking hosted on an Outlook calendar ran the host's lines and its "Manage this
 booking" line together, so a reschedule could not relabel that line.
 
 ## Root cause
 
-Macro's descriptions read like Google's: a newline is a line break, whether the
+Quewd's descriptions read like Google's: a newline is a line break, whether the
 text is plain or plain lines followed by markup (a booking's text before its
-generated Macro call paragraph). The Outlook adapter's `patch_body` and the
+generated Quewd call paragraph). The Outlook adapter's `patch_body` and the
 replacement path sent every description as `contentType: html` unchanged, and
 Exchange reads a newline in HTML as a space.
 
@@ -52,7 +52,7 @@ flattened, with the management line mid-line.
 
 Unit tests on `html_body` (plain text, a booking's mixed text, editor HTML,
 Outlook's own body, stray brackets, quoted attributes, styles) and a
-`patch_body` test for a booking's description with its Macro call paragraph.
+`patch_body` test for a booking's description with its Quewd call paragraph.
 A real Outlook round trip checked that Exchange keeps the `<br>` breaks and
 that a reschedule relabels the line on its own.
 

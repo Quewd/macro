@@ -1,6 +1,6 @@
 ---
 pr: 10953
-title: "fix(passwords): say when Macro can't be reached instead of a generic failure"
+title: "fix(passwords): say when Quewd can't be reached instead of a generic failure"
 date: 2026-11-16
 area: "passwords"
 crates:
@@ -20,7 +20,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(passwords): say when Macro can't be reached instead of a generic failure
+# fix(passwords): say when Quewd can't be reached instead of a generic failure
 
 [#10953](https://github.com/macro-inc/macro/pull/10953), merged 2026-11-16.
 

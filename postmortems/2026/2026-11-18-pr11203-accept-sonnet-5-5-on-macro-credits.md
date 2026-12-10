@@ -19,7 +19,7 @@ source: enriched
 
 ## Symptom
 
-Agent teammates using Macro credits received a gateway rejection for Sonnet 5.5.
+Agent teammates using Quewd credits received a gateway rejection for Sonnet 5.5.
 
 ## Root cause
 

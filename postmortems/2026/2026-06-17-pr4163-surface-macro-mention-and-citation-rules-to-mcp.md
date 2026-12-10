@@ -1,6 +1,6 @@
 ---
 pr: 4163
-title: "fix(mcp): surface Macro mention and citation rules to MCP clients"
+title: "fix(mcp): surface Quewd mention and citation rules to MCP clients"
 date: 2026-06-17
 area: "mcp"
 crates: []
@@ -14,7 +14,7 @@ severity: user-facing
 source: enriched
 ---
 
-# fix(mcp): surface Macro mention and citation rules to MCP clients
+# fix(mcp): surface Quewd mention and citation rules to MCP clients
 
 [#4163](https://github.com/macro-inc/macro/pull/4163), merged 2026-06-17.
 

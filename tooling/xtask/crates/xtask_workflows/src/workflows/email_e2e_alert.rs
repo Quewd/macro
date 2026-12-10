@@ -3,7 +3,7 @@
 //! end-to-end workflow (`channels_e2e.rs`), of the connectors end-to-end
 //! workflow (`connectors_e2e.rs`) and of `main_tests.rs`: after every other
 //! job of a push to `main`
-//! or of the daily sweep, it tells a Macro channel (Macro Alerts, or the
+//! or of the daily sweep, it tells a Quewd channel (Macro Alerts, or the
 //! [`Channel`] the workflow names) when the workflow turns red, and when it
 //! turns green again. Not on a run by hand. `scripts/email_e2e_alert.ts` decides whether a run posts,
 //! and what it says; the job's last step records what the channel then shows,

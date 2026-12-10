@@ -33,7 +33,7 @@ milliseconds with `the image could not be fetched (401)`.
 ## Root cause
 
 A teammate reads attachments in a capability script, whose SDK reaches
-Macro through the agent's loopback relay. The image was fetched with a
+Quewd through the agent's loopback relay. The image was fetched with a
 plain `fetch` of `macro.images.byId(id).url`, which carries no
 credential, so the relay refused it (401). Behind that, the relay had no
 address for static files at all: enrollment never wrote one, and

@@ -38,7 +38,7 @@ source: written
 ## Symptom
 
 With Search open in another split, Command K's Search for row (and Search
-Macro) did nothing visible, and with three splits open Shift did nothing
+Quewd) did nothing visible, and with three splits open Shift did nothing
 either. Once the search reached the open Search, and after Go to Search brought
 it forward, the keyboard stayed in the split Command K was opened from.
 
