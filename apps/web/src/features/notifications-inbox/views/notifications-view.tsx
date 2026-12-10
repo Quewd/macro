@@ -33,6 +33,7 @@ import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component
 import { toast } from '@core/component/Toast/Toast';
 import { registerHotkey } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
+import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-parts';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { deepEqual } from '@core/util/compareUtils';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -1150,6 +1151,7 @@ export function NotificationsView(props: NotificationsViewProps) {
               onChange={filters.setStatus}
               leading={
                 <>
+                  <MobileWebMenuButton />
                   <InboxFilterDrawer {...filterControls} />
                   <InboxClearDrawer
                     unreadOnly={filters.filters().status === 'unread'}

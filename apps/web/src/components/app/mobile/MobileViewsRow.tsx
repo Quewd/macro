@@ -1,3 +1,6 @@
+import { Show } from 'solid-js';
+import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-parts';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import type { MobileSearchSession } from '@app/features/command/mobile/mobileSearchState';
 import type { EntitySearchCategory } from '@app/features/command/queries/entity-search';
 import { type TranslationKey, t } from '@app/lib/i18n';
@@ -32,6 +35,12 @@ export function MobileViewsRow(props: { session: MobileSearchSession }) {
       aria-label="Search filters"
       class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex pt-[calc(var(--safe-top,0px)+0.5rem)]"
     >
+      {/* The phone website reaches its menu from here; search has no bar. */}
+      <Show when={isMobileWeb()}>
+        <div class="flex shrink-0 pl-(--mobile-chrome-gutter)">
+          <MobileWebMenuButton />
+        </div>
+      </Show>
       <PillTabs
         scrollable
         contentClass="px-(--mobile-chrome-gutter)"

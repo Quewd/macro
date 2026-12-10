@@ -213,8 +213,9 @@ function SidebarNavigationControls(props: { size?: 'icon-xs' | 'icon-md' }) {
     >
       <SplitPanel.ControlGroup
         class="pointer-events-auto"
-        inert={ws?.aside.isOverlay()}
-        aria-hidden={ws?.aside.isOverlay()}
+        // The phone website's menu replaces the sheet this hides behind.
+        inert={!isMobileWeb() && ws?.aside.isOverlay()}
+        aria-hidden={!isMobileWeb() && ws?.aside.isOverlay()}
       >
         <SplitPanel.CloseButton size={props.size} />
         <Show

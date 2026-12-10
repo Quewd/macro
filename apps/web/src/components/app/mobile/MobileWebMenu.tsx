@@ -241,16 +241,21 @@ export function MobileWebMenu() {
             <div
               ref={MobileWebMenuState.setSlot}
               data-mobile-web-menu-section=""
-              // Picking a row of the page's list closes the menu, as a
-              // destination does; its tabs and filters leave it open.
+              // Picking a row of the page's list closes the menu, as a destination
+              // does. A control inside a row (its menu, a checkbox) and the
+              // list's tabs, filters and their popovers leave it open.
               onClick={(event) => {
-                if (
-                  event.target instanceof Element &&
-                  event.target.closest(
-                    'a[href], [data-press-surface], [role="option"], [role="menuitem"], [role="treeitem"]'
-                  )
-                )
-                  close();
+                const target = event.target;
+                if (!(target instanceof Element)) return;
+                // Popovers portal out of the menu but bubble here through Solid.
+                if (!event.currentTarget.contains(target)) return;
+                const row = target.closest('a[href], [data-press-surface]');
+                if (!row) return;
+                const control = target.closest(
+                  'button, input, [role="checkbox"], [aria-haspopup]'
+                );
+                if (control && control !== row && row.contains(control)) return;
+                close();
               }}
               class="relative mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto [--mobile-content-inset-top:0px] [--safe-top:0px]"
             />

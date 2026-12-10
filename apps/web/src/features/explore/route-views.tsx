@@ -16,7 +16,7 @@ export const ExploreRouteView = withAuth(() => {
   return (
     <SplitPanel.Root>
       <SplitPanel.Body>
-        <div class="h-full min-h-0 overflow-y-auto bg-panel px-8 py-7">
+        <div class="h-full min-h-0 overflow-y-auto bg-panel px-8 py-7 touch:pt-[calc(var(--safe-top,0px)+4rem)]">
           <h1 class="text-2xl font-semibold tracking-tight text-ink">
             {t('nav.explore')}
           </h1>

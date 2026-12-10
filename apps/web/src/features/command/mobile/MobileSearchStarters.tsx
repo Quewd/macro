@@ -1,3 +1,5 @@
+import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-parts';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import {
   type ListSearchSuggestions,
   moveSuggestionHighlight,
@@ -89,6 +91,12 @@ export function MobileSearchStarters(props: {
       aria-label={t('searchOperators.starters')}
       class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex pt-[calc(var(--safe-top,0px)+0.5rem)]"
     >
+      {/* The phone website reaches its menu from here; search has no bar. */}
+      <Show when={isMobileWeb()}>
+        <div class="flex shrink-0 pl-(--mobile-chrome-gutter)">
+          <MobileWebMenuButton />
+        </div>
+      </Show>
       <PillTabs
         scrollable
         contentClass="px-(--mobile-chrome-gutter)"
