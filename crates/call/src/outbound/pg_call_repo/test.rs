@@ -262,7 +262,11 @@ async fn create_call_returns_call(pool: Pool<Postgres>) -> anyhow::Result<()> {
     assert_eq!(
         grants,
         vec![
-            (CH2.to_string(), "channel".to_string(), "comment".to_string()),
+            (
+                CH2.to_string(),
+                "channel".to_string(),
+                "comment".to_string()
+            ),
             (
                 USER_B.as_ref().to_string(),
                 "user".to_string(),
@@ -320,10 +324,20 @@ async fn only_the_creator_and_teammates_may_toggle_team_memory(
     add_team_member(&pool, USER_B.as_ref(), &team).await?;
 
     for call in [CALL1, CALL_ARCHIVED] {
-        assert!(repo.is_creator_or_creator_teammate(&call, USER_A.deref().copied()).await?);
-        assert!(repo.is_creator_or_creator_teammate(&call, USER_B.deref().copied()).await?);
+        assert!(
+            repo.is_creator_or_creator_teammate(&call, USER_A.deref().copied())
+                .await?
+        );
+        assert!(
+            repo.is_creator_or_creator_teammate(&call, USER_B.deref().copied())
+                .await?
+        );
         // user-c is a channel member but not on the creator's team.
-        assert!(!repo.is_creator_or_creator_teammate(&call, USER_C.deref().copied()).await?);
+        assert!(
+            !repo
+                .is_creator_or_creator_teammate(&call, USER_C.deref().copied())
+                .await?
+        );
     }
     assert!(
         !repo
@@ -405,7 +419,8 @@ async fn downgrade_migration_lowers_only_a_calls_own_channel_edit_grant(
     .await?;
     let ch1 = CH1.to_string();
     let ch2 = CH2.to_string();
-    let grant = |entity: Uuid, source: &str, level: &str| (entity, source.to_owned(), level.to_owned());
+    let grant =
+        |entity: Uuid, source: &str, level: &str| (entity, source.to_owned(), level.to_owned());
     let mut expected = vec![
         grant(CALL1, &ch1, "comment"),
         grant(CALL1, "macro|user-a@test.com", "owner"),
@@ -431,7 +446,11 @@ async fn downgrade_migration_lowers_only_a_calls_own_channel_edit_grant(
     assert_eq!(
         channel_shares,
         vec![
-            ("00000000-0000-0000-0000-00000000sp01".to_owned(), ch1.clone(), "comment".to_owned()),
+            (
+                "00000000-0000-0000-0000-00000000sp01".to_owned(),
+                ch1.clone(),
+                "comment".to_owned()
+            ),
             (SP_ARCHIVED.to_owned(), ch1.clone(), "comment".to_owned()),
             (SP_ARCHIVED.to_owned(), ch2.clone(), "edit".to_owned()),
         ]
@@ -457,17 +476,35 @@ async fn only_the_creators_team_owner_or_admin_manages_its_calls(
     add_team_member(&pool, USER_B.as_ref(), &team).await?;
 
     for call in [CALL1, CALL_ARCHIVED] {
-        assert!(repo.is_creator_team_admin(&call, USER_A.deref().copied()).await?);
-        assert!(!repo.is_creator_team_admin(&call, USER_B.deref().copied()).await?);
-        assert!(!repo.is_creator_team_admin(&call, USER_C.deref().copied()).await?);
+        assert!(
+            repo.is_creator_team_admin(&call, USER_A.deref().copied())
+                .await?
+        );
+        assert!(
+            !repo
+                .is_creator_team_admin(&call, USER_B.deref().copied())
+                .await?
+        );
+        assert!(
+            !repo
+                .is_creator_team_admin(&call, USER_C.deref().copied())
+                .await?
+        );
     }
     sqlx::query(r#"UPDATE team_user SET team_role = 'admin' WHERE user_id = $1"#)
         .bind(USER_B.as_ref())
         .execute(&pool)
         .await?;
     for call in [CALL1, CALL_ARCHIVED] {
-        assert!(repo.is_creator_team_admin(&call, USER_B.deref().copied()).await?);
-        assert!(!repo.is_creator_team_admin(&call, USER_C.deref().copied()).await?);
+        assert!(
+            repo.is_creator_team_admin(&call, USER_B.deref().copied())
+                .await?
+        );
+        assert!(
+            !repo
+                .is_creator_team_admin(&call, USER_C.deref().copied())
+                .await?
+        );
     }
     assert!(
         !repo

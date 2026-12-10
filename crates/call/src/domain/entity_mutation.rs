@@ -66,7 +66,7 @@ fn access_error(error: AccessError) -> EntityMutationErrorCode {
 }
 
 /// Reject the mutation while the call is still active.
-async fn require_archived_call<S: CallService, T: RequiredPermission>(
+async fn require_archived_call<S: CallService, T: RequiredPermission + Clone>(
     service: &S,
     receipt: &EntityAccessReceipt<T>,
     operation: &str,
