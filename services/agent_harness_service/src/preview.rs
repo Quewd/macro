@@ -126,7 +126,7 @@ pub async fn build(
         "preview control listener ready"
     );
     let mcp = toolset::router(service.clone(), allowed_hosts);
-    let app = control.merge(mcp).layer(macro_cors::cors_layer());
+    let app = control.merge(mcp).layer(quewd_cors::cors_layer());
     let app = Router::new()
         .nest("/preview", app)
         .layer(middleware::from_fn_with_state(

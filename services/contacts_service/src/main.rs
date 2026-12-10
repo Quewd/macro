@@ -158,7 +158,7 @@ async fn main() -> anyhow::Result<()> {
         },
     };
 
-    let cors = macro_cors::cors_layer();
+    let cors = quewd_cors::cors_layer();
     let port = config.port;
 
     let correlation = agent_correlation::inbound::CorrelationState::new(db.clone(), jwt_args);

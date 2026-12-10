@@ -73,7 +73,7 @@ pub(crate) async fn setup_and_serve(state: ApiContext) -> anyhow::Result<()> {
                     validate_api_version,
                 ))
                 .layer(
-                    macro_cors::cors_layer_with_headers(vec![
+                    quewd_cors::cors_layer_with_headers(vec![
                         axum::http::HeaderName::from_static("x-quewd-passwords"),
                         axum::http::HeaderName::from_static(middleware::crm_access::REQUEST_HEADER),
                         axum::http::HeaderName::from_static(

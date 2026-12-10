@@ -13397,10 +13397,6 @@
       "crates/remote_env_var",
       "crates/workspace-hack"
     ],
-    "macro_cors": [
-      "crates/macro_cors",
-      "crates/workspace-hack"
-    ],
     "macro_db_client": [
       "crates/activity",
       "crates/agent",
@@ -15466,6 +15462,10 @@
     ],
     "quewd_config_derive": [
       "crates/macro_config_derive",
+      "crates/workspace-hack"
+    ],
+    "quewd_cors": [
+      "crates/macro_cors",
       "crates/workspace-hack"
     ],
     "quewd_middleware": [

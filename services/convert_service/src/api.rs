@@ -27,7 +27,7 @@ const GATEWAY_PATH_PREFIX: &str = "/convert";
 /// Serves the API until `shutdown` is cancelled, then finishes the requests
 /// already in flight.
 pub async fn setup_and_serve(state: ApiContext, shutdown: CancellationToken) -> anyhow::Result<()> {
-    let cors = macro_cors::cors_layer();
+    let cors = quewd_cors::cors_layer();
 
     let port = state.config.port;
     let env = state.config.environment;

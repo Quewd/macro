@@ -23,7 +23,7 @@ where
     F: UnfurlFetcher,
     anyhow::Error: From<F::Err>,
 {
-    let cors = macro_cors::cors_layer();
+    let cors = quewd_cors::cors_layer();
 
     let env = state.environment;
     let app = app_router(state, unfurl_state)

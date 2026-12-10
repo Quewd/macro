@@ -79,7 +79,7 @@ macro_authorization = { path = "../../crates/macro_authorization", features = [
   "postgres",
 ] }
 macro_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
-macro_cors = { path = "../../crates/macro_cors" }
+quewd_cors = { path = "../../crates/macro_cors" }
 macro_config = { path = "../../crates/macro_config" }
 macro_db_client = { path = "../../crates/macro_db_client", optional = true } # Make this optional
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }

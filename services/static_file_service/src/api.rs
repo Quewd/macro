@@ -128,7 +128,7 @@ fn app(state: AppState, jwt_validation_args: JwtValidationArgs) -> Router {
             jwt_validation_args,
             agent_correlation::inbound::enforce_signed_scope,
         ))
-        .layer(macro_cors::cors_layer())
+        .layer(quewd_cors::cors_layer())
         .layer(DefaultBodyLimit::disable())
         .layer(RequestBodyLimitLayer::new(MAX_REQUEST_SIZE)) // 1GB
 }

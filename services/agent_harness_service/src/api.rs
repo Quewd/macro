@@ -429,7 +429,7 @@ where
     let inner = api_router(states)
         .layer(MacroRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
         .merge(health_router(runtime_commands_ready))
-        .layer(macro_cors::cors_layer())
+        .layer(quewd_cors::cors_layer())
         // A session log is megabytes of repetitive JSON; gzip cuts the transfer
         // more than tenfold, and the fetch is what a session open waits on.
         // Fastest: the default level spent ~1 s of CPU on a 13 MB log for a

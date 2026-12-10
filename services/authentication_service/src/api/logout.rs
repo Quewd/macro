@@ -67,7 +67,7 @@ fn forged_origin(headers: &HeaderMap, uri: &Uri) -> bool {
     let Ok(origin) = origin.to_str() else {
         return true;
     };
-    if macro_cors::is_allowed_origin(origin) || NATIVE_APP_ORIGINS.contains(&origin) {
+    if quewd_cors::is_allowed_origin(origin) || NATIVE_APP_ORIGINS.contains(&origin) {
         return false;
     }
     let authority = origin

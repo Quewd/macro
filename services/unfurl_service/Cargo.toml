@@ -28,7 +28,7 @@ futures = { workspace = true }
 http = { workspace = true }
 http-body-util = { workspace = true }
 macro_config = { path = "../../crates/macro_config" }
-macro_cors = { path = "../../crates/macro_cors" }
+quewd_cors = { path = "../../crates/macro_cors" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
 macro_env = { path = "../../crates/macro_env" }
 macro_tower_layers = { path = "../../crates/macro_tower_layers" }

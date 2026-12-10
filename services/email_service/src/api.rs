@@ -95,7 +95,7 @@ fn traced(api: Router) -> Router {
     api.layer(
         ServiceBuilder::new()
             .layer(MacroRequestIdAndTracingLayer::new(Duration::from_millis(200)).into_inner())
-            .layer(macro_cors::cors_layer())
+            .layer(quewd_cors::cors_layer())
             .layer(CompressionLayer::new().gzip(true)),
     )
 }

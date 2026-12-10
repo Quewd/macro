@@ -46,7 +46,7 @@ pub async fn setup_and_serve<S: ::notification::domain::service::NotificationRea
                     },
                     validate_api_version,
                 ))
-                .layer(macro_cors::cors_layer())
+                .layer(quewd_cors::cors_layer())
                 .layer(CompressionLayer::new().gzip(true)),
         );
     let app = Router::new()

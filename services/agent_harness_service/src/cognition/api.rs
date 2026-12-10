@@ -40,7 +40,7 @@ pub fn build_router(state: ApiContext) -> Router {
     }
     let routes = api_router(state)
         .merge(health::router())
-        .layer(macro_cors::cors_layer())
+        .layer(quewd_cors::cors_layer())
         .layer(DefaultBodyLimit::disable())
         .layer(RequestBodyLimitLayer::new(1024 * 1024 * 1024))
         .layer(

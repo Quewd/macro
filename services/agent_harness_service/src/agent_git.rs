@@ -104,7 +104,7 @@ where
     );
     // The web app mints clone tokens; git's endpoints get no CORS.
     let routes = agent_git_router(state.clone())
-        .merge(clone_token_router(state).layer(macro_cors::cors_layer()))
+        .merge(clone_token_router(state).layer(quewd_cors::cors_layer()))
         .merge(brain_migrations_router(BrainMigrationsRouterState::new(
             migrations,
             authorization,

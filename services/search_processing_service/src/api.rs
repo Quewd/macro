@@ -30,7 +30,7 @@ pub async fn setup_and_serve(
 }
 
 async fn serve(state: ApiContext, shutdown_token: CancellationToken) -> anyhow::Result<()> {
-    let cors = macro_cors::cors_layer();
+    let cors = quewd_cors::cors_layer();
 
     let port = state.config.port;
     let env = state.config.environment;

@@ -774,7 +774,6 @@ dependencies = [
  "macro_authorization",
  "macro_aws_config",
  "macro_config",
- "macro_cors",
  "macro_db_client",
  "macro_db_migrator",
  "macro_entrypoint",
@@ -811,6 +810,7 @@ dependencies = [
  "projects",
  "prompt",
  "properties",
+ "quewd_cors",
  "quewd_middleware",
  "rate_limit",
  "rdkafka",
@@ -2505,7 +2505,6 @@ dependencies = [
  "macro_authorization",
  "macro_aws_config",
  "macro_config",
- "macro_cors",
  "macro_db_client",
  "macro_db_migrator",
  "macro_entrypoint",
@@ -2533,6 +2532,7 @@ dependencies = [
  "onboarding",
  "passwords",
  "quewd_cache_client",
+ "quewd_cors",
  "quewd_middleware",
  "rand 0.9.4",
  "rate_limit",
@@ -4348,7 +4348,6 @@ dependencies = [
  "macro_authorization",
  "macro_aws_config",
  "macro_config",
- "macro_cors",
  "macro_db_migrator",
  "macro_entrypoint",
  "macro_env",
@@ -4360,6 +4359,7 @@ dependencies = [
  "models_email",
  "opentelemetry",
  "opentelemetry_sdk",
+ "quewd_cors",
  "redis",
  "reqwest 0.13.4",
  "rootcause",
@@ -5815,7 +5815,6 @@ dependencies = [
  "macro_authorization",
  "macro_aws_config",
  "macro_config",
- "macro_cors",
  "macro_entrypoint",
  "macro_env",
  "macro_env_var",
@@ -5823,6 +5822,7 @@ dependencies = [
  "macro_service_urls",
  "macro_tower_layers",
  "macro_user_id",
+ "quewd_cors",
  "rate_limit",
  "redis",
  "rootcause",
@@ -5875,7 +5875,6 @@ dependencies = [
  "macro_authorization",
  "macro_aws_config",
  "macro_config",
- "macro_cors",
  "macro_db_migrator",
  "macro_entrypoint",
  "macro_env",
@@ -5888,6 +5887,7 @@ dependencies = [
  "opentelemetry",
  "opentelemetry_sdk",
  "pptx_engine",
+ "quewd_cors",
  "quewd_middleware",
  "rs-libreoffice-bindings",
  "s3_client",
@@ -7332,7 +7332,6 @@ dependencies = [
  "macro_authorization",
  "macro_aws_config",
  "macro_config",
- "macro_cors",
  "macro_db_client",
  "macro_entrypoint",
  "macro_env",
@@ -7368,6 +7367,7 @@ dependencies = [
  "projects",
  "properties",
  "quewd_axum_utils",
+ "quewd_cors",
  "quewd_middleware",
  "quewd_sha_count_client",
  "quewd_sync_service_jwt",
@@ -8347,7 +8347,6 @@ dependencies = [
  "macro_authorization",
  "macro_aws_config",
  "macro_config",
- "macro_cors",
  "macro_db_client",
  "macro_db_migrator",
  "macro_entrypoint",
@@ -8370,6 +8369,7 @@ dependencies = [
  "notification",
  "opentelemetry",
  "opentelemetry_sdk",
+ "quewd_cors",
  "quewd_middleware",
  "rand 0.9.4",
  "redis",
@@ -11817,11 +11817,11 @@ dependencies = [
  "macro_authorization",
  "macro_aws_config",
  "macro_config",
- "macro_cors",
  "macro_entrypoint",
  "macro_env",
  "macro_tower_layers",
  "model",
+ "quewd_cors",
  "quewd_middleware",
  "reqwest 0.13.4",
  "secretsmanager_client",
@@ -13666,17 +13666,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "macro_cors"
-version = "0.1.0"
-dependencies = [
- "axum",
- "tokio",
- "tower 0.5.3",
- "tower-http",
- "workspace-hack",
-]
-
-[[package]]
 name = "macro_db_client"
 version = "0.1.0"
 dependencies = [
@@ -15271,7 +15260,6 @@ dependencies = [
  "macro_authorization",
  "macro_aws_config",
  "macro_config",
- "macro_cors",
  "macro_db_migrator",
  "macro_entrypoint",
  "macro_env",
@@ -15291,6 +15279,7 @@ dependencies = [
  "notification",
  "notification_db_client",
  "notification_inbox",
+ "quewd_cors",
  "quewd_middleware",
  "rate_limit",
  "readonly_pool",
@@ -17650,6 +17639,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "quewd_cors"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "tokio",
+ "tower 0.5.3",
+ "tower-http",
+ "workspace-hack",
+]
+
+[[package]]
 name = "quewd_middleware"
 version = "0.1.0"
 dependencies = [
@@ -19390,7 +19390,6 @@ dependencies = [
  "macro_authorization",
  "macro_aws_config",
  "macro_config",
- "macro_cors",
  "macro_db_client",
  "macro_entrypoint",
  "macro_env",
@@ -19416,6 +19415,7 @@ dependencies = [
  "projects",
  "properties",
  "psd_engine",
+ "quewd_cors",
  "quewd_middleware",
  "rand 0.9.4",
  "rdkafka",
@@ -21199,7 +21199,6 @@ dependencies = [
  "macro_authorization",
  "macro_aws_config",
  "macro_config",
- "macro_cors",
  "macro_db_migrator",
  "macro_entrypoint",
  "macro_env",
@@ -21209,6 +21208,7 @@ dependencies = [
  "macro_tower_layers",
  "model",
  "models_sfs",
+ "quewd_cors",
  "s3_key",
  "secretsmanager_client",
  "serde",
@@ -23311,10 +23311,10 @@ dependencies = [
  "http 1.4.0",
  "http-body-util",
  "macro_config",
- "macro_cors",
  "macro_entrypoint",
  "macro_env",
  "macro_tower_layers",
+ "quewd_cors",
  "reqwest 0.13.4",
  "scraper",
  "serde",
