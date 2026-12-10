@@ -49,12 +49,15 @@ export function QuewdBackdrop() {
     const onPress = (e: Event) => {
       const r = (e as CustomEvent<PressEventDetail>).detail;
       const box = canvas.getBoundingClientRect();
-      backdrop.addRipple({
-        left: r.left - box.left,
-        right: r.right - box.left,
-        top: r.top - box.top,
-        bottom: r.bottom - box.top,
-      });
+      backdrop.addRipple(
+        {
+          left: r.left - box.left,
+          right: r.right - box.left,
+          top: r.top - box.top,
+          bottom: r.bottom - box.top,
+        },
+        r.kind
+      );
     };
     const refresh = () => backdrop.refresh();
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -84,10 +87,12 @@ export function QuewdBackdrop() {
     size();
     refresh();
     // Read by browser checks: cost of the last painted frame and whether the loop is running.
-    const probe = window.setInterval(() => {
-      canvas.dataset.frameMs = String(backdrop.lastFrameMs());
-      canvas.dataset.running = String(backdrop.isRunning());
-    }, 500);
+    const probe = !import.meta.env.DEV
+      ? 0
+      : window.setInterval(() => {
+          canvas.dataset.frameMs = String(backdrop.lastFrameMs());
+          canvas.dataset.running = String(backdrop.isRunning());
+        }, 500);
 
     onCleanup(() => {
       window.clearInterval(probe);

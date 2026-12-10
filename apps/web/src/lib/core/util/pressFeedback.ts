@@ -1,14 +1,18 @@
 /**
- * App-wide press feedback for buttons: a quick physical dip (scale and drop) on press, a
+ * App-wide press feedback: a quick physical dip (scale and drop) on a pressed button, a
  * springy return on release, a short haptic tap, and a `quewd:press` event the Home
- * backdrop turns into a ripple under the button.
+ * backdrop turns into a ripple (under the button, or a smaller one on empty space).
  *
- * Uses the individual `scale` and `translate` properties, so it never fights a button's
- * own `transform`.
+ * The dip uses the individual `scale` and `translate` properties so it never fights a
+ * button's own `transform`. A button that already sets `scale` or `translate` (hover
+ * lifts, Tailwind `scale-*` / `-translate-*`) keeps its own motion and only gets the
+ * haptic and ripple. Put `data-no-press` on any element, or its parent, to opt out.
  */
 
 export const PRESS_EVENT = 'quewd:press';
+export type PressKind = 'button' | 'space';
 export type PressEventDetail = {
+  kind: PressKind;
   left: number;
   top: number;
   right: number;
@@ -16,9 +20,10 @@ export type PressEventDetail = {
 };
 
 const PRESS_SELECTOR = 'button, [role="button"]';
-/** Skip a press that would shrink a big surface (a full-width list row) by more than this many px. */
+/** Shrink a big surface (a full-width row) by at most this many px, never more than MAX_SHRINK. */
 const MAX_SHRINK_PX = 10;
 const MAX_SHRINK = 0.06;
+const REDUCED_SCALE = 0.97;
 const DROP_PX = 2;
 const PRESS_MS = 70;
 const SPRING_MS = 460;
@@ -26,15 +31,17 @@ const SPRING_EASING = 'cubic-bezier(.3, 1.9, .5, 1)';
 /** A quick tap still shows the dip. */
 const MIN_HOLD_MS = 90;
 const VIBRATE_MS = 12;
+/** A touch that travels further than this is a scroll, not a tap. */
+const TAP_SLOP_PX = 8;
 
 /** The pressable ancestor of a pointer target, or null when it is disabled or opted out. */
 export function pressTargetFor(target: EventTarget | null): HTMLElement | null {
   if (!(target instanceof Element)) return null;
+  if (target.closest('[data-no-press]')) return null;
   const el = target.closest<HTMLElement>(PRESS_SELECTOR);
   if (!el) return null;
   if (el instanceof HTMLButtonElement && el.disabled) return null;
   if (el.getAttribute('aria-disabled') === 'true') return null;
-  if (el.closest('[data-no-press]')) return null;
   return el;
 }
 
@@ -50,6 +57,8 @@ export type PressEnv = {
   /** iOS 18+ Safari taps when a switch checkbox is toggled; used when there is no vibrate. */
   tapSwitch: () => void;
   prefersReducedMotion: () => boolean;
+  /** True when the element already sets its own `scale` or `translate`. */
+  ownsMotion: (el: HTMLElement) => boolean;
   animate: (
     el: HTMLElement,
     keyframes: Keyframe[],
@@ -59,77 +68,145 @@ export type PressEnv = {
   later: (fn: () => void, ms: number) => void;
 };
 
+type Held = {
+  at: number;
+  scale: number;
+  drop: number;
+  instant: boolean;
+  anim: Animation | null;
+};
+
 export function installPressFeedback(
   doc: Document = document,
   env: PressEnv = defaultEnv(doc)
 ): () => void {
   const win = doc.defaultView ?? window;
-  const held = new Map<
-    HTMLElement,
-    { at: number; scale: number; anim: Animation | null }
-  >();
+  const held = new Map<HTMLElement, Held>();
+  /** Touch presses wait for the finger to lift without travelling before they buzz and ripple. */
+  let pending: {
+    x: number;
+    y: number;
+    rect: PressEventDetail;
+  } | null = null;
 
-  const onDown = (e: PointerEvent) => {
-    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
-    const el = pressTargetFor(e.target);
-    if (!el) return;
-    const box = el.getBoundingClientRect();
-    env.vibrate ? env.vibrate(VIBRATE_MS) : env.tapSwitch();
+  const emit = (detail: PressEventDetail) =>
     win.dispatchEvent(
-      new CustomEvent<PressEventDetail>(PRESS_EVENT, {
-        detail: {
-          left: box.left,
-          top: box.top,
-          right: box.right,
-          bottom: box.bottom,
-        },
-      })
+      new CustomEvent<PressEventDetail>(PRESS_EVENT, { detail })
     );
-    if (env.prefersReducedMotion()) return;
-    const scale = pressScale(box.width, box.height);
+  const rectOf = (el: HTMLElement): PressEventDetail => {
+    const b = el.getBoundingClientRect();
+    return {
+      kind: 'button',
+      left: b.left,
+      top: b.top,
+      right: b.right,
+      bottom: b.bottom,
+    };
+  };
+  const buzz = () => {
+    if (env.vibrate) env.vibrate(VIBRATE_MS);
+    else env.tapSwitch();
+  };
+
+  const dip = (el: HTMLElement) => {
+    if (env.ownsMotion(el)) return;
+    const box = el.getBoundingClientRect();
+    const instant = env.prefersReducedMotion();
+    const scale = instant ? REDUCED_SCALE : pressScale(box.width, box.height);
+    const drop = instant ? 0 : DROP_PX;
     const anim = env.animate(
       el,
       [
         { scale: '1', translate: '0 0' },
-        { scale: String(scale), translate: `0 ${DROP_PX}px` },
+        { scale: String(scale), translate: `0 ${drop}px` },
       ],
-      { duration: PRESS_MS, easing: 'ease-out', fill: 'forwards' }
+      { duration: instant ? 0 : PRESS_MS, easing: 'ease-out', fill: 'forwards' }
     );
-    held.set(el, { at: env.now(), scale, anim });
+    held.set(el, { at: env.now(), scale, drop, instant, anim });
   };
 
-  const release = () => {
+  const onDown = (e: PointerEvent) => {
+    if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const el = pressTargetFor(e.target);
+    if (!el) {
+      if (e.target instanceof Element && e.target.closest('[data-no-press]'))
+        return;
+      emit({
+        kind: 'space',
+        left: e.clientX,
+        right: e.clientX,
+        top: e.clientY,
+        bottom: e.clientY,
+      });
+      return;
+    }
+    dip(el);
+    const rect = rectOf(el);
+    if (e.pointerType === 'mouse') {
+      buzz();
+      emit(rect);
+    } else {
+      pending = { x: e.clientX, y: e.clientY, rect };
+    }
+  };
+
+  const onMove = (e: PointerEvent) => {
+    if (!pending) return;
+    if (
+      Math.hypot(e.clientX - pending.x, e.clientY - pending.y) > TAP_SLOP_PX
+    ) {
+      pending = null;
+      release();
+    }
+  };
+
+  const onUp = () => {
+    if (pending) {
+      buzz();
+      emit(pending.rect);
+      pending = null;
+    }
+    release();
+  };
+
+  const onCancel = () => {
+    pending = null;
+    release();
+  };
+
+  function release() {
     for (const [el, state] of held) {
       held.delete(el);
       env.later(
         () => {
           state.anim?.cancel();
+          if (state.instant) return;
           env.animate(
             el,
             [
-              { scale: String(state.scale), translate: `0 ${DROP_PX}px` },
+              { scale: String(state.scale), translate: `0 ${state.drop}px` },
               { scale: '1', translate: '0 0' },
             ],
             { duration: SPRING_MS, easing: SPRING_EASING }
           );
         },
-        Math.max(0, MIN_HOLD_MS - (env.now() - state.at))
+        state.instant ? 0 : Math.max(0, MIN_HOLD_MS - (env.now() - state.at))
       );
     }
-  };
+  }
 
-  doc.addEventListener('pointerdown', onDown, { capture: true, passive: true });
-  doc.addEventListener('pointerup', release, { capture: true, passive: true });
-  doc.addEventListener('pointercancel', release, {
-    capture: true,
-    passive: true,
-  });
-  win.addEventListener('blur', release);
+  const cap = { capture: true, passive: true } as const;
+  doc.addEventListener('pointerdown', onDown, cap);
+  doc.addEventListener('pointermove', onMove, cap);
+  doc.addEventListener('pointerup', onUp, cap);
+  doc.addEventListener('pointercancel', onCancel, cap);
+  win.addEventListener('blur', onCancel);
   return () => {
     doc.removeEventListener('pointerdown', onDown, { capture: true });
-    doc.removeEventListener('pointerup', release, { capture: true });
-    doc.removeEventListener('pointercancel', release, { capture: true });
-    win.removeEventListener('blur', release);
+    doc.removeEventListener('pointermove', onMove, { capture: true });
+    doc.removeEventListener('pointerup', onUp, { capture: true });
+    doc.removeEventListener('pointercancel', onCancel, { capture: true });
+    win.removeEventListener('blur', onCancel);
   };
 }
 
@@ -152,12 +229,19 @@ function defaultEnv(doc: Document): PressEnv {
         input.setAttribute('switch', '');
         input.tabIndex = -1;
         tap.append(input);
+        // The synthetic click must not reach the app: it would count as an outside click
+        // and close popovers.
+        tap.addEventListener('click', (e) => e.stopPropagation());
         doc.body.append(tap);
       }
       tap.click();
     },
     prefersReducedMotion: () =>
       win.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    ownsMotion: (el) => {
+      const s = win.getComputedStyle(el);
+      return s.scale !== 'none' || s.translate !== 'none';
+    },
     animate: (el, keyframes, options) =>
       typeof el.animate === 'function' ? el.animate(keyframes, options) : null,
     now: () => win.performance.now(),

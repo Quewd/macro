@@ -3,6 +3,7 @@ import { type BackdropEnv, createBackdrop } from './backdrop-controller';
 
 type Ctx = {
   fills: number;
+  styles: string[];
   clears: number;
   fillStyle: string;
   setTransform: () => void;
@@ -20,6 +21,7 @@ function rig(
   let cancelled = 0;
   const ctx: Ctx = {
     fills: 0,
+    styles: [],
     clears: 0,
     fillStyle: '',
     setTransform() {},
@@ -30,6 +32,7 @@ function rig(
     rect() {},
     fill() {
       ctx.fills += 1;
+      ctx.styles.push(ctx.fillStyle);
     },
   };
   const env: BackdropEnv = {
@@ -102,7 +105,7 @@ describe('createBackdrop', () => {
     expect(r.frames.length).toBe(0);
     expect(r.ctx.fills).toBeGreaterThan(0);
     const before = r.ctx.clears;
-    r.backdrop.addRipple({ left: 0, top: 0, right: 10, bottom: 10 });
+    r.backdrop.addRipple({ left: 0, top: 0, right: 10, bottom: 10 }, 'button');
     expect(r.ctx.clears).toBe(before);
   });
 
@@ -117,7 +120,10 @@ describe('createBackdrop', () => {
     const r = rig();
     r.backdrop.resize(300, 200, 1);
     r.step(40);
-    r.backdrop.addRipple({ left: 100, top: 80, right: 160, bottom: 110 });
+    r.backdrop.addRipple(
+      { left: 100, top: 80, right: 160, bottom: 110 },
+      'button'
+    );
     const a = r.ctx.clears;
     r.step(34);
     r.step(34);
@@ -130,17 +136,34 @@ describe('createBackdrop', () => {
     expect(r.ctx.clears).toBeLessThanOrEqual(settled + 1);
   });
 
-  it('eases the glow in and back out as the pointer arrives and leaves', () => {
+  it('keeps the glow where the finger was after it lifts, then fades it out over ~220 ms', () => {
+    const r = rig();
+    r.backdrop.resize(300, 200, 1);
+    const blueFills = () => {
+      r.ctx.styles.length = 0;
+      r.step(100); // every 100 ms the field repaints, so each step paints once
+      return r.ctx.styles.filter((c) => /^rgba\((7|8|25),/.test(c)).length;
+    };
+    expect(blueFills()).toBe(0);
+    r.backdrop.setPointer({ x: 150, y: 100 });
+    for (let i = 0; i < 4; i++) blueFills();
+    expect(blueFills()).toBeGreaterThan(0);
+    r.backdrop.setPointer(null);
+    expect(blueFills()).toBeGreaterThan(0); // still glowing right after the lift
+    for (let i = 0; i < 12; i++) blueFills();
+    expect(blueFills()).toBe(0); // faded out
+  });
+
+  it('a space ripple is shorter than a button ripple', () => {
     const r = rig();
     r.backdrop.resize(300, 200, 1);
     r.step(40);
-    r.backdrop.setPointer({ x: 150, y: 100 });
-    const fillsBefore = r.ctx.fills;
-    for (let i = 0; i < 12; i++) r.step(34);
-    expect(r.ctx.fills).toBeGreaterThan(fillsBefore);
-    r.backdrop.setPointer(null);
-    for (let i = 0; i < 20; i++) r.step(34);
-    expect(r.backdrop.isRunning()).toBe(true);
+    r.backdrop.addRipple({ left: 50, top: 50, right: 50, bottom: 50 }, 'space');
+    for (let i = 0; i < 22; i++) r.step(34); // ~750 ms, past 650
+    const a = r.ctx.clears;
+    r.step(34);
+    r.step(34);
+    expect(r.ctx.clears - a).toBeLessThanOrEqual(1);
   });
 
   it('dispose stops the loop', () => {

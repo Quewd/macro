@@ -8,6 +8,7 @@ import {
   type PaintTarget,
   PITCH,
   paintBuckets,
+  SPACE_RIPPLE,
 } from './backdrop-field';
 
 /** Everything the controller needs from the outside world, so tests can drive it deterministically. */
@@ -45,7 +46,8 @@ const BASE_MS = 100;
 const POINTER_EASE_MS = 220;
 const MAX_RIPPLES = 6;
 
-type Ripple = PressRect & { startedAt: number };
+type Ripple = PressRect & { startedAt: number; kind: PressKind };
+export type PressKind = 'button' | 'space';
 
 export type Backdrop = {
   /** Size in CSS px; call on mount and on every resize. */
@@ -54,7 +56,7 @@ export type Backdrop = {
   setPointer: (point: { x: number; y: number } | null) => void;
   setScrollTop: (px: number) => void;
   /** A button was pressed; rect is in canvas CSS px. */
-  addRipple: (rect: PressRect) => void;
+  addRipple: (rect: PressRect, kind: PressKind) => void;
   /** Re-read visibility, reduced motion and theme. */
   refresh: () => void;
   dispose: () => void;
@@ -84,6 +86,7 @@ export function createBackdrop(
   let dirty = true;
   let frameMs = 0;
   let pointer: { x: number; y: number } | null = null;
+  let pointerOn = false;
   let strength = 0;
   const ripples: Ripple[] = [];
 
@@ -93,7 +96,8 @@ export function createBackdrop(
   function activeRipples(now: number): ActiveRipple[] {
     const out: ActiveRipple[] = [];
     for (let i = ripples.length - 1; i >= 0; i--) {
-      const age = (now - ripples[i].startedAt) / BUTTON_RIPPLE.durationMs;
+      const spec = ripples[i].kind === 'space' ? SPACE_RIPPLE : BUTTON_RIPPLE;
+      const age = (now - ripples[i].startedAt) / spec.durationMs;
       if (age >= 1) {
         ripples.splice(i, 1);
         continue;
@@ -104,8 +108,8 @@ export function createBackdrop(
         right: ripples[i].right,
         top: ripples[i].top,
         bottom: ripples[i].bottom,
-        radius: BUTTON_RIPPLE.maxRadius * eased,
-        strength: BUTTON_RIPPLE.amplitude * (1 - age) ** 1.5,
+        radius: spec.maxRadius * eased,
+        strength: spec.amplitude * (1 - age) ** 1.5,
       });
     }
     return out;
@@ -140,7 +144,7 @@ export function createBackdrop(
     if (now - frameAt < FRAME_MS) return;
     const dt = Math.min(100, now - frameAt);
     frameAt = now;
-    const target = pointer ? 1 : 0;
+    const target = pointerOn ? 1 : 0;
     const eased =
       strength + (target - strength) * Math.min(1, dt / POINTER_EASE_MS);
     strength = Math.abs(target - eased) < 0.002 ? target : eased;
@@ -196,14 +200,20 @@ export function createBackdrop(
       fades = columnFades(cols, Math.max(1, w));
       baseAt = Number.NEGATIVE_INFINITY;
       dirty = true;
-      if (running) return;
+      if (running) {
+        // Resizing clears the canvas; repaint now so a keyboard opening never flashes blank.
+        paint(env.now());
+        return;
+      }
       refresh();
     },
     setPointer(point) {
-      pointer = point;
+      // On release the glow stays where the finger was and fades out over ~220 ms.
+      if (point) pointer = point;
+      pointerOn = point !== null;
       if (running || width === 0 || env.lightTheme()) return;
       // No animation loop (reduced motion): show the glow, or clear it, as one still frame.
-      strength = point ? 1 : 0;
+      strength = pointerOn ? 1 : 0;
       paint(env.now());
     },
     setScrollTop(px) {
@@ -212,10 +222,10 @@ export function createBackdrop(
       dirty = true;
       if (!running && !env.lightTheme() && width > 0) paint(env.now());
     },
-    addRipple(rect) {
+    addRipple(rect, kind) {
       if (!running || disposed) return; // reduced motion, hidden tab or light theme: no animation
       if (ripples.length >= MAX_RIPPLES) ripples.shift();
-      ripples.push({ ...rect, startedAt: env.now() });
+      ripples.push({ ...rect, startedAt: env.now(), kind });
     },
     refresh,
     dispose() {

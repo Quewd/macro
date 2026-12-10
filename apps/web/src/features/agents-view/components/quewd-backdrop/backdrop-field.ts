@@ -65,6 +65,7 @@ const GLOW_FILL: readonly string[] = Array.from(
 );
 
 export const BUTTON_RIPPLE = { durationMs: 900, maxRadius: 460, amplitude: 1 };
+export const SPACE_RIPPLE = { durationMs: 650, maxRadius: 230, amplitude: 0.8 };
 
 export function hash3(x: number, y: number, z: number): number {
   let h = (x * 374761393 + y * 668265263 + z * 2147483647) | 0;
