@@ -455,6 +455,15 @@ pub trait CallRepository: Send + Sync + 'static {
         user_id: MacroUserIdStr<'a>,
     ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
 
+    /// Whether `user_id` is an owner or admin of the call creator's team:
+    /// the people who may rename or delete calls their staff created.
+    /// `false` when the call does not exist or its creator has no team.
+    fn is_creator_team_admin<'a>(
+        &self,
+        call_id: &Uuid,
+        user_id: MacroUserIdStr<'a>,
+    ) -> impl Future<Output = Result<bool, Self::Err>> + Send;
+
     /// Archive an active call to the permanent `call_records` and
     /// `call_record_participants` tables, then delete the ephemeral rows.
     /// For channel calls, the live `share_with_team` intent is translated into
@@ -1352,22 +1361,26 @@ pub trait CallService: Send + Sync + 'static {
     /// Only `call_records` rows are affected — active calls in the `calls`
     /// table are untouched, and a call with a live session (including a
     /// resumed scheduled meeting) is refused with [`CallError::Conflict`].
-    /// Idempotent. Only the call's Owner (its creator) may delete it: channel
-    /// members hold Comment, so a channel guest cannot remove the recording.
+    /// Idempotent. Only the call's Owner (its creator) or an owner or admin of
+    /// the creator's team may delete it; anyone else gets
+    /// [`CallError::Forbidden`]. Channel members hold Comment, so a channel
+    /// guest cannot remove the recording.
     fn delete_call_record(
         &self,
-        receipt: EntityAccessReceipt<OwnerAccessLevel>,
+        receipt: EntityAccessReceipt<ViewAccessLevel>,
     ) -> impl Future<Output = Result<(), CallError>> + Send;
 
     /// Edit a [`CallRecord`]: rename it or change its link, channel, or team
-    /// sharing. Requires the call's Owner (its creator); channel members only
-    /// view and comment. Team sharing (`sharePermission.teamShareAccessLevel` or legacy
+    /// sharing. Sharing changes require the call's Owner (its creator); a
+    /// rename also admits an owner or admin of the creator's team. Everyone
+    /// else (channel members only view and comment) gets
+    /// [`CallError::Forbidden`]. Team sharing (`sharePermission.teamShareAccessLevel` or legacy
     /// `shareWithTeam`) accepts only `view`, and archived sharing is
     /// authorized against the persisted creator. Standalone calls may clear
     /// existing team intent or grants but cannot enable them.
     fn edit_call_record(
         &self,
-        receipt: EntityAccessReceipt<OwnerAccessLevel>,
+        receipt: EntityAccessReceipt<ViewAccessLevel>,
         request: EditCallRecordRequest,
     ) -> impl Future<Output = Result<(), CallError>> + Send;
 

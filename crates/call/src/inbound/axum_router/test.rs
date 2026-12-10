@@ -117,17 +117,13 @@ fn permission(access_level: AccessLevel) -> EntityPermission {
     EntityPermission::AccessLevel { access_level }
 }
 
-/// Channel members hold Comment (Edit on calls made before the downgrade): only
-/// the creator's Owner grant may delete, rename, or reshare a call record.
+/// Delete and rename reach the service for any viewer; the service then
+/// admits only the call's Owner and its creator's team owner or admin.
 #[test]
-fn only_the_owner_manages_a_call_record() {
-    for level in [AccessLevel::View, AccessLevel::Comment, AccessLevel::Edit] {
-        assert!(
-            !permission(level).satisfies::<super::ManageCallRecordPermission>(),
-            "{level:?} must not delete or reshape a call"
-        );
+fn call_record_management_reaches_the_service_for_viewers() {
+    for level in [AccessLevel::View, AccessLevel::Comment, AccessLevel::Owner] {
+        assert!(permission(level).satisfies::<super::ManageCallRecordPermission>());
     }
-    assert!(permission(AccessLevel::Owner).satisfies::<super::ManageCallRecordPermission>());
 }
 
 /// Renaming transcript speakers needs Edit, which channel members lack.

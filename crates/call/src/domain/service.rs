@@ -369,6 +369,40 @@ impl<
     /// team-share guard. Calls only share with the team at View, so any other
     /// explicit level is rejected before facts load. Effective Edit (or even
     /// Owner) access is not enough: only the call's actual creator may share it.
+    /// Authorize renaming or deleting a call.
+    ///
+    /// The call's Owner (its creator) always may, and gets back an Owner
+    /// receipt for the sharing checks that follow. When `team_admin_allowed`,
+    /// an owner or admin of the creator's team also may (so a business owner
+    /// can manage calls their staff created) and gets `None`: they never
+    /// touch sharing. Everyone else, channel members and outside clients
+    /// included, is refused.
+    async fn authorize_call_management(
+        &self,
+        receipt: &EntityAccessReceipt<ViewAccessLevel>,
+        call_id: &Uuid,
+        team_admin_allowed: bool,
+    ) -> Result<Option<EntityAccessReceipt<OwnerAccessLevel>>, CallError> {
+        if let Ok(owner) = receipt.clone().try_into_requirement::<OwnerAccessLevel>() {
+            return Ok(Some(owner));
+        }
+        if team_admin_allowed && let Some(actor) = receipt.acting_user_id() {
+            let is_team_admin = self
+                .repo
+                .is_creator_team_admin(call_id, actor.copied())
+                .await
+                .map_err(|error| CallError::Internal(error.into()))?;
+            if is_team_admin {
+                return Ok(None);
+            }
+        }
+        Err(CallError::Forbidden(if team_admin_allowed {
+            "Only the call's creator or their team's owner or admin can manage it".to_string()
+        } else {
+            "Only the call's creator can change its sharing".to_string()
+        }))
+    }
+
     async fn authorize_call_team_share(
         &self,
         receipt: &EntityAccessReceipt<OwnerAccessLevel>,
@@ -2192,7 +2226,7 @@ impl<
     #[tracing::instrument(err, skip(self))]
     async fn delete_call_record(
         &self,
-        receipt: EntityAccessReceipt<OwnerAccessLevel>,
+        receipt: EntityAccessReceipt<ViewAccessLevel>,
     ) -> Result<(), CallError> {
         let entity = receipt.entity();
         if entity.entity_type != EntityType::Call {
@@ -2203,6 +2237,8 @@ impl<
         }
         let call_id = Uuid::parse_str(&entity.entity_id)
             .map_err(|_| CallError::Internal(anyhow::anyhow!("invalid call_id in receipt")))?;
+        self.authorize_call_management(&receipt, &call_id, true)
+            .await?;
         let actor_user_id = event_actor_user_id(receipt.auth());
 
         // Look up channel_id before deletion so the deleted event includes channel context.
@@ -2368,7 +2404,7 @@ impl<
     #[tracing::instrument(err, skip(self))]
     async fn edit_call_record(
         &self,
-        receipt: EntityAccessReceipt<OwnerAccessLevel>,
+        receipt: EntityAccessReceipt<ViewAccessLevel>,
         request: EditCallRecordRequest,
     ) -> Result<(), CallError> {
         let entity = receipt.entity();
@@ -2381,6 +2417,12 @@ impl<
 
         let call_id = macro_uuid::string_to_uuid(&entity.entity_id)
             .map_err(|_| CallError::Internal(anyhow::anyhow!("invalid call entity receipt")))?;
+        // A plain rename is the creator's or their team owner's or admin's;
+        // any sharing change stays the creator's alone.
+        let renames_only = request.share_permission.is_none() && request.share_with_team.is_none();
+        let owner_receipt = self
+            .authorize_call_management(&receipt, &call_id, renames_only)
+            .await?;
         let actor_user_id = event_actor_user_id(receipt.auth());
 
         let record = self
@@ -2422,9 +2464,12 @@ impl<
                 permission.team_share_access_level = None;
             }
             None
-        } else {
-            self.authorize_call_team_share(&receipt, &call_id, team_share_request)
+        } else if let Some(owner_receipt) = &owner_receipt {
+            self.authorize_call_team_share(owner_receipt, &call_id, team_share_request)
                 .await?
+        } else {
+            // Team admins only rename: their request carries no sharing.
+            None
         };
         // Events report the committed team-share outcome, never the raw request.
         let share_with_team = live_share_with_team.or_else(|| {

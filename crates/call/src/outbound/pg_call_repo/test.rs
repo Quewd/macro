@@ -333,6 +333,150 @@ async fn only_the_creator_and_teammates_may_toggle_team_memory(
     Ok(())
 }
 
+const DOWNGRADE_CALL_CHANNEL_EDIT_GRANTS: &str = include_str!(
+    "../../../../macro_db_client/migrations/20261210125848_downgrade_call_channel_edit_grants.sql"
+);
+
+/// The downgrade migration on the real schema (every migration applied by
+/// the real migrator), seeded with the Edit grants calls used to give their
+/// own channel. Those drop to Comment; a channel the creator later shared a
+/// call to, explicit user grants, the Owner and other entities keep their
+/// level. Running it again (after the new code is fully deployed, to catch
+/// calls an old instance created mid-rollout) changes nothing more.
+#[sqlx::test(
+    fixtures(path = "../../../fixtures", scripts("call_repo")),
+    migrator = "MACRO_DB_MIGRATIONS"
+)]
+async fn downgrade_migration_lowers_only_a_calls_own_channel_edit_grant(
+    pool: Pool<Postgres>,
+) -> anyhow::Result<()> {
+    let document = Uuid::now_v7();
+    sqlx::query(
+        r#"
+        UPDATE entity_access SET access_level = 'edit'
+        WHERE entity_type = 'call' AND access_level = 'view'
+        "#,
+    )
+    .execute(&pool)
+    .await?;
+    sqlx::query(r#"UPDATE "ChannelSharePermission" SET access_level = 'edit'"#)
+        .execute(&pool)
+        .await?;
+    sqlx::query(
+        r#"
+        INSERT INTO "ChannelSharePermission" (share_permission_id, channel_id, access_level)
+        VALUES ($1, $2, 'edit')
+        "#,
+    )
+    .bind(SP_ARCHIVED)
+    .bind(CH2.to_string())
+    .execute(&pool)
+    .await?;
+    sqlx::query(
+        r#"
+        INSERT INTO entity_access (entity_id, entity_type, source_id, source_type, access_level)
+        VALUES ($1, 'call', $2, 'channel', 'edit'),
+               ($3, 'document', $4, 'channel', 'edit')
+        "#,
+    )
+    .bind(CALL_ARCHIVED)
+    .bind(CH2.to_string())
+    .bind(document)
+    .bind(CH1.to_string())
+    .execute(&pool)
+    .await?;
+
+    for _ in 0..2 {
+        sqlx::raw_sql(DOWNGRADE_CALL_CHANNEL_EDIT_GRANTS)
+            .execute(&pool)
+            .await?;
+    }
+
+    let grants = sqlx::query_as::<_, (Uuid, String, String)>(
+        r#"
+        SELECT entity_id, source_id, access_level::text
+        FROM entity_access
+        WHERE entity_id = ANY($1)
+        ORDER BY entity_id, source_id
+        "#,
+    )
+    .bind(vec![CALL1, CALL_ARCHIVED, document])
+    .fetch_all(&pool)
+    .await?;
+    let ch1 = CH1.to_string();
+    let ch2 = CH2.to_string();
+    let grant = |entity: Uuid, source: &str, level: &str| (entity, source.to_owned(), level.to_owned());
+    let mut expected = vec![
+        grant(CALL1, &ch1, "comment"),
+        grant(CALL1, "macro|user-a@test.com", "owner"),
+        grant(CALL1, "macro|user-d@test.com", "edit"),
+        grant(CALL_ARCHIVED, &ch1, "comment"),
+        grant(CALL_ARCHIVED, &ch2, "edit"),
+        grant(CALL_ARCHIVED, "macro|user-a@test.com", "owner"),
+        grant(CALL_ARCHIVED, "macro|user-d@test.com", "edit"),
+        grant(document, &ch1, "edit"),
+    ];
+    expected.sort();
+    assert_eq!(grants, expected);
+
+    let channel_shares = sqlx::query_as::<_, (String, String, String)>(
+        r#"
+        SELECT share_permission_id, channel_id, access_level::text
+        FROM "ChannelSharePermission"
+        ORDER BY share_permission_id, channel_id
+        "#,
+    )
+    .fetch_all(&pool)
+    .await?;
+    assert_eq!(
+        channel_shares,
+        vec![
+            ("00000000-0000-0000-0000-00000000sp01".to_owned(), ch1.clone(), "comment".to_owned()),
+            (SP_ARCHIVED.to_owned(), ch1.clone(), "comment".to_owned()),
+            (SP_ARCHIVED.to_owned(), ch2.clone(), "edit".to_owned()),
+        ]
+    );
+    Ok(())
+}
+
+/// Renaming and deleting a call also belong to the owner or admin of the
+/// creator's team (a business owner managing a call their staff made); a
+/// plain teammate or an outside channel member is refused.
+#[sqlx::test(
+    fixtures(path = "../../../fixtures", scripts("call_repo")),
+    migrator = "MACRO_DB_MIGRATIONS"
+)]
+async fn only_the_creators_team_owner_or_admin_manages_its_calls(
+    pool: Pool<Postgres>,
+) -> anyhow::Result<()> {
+    let repo = repo(pool.clone());
+    let team = Uuid::now_v7();
+    // CALL1 (live) and CALL_ARCHIVED were both created by user-a, who owns
+    // the team; user-b joins as a plain member.
+    give_user_a_team(&pool, USER_A.as_ref(), &team).await?;
+    add_team_member(&pool, USER_B.as_ref(), &team).await?;
+
+    for call in [CALL1, CALL_ARCHIVED] {
+        assert!(repo.is_creator_team_admin(&call, USER_A.deref().copied()).await?);
+        assert!(!repo.is_creator_team_admin(&call, USER_B.deref().copied()).await?);
+        assert!(!repo.is_creator_team_admin(&call, USER_C.deref().copied()).await?);
+    }
+    sqlx::query(r#"UPDATE team_user SET team_role = 'admin' WHERE user_id = $1"#)
+        .bind(USER_B.as_ref())
+        .execute(&pool)
+        .await?;
+    for call in [CALL1, CALL_ARCHIVED] {
+        assert!(repo.is_creator_team_admin(&call, USER_B.deref().copied()).await?);
+        assert!(!repo.is_creator_team_admin(&call, USER_C.deref().copied()).await?);
+    }
+    assert!(
+        !repo
+            .is_creator_team_admin(&Uuid::now_v7(), USER_B.deref().copied())
+            .await?
+    );
+    Ok(())
+}
+
 #[sqlx::test(
     fixtures(path = "../../../fixtures", scripts("call_repo")),
     migrator = "MACRO_DB_MIGRATIONS"

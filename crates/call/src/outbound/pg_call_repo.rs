@@ -1319,6 +1319,35 @@ impl CallRepository for PgCallRepo {
         .await
     }
 
+    #[tracing::instrument(err, skip(self, user_id))]
+    async fn is_creator_team_admin<'a>(
+        &self,
+        call_id: &Uuid,
+        user_id: MacroUserIdStr<'a>,
+    ) -> Result<bool, Self::Err> {
+        sqlx::query_scalar!(
+            r#"
+            SELECT EXISTS (
+                SELECT 1
+                FROM (
+                    SELECT created_by FROM calls WHERE id = $1
+                    UNION ALL
+                    SELECT created_by FROM call_records WHERE id = $1
+                ) call
+                JOIN team_user creator ON creator.user_id = call.created_by
+                JOIN team_user manager
+                  ON manager.team_id = creator.team_id
+                 AND manager.user_id = $2
+                 AND manager.team_role IN ('admin', 'owner')
+            ) AS "allowed!"
+            "#,
+            call_id,
+            user_id.as_ref(),
+        )
+        .fetch_one(&self.pool)
+        .await
+    }
+
     async fn archive_call(
         &self,
         call_id: &Uuid,
