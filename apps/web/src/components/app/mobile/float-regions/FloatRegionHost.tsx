@@ -1,4 +1,3 @@
-import { MobileWebMenuState } from '../mobile-web-menu-state';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { keyboardBottomInset } from '@core/mobile/keyboardInset';
@@ -8,6 +7,7 @@ import { autoUpdate } from '@floating-ui/dom';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { cn, Layer } from '@ui';
 import { createEffect, createSignal, For, on, onCleanup } from 'solid-js';
+import { MobileWebMenuState } from '../mobile-web-menu-state';
 import { FLOAT_REGIONS, FloatRegions } from './float-region-state';
 
 /**
