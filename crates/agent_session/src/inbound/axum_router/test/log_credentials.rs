@@ -177,6 +177,7 @@ async fn router_for_viewer() -> Router {
     let repo = InMemoryAgentSessionRepo::new();
     repo.extend_log(opening_frames());
     repo.create(CreateAgentSessionParams {
+        fork_from: None,
         origin: trigger_context::TriggerOrigin::Unknown,
         purpose: crate::domain::model::SessionPurpose::Standalone,
         repo_branch: None,

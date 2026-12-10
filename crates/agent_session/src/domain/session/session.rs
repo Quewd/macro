@@ -5,11 +5,12 @@ use std::collections::{HashMap, VecDeque};
 use agent_client_protocol::schema::v1::{
     ClientCapabilities, CreateElicitationRequest, CreateElicitationResponse, ElicitationAction,
     ElicitationCapabilities, ElicitationFormCapabilities, ElicitationMode, ElicitationScope,
-    ElicitationUrlCapabilities, InitializeRequest, InitializeResponse, LoadSessionRequest,
-    LoadSessionResponse, McpServer, NewSessionRequest, NewSessionResponse, PermissionOptionId,
-    PermissionOptionKind, RequestId, RequestPermissionOutcome, RequestPermissionRequest, Response,
-    ResumeSessionRequest, ResumeSessionResponse, SelectedPermissionOutcome, SessionConfigKind,
-    SessionId, SetSessionConfigOptionResponse,
+    ElicitationUrlCapabilities, ForkSessionRequest, ForkSessionResponse, InitializeRequest,
+    InitializeResponse, LoadSessionRequest, LoadSessionResponse, McpServer, NewSessionRequest,
+    NewSessionResponse, PermissionOptionId, PermissionOptionKind, RequestId,
+    RequestPermissionOutcome, RequestPermissionRequest, Response, ResumeSessionRequest,
+    ResumeSessionResponse, SelectedPermissionOutcome, SessionConfigKind, SessionId,
+    SetSessionConfigOptionResponse,
 };
 use agent_client_protocol::{JsonRpcMessage, RawJsonRpcMessage};
 use agent_runtime_protocol::domain::action::{
@@ -56,6 +57,12 @@ pub struct SessionMachine<Token> {
     /// [`Effect::TurnEnded`].
     in_flight_turn: Option<(RequestId, AgentActionId)>,
     resume_session_id: Option<SessionId>,
+    /// A conversation the agent already has, held by another client (a
+    /// terminal), that this session continues. Only ever the subject of a
+    /// `session/fork`, never of a load or resume: those would append to the
+    /// other client's transcript. Consumed by the fork, whose new id becomes
+    /// `resume_session_id`.
+    fork_from: Option<SessionId>,
     reload_required: bool,
     /// Directory the agent works in, snapshotted on the session row at
     /// creation; `session/new`, `session/resume`, and `session/load` all
@@ -99,6 +106,7 @@ impl<Token> SessionMachine<Token> {
             pending: VecDeque::new(),
             in_flight_turn: None,
             resume_session_id: None,
+            fork_from: None,
             reload_required: false,
             workspace,
             mcp_servers,
@@ -127,6 +135,7 @@ impl<Token> SessionMachine<Token> {
             pending: VecDeque::new(),
             in_flight_turn: None,
             resume_session_id: Some(session_id),
+            fork_from: None,
             reload_required: false,
             workspace,
             mcp_servers,
@@ -136,6 +145,19 @@ impl<Token> SessionMachine<Token> {
             initial_model: None,
             outstanding_permissions: HashMap::new(),
         }
+    }
+
+    /// Continue `source`, a conversation another client (a terminal) holds:
+    /// the session opens with `session/fork` of `source` and runs on the
+    /// fork's new id. `source` itself is never loaded or resumed. Ignored on
+    /// a session that already has its own ACP session, which is restored as
+    /// usual and never forks again.
+    #[must_use]
+    pub fn with_fork_from(mut self, source: Option<SessionId>) -> Self {
+        if self.resume_session_id.is_none() {
+            self.fork_from = source;
+        }
+        self
     }
 
     /// Select this model before releasing prompts on a newly created ACP session.
@@ -590,16 +612,22 @@ impl<Token> SessionMachine<Token> {
         self.restore = Some(restore);
         // Whichever request opens the session carries the current list.
         self.mcp_refresh_required = false;
-        let opening = match self.resume_session_id.clone() {
-            Some(session_id) if restore.resume && !self.reload_required => {
+        let opening = match (self.resume_session_id.clone(), self.fork_from.clone()) {
+            (Some(session_id), _) if restore.resume && !self.reload_required => {
                 self.build_resume_session_request(session_id)
             }
-            Some(session_id) if restore.load => self.build_load_session_request(session_id),
-            Some(_) => {
+            (Some(session_id), _) if restore.load => self.build_load_session_request(session_id),
+            (Some(_), _) => {
                 self.resume_unsupported(effects);
                 return;
             }
-            None => self.build_new_session_request(),
+            // Another client's conversation is forked, never opened in place.
+            (None, Some(source)) if restore.fork => self.build_fork_session_request(source),
+            (None, Some(_)) => {
+                self.fork_unsupported(effects);
+                return;
+            }
+            (None, None) => self.build_new_session_request(),
         };
 
         match opening {
@@ -649,6 +677,21 @@ impl<Token> SessionMachine<Token> {
             SessionOpening::New => {
                 match serde_json::from_value::<NewSessionResponse>(result.clone()) {
                     Ok(response) => (response.session_id, true),
+                    Err(error) => {
+                        self.die(
+                            StopReason::SessionUnintelligible(error.to_string()),
+                            effects,
+                        );
+                        return;
+                    }
+                }
+            }
+            SessionOpening::Fork => {
+                match serde_json::from_value::<ForkSessionResponse>(result.clone()) {
+                    Ok(response) => {
+                        self.on_forked(response.session_id, effects);
+                        return;
+                    }
                     Err(error) => {
                         self.die(
                             StopReason::SessionUnintelligible(error.to_string()),
@@ -721,6 +764,49 @@ impl<Token> SessionMachine<Token> {
             });
         }
         self.finish_opening(session_id, effects);
+    }
+
+    /// The agent forked the source into `forked`, a session of its own. That
+    /// id is persisted before anything else, so a reconnect restores the fork
+    /// and never forks (or touches) the source again. The fork is then
+    /// opened by id like any restored session: `session/load` where offered,
+    /// whose replay is the conversation so far, else `session/resume`.
+    fn on_forked(&mut self, forked: SessionId, effects: &mut Vec<Effect<Token>>) {
+        self.fork_from = None;
+        self.resume_session_id = Some(forked.clone());
+        effects.push(Effect::PersistAcpSession {
+            session_id: forked.clone(),
+        });
+        let restore = self.restore.unwrap_or(SessionRestoreSupport {
+            resume: false,
+            load: false,
+            fork: true,
+        });
+        let opening = if restore.load {
+            self.build_load_session_request(forked)
+        } else if restore.resume {
+            self.build_resume_session_request(forked)
+        } else {
+            // Nothing to open it by: the agent holds the fork live already
+            // (codex-acp installs it on fork) or the next prompt fails loudly.
+            self.finish_opening(forked, effects);
+            return;
+        };
+        match opening {
+            Ok((open, request_id, kind)) => {
+                effects.push(Effect::Send {
+                    from: None,
+                    message: ToRuntimeMessage::Acp(AcpMessage(open)),
+                });
+                self.phase = SessionPhase::Opening { request_id, kind };
+            }
+            Err(error) => {
+                self.die(
+                    StopReason::HandshakeNotBuildable(error.to_string()),
+                    effects,
+                );
+            }
+        }
     }
 
     fn on_model_selected(&mut self, frame: &RawJsonRpcMessage, effects: &mut Vec<Effect<Token>>) {
@@ -814,6 +900,21 @@ impl<Token> SessionMachine<Token> {
         ResumeSessionRequest::new(session_id, self.workspace.clone())
             .mcp_servers(self.mcp_servers.clone())
             .meta(self.session_meta())
+    }
+
+    fn build_fork_session_request(
+        &mut self,
+        source: SessionId,
+    ) -> std::result::Result<
+        (RawJsonRpcMessage, RequestId, SessionOpening),
+        agent_client_protocol::Error,
+    > {
+        self.build_session_request(
+            ForkSessionRequest::new(source, self.workspace.clone())
+                .mcp_servers(self.mcp_servers.clone())
+                .meta(self.session_meta()),
+            SessionOpening::Fork,
+        )
     }
 
     fn build_load_session_request(
@@ -1246,6 +1347,19 @@ impl<Token> SessionMachine<Token> {
         }
         effects.push(Effect::Stop {
             reason: StopReason::ResumeUnsupported,
+        });
+    }
+
+    fn fork_unsupported(&mut self, effects: &mut Vec<Effect<Token>>) {
+        self.phase = SessionPhase::Dead;
+        while let Some(queued) = self.pending.pop_front() {
+            effects.push(Effect::Complete {
+                token: queued.token,
+                result: Err(AgentSessionError::ForkUnsupported(self.id)),
+            });
+        }
+        effects.push(Effect::Stop {
+            reason: StopReason::ForkUnsupported,
         });
     }
 

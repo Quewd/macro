@@ -39,11 +39,11 @@ use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 use agent_client_protocol::schema::v1::{
-    ContentBlock, EmbeddedResourceResource, InitializeRequest, InitializeResponse,
-    LoadSessionRequest, NewSessionRequest, PromptRequest, PromptResponse, RequestId, Response,
-    ResumeSessionRequest, SessionConfigKind, SessionConfigOption, SessionNotification,
-    SessionUpdate, SetSessionConfigOptionRequest, StopReason as AcpStopReason, ToolCall,
-    ToolCallUpdate, ToolKind,
+    ContentBlock, EmbeddedResourceResource, ForkSessionRequest, InitializeRequest,
+    InitializeResponse, LoadSessionRequest, NewSessionRequest, PromptRequest, PromptResponse,
+    RequestId, Response, ResumeSessionRequest, SessionConfigKind, SessionConfigOption,
+    SessionNotification, SessionUpdate, SetSessionConfigOptionRequest, StopReason as AcpStopReason,
+    ToolCall, ToolCallUpdate, ToolKind,
 };
 use agent_client_protocol::{JsonRpcMessage, RawJsonRpcMessage, RawJsonRpcParams};
 use agent_fold::domain::harness::{ToolFrame, tool_name};
@@ -99,7 +99,8 @@ pub(crate) struct GenAiProjector {
     /// ACP initialization requests, kept open until their matching response.
     initialization_spans: HashMap<RequestId, tracing::Span>,
     /// Requests whose responses carry the session's config options (and so
-    /// its model): `session/new`, `session/load`, `session/resume`, and every
+    /// its model): `session/new`, `session/load`, `session/resume`,
+    /// `session/fork`, and every
     /// `session/set_config_option`.
     config_requests: HashSet<RequestId>,
     /// The turn in flight, if a `session/prompt` is awaiting its answer.
@@ -233,6 +234,7 @@ impl GenAiProjector {
             || NewSessionRequest::matches_method(method)
             || LoadSessionRequest::matches_method(method)
             || ResumeSessionRequest::matches_method(method)
+            || ForkSessionRequest::matches_method(method)
         {
             let span = tracing::info_span!(
                 parent: parent.and_then(tracing::Span::id),
@@ -248,6 +250,7 @@ impl GenAiProjector {
         } else if NewSessionRequest::matches_method(method)
             || LoadSessionRequest::matches_method(method)
             || ResumeSessionRequest::matches_method(method)
+            || ForkSessionRequest::matches_method(method)
             || SetSessionConfigOptionRequest::matches_method(method)
         {
             self.config_requests.insert(request.id.clone());

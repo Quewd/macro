@@ -274,6 +274,7 @@ where
             .inner
             .sessions
             .create_session(CreateAgentSessionParams {
+                fork_from: None,
                 purpose: match (warm, request.source) {
                     (true, _) => agent_session::domain::model::SessionPurpose::Warm,
                     (false, SessionSource::Routine) => {

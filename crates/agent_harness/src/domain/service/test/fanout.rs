@@ -88,6 +88,7 @@ async fn session(repo: &InMemoryAgentSessionRepo, origin: TriggerOrigin) -> Agen
     agent_session::domain::ports::AgentSessionRepo::create(
         repo,
         CreateAgentSessionParams {
+            fork_from: None,
             billing: Default::default(),
             origin,
             purpose: agent_session::domain::model::SessionPurpose::Standalone,

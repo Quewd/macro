@@ -224,6 +224,13 @@ impl AgentSessionRepo for FixedBotSessions {
         unimplemented!("the router never persists acp ids")
     }
 
+    async fn fork_source(
+        &self,
+        _id: AgentSessionId,
+    ) -> SessionResult<Option<agent_client_protocol::schema::v1::SessionId>> {
+        unimplemented!("the router never opens a fork")
+    }
+
     async fn set_model(&self, _id: AgentSessionId, _model: &str) -> SessionResult<()> {
         unimplemented!("the router never sets models")
     }

@@ -23,8 +23,15 @@ const INTERNAL_MCP_NAME: &str = "macro_internal";
 /// The `macro_internal` MCP server's path, and the gateway's in its place.
 const INTERNAL_MCP_PATH: &str = "/mcp/internal";
 const ANTHROPIC_GATEWAY_PATH: &str = "/anthropic";
-/// ACP methods that start a Claude Code query.
-const SESSION_METHODS: &[&str] = &["session/new", "session/load", "session/resume"];
+/// ACP methods that open a session in a working directory. `session/fork`
+/// copies a conversation found by that directory (a terminal session
+/// continued in Quewd), so it is placed like the rest.
+const SESSION_METHODS: &[&str] = &[
+    "session/new",
+    "session/load",
+    "session/resume",
+    "session/fork",
+];
 
 /// Written last by enrollment; only machines bearing it are Quewd computers.
 pub const ENROLLED_MARKER: &str = "/var/lib/macrod/enrolled";

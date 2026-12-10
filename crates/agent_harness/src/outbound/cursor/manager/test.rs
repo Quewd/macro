@@ -170,6 +170,10 @@ impl AgentSessionRepo for StubSessions {
         unimplemented!("persisting the acp session id is the session actor's job")
     }
 
+    async fn fork_source(&self, _id: AgentSessionId) -> SessionResult<Option<SessionId>> {
+        unimplemented!("the manager never opens a fork")
+    }
+
     async fn set_model(&self, _id: AgentSessionId, _model: &str) -> SessionResult<()> {
         unimplemented!("the manager never sets models")
     }

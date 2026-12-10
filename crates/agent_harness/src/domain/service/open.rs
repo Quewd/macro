@@ -107,6 +107,9 @@ where
             .inner
             .sessions
             .create_session(CreateAgentSessionParams {
+                // A terminal conversation continued here is forked when the
+                // session first opens; recorded with the row, in one insert.
+                fork_from: request.fork_from,
                 billing: Default::default(),
                 purpose: agent_session::domain::model::SessionPurpose::Standalone,
                 repo_branch: None,
@@ -166,21 +169,6 @@ where
                 }
             }
             Err(error) => return Err(error),
-        };
-        // Resuming a conversation the agent already has: its first delivery
-        // loads that id (`session/load`) instead of opening a new one.
-        let session = match request.acp_session_id {
-            Some(acp_session_id) if !existing => {
-                self.inner
-                    .sessions
-                    .resume_agent_conversation(session.id, acp_session_id.clone())
-                    .await?;
-                AgentSession {
-                    acp_session_id: Some(acp_session_id),
-                    ..session
-                }
-            }
-            _ => session,
         };
         if !existing {
             self.inner.publish_opened(&session).await;
@@ -497,6 +485,7 @@ where
         let session = self
             .sessions
             .create_session(CreateAgentSessionParams {
+                fork_from: None,
                 billing: Default::default(),
                 purpose: if announcement.reply_placement == ReplyPlacement::Timeline {
                     agent_session::domain::model::SessionPurpose::AgentDm

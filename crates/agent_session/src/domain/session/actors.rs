@@ -225,6 +225,14 @@ where
         self
     }
 
+    /// Open by forking `source`, another client's conversation, when this
+    /// session has no ACP session of its own yet; see
+    /// [`SessionMachine::with_fork_from`].
+    pub(crate) fn with_fork_from(mut self, source: Option<SessionId>) -> Self {
+        self.machine = self.machine.with_fork_from(source);
+        self
+    }
+
     /// Apply an explicit starting model before a new session becomes live.
     pub(crate) fn with_initial_model(mut self, model: Option<String>) -> Self {
         self.machine = self.machine.with_initial_model(model);

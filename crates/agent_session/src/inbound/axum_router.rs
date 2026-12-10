@@ -1997,8 +1997,11 @@ pub struct CreateAgentSessionRequest {
     pub model: Option<String>,
     /// The agent's own id for a conversation it already has on the runtime's
     /// machine (a Claude Code or Codex session started outside Quewd). The
-    /// external shape only: the session resumes that conversation with
-    /// `session/load` instead of starting a new one.
+    /// external shape only, and only from a signed-in person. The session
+    /// forks that conversation (`session/fork`) and works on the fork; the
+    /// conversation itself is never loaded, resumed or written to. Refused
+    /// with 409 while another of the person's sessions that is not archived
+    /// already is or continues it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resume_session_id: Option<String>,
     /// What opened the session, copied from the trigger event by the runtime
@@ -2098,6 +2101,9 @@ pub enum CreateSessionApiError {
     MixedSessionShape,
     /// `resumeSessionId` is not an agent session id.
     InvalidResumeSession,
+    /// `resumeSessionId` came from a bot or a harness: only a person
+    /// continues their own terminal session.
+    ResumeNotForCaller,
     /// The thread named neither a parent nor a channel.
     ThreadParentRequired,
     /// A first prompt's id, files or tab arrived without the prompt itself.
@@ -2159,6 +2165,10 @@ impl IntoResponse for CreateSessionApiError {
                 StatusCode::UNPROCESSABLE_ENTITY,
                 "resumeSessionId must be 1-128 letters, digits, '-' or '_'".to_owned(),
             ),
+            Self::ResumeNotForCaller => (
+                StatusCode::FORBIDDEN,
+                "only a signed-in person may continue a terminal session".to_owned(),
+            ),
             Self::MixedSessionShape => (
                 StatusCode::UNPROCESSABLE_ENTITY,
                 "a managed session may take an id, prompt, persona and instructions; naming a \
@@ -2196,6 +2206,9 @@ impl IntoResponse for CreateSessionApiError {
                 StatusCode::CONFLICT,
                 "this bot already has a session for this thread".to_owned(),
             ),
+            Self::Domain(error @ AgentSessionError::ForkSourceInUse) => {
+                (StatusCode::CONFLICT, error.to_string())
+            }
             Self::Domain(AgentSessionError::SessionIdTaken(_)) => {
                 (StatusCode::CONFLICT, "this id is already taken".to_owned())
             }
@@ -2235,12 +2248,8 @@ impl IntoResponse for CreateSessionApiError {
     }
 }
 
-/// Reject paths a harness cannot meaningfully run in. Rejection over
-/// normalization: a runtime that sends a relative path is confused about its
-/// own filesystem, and no server-side guess fixes that. The path is the
-/// runtime's, not this host's, so it is judged by the rules of either kind
-/// of machine a runtime runs on, never by `std::path` on this one.
-/// An agent's own session id: 1-128 letters, digits, `-` or `_`.
+/// An agent's own session id: 1-128 letters, digits, `-` or `_`. Never a
+/// path: the id reaches the agent, which names files after it.
 fn parse_resume_session_id(
     id: &str,
 ) -> Result<agent_client_protocol::schema::v1::SessionId, CreateSessionApiError> {
@@ -2255,6 +2264,11 @@ fn parse_resume_session_id(
     Ok(agent_client_protocol::schema::v1::SessionId::new(id))
 }
 
+/// Reject paths a harness cannot meaningfully run in. Rejection over
+/// normalization: a runtime that sends a relative path is confused about its
+/// own filesystem, and no server-side guess fixes that. The path is the
+/// runtime's, not this host's, so it is judged by the rules of either kind
+/// of machine a runtime runs on, never by `std::path` on this one.
 fn validate_workspace(workspace: &str) -> Result<(), CreateSessionApiError> {
     if !is_absolute_workspace(workspace) {
         return Err(CreateSessionApiError::InvalidWorkspace(
@@ -2716,7 +2730,14 @@ async fn create_agent_session<
     }
 
     validate_workspace(&workspace)?;
-    let resume = request
+    // Continuing a terminal session is a person's act on their own machine's
+    // conversation; a bot or harness never names one.
+    if request.resume_session_id.is_some()
+        && !matches!(caller.authorization, UserBotOrHarnessAuthorization::User(_))
+    {
+        return Err(CreateSessionApiError::ResumeNotForCaller);
+    }
+    let fork_from = request
         .resume_session_id
         .as_deref()
         .map(parse_resume_session_id)
@@ -2752,7 +2773,7 @@ async fn create_agent_session<
             owner,
             thread: thread.clone(),
             instructions,
-            acp_session_id: resume,
+            fork_from,
             origin: match &caller.authorization {
                 UserBotOrHarnessAuthorization::Harness(_) => request.origin,
                 UserBotOrHarnessAuthorization::User(_) | UserBotOrHarnessAuthorization::Bot(_) => {

@@ -309,9 +309,10 @@ pub struct OpenExternalAgentSession {
     pub thread: Option<SessionThread>,
     /// Instructions the session's runtime works under, when any were stated.
     pub instructions: Option<String>,
-    /// The agent's own id for a conversation it already has on the runtime's
-    /// machine, to resume rather than start fresh.
-    pub acp_session_id: Option<agent_client_protocol::schema::v1::SessionId>,
+    /// The agent's own id for a conversation another client (a terminal)
+    /// holds on the runtime's machine. The session forks it (`session/fork`)
+    /// and runs on the fork; the conversation itself is never written to.
+    pub fork_from: Option<agent_client_protocol::schema::v1::SessionId>,
     /// What opened the session, as the runtime was told on the trigger event.
     /// It never decides visibility; an assignment's makes the owner, who can
     /// already open the session, follow it (`SessionPurpose::owner_follows`).
@@ -597,6 +598,16 @@ pub trait AgentSessionRepo: Send + Sync + 'static {
     /// answers for one rather than failing - a session's history should not
     /// stop rendering because its agent was removed.
     fn session_bot(&self, id: BotId) -> impl Future<Output = Result<SessionBot>> + Send;
+
+    /// The conversation another client holds that the session continues by
+    /// forking it ([`CreateAgentSessionParams::fork_from`]), if any. Only for
+    /// opening the fork: never a session to load or resume.
+    ///
+    /// [`CreateAgentSessionParams::fork_from`]: crate::domain::model::CreateAgentSessionParams::fork_from
+    fn fork_source(
+        &self,
+        id: AgentSessionId,
+    ) -> impl Future<Output = Result<Option<SessionId>>> + Send;
 
     /// Persist the agent-assigned ACP session id without replacing other
     /// session fields or reordering the session list.
