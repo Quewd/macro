@@ -1,5 +1,8 @@
+import { SplitPanelContext } from '@components/app/split-layout/context';
+import { registerHotkey } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
 import { getActiveCommandByToken } from '@core/hotkey/utils';
+import { useContext } from 'solid-js';
 
 /**
  * Rows a view lists under the field, such as recent searches. ArrowDown walks
@@ -45,10 +48,31 @@ export type ListSearchKeysOptions = {
  * The keys a search field over a list shares, wherever it sits (a list
  * header, or a sidebar that is the list). The field hands the keyboard to the
  * results instead of trapping it: ArrowDown or Enter moves to the first
- * result, and Escape leaves the field with the query and its results intact.
- * Escape never clears a typed search; the field's clear button does.
+ * result, and the first Escape leaves the field with the query and its
+ * results intact. A second Escape, once the keyboard has left the field,
+ * clears the query and collapses the field, as ChatGPT's and Claude's search
+ * give back the full list; Escape on an empty field collapses it at once.
  */
 export function useListSearchKeys(options: ListSearchKeysOptions) {
+  // The second Escape: the field is left with a query, and the keyboard is
+  // elsewhere in the split (its results, or the page).
+  const split = useContext(SplitPanelContext);
+  if (split) {
+    registerHotkey({
+      hotkey: 'escape',
+      scopeId: split.splitHotkeyScope,
+      description: 'Clear search',
+      condition: () =>
+        Boolean(options.value().trim()) &&
+        document.activeElement !== options.input(),
+      keyDownHandler: () => {
+        clearSearch(options);
+        return true;
+      },
+      registrationType: 'add',
+    });
+  }
+
   // Escape leaves the list where it was; ArrowDown and Enter start at the top.
   // A picked suggestion has started a new search, so its rows are still on
   // their way: the view lands on them when they arrive.
@@ -168,6 +192,17 @@ function isComposing(event: KeyboardEvent) {
 
 function hasModifier(event: KeyboardEvent) {
   return event.metaKey || event.ctrlKey || event.altKey || event.shiftKey;
+}
+
+// Empties the query and collapses the field, leaving the keyboard on its
+// button when focus has nowhere else to be.
+export function clearSearch(
+  options: Pick<ListSearchKeysOptions, 'clear' | 'trigger'>
+) {
+  const focused = document.activeElement;
+  options.clear();
+  if (!focused || focused === document.body)
+    queueMicrotask(() => options.trigger()?.focus());
 }
 
 // The list's own "go to first item" also scrolls that row into view. It

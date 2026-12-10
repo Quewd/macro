@@ -7,6 +7,7 @@ import type { SearchOperatorValues } from '@app/features/next-soup/core/search-o
 import type { SearchOperatorLookup } from '@app/features/next-soup/core/search-operator-filters';
 import { fireEvent, render, screen } from '@solidjs/testing-library';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
+import type { JSX } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EmptyState, shouldShowLoadError } from './empty-states';
 
@@ -186,13 +187,82 @@ describe('shouldShowLoadError', () => {
   });
 });
 
-describe('Search empty state', () => {
-  it('points to the command menu while the field is empty', () => {
-    view.awaiting = true;
-    render(() => <EmptyState listView="search" />);
-    expect(screen.getByRole('status').textContent).toContain(
-      'Press ⌘K to jump to anything or run a command.'
-    );
+const recent = vi.hoisted(() => ({
+  items: [] as { id: string; type: string; name: string; updatedAt?: Date }[],
+  opened: [] as string[],
+}));
+vi.mock('@queries/soup/graphql/fetch-page', () => ({
+  fetchGraphqlSoupPage: async () => ({ items: recent.items, nextCursor: null }),
+}));
+vi.mock('@queries/soup/graphql/soup-entity', () => ({
+  graphqlSoupEntity: (record: unknown) => record,
+}));
+vi.mock('@app/features/entity/extractors/entity-icon', () => ({
+  EntityIcon: () => null,
+}));
+vi.mock('@components/app/GlobalAppState', () => ({
+  useGlobalNotificationSource: () => undefined,
+}));
+vi.mock('../utils', () => ({
+  openEntityInSplitFromUnifiedList: async (entity: { id: string }) => {
+    recent.opened.push(entity.id);
+  },
+}));
+
+function renderWithClient(ui: () => JSX.Element) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(() => (
+    <QueryClientProvider client={client}>{ui()}</QueryClientProvider>
+  ));
+}
+
+describe('Search before anything is typed', () => {
+  beforeEach(() => {
+    recent.items = [];
+    recent.opened = [];
+  });
+
+  it('lists recent items under a Recent header, not an empty panel', async () => {
+    recent.items = [
+      { id: 'd1', type: 'document', name: 'Pricing plan' },
+      { id: 'c1', type: 'chat', name: 'Launch notes' },
+      // Calls and events are listed elsewhere, never as recent items.
+      { id: 'x1', type: 'call', name: 'Standup' },
+    ];
+    renderWithClient(() => <EmptyState listView="search" />);
+    expect(await screen.findByText('Pricing plan')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Recent' })).toBeTruthy();
+    expect(screen.getByText('Launch notes')).toBeTruthy();
+    expect(screen.queryByText('Standup')).toBeNull();
+    expect(screen.queryByText('No items to show')).toBeNull();
+
+    fireEvent.click(screen.getByText('Pricing plan'));
+    expect(recent.opened).toEqual(['d1']);
+  });
+
+  it('says so when there is nothing recent yet', async () => {
+    renderWithClient(() => <EmptyState listView="search" />);
+    expect(
+      await screen.findByText(
+        'Nothing here yet. Items you open or update show up here.'
+      )
+    ).toBeTruthy();
+  });
+});
+
+describe('Quew and Assets empty states', () => {
+  it('uses Quewd nouns for an empty Quew', () => {
+    render(() => <EmptyState listView="tasks" />);
+    expect(screen.getByText('Your Quew is clear')).toBeTruthy();
+    expect(screen.queryByText('Nothing to do')).toBeNull();
+  });
+
+  it('uses the Assets copy for an empty folder list', () => {
+    render(() => <EmptyState listView="folders" />);
+    expect(screen.getByText('Your Assets are ready')).toBeTruthy();
+    expect(screen.queryByText('No folders')).toBeNull();
   });
 });
 

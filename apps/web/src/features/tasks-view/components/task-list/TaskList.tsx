@@ -566,12 +566,12 @@ export function TaskList(props: TaskListProps) {
                           title={
                             state.search.trim()
                               ? t('viewMenus.noTaskSearchResults')
-                              : t('viewMenus.noTasksToShow')
+                              : t('tasks.emptyTitle')
                           }
                           description={
                             state.search.trim()
                               ? t('viewMenus.emptyTaskSearch')
-                              : t('viewMenus.emptyTaskView')
+                              : t('tasks.emptyDescription')
                           }
                           class={
                             props.scrollContainer
