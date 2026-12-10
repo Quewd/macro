@@ -94,6 +94,37 @@
   }
 }
 
+/* Phones: the title gets the row, as in ChatGPT's and Claude's phone lists.
+   The group header already names the priority, and the project icon repeats
+   the breadcrumb, so both leave the row; status, due date and assignee stay.
+   The priority control is the title slot's first property when the status
+   control follows it (narrow rows and grid rows share that order). */
+@container u-list (max-width: 480px) {
+  .task-grid-row.task-grid-icon-creator,
+  .task-grid-row.task-grid-icon-creator.task-grid-dates {
+    --task-col-priority: 0rem;
+    --task-col-initiative: 0rem;
+  }
+
+  .task-grid-row > [style*="grid-area: initiative"],
+  .task-grid-row > [style*="grid-area: priority"] {
+    display: none;
+  }
+
+  :is(.soup-row-narrow, .task-grid-row) .entity-slot
+    .property-root:first-child:has(+ div > .property-root) {
+    display: none;
+  }
+
+  /* A narrow row's project sits just before its assignee at the row end. */
+  .soup-row-narrow [style*="grid-area: timestamp"]
+    .property-root[data-property-type="ENTITY"]:has(
+      + .property-root[data-property-type="ENTITY"]
+    ) {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .task-grid-row.task-grid-icon-creator,
   .task-grid-icon-creator .task-updated-cell {

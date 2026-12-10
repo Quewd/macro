@@ -2,6 +2,7 @@
  * A thin column of dashes down the chat's left edge, one per message: a
  * prompt's dash is longer and brighter than a reply's, the messages on
  * screen are Quewd blue. Hover names the message; click scrolls to it.
+ * Phones skip it: its 6px dashes cannot be tapped, and the thumb scrolls.
  */
 import { Tooltip } from '@ui';
 import { cn } from '@ui/utils/classname';
@@ -17,7 +18,7 @@ export function TranscriptMinimap(props: {
       <nav
         aria-label="Messages"
         data-transcript-minimap
-        class="pointer-events-none absolute top-1/2 left-1 z-10 flex max-h-[70%] -translate-y-1/2 flex-col overflow-hidden"
+        class="pointer-events-none absolute top-1/2 touch:hidden left-1 z-10 flex max-h-[70%] -translate-y-1/2 flex-col overflow-hidden"
       >
         <For each={props.marks}>
           {(mark) => (

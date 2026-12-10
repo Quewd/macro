@@ -3,6 +3,8 @@ import { ImagePreview } from '@core/component/ImagePreview';
 import { ItemPreview } from '@core/component/ItemPreview';
 import { messageSendMotion } from '@core/util/message-send-motion';
 import QuoteIcon from '@icon/system/bold/arrow-elbow-down-right-bold.svg?component-solid';
+import CheckIcon from '@icon/system/bold/check-bold.svg?component-solid';
+import ClipboardIcon from '@icon/system/bold/clipboard-bold.svg?component-solid';
 import PencilIcon from '@icon/system/regular/note-pencil.svg';
 import type { ChatMessageWithAttachments } from '@service-cognition/generated/schemas/chatMessageWithAttachments';
 import { Button, UserMessageBubble } from '@ui';
@@ -41,6 +43,7 @@ export function UserMessage(props: {
   };
 }) {
   const [isEditing, setIsEditing] = createSignal(false);
+  const [copied, setCopied] = createSignal(false);
 
   const cn = () => {
     let quote;
@@ -72,6 +75,18 @@ export function UserMessage(props: {
       props.message.attachments
     )
   );
+
+  const handleCopy = async () => {
+    const text = content();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      console.error('Failed to copy text to clipboard');
+    }
+  };
 
   const hasVisibleAttachments = () =>
     visibleAttachments().images.length > 0 ||
@@ -135,7 +150,8 @@ export function UserMessage(props: {
                   />
                 </CollapsibleMessage>
                 <Show when={props.edit}>
-                  <div class="absolute top-1 right-1 opacity-0 transition-opacity group-hover:opacity-100">
+                  {/* Hover reveals it on desktop; touch gets the row under the bubble. */}
+                  <div class="absolute top-1 right-1 opacity-0 transition-opacity group-hover:opacity-100 touch:hidden">
                     <Button
                       variant="ghost"
                       size="icon-md"
@@ -159,6 +175,42 @@ export function UserMessage(props: {
             </Match>
           </Switch>
         </div>
+        {/* Touch has no hover: Copy and Edit sit under the bubble, as on
+            ChatGPT's and Claude's phone sites. */}
+        <Show when={!isEditing()}>
+          <div
+            data-user-message-actions=""
+            class="hidden touch:mt-1 touch:flex touch:justify-end touch:gap-1 text-ink-extra-muted"
+          >
+            <Button
+              variant="ghost"
+              size="icon-md"
+              class="touch:size-11"
+              aria-label={copied() ? 'Copied message' : 'Copy message'}
+              onClick={handleCopy}
+            >
+              <Show
+                when={!copied()}
+                fallback={
+                  <CheckIcon class="size-5 shrink-0 pointer-events-none" />
+                }
+              >
+                <ClipboardIcon class="size-5 shrink-0 pointer-events-none" />
+              </Show>
+            </Button>
+            <Show when={props.edit}>
+              <Button
+                variant="ghost"
+                size="icon-md"
+                class="touch:size-11"
+                aria-label="Edit message"
+                onClick={() => setIsEditing(true)}
+              >
+                <PencilIcon class="size-5 shrink-0 pointer-events-none" />
+              </Button>
+            </Show>
+          </div>
+        </Show>
       </Show>
     </div>
   );

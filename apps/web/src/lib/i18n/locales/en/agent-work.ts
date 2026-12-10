@@ -12,6 +12,7 @@ export default {
   navigation: 'Agents navigation',
   agentTools: 'Agent tools',
   waitingOnYou: 'Waiting on you',
+  showAllRows: { other: 'Show all {{count}}' },
   sortConversations: 'Sort conversations',
   filterConversations: 'Filter conversations',
   searchConversations: 'Search conversations',

@@ -28,10 +28,11 @@ function action(
       type="button"
       aria-label={label}
       title={label}
-      class="flex size-6 items-center justify-center rounded-md hover:bg-hover hover:text-ink"
+      // Touch has no hover: each action is a full 44px target (Apple HIG).
+      class="flex size-6 items-center justify-center rounded-md not-touch:hover:bg-hover not-touch:hover:text-ink touch:size-11"
       onClick={run}
     >
-      <Icon class="size-3.5" />
+      <Icon class="size-3.5 touch:size-5" />
     </button>
   );
 }
@@ -112,7 +113,10 @@ export function PromptFooter(props: {
       </Show>
       <Show when={props.text}>
         {(text) => (
-          <div class="flex shrink-0 items-center gap-0.5 not-touch:invisible not-touch:group-hover/prompt:visible not-touch:group-focus-within/prompt:visible">
+          <div
+            data-prompt-actions
+            class="flex shrink-0 items-center gap-0.5 touch:gap-0 not-touch:invisible not-touch:group-hover/prompt:visible not-touch:group-focus-within/prompt:visible"
+          >
             {action('Copy', CopyIcon, () => void copy(text()))}
             <Show when={props.onEdit}>
               {(edit) => action('Edit', PencilIcon, () => edit()(text()))}

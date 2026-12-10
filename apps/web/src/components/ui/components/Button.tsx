@@ -49,9 +49,19 @@ const buttonMutedTextStyles =
 const buttonPressedStyles =
   'not-data-disabled:active:bg-none aria-pressed:bg-none popup-open:bg-none not-data-disabled:active:shadow-none aria-pressed:shadow-none popup-open:shadow-none';
 
+/**
+ * Phones get an invisible 44px tap target centred on every button (Apple HIG,
+ * WCAG 2.5.5). It lives in ::before because touch glass draws its rim in
+ * ::after. The visible button keeps its size.
+ */
+export const touchHitSlop =
+  "touch:before:absolute touch:before:content-[''] touch:before:top-1/2 touch:before:left-1/2 touch:before:min-w-full touch:before:min-h-full touch:before:size-11 touch:before:-translate-x-1/2 touch:before:-translate-y-1/2";
+
 /** Shared recipe for Button and headless controls that own their rendering. */
 const buttonStyles = createVariants(
-  'relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border font-medium select-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 data-disabled:cursor-not-allowed data-disabled:opacity-45 focus-visible:outline-hidden focus-visible:-outline-offset-2 motion-reduce:transition-none forced-colors:focus-visible:outline-current touch:min-h-9 touch:min-w-9',
+  'relative inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full border font-medium select-none transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 data-disabled:cursor-not-allowed data-disabled:opacity-45 focus-visible:outline-hidden focus-visible:-outline-offset-2 motion-reduce:transition-none forced-colors:focus-visible:outline-current touch:min-h-9 touch:min-w-9 ' +
+    // An invisible 44px hit area on touch (Apple HIG); the visual size stays.
+    touchHitSlop,
   {
     variant: {
       primary: cn(
