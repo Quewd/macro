@@ -21,15 +21,11 @@ Mobile welcome/nurture emails are owned by Loops and are not defined here.
 
 ## Logo and rollout
 
-Digest and invitation templates use the anonymously readable orange Quewd PNG at
-`https://static-file-service.macro.com/file/b911aba9-94a6-435c-aa16-8404739f13b0`.
-It is 174 × 116, so the templates display it at 54 × 36; keep that 3:2 ratio when
-resizing it.
-
-Authentication templates use `https://macro.com/app/macro-email-logo.png`, served from
-`apps/web/public/quewd-email-logo.png`. This 192 × 192 PNG is an export of the
-current `apps/web/src/components/icon/quewd-logo.svg` with fill `#222222` on white.
-The opaque background keeps the mark legible when an email client changes colors.
+Every email template (digest, invitations, auth verification, merge request and the
+FusionAuth templates) uses the Quewd app icon hosted on quewd.com:
+`https://quewd.com/apple-touch-icon.png`, a 180 × 180 PNG shown at 36 × 36.
+`apps/web/public/quewd-email-logo.png` (192 × 192, `quewd-logo.svg` in `#222222` on white)
+is the fallback once the app's own host serves it.
 Use the existing SVG as the source when regenerating the raster asset.
 
 Deploy the web asset before rolling out the authentication or FusionAuth templates.

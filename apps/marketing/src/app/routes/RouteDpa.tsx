@@ -951,7 +951,7 @@ export const RouteDpa: Component = () => {
               Aspects of current technical and organizational measures can be
               seen at Quewd’s{' '}
               <a
-                href="http://security.macro.com"
+                href="/docs/security"
                 target="_blank"
                 rel="noopener noreferrer"
               >

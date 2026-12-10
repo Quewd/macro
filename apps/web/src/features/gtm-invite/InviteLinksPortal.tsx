@@ -92,7 +92,7 @@ export function InviteLinksPortal() {
           <Match when={isAuthenticated() === true && !isStaff()}>
             <Gate
               title="Quewd staff only"
-              body="Invite links can only be created from a @macro.com account."
+              body="Invite links can only be created from a Quewd staff account."
             />
           </Match>
           <Match when={isAuthenticated() === true && isStaff()}>

@@ -26,6 +26,7 @@ import { createMemo, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 
 const SUPPORT_EMAIL = 'support@quewd.com';
+const DEMO_URL = `mailto:${SUPPORT_EMAIL}?subject=Book%20a%20call`;
 
 const isSettingsActive = () => {
   const content = globalSplitManager()?.activeSplit()?.content();
