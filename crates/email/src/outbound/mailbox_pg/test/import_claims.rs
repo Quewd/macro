@@ -11,7 +11,7 @@ use uuid::Uuid;
 
 /// An Outlook mailbox whose import run started `import_started_seconds_ago`.
 async fn importing_mailbox(db: &PgPool, address: &str, import_started_seconds_ago: f64) -> Uuid {
-    let link = macro_uuid::generate_uuid_v7();
+    let link = quewd_uuid::generate_uuid_v7();
     sqlx::query!(r#"
         INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,grant_generation)
         VALUES ($1,'macro|' || $2,'outlook-owner',$2,'OUTLOOK',1)
@@ -21,7 +21,7 @@ async fn importing_mailbox(db: &PgPool, address: &str, import_started_seconds_ag
         INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,import_started_at)
         VALUES ($1,$2,1,'folder_catalog','mail',now() - make_interval(secs => $3))
     "#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link,
         import_started_seconds_ago
     )
@@ -50,7 +50,7 @@ async fn queue(db: &PgPool, link: Uuid, is_import: bool, count: i32, due_seconds
 }
 
 async fn claim(repo: &PgMailboxSync) -> Option<MessageLease> {
-    repo.claim_message(macro_uuid::generate_uuid_v7())
+    repo.claim_message(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
 }

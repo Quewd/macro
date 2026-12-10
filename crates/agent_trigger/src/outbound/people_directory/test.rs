@@ -1,6 +1,6 @@
 use super::*;
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 /// One stored bot with a profile; every other bot has none.
 struct ProfiledBot;

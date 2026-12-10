@@ -62,7 +62,7 @@ pub(super) async fn insert_user(pool: &PgPool) {
 }
 
 pub(super) async fn insert_named_user(pool: &PgPool, user: &str) {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(r#"INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $2, $2)"#, id, user)
         .execute(pool).await.unwrap();
     sqlx::query!(
@@ -396,7 +396,7 @@ async fn a_refused_op_leaves_nothing_of_its_batch_behind(pool: PgPool) {
     let guests = guests(&pool).await;
     let service = service(&pool);
     let before = version(&pool, guests.table_id).await;
-    let ghost = macro_uuid::generate_uuid_v7();
+    let ghost = quewd_uuid::generate_uuid_v7();
 
     let error = service
         .apply_ops(

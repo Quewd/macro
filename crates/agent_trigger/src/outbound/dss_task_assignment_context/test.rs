@@ -2,7 +2,7 @@ use super::*;
 use chrono::{TimeZone, Utc};
 use entity_access::domain::models::{AccessLevel, Entity, EntityPermission};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use models_properties::service::{
     property_option::PropertyOptionValue, property_value::PropertyValue,
 };

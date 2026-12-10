@@ -374,7 +374,7 @@ impl GithubPullRequestService for FakePullRequests {
         upsert: UpsertGithubPullRequest,
     ) -> Result<UpsertedGithubPullRequest, GithubPullRequestError> {
         let foreign_entity = ForeignEntity {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             foreign_entity_id: upsert.pull_request.github_key.clone(),
             foreign_entity_source: "github_pull_request".to_string(),
             metadata: serde_json::to_value(&upsert.pull_request).unwrap(),
@@ -558,7 +558,7 @@ async fn stores_no_record_when_the_owner_has_no_claim_to_the_installation() {
     let service = service(
         FakeRepo::new(
             vec![GithubAppInstallationSource::Team(team())],
-            vec![macro_uuid::generate_uuid_v7()],
+            vec![quewd_uuid::generate_uuid_v7()],
         ),
         FakeClient::installed(),
     );

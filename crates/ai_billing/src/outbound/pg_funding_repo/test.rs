@@ -873,7 +873,7 @@ async fn historical_v1_charges_are_not_legacy_coverage(pool: PgPool) {
     sqlx::query!(
         "INSERT INTO ai_overage_charge (id, user_id, period_start, amount_cents, status, accounting_policy)
          VALUES ($1, $2, $3, 105, 'paid', 'public_allowance_v1')",
-        macro_uuid::generate_uuid_v7(), payer.as_ref(), period().period.start,
+        quewd_uuid::generate_uuid_v7(), payer.as_ref(), period().period.start,
     ).execute(&pool).await.unwrap();
     let ledger = billing
         .period_ledger(&user("payer"), period().period.start)

@@ -54,7 +54,7 @@ macro_user_id = { path = "../macro_user_id" }
 connectors = { path = "../connectors" }
 # The MCP client identity the actor transport handshakes with.
 mcp_toolset = { path = "../mcp_toolset" }
-macro_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../macro_uuid" }
 model_owner = { path = "../model_owner" }
 nom = { workspace = true }
 rand = { workspace = true }

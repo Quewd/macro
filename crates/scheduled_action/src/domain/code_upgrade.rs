@@ -12,7 +12,7 @@ use ai_usage::RoutineUsage;
 use anyhow::{Result, anyhow, bail};
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use routine_program::{CodeIdentity, RoutineProgram, SdkFingerprint, Step, SubRoutineId};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -406,7 +406,7 @@ impl CodeUpgrades for NoCodeUpgrades {
 fn sweep_context(action: &ScheduledAction, owner: &MacroUserIdStr<'static>) -> Value {
     json!({
         "run": {
-            "id": macro_uuid::generate_uuid_v7(),
+            "id": quewd_uuid::generate_uuid_v7(),
             "at": Utc::now(),
             "timezone": "UTC",
             "dryRun": true,

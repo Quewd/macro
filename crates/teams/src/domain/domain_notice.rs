@@ -74,7 +74,7 @@ where
         &self,
         receipt: EntityAccessReceipt<AdminTeamRole>,
     ) -> Result<AnnounceReport, Report<DomainNoticeError>> {
-        let team_id = macro_uuid::string_to_uuid(&receipt.entity().entity_id)
+        let team_id = quewd_uuid::string_to_uuid(&receipt.entity().entity_id)
             .map_err(|_| Report::new(DomainNoticeError::InvalidReceipt))?;
         let sender = receipt
             .acting_user_id()

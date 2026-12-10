@@ -206,7 +206,7 @@ where
         INSERT INTO comms_activity (id, user_id, channel_id, created_at, updated_at)
         VALUES ($1, $2, $3, NOW(), NOW())
         "#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         user_id,
         channel_id,
     )
@@ -2765,7 +2765,7 @@ impl ChannelRepo for PgChannelsRepo {
     }
 
     async fn get_or_create_channel_join_code(&self, channel_id: Uuid) -> Result<Uuid, Self::Err> {
-        let candidate_join_code = macro_uuid::generate_uuid_v7();
+        let candidate_join_code = quewd_uuid::generate_uuid_v7();
         let join_code = sqlx::query_scalar!(
             r#"
             UPDATE comms_channels
@@ -2957,7 +2957,7 @@ impl ChannelRepo for PgChannelsRepo {
             auto_join_team,
             participants,
         } = req;
-        let channel_id = macro_uuid::generate_uuid_v7();
+        let channel_id = quewd_uuid::generate_uuid_v7();
         let mut transaction = self.pool.begin().await?;
         sqlx::query!(
             r#"
@@ -3389,7 +3389,7 @@ impl ChannelRepo for PgChannelsRepo {
         &self,
         options: CreateEntityMentionOptions,
     ) -> Result<EntityMention, Self::Err> {
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
         let mention = sqlx::query_as!(
             EntityMention,
             r#"
@@ -3498,7 +3498,7 @@ impl ChannelRepo for PgChannelsRepo {
             ON CONFLICT (user_id, channel_id) DO UPDATE
             SET interacted_at = NOW(), updated_at = NOW()
             "#,
-            macro_uuid::generate_uuid_v7(),
+            quewd_uuid::generate_uuid_v7(),
             user_id.as_ref(),
             channel_id,
         )
@@ -3599,7 +3599,7 @@ impl ChannelRepo for PgChannelsRepo {
                     viewed_at as "viewed_at?: DateTime<Utc>",
                     interacted_at as "interacted_at?: DateTime<Utc>"
                 "#,
-                    macro_uuid::generate_uuid_v7(),
+                    quewd_uuid::generate_uuid_v7(),
                     user_id,
                     channel_id,
                 )
@@ -3632,7 +3632,7 @@ impl ChannelRepo for PgChannelsRepo {
                     viewed_at as "viewed_at?: DateTime<Utc>",
                     interacted_at as "interacted_at?: DateTime<Utc>"
                 "#,
-                    macro_uuid::generate_uuid_v7(),
+                    quewd_uuid::generate_uuid_v7(),
                     user_id,
                     channel_id,
                 )

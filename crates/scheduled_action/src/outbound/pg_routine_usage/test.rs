@@ -4,7 +4,7 @@ use std::sync::Arc;
 use chrono::{Duration, Utc};
 use entity_access::domain::models::{EntityAccessReceipt, OwnerAccessLevel};
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_uuid::generate_uuid_v7;
+use quewd_uuid::generate_uuid_v7;
 use model_entity::EntityType;
 use serde_json::json;
 

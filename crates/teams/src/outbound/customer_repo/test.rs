@@ -261,7 +261,7 @@ async fn pending_seat_plans_reads_all_members_once_and_excludes_applied_or_untru
     let server = MockServer::start().await;
     let mut sub = subscription();
     let mut sched = schedule();
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     let at = chrono::DateTime::from_timestamp(sub.current_period_end, 0).unwrap();
     let members = json!({"macro|one@example.com": "premium", "macro|two@example.com": "premium"});
     sqlx::query!("INSERT INTO subscription_plan_schedule (id, subscription_id, effective_at, member_plans) VALUES ($1, 'sub_team', $2, $3)", id, at, members).execute(&pool).await.unwrap();
@@ -468,7 +468,7 @@ async fn unrelated_upgrade_keeps_other_seats_pending_and_prorates_only_current_p
     let server = MockServer::start().await;
     let mut sub = subscription();
     let mut sched = schedule();
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     let at = chrono::DateTime::from_timestamp(sub.current_period_end, 0).unwrap();
     let members = json!({"macro|one@example.com": "premium", "macro|two@example.com": "premium"});
     sqlx::query!("INSERT INTO subscription_plan_schedule (id, subscription_id, effective_at, member_plans) VALUES ($1, 'sub_team', $2, $3)", id, at, members).execute(&pool).await.unwrap();
@@ -521,7 +521,7 @@ async fn unrelated_upgrade_keeps_other_seats_pending_and_prorates_only_current_p
 async fn scheduled_members_are_returned_only_after_the_provider_renews(pool: sqlx::PgPool) {
     let server = MockServer::start().await;
     let mut sub = subscription();
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     let at = chrono::DateTime::from_timestamp(sub.current_period_end, 0).unwrap();
     let members = json!({"macro|max@example.com": "premium"});
     sqlx::query!("INSERT INTO subscription_plan_schedule (id, subscription_id, effective_at, member_plans) VALUES ($1, 'sub_team', $2, $3)", id, at, members).execute(&pool).await.unwrap();
@@ -706,7 +706,7 @@ async fn a_max_trial_seat_change_keeps_scheduled_downgrades(pool: sqlx::PgPool) 
     let mut sub = subscription();
     sub.status = stripe::SubscriptionStatus::Trialing;
     let mut sched = schedule();
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     let at = chrono::DateTime::from_timestamp(sub.current_period_end, 0).unwrap();
     let members = json!({"macro|one@example.com": "premium"});
     sqlx::query!("INSERT INTO subscription_plan_schedule (id, subscription_id, effective_at, member_plans) VALUES ($1, 'sub_team', $2, $3)", id, at, members).execute(&pool).await.unwrap();

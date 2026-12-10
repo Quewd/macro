@@ -1373,8 +1373,8 @@ async fn get_transcript_voice_id_for_speaker_uses_diarized_speaker_id(
 ) -> anyhow::Result<()> {
     let repo = repo(pool.clone());
     let now = Utc::now();
-    let voice_a = macro_uuid::generate_uuid_v7();
-    let voice_b = macro_uuid::generate_uuid_v7();
+    let voice_a = quewd_uuid::generate_uuid_v7();
+    let voice_b = quewd_uuid::generate_uuid_v7();
     insert_voice(&pool, voice_a, 0).await?;
     insert_voice(&pool, voice_b, 1).await?;
 
@@ -1433,7 +1433,7 @@ async fn get_transcript_voice_id_for_speaker_falls_back_to_participant_id(
 ) -> anyhow::Result<()> {
     let repo = repo(pool.clone());
     let now = Utc::now();
-    let voice_id = macro_uuid::generate_uuid_v7();
+    let voice_id = quewd_uuid::generate_uuid_v7();
     insert_voice(&pool, voice_id, 0).await?;
 
     let segment = TranscriptSegmentRequest {
@@ -1660,8 +1660,8 @@ async fn get_stable_speaker_voices_for_call_record_returns_all_voices_for_consis
 ) -> anyhow::Result<()> {
     let repo = repo(pool.clone());
     let now = Utc::now();
-    let voice_a = macro_uuid::generate_uuid_v7();
-    let voice_b = macro_uuid::generate_uuid_v7();
+    let voice_a = quewd_uuid::generate_uuid_v7();
+    let voice_b = quewd_uuid::generate_uuid_v7();
     insert_voice(&pool, voice_a, 0).await?;
     insert_voice(&pool, voice_b, 1).await?;
     insert_user_mapping(&pool, USER_A.deref(), MACRO_USER_A).await?;

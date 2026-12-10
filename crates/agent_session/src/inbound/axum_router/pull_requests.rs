@@ -14,7 +14,7 @@ use entity_access::{
     inbound::axum_extractors::AgentSessionAccessLevelExtractor,
 };
 use macro_authorization::{ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 

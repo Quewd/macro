@@ -65,7 +65,7 @@ async fn tag_document(
         ON CONFLICT (entity_id, entity_type, property_definition_id)
         DO UPDATE SET values = $4
         "#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         entity_id,
         definition_id,
         value,

@@ -214,7 +214,7 @@ impl<R: DraftAttachmentRepository, S: DraftAttachmentStorage, A: EntityAccessSer
         // Existing Gmail clients predate upload completion. Outlook and every
         // client supplying an idempotency key use the verified upload protocol.
         let upload_pending = upload_id.is_some() || provider == UserProvider::Outlook;
-        let id = upload_id.unwrap_or_else(macro_uuid::generate_uuid_v7);
+        let id = upload_id.unwrap_or_else(quewd_uuid::generate_uuid_v7);
         let attachment = AttachmentDraft {
             id,
             draft_id: draft,

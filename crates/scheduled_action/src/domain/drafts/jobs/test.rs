@@ -342,7 +342,7 @@ impl Replica {
 
     /// Start `request` as a new start.
     async fn start(&self, request: DraftRequest) -> Result<DraftJob> {
-        self.start_as(macro_uuid::generate_uuid_v7(), request).await
+        self.start_as(quewd_uuid::generate_uuid_v7(), request).await
     }
 
     /// Start `request` as the start the client gave `client_id`.
@@ -614,7 +614,7 @@ async fn a_start_sent_again_answers_with_the_same_job() {
     let sessions = checks_and_runs(&rows, json!([code_step("Make a task", "good")]));
     let replica = Replica::new(&rows, &sessions);
     let other = Replica::new(&rows, &sessions);
-    let client_id = macro_uuid::generate_uuid_v7();
+    let client_id = quewd_uuid::generate_uuid_v7();
 
     let job = replica
         .start_as(client_id, routine(BUG_REPORTS))
@@ -667,7 +667,7 @@ async fn a_start_sent_again_at_the_limit_finds_its_job() {
     for _ in 1..MAX_DRAFTING {
         replica.start(routine(BUG_REPORTS)).await.unwrap();
     }
-    let client_id = macro_uuid::generate_uuid_v7();
+    let client_id = quewd_uuid::generate_uuid_v7();
     let job = replica
         .start_as(client_id, routine(BUG_REPORTS))
         .await
@@ -944,7 +944,7 @@ async fn the_sweep_fails_interrupted_drafts_and_keeps_unopened_ones() {
     let replica = Replica::new(&rows, &sessions);
     let begin =
         |phase: DraftJobPhase, started: chrono::Duration, finished: Option<chrono::Duration>| {
-            let session = macro_uuid::generate_uuid_v7();
+            let session = quewd_uuid::generate_uuid_v7();
             let now = Utc::now();
             rows.drafts.lock().unwrap().insert(
                 session,
@@ -958,7 +958,7 @@ async fn the_sweep_fails_interrupted_drafts_and_keeps_unopened_ones() {
             rows.jobs.lock().unwrap().insert(
                 session,
                 JobRow {
-                    client_id: macro_uuid::generate_uuid_v7(),
+                    client_id: quewd_uuid::generate_uuid_v7(),
                     phase,
                     request: DraftAsked::default(),
                     progress: DraftJobProgress {
@@ -980,7 +980,7 @@ async fn the_sweep_fails_interrupted_drafts_and_keeps_unopened_ones() {
     let forgotten = begin(DraftJobPhase::Failed, days(9), Some(days(8)));
     let abandoned = begin(DraftJobPhase::Cancelled, minutes(10), None);
     // A draft its request waits for is the other sweep's.
-    let waited = macro_uuid::generate_uuid_v7();
+    let waited = quewd_uuid::generate_uuid_v7();
     rows.begin(waited, &owner(), bot_id::MACRO_NEW_BOT_ID)
         .await
         .unwrap();
@@ -1117,7 +1117,7 @@ async fn a_refused_start_sent_again_hears_its_job_removed() {
     let sessions = Arc::new(sessions);
     let replica = Replica::new(&rows, &sessions);
     let other = Replica::new(&rows, &sessions);
-    let client_id = macro_uuid::generate_uuid_v7();
+    let client_id = quewd_uuid::generate_uuid_v7();
 
     tokio::select! {
         _ = replica.start_as(client_id, routine(BUG_REPORTS)) => {
@@ -1199,7 +1199,7 @@ async fn too_many_drafts_at_once_are_refused() {
         .jobs
         .start(
             stranger(),
-            macro_uuid::generate_uuid_v7(),
+            quewd_uuid::generate_uuid_v7(),
             routine(BUG_REPORTS),
             context(),
             None,

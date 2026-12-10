@@ -222,9 +222,9 @@ fn routine(source: &str, sdk: Option<&str>) -> ScheduledAction {
 
 /// The run an upgrade is done for.
 const RUN: RoutineUsage = RoutineUsage {
-    routine_id: macro_uuid::Uuid::from_u128(1),
-    root_id: macro_uuid::Uuid::from_u128(1),
-    run_id: Some(macro_uuid::Uuid::from_u128(2)),
+    routine_id: quewd_uuid::Uuid::from_u128(1),
+    root_id: quewd_uuid::Uuid::from_u128(1),
+    run_id: Some(quewd_uuid::Uuid::from_u128(2)),
     step: None,
 };
 

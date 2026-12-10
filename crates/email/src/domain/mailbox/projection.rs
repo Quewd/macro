@@ -310,7 +310,7 @@ impl<R: MailboxProjectionRepository, E: MailboxProjectionEffects> MailboxProject
     pub async fn project_once(&self) -> Result<bool, MailboxError> {
         let Some(lease) = self
             .repo
-            .claim_projection(macro_uuid::generate_uuid_v7())
+            .claim_projection(quewd_uuid::generate_uuid_v7())
             .await
             .map_err(|error| claim_failed("project", error))?
         else {

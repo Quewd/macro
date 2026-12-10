@@ -196,7 +196,7 @@ impl SyncRepository for PgSyncRepository {
         Ok(())
     }
     async fn claim(&self) -> Result<Option<Job>> {
-        let lease = macro_uuid::generate_uuid_v7();
+        let lease = quewd_uuid::generate_uuid_v7();
         let row = sqlx::query!(
             r#"WITH candidate AS (
                 SELECT e.connection_id, e.event_id FROM granola_sync_events e
@@ -273,7 +273,7 @@ impl SyncRepository for PgSyncRepository {
         Ok(())
     }
     async fn claim_backfill(&self) -> Result<Option<BackfillJob>> {
-        let lease = macro_uuid::generate_uuid_v7();
+        let lease = quewd_uuid::generate_uuid_v7();
         let row = sqlx::query!(
             r#"WITH candidate AS (
                 SELECT id FROM granola_sync_connections

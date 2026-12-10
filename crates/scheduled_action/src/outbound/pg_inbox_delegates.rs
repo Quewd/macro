@@ -2,7 +2,7 @@
 //! each edge lets its primary read one of its child's inboxes.
 
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use rootcause::Report;
 use sqlx::PgPool;
 

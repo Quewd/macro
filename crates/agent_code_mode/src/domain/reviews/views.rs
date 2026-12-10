@@ -7,7 +7,7 @@ use agent_session::domain::model::AgentSessionId;
 use dynamic_ui::View;
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::ToSchema;
@@ -96,7 +96,7 @@ impl ReviewService {
                 &owner,
                 session,
                 &PresentedView {
-                    id: macro_uuid::generate_uuid_v7(),
+                    id: quewd_uuid::generate_uuid_v7(),
                     view,
                 },
             )

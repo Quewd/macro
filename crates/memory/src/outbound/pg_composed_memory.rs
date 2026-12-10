@@ -3,7 +3,7 @@ use super::pg_memory_repo::PgMemoryRepo;
 use crate::domain::{models::*, ports::*};
 use chrono::NaiveDate;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 /// The `memory_refresh_piece.piece` of a staged profile; activity pieces use their granularity.
 const PROFILE_PIECE: &str = "profile";
@@ -22,7 +22,7 @@ impl ComposedMemoryRepo for PgMemoryRepo {
 
     #[tracing::instrument(skip_all, err)]
     async fn claim_refresh(&self, yesterday: NaiveDate) -> Result<Option<RefreshClaim>> {
-        let token = macro_uuid::generate_uuid_v7();
+        let token = quewd_uuid::generate_uuid_v7();
         // Attempts count claims of the same day, so a crash or timeout counts too.
         let row = sqlx::query!(r#"
             WITH due AS (

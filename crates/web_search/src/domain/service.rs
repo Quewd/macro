@@ -6,7 +6,7 @@ use std::sync::Arc;
 use ai_billing::AiAdmissionService;
 use ai_usage::{AiFeature, UsageContext, UsageRecorder};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use super::models::{
     Billed, DEFAULT_FETCH_CHARS, DEFAULT_RESULTS, MAX_DOMAINS, MAX_EXCLUDED_DOMAINS,

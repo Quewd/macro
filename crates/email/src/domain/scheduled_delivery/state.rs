@@ -187,7 +187,7 @@ pub async fn claim_delivery(
             format!(
                 "{}.{}@send.macro.com",
                 message_id,
-                macro_uuid::generate_uuid_v7()
+                quewd_uuid::generate_uuid_v7()
             )
         })
     });
@@ -197,7 +197,7 @@ pub async fn claim_delivery(
             provider_id,
             provider_thread_id: schedule.delivery_provider_thread_id,
         });
-    let token = DeliveryClaimToken(macro_uuid::generate_uuid_v7());
+    let token = DeliveryClaimToken(quewd_uuid::generate_uuid_v7());
     tx.acquire(
         link_id,
         message_id,

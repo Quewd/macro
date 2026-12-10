@@ -7,7 +7,7 @@ mod test;
 use std::time::Duration;
 
 use anyhow::Result;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use sqlx::PgPool;
 use sqlx::postgres::PgListener;

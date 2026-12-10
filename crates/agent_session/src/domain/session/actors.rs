@@ -201,7 +201,7 @@ where
                     permission_policy,
                 ),
             }
-            .with_connection_context(macro_uuid::generate_uuid_v7()),
+            .with_connection_context(quewd_uuid::generate_uuid_v7()),
             logs,
             commands,
             handshake_span: Some(handshake_span),

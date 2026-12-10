@@ -135,7 +135,7 @@ fn manual_execution_documents_quota_app_and_retryable_validation_failures() {
 const OTHER: &str = "macro|other@macro.com";
 const VIEWER: &str = "macro|viewer@macro.com";
 const BOT_TOKEN: &str = "team-bot-token";
-const TEAM_ID: macro_uuid::Uuid = macro_uuid::Uuid::from_u128(0x7EA4);
+const TEAM_ID: quewd_uuid::Uuid = quewd_uuid::Uuid::from_u128(0x7EA4);
 
 #[derive(Clone)]
 pub(crate) struct FakeAuth;
@@ -179,7 +179,7 @@ impl MacroAuthorizationService for FakeAuth {
             }
             "routine" => {
                 credential.origin = macro_authorization::CredentialOrigin::MacroApiJwt;
-                credential.identity.routine_id = Some(macro_uuid::Uuid::from_u128(9));
+                credential.identity.routine_id = Some(quewd_uuid::Uuid::from_u128(9));
             }
             _ => {}
         }
@@ -197,7 +197,7 @@ impl MacroAuthorizationService for FakeAuth {
         }
         Ok(BotAuthentication {
             bot_id: bot_id::BotId::TEST_A,
-            token_id: macro_uuid::Uuid::nil(),
+            token_id: quewd_uuid::Uuid::nil(),
             bot_scope,
             team_id: Some(TEAM_ID),
             acting_user: acting_user
@@ -354,7 +354,7 @@ impl EntityAccessService for FakeEntityAccessService {
     ) -> Result<
         (
             EntityPermission,
-            macro_uuid::Uuid,
+            quewd_uuid::Uuid,
             entity_access::domain::models::TeamRole,
         ),
         AccessError,
@@ -372,14 +372,14 @@ impl EntityAccessService for FakeEntityAccessService {
 
     async fn get_call_channel(
         &self,
-        _call_id: &macro_uuid::Uuid,
+        _call_id: &quewd_uuid::Uuid,
     ) -> Result<Option<CallChannelInfo>, AccessError> {
         unimplemented!()
     }
 
     async fn get_call_channel_by_channel_id(
         &self,
-        _channel_id: &macro_uuid::Uuid,
+        _channel_id: &quewd_uuid::Uuid,
     ) -> Result<Option<CallChannelInfo>, AccessError> {
         unimplemented!()
     }
@@ -572,7 +572,7 @@ async fn owner_can_read_cron_and_event_routines_but_missing_ids_return_not_found
             StatusCode::UNAUTHORIZED
         );
     }
-    let missing = format!("/scheduled-actions/{}", macro_uuid::generate_uuid_v7());
+    let missing = format!("/scheduled-actions/{}", quewd_uuid::generate_uuid_v7());
     assert_eq!(
         request(&app, "GET", &missing, "owner", Value::Null).await.0,
         StatusCode::NOT_FOUND
@@ -726,7 +726,7 @@ async fn maps_typed_errors_and_sanitizes_internal_failures() {
         ),
         (
             anyhow::Error::from(AlreadyRunningError {
-                action_id: macro_uuid::generate_uuid_v7(),
+                action_id: quewd_uuid::generate_uuid_v7(),
             }),
             StatusCode::CONFLICT,
         ),
@@ -1024,7 +1024,7 @@ async fn executing_a_nonuser_owned_row_returns_not_found() {
     let svc = service(true);
     let app = router_with(svc.clone(), FakeEntityAccessService::owner_only());
     let (_, created) = request(&app, "POST", "/scheduled-actions", "owner", cron_action()).await;
-    let id = macro_uuid::Uuid::parse_str(created["id"].as_str().unwrap()).unwrap();
+    let id = quewd_uuid::Uuid::parse_str(created["id"].as_str().unwrap()).unwrap();
     set_stored_owner(svc.as_ref(), id, Owner::Bot(bot_id::BotId::TEST_A));
     let (status, _) = request(
         &app,
@@ -1046,7 +1046,7 @@ async fn bare_internal_key_on_an_id_route_is_unauthorized() {
                 .method("POST")
                 .uri(format!(
                     "/scheduled-actions/{}/execute",
-                    macro_uuid::generate_uuid_v7()
+                    quewd_uuid::generate_uuid_v7()
                 ))
                 .header(
                     macro_authorization::INTERNAL_API_KEY_HEADER,
@@ -1098,7 +1098,7 @@ async fn list_as_grantee_excludes_another_owners_routine() {
         serde_json::to_value(configuration(true)).unwrap(),
     )
     .await;
-    let id = macro_uuid::Uuid::parse_str(created["id"].as_str().unwrap()).unwrap();
+    let id = quewd_uuid::Uuid::parse_str(created["id"].as_str().unwrap()).unwrap();
     grant_to(svc.as_ref(), OTHER, id);
     let (_, list) = request(
         &app,

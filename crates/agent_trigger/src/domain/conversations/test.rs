@@ -3,7 +3,7 @@ use agent_session::domain::{agent_conversation::ConversationSession, model::Agen
 use bot_id::BotId;
 use channels::domain::{channel_agents::ChannelAgent, ports::ChannelMutationErr};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},

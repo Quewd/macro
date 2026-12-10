@@ -119,7 +119,7 @@ async fn runs_as_the_authenticated_user_and_returns_data_with_activity() {
         Arc::new(Programs::default()),
     );
 
-    let caller = ToolCaller::Agent(bot_id::BotId::new_from_uuid(macro_uuid::Uuid::from_u128(
+    let caller = ToolCaller::Agent(bot_id::BotId::new_from_uuid(quewd_uuid::Uuid::from_u128(
         0xA1,
     )));
     let receipt = service

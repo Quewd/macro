@@ -142,7 +142,7 @@ impl ReminderDispatchRepo for PgRemindersRepo {
         scheduled_for: DateTime<Utc>,
         retry_before: DateTime<Utc>,
     ) -> Result<bool, Self::Err> {
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
 
         // One statement covers both a first claim and a retry. The unique index
         // on (reminder_id, scheduled_for) makes the insert the claim; the

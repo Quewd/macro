@@ -20,7 +20,7 @@ axum = [
   "dep:axum",
   "dep:messages",
   "dep:macro_authorization",
-  "dep:macro_uuid",
+  "dep:quewd_uuid",
   "dep:model-error-response",
   "dep:models_pagination",
   "dep:utoipa",
@@ -75,7 +75,7 @@ outbound = [
   "dep:unfurl",
   "ports",
 ]
-ports = ["dep:async-trait", "dep:bot_id", "dep:csv", "dep:databases", "dep:futures", "dep:models_databases", "dep:models_permissions", "dep:models_properties", "dep:macro_user_id", "dep:macro_uuid", "dep:rootcause", "dep:tokio", "dep:utoipa", "dep:properties", "dep:url", "entity_access/ports"]
+ports = ["dep:async-trait", "dep:bot_id", "dep:csv", "dep:databases", "dep:futures", "dep:models_databases", "dep:models_permissions", "dep:models_properties", "dep:macro_user_id", "dep:quewd_uuid", "dep:rootcause", "dep:tokio", "dep:utoipa", "dep:properties", "dep:url", "entity_access/ports"]
 # The CRM Trash's expiry, for the deleted-item poller. Pulls only sqlx.
 trash_purge = ["dep:sqlx"]
 # Read-only CRM search (name/domain). Pulls only sqlx + ports — no
@@ -134,7 +134,7 @@ strum = { workspace = true }
 # Axum / inbound dependencies
 axum = { workspace = true, optional = true }
 macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
-macro_uuid = { path = "../macro_uuid", optional = true }
+quewd_uuid = { path = "../macro_uuid", optional = true }
 model-error-response = { path = "../model-error-response", optional = true }
 models_pagination = { path = "../models_pagination", optional = true }
 utoipa = { workspace = true, optional = true }

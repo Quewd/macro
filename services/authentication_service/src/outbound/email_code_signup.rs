@@ -26,7 +26,7 @@ pub(crate) async fn claim_first_proof(
     fusionauth_user_id: &str,
     email: &str,
 ) -> anyhow::Result<bool> {
-    let macro_user_id = macro_uuid::string_to_uuid(fusionauth_user_id)?;
+    let macro_user_id = quewd_uuid::string_to_uuid(fusionauth_user_id)?;
     let claimed = sqlx::query!(
         r#"
         UPDATE "macro_user_email_verification"

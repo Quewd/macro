@@ -193,7 +193,7 @@ async fn a_throttled_webhook_keeps_the_provider_delay() {
         .insert(http::header::RETRY_AFTER, "7200".parse().unwrap());
     let (_, _, service) = scripted_with(vec![throttled], true, |api| api);
     service.repo.events.lock().unwrap().push(Event {
-        event_id: macro_uuid::generate_uuid_v7(),
+        event_id: quewd_uuid::generate_uuid_v7(),
         event_type: EventType::Generated,
         note_id: NoteId("not_aaaaaaaaaaaaaa".into()),
         occurred_at: chrono::Utc::now(),

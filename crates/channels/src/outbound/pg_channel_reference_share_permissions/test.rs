@@ -25,7 +25,7 @@ async fn document_channel_levels(
         r#"SELECT access_level AS "access_level: AccessLevel" FROM entity_access
         WHERE entity_id = $1 AND entity_type = 'document' AND source_id = $2
             AND source_type = 'channel' AND granted_from_project_id IS NULL"#,
-        macro_uuid::string_to_uuid(document_id).unwrap(),
+        quewd_uuid::string_to_uuid(document_id).unwrap(),
         channel_id.to_string(),
     )
     .fetch_optional(pool)

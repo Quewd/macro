@@ -7,7 +7,7 @@ use agent_runtime_protocol::domain::notification::{
 };
 use agent_session::domain::action_history::RecordedTurn;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use super::*;
 
@@ -50,7 +50,7 @@ fn woken(notifications: Vec<Notification>, reply: &str) -> RecordedTurn {
 
 fn notification(subject: impl ToString, event: NotificationEvent) -> Notification {
     Notification {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         subject_id: subject.to_string(),
         created_at: "2026-12-03T00:00:00Z".into(),
         event,

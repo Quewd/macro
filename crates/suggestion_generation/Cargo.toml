@@ -19,7 +19,7 @@ suggestions = { path = "../suggestions" }
 macro_authorization = { path = "../macro_authorization", features = ["postgres"] }
 macro_user_id = { path = "../macro_user_id" }
 quewd_tower_layers = { path = "../macro_tower_layers" }
-macro_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../macro_uuid" }
 rootcause = { workspace = true }
 routine_program = { path = "../routine_program" }
 scheduled_action = { path = "../scheduled_action" }

@@ -103,7 +103,7 @@ fn session_id<T: RequiredPermission>(access: &EntityAccessReceipt<T>) -> Result<
     if access.entity().entity_type != EntityType::AgentSession {
         return Err(AgentSessionError::Forbidden);
     }
-    let id = macro_uuid::Uuid::parse_str(&access.entity().entity_id)
+    let id = quewd_uuid::Uuid::parse_str(&access.entity().entity_id)
         .map_err(|_| AgentSessionError::InvalidSharing("invalid agent session id"))?;
     Ok(AgentSessionId::new_from_uuid(id))
 }
@@ -115,7 +115,7 @@ fn validate(request: &UpdateSharePermissionRequestV2) -> Result<()> {
         ));
     }
     for grant in request.channel_share_permissions.iter().flatten() {
-        if macro_uuid::Uuid::parse_str(&grant.channel_id).is_err() {
+        if quewd_uuid::Uuid::parse_str(&grant.channel_id).is_err() {
             return Err(AgentSessionError::InvalidSharing("invalid channel id"));
         }
         if grant.access_level == Some(AccessLevel::Owner) {

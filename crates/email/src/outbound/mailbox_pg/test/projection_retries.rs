@@ -72,7 +72,7 @@ fn downstream() -> MailboxError {
 
 /// Queues a `link_changed` event that has already been claimed `attempts` times.
 async fn queue(db: &PgPool, link: Uuid, attempts: i32) -> Uuid {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO email_projection_outbox (id,link_id,generation,payload,attempts) VALUES ($1,$2,1,$3,$4)",
         id,

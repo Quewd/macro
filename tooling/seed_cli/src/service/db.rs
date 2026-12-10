@@ -218,7 +218,7 @@ impl SeedDb {
         let mut tx = self.inner.begin().await?;
         entity_access_db_utils::insert_entity_access_row(
             &mut tx,
-            &macro_uuid::string_to_uuid(item_id).unwrap(),
+            &quewd_uuid::string_to_uuid(item_id).unwrap(),
             model_entity::EntityType::from_str(item_type).unwrap(),
             &channel_id.to_string(),
             entity_access_db_utils::EntityAccessSourceType::Channel,
@@ -308,7 +308,7 @@ impl SeedDb {
         access_level: AccessLevel,
         granted_from_project_id: Option<String>,
     ) -> anyhow::Result<()> {
-        let entity_uuid = macro_uuid::string_to_uuid(entity_id)
+        let entity_uuid = quewd_uuid::string_to_uuid(entity_id)
             .map_err(|e| anyhow::anyhow!("entity id {entity_id} is not a uuid: {e:?}"))?;
         let conflict = if granted_from_project_id.is_some() {
             r#"(entity_id, entity_type, source_id, source_type, granted_from_project_id)

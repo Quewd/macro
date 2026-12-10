@@ -12,7 +12,7 @@ use entity_access::inbound::axum_extractors::ScheduledActionAccessExtractor;
 use macro_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde::Deserialize;
 use utoipa::{IntoParams, ToSchema};
 

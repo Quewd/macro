@@ -6,7 +6,7 @@ use ai_usage::domain::financial_service::validate_final_record;
 use ai_usage::domain::ports::FinancialFuture;
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sqlx::{PgConnection, PgPool, types::Json};
@@ -619,7 +619,7 @@ async fn reconcile_locked(
             sqlx::query!(
                 "INSERT INTO ai_credit_ledger (id, user_id, kind, delta_cents, period_start, funding_invocation_id, note)
                  VALUES ($1, $2, 'consumption', $3, $4, $5, 'Authorized public-rate AI usage') ON CONFLICT (funding_invocation_id) DO NOTHING",
-                macro_uuid::generate_uuid_v7(), payer, -debit, row.period_start, row.invocation_id,
+                quewd_uuid::generate_uuid_v7(), payer, -debit, row.period_start, row.invocation_id,
             ).execute(&mut *conn).await?;
         }
         let mut reclaim = db_units(allocation.reclaimed_prepaid.units())?;

@@ -217,7 +217,7 @@ mod tests {
                     WHERE id = $1
                     "#,
                 )
-                .bind(macro_uuid::string_to_uuid(&document_id)?)
+                .bind(quewd_uuid::string_to_uuid(&document_id)?)
                 .fetch_one(&pool)
                 .await?;
                 assert_eq!(entity.get::<String, _>("owner_type"), "user");
@@ -275,7 +275,7 @@ mod tests {
             "#,
         )
         .bind(user_id.as_ref())
-        .bind(macro_uuid::string_to_uuid(&first_id)?)
+        .bind(quewd_uuid::string_to_uuid(&first_id)?)
         .fetch_one(&pool)
         .await?;
         assert_eq!(entity_count, 1);

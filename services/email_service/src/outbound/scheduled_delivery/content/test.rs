@@ -76,7 +76,7 @@ async fn admit(pool: &PgPool) -> anyhow::Result<SendAttemptId> {
         restore_body_text: None,
         restore_body_macro: None,
     };
-    let attempt = SendAttemptId(macro_uuid::generate_uuid_v7());
+    let attempt = SendAttemptId(quewd_uuid::generate_uuid_v7());
     EmailPgRepo::new(pool.clone())
         .admit_send(
             &MacroUserIdStr::parse_from_str("macro|user1@test.com").unwrap(),

@@ -97,7 +97,7 @@ workspace-members = [
     # soup-filter-cache-adapter -> cache-wasm) and must stay wasm-safe.
     "model_owner",
     "bot_id",
-    "macro_uuid",
+    "quewd_uuid",
     "non_empty",
     "cowlike",
     # database_sql: the SQL-subset parser/compiler for Quewd databases runs in

@@ -95,7 +95,7 @@ fn user() -> MacroUserIdStr<'static> {
 fn candidate(is_coding: bool, available: bool) -> CodingAgentCandidate {
     CodingAgentCandidate {
         agent: CodingAgent {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             name: "Repository maintainer".into(),
             description: Some("Maintains the web app".into()),
             instructions: "Work in the product repository".into(),

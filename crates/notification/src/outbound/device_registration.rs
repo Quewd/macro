@@ -97,7 +97,7 @@ impl DeviceRegistrationDbOps for PgPool {
         device_type: &DeviceType,
         native_call_capable: bool,
     ) -> Result<(), Report> {
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
         let user_id_str = user_id.as_ref();
         sqlx::query!(
             r#"

@@ -259,7 +259,7 @@ pub(super) async fn stage_gmail_folder_move(
     let messages = super::mailbox_action::messages(&mut *tx, link_id, thread_id).await?;
     let mut staged = Vec::new();
     for write in folder_move.label_writes(&messages) {
-        let write_id = macro_uuid::generate_uuid_v7();
+        let write_id = quewd_uuid::generate_uuid_v7();
         let Some(change) = stage_locked_label_change(
             &mut tx,
             thread_id,

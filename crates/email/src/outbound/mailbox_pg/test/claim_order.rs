@@ -17,7 +17,7 @@ use uuid::Uuid;
 /// A mailbox with one folder stream, due `due_seconds_ago`; `finished` once
 /// the folder's import round is done.
 async fn mailbox(db: &PgPool, address: &str, finished: bool, due_seconds_ago: f64) -> Uuid {
-    let link = macro_uuid::generate_uuid_v7();
+    let link = quewd_uuid::generate_uuid_v7();
     sqlx::query!(r#"
         INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,grant_generation)
         VALUES ($1,'macro|' || $2,'outlook-owner',$2,'OUTLOOK',1)
@@ -27,7 +27,7 @@ async fn mailbox(db: &PgPool, address: &str, finished: bool, due_seconds_ago: f6
         INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete,next_run_at)
         VALUES ($1,$2,1,'mail_folder','folder',$3,now() - make_interval(secs => $4))
     "#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link,
         finished,
         due_seconds_ago
@@ -39,7 +39,7 @@ async fn mailbox(db: &PgPool, address: &str, finished: bool, due_seconds_ago: f6
 }
 
 async fn claim(repo: &PgMailboxSync, claim: StreamClaim) -> StreamLease {
-    repo.claim_stream(macro_uuid::generate_uuid_v7(), claim)
+    repo.claim_stream(quewd_uuid::generate_uuid_v7(), claim)
         .await
         .unwrap()
         .unwrap()
@@ -144,7 +144,7 @@ async fn a_live_pass_claim_leaves_the_import_first_turn_to_the_next_folder_claim
     let importing = mailbox(&db, "importing@example.com", false, 0.0).await;
     let polled = mailbox(&db, "polled@example.com", true, 1800.0).await;
     // The importing folder's live pass, due longest of all.
-    let live = macro_uuid::generate_uuid_v7();
+    let live = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         r#"
         INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete,next_run_at,import_started_at)
@@ -185,14 +185,14 @@ async fn a_live_pass_claim_leaves_the_import_first_turn_to_the_next_folder_claim
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn a_new_import_reads_its_inbox_then_sent_before_folders_listed_ahead_of_them(db: PgPool) {
-    let link = macro_uuid::generate_uuid_v7();
+    let link = quewd_uuid::generate_uuid_v7();
     sqlx::query!(r#"
         INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,grant_generation)
         VALUES ($1,'macro|new@example.com','outlook-owner','new@example.com','OUTLOOK',1)
     "#,link).execute(&db).await.unwrap();
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id) VALUES ($1,$2,1,'folder_catalog','mail')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link
     )
     .execute(&db)
@@ -200,7 +200,7 @@ async fn a_new_import_reads_its_inbox_then_sent_before_folders_listed_ahead_of_t
     .unwrap();
     let repo = PgMailboxSync::new(db.clone());
     let discovery = repo
-        .claim_catalog(macro_uuid::generate_uuid_v7())
+        .claim_catalog(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
         .unwrap();

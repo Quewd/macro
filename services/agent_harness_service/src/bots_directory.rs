@@ -104,7 +104,7 @@ impl BotDirectory for PgBotDirectory {
     async fn user_has_team(
         &self,
         user: MacroUserIdStr<'static>,
-        team_id: macro_uuid::Uuid,
+        team_id: quewd_uuid::Uuid,
     ) -> Result<bool> {
         self.repo
             .user_has_team(user, team_id)

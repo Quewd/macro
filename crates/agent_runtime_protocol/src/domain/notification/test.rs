@@ -15,7 +15,7 @@ fn a_ready_import_plan_is_said_in_one_sentence_and_never_approved_in_its_turn() 
     };
 
     let planned = Notification {
-        id: macro_uuid::Uuid::nil(),
+        id: quewd_uuid::Uuid::nil(),
         subject_id: "review".into(),
         created_at: "2026-11-23T16:09:18Z".into(),
         event: NotificationEvent::ImportPlanned(ImportPlan {
@@ -38,7 +38,7 @@ fn a_ready_import_plan_is_said_in_one_sentence_and_never_approved_in_its_turn() 
 
     // Other events keep the bare instructions.
     let connected = Notification {
-        id: macro_uuid::Uuid::nil(),
+        id: quewd_uuid::Uuid::nil(),
         subject_id: "notion".into(),
         created_at: "2026-11-23T16:09:18Z".into(),
         event: NotificationEvent::AppConnected {
@@ -60,7 +60,7 @@ fn a_plan_already_decided_in_the_same_batch_is_not_announced_as_waiting() {
     };
 
     let event = |subject: &str, event| Notification {
-        id: macro_uuid::Uuid::nil(),
+        id: quewd_uuid::Uuid::nil(),
         subject_id: subject.into(),
         created_at: "2026-11-23T16:10:57Z".into(),
         event,

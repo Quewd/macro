@@ -7,7 +7,7 @@ use agent_session::domain::events::{
 use agent_session::domain::model::{AgentSessionId, TurnId};
 use bot_id::BotId;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use notification::domain::models::{Notification, NotificationResult, SendNotificationRequest};
 use notification::domain::service::{NotificationIngress, SendNotificationError};
 use rootcause::Report;

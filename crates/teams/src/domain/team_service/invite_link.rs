@@ -29,7 +29,7 @@ use crate::domain::{
 fn receipt_team_and_user(
     receipt: &EntityAccessReceipt<MemberTeamRole>,
 ) -> Result<(uuid::Uuid, &MacroUserIdStr<'static>), TeamError> {
-    let team_id = macro_uuid::string_to_uuid(&receipt.entity().entity_id)?;
+    let team_id = quewd_uuid::string_to_uuid(&receipt.entity().entity_id)?;
     let user_id = receipt.get_authenticated_user()?;
     Ok((team_id, user_id))
 }
@@ -157,7 +157,7 @@ where
         &self,
         entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
     ) -> Result<(), TeamError> {
-        let team_id = macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id)?;
+        let team_id = quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id)?;
         self.team_repository.delete_team_invite_link(&team_id).await
     }
 

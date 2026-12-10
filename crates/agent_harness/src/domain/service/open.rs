@@ -267,7 +267,7 @@ where
 
     async fn find_thread_session(
         &self,
-        thread_id: macro_uuid::Uuid,
+        thread_id: quewd_uuid::Uuid,
         bot_id: BotId,
     ) -> agent_session::domain::error::Result<Option<AgentSessionId>> {
         match self

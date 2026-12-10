@@ -27,7 +27,7 @@ macro_authorization = { path = "../macro_authorization", optional = true, defaul
 quewd_db_client = { path = "../macro_db_client", optional = true }
 quewd_sync_service_jwt = { path = "../macro_sync_service_jwt" }
 macro_user_id = { path = "../macro_user_id" }
-macro_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../macro_uuid" }
 model = { path = "../model" }
 model-entity = { path = "../model-entity" }
 model-error-response = { path = "../model-error-response", optional = true }

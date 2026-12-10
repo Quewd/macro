@@ -134,7 +134,7 @@ async fn backfill_and_webhook_import_a_note_as_the_same_call() {
         no_transcript(),
     ]);
     service.repo.events.lock().unwrap().push(Event {
-        event_id: macro_uuid::generate_uuid_v7(),
+        event_id: quewd_uuid::generate_uuid_v7(),
         event_type: EventType::Generated,
         note_id: NoteId("not_aaaaaaaaaaaaaa".into()),
         occurred_at: chrono::Utc::now(),

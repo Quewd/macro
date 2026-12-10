@@ -10,7 +10,7 @@ use agent_session::domain::model::{
     AgentSessionId, AgentSessionLog, LogAppended, Message, StoredAgentSessionLog,
 };
 use agent_session::domain::ports::{AgentSessionRealtime as _, NoOpRealtime};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use redis::AsyncCommands as _;
 use redis::streams::StreamInfoGroupsReply;
 
@@ -33,7 +33,7 @@ struct TestStream {
 impl TestStream {
     fn new(test: &str) -> Self {
         Self {
-            key: format!("test:{test}:{}", macro_uuid::generate_uuid_v7()),
+            key: format!("test:{test}:{}", quewd_uuid::generate_uuid_v7()),
         }
     }
 
@@ -346,7 +346,7 @@ async fn a_young_group_that_has_not_read_yet_is_not_reaped() {
 
 #[test]
 fn a_group_minted_now_is_young_and_a_foreign_name_has_no_age() {
-    let group = format!("{GROUP_PREFIX}{}", macro_uuid::generate_uuid_v7());
+    let group = format!("{GROUP_PREFIX}{}", quewd_uuid::generate_uuid_v7());
     let age = group_age(&group).expect("a minted group has an age");
     assert!(age < Duration::from_secs(5), "{age:?}");
     assert_eq!(group_age("someone-elses-group"), None);

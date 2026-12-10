@@ -1,5 +1,5 @@
 use super::*;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use std::sync::Mutex;
 
 #[derive(Clone, Default)]

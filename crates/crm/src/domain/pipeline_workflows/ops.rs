@@ -135,7 +135,7 @@ pub(super) fn provisioned_field(
             .iter()
             .map(|label| {
                 (
-                    macro_uuid::generate_uuid_v7(),
+                    quewd_uuid::generate_uuid_v7(),
                     models_properties::service::property_option::PropertyOptionValue::String(
                         label.trim().to_owned(),
                     ),

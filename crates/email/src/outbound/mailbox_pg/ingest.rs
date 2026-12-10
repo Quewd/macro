@@ -169,7 +169,7 @@ impl MailboxIngest for PgMailboxSync {
             .and_then(|checkpoint| checkpoint.submission_started.then_some(checkpoint.actor_id));
         // Messages are grouped by mailbox + conversation ID without requiring a
         // provider-native thread fetch or manufacturing a complete conversation.
-        let candidate_thread_id = macro_uuid::generate_uuid_v7();
+        let candidate_thread_id = quewd_uuid::generate_uuid_v7();
         let thread_id = if let Some(existing) = &existing {
             // A previously linked draft/message keeps its stable Quewd thread,
             // including thread sharing and local composer references.
@@ -200,7 +200,7 @@ impl MailboxIngest for PgMailboxSync {
             let label_id = sqlx::query_scalar!(r#"
                 INSERT INTO email_labels (id,link_id,provider_label_id,name,type) VALUES ($1,$2,$3::text,$3::text,'User')
                 ON CONFLICT (link_id,provider_label_id) DO UPDATE SET name = EXCLUDED.name RETURNING id
-            "#,macro_uuid::generate_uuid_v7(),lease.mailbox.link_id,tag).fetch_one(&mut *tx).await.map_err(db_error)?;
+            "#,quewd_uuid::generate_uuid_v7(),lease.mailbox.link_id,tag).fetch_one(&mut *tx).await.map_err(db_error)?;
             label_ids.push(label_id);
         }
         // Before the message write below, which clears the message's own labels.
@@ -323,7 +323,7 @@ impl MailboxIngest for PgMailboxSync {
         sqlx::query!(r#"
             INSERT INTO email_projection_outbox (id,link_id,generation,payload,dedupe_key) VALUES ($1,$2,$3,$4,$5)
             ON CONFLICT (dedupe_key) DO NOTHING
-        "#,macro_uuid::generate_uuid_v7(),lease.mailbox.link_id,lease.mailbox.sync_generation,payload,dedupe)
+        "#,quewd_uuid::generate_uuid_v7(),lease.mailbox.link_id,lease.mailbox.sync_generation,payload,dedupe)
             .execute(&mut *tx).await.map_err(db_error)?;
         tx.commit().await.map_err(db_error)
     }
@@ -397,7 +397,7 @@ impl MailboxIngest for PgMailboxSync {
             .map_err(db_error)?;
             let payload =
                 serde_json::json!({"kind":"absent","message_id":row.id,"thread_id":row.thread_id});
-            sqlx::query!("INSERT INTO email_projection_outbox (id,link_id,generation,payload) VALUES ($1,$2,$3,$4)",macro_uuid::generate_uuid_v7(),lease.mailbox.link_id,lease.mailbox.sync_generation,payload)
+            sqlx::query!("INSERT INTO email_projection_outbox (id,link_id,generation,payload) VALUES ($1,$2,$3,$4)",quewd_uuid::generate_uuid_v7(),lease.mailbox.link_id,lease.mailbox.sync_generation,payload)
                 .execute(&mut *tx).await.map_err(db_error)?;
         }
         // Give the nightly CRM cleanup a candidate for each correspondent, as a

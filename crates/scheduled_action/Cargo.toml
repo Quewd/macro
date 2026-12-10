@@ -59,7 +59,7 @@ anyhow = { workspace = true }
 shown_text = { path = "../shown_text" }
 suggestions_db_utils = { path = "../suggestions_db_utils" }
 suggestions = { path = "../suggestions" }
-macro_uuid = { path = "../macro_uuid"}
+quewd_uuid = { path = "../macro_uuid"}
 chrono = { workspace = true}
 chrono-tz = { workspace = true }
 tokio = { workspace = true, features = ["signal"] }

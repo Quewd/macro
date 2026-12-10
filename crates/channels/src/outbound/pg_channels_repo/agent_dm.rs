@@ -38,7 +38,7 @@ impl PgChannelsRepo {
         )
         .fetch_optional(&mut *tx)
         .await?;
-        let channel_id = existing.unwrap_or_else(macro_uuid::generate_uuid_v7);
+        let channel_id = existing.unwrap_or_else(quewd_uuid::generate_uuid_v7);
         if existing.is_none() {
             sqlx::query!(
                 "INSERT INTO comms_channels (id, channel_type, owner_id)

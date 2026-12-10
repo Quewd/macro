@@ -13,7 +13,7 @@ use initiative::domain::{
     events::InitiativeEventActor,
     models::{InitiativeError, InitiativeId},
 };
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use models_properties::{EntityType as PropertyEntityType, service::property_value::PropertyValue};
 use properties::domain::events::EntityPropertyUpdatedMetadata;
 use properties::{EditReceipt, PropertiesErr, PropertiesService, ViewReceipt};

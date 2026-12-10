@@ -9,7 +9,7 @@ use agent_harness::domain::owner_wakes::{ReviewOrigin, ReviewOriginFuture, Revie
 use agent_runtime_protocol::domain::action::AgentActionId;
 use agent_session::domain::error::AgentSessionError;
 use agent_session::domain::model::AgentSessionId;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 #[cfg(test)]
 mod test;

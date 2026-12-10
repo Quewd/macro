@@ -120,7 +120,7 @@ pub async fn edit_thread_handler(
 
         edit_thread_permission(
             &mut tx,
-            &macro_uuid::string_to_uuid(&thread_id).unwrap(),
+            &quewd_uuid::string_to_uuid(&thread_id).unwrap(),
             &thread_context.share_permission_id,
             &share_permission,
         )

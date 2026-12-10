@@ -1,6 +1,6 @@
 use std::sync::{Arc, Mutex};
 
-use macro_uuid::generate_uuid_v7;
+use quewd_uuid::generate_uuid_v7;
 
 use super::*;
 

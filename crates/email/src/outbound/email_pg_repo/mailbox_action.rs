@@ -48,7 +48,7 @@ pub(super) async fn enqueue(
             return Err(sqlx::Error::RowNotFound);
         }
     }
-    let command_id = macro_uuid::generate_uuid_v7();
+    let command_id = quewd_uuid::generate_uuid_v7();
     let intent = serde_json::to_value(action).map_err(|e| sqlx::Error::Encode(Box::new(e)))?;
     sqlx::query!(
         r#"
@@ -145,7 +145,7 @@ pub(super) async fn enqueue(
             .map(|label| label.label_id)
             .collect();
         let labels_gained = (!label_ids.is_empty()).then(|| LabelsGained {
-            event_id: macro_uuid::generate_uuid_v7(),
+            event_id: quewd_uuid::generate_uuid_v7(),
             label_ids,
             message_id: None,
             automated: agent_correlation::context::by_program(),
@@ -156,7 +156,7 @@ pub(super) async fn enqueue(
             r#"
             INSERT INTO email_projection_outbox (id,link_id,generation,payload) VALUES ($1,$2,$3,$4)
         "#,
-            macro_uuid::generate_uuid_v7(),
+            quewd_uuid::generate_uuid_v7(),
             link_id,
             binding.sync_generation,
             payload

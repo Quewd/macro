@@ -35,7 +35,7 @@ fn check(name: &str) -> RoutineCheck {
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn a_drafts_latest_check_by_its_owner_is_its_answer(pool: PgPool) {
     let drafts = PgDraftHandBacks::new(pool);
-    let session = macro_uuid::generate_uuid_v7();
+    let session = quewd_uuid::generate_uuid_v7();
     drafts
         .begin(session, &owner(), bot_id::BotId::TEST_A)
         .await
@@ -81,7 +81,7 @@ async fn a_drafts_latest_check_by_its_owner_is_its_answer(pool: PgPool) {
     assert!(
         !drafts
             .record(
-                macro_uuid::generate_uuid_v7(),
+                quewd_uuid::generate_uuid_v7(),
                 &owner(),
                 &check("Other"),
                 &[]
@@ -144,7 +144,7 @@ struct ConfigurationBeforeAppearance {
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn a_check_with_a_look_is_kept_where_an_older_replica_still_reads_it(pool: PgPool) {
     let drafts = PgDraftHandBacks::new(pool.clone());
-    let session = macro_uuid::generate_uuid_v7();
+    let session = quewd_uuid::generate_uuid_v7();
     drafts
         .begin(session, &owner(), bot_id::BotId::TEST_A)
         .await
@@ -183,8 +183,8 @@ async fn a_check_with_a_look_is_kept_where_an_older_replica_still_reads_it(pool:
 async fn the_sweep_finds_only_drafts_started_before_its_cutoff(pool: PgPool) {
     let drafts = PgDraftHandBacks::new(pool.clone());
     let (old, new) = (
-        macro_uuid::generate_uuid_v7(),
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
     );
     for session in [old, new] {
         drafts
@@ -218,7 +218,7 @@ async fn the_sweep_finds_only_drafts_started_before_its_cutoff(pool: PgPool) {
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn a_failing_check_keeps_the_last_passing_one(pool: PgPool) {
     let drafts = PgDraftHandBacks::new(pool);
-    let session = macro_uuid::generate_uuid_v7();
+    let session = quewd_uuid::generate_uuid_v7();
     drafts
         .begin(session, &owner(), bot_id::BotId::TEST_A)
         .await
@@ -248,8 +248,8 @@ async fn a_failing_check_keeps_the_last_passing_one(pool: PgPool) {
 async fn the_blocking_sweep_skips_background_drafts(pool: PgPool) {
     let drafts = PgDraftHandBacks::new(pool.clone());
     let (job, waited) = (
-        macro_uuid::generate_uuid_v7(),
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
     );
     for session in [job, waited] {
         drafts
@@ -307,9 +307,9 @@ mod jobs {
     }
 
     async fn begin(drafts: &PgDraftHandBacks, owner: &MacroUserIdStr<'static>) -> Uuid {
-        let session = macro_uuid::generate_uuid_v7();
+        let session = quewd_uuid::generate_uuid_v7();
         assert_eq!(
-            begin_as(drafts, owner, session, macro_uuid::generate_uuid_v7()).await,
+            begin_as(drafts, owner, session, quewd_uuid::generate_uuid_v7()).await,
             Begun::Started,
             "a new client id starts a job"
         );
@@ -356,8 +356,8 @@ mod jobs {
     async fn begin_limited(drafts: &PgDraftHandBacks, owner: &MacroUserIdStr<'static>) -> Begun {
         let job = new_job(
             owner,
-            macro_uuid::generate_uuid_v7(),
-            macro_uuid::generate_uuid_v7(),
+            quewd_uuid::generate_uuid_v7(),
+            quewd_uuid::generate_uuid_v7(),
         );
         drafts
             .begin_job(&job, LIMIT, Utc::now() - chrono::Duration::hours(1))
@@ -423,8 +423,8 @@ mod jobs {
     #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
     async fn the_limit_counts_jobs_drafting_since_and_lets_repeats_through(pool: PgPool) {
         let drafts = PgDraftHandBacks::new(pool.clone());
-        let client_id = macro_uuid::generate_uuid_v7();
-        let first = macro_uuid::generate_uuid_v7();
+        let client_id = quewd_uuid::generate_uuid_v7();
+        let first = quewd_uuid::generate_uuid_v7();
         assert_eq!(
             begin_as(&drafts, &owner(), first, client_id).await,
             Begun::Started
@@ -433,7 +433,7 @@ mod jobs {
             assert_eq!(begin_limited(&drafts, &owner()).await, Begun::Started);
         }
         assert_eq!(begin_limited(&drafts, &owner()).await, Begun::TooMany);
-        let again = new_job(&owner(), macro_uuid::generate_uuid_v7(), client_id);
+        let again = new_job(&owner(), quewd_uuid::generate_uuid_v7(), client_id);
         assert_eq!(
             drafts
                 .begin_job(&again, LIMIT, Utc::now() - chrono::Duration::hours(1))
@@ -575,8 +575,8 @@ mod jobs {
     #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
     async fn a_start_sent_again_finds_its_job(pool: PgPool) {
         let drafts = PgDraftHandBacks::new(pool.clone());
-        let client_id = macro_uuid::generate_uuid_v7();
-        let first = macro_uuid::generate_uuid_v7();
+        let client_id = quewd_uuid::generate_uuid_v7();
+        let first = quewd_uuid::generate_uuid_v7();
         assert_eq!(
             begin_as(&drafts, &owner(), first, client_id).await,
             Begun::Started
@@ -591,7 +591,7 @@ mod jobs {
             first
         );
 
-        let again = macro_uuid::generate_uuid_v7();
+        let again = quewd_uuid::generate_uuid_v7();
         assert_eq!(
             begin_as(&drafts, &owner(), again, client_id).await,
             Begun::Repeated
@@ -627,7 +627,7 @@ mod jobs {
         drafts.cancel_job(&owner(), first).await.unwrap();
         assert_eq!(drafts.started(&owner(), client_id).await.unwrap(), None);
         assert_eq!(
-            begin_as(&drafts, &owner(), macro_uuid::generate_uuid_v7(), client_id).await,
+            begin_as(&drafts, &owner(), quewd_uuid::generate_uuid_v7(), client_id).await,
             Begun::Started
         );
     }

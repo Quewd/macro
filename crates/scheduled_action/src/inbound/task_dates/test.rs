@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
 use chrono::{DateTime, Utc};
-use macro_uuid::{Uuid, generate_uuid_v7};
+use quewd_uuid::{Uuid, generate_uuid_v7};
 use model_owner::Owner;
 use rootcause::Report;
 use task_date_firings::domain::models::{TaskDateFiring, TaskDateKind};

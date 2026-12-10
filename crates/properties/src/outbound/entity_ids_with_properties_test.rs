@@ -16,7 +16,7 @@ fn at(hour: u32, minute: u32) -> DateTime<Utc> {
 }
 
 async fn seed_definition(pool: &Pool<Postgres>, display_name: &str) -> Uuid {
-    let def_id = macro_uuid::generate_uuid_v7();
+    let def_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         r#"
         INSERT INTO property_definitions (id, display_name, data_type, is_multi_select, is_system)
@@ -43,7 +43,7 @@ async fn seed_row(
         INSERT INTO entity_properties (id, entity_id, entity_type, property_definition_id, values, updated_at)
         VALUES ($1, $2, $3::text::property_entity_type, $4, '{"type": "Boolean", "value": true}', $5)
         "#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         entity_id,
         entity_type,
         definition_id,

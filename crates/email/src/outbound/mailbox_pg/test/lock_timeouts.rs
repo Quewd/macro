@@ -14,7 +14,7 @@ use std::time::Duration;
 async fn a_page_commit_behind_a_share_locked_link_fails_fast_then_commits(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     let lease = repo
-        .claim_stream(macro_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
+        .claim_stream(quewd_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
         .await
         .unwrap()
         .unwrap();

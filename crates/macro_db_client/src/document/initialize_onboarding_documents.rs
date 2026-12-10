@@ -47,7 +47,7 @@ pub async fn create_project_transaction(
     create_project_permission(transaction, &project.id, share_permission).await?;
     upsert_user_history(transaction, user_id.copied(), &project.id, "project").await?;
 
-    let project_uuid = macro_uuid::string_to_uuid(&project.id).unwrap();
+    let project_uuid = quewd_uuid::string_to_uuid(&project.id).unwrap();
     entity_access_db_utils::insert_entity_access_row(
         transaction,
         &project_uuid,
@@ -251,7 +251,7 @@ async fn register_owned_document(
     document_id: &str,
     user_id: MacroUserIdStr<'_>,
 ) -> anyhow::Result<()> {
-    let document_uuid = macro_uuid::string_to_uuid(document_id)?;
+    let document_uuid = quewd_uuid::string_to_uuid(document_id)?;
     let owner = model_owner::Owner::User(user_id.copied().into_owned());
     entity_registry_db_utils::insert_entity(
         transaction,

@@ -14,7 +14,7 @@ use chrono::Utc;
 use feature_flags::FeatureFlags;
 use futures::StreamExt as _;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_entity::EntityType;
 use model_owner::CreationPrincipal;
 

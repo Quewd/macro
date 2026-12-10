@@ -84,7 +84,7 @@ async fn an_assignment_session_is_followed_by_its_owner_from_creation(pool: PgPo
         on_behalf_of: user_id(OWNER),
         lineage: Lineage::Unattributed,
     });
-    let task = macro_uuid::generate_uuid_v7().to_string();
+    let task = quewd_uuid::generate_uuid_v7().to_string();
     let cases = [
         (
             "assigned by a person",
@@ -105,7 +105,7 @@ async fn an_assignment_session_is_followed_by_its_owner_from_creation(pool: PgPo
             TriggerOrigin::ProjectInherited {
                 by: person,
                 task,
-                project: macro_uuid::generate_uuid_v7(),
+                project: quewd_uuid::generate_uuid_v7(),
             },
         ),
     ];

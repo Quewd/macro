@@ -76,7 +76,7 @@ impl<W: EditingWorkerService> AiEditingService<W> {
             )
             .await?;
         let usage = UsageContext::new(AiFeature::AiEditing, caller.clone())
-            .with_entity(macro_uuid::string_to_uuid(document_id).ok());
+            .with_entity(quewd_uuid::string_to_uuid(document_id).ok());
         for model in &result.usage {
             // The worker reports one input total per model with no cache
             // breakdown, so any cache tokens in it bill at the input rate.

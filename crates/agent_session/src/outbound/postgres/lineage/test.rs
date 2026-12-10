@@ -67,7 +67,7 @@ async fn a_session_s_chain_keeps_its_root_and_depth(pool: PgPool) {
 async fn a_routine_s_session_is_rooted_at_the_routine(pool: PgPool) {
     let repo = test_repo(&pool);
     let bot = create_test_bot(&pool).await;
-    let routine = macro_uuid::generate_uuid_v7();
+    let routine = quewd_uuid::generate_uuid_v7();
     let fired = AgentSessionRepo::create(
         &repo,
         CreateAgentSessionParams {
@@ -105,7 +105,7 @@ async fn an_unattributed_agent_s_session_is_rooted_at_the_person_it_acted_for(po
                     lineage: Lineage::Unattributed,
                 }),
                 task: "task-1".to_owned(),
-                project: macro_uuid::generate_uuid_v7(),
+                project: quewd_uuid::generate_uuid_v7(),
             },
             ..new_session(bot, None, None)
         },
@@ -128,7 +128,7 @@ async fn an_unknown_session_has_no_chain(pool: PgPool) {
     let repo = test_repo(&pool);
 
     assert_eq!(
-        repo.acting_session(macro_uuid::generate_uuid_v7())
+        repo.acting_session(quewd_uuid::generate_uuid_v7())
             .await
             .unwrap(),
         None
@@ -139,7 +139,7 @@ async fn an_unknown_session_has_no_chain(pool: PgPool) {
 async fn teammate_account(pool: &PgPool, name: &str) -> MacroUserIdStr<'static> {
     let email = format!("{name}@agents.example.com");
     let user = MacroUserIdStr::try_from_email(&email).unwrap();
-    let macro_user = macro_uuid::generate_uuid_v7();
+    let macro_user = quewd_uuid::generate_uuid_v7();
     sqlx::query(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $3, $4)",
     )
@@ -159,7 +159,7 @@ async fn teammate_account(pool: &PgPool, name: &str) -> MacroUserIdStr<'static> 
     .execute(pool)
     .await
     .unwrap();
-    let team = macro_uuid::generate_uuid_v7();
+    let team = quewd_uuid::generate_uuid_v7();
     sqlx::query("INSERT INTO team (id, name, owner_id) VALUES ($1, 'Agents', $2)")
         .bind(team)
         .bind(user.as_ref())

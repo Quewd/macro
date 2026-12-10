@@ -52,7 +52,7 @@ fn historical_dm(id: Uuid) -> DmCreation {
 
 fn channel() -> HistoricalChannel {
     HistoricalChannel {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         name: "source name".into(),
         kind: HistoricalChannelKind::Private,
         owner: user("admin@example.com"),
@@ -160,7 +160,7 @@ async fn concurrent_live_and_import_dm_creation_share_one_channel(pool: PgPool) 
         let service = service.clone();
         calls.push(tokio::spawn(async move {
             if index % 2 == 0 {
-                repo.ensure_dm(pair(), historical_dm(macro_uuid::generate_uuid_v7()))
+                repo.ensure_dm(pair(), historical_dm(quewd_uuid::generate_uuid_v7()))
                     .await
                     .unwrap()
             } else {
@@ -216,7 +216,7 @@ async fn concurrent_live_and_import_dm_creation_share_one_channel(pool: PgPool) 
 async fn malformed_and_duplicate_dms_are_chosen_by_their_rule(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
     let malformed = repo
-        .ensure_dm(pair(), historical_dm(macro_uuid::generate_uuid_v7()))
+        .ensure_dm(pair(), historical_dm(quewd_uuid::generate_uuid_v7()))
         .await
         .unwrap();
     // A departed third member: legacy corruption to an import, gone to live lookups.
@@ -234,7 +234,7 @@ async fn malformed_and_duplicate_dms_are_chosen_by_their_rule(pool: PgPool) {
     .await
     .unwrap();
     let exact = repo
-        .ensure_dm(pair(), historical_dm(macro_uuid::generate_uuid_v7()))
+        .ensure_dm(pair(), historical_dm(quewd_uuid::generate_uuid_v7()))
         .await
         .unwrap();
     assert!(exact.created);
@@ -250,7 +250,7 @@ async fn malformed_and_duplicate_dms_are_chosen_by_their_rule(pool: PgPool) {
     );
 
     // Simulate pre-lock duplicate DMs, including a historical leaver.
-    let duplicate_id = macro_uuid::generate_uuid_v7();
+    let duplicate_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO comms_channels (id, owner_id, channel_type, created_at) VALUES ($1, 'macro|a@example.com', 'direct_message', $2)",
         duplicate_id, timestamp(1_000),
@@ -263,7 +263,7 @@ async fn malformed_and_duplicate_dms_are_chosen_by_their_rule(pool: PgPool) {
     // the lookup take the DM both people are still in: the duplicate they
     // left is one neither can open.
     assert_eq!(
-        repo.ensure_dm(pair(), historical_dm(macro_uuid::generate_uuid_v7()))
+        repo.ensure_dm(pair(), historical_dm(quewd_uuid::generate_uuid_v7()))
             .await
             .unwrap()
             .id,
@@ -305,7 +305,7 @@ async fn malformed_and_duplicate_dms_are_chosen_by_their_rule(pool: PgPool) {
         "an older DM both people left never takes over the one they are in"
     );
     assert_eq!(
-        repo.ensure_dm(pair(), historical_dm(macro_uuid::generate_uuid_v7()))
+        repo.ensure_dm(pair(), historical_dm(quewd_uuid::generate_uuid_v7()))
             .await
             .unwrap()
             .id,
@@ -335,7 +335,7 @@ async fn malformed_and_duplicate_dms_are_chosen_by_their_rule(pool: PgPool) {
         "the oldest DM both are in, its third member gone"
     );
     assert_eq!(
-        repo.ensure_dm(pair(), historical_dm(macro_uuid::generate_uuid_v7()))
+        repo.ensure_dm(pair(), historical_dm(quewd_uuid::generate_uuid_v7()))
             .await
             .unwrap()
             .id,
@@ -363,7 +363,7 @@ async fn a_removed_bot_leaves_the_dm_the_pairs(pool: PgPool) {
         .ensure_dm(pair(), DmCreation::Live(pair().lo().clone()))
         .await
         .unwrap();
-    let bot = format!("bot|{}", macro_uuid::generate_uuid_v7());
+    let bot = format!("bot|{}", quewd_uuid::generate_uuid_v7());
     sqlx::query!(
         "INSERT INTO comms_channel_participants (channel_id, user_id, role) VALUES ($1, $2, 'member')",
         dm.id,
@@ -413,7 +413,7 @@ async fn a_removed_bot_leaves_the_dm_the_pairs(pool: PgPool) {
         "an import's lookup still counts the removed bot"
     );
     drop(connection);
-    let reserved = macro_uuid::generate_uuid_v7();
+    let reserved = quewd_uuid::generate_uuid_v7();
     assert_eq!(
         repo.ensure_dm(pair(), historical_dm(reserved))
             .await
@@ -472,7 +472,7 @@ async fn the_lookup_answers_a_dm_the_viewer_is_still_in(pool: PgPool) {
     );
 
     // A newer DM both people are in, beside the older one.
-    let joined = macro_uuid::generate_uuid_v7();
+    let joined = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO comms_channels (id, owner_id, channel_type, created_at) VALUES ($1, 'macro|a@example.com', 'direct_message', $2)",
         joined,
@@ -522,7 +522,7 @@ async fn each_person_reuses_a_dm_they_are_still_in(pool: PgPool) {
     );
     let mut dms = Vec::new();
     for (seconds, gone) in [(1_000, &lo), (2_000, &hi)] {
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
         sqlx::query!(
             "INSERT INTO comms_channels (id, owner_id, channel_type, created_at) VALUES ($1, 'macro|a@example.com', 'direct_message', $2)",
             id,
@@ -573,7 +573,7 @@ async fn each_person_reuses_a_dm_they_are_still_in(pool: PgPool) {
 }
 
 async fn insert_dm(pool: &PgPool, seconds: i64, rows: &[(&str, bool)]) -> Uuid {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO comms_channels (id, owner_id, channel_type, created_at) VALUES ($1, 'macro|a@example.com', 'direct_message', $2)",
         id,
@@ -669,7 +669,7 @@ async fn a_dm_one_person_left_counts_its_removed_bot(pool: PgPool) {
         pair().lo().as_ref().to_owned(),
         pair().hi().as_ref().to_owned(),
     );
-    let bot = format!("bot|{}", macro_uuid::generate_uuid_v7());
+    let bot = format!("bot|{}", quewd_uuid::generate_uuid_v7());
     let lo_left = insert_dm(&pool, 1_000, &[(&lo, true), (&hi, false), (&bot, true)]).await;
     let mut connection = pool.acquire().await.unwrap();
     for actor in [pair().lo(), pair().hi()] {
@@ -718,7 +718,7 @@ async fn a_third_member_still_in_keeps_a_group_after_one_left(pool: PgPool) {
         pair().lo().as_ref().to_owned(),
         pair().hi().as_ref().to_owned(),
     );
-    let bot = format!("bot|{}", macro_uuid::generate_uuid_v7());
+    let bot = format!("bot|{}", quewd_uuid::generate_uuid_v7());
     for third in ["macro|third@example.com", bot.as_str()] {
         let group = insert_dm(&pool, 1_000, &[(&lo, false), (&hi, true), (third, false)]).await;
         let mut connection = pool.acquire().await.unwrap();
@@ -854,8 +854,8 @@ async fn live_ranks_by_who_left_then_age_then_id(pool: PgPool) {
     // Two DMs both are in, created at the same instant, inserted highest id
     // first so neither insertion order nor age decides.
     let (first, second) = (
-        macro_uuid::generate_uuid_v7(),
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
     );
     for id in [second, first] {
         sqlx::query!(
@@ -906,7 +906,7 @@ async fn importing_a_live_dm_preserves_owner_and_creates_no_additional_activity(
         .unwrap();
     let before = repo.get_channel_participants(live.id).await.unwrap();
     let imported = repo
-        .ensure_dm(pair(), historical_dm(macro_uuid::generate_uuid_v7()))
+        .ensure_dm(pair(), historical_dm(quewd_uuid::generate_uuid_v7()))
         .await
         .unwrap();
     assert_eq!(
@@ -967,7 +967,7 @@ async fn dm_rejects_outsider_owner_and_conflicting_reservation(pool: PgPool) {
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn historical_dm_preserves_live_timestamps_and_activity_update_rolls_back(pool: PgPool) {
     let repo = PgChannelsRepo::new(pool.clone());
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     assert_eq!(
         repo.ensure_dm(pair(), historical_dm(id)).await.unwrap(),
         EnsuredChannel { id, created: true }
@@ -1013,7 +1013,7 @@ async fn historical_dm_preserves_live_timestamps_and_activity_update_rolls_back(
         .unwrap();
     assert!(
         !repo
-            .ensure_dm(pair(), historical_dm(macro_uuid::generate_uuid_v7()))
+            .ensure_dm(pair(), historical_dm(quewd_uuid::generate_uuid_v7()))
             .await
             .unwrap()
             .created

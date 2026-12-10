@@ -7,7 +7,7 @@ use axum::{
 };
 use entity_access::domain::ports::EntityAccessService;
 use macro_authorization::{InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_owner::Owner;
 use serde::Deserialize;
 use shared_entity_registry::OwnedPurgeOutcome;

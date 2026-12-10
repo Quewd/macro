@@ -76,7 +76,7 @@ quewd_entrypoint = { path = "../macro_entrypoint", optional = true }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 macro_user_id = { path = "../macro_user_id" }
-macro_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../macro_uuid" }
 model_owner = { path = "../model_owner" }
 models_permissions = { path = "../models_permissions" }
 non_empty = { path = "../non_empty" }

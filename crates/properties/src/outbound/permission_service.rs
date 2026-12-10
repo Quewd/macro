@@ -214,7 +214,7 @@ impl<Svc: EntityAccessService> PermissionService for PermissionServiceImpl<Svc> 
         entity_access_db_utils::upsert_user_entity_access_bulk(
             &mut *self.db.acquire().await?,
             user_ids,
-            &macro_uuid::string_to_uuid(task_id).unwrap(),
+            &quewd_uuid::string_to_uuid(task_id).unwrap(),
             model_entity::EntityType::Document,
             AccessLevel::Edit,
         )

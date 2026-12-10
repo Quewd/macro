@@ -34,7 +34,7 @@ use bot_id::BotId;
 use chrono::{DateTime, Utc};
 use dashmap::DashMap;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use trigger_context::TriggerContext;
 
 use super::model::{AnnounceOrigin, HeldToolCall};

@@ -9,7 +9,7 @@ const REVISION: i16 = 1;
 /// Sent's round started at the current one, and Archive and a user folder
 /// predate them too. Only Inbox's stream is due to be claimed.
 async fn imported_link(db: &PgPool) -> MailboxKey {
-    let link = macro_uuid::generate_uuid_v7();
+    let link = quewd_uuid::generate_uuid_v7();
     sqlx::query!(r#"
         INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,grant_generation)
         VALUES ($1,'macro|outlook-test@example.com','outlook-owner','outlook-test@example.com','OUTLOOK',1)
@@ -17,7 +17,7 @@ async fn imported_link(db: &PgPool) -> MailboxKey {
     sqlx::query!(r#"
         INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete,next_run_at,import_started_at,import_completed_at)
         VALUES ($1,$2,1,'folder_catalog','mail',true,now() + interval '1 hour',now() - interval '1 day',now() - interval '1 day')
-    "#,macro_uuid::generate_uuid_v7(),link).execute(db).await.unwrap();
+    "#,quewd_uuid::generate_uuid_v7(),link).execute(db).await.unwrap();
     sqlx::query!(r#"
         INSERT INTO email_mailbox_folders (link_id,provider_id,display_name,role,catalog_generation,total_item_count)
         VALUES ($1,'inbox-id','Inbox','inbox',1,250),($1,'sent-id','Sent','sent',1,40),
@@ -29,7 +29,7 @@ async fn imported_link(db: &PgPool) -> MailboxKey {
             ($2,$5,1,'mail_folder','sent-id','sent-delta',true,1,now() + interval '1 hour',true),
             ($3,$5,1,'mail_folder','archive-id','archive-delta',true,NULL,now() + interval '1 hour',true),
             ($4,$5,1,'mail_folder','projects-id','projects-delta',true,NULL,now() + interval '1 hour',true)
-    "#,macro_uuid::generate_uuid_v7(),macro_uuid::generate_uuid_v7(),macro_uuid::generate_uuid_v7(),macro_uuid::generate_uuid_v7(),link)
+    "#,quewd_uuid::generate_uuid_v7(),quewd_uuid::generate_uuid_v7(),quewd_uuid::generate_uuid_v7(),quewd_uuid::generate_uuid_v7(),link)
         .execute(db).await.unwrap();
     MailboxKey {
         link_id: link,
@@ -128,7 +128,7 @@ async fn inbox_and_sent_restart_alone_and_the_rest_waits_for_their_import(db: Pg
 
     // The fresh Inbox round lists nothing new and ends on its deltaLink.
     let round = repo
-        .claim_stream(macro_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
+        .claim_stream(quewd_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
         .await
         .unwrap()
         .unwrap();
@@ -188,21 +188,21 @@ async fn paused_imports_leave_import_rows_and_keep_live_changes_flowing(db: PgPo
 
     let paused = repo.clone().with_imports_paused(true);
     let live = paused
-        .claim_message(macro_uuid::generate_uuid_v7())
+        .claim_message(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
         .unwrap();
     assert_eq!(live.provider_id.as_str(), "new-message");
     assert!(
         paused
-            .claim_message(macro_uuid::generate_uuid_v7())
+            .claim_message(quewd_uuid::generate_uuid_v7())
             .await
             .unwrap()
             .is_none()
     );
 
     let import = repo
-        .claim_message(macro_uuid::generate_uuid_v7())
+        .claim_message(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
         .unwrap();
@@ -224,7 +224,7 @@ async fn a_restart_rechecks_the_mail_its_folders_already_hold(db: PgPool) {
         .await
         .unwrap();
         let work = repo
-            .claim_message(macro_uuid::generate_uuid_v7())
+            .claim_message(quewd_uuid::generate_uuid_v7())
             .await
             .unwrap()
             .unwrap();
@@ -297,9 +297,9 @@ async fn a_restarted_folder_drops_its_live_pass(db: PgPool) {
     let mailbox = imported_link(&db).await;
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete,position) VALUES ($1,$2,1,'mail_folder_live','inbox-id',true,'live-delta'),($3,$2,1,'mail_folder_live','archive-id',true,'live-delta')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         mailbox.link_id,
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7()
     )
     .execute(&db)
     .await

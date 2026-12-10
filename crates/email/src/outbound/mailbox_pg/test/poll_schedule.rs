@@ -34,7 +34,7 @@ async fn subscribe(
         INSERT INTO email_provider_subscriptions (id, link_id, generation, provider_id, client_state_hash, expires_at)
         VALUES ($1, $2, $3, $4, '\x00', now() + make_interval(secs => $5))
     "#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link,
         generation,
         provider_id,
@@ -46,7 +46,7 @@ async fn subscribe(
 }
 
 async fn claim(repo: &PgMailboxSync) -> StreamLease {
-    repo.claim_stream(macro_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
+    repo.claim_stream(quewd_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
         .await
         .unwrap()
         .unwrap()
@@ -93,7 +93,7 @@ async fn a_mailbox_without_a_working_subscription_is_polled_every_two_minutes(db
     for (index, (case, generation, provider_id, expires_in, failures)) in
         cases.into_iter().enumerate()
     {
-        let link = macro_uuid::generate_uuid_v7();
+        let link = quewd_uuid::generate_uuid_v7();
         let address = format!("unsubscribed-{index}@example.com");
         sqlx::query!(r#"
             INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,grant_generation)
@@ -101,7 +101,7 @@ async fn a_mailbox_without_a_working_subscription_is_polled_every_two_minutes(db
         "#,link,address).execute(&db).await.unwrap();
         sqlx::query!(
             "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id) VALUES ($1,$2,1,'mail_folder','folder')",
-            macro_uuid::generate_uuid_v7(),
+            quewd_uuid::generate_uuid_v7(),
             link
         )
         .execute(&db)

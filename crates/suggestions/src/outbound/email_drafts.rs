@@ -6,7 +6,7 @@ use email::domain::models::MessageRow;
 use email::domain::models::link::is_own_inbox;
 use email::domain::ports::EmailRepo;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use crate::domain::model::preview_of;
 use crate::domain::ports::{FoundDraft, SuggestionDrafts};

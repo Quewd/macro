@@ -34,7 +34,7 @@ use chrono::{DateTime, TimeDelta, Utc};
 use chrono_tz::Tz;
 use feature_flags::FeatureFlags;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use routine_program::Surface;
 use scheduled_action::domain::suggestions::model::RoutineGenerationReport;
 use scheduled_action::domain::suggestions::ports::{BriefPart, RoutineSuggestionApi};

@@ -38,7 +38,7 @@ quewd_event_broker = { path = "../macro_event_broker", default-features = false 
 quewd_event_topics = { path = "../macro_event_topics" }
 macro_user_id = { path = "../macro_user_id" }
 channel_sender = { path = "../channel_sender" }
-macro_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../macro_uuid" }
 messages = { path = "../messages", features = ["broker", "ports"] }
 properties = { path = "../properties", default-features = false }
 initiative = { path = "../initiative", default-features = false, features = ["ports"] }

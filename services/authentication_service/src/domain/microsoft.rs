@@ -497,7 +497,7 @@ impl<R: MicrosoftGrantRepository, P: MicrosoftIdentityProvider, F: FeatureFlags>
         let verifier = URL_SAFE_NO_PAD.encode(rand::random::<[u8; 32]>());
         let nonce = URL_SAFE_NO_PAD.encode(rand::random::<[u8; 32]>());
         let attempt = LinkAttempt {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             owner,
             identity_provider_id: self.provider.identity_provider_id().await?,
             redirect_uri,
@@ -554,7 +554,7 @@ impl<R: MicrosoftGrantRepository, P: MicrosoftIdentityProvider, F: FeatureFlags>
                     &attempt,
                     &identity,
                     &envelope,
-                    macro_uuid::generate_uuid_v7(),
+                    quewd_uuid::generate_uuid_v7(),
                 )
                 .await?;
             Ok(attempt.return_uri.clone())
@@ -629,7 +629,7 @@ impl<R: MicrosoftGrantRepository, P: MicrosoftIdentityProvider, F> MicrosoftAuth
                 cached: true,
             });
         }
-        let lease = macro_uuid::generate_uuid_v7();
+        let lease = quewd_uuid::generate_uuid_v7();
         if !self.repo.acquire_refresh(&grant, lease).await? {
             return Err(MicrosoftAuthError::Busy);
         }

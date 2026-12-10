@@ -335,7 +335,7 @@ async fn a_change_notification_makes_a_folders_live_pass_due(db: PgPool) {
     let (repo, link, _, id) = setup(&db).await;
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete,next_run_at) VALUES ($1,$2,1,'mail_folder_live','folder',true,now() + interval '2 minutes')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link
     )
     .execute(&db)
@@ -434,14 +434,14 @@ async fn a_notification_keeps_a_due_folder_ahead_of_folders_due_after_it(db: PgP
     .execute(&db)
     .await
     .unwrap();
-    let other = macro_uuid::generate_uuid_v7();
+    let other = quewd_uuid::generate_uuid_v7();
     sqlx::query!(r#"
         INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,grant_generation)
         VALUES ($1,'macro|other@example.com','other-owner','other@example.com','OUTLOOK',1)
     "#,other).execute(&db).await.unwrap();
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,next_run_at) VALUES ($1,$2,1,'mail_folder','folder',now()-interval '1 minute')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         other
     )
     .execute(&db)
@@ -454,7 +454,7 @@ async fn a_notification_keeps_a_due_folder_ahead_of_folders_due_after_it(db: PgP
         .unwrap();
 
     let claimed = repo
-        .claim_stream(macro_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
+        .claim_stream(quewd_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
         .await
         .unwrap()
         .unwrap();
@@ -552,7 +552,7 @@ async fn a_mailbox_still_importing_queues_no_notified_message(db: PgPool) {
 
     assert!(!queued(&db, link, "old-mail").await);
     assert!(
-        repo.claim_stream(macro_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
+        repo.claim_stream(quewd_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
             .await
             .unwrap()
             .is_some(),
@@ -574,14 +574,14 @@ async fn a_mailbox_with_its_live_reads_ahead_queues_no_more_while_another_mailbo
     .execute(&db)
     .await
     .unwrap();
-    let quiet = macro_uuid::generate_uuid_v7();
+    let quiet = quewd_uuid::generate_uuid_v7();
     sqlx::query!(r#"
         INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,grant_generation)
         VALUES ($1,'macro|quiet@example.com','quiet-owner','quiet@example.com','OUTLOOK',1)
     "#,quiet).execute(&db).await.unwrap();
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete,position) VALUES ($1,$2,1,'mail_folder','folder',true,'checkpoint')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         quiet
     )
     .execute(&db)
@@ -596,12 +596,12 @@ async fn a_mailbox_with_its_live_reads_ahead_queues_no_more_while_another_mailbo
     .unwrap();
     // The busy mailbox's upkeep is still leased, so this claim is the quiet one's.
     let lease = repo
-        .claim_watch(macro_uuid::generate_uuid_v7())
+        .claim_watch(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
         .unwrap();
     assert_eq!(lease.mailbox.link_id, quiet);
-    let quiet_attempt = macro_uuid::generate_uuid_v7();
+    let quiet_attempt = quewd_uuid::generate_uuid_v7();
     repo.reserve_watch(
         &lease,
         quiet_attempt,
@@ -638,7 +638,7 @@ async fn a_folder_page_listing_a_notified_message_reads_it_as_its_own(db: PgPool
         .await
         .unwrap();
     let stream = repo
-        .claim_stream(macro_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
+        .claim_stream(quewd_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
         .await
         .unwrap()
         .unwrap();

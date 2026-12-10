@@ -39,7 +39,7 @@ pub use domain::{
     UsageRepo, UsageService, UsageSummary, normalize_model_id,
 };
 
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use std::sync::Arc;
 
 /// Construct the owning-domain observational journal, without financial adapters.

@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 const OWNER: &str = "macro|bindings@example.com";
 
 async fn insert_harness(pool: &PgPool) -> HarnessId {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         r#"
         INSERT INTO harnesses (id, kind, name, owner_user_id, created_by)
@@ -25,7 +25,7 @@ async fn insert_harness(pool: &PgPool) -> HarnessId {
 }
 
 async fn insert_bot(pool: &PgPool, harness: HarnessId) -> Uuid {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         r#"
         INSERT INTO bots (id, kind, name, handle, owner_user_id)
@@ -54,7 +54,7 @@ async fn insert_bot(pool: &PgPool, harness: HarnessId) -> Uuid {
 }
 
 async fn insert_session(pool: &PgPool, bot: Uuid, acp_session_id: &str) -> AgentSessionId {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         r#"
         INSERT INTO agent_session
@@ -200,10 +200,10 @@ async fn a_session_untouched_for_a_week_with_nothing_waiting_is_dormant(pool: Pg
                ($3, $2, 'to_server', '{}', now() - interval '1 day'),
                ($4, $5, 'to_server', '{}', now() - interval '9 days')
         "#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         recent_log.as_uuid(),
-        macro_uuid::generate_uuid_v7(),
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         dormant.as_uuid(),
     )
     .execute(&pool)
@@ -245,9 +245,9 @@ async fn a_session_untouched_for_a_week_with_nothing_waiting_is_dormant(pool: Pg
              server_name, tool_name, arguments)
         VALUES ($1, $2, $3, '1', $4, 'macro', 'Quewd', 'ReadDocument', '{}')
         "#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         approval.as_uuid(),
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         OWNER,
     )
     .execute(&pool)
@@ -259,13 +259,13 @@ async fn a_session_untouched_for_a_week_with_nothing_waiting_is_dormant(pool: Pg
             (id, session_id, kind, subject_id, payload, dedupe_key, wake)
         VALUES ($1, $2, 'test', 'subject', '{}', 'dedupe', true)
         "#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         notified.as_uuid(),
     )
     .execute(&pool)
     .await
     .unwrap();
-    let channel = macro_uuid::generate_uuid_v7();
+    let channel = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO comms_channels (id, channel_type, owner_id) VALUES ($1, 'direct_message', $2)",
         channel,
@@ -741,12 +741,12 @@ async fn a_reader_cannot_prompt_a_coding_agent(pool: PgPool) {
     let laptop = insert_harness(&pool).await;
     let coding = BotId::new_from_uuid(insert_bot(&pool, laptop).await);
     let reader = MacroUserIdStr::try_from("macro|reader@example.com".to_owned()).unwrap();
-    let team_id = macro_uuid::generate_uuid_v7();
+    let team_id = quewd_uuid::generate_uuid_v7();
     for (id, email) in [
         (OWNER, "bindings@example.com"),
         (reader.as_ref(), "reader@example.com"),
     ] {
-        let macro_user = macro_uuid::generate_uuid_v7();
+        let macro_user = quewd_uuid::generate_uuid_v7();
         sqlx::query!(
             "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $2, $3)",
             macro_user,

@@ -39,7 +39,7 @@ pub async fn promote_link_to_shared(
 ) -> anyhow::Result<PromotedSharedInbox> {
     let mailbox_email = mailbox_email.to_lowercase();
     let mailbox_macro_id = format!("macro|{mailbox_email}");
-    let fusionauth_user_id = macro_uuid::generate_uuid_v7();
+    let fusionauth_user_id = quewd_uuid::generate_uuid_v7();
     let stripe_customer_id = format!("cus_shared_{fusionauth_user_id}");
 
     sqlx::query!(

@@ -19,7 +19,7 @@ impl NativeToolGate for Gate {
     ) -> Pin<Box<dyn Future<Output = NativeToolVerdict> + Send + 'a>> {
         assert_eq!(name, "ExecuteCode");
         assert_eq!(args["source"], "fixture");
-        assert_eq!(args["turn_id"], macro_uuid::Uuid::from_u128(1).to_string());
+        assert_eq!(args["turn_id"], quewd_uuid::Uuid::from_u128(1).to_string());
         self.calls.fetch_add(1, Ordering::SeqCst);
         Box::pin(async { self.verdict.clone() })
     }
@@ -41,7 +41,7 @@ async fn owner_approval_is_required_before_credentials_and_cancel_skips_gate() {
         session: session.id,
         agent_id: session.bot_id,
         owner: session.owner_user().unwrap().clone(),
-        turn: macro_uuid::Uuid::from_u128(1),
+        turn: quewd_uuid::Uuid::from_u128(1),
     };
     let gate = Gate {
         verdict: NativeToolVerdict::Refuse("Owner declined".into()),
@@ -80,7 +80,7 @@ async fn execution_credentials_use_the_gate_resolved_requester() {
         session: session.id,
         owner: session.owner_user().unwrap().clone(),
         agent_id: session.bot_id,
-        turn: macro_uuid::Uuid::from_u128(1),
+        turn: quewd_uuid::Uuid::from_u128(1),
     };
     let gate = Gate {
         verdict: NativeToolVerdict::RunAs(requester.clone()),
@@ -672,19 +672,19 @@ async fn a_run_signs_its_sessions_scope_into_its_credential(pool: sqlx::PgPool) 
     .execute(&pool)
     .await
     .unwrap();
-    let session = test_agent_session(AgentSessionId::new_from_uuid(macro_uuid::Uuid::from_u128(
+    let session = test_agent_session(AgentSessionId::new_from_uuid(quewd_uuid::Uuid::from_u128(
         1,
     )));
     let owner = session.owner_user().unwrap().clone();
     // The agent the fixture's session runs, which a correlation must name.
-    let agent = bot_id::BotId::new_from_uuid(macro_uuid::Uuid::from_u128(0xa9e7));
+    let agent = bot_id::BotId::new_from_uuid(quewd_uuid::Uuid::from_u128(0xa9e7));
     let identity = ExecutionIdentity {
         execution: agent_code_mode::domain::ExecutionId::mint(),
         acting_as: ai_toolset::actor::ToolActor::Owner,
         session: session.id,
         agent_id: agent,
         owner: owner.clone(),
-        turn: macro_uuid::Uuid::from_u128(1),
+        turn: quewd_uuid::Uuid::from_u128(1),
     };
     let signed = |token: &str| match handler(
         &JwtValidationArgs::testing_macro_token("fixture", PUBLIC),

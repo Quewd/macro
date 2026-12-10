@@ -24,7 +24,7 @@ use macro_authorization::{
     ActingUser, CredentialAttribution, MacroAuthorizationExtractor, MacroAuthorizationService,
     MacroAuthorizationState, UserOnly, is_program_run,
 };
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use std::sync::Arc;
 
 /// Dependencies for the read-only browser API.

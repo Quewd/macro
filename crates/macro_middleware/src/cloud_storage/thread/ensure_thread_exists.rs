@@ -69,7 +69,7 @@ pub async fn insert_thread_share_permissions(
     // items, so the team default link-share preference intentionally does not
     // apply: link sharing is always off initially.
     let share_permission = SharePermissionV2 {
-        id: macro_uuid::generate_uuid_v7().to_string(),
+        id: quewd_uuid::generate_uuid_v7().to_string(),
         link_share: None,
         link_share_access_level: None,
         team_share_access_level: None,
@@ -91,7 +91,7 @@ pub async fn insert_thread_share_permissions(
     // insert entity_access row for owner
     entity_access_db_utils::insert_entity_access_row(
         &mut tx,
-        &macro_uuid::string_to_uuid(thread_id).unwrap(),
+        &quewd_uuid::string_to_uuid(thread_id).unwrap(),
         EntityType::EmailThread,
         owner_id.as_ref(),
         entity_access_db_utils::EntityAccessSourceType::User,

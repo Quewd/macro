@@ -46,7 +46,7 @@ pub struct SessionMachine<Token> {
     initialization: Option<crate::domain::model::HistoryBoundary>,
     phase: SessionPhase,
     next_request: u64,
-    connection_context: Option<macro_uuid::Uuid>,
+    connection_context: Option<quewd_uuid::Uuid>,
     /// Held outside the phase so a partial flush strands nothing.
     pending: VecDeque<PendingAction<Token>>,
     /// The newest turn-occupying request the runtime has not answered yet.
@@ -173,13 +173,13 @@ impl<Token> SessionMachine<Token> {
     }
 
     /// Namespace request IDs for a fresh actor on a potentially shared transport.
-    pub(crate) fn with_connection_context(mut self, context: macro_uuid::Uuid) -> Self {
+    pub(crate) fn with_connection_context(mut self, context: quewd_uuid::Uuid) -> Self {
         self.connection_context = Some(context);
         self
     }
 
     /// Retain the durable initialization identity for this actor's connection.
-    pub fn initialization_persisted(&mut self, id: macro_uuid::Uuid) {
+    pub fn initialization_persisted(&mut self, id: quewd_uuid::Uuid) {
         self.initialization = Some(crate::domain::model::HistoryBoundary {
             initialization_log_id: id,
         });

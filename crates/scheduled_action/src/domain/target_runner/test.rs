@@ -6,7 +6,7 @@ use agent_session::domain::routines::{
 };
 use chrono::Utc;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::generate_uuid_v7;
+use quewd_uuid::generate_uuid_v7;
 use model_owner::Owner;
 use serde_json::json;
 use std::{collections::VecDeque, sync::Mutex};
@@ -27,7 +27,7 @@ use crate::domain::{
     program_runner::{ProgramRunner, test as program},
 };
 use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_entity::EntityType;
 use routine_program::RoutineProgram;
 use tokio_util::{sync::CancellationToken, task::TaskTracker};

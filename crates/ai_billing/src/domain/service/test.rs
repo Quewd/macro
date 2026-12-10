@@ -11,7 +11,7 @@ use crate::domain::ports::{
 };
 use chrono::TimeZone;
 use macro_user_id::cowlike::CowLike;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use teams::domain::open_seat_release::OpenSeatRelease;
@@ -501,7 +501,7 @@ impl BillingRepo for FakeRepo {
                 stripe_invoice_id: c.invoice.clone(),
             })
         } else if plan.charge_overage_cents > 0 {
-            let id = macro_uuid::generate_uuid_v7();
+            let id = quewd_uuid::generate_uuid_v7();
             s.charges.push(FakeCharge {
                 id,
                 period_start,
@@ -627,7 +627,7 @@ impl BillingRepo for FakeRepo {
         let Some(amount_cents) = amount_cents else {
             return Ok(None);
         };
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
         s.reloads.push(FakeReload {
             id,
             amount_cents,
@@ -685,7 +685,7 @@ impl BillingRepo for FakeRepo {
                 return Ok(PurchaseReservation::OverLimit { remaining_cents });
             }
         }
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
         s.reloads.push(FakeReload {
             id,
             amount_cents,
@@ -1313,7 +1313,7 @@ async fn enabled_settlement_does_not_retry_pending_or_failed_direct_charges() {
             let payer = user("payer@x.com");
             let period = BillingPeriod::current(None, Utc::now());
             repo.state.lock().unwrap().charges.push(FakeCharge {
-                id: macro_uuid::generate_uuid_v7(),
+                id: quewd_uuid::generate_uuid_v7(),
                 period_start: period.start,
                 amount_cents: 1_000,
                 status,
@@ -1519,7 +1519,7 @@ async fn only_the_payer_manages_billing_and_needs_a_paid_plan() {
         payer: owner.clone(),
         billed_users: vec![owner.clone(), member.clone()],
         scope: PayerScope::TeamOwner {
-            team_id: macro_uuid::generate_uuid_v7(),
+            team_id: quewd_uuid::generate_uuid_v7(),
         },
     };
     let ents = FakeEntitlements::default()
@@ -1600,7 +1600,7 @@ async fn summary_reports_calendar_month_commitments_and_minimum_reload_cap_statu
             (10_000, CreditReloadStatus::Paid, Some("in_next"), month.end),
         ] {
             state.reloads.push(FakeReload {
-                id: macro_uuid::generate_uuid_v7(),
+                id: quewd_uuid::generate_uuid_v7(),
                 amount_cents,
                 status,
                 invoice: invoice.map(str::to_string),
@@ -1621,7 +1621,7 @@ async fn summary_reports_calendar_month_commitments_and_minimum_reload_cap_statu
         "exactly the minimum reload still fits"
     );
     repo.state.lock().unwrap().reloads.push(FakeReload {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         amount_cents: 1,
         status: CreditReloadStatus::Paid,
         invoice: Some("in_last_cent".to_string()),
@@ -1669,7 +1669,7 @@ async fn team_seats_keep_allowances_separate_and_share_credits() {
         payer: owner.clone(),
         billed_users: vec![owner.clone(), member.clone()],
         scope: PayerScope::TeamOwner {
-            team_id: macro_uuid::generate_uuid_v7(),
+            team_id: quewd_uuid::generate_uuid_v7(),
         },
     };
     let entitlements = FakeEntitlements::default()
@@ -1743,7 +1743,7 @@ async fn overage_invoice_webhooks_update_suspension() {
     let payer = user("payer@x.com");
     let invoice = "in_legacy".to_string();
     repo.state.lock().unwrap().charges.push(FakeCharge {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         period_start: BillingPeriod::current(None, Utc::now()).start,
         amount_cents: 1_575,
         status: OverageChargeStatus::Pending,
@@ -1778,7 +1778,7 @@ async fn out_of_order_invoice_webhooks_follow_the_newest_charge() {
     let (a, b) = ("in_legacy_a".to_string(), "in_legacy_b".to_string());
     for (invoice, amount) in [(&a, 2_100), (&b, 1_575)] {
         repo.state.lock().unwrap().charges.push(FakeCharge {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             period_start: BillingPeriod::current(None, Utc::now()).start,
             amount_cents: amount,
             status: OverageChargeStatus::Pending,
@@ -2320,7 +2320,7 @@ async fn snapshot_freezes_the_open_period_allowance_and_refreshes_it() {
         payer: payer.clone(),
         billed_users: vec![payer.clone(), member.clone()],
         scope: PayerScope::TeamOwner {
-            team_id: macro_uuid::generate_uuid_v7(),
+            team_id: quewd_uuid::generate_uuid_v7(),
         },
     });
     svc.snapshot(&payer).await.unwrap();
@@ -2545,7 +2545,7 @@ async fn previous_period_usage_uses_the_frozen_billed_users() {
     let owner = user("owner@x.com");
     let member_a = user("a@x.com");
     let member_b = user("b@x.com");
-    let team_id = macro_uuid::generate_uuid_v7();
+    let team_id = quewd_uuid::generate_uuid_v7();
     let old_team = Entitlement {
         tier: PlanTier::Premium,
         seat_tiers: vec![PlanTier::Premium, PlanTier::Premium],
@@ -4126,7 +4126,7 @@ async fn automatic_reloads_and_purchases_share_the_owners_monthly_limit() {
     let (svc, repo, _) = purchase_team(Some(5_000));
     let member = user("member@x.com");
     repo.state.lock().unwrap().reloads.push(FakeReload {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         amount_cents: 2_500,
         status: CreditReloadStatus::Paid,
         invoice: Some("in_auto".into()),

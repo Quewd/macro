@@ -211,7 +211,7 @@ pub async fn create_document_txn(
 
     entity_access_db_utils::insert_entity_access_row(
         transaction,
-        &macro_uuid::string_to_uuid(&document_id).unwrap(),
+        &quewd_uuid::string_to_uuid(&document_id).unwrap(),
         EntityType::Document,
         user_id.as_ref(),
         entity_access_db_utils::EntityAccessSourceType::User,
@@ -221,7 +221,7 @@ pub async fn create_document_txn(
     entity_registry_db_utils::insert_entity(
         transaction,
         entity_registry_db_utils::NewEntityRecord::new(
-            macro_uuid::string_to_uuid(&document_id)?,
+            quewd_uuid::string_to_uuid(&document_id)?,
             entity_registry_db_utils::RegisteredEntityType::Document,
             model_owner::Owner::User(user_id.clone()),
         ),

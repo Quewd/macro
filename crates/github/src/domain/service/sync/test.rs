@@ -6360,7 +6360,7 @@ impl crate::domain::ports::GithubSyncRealtime for StubRealtime {
 
 #[tokio::test]
 async fn realtime_publishes_saved_entities_only_to_their_source_members() {
-    let team = macro_uuid::generate_uuid_v7();
+    let team = quewd_uuid::generate_uuid_v7();
     let repo = StubSyncRepo::new()
         .with_team_members(team, vec!["macro|actor@user.com", "macro|reader@user.com"]);
     let service = make_sync_service_with_repo(repo);
@@ -6413,7 +6413,7 @@ async fn realtime_does_not_publish_to_an_empty_or_invalid_source() {
         .upsert_enriched_pull_request_foreign_entities(
             pull_request,
             &[
-                GithubAppInstallationSource::Team(macro_uuid::generate_uuid_v7()),
+                GithubAppInstallationSource::Team(quewd_uuid::generate_uuid_v7()),
                 GithubAppInstallationSource::User("invalid".to_string()),
             ],
         )

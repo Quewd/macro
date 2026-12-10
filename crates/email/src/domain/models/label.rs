@@ -138,7 +138,7 @@ impl LabelsGained {
     /// Labels first seen on a message read from the provider.
     pub fn from_provider(label_ids: Vec<Uuid>, message_id: Uuid) -> Option<Self> {
         (!label_ids.is_empty()).then(|| Self {
-            event_id: macro_uuid::generate_uuid_v7(),
+            event_id: quewd_uuid::generate_uuid_v7(),
             label_ids,
             message_id: Some(message_id),
             automated: false,

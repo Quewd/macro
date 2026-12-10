@@ -11,7 +11,7 @@
 use agent_runtime_protocol::domain::schema::v0::{ToRuntimeMessage, ToServerMessage};
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize, Serializer};
 use serde_json::Value;
 
@@ -139,7 +139,7 @@ impl AgentSessionId {
     #[expect(clippy::new_without_default, reason = "each call mints a distinct id")]
     #[must_use]
     pub fn new() -> Self {
-        Self(macro_uuid::generate_uuid_v7())
+        Self(quewd_uuid::generate_uuid_v7())
     }
 
     /// Wrap an existing UUID as an agent session id.

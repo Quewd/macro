@@ -11,7 +11,7 @@ use crate::testing::{TURN, parse_log, test_session};
 use agent_client_protocol::schema::v1::SessionId;
 use agent_runtime_protocol::domain::action::{ElicitationAnswer, ElicitationContentValue};
 use chrono::{Duration, TimeZone, Utc};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 /// The ACP session the `TURN` fixture runs in.
 const ACP_SESSION: &str = "s1";

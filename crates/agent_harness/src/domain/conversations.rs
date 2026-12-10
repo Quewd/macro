@@ -15,7 +15,7 @@ use bots::domain::{
 };
 use channels::domain::channel_agents::{ChannelAgent, ChannelAgentKind, ChannelAgentRepo};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 /// Runtime policy for agent conversations, rechecked when a queued prompt
 /// dispatches.

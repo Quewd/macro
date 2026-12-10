@@ -35,7 +35,7 @@ async fn a_send_on_a_conflicted_draft_is_logged_and_reads_as_failed(
 
     let telemetry = crate::telemetry_capture::Telemetry::default();
     let _guard = telemetry.install();
-    let attempt = SendAttemptId(macro_uuid::generate_uuid_v7());
+    let attempt = SendAttemptId(quewd_uuid::generate_uuid_v7());
     repo.admit_send(&actor(), link(), attempt, prepared())
         .await?;
 
@@ -71,7 +71,7 @@ async fn a_send_on_a_working_draft_logs_no_failure(pool: Pool<Postgres>) -> anyh
     .await?;
     let telemetry = crate::telemetry_capture::Telemetry::default();
     let _guard = telemetry.install();
-    let attempt = SendAttemptId(macro_uuid::generate_uuid_v7());
+    let attempt = SendAttemptId(quewd_uuid::generate_uuid_v7());
     EmailPgRepo::new(pool)
         .admit_send(&actor(), link(), attempt, prepared())
         .await?;

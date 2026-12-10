@@ -23,7 +23,7 @@ use super::pricing::AiPricing;
 use ai_usage::AiUsageEnforcement;
 use chrono::{DateTime, Utc};
 use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, PoisonError};
 use teams::domain::open_seat_release::OpenSeatRelease;

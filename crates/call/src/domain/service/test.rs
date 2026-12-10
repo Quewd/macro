@@ -4279,8 +4279,8 @@ async fn enroll_stable_speaker_voices_links_all_voices_for_consistent_diarized_s
     let voice_repo = PgVoiceRepo::new(pool.clone());
     let user_a = MacroUserIdStr::parse_from_str("macro|user-a@test.com")?;
     let user_b = MacroUserIdStr::parse_from_str("macro|user-b@test.com")?;
-    let voice_a = macro_uuid::generate_uuid_v7();
-    let voice_b = macro_uuid::generate_uuid_v7();
+    let voice_a = quewd_uuid::generate_uuid_v7();
+    let voice_b = quewd_uuid::generate_uuid_v7();
     let now = Utc::now();
 
     insert_user_mapping(&pool, &user_a, MACRO_USER_A).await?;

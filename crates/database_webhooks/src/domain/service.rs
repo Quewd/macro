@@ -112,7 +112,7 @@ where
         let webhook = self
             .repository
             .insert_webhook(NewWebhook {
-                id: macro_uuid::generate_uuid_v7(),
+                id: quewd_uuid::generate_uuid_v7(),
                 database_id,
                 table_id,
                 created_by: creator.to_string(),

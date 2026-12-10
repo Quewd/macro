@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use sqlx::PgPool;
 
 use super::PgNudgeSource;
@@ -10,7 +10,7 @@ use crate::domain::nudges::NudgeKind;
 const ERIC: &str = "macro|eric@quewd.local";
 
 async fn bot(pool: &PgPool) -> Uuid {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO bots (id, kind, owner_user_id, name, handle) VALUES ($1, 'owned', $2, 'Claude Code', $3)",
         id,
@@ -24,7 +24,7 @@ async fn bot(pool: &PgPool) -> Uuid {
 }
 
 async fn session(pool: &PgPool, bot: Uuid, turn_state: &str) -> Uuid {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO agent_session (id, owner_id, bot_id, model, harness, workspace, for_warming, name, turn_state) \
          VALUES ($1, $2, $3, 'fixed', 'macrod', '/workspace', false, 'Fix the flaky test', $4)",
@@ -49,7 +49,7 @@ async fn notice(
     minutes_ago: i64,
     seen: bool,
 ) -> Uuid {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     let metadata = serde_json::json!({
         "sessionId": session, "sessionName": "Fix the flaky test",
         "botId": bot.to_string(), "botName": "Claude Code",
@@ -106,7 +106,7 @@ async fn log_frame(pool: &PgPool, session: Uuid, minutes_ago: i64, content: serd
     sqlx::query!(
         "INSERT INTO agent_session_log (id, agent_session_id, direction, content, created_at) \
          VALUES ($1, $2, 'to_server', $3, now() - make_interval(mins => $4::int))",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         session,
         content,
         minutes_ago as i32,

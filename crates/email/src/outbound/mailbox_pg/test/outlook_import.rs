@@ -104,14 +104,14 @@ fn seed() -> Seed {
 
 /// An Outlook link whose catalog is due, as a first connect leaves it.
 pub(super) async fn connected(db: &PgPool) -> Uuid {
-    let link = macro_uuid::generate_uuid_v7();
+    let link = quewd_uuid::generate_uuid_v7();
     sqlx::query!(r#"
         INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,grant_generation)
         VALUES ($1,'macro|ada@example.com','outlook-owner','ada@example.com','OUTLOOK',1)
     "#,link).execute(db).await.unwrap();
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id) VALUES ($1,$2,1,'folder_catalog','mail')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link
     )
     .execute(db)

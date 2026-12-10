@@ -8,7 +8,7 @@ use macro_user_id::{
     lowercased::Lowercase,
     user_id::{MacroUserId, MacroUserIdStr},
 };
-use macro_uuid::ShortUuidConverter;
+use quewd_uuid::ShortUuidConverter;
 use sqlx::PgPool;
 
 use crate::domain::{
@@ -96,7 +96,7 @@ impl ReferralRepo for PgReferralRepo {
         .fetch_one(&self.pool)
         .await?;
 
-        let tracking_id = macro_uuid::generate_uuid_v7();
+        let tracking_id = quewd_uuid::generate_uuid_v7();
         // A user is referred at most once (unique referred_id), so a repeated
         // signup or login with a code records nothing.
         let inserted = sqlx::query_scalar!(

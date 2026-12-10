@@ -959,7 +959,7 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> Github
 
         // create github link
         let link = GithubLink {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             macro_id: MacroUserIdStr(user_id.clone()),
             fusionauth_user_id: row_fusionauth_user_id,
             github_username: user_info.login.clone(),

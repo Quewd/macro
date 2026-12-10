@@ -14,7 +14,7 @@ pub(crate) const OTHER_AGENT: &str = "macro|kai-lopez-def456@agents.macro.invali
 
 /// Make `agent` a `"User"`, which runs and solves belong to.
 pub(crate) async fn insert_agent(pool: &PgPool, agent: &str) -> anyhow::Result<()> {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $2, $2)",
         id,

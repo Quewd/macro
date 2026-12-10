@@ -127,7 +127,7 @@ pub struct SubscriptionPeriod {
     /// Customer identity checked against the owning domain's stored binding.
     pub customer_id: BillingIdentity,
     /// Team metadata, checked against the owning team's subscription binding.
-    pub team_id: Option<macro_uuid::Uuid>,
+    pub team_id: Option<quewd_uuid::Uuid>,
     /// Number of seats on this item.
     pub quantity: u64,
     /// Number of items in the complete subscription (personal subscriptions need one).

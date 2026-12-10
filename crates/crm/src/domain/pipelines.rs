@@ -935,7 +935,7 @@ pub(crate) fn pipeline_blueprint(
     input: CreatePipeline,
     labels: Vec<String>,
 ) -> PipelineBlueprint {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     let primary_column_id = ColumnId::new();
     // Only a pipeline that tracks a record holds deals; a generic one is a free-form table.
     let (columns, commercial_fields) = match input.record_type {

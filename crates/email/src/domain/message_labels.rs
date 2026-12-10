@@ -303,7 +303,7 @@ where
         let mut thread_ids: Vec<Uuid> = db_messages.iter().map(|m| m.thread_db_id).collect();
         thread_ids.sort_unstable();
         thread_ids.dedup();
-        let pending_write_id = macro_uuid::generate_uuid_v7();
+        let pending_write_id = quewd_uuid::generate_uuid_v7();
         let provider_label_id = label.provider_label_id.clone();
         let is_adding = request.add;
         let StagedMessageLabels {

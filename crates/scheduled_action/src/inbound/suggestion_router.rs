@@ -9,7 +9,7 @@ use entity_registry::{CreationPrincipalExtractor, NonUserOwners};
 use macro_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
 };
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use routine_program::Surface;
 use serde::Deserialize;
 use utoipa::IntoParams;

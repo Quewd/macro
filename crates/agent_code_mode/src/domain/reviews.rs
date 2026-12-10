@@ -12,7 +12,7 @@ use entity_access::domain::models::{
     EditAccessLevel, EntityAccessReceipt, EntityType, ViewAccessLevel,
 };
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use tracing::Instrument as _;
@@ -449,7 +449,7 @@ impl ReviewService {
             .active_turn
             .map(|turn| turn.as_uuid());
         let record = ReviewRecord {
-            id: ReviewId(macro_uuid::generate_uuid_v7()),
+            id: ReviewId(quewd_uuid::generate_uuid_v7()),
             session_id: session,
             acting_user: actor.clone(),
             execution_id: input.execution_id,

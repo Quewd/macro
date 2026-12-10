@@ -16,7 +16,7 @@ async fn insert_macro_user(pool: &Pool<Postgres>, id: Uuid) -> anyhow::Result<()
 
 #[sqlx::test]
 async fn set_linked_email_then_get(pool: Pool<Postgres>) -> anyhow::Result<()> {
-    let macro_user_id = macro_uuid::generate_uuid_v7();
+    let macro_user_id = quewd_uuid::generate_uuid_v7();
     insert_macro_user(&pool, macro_user_id).await?;
 
     let link_id = create_in_progress_user_link(&pool, &macro_user_id.to_string()).await?;
@@ -40,7 +40,7 @@ async fn set_linked_email_then_get(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn google_link_records_requested_and_granted_scopes(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
-    let macro_user_id = macro_uuid::generate_uuid_v7();
+    let macro_user_id = quewd_uuid::generate_uuid_v7();
     insert_macro_user(&pool, macro_user_id).await?;
     let requested = vec!["gmail".to_string(), "calendar".to_string()];
     let granted = vec!["gmail".to_string()];
@@ -58,7 +58,7 @@ async fn google_link_records_requested_and_granted_scopes(
 
 #[sqlx::test]
 async fn count_excludes_expired_links(pool: Pool<Postgres>) -> anyhow::Result<()> {
-    let macro_user_id = macro_uuid::generate_uuid_v7();
+    let macro_user_id = quewd_uuid::generate_uuid_v7();
     insert_macro_user(&pool, macro_user_id).await?;
 
     // A link created just over 24 hours ago should no longer count toward the cap.
@@ -93,7 +93,7 @@ async fn count_excludes_expired_links(pool: Pool<Postgres>) -> anyhow::Result<()
 async fn recording_a_grant_on_a_released_attempt_reports_the_row_missing(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
-    let macro_user_id = macro_uuid::generate_uuid_v7();
+    let macro_user_id = quewd_uuid::generate_uuid_v7();
     insert_macro_user(&pool, macro_user_id).await?;
     let requested = vec!["gmail".to_string()];
     let link_id = begin_google_link(&pool, macro_user_id, &requested).await?;
@@ -116,7 +116,7 @@ async fn recording_a_grant_on_a_released_attempt_reports_the_row_missing(
 
 #[sqlx::test]
 async fn delete_clears_row(pool: Pool<Postgres>) -> anyhow::Result<()> {
-    let macro_user_id = macro_uuid::generate_uuid_v7();
+    let macro_user_id = quewd_uuid::generate_uuid_v7();
     insert_macro_user(&pool, macro_user_id).await?;
 
     let link_id = create_in_progress_user_link(&pool, &macro_user_id.to_string()).await?;
@@ -133,7 +133,7 @@ async fn delete_clears_row(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn a_refused_attempt_waits_for_its_identity_release_only_if_it_linked_one(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
-    let owner = macro_uuid::generate_uuid_v7();
+    let owner = quewd_uuid::generate_uuid_v7();
     insert_macro_user(&pool, owner).await?;
     let granted = vec!["gmail".to_string()];
     let linked = begin_google_link(&pool, owner, &granted).await?;
@@ -170,7 +170,7 @@ async fn a_refused_attempt_waits_for_its_identity_release_only_if_it_linked_one(
 async fn a_lapsed_attempt_that_linked_an_identity_is_left_for_its_release(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
-    let owner = macro_uuid::generate_uuid_v7();
+    let owner = quewd_uuid::generate_uuid_v7();
     insert_macro_user(&pool, owner).await?;
     let granted = vec!["gmail".to_string()];
     let linked = begin_google_link(&pool, owner, &granted).await?;
@@ -208,9 +208,9 @@ async fn a_lapsed_attempt_that_linked_an_identity_is_left_for_its_release(
 async fn a_new_google_attempt_releases_only_the_unfinished_google_ones(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
-    let owner = macro_uuid::generate_uuid_v7();
+    let owner = quewd_uuid::generate_uuid_v7();
     insert_macro_user(&pool, owner).await?;
-    let other = macro_uuid::generate_uuid_v7();
+    let other = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, 'other', 'other@example.com', 'cus_other')",
         other

@@ -17,7 +17,7 @@ use anyhow::{Context as _, Result};
 use bot_id::BotId;
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use routine_program::Step;
 use serde::{Deserialize, Serialize};
 use tokio::sync::{oneshot, watch};

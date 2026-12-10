@@ -18,7 +18,7 @@ async fn upsert_link_in_transaction_persists_divergent_ids(
     let child_email = "child@personal.test";
 
     let link = Link {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         macro_id: MacroUserIdStr::try_from(child_macro_id.to_string())?,
         fusionauth_user_id: primary_fusion_id.to_string(),
         email_address: EmailStr::try_from(child_email.to_string())?,

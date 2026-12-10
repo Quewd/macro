@@ -3,7 +3,7 @@
 
 use email::domain::ports::EmailRepo;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use rootcause::Report;
 
 use crate::domain::ports::{OwnerInboxes, OwnerInboxesError};

@@ -179,7 +179,7 @@ pub async fn ensure_dm_in(
 ) -> anyhow::Result<EnsuredChannel> {
     let owner = creation.owner(&pair)?;
     let (id, created_at) = match &creation {
-        DmCreation::Live(_) => (macro_uuid::generate_uuid_v7(), None),
+        DmCreation::Live(_) => (quewd_uuid::generate_uuid_v7(), None),
         DmCreation::Historical { id, created_at } => {
             validate_reserved_id(*id)?;
             (*id, Some(*created_at))

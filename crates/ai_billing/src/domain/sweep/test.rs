@@ -4,7 +4,7 @@ use crate::domain::models::{
     UsageSnapshot,
 };
 use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use std::collections::HashMap;
 use std::sync::Mutex;
 
@@ -157,7 +157,7 @@ impl BillingService for FakeBilling {
     async fn mark_credit_reload_invoice(
         &self,
         _stripe_invoice_id: &str,
-        _reload_id: Option<macro_uuid::Uuid>,
+        _reload_id: Option<quewd_uuid::Uuid>,
         _paid: bool,
     ) -> Result<()> {
         unreachable!()

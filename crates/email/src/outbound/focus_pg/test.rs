@@ -174,7 +174,7 @@ async fn insert_message_from(
     is_sent: bool,
     at: DateTime<Utc>,
 ) -> Result<(), Report> {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         r#"
         INSERT INTO email_messages (
@@ -1508,7 +1508,7 @@ async fn a_reschedule_reaches_focus_from_outside_the_signal_inbox(
 
 fn invite(method: InvitationMethod, sequence: u32, end: DateTime<Utc>) -> CalendarInvitation {
     CalendarInvitation {
-        id: macro_uuid::generate_uuid_v7().to_string(),
+        id: quewd_uuid::generate_uuid_v7().to_string(),
         uid: "event@numbers.example".to_owned(),
         method,
         sequence,
@@ -1543,8 +1543,8 @@ async fn notice_thread(
     at: DateTime<Utc>,
     filed_under_updates: bool,
 ) -> Result<Uuid, Report> {
-    let thread_id = macro_uuid::generate_uuid_v7();
-    let message_id = macro_uuid::generate_uuid_v7();
+    let thread_id = quewd_uuid::generate_uuid_v7();
+    let message_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         r#"
         INSERT INTO email_threads (id, link_id, inbox_visible, is_read, is_signal, created_at, updated_at)
@@ -2021,7 +2021,7 @@ async fn the_sweep_ignores_a_change_only_in_the_owners_mail_or_a_draft(
     let now = Utc::now();
     for (is_sent, is_draft) in [(false, true), (true, false)] {
         let thread = notice_thread(&pool, "Lunch?", None, now - Duration::hours(2), true).await?;
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
         sqlx::query!(
             r#"
             INSERT INTO email_messages (

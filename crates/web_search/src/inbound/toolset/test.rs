@@ -5,7 +5,7 @@ use ai_toolset::{AsyncTool, RequestContext, ServiceContext};
 use ai_usage::{UsageEvent, UsageRecorder};
 use async_trait::async_trait;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use super::WebToolContext;
 use crate::domain::models::{

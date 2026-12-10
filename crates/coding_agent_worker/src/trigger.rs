@@ -12,7 +12,7 @@ use agent_trigger::domain::task_assignment::assignment_instructions;
 use bot_id::BotId;
 use quewd_event_broker::Event;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use strum::IntoEnumIterator as _;
 use trigger_context::{TriggerContext, TriggerOrigin};

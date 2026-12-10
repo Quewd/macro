@@ -25,7 +25,7 @@ impl PgUsageRepo {
 
 impl UsageRepo for PgUsageRepo {
     async fn insert_usage(&self, usage: &CompletionUsage, count_usage: bool) -> Result<()> {
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
         let (
             input_tokens,
             output_tokens,

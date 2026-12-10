@@ -14,7 +14,7 @@ use channel_sender::ChannelSender;
 use chrono::Utc;
 use macro_user_id::cowlike::CowLike;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use messages::domain::models::SimpleMention;
 
 use crate::domain::broker_events::TriggerDecision;

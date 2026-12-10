@@ -14,9 +14,9 @@ fn owner() -> MacroUserIdStr<'static> {
 
 fn event(name: &str, message_id: Option<Uuid>) -> EventReference {
     serde_json::from_value(json!({
-        "event_id": macro_uuid::generate_uuid_v7(),
+        "event_id": quewd_uuid::generate_uuid_v7(),
         "event_name": name,
-        "entity_id": macro_uuid::generate_uuid_v7(),
+        "entity_id": quewd_uuid::generate_uuid_v7(),
         "message_id": message_id,
     }))
     .unwrap()
@@ -284,7 +284,7 @@ fn select(name: &str, options: &[&str], selected: usize) -> EntityPropertyInfo {
         .iter()
         .enumerate()
         .map(|(index, label)| PropertyOptionInfo {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             display_order: index as i32,
             value: PropertyOptionValue::String((*label).into()),
         })
@@ -293,7 +293,7 @@ fn select(name: &str, options: &[&str], selected: usize) -> EntityPropertyInfo {
         .get(selected)
         .map(|option| PropertyValue::SelectOption(vec![option.id]));
     EntityPropertyInfo {
-        property_definition_id: macro_uuid::generate_uuid_v7(),
+        property_definition_id: quewd_uuid::generate_uuid_v7(),
         owner: PropertyOwner::System,
         display_name: name.into(),
         data_type: DataType::SelectString,

@@ -33,7 +33,7 @@ pub async fn upsert_user_device(
     device_endpoint: &str,
     device_type: &DeviceType,
 ) -> anyhow::Result<()> {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         r#"
         INSERT INTO notification_user_device_registration (id, user_id, device_token, device_endpoint, device_type)

@@ -22,7 +22,7 @@ use entity_access::domain::models::{
 };
 use entity_registry::OwnedPurgeOutcome;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_entity::EntityAppearance;
 use model_owner::{CreationPrincipal, Owner};
 use rootcause::Report;
@@ -1181,7 +1181,7 @@ pub struct CodeRun<'a> {
     pub acts_as: routine_program::CodeIdentity,
     /// The routine it belongs to, stamped on its credential so its writes
     /// never trigger routines.
-    pub routine_id: macro_uuid::Uuid,
+    pub routine_id: quewd_uuid::Uuid,
     /// The run and step it is part of, stamped on its credential so the AI
     /// it spends is the run's. `None` for a dry run, which is no run.
     pub run: Option<ai_usage::RoutineUsage>,

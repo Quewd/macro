@@ -9,7 +9,7 @@ use std::sync::Arc;
 use agent_correlation::domain::CorrelationRepository;
 use agent_session::domain::error::Result as AgentResult;
 use agent_session::domain::lineage::{ActingSession, SessionLineageRepo};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use trigger_context::TriggerOrigin;
 use trigger_context::origin::Root;
 

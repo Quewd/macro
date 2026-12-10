@@ -259,7 +259,7 @@ pub(super) fn upgrade_message(
     trace_id: Option<String>,
 ) -> ConvertQueueMessage {
     ConvertQueueMessage {
-        job_id: macro_uuid::generate_uuid_v7().to_string(),
+        job_id: quewd_uuid::generate_uuid_v7().to_string(),
         from_bucket: bucket.to_string(),
         from_key: document_key_parts.to_key(),
         to_bucket: bucket.to_string(),
@@ -317,7 +317,7 @@ pub(super) fn convert_message(
     document_storage_bucket: &str,
 ) -> ConvertQueueMessage {
     let notify_job = upload_job_id.is_some();
-    let job_id = upload_job_id.unwrap_or_else(|| macro_uuid::generate_uuid_v7().to_string());
+    let job_id = upload_job_id.unwrap_or_else(|| quewd_uuid::generate_uuid_v7().to_string());
 
     ConvertQueueMessage {
         job_id,

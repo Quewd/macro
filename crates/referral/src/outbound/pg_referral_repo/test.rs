@@ -1,6 +1,6 @@
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
-use macro_uuid::ShortUuidConverter;
+use quewd_uuid::ShortUuidConverter;
 use sqlx::{Pool, Postgres};
 
 use crate::domain::models::ReferralCode;

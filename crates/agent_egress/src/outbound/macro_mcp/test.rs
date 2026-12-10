@@ -297,7 +297,7 @@ async fn sessions_of_the_same_agent_never_share_mcp_credentials() {
 /// A routine run's token signs its routine and, for a dry run, its scope.
 #[test]
 fn a_routine_token_signs_its_routine_and_scope() {
-    let routine = macro_uuid::Uuid::from_u128(7);
+    let routine = quewd_uuid::Uuid::from_u128(7);
     assert_eq!(
         SignedClaims::routine(
             None,
@@ -322,11 +322,11 @@ fn a_routine_token_signs_its_routine_and_scope() {
 fn a_routine_run_token_signs_its_run() {
     use base64::Engine;
 
-    let routine = macro_uuid::Uuid::from_u128(7);
+    let routine = quewd_uuid::Uuid::from_u128(7);
     let run = RoutineRun {
         routine_id: routine,
-        run_id: macro_uuid::Uuid::from_u128(8),
-        root_id: macro_uuid::Uuid::from_u128(9),
+        run_id: quewd_uuid::Uuid::from_u128(8),
+        root_id: quewd_uuid::Uuid::from_u128(9),
         step: Some(2),
     };
     let token = encode_macro_api_token(

@@ -483,7 +483,7 @@ impl<R: MailboxSyncRepository, P: MailboxGateway, I: MailboxIngest> MailboxSyncS
     pub async fn discover_once(&self) -> Result<bool, MailboxError> {
         let Some(lease) = self
             .repo
-            .claim_catalog(macro_uuid::generate_uuid_v7())
+            .claim_catalog(quewd_uuid::generate_uuid_v7())
             .await
             .map_err(|error| claim_failed("discover", error))?
         else {
@@ -641,7 +641,7 @@ impl<R: MailboxSyncRepository, P: MailboxGateway, I: MailboxIngest> MailboxSyncS
         if self.live_pass.enabled()
             && let Some(lease) = self
                 .repo
-                .claim_stream(macro_uuid::generate_uuid_v7(), StreamClaim::LivePass)
+                .claim_stream(quewd_uuid::generate_uuid_v7(), StreamClaim::LivePass)
                 .await?
         {
             return Ok(Some((lease, StreamClaim::LivePass)));
@@ -649,7 +649,7 @@ impl<R: MailboxSyncRepository, P: MailboxGateway, I: MailboxIngest> MailboxSyncS
         let claim = *folder_claim.get_or_insert_with(|| self.turns.next());
         Ok(self
             .repo
-            .claim_stream(macro_uuid::generate_uuid_v7(), claim)
+            .claim_stream(quewd_uuid::generate_uuid_v7(), claim)
             .await?
             .map(|lease| (lease, claim)))
     }
@@ -785,7 +785,7 @@ impl<R: MailboxSyncRepository, P: MailboxGateway, I: MailboxIngest> MailboxSyncS
     pub async fn reconcile_once(&self) -> Result<bool, MailboxError> {
         let Some(lease) = self
             .repo
-            .claim_message(macro_uuid::generate_uuid_v7())
+            .claim_message(quewd_uuid::generate_uuid_v7())
             .await
             .map_err(|error| claim_failed("reconcile", error))?
         else {

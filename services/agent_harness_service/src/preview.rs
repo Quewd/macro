@@ -80,7 +80,7 @@ pub async fn build(
     let repository = Arc::new(agent_preview::outbound::postgres::PgPreviewRepository::new(
         pool.clone(),
     ));
-    let replica = macro_uuid::Uuid::now_v7();
+    let replica = quewd_uuid::Uuid::now_v7();
     let service = PreviewService::new(
         Settings {
             local_ssh_fallback: matches!(config.environment, quewd_env::Environment::Local),

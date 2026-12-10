@@ -27,7 +27,7 @@ lazy-regex = { workspace = true }
 macro_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"] }
 macro_user_id = { path = "../macro_user_id" }
 connectors = { path = "../connectors" }
-macro_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../macro_uuid" }
 model-error-response = { path = "../model-error-response" }
 nom = { workspace = true }
 nutype = { workspace = true }

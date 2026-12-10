@@ -23,7 +23,7 @@ pub async fn create_user(
     roles: HashSet<String>,
     is_agent: bool,
 ) -> anyhow::Result<String> {
-    let id = macro_uuid::string_to_uuid(id)?;
+    let id = quewd_uuid::string_to_uuid(id)?;
 
     let mut transaction = db.begin().await?;
 
@@ -103,7 +103,7 @@ pub async fn create_user_profile(
     organization_id: Option<i32>,
     roles: HashSet<String>,
 ) -> anyhow::Result<()> {
-    let macro_user_id = macro_uuid::string_to_uuid(id)?;
+    let macro_user_id = quewd_uuid::string_to_uuid(id)?;
     let user_profile_id = format!("macro|{}", email);
 
     let mut transaction = db.begin().await?;

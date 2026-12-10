@@ -156,7 +156,7 @@ async fn connect_resumes_after_the_cursor_it_is_given() {
 #[test]
 fn a_time_cursor_is_the_first_uuidv7_of_its_millisecond() {
     let time = std::time::UNIX_EPOCH + std::time::Duration::from_millis(1_700_000_000_123);
-    let cursor = macro_uuid::Uuid::parse_str(&cursor_at(time)).unwrap();
+    let cursor = quewd_uuid::Uuid::parse_str(&cursor_at(time)).unwrap();
     assert_eq!(cursor.get_version_num(), 7);
     assert_eq!(
         cursor.get_timestamp().map(|timestamp| timestamp.to_unix()),
@@ -331,7 +331,7 @@ async fn a_trigger_with_a_traceparent_still_decodes() {
                 repo_url: None,
                 bot_id: bot_id::BotId::TEST_A,
                 session_id: agent_session::domain::model::AgentSessionId::new_from_uuid(
-                    macro_uuid::Uuid::now_v7(),
+                    quewd_uuid::Uuid::now_v7(),
                 ),
                 owner: "macro|requester@example.com".to_owned(),
                 origin: trigger_context::TriggerOrigin::Unknown,

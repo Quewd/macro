@@ -8,7 +8,7 @@ const ALICE_CONTACT_ID: &str = "00000000-0000-0000-0000-0000000c8001";
 const BOB_CONTACT_ID: &str = "00000000-0000-0000-0000-0000000c8002";
 fn make_contact(link_id: Uuid, email: &str, name: Option<&str>) -> Contact {
     Contact {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         link_id,
         email_address: Some(email.to_string()),
         name: name.map(|n| n.to_string()),

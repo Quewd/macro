@@ -230,7 +230,7 @@ pub(super) async fn insert_source(
     let Some((kind, columns)) = source_columns(origin) else {
         return Ok(None);
     };
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     // The depth is read from the acting session's own source in the same
     // statement, so a chain's depth cannot disagree with the rows it is made
     // of. An acting session with no source (one that predates sources, or a

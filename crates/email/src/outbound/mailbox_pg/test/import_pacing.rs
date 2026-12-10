@@ -191,14 +191,14 @@ async fn a_paced_import_round_does_not_take_another_mailboxs_turn(db: PgPool) {
     .execute(&db)
     .await
     .unwrap();
-    let polled = macro_uuid::generate_uuid_v7();
+    let polled = quewd_uuid::generate_uuid_v7();
     sqlx::query!(r#"
         INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,grant_generation)
         VALUES ($1,'macro|polled@example.com','outlook-owner','polled@example.com','OUTLOOK',1)
     "#,polled).execute(&db).await.unwrap();
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete,position) VALUES ($1,$2,1,'mail_folder','folder',true,'checkpoint')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         polled
     )
     .execute(&db)
@@ -228,7 +228,7 @@ async fn an_import_first_turn_whose_rounds_all_wait_for_room_reads_a_poll(db: Pg
     for folder in 0..11 {
         sqlx::query!(
             "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id) VALUES ($1,$2,1,'mail_folder','folder-' || $3)",
-            macro_uuid::generate_uuid_v7(),
+            quewd_uuid::generate_uuid_v7(),
             importing,
             folder.to_string()
         )
@@ -253,14 +253,14 @@ async fn an_import_first_turn_whose_rounds_all_wait_for_room_reads_a_poll(db: Pg
     .execute(&db)
     .await
     .unwrap();
-    let polled = macro_uuid::generate_uuid_v7();
+    let polled = quewd_uuid::generate_uuid_v7();
     sqlx::query!(r#"
         INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,grant_generation)
         VALUES ($1,'macro|polled@example.com','outlook-owner','polled@example.com','OUTLOOK',1)
     "#,polled).execute(&db).await.unwrap();
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete,position,next_run_at) VALUES ($1,$2,1,'mail_folder','folder',true,'checkpoint',now() - interval '30 minutes')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         polled
     )
     .execute(&db)
@@ -341,14 +341,14 @@ async fn an_import_round_the_gate_refuses_waits_like_a_paced_one(db: PgPool) {
     .execute(&db)
     .await
     .unwrap();
-    let polled = macro_uuid::generate_uuid_v7();
+    let polled = quewd_uuid::generate_uuid_v7();
     sqlx::query!(r#"
         INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,grant_generation)
         VALUES ($1,'macro|polled@example.com','outlook-owner','polled@example.com','OUTLOOK',1)
     "#,polled).execute(&db).await.unwrap();
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete,position) VALUES ($1,$2,1,'mail_folder','folder',true,'checkpoint')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         polled
     )
     .execute(&db)

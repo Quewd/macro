@@ -3,8 +3,8 @@ use macro_db_migrator::MACRO_DB_MIGRATIONS;
 
 fn connection() -> Connection {
     Connection {
-        id: macro_uuid::generate_uuid_v7(),
-        namespace: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
+        namespace: quewd_uuid::generate_uuid_v7(),
         user_id: MacroUserIdStr::parse_from_str("macro|granola-a@test.com")
             .unwrap()
             .into_owned(),
@@ -19,7 +19,7 @@ fn connection() -> Connection {
 }
 fn event() -> Event {
     Event {
-        event_id: macro_uuid::generate_uuid_v7(),
+        event_id: quewd_uuid::generate_uuid_v7(),
         event_type: EventType::Generated,
         note_id: NoteId("not_123456789abcde".into()),
         occurred_at: chrono::Utc::now(),
@@ -99,10 +99,10 @@ async fn encryption_is_bound_to_the_connection() {
         .connect_lazy("postgres://localhost/test")
         .unwrap();
     let repo = PgSyncRepository::new(pool, &[7; 32]);
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     let encrypted = repo.encrypt(id, SigningSecret("secret".into())).unwrap();
     assert!(
-        repo.decrypt(macro_uuid::generate_uuid_v7(), encrypted)
+        repo.decrypt(quewd_uuid::generate_uuid_v7(), encrypted)
             .is_err()
     );
 }
@@ -190,7 +190,7 @@ async fn connecting_starts_sync_and_disconnecting_stops_it_without_leaking_deliv
         connection.id,
         "an active sync is not re-registered"
     );
-    let id = macro_uuid::generate_uuid_v7().to_string();
+    let id = quewd_uuid::generate_uuid_v7().to_string();
     let timestamp = chrono::Utc::now().timestamp().to_string();
     let body = serde_json::to_vec(&serde_json::json!({
         "event_id":id, "event_type":"note.generated", "note_id":"not_123456789abcde",
@@ -373,7 +373,7 @@ async fn backfill_pages_are_leased_resumed_and_restarted_on_connect(pool: PgPool
 
     // Connecting Granola again starts history over on the new connection.
     let reconnected = Connection {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         ..connection.clone()
     };
     assert!(repo.reserve(&reconnected).await.unwrap());

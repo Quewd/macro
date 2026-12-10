@@ -13,7 +13,7 @@ async fn explicit_edits_compare_revisions_and_cascade(pool: PgPool) {
         VALUES ($1, 'memory@example.com', 'memory@example.com', 'stripe_memory') RETURNING id
     ) INSERT INTO "User" (id, email, macro_user_id)
     SELECT 'macro|memory@example.com', 'memory@example.com', id FROM created"#,
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7()
     )
     .execute(&pool)
     .await
@@ -51,7 +51,7 @@ async fn generation_is_atomic_and_daily_rows_are_immutable(pool: PgPool) {
         VALUES ($1, 'memory@example.com', 'memory@example.com', 'stripe_memory') RETURNING id
     ) INSERT INTO "User" (id, email, macro_user_id)
     SELECT 'macro|memory@example.com', 'memory@example.com', id FROM created"#,
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7()
     )
     .execute(&pool)
     .await
@@ -91,7 +91,7 @@ async fn leases_preserve_first_failed_day_and_catch_up_sequentially(pool: PgPool
         VALUES ($1, 'memory@example.com', 'memory@example.com', 'stripe_memory') RETURNING id
     ) INSERT INTO "User" (id, email, macro_user_id)
     SELECT 'macro|memory@example.com', 'memory@example.com', id FROM created"#,
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7()
     )
     .execute(&pool)
     .await
@@ -154,7 +154,7 @@ async fn claims_count_attempts_per_day_and_retries_wait(pool: PgPool) {
         VALUES ($1, 'memory@example.com', 'memory@example.com', 'stripe_memory') RETURNING id
     ) INSERT INTO "User" (id, email, macro_user_id)
     SELECT 'macro|memory@example.com', 'memory@example.com', id FROM created"#,
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7()
     )
     .execute(&pool)
     .await
@@ -213,7 +213,7 @@ async fn staged_pieces_survive_until_the_day_commits(pool: PgPool) {
         VALUES ($1, 'memory@example.com', 'memory@example.com', 'stripe_memory') RETURNING id
     ) INSERT INTO "User" (id, email, macro_user_id)
     SELECT 'macro|memory@example.com', 'memory@example.com', id FROM created"#,
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7()
     )
     .execute(&pool)
     .await

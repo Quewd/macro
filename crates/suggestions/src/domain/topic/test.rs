@@ -1,5 +1,5 @@
 use chrono::TimeDelta;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_entity::EntityType;
 
 use super::*;

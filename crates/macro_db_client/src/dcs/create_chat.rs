@@ -60,7 +60,7 @@ pub async fn create_chat_v2(
         append_attachment_to_chat(&mut transaction, attachment).await?;
     }
 
-    let chat_uuid = macro_uuid::string_to_uuid(&chat.id)?;
+    let chat_uuid = quewd_uuid::string_to_uuid(&chat.id)?;
     entity_access_db_utils::insert_entity_access_row(
         &mut transaction,
         &chat_uuid,

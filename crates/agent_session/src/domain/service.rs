@@ -50,7 +50,7 @@ use dashmap::DashMap;
 use dashmap::mapref::entry::Entry;
 use entity_access::domain::models::{EntityAccessReceipt, EntityType, OwnerAccessLevel};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use tokio::sync::{Mutex, mpsc, oneshot, watch};
 use tokio_util::{sync::CancellationToken, task::TaskTracker};
 use tracing::Instrument as _;
@@ -2132,7 +2132,7 @@ where
 
         let log_id = match &self.claim {
             Some(_) if boundary.is_none() && turn_state.is_none() && batches(&log.content) => {
-                let id = macro_uuid::generate_uuid_v7();
+                let id = quewd_uuid::generate_uuid_v7();
                 self.buffer.push(BufferedFrame {
                     id,
                     log: log.clone(),

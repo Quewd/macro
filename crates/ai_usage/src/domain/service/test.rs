@@ -401,7 +401,7 @@ async fn usage_on_a_team_provider_key_is_recorded_against_it_and_never_counted()
     let repo = FakeRepo::default();
     let service = UsageServiceImpl::new(repo.clone()).with_enforcement(AiUsageEnforcement::Enabled);
     let actor = MacroUserIdStr::try_from("macro|someone@example.com".to_owned()).unwrap();
-    let key = macro_uuid::generate_uuid_v7();
+    let key = quewd_uuid::generate_uuid_v7();
     let event = UsageContext::new(AiFeature::AgentSession, actor)
         .with_agent_api_key(key)
         .into_event(

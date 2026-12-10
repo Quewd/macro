@@ -295,7 +295,7 @@ where
         session_id: AgentSessionId,
         action_id: AgentActionId,
         actor: Option<MacroUserIdStr<'static>>,
-        announcement_message_id: Option<macro_uuid::Uuid>,
+        announcement_message_id: Option<quewd_uuid::Uuid>,
         failure: CommandFailure,
     ) {
         self.publish_lifecycle(session_id, |identity| {
@@ -324,12 +324,12 @@ where
 }
 
 /// Seeds [`refusal_message_id`], so a redelivered refusal finds its message.
-const REFUSAL_MESSAGE_NAMESPACE: macro_uuid::Uuid =
-    macro_uuid::Uuid::from_u128(0x6c0f_3a5e_9d21_4b7e_8f30_2a41_c7d5_e913);
+const REFUSAL_MESSAGE_NAMESPACE: quewd_uuid::Uuid =
+    quewd_uuid::Uuid::from_u128(0x6c0f_3a5e_9d21_4b7e_8f30_2a41_c7d5_e913);
 
 /// The message that tells a conversation why one prompt was refused.
-fn refusal_message_id(session_id: AgentSessionId, action_id: AgentActionId) -> macro_uuid::Uuid {
-    macro_uuid::Uuid::new_v5(
+fn refusal_message_id(session_id: AgentSessionId, action_id: AgentActionId) -> quewd_uuid::Uuid {
+    quewd_uuid::Uuid::new_v5(
         &REFUSAL_MESSAGE_NAMESPACE,
         format!("{session_id}:{action_id}").as_bytes(),
     )

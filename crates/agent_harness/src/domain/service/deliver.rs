@@ -897,7 +897,7 @@ where
     pub(super) async fn resolve_announced_reply(
         &self,
         session_id: AgentSessionId,
-        message_id: Option<macro_uuid::Uuid>,
+        message_id: Option<quewd_uuid::Uuid>,
         origin: Option<&AnnounceOrigin>,
         actor: Option<&MacroUserIdStr<'static>>,
         outcome: ReplyOutcome,

@@ -9,7 +9,7 @@ fn user(name: &str) -> MacroUserIdStr<'static> {
 }
 fn state(name: &str) -> SyncState {
     SyncState {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         user_id: user(name),
         scope: Scope::All,
         enabled: true,
@@ -130,8 +130,8 @@ impl FakeRepo {
     fn syncing(user: MacroUserIdStr<'static>) -> Self {
         let repo = Self::default();
         repo.connections.lock().unwrap().push(Connection {
-            id: macro_uuid::generate_uuid_v7(),
-            namespace: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
+            namespace: quewd_uuid::generate_uuid_v7(),
             user_id: user,
             scope: Scope::All,
             enabled: true,
@@ -215,7 +215,7 @@ impl SyncRepository for FakeRepo {
         Ok(Some(Job {
             connection,
             event: events.remove(0),
-            lease_id: macro_uuid::generate_uuid_v7(),
+            lease_id: quewd_uuid::generate_uuid_v7(),
             attempts: 1,
         }))
     }
@@ -241,7 +241,7 @@ impl SyncRepository for FakeRepo {
             return Ok(None);
         }
         backfill.attempts += 1;
-        let lease_id = macro_uuid::generate_uuid_v7();
+        let lease_id = quewd_uuid::generate_uuid_v7();
         backfill.lease_id = Some(lease_id);
         Ok(Some(BackfillJob {
             connection: connection.clone(),
@@ -501,7 +501,7 @@ struct RecordedCalls(Mutex<Vec<ImportedCall>>);
 impl CallImportService for RecordedCalls {
     async fn ingest(&self, call: ImportedCall) -> Result<Uuid> {
         self.0.lock().unwrap().push(call);
-        Ok(macro_uuid::generate_uuid_v7())
+        Ok(quewd_uuid::generate_uuid_v7())
     }
     async fn list(&self, _user: &MacroUserIdStr<'static>) -> Result<Vec<ImportedCallPreview>> {
         Ok(Vec::new())

@@ -5,8 +5,8 @@ use macro_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
 
 fn connection() -> Connection {
     Connection {
-        id: macro_uuid::generate_uuid_v7(),
-        namespace: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
+        namespace: quewd_uuid::generate_uuid_v7(),
         user_id: MacroUserIdStr::parse_from_str("macro|owner@test.com")
             .unwrap()
             .into_owned(),

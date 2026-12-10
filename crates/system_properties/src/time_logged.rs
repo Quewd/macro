@@ -9,7 +9,7 @@
 #[cfg(test)]
 mod test;
 
-use macro_uuid::generate_uuid_v7;
+use quewd_uuid::generate_uuid_v7;
 use models_properties::api::PropertyValue;
 use sqlx::{PgExecutor, Postgres, Transaction};
 

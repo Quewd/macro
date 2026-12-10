@@ -1,6 +1,6 @@
 use ai_billing::domain::{BillingError, Entitlement, EntitlementSource, PlanTier, UserPlan};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use super::EntitlementRoutinePlans;
 use crate::domain::ports::RoutinePlans;

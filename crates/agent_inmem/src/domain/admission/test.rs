@@ -55,7 +55,7 @@ async fn unsupported_owners_are_not_substituted_with_system_identity() {
     let (funding, admission) = funding(Ok(()));
     for owner in [
         Owner::Bot(bot_id::BotId::TEST_A),
-        Owner::Team(macro_uuid::generate_uuid_v7()),
+        Owner::Team(quewd_uuid::generate_uuid_v7()),
     ] {
         assert!(matches!(
             fund_turn(

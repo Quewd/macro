@@ -22,7 +22,7 @@ async fn the_owner_gets_an_edit_receipt_and_a_stranger_none(pool: PgPool) {
     let owner_id = format!("macro|creators-owner-{}@macro.com", Uuid::new_v4());
     let stranger_id = format!("macro|creators-stranger-{}@macro.com", Uuid::new_v4());
     for user_id in [&owner_id, &stranger_id] {
-        let macro_user_id = macro_uuid::generate_uuid_v7();
+        let macro_user_id = quewd_uuid::generate_uuid_v7();
         sqlx::query!(
             r#"INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $2, $2)"#,
             macro_user_id,

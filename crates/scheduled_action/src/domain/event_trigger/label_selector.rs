@@ -1,6 +1,6 @@
 //! Which email labels an `email.labeled` routine watches.
 
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 
 const MAX_LABELS: usize = 100;

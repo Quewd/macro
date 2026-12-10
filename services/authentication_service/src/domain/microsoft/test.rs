@@ -10,8 +10,8 @@ type Service = MicrosoftAuthService<
 
 fn attempt() -> LinkAttempt {
     LinkAttempt {
-        id: macro_uuid::generate_uuid_v7(),
-        owner: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
+        owner: quewd_uuid::generate_uuid_v7(),
         identity_provider_id: "microsoft".into(),
         redirect_uri: "https://auth.example.com/callback".into(),
         return_uri: Some("https://app.example.com".into()),
@@ -146,7 +146,7 @@ async fn lost_rotation_fence_never_returns_or_caches_the_access_token() {
                 "Mail.ReadWrite".into(),
                 "Mail.Send".into(),
             ],
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             generation: 1,
             revision: 0,
             owner: "owner".into(),
@@ -182,7 +182,7 @@ async fn lost_rotation_fence_never_returns_or_caches_the_access_token() {
     let service = Service::new(repo, provider, Arc::new(cipher));
     assert!(matches!(
         service
-            .access_token(macro_uuid::generate_uuid_v7(), 1, 1, false)
+            .access_token(quewd_uuid::generate_uuid_v7(), 1, 1, false)
             .await,
         Err(MicrosoftAuthError::Busy)
     ));
@@ -191,7 +191,7 @@ async fn lost_rotation_fence_never_returns_or_caches_the_access_token() {
 
 #[tokio::test]
 async fn revoked_grants_are_checked_before_cache_hits() {
-    let grant_id = macro_uuid::generate_uuid_v7();
+    let grant_id = quewd_uuid::generate_uuid_v7();
     let mut repo = MockMicrosoftGrantRepository::new();
     repo.expect_active_grant()
         .once()
@@ -211,7 +211,7 @@ async fn revoked_grants_are_checked_before_cache_hits() {
     );
     assert!(matches!(
         service
-            .access_token(macro_uuid::generate_uuid_v7(), 1, 1, false)
+            .access_token(quewd_uuid::generate_uuid_v7(), 1, 1, false)
             .await,
         Err(MicrosoftAuthError::ReauthorizationRequired)
     ));
@@ -477,7 +477,7 @@ async fn reconnecting_an_inbox_never_depends_on_the_flag_or_the_switch() {
 
 #[tokio::test]
 async fn tokens_report_whether_the_cache_served_them() {
-    let grant_id = macro_uuid::generate_uuid_v7();
+    let grant_id = quewd_uuid::generate_uuid_v7();
     let mut repo = MockMicrosoftGrantRepository::new();
     repo.expect_active_grant()
         .times(2)
@@ -514,7 +514,7 @@ async fn tokens_report_whether_the_cache_served_them() {
         .once()
         .returning(|_, _, _| Ok(MicrosoftRefreshToken::new("refresh".into())));
     let service = Service::new(repo, provider, Arc::new(cipher));
-    let link = macro_uuid::generate_uuid_v7();
+    let link = quewd_uuid::generate_uuid_v7();
 
     let refreshed = service.access_token(link, 1, 1, false).await.unwrap();
     let cached = service.access_token(link, 1, 1, false).await.unwrap();
@@ -527,7 +527,7 @@ async fn tokens_report_whether_the_cache_served_them() {
 fn grant_refused(at: Option<DateTime<Utc>>) -> StoredGrant {
     StoredGrant {
         scopes: scopes(),
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         generation: 1,
         revision: 0,
         owner: "owner".into(),
@@ -564,7 +564,7 @@ async fn a_refused_refresh_is_recorded_without_revoking_the_grant() {
 
     assert!(matches!(
         service
-            .access_token(macro_uuid::generate_uuid_v7(), 1, 1, false)
+            .access_token(quewd_uuid::generate_uuid_v7(), 1, 1, false)
             .await,
         Err(MicrosoftAuthError::ReauthorizationRequired)
     ));
@@ -580,7 +580,7 @@ async fn a_grant_refused_within_the_hour_needs_reconnecting_without_asking_micro
     let mut provider = MockMicrosoftIdentityProvider::new();
     provider.expect_refresh().never();
     let service = Service::new(repo, provider, Arc::new(MockMicrosoftTokenCipher::new()));
-    let link = macro_uuid::generate_uuid_v7();
+    let link = quewd_uuid::generate_uuid_v7();
 
     // A forced refresh waits out the hour too.
     for force_refresh in [false, true] {
@@ -620,7 +620,7 @@ async fn a_grant_refused_over_an_hour_ago_refreshes_again_and_works() {
     let service = Service::new(repo, provider, Arc::new(cipher));
 
     let token = service
-        .access_token(macro_uuid::generate_uuid_v7(), 1, 1, false)
+        .access_token(quewd_uuid::generate_uuid_v7(), 1, 1, false)
         .await
         .unwrap();
     assert_eq!(token.as_str(), "working-again");
@@ -628,7 +628,7 @@ async fn a_grant_refused_over_an_hour_ago_refreshes_again_and_works() {
 
 #[tokio::test]
 async fn a_refusal_another_replica_recorded_answers_before_a_cached_token() {
-    let grant_id = macro_uuid::generate_uuid_v7();
+    let grant_id = quewd_uuid::generate_uuid_v7();
     let reads = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let mut repo = MockMicrosoftGrantRepository::new();
     let counted = reads.clone();
@@ -663,7 +663,7 @@ async fn a_refusal_another_replica_recorded_answers_before_a_cached_token() {
         .once()
         .returning(|_, _, _| Ok(MicrosoftRefreshToken::new("refresh".into())));
     let service = Service::new(repo, provider, Arc::new(cipher));
-    let link = macro_uuid::generate_uuid_v7();
+    let link = quewd_uuid::generate_uuid_v7();
 
     assert!(service.access_token(link, 1, 1, false).await.is_ok());
     assert!(matches!(

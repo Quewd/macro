@@ -16,7 +16,7 @@ use agent_trigger::domain::broker_events::{
 };
 use bot_id::BotId;
 use futures::StreamExt as _;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Notify, broadcast, mpsc};

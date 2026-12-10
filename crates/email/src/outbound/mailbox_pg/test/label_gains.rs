@@ -20,7 +20,7 @@ impl Mailbox {
     async fn new(db: PgPool) -> Self {
         let (sync, link) = fixture(&db).await;
         let stream = sync
-            .claim_stream(macro_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
+            .claim_stream(quewd_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
             .await
             .unwrap()
             .unwrap();
@@ -28,7 +28,7 @@ impl Mailbox {
             .await
             .unwrap();
         let mut lease = sync
-            .claim_message(macro_uuid::generate_uuid_v7())
+            .claim_message(quewd_uuid::generate_uuid_v7())
             .await
             .unwrap()
             .unwrap();

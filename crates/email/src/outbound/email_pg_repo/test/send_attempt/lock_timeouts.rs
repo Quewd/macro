@@ -110,7 +110,7 @@ async fn a_send_admission_runs_beside_a_population_and_gives_up_behind_a_worker(
 ) -> anyhow::Result<()> {
     outlook(&pool).await?;
     let repo = EmailPgRepo::new(pool.clone());
-    let attempt = SendAttemptId(macro_uuid::generate_uuid_v7());
+    let attempt = SendAttemptId(quewd_uuid::generate_uuid_v7());
 
     let held = worker(&pool).await?;
     let blocked = bounded(repo.admit_send(&actor(), link(), attempt, prepared())).await;
@@ -146,7 +146,7 @@ async fn concurrent_admissions_of_one_draft_still_send_it_once(
                 .admit_send(
                     &actor(),
                     link(),
-                    SendAttemptId(macro_uuid::generate_uuid_v7()),
+                    SendAttemptId(quewd_uuid::generate_uuid_v7()),
                     prepared(),
                 )
                 .await
@@ -201,7 +201,7 @@ async fn undo_send_runs_beside_a_population_and_gives_up_behind_a_worker(
 ) -> anyhow::Result<()> {
     outlook(&pool).await?;
     let repo = EmailPgRepo::new(pool.clone());
-    let attempt = SendAttemptId(macro_uuid::generate_uuid_v7());
+    let attempt = SendAttemptId(quewd_uuid::generate_uuid_v7());
     repo.admit_send(&actor(), link(), attempt, prepared())
         .await?;
 
@@ -401,7 +401,7 @@ async fn new_drafts_saved_together_in_one_thread_both_commit(
     let save = |pool: Pool<Postgres>| {
         tokio::spawn(async move {
             let mut draft = prepared();
-            draft.message.db_id = macro_uuid::generate_uuid_v7();
+            draft.message.db_id = quewd_uuid::generate_uuid_v7();
             draft.message.send_time = None;
             EmailPgRepo::new(pool)
                 .insert_message(&draft.message, &draft.contacts, link(), None, true)

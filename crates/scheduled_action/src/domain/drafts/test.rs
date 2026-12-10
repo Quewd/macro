@@ -12,7 +12,7 @@ use super::*;
 use crate::domain::code_check::{self, test::Checker};
 use crate::domain::models::{ActionConfiguration, ActionKind, CreatedItem};
 use crate::domain::ports::{HandedBack, StaleDraft};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 pub(super) const OWNER: &str = "macro|owner@example.com";
 pub(super) const BUG_REPORTS: &str = "every time a message gets sent in bug-reports make a task";
@@ -545,12 +545,12 @@ async fn a_draft_runs_in_a_hidden_read_only_session_and_hands_back_its_last_chec
 /// session finds the channel itself and the draft watches it.
 #[tokio::test]
 async fn a_large_workspace_drafts_the_channel_the_description_names() {
-    let bug_reports = macro_uuid::generate_uuid_v7();
+    let bug_reports = quewd_uuid::generate_uuid_v7();
     let mut ranked: Vec<(String, Uuid)> = (0..5_000)
         .map(|index| {
             (
                 format!("channel-{index:04}"),
-                macro_uuid::generate_uuid_v7(),
+                quewd_uuid::generate_uuid_v7(),
             )
         })
         .collect();
@@ -614,7 +614,7 @@ async fn a_large_workspace_drafts_the_channel_the_description_names() {
 /// on its first page; the session pages on until it finds it.
 #[tokio::test]
 async fn a_channel_past_searchs_first_page_is_still_found() {
-    let bug_reports = macro_uuid::generate_uuid_v7();
+    let bug_reports = quewd_uuid::generate_uuid_v7();
     let mut ranked: Vec<(String, Uuid)> = [
         "bug-reports-archive",
         "bug-reports-2025",
@@ -624,7 +624,7 @@ async fn a_channel_past_searchs_first_page_is_still_found() {
         "bug-reports-triage",
     ]
     .into_iter()
-    .map(|name| (name.to_owned(), macro_uuid::generate_uuid_v7()))
+    .map(|name| (name.to_owned(), quewd_uuid::generate_uuid_v7()))
     .collect();
     ranked.push(("bug-reports".to_owned(), bug_reports));
     let channels = Arc::new(Channels {
@@ -1537,8 +1537,8 @@ async fn the_sweep_deletes_drafts_a_stopped_process_left_behind() {
     let rows = Arc::new(Rows::default());
     let sessions = Arc::new(Sessions::new(&rows, Box::new(|_| Vec::new())));
     let (old, new) = (
-        macro_uuid::generate_uuid_v7(),
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
     );
     rows.begin(old, &owner(), bot_id::MACRO_NEW_BOT_ID)
         .await
@@ -1561,7 +1561,7 @@ async fn the_sweep_deletes_drafts_a_stopped_process_left_behind() {
 /// the database, uses its id, and says it made it, so the review can show it.
 #[tokio::test]
 async fn a_draft_that_needs_a_new_database_creates_it_references_it_and_says_so() {
-    let database = macro_uuid::generate_uuid_v7().to_string();
+    let database = quewd_uuid::generate_uuid_v7().to_string();
     let made = database.clone();
     let rows = Arc::new(Rows::default());
     let sessions = Arc::new(Sessions::new(

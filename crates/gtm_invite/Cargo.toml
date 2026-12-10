@@ -33,7 +33,7 @@ macro_authorization = { path = "../macro_authorization", optional = true, defaul
   "axum",
 ] }
 macro_user_id = { path = "../macro_user_id" }
-macro_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../macro_uuid" }
 rate_limit = { path = "../rate_limit", features = ["axum"] }
 
 # Axum dependencies (for inbound)

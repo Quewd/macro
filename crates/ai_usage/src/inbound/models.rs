@@ -4,7 +4,7 @@
 use crate::domain::{self, AiFeature, ModelPricing, UsageAmount};
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde::Serialize;
 use utoipa::ToSchema;
 

@@ -176,7 +176,7 @@ impl Dispatcher {
         session: AgentSessionId,
         sender: &MacroUserIdStr<'static>,
         content: &str,
-        message_id: macro_uuid::Uuid,
+        message_id: quewd_uuid::Uuid,
         context: Option<trigger_context::TriggerContext>,
         details: &mut TriggerDetails,
     ) -> Result<(), DispatchError> {

@@ -8,7 +8,7 @@ use non_empty::NonEmpty;
 
 #[tracing::instrument(skip(db))]
 pub async fn get_user_name(db: &sqlx::PgPool, macro_user_id: &str) -> anyhow::Result<UserName> {
-    let macro_user_id = macro_uuid::string_to_uuid(macro_user_id)?;
+    let macro_user_id = quewd_uuid::string_to_uuid(macro_user_id)?;
     let name: Option<UserName> = sqlx::query!(
         r#"
             SELECT

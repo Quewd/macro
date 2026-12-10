@@ -306,7 +306,7 @@ pub struct DraftRetirementService<R, G> {
 }
 impl<R: DraftTransferRepository, G: DraftRetirementGateway> DraftRetirementService<R, G> {
     pub async fn execute_once(&self) -> Result<bool, MailboxError> {
-        let lease = macro_uuid::generate_uuid_v7();
+        let lease = quewd_uuid::generate_uuid_v7();
         let Some(mut plan) = self.repository.claim_transfer_cleanup(lease).await? else {
             return Ok(false);
         };

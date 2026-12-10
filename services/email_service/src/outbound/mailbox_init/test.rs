@@ -17,7 +17,7 @@ impl CompletedMailboxGrantSource for Grants {
 }
 
 async fn actor(db: &PgPool, email: &str) -> (Uuid, MacroUserIdStr<'static>) {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     let macro_id = MacroUserIdStr::try_from(format!("macro|{email}")).unwrap();
     sqlx::query!(
         "INSERT INTO macro_user (id,username,email,stripe_customer_id) VALUES ($1,$2,$3,$4)",
@@ -42,7 +42,7 @@ async fn actor(db: &PgPool, email: &str) -> (Uuid, MacroUserIdStr<'static>) {
 }
 
 async fn attempt(db: &PgPool, actor: (Uuid, MacroUserIdStr<'static>)) -> InitializeMailbox {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!("INSERT INTO in_progress_user_link (id,macro_user_id,email_provider,linked_email) VALUES ($1,$2,'OUTLOOK','mailbox@example.com')",id,actor.0)
         .execute(db).await.unwrap();
     InitializeMailbox {
@@ -61,7 +61,7 @@ fn grant(owner: Uuid) -> VerifiedMailboxGrant {
             "Mail.Send".into(),
         ],
         calendar_requested: false,
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         generation: 1,
         owner,
         email: "mailbox@example.com".into(),

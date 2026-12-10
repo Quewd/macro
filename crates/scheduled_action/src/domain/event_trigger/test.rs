@@ -812,7 +812,7 @@ fn github_stands_alone_and_only_it_takes_a_payload_match() {
 #[test]
 fn github_deliveries_normalize_with_their_payload_and_reject_odd_names() {
     let incoming = |event: &str| IncomingEvent {
-        event_id: macro_uuid::generate_uuid_v7(),
+        event_id: quewd_uuid::generate_uuid_v7(),
         schema_version: 1,
         routine_id: None,
         payload: EventPayload::Github(github::broker::GithubWebhookTopicEvent::Received(

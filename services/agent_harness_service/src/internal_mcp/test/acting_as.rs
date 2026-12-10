@@ -21,7 +21,7 @@ impl SessionCodeMode for RecordingCodeMode {
         _: &AgentSession,
         _: ExecutionId,
         acting_as: ToolActor,
-        _: macro_uuid::Uuid,
+        _: quewd_uuid::Uuid,
         _: ProgramRequest,
         _: tokio_util::sync::CancellationToken,
     ) -> Result<ExecutionReceipt, CodeModeError> {

@@ -23,7 +23,7 @@ kafka_util = { path = "../kafka_util" }
 macro_authorization = { path = "../macro_authorization", features = ["postgres"] }
 quewd_event_broker = { path = "../macro_event_broker", features = ["outbound"] }
 macro_user_id = { path = "../macro_user_id" }
-macro_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../macro_uuid" }
 messages = { path = "../messages", features = ["broker", "outbound"] }
 model-entity = { path = "../model-entity" }
 model_owner = { path = "../model_owner" }

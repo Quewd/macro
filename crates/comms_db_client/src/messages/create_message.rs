@@ -17,7 +17,7 @@ pub async fn create_message<'e, E>(executor: E, options: CreateMessageOptions) -
 where
     E: Executor<'e, Database = Postgres>,
 {
-    let message_id = macro_uuid::generate_uuid_v7();
+    let message_id = quewd_uuid::generate_uuid_v7();
 
     let message = sqlx::query!(
         r#"

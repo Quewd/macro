@@ -3,7 +3,7 @@
 pub use invite_email::{InviteToMacro, ReferralCode};
 
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::ShortUuidConverter;
+use quewd_uuid::ShortUuidConverter;
 use rate_limit::RateLimitExceeded;
 
 /// A referral recorded for the first time.

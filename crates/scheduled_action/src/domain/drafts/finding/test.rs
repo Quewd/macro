@@ -14,7 +14,7 @@ use super::super::{Draft, DraftedRoutine, RoutineDrafts};
 use super::*;
 use crate::domain::code_check::test::Checker;
 use crate::domain::ports::{CodeOutcome, CodeRun, CodeUnavailable, StepProblems};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 /// Answers the find call with `find`, failing without it, or never, when it
 /// `hangs`; records every call.

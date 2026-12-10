@@ -1,5 +1,5 @@
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use super::*;
 use bot_id::BotId;

@@ -64,7 +64,7 @@ async fn peer() -> Peer {
 }
 
 fn harness_id() -> HarnessId {
-    HarnessId::new_from_uuid(macro_uuid::generate_uuid_v7())
+    HarnessId::new_from_uuid(quewd_uuid::generate_uuid_v7())
 }
 
 fn options() -> Vec<SessionConfigOption> {

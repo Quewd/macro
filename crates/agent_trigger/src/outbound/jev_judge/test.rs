@@ -2,7 +2,7 @@ use std::sync::Mutex;
 
 use chrono::Utc;
 use jev::domain::{JevError, Probability};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use messages::domain::{events::MessageEventAttachment, models::MessageParent};
 
 use super::*;

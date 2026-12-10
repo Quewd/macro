@@ -294,7 +294,7 @@ impl<R: MailboxSettingsRepository, G: MailboxSettingsGateway> MailboxSettingsSer
         let Some(lease) = self
             .repository
             .claim_settings(
-                macro_uuid::generate_uuid_v7(),
+                quewd_uuid::generate_uuid_v7(),
                 self.outlook_sync,
                 self.outlook_writes,
             )

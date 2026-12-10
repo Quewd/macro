@@ -19,7 +19,7 @@ mod test;
 use bot_id::BotId;
 use harness_id::{HarnessSlug, HarnessSlugParseError};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use messages::domain::events::MessageEventAttachment;
 use trigger_context::TriggerContext;
 mod current_time;

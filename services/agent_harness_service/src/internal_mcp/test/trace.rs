@@ -21,7 +21,7 @@ impl SessionCodeMode for SpanRecordingCodeMode {
         _: &AgentSession,
         _: ExecutionId,
         _: ai_toolset::actor::ToolActor,
-        _: macro_uuid::Uuid,
+        _: quewd_uuid::Uuid,
         _: ProgramRequest,
         _: tokio_util::sync::CancellationToken,
     ) -> Result<ExecutionReceipt, CodeModeError> {

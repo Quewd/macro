@@ -10,7 +10,7 @@ use entity_access::domain::models::{
     EntityAccessReceipt, EntityType, OwnerAccessLevel, RequiredPermission, ViewAccessLevel,
 };
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use super::error::{AgentSessionError, Result};
 use super::model::{AgentSessionId, ArchiveCause};

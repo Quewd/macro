@@ -8,7 +8,7 @@ use axum::http::StatusCode;
 use chrono::Utc;
 use macro_authorization::MacroAuthorizationState;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde_json::{Value, json};
 
 use super::{RoutineDraftJobRouterState, routine_draft_job_router};
@@ -137,7 +137,7 @@ fn start_as(client_id: Uuid, description: &str) -> Value {
 
 /// A new start's body.
 fn start(description: &str) -> Value {
-    start_as(macro_uuid::generate_uuid_v7(), description)
+    start_as(quewd_uuid::generate_uuid_v7(), description)
 }
 
 const JOBS: &str = "/scheduled-actions/draft-jobs";
@@ -146,7 +146,7 @@ const JOBS: &str = "/scheduled-actions/draft-jobs";
 async fn starts_lists_reads_and_discards_the_callers_drafts() {
     let app = router();
 
-    let client_id = macro_uuid::generate_uuid_v7();
+    let client_id = quewd_uuid::generate_uuid_v7();
     let (status, job) = request(
         &app,
         "POST",

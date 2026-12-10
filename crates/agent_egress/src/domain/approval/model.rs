@@ -5,7 +5,7 @@ use std::fmt;
 use agent_runtime_protocol::domain::action::AgentActionId;
 use agent_runtime_protocol::domain::tool_approval::{ToolApprovalNotice, ToolApprovalStatus};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use super::MACRO_SERVER_SLUG;
 use crate::domain::error::EgressError;
@@ -19,7 +19,7 @@ impl ToolApprovalId {
     /// A fresh id, time-ordered.
     #[must_use]
     pub fn mint() -> Self {
-        Self(macro_uuid::generate_uuid_v7())
+        Self(quewd_uuid::generate_uuid_v7())
     }
 
     /// Wrap a stored id.

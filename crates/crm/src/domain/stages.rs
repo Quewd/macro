@@ -268,7 +268,7 @@ impl<TS: TeamSettingsStore> CrmStageService for CrmStageServiceImpl<TS> {
             let stages: Vec<TeamStage> = requested
                 .into_iter()
                 .map(|stage| TeamStage {
-                    id: macro_uuid::generate_uuid_v7(),
+                    id: quewd_uuid::generate_uuid_v7(),
                     label: stage.label,
                 })
                 .collect();
@@ -295,7 +295,7 @@ impl<TS: TeamSettingsStore> CrmStageService for CrmStageServiceImpl<TS> {
         let stages: Vec<TeamStage> = requested
             .into_iter()
             .map(|stage| TeamStage {
-                id: stage.id.unwrap_or_else(macro_uuid::generate_uuid_v7),
+                id: stage.id.unwrap_or_else(quewd_uuid::generate_uuid_v7),
                 label: stage.label,
             })
             .collect();

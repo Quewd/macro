@@ -27,7 +27,7 @@ async fn appearance_and_history_commit_without_changing_scheduling(pool: PgPool)
         appearance: appearance.clone(),
         chooser: AppearanceChooser::Owner,
         attribution: Attribution::direct(Actor::new_from_user(user(USER_A))),
-        event_id: macro_uuid::generate_uuid_v7(),
+        event_id: quewd_uuid::generate_uuid_v7(),
         occurred_at: Utc::now(),
     };
     assert!(repo.set_appearance(change).await.unwrap().changed());
@@ -37,7 +37,7 @@ async fn appearance_and_history_commit_without_changing_scheduling(pool: PgPool)
             appearance: appearance.clone(),
             chooser: AppearanceChooser::Owner,
             attribution: Attribution::direct(Actor::new_from_user(user(USER_A))),
-            event_id: macro_uuid::generate_uuid_v7(),
+            event_id: quewd_uuid::generate_uuid_v7(),
             occurred_at: Utc::now(),
         })
         .await
@@ -116,7 +116,7 @@ async fn history_failure_rolls_back_the_appearance(pool: PgPool) {
             },
             chooser: AppearanceChooser::Owner,
             attribution: Attribution::direct(Actor::new_from_user(user(USER_A))),
-            event_id: macro_uuid::generate_uuid_v7(),
+            event_id: quewd_uuid::generate_uuid_v7(),
             occurred_at: Utc::now(),
         })
         .await
@@ -133,7 +133,7 @@ fn change(id: Uuid, appearance: EntityAppearance, chooser: AppearanceChooser) ->
         appearance,
         chooser,
         attribution: Attribution::direct(Actor::new_from_user(user(USER_A))),
-        event_id: macro_uuid::generate_uuid_v7(),
+        event_id: quewd_uuid::generate_uuid_v7(),
         occurred_at: Utc::now(),
     }
 }

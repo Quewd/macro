@@ -14,7 +14,7 @@ use agent_session::domain::events::{
 use agent_session::domain::service::MockAgentSessionService;
 use agent_session::testing::RecordingLifecyclePublisher;
 use bot_id::BotId;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use super::*;
 use crate::domain::notifications::PlannedNotification;

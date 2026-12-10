@@ -35,7 +35,7 @@ struct AnthropicKeys;
 impl agent_api_keys::domain::AgentKeys for AnthropicKeys {
     async fn usable_provider(
         &self,
-        _bot_id: macro_uuid::Uuid,
+        _bot_id: quewd_uuid::Uuid,
         _user: &MacroUserIdStr<'_>,
     ) -> agent_api_keys::domain::Result<Option<agent_api_keys::domain::ModelProvider>> {
         Ok(Some(agent_api_keys::domain::ModelProvider::Anthropic))
@@ -43,7 +43,7 @@ impl agent_api_keys::domain::AgentKeys for AnthropicKeys {
 
     async fn usable_key(
         &self,
-        _bot_id: macro_uuid::Uuid,
+        _bot_id: quewd_uuid::Uuid,
         _user: &MacroUserIdStr<'_>,
     ) -> agent_api_keys::domain::Result<Option<agent_api_keys::domain::UsableAgentKey>> {
         Ok(None)
@@ -57,7 +57,7 @@ struct UnreadableKeys;
 impl agent_api_keys::domain::AgentKeys for UnreadableKeys {
     async fn usable_provider(
         &self,
-        _bot_id: macro_uuid::Uuid,
+        _bot_id: quewd_uuid::Uuid,
         _user: &MacroUserIdStr<'_>,
     ) -> agent_api_keys::domain::Result<Option<agent_api_keys::domain::ModelProvider>> {
         Err(agent_api_keys::domain::AgentKeyError::Cipher)
@@ -65,7 +65,7 @@ impl agent_api_keys::domain::AgentKeys for UnreadableKeys {
 
     async fn usable_key(
         &self,
-        _bot_id: macro_uuid::Uuid,
+        _bot_id: quewd_uuid::Uuid,
         _user: &MacroUserIdStr<'_>,
     ) -> agent_api_keys::domain::Result<Option<agent_api_keys::domain::UsableAgentKey>> {
         Err(agent_api_keys::domain::AgentKeyError::Cipher)
@@ -189,7 +189,7 @@ async fn denied_or_unavailable_trigger_open_has_no_side_effects() {
                 SessionOrigin::TaskAssignment(crate::domain::model::TaskAssignmentOrigin {
                     trigger_origin: trigger_context::TriggerOrigin::Unknown,
                     parent: MessageParent::parse("document", "assigned-task").unwrap(),
-                    discussion_id: macro_uuid::generate_uuid_v7(),
+                    discussion_id: quewd_uuid::generate_uuid_v7(),
                     actor: staff_sender(),
                     prompt: "Work on this task".to_owned(),
                     context: None,
@@ -796,7 +796,7 @@ async fn rejection_persistence_failure_keeps_work_and_defers_reply_resolution() 
             action: command.action,
             actor: command.actor,
             announce: command.announce,
-            announced: Some(macro_uuid::generate_uuid_v7()),
+            announced: Some(quewd_uuid::generate_uuid_v7()),
             created_at: chrono::Utc::now(),
             context: None,
             client: None,

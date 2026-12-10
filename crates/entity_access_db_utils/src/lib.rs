@@ -34,7 +34,7 @@ use sqlx::{PgConnection, Postgres, QueryBuilder, Transaction};
 #[tracing::instrument(skip(transaction, source_id), err)]
 pub async fn insert_entity_access_row(
     transaction: &mut Transaction<'_, Postgres>,
-    entity_id: &macro_uuid::Uuid,
+    entity_id: &quewd_uuid::Uuid,
     entity_type: EntityType,
     source_id: &str,
     source_type: EntityAccessSourceType,
@@ -92,7 +92,7 @@ impl OwnerGrantSource {
 #[tracing::instrument(skip(transaction, owner), err)]
 pub async fn upsert_owner_grant(
     transaction: &mut Transaction<'_, Postgres>,
-    entity_id: &macro_uuid::Uuid,
+    entity_id: &quewd_uuid::Uuid,
     entity_type: EntityType,
     owner: &Owner,
 ) -> Result<(), sqlx::Error> {
@@ -134,7 +134,7 @@ pub async fn upsert_owner_grant(
 #[tracing::instrument(skip(transaction), err)]
 pub async fn remove_non_owner_user_entity_access(
     transaction: &mut Transaction<'_, Postgres>,
-    entity_id: &macro_uuid::Uuid,
+    entity_id: &quewd_uuid::Uuid,
     entity_type: EntityType,
     owner_id: &str,
 ) -> Result<(), sqlx::Error> {
@@ -171,7 +171,7 @@ pub async fn remove_non_owner_user_entity_access(
 #[tracing::instrument(skip(transaction), err)]
 pub async fn delete_user_entity_access_rows(
     transaction: &mut Transaction<'_, Postgres>,
-    entity_id: &macro_uuid::Uuid,
+    entity_id: &quewd_uuid::Uuid,
     entity_type: EntityType,
     user_ids: &[MacroUserIdStr<'_>],
 ) -> Result<(), sqlx::Error> {
@@ -206,7 +206,7 @@ pub async fn delete_user_entity_access_rows(
 #[tracing::instrument(skip(transaction), err)]
 pub async fn delete_entity_access_rows(
     transaction: &mut Transaction<'_, Postgres>,
-    entity_id: &macro_uuid::Uuid,
+    entity_id: &quewd_uuid::Uuid,
     entity_type: EntityType,
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
@@ -230,7 +230,7 @@ pub async fn delete_entity_access_rows(
 /// preserves stronger grants. It does not commit the caller's transaction.
 pub async fn ensure_call_participant_comment_access(
     connection: &mut PgConnection,
-    call_id: &macro_uuid::Uuid,
+    call_id: &quewd_uuid::Uuid,
     user_id: MacroUserIdStr<'_>,
 ) -> Result<(), sqlx::Error> {
     let grant = Grant {
@@ -266,7 +266,7 @@ pub async fn ensure_call_participant_comment_access(
 pub async fn upsert_user_entity_access_bulk(
     connection: &mut PgConnection,
     user_ids: &[MacroUserIdStr<'_>],
-    entity_id: &macro_uuid::Uuid,
+    entity_id: &quewd_uuid::Uuid,
     entity_type: EntityType,
     access_level: AccessLevel,
 ) -> anyhow::Result<()> {
@@ -320,7 +320,7 @@ pub struct SimpleEntity {
 #[tracing::instrument(skip(transaction), err)]
 pub async fn get_nested_project_entities(
     transaction: &mut Transaction<'_, Postgres>,
-    project_id: &macro_uuid::Uuid,
+    project_id: &quewd_uuid::Uuid,
 ) -> Result<Vec<SimpleEntity>, sqlx::Error> {
     let results = sqlx::query!(
             r#"
@@ -375,8 +375,8 @@ pub async fn get_nested_project_entities(
 #[tracing::instrument(skip(transaction), err)]
 pub async fn walk_up_project_tree(
     transaction: &mut Transaction<'_, Postgres>,
-    project_id: &macro_uuid::Uuid,
-) -> Result<Vec<macro_uuid::Uuid>, sqlx::Error> {
+    project_id: &quewd_uuid::Uuid,
+) -> Result<Vec<quewd_uuid::Uuid>, sqlx::Error> {
     let results = sqlx::query!(
         r#"
             WITH RECURSIVE parent_projects AS (
@@ -397,7 +397,7 @@ pub async fn walk_up_project_tree(
             "#,
         &project_id.to_string()
     )
-    .map(|p| macro_uuid::string_to_uuid(&p.id).unwrap()) // SAFETY: the project_id is always a uuid, we just haven't migrated the type to be that in the db schema
+    .map(|p| quewd_uuid::string_to_uuid(&p.id).unwrap()) // SAFETY: the project_id is always a uuid, we just haven't migrated the type to be that in the db schema
     .fetch_all(transaction.as_mut())
     .await?;
 
@@ -409,7 +409,7 @@ pub async fn walk_up_project_tree(
 #[tracing::instrument(skip(transaction), err)]
 pub async fn update_entity_access_channel_share_permissions(
     transaction: &mut Transaction<'_, Postgres>,
-    entity_id: &macro_uuid::Uuid,
+    entity_id: &quewd_uuid::Uuid,
     entity_type: EntityType,
     channel_perms: &[UpdateChannelSharePermission],
 ) -> Result<(), sqlx::Error> {
@@ -479,8 +479,8 @@ pub async fn update_entity_access_channel_share_permissions(
                     &remove_channel_ids,
                     &project_items
                         .iter()
-                        .map(|p| macro_uuid::string_to_uuid(&p.entity_id).unwrap())
-                        .collect::<Vec<macro_uuid::Uuid>>(),
+                        .map(|p| quewd_uuid::string_to_uuid(&p.entity_id).unwrap())
+                        .collect::<Vec<quewd_uuid::Uuid>>(),
                     &project_items
                         .iter()
                         .filter_map(|p| {
@@ -577,7 +577,7 @@ pub async fn update_entity_access_channel_share_permissions(
                     .iter()
                     .filter(|e| !(e.entity_type == "project" && e.entity_id == granted_from))
                     .filter_map(|e| {
-                        macro_uuid::string_to_uuid(&e.entity_id)
+                        quewd_uuid::string_to_uuid(&e.entity_id)
                             .ok()
                             .map(|id| (id, e.entity_type.clone()))
                     })

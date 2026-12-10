@@ -3,7 +3,7 @@ use agent_runtime_protocol::domain::schema::v0::{AcpMessage, SystemEvent, ToServ
 use bots::domain::models::BotId;
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_owner::Owner;
 
 use super::error::AgentSessionError;

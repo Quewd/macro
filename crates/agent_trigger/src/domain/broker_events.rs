@@ -14,7 +14,7 @@ use channels::domain::broker_events::{ChannelEventAttachment, ChannelMessagePost
 use channels::domain::models::ChannelType;
 use quewd_event_broker::{Event, MacroEvent, TopicEvent};
 use quewd_event_topics::MacroAgentSessionsTopic;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use messages::domain::events::{MessageEventAttachment, MessagePostedMetadata};
 use messages::domain::models::MessageParent;
 use serde::{Deserialize, Serialize};

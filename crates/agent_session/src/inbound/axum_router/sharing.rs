@@ -37,7 +37,7 @@ where
     path = "/agent-sessions/{session_id}/permissions",
     tag = "agent-sessions",
     operation_id = "get_agent_session_permissions",
-    params(("session_id" = macro_uuid::Uuid, Path, description = "ID of the agent session")),
+    params(("session_id" = quewd_uuid::Uuid, Path, description = "ID of the agent session")),
     responses((status = 200, body = SharePermissionV2), (status = 403, body = String), (status = 500, body = String))
 )]
 /// Read sharing settings for a session the caller can view.
@@ -63,7 +63,7 @@ pub async fn get_agent_session_permissions<
     path = "/agent-sessions/{session_id}/permissions",
     tag = "agent-sessions",
     operation_id = "update_agent_session_permissions",
-    params(("session_id" = macro_uuid::Uuid, Path, description = "ID of the agent session")),
+    params(("session_id" = quewd_uuid::Uuid, Path, description = "ID of the agent session")),
     request_body = UpdateSharePermissionRequestV2,
     responses((status = 200, body = SharePermissionV2), (status = 400, body = String), (status = 403, body = String), (status = 409, body = String), (status = 500, body = String))
 )]

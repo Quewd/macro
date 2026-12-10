@@ -47,13 +47,13 @@ impl ImportedCallRepository for PgImportedCallRepository {
         let id = existing
             .as_ref()
             .map(|r| r.call_id)
-            .unwrap_or_else(macro_uuid::generate_uuid_v7);
+            .unwrap_or_else(quewd_uuid::generate_uuid_v7);
         let duration = call
             .started_at
             .zip(call.ended_at)
             .map(|(s, e)| (e - s).num_milliseconds());
         if existing.is_none() {
-            let share_id = macro_uuid::generate_uuid_v7().to_string();
+            let share_id = quewd_uuid::generate_uuid_v7().to_string();
             share_permission_db_utils::create_private_share_permission(tx.as_mut(), &share_id)
                 .await?;
             sqlx::query!(

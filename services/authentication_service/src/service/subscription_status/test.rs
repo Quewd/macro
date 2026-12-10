@@ -23,7 +23,7 @@ impl EntitlementSource for Entitlements {
     }
     async fn team_payer(
         &self,
-        _: macro_uuid::Uuid,
+        _: quewd_uuid::Uuid,
     ) -> ai_billing::domain::Result<Option<MacroUserIdStr<'static>>> {
         unreachable!()
     }
@@ -144,7 +144,7 @@ async fn team_member_reads_the_owners_customer_but_only_their_own_seat() {
     let owner = MacroUserIdStr::try_from("macro|owner@example.com")
         .unwrap()
         .into_owned();
-    let team_id = macro_uuid::generate_uuid_v7();
+    let team_id = quewd_uuid::generate_uuid_v7();
     let mut entitlement = Entitlement::personal(user(), PlanTier::Max);
     entitlement.payer = owner.clone();
     entitlement.scope = PayerScope::TeamMember { team_id };
@@ -227,7 +227,7 @@ async fn unlimited_ai_usage_does_not_hide_an_existing_paid_subscription() {
 
 #[tokio::test]
 async fn ordinary_team_members_keep_renewal_without_requesting_financial_details() {
-    let team_id = macro_uuid::generate_uuid_v7();
+    let team_id = quewd_uuid::generate_uuid_v7();
     let mut entitlement = Entitlement::personal(user(), PlanTier::Max);
     entitlement.scope = PayerScope::TeamMember { team_id };
     let mut service = service(entitlement, None);
@@ -250,7 +250,7 @@ async fn ordinary_team_members_keep_renewal_without_requesting_financial_details
 
 #[tokio::test]
 async fn flag_off_billing_admins_keep_renewal_without_reading_the_billing_breakdown() {
-    let team_id = macro_uuid::generate_uuid_v7();
+    let team_id = quewd_uuid::generate_uuid_v7();
     let mut entitlement = Entitlement::personal(user(), PlanTier::Max);
     entitlement.scope = PayerScope::TeamMember { team_id };
     let mut service = service_with_rollout(entitlement, None, rollout(false));

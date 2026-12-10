@@ -10,7 +10,7 @@
 use std::num::NonZeroU32;
 
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use super::Result;
 use super::credit_grant::{CreditGrant, CreditGrantRepo};

@@ -14,7 +14,7 @@ fn snapshot(owner: &str, revision: chrono::DateTime<Utc>) -> ImportedCall {
         started_at: None,
         ended_at: None,
         participants: vec![CallParticipant {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             user_id: None,
             display_name: Some("Guest".into()),
             email: Some("guest@test.com".into()),
@@ -23,7 +23,7 @@ fn snapshot(owner: &str, revision: chrono::DateTime<Utc>) -> ImportedCall {
             attendance: vec![],
         }],
         transcript: Some(CallTranscript {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             recording_id: None,
             language: None,
             provider: Some(CallProvider::Granola),
@@ -144,7 +144,7 @@ async fn source_records_list_one_providers_calls_for_their_owner_latest_first(po
     earlier.source.external_url = Some("https://notes.granola.ai/d/not_earlier".into());
     earlier.participants = vec![
         CallParticipant {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             user_id: None,
             display_name: Some("Grace".into()),
             email: Some("grace@example.com".into()),
@@ -153,7 +153,7 @@ async fn source_records_list_one_providers_calls_for_their_owner_latest_first(po
             attendance: vec![],
         },
         CallParticipant {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             user_id: None,
             display_name: None,
             email: Some("anonymous@example.com".into()),
@@ -162,7 +162,7 @@ async fn source_records_list_one_providers_calls_for_their_owner_latest_first(po
             attendance: vec![],
         },
         CallParticipant {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             user_id: None,
             display_name: Some("Ada".into()),
             email: Some("ada@example.com".into()),

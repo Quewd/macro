@@ -8,7 +8,7 @@ use crate::domain::credit_grant::{CreditGrant, CreditGrantRepo};
 use crate::domain::invite_reward::FreeAllowanceBonusRepo;
 use crate::domain::{BillingError, Result};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use sqlx::PgPool;
 
 /// Postgres-backed [`CreditGrantRepo`].

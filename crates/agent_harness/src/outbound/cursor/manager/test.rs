@@ -104,7 +104,7 @@ impl AgentSessionRepo for StubSessions {
             thread_id: None,
             thread_parent: None,
             originating_message_id: None,
-            bot_id: BotId::new_from_uuid(macro_uuid::generate_uuid_v7()),
+            bot_id: BotId::new_from_uuid(quewd_uuid::generate_uuid_v7()),
             model: "auto".to_owned(),
             harness: "cursor".to_owned(),
             repo_url: self
@@ -137,7 +137,7 @@ impl AgentSessionRepo for StubSessions {
 
     async fn find_for_thread(
         &self,
-        _thread_id: Option<macro_uuid::Uuid>,
+        _thread_id: Option<quewd_uuid::Uuid>,
         _bot_id: Option<BotId>,
     ) -> SessionResult<ThreadSession> {
         unimplemented!("the manager never routes channel events")
@@ -145,7 +145,7 @@ impl AgentSessionRepo for StubSessions {
 
     async fn find_all_for_thread(
         &self,
-        _thread_id: macro_uuid::Uuid,
+        _thread_id: quewd_uuid::Uuid,
     ) -> SessionResult<Vec<AgentSession>> {
         unimplemented!("the manager never lists thread sessions")
     }

@@ -456,7 +456,7 @@ async fn a_sub_routines_condition_check_totals_under_its_parent() {
         &repo,
         json!([{"events":["document.updated"], "condition":"Is this urgent?"}]),
     );
-    let parent = macro_uuid::generate_uuid_v7();
+    let parent = quewd_uuid::generate_uuid_v7();
     repo.0.lock().unwrap().configurations[0].parent_id = Some(parent);
     let conditions = Arc::new(Conditions::default());
     let service = EventDispatchService::new(repo.clone(), access, executor.clone(), ROLLED_OUT)

@@ -177,7 +177,7 @@ impl HarnessApi {
         session: AgentSessionId,
         sender: &MacroUserIdStr<'static>,
         text: &str,
-        message_id: macro_uuid::Uuid,
+        message_id: quewd_uuid::Uuid,
         context: Option<TriggerContext>,
     ) -> Result<(), ApiError> {
         self.control_with_id(

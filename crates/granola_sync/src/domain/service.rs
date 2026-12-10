@@ -145,12 +145,12 @@ impl<R: SyncRepository, G: Granola, A: Accounts, V: DeliveryVerifier> Service<R,
         }
         let old = self.repo.by_user(&user).await?;
         let connection = Connection {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             user_id: user,
             namespace: old
                 .as_ref()
                 .map(|c| c.namespace)
-                .unwrap_or_else(macro_uuid::generate_uuid_v7),
+                .unwrap_or_else(quewd_uuid::generate_uuid_v7),
             scope: SCOPE_PREFERENCE[0],
             enabled: false,
             endpoint_id: None,

@@ -93,7 +93,7 @@ async fn fixture(pool: &PgPool, version: i64) -> Uuid {
         .unwrap();
     migrate_below(pool, version).await;
     for id in [OWNER, MEMBER, OUTSIDER] {
-        let uid = macro_uuid::generate_uuid_v7();
+        let uid = quewd_uuid::generate_uuid_v7();
         sqlx::query!("INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $2, $2)", uid, id).execute(pool).await.unwrap();
         sqlx::query!(
             r#"INSERT INTO "User" (id, email, macro_user_id) VALUES ($1, $1, $2)"#,
@@ -104,7 +104,7 @@ async fn fixture(pool: &PgPool, version: i64) -> Uuid {
         .await
         .unwrap();
     }
-    let team = macro_uuid::generate_uuid_v7();
+    let team = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO team (id, name, owner_id) VALUES ($1, 'Deal team', $2)",
         team,
@@ -134,7 +134,7 @@ async fn fixture(pool: &PgPool, version: i64) -> Uuid {
 }
 
 async fn company(pool: &PgPool, team: Uuid, hidden: bool) -> Uuid {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!("INSERT INTO crm_companies (id, team_id, hidden, first_interaction, last_interaction) VALUES ($1, $2, $3, now(), now())", id, team, hidden).execute(pool).await.unwrap();
     id
 }
@@ -713,7 +713,7 @@ async fn entries_in_pipelines_the_team_cannot_see_do_not_count(pool: PgPool) {
 
 /// Another team with CRM on, of `owner` alone.
 async fn another_team(pool: &PgPool, owner: &str) -> Uuid {
-    let team = macro_uuid::generate_uuid_v7();
+    let team = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO team (id, name, owner_id) VALUES ($1, 'Other deal team', $2)",
         team,
@@ -776,11 +776,11 @@ async fn a_team_whose_entries_stay_busy_has_its_companies_copied_alone(pool: PgP
 #[sqlx::test(migrations = false)]
 async fn customized_stages_copy_as_the_record_showed_them(pool: PgPool) {
     let team = fixture(&pool, DEAL_COPY).await;
-    let definition = macro_uuid::generate_uuid_v7();
+    let definition = quewd_uuid::generate_uuid_v7();
     sqlx::query!("INSERT INTO property_definitions (id, team_id, display_name, data_type, is_multi_select, is_system) VALUES ($1, $2, 'Deal Stage', 'SELECT_STRING', false, false)", definition, team).execute(&pool).await.unwrap();
-    let discovery = macro_uuid::generate_uuid_v7();
-    let won = macro_uuid::generate_uuid_v7();
-    let demo = macro_uuid::generate_uuid_v7();
+    let discovery = quewd_uuid::generate_uuid_v7();
+    let won = quewd_uuid::generate_uuid_v7();
+    let demo = quewd_uuid::generate_uuid_v7();
     for (order, (id, label)) in [
         (discovery, "Discovery"),
         (won, "Closed Won"),
@@ -825,7 +825,7 @@ async fn customized_stages_copy_as_the_record_showed_them(pool: PgPool) {
     let unmapped_only = company(&pool, team, false).await;
     stage(&pool, unmapped_only, StageOption::Trial).await;
     // A team with its own stages and no CRM settings yet.
-    let other = macro_uuid::generate_uuid_v7();
+    let other = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO team (id, name, owner_id) VALUES ($1, 'Other team', $2)",
         other,
@@ -834,9 +834,9 @@ async fn customized_stages_copy_as_the_record_showed_them(pool: PgPool) {
     .execute(&pool)
     .await
     .unwrap();
-    let other_definition = macro_uuid::generate_uuid_v7();
+    let other_definition = quewd_uuid::generate_uuid_v7();
     sqlx::query!("INSERT INTO property_definitions (id, team_id, display_name, data_type, is_multi_select, is_system) VALUES ($1, $2, 'Deal Stage', 'SELECT_STRING', false, false)", other_definition, other).execute(&pool).await.unwrap();
-    let alpha = macro_uuid::generate_uuid_v7();
+    let alpha = quewd_uuid::generate_uuid_v7();
     sqlx::query!("INSERT INTO property_options (id, property_definition_id, string_value, display_order) VALUES ($1, $2, 'Alpha', 0)", alpha, other_definition).execute(&pool).await.unwrap();
 
     migrate(&pool).await.unwrap();
@@ -1244,10 +1244,10 @@ async fn a_team_of_ten_thousand_companies_is_copied_in_one_pass(pool: PgPool) {
     const COMPANIES: usize = 10_000;
     let team = fixture(&pool, DEAL_COPY).await;
     let ids = (0..COMPANIES)
-        .map(|_| macro_uuid::generate_uuid_v7())
+        .map(|_| quewd_uuid::generate_uuid_v7())
         .collect::<Vec<_>>();
     let value_ids = (0..2 * COMPANIES)
-        .map(|_| macro_uuid::generate_uuid_v7())
+        .map(|_| quewd_uuid::generate_uuid_v7())
         .collect::<Vec<_>>();
     sqlx::query!("INSERT INTO crm_companies (id, team_id, first_interaction, last_interaction) SELECT id, $1, now(), now() FROM UNNEST($2::uuid[]) AS input(id)", team, &ids).execute(&pool).await.unwrap();
     sqlx::query!(

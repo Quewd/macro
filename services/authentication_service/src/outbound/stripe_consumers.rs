@@ -630,7 +630,7 @@ where
                 let reload_id = invoice
                     .metadata
                     .get(RELOAD_METADATA_KEY)
-                    .and_then(|id| macro_uuid::string_to_uuid(id).ok());
+                    .and_then(|id| quewd_uuid::string_to_uuid(id).ok());
                 self.billing
                     .mark_credit_reload_invoice(invoice.id.as_str(), reload_id, invoice.paid)
                     .await

@@ -25,7 +25,7 @@ async fn cancellation_and_delivery_clear_content_without_losing_replay_identity(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let repo = EmailPgRepo::new(pool.clone());
-    let cancelled = SendAttemptId(macro_uuid::generate_uuid_v7());
+    let cancelled = SendAttemptId(quewd_uuid::generate_uuid_v7());
     repo.admit_send(&actor(), link(), cancelled, prepared())
         .await?;
     repo.cancel_send(&actor(), link(), cancelled).await?;
@@ -44,7 +44,7 @@ async fn cancellation_and_delivery_clear_content_without_losing_replay_identity(
         SendAttemptStatus::Cancelled
     );
 
-    let sent = SendAttemptId(macro_uuid::generate_uuid_v7());
+    let sent = SendAttemptId(quewd_uuid::generate_uuid_v7());
     repo.admit_send(&actor(), link(), sent, prepared_generation(2))
         .await?;
     email_db_client::messages::update::mark_message_as_sent(
@@ -81,7 +81,7 @@ async fn deleting_an_active_message_retains_delivery_content_and_job(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let repo = EmailPgRepo::new(pool.clone());
-    let attempt = SendAttemptId(macro_uuid::generate_uuid_v7());
+    let attempt = SendAttemptId(quewd_uuid::generate_uuid_v7());
     repo.admit_send(&actor(), link(), attempt, prepared())
         .await?;
     assert!(!email_db_client::messages::delete::delete_db_message(&pool, message()).await?);

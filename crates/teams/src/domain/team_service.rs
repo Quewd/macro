@@ -1507,7 +1507,7 @@ where
         entity_access_receipt: EntityAccessReceipt<MemberTeamRole>,
     ) -> Result<TeamMembers, TeamError> {
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
 
         let members = self.team_repository.get_team_by_id(&team_id).await?.members;
         let invited = self.team_repository.get_team_invites(&team_id).await?;
@@ -1639,7 +1639,7 @@ where
         is_agent: bool,
     ) -> Result<Vec<TeamInvite<'_>>, InviteUsersToTeamError> {
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
 
         let enterprise = self
             .team_repository
@@ -1816,7 +1816,7 @@ where
         user_id: &MacroUserIdStr<'_>,
     ) -> Result<(), RemoveUserFromTeamError> {
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
         let removed_by_id = entity_access_receipt
             .get_authenticated_user()
             .map_err(|e| RemoveUserFromTeamError::TeamError(TeamError::AccessError(e)))?
@@ -1842,7 +1842,7 @@ where
         agent_user_id: &MacroUserIdStr<'_>,
     ) -> Result<(), RemoveUserFromTeamError> {
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
         let removed_by_id = entity_access_receipt
             .get_authenticated_user()
             .map_err(|e| RemoveUserFromTeamError::TeamError(TeamError::AccessError(e)))?
@@ -1901,7 +1901,7 @@ where
         team_invite_id: &uuid::Uuid,
     ) -> Result<(), RemoveTeamInviteError> {
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
         let actor_user_id = entity_access_receipt
             .get_authenticated_user()
             .map_err(|error| RemoveTeamInviteError::TeamError(TeamError::AccessError(error)))?
@@ -1932,7 +1932,7 @@ where
         entity_access_receipt: EntityAccessReceipt<OwnerTeamRole>,
     ) -> Result<(), DeleteTeamError> {
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
         let actor_user_id = entity_access_receipt
             .get_authenticated_user()
             .map_err(|error| DeleteTeamError::TeamError(TeamError::AccessError(error)))?
@@ -2207,7 +2207,7 @@ where
         plan: SeatPlan,
     ) -> Result<TeamMember<'static>, SetTeamMemberPlanError> {
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
         // Serialize the whole use case with renewal reconciliation across replicas.
         let _billing = self.customer_repository.lock_team_billing(&team_id).await?;
         let changed_by = entity_access_receipt
@@ -2466,7 +2466,7 @@ where
         entity_access_receipt: EntityAccessReceipt<MemberTeamRole>,
     ) -> Result<TeamWithMembers, TeamError> {
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
         let mut team = self.team_repository.get_team_by_id(&team_id).await?;
         team.scheduled_seat_plans = Some(HashMap::new());
         if !entity_access_receipt
@@ -2534,7 +2534,7 @@ where
         entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
     ) -> Result<Vec<TeamInviteDetails>, TeamError> {
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
         self.team_repository.get_team_invites(&team_id).await
     }
 
@@ -2550,7 +2550,7 @@ where
             .clone()
             .into_owned();
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
 
         if let Some(change) = &req.member_crm_access {
             self.crm_access_rollout.require_enabled().await?;
@@ -2665,7 +2665,7 @@ where
             .clone()
             .into_owned();
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
 
         let auto_join_domain = self
             .team_repository
@@ -2688,7 +2688,7 @@ where
         entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
     ) -> Result<bool, TeamError> {
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
 
         self.team_repository
             .toggle_allow_non_admin_invites(&team_id)
@@ -2719,7 +2719,7 @@ where
         entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
         agent_user_id: &MacroUserIdStr<'_>,
     ) -> Result<TeamMember<'static>, JoinTeamDirectlyError> {
-        let team_id = macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id)
+        let team_id = quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id)
             .map_err(|_| TeamError::TeamDoesNotExist)?;
         let added_by = entity_access_receipt
             .get_authenticated_user()
@@ -2743,7 +2743,7 @@ where
         entity_access_receipt: EntityAccessReceipt<AdminTeamRole>,
         agent_user_id: &MacroUserIdStr<'_>,
     ) -> Result<(), RemoveUserFromTeamError> {
-        let team_id = macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id)
+        let team_id = quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id)
             .map_err(|_| RemoveUserFromTeamError::TeamDoesNotExist)?;
 
         // A billed seat leaves through `remove_user_from_team`, which takes it

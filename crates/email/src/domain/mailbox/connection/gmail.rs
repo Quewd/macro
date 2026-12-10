@@ -262,7 +262,7 @@ fn new_gmail_link(
     let email_address = EmailStr::try_from(email_address)?;
     let is_primary = Link::derive_is_primary(&macro_id, &email_address);
     Ok(Link {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         macro_id,
         fusionauth_user_id: fusion_user_id,
         email_address,

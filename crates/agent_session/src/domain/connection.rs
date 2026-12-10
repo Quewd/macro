@@ -153,18 +153,18 @@ fn acp_session_of(frame: &RawJsonRpcMessage) -> Option<SessionId> {
 
 /// One dial of a harness's runtime; a redial is a new connection.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct RuntimeConnectionId(macro_uuid::Uuid);
+pub struct RuntimeConnectionId(quewd_uuid::Uuid);
 
 impl RuntimeConnectionId {
     /// Mint the identity of a new dial.
     #[must_use]
     pub fn generate() -> Self {
-        Self(macro_uuid::generate_uuid_v7())
+        Self(quewd_uuid::generate_uuid_v7())
     }
 
     /// The raw uuid, for persistence.
     #[must_use]
-    pub fn as_uuid(self) -> macro_uuid::Uuid {
+    pub fn as_uuid(self) -> quewd_uuid::Uuid {
         self.0
     }
 }
@@ -919,7 +919,7 @@ const MAX_SESSION_LIST_PAGES: usize = 100;
 fn connection_request_id() -> RequestId {
     RequestId::Str(format!(
         "macro-connection-{}",
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7()
     ))
 }
 

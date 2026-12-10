@@ -6,7 +6,7 @@ use agent_correlation::context::{Attribution, scope_attribution};
 use agent_correlation::scope::SessionScope;
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_owner::Owner;
 use models_permissions::share_permission::channel_share_permission::{
     UpdateChannelSharePermission, UpdateOperation,

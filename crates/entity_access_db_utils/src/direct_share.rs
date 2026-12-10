@@ -15,7 +15,7 @@ mod test;
 /// Unknown kinds fail closed. This is a facts reader; reviewer policy is a domain concern.
 pub async fn facts(
     tx: &mut Transaction<'_, Postgres>,
-    id: &macro_uuid::Uuid,
+    id: &quewd_uuid::Uuid,
     kind: EntityType,
 ) -> anyhow::Result<Option<SharingFacts>> {
     let id_text = id.to_string();
@@ -81,7 +81,7 @@ pub async fn facts(
 /// List direct non-owner user grants. Inherited, channel and team grants are excluded.
 pub async fn list(
     tx: &mut Transaction<'_, Postgres>,
-    id: &macro_uuid::Uuid,
+    id: &quewd_uuid::Uuid,
     kind: EntityType,
 ) -> anyhow::Result<Vec<(String, AccessLevel)>> {
     Ok(sqlx::query!(r#"SELECT source_id, access_level AS "access_level: AccessLevel" FROM entity_access WHERE entity_id = $1 AND entity_type = $2 AND source_type = 'user' AND granted_from_project_id IS NULL AND access_level <> 'owner' ORDER BY source_id"#, id, kind.as_ref())
@@ -92,7 +92,7 @@ pub async fn list(
 /// Owner grants are never changed; removal affects only this grant's inheritance path.
 pub async fn set(
     tx: &mut Transaction<'_, Postgres>,
-    id: &macro_uuid::Uuid,
+    id: &quewd_uuid::Uuid,
     kind: EntityType,
     user: &MacroUserIdStr<'_>,
     level: Option<AccessLevel>,
@@ -127,7 +127,7 @@ pub async fn set(
                 continue;
             }
             // Legacy documents inherit through their project at read time.
-            let Ok(child_id) = child.entity_id.parse::<macro_uuid::Uuid>() else {
+            let Ok(child_id) = child.entity_id.parse::<quewd_uuid::Uuid>() else {
                 continue;
             };
             sqlx::query!(r#"INSERT INTO entity_access(entity_id, entity_type, source_id, source_type, access_level, granted_from_project_id)

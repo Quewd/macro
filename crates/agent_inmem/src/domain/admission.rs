@@ -17,7 +17,7 @@ mod test;
 pub async fn fund_turn(
     funding: &SessionFunding,
     owner: &Owner,
-    agent: Option<macro_uuid::Uuid>,
+    agent: Option<quewd_uuid::Uuid>,
     feature: AiFeature,
     model: &str,
 ) -> Result<TurnFunding, TurnFundingError> {

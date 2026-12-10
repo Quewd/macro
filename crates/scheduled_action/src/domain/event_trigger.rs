@@ -18,7 +18,7 @@ use github::broker::GithubWebhookTopicEvent;
 use github::domain::models::GithubWebhookReceived;
 use jev::domain::YesNoQuestion;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use messages::domain::{
     events::{
         MessageAttachmentCreatedMetadata, MessageMentionedMetadata, MessagePatchedMetadata,

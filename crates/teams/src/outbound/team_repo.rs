@@ -84,7 +84,7 @@ impl TeamRepositoryImpl {
     ) -> Result<Team, sqlx::Error> {
         let mut transaction = self.pool.begin().await?;
 
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
 
         // Runtime query: the domain guard below is checked by the repo tests,
         // and a runtime query needs no offline `.sqlx` cache entry.
@@ -240,7 +240,7 @@ impl TeamMembersService for TeamRepositoryImpl {
         >,
     ) -> Result<TeamMembers, TeamError> {
         let team_id =
-            macro_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
+            quewd_uuid::string_to_uuid(&entity_access_receipt.entity().entity_id).unwrap();
 
         let members = self.get_team_by_id(&team_id).await?.members;
         let invited = self.get_team_invites(&team_id).await?;
@@ -496,7 +496,7 @@ impl TeamRepository for TeamRepositoryImpl {
 
         let team_invite_ids: Vec<uuid::Uuid> = invites
             .iter()
-            .map(|_| macro_uuid::generate_uuid_v7())
+            .map(|_| quewd_uuid::generate_uuid_v7())
             .collect();
 
         let mut transaction = self.pool.begin().await?;

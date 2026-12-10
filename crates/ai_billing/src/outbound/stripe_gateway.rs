@@ -11,7 +11,7 @@ use crate::domain::{
 };
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde::Serialize;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -294,7 +294,7 @@ fn in_scope(subscription: &Subscription, scope: SubscriptionScope) -> bool {
     match scope {
         SubscriptionScope::Personal => team_id.is_none(),
         SubscriptionScope::Team { team_id: expected } => team_id
-            .and_then(|raw| macro_uuid::string_to_uuid(raw).ok())
+            .and_then(|raw| quewd_uuid::string_to_uuid(raw).ok())
             .is_some_and(|parsed| parsed == expected),
     }
 }
@@ -385,7 +385,7 @@ fn stamped_scope(invoice: &Invoice) -> Result<Option<SubscriptionScope>> {
     if raw == PERSONAL_SCOPE_STAMP {
         return Ok(Some(SubscriptionScope::Personal));
     }
-    match macro_uuid::string_to_uuid(raw) {
+    match quewd_uuid::string_to_uuid(raw) {
         Ok(team_id) => Ok(Some(SubscriptionScope::Team { team_id })),
         Err(_) => Err(BillingError::Payment(anyhow::anyhow!(
             "overage invoice has a malformed billing scope"

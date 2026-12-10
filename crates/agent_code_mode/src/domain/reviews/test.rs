@@ -214,8 +214,8 @@ impl ReviewActions for Actions {
             return Err(invalid());
         }
         Ok(EmailResult::Sent {
-            message_id: macro_uuid::generate_uuid_v7(),
-            thread_id: macro_uuid::generate_uuid_v7(),
+            message_id: quewd_uuid::generate_uuid_v7(),
+            thread_id: quewd_uuid::generate_uuid_v7(),
         })
     }
     async fn create_calendar_event(
@@ -285,7 +285,7 @@ struct Fixture {
 }
 impl Fixture {
     fn new() -> Self {
-        let session = AgentSessionId::new_from_uuid(macro_uuid::generate_uuid_v7());
+        let session = AgentSessionId::new_from_uuid(quewd_uuid::generate_uuid_v7());
         let execution = ExecutionId::mint();
         let owner = MacroUserIdStr::parse_from_str("macro|reviews@macro.local")
             .unwrap()
@@ -746,7 +746,7 @@ async fn read_and_list_never_cross_session_scope_and_creation_is_bounded() {
         .await;
     let other = EntityAccessReceipt::dangerously_assert_authenticated_user(
         f.actions.owner.clone(),
-        &macro_uuid::generate_uuid_v7().to_string(),
+        &quewd_uuid::generate_uuid_v7().to_string(),
         EntityType::AgentSession,
     );
     assert!(matches!(

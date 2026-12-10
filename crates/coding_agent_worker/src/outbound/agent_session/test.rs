@@ -11,7 +11,7 @@ async fn transient_create_retries_keep_identity_and_trigger_controls_keep_source
         token: "test".into(),
     };
     let session = AgentSessionId::new();
-    let source = macro_uuid::generate_uuid_v7();
+    let source = quewd_uuid::generate_uuid_v7();
     let server = tokio::spawn(async move {
         let mut received = Vec::new();
         let responses = [
@@ -65,7 +65,7 @@ async fn transient_create_retries_keep_identity_and_trigger_controls_keep_source
             reuse_origin_message: false,
             channel_id: None,
             parent: Some(messages::domain::models::MessageParent::Channel(
-                macro_uuid::generate_uuid_v7(),
+                quewd_uuid::generate_uuid_v7(),
             )),
             thread_id: Some(source),
             message_id: source,
@@ -108,7 +108,7 @@ async fn a_call_the_service_never_answers_gives_up() {
             AgentSessionId::new(),
             &sender,
             "hello",
-            macro_uuid::generate_uuid_v7(),
+            quewd_uuid::generate_uuid_v7(),
             None,
         )
         .await

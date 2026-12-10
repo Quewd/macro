@@ -1,7 +1,7 @@
 #[cfg(test)]
 mod test;
 
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use macro_user_id::user_id::MacroUserIdStr;
 

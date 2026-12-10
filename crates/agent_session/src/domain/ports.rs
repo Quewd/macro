@@ -12,7 +12,7 @@ use agent_runtime_protocol::domain::ports::Transport;
 use agent_runtime_protocol::domain::schema::v0::{ToRuntimeMessage, ToServerMessage};
 use bots::domain::models::BotId;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_owner::{Owner, OwnerType};
 use shared_entity_registry::OwnedPurgeOutcome;
 use std::num::NonZeroUsize;

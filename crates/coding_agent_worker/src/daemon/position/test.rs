@@ -5,7 +5,7 @@ use agent_trigger::domain::broker_events::{
     AgentSessionRequestedEvent, AgentTriggerTopicEvent, NewAgentSessionEvent,
 };
 use bot_id::BotId;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use super::*;
 

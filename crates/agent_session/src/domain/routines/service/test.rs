@@ -13,7 +13,7 @@ use agent_fold::domain::service::FoldedMessageService;
 use agent_runtime_protocol::domain::schema::v0::ToRuntimeMessage;
 use bots::domain::models::BotId;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use shared_entity_registry::OwnedPurgeOutcome;
 use std::sync::{Arc, Mutex};
 
@@ -434,7 +434,7 @@ async fn rejects_mismatched_external_owner_bot_session_and_model() {
         let mut response = fx.session.clone();
         match field {
             "owner" => response.owner_id = Owner::User(other_owner()),
-            "bot" => response.bot_id = BotId::new_from_uuid(macro_uuid::generate_uuid_v7()),
+            "bot" => response.bot_id = BotId::new_from_uuid(quewd_uuid::generate_uuid_v7()),
             "session" => response.id = AgentSessionId::new(),
             "model" => response.model = "wrong-model".into(),
             _ => unreachable!(),
@@ -471,7 +471,7 @@ async fn every_subsequent_operation_checks_owner_and_persona_before_controls_or_
         if change_owner {
             action.owner = other_owner();
         } else {
-            action.bot_id = BotId::new_from_uuid(macro_uuid::generate_uuid_v7());
+            action.bot_id = BotId::new_from_uuid(quewd_uuid::generate_uuid_v7());
         }
         assert_eq!(
             fx.service.status(action.clone()).await.unwrap_err(),
@@ -863,7 +863,7 @@ fn log_frame(
     content["type"] = serde_json::json!("acp");
     content["jsonrpc"] = serde_json::json!("2.0");
     crate::domain::model::StoredAgentSessionLog {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         created_at: chrono::Utc::now(),
         entry: agent_fold::testing::parse_log(
             &serde_json::json!({"direction": direction, "content": content}).to_string(),

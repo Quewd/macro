@@ -184,7 +184,7 @@ impl SessionAuthority for TurnChanges {
         if self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 0 {
             grant.prompter.as_mut().unwrap().action_id =
                 agent_runtime_protocol::domain::action::AgentActionId::from_uuid(
-                    macro_uuid::Uuid::from_u128(1),
+                    quewd_uuid::Uuid::from_u128(1),
                 );
         }
         Ok(grant)

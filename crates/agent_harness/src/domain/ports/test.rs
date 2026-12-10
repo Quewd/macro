@@ -37,7 +37,7 @@ fn params(id: AgentSessionId) -> CreateAgentSessionParams {
         repo_branch: None,
         id,
         owner_id: model_owner::Owner::User(owner()),
-        bot_id: BotId::new_from_uuid(macro_uuid::generate_uuid_v7()),
+        bot_id: BotId::new_from_uuid(quewd_uuid::generate_uuid_v7()),
         thread_id: None,
         originating_message_id: None,
         model: "claude".to_owned(),

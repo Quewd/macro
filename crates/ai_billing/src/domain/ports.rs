@@ -17,7 +17,7 @@ use ai_usage::domain::financial::{
 use ai_usage::domain::ports::FinancialFuture;
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 /// Durable V1 funding transactions. All mutations serialize on the existing payer
 /// account row, including legacy settlement, settings and credit purchases. Replays

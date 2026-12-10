@@ -423,7 +423,7 @@ impl<B: BotFacts + 'static> DocumentRepo for PgDocumentRepo<B> {
         .execute(&mut *transaction)
         .await?;
 
-        if let Ok(id) = macro_uuid::string_to_uuid(document_id) {
+        if let Ok(id) = quewd_uuid::string_to_uuid(document_id) {
             entity_registry_db_utils::mark_deleted(&mut transaction, id, chrono::Utc::now())
                 .await
                 .map_err(registry_protocol_error)?;
@@ -709,7 +709,7 @@ impl<B: BotFacts + 'static> DocumentRepo for PgDocumentRepo<B> {
             FileTypeUpdate::Clear => None,
         });
 
-        let document_uuid = macro_uuid::string_to_uuid(&args.document_id).ok();
+        let document_uuid = quewd_uuid::string_to_uuid(&args.document_id).ok();
         if document_uuid.is_none()
             && args.project_id.is_some()
             && !agent_correlation::context::may_share()
@@ -755,7 +755,7 @@ impl<B: BotFacts + 'static> DocumentRepo for PgDocumentRepo<B> {
             let owner_principal = owner.principal_id();
 
             // SAFETY: document IDs are UUID strings.
-            let entity_id = macro_uuid::string_to_uuid(&args.document_id).unwrap();
+            let entity_id = quewd_uuid::string_to_uuid(&args.document_id).unwrap();
 
             entity_access_db_utils::remove_non_owner_user_entity_access(
                 &mut transaction,
@@ -843,7 +843,7 @@ impl<B: BotFacts + 'static> DocumentRepo for PgDocumentRepo<B> {
         sqlx::query!(r#"DELETE FROM "Document" WHERE id = $1"#, document_id)
             .execute(&mut *transaction)
             .await?;
-        if let Ok(id) = macro_uuid::string_to_uuid(document_id) {
+        if let Ok(id) = quewd_uuid::string_to_uuid(document_id) {
             entity_registry_db_utils::delete_entity(&mut transaction, id)
                 .await
                 .map_err(registry_protocol_error)?;

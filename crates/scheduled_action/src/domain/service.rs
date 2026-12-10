@@ -15,7 +15,7 @@ use entity_access::domain::{
 use entity_registry::OwnedPurgeOutcome;
 use github::domain::{models::GithubError, ports::GithubInstallationClaims};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_entity::EntityAppearance;
 use model_owner::{CreationPrincipal, Owner};
 use routine_program::{CodeIdentity, RoutineProgram};
@@ -833,7 +833,7 @@ impl<Rpo: ScheduledActionRepo, Exe, Grants, Targets, Github, Code, Upgrades, Rol
                 appearance: pick.clone(),
                 chooser: AppearanceChooser::Agent,
                 attribution,
-                event_id: macro_uuid::generate_uuid_v7(),
+                event_id: quewd_uuid::generate_uuid_v7(),
                 occurred_at: Utc::now(),
             })
             .await?;
@@ -1565,7 +1565,7 @@ where
                 appearance: appearance.clone(),
                 chooser: AppearanceChooser::Owner,
                 attribution,
-                event_id: macro_uuid::generate_uuid_v7(),
+                event_id: quewd_uuid::generate_uuid_v7(),
                 occurred_at: Utc::now(),
             })
             .await?;

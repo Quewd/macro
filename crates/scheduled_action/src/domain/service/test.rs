@@ -36,7 +36,7 @@ use entity_access::domain::{
     ports::ScheduledActionGrants,
 };
 use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
-use macro_uuid::generate_uuid_v7;
+use quewd_uuid::generate_uuid_v7;
 use model_owner::{CreationPrincipal, Owner};
 use serde_json::json;
 use std::sync::Mutex;

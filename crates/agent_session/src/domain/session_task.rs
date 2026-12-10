@@ -59,7 +59,7 @@ impl TaskDocumentId {
         if let Some((_, short)) =
             lazy_regex::regex_captures!(r"\A(?i:macro)-([1-9A-HJ-NP-Za-km-z]+)\z", input)
         {
-            return macro_uuid::ShortUuidConverter::default()
+            return quewd_uuid::ShortUuidConverter::default()
                 .to_uuid(short)
                 .map(|uuid| Self(uuid.to_string()))
                 .map_err(|_| SessionTaskError::InvalidTaskReference);

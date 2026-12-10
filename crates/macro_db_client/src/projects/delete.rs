@@ -64,7 +64,7 @@ pub async fn delete_projects_bulk_tsx(
 
     let project_uuids = project_ids
         .iter()
-        .map(|p| macro_uuid::string_to_uuid(p).unwrap())
+        .map(|p| quewd_uuid::string_to_uuid(p).unwrap())
         .collect::<Vec<uuid::Uuid>>();
     crate::item_access::delete::delete_user_entity_access_bulk(
         transaction,

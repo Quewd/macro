@@ -60,7 +60,7 @@ pub async fn create_task_handler<
     let team_id = if req.share_with_team || !agent_correlation::context::may_share() {
         optional_team
             .entity_access_receipt
-            .map(|team| macro_uuid::string_to_uuid(&team.entity().entity_id).unwrap())
+            .map(|team| quewd_uuid::string_to_uuid(&team.entity().entity_id).unwrap())
     } else {
         None
     };

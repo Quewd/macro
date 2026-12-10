@@ -105,7 +105,7 @@ pub async fn get_location_handler(
         .header("Cache-Control", format!("max-age={}", max_age))
         .header(
             "X-custom-response-uuid",
-            macro_uuid::generate_uuid_v7().to_string(),
+            quewd_uuid::generate_uuid_v7().to_string(),
         ) // this is used to verify if a response is cached between requests
         .body(Body::from(serde_json::to_vec(&response_data).unwrap()))
         .unwrap()

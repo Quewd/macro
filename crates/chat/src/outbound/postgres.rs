@@ -64,7 +64,7 @@ async fn insert_owned_chat(
         .await
         .map_err(to_chat_err)?;
 
-    let chat_uuid = macro_uuid::string_to_uuid(&chat_id).map_err(to_chat_err)?;
+    let chat_uuid = quewd_uuid::string_to_uuid(&chat_id).map_err(to_chat_err)?;
     Ok((chat_id, chat_uuid))
 }
 

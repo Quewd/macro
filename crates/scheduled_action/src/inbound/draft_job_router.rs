@@ -12,7 +12,7 @@ use axum::{Json, Router};
 use macro_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
 };
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use serde::Deserialize;
 use utoipa::ToSchema;

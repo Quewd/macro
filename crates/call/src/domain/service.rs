@@ -2184,7 +2184,7 @@ impl<
                 "expected Call entity in receipt"
             )));
         }
-        let call_id = macro_uuid::string_to_uuid(&entity.entity_id)
+        let call_id = quewd_uuid::string_to_uuid(&entity.entity_id)
             .map_err(|_| CallError::Internal(anyhow::anyhow!("invalid call entity receipt")))?;
         self.repo
             .get_call_share_permissions(&call_id)
@@ -2415,7 +2415,7 @@ impl<
             )));
         }
 
-        let call_id = macro_uuid::string_to_uuid(&entity.entity_id)
+        let call_id = quewd_uuid::string_to_uuid(&entity.entity_id)
             .map_err(|_| CallError::Internal(anyhow::anyhow!("invalid call entity receipt")))?;
         // A plain rename is the creator's or their team owner's or admin's;
         // any sharing change stays the creator's alone.
@@ -2543,7 +2543,7 @@ impl<
             )));
         }
 
-        let call_id = macro_uuid::string_to_uuid(&entity.entity_id)
+        let call_id = quewd_uuid::string_to_uuid(&entity.entity_id)
             .map_err(|_| CallError::Internal(anyhow::anyhow!("invalid call entity receipt")))?;
         let actor_user_id = event_actor_user_id(receipt.auth());
 
@@ -2635,7 +2635,7 @@ impl<
             )));
         }
 
-        let call_id = macro_uuid::string_to_uuid(&entity.entity_id)
+        let call_id = quewd_uuid::string_to_uuid(&entity.entity_id)
             .map_err(|_| CallError::Internal(anyhow::anyhow!("invalid call entity receipt")))?;
 
         self.repo

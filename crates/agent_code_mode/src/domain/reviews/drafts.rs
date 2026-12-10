@@ -1,7 +1,7 @@
 //! Typed review drafts and outcomes. Decoding a draft is its validation.
 use super::{ReviewItemStatus, ReviewKind};
 use crate::domain::CodeModeError;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 
@@ -149,7 +149,7 @@ impl<Draft, Outcome> ReviewItem<Draft, Outcome> {
     pub fn pending(draft: Draft) -> Self {
         Self {
             state: ReviewItemState {
-                id: macro_uuid::generate_uuid_v7(),
+                id: quewd_uuid::generate_uuid_v7(),
                 edited: false,
                 status: ReviewItemStatus::Pending,
                 error: None,

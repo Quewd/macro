@@ -6,7 +6,7 @@ use crate::domain::{
 };
 use macro_user_id::cowlike::CowLike;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use roles_and_permissions::domain::port::UserRolesAndPermissionsService;
 use teams::domain::model::{Team, TeamError};
 use teams::domain::team_repo::TeamRepository;

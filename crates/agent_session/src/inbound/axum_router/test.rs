@@ -1448,7 +1448,7 @@ async fn anyone_can_select_a_managed_system_bot() {
 async fn an_owner_starts_their_macrod_agent_from_the_composer() {
     let opener = Arc::new(RecordingOpener::default());
     let requests = Arc::new(RecordingRequester::default());
-    let minted = macro_uuid::generate_uuid_v7();
+    let minted = quewd_uuid::generate_uuid_v7();
     let request = as_user(
         OWNER,
         serde_json::json!({
@@ -1502,7 +1502,7 @@ async fn an_owner_starts_their_macrod_agent_from_the_composer() {
 async fn a_macrod_agent_gets_the_first_prompt_once_its_runtime_opens_the_session() {
     let requests = Arc::new(RecordingRequester::default());
     let controls = Arc::new(RecordingControls::default());
-    let minted = macro_uuid::generate_uuid_v7();
+    let minted = quewd_uuid::generate_uuid_v7();
     let action = AgentActionId::mint();
     let request = as_user(
         OWNER,
@@ -1603,7 +1603,7 @@ async fn a_first_prompt_never_reaches_someone_elses_session() {
     let request = as_user(
         OWNER,
         serde_json::json!({
-            "id": macro_uuid::generate_uuid_v7(),
+            "id": quewd_uuid::generate_uuid_v7(),
             "botId": BotId::TEST_A.as_uuid(),
             "prompt": "fix it",
         })
@@ -2005,7 +2005,7 @@ fn an_agents_program_is_not_a_user_principal() {
         unreachable!()
     };
     let routine_step = UserBotOrHarnessAuthorization::User(MacroUserAuthentication {
-        routine_id: Some(macro_uuid::Uuid::from_u128(0x7001)),
+        routine_id: Some(quewd_uuid::Uuid::from_u128(0x7001)),
         ..owner
     });
     assert!(matches!(

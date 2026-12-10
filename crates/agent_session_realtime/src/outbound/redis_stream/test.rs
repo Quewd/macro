@@ -1,7 +1,7 @@
 use agent_runtime_protocol::domain::schema::v0::{SystemEvent, ToRuntimeMessage, ToServerMessage};
 use agent_session::domain::events::{LogAppendedEntry, LogAppendedMetadata};
 use agent_session::domain::model::{AgentSessionId, Message};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use super::*;
 

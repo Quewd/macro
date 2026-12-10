@@ -6,7 +6,7 @@ use std::num::NonZeroU16;
 async fn teammate_account(pool: &PgPool, name: &str) -> MacroUserIdStr<'static> {
     let email = format!("{name}@agents.example.com");
     let user = MacroUserIdStr::try_from_email(&email).unwrap();
-    let macro_user = macro_uuid::generate_uuid_v7();
+    let macro_user = quewd_uuid::generate_uuid_v7();
     sqlx::query(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $3, $4)",
     )
@@ -26,7 +26,7 @@ async fn teammate_account(pool: &PgPool, name: &str) -> MacroUserIdStr<'static> 
     .execute(pool)
     .await
     .unwrap();
-    let team = macro_uuid::generate_uuid_v7();
+    let team = quewd_uuid::generate_uuid_v7();
     sqlx::query("INSERT INTO team (id, name, owner_id) VALUES ($1, 'Agents', $2)")
         .bind(team)
         .bind(user.as_ref())
@@ -54,7 +54,7 @@ fn slots(pool: &PgPool, max_live: u16) -> PgFanoutSlots {
 }
 
 async fn session(pool: &PgPool) -> AgentSessionId {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     let owner = person();
     sqlx::query!(
         r#"

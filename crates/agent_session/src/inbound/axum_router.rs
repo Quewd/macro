@@ -42,7 +42,7 @@ use macro_authorization::{
     UserBotOrHarnessAuthorization, UserOnly,
 };
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_owner::Owner;
 use nom::{
     IResult, Parser,

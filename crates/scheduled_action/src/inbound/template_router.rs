@@ -12,7 +12,7 @@ use entity_registry::{CreationPrincipalExtractor, NonUserOwners};
 use macro_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use crate::domain::models::ActionConfiguration;
 use crate::domain::ports::RoutineTemplateService;

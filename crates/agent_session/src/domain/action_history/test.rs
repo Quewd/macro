@@ -11,7 +11,7 @@ fn an_empty_prompt_still_proves_delivery() {
     let entries = agent_fold::testing::parse_log_as(session, &log)
         .into_iter()
         .map(|entry| StoredAgentSessionLog {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             created_at: chrono::Utc::now(),
             entry,
         })
@@ -37,7 +37,7 @@ fn an_empty_prompt_recovers_its_completed_answer() {
     let entries = agent_fold::testing::parse_log_as(session, &log)
         .into_iter()
         .map(|entry| StoredAgentSessionLog {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             created_at: chrono::Utc::now(),
             entry,
         })
@@ -69,7 +69,7 @@ fn a_prompt_resent_after_a_disconnect_is_running_again() {
         agent_fold::testing::parse_log_as(session, log)
             .into_iter()
             .map(|entry| StoredAgentSessionLog {
-                id: macro_uuid::generate_uuid_v7(),
+                id: quewd_uuid::generate_uuid_v7(),
                 created_at: chrono::Utc::now(),
                 entry,
             })
@@ -133,7 +133,7 @@ fn recorded_turns_reads_each_turn_through_the_action() {
                 entry.user_id = Some(other.clone());
             }
             StoredAgentSessionLog {
-                id: macro_uuid::generate_uuid_v7(),
+                id: quewd_uuid::generate_uuid_v7(),
                 created_at: chrono::Utc::now(),
                 entry,
             }
@@ -167,7 +167,7 @@ fn recorded_turns_is_empty_for_an_action_never_prompted() {
     let entries = agent_fold::testing::parse_log_as(session, agent_fold::testing::TURN)
         .into_iter()
         .map(|entry| StoredAgentSessionLog {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             created_at: chrono::Utc::now(),
             entry,
         })
@@ -193,7 +193,7 @@ fn recorded_turns_marks_a_notification_prompt_as_a_system_turn() {
                 entry.content = Message::Notification(prompt);
             }
             StoredAgentSessionLog {
-                id: macro_uuid::generate_uuid_v7(),
+                id: quewd_uuid::generate_uuid_v7(),
                 created_at: chrono::Utc::now(),
                 entry,
             }
@@ -221,7 +221,7 @@ fn recorded_turns_reads_the_events_a_system_turn_carried() {
     let session = AgentSessionId::new();
     let action = AgentActionId::mint();
     let decided = Notification {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         subject_id: "review".into(),
         created_at: "2026-12-03T00:00:00Z".into(),
         event: NotificationEvent::ReviewDecided(ReviewOutcome {
@@ -259,7 +259,7 @@ fn recorded_turns_reads_the_events_a_system_turn_carried() {
                 entry.content = Message::Notification(prompt);
             }
             StoredAgentSessionLog {
-                id: macro_uuid::generate_uuid_v7(),
+                id: quewd_uuid::generate_uuid_v7(),
                 created_at: chrono::Utc::now(),
                 entry,
             }
@@ -294,7 +294,7 @@ fn a_resent_prompt_runs_in_its_first_sends_turn() {
     let entries = agent_fold::testing::parse_log_as(session, &log)
         .into_iter()
         .map(|entry| StoredAgentSessionLog {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             created_at: chrono::Utc::now(),
             entry,
         })

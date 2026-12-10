@@ -16,7 +16,7 @@ async fn setup(
 ) {
     let (sync, link) = fixture(db).await;
     let stream = sync
-        .claim_stream(macro_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
+        .claim_stream(quewd_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
         .await
         .unwrap()
         .unwrap();
@@ -24,7 +24,7 @@ async fn setup(
         .await
         .unwrap();
     let work = sync
-        .claim_message(macro_uuid::generate_uuid_v7())
+        .claim_message(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
         .unwrap();
@@ -71,7 +71,7 @@ async fn newer_intent_survives_sync_and_ack_of_an_older_command(db: PgPool) {
         .await
         .unwrap();
     let lease = sync
-        .claim_command(macro_uuid::generate_uuid_v7())
+        .claim_command(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
         .unwrap();
@@ -132,7 +132,7 @@ async fn newer_intent_survives_sync_and_ack_of_an_older_command(db: PgPool) {
         .await
         .unwrap();
     assert_eq!(
-        sync.claim_command(macro_uuid::generate_uuid_v7())
+        sync.claim_command(quewd_uuid::generate_uuid_v7())
             .await
             .unwrap()
             .unwrap()
@@ -175,7 +175,7 @@ async fn acceptance_rechecks_access_and_expired_worker_cannot_confirm(db: PgPool
     .await
     .unwrap();
     let old = sync
-        .claim_command(macro_uuid::generate_uuid_v7())
+        .claim_command(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
         .unwrap();
@@ -188,7 +188,7 @@ async fn acceptance_rechecks_access_and_expired_worker_cannot_confirm(db: PgPool
     .await
     .unwrap();
     let new = sync
-        .claim_command(macro_uuid::generate_uuid_v7())
+        .claim_command(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
         .unwrap();
@@ -650,7 +650,7 @@ async fn a_claim_behind_a_stuck_claim_lock_fails_fast(db: PgPool) {
 
     let blocked = tokio::time::timeout(
         std::time::Duration::from_secs(10),
-        sync.claim_command(macro_uuid::generate_uuid_v7()),
+        sync.claim_command(quewd_uuid::generate_uuid_v7()),
     )
     .await;
     assert!(
@@ -664,7 +664,7 @@ async fn a_claim_behind_a_stuck_claim_lock_fails_fast(db: PgPool) {
 
     claim.rollback().await.unwrap();
     assert!(
-        sync.claim_command(macro_uuid::generate_uuid_v7())
+        sync.claim_command(quewd_uuid::generate_uuid_v7())
             .await
             .unwrap()
             .is_none()

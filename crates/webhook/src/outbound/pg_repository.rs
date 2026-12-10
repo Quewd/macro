@@ -48,7 +48,7 @@ struct WebhookRow {
 
 fn new_webhook_id() -> String {
     // Temporary prefixed UUIDv7 ids. This can be swapped for true ULIDs later.
-    format!("wh_{}", macro_uuid::generate_uuid_v7())
+    format!("wh_{}", quewd_uuid::generate_uuid_v7())
 }
 
 fn parse_headers(value: Value) -> WebhookHeaders {

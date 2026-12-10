@@ -217,7 +217,7 @@ struct AgentHarnessInner<
     typing_phases: DashMap<AgentSessionId, agent_fold::domain::model::TurnPhase>,
     /// The shape each reply message was last shown with, so a report that
     /// changes nothing it shows does not rewrite it.
-    presented_shapes: DashMap<macro_uuid::Uuid, Vec<crate::domain::presenter::SegmentShape>>,
+    presented_shapes: DashMap<quewd_uuid::Uuid, Vec<crate::domain::presenter::SegmentShape>>,
     /// How long a session's command worker waits for its next command before
     /// it releases the quiet session and exits.
     worker_idle_timeout: std::time::Duration,

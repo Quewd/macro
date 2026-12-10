@@ -5,7 +5,7 @@ use sqlx::PgPool;
 
 async fn user(pool: &PgPool, email: &str) -> MacroUserIdStr<'static> {
     let id = MacroUserIdStr::try_from_email(email).unwrap();
-    let macro_user_id = macro_uuid::generate_uuid_v7();
+    let macro_user_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $2, $2)",
         macro_user_id,
@@ -26,7 +26,7 @@ async fn user(pool: &PgPool, email: &str) -> MacroUserIdStr<'static> {
 }
 
 async fn inbox(pool: &PgPool, owner: &MacroUserIdStr<'static>, address: &str) -> Uuid {
-    let link_id = macro_uuid::generate_uuid_v7();
+    let link_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO email_links (id, macro_id, fusionauth_user_id, email_address, provider)
          VALUES ($1, $2, $2, $3, 'GMAIL')",
@@ -57,7 +57,7 @@ async fn an_owner_receives_mail_in_their_inboxes_and_those_delegated_to_them(poo
     .await
     .unwrap();
     let inboxes = EmailOwnerInboxes(EmailPgRepo::new(pool));
-    let all = [own, shared, unshared, macro_uuid::generate_uuid_v7()];
+    let all = [own, shared, unshared, quewd_uuid::generate_uuid_v7()];
 
     let mut theirs = inboxes.among(&owner, &all).await.unwrap();
     theirs.sort_unstable();

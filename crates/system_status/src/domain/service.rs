@@ -70,7 +70,7 @@ impl<R: SystemStatusRepo, B: StatusBroadcaster> SystemStatusService
         require_staff(caller)?;
 
         let update = StatusUpdate {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             status,
             user_id: caller.clone().into_owned(),
             created_at: Utc::now(),

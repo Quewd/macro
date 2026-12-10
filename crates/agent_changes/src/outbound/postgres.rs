@@ -2,7 +2,7 @@
 
 use agent_session::domain::model::AgentSessionId;
 use chrono::{DateTime, Utc};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use sqlx::PgPool;
 
 use crate::domain::model::{

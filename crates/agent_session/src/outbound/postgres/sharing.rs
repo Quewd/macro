@@ -123,7 +123,7 @@ impl<B: BotFacts + 'static> SessionSharingRepo for PgAgentSessionRepo<B> {
         let permission_id = match row.share_permission_id {
             Some(id) => id,
             None => {
-                let permission_id = macro_uuid::generate_uuid_v7().to_string();
+                let permission_id = quewd_uuid::generate_uuid_v7().to_string();
                 sqlx::query!(
                     r#"INSERT INTO "SharePermission" (id, "createdAt", "updatedAt") VALUES ($1, NOW(), NOW())"#,
                     permission_id,

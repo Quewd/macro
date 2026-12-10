@@ -6,7 +6,7 @@ use agent_session::domain::model::AgentSessionId;
 use bot_id::BotId;
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use suggestions::domain::model::{GenerationTrigger, SessionKind};
 
 use super::generation::{GenerationEvent, OverviewFacts};

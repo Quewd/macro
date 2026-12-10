@@ -23,7 +23,7 @@ use crate::domain::{
 };
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use sqlx::PgPool;
 use std::str::FromStr;
 
@@ -90,7 +90,7 @@ async fn book_credit_reload(
     stripe_invoice_id: &str,
     kind: CreditReloadKind,
 ) -> Result<bool> {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     let note = match kind {
         CreditReloadKind::Automatic => "Automatic reload",
         CreditReloadKind::Purchase => "Credit purchase",
@@ -557,7 +557,7 @@ impl BillingRepo for PgBillingRepo {
         amount_cents: i64,
         stripe_reference: &str,
     ) -> Result<bool> {
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
         let mut tx = self.pool.begin().await.map_err(storage)?;
         lock_payer(&mut tx, payer.as_ref())
             .await
@@ -662,7 +662,7 @@ impl BillingRepo for PgBillingRepo {
                 INSERT INTO ai_credit_ledger (id, user_id, kind, delta_cents, period_start, note)
                 VALUES ($1, $2, 'consumption', $3, $4, 'AI usage beyond plan allowance')
                 "#,
-                macro_uuid::generate_uuid_v7(),
+                quewd_uuid::generate_uuid_v7(),
                 payer,
                 -plan.consume_credits_cents,
                 period_start,
@@ -739,7 +739,7 @@ impl BillingRepo for PgBillingRepo {
                 stripe_invoice_id: row.stripe_invoice_id.clone(),
             })
         } else if plan.charge_overage_cents > 0 {
-            let id = macro_uuid::generate_uuid_v7();
+            let id = quewd_uuid::generate_uuid_v7();
             sqlx::query!(
                 r#"
                 INSERT INTO ai_overage_charge (id, user_id, period_start, amount_cents, status)
@@ -1039,7 +1039,7 @@ impl BillingRepo for PgBillingRepo {
             return Ok(None);
         };
 
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
         sqlx::query!(
             r#"
             INSERT INTO ai_credit_reload (id, user_id, amount_cents, status)
@@ -1140,7 +1140,7 @@ impl BillingRepo for PgBillingRepo {
             }
         }
 
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
         sqlx::query!(
             r#"
             INSERT INTO ai_credit_reload (id, user_id, amount_cents, status, kind, purchased_by)

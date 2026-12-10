@@ -11,7 +11,7 @@ async fn assert_owned_document_rows(
     pool: &Pool<Postgres>,
     document_id: &str,
 ) -> anyhow::Result<()> {
-    let document_uuid = macro_uuid::string_to_uuid(document_id)?;
+    let document_uuid = quewd_uuid::string_to_uuid(document_id)?;
     let entity = sqlx::query(
         r#"
         SELECT

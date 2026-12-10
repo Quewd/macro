@@ -186,7 +186,7 @@ async fn with_the_switch_off_an_import_round_reads_as_before(db: PgPool) {
     // A live pass left from while the switch was on is not read.
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete) VALUES ($1,$2,1,'mail_folder_live','folder',true)",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link
     )
     .execute(&db)
@@ -275,7 +275,7 @@ async fn the_rounds_checkpoint_retires_its_live_pass_and_completes_the_import(db
     let (repo, link) = fixture(&db).await;
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete,next_run_at) VALUES ($1,$2,1,'folder_catalog','mail',true,now() + interval '1 hour')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link
     )
     .execute(&db)
@@ -397,7 +397,7 @@ async fn a_removed_folder_takes_its_live_pass_with_it(db: PgPool) {
     let (repo, link) = fixture(&db).await;
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id) VALUES ($1,$2,1,'folder_catalog','mail')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link
     )
     .execute(&db)
@@ -416,7 +416,7 @@ async fn a_removed_folder_takes_its_live_pass_with_it(db: PgPool) {
     assert!(service.enumerate_once().await.unwrap());
     assert!(live_pass(&db, link).await.is_some());
     let catalog = repo
-        .claim_catalog(macro_uuid::generate_uuid_v7())
+        .claim_catalog(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
         .unwrap();

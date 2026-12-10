@@ -31,7 +31,7 @@ fn user(name: &str) -> MacroUserIdStr<'static> {
 }
 
 fn granola_meeting(owner: &str) -> ImportedCall {
-    let attendee = macro_uuid::generate_uuid_v7();
+    let attendee = quewd_uuid::generate_uuid_v7();
     let started_at = Utc.with_ymd_and_hms(2026, 10, 15, 18, 54, 0).unwrap();
     ImportedCall {
         title: Some("Design review".into()),
@@ -47,7 +47,7 @@ fn granola_meeting(owner: &str) -> ImportedCall {
             attendance: vec![],
         }],
         transcript: Some(CallTranscript {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             recording_id: None,
             language: None,
             provider: Some(CallProvider::Granola),

@@ -456,7 +456,7 @@ impl<R: ComposedMemoryRepo> MemoryServiceImpl<R> {
         Ok(staged)
     }
 
-    async fn team_ids(&self, user: &MacroUserIdStr<'static>) -> Result<Vec<macro_uuid::Uuid>> {
+    async fn team_ids(&self, user: &MacroUserIdStr<'static>) -> Result<Vec<quewd_uuid::Uuid>> {
         Ok(self
             .teams
             .members(user)

@@ -56,7 +56,7 @@ pub async fn delete_user_projects(
 
     let project_uuids = user_projects
         .iter()
-        .filter_map(|id| macro_uuid::string_to_uuid(id).ok())
+        .filter_map(|id| quewd_uuid::string_to_uuid(id).ok())
         .collect::<Vec<_>>();
     crate::item_access::delete::delete_user_entity_access_bulk(
         transaction,

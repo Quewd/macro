@@ -116,7 +116,7 @@ impl PgMailboxSync {
             .collect();
         let stream_ids: Vec<Uuid> = listed
             .iter()
-            .map(|_| macro_uuid::generate_uuid_v7())
+            .map(|_| quewd_uuid::generate_uuid_v7())
             .collect();
         let leads: Vec<f64> = listed
             .iter()

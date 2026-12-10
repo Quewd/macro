@@ -1,6 +1,6 @@
 use super::*;
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use std::num::NonZeroU32;
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]

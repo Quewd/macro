@@ -13387,9 +13387,6 @@
       "crates/cowlike",
       "crates/macro_user_id"
     ],
-    "macro_uuid": [
-      "crates/macro_uuid"
-    ],
     "maybe_send": [
       "crates/maybe_send"
     ],
@@ -15588,6 +15585,9 @@
     "quewd_tower_layers": [
       "crates/macro_tower_layers",
       "crates/workspace-hack"
+    ],
+    "quewd_uuid": [
+      "crates/macro_uuid"
     ],
     "rate_limit": [
       "crates/rate_limit",

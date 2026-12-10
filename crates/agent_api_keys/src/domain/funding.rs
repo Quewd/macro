@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 use ai_billing::{AiAdmissionError, AiAdmissionService, AiFeature};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use tracing::Instrument as _;
 
 use super::models::{AgentKeyError, ModelProvider, UsableAgentKey};

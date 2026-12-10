@@ -10,7 +10,7 @@ use uuid::Uuid;
 
 /// Queues a projection event with `payload`, due `due_seconds_ago`.
 async fn queue(db: &PgPool, link: Uuid, payload: serde_json::Value, due_seconds_ago: f64) -> Uuid {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO email_projection_outbox (id,link_id,generation,payload,available_at) VALUES ($1,$2,1,$3,now() - make_interval(secs => $4))",
         id,
@@ -49,7 +49,7 @@ async fn new_mail_is_projected_ahead_of_an_imports_queued_messages(db: PgPool) {
 
     let mut order = Vec::new();
     while let Some(lease) = repo
-        .claim_projection(macro_uuid::generate_uuid_v7())
+        .claim_projection(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
     {

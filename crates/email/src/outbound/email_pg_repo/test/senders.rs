@@ -35,11 +35,11 @@ fn draft() -> CreateDraftInput {
         frozen_signature_html: None,
         draft_generation: 0,
         sender_email: Some(EmailStr::try_from("resident@test.com".to_owned()).unwrap()),
-        db_id: Some(macro_uuid::generate_uuid_v7()),
+        db_id: Some(quewd_uuid::generate_uuid_v7()),
         provider_id: None,
         replying_to_id: None,
         provider_thread_id: None,
-        thread_db_id: Some(macro_uuid::generate_uuid_v7()),
+        thread_db_id: Some(quewd_uuid::generate_uuid_v7()),
         subject: "Alias delivery".to_owned(),
         to: vec![ContactInfo {
             email: "alice@example.com".to_owned(),

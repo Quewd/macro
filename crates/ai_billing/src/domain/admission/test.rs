@@ -116,7 +116,7 @@ impl BillingService for FakeBilling {
     async fn mark_credit_reload_invoice(
         &self,
         _: &str,
-        _: Option<macro_uuid::Uuid>,
+        _: Option<quewd_uuid::Uuid>,
         _: bool,
     ) -> BillingResult<()> {
         panic!("admission must not handle invoices")

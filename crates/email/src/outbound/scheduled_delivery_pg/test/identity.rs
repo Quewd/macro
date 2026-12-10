@@ -102,7 +102,7 @@ async fn sync_before_completion_preserves_original_message_and_imported_dependen
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let claim = imported_delivery(&pool).await?;
-    let reply = macro_uuid::generate_uuid_v7();
+    let reply = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO email_messages (id, link_id, thread_id, replying_to_id) VALUES ($1, $2, $3, $4)",
         reply, LINK, THREAD, IMPORTED,
@@ -187,7 +187,7 @@ async fn empty_original_thread_retains_row_and_redirects_all_its_aliases(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let claim = imported_delivery(&pool).await?;
-    let client_id = macro_uuid::generate_uuid_v7();
+    let client_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO email_thread_client_ids (client_id, link_id, thread_id) VALUES ($1, $2, $3)",
         client_id,
@@ -242,8 +242,8 @@ async fn duplicate_attachment_references_survive_reconciliation(
     pool: PgPool,
 ) -> anyhow::Result<()> {
     let claim = imported_delivery(&pool).await?;
-    let duplicate = macro_uuid::generate_uuid_v7();
-    let sfs = macro_uuid::generate_uuid_v7();
+    let duplicate = quewd_uuid::generate_uuid_v7();
+    let sfs = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO email_attachments (id, message_id, provider_attachment_id) VALUES ($1, $2, 'attachment')",
         duplicate, MESSAGE,

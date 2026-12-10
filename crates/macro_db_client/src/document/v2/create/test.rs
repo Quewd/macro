@@ -21,7 +21,7 @@ async fn document_row_does_not_require_a_user_owner(pool: Pool<Postgres>) -> any
 
     insert_document_with_id(
         &mut transaction,
-        &macro_uuid::generate_uuid_v7().to_string(),
+        &quewd_uuid::generate_uuid_v7().to_string(),
         owner,
         "document-with-id",
         Some(FileType::Pdf),

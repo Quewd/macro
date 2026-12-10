@@ -5,7 +5,7 @@ use bot_id::BotId;
 use bots::domain::models::{Agent, Bot};
 use bots::domain::ports::BotRepo;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use crate::domain::service::{AgentBotLookup, ChannelParticipationLookup, TeamMembershipLookup};
 

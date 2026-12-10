@@ -11,7 +11,7 @@ impl ScheduledActionGrants for UnusedGrants {
     async fn accessible_scheduled_action_ids(
         &self,
         _user_id: &MacroUserId<Lowercase<'_>>,
-    ) -> std::result::Result<Vec<macro_uuid::Uuid>, AccessError> {
+    ) -> std::result::Result<Vec<quewd_uuid::Uuid>, AccessError> {
         Ok(Vec::new())
     }
 }

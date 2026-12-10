@@ -193,7 +193,7 @@ impl<R: Repository, M: Membership> Service<R, M> {
         }
         let now = Utc::now();
         let template = TaskTemplate {
-            id: input.id.unwrap_or_else(macro_uuid::generate_uuid_v7),
+            id: input.id.unwrap_or_else(quewd_uuid::generate_uuid_v7),
             user_id: input.team_id.is_none().then(|| user.to_owned()),
             team_id: input.team_id,
             creator_id: Some(user.to_owned()),

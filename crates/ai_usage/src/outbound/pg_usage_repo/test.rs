@@ -182,8 +182,8 @@ async fn usage_references_the_agent_key_that_paid_for_it(pool: PgPool) {
 async fn agent_session_usage_rows_carry_their_session(pool: PgPool) {
     let service = UsageServiceImpl::new(PgUsageRepo::new(pool.clone()));
     let owner = MacroUserIdStr::try_from("macro|owner@example.com".to_owned()).unwrap();
-    let session = macro_uuid::generate_uuid_v7();
-    let other_session = macro_uuid::generate_uuid_v7();
+    let session = quewd_uuid::generate_uuid_v7();
+    let other_session = quewd_uuid::generate_uuid_v7();
     let one_million_input = UsageAmount::Tokens {
         input: 1_000_000,
         output: 0,
@@ -402,7 +402,7 @@ async fn counting_decisions_survive_repricing_and_remain_visible_to_analytics(po
     sqlx::query!(
         r#"INSERT INTO ai_usage (id, feature, user_id, model, input_tokens, output_tokens)
            VALUES ($1, 'chat', $2, $3, 1000000, 0)"#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         row.user.as_ref(),
         model,
     )
@@ -617,9 +617,9 @@ async fn repricing_cannot_apply_audio_rates_to_token_usage(pool: PgPool) {
 async fn a_routine_runs_usage_roundtrips_with_its_run_and_step(pool: PgPool) {
     let repo = PgUsageRepo::new(pool);
     let routine = crate::domain::RoutineUsage {
-        routine_id: macro_uuid::Uuid::from_u128(1),
-        root_id: macro_uuid::Uuid::from_u128(2),
-        run_id: Some(macro_uuid::Uuid::from_u128(3)),
+        routine_id: quewd_uuid::Uuid::from_u128(1),
+        root_id: quewd_uuid::Uuid::from_u128(2),
+        run_id: Some(quewd_uuid::Uuid::from_u128(3)),
         step: Some(4),
     };
     let upkeep = crate::domain::RoutineUsage {
@@ -657,9 +657,9 @@ async fn a_routine_runs_usage_roundtrips_with_its_run_and_step(pool: PgPool) {
             )
         })
         .collect();
-    let one = macro_uuid::Uuid::from_u128(1);
-    let two = macro_uuid::Uuid::from_u128(2);
-    let three = macro_uuid::Uuid::from_u128(3);
+    let one = quewd_uuid::Uuid::from_u128(1);
+    let two = quewd_uuid::Uuid::from_u128(2);
+    let three = quewd_uuid::Uuid::from_u128(3);
     assert_eq!(
         rows,
         vec![

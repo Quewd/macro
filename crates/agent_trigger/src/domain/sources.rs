@@ -14,7 +14,7 @@ use super::processing::TriggerInput;
 use super::project_assignment::ProjectTaskAdded;
 use super::task_assignment::TaskAssignment;
 use quewd_event_broker::{MacroEvent as _, MacroEventCollection};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use messages::outbound::broker::{MessageMacroEvent, MessageTopicEvent};
 use properties::domain::events::{PropertyMacroEvent, PropertyTopicEvent};
 

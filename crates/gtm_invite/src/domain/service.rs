@@ -42,7 +42,7 @@ impl<R: GtmInviteRepo> GtmInviteService for GtmInviteServiceImpl<R> {
 
         let now = Utc::now();
         let link = InviteLink {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             token: InviteToken::generate(),
             first_name: request.first_name,
             recipient_email: request.recipient_email,

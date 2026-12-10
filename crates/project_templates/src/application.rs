@@ -402,7 +402,7 @@ impl<'a, R: Repository, T: TaskConfigurations, E: Entities> Service<'a, R, T, E>
             &explicit,
             &cleared,
         )?;
-        let project_id = macro_uuid::generate_uuid_v7();
+        let project_id = quewd_uuid::generate_uuid_v7();
         let mut tasks = Vec::with_capacity(config.starter_tasks.len());
         for starter in &config.starter_tasks {
             let resolved = match starter.task_template_id {
@@ -455,7 +455,7 @@ impl<'a, R: Repository, T: TaskConfigurations, E: Entities> Service<'a, R, T, E>
                 )
             };
             tasks.push(PreparedTask {
-                id: macro_uuid::generate_uuid_v7(),
+                id: quewd_uuid::generate_uuid_v7(),
                 project_id,
                 configuration,
                 assignee: match &starter.assignee {

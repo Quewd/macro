@@ -6,7 +6,7 @@ use std::{future::Future, pin::Pin};
 
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use crate::domain::error::Result;
 

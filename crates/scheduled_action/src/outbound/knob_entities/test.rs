@@ -4,7 +4,7 @@ use entity_access::domain::models::{
     EntityPermission, RequiredPermission, TeamRole, UserTeamInfo,
 };
 use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde_json::json;
 use std::sync::{Arc, Mutex};
 

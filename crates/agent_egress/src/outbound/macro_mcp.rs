@@ -309,7 +309,7 @@ impl MacroApiTokenSigner {
         &self,
         owner: &MacroUserIdStr<'static>,
         lifetime_seconds: usize,
-        agent_id: Option<macro_uuid::Uuid>,
+        agent_id: Option<quewd_uuid::Uuid>,
         agent_via: Option<String>,
         agent_session_id: Option<uuid::Uuid>,
         correlation: Option<SignedCorrelation>,
@@ -343,8 +343,8 @@ impl MacroApiTokenSigner {
         &self,
         owner: &MacroUserIdStr<'static>,
         lifetime_seconds: usize,
-        agent_id: Option<macro_uuid::Uuid>,
-        routine_id: macro_uuid::Uuid,
+        agent_id: Option<quewd_uuid::Uuid>,
+        routine_id: quewd_uuid::Uuid,
         run: Option<RoutineRun>,
         scope: Option<agent_correlation::scope::SessionScope>,
     ) -> Result<String, EgressError> {
@@ -419,12 +419,12 @@ pub struct SignedCorrelation {
 /// The optional claims a minted token signs besides the owner.
 #[derive(Debug, PartialEq)]
 struct SignedClaims {
-    agent_id: Option<macro_uuid::Uuid>,
+    agent_id: Option<quewd_uuid::Uuid>,
     agent_via: Option<String>,
     agent_session_id: Option<uuid::Uuid>,
     agent_correlation_id: Option<uuid::Uuid>,
     agent_scope: Option<agent_correlation::scope::SessionScope>,
-    routine_id: Option<macro_uuid::Uuid>,
+    routine_id: Option<quewd_uuid::Uuid>,
     routine_run: Option<RoutineRun>,
 }
 
@@ -432,8 +432,8 @@ impl SignedClaims {
     /// What a routine run's token signs: its routine and run, its agent if
     /// any, and its scope if narrower.
     fn routine(
-        agent_id: Option<macro_uuid::Uuid>,
-        routine_id: macro_uuid::Uuid,
+        agent_id: Option<quewd_uuid::Uuid>,
+        routine_id: quewd_uuid::Uuid,
         run: Option<RoutineRun>,
         scope: Option<agent_correlation::scope::SessionScope>,
     ) -> Self {

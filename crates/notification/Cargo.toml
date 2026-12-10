@@ -57,7 +57,7 @@ quewd_event_broker = { path = "../macro_event_broker", default-features = false 
 quewd_event_topics = { path = "../macro_event_topics" }
 quewd_service_urls = { path = "../macro_service_urls" }
 macro_user_id = { path = "../macro_user_id" }
-macro_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../macro_uuid" }
 model-entity = { path = "../model-entity" }
 model-error-response = { path = "../model-error-response", optional = true }
 model_user = { path = "../model_user", optional = true }

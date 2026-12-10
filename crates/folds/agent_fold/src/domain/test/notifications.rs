@@ -15,7 +15,7 @@ use agent_runtime_protocol::domain::{
 fn system_events_never_become_messages_and_split_noop_never_streams() {
     let mut machine = LifecycleFold::new();
     let action = AgentAction::notification(vec![Notification {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         subject_id: "connection".into(),
         created_at: "2026-10-21T00:00:00Z".into(),
         event: NotificationEvent::AppConnected {
@@ -69,7 +69,7 @@ fn quiet_events_do_not_pollute_real_prompts_and_real_prompts_cannot_noop() {
     if let AgentAction::Prompt(prompt) = &mut action {
         prompt.notifications = Some(NotificationInput {
             notifications: vec![Notification {
-                id: macro_uuid::generate_uuid_v7(),
+                id: quewd_uuid::generate_uuid_v7(),
                 subject_id: "app".into(),
                 created_at: "2026-10-21T00:00:00Z".into(),
                 event: NotificationEvent::AppConnected {
@@ -105,7 +105,7 @@ fn quiet_events_do_not_pollute_real_prompts_and_real_prompts_cannot_noop() {
 #[test]
 fn notification_turn_with_tool_activity_preserves_noop_as_text() {
     let request = AgentAction::notification(vec![Notification {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         subject_id: "app".into(),
         created_at: "2026-10-21T00:00:00Z".into(),
         event: NotificationEvent::AppConnected {
@@ -134,7 +134,7 @@ fn notification_turn_with_tool_activity_preserves_noop_as_text() {
 fn interrupted_delivery_keeps_one_event_attached_to_the_retry_turn() {
     use crate::domain::{fold::FoldMachineImpl, ports::FoldMachine};
     let request = AgentAction::notification(vec![Notification {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         subject_id: "app".into(),
         created_at: "2026-10-21T00:00:00Z".into(),
         event: NotificationEvent::AppConnected {
@@ -227,7 +227,7 @@ fn successful_notification_noop_does_not_restore_an_older_failure() {
     assert_eq!(machine.inner().metadata().turn, TurnState::Failed);
 
     let request = AgentAction::notification(vec![Notification {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         subject_id: "connection".into(),
         created_at: "2026-10-21T00:00:00Z".into(),
         event: NotificationEvent::AppConnected {
@@ -259,7 +259,7 @@ fn successful_notification_noop_does_not_restore_an_older_failure() {
 #[test]
 fn notification_turn_drops_a_trailing_noop_after_prose() {
     let request = AgentAction::notification(vec![Notification {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         subject_id: "review".into(),
         created_at: "2026-11-24T18:34:13Z".into(),
         event: NotificationEvent::AppConnected {
@@ -315,7 +315,7 @@ fn notification_turn_drops_a_trailing_noop_after_prose() {
 #[test]
 fn notification_turn_holds_a_trailing_noop_split_across_chunks() {
     let request = AgentAction::notification(vec![Notification {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         subject_id: "app".into(),
         created_at: "2026-10-21T00:00:00Z".into(),
         event: NotificationEvent::AppConnected {
@@ -360,7 +360,7 @@ fn notification_turn_holds_a_trailing_noop_split_across_chunks() {
 #[test]
 fn notification_turn_keeps_a_noop_tag_that_is_not_trailing() {
     let request = AgentAction::notification(vec![Notification {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         subject_id: "app".into(),
         created_at: "2026-10-21T00:00:00Z".into(),
         event: NotificationEvent::AppConnected {
@@ -406,7 +406,7 @@ fn prompted_and_post_tool_turns_keep_a_trailing_noop_after_prose() {
 {"direction":"to_server","content":{"type":"acp","jsonrpc":"2.0","id":"owner","result":{"stopReason":"end_turn"}}}
 "#));
     let request = AgentAction::notification(vec![Notification {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         subject_id: "app".into(),
         created_at: "2026-10-21T00:00:00Z".into(),
         event: NotificationEvent::AppConnected {
@@ -443,7 +443,7 @@ fn prompted_and_post_tool_turns_keep_a_trailing_noop_after_prose() {
 fn notification_turn_drops_a_trailing_noop_after_prose_and_reasoning() {
     use crate::domain::model::MessagePart;
     let request = AgentAction::notification(vec![Notification {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         subject_id: "app".into(),
         created_at: "2026-10-21T00:00:00Z".into(),
         event: NotificationEvent::AppConnected {
@@ -503,7 +503,7 @@ fn notification_turn_drops_a_trailing_noop_after_prose_and_reasoning() {
 fn notification_turn_keeps_held_reasoning_when_its_response_has_no_stop_reason() {
     use crate::domain::model::MessagePart;
     let request = AgentAction::notification(vec![Notification {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         subject_id: "app".into(),
         created_at: "2026-10-21T00:00:00Z".into(),
         event: NotificationEvent::AppConnected {

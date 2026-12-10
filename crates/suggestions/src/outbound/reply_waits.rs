@@ -4,7 +4,7 @@
 
 use email::domain::ports::EmailRepo;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_entity::EntityType;
 use sqlx::PgPool;
 

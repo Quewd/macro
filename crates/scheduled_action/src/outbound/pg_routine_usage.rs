@@ -11,7 +11,7 @@ use ai_billing::FALLBACK_TOKEN_PRICES;
 use anyhow::{Context, Result, anyhow};
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use sqlx::PgPool;
 
 use crate::domain::models::MAX_ACTIVE_SUB_ROUTINES;

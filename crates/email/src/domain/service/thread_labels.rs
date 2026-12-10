@@ -572,7 +572,7 @@ where
                 .await;
         }
 
-        let write_id = macro_uuid::generate_uuid_v7();
+        let write_id = quewd_uuid::generate_uuid_v7();
         let thread = self
             .stage_thread_labels(link, thread_id, &label.provider_label_id, add, write_id)
             .await?;
@@ -655,7 +655,7 @@ where
                             link,
                             label,
                             add: !archived,
-                            write_id: macro_uuid::generate_uuid_v7(),
+                            write_id: quewd_uuid::generate_uuid_v7(),
                             threads: Vec::new(),
                         });
                         writes.len() - 1

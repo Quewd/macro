@@ -20,7 +20,7 @@ async fn durable_send_freezes_the_authorized_alias_through_contact_sync(
         restore_body_text: None,
         restore_body_macro: None,
     };
-    let attempt = SendAttemptId(macro_uuid::generate_uuid_v7());
+    let attempt = SendAttemptId(quewd_uuid::generate_uuid_v7());
     let admitted = service
         .send_email(actor(), inbox_id(), attempt, snapshot.clone())
         .await?;

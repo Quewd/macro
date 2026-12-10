@@ -630,7 +630,7 @@ async fn get_caller_tag_definitions_with_options(pool: Pool<Postgres>) -> anyhow
 async fn create_database_property_definition_preserves_type_and_isolates_ownership(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
-    let database_id = macro_uuid::generate_uuid_v7();
+    let database_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!("INSERT INTO databases (id) VALUES ($1)", database_id)
         .execute(&pool)
         .await?;
@@ -675,7 +675,7 @@ async fn create_database_property_definition_rejects_missing_database(
     let repo = PropertiesPgRepo::new(pool);
     let result = repo
         .create_database_property_definition(
-            macro_uuid::generate_uuid_v7(),
+            quewd_uuid::generate_uuid_v7(),
             "Missing database",
             DataType::String,
             false,

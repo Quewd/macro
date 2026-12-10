@@ -166,7 +166,7 @@ async fn upload_media_attachment(
         .map_err(|e| UploadAttachmentError::SfsUploadFailed(e.to_string()))?;
 
     // Store metadata in email_attachments_sfs table
-    let attachment_sfs_id = macro_uuid::generate_uuid_v7();
+    let attachment_sfs_id = quewd_uuid::generate_uuid_v7();
     let sfs_id = Uuid::parse_str(&sfs_response.id).map_err(|e| {
         UploadAttachmentError::ParseError(format!("Failed to parse SFS ID as UUID: {}", e))
     })?;

@@ -59,7 +59,7 @@ impl HarnessAuthorizer for SelfHarnessAuthorizer {
         let user_id = macro_user_id.as_ref().to_owned();
         Ok(HarnessAuthentication {
             harness_id: HarnessId::TEST_A,
-            token_id: macro_uuid::generate_uuid_v7(),
+            token_id: quewd_uuid::generate_uuid_v7(),
             owner: HarnessAuthorizationOwner::User {
                 user_id: user_id.clone(),
             },

@@ -40,7 +40,7 @@ pub(super) async fn commit(
             return Err(EmailErr::MessageDeliveryConflict(id));
         }
         let payload = serde_json::json!({"kind":"organization","thread_id":message.thread_id});
-        sqlx::query!("INSERT INTO email_projection_outbox(id,link_id,generation,payload) VALUES($1,$2,$3,$4)",macro_uuid::generate_uuid_v7(),link.id,link.sync_generation,payload).execute(&mut *tx).await.map_err(anyhow::Error::from)?;
+        sqlx::query!("INSERT INTO email_projection_outbox(id,link_id,generation,payload) VALUES($1,$2,$3,$4)",quewd_uuid::generate_uuid_v7(),link.id,link.sync_generation,payload).execute(&mut *tx).await.map_err(anyhow::Error::from)?;
         tx.commit().await.map_err(anyhow::Error::from)?;
         return Ok(message.thread_id);
     }
@@ -127,7 +127,7 @@ pub(super) async fn commit(
     let payload = serde_json::json!({"kind":"organization","thread_id":message.thread_id});
     sqlx::query!(
         "INSERT INTO email_projection_outbox (id,link_id,generation,payload) VALUES ($1,$2,$3,$4)",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link.id,
         link.sync_generation,
         payload

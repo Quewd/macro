@@ -166,7 +166,7 @@ async fn only_a_persona_dm_is_a_direct_agent_conversation(pool: PgPool) {
     );
     assert!(
         !repo
-            .is_direct_agent_conversation(macro_uuid::generate_uuid_v7())
+            .is_direct_agent_conversation(quewd_uuid::generate_uuid_v7())
             .await
             .unwrap()
     );

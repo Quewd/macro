@@ -29,7 +29,7 @@ inbound = [
   "messages/schema",
   "ports",
 ]
-outbound = ["dep:sqlx", "dep:macro_uuid", "dep:entity_registry", "dep:model_owner", "dep:rootcause", "ports"]
+outbound = ["dep:sqlx", "dep:quewd_uuid", "dep:entity_registry", "dep:model_owner", "dep:rootcause", "ports"]
 # Pushes changed bot profiles from the bot topic to web clients.
 realtime = [
   "dep:connection_gateway_client",
@@ -70,7 +70,7 @@ mockall = { workspace = true, optional = true }
 model-entity = { path = "../model-entity", optional = true }
 quewd_event_topics = { path = "../macro_event_topics" }
 macro_user_id = { path = "../macro_user_id" }
-macro_uuid = { path = "../macro_uuid", optional = true }
+quewd_uuid = { path = "../macro_uuid", optional = true }
 model-error-response = { path = "../model-error-response", optional = true }
 rand = { workspace = true }
 rdkafka = { workspace = true, optional = true }

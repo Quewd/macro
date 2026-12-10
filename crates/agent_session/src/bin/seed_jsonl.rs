@@ -40,7 +40,7 @@ use clap::Parser;
 use entity_registry::OwnerGrantPolicy;
 use entity_registry_db_utils::OwnedEntityRegistrar;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde::Deserialize;
 use sqlx::postgres::PgPoolOptions;
 use std::path::{Path, PathBuf};

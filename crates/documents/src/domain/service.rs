@@ -248,9 +248,9 @@ impl DocumentDates {
 }
 
 fn short_id_for_entity_id(entity_id: &str) -> Result<String, DocumentError> {
-    let uuid = macro_uuid::string_to_uuid(entity_id)
+    let uuid = quewd_uuid::string_to_uuid(entity_id)
         .map_err(|e| DocumentError::BadRequest(format!("invalid entity_id: {e}")))?;
-    Ok(macro_uuid::ShortUuidConverter::default().from_uuid(&uuid))
+    Ok(quewd_uuid::ShortUuidConverter::default().from_uuid(&uuid))
 }
 
 fn invalid_team_task_slug() -> DocumentError {
@@ -1822,7 +1822,7 @@ impl<
             return Ok(response);
         }
 
-        let converter = macro_uuid::ShortUuidConverter::default();
+        let converter = quewd_uuid::ShortUuidConverter::default();
         let mut task_ids_by_key = std::collections::HashMap::<String, Vec<String>>::new();
         for (github_key, task_short_id) in links {
             match converter.to_uuid(&task_short_id) {

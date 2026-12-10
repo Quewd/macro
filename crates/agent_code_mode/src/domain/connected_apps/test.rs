@@ -32,11 +32,11 @@ impl ExecutionStore for Store {
     }
 }
 
-struct Turns(Option<macro_uuid::Uuid>);
+struct Turns(Option<quewd_uuid::Uuid>);
 
 #[async_trait]
 impl ExecutionTurns for Turns {
-    async fn active(&self, _: AgentSessionId) -> Result<Option<macro_uuid::Uuid>, CodeModeError> {
+    async fn active(&self, _: AgentSessionId) -> Result<Option<quewd_uuid::Uuid>, CodeModeError> {
         Ok(self.0)
     }
 }
@@ -141,7 +141,7 @@ impl ConnectedAppTools for Apps {
 
 #[tokio::test]
 async fn a_running_execution_of_the_active_turn_calls_as_its_approved_account() {
-    let session = AgentSessionId::new_from_uuid(macro_uuid::Uuid::from_u128(7));
+    let session = AgentSessionId::new_from_uuid(quewd_uuid::Uuid::from_u128(7));
     let execution = ExecutionId::mint();
     let caller = MacroUserIdStr::parse_from_str("macro|owner@example.com")
         .unwrap()
@@ -151,7 +151,7 @@ async fn a_running_execution_of_the_active_turn_calls_as_its_approved_account() 
         Arc::new(Store(Mutex::new(Some(ExecutionRecord {
             execution_id: execution,
             acting_as: Some(ToolActor::Owner),
-            turn_id: Some(macro_uuid::Uuid::from_u128(1)),
+            turn_id: Some(quewd_uuid::Uuid::from_u128(1)),
             source: "export async function main() {}".into(),
             status: ExecutionStatus::Running,
             result: None,
@@ -160,7 +160,7 @@ async fn a_running_execution_of_the_active_turn_calls_as_its_approved_account() 
             activity: Vec::new(),
             activity_truncated: false,
         })))),
-        Arc::new(Turns(Some(macro_uuid::Uuid::from_u128(1)))),
+        Arc::new(Turns(Some(quewd_uuid::Uuid::from_u128(1)))),
         apps.clone(),
     );
     let access = EntityAccessReceipt::<EditAccessLevel>::dangerously_assert_authenticated_user(
@@ -201,7 +201,7 @@ async fn a_running_execution_of_the_active_turn_calls_as_its_approved_account() 
 
 #[tokio::test]
 async fn a_finished_execution_or_an_ended_turn_reaches_no_app() {
-    let session = AgentSessionId::new_from_uuid(macro_uuid::Uuid::from_u128(7));
+    let session = AgentSessionId::new_from_uuid(quewd_uuid::Uuid::from_u128(7));
     let execution = ExecutionId::mint();
     let caller = MacroUserIdStr::parse_from_str("macro|owner@example.com")
         .unwrap()
@@ -214,7 +214,7 @@ async fn a_finished_execution_or_an_ended_turn_reaches_no_app() {
     let record = ExecutionRecord {
         execution_id: execution,
         acting_as: Some(ToolActor::Requester),
-        turn_id: Some(macro_uuid::Uuid::from_u128(1)),
+        turn_id: Some(quewd_uuid::Uuid::from_u128(1)),
         source: "export async function main() {}".into(),
         status: ExecutionStatus::Succeeded,
         result: None,
@@ -227,7 +227,7 @@ async fn a_finished_execution_or_an_ended_turn_reaches_no_app() {
 
     let finished = ConnectedAppService::new(
         Arc::new(Store(Mutex::new(Some(record.clone())))),
-        Arc::new(Turns(Some(macro_uuid::Uuid::from_u128(1)))),
+        Arc::new(Turns(Some(quewd_uuid::Uuid::from_u128(1)))),
         apps.clone(),
     )
     .apps(&access, &caller, execution)
@@ -237,7 +237,7 @@ async fn a_finished_execution_or_an_ended_turn_reaches_no_app() {
             status: ExecutionStatus::Running,
             ..record
         })))),
-        Arc::new(Turns(Some(macro_uuid::Uuid::from_u128(2)))),
+        Arc::new(Turns(Some(quewd_uuid::Uuid::from_u128(2)))),
         apps.clone(),
     )
     .apps(&access, &caller, execution)
@@ -250,7 +250,7 @@ async fn a_finished_execution_or_an_ended_turn_reaches_no_app() {
 
 #[tokio::test]
 async fn a_caller_holding_another_account_than_the_execution_spends_nothing() {
-    let session = AgentSessionId::new_from_uuid(macro_uuid::Uuid::from_u128(7));
+    let session = AgentSessionId::new_from_uuid(quewd_uuid::Uuid::from_u128(7));
     let execution = ExecutionId::mint();
     let owner = MacroUserIdStr::parse_from_str("macro|owner@example.com")
         .unwrap()
@@ -260,7 +260,7 @@ async fn a_caller_holding_another_account_than_the_execution_spends_nothing() {
         Arc::new(Store(Mutex::new(Some(ExecutionRecord {
             execution_id: execution,
             acting_as: Some(ToolActor::Requester),
-            turn_id: Some(macro_uuid::Uuid::from_u128(1)),
+            turn_id: Some(quewd_uuid::Uuid::from_u128(1)),
             source: "export async function main() {}".into(),
             status: ExecutionStatus::Running,
             result: None,
@@ -269,7 +269,7 @@ async fn a_caller_holding_another_account_than_the_execution_spends_nothing() {
             activity: Vec::new(),
             activity_truncated: false,
         })))),
-        Arc::new(Turns(Some(macro_uuid::Uuid::from_u128(1)))),
+        Arc::new(Turns(Some(quewd_uuid::Uuid::from_u128(1)))),
         apps.clone(),
     );
     let access = EntityAccessReceipt::<EditAccessLevel>::dangerously_assert_authenticated_user(
@@ -286,7 +286,7 @@ async fn a_caller_holding_another_account_than_the_execution_spends_nothing() {
 
 #[tokio::test]
 async fn a_search_ranks_tools_across_apps_and_reports_apps_it_could_not_read() {
-    let session = AgentSessionId::new_from_uuid(macro_uuid::Uuid::from_u128(7));
+    let session = AgentSessionId::new_from_uuid(quewd_uuid::Uuid::from_u128(7));
     let execution = ExecutionId::mint();
     let caller = MacroUserIdStr::parse_from_str("macro|owner@example.com")
         .unwrap()
@@ -295,7 +295,7 @@ async fn a_search_ranks_tools_across_apps_and_reports_apps_it_could_not_read() {
         Arc::new(Store(Mutex::new(Some(ExecutionRecord {
             execution_id: execution,
             acting_as: Some(ToolActor::Owner),
-            turn_id: Some(macro_uuid::Uuid::from_u128(1)),
+            turn_id: Some(quewd_uuid::Uuid::from_u128(1)),
             source: "export async function main() {}".into(),
             status: ExecutionStatus::Running,
             result: None,
@@ -304,7 +304,7 @@ async fn a_search_ranks_tools_across_apps_and_reports_apps_it_could_not_read() {
             activity: Vec::new(),
             activity_truncated: false,
         })))),
-        Arc::new(Turns(Some(macro_uuid::Uuid::from_u128(1)))),
+        Arc::new(Turns(Some(quewd_uuid::Uuid::from_u128(1)))),
         Arc::new(Apps::default()),
     );
     let access = EntityAccessReceipt::<EditAccessLevel>::dangerously_assert_authenticated_user(
@@ -424,7 +424,7 @@ impl ConnectedAppTools for SlowApps {
 #[tokio::test(start_paused = true)]
 async fn a_search_does_not_wait_past_its_deadline_for_a_slow_app() {
     let apps = Arc::new(SlowApps::default());
-    let session = AgentSessionId::new_from_uuid(macro_uuid::Uuid::from_u128(7));
+    let session = AgentSessionId::new_from_uuid(quewd_uuid::Uuid::from_u128(7));
     let execution = ExecutionId::mint();
     let caller = MacroUserIdStr::parse_from_str("macro|owner@example.com")
         .unwrap()
@@ -433,7 +433,7 @@ async fn a_search_does_not_wait_past_its_deadline_for_a_slow_app() {
         Arc::new(Store(Mutex::new(Some(ExecutionRecord {
             execution_id: execution,
             acting_as: Some(ToolActor::Owner),
-            turn_id: Some(macro_uuid::Uuid::from_u128(1)),
+            turn_id: Some(quewd_uuid::Uuid::from_u128(1)),
             source: "export async function main() {}".into(),
             status: ExecutionStatus::Running,
             result: None,
@@ -442,7 +442,7 @@ async fn a_search_does_not_wait_past_its_deadline_for_a_slow_app() {
             activity: Vec::new(),
             activity_truncated: false,
         })))),
-        Arc::new(Turns(Some(macro_uuid::Uuid::from_u128(1)))),
+        Arc::new(Turns(Some(quewd_uuid::Uuid::from_u128(1)))),
         Arc::clone(&apps) as Arc<dyn ConnectedAppTools>,
     );
     let access = EntityAccessReceipt::<EditAccessLevel>::dangerously_assert_authenticated_user(

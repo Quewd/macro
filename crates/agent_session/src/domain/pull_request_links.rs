@@ -10,7 +10,7 @@ use entity_access::domain::models::{
     ViewAccessLevel,
 };
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use messages::domain::models::MessageParent;
 
 use super::error::{AgentSessionError, Result};

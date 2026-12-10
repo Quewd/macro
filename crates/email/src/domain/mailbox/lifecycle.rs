@@ -276,7 +276,7 @@ impl<R: InboxLifecycleRepository, E: InboxLifecycleEffects> InboxLifecycleServic
     pub async fn publish_once(&self) -> Result<bool, MailboxError> {
         let Some(lease) = self
             .repo
-            .claim_effect(macro_uuid::generate_uuid_v7())
+            .claim_effect(quewd_uuid::generate_uuid_v7())
             .await?
         else {
             return Ok(false);

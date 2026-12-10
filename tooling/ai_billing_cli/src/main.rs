@@ -9,7 +9,7 @@ use ai_billing::domain::CreditGrant;
 use clap::{Parser, Subcommand};
 use macro_env_var::env_var;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use sqlx::postgres::PgPoolOptions;
 
 env_var! {
@@ -76,7 +76,7 @@ async fn run(cli: Cli) -> Result<(), rootcause::Report> {
         .await?;
     let service = pg_credit_grant_service(pool);
     let grant = CreditGrant {
-        id: grant_id.unwrap_or_else(macro_uuid::generate_uuid_v7),
+        id: grant_id.unwrap_or_else(quewd_uuid::generate_uuid_v7),
         amount_cents,
         note: format!("manual grant: {reason}"),
     };

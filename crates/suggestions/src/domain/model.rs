@@ -2,7 +2,7 @@
 //! generation sessions.
 
 use chrono::{DateTime, Utc};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_entity::{EntityAppearance, EntityType};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;

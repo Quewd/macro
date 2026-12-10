@@ -29,7 +29,7 @@ use macro_authorization::{
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
 use macro_user_id::cowlike::CowLike as _;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::{Uuid, generate_uuid_v7};
+use quewd_uuid::{Uuid, generate_uuid_v7};
 use model::user::UserContext;
 use rootcause::Report;
 use scheduled_action::{

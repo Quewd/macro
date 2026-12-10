@@ -198,7 +198,7 @@ async fn aggregates_only_persisted_counted_rows_for_requested_seats(pool: PgPool
     sqlx::query!(
         r#"INSERT INTO ai_usage (id, feature, user_id, model, input_tokens, output_tokens)
            VALUES ($1, 'chat', $2, 'legacy-model', 1000000, 1000000)"#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         first.as_ref(),
     )
     .execute(&pool)
@@ -263,7 +263,7 @@ async fn billing_period_includes_start_and_excludes_end(pool: PgPool) {
             r#"INSERT INTO ai_usage (id, feature, user_id, model, input_tokens, output_tokens,
                                     total, created_at, count_usage)
                VALUES ($1, 'chat', $2, 'test-model', 0, 0, 1.0, $3, $4)"#,
-            macro_uuid::generate_uuid_v7(),
+            quewd_uuid::generate_uuid_v7(),
             user.as_ref(),
             created_at,
             count_usage,

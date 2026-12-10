@@ -139,7 +139,7 @@ fn without_invocation_context(message: &str) -> &str {
     let Some((turn, _)) = invocation.split_once('"') else {
         return message;
     };
-    if context["version"] == 1 && turn.parse::<macro_uuid::Uuid>().is_ok() {
+    if context["version"] == 1 && turn.parse::<quewd_uuid::Uuid>().is_ok() {
         prose
     } else {
         message

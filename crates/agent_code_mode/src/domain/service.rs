@@ -20,7 +20,7 @@ pub trait SessionCodeMode: Send + Sync + 'static {
         session: &AgentSession,
         execution: ExecutionId,
         acting_as: ai_toolset::actor::ToolActor,
-        turn: macro_uuid::Uuid,
+        turn: quewd_uuid::Uuid,
         request: ProgramRequest,
         cancel: CancellationToken,
     ) -> Result<ExecutionReceipt, CodeModeError>;
@@ -515,7 +515,7 @@ impl SessionCodeMode for CodeModeService {
         session: &AgentSession,
         execution: ExecutionId,
         acting_as: ai_toolset::actor::ToolActor,
-        turn: macro_uuid::Uuid,
+        turn: quewd_uuid::Uuid,
         request: ProgramRequest,
         cancel: CancellationToken,
     ) -> Result<ExecutionReceipt, CodeModeError> {

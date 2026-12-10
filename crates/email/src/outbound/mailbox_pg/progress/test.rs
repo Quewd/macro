@@ -94,7 +94,7 @@ async fn enumerated_mailbox(db: &PgPool) -> (PgMailboxSync, Uuid) {
     .unwrap();
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete) VALUES ($1,$2,1,'folder_catalog','mail',true)",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link
     )
     .execute(db)
@@ -403,7 +403,7 @@ async fn effect_deferrals_name_the_effect_and_its_attachment(db: PgPool) {
     let (repo, link) = super::super::test::fixture(&db).await;
     sqlx::query!(
         "INSERT INTO email_projection_outbox (id,link_id,generation,payload,attempts) VALUES ($1,$2,1,$3,4)",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link,
         serde_json::json!({"kind": "link_changed"})
     )
@@ -465,7 +465,7 @@ async fn effect_deferrals_name_the_effect_and_its_attachment(db: PgPool) {
 }
 
 async fn outlook_link(db: &PgPool, email: &str, active: bool, needs_reauth: bool) -> Uuid {
-    let link = macro_uuid::generate_uuid_v7();
+    let link = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         r#"INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,grant_generation,is_sync_active,needs_reauth)
         VALUES ($1,$2,$3,$4,'OUTLOOK',1,$5,$6)"#,
@@ -492,7 +492,7 @@ async fn health_snapshot_counts_the_current_queue_streams_and_recent_imports(db:
             ($1,1,'leased',true,now() - interval '10 seconds',$2,now() + interval '60 seconds'),
             ($1,0,'old generation',true,now() - interval '1 hour',NULL,NULL)"#,
         active,
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7()
     )
     .execute(&db)
     .await
@@ -513,10 +513,10 @@ async fn health_snapshot_counts_the_current_queue_streams_and_recent_imports(db:
             ($3,$1,1,'mail_folder','leased round',now() - interval '900 seconds',false,$5,now() + interval '60 seconds'),
             ($4,$1,1,'mail_folder','finished folder',now() - interval '1200 seconds',true,NULL,NULL)"#,
         active,
-        macro_uuid::generate_uuid_v7(),
-        macro_uuid::generate_uuid_v7(),
-        macro_uuid::generate_uuid_v7(),
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7()
     )
     .execute(&db)
     .await
@@ -526,7 +526,7 @@ async fn health_snapshot_counts_the_current_queue_streams_and_recent_imports(db:
     outlook_link(&db, "idle@example.com", false, false).await;
     sqlx::query!(
         "INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider) VALUES ($1,'macro|gmail@example.com','gmail-owner','gmail@example.com','GMAIL')",
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7()
     )
     .execute(&db)
     .await
@@ -602,7 +602,7 @@ async fn the_folder_line_counts_what_a_claim_could_take_with_the_longest_wait(db
         ) AS streams(link_id, generation, kind, scope_id, initial_complete, due_seconds_ago, lease_id, lease_until)"#,
         active,
         paused,
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7()
     )
     .execute(&db)
     .await

@@ -1130,8 +1130,8 @@ fn first_save_of(
     link_id: Uuid,
     subject: &str,
 ) -> (ResolvedDraftInput, ThreadRow, Uuid) {
-    let message_db_id = macro_uuid::generate_uuid_v7();
-    let thread_db_id = macro_uuid::generate_uuid_v7();
+    let message_db_id = quewd_uuid::generate_uuid_v7();
+    let thread_db_id = quewd_uuid::generate_uuid_v7();
     let mut input = resolved_input(message_db_id, thread_db_id);
     input.subject = subject.to_string();
     input.draft_client_id = Some(handle);
@@ -1294,7 +1294,7 @@ async fn test_client_handle_replay_cannot_replace_a_scheduled_or_sent_winner(
 
     let repo = EmailPgRepo::new(pool.clone());
     let link = Uuid::parse_str("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa")?;
-    let handle = macro_uuid::generate_uuid_v7();
+    let handle = quewd_uuid::generate_uuid_v7();
     let actor = MacroUserIdStr::parse_from_str("macro|user1@test.com")?;
     let contacts = UpsertedContacts {
         from_contact_id: None,
@@ -1590,11 +1590,11 @@ async fn draft_save_and_delete_spans_record_no_personal_data(
         frozen_signature_html: None,
         draft_generation: 0,
         sender_email: None,
-        db_id: Some(macro_uuid::generate_uuid_v7()),
+        db_id: Some(quewd_uuid::generate_uuid_v7()),
         provider_id: None,
         replying_to_id: None,
         provider_thread_id: None,
-        thread_db_id: Some(macro_uuid::generate_uuid_v7()),
+        thread_db_id: Some(quewd_uuid::generate_uuid_v7()),
         subject: "Quarterly plans".to_owned(),
         to: vec![ContactInfo {
             email: "alice@example.com".to_owned(),

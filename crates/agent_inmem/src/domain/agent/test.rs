@@ -536,7 +536,7 @@ struct OneAgentKey(Option<agent_api_keys::domain::ModelProvider>);
 impl agent_api_keys::domain::AgentKeys for OneAgentKey {
     async fn usable_provider(
         &self,
-        _bot_id: macro_uuid::Uuid,
+        _bot_id: quewd_uuid::Uuid,
         _user: &MacroUserIdStr<'_>,
     ) -> agent_api_keys::domain::Result<Option<agent_api_keys::domain::ModelProvider>> {
         Ok(self.0)
@@ -544,7 +544,7 @@ impl agent_api_keys::domain::AgentKeys for OneAgentKey {
 
     async fn usable_key(
         &self,
-        bot_id: macro_uuid::Uuid,
+        bot_id: quewd_uuid::Uuid,
         _user: &MacroUserIdStr<'_>,
     ) -> agent_api_keys::domain::Result<Option<agent_api_keys::domain::UsableAgentKey>> {
         Ok(self
@@ -577,7 +577,7 @@ async fn an_agent_with_its_own_key_runs_turns_on_it_without_spending_the_allowan
     let admission = Arc::new(TestAdmission::new(Err(AiAdmissionError::Denied(
         DenyReason::AllowanceExhausted,
     ))));
-    let bot = bot_id::BotId::new_from_uuid(macro_uuid::generate_uuid_v7());
+    let bot = bot_id::BotId::new_from_uuid(quewd_uuid::generate_uuid_v7());
     record(
         engine.clone(),
         admission.clone(),
@@ -606,7 +606,7 @@ async fn an_agent_with_its_own_key_runs_turns_on_it_without_spending_the_allowan
 #[tokio::test]
 async fn an_agent_with_a_key_offers_only_its_providers_models() {
     let engine = Arc::new(ScriptedEngine::new(vec![]));
-    let bot = bot_id::BotId::new_from_uuid(macro_uuid::generate_uuid_v7());
+    let bot = bot_id::BotId::new_from_uuid(quewd_uuid::generate_uuid_v7());
     let (_, recorded) = record(
         engine,
         Arc::new(DisabledAiAdmissionService),
@@ -1311,7 +1311,7 @@ async fn an_agent_on_its_own_key_summarizes_on_the_key_with_its_own_model() {
     let admission = Arc::new(TestAdmission::new(Err(AiAdmissionError::Denied(
         DenyReason::AllowanceExhausted,
     ))));
-    let bot = bot_id::BotId::new_from_uuid(macro_uuid::generate_uuid_v7());
+    let bot = bot_id::BotId::new_from_uuid(quewd_uuid::generate_uuid_v7());
     record(
         Arc::clone(&engine),
         admission.clone(),
@@ -2500,7 +2500,7 @@ async fn ask_with_options_offers_an_other_box_the_fold_collapses_into_the_select
     ) -> agent_fold::domain::model::ElicitationSchema {
         use agent_fold::domain::log::{AgentSessionId, AgentSessionLog, Message};
 
-        let session = AgentSessionId::new_from_uuid(macro_uuid::Uuid::from_u128(1));
+        let session = AgentSessionId::new_from_uuid(quewd_uuid::Uuid::from_u128(1));
         let row = |content: Message| AgentSessionLog {
             agent_session_id: session,
             user_id: None,
@@ -3021,7 +3021,7 @@ async fn a_turn_refused_for_macros_suspended_provider_account_says_the_model_is_
 /// Quewd can't serve: the turn fails as before, with no notice.
 #[tokio::test]
 async fn a_turn_on_an_agents_own_suspended_key_gets_no_model_unavailable_notice() {
-    let bot = bot_id::BotId::new_from_uuid(macro_uuid::generate_uuid_v7());
+    let bot = bot_id::BotId::new_from_uuid(quewd_uuid::generate_uuid_v7());
     let (_, recorded) = record(
         Arc::new(SuspendedProviderEngine),
         Arc::new(DisabledAiAdmissionService),

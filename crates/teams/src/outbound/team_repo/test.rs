@@ -68,7 +68,7 @@ async fn test_get_team_subscription_id(pool: Pool<Postgres>) -> anyhow::Result<(
     let team_repo = TeamRepositoryImpl::new(pool);
 
     let subscription_id = team_repo
-        .get_team_subscription_id(&macro_uuid::string_to_uuid(
+        .get_team_subscription_id(&quewd_uuid::string_to_uuid(
             "11111111-1111-1111-1111-111111111111",
         )?)
         .await?;
@@ -79,7 +79,7 @@ async fn test_get_team_subscription_id(pool: Pool<Postgres>) -> anyhow::Result<(
     );
 
     let subscription_id = team_repo
-        .get_team_subscription_id(&macro_uuid::string_to_uuid(
+        .get_team_subscription_id(&quewd_uuid::string_to_uuid(
             "22222222-2222-2222-2222-222222222222",
         )?)
         .await?;
@@ -87,7 +87,7 @@ async fn test_get_team_subscription_id(pool: Pool<Postgres>) -> anyhow::Result<(
     assert!(subscription_id.is_none());
 
     let err = team_repo
-        .get_team_subscription_id(&macro_uuid::string_to_uuid(
+        .get_team_subscription_id(&quewd_uuid::string_to_uuid(
             "63333333-3333-3333-3333-333333333333",
         )?)
         .await
@@ -106,7 +106,7 @@ async fn test_get_team_subscription_id(pool: Pool<Postgres>) -> anyhow::Result<(
 async fn test_get_team_payment_status(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     let paying = team_repo.get_team_payment_status(&team_id).await?;
     assert!(!paying);
@@ -125,7 +125,7 @@ async fn test_get_team_payment_status(pool: Pool<Postgres>) -> anyhow::Result<()
     let paying = team_repo.get_team_payment_status(&team_id).await?;
     assert!(paying);
 
-    let missing_team_id = macro_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
+    let missing_team_id = quewd_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
     let err = team_repo
         .get_team_payment_status(&missing_team_id)
         .await
@@ -143,7 +143,7 @@ async fn test_get_team_payment_status(pool: Pool<Postgres>) -> anyhow::Result<()
 )]
 async fn test_get_team_enterprise_status(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     let enterprise = team_repo.get_team_enterprise_status(&team_id).await?;
     assert!(!enterprise);
@@ -155,7 +155,7 @@ async fn test_get_team_enterprise_status(pool: Pool<Postgres>) -> anyhow::Result
     let enterprise = team_repo.get_team_enterprise_status(&team_id).await?;
     assert!(enterprise);
 
-    let missing_team_id = macro_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
+    let missing_team_id = quewd_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
     let error = team_repo
         .get_team_enterprise_status(&missing_team_id)
         .await
@@ -504,7 +504,7 @@ async fn test_invite_users_to_team(pool: Pool<Postgres>) -> anyhow::Result<()> {
 
     let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com")?;
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     let invites = vec![Email::parse_from_str("new@macro.com")?.lowercase()];
     let invites = non_empty::NonEmpty::new(invites.as_slice())?;
@@ -537,7 +537,7 @@ async fn test_invite_users_to_team(pool: Pool<Postgres>) -> anyhow::Result<()> {
 )]
 async fn test_get_new_invites_filters_existing_invites(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     let invites = vec![
         Email::parse_from_str("invite@macro.com")?.lowercase(),
@@ -561,7 +561,7 @@ async fn test_get_new_invites_filters_existing_team_members(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     let invites = vec![
         Email::parse_from_str("user2@user.com")?.lowercase(),
@@ -585,15 +585,15 @@ async fn test_get_new_invites_keeps_invites_scoped_to_team(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
-    let other_team_id = macro_uuid::string_to_uuid("22222222-2222-2222-2222-222222222222")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let other_team_id = quewd_uuid::string_to_uuid("22222222-2222-2222-2222-222222222222")?;
 
     sqlx::query!(
         r#"
         INSERT INTO team_invite (id, team_id, email, team_role, invited_by, created_at, last_sent_at)
         VALUES ($1, $2, 'other-team-only@macro.com', 'member', 'macro|user4@user.com', NOW(), NOW())
         "#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         other_team_id,
     )
     .execute(&pool)
@@ -619,7 +619,7 @@ async fn test_get_new_invites_keeps_invites_scoped_to_team(
 async fn test_invite_existing_user_within_rate_limit(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
     let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com")?;
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     // invite@macro.com already has an invite with last_sent_at = NOW() in the fixture
     let invites = vec![Email::parse_from_str("invite@macro.com")?.lowercase()];
@@ -646,7 +646,7 @@ async fn test_invite_existing_user_inside_email_rate_limit(
 ) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
     let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com")?;
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     sqlx::query!(
         r#"UPDATE team_invite SET last_sent_at = NOW() - INTERVAL '30 minutes' WHERE team_id = $1 AND email = 'invite@macro.com'"#,
@@ -675,7 +675,7 @@ async fn test_invite_existing_user_inside_email_rate_limit(
 async fn test_invite_existing_user_after_rate_limit(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
     let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com")?;
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     // Push last_sent_at back past the invite email's rate-limit window
     sqlx::query!(
@@ -707,7 +707,7 @@ async fn test_invite_existing_user_after_rate_limit(pool: Pool<Postgres>) -> any
 async fn test_invite_mix_new_and_existing(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
     let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com")?;
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     // Push existing invite past the rate limit window
     sqlx::query!(
@@ -745,7 +745,7 @@ async fn test_invite_mix_new_and_existing(pool: Pool<Postgres>) -> anyhow::Resul
 async fn test_reinvite_updates_last_sent_at(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
     let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com")?;
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     // Push past rate limit
     sqlx::query!(
@@ -787,7 +787,7 @@ async fn test_reinvite_updates_last_sent_at(pool: Pool<Postgres>) -> anyhow::Res
 async fn test_resend_without_mark_sent_stays_eligible(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
     let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com")?;
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     // Push past rate limit
     sqlx::query!(
@@ -825,8 +825,8 @@ async fn test_resend_without_mark_sent_stays_eligible(pool: Pool<Postgres>) -> a
 )]
 async fn test_mark_invites_sent(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
-    let invite_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let invite_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     // Push last_sent_at back so it's past the rate limit
     sqlx::query!(
@@ -875,7 +875,7 @@ async fn test_mark_invites_sent(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn test_remove_user_from_team(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     let user_id = MacroUserIdStr::parse_from_str("macro|user2@user.com")?;
 
@@ -913,12 +913,12 @@ async fn test_remove_user_from_team(pool: Pool<Postgres>) -> anyhow::Result<()> 
 async fn test_get_team_invite_by_id(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
 
-    let invite_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let invite_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
     let team_invite = team_repo.get_team_invite_by_id(&invite_id).await?;
 
     assert_eq!(team_invite.email.as_ref(), "invite@macro.com");
 
-    let invite_id = macro_uuid::string_to_uuid("33333333-3333-3333-3333-333333333333")?;
+    let invite_id = quewd_uuid::string_to_uuid("33333333-3333-3333-3333-333333333333")?;
     let err = team_repo
         .get_team_invite_by_id(&invite_id)
         .await
@@ -936,13 +936,13 @@ async fn test_get_team_invite_by_id(pool: Pool<Postgres>) -> anyhow::Result<()> 
 )]
 async fn test_delete_team_invite(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     // delete invite that exists
     team_repo
         .delete_team_invite(
             &team_id,
-            &macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?,
+            &quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?,
         )
         .await?;
 
@@ -950,7 +950,7 @@ async fn test_delete_team_invite(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let err = team_repo
         .delete_team_invite(
             &team_id,
-            &macro_uuid::string_to_uuid("33333333-3333-3333-3333-333333333333")?,
+            &quewd_uuid::string_to_uuid("33333333-3333-3333-3333-333333333333")?,
         )
         .await
         .err()
@@ -969,7 +969,7 @@ async fn test_delete_team_invite(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn test_update_team_subscription(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     let subscription_id = stripe::SubscriptionId::from_str("sub_1")?;
 
@@ -1000,7 +1000,7 @@ async fn test_update_team_subscription(pool: Pool<Postgres>) -> anyhow::Result<(
 async fn test_update_team_payment_status(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     team_repo.update_team_payment_status(&team_id, true).await?;
 
@@ -1034,7 +1034,7 @@ async fn test_update_team_payment_status(pool: Pool<Postgres>) -> anyhow::Result
 
     assert!(!row.paying);
 
-    let missing_team_id = macro_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
+    let missing_team_id = quewd_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
     let err = team_repo
         .update_team_payment_status(&missing_team_id, true)
         .await
@@ -1053,7 +1053,7 @@ async fn test_update_team_payment_status(pool: Pool<Postgres>) -> anyhow::Result
 async fn test_delete_team(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
     let team_source_id = team_id.to_string();
     let other_team_source_id = "22222222-2222-2222-2222-222222222222";
 
@@ -1140,7 +1140,7 @@ async fn test_delete_team(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn test_get_all_team_members(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     let members = team_repo.get_all_team_members(&team_id).await?;
 
@@ -1169,7 +1169,7 @@ async fn test_get_all_team_members(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn test_accept_team_invite(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
 
-    let team_invite_id = macro_uuid::string_to_uuid("22222222-2222-2222-2222-222222222222")?;
+    let team_invite_id = quewd_uuid::string_to_uuid("22222222-2222-2222-2222-222222222222")?;
 
     let user_id = MacroUserIdStr::parse_from_str("macro|user3@user.com")?;
 
@@ -1181,7 +1181,7 @@ async fn test_accept_team_invite(pool: Pool<Postgres>) -> anyhow::Result<()> {
     assert_eq!(team_member.user_id.as_ref(), "macro|user3@user.com");
     assert_eq!(team_member.role, TeamRole::Member);
 
-    let team_invite_id = macro_uuid::string_to_uuid("33333333-3333-3333-3333-333333333333")?;
+    let team_invite_id = quewd_uuid::string_to_uuid("33333333-3333-3333-3333-333333333333")?;
     let err = team_repo
         .accept_team_invite(&team_invite_id, &user_id)
         .await
@@ -1200,8 +1200,8 @@ async fn test_accept_team_invite(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn test_rollback_accept_team_invite(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
-    let team_invite_id = macro_uuid::string_to_uuid("22222222-2222-2222-2222-222222222222")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_invite_id = quewd_uuid::string_to_uuid("22222222-2222-2222-2222-222222222222")?;
     let user_id = MacroUserIdStr::parse_from_str("macro|user3@user.com")?;
 
     // A rolled-back agent invite must stay one, or the retry never joins.
@@ -1266,7 +1266,7 @@ async fn test_rollback_accept_team_invite(pool: Pool<Postgres>) -> anyhow::Resul
 async fn test_rollback_remove_user_from_team(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
     let user_id = MacroUserIdStr::parse_from_str("macro|user2@user.com")?;
 
     team_repo
@@ -1325,7 +1325,7 @@ async fn test_is_user_member_of_team(pool: Pool<Postgres>) -> anyhow::Result<()>
 async fn test_get_team_members(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     let members = team_repo.get_team_members(&team_id).await?;
 
@@ -1350,7 +1350,7 @@ async fn test_get_team_members(pool: Pool<Postgres>) -> anyhow::Result<()> {
     fixtures(path = "../../../fixtures", scripts("teams"))
 )]
 async fn test_bump_seat_count_positive(pool: Pool<Postgres>) -> anyhow::Result<()> {
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     let mut transaction = pool.begin().await?;
     TeamRepositoryImpl::bump_seat_count(&mut transaction, &team_id, 2).await?;
@@ -1370,7 +1370,7 @@ async fn test_bump_seat_count_positive(pool: Pool<Postgres>) -> anyhow::Result<(
     fixtures(path = "../../../fixtures", scripts("teams"))
 )]
 async fn test_bump_seat_count_negative(pool: Pool<Postgres>) -> anyhow::Result<()> {
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     let mut transaction = pool.begin().await?;
     TeamRepositoryImpl::bump_seat_count(&mut transaction, &team_id, -1).await?;
@@ -1392,11 +1392,11 @@ async fn test_bump_seat_count_negative(pool: Pool<Postgres>) -> anyhow::Result<(
 async fn test_get_team_seat_count(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
     let seat_count = team_repo.get_team_seat_count(&team_id).await?;
     assert_eq!(seat_count, 3);
 
-    let missing_team_id = macro_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
+    let missing_team_id = quewd_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
     let err = team_repo
         .get_team_seat_count(&missing_team_id)
         .await
@@ -1414,7 +1414,7 @@ async fn test_get_team_seat_count(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn test_get_team_plan(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     let plan = team_repo.get_team_plan(&team_id).await?;
     assert_eq!(plan, None);
@@ -1426,7 +1426,7 @@ async fn test_get_team_plan(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let plan = team_repo.get_team_plan(&team_id).await?;
     assert_eq!(plan, Some(TeamPlan::SeriesA));
 
-    let missing_team_id = macro_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
+    let missing_team_id = quewd_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
     let err = team_repo
         .get_team_plan(&missing_team_id)
         .await
@@ -1444,7 +1444,7 @@ async fn test_get_team_plan(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn test_patch_team_plan(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     team_repo.patch_team_plan(&team_id, TeamPlan::Seed).await?;
 
@@ -1468,7 +1468,7 @@ async fn test_patch_team_plan(pool: Pool<Postgres>) -> anyhow::Result<()> {
     .await?;
     assert_eq!(row.plan, "growth");
 
-    let missing_team_id = macro_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
+    let missing_team_id = quewd_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
     let err = team_repo
         .patch_team_plan(&missing_team_id, TeamPlan::Idea)
         .await
@@ -1487,7 +1487,7 @@ async fn test_get_team_by_id_hydrates_enterprise_status(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     sqlx::query!("UPDATE team SET enterprise = TRUE WHERE id = $1", &team_id)
         .execute(&pool)
@@ -1510,7 +1510,7 @@ async fn test_get_user_teams_hydrates_enterprise_status(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
     let user_id = MacroUserIdStr::parse_from_str("macro|user@user.com")?;
 
     sqlx::query!("UPDATE team SET enterprise = TRUE WHERE id = $1", &team_id)
@@ -1536,7 +1536,7 @@ async fn test_patch_team_normalizes_slug_to_screaming_snake_case(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
     let req = PatchTeamRequest {
         member_crm_access: None,
         name: Some("New Name".to_string()),
@@ -1567,7 +1567,7 @@ async fn test_patch_team_rejects_invalid_slug_without_updating_name(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
     let req = PatchTeamRequest {
         member_crm_access: None,
         name: Some("Should Not Apply".to_string()),
@@ -1597,7 +1597,7 @@ async fn test_patch_team_rejects_invalid_slug_without_updating_name(
 )]
 async fn test_patch_team_rejects_too_long_slug(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
     let req = PatchTeamRequest {
         member_crm_access: None,
         name: None,
@@ -1620,7 +1620,7 @@ async fn test_patch_team_rejects_too_long_slug(pool: Pool<Postgres>) -> anyhow::
 )]
 async fn test_patch_team_default_link_share_round_trip(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     // Existing teams default to TEAM via the column default.
     let team = team_repo.get_team_by_id(&team_id).await?;
@@ -1675,7 +1675,7 @@ async fn test_patch_team_default_link_share_round_trip(pool: Pool<Postgres>) -> 
 async fn test_get_team_member(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     // Get existing member
     let user_id = MacroUserIdStr::parse_from_str("macro|user2@user.com")?;
@@ -1712,7 +1712,7 @@ async fn test_get_team_member(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn test_patch_team_user_role(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
     let user_id = MacroUserIdStr::parse_from_str("macro|user2@user.com")?;
 
     // Promote to Admin
@@ -1751,7 +1751,7 @@ async fn test_patch_team_user_role(pool: Pool<Postgres>) -> anyhow::Result<()> {
 async fn test_toggle_auto_join_domain(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     // First toggle sets the domain of the team owner (macro|user@user.com).
     let domain = team_repo.toggle_auto_join_domain(&team_id).await?;
@@ -1789,7 +1789,7 @@ async fn test_toggle_auto_join_domain(pool: Pool<Postgres>) -> anyhow::Result<()
 async fn test_toggle_auto_join_domain_rejects_generic_domain(
     pool: Pool<Postgres>,
 ) -> anyhow::Result<()> {
-    let team_id = macro_uuid::string_to_uuid("33333333-3333-3333-3333-333333333333")?;
+    let team_id = quewd_uuid::string_to_uuid("33333333-3333-3333-3333-333333333333")?;
     sqlx::query(
         "INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ('a5555555-5555-5555-5555-555555555555', 'owner@gmail.com', 'owner@gmail.com', 'cus_gmail_owner')",
     )
@@ -1838,7 +1838,7 @@ async fn test_toggle_auto_join_domain_rejects_generic_domain(
 async fn test_toggle_auto_join_domain_missing_team(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool);
 
-    let missing_team_id = macro_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
+    let missing_team_id = quewd_uuid::string_to_uuid("63333333-3333-3333-3333-333333333333")?;
     let err = team_repo
         .toggle_auto_join_domain(&missing_team_id)
         .await
@@ -1857,7 +1857,7 @@ async fn test_toggle_auto_join_domain_missing_team(pool: Pool<Postgres>) -> anyh
 async fn test_get_team_id_by_domain(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
 
     // No team has an auto-join domain yet.
     let found = team_repo
@@ -1894,7 +1894,7 @@ async fn test_get_team_id_by_domain(pool: Pool<Postgres>) -> anyhow::Result<()> 
 async fn test_add_user_to_team(pool: Pool<Postgres>) -> anyhow::Result<()> {
     let team_repo = TeamRepositoryImpl::new(pool.clone());
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
     let user_id = MacroUserIdStr::parse_from_str("macro|user3@user.com")?;
 
     let seat_count_before = team_repo.get_team_seat_count(&team_id).await?;
@@ -1961,7 +1961,7 @@ async fn test_included_seat_survives_remove_and_rollback(
     .await?;
     let team_repo = TeamRepositoryImpl::new(pool);
 
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
     let agent_id = MacroUserIdStr::parse_from_str("macro|agent@example.com")?;
     let billed_member_id = MacroUserIdStr::parse_from_str("macro|not-a-member@example.com")?;
 
@@ -2289,7 +2289,7 @@ async fn agent_invites_are_visible_to_the_invitee(pool: Pool<Postgres>) -> anyho
 
     let team_repo = TeamRepositoryImpl::new(pool);
     let user_id = MacroUserIdStr::parse_from_str("macro|owner@example.com")?;
-    let team_id = macro_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
+    let team_id = quewd_uuid::string_to_uuid("11111111-1111-1111-1111-111111111111")?;
     let invites = vec![Email::parse_from_str("agent@example.com")?.lowercase()];
     let invites = non_empty::NonEmpty::new(invites.as_slice())?;
 

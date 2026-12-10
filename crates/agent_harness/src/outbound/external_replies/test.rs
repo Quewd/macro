@@ -22,7 +22,7 @@ async fn completion_before_target_survives_reconnect_and_keeps_the_original_repl
         })
         .await
         .unwrap();
-    let action = AgentActionId::from_uuid(macro_uuid::generate_uuid_v7());
+    let action = AgentActionId::from_uuid(quewd_uuid::generate_uuid_v7());
     sqlx::query!("INSERT INTO agent_session (id, owner_id, bot_id, model, harness, workspace, for_warming) VALUES ($1, $2, $3, 'fixed', 'macrod', '/workspace', false)", session.as_uuid(), user.as_ref(), bot_id::MACRO_NEW_BOT_ID.as_uuid()).execute(&pool).await.unwrap();
     let store = PgExternalReplyStore::new(pool.clone());
     store
@@ -46,7 +46,7 @@ async fn completion_before_target_survives_reconnect_and_keeps_the_original_repl
             message_id: action.as_uuid(),
         },
         actor: user,
-        message_id: macro_uuid::generate_uuid_v7(),
+        message_id: quewd_uuid::generate_uuid_v7(),
     };
     store.reserve(session, action, &target).await.unwrap();
     let reconnected = PgExternalReplyStore::new(pool);
@@ -55,7 +55,7 @@ async fn completion_before_target_survives_reconnect_and_keeps_the_original_repl
             session,
             action,
             &ExternalReplyTarget {
-                message_id: macro_uuid::generate_uuid_v7(),
+                message_id: quewd_uuid::generate_uuid_v7(),
                 ..target.clone()
             },
         )
@@ -108,17 +108,17 @@ async fn unfinished_and_failed_replies_do_not_starve_later_recovery(pool: PgPool
             reuse_origin_message: false,
             reply_placement: Default::default(),
             parent: messages::domain::models::MessageParent::Channel(channel),
-            thread_id: macro_uuid::generate_uuid_v7(),
-            message_id: macro_uuid::generate_uuid_v7(),
+            thread_id: quewd_uuid::generate_uuid_v7(),
+            message_id: quewd_uuid::generate_uuid_v7(),
         },
         actor: user,
-        message_id: macro_uuid::generate_uuid_v7(),
+        message_id: quewd_uuid::generate_uuid_v7(),
     };
     for _ in 0..101 {
         store
             .reserve(
                 session,
-                AgentActionId::from_uuid(macro_uuid::generate_uuid_v7()),
+                AgentActionId::from_uuid(quewd_uuid::generate_uuid_v7()),
                 &target,
             )
             .await

@@ -468,7 +468,7 @@ impl<D: CanvasDocumentLookup, W: EditingWorkerService> CanvasService<D, W> {
             )
             .await?;
         let context = UsageContext::new(AiFeature::AiEditing, user.clone())
-            .with_entity(macro_uuid::string_to_uuid(&receipt.entity().entity_id).ok());
+            .with_entity(quewd_uuid::string_to_uuid(&receipt.entity().entity_id).ok());
         for usage in result.usage {
             self.recorder.record(context.clone().into_event(
                 usage.model,

@@ -27,7 +27,7 @@ async fn sent_parent(pool: &Pool<Postgres>, handle: Uuid) -> anyhow::Result<(Uui
         .send_email(
             actor(),
             link(),
-            SendAttemptId(macro_uuid::generate_uuid_v7()),
+            SendAttemptId(quewd_uuid::generate_uuid_v7()),
             composed(handle, None, "Parent body"),
         )
         .await?;
@@ -65,7 +65,7 @@ async fn a_held_reply_sends_to_its_target_named_by_draft_handle(
         .send_email(
             actor(),
             link(),
-            SendAttemptId(macro_uuid::generate_uuid_v7()),
+            SendAttemptId(quewd_uuid::generate_uuid_v7()),
             composed(Uuid::new_v4(), Some(parent_handle), "Reply body"),
         )
         .await?;

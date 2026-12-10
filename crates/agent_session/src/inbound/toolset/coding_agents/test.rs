@@ -56,7 +56,7 @@ impl CodingAgentService for Service {
     {
         Box::pin(async move {
             let response = DispatchedCodingAgent {
-                agent_session_id: macro_uuid::generate_uuid_v7(),
+                agent_session_id: quewd_uuid::generate_uuid_v7(),
                 agent_id: command.agent_id,
                 agent_name: "Coder".into(),
             };
@@ -93,7 +93,7 @@ async fn tools_always_use_the_authenticated_request_identity() {
     );
 
     let tool = DispatchCodingAgent {
-        agent_id: macro_uuid::generate_uuid_v7(),
+        agent_id: quewd_uuid::generate_uuid_v7(),
         prompt: "Implement repository issue 123".into(),
     };
     let response = tool.call(context, request).await.unwrap();
@@ -121,7 +121,7 @@ fn tools_reject_an_ai_supplied_user_identity() {
     );
     assert!(
         serde_json::from_value::<DispatchCodingAgent>(serde_json::json!({
-            "agent_id": macro_uuid::generate_uuid_v7(),
+            "agent_id": quewd_uuid::generate_uuid_v7(),
             "prompt": "Fix the bug",
             "user_id": "macro|another@example.com"
         }))

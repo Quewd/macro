@@ -26,7 +26,7 @@ fn user(id: &str) -> MacroUserIdStr<'static> {
 }
 
 fn surface_id() -> Uuid {
-    macro_uuid::generate_uuid_v7()
+    quewd_uuid::generate_uuid_v7()
 }
 
 fn receipt_for(

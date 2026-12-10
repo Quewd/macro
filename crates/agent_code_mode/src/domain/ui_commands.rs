@@ -20,7 +20,7 @@ use ai_toolset::actor::ToolActor;
 use async_trait::async_trait;
 use entity_access::domain::models::{EditAccessLevel, EntityAccessReceipt};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use std::time::Duration;
@@ -358,7 +358,7 @@ impl UiCommandService {
         }
 
         let frame = UiCommandFrame {
-            command_id: macro_uuid::generate_uuid_v7(),
+            command_id: quewd_uuid::generate_uuid_v7(),
             user_id: user.clone(),
             client_id: client,
             session_id: admitted.session,

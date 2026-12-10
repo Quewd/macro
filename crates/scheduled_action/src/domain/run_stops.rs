@@ -11,7 +11,7 @@ mod test;
 use std::sync::Arc;
 
 use anyhow::Result;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use tokio::sync::broadcast;
 
 /// Stop requests in flight at once before a slow watcher misses one. Stops

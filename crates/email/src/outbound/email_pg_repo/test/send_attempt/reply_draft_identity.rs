@@ -97,7 +97,7 @@ async fn bound_reply_handle_still_checks_the_generation_after_undo(
         .save_draft_for_user_impl(actor(), Some(link()), reply_from_handle(handle, "First"))
         .await?;
     let repo = EmailPgRepo::new(pool);
-    let attempt = SendAttemptId(macro_uuid::generate_uuid_v7());
+    let attempt = SendAttemptId(quewd_uuid::generate_uuid_v7());
     let mut send = prepared();
     send.message.replying_to_id = original.draft.replying_to_id;
     send.snapshot.message.replying_to_id = original.draft.replying_to_id;

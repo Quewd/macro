@@ -10,7 +10,7 @@ cached = { workspace = true }
 channels = { path = "../channels", default-features = false, features = ["inbound", "outbound"] }
 chrono = { workspace = true }
 macro_user_id = { path = "../macro_user_id" }
-macro_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../macro_uuid" }
 serde = { workspace = true }
 sqlx = { workspace = true }
 tracing = { workspace = true }

@@ -56,7 +56,7 @@ use entity_registry_db_utils::{
     delete_entity, touch_updated,
 };
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_owner::Owner;
 use sqlx::PgPool;
 use std::num::NonZeroUsize;
@@ -2027,7 +2027,7 @@ impl<B: BotFacts + 'static> PgAgentSessionRepo<B> {
             }
         }
 
-        let id = macro_uuid::generate_uuid_v7();
+        let id = quewd_uuid::generate_uuid_v7();
         let created_at = sqlx::query_scalar!(
             r#"
             INSERT INTO agent_session_log (id, agent_session_id, user_id, direction, content, created_at)

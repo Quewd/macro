@@ -23,7 +23,7 @@ use agent_client_protocol::schema::v1::SessionId;
 use agent_runtime_protocol::domain::schema::v0::ToServerMessage;
 use bots::domain::models::BotId;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use std::collections::HashMap;
 use std::num::NonZeroUsize;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -72,7 +72,7 @@ pub struct InMemoryAgentSessionRepo {
     egress_token_hashes: Arc<Mutex<HashMap<String, AgentSessionId>>>,
     logs: Arc<Mutex<HashMap<AgentSessionId, Vec<StoredAgentSessionLog>>>>,
     log_transaction: Arc<Mutex<()>>,
-    history_boundaries: Arc<Mutex<HashMap<AgentSessionId, macro_uuid::Uuid>>>,
+    history_boundaries: Arc<Mutex<HashMap<AgentSessionId, quewd_uuid::Uuid>>>,
     turn_states: Arc<Mutex<HashMap<AgentSessionId, agent_fold::domain::model::TurnState>>>,
     /// Sessions whose turn was open when they last disconnected.
     interrupted_turns: Arc<Mutex<std::collections::HashSet<AgentSessionId>>>,
@@ -275,7 +275,7 @@ impl InMemoryAgentSessionRepo {
                 now.max(last.created_at + chrono::Duration::microseconds(1))
             });
             rows.push(StoredAgentSessionLog {
-                id: macro_uuid::generate_uuid_v7(),
+                id: quewd_uuid::generate_uuid_v7(),
                 created_at,
                 entry,
             });
@@ -1007,7 +1007,7 @@ impl InMemoryAgentSessionRepo {
         };
         let session_id = log.agent_session_id;
         let stored = StoredAgentSessionLog {
-            id: macro_uuid::generate_uuid_v7(),
+            id: quewd_uuid::generate_uuid_v7(),
             created_at: chrono::Utc::now(),
             entry: log,
         };
@@ -1116,7 +1116,7 @@ impl AgentSessionLogRepo for InMemoryAgentSessionRepo {
         &self,
         log: AgentSessionLog,
         turn_state: agent_fold::domain::model::TurnState,
-        folded_through: Option<macro_uuid::Uuid>,
+        folded_through: Option<quewd_uuid::Uuid>,
     ) -> Result<Option<StoredAgentSessionLog>> {
         let latest = self
             .logs

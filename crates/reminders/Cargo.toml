@@ -23,7 +23,7 @@ inbound = [
 notify = ["dep:model_notifications", "dep:notification", "outbound"]
 outbound = ["ports"]
 ports = ["dep:entity_access", "dep:tracing", "dep:email", "dep:serde_json"]
-postgres = ["dep:macro_uuid", "dep:sqlx", "dep:tokio", "outbound"]
+postgres = ["dep:quewd_uuid", "dep:sqlx", "dep:tokio", "outbound"]
 
 [dependencies]
 email = { path = "../email", optional = true, default-features = false, features = ["ports"] }
@@ -36,7 +36,7 @@ chrono = { workspace = true, features = ["serde"] }
 entity_access = { path = "../entity_access", optional = true, default-features = false, features = ["ports"] }
 macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
 macro_user_id = { path = "../macro_user_id" }
-macro_uuid = { path = "../macro_uuid", optional = true }
+quewd_uuid = { path = "../macro_uuid", optional = true }
 model-entity = { path = "../model-entity" }
 rootcause = { workspace = true }
 model-error-response = { path = "../model-error-response", optional = true }

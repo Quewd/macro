@@ -74,7 +74,7 @@ impl LogRepo for InMemoryLog {
 /// The session id fixture logs are parsed into by default.
 #[must_use]
 pub fn test_session() -> AgentSessionId {
-    AgentSessionId::new_from_uuid(macro_uuid::Uuid::from_u128(1))
+    AgentSessionId::new_from_uuid(quewd_uuid::Uuid::from_u128(1))
 }
 
 /// Parse one recorded line - the agent_session_recorder / fixture format:

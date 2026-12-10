@@ -1,6 +1,6 @@
 use agent_session::domain::model::AgentSessionId;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -20,7 +20,7 @@ pub struct ExecutionId(
 impl ExecutionId {
     /// Mint an execution identity.
     pub fn mint() -> Self {
-        Self(macro_uuid::generate_uuid_v7())
+        Self(quewd_uuid::generate_uuid_v7())
     }
     /// Read a UUID from an authenticated route.
     pub fn from_uuid(id: Uuid) -> Self {

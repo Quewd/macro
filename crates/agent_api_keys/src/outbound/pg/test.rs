@@ -28,7 +28,7 @@ async fn insert_agent(pool: &PgPool, model: &str) -> anyhow::Result<Uuid> {
     )
     .execute(pool)
     .await?;
-    let bot_id = macro_uuid::generate_uuid_v7();
+    let bot_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO bots (id, kind, name, handle, has_agent, owner_user_id) VALUES ($1, 'owned', 'Agent', 'agent', true, $2)",
         bot_id,

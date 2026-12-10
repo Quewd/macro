@@ -1,7 +1,7 @@
 use super::{BotDirectory, BotFacts, ManagedPersonaError, SelectedPersona, persona_for_owner};
 use bots::domain::models::BotId;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_owner::Owner;
 
 const OWNER: &str = "macro|owner@example.com";

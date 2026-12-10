@@ -2,7 +2,7 @@
 
 use activity::{Activity, AppearanceUpdate, Attribution};
 use chrono::{DateTime, Utc};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_entity::{AppearanceIcon, EntityAppearance, EntityType};
 
 use super::models::ActionPolicyError;

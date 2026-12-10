@@ -2,7 +2,7 @@ use super::*;
 
 fn trigger(outcome: EventOutcome) -> Record {
     Record::Trigger {
-        event_id: macro_uuid::Uuid::from_u128(0xff),
+        event_id: quewd_uuid::Uuid::from_u128(0xff),
         work: Some(TriggerKind::OpenAndPrompt),
         outcome,
         api_status: Some(409),
@@ -178,7 +178,7 @@ fn sampled_successes_do_not_consume_failure_capacity_and_failures_are_selected_f
         else {
             panic!("expected test trigger");
         };
-        event_id = macro_uuid::Uuid::from_u128(event_id.as_u128() & !0xff | 1);
+        event_id = quewd_uuid::Uuid::from_u128(event_id.as_u128() & !0xff | 1);
         logs.record(Record::Trigger {
             event_id,
             work,
@@ -543,7 +543,7 @@ async fn failures_lead_the_first_batch_when_the_issuer_recovers() {
     for index in 0..BATCH_SIZE {
         let mut success = trigger(EventOutcome::Ok);
         if let Record::Trigger { event_id, .. } = &mut success {
-            *event_id = macro_uuid::Uuid::from_u128(((index as u128) << 8) | 1);
+            *event_id = quewd_uuid::Uuid::from_u128(((index as u128) << 8) | 1);
         }
         logs.record(success);
     }

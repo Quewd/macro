@@ -170,7 +170,7 @@ fn seeded(harness: &Harness) -> crate::domain::model::AgentSession {
 fn parses_task_ids_links_and_macro_references() {
     let expected = TaskDocumentId(TASK.to_owned());
     let short =
-        macro_uuid::ShortUuidConverter::default().from_uuid(&uuid::Uuid::parse_str(TASK).unwrap());
+        quewd_uuid::ShortUuidConverter::default().from_uuid(&uuid::Uuid::parse_str(TASK).unwrap());
     for input in [
         TASK.to_owned(),
         format!("  {}  ", TASK.to_uppercase()),

@@ -148,7 +148,7 @@ fn tiny_batches() -> PurgePacing {
 
 fn gmail_link(email: &str) -> anyhow::Result<Link> {
     Ok(Link {
-        id: macro_uuid::generate_uuid_v7(),
+        id: quewd_uuid::generate_uuid_v7(),
         macro_id: MacroUserIdStr::try_from(format!("macro|{email}"))?,
         fusionauth_user_id: "33333333-3333-3333-3333-333333333333".to_string(),
         email_address: EmailStr::try_from(email.to_string())?,
@@ -468,7 +468,7 @@ async fn sync_does_not_resume_on_a_link_being_deleted(pool: Pool<Postgres>) -> a
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
 async fn purge_of_a_missing_link_is_a_no_op(pool: Pool<Postgres>) -> anyhow::Result<()> {
-    let missing = macro_uuid::generate_uuid_v7();
+    let missing = quewd_uuid::generate_uuid_v7();
 
     mark_link_deleting(&pool, missing).await?;
     assert_eq!(
@@ -516,7 +516,7 @@ async fn purge_queues_its_attachment_documents_for_the_trash(
     .bind(PURGED)
     .fetch_one(&pool)
     .await?;
-    let document_id = macro_uuid::generate_uuid_v7().to_string();
+    let document_id = quewd_uuid::generate_uuid_v7().to_string();
     sqlx::query(
         r#"INSERT INTO "Document" (id, name, owner, "fileType", uploaded)
            VALUES ($1, 'invoice', $2, 'pdf', true)"#,

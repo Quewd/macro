@@ -28,7 +28,7 @@ fn unique_user() -> MacroUserIdStr<'static> {
 }
 
 async fn insert_user(pool: &PgPool, user_id: &str) {
-    let macro_user_id = macro_uuid::generate_uuid_v7();
+    let macro_user_id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         r#"INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES ($1, $2, $2, $2)"#,
         macro_user_id,

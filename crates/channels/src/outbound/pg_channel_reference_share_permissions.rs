@@ -101,7 +101,7 @@ async fn share_referenced_item_with_channel(
 }
 
 async fn is_direct_conversation_session(db: &PgPool, session_id: &str) -> anyhow::Result<bool> {
-    let session_id = macro_uuid::string_to_uuid(session_id)?;
+    let session_id = quewd_uuid::string_to_uuid(session_id)?;
     sqlx::query_scalar!(
         r#"SELECT EXISTS (
                SELECT 1
@@ -140,7 +140,7 @@ async fn ensure_referenced_item_visible_to_channel(
     item: &ReferencedShareItem,
     level: AccessLevel,
 ) -> anyhow::Result<()> {
-    let entity_id = macro_uuid::string_to_uuid(item.entity_id())?;
+    let entity_id = quewd_uuid::string_to_uuid(item.entity_id())?;
 
     if item.entity_type() == ReferencedShareItemType::EmailThread {
         share_permission_db_utils::ensure_thread_share_permission(db, item.entity_id())

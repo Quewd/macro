@@ -4,7 +4,7 @@ use super::financial::*;
 use super::ports::{AiFeature, FinancialFuture};
 use chrono::{DateTime, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use std::sync::Arc;
 
 /// Immutable attribution for an observation, not a funding request or reservation.

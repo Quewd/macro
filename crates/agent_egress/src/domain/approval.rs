@@ -818,7 +818,7 @@ where
             session: call.session,
             turn_action_id: call.prompter.action_id,
             // No JSON-RPC request to name; unique so nothing withdraws it.
-            request_id: serde_json::Value::String(macro_uuid::generate_uuid_v7().to_string()),
+            request_id: serde_json::Value::String(quewd_uuid::generate_uuid_v7().to_string()),
             owner: call.owner.clone(),
             requested_by: call.prompter.acting_user().cloned(),
             server_slug: call.server_slug,

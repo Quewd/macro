@@ -30,7 +30,7 @@ pub async fn insert_document_row(
     updated_at: &chrono::DateTime<chrono::Utc>,
 ) -> Result<uuid::Uuid, DocumentError> {
     // Generate id if one is not provided
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     let document_id: uuid::Uuid = if let Some(id) = document_id { *id } else { id };
 
     // Insert document (with or without user-provided ID)

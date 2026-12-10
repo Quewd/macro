@@ -32,7 +32,7 @@ where
             .create_database_definition_in(
                 &mut transaction,
                 NewDatabaseDefinition {
-                    id: macro_uuid::generate_uuid_v7(),
+                    id: quewd_uuid::generate_uuid_v7(),
                     database_id: database.id.into_uuid(),
                     name: first_table.title_column,
                     data_type: DataType::String,

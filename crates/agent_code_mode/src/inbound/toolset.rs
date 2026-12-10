@@ -118,7 +118,7 @@ pub struct ExecuteCode {
     pub acting_as: ai_toolset::actor::ToolActor,
     /// Copy the current server-issued turn_id from the prompt's execution context.
     /// Never reuse an ID from another turn or discover a replacement for a stale call.
-    pub turn_id: macro_uuid::Uuid,
+    pub turn_id: quewd_uuid::Uuid,
     /// A TypeScript ES module, with imports and an exported async main function.
     #[serde(default)]
     #[schemars(

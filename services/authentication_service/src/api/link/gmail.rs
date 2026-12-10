@@ -160,7 +160,7 @@ pub async fn init_gmail_link_handler(
     let authorization = &db_permissions.authorization;
     let fusion_user_id = &authorization.authorization.user.user_context.fusion_user_id;
     let initiator =
-        macro_uuid::string_to_uuid(fusion_user_id).context("fusion user id must be a uuid")?;
+        quewd_uuid::string_to_uuid(fusion_user_id).context("fusion user id must be a uuid")?;
 
     if !ctx
         .inbox_connections

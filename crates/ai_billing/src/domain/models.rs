@@ -4,7 +4,7 @@ use super::pricing::AiPricing;
 pub use ai_usage::NON_BILLABLE_AI_FEATURES;
 use chrono::{DateTime, Datelike, Months, TimeZone, Utc};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use roles_and_permissions::domain::model::RoleId;
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;

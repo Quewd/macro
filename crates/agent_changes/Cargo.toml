@@ -37,7 +37,7 @@ github_pull_requests = { path = "../github_pull_requests", default-features = fa
 ] }
 macro_authorization = { path = "../macro_authorization", default-features = false, optional = true }
 macro_user_id = { path = "../macro_user_id" }
-macro_uuid = { path = "../macro_uuid" }
+quewd_uuid = { path = "../macro_uuid" }
 rootcause = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }

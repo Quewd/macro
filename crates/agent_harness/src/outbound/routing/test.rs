@@ -191,7 +191,7 @@ impl AgentSessionRepo for FixedBotSessions {
 
     async fn find_for_thread(
         &self,
-        _thread_id: Option<macro_uuid::Uuid>,
+        _thread_id: Option<quewd_uuid::Uuid>,
         _bot_id: Option<BotId>,
     ) -> SessionResult<ThreadSession> {
         unimplemented!("the router never routes channel events")
@@ -207,7 +207,7 @@ impl AgentSessionRepo for FixedBotSessions {
 
     async fn find_all_for_thread(
         &self,
-        _thread_id: macro_uuid::Uuid,
+        _thread_id: quewd_uuid::Uuid,
     ) -> SessionResult<Vec<AgentSession>> {
         unimplemented!("the router never lists thread sessions")
     }

@@ -45,7 +45,7 @@ struct Claims {
     iat: u64,
     nbf: u64,
     exp: u64,
-    jti: macro_uuid::Uuid,
+    jti: quewd_uuid::Uuid,
 }
 
 #[derive(Serialize)]
@@ -93,7 +93,7 @@ impl Signer {
             iat: now,
             nbf: now,
             exp: now + LIFETIME_SECONDS,
-            jti: macro_uuid::Uuid::new_v4(),
+            jti: quewd_uuid::Uuid::new_v4(),
         };
         let token = jsonwebtoken::encode(&self.header, &claims, &self.key)?;
         Ok(Assertion {

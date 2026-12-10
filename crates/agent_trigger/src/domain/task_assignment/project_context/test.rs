@@ -257,7 +257,7 @@ async fn receipts_without_an_acting_user_do_not_expose_project_context() {
     let internal =
         EntityAccessReceipt::dangerously_assert_internal_user("task", EntityType::Document);
     let team_bot = bot_access(BotReceiptScope::Team {
-        team_id: macro_uuid::Uuid::now_v7(),
+        team_id: quewd_uuid::Uuid::now_v7(),
     });
     for receipt in [internal, team_bot] {
         let result = ProjectTaskAssignmentContext::new(

@@ -72,7 +72,7 @@ async fn reservation(
         INSERT INTO ai_credit_reload (id, user_id, amount_cents, stripe_invoice_id, status, updated_at)
         VALUES ($1, $2, 1000, $3, ($4::text)::ai_credit_reload_status, $5)
         "#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         user.as_ref(),
         invoice,
         status,
@@ -95,7 +95,7 @@ async fn abandoned_overage_charge(
             (id, user_id, period_start, amount_cents, stripe_invoice_id, status, updated_at)
         VALUES ($1, $2, $3, 1000, NULL, 'pending', $3)
         "#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         user.as_ref(),
         updated_at,
     )

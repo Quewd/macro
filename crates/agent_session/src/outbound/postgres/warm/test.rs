@@ -17,7 +17,7 @@ async fn dm_contexts_stay_hidden_and_cannot_be_claimed_or_expired(pool: PgPool) 
         test_repo(&pool).with_list_policy(crate::domain::list_visibility::SessionListPolicy {
             hide_agent_dms: true,
         });
-    let channel = macro_uuid::generate_uuid_v7();
+    let channel = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO comms_channels (id, channel_type, owner_id) VALUES ($1, 'direct_message', $2)",
         channel,
@@ -105,7 +105,7 @@ async fn dm_contexts_stay_hidden_and_cannot_be_claimed_or_expired(pool: PgPool) 
 async fn warm_creation_rejects_a_reserved_conversation(pool: PgPool) {
     let bot = create_test_bot(&pool).await;
     let repo = test_repo(&pool);
-    let channel = macro_uuid::generate_uuid_v7();
+    let channel = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO comms_channels (id, channel_type, owner_id) VALUES ($1, 'direct_message', $2)",
         channel,
@@ -186,7 +186,7 @@ async fn migration_preserves_old_writers_and_stages_dm_visibility(pool: PgPool) 
         "inline mention remains hidden but not warm"
     );
     // Emulate an older writer that omits the marker entirely.
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     sqlx::query!(
         "INSERT INTO agent_session (id, list_hidden) VALUES ($1, TRUE)",
         id

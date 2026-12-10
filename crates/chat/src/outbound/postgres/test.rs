@@ -484,7 +484,7 @@ async fn create_chat_creates_user_item_access(pool: Pool<Postgres>) {
         "#,
     )
     .bind("macro|test@example.com")
-    .bind(macro_uuid::string_to_uuid(&chat_id).unwrap())
+    .bind(quewd_uuid::string_to_uuid(&chat_id).unwrap())
     .fetch_one(&pool)
     .await
     .unwrap();
@@ -507,7 +507,7 @@ async fn fetch_entity_row(pool: &Pool<Postgres>, chat_id: &str) -> PgRow {
         WHERE id = $1
         "#,
     )
-    .bind(macro_uuid::string_to_uuid(chat_id).unwrap())
+    .bind(quewd_uuid::string_to_uuid(chat_id).unwrap())
     .fetch_one(pool)
     .await
     .unwrap()
@@ -591,7 +591,7 @@ async fn permanently_delete_chat_removes_entity_row(pool: Pool<Postgres>) {
     repo.permanently_delete(&chat_id).await.unwrap();
 
     let count: (i64,) = sqlx::query_as(r#"SELECT COUNT(*) FROM entity WHERE id = $1"#)
-        .bind(macro_uuid::string_to_uuid(&chat_id).unwrap())
+        .bind(quewd_uuid::string_to_uuid(&chat_id).unwrap())
         .fetch_one(&pool)
         .await
         .unwrap();
@@ -659,7 +659,7 @@ async fn copy_chat_registers_entity_row_for_source_and_copy(pool: Pool<Postgres>
 async fn delete_restore_and_purge_succeed_without_entity_row(pool: Pool<Postgres>) {
     let repo = test_repo(pool.clone());
     let chat_id = create_test_chat(&repo, "Legacy Chat").await;
-    let chat_uuid = macro_uuid::string_to_uuid(&chat_id).unwrap();
+    let chat_uuid = quewd_uuid::string_to_uuid(&chat_id).unwrap();
 
     sqlx::query(r#"DELETE FROM entity WHERE id = $1"#)
         .bind(chat_uuid)
@@ -986,7 +986,7 @@ async fn permanently_delete_chat_removes_user_item_access(pool: Pool<Postgres>) 
 
     let count: i64 = sqlx::query!(
         r#"SELECT COUNT(id) AS result FROM "entity_access" WHERE "entity_id" = $1"#,
-        &macro_uuid::string_to_uuid(&chat_id).unwrap(),
+        &quewd_uuid::string_to_uuid(&chat_id).unwrap(),
     )
     .map(|r| r.result.unwrap_or(0))
     .fetch_one(&pool)

@@ -203,7 +203,7 @@ pub async fn init_github_link_handler(
     let Query(InitGithubLinkQueryParams { original_url }) = query;
     let fusion_user_id = &authorization.authorization.user.user_context.fusion_user_id;
     let initiator =
-        macro_uuid::string_to_uuid(fusion_user_id).context("fusion user id must be a uuid")?;
+        quewd_uuid::string_to_uuid(fusion_user_id).context("fusion user id must be a uuid")?;
     // TODO: this should probably be a middleware or extractor
     // Check count of in-progress links
     let count =

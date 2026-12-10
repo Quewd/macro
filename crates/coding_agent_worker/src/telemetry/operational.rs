@@ -95,7 +95,7 @@ pub(crate) enum UpdateResult {
 #[serde(tag = "kind", rename_all = "snake_case")]
 pub(crate) enum Record {
     Trigger {
-        event_id: macro_uuid::Uuid,
+        event_id: quewd_uuid::Uuid,
         work: Option<TriggerKind>,
         outcome: EventOutcome,
         api_status: Option<u16>,

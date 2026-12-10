@@ -53,12 +53,12 @@ pub async fn delete_document(db: &Pool<Postgres>, document_id: &str) -> anyhow::
 
     crate::item_access::delete::delete_user_entity_access_by_item(
         &mut transaction,
-        &macro_uuid::string_to_uuid(document_id).unwrap(),
+        &quewd_uuid::string_to_uuid(document_id).unwrap(),
         EntityType::Document,
     )
     .await?;
 
-    if let Ok(document_uuid) = macro_uuid::string_to_uuid(document_id) {
+    if let Ok(document_uuid) = quewd_uuid::string_to_uuid(document_id) {
         entity_registry_db_utils::delete_entity(&mut transaction, document_uuid).await?;
     }
 
@@ -124,7 +124,7 @@ pub async fn delete_document_bulk_tsx(
 
     let document_uuids: Vec<uuid::Uuid> = document_ids
         .iter()
-        .filter_map(|document_id| macro_uuid::string_to_uuid(document_id).ok())
+        .filter_map(|document_id| quewd_uuid::string_to_uuid(document_id).ok())
         .collect();
 
     crate::item_access::delete::delete_user_entity_access_bulk(

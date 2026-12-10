@@ -3,7 +3,7 @@
 use agent_runtime_protocol::domain::action::AgentActionId;
 use agent_session::domain::{error::Result, model::AgentSessionId};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 
 use super::model::{AnnounceOrigin, ReplyOutcome};
 

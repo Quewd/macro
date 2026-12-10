@@ -24,7 +24,7 @@ pub async fn revert_delete_document(
     .await
     .context("unable to update document")?;
 
-    if let Ok(document_uuid) = macro_uuid::string_to_uuid(document_id) {
+    if let Ok(document_uuid) = quewd_uuid::string_to_uuid(document_id) {
         entity_registry_db_utils::clear_deleted(&mut transaction, document_uuid).await?;
     }
 

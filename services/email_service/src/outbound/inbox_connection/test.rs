@@ -3,7 +3,7 @@ use macro_db_migrator::MACRO_DB_MIGRATIONS;
 use sqlx::PgPool;
 
 async fn account(db: &PgPool, email: &str) -> String {
-    let id = macro_uuid::generate_uuid_v7();
+    let id = quewd_uuid::generate_uuid_v7();
     let macro_id = format!("macro|{email}");
     sqlx::query!(
         "INSERT INTO macro_user (id,username,email,stripe_customer_id) VALUES ($1,$2,$3,$4)",
@@ -31,7 +31,7 @@ async fn account(db: &PgPool, email: &str) -> String {
 async fn held_inbox(db: &PgPool, owner: &str) -> Link {
     sqlx::query!(
         "INSERT INTO email_links(id,macro_id,fusionauth_user_id,email_address,provider) VALUES ($1,$2,'holder-credentials','team@example.com','GMAIL')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         owner
     )
     .execute(db)

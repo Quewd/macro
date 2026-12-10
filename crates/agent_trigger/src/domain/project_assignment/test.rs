@@ -7,7 +7,7 @@ use entity_access::domain::models::{
 };
 use initiative::domain::events::InitiativeEventActor;
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use models_properties::shared::EntityReference;
 
 fn user() -> MacroUserIdStr<'static> {

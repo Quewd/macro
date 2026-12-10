@@ -86,7 +86,7 @@ async fn syncing(db: &PgPool, service: &Sync) -> Uuid {
     }
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id) VALUES ($1,$2,1,'contacts_catalog','contacts')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link
     )
     .execute(db)
@@ -95,7 +95,7 @@ async fn syncing(db: &PgPool, service: &Sync) -> Uuid {
     sqlx::query!(
         "INSERT INTO email_address_book_sources(link_id,folder_id,provider_id,emails,scan_id,photo_due_at) VALUES ($1,'contacts','ada','{}',$2,now() - interval '1 minute')",
         link,
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7()
     )
     .execute(db)
     .await
@@ -109,7 +109,7 @@ async fn syncing(db: &PgPool, service: &Sync) -> Uuid {
     .unwrap();
     sqlx::query!(
         "INSERT INTO email_mailbox_settings_work(id,link_id,kind,resource_key,next_run_at) VALUES($1,$2,'catalog','',now() - interval '1 minute')",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link
     )
     .execute(db)
@@ -118,7 +118,7 @@ async fn syncing(db: &PgPool, service: &Sync) -> Uuid {
     sqlx::query!(
         r#"INSERT INTO email_mailbox_commands(id,link_id,generation,actor_id,intent,status)
         VALUES ($1,$2,1,'macro|ada@example.com','{"kind":"read","value":true}','pending')"#,
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link
     )
     .execute(db)
@@ -130,7 +130,7 @@ async fn syncing(db: &PgPool, service: &Sync) -> Uuid {
 /// Which of the link's kinds of work a claim takes. Each claim leases what
 /// it takes, so a row is reported once.
 async fn claimable(repo: &PgMailboxSync) -> Vec<&'static str> {
-    let lease = macro_uuid::generate_uuid_v7;
+    let lease = quewd_uuid::generate_uuid_v7;
     let mut kinds = Vec::new();
     if repo
         .claim_stream(lease(), StreamClaim::LongestDue)
@@ -374,7 +374,7 @@ async fn a_discovery_that_lost_its_lease_does_not_mark_the_link(db: PgPool) {
     let link = connected(&db).await;
     let repo = PgMailboxSync::new(db.clone());
     let lease = repo
-        .claim_catalog(macro_uuid::generate_uuid_v7())
+        .claim_catalog(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
         .unwrap();
@@ -382,7 +382,7 @@ async fn a_discovery_that_lost_its_lease_does_not_mark_the_link(db: PgPool) {
     sqlx::query!(
         "UPDATE email_sync_streams SET lease_id = $2, fence = fence + 1 WHERE link_id = $1 AND kind = 'folder_catalog'",
         link,
-        macro_uuid::generate_uuid_v7()
+        quewd_uuid::generate_uuid_v7()
     )
     .execute(&db)
     .await
@@ -399,7 +399,7 @@ async fn a_mark_behind_a_share_locked_link_fails_fast_then_marks(db: PgPool) {
     let link = connected(&db).await;
     let repo = PgMailboxSync::new(db.clone());
     let lease = repo
-        .claim_catalog(macro_uuid::generate_uuid_v7())
+        .claim_catalog(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
         .unwrap();

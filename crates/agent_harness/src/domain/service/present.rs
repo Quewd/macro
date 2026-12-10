@@ -45,7 +45,7 @@ impl Voice {
         self.origin.reply_placement.voice_style()
     }
 
-    fn thread_id(&self) -> Option<macro_uuid::Uuid> {
+    fn thread_id(&self) -> Option<quewd_uuid::Uuid> {
         self.origin.reply_placement.thread_id(self.origin.thread_id)
     }
 
@@ -54,7 +54,7 @@ impl Voice {
         &self,
         session_id: AgentSessionId,
         turn: TurnId,
-        message_id: macro_uuid::Uuid,
+        message_id: quewd_uuid::Uuid,
         segments: Vec<ProjectedSegment>,
     ) -> ReplyPresentation {
         ReplyPresentation {
@@ -248,7 +248,7 @@ where
         if flight.presented.len() < count {
             flight
                 .presented
-                .resize_with(count, macro_uuid::generate_uuid_v7);
+                .resize_with(count, quewd_uuid::generate_uuid_v7);
             flight.announcement_message_id = flight.presented.last().copied();
             if let Some(store) = &self.conversation_turns {
                 match store
@@ -307,7 +307,7 @@ where
             return Ok(());
         }
         while flight.presented.len() < count {
-            flight.presented.push(macro_uuid::generate_uuid_v7());
+            flight.presented.push(quewd_uuid::generate_uuid_v7());
         }
         // Downstream events name the reply's latest message.
         flight.announcement_message_id = flight.presented.last().copied();
@@ -322,7 +322,7 @@ where
     /// last showed.
     fn shows_differently(
         &self,
-        message_id: macro_uuid::Uuid,
+        message_id: quewd_uuid::Uuid,
         segments: &[ProjectedSegment],
     ) -> bool {
         self.presented_shapes

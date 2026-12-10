@@ -60,7 +60,7 @@ use agent_session::domain::events::{
 };
 use agent_session::domain::model::{SessionSource, TurnId};
 use macro_user_id::user_id::MacroUserIdStr;
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_entity::{Entity, EntityType};
 use model_notifications::{
     AgentSessionNotificationRef, AgentSessionOriginParent, AgentSessionSettledMetadata,

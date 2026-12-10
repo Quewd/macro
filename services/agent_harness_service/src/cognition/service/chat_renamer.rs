@@ -124,7 +124,7 @@ async fn generate_chat_name(
         initial_question.trim()
     );
     let usage_ctx = ai_usage::UsageContext::new(ai_usage::AiFeature::ChatRename, user_id)
-        .with_entity(macro_uuid::string_to_uuid(chat_id).ok());
+        .with_entity(quewd_uuid::string_to_uuid(chat_id).ok());
     let response = agent::complete(
         PredefinedModel::Fast,
         CHAT_RENAME_SYSTEM_PROMPT,

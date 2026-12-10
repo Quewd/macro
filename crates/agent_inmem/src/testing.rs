@@ -162,7 +162,7 @@ impl ai_billing::domain::BillingService for UnavailableBilling {
     async fn mark_credit_reload_invoice(
         &self,
         _: &str,
-        _: Option<macro_uuid::Uuid>,
+        _: Option<quewd_uuid::Uuid>,
         _: bool,
     ) -> ai_billing::domain::Result<()> {
         panic!("admission must not handle invoices")
@@ -202,7 +202,7 @@ pub(crate) struct RecordedTurn {
     /// Who the agent is, as handed to the engine.
     pub(crate) identity: Option<AgentIdentity>,
     /// The agent whose own key the turn ran on, if any.
-    pub(crate) agent_key: Option<macro_uuid::Uuid>,
+    pub(crate) agent_key: Option<quewd_uuid::Uuid>,
     /// What the turn's usage is metered as.
     pub(crate) feature: AiFeature,
     /// Whether the turn came with Gemini replay history.

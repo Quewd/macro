@@ -4,7 +4,7 @@ use crate::domain::event_runs::ClaimToken;
 use crate::domain::models::ActionExecutionRecord;
 use entity_access::domain::{models::AccessError, ports::ScheduledActionGrants};
 use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
-use macro_uuid::Uuid;
+use quewd_uuid::Uuid;
 use model_owner::Owner;
 use std::sync::Mutex;
 
@@ -152,7 +152,7 @@ pub(super) fn action(owner: Owner, events: bool) -> ScheduledAction {
     let now = Utc::now();
     let config = configuration(events);
     ScheduledAction {
-        id: Some(macro_uuid::generate_uuid_v7()),
+        id: Some(quewd_uuid::generate_uuid_v7()),
         owner,
         name: config.name,
         next_run_at: next_run(&config.trigger, now, |_| false).unwrap(),

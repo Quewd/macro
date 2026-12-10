@@ -8,8 +8,8 @@ async fn records_survive_reconnection_and_remain_scoped_to_their_session(pool: P
         .execute(&pool)
         .await
         .unwrap();
-    let session = AgentSessionId::new_from_uuid(macro_uuid::Uuid::from_u128(1));
-    let other = AgentSessionId::new_from_uuid(macro_uuid::Uuid::from_u128(2));
+    let session = AgentSessionId::new_from_uuid(quewd_uuid::Uuid::from_u128(1));
+    let other = AgentSessionId::new_from_uuid(quewd_uuid::Uuid::from_u128(2));
     let record = ExecutionRecord {
         acting_as: None,
         turn_id: None,
@@ -67,7 +67,7 @@ async fn records_with_nul_characters_are_saved_without_them(pool: PgPool) {
         .execute(&pool)
         .await
         .unwrap();
-    let session = AgentSessionId::new_from_uuid(macro_uuid::Uuid::from_u128(1));
+    let session = AgentSessionId::new_from_uuid(quewd_uuid::Uuid::from_u128(1));
     let mut record = ExecutionRecord {
         acting_as: None,
         turn_id: None,

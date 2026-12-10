@@ -123,7 +123,7 @@ where
                 &ExternalReplyTarget {
                     origin,
                     actor,
-                    message_id: macro_uuid::generate_uuid_v7(),
+                    message_id: quewd_uuid::generate_uuid_v7(),
                 },
             )
             .await?;

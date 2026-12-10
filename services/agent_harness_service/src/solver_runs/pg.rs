@@ -119,7 +119,7 @@ impl SolverRuns for PgSolverRuns {
             return Ok(RunStart::BudgetExceeded(limit));
         }
 
-        let run_id = SolverRunId(macro_uuid::generate_uuid_v7());
+        let run_id = SolverRunId(quewd_uuid::generate_uuid_v7());
         let expires_at = sqlx::query_scalar!(
             r#"INSERT INTO agent_captcha_runs (id, user_id, expires_at)
                VALUES ($1, $2, now() + make_interval(secs => $3))

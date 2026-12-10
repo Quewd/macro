@@ -31,14 +31,14 @@ async fn completed_with_recheck_due(db: &PgPool) -> (PgMailboxSync, MailboxKey) 
     let (repo, link) = super::super::test::fixture(db).await;
     sqlx::query!(
         "INSERT INTO email_sync_streams (id,link_id,generation,kind,scope_id,initial_complete) VALUES ($1,$2,1,'folder_catalog','mail',true)",
-        macro_uuid::generate_uuid_v7(),
+        quewd_uuid::generate_uuid_v7(),
         link
     )
     .execute(db)
     .await
     .unwrap();
     let stream = repo
-        .claim_stream(macro_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
+        .claim_stream(quewd_uuid::generate_uuid_v7(), StreamClaim::LongestDue)
         .await
         .unwrap()
         .unwrap();
@@ -55,7 +55,7 @@ async fn completed_with_recheck_due(db: &PgPool) -> (PgMailboxSync, MailboxKey) 
     .await
     .unwrap();
     let read = repo
-        .claim_message(macro_uuid::generate_uuid_v7())
+        .claim_message(quewd_uuid::generate_uuid_v7())
         .await
         .unwrap()
         .unwrap();
@@ -63,7 +63,7 @@ async fn completed_with_recheck_due(db: &PgPool) -> (PgMailboxSync, MailboxKey) 
         super::super::test::snapshot(link, "with-attachment", MailboxState::default(), "v1");
     message.content.message.attachments = vec![
         serde_json::from_value(serde_json::json!({
-            "db_id": macro_uuid::generate_uuid_v7(),
+            "db_id": quewd_uuid::generate_uuid_v7(),
             "provider_id": "pdf",
             "filename": "contract.pdf",
             "mime_type": "application/pdf",

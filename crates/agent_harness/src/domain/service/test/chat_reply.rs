@@ -23,7 +23,7 @@ fn assignment_open_command() -> OpenSession {
     command.origin = SessionOrigin::TaskAssignment(TaskAssignmentOrigin {
         trigger_origin: trigger_context::TriggerOrigin::Unknown,
         parent: messages::domain::models::MessageParent::parse("document", "task-1").unwrap(),
-        discussion_id: macro_uuid::generate_uuid_v7(),
+        discussion_id: quewd_uuid::generate_uuid_v7(),
         actor: sender(),
         prompt: "Private assignment instructions".to_owned(),
         context: None,
