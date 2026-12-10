@@ -3,7 +3,7 @@
   "info": {
     "title": "document_storage_service",
     "description": "",
-    "termsOfService": "https://macro.com/terms",
+    "termsOfService": "https://quewd.com/terms",
     "license": {
       "name": ""
     },
@@ -3588,7 +3588,7 @@
       "delete": {
         "tags": ["call::inbound::axum_router"],
         "summary": "Handler for `DELETE /call/record/{call_id}`.",
-        "description": "Deletes a call record (and its participants/transcripts via cascade).\nAccess is validated via channel membership (MemberParticipantRole).",
+        "description": "Deletes a call record (and its participants/transcripts via cascade).\nOnly the call's Owner (its creator) or an owner or admin of the creator's\nteam may.",
         "operationId": "delete_call_record",
         "parameters": [
           {
@@ -3608,6 +3608,16 @@
           },
           "401": {
             "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Not the call's owner or an owner or admin of its creator's team",
             "content": {
               "application/json": {
                 "schema": {
@@ -3641,7 +3651,7 @@
       "patch": {
         "tags": ["call::inbound::axum_router"],
         "summary": "Handler for `PATCH /call/record/{call_id}`.",
-        "description": "Edits a call record: link/channel share permissions, display name, and\nteam sharing. Edit access (channel membership) is required for the request.\n`sharePermission.teamShareAccessLevel` only accepts `view` or `null`; while\nthe call is live it sets the pending share-with-team toggle, and once the\ncall is archived it is additionally authorized against the call's creator.",
+        "description": "Edits a call record: link/channel share permissions, display name, and\nteam sharing. Only the call's Owner (its creator) may change sharing; a\nrename also admits an owner or admin of the creator's team. Channel\nmembers view and comment.\n`sharePermission.teamShareAccessLevel` only accepts `view` or `null`; while\nthe call is live it sets the pending share-with-team toggle, and once the\ncall is archived it is additionally authorized against the call's creator.",
         "operationId": "edit_call_record",
         "parameters": [
           {
@@ -3690,7 +3700,7 @@
             }
           },
           "403": {
-            "description": "Team sharing of an archived call may only be changed by its creator",
+            "description": "Not allowed: sharing is the owner's; a rename is the owner's or their team owner's or admin's",
             "content": {
               "application/json": {
                 "schema": {
@@ -4327,7 +4337,7 @@
       "post": {
         "tags": ["call::inbound::axum_router"],
         "summary": "Handler for `POST /call/record/{call_id}/share-with-team/toggle`.",
-        "description": "Flips the live call's share-with-team toggle and returns the new value as\nthe JSON body. The toggle is applied as canonical team sharing (View for\nthe creator's team) when the call is archived; archived calls answer 409\nand are edited through `PATCH /call/record/{call_id}` instead.",
+        "description": "Flips the live call's share-with-team toggle and returns the new value as\nthe JSON body. The toggle is applied as canonical team sharing (View for\nthe creator's team) when the call is archived; archived calls answer 409\nand are edited through `PATCH /call/record/{call_id}` instead. Only the\ncall's creator and members of the creator's team may flip it.",
         "operationId": "toggle_share_with_team",
         "parameters": [
           {
@@ -4354,6 +4364,16 @@
           },
           "401": {
             "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Neither the call's creator nor on the creator's team",
             "content": {
               "application/json": {
                 "schema": {
@@ -4399,7 +4419,7 @@
       "patch": {
         "tags": ["call::inbound::axum_router"],
         "summary": "Handler for `PATCH /call/record/{call_id}/transcript`.",
-        "description": "Applies per-diarized-speaker `custom_speaker` overrides to the call's\narchived transcript rows. Auth uses the same `EditAccessLevel` extractor\nas `edit_call_record_handler`.",
+        "description": "Applies per-diarized-speaker `custom_speaker` overrides to the call's\narchived transcript rows. Requires Edit (an explicit grant or the\nOwner); channel members only view and comment.",
         "operationId": "edit_call_transcript",
         "parameters": [
           {
@@ -9764,6 +9784,16 @@
             }
           },
           "404": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
             "description": "",
             "content": {
               "application/json": {
@@ -19623,7 +19653,7 @@
     "/documents/{document_id}/word": {
       "get": {
         "tags": ["document"],
-        "summary": "Read an uploaded Word document as it stands now, including edits made in\nMacro, with the caller's view access: every paragraph, table cell and\ncontent control with its stable id, style and text, tracked changes, and\nWord comments. Long documents are paged.",
+        "summary": "Read an uploaded Word document as it stands now, including edits made in\nQuewd, with the caller's view access: every paragraph, table cell and\ncontent control with its stable id, style and text, tracked changes, and\nWord comments. Long documents are paged.",
         "operationId": "read_word_document",
         "parameters": [
           {
@@ -38747,7 +38777,7 @@
           },
           "isSnapshot": {
             "type": "boolean",
-            "description": "Whether this is a snapshot of a meeting shared with the owner, which\nMacro added to their calendar as a private copy: the meeting's changes\nnever reach it, and nothing done to it reaches the meeting."
+            "description": "Whether this is a snapshot of a meeting shared with the owner, which\nQuewd added to their calendar as a private copy: the meeting's changes\nnever reach it, and nothing done to it reaches the meeting."
           },
           "location": {
             "type": ["string", "null"],
@@ -39396,7 +39426,7 @@
             "items": {
               "type": "string"
             },
-            "description": "Speaker macro user ids. Empty to include all."
+            "description": "Speaker Quewd user ids. Empty to include all."
           },
           "status": {
             "oneOf": [
@@ -42909,7 +42939,7 @@
         "properties": {
           "content": {
             "type": "string",
-            "description": "Comment body in macro markdown."
+            "description": "Comment body in Quewd markdown."
           },
           "mentions": {
             "type": "array",
@@ -52633,7 +52663,7 @@
               "disappearingSeconds": {
                 "type": ["integer", "null"],
                 "format": "int32",
-                "description": "The provider's disappearing-messages timer in seconds while it is on;\nMacro keeps the messages anyway. `null` when off or unknown.",
+                "description": "The provider's disappearing-messages timer in seconds while it is on;\nQuewd keeps the messages anyway. `null` when off or unknown.",
                 "minimum": 0
               },
               "limits": {
@@ -57373,7 +57403,7 @@
       },
       "ImportCompaniesCsvRequest": {
         "type": "object",
-        "description": "A companies CSV to import: exactly one of its text or a CSV file in\nMacro, and at most one of `pipelineId` or `newPipeline` for its Stage,\nOwner and Revenue values (a new private pipeline when neither is given).",
+        "description": "A companies CSV to import: exactly one of its text or a CSV file in\nQuewd, and at most one of `pipelineId` or `newPipeline` for its Stage,\nOwner and Revenue values (a new private pipeline when neither is given).",
         "properties": {
           "csv": {
             "type": ["string", "null"],
@@ -78733,7 +78763,7 @@
   },
   "tags": [
     {
-      "name": "macro cloud storage service",
+      "name": "quewd cloud storage service",
       "description": "Quewd Cloud Storage Service"
     },
     {
