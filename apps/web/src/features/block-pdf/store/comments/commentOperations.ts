@@ -13,6 +13,7 @@ import {
 import { threadMeasureContainerId } from '@core/comments/Thread';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import type { Message } from '@service-storage/messages';
 import { createCallback } from '@solid-primitives/rootless';
 import { usePdfComments } from '../../context/pdf-comments-context';
@@ -145,7 +146,7 @@ export function useScrollToCommentThread() {
 
   const scrollIntoView = (el: HTMLElement) => {
     el.scrollIntoView({
-      behavior: 'smooth',
+      behavior: smoothScroll(),
       block: 'nearest',
       inline: 'start',
     });

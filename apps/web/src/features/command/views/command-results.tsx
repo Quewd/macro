@@ -5,7 +5,12 @@ import { CommandMenuEmptyState } from '@ui';
 import { createEffect, createSelector, createSignal, on, Show } from 'solid-js';
 import { type VirtualizerHandle, VList } from 'virtua/solid';
 import { CommandItem } from '../CommandItem';
-import type { CommandMenuItem, PaginationControls } from '../useCommandItems';
+import {
+  type CommandMenuItem,
+  isHeaderItem,
+  nextSelectableIndex,
+  type PaginationControls,
+} from '../useCommandItems';
 import { createSearchingLine } from './searching-line';
 
 const VIRTUAL_ITEM_HEIGHT = 40;
@@ -14,6 +19,16 @@ const MAX_LIST_HEIGHT = VIRTUAL_ITEM_HEIGHT * 8 + LIST_PADDING;
 const LOAD_MORE_THRESHOLD = VIRTUAL_ITEM_HEIGHT * 3;
 const EMPTY_STATE_HEIGHT = VIRTUAL_ITEM_HEIGHT * 1.5 + LIST_PADDING;
 const SEARCHING_ROW_HEIGHT = 28;
+const HEADER_ROW_HEIGHT = 28;
+
+/** The rows' total height: headers are shorter than result rows. */
+function rowsHeight(items: readonly CommandMenuItem[]) {
+  let height = 0;
+  for (const item of items) {
+    height += isHeaderItem(item) ? HEADER_ROW_HEIGHT : VIRTUAL_ITEM_HEIGHT;
+  }
+  return height;
+}
 
 type CommandResultsProps = {
   items: CommandMenuItem[];
@@ -41,7 +56,7 @@ export function CommandResults(props: CommandResultsProps) {
 
     const rows = Math.min(
       MAX_LIST_HEIGHT,
-      props.items.length * VIRTUAL_ITEM_HEIGHT + LIST_PADDING
+      rowsHeight(props.items) + LIST_PADDING
     );
     return searchingLine.present() ? rows + SEARCHING_ROW_HEIGHT : rows;
   };
@@ -95,6 +110,24 @@ function VirtualizedCommandList(props: {
     createSignal<VirtualizerHandle>();
   const [viewport, setViewport] = createSignal<HTMLDivElement>();
 
+  // Headers are never selected: when the selection lands on one (the menu
+  // resets to the top, or an arrow key steps onto it), move it on to the
+  // nearest row in the direction it was going.
+  let previousIndex: number | undefined;
+  createEffect(() => {
+    const items = props.items;
+    const index = props.selectedIndex;
+    const item = items[index];
+    if (item && isHeaderItem(item)) {
+      const next = nextSelectableIndex(items, previousIndex, index);
+      if (next >= 0 && next !== index) {
+        props.onItemMouseMove(next);
+        return;
+      }
+    }
+    previousIndex = index;
+  });
+
   const loadMoreNearEnd = () => {
     const pagination = props.pagination;
     const handle = virtualizerHandle();
@@ -137,7 +170,7 @@ function VirtualizedCommandList(props: {
     // container size, but during the height transition the container is
     // briefly clipped and scrollToIndex shifts scrollTop, hiding the search
     // row across category switches.
-    if (props.items.length * VIRTUAL_ITEM_HEIGHT <= MAX_LIST_HEIGHT) {
+    if (rowsHeight(props.items) <= MAX_LIST_HEIGHT) {
       return;
     }
     handle.scrollToIndex(index, { align: 'nearest' });

@@ -1,4 +1,9 @@
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
+import {
+  KEYBOARD_MIN_INSET,
+  layoutKeyboardInset,
+} from '@core/mobile/keyboardInset';
 import {
   setVirtualKeyboardHeight,
   setVirtualKeyboardVisible,
@@ -158,126 +163,164 @@ export function useAppSquishHandlers() {
         );
       });
     });
-  } else if (isIOS || isCoarsePointerWeb()) {
+  } else if (isMobileWeb() || isIOS || isCoarsePointerWeb()) {
     // iOS Safari and Android Chrome (interactive-widget=resizes-visual leaves
     // the layout viewport full height under the keyboard) both report the
-    // keyboard only through the visual viewport. Its events are only useful
-    // after editable focus.
-    // A later shrink is the keyboard show signal; focusout remains the reset.
-    let viewportHeightBeforeFocus: number | undefined;
-    let deferredResetTimeoutId: number | undefined;
+    // keyboard only through the visual viewport.
+    useWebVirtualKeyboard({ squishDvh: isIOS });
+  }
+}
 
-    const syncViewportHeight = () => {
-      const viewportHeight = getViewportHeight();
-      const vh = viewportHeight * 0.01;
-      document.documentElement.style.setProperty('--dvh', `${vh}px`);
-    };
+/**
+ * The phone website, any OS (iOS Safari, Android Chrome): the browser overlays
+ * the keyboard on the layout, and only `visualViewport` shrinks. Publish the
+ * covered part as `--virtual-keyboard-height` and the virtualKeyboard signals,
+ * so bottom sheets (`MobileDrawer`), the float regions and everything gated on
+ * `virtualKeyboardVisible()` ride above it, as on ChatGPT's and Claude's phone
+ * sites.
+ *
+ * iOS also squishes `--dvh` to the visible height (the app frame shrinks with
+ * the keyboard) and scrolls the page back to the top once the keyboard opens.
+ * Its show signal is a shrink after an editable focus; focusout is the reset.
+ */
+function useWebVirtualKeyboard(options: { squishDvh: boolean }) {
+  let viewportHeightBeforeFocus: number | undefined;
+  let deferredResetTimeoutId: number | undefined;
 
-    const clearDeferredReset = () => {
-      if (deferredResetTimeoutId === undefined) return;
+  const syncViewportHeight = () => {
+    if (!options.squishDvh) return;
+    const vh = getViewportHeight() * 0.01;
+    document.documentElement.style.setProperty('--dvh', `${vh}px`);
+  };
 
-      window.clearTimeout(deferredResetTimeoutId);
+  const publishInset = (inset: number) => {
+    document.documentElement.style.setProperty(
+      '--virtual-keyboard-height',
+      `${inset}px`
+    );
+    setVirtualKeyboardHeight(inset);
+  };
+
+  const clearDeferredReset = () => {
+    if (deferredResetTimeoutId === undefined) return;
+
+    window.clearTimeout(deferredResetTimeoutId);
+    deferredResetTimeoutId = undefined;
+  };
+
+  let activeElementPolling: ReturnType<typeof createActiveElementPolling>;
+
+  function resetWebVirtualKeyboardState() {
+    clearDeferredReset();
+    viewportHeightBeforeFocus = undefined;
+    activeElementPolling.stop();
+    resetVirtualKeyboardState();
+  }
+
+  activeElementPolling = createActiveElementPolling(
+    resetWebVirtualKeyboardState
+  );
+
+  const deferReset = () => {
+    clearDeferredReset();
+    deferredResetTimeoutId = window.setTimeout(() => {
       deferredResetTimeoutId = undefined;
-    };
+      if (!isEditableInput(document.activeElement)) {
+        resetWebVirtualKeyboardState();
+      }
+    });
+  };
 
-    let activeElementPolling: ReturnType<typeof createActiveElementPolling>;
+  const handleViewportChange = () => {
+    const inset = layoutKeyboardInset();
+    const editable = isEditableInput(document.activeElement);
 
-    function resetIOSVirtualKeyboardState() {
-      clearDeferredReset();
-      viewportHeightBeforeFocus = undefined;
-      activeElementPolling.stop();
-      resetVirtualKeyboardState();
+    if (virtualKeyboardVisible()) {
+      // Android's Back (and the keyboard's own hide key) drops the keyboard
+      // but keeps the field focused: the inset collapsing is the only signal.
+      if (!options.squishDvh && inset <= KEYBOARD_MIN_INSET) {
+        resetWebVirtualKeyboardState();
+        return;
+      }
+      syncViewportHeight();
+      publishInset(inset);
+      activeElementPolling.start();
+      return;
     }
 
-    activeElementPolling = createActiveElementPolling(
-      resetIOSVirtualKeyboardState
-    );
+    if (!editable) return;
 
-    const deferIOSVirtualKeyboardReset = () => {
-      clearDeferredReset();
-      deferredResetTimeoutId = window.setTimeout(() => {
-        deferredResetTimeoutId = undefined;
-        if (!isEditableInput(document.activeElement)) {
-          resetIOSVirtualKeyboardState();
-        }
+    const shrankSinceFocus =
+      options.squishDvh &&
+      viewportHeightBeforeFocus !== undefined &&
+      getViewportHeight() < viewportHeightBeforeFocus;
+    if (inset <= KEYBOARD_MIN_INSET && !shrankSinceFocus) return;
+
+    activeElementPolling.start();
+    syncViewportHeight();
+    if (options.squishDvh) {
+      setTimeout(() => {
+        window.scrollTo(0, 0);
       });
-    };
+    }
+    publishInset(inset);
+    setVirtualKeyboardVisible(true);
+  };
 
-    const handleResize = () => {
-      if (virtualKeyboardVisible()) {
-        syncViewportHeight();
-        activeElementPolling.start();
-        return;
-      }
+  const handleFocusIn = (e: FocusEvent) => {
+    if (!(e.target instanceof Element) || !isEditableInput(e.target)) return;
 
-      if (
-        viewportHeightBeforeFocus === undefined ||
-        !isEditableInput(document.activeElement)
-      ) {
-        return;
-      }
+    clearDeferredReset();
+    viewportHeightBeforeFocus = getViewportHeight();
+    // Moving between fields keeps the keyboard up; a field focused while it
+    // is already up (Android) shows no further resize.
+    handleViewportChange();
+  };
 
-      const viewportHeight = getViewportHeight();
-      if (viewportHeight < viewportHeightBeforeFocus) {
-        activeElementPolling.start();
-        syncViewportHeight();
-        setTimeout(() => {
-          window.scrollTo(0, 0);
-        });
-        setVirtualKeyboardVisible(true);
-      }
-    };
+  const handleFocusOut = (e: FocusEvent) => {
+    if (!(e.target instanceof Element) || !isEditableInput(e.target)) return;
 
-    const handleFocusIn = (e: FocusEvent) => {
-      if (!(e.target instanceof Element) || !isEditableInput(e.target)) return;
+    if (!e.relatedTarget) {
+      deferReset();
+      return;
+    }
 
+    if (
+      e.relatedTarget instanceof Element &&
+      !isEditableInput(e.relatedTarget)
+    ) {
+      resetWebVirtualKeyboardState();
+    }
+  };
+
+  onMount(() => {
+    document.documentElement.style.setProperty(
+      '--virtual-keyboard-height',
+      '0px'
+    );
+    document.documentElement.style.setProperty('--dvh', '1dvh');
+    window.visualViewport?.addEventListener('resize', handleViewportChange);
+    window.visualViewport?.addEventListener('scroll', handleViewportChange);
+    document.addEventListener('focusin', handleFocusIn, { capture: true });
+    document.addEventListener('focusout', handleFocusOut, { capture: true });
+
+    onCleanup(() => {
       clearDeferredReset();
-      viewportHeightBeforeFocus = getViewportHeight();
-    };
-
-    const handleFocusOut = (e: FocusEvent) => {
-      if (!(e.target instanceof Element) || !isEditableInput(e.target)) return;
-
-      if (!e.relatedTarget) {
-        deferIOSVirtualKeyboardReset();
-        return;
-      }
-
-      if (
-        e.relatedTarget instanceof Element &&
-        !isEditableInput(e.relatedTarget)
-      ) {
-        resetIOSVirtualKeyboardState();
-      }
-    };
-
-    onMount(() => {
-      document.documentElement.style.setProperty(
-        '--virtual-keyboard-height',
-        '0px'
+      activeElementPolling.stop();
+      window.visualViewport?.removeEventListener(
+        'resize',
+        handleViewportChange
       );
-      document.documentElement.style.setProperty('--dvh', '1dvh');
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', handleResize);
-        window.visualViewport.addEventListener('scroll', handleResize);
-      }
-      document.addEventListener('focusin', handleFocusIn, { capture: true });
-      document.addEventListener('focusout', handleFocusOut, { capture: true });
-
-      onCleanup(() => {
-        clearDeferredReset();
-        activeElementPolling.stop();
-        if (window.visualViewport) {
-          window.visualViewport.removeEventListener('resize', handleResize);
-          window.visualViewport.removeEventListener('scroll', handleResize);
-        }
-        document.removeEventListener('focusin', handleFocusIn, {
-          capture: true,
-        });
-        document.removeEventListener('focusout', handleFocusOut, {
-          capture: true,
-        });
+      window.visualViewport?.removeEventListener(
+        'scroll',
+        handleViewportChange
+      );
+      document.removeEventListener('focusin', handleFocusIn, {
+        capture: true,
+      });
+      document.removeEventListener('focusout', handleFocusOut, {
+        capture: true,
       });
     });
-  }
+  });
 }

@@ -200,11 +200,11 @@ describe('shelf after a video ends', () => {
     expect(video()?.controls).toBe(false);
 
     fireEvent.click(
-      screen.getByRole('button', { name: /^Learn how to use Quewd CRM,/ })
+      screen.getByRole('button', { name: /^Learn how to use Quewd Customers,/ })
     );
 
     expect(screen.queryByText('More videos from Quewd')).toBeNull();
-    expect(dialog.textContent).toContain('Learn how to use Quewd CRM');
+    expect(dialog.textContent).toContain('Learn how to use Quewd Customers');
     expect(video()?.getAttribute('src')).toBe(TUTORIALS.crm?.videoUrl);
     expect(document.activeElement).toBe(playButton());
     expect(track).toHaveBeenLastCalledWith('tutorial_video', {
@@ -256,10 +256,10 @@ describe('support link under the video', () => {
     ];
     render(() => <TutorialPill tutorial="crm" />);
     fireEvent.click(
-      screen.getByRole('button', { name: /Learn how to use Quewd CRM/ })
+      screen.getByRole('button', { name: /Learn how to use Quewd Customers/ })
     );
     await screen.findByRole('dialog');
-    screen.getByText('Have questions about Quewd CRM?');
+    screen.getByText('Have questions about Quewd Customers?');
 
     fireEvent.click(
       screen.getByRole('button', {

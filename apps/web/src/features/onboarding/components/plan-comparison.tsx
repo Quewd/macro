@@ -13,6 +13,12 @@ import { createSignal, For, Show } from 'solid-js';
 import type { Loadable } from '../context/onboarding-context';
 import { PLAN_COMPARISON } from '../core/plan-comparison';
 
+/**
+ * The Pro price the onboarding plan step quotes. Still the inherited price:
+ * set the real Quewd price here (one place) once it is decided.
+ */
+export const PRO_PRICE_LABEL = '$40/user/month';
+
 export function PlanComparison(props: {
   catalog: Loadable<AiPlanCatalog>;
   disabled: boolean;

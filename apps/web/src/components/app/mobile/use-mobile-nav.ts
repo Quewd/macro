@@ -110,6 +110,18 @@ export function useForegroundMobileView(): Accessor<
 }
 
 /**
+ * Whether the foreground page is Notifications. `useForegroundMobileView`
+ * reports it as `home` (the dock's bell), but it creates nothing, so the page
+ * create control leaves it out.
+ */
+export function useForegroundIsNotifications(): Accessor<boolean> {
+  return createMemo(() => {
+    const content = globalSplitManager()?.activeSplit()?.content();
+    return content?.type === 'component' && content.id === 'notifications';
+  });
+}
+
+/**
  * Navigate to a nav view from the pill row. Native mobile stacks panes, and
  * the stack resets to just that view: nav views never show a back button,
  * so nothing may sit behind them.

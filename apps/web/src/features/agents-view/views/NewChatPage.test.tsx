@@ -2054,7 +2054,7 @@ describe('agent-led new conversation', () => {
           onOpenRoster={vi.fn()}
         />
       ));
-      screen.getByRole('textbox', { name: 'Message the agent' }).focus();
+      screen.getByRole('textbox', { name: 'Message Q' }).focus();
       await user.click(
         screen.getByRole('button', { name: 'Choose an agent or model' })
       );

@@ -38,7 +38,7 @@ async function openThread(page: Page, mailbox: Mailbox) {
  */
 async function askMacro(page: Page, message: string) {
   await page.getByRole('button', { name: 'Ask Quewd' }).click();
-  const composer = page.getByRole('textbox', { name: 'Message the agent' });
+  const composer = page.getByRole('textbox', { name: 'Message Q' });
   await expect(composer.getByRole('link', { name: 'Lunch?' })).toBeVisible();
   await composer.click();
   await page.keyboard.press('ControlOrMeta+End');
@@ -113,7 +113,7 @@ for (const provider of PROVIDERS) {
       did('AL-129');
       await expect(
         page
-          .getByRole('textbox', { name: 'Message the agent' })
+          .getByRole('textbox', { name: 'Message Q' })
           .getByRole('link', { name: 'Lunch?' })
       ).toBeVisible();
       saw('STL-945');

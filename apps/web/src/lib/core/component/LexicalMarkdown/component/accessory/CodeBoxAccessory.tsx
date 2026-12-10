@@ -459,7 +459,7 @@ export const StaticCodeBoxAccessory = (props: {
     }
   };
 
-  const textColor = () => 'text-ink-extra-muted/50';
+  const textColor = () => 'text-ink-muted';
   const language = () => normalizedLanguage(props.language);
 
   const showPreviewToggle = () => {
@@ -489,20 +489,24 @@ export const StaticCodeBoxAccessory = (props: {
               />
             </div>
           </Show>
+          {/* A labelled Copy, as ChatGPT and Claude label theirs: an icon
+              alone at half-muted ink was hard to find. */}
           <CopyButton
             variant="ghost"
-            size="icon-sm"
-            class="text-ink-extra-muted/50 h-full"
-            tooltip="Copy Code"
+            size="sm"
+            class="h-full gap-1 px-2 text-xs font-sans text-ink-muted hover:text-ink"
+            aria-label="Copy code"
             onClick={(e) => {
               e.stopPropagation();
               e.preventDefault();
               return copyCode();
             }}
             icon={
-              <Copy class="size-3.5 touch:size-6 shrink-0 pointer-events-none" />
+              <Copy class="size-3.5 touch:size-5 shrink-0 pointer-events-none" />
             }
-          ></CopyButton>
+          >
+            <span class="pointer-events-none">Copy</span>
+          </CopyButton>
         </div>
       </div>
       <Show when={isPreviewMode() && showPreviewToggle()}>

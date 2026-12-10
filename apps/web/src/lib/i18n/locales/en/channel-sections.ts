@@ -35,6 +35,18 @@ export default {
   /** The phone section pill, where the full name crowds the strip. */
   directMessagesPill: 'DMs',
   empty: 'No conversations yet',
+  /** The Messages empty states, one per tab. */
+  emptyChannelsTitle: 'No channels yet',
+  emptyChannelsDescription:
+    'Channels you join or create show their messages here.',
+  emptyChannelsAction: 'New channel',
+  emptyDirectMessagesTitle: 'No direct messages yet',
+  emptyDirectMessagesDescription:
+    'Send someone a private message and it shows up here.',
+  emptyDirectMessagesAction: 'New message',
+  emptyRecentTitle: 'No recent messages',
+  emptyRecentDescription: 'Your latest messages show up here.',
+  emptyRecentAction: 'New message',
   emptyFavorites: 'Star conversations to keep them here.',
   emptySection: 'No channels yet',
   emptySmartSection: 'No conversations match this rule.',

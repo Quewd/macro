@@ -2,13 +2,14 @@ import { startQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { t } from '@app/lib/i18n';
 import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import { useSplitLayout } from '@components/app/split-layout/layout';
-import { useUserId } from '@core/context/user';
+import { useEmail, useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
+import { isRealNamePart, useOwnUserName } from '@queries/auth/user-name-self';
 import { cn } from '@ui';
 import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
@@ -20,12 +21,13 @@ import {
   visibleNavItems,
 } from '../sidebar-next/nav-items';
 import { navSectionForRailId, navSectionOf } from '../sidebar-next/nav-map';
-import { ProfileRowContent, ProfileSheet } from '../sidebar-next/profile-menu';
+import { ProfileSheet } from '../sidebar-next/profile-menu';
 import { QuewdSwirlIcon } from '../sidebar-next/quewd-icons';
 import { useNavItemGates } from '../sidebar-next/use-nav-item-gates';
 import { useNavigationUnread } from '../use-navigation-unread';
 import { MobileDrawer } from './MobileDrawer';
 import { MobileWebRecents } from './MobileWebRecents';
+import { MenuAccountRow } from './mobile-web-menu-account';
 import { foregroundPageId } from './mobile-web-menu-parts';
 import { MobileWebMenuState } from './mobile-web-menu-state';
 
@@ -71,6 +73,28 @@ function MenuRow(props: {
       </Show>
       {props.trailing}
     </button>
+  );
+}
+
+/** The signed-in person's row, from what the account sheet shows. */
+function MenuAccount(props: { onClick: () => void }) {
+  const userId = useUserId();
+  const email = useEmail();
+  const userName = useOwnUserName();
+  const name = createMemo(() => {
+    const own = userName();
+    const parts = [own?.first_name, own?.last_name]
+      .map((part) => part?.trim())
+      .filter((part): part is string => isRealNamePart(part));
+    return parts.length > 0 ? parts.join(' ') : undefined;
+  });
+  return (
+    <MenuAccountRow
+      userId={userId()}
+      name={name()}
+      email={email()}
+      onClick={props.onClick}
+    />
   );
 }
 
@@ -297,14 +321,7 @@ export function MobileWebMenu() {
               <MobileWebRecents onPick={close} />
             </div>
             <div class="shrink-0 px-3 pt-2 pb-[max(12px,var(--safe-bottom,0px))]">
-              <button
-                type="button"
-                data-mobile-web-menu-profile=""
-                class="flex h-12 w-full items-center gap-3 rounded-[10px] px-3 text-left text-base text-ink"
-                onClick={() => setProfileOpen(true)}
-              >
-                <ProfileRowContent />
-              </button>
+              <MenuAccount onClick={() => setProfileOpen(true)} />
             </div>
           </MobileDrawer.Content>
         </MobileDrawer.Portal>

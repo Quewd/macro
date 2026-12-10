@@ -4,14 +4,18 @@
     <meta charset="utf-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, interactive-widget=resizes-visual"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-visual"
     />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- Browser bars and the iOS status bar take the page colour; the boot
+         script and themeSignals keep it in step with the saved theme. -->
+    <meta name="theme-color" content="#0b0b0f" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
     <meta name="apple-mobile-web-app-title" content="Quewd" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="description" content="Quewd" />
     <meta name="macro-bundle-build" content="__MACRO_BUNDLE_BUILD__" />
@@ -25,7 +29,11 @@
       href="%ASSETS_PATH%/quewd-favicon.svg"
       type="image/svg+xml"
     />
-    <link rel="apple-touch-icon" href="%ASSETS_PATH%/logo192.png" />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="%ASSETS_PATH%/apple-touch-icon-180.png"
+    />
     <!--
       manifest.json provides metadata used when your web app is installed on a
       user's mobile device or desktop. See https://developers.google.com/web/fundamentals/web-app-manifest/
@@ -116,6 +124,9 @@
         } catch {}
         if (theme && theme.color) {
           document.body.style.backgroundColor = theme.color;
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute("content", theme.color);
           shell.style.setProperty("--bs-page", theme.color);
           shell.style.setProperty("--bs-panel", theme.panel || theme.color);
           // Saves from older builds have no ink; infer it from page lightness.

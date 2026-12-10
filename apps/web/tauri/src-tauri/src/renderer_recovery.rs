@@ -35,6 +35,11 @@ pub fn plugin() -> TauriPlugin<crate::AppRuntime> {
                 return;
             }
             let url = payload.url().to_string();
+            // The bundled offline page is a stop on the way back, not a page
+            // to return to.
+            if is_offline_page(payload.url()) {
+                return;
+            }
             if policy::is_error_page(&url) {
                 schedule(webview, "page failed to load");
                 return;
@@ -62,10 +67,16 @@ pub fn plugin() -> TauriPlugin<crate::AppRuntime> {
 
 /// The main frame of window `label` failed to navigate to `url` (server
 /// down, no network). A cancelled navigation reports the same, so reload
-/// only when the address does not answer. Called from CEF's UI thread:
-/// returns at once and does the work on the async runtime.
+/// only when the address does not answer. While it does not, show the
+/// bundled offline page (which retries by itself when the network returns)
+/// instead of Chromium's error page, then keep the backoff reload running.
+/// Called from CEF's UI thread: returns at once and does the work on the
+/// async runtime.
 pub fn main_frame_failed(label: &str, url: &url::Url) {
-    if !is_app_webview(label) || !matches!(url.scheme(), "http" | "https") {
+    if !is_app_webview(label)
+        || !matches!(url.scheme(), "http" | "https")
+        || is_offline_page(url)
+    {
         return;
     }
     let Some(app) = APP.get() else {
@@ -78,9 +89,35 @@ pub fn main_frame_failed(label: &str, url: &url::Url) {
         if !reachable(&url).await
             && let Some(webview) = app.get_webview(&label)
         {
+            // Remember the failed address as the page to come back to.
+            with_recovery(&app, &label, |recovery| {
+                recovery.loaded(url.as_str(), Instant::now())
+            });
+            if let Some(offline) = offline_page_url(APP_ORIGIN, &url) {
+                tracing::warn!(webview = %label, %url, "renderer recovery: showing offline page");
+                if let Err(error) = webview.navigate(offline) {
+                    tracing::error!(webview = %label, %error, "renderer recovery: offline page failed");
+                }
+            }
             schedule(&webview, "navigation failed");
         }
     });
+}
+
+/// Where the embedded bundle is served in the Chromium (CEF) shell, the only
+/// shell that reports main-frame failures (see `lib.rs`, `window_origin`).
+const APP_ORIGIN: &str = "http://tauri.localhost";
+
+/// The bundled offline page (`apps/web/public/offline.html`, served under the
+/// app's `/app` base), carrying the failed address in `?return=`.
+fn offline_page_url(origin: &str, failed: &url::Url) -> Option<url::Url> {
+    let mut page = url::Url::parse(origin).ok()?.join("/app/offline.html").ok()?;
+    page.query_pairs_mut().append_pair("return", failed.as_str());
+    Some(page)
+}
+
+fn is_offline_page(url: &url::Url) -> bool {
+    url.path() == "/app/offline.html" || url.path() == "/offline.html"
 }
 
 /// The renderer behind `webview` is gone: reload once the backoff allows.
@@ -124,10 +161,10 @@ fn reload<R: Runtime>(app: &AppHandle<R>, label: &str) {
     let last_good =
         with_recovery(app, label, |recovery| recovery.due().map(str::to_owned)).flatten();
     // The address the page is on keeps its route; an error page's does not.
-    let current = webview
-        .url()
-        .ok()
-        .filter(|url| !policy::is_error_page(url.as_str()) && url.scheme() != "about");
+    // The offline page is not a destination: go back to the page that failed.
+    let current = webview.url().ok().filter(|url| {
+        !policy::is_error_page(url.as_str()) && url.scheme() != "about" && !is_offline_page(url)
+    });
     let target = current.or_else(|| {
         last_good
             .as_deref()
@@ -196,4 +233,28 @@ async fn reachable(url: &url::Url) -> bool {
         }
     }
     false
+}
+
+#[cfg(test)]
+mod offline_tests {
+    use super::*;
+
+    #[test]
+    fn offline_page_carries_the_failed_address() {
+        let failed = url::Url::parse("https://quewd.com/app/chat/abc?x=1").unwrap();
+        let page = offline_page_url(APP_ORIGIN, &failed).unwrap();
+        assert_eq!(page.path(), "/app/offline.html");
+        assert_eq!(page.host_str(), Some("tauri.localhost"));
+        let back: Vec<_> = page.query_pairs().collect();
+        assert_eq!(back.len(), 1);
+        assert_eq!(back[0].0, "return");
+        assert_eq!(back[0].1, failed.as_str());
+    }
+
+    #[test]
+    fn offline_page_is_recognised() {
+        let page = offline_page_url(APP_ORIGIN, &url::Url::parse("http://localhost:3000/").unwrap()).unwrap();
+        assert!(is_offline_page(&page));
+        assert!(!is_offline_page(&url::Url::parse("http://tauri.localhost/app/home").unwrap()));
+    }
 }

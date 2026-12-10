@@ -1,3 +1,4 @@
+import { useHistorySheet } from '@app/lib/split-router/solid/use-history-sheet';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { isEditableInput } from '@core/util/isEditableInput';
 import Drawer, { type Size } from '@corvu/drawer';
@@ -60,7 +61,9 @@ export function scrollToFocusedInput(e: FocusEvent, offset = 8) {
     if (delta === 0) return;
     container.scrollTo({
       top: Math.max(0, container.scrollTop + delta),
-      behavior: 'smooth',
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
     });
   }, 300);
 }
@@ -526,6 +529,10 @@ export const MobileDrawer = Object.assign(
     createCloseOnNavigation({
       open: () => !local.keepOpenOnNavigation && open(),
       close: () => changeOpen(false),
+    });
+    // The phone website's Back closes the sheet before it leaves the page.
+    useHistorySheet(open, (next) => {
+      if (!next) changeOpen(false);
     });
     return (
       <Drawer

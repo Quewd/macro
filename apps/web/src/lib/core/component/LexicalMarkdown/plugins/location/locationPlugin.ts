@@ -1,4 +1,5 @@
 import type { BlockName } from '@core/block';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import { mergeRegister } from '@lexical/utils';
 import { $getId, type NodeIdMappings } from '@macro-inc/lexical-core';
 import {
@@ -273,7 +274,7 @@ function registerLocationPlugin(
           }
         }
 
-        focusElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        focusElem.scrollIntoView({ behavior: smoothScroll(), block: 'center' });
         props.onGotoLocation?.(payload);
         return true;
       },
@@ -287,7 +288,7 @@ function registerLocationPlugin(
         if (nodeKey === null) return false;
 
         const scrollAndHighlight = (elem: HTMLElement) => {
-          elem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          elem.scrollIntoView({ behavior: smoothScroll(), block: 'center' });
           elem.classList.add('highlighted');
           setTimeout(() => {
             elem.classList.remove('highlighted');

@@ -4,6 +4,7 @@ import {
 } from '@core/component/EntityIcon';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import { cn } from '@ui';
+import { touchHitSlop } from '@ui/components/Button';
 import {
   children,
   type JSX,
@@ -119,8 +120,12 @@ function Title(props: {
         {props.badges}
         {/* The label names the whole title, cut short or not, and opens
             the title menu from a keyboard or a screen reader too. */}
+        {/* On touch it carries the 44px tap area the island alone lacks. */}
         <span
-          class="inline-flex min-w-0 items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ink/50"
+          class={cn(
+            'relative inline-flex min-w-0 items-center gap-1 rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ink/50',
+            opensMenu() && touchHitSlop
+          )}
           role={opensMenu() ? 'button' : undefined}
           tabIndex={opensMenu() ? 0 : undefined}
           aria-haspopup={opensMenu() ? 'dialog' : undefined}

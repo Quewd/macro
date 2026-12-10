@@ -86,6 +86,7 @@ import {
 } from '@core/dom-selectors';
 import { registerHotkey, useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import type { DateValue } from '@core/util/date';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -410,6 +411,16 @@ export const SoupView = (props: SoupViewProps) => {
     return view ? LIST_VIEW_DOCS_URL[view] : undefined;
   });
 
+  // Touch header rows above the pills: a page title on the phone website,
+  // or Search's field. The list starts below them.
+  const showsMobileTitle = () =>
+    isMobileWeb() && !isComponentListView('search');
+  const mobileHeaderRem = () => {
+    if (isComponentListView('search')) return 6.75;
+    if (showsMobileTitle()) return 7;
+    return 3.75;
+  };
+
   const [filterOpen, setFilterOpen] = createSignal(false);
   let focusSearch: (() => void) | undefined;
 
@@ -434,8 +445,7 @@ export const SoupView = (props: SoupViewProps) => {
       style={
         isTouchDevice() && props.header === undefined
           ? {
-              '--mobile-content-inset-top':
-                'calc(var(--safe-top, 0px) + 3.75rem)',
+              '--mobile-content-inset-top': `calc(var(--safe-top, 0px) + ${mobileHeaderRem()}rem)`,
             }
           : undefined
       }
@@ -446,7 +456,28 @@ export const SoupView = (props: SoupViewProps) => {
           <Show
             when={!isTouchDevice()}
             fallback={
-              <header class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex min-w-0 pt-[calc(var(--safe-top,0px)+0.5rem)]">
+              <header class="pointer-events-none absolute inset-x-0 top-0 z-split-panel-chrome flex min-w-0 flex-col gap-2 pt-[calc(var(--safe-top,0px)+0.5rem)]">
+                {/* The phone website names the page, centred, as ChatGPT,
+                    Claude and Grok do; Search shows its field there instead. */}
+                <Show when={showsMobileTitle()}>
+                  <h1
+                    // Level with the menu button the phone shell pins top left.
+                    class="flex h-11 items-center justify-center truncate px-16 text-base font-semibold text-ink"
+                    data-soup-mobile-title=""
+                  >
+                    {props.viewName}
+                  </h1>
+                </Show>
+                <Show when={isComponentListView('search')}>
+                  <div class="pointer-events-auto flex w-full min-w-0 px-(--mobile-chrome-gutter)">
+                    <SoupSearchbar
+                      variant="secondary"
+                      placeholder={t('tasks.searchPlaceholder')}
+                      initialValue={props.initialSearchText}
+                      autoFocus
+                    />
+                  </div>
+                </Show>
                 <MobileSoupViewTabs />
               </header>
             }

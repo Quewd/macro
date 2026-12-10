@@ -4,10 +4,48 @@ import { openInNewSplitForMention } from '@core/util/openInNewSplit';
 import { catchToResult } from '@core/util/result';
 import { useSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
 import ReplyIcon from '@icon/system/regular/arrow-bend-up-left.svg';
+import RetryIcon from '@icon/system/regular/arrow-clockwise.svg';
 import CopyIcon from '@icon/system/regular/copy.svg';
 import PencilIcon from '@icon/system/regular/pencil-simple.svg';
 import { type Component, Show } from 'solid-js';
 import type { PromptOrigin } from '../state/prompt-origin';
+
+/** Copies text, saying whether it took. Shared by the prompt and reply rows. */
+async function copy(text: string) {
+  const copied = await catchToResult(() => navigator.clipboard.writeText(text));
+  if (copied.isErr()) toast.failure('Could not copy');
+  else toast.success('Copied');
+}
+
+/** One icon button in a message's action row. */
+function action(
+  label: string,
+  Icon: Component<{ class?: string }>,
+  run: () => void
+) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      // Touch has no hover: each action is a full 44px target (Apple HIG).
+      class="flex size-6 items-center justify-center rounded-md not-touch:hover:bg-hover not-touch:hover:text-ink touch:size-11"
+      onClick={run}
+    >
+      <Icon class="size-3.5 touch:size-5" />
+    </button>
+  );
+}
+
+/** The full date and time, for a timestamp's hover title. */
+function fullDate(iso: string): string {
+  return FULL_DATE.format(new Date(iso));
+}
+
+const FULL_DATE = new Intl.DateTimeFormat(undefined, {
+  dateStyle: 'full',
+  timeStyle: 'short',
+});
 
 /**
  * A quiet line under a prompt: where it came from, when the harness delivered
@@ -25,28 +63,6 @@ export function PromptFooter(props: {
   onEdit?: (text: string) => void;
   onReply?: (text: string) => void;
 }) {
-  const copy = async (text: string) => {
-    const copied = await catchToResult(() =>
-      navigator.clipboard.writeText(text)
-    );
-    if (copied.isErr()) toast.failure('Could not copy');
-    else toast.success('Copied');
-  };
-  const action = (
-    label: string,
-    Icon: Component<{ class?: string }>,
-    run: () => void
-  ) => (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      class="flex size-6 items-center justify-center rounded-md hover:bg-hover hover:text-ink"
-      onClick={run}
-    >
-      <Icon class="size-3.5" />
-    </button>
-  );
   const navHandlers = useSplitNavigationHandler<HTMLButtonElement>((event) =>
     props.onOpen?.({
       newSplit: openInNewSplitForMention(event.shiftKey, false),
@@ -97,7 +113,10 @@ export function PromptFooter(props: {
       </Show>
       <Show when={props.text}>
         {(text) => (
-          <div class="flex shrink-0 items-center gap-0.5 not-touch:invisible not-touch:group-hover/prompt:visible not-touch:group-focus-within/prompt:visible">
+          <div
+            data-prompt-actions
+            class="flex shrink-0 items-center gap-0.5 touch:gap-0 not-touch:invisible not-touch:group-hover/prompt:visible not-touch:group-focus-within/prompt:visible"
+          >
             {action('Copy', CopyIcon, () => void copy(text()))}
             <Show when={props.onEdit}>
               {(edit) => action('Edit', PencilIcon, () => edit()(text()))}
@@ -116,7 +135,14 @@ export function PromptFooter(props: {
                 ·
               </span>
             </Show>
-            <time class="shrink-0 px-1" datetime={postedAt()}>
+            {/* Timestamps are noise at rest: shown on hover, as ChatGPT
+                and Claude do, with the full date in the title. Touch has
+                no hover, so it keeps them. */}
+            <time
+              class="shrink-0 px-1 not-touch:invisible not-touch:group-hover/prompt:visible not-touch:group-focus-within/prompt:visible"
+              datetime={postedAt()}
+              title={fullDate(postedAt())}
+            >
               {formatDate(postedAt(), { showTime: true })}
             </time>
           </>
@@ -127,18 +153,47 @@ export function PromptFooter(props: {
 }
 
 /**
- * A quiet line under a finished agent reply: when it was sent, in the same
- * treatment as the time under a prompt.
+ * The action row under a finished agent reply: Copy and Try again, then when
+ * it was sent. The newest reply shows it at rest; older ones on hover (the
+ * caller's `group/reply`), as ChatGPT and Claude do. Try again is left out
+ * while a turn is running, since it would queue behind it.
  */
 export function ReplyFooter(props: {
-  /** RFC 3339. */
-  sentAt: string;
+  /** RFC 3339; absent when the reply has no time to show. */
+  sentAt?: string;
+  /** The reply's words, for Copy. */
+  text?: string;
+  /** Re-sends the prompt this reply answered. */
+  onRetry?: () => void;
+  /** The newest reply: the row is always visible. */
+  last?: boolean;
 }) {
   return (
-    <div class="text-xs text-ink-extra-muted" data-testid="reply-footer">
-      <time class="px-1" datetime={props.sentAt}>
-        {formatDate(props.sentAt, { showTime: true })}
-      </time>
+    <div
+      class="flex items-center gap-0.5 text-xs text-ink-extra-muted"
+      classList={{
+        'not-touch:invisible not-touch:group-hover/reply:visible not-touch:group-focus-within/reply:visible':
+          !props.last,
+      }}
+      data-testid="reply-footer"
+    >
+      <Show when={props.text}>
+        {(text) => action('Copy', CopyIcon, () => void copy(text()))}
+      </Show>
+      <Show when={props.onRetry}>
+        {(retry) => action('Try again', RetryIcon, () => retry()())}
+      </Show>
+      <Show when={props.sentAt}>
+        {(sentAt) => (
+          <time
+            class="px-1 not-touch:invisible not-touch:group-hover/reply:visible not-touch:group-focus-within/reply:visible"
+            datetime={sentAt()}
+            title={fullDate(sentAt())}
+          >
+            {formatDate(sentAt(), { showTime: true })}
+          </time>
+        )}
+      </Show>
     </div>
   );
 }

@@ -206,7 +206,7 @@ it('reports a failed access check in a settings row with its retry', () => {
   render(() => <Crm />);
 
   expect(screen.getByRole('alert').textContent).toBe(
-    "Couldn't check your CRM access."
+    "Couldn't check your access to Customers."
   );
   // The list views' full-pane empty state would push the settings off screen.
   expect(screen.queryByText('Try again to reload this view.')).toBeNull();

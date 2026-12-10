@@ -3,6 +3,7 @@ import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useUserId } from '@core/context/user';
 import { useWarmAgentSessionQuery } from '@queries/agent-session/warm';
+import { createEffect, on } from 'solid-js';
 import '../agents-view/agents-view.css';
 import {
   createPersistedComposerDraft,
@@ -14,6 +15,10 @@ import {
   NewChatPage,
   type StartConversation,
 } from '../agents-view/views/NewChatPage';
+import {
+  consumeHomeComposerFocus,
+  homeComposerFocusRequested,
+} from './composer-focus-request';
 import { registerHomeComposerEnter } from './home-composer-enter';
 import { useHomeView } from './home-view-context';
 
@@ -31,6 +36,18 @@ export function HomeAgentComposer(props: { autoFocus?: boolean }) {
   );
   let focus: (() => void) | undefined;
   registerHomeComposerEnter(panel.splitHotkeyScope, () => focus?.());
+  // New Chat (Cmd+N, the desktop File menu) asks for the composer, possibly
+  // before Home has mounted; the active pane's composer answers it once.
+  const answerFocusRequest = () => {
+    if (!focus || !panel.isPanelActive()) return;
+    if (!homeComposerFocusRequested()) return;
+    consumeHomeComposerFocus();
+    const focusComposer = focus;
+    requestAnimationFrame(() => focusComposer());
+  };
+  createEffect(
+    on([homeComposerFocusRequested, panel.isPanelActive], answerFocusRequest)
+  );
   // The session opens in Home's detail pane rather than Agents; the server
   // lists its row as the viewer's work before the sandbox boots.
   const start = (conversation: StartConversation) => {
@@ -54,6 +71,7 @@ export function HomeAgentComposer(props: { autoFocus?: boolean }) {
         autoFocus={props.autoFocus}
         registerFocus={(callback) => {
           focus = callback;
+          answerFocusRequest();
         }}
         onStart={start}
         onOpenRoster={() => settings.openSettings('Agents')}

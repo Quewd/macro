@@ -272,15 +272,26 @@ export function ChatComposer(props: {
     }
     props.registerFocus?.(() => editor.controls.focus());
     props.session?.registerFocus?.(() => editor.controls.focus());
-    props.session?.registerQuoteInsert?.((text) => {
+    props.session?.registerQuoteInsert?.((text, edit) => {
+      // Edit on a sent prompt fills an empty box to change and send again;
+      // a draft already typed is kept, and the prompt joins it as a chip.
+      if (edit && props.draft.trim().length === 0) {
+        editor.controls.setMarkdown(text);
+        props.onDraftChange(text);
+        placeCaretAfterDraft();
+        return;
+      }
       editor.lexical.update(() => $insertReferencedPaste(text), {
         discrete: true,
       });
       editor.controls.focus();
+      if (edit) toast.success('Added to your draft');
     });
+    props.session?.registerDropFiles?.(attachFiles);
     onCleanup(() => {
       props.session?.registerFocus?.(undefined);
       props.session?.registerQuoteInsert?.(undefined);
+      props.session?.registerDropFiles?.(undefined);
     });
   });
 
@@ -357,7 +368,7 @@ export function ChatComposer(props: {
               t('qAssistant.askAnything')
             : (props.placeholder ?? t('qAssistant.askAnythingMention'))
         }
-        ariaLabel="Message the agent"
+        ariaLabel="Message Q"
         autofocus={
           !isTouchDevice() &&
           (props.autoFocus ?? props.session?.autofocus ?? true)
@@ -566,7 +577,7 @@ export function ChatComposer(props: {
                   <Show when={canAttach()}>
                     <Input.DropOverlay
                       class="rounded-[28px] touch:rounded-[32px]"
-                      hint="Drop files here to send them to the agent"
+                      hint="Drop files to send to Q"
                     />
                   </Show>
                   <div
@@ -713,6 +724,7 @@ export function ChatSessionInput(props: AgentInputProps) {
       attachments={props.attachments}
       onAttachFiles={props.onAttachFiles}
       onRemoveAttachment={props.onRemoveAttachment}
+      placeholder={props.placeholder}
     />
   );
 }

@@ -1,7 +1,9 @@
 import { useViewControlHotkeys, ViewSidebar } from '@app/components/view-shell';
 import { ListHeaderSearch } from '@app/components/view-shell/ListHeader';
+import { t } from '@app/lib/i18n';
+import { MobileWebTitle } from '@components/app/mobile/mobile-web-menu-parts';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
-import { Show } from 'solid-js';
+import { createSignal, Show } from 'solid-js';
 import { isProjectTab } from '../core/task-navigation';
 import { useTasksView } from '../tasks-view-context';
 import { TasksFilterDrawer } from './TasksFilterDrawer';
@@ -16,6 +18,8 @@ export function TasksMobileControls(props: {
   const { state, setState } = useTasksView();
   const panel = useSplitPanelOrThrow();
   let focusSearch: (() => void) | undefined;
+  // The open search field takes the row, so the title steps aside.
+  const [searchOpen, setSearchOpen] = createSignal(false);
   useViewControlHotkeys({
     scopeId: panel.splitHotkeyScope,
     enabled: panel.isPanelActive,
@@ -29,7 +33,10 @@ export function TasksMobileControls(props: {
   });
 
   return (
-    <div class="flex min-h-10 min-w-0 flex-1 items-center justify-between gap-2">
+    <div class="relative flex min-h-10 min-w-0 flex-1 items-center justify-between gap-2">
+      <MobileWebTitle hidden={searchOpen() || Boolean(state.search)}>
+        {t('nav.tasks')}
+      </MobileWebTitle>
       <ViewSidebar.Toggle action="expand" presentation="pill" />
       <Show when={!isProjectTab(state.tab)}>
         <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
@@ -38,6 +45,7 @@ export function TasksMobileControls(props: {
             label="Search Quews"
             value={state.search}
             onValueChange={(search) => setState('search', search)}
+            onOpenChange={setSearchOpen}
             focusResults={props.focusSearchResults}
             registerFocus={(focus) => {
               focusSearch = focus;

@@ -27,6 +27,8 @@ export interface ActionLineProps {
   detail?: string;
   /** Optional glyph before the label. */
   icon?: JSX.Element;
+  /** Optional control after the label, such as a Try again button. */
+  action?: JSX.Element;
 }
 
 export function ActionLine(props: ActionLineProps) {
@@ -75,6 +77,7 @@ export function ActionLine(props: ActionLineProps) {
             />
           </button>
         </Show>
+        {props.action}
         <span aria-hidden="true" class="h-px flex-1 bg-edge-muted" />
       </div>
       <Show when={expanded() && props.detail}>

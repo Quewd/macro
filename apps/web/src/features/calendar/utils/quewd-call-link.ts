@@ -1,11 +1,16 @@
+import { isQuewdHost } from '@core/util/quewdAppUrl';
+
 interface CalendarCallContent {
   conferenceUrl?: string | null;
   location?: string | null;
   description?: string | null;
 }
 
-/** Accept only Quewd meeting links, including local development links. */
-export function macroCallUrl(value: string): string | undefined {
+/**
+ * Accept only Quewd meeting links: quewd.com, legacy macro.com links, the host
+ * the app runs on, and local development links.
+ */
+export function quewdCallUrl(value: string): string | undefined {
   try {
     const url = new URL(value);
     const local =
@@ -14,9 +19,7 @@ export function macroCallUrl(value: string): string | undefined {
       url.hostname === '127.0.0.1';
     if (
       (url.protocol !== 'https:' && !(local && url.protocol === 'http:')) ||
-      (!local &&
-        url.hostname !== 'macro.com' &&
-        url.hostname !== 'dev.macro.com') ||
+      (!local && !isQuewdHost(url.hostname)) ||
       url.username ||
       url.password ||
       !/^\/(?:app\/)?meet\/(?:join\/)?[A-Za-z0-9_-]{16,128}\/?$/.test(
@@ -35,14 +38,14 @@ export function macroCallUrl(value: string): string | undefined {
 }
 
 /** The shared meeting travels in ordinary calendar fields and external invites. */
-export function calendarMacroCallUrl(event: CalendarCallContent) {
+export function calendarQuewdCallUrl(event: CalendarCallContent) {
   for (const content of [
     event.conferenceUrl,
     event.location,
     event.description,
   ]) {
     for (const candidate of content?.match(/https?:\/\/[^\s<>"']+/gi) ?? []) {
-      const url = macroCallUrl(candidate.replace(/&amp;/g, '&'));
+      const url = quewdCallUrl(candidate.replace(/&amp;/g, '&'));
       if (url) return url;
     }
   }
@@ -66,18 +69,18 @@ export function removeCalendarMacroCall(
             .replace(/<[^>]+>/g, '')
             .replace(/&amp;/g, '&')
             .trim();
-          const linkedUrl = calendarMacroCallUrl({ description: paragraph });
+          const linkedUrl = calendarQuewdCallUrl({ description: paragraph });
           const textUrl = text.match(
             /^Join (?:Macro|Quewd) call:\s*(\S+)$/i
           )?.[1];
           const generated =
             /^Join (?:Macro|Quewd) call$/i.test(text) ||
-            (textUrl !== undefined && macroCallUrl(textUrl) === linkedUrl);
+            (textUrl !== undefined && quewdCallUrl(textUrl) === linkedUrl);
           return generated && linkedUrl ? '' : paragraph;
         }
       )
       .trim(),
-    location: macroCallUrl(location.trim()) === existingUrl ? '' : location,
+    location: quewdCallUrl(location.trim()) === existingUrl ? '' : location,
   };
 }
 
@@ -85,7 +88,7 @@ export function removeCalendarMacroCall(
 export function calendarEventLocation(event: CalendarCallContent) {
   return removeCalendarMacroCall(
     { location: event.location },
-    calendarMacroCallUrl(event)
+    calendarQuewdCallUrl(event)
   ).location.trim();
 }
 
@@ -101,3 +104,8 @@ export function attachCalendarMacroCall(
     location: clean.location.trim() ? clean.location : url,
   };
 }
+
+/** @deprecated Use `quewdCallUrl`; kept for callers not yet renamed. */
+export const macroCallUrl = quewdCallUrl;
+/** @deprecated Use `calendarQuewdCallUrl`; kept for callers not yet renamed. */
+export const calendarMacroCallUrl = calendarQuewdCallUrl;

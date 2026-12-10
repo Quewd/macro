@@ -1,28 +1,30 @@
+import { PLAN_BY_TIER, type PlanTier } from '@app/features/paywall/plans';
+import { resolvePlanTier } from '@app/features/settings/core/billing-state';
 import { createSupportLink } from '@app/features/video-tutorials/primitives/create-support-link';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
+import { useHasPaidAccess } from '@core/auth';
 import { useLogout } from '@core/auth/logout';
 import { UserIcon } from '@core/component/UserIcon';
 import { useSettingsState } from '@core/constant/SettingsState';
 import { useEmail, useUserId } from '@core/context/user';
 import { TOKENS } from '@core/hotkey/tokens';
 import { openExternalUrl } from '@core/util/url';
-import CalendarIcon from '@icon/system/regular/calendar-blank.svg';
 import ChatIcon from '@icon/system/regular/chat-circle.svg';
 import EmailIcon from '@icon/system/regular/envelope-simple.svg';
 import GearIcon from '@icon/system/regular/gear.svg';
 import QuestionIcon from '@icon/system/regular/question.svg';
 import SignOutIcon from '@icon/system/regular/sign-out.svg';
+import SparkleIcon from '@icon/system/regular/sparkle.svg';
 import UserCircleIcon from '@icon/system/regular/user-circle.svg';
+import { useAiBillingSummaryQuery } from '@queries/auth';
 import { isRealNamePart, useOwnUserName } from '@queries/auth/user-name-self';
 import { cn, Dropdown, Hotkey } from '@ui';
 import { createMemo, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 
-const DEMO_URL =
-  'https://macro.com/app/book/6de4003c-15e4-549f-b5a9-0e930bbf56e4/macro-demo';
 const SUPPORT_EMAIL = 'support@quewd.com';
 
 const isSettingsActive = () => {
@@ -42,7 +44,28 @@ function useAccount() {
       .filter((part): part is string => isRealNamePart(part));
     return parts.length > 0 ? parts.join(' ') : (email() ?? '');
   });
-  return { userId, email, name };
+  // The menu's header: the real name, else the email's local part.
+  const shortName = createMemo(() => {
+    const full = name();
+    return full === email() ? (full.split('@')[0] ?? full) : full;
+  });
+  return { userId, email, name, shortName };
+}
+
+/**
+ * The person's plan, as Settings > Account shows it. Undefined while the
+ * billing summary loads, so a paid plan doesn't flash as Free.
+ */
+function usePlanTier() {
+  const hasPaid = useHasPaidAccess();
+  const summary = useAiBillingSummaryQuery();
+  return (): PlanTier | undefined =>
+    summary.isFetching && !summary.isSuccess
+      ? undefined
+      : resolvePlanTier(
+          summary.isSuccess ? summary.data.tier : undefined,
+          hasPaid()
+        );
 }
 
 function Avatar(props: { class?: string }) {
@@ -90,12 +113,6 @@ function useSupportActions() {
           ]
         : []),
       {
-        id: 'call',
-        icon: CalendarIcon,
-        label: () => t('nav.helpCall'),
-        run: () => openExternalUrl(DEMO_URL),
-      },
-      {
         id: 'email',
         icon: EmailIcon,
         label: () => t('nav.helpEmail', { email: SUPPORT_EMAIL }),
@@ -110,6 +127,10 @@ function useProfileActions() {
   const { openSettings } = useSettingsState();
   const logout = useLogout();
   return {
+    billing: () => {
+      analytics.track('sidebar_click', { view: 'billing' });
+      openSettings('Billing');
+    },
     profile: () => {
       analytics.track('sidebar_click', { view: 'profile' });
       openSettings('Account');
@@ -124,13 +145,15 @@ function useProfileActions() {
 
 /**
  * The rail's bottom-left account button: the person's photo. It opens the
- * account menu above it (ChatGPT's): who is signed in, Profile, Settings,
- * Help with the ways to reach support, and Log out.
+ * account menu above it (ChatGPT's): who is signed in and their plan (opens
+ * Billing), Upgrade plan on Free, Settings, Help with the ways to reach
+ * support, and Log out.
  */
 export function ProfileMenuButton() {
   const account = useAccount();
   const actions = useProfileActions();
   const supportActions = useSupportActions();
+  const tier = usePlanTier();
 
   return (
     <Dropdown placement="right-end" gutter={6}>
@@ -155,24 +178,43 @@ export function ProfileMenuButton() {
       </Dropdown.Trigger>
       <Dropdown.Content class="min-w-64" data-profile-menu="">
         <Dropdown.Group>
-          <Dropdown.Item class="gap-2.5" onSelect={actions.profile}>
+          <Dropdown.Item
+            class="gap-2.5"
+            onSelect={actions.billing}
+            data-profile-header=""
+          >
             <Avatar class="size-6" />
             <span class="flex min-w-0 flex-col">
-              <span class="truncate text-ink">{account.name()}</span>
-              <Show when={account.email() !== account.name()}>
-                <span class="truncate text-xs text-ink-muted">
-                  {account.email()}
-                </span>
-              </Show>
+              <span class="truncate text-sm text-ink">
+                {account.shortName()}
+              </span>
+              <span class="truncate text-xs text-ink-muted">
+                <Show
+                  when={tier()}
+                  fallback={t('settingsNav.profilePlanLoading')}
+                >
+                  {(plan) =>
+                    t('settingsNav.profilePlan', {
+                      plan: PLAN_BY_TIER[plan()].name,
+                    })
+                  }
+                </Show>
+              </span>
             </span>
           </Dropdown.Item>
         </Dropdown.Group>
         <Dropdown.Separator />
         <Dropdown.Group>
-          <Dropdown.Item class="gap-2" onSelect={actions.profile}>
-            <UserCircleIcon class="size-4 shrink-0 text-ink-muted" />
-            <span class="flex-1">{t('nav.profile')}</span>
-          </Dropdown.Item>
+          <Show when={tier() === 'free'}>
+            <Dropdown.Item
+              class="gap-2"
+              onSelect={actions.billing}
+              data-profile-upgrade=""
+            >
+              <SparkleIcon class="size-4 shrink-0 text-ink-muted" />
+              <span class="flex-1">{t('settingsNav.upgradePlan')}</span>
+            </Dropdown.Item>
+          </Show>
           <Dropdown.Item class="gap-2" onSelect={actions.settings}>
             <GearIcon class="size-4 shrink-0 text-ink-muted" />
             <span class="flex-1">{t('nav.settings')}</span>

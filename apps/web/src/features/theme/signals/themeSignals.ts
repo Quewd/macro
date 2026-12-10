@@ -1,5 +1,5 @@
 import { makePersisted } from '@solid-primitives/storage';
-import { createMemo, createRoot, createSignal } from 'solid-js';
+import { createEffect, createMemo, createRoot, createSignal } from 'solid-js';
 import {
   currentThemeIdFor,
   DEFAULT_DARK_THEME,
@@ -12,6 +12,7 @@ import type {
   ThemeV1,
   ThemeV3,
 } from '../types/themeTypes';
+import { convertOklchTo, tryGetOklch } from '../utils/colorUtil';
 import { resolveThemeColors } from '../utils/resolvedThemeColors';
 import { normalizeThemeColorTokens } from '../utils/themeColorTokens';
 import {
@@ -39,6 +40,51 @@ export const [htmlColor, setHtmlColor] = makePersisted(
   }>({ color: '' }),
   { name: 'html-color-theme' }
 );
+
+/** Default page color, matching index.html's theme-color and boot shell. */
+export const DEFAULT_THEME_COLOR_META = '#0b0b0f';
+
+/** Points the browser chrome color (Safari/Chrome bars, iOS status bar) at the
+ *  page color, so they match the app instead of flashing a default. */
+export function syncThemeColorMeta(color: string | undefined): void {
+  if (typeof document === 'undefined') return;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (!meta) return;
+  meta.setAttribute('content', themeColorMetaValue(color));
+}
+
+/** The page color as sRGB hex: browser chrome parsers don't all read OKLCH. */
+export function themeColorMetaValue(color: string | undefined): string {
+  if (!color) return DEFAULT_THEME_COLOR_META;
+  const { l, c, h } = parseOklchChannels(color) ?? tryGetOklch(color);
+  return convertOklchTo(l, c, h, 'hex');
+}
+
+const NUMBER = String.raw`([-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?)`;
+const OKLCH_CHANNELS = new RegExp(
+  String.raw`^oklch\(\s*${NUMBER}\s+${NUMBER}\s+${NUMBER}`,
+  'i'
+);
+
+/** Reads formatOklch's output directly: colorjs.io misreads its exponent
+ *  notation (`1.5e-16`) as a different color. */
+function parseOklchChannels(
+  color: string
+): { l: number; c: number; h: number } | undefined {
+  const channels = OKLCH_CHANNELS.exec(color.trim());
+  if (!channels) return undefined;
+  return {
+    l: Number(channels[1]),
+    c: Number(channels[2]),
+    h: Number(channels[3]),
+  };
+}
+
+// index.html paints the saved color before the bundle loads; this keeps it in
+// step with live theme switches.
+createRoot(() => {
+  createEffect(() => syncThemeColorMeta(htmlColor().color));
+});
 
 export const [userThemes, setUserThemes] = makePersisted(
   createSignal<ThemeV3[]>([]),

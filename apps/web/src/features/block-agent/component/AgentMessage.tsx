@@ -17,9 +17,12 @@ import {
 import { useOptionalChanges } from '@app/features/changes/context/changes-controller';
 import { AgentReplyLinks } from '@components/app/split-layout/split-router/agent-reply-links';
 import { useSessionActivity } from '@core/agent-session/session-activity';
+import { toast } from '@core/component/Toast/Toast';
 import { useUserId } from '@core/context/user';
 import { idToDisplayName } from '@core/user/util';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { messageSendMotion } from '@core/util/message-send-motion';
+import { catchToResult } from '@core/util/result';
 import { openExternalUrl } from '@core/util/url';
 import { stripAgentContext } from '@macro-inc/lexical-core/utils/parsers';
 import { firstPartyBotName } from '@queries/bots/first-party-bot-name';
@@ -29,9 +32,11 @@ import type {
   FoldedMessage,
   MessagePart,
 } from '@service-agent-fold/generated/types';
-import { type BubbleSender, UserMessageBubble } from '@ui';
+import { createElementSize } from '@solid-primitives/resize-observer';
+import { type BubbleSender, Button, UserMessageBubble } from '@ui';
 import {
   createMemo,
+  createSignal,
   For,
   Index,
   type JSX,
@@ -70,6 +75,7 @@ import { PromptFooter, ReplyFooter } from './PromptFooter';
 import { AttachmentPart } from './parts/AttachmentPart';
 import { ControlPart } from './parts/ControlPart';
 import { ElicitationPart } from './parts/ElicitationPart';
+import { hideIncompleteMacroXml } from './parts/hideIncompleteQuewdXml';
 import { PermissionPart } from './parts/PermissionPart';
 import { PlanPart } from './parts/PlanPart';
 import { type ToolUsePart, toolUsedAfter } from './parts/shared';
@@ -77,14 +83,17 @@ import { TaskNotificationPart } from './parts/TaskNotificationPart';
 import { TextPart } from './parts/TextPart';
 import { ToolApprovalPart } from './parts/ToolApprovalPart';
 import { ToolCallPart } from './parts/ToolCallPart';
+import { retryActionOf, turnIsBusy } from './prompt-action';
 
 /**
- * What a turn the runtime errored asks of the reader. Every such failure
- * leaves the session usable - the next message starts a fresh turn - so the
- * instruction is the same whatever the runtime said went wrong.
+ * What a turn the runtime errored says. Every such failure leaves the session
+ * usable, and the line carries a Try again button, so the label only names
+ * what happened; the runtime's own account is the expandable detail.
  */
-const TURN_FAILED_LABEL =
-  'An error was encountered with your session. Send another message to continue';
+const TURN_FAILED_LABEL = 'Something went wrong.';
+
+/** How tall a prompt bubble's content grows before it folds behind Show more. */
+const PROMPT_CLAMP_REM = 18;
 
 function AgentMessagePart(props: {
   part: MessagePart;
@@ -111,6 +120,7 @@ function AgentMessagePart(props: {
             inFlight={props.inFlight}
             hideIncompleteXml={props.message.author.kind === 'agent'}
             accentMentions={props.message.author.kind === 'agent'}
+            reply={props.message.author.kind === 'agent'}
             observeRender={
               props.message.author.kind === 'agent'
                 ? (element) =>
@@ -415,6 +425,20 @@ function UserMessage(props: { message: FoldedMessage }) {
     if (/codex|chatgpt|gpt/i.test(name)) return 'chatgpt';
     return 'other';
   };
+  // The content is measured unclamped (its own box), so the toggle stays
+  // once the prompt is expanded.
+  const [promptContent, setPromptContent] = createSignal<HTMLElement>();
+  const promptSize = createElementSize(promptContent);
+  const [expanded, setExpanded] = createSignal(false);
+  const overflows = () => {
+    const height = promptSize.height;
+    if (!height) return false;
+    const rem = Number.parseFloat(
+      getComputedStyle(document.documentElement).fontSize
+    );
+    return height > PROMPT_CLAMP_REM * (rem || 16) + 1;
+  };
+  const clamped = () => overflows() && !expanded();
   // Memoized: reading the origin parses the context's XML.
   const origin = createMemo(() => {
     const first = props.message.parts.find((part) => part.kind === 'text');
@@ -449,19 +473,41 @@ function UserMessage(props: { message: FoldedMessage }) {
       />
       <Show when={text()}>
         <UserMessageBubble sender={sender()}>
-          <For each={props.message.parts}>
-            {(part, index) => (
-              <Show when={part.kind !== 'attachment'}>
-                <AgentMessagePart
-                  part={part}
-                  message={props.message}
-                  index={index()}
-                  inFlight={false}
-                />
-              </Show>
-            )}
-          </For>
+          {/* A long paste folds to 18rem behind a fade, as ChatGPT and
+              Claude do, so it cannot push the reply off screen. */}
+          <div
+            data-testid="prompt-clamp"
+            classList={{
+              'max-h-[18rem] overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)]':
+                clamped(),
+            }}
+          >
+            <div ref={setPromptContent}>
+              <For each={props.message.parts}>
+                {(part, index) => (
+                  <Show when={part.kind !== 'attachment'}>
+                    <AgentMessagePart
+                      part={part}
+                      message={props.message}
+                      index={index()}
+                      inFlight={false}
+                    />
+                  </Show>
+                )}
+              </For>
+            </div>
+          </div>
         </UserMessageBubble>
+        <Show when={overflows()}>
+          <button
+            type="button"
+            class="mr-2 rounded px-1 text-xs text-ink-muted not-touch:hover:bg-hover not-touch:hover:text-ink"
+            aria-expanded={expanded()}
+            onClick={() => setExpanded((open) => !open)}
+          >
+            {expanded() ? 'Show less' : 'Show more'}
+          </button>
+        </Show>
       </Show>
       <Show when={origin() || props.message.postedAt}>
         <PromptFooter
@@ -488,6 +534,16 @@ function UserMessage(props: { message: FoldedMessage }) {
   );
 }
 
+/** Issues a retry, saying so when it does not go through. */
+async function issueRetry(
+  session: NonNullable<ReturnType<typeof useOptionalAgentSession>>,
+  action: NonNullable<ReturnType<typeof retryActionOf>>
+) {
+  const failure = 'The message couldn’t be sent';
+  const result = await catchToResult(async () => session.issue(action));
+  if (result.isErr() || result.value?.isErr()) toast.failure(failure);
+}
+
 export function Message(props: {
   message: FoldedMessage;
   /** This is the running turn's reply, by the session's one `working` truth. */
@@ -501,6 +557,35 @@ export function Message(props: {
   );
   const failure = () =>
     props.message.stop?.kind === 'failed' ? props.message.stop : undefined;
+  const session = useOptionalAgentSession();
+  // The newest agent reply keeps its action row visible; older ones show it
+  // on hover. Outside a session (galleries) every reply counts as newest.
+  const last = () => {
+    const messages = session?.messages();
+    if (!messages) return true;
+    const newest = messages.findLast(
+      (message) => message.author.kind === 'agent'
+    );
+    return newest?.key === props.message.key;
+  };
+  // What Copy puts on the clipboard: the reply's prose, as it reads.
+  const replyText = () =>
+    props.message.parts
+      .flatMap((part) =>
+        part.kind === 'text' ? [hideIncompleteMacroXml(part.text).trim()] : []
+      )
+      .filter((text) => text.length > 0)
+      .join('\n\n');
+  // Try again re-sends the prompt this reply answered. Hidden while a turn
+  // is open: it would only queue behind it.
+  const retry = () => {
+    if (!session || inFlight() || turnIsBusy(session.turn())) return undefined;
+    const action = retryActionOf(session.messages(), props.message.key);
+    if (!action) return undefined;
+    return () => {
+      fireAndForget(issueRetry(session, action), 'agent-reply-retry');
+    };
+  };
 
   return (
     // A control and an event notification are both user-authored by the
@@ -519,7 +604,7 @@ export function Message(props: {
           openOther={changes ? createCodeLinkOpener(changes) : undefined}
           describeOther={changes ? createCodeLinkDescriber(changes) : undefined}
         >
-          <div class="flex flex-col gap-1 min-w-0">
+          <div class="group/reply flex flex-col gap-1 min-w-0">
             {/* Segments are positional, and a run at the tail grows as calls
               stream in — so rows are keyed by index, not by segment value,
               and a group keeps its open state while it fills. */}
@@ -575,6 +660,20 @@ export function Message(props: {
                       label={TURN_FAILED_LABEL}
                       detail={failed().message}
                       failed
+                      action={
+                        <Show when={retry()}>
+                          {(run) => (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              class="shrink-0"
+                              onClick={() => run()()}
+                            >
+                              Try again
+                            </Button>
+                          )}
+                        </Show>
+                      }
                     />
                   }
                 >
@@ -587,8 +686,20 @@ export function Message(props: {
                 </Show>
               )}
             </Show>
-            <Show when={!inFlight() && replySentAt(props.message)}>
-              {(sentAt) => <ReplyFooter sentAt={sentAt()} />}
+            <Show
+              when={
+                !inFlight() &&
+                (replySentAt(props.message) !== undefined ||
+                  replyText().length > 0)
+              }
+            >
+              <ReplyFooter
+                sentAt={replySentAt(props.message)}
+                text={replyText() || undefined}
+                // A plain failure carries its own Try again on the line above.
+                onRetry={failure() && !failure()?.notice ? undefined : retry()}
+                last={last()}
+              />
             </Show>
           </div>
         </AgentReplyLinks>

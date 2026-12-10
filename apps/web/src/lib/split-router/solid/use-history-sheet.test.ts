@@ -1,0 +1,101 @@
+import { createRoot, createSignal } from 'solid-js';
+import { afterEach, expect, it } from 'vitest';
+import { createBrowserHistory } from '../history/browser';
+import type { ExternalChange } from '../history/types';
+import { historySheetIds, useHistorySheet } from './use-history-sheet';
+
+const popped = () =>
+  new Promise<void>((resolve) =>
+    window.addEventListener('popstate', () => resolve(), { once: true })
+  );
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+let dispose: (() => void) | undefined;
+afterEach(() => {
+  dispose?.();
+  dispose = undefined;
+});
+
+function mountSheet() {
+  return createRoot((d) => {
+    dispose = d;
+    const [open, setOpen] = createSignal(false);
+    useHistorySheet(open, setOpen, { enabled: () => true });
+    return { open, setOpen };
+  });
+}
+
+it('Back closes an open sheet and keeps the URL', async () => {
+  const sheet = mountSheet();
+  const url = window.location.href;
+  const length = window.history.length;
+
+  sheet.setOpen(true);
+  expect(window.history.length).toBe(length + 1);
+  expect(historySheetIds(window.history.state)).toHaveLength(1);
+
+  const pop = popped();
+  window.history.back();
+  await pop;
+  expect(sheet.open()).toBe(false);
+  expect(window.location.href).toBe(url);
+  expect(historySheetIds(window.history.state)).toHaveLength(0);
+});
+
+it('closing the sheet itself takes its history entry back off', async () => {
+  const sheet = mountSheet();
+  sheet.setOpen(true);
+  expect(historySheetIds(window.history.state)).toHaveLength(1);
+
+  const pop = popped();
+  sheet.setOpen(false);
+  await pop;
+  expect(historySheetIds(window.history.state)).toHaveLength(0);
+});
+
+it('a navigation made while closing is not undone', async () => {
+  const sheet = mountSheet();
+  sheet.setOpen(true);
+  sheet.setOpen(false);
+  window.history.pushState({}, '', '#next');
+  await tick();
+  await tick();
+  expect(window.location.hash).toBe('#next');
+});
+
+it('does nothing when disabled (desktop, the apps)', () => {
+  createRoot((d) => {
+    dispose = d;
+    const [open, setOpen] = createSignal(false);
+    useHistorySheet(open, setOpen, { enabled: () => false });
+    const length = window.history.length;
+    setOpen(true);
+    expect(window.history.length).toBe(length);
+  });
+});
+
+it("the router reads a sheet's Back as staying on the same entry", async () => {
+  window.history.replaceState(null, '', '/app/tasks');
+  const history = createBrowserHistory({ base: '/app' });
+  history.write(
+    { path: '/tasks', search: '', hash: '', state: undefined },
+    { mode: 'replace' }
+  );
+  const before = window.history.state.__splitRouter;
+  const changes: ExternalChange[] = [];
+  const unsubscribe = history.subscribe((change) => changes.push(change));
+
+  const sheet = mountSheet();
+  sheet.setOpen(true);
+  // The pushed entry carries the router's own slice unchanged.
+  expect(window.history.state.__splitRouter).toEqual(before);
+
+  const pop = popped();
+  window.history.back();
+  await pop;
+  unsubscribe();
+  expect(sheet.open()).toBe(false);
+  expect(window.location.pathname).toBe('/app/tasks');
+  expect(changes.map((change) => change.location.path)).toEqual(['/tasks']);
+  expect(window.history.state.__splitRouter).toEqual(before);
+});

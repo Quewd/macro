@@ -17,3 +17,18 @@ export function keyboardBottomInset(
     Math.round(containerBottom - (viewport.offsetTop + viewport.height))
   );
 }
+
+/**
+ * Below this many px a shrink of the visual viewport is browser chrome (a URL
+ * bar collapsing, a find bar), not the on-screen keyboard.
+ */
+export const KEYBOARD_MIN_INSET = 80;
+
+/**
+ * How much of the layout viewport's bottom the keyboard covers right now: what
+ * a `position: fixed; bottom: 0` element must rise by to stay visible.
+ */
+export function layoutKeyboardInset(): number {
+  if (typeof window === 'undefined') return 0;
+  return keyboardBottomInset(window.innerHeight, window.visualViewport);
+}

@@ -7,7 +7,7 @@ import {
   EMPTY_CONVERSATION_FILTERS,
 } from './core/conversation-filters';
 import type { AgentConversationEntity } from './core/recent-conversations';
-import { PhoneAgentsList } from './phone-list';
+import { cappedRows, PHONE_SECTION_LIMIT, PhoneAgentsList } from './phone-list';
 
 const headerMeasurement = vi.hoisted(() => ({
   height: 60,
@@ -450,5 +450,15 @@ describe('phone Agents list', () => {
     expect(
       screen.queryByRole('button', { name: 'Start a conversation' })
     ).toBeNull();
+  });
+});
+
+describe('phone section cap', () => {
+  it('shows five rows until expanded, then every row', () => {
+    const rows = Array.from({ length: 21 }, (_, index) => index);
+    expect(cappedRows(rows, false)).toEqual([0, 1, 2, 3, 4]);
+    expect(PHONE_SECTION_LIMIT).toBe(5);
+    expect(cappedRows(rows, true)).toHaveLength(21);
+    expect(cappedRows([1, 2], false)).toEqual([1, 2]);
   });
 });

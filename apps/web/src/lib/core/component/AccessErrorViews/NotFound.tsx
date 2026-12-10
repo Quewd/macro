@@ -1,20 +1,38 @@
-import Question from '@icon/system/regular/question.svg?component-solid';
+import { useNavigate, useOptionalSplitRouter } from '@app/lib/split-router';
+import NotFoundGraphic from '@design/empty-state-no-search-match.svg';
+import { EmptyStatePanel } from '@ui';
+
+/** Home, or the Q composer, from wherever the not-found view is mounted. */
+function useLeaveNotFound() {
+  // Outside the split router (a preview card in a test, a crashed shell) the
+  // page loads the app again instead.
+  const navigate = useOptionalSplitRouter() ? useNavigate() : undefined;
+  return (path: '/' | '/agents') => {
+    if (navigate) {
+      navigate(path);
+      return;
+    }
+    window.location.assign(
+      `${window.location.origin}/app${path === '/' ? '' : path}`
+    );
+  };
+}
 
 /**
  * @description This is the view for when a user tries to access an item that returns a 404 indicating it does not exist or it has been deleted.
  * `message` names the item when it is not a file, such as a calendar event.
  */
 export default function NotFound(props: { message?: string }) {
+  const leave = useLeaveNotFound();
   return (
-    <div class="flex flex-col items-center justify-center h-full space-y-4">
-      <div class="rounded-full">
-        <Question class="size-10" />
-      </div>
-      <p class="text-ink-muted">
-        {props.message ??
-          'We can’t find anything at this link. It may have been moved or deleted.'}
-      </p>
-      <span class="text-accent">404</span>
-    </div>
+    <EmptyStatePanel
+      centered
+      graphic={NotFoundGraphic}
+      graphicClass="mb-6"
+      title="We can’t find that"
+      description={props.message ?? 'It may have been moved or deleted.'}
+      primaryAction={{ label: 'Go home', onClick: () => leave('/') }}
+      secondaryAction={{ label: 'Ask Q', onClick: () => leave('/agents') }}
+    />
   );
 }

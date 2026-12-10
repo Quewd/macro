@@ -16,6 +16,7 @@ export function EmailForm(props: {
 }) {
   return (
     <form
+      noValidate
       class="flex flex-col gap-3"
       onSubmit={(event) => {
         event.preventDefault();

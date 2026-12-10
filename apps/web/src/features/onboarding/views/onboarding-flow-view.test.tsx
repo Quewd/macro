@@ -147,7 +147,7 @@ describe('onboarding flow', () => {
     // The flow is ready but the team list is still being confirmed.
     expect(screen.getByRole('status', { name: 'Loading setup' })).toBeTruthy();
     expect(
-      screen.queryByRole('heading', { name: 'Create your workspace' })
+      screen.queryByRole('heading', { name: 'Make Quewd yours' })
     ).toBeNull();
 
     await heading('Welcome to Northwind');
@@ -165,7 +165,7 @@ describe('onboarding flow', () => {
 
   it('keeps workspace creation for the owner of their own team', async () => {
     setup({ world: { teams: [{ name: 'Mine', ownerId: FAKE_VIEWER_ID }] } });
-    await heading('Create your workspace');
+    await heading('Make Quewd yours');
     expect(screen.queryByRole('heading', { name: /Welcome to/ })).toBeNull();
   });
 
@@ -183,7 +183,7 @@ describe('onboarding flow', () => {
       )
     ).toBeTruthy();
     expect(
-      screen.queryByRole('heading', { name: 'Create your workspace' })
+      screen.queryByRole('heading', { name: 'Make Quewd yours' })
     ).toBeNull();
     click('Get started');
     await heading('Which features do you want to try first?');
@@ -192,14 +192,14 @@ describe('onboarding flow', () => {
   it('walks every step and finishes with Free', async () => {
     const { fake, navigate } = setup({ next: '/channel/launch' });
 
-    await heading('Create your workspace');
+    await heading('Make Quewd yours');
     fireEvent.click(screen.getByRole('radio', { name: 'Sky' }));
     click('Get started');
     expect(fake.calls()).toContain('applyAccent:#7abde5');
 
     await heading('Which features do you want to try first?');
     click('Continue');
-    await heading('A workspace built to earn your trust.');
+    await heading('Quewd is built to earn your trust.');
     click('Continue');
 
     await heading(/Connect your work/);
@@ -225,7 +225,7 @@ describe('onboarding flow', () => {
     );
     click('Continue');
 
-    await heading('Free Claude & GPT for 30 days.');
+    await heading('Try Quewd Pro free for 30 days.');
     fireEvent.click(
       screen.getAllByRole('button', { name: 'Continue with Free' }).at(-1)!
     );
@@ -375,7 +375,7 @@ describe('onboarding flow', () => {
     );
 
     click('Continue');
-    await heading('Free Claude & GPT for 30 days.');
+    await heading('Try Quewd Pro free for 30 days.');
   });
 
   it('keeps the on-team panel when copying the invite link fails', async () => {
@@ -430,7 +430,7 @@ describe('onboarding flow', () => {
     });
     click('Send 2 invites');
 
-    await heading('Free Claude & GPT for 30 days.');
+    await heading('Try Quewd Pro free for 30 days.');
     expect(fake.calls()).toContain(
       'sendReferralInvites:grace@example.com,alan@example.com'
     );
@@ -484,7 +484,7 @@ describe('onboarding flow', () => {
     });
     await heading('Invite friends.');
     click('Skip for now');
-    await heading('Free Claude & GPT for 30 days.');
+    await heading('Try Quewd Pro free for 30 days.');
     expect(fake.calls().some((c) => c.startsWith('sendReferralInvites'))).toBe(
       false
     );
@@ -511,7 +511,7 @@ describe('onboarding flow', () => {
         ],
       },
     });
-    await heading('Free Claude & GPT for 30 days.');
+    await heading('Try Quewd Pro free for 30 days.');
     expect(
       screen.getByRole('button', { name: 'Start 30 day trial' })
     ).toBeTruthy();
@@ -541,7 +541,7 @@ describe('onboarding flow', () => {
 
   it('ignores an unknown step link and starts at welcome', async () => {
     setup({ step: 'not-a-step' });
-    await heading('Create your workspace');
+    await heading('Make Quewd yours');
     expect(readSavedStep(FAKE_VIEWER_ID)).toBe('welcome');
   });
 
@@ -557,7 +557,7 @@ describe('onboarding flow', () => {
       checkoutReturn: { t: 'success', tier: 'premium' },
       world: { webhookPollsRemaining: 1 },
     });
-    await heading('Your workspace is ready.');
+    await heading('You’re all set.');
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/home'), {
       timeout: 3_000,
     });
@@ -615,7 +615,7 @@ describe('onboarding flow', () => {
       checkoutReturn: { t: 'success', tier: 'premium' },
       world: { webhookPollsRemaining: 1 },
     });
-    await heading('Your workspace is ready.');
+    await heading('You’re all set.');
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/home'), {
       timeout: 3_000,
     });
@@ -623,7 +623,7 @@ describe('onboarding flow', () => {
 
   it('starts hosted checkout from the trial offer', async () => {
     const { redirect } = setup({ resume: 'plan' });
-    await heading('Free Claude & GPT for 30 days.');
+    await heading('Try Quewd Pro free for 30 days.');
     click('Start 30 day trial');
     await waitFor(() =>
       expect(redirect).toHaveBeenCalledWith(
@@ -637,7 +637,7 @@ describe('onboarding flow', () => {
       resume: 'plan',
       checkoutHandoff: 'opened-in-browser',
     });
-    await heading('Free Claude & GPT for 30 days.');
+    await heading('Try Quewd Pro free for 30 days.');
     click('Start 30 day trial');
     await waitFor(() => expect(redirect).toHaveBeenCalledOnce());
     // Closing that browser must leave both ways forward open: checkout again,
@@ -708,7 +708,7 @@ describe('onboarding flow', () => {
       expect(navigate).toHaveBeenCalledExactlyOnceWith('/home')
     );
     expect(screen.queryByText("You're on Acme")).toBeNull();
-    expect(screen.queryByText('Free Claude & GPT for 30 days.')).toBeNull();
+    expect(screen.queryByText('Try Quewd Pro free for 30 days.')).toBeNull();
     expect(fake.events()).toContainEqual({
       event: 'onboarding_v4_team',
       data: { action: 'already_on_team' },
@@ -730,7 +730,7 @@ describe('onboarding flow', () => {
       await waitFor(() =>
         expect(navigate).toHaveBeenCalledExactlyOnceWith('/home')
       );
-      expect(screen.queryByText('Free Claude & GPT for 30 days.')).toBeNull();
+      expect(screen.queryByText('Try Quewd Pro free for 30 days.')).toBeNull();
       expect(
         screen.queryByRole('button', { name: 'Start 30 day trial' })
       ).toBeNull();
@@ -784,7 +784,7 @@ describe('onboarding flow', () => {
         },
       },
     });
-    await heading('Your workspace is ready.');
+    await heading('You’re all set.');
     expect(
       screen.queryByRole('button', { name: 'Start 30 day trial' })
     ).toBeNull();
@@ -825,7 +825,7 @@ describe('onboarding flow', () => {
     expect(
       screen.getByRole('heading', { name: 'Built for teams.' })
     ).toBeTruthy();
-    expect(screen.queryByText('Your workspace is ready.')).toBeNull();
+    expect(screen.queryByText('You’re all set.')).toBeNull();
     expect(readSavedStep(FAKE_VIEWER_ID)).toBe('team');
     expect(save).toHaveBeenCalledOnce();
     expect(navigate).not.toHaveBeenCalled();
@@ -937,7 +937,7 @@ describe('onboarding flow', () => {
           },
         },
       });
-      await heading('Create your workspace');
+      await heading('Make Quewd yours');
       click('Bypass');
       await waitFor(() => expect(navigate).toHaveBeenCalledWith('/home'));
       expect(fake.calls()).toContain('completeOnboarding:skipped');
@@ -956,7 +956,7 @@ describe('onboarding flow', () => {
         },
       },
     });
-    await heading('Create your workspace');
+    await heading('Make Quewd yours');
     expect(screen.queryByRole('button', { name: 'Bypass' })).toBeNull();
   });
 
@@ -1257,7 +1257,7 @@ describe('onboarding flow', () => {
       resume: 'plan',
       world: { routineSuggestionsEnabled: true },
     });
-    await heading('Free Claude & GPT for 30 days.');
+    await heading('Try Quewd Pro free for 30 days.');
     fireEvent.click(
       screen.getAllByRole('button', { name: 'Continue with Free' }).at(-1)!
     );

@@ -1,4 +1,5 @@
 import { t } from '@app/lib/i18n';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import ArrowCounterClockwiseIcon from '@icon/system/regular/arrow-counter-clockwise.svg';
 import BuildingsIcon from '@icon/system/regular/buildings.svg';
 import CalendarBlankIcon from '@icon/system/regular/calendar-blank.svg';
@@ -128,7 +129,7 @@ export function TutorialShelf(props: {
     if (!element) return;
     element.scrollBy({
       left: direction * element.clientWidth * 0.8,
-      behavior: 'smooth',
+      behavior: smoothScroll(),
     });
   };
 

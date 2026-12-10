@@ -236,7 +236,7 @@ export function TasksSidebar() {
   return (
     <ViewSidebar.Root
       reorderId="tasks"
-      aria-label="Tasks navigation"
+      aria-label={t('nav.tasks')}
       class="relative"
     >
       <SidebarCreateHeader

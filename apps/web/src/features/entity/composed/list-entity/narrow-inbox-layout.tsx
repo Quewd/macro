@@ -83,7 +83,7 @@ export function NarrowInboxLayout(props: LayoutProps) {
               class={cn(
                 'absolute inset-0 grid place-items-center transition-opacity',
                 {
-                  'group-hover:opacity-0':
+                  'not-touch:group-hover:opacity-0':
                     !props.hideCheckbox && !props.classic,
                 }
               )}
@@ -112,11 +112,14 @@ export function NarrowInboxLayout(props: LayoutProps) {
             </div>
           </Show>
           <Show when={!props.hideCheckbox && !props.classic}>
-            {/* TODO: make multiselect work on mobile */}
+            {/* Touch has no hover: an unchecked box is hidden and lets taps
+                through to the row, so a tap never selects it by accident. */}
             <div
               class={cn(
                 'absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100 transition-opacity',
-                { 'opacity-100': props.checked }
+                props.checked
+                  ? 'opacity-100'
+                  : 'touch:pointer-events-none touch:hidden'
               )}
             >
               <MultiSelectCheckbox

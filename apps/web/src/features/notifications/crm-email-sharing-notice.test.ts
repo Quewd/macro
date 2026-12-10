@@ -80,7 +80,7 @@ describe('CRM email sharing notice', () => {
     const unified = stopped;
     expect(getNotificationTargetName(unified)).toBeUndefined();
     expect(getNotificationContent(unified)).toBe(
-      'A team admin stopped sharing your email with CRM. You can share it again in CRM settings.'
+      'A team admin stopped sharing your email with Customers. You can share it again in Customers settings.'
     );
   });
 
@@ -99,7 +99,7 @@ describe('CRM email sharing notice', () => {
         },
       });
     expect(body(2, 5)).toBe(
-      'A team admin stopped sharing your email with CRM and moved the 2 companies and 5 people only your mailbox added to the Trash, where admins can restore them. You can share it again in CRM settings.'
+      'A team admin stopped sharing your email with Customers and moved the 2 companies and 5 people only your mailbox added to the Trash, where admins can restore them. You can share it again in Customers settings.'
     );
     expect(body(1, 0)).toContain(' moved the 1 company only your mailbox ');
     expect(body(0, 1)).toContain(' moved the 1 person only your mailbox ');
@@ -118,7 +118,7 @@ describe('CRM email sharing notice', () => {
       },
     });
     expect(getNotificationContent(trashed)).toBe(
-      'A team admin stopped sharing your email with CRM and moved the 1 company and 2 people only your mailbox added to the Trash, where admins can restore them. You can share it again in CRM settings.'
+      'A team admin stopped sharing your email with Customers and moved the 1 company and 2 people only your mailbox added to the Trash, where admins can restore them. You can share it again in Customers settings.'
     );
     // A stop sent before counts existed carries none.
     expect(

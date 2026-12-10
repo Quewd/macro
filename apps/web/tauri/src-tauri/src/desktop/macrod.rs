@@ -398,10 +398,22 @@ pub(crate) fn macrod_support(app: AppHandle) -> MacrodSupport {
         .path()
         .home_dir()
         .ok()
-        .map(|home| home.join("Macro").to_string_lossy().into_owned());
+        .map(|home| default_workspace(&home).to_string_lossy().into_owned());
     MacrodSupport {
         supported,
         default_workspace,
+    }
+}
+
+/// `~/Quewd`, unless an older install already made `~/Macro` and there is no
+/// `~/Quewd` yet: then that existing workspace keeps being suggested.
+fn default_workspace(home: &std::path::Path) -> std::path::PathBuf {
+    let quewd = home.join("Quewd");
+    let legacy = home.join("Macro");
+    if !quewd.exists() && legacy.is_dir() {
+        legacy
+    } else {
+        quewd
     }
 }
 
@@ -768,5 +780,39 @@ mod tests {
     #[test]
     fn shell_env_without_markers_is_empty() {
         assert!(parse_shell_env("PATH=/usr/bin\n").is_empty());
+    }
+
+    fn temp_home(name: &str) -> std::path::PathBuf {
+        let home = std::env::temp_dir().join(format!(
+            "quewd-default-workspace-{name}-{}",
+            std::process::id()
+        ));
+        let _ = std::fs::remove_dir_all(&home);
+        std::fs::create_dir_all(&home).unwrap();
+        home
+    }
+
+    #[test]
+    fn default_workspace_is_quewd_on_a_fresh_machine() {
+        let home = temp_home("fresh");
+        assert_eq!(default_workspace(&home), home.join("Quewd"));
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+
+    #[test]
+    fn default_workspace_keeps_an_existing_macro_folder() {
+        let home = temp_home("legacy");
+        std::fs::create_dir(home.join("Macro")).unwrap();
+        assert_eq!(default_workspace(&home), home.join("Macro"));
+        std::fs::remove_dir_all(&home).unwrap();
+    }
+
+    #[test]
+    fn default_workspace_prefers_quewd_when_both_exist() {
+        let home = temp_home("both");
+        std::fs::create_dir(home.join("Macro")).unwrap();
+        std::fs::create_dir(home.join("Quewd")).unwrap();
+        assert_eq!(default_workspace(&home), home.join("Quewd"));
+        std::fs::remove_dir_all(&home).unwrap();
     }
 }

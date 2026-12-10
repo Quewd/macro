@@ -192,8 +192,8 @@ export function suggestionItem(
     summary: suggestion.routine.description ?? '',
     chain: {
       trigger: first ? describeTrigger(first) : '',
-      // A code step by its title; a lone Ask AI routine has no steps.
-      action: step?.kind === 'code' ? step.title : 'Ask AI',
+      // A code step by its title; a lone Ask Q routine has no steps.
+      action: step?.kind === 'code' ? step.title : 'Ask Q',
       actionAi: step?.kind !== 'code',
     },
     needsPersonalTags: false,

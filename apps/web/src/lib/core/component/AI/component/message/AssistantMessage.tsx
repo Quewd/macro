@@ -176,12 +176,13 @@ export function AssistantMessage(props: {
             </Show>
           </div>
           <Show when={!props.isStreaming}>
-            <div class="flex flex-row w-full justify-start items-center h-8 space-x-2">
-              <div class="flex flex-row space-x-1 items-center text-xs text-ink-extra-muted opacity-50">
+            <div class="flex flex-row w-full justify-start items-center h-8 touch:h-11 space-x-2">
+              {/* Touch has no hover to reveal them, so the actions stay at full strength. */}
+              <div class="flex flex-row space-x-1 items-center text-xs text-ink-extra-muted not-touch:opacity-50">
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  class="p-1 text-ink-extra-muted hover:text-ink-muted"
+                  class="p-1 text-ink-extra-muted hover:text-ink-muted touch:size-11"
                   tooltip={
                     isLoading()
                       ? 'Opening assistant response in Notes'
@@ -209,7 +210,7 @@ export function AssistantMessage(props: {
                 <Button
                   variant="ghost"
                   size="icon-sm"
-                  class="p-1 text-ink-extra-muted hover:text-ink-muted"
+                  class="p-1 text-ink-extra-muted hover:text-ink-muted touch:size-11"
                   tooltip={
                     copied()
                       ? 'Copied assistant response'

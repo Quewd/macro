@@ -19,8 +19,11 @@
     "windows": [
       {
         "title": "Quewd",
-        "width": 800,
-        "height": 600,
+        "width": 1280,
+        "height": 832,
+        "minWidth": 720,
+        "minHeight": 520,
+        "center": true,
         "resizable": true,
         "dragDropEnabled": true,
         "decorations": true,
@@ -31,7 +34,8 @@
         },
         "hiddenTitle": true,
         "fullscreen": false,
-        "backgroundThrottling": "disabled"
+        "backgroundThrottling": "disabled",
+        "backgroundColor": "#0b0b0f"
       }
     ],
     "security": {
@@ -55,6 +59,8 @@
       "app",
       "dmg"
     ],
+    "publisher": "Quewd",
+    "copyright": "© 2026 Quewd",
     "icon": [
       "../src-tauri/icons/32x32.png",
       "../src-tauri/icons/128x128.png",
@@ -80,6 +86,15 @@
             "macro"
           ],
           "appLink": false
+        },
+        {
+          "host": "quewd.com",
+          "path": [
+            "/app"
+          ],
+          "pathPrefix": [
+            "/app/"
+          ]
         },
         {
           "host": "macro.com",

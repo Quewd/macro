@@ -1,3 +1,4 @@
+import { DesktopDragStrip } from '@app/components/app/DesktopDragStrip';
 import { Login } from '@app/features/auth/auth';
 import { makeEmailAuthComponents } from '@app/features/auth/EmailAuth';
 import { MobileAuthWelcome } from '@app/features/mobile-onboarding/MobileAuthWelcome';
@@ -11,6 +12,7 @@ import { useRouteParams } from '@app/lib/split-router';
 import { publishLoginSuccess } from '@core/auth/login-events';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { lazy } from '@core/util/lazy';
+import LogoIcon from '@icon/quewd-logo.svg';
 import { useNavigate } from '@solidjs/router';
 import { Button } from '@ui';
 import { onCleanup, onMount } from 'solid-js';
@@ -52,10 +54,23 @@ export function WelcomePage() {
 }
 
 export function OnboardingPage() {
-  return isNativeMobilePlatform() ? <MobileOnboarding /> : <Onboarding />;
+  return isNativeMobilePlatform() ? (
+    <MobileOnboarding />
+  ) : (
+    <>
+      <DesktopDragStrip />
+      <Onboarding />
+    </>
+  );
 }
 
+/**
+ * Where a sign-in popup lands. It tells the opener and closes itself; when
+ * the browser will not let it close (the page was not opened by a script),
+ * it says sign-in worked and offers a way into Quewd.
+ */
 export function LoginPopupSuccess() {
+  const navigate = useNavigate();
   onMount(() => {
     publishLoginSuccess();
     window.close();
@@ -65,17 +80,25 @@ export function LoginPopupSuccess() {
     window.close();
   });
 
+  const continueToQuewd = () => {
+    publishLoginSuccess();
+    if (window.opener) {
+      window.close();
+      return;
+    }
+    navigate('/', { replace: true });
+  };
+
   return (
-    <div class="h-full overflow-y-hidden">
-      <div class="relative flex flex-row items-center pt-4 h-full">
-        <Button
-          variant="secondary"
-          onClick={() => {
-            publishLoginSuccess();
-            window.close();
-          }}
-        >
-          Close
+    <div class="h-full overflow-y-auto bg-black">
+      <div class="flex min-h-full flex-col items-center justify-center gap-4 px-6 py-12 text-center">
+        <LogoIcon class="size-12 text-accent" aria-hidden="true" />
+        <h1 class="text-xl font-semibold text-ink">You’re signed in</h1>
+        <p class="max-w-xs text-sm text-ink-muted">
+          You can close this window and go back to Quewd.
+        </p>
+        <Button variant="primary" onClick={continueToQuewd}>
+          Continue to Quewd
         </Button>
       </div>
     </div>

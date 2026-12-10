@@ -1,6 +1,7 @@
 import { beginInteraction } from '@app/observability/flow';
 import { isMobile } from '@core/mobile/isMobile';
 import { createScrollIntentTracker } from '@core/util/scroll-intent';
+import { smoothScroll } from '@core/util/scrollBehavior';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import {
   type Accessor,
@@ -195,6 +196,6 @@ export function createRecordingLayout(options: {
     syncTarget,
     registerSyncTarget,
     showVideo: () =>
-      playerRef()?.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      playerRef()?.scrollIntoView({ behavior: smoothScroll(), block: 'start' }),
   };
 }

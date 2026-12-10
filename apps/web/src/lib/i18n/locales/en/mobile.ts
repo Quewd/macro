@@ -1,6 +1,6 @@
 export default {
   // Dock and More views drawer
-  crm: 'CRM',
+  crm: 'Customers',
   moreViews: 'More views',
   customizeDock: 'Customize dock',
   unreadItems: 'Unread items',

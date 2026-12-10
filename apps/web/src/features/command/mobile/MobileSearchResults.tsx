@@ -32,6 +32,7 @@ import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component
 import { toast } from '@core/component/Toast/Toast';
 import type { Bucket, QuickAccessItem } from '@core/context/quickAccess';
 import { useIsAuthenticated, useUserId } from '@core/context/user';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useOpenDirectMessage } from '@core/util/open-direct-message';
 import { isTransientRequestError } from '@core/util/request-error';
@@ -87,6 +88,7 @@ import {
   MobileSearchStarters,
   MobileSearchSuggestionRows,
 } from './MobileSearchStarters';
+import { MobileWebSearchField } from './mobile-web-search-field';
 import { type MobileSearchSession, SearchState } from './mobileSearchState';
 import { useTypedSearch } from './use-typed-search';
 
@@ -645,12 +647,15 @@ export function MobileSearchResults() {
   const universalInputEnabled = useUniversalInputEnabled();
   const accountId = useUserId();
   const authenticated = useIsAuthenticated();
-  return (
+  // The phone website hides the dock that holds the field elsewhere, so the
+  // page puts it on top; the rows under it start below the safe area.
+  const results = () => (
     <div
       class="relative size-full min-h-0 min-w-0"
       data-holds-prompts
       style={{
         '--mobile-content-inset-top': 'calc(var(--safe-top, 0px) + 3.75rem)',
+        ...(isMobileWeb() ? { '--safe-top': '0px' } : {}),
       }}
     >
       <Show when={!universalInputEnabled() || !session.universalInputActive()}>
@@ -733,5 +738,15 @@ export function MobileSearchResults() {
         <MobileTopEdgeFade />
       </Show>
     </div>
+  );
+  return (
+    <Show when={isMobileWeb()} fallback={results()}>
+      <div class="flex size-full min-h-0 min-w-0 flex-col">
+        <div class="shrink-0 pt-[calc(var(--safe-top,0px)+0.5rem)]">
+          <MobileWebSearchField session={session} />
+        </div>
+        <div class="min-h-0 flex-1">{results()}</div>
+      </div>
+    </Show>
   );
 }

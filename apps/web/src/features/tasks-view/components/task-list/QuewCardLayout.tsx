@@ -257,15 +257,17 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
       >
         <Show when={!props.hideCheckbox}>
           <Entity.Slot class="quew-card-indicator group">
-            <div class="absolute inset-0 grid place-items-center group-hover:opacity-0">
+            <div class="absolute inset-0 grid place-items-center not-touch:group-hover:opacity-0">
               <UnreadIndicator active={props.unread} />
             </div>
+            {/* Touch has no hover: an unchecked box stays out of the way, so a
+                tap on the unread dot opens the Quew instead of selecting it. */}
             <div
               class={cn(
                 'absolute inset-0 grid place-items-center opacity-0 group-hover:opacity-100',
-                {
-                  'opacity-100': props.checked,
-                }
+                props.checked
+                  ? 'opacity-100'
+                  : 'touch:pointer-events-none touch:hidden'
               )}
             >
               <MultiSelectCheckbox

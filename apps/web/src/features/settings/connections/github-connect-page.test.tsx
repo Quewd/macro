@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   link: vi.fn(),
   navigate: vi.fn(),
   desktop: false,
+  authenticated: true,
 }));
 
 vi.mock('@queries/auth/github-link', () => ({
@@ -23,11 +24,18 @@ vi.mock('@core/util/platform', () => ({
 vi.mock('@core/mobile/isNativeMobilePlatform', () => ({
   isNativeMobilePlatform: () => false,
 }));
-vi.mock('@solidjs/router', () => ({ useNavigate: () => mocks.navigate }));
+vi.mock('@solidjs/router', () => ({
+  useNavigate: () => mocks.navigate,
+  useLocation: () => ({ pathname: '/connect/github', search: '' }),
+}));
+vi.mock('@core/auth', () => ({
+  useIsAuthenticated: () => () => mocks.authenticated,
+}));
 
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.desktop = false;
+  mocks.authenticated = true;
   sessionStorage.clear();
   mocks.link.mockResolvedValue(false);
 });
@@ -64,6 +72,25 @@ describe('the GitHub connect page', () => {
     render(() => <GithubConnectPage />);
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
+    expect(
+      screen.getByRole('button', { name: 'Back to Integrations' })
+    ).toBeTruthy();
+    expect(
+      screen.getByText('You may have cancelled, or GitHub didn’t grant access.')
+    ).toBeTruthy();
+    expect(mocks.link).not.toHaveBeenCalled();
+  });
+
+  it('sends a signed-out visitor to sign in, then back here', async () => {
+    mocks.authenticated = false;
+    render(() => <GithubConnectPage />);
+    expect(
+      await screen.findByRole('heading', { name: 'Sign in to connect GitHub' })
+    ).toBeTruthy();
+    expect(mocks.navigate).toHaveBeenCalledWith(
+      `/login?redirect=${encodeURIComponent('/connect/github')}`
+    );
+    expect(mocks.status).not.toHaveBeenCalled();
     expect(mocks.link).not.toHaveBeenCalled();
   });
 

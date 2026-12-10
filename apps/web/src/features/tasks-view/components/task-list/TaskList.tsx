@@ -480,7 +480,7 @@ export function TaskList(props: TaskListProps) {
           props.ref?.(element);
         }}
         role="grid"
-        aria-label="Tasks"
+        aria-label={t('nav.tasks')}
         aria-multiselectable="true"
         aria-activedescendant={list.focus.key()}
         tabIndex={0}
@@ -566,12 +566,12 @@ export function TaskList(props: TaskListProps) {
                           title={
                             state.search.trim()
                               ? t('viewMenus.noTaskSearchResults')
-                              : t('viewMenus.noTasksToShow')
+                              : t('tasks.emptyTitle')
                           }
                           description={
                             state.search.trim()
                               ? t('viewMenus.emptyTaskSearch')
-                              : t('viewMenus.emptyTaskView')
+                              : t('tasks.emptyDescription')
                           }
                           class={
                             props.scrollContainer

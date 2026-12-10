@@ -1,11 +1,13 @@
-import { LoadingBlock } from '@core/component/LoadingBlock';
+import {
+  InviteAction,
+  InviteFrame,
+  InviteLoading,
+  InviteMessage,
+} from '@app/features/team-invitations/invite-card';
 import { ThrownResultError } from '@core/util/result';
-import LogoIcon from '@icon/quewd-logo.svg';
-import UsersThreeIcon from '@icon/system/regular/users-three.svg';
 import { useUserInfo } from '@queries/auth';
 import { useJoinChannelByCodeMutation } from '@queries/channel/join-links';
 import { useLocation, useNavigate, useSearchParams } from '@solidjs/router';
-import { Button, Surface } from '@ui';
 import { Match, Switch } from 'solid-js';
 
 export function ChannelInviteAcceptance() {
@@ -43,121 +45,72 @@ export function ChannelInviteAcceptance() {
   };
 
   return (
-    <div class="flex items-center justify-center size-full p-8 overflow-hidden relative">
-      <div class="w-full max-w-105">
-        <Surface>
-          <div class="flex flex-col gap-6 p-6">
-            <div class="flex justify-center">
-              <LogoIcon class="size-10 text-accent" />
-            </div>
-            <div class="flex flex-col items-center">
-              <Switch>
-                <Match when={!joinCode()}>
-                  <InvalidInviteLink />
-                </Match>
-                <Match when={!userInfo()?.authenticated}>
-                  <UnauthenticatedView onLogin={handleLogin} />
-                </Match>
-                <Match when={joinMutation.isPending}>
-                  <LoadingBlock />
-                </Match>
-                <Match when={errorCode() === 'NOT_FOUND'}>
-                  <InvalidInviteLink />
-                </Match>
-                <Match when={joinMutation.isError}>
-                  <ServerError onRetry={handleJoin} />
-                </Match>
-                <Match when={joinCode()}>
-                  <JoinConfirmation onJoin={handleJoin} />
-                </Match>
-              </Switch>
-            </div>
-          </div>
-        </Surface>
-      </div>
-    </div>
+    <InviteFrame>
+      <Switch>
+        <Match when={!joinCode()}>
+          <InvalidInviteLink />
+        </Match>
+        <Match when={!userInfo()?.authenticated}>
+          <UnauthenticatedView onLogin={handleLogin} />
+        </Match>
+        <Match when={joinMutation.isPending}>
+          <InviteLoading />
+        </Match>
+        <Match when={errorCode() === 'NOT_FOUND'}>
+          <InvalidInviteLink />
+        </Match>
+        <Match when={joinMutation.isError}>
+          <ServerError onRetry={handleJoin} />
+        </Match>
+        <Match when={joinCode()}>
+          <JoinConfirmation onJoin={handleJoin} />
+        </Match>
+      </Switch>
+    </InviteFrame>
   );
 }
 
 function InvalidInviteLink() {
   const navigate = useNavigate();
-
   return (
-    <div class="w-full flex flex-col items-center gap-4 text-center">
-      <h2 class="text-lg font-medium text-ink">Invalid Invite Link</h2>
-      <p class="text-sm text-ink-muted">
-        This channel invitation is invalid or no longer available.
-      </p>
-      <Button
-        variant="secondary"
-        size="md"
-        class="w-full"
-        onClick={() => navigate('/')}
-      >
-        Go to Home
-      </Button>
-    </div>
+    <InviteMessage
+      title="This invite link isn’t valid"
+      body="This channel invitation is invalid or no longer available."
+    >
+      <InviteAction label="Go home" onClick={() => navigate('/')} />
+    </InviteMessage>
   );
 }
 
 function UnauthenticatedView(props: { onLogin: () => void }) {
   return (
-    <div class="w-full flex flex-col items-center gap-4 text-center">
-      <h2 class="text-lg font-medium text-ink">You've Been Invited</h2>
-      <p class="text-sm text-ink-muted">
-        Sign in or create an account to accept this channel invitation.
-      </p>
-      <Button
-        variant="secondary"
-        size="md"
-        class="w-full"
-        onClick={props.onLogin}
-      >
-        Sign In to Continue
-      </Button>
-    </div>
+    <InviteMessage
+      title="You’ve been invited"
+      body="Sign in or create an account to accept this channel invitation."
+    >
+      <InviteAction label="Sign in to continue" onClick={props.onLogin} />
+    </InviteMessage>
   );
 }
 
 function JoinConfirmation(props: { onJoin: () => void }) {
   return (
-    <div class="flex flex-col items-center gap-6 text-center w-full">
-      <div class="flex flex-col gap-2">
-        <h2 class="flex items-center justify-center gap-2 text-lg font-medium text-ink">
-          <UsersThreeIcon class="size-5" />
-          Join Channel
-        </h2>
-        <p class="text-sm text-ink-muted">
-          Confirm that you want to join this channel.
-        </p>
-      </div>
-      <Button
-        variant="secondary"
-        size="md"
-        class="w-full"
-        onClick={props.onJoin}
-      >
-        Join Channel
-      </Button>
-    </div>
+    <InviteMessage
+      title="Join channel"
+      body="Confirm that you want to join this channel."
+    >
+      <InviteAction label="Join channel" onClick={props.onJoin} />
+    </InviteMessage>
   );
 }
 
 function ServerError(props: { onRetry: () => void }) {
   return (
-    <div class="w-full flex flex-col items-center gap-4 text-center">
-      <h2 class="text-lg font-medium text-ink">Couldn’t Join Channel</h2>
-      <p class="text-sm text-ink-muted">
-        Something went wrong while joining the channel. Try again.
-      </p>
-      <Button
-        variant="secondary"
-        size="md"
-        class="w-full"
-        onClick={props.onRetry}
-      >
-        Try Again
-      </Button>
-    </div>
+    <InviteMessage
+      title="Couldn’t join channel"
+      body="Something went wrong while joining the channel. Try again."
+    >
+      <InviteAction label="Try again" onClick={props.onRetry} />
+    </InviteMessage>
   );
 }

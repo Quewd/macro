@@ -51,7 +51,7 @@ export function SecurityStep(props: {
         </div>
       </section>
       <h1 tabindex="-1" class="sr-only">
-        A workspace built to earn your trust.
+        Quewd is built to earn your trust.
       </h1>
       <p class="mb-6 mt-9 max-w-[440px] font-[Inter_Variable] text-sm font-normal leading-6 text-ink-muted sm:text-[15px] [text-wrap:balance]">
         We never sell your data or train AI on it. You can review permissions

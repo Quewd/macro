@@ -1,7 +1,7 @@
 /** Prose from the user or the agent, rendered as static markdown. */
 
 import { StaticMarkdown } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
-import { channelTheme } from '@core/component/LexicalMarkdown/theme';
+import { agentChatTheme } from '@core/component/LexicalMarkdown/theme';
 import { createMemo, onCleanup, onMount } from 'solid-js';
 import { hideIncompleteMacroXml } from './hideIncompleteQuewdXml';
 
@@ -17,6 +17,8 @@ export function TextPart(props: {
    */
   accentMentions?: boolean;
   observeRender?: (element: HTMLElement) => (() => void) | undefined;
+  /** An agent reply: reads at 16px/28px, as ChatGPT and Claude set theirs. */
+  reply?: boolean;
 }) {
   // Memoized so an `inFlight` flip that leaves the text unchanged does not
   // rebuild the markdown DOM and reload its images.
@@ -36,14 +38,18 @@ export function TextPart(props: {
     // (see index.css).
     <div
       ref={content}
-      class="chat-markdown-container whitespace-pre-wrap wrap-break-word max-w-full text-base"
-      classList={{ '[&_[data-mention]]:text-accent': props.accentMentions }}
+      class="chat-markdown-container whitespace-pre-wrap wrap-break-word max-w-full"
+      classList={{
+        '[&_[data-mention]]:text-accent': props.accentMentions,
+        'text-[16px] leading-7': props.reply,
+        'text-base': !props.reply,
+      }}
     >
       <StaticMarkdown
         // A streamed reply re-renders only its growing end.
         sections
         markdown={markdown()}
-        theme={channelTheme}
+        theme={agentChatTheme}
         target="internal"
         // Keep resolved mentions visible across stream reparses and completion.
         lazy={false}

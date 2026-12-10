@@ -57,13 +57,13 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       return t('nav.home');
     },
     placement: 'top',
-    // The Quew agent and its sessions live on Home.
+    // The Quew agent and its sessions live on Home. Search (⌘K) belongs to
+    // no section, so no rail button lights while it is open.
     pages: [
       'home',
       'agents',
       'for-you',
       'recent',
-      'search',
       'calendar',
       'activity',
       'booking-links',
