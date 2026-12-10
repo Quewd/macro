@@ -45,7 +45,7 @@ use macro_auth::{InternalApiKey, middleware::decode_jwt::JwtValidationArgs};
 use macro_authorization::{
     MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
 };
-use macro_cache_client::MacroCache;
+use quewd_cache_client::MacroCache;
 use macro_env::Environment;
 use macro_env_var::env_var;
 use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};

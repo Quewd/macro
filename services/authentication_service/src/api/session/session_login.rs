@@ -5,7 +5,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 
-use macro_cache_client::MacroCache;
+use quewd_cache_client::MacroCache;
 use tower_cookies::Cookies;
 use tracing::field::Empty;
 

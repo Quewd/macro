@@ -13389,12 +13389,6 @@
       "crates/macro_env_var",
       "crates/workspace-hack"
     ],
-    "macro_cache_client": [
-      "crates/email_validator",
-      "crates/macro_cache_client",
-      "crates/macro_redis",
-      "crates/workspace-hack"
-    ],
     "macro_config": [
       "crates/macro_config",
       "crates/macro_config_derive",
@@ -15579,6 +15573,12 @@
     ],
     "quewd_axum_utils": [
       "crates/macro_axum_utils",
+      "crates/workspace-hack"
+    ],
+    "quewd_cache_client": [
+      "crates/email_validator",
+      "crates/macro_cache_client",
+      "crates/macro_redis",
       "crates/workspace-hack"
     ],
     "quewd_config_derive": [

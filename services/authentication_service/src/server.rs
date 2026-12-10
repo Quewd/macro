@@ -306,7 +306,7 @@ async fn run_server() -> anyhow::Result<()> {
     tracing::trace!("initialized email service client");
 
     let macro_cache_client =
-        macro_cache_client::MacroCache::new(config.redis_uri.to_string().as_str());
+        quewd_cache_client::MacroCache::new(config.redis_uri.to_string().as_str());
 
     tracing::trace!("initialized redis client");
 

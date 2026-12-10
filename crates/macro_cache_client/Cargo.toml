@@ -1,6 +1,6 @@
 [package]
 edition = "2024"
-name = "macro_cache_client"
+name = "quewd_cache_client"
 publish = false
 version = "0.1.0"
 

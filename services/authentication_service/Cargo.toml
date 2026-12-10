@@ -119,7 +119,7 @@ macro_authorization = { path = "../../crates/macro_authorization", features = [
   "postgres",
 ] }
 macro_aws_config = { path = "../../crates/macro_aws_config" }
-macro_cache_client = { path = "../../crates/macro_cache_client", default-features = false, features = [
+quewd_cache_client = { path = "../../crates/macro_cache_client", default-features = false, features = [
   "auth",
   "auth_rate_limit",
   "login_code_rate_limit",

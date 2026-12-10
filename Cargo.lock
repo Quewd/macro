@@ -2504,7 +2504,6 @@ dependencies = [
  "macro_auth",
  "macro_authorization",
  "macro_aws_config",
- "macro_cache_client",
  "macro_config",
  "macro_cors",
  "macro_db_client",
@@ -2534,6 +2533,7 @@ dependencies = [
  "notification",
  "onboarding",
  "passwords",
+ "quewd_cache_client",
  "rand 0.9.4",
  "rate_limit",
  "redis",
@@ -13650,19 +13650,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "macro_cache_client"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "email_validator",
- "macro_env_var",
- "quewd_redis",
- "redis",
- "tokio",
- "workspace-hack",
-]
-
-[[package]]
 name = "macro_config"
 version = "0.1.0"
 dependencies = [
@@ -17680,6 +17667,19 @@ dependencies = [
 name = "quewd_axum_utils"
 version = "0.1.0"
 dependencies = [
+ "workspace-hack",
+]
+
+[[package]]
+name = "quewd_cache_client"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "email_validator",
+ "macro_env_var",
+ "quewd_redis",
+ "redis",
+ "tokio",
  "workspace-hack",
 ]
 
