@@ -234,11 +234,12 @@ describe('registerSplitHotkeys', () => {
       '<textarea id="field"></textarea>' +
       '<div id="editor" contenteditable="true"></div>' +
       '<div class="cm-editor"><button id="code"></button></div>' +
+      '<div data-owns-arrow-keys tabindex="0" id="stage"></div>' +
       '<button id="row"></button>';
     const cmdOpen = new KeyboardEvent('keydown', { key: '[', metaKey: true });
     const cmdClose = new KeyboardEvent('keydown', { key: ']', metaKey: true });
 
-    for (const id of ['field', 'editor', 'code']) {
+    for (const id of ['field', 'editor', 'code', 'stage']) {
       document.getElementById(id)!.focus();
       expect(goBackHandler()?.(cmdOpen)).toBe(false);
       expect(forwardHandler?.(cmdClose)).toBe(false);

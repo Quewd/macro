@@ -45,7 +45,9 @@ export function historyHotkeys(
 /**
  * Cmd+[ and Cmd+] outdent and indent in a text field, a rich-text or code
  * editor (CodeMirror and Lexical are contenteditable), so there they stay
- * with the editor. Option+bracket still goes back everywhere.
+ * with the editor. A control that owns its arrow keys keeps them too: the
+ * slide stage sends shapes backward and forward with them. Option+bracket
+ * still goes back everywhere.
  */
 function focusKeepsMetaBracket(event: KeyboardEvent | undefined) {
   if (!event?.metaKey || (event.key !== '[' && event.key !== ']')) return false;
@@ -54,7 +56,7 @@ function focusKeepsMetaBracket(event: KeyboardEvent | undefined) {
   if (isEditableInput(focused)) return true;
 
   return !!focused?.closest(
-    '[contenteditable]:not([contenteditable="false"]), .cm-editor, .monaco-editor'
+    '[contenteditable]:not([contenteditable="false"]), .cm-editor, .monaco-editor, [data-owns-arrow-keys], [data-owns-meta-arrow-keys]'
   );
 }
 
