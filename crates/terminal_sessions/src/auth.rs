@@ -121,7 +121,11 @@ impl Access {
             hasher.finish()
         };
         if let Some((caller, at)) = self.seen.lock().await.get(&key).cloned() {
-            let fresh_for = if caller.is_some() { ALLOWED_FOR } else { REFUSED_FOR };
+            let fresh_for = if caller.is_some() {
+                ALLOWED_FOR
+            } else {
+                REFUSED_FOR
+            };
             if at.elapsed() < fresh_for {
                 return caller;
             }

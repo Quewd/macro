@@ -257,7 +257,14 @@ async fn hermes_send(
     if !bridge.audit.take_turn().await {
         bridge
             .audit
-            .write(SendRecord::new(&caller, agent, &request.key, None, &request.text, "rate-limited"))
+            .write(SendRecord::new(
+                &caller,
+                agent,
+                &request.key,
+                None,
+                &request.text,
+                "rate-limited",
+            ))
             .await;
         return StatusCode::TOO_MANY_REQUESTS.into_response();
     }
@@ -269,7 +276,14 @@ async fn hermes_send(
     };
     bridge
         .audit
-        .write(SendRecord::new(&caller, agent, &request.key, target, &request.text, outcome))
+        .write(SendRecord::new(
+            &caller,
+            agent,
+            &request.key,
+            target,
+            &request.text,
+            outcome,
+        ))
         .await;
     match result {
         Ok(sent) => axum::Json(sent).into_response(),

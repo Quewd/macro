@@ -110,7 +110,10 @@ async fn without_quewd_auth_nothing_is_read() {
     for (request, expected) in [
         (get("/sessions", Some(APP), None), StatusCode::UNAUTHORIZED),
         (get("/sessions", None, None), StatusCode::FORBIDDEN),
-        (get("/sessions", None, Some(PERSON_TOKEN)), StatusCode::FORBIDDEN),
+        (
+            get("/sessions", None, Some(PERSON_TOKEN)),
+            StatusCode::FORBIDDEN,
+        ),
         (
             get("/sessions", Some(APP), Some("stranger-token")),
             StatusCode::UNAUTHORIZED,
@@ -222,8 +225,14 @@ async fn an_agent_reply_goes_out_once_and_is_audited() {
     assert_eq!(status, StatusCode::OK, "{body}");
     assert!(body.contains(r#""chatType":"dm""#), "{body}");
     let log = std::fs::read_to_string(home.path().join(crate::sends::AUDIT_FILE)).unwrap();
-    assert!(log.contains("support-bot") && log.contains(r#""outcome":"sent""#), "{log}");
-    assert!(!log.contains("on my way"), "the text itself is never logged");
+    assert!(
+        log.contains("support-bot") && log.contains(r#""outcome":"sent""#),
+        "{log}"
+    );
+    assert!(
+        !log.contains("on my way"),
+        "the text itself is never logged"
+    );
 }
 
 #[tokio::test]

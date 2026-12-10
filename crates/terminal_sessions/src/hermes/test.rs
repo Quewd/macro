@@ -206,7 +206,10 @@ async fn the_exact_channel_or_nothing() {
     let calls = Arc::new(StdMutex::new(Vec::new()));
     let hermes = fake_hermes(calls.clone());
     let group = hermes.send(GROUP_KEY, "hi all").await.unwrap();
-    assert_eq!((group.target.as_str(), group.chat_type.as_str()), ("photon:g1", "group"));
+    assert_eq!(
+        (group.target.as_str(), group.chat_type.as_str()),
+        ("photon:g1", "group")
+    );
     // Same chat id, wrong chat type: Hermes lists g1 only as a group.
     assert!(matches!(
         hermes.send("agent:main:photon:dm:g1", "hi").await,

@@ -130,7 +130,9 @@ impl Audit {
     /// The newest records, newest last.
     pub async fn recent(&self) -> Vec<SendRecord> {
         let _guard = self.write.lock().await;
-        let text = tokio::fs::read_to_string(&self.path).await.unwrap_or_default();
+        let text = tokio::fs::read_to_string(&self.path)
+            .await
+            .unwrap_or_default();
         let records: Vec<SendRecord> = text
             .lines()
             .filter_map(|line| serde_json::from_str(line).ok())

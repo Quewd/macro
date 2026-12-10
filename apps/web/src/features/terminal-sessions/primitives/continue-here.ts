@@ -10,12 +10,6 @@ import { continueAgentFor, continueRequest } from '../core/continue';
 import { bridgeClient } from '../core/live';
 
 /**
- * `resumeSessionId` is new on the create route and not yet in the
- * generated schema.
- */
-type ResumeRequest = CreateAgentSessionRequest & { resumeSessionId: string };
-
-/**
  * Continue a terminal session as a Quewd chat: a new session for the
  * person's paired agent that loads the terminal conversation on its first
  * message. Never touches the terminal process or its transcript.
@@ -42,7 +36,11 @@ export function createContinueHere(onOpened: (sessionId: string) => void) {
     if (pending() || session.working) return;
     setPending(true);
     setFailedId(undefined);
-    const request: ResumeRequest = continueRequest(session, botId, uuidv7());
+    const request: CreateAgentSessionRequest = continueRequest(
+      session,
+      botId,
+      uuidv7()
+    );
     const result = await agentHarnessServiceClient.create(request);
     setPending(false);
     if (result.isErr()) {

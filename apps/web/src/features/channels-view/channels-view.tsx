@@ -13,6 +13,12 @@ import {
 } from '@app/features/next-soup/utils';
 import { MaybeSoupEntityActionDrawerManager } from '@app/features/soup';
 import { withEntityNotifications } from '@app/features/soup/entity-notifications';
+import { HermesPane } from '@app/features/terminal-sessions/components/HermesPane';
+import {
+  HermesSection,
+  hermesConversationKey,
+} from '@app/features/terminal-sessions/components/HermesSection';
+import type { HermesConversation } from '@app/features/terminal-sessions/core/bridge';
 import { ViewTour } from '@app/features/tours/ViewTour';
 import { TutorialPill } from '@app/features/video-tutorials';
 import { SplitRouter } from '@app/lib/split-router';
@@ -299,6 +305,13 @@ function ChannelsViewRoot(props: {
   onCleanup(() => props.registerAsideList(undefined));
   const [railSearchOpen, setRailSearchOpen] = createSignal(false);
   const localChannels = useChannelListSearchPool();
+  // A Hermes conversation (iMessage etc. on this Mac) open in Main.
+  const [hermesOpen, setHermesOpen] = createSignal<HermesConversation>();
+  createEffect(
+    on(selectedChannel, (channel) => {
+      if (channel !== undefined) setHermesOpen(undefined);
+    })
+  );
 
   const sources = useChannelsSources(
     (scope) => {
@@ -364,6 +377,18 @@ function ChannelsViewRoot(props: {
                       localChannels={localChannels}
                       searchOpen={railSearchOpen()}
                       onSearchOpenChange={setRailSearchOpen}
+                      localSessions={(search) => (
+                        <HermesSection
+                          search={search}
+                          activeKey={(() => {
+                            const open = hermesOpen();
+                            return open
+                              ? hermesConversationKey(open)
+                              : undefined;
+                          })()}
+                          onOpen={setHermesOpen}
+                        />
+                      )}
                     />
                   }
                 >
@@ -403,43 +428,56 @@ function ChannelsViewRoot(props: {
             >
               <ViewTour tour={channelsTour} />
               <Show
-                when={!threadsTab()}
+                when={hermesOpen()}
+                keyed
                 fallback={
-                  <DebugSuspense name="ChannelsView.threads">
-                    <DesktopChannelThreads sources={sources} />
-                  </DebugSuspense>
+                  <Show
+                    when={!threadsTab()}
+                    fallback={
+                      <DebugSuspense name="ChannelsView.threads">
+                        <DesktopChannelThreads sources={sources} />
+                      </DebugSuspense>
+                    }
+                  >
+                    <ChannelSourcesContext.Provider value={sources}>
+                      <DebugSuspense name="ChannelsView.outlet">
+                        <SplitRouter.Outlet
+                          fallback={() => (
+                            <>
+                              <ViewShell.TopBar>
+                                <ViewSidebar.Title caret={false}>
+                                  Chat
+                                </ViewSidebar.Title>
+                              </ViewShell.TopBar>
+                              <div class="flex min-h-0 flex-1 items-center justify-center px-6 text-center">
+                                <div class="flex max-w-sm flex-col gap-2">
+                                  <h2 class="text-base font-semibold text-ink">
+                                    Select a conversation
+                                  </h2>
+                                  <p class="text-sm leading-5 text-ink-muted">
+                                    Choose a channel or person from the sidebar
+                                    to open the conversation here.
+                                  </p>
+                                  <TutorialPill
+                                    tutorial="chat"
+                                    class="mt-3 self-center"
+                                  />
+                                </div>
+                              </div>
+                            </>
+                          )}
+                        />
+                      </DebugSuspense>
+                    </ChannelSourcesContext.Provider>
+                  </Show>
                 }
               >
-                <ChannelSourcesContext.Provider value={sources}>
-                  <DebugSuspense name="ChannelsView.outlet">
-                    <SplitRouter.Outlet
-                      fallback={() => (
-                        <>
-                          <ViewShell.TopBar>
-                            <ViewSidebar.Title caret={false}>
-                              Chat
-                            </ViewSidebar.Title>
-                          </ViewShell.TopBar>
-                          <div class="flex min-h-0 flex-1 items-center justify-center px-6 text-center">
-                            <div class="flex max-w-sm flex-col gap-2">
-                              <h2 class="text-base font-semibold text-ink">
-                                Select a conversation
-                              </h2>
-                              <p class="text-sm leading-5 text-ink-muted">
-                                Choose a channel or person from the sidebar to
-                                open the conversation here.
-                              </p>
-                              <TutorialPill
-                                tutorial="chat"
-                                class="mt-3 self-center"
-                              />
-                            </div>
-                          </div>
-                        </>
-                      )}
-                    />
-                  </DebugSuspense>
-                </ChannelSourcesContext.Provider>
+                {(conversation) => (
+                  <HermesPane
+                    conversation={conversation}
+                    onBack={() => setHermesOpen(undefined)}
+                  />
+                )}
               </Show>
             </Show>
           </ChannelsViewMain>
