@@ -4,7 +4,7 @@
 
 extern crate self as macro_config;
 
-pub use macro_config_derive::MacroConfig;
+pub use quewd_config_derive::MacroConfig;
 
 use serde::de::{
     self, DeserializeOwned, DeserializeSeed, Error as _, IntoDeserializer, MapAccess, Visitor,

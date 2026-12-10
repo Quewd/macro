@@ -5,7 +5,7 @@ publish = false
 version = "0.1.0"
 
 [dependencies]
-macro_config_derive = { path = "../macro_config_derive" }
+quewd_config_derive = { path = "../macro_config_derive" }
 macro_env = { path = "../macro_env" }
 remote_env_var = { path = "../remote_env_var" }
 serde = { workspace = true }
