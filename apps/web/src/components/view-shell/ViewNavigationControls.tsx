@@ -3,6 +3,7 @@ import { HeaderIsland } from '@components/app/split-layout/components/HeaderIsla
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { SplitPanel } from '@components/app/split-panel';
 import { TOKENS } from '@core/hotkey/tokens';
+import { MobileWebMenuButton } from '@components/app/mobile/mobile-web-menu-parts';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -65,8 +66,6 @@ export function ViewSidebarToggle(props: {
     !ws?.aside.isSheet() &&
     !ws?.aside.isOverlay();
   const visible = () =>
-    // The phone website's top bar opens one menu that holds this navigation.
-    !(isMobileWeb() && ws?.aside.isSheet()) &&
     !inTitleBar() &&
     !(ws?.collectionLayout() && pane === 'detail') &&
     ws?.aside.canCollapse() &&
@@ -74,8 +73,12 @@ export function ViewSidebarToggle(props: {
       ? ws.aside.isCollapsed() || ws.aside.isOverlay()
       : !ws.aside.isCollapsed() && !dismissesFromBackdrop());
   // Show and Hide are separate actions, not a persistently pressed toggle.
+  // The phone website opens its one menu here, which holds this navigation.
+  const opensMobileWebMenu = () =>
+    props.action === 'expand' && isMobileWeb() && ws?.aside.isSheet();
   return (
     <Show when={visible()}>
+      <Show when={!opensMobileWebMenu()} fallback={<MobileWebMenuButton />}>
       <Button
         aria-label={label()}
         tooltip={{
@@ -124,6 +127,7 @@ export function ViewSidebarToggle(props: {
           />
         </Show>
       </Button>
+      </Show>
     </Show>
   );
 }

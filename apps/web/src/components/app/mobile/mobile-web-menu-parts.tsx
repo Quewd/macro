@@ -1,9 +1,12 @@
 import { t } from '@app/lib/i18n';
 import { globalSplitManager } from '@app/signal/splitLayout';
+import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
+import { useSplitLayout } from '@components/app/split-layout/layout';
 import { isMobileWeb } from '@core/mobile/isMobileWeb';
+import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
 import { Button } from '@ui';
-import { type ParentProps, Show, useContext } from 'solid-js';
+import { type JSX, type ParentProps, Show, useContext } from 'solid-js';
 import { Portal } from 'solid-js/web';
 import { SplitPanelContext } from '../split-layout/context';
 import { MobileWebMenuState } from './mobile-web-menu-state';
@@ -59,3 +62,56 @@ export function MobileWebMenuSection(props: ParentProps) {
   );
 }
 
+
+/**
+ * The phone website's top bar for a page without a header of its own
+ * (quewd.com's phone bar, ChatGPT's): the menu at the left edge, the title in
+ * the middle, one action at the right. Floats over the pane like the shell's
+ * other touch chrome.
+ */
+export function MobileWebTopBar(props: {
+  title: JSX.Element;
+  trailing?: JSX.Element;
+}) {
+  return (
+    <header
+      data-mobile-web-top-bar=""
+      class="pointer-events-none absolute inset-x-0 top-0 z-mobile-nav-bar grid h-[calc(var(--safe-top,0px)+3.5rem)] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-(--mobile-chrome-gutter) pt-(--safe-top)"
+    >
+      <div class="flex min-w-0 items-center">
+        <MobileWebMenuButton />
+      </div>
+      <div class="min-w-0 truncate text-center text-base font-semibold text-ink">
+        {props.title}
+      </div>
+      <div class="pointer-events-auto flex min-w-0 items-center justify-end">
+        {props.trailing}
+      </div>
+    </header>
+  );
+}
+
+/** The phone website's top bar action: Search, as an island. */
+export function MobileWebSearchButton() {
+  const layout = useSplitLayout();
+  return (
+    <Button
+      aria-label={t('nav.search')}
+      data-mobile-web-search-button=""
+      variant="ghost"
+      size="icon-md"
+      finish="island"
+      class="shrink-0"
+      onClick={() =>
+        navigateToSidebarView({
+          viewId: 'search',
+          shiftKey: false,
+          openWithSplit: layout.openWithSplit,
+          referredFrom: 'sidebar',
+        })
+      }
+    >
+      <SearchIcon class="size-6 shrink-0" />
+    </Button>
+  );
+}

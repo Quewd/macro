@@ -6,6 +6,12 @@ import {
 import { DebugSuspense } from '@channel/DebugSuspense';
 import { DragDropWrapper } from '@core/component/AI/component/DragDrop';
 import { ChatInputProvider } from '@core/component/AI/context';
+import { t } from '@app/lib/i18n';
+import {
+  MobileWebSearchButton,
+  MobileWebTopBar,
+} from '@components/app/mobile/mobile-web-menu-parts';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { Show } from 'solid-js';
 import { HomeAgentComposer } from '../home-agent-composer';
 
@@ -13,9 +19,15 @@ import { HomeAgentComposer } from '../home-agent-composer';
 export function HomeChatStart() {
   const shell = useViewShell();
   const showHomeTopBar = () =>
-    shell.aside.isCollapsed() || shell.aside.isOverlay();
+    !isMobileWeb() && (shell.aside.isCollapsed() || shell.aside.isOverlay());
   return (
     <ChatInputProvider>
+      <Show when={isMobileWeb()}>
+        <MobileWebTopBar
+          title={t('nav.newChat')}
+          trailing={<MobileWebSearchButton />}
+        />
+      </Show>
       <Show when={showHomeTopBar()}>
         <ViewShell.TopBar>
           <ViewSidebar.Title caret={false}>Home</ViewSidebar.Title>
@@ -28,7 +40,7 @@ export function HomeChatStart() {
             anchors the greeting above center with .newchat padding 24/64. Home only renders that bar
             when the list is collapsed, so reserve the same offset here.
           */}
-          <Show when={!showHomeTopBar()}>
+          <Show when={!showHomeTopBar() && !isMobileWeb()}>
             <div
               class="h-12 shrink-0"
               aria-hidden="true"
