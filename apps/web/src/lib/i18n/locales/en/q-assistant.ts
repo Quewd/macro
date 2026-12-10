@@ -1,6 +1,10 @@
 export default {
   // Q's own thread: the summary above its conversation
   messageQ: 'Message Q',
+  // A new chat's composer; "Message Q" belongs to Q's own thread only.
+  askAnything: 'Ask anything',
+  askAnythingMention:
+    'Ask anything, or type @ to mention docs, people, or channels',
   needsYou: 'Needs you',
   needsYouClear: 'Nothing needs you right now.',
   mentions: 'Mentions',

@@ -1,4 +1,6 @@
+import { conversationState } from '@app/features/agents-view/core/conversation-state';
 import {
+  type AgentConversationEntity,
   conversationTimestamp,
   selectRecentAgentConversations,
 } from '@app/features/agents-view/core/recent-conversations';
@@ -6,12 +8,12 @@ import { agentConversationsSoupInput } from '@app/features/agents-view/queries/a
 import { WaitingClock } from '@app/features/home/components/WaitingClock';
 import { unreadFirst, waitingSince } from '@app/features/home/core/waiting';
 import { qThreadId } from '@app/features/q-assistant/primitives/q-thread';
+import { withEntityNotifications } from '@app/features/soup/entity-notifications';
 import { t } from '@app/lib/i18n';
 import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useUserId } from '@core/context/user';
-import { notificationIsRead } from '@notifications/notification-helpers';
-import type { UnifiedNotification } from '@notifications/types';
+import { unreadFilterFn } from '@entity/utils/filter';
 import { useSoupItemsQuery } from '@queries/soup/items';
 import { cn } from '@ui';
 import { createMemo, For, Show } from 'solid-js';
@@ -35,21 +37,23 @@ export function MobileWebRecents(props: { onPick: () => void }) {
     () => ({ enabled: Boolean(userId()), keepPreviousData: true })
   );
   const notificationSource = useGlobalNotificationSource();
-  // Each conversation's unread notifications: something new since it was
-  // last opened (usually Q or an agent finishing a reply).
-  const unreadByEntity = createMemo(() => {
-    const byEntity: Record<string, UnifiedNotification[]> = {};
-    for (const notification of notificationSource.notifications()) {
-      if (notificationIsRead(notification)) continue;
-      const list = byEntity[notification.entity_id] ?? [];
-      list.push(notification);
-      byEntity[notification.entity_id] = list;
-    }
-    return byEntity;
-  });
-  const waitingFrom = (id: string) => {
-    const unread = unreadByEntity()[id];
-    return unread ? waitingSince(unread, undefined) : undefined;
+  // When each conversation started waiting for the person, or undefined
+  // when nothing new happened since they last opened it. Same unread test as
+  // Home's rows (its notifications, or a session that needs an answer).
+  const waitingFrom = (conversation: AgentConversationEntity) => {
+    const withNotifications = withEntityNotifications(
+      conversation,
+      notificationSource
+    );
+    const needsAnswer =
+      conversation.type === 'agent_session' &&
+      conversationState(conversation.status, conversation.turnState) ===
+        'waiting';
+    if (!unreadFilterFn(withNotifications) && !needsAnswer) return undefined;
+    return waitingSince(
+      withNotifications.notifications?.(),
+      conversationTimestamp(conversation)
+    );
   };
   const recents = createMemo(() => {
     const conversations = selectRecentAgentConversations(
@@ -59,12 +63,16 @@ export function MobileWebRecents(props: { onPick: () => void }) {
       ''
     )
       // Q's thread has its own row above.
-      .filter((conversation) => conversation.id !== qThreadId(userId()));
+      .filter((conversation) => conversation.id !== qThreadId(userId()))
+      .map((conversation) => ({
+        conversation,
+        since: waitingFrom(conversation),
+      }));
     // Unread rows jump to the top, newest first, as on a phone's messages.
     return unreadFirst(
       conversations,
-      (conversation) => Boolean(unreadByEntity()[conversation.id]),
-      conversationTimestamp
+      (row) => row.since !== undefined,
+      (row) => conversationTimestamp(row.conversation)
     ).slice(0, RECENTS_LIMIT);
   });
 
@@ -79,7 +87,7 @@ export function MobileWebRecents(props: { onPick: () => void }) {
           {t('nav.recents')}
         </h2>
         <For each={recents()}>
-          {(conversation) => (
+          {({ conversation, since }) => (
             <button
               type="button"
               data-press-surface=""
@@ -99,7 +107,7 @@ export function MobileWebRecents(props: { onPick: () => void }) {
               <span
                 class={cn(
                   'min-w-0 flex-1 truncate',
-                  waitingFrom(conversation.id) !== undefined && 'text-accent'
+                  since !== undefined && 'text-accent'
                 )}
               >
                 {conversation.name ||
@@ -107,8 +115,8 @@ export function MobileWebRecents(props: { onPick: () => void }) {
                     ? t('agentWork.untitledConversation')
                     : t('agentWork.untitledChat'))}
               </span>
-              <Show when={waitingFrom(conversation.id)}>
-                {(since) => <WaitingClock since={since()} class="ml-2" />}
+              <Show when={since}>
+                {(from) => <WaitingClock since={from()} class="ml-2" />}
               </Show>
             </button>
           )}

@@ -51,7 +51,7 @@ function MenuRow(props: {
       data-press-surface=""
       aria-current={props.current ? 'page' : undefined}
       class={cn(
-        'relative flex h-10 w-full shrink-0 items-center gap-3 rounded-[10px] px-3 text-left text-[17px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:bg-ink/8 aria-[current=page]:font-medium',
+        'relative flex h-10 w-full shrink-0 items-center gap-3 rounded-[10px] px-3 text-left text-[17px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:bg-hover aria-[current=page]:font-medium',
         props.filled && 'bg-ink/8'
       )}
       onClick={() => props.onClick()}

@@ -354,9 +354,8 @@ export function ChatComposer(props: {
         placeholder={
           isTouchDevice()
             ? // Phones are too narrow for the full mention and skills hint.
-              'Message Q'
-            : (props.placeholder ??
-              'Message Q, or type @ to mention docs, people, or channels')
+              t('qAssistant.askAnything')
+            : (props.placeholder ?? t('qAssistant.askAnythingMention'))
         }
         ariaLabel="Message the agent"
         autofocus={

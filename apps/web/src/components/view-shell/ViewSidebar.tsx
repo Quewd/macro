@@ -424,10 +424,12 @@ function Item(
       }}
       class={cn(
         'relative flex h-(--sidebar-row-height) w-full min-w-0 shrink-0 items-center justify-start gap-(--sidebar-label-gap) rounded-lg border-0 px-(--sidebar-item-inset) py-0 text-left text-sm leading-5 font-normal transition-none touch:h-11',
-        'outline-none focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50',
-        // The current page's row glows Quewd blue.
+        // outline-none leaves the outline style at none; focus restores it.
+        'outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent disabled:opacity-50',
+        // One highlight for every row: hover lays a flat grey fill, and the
+        // current page's row keeps that same fill (no blue glow or tint).
         local.active
-          ? 'selected-glow'
+          ? 'bg-hover text-ink'
           : 'text-ink-muted not-disabled:hover:bg-hover not-disabled:hover:text-ink',
         local.class
       )}

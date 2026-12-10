@@ -35,7 +35,21 @@ vi.mock('@components/app/split-layout/layout', () => ({
 }));
 const notifications = vi.fn((): unknown[] => []);
 vi.mock('@components/app/GlobalAppState', () => ({
-  useGlobalNotificationSource: () => ({ notifications }),
+  useGlobalNotificationSource: () => ({
+    notifications,
+    // The source groups notifications by `type@id`, as the app's does.
+    notificationsByEntity: () => {
+      const grouped: Record<string, unknown[]> = {};
+      for (const n of notifications() as {
+        entity_type: string;
+        entity_id: string;
+      }[]) {
+        const key = `${n.entity_type}@${n.entity_id}`;
+        grouped[key] = [...(grouped[key] ?? []), n];
+      }
+      return grouped;
+    },
+  }),
 }));
 vi.mock('@queries/soup/items', () => ({
   useSoupItemsQuery: () => ({ isPending: false, data: { entities } }),
