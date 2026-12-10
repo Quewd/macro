@@ -1,12 +1,11 @@
 //! Hermes conversations, read through Hermes' own MCP server
-//! (`hermes mcp-serve --tools`) over stdio, on this machine only.
+//! (`hermes mcp-serve`) over stdio, on this machine only.
 //!
 //! The bridge's own lists use only the read tools in [`READ_TOOLS`]. Quewd
-//! (the app, and its agents and bots) also gets the read-only tools in
-//! [`TOOL_ROUTE_TOOLS`] through [`Hermes::tool`], and replies only through
-//! [`Hermes::send`], which keeps the one-channel rule, the cap and the audit.
-//! Who counts as Quewd is decided by the HTTP gate (`crate::auth`), never
-//! here.
+//! (the app, and its agents and bots) replies only through [`Hermes::send`],
+//! which keeps the one-channel rule, the cap and the audit; no other Hermes
+//! tool is reachable. Who counts as Quewd is decided by the HTTP gate
+//! (`crate::auth`), never here.
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -20,17 +19,6 @@ use crate::clip;
 
 /// The only Hermes tools the bridge may call.
 pub const READ_TOOLS: [&str; 3] = ["conversations_list", "messages_read", "channels_list"];
-/// The Hermes tools [`Hermes::tool`] may call: reads only. Sending goes
-/// through [`Hermes::send`]; answering approvals, running skills and every
-/// other tool are refused, so an agent talked into it cannot send as the
-/// owner or approve something held for the owner's yes.
-pub const TOOL_ROUTE_TOOLS: [&str; 5] = [
-    "conversations_list",
-    "messages_read",
-    "channels_list",
-    "events_poll",
-    "web_search",
-];
 /// Hermes' sending tool.
 pub const SEND_TOOL: &str = "messages_send";
 /// Longest message the app may send.
@@ -63,9 +51,6 @@ pub enum HermesError {
     /// Hermes has no channel to send this conversation's replies to.
     #[error("no channel for this conversation")]
     NoChannel,
-    /// Not a tool name Hermes could have.
-    #[error("bad tool name")]
-    BadTool,
     /// Hermes lists more than one channel this conversation could mean.
     #[error("more than one channel for this conversation")]
     Ambiguous,
@@ -220,7 +205,8 @@ impl Hermes {
         }
     }
 
-    /// Runs `hermes mcp-serve --tools` from `PATH` (or `~/.local/bin`).
+    /// Runs `hermes mcp-serve` from `PATH` (or `~/.local/bin`), without
+    /// `--tools`: no web, image or speech tools are served.
     pub fn local(home: std::path::PathBuf) -> Self {
         Self::new(Arc::new(move || {
             let installed = home.join(".local/bin/hermes");
@@ -230,7 +216,7 @@ impl Hermes {
                 std::path::PathBuf::from("hermes")
             };
             let mut child = tokio::process::Command::new(program)
-                .args(["mcp-serve", "--tools"])
+                .args(["mcp-serve"])
                 .stdin(std::process::Stdio::piped())
                 .stdout(std::process::Stdio::piped())
                 .stderr(std::process::Stdio::null())
@@ -316,22 +302,6 @@ impl Hermes {
 }
 
 impl Hermes {
-    /// A read-only Hermes tool from [`TOOL_ROUTE_TOOLS`], by name, with
-    /// Hermes' own arguments. For Quewd only: the HTTP gate has already
-    /// checked the caller. Any other tool is refused without asking Hermes.
-    pub async fn tool(&self, name: &str, arguments: Value) -> Result<Value, HermesError> {
-        let valid = !name.is_empty()
-            && name.len() <= 64
-            && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_');
-        if !valid {
-            return Err(HermesError::BadTool);
-        }
-        if !TOOL_ROUTE_TOOLS.contains(&name) {
-            return Err(HermesError::NotAllowed(name.to_owned()));
-        }
-        self.invoke(name, arguments).await
-    }
-
     /// Reply in the conversation `key`. Only to the one channel Hermes lists
     /// for it (same platform, chat id and chat type). A send Hermes took but
     /// did not answer is [`HermesError::Unknown`], never "failed".

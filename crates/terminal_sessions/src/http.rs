@@ -20,7 +20,6 @@ use axum::middleware::{self, Next};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 use crate::auth::{Access, Caller};
 use crate::hermes::{Hermes, HermesConversation, HermesError, HermesMessage};
@@ -57,7 +56,6 @@ pub fn router(home: PathBuf, hermes: Arc<Hermes>, access: Arc<Access>) -> Router
         .route("/hermes/messages", get(hermes_messages))
         .route("/hermes/send", post(hermes_send))
         .route("/hermes/sends", get(hermes_sends))
-        .route("/hermes/tools/{name}", post(hermes_tool))
         .layer(middleware::from_fn_with_state(access, guard))
         .with_state(Bridge {
             audit: Arc::new(Audit::new(home.join(crate::sends::AUDIT_FILE))),
@@ -295,24 +293,12 @@ async fn hermes_sends(State(bridge): State<Bridge>) -> Response {
     axum::Json(bridge.audit.recent().await).into_response()
 }
 
-async fn hermes_tool(
-    State(bridge): State<Bridge>,
-    Path(name): Path<String>,
-    axum::Json(arguments): axum::Json<Value>,
-) -> Response {
-    match bridge.hermes.tool(&name, arguments).await {
-        Ok(answer) => axum::Json(answer).into_response(),
-        Err(error) => hermes_error(error),
-    }
-}
-
 fn hermes_error(error: HermesError) -> Response {
     match error {
         HermesError::NotFound => StatusCode::NOT_FOUND,
         HermesError::NotAllowed(_) => StatusCode::FORBIDDEN,
         HermesError::BadText => StatusCode::UNPROCESSABLE_ENTITY,
         HermesError::NoChannel => StatusCode::CONFLICT,
-        HermesError::BadTool => StatusCode::NOT_FOUND,
         HermesError::Ambiguous => StatusCode::CONFLICT,
         // It may have gone out: say so, never "failed".
         HermesError::Unknown => StatusCode::GATEWAY_TIMEOUT,

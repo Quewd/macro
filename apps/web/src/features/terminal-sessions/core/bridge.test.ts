@@ -78,8 +78,6 @@ describe('bridge client', () => {
       key: 'k',
       text: 'hi',
     });
-    await client.hermesTool('web_search', { query: 'q' });
-    expect(calls[1].url).toBe('http://bridge/hermes/tools/web_search');
   });
 
   it('shows nothing when the bridge is not running', async () => {

@@ -251,3 +251,37 @@ async fn an_unauthenticated_send_reaches_nothing() {
     assert!(calls.lock().unwrap().is_empty(), "Hermes was never called");
     assert!(!home.path().join(crate::sends::AUDIT_FILE).exists());
 }
+
+/// The bridge has no generic Hermes tool route: sending goes only through
+/// `/hermes/send` (one channel, capped, audited), and nothing else reaches
+/// Hermes' write, approval or credit-spending tools, even for the owner.
+#[tokio::test]
+async fn there_is_no_generic_hermes_tool_route() {
+    let home = home();
+    let calls = Arc::new(std::sync::Mutex::new(Vec::new()));
+    for name in [
+        "messages_send",
+        "permissions_respond",
+        "image_generate",
+        "text_to_speech",
+        "web_search",
+    ] {
+        let request = Request::post(format!("/hermes/tools/{name}"))
+            .header("host", "127.0.0.1:47616")
+            .header("origin", APP)
+            .header("authorization", format!("Bearer {PERSON_TOKEN}"))
+            .header("content-type", "application/json")
+            .body(Body::from(
+                serde_json::json!({"target": "telegram:1", "message": "hi"}).to_string(),
+            ))
+            .unwrap();
+        let (status, _, body) = send_with(
+            &home,
+            crate::hermes::test::fake_hermes(calls.clone()),
+            request,
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{name}: {body}");
+    }
+    assert!(calls.lock().unwrap().is_empty(), "Hermes was called");
+}
