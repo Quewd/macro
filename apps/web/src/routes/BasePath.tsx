@@ -1,4 +1,5 @@
 import { useCheckoutCompletionListener } from '@app/features/paywall/use-checkout-completion-listener';
+import { useOptionalSplitRouter } from '@app/lib/split-router';
 import { prefetchChannelTarget } from '@channel/queries/prefetch-channel-target';
 import { takeLaunchRoute } from '@components/app/desktop-last-route';
 import {
@@ -90,11 +91,12 @@ function AuthenticatedDestination(props: {
       'notification-navigation'
     );
   }
+  const splitRouter = useOptionalSplitRouter();
   // The desktop app reopens where it was left, unless this launch carries a
   // destination of its own (a notification, a pending link, query params).
   const launchRoute =
     props.restoreLastRoute && isDesktopPlatform()
-      ? takeLaunchRoute(props.recipientId)
+      ? takeLaunchRoute(props.recipientId, splitRouter?.routes)
       : undefined;
   return (
     <Navigate

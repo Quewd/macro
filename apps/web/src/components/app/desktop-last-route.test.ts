@@ -1,10 +1,37 @@
+import {
+  createRoutesManifest,
+  defineRoute,
+  defineRoutes,
+} from '@app/lib/split-router';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   isRestorableRoute,
+  opensWithoutSideEffects,
   readDesktopRoute,
   saveDesktopRoute,
   takeLaunchRoute,
 } from './desktop-last-route';
+
+// Explore opts in to agent navigation; a call and a new email do not.
+const ROUTES = createRoutesManifest(
+  defineRoutes({
+    definitions: [
+      defineRoute({
+        id: 'app',
+        children: [
+          defineRoute({
+            id: 'explore',
+            path: 'explore',
+            info: { navigableByAgent: true },
+          }),
+          defineRoute({ id: 'call', path: 'call/:callId' }),
+          defineRoute({ id: 'mail-compose', path: 'email/new' }),
+        ],
+      }),
+    ],
+    defaultRoute: () => ({ matches: [{ id: 'app', params: {} }] }),
+  })
+);
 
 describe('desktop last route', () => {
   beforeEach(() => {
@@ -46,14 +73,27 @@ describe('desktop last route', () => {
 
   it('reopens the saved route once per run', () => {
     saveDesktopRoute('a', '/explore');
-    expect(takeLaunchRoute('a')).toBe('/explore');
-    expect(takeLaunchRoute('a')).toBeUndefined();
+    expect(takeLaunchRoute('a', ROUTES)).toBe('/explore');
+    expect(takeLaunchRoute('a', ROUTES)).toBeUndefined();
     // A relaunch starts a new session.
     sessionStorage.clear();
-    expect(takeLaunchRoute('a')).toBe('/explore');
+    expect(takeLaunchRoute('a', ROUTES)).toBe('/explore');
   });
 
   it('opens the default page when nothing was saved', () => {
+    expect(takeLaunchRoute('a', ROUTES)).toBeUndefined();
+  });
+
+  it('reopens only routes agents may open, so no side effects run', () => {
+    expect(opensWithoutSideEffects(ROUTES, '/explore?x=1')).toBe(true);
+    expect(opensWithoutSideEffects(ROUTES, '/call/c1')).toBe(false);
+    expect(opensWithoutSideEffects(ROUTES, '/unknown')).toBe(false);
+    saveDesktopRoute('a', '/call/c1');
+    expect(takeLaunchRoute('a', ROUTES)).toBeUndefined();
+  });
+
+  it('opens nothing saved without a route table to check it against', () => {
+    saveDesktopRoute('a', '/explore');
     expect(takeLaunchRoute('a')).toBeUndefined();
   });
 });

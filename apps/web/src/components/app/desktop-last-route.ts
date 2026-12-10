@@ -1,3 +1,10 @@
+import { isNavigableByAgent } from '@app/features/agent-navigation/core/navigable-routes';
+import {
+  decodePane,
+  decodeSegment,
+  type SplitRoutesManifest,
+  splitPanePaths,
+} from '@app/lib/split-router';
 import { createUserScopedStorage } from '@core/util/userScopedStorage';
 
 /**
@@ -38,13 +45,37 @@ export function readDesktopRoute(userId: string): string | undefined {
 }
 
 /**
- * The saved route for this launch, at most once per run; afterwards, and
- * when nothing is saved, undefined.
+ * Whether every pane of `href` is a route an agent may open: routes with side
+ * effects (calls, composing mail, sign-in and OAuth callbacks, credential
+ * settings) never opt in, so a launch never lands on one.
  */
-export function takeLaunchRoute(userId: string): string | undefined {
+export function opensWithoutSideEffects(
+  routes: SplitRoutesManifest,
+  href: string
+): boolean {
+  const path = href.split(/[?#]/, 1)[0] ?? '';
+  const panes = splitPanePaths(path);
+  if (panes.length === 0) return false;
+  return panes.every((segments) => {
+    const route = decodePane(routes, segments.map(decodeSegment));
+    return route !== undefined && isNavigableByAgent(routes, route);
+  });
+}
+
+/**
+ * The saved route for this launch, at most once per run; afterwards, and
+ * when nothing is saved or `routes` would not open it, undefined.
+ */
+export function takeLaunchRoute(
+  userId: string,
+  routes?: SplitRoutesManifest
+): string | undefined {
   if (launchTaken()) return;
   markLaunchTaken();
-  return readDesktopRoute(userId);
+  const saved = readDesktopRoute(userId);
+  if (!saved) return;
+  if (!routes || !opensWithoutSideEffects(routes, saved)) return;
+  return saved;
 }
 
 function launchTaken(): boolean {
