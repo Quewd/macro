@@ -22,6 +22,29 @@ function ComposerPanel(props: ComposerPanelProps) {
 }
 
 /**
+ * The composer's desktop chrome: 28px rounding, the composer fill, the glass
+ * rim and soft shadow. Touch keeps its own surfaces, so this is empty there.
+ */
+export function composerSurfaceClass(): string {
+  // Light mode keeps the composer's wide halo: a fine outline alone
+  // vanishes against near-white content.
+  return isTouchDevice()
+    ? ''
+    : 'rounded-[28px] border-0 bg-composer text-composer-ink glass-input light-mode:composer-shadow';
+}
+
+/**
+ * A card drawn on the composer surface (the sidebar promo card and the Quew
+ * task card share it): the composer chrome on desktop, a plain bordered card
+ * on touch.
+ */
+export function composerCardClass(): string {
+  return isTouchDevice()
+    ? 'rounded-xl border border-edge-muted bg-control'
+    : composerSurfaceClass();
+}
+
+/**
  * Shared composer chrome. Use `as="div"` to style an existing card or layout
  * root without adding Surface sizing, clipping, depth, or touch styling.
  */
@@ -35,13 +58,7 @@ export function ComposerSurface(
     <Dynamic
       component={local.as ?? ComposerPanel}
       {...rest}
-      class={cn(
-        // Light mode keeps the composer's wide halo: a fine outline alone
-        // vanishes against near-white content.
-        !isTouchDevice() &&
-          'rounded-[28px] border-0 bg-composer text-composer-ink glass-input light-mode:composer-shadow',
-        local.class
-      )}
+      class={cn(composerSurfaceClass(), local.class)}
     />
   );
 }

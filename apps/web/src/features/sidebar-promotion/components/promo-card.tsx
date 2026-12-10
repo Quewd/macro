@@ -1,6 +1,6 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import XIcon from '@icon/system/regular/x.svg';
-import { Button, ComposerSurface, cn } from '@ui';
+import { Button, cn, composerCardClass } from '@ui';
 import { Show } from 'solid-js';
 import { LogoStack, type PromotionLogo } from './logo-stack';
 
@@ -26,13 +26,9 @@ export function PromoCard(props: {
   onDismiss(): void;
 }) {
   return (
-    <ComposerSurface
-      as="div"
+    <div
       role="region"
-      class={cn(
-        'w-full p-4',
-        isTouchDevice() && 'rounded-xl border border-edge-muted bg-control'
-      )}
+      class={cn(composerCardClass(), 'w-full p-4')}
       aria-label={props.headline}
     >
       {/* Same-height row: the logos and the close glyph share one inset. */}
@@ -80,6 +76,6 @@ export function PromoCard(props: {
           )}
         </Show>
       </div>
-    </ComposerSurface>
+    </div>
   );
 }

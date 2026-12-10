@@ -1,13 +1,9 @@
 /* Quew task card: the Quewd task card's own measurements.
- * 640 x 134, padding 16, radius 28, 1px border, soft lift. Rows: person 24,
+ * 640 x 134, padding 16. Its surface (fill, radius, rim, shadow) is the
+ * sidebar promo card's: composerCardClass() in @ui, so the two cannot drift. Rows: person 24,
  * 8 gap, status 20 over a 16 sub-line, 8 gap, time bar 24. Right column 190.
  * Dark is this build's default; light follows the theme switch. */
 .quew-card-row {
-  --quew-card-surface: #303030;
-  --quew-card-border: rgb(5 41 77 / 0.1);
-  --quew-card-shadow: 0 2px 8px rgb(0 0 0 / 0.06);
-  --quew-card-shadow-raised:
-    0 8px 28px rgb(0 0 0 / 0.12), 0 2px 6px rgb(0 0 0 / 0.05);
   --quew-card-ring: color-mix(in srgb, var(--quewd-brand-azure) 65%, #fff);
   --quew-card-ink: #e3e3e3;
   --quew-card-muted: rgb(255 255 255 / 0.56);
@@ -31,8 +27,6 @@
 }
 
 [data-theme-light='true'] .quew-card-row {
-  --quew-card-surface: #ffffff;
-  --quew-card-border: rgb(5 41 77 / 0.1);
   --quew-card-ring: var(--quewd-brand-azure);
   --quew-card-ink: #202020;
   --quew-card-muted: rgb(0 0 0 / 0.56);
@@ -60,29 +54,27 @@
   max-height: 134px;
   margin-inline: auto;
   padding: 16px;
-  border: 1px solid var(--quew-card-border);
-  border-radius: 28px;
-  background: var(--quew-card-surface);
   color: var(--quew-card-ink);
-  box-shadow: var(--quew-card-shadow);
   transition:
     scale 220ms cubic-bezier(0.32, 0.72, 0, 1),
-    translate 220ms cubic-bezier(0.32, 0.72, 0, 1),
-    box-shadow 220ms cubic-bezier(0.32, 0.72, 0, 1),
-    border-color 220ms cubic-bezier(0.32, 0.72, 0, 1);
+    translate 220ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-/* The focused card (keyboard or pointer) takes the card's 2px ring, 4px in.
- * Hover lifts it: scale 1.015, 2px rise, the raised shadow; a press is 0.97.
- * A selected card takes the brand edge. */
+/* A selected card takes a 1px brand edge and a faint brand wash over the
+ * surface. The focused card (keyboard or pointer) takes the card's 2px ring,
+ * 4px in. Hover lifts it: scale 1.015, 2px rise; a press is 0.97. The shadow
+ * stays the promo card's. */
+.quew-card-row[data-quew-checked='true'] .quew-card {
+  outline: 1px solid var(--quewd-brand-azure);
+  outline-offset: -1px;
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--quewd-brand-azure) 5%, transparent),
+    color-mix(in srgb, var(--quewd-brand-azure) 5%, transparent)
+  );
+}
 .quew-card-row[data-quew-highlighted='true'] .quew-card {
   outline: 2px solid var(--quew-card-ring);
   outline-offset: -4px;
-}
-@media (hover: hover) and (pointer: fine) {
-  .quew-card-row:hover .quew-card {
-    box-shadow: var(--quew-card-shadow-raised);
-  }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .quew-card-row:hover .quew-card {
@@ -94,24 +86,10 @@
     translate: 0 0;
   }
 }
-.quew-card-row[data-quew-checked='true'] .quew-card {
-  border-color: var(--quewd-brand-azure);
-  background: color-mix(
-    in srgb,
-    var(--quewd-brand-azure) 5%,
-    var(--quew-card-surface)
-  );
-}
 .quew-card[data-tone='success'] {
-  border-color: color-mix(
-    in srgb,
-    var(--quew-card-success) 35%,
-    var(--quew-card-border)
-  );
-  background: color-mix(
-    in srgb,
-    var(--quew-card-success) 8%,
-    var(--quew-card-surface)
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--quew-card-success) 8%, transparent),
+    color-mix(in srgb, var(--quew-card-success) 8%, transparent)
   );
 }
 .quew-card[data-canceled='true'] {

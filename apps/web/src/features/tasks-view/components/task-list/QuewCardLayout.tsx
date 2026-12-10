@@ -40,6 +40,7 @@ import { formatStartDueCompact, startDueOf } from '@property/utils/start-due';
 import { useBulkSaveEntityPropertiesMutation } from '@queries/properties/entity';
 import { EntityType } from '@service-properties/generated/schemas/entityType';
 import type { SoupProperty } from '@service-storage/generated/schemas/soupProperty';
+import { composerCardClass } from '@ui';
 import { cn } from '@ui/utils/classname';
 import { type Accessor, createMemo, Show, Suspense } from 'solid-js';
 import {
@@ -245,9 +246,10 @@ export function QuewCardLayout(props: QuewCardLayoutProps) {
       saveHandler={saveHandler}
     >
       {/* The Quewd task card: who, where it stands, the countdown and the
-              time bar. Every control the row had is still here. */}
+              time bar. Every control the row had is still here. It is drawn
+              on the sidebar promo card's surface (composerCardClass). */}
       <Entity.Layout
-        class="quew-card"
+        class={cn('quew-card', composerCardClass())}
         data-tone={progress().tone}
         data-canceled={statusKind() === 'canceled' ? 'true' : undefined}
       >
