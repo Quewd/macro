@@ -65,7 +65,10 @@ impl SesClient {
         let Some(invite_email) = self.invite_email.clone() else {
             return Err(anyhow::anyhow!("invite_email is not set"));
         };
-        let html = invite_user::build_user_invite_message(organization_name, &self.environment);
+        let html = invite_user::build_user_invite_message(
+            organization_name,
+            &invite_user::app_origin(&self.environment),
+        );
         self.deliver(
             &invite_email,
             email,

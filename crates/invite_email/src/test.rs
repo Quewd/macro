@@ -339,6 +339,17 @@ fn invitation_logos_keep_the_png_aspect_ratio() {
 }
 
 #[test]
+fn email_links_use_the_app_service_url() {
+    for env in [Environment::Production, Environment::Develop] {
+        let app = AppServiceUrl::default_for_environment(env);
+        assert_eq!(frontend_host(env), app_host(&app));
+    }
+    // The configured value, not a literal host, decides where links open.
+    let configured = app_host(&AppServiceUrl::from_static("https://app.example.test"));
+    assert_eq!(configured.as_str(), "https://app.example.test/");
+}
+
+#[test]
 fn referral_url_does_not_panic() {
     let invite = make_invite();
     let _url = invite.referral_url();

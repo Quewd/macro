@@ -17,6 +17,7 @@ pub use colleague_joined::ColleagueJoinedMacro;
 
 use askama::Template;
 use macro_env::Environment;
+use macro_service_urls::AppServiceUrl;
 use macro_user_id::cowlike::CowLike;
 use macro_user_id::email::EmailStr;
 use macro_user_id::email::ReadEmailParts;
@@ -89,18 +90,22 @@ impl Notification for InviteToMacro {
 
 const MINUTES_PER_WEEK: u64 = 60 * 24 * 7;
 
+/// The app origin email links open: [`AppServiceUrl`] (override with
+/// `OVERRIDE_APP_SERVICE_URL`), or the local dev server's port.
 fn frontend_host(env: Environment) -> Url {
-    let host = match env {
-        Environment::Production => "https://macro.com".to_string(),
-        Environment::Develop => "https://dev.macro.com".to_string(),
-        Environment::Local => {
-            #[expect(clippy::disallowed_methods, reason = "Only used when running locally")]
-            let port = std::env::var("FRONTEND_PORT").unwrap_or_else(|_| "3000".to_string());
-            format!("http://localhost:{port}")
-        }
-    };
+    if matches!(env, Environment::Local) {
+        #[expect(clippy::disallowed_methods, reason = "Only used when running locally")]
+        let port = std::env::var("FRONTEND_PORT").unwrap_or_else(|_| "3000".to_string());
+        return Url::parse(&format!("http://localhost:{port}"))
+            .expect("a localhost origin with a port is a valid url");
+    }
+    let app = AppServiceUrl::new_for_environment(env)
+        .unwrap_or_else(|_| AppServiceUrl::default_for_environment(env));
+    app_host(&app)
+}
 
-    Url::parse(&host).expect("all the inputs are static, valid values")
+fn app_host(app: &AppServiceUrl) -> Url {
+    app.parse_url().expect("the app service url is a valid url")
 }
 
 fn signup_url(env: Environment) -> Url {
