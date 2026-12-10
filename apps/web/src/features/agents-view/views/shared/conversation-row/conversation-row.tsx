@@ -14,6 +14,7 @@ import {
   sortConversationTimestamp,
 } from '../../../core/conversation-list';
 import { conversationState } from '../../../core/conversation-state';
+import { conversationWaitingSince } from '../../../core/conversation-waiting';
 import { compactAge } from '../../../core/format-age';
 import type { AgentsMode } from '../../../core/mode';
 import type { AgentConversationEntity } from '../../../core/recent-conversations';
@@ -60,6 +61,10 @@ export function ConversationRow(props: {
       failed={failed()}
       unread={unreadFilterFn(props.conversation)}
       waiting={props.waiting}
+      waitingSince={conversationWaitingSince(
+        props.conversation,
+        !!props.waiting || state() === 'waiting'
+      )}
       attention={conversationAttention(props.conversation, isRead)}
       untitled={!props.conversation.name}
       active={props.active}

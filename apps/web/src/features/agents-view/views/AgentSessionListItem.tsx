@@ -58,7 +58,7 @@ export function AgentSessionListItem(props: Props) {
 
   // One dot per row, in the leading slot: failed, or unread / needs you.
   const waitingFrom = () =>
-    props.surface === 'home' && (props.unread || state() === 'waiting')
+    props.unread || state() === 'waiting'
       ? (props.waitingSince ?? conversationTimestamp(props.entity))
       : undefined;
   const leadingDot = () =>

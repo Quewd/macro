@@ -1,12 +1,17 @@
+import { WaitingClock } from '@app/features/home/components/WaitingClock';
 import { t } from '@app/lib/i18n';
 import { unreadFilterFn } from '@entity/utils/filter';
 import ArchiveIcon from '@icon/system/regular/archive.svg';
-import { Button } from '@ui';
+import { Button, cn } from '@ui';
 import { Show } from 'solid-js';
 import { PhoneListLeading } from '../../../components/phone-list-leading';
 import { SessionStatusGlyph } from '../../../components/session-status-glyph/session-status-glyph';
 import type { ConversationActions } from '../../../context/conversation-actions';
 import { conversationState } from '../../../core/conversation-state';
+import {
+  conversationWaitingSince,
+  withoutUnreadDot,
+} from '../../../core/conversation-waiting';
 import type { AgentsMode } from '../../../core/mode';
 import type { AgentConversationEntity } from '../../../core/recent-conversations';
 import { literalSearchRange } from '../../../core/search-match';
@@ -38,13 +43,23 @@ export function PhoneConversationRow(props: {
           props.conversation.turnState
         )
       : 'dormant';
+  const since = () =>
+    props.archived
+      ? undefined
+      : conversationWaitingSince(
+          props.conversation,
+          !!props.waiting || state() === 'waiting'
+        );
   const status = () =>
-    sessionRowStatus(
-      state(),
-      props.conversation.type === 'agent_session' &&
-        props.conversation.turnState === 'failed',
-      unreadFilterFn(props.conversation),
-      !!props.waiting
+    withoutUnreadDot(
+      sessionRowStatus(
+        state(),
+        props.conversation.type === 'agent_session' &&
+          props.conversation.turnState === 'failed',
+        unreadFilterFn(props.conversation),
+        !!props.waiting
+      ),
+      since() !== undefined
     );
   const title = () =>
     props.conversation.name ||
@@ -70,7 +85,12 @@ export function PhoneConversationRow(props: {
             <ArchiveIcon class="size-3.5 text-ink-muted" />
           </Show>
         </PhoneListLeading>
-        <span class="min-w-0 flex-1 truncate text-base font-normal">
+        <span
+          class={cn(
+            'min-w-0 flex-1 truncate text-base font-normal',
+            since() !== undefined && 'text-accent'
+          )}
+        >
           <Show when={match()} fallback={title()}>
             {(range) => (
               <>
@@ -83,6 +103,7 @@ export function PhoneConversationRow(props: {
             )}
           </Show>
         </span>
+        <Show when={since()}>{(from) => <WaitingClock since={from()} />}</Show>
       </Button>
       <Show when={code()} fallback={<span class="w-11 shrink-0" />}>
         {(details) => (

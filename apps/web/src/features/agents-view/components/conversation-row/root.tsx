@@ -31,7 +31,7 @@ export function ConversationRowRoot(props: ConversationRowProps) {
       <ViewSidebar.Item
         as="div"
         active={props.active}
-        class="group/conversation relative text-ink bg-(--conversation-row-overlay) [--conversation-row-overlay:transparent] not-aria-[current=page]:hover:[--conversation-row-overlay:var(--color-hover)] not-aria-[current=page]:focus-within:[--conversation-row-overlay:var(--color-hover)] group-data-[state=open]/cm-trigger:not-aria-[current=page]:[--conversation-row-overlay:var(--color-hover)] aria-[current=page]:[--conversation-row-overlay:var(--color-active)]"
+        class="group/conversation relative text-ink bg-(--conversation-row-overlay) [--conversation-row-overlay:transparent] not-aria-[current=page]:hover:[--conversation-row-overlay:var(--color-hover)] not-aria-[current=page]:focus-within:[--conversation-row-overlay:var(--color-hover)] group-data-[state=open]/cm-trigger:not-aria-[current=page]:[--conversation-row-overlay:var(--color-hover)] aria-[current=page]:[--conversation-row-overlay:var(--color-hover)]"
         data-agent-session-row={props.id}
         data-kind={props.kind}
         data-session-state={props.state}

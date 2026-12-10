@@ -871,11 +871,9 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
     expect(view.container.querySelector('[data-kind="code"]')).toBeTruthy();
   });
 
-  it('shows unread in the row dot slot (a waiting clock on Home), and only the working spinner beside the time', () => {
+  it('shows unread as a waiting clock with no dot on every surface, and only the working spinner beside the time', () => {
     unreadFilter.mockReturnValue(true);
     const { view, setEntity } = setup();
-    const dot = () => screen.getByLabelText('Unread');
-    const isLeading = () => !!dot().closest('[data-view-sidebar-dot]');
     const indicators = () =>
       view.container.querySelectorAll('[data-agent-status-indicator]');
 
@@ -887,17 +885,9 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
         turnState,
         updatedAt: new Date().toISOString(),
       });
-      if (surface === 'home') {
-        // Home shows unread as a waiting clock beside a blue title, no dot.
-        expect(screen.queryByLabelText('Unread')).toBeNull();
-        expect(clock()).not.toBeNull();
-      } else {
-        expect(screen.getAllByLabelText('Unread')).toHaveLength(1);
-        expect(isLeading()).toBe(true);
-        expect(dot().classList.contains('motion-safe:animate-spin')).toBe(
-          false
-        );
-      }
+      // Every surface shows unread as a wait clock beside a blue title, no dot.
+      expect(screen.queryByLabelText('Unread')).toBeNull();
+      expect(clock()).not.toBeNull();
       expect(indicators()).toHaveLength(
         surface === 'sidebar' && turnState === 'running' ? 1 : 0
       );

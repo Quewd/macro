@@ -12,6 +12,11 @@ export type ConversationRowProps = {
   unread?: boolean;
   failed?: boolean;
   waiting?: boolean;
+  /**
+   * When the row started waiting for the person (unread or needs an answer):
+   * a blue title and a wait clock replace the dot.
+   */
+  waitingSince?: number;
   /** Working, Needs you, Stopped or Done, with the unread count. */
   attention?: Attention;
   untitled?: boolean;
