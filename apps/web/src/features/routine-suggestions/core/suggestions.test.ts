@@ -91,7 +91,7 @@ describe('drafted suggestions', () => {
       title: 'Supplier digest',
       summary: 'Every Friday, list the deliveries suppliers confirmed.',
       reason: 'Suppliers write every week.',
-      chain: { action: 'Ask AI', actionAi: true },
+      chain: { action: 'Ask Q', actionAi: true },
       reviewFirst: true,
       draft: {
         name: 'Supplier digest',

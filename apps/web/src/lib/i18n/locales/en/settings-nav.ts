@@ -15,7 +15,7 @@ export default {
   tabCalls: 'Qonnect',
   tabAgents: 'Agents',
   tabRoutines: 'Routines',
-  tabCrm: 'CRM',
+  tabCrm: 'Customers',
   tabAccount: 'Account',
   tabAppearance: 'Appearance',
   tabNotifications: 'Notifications',

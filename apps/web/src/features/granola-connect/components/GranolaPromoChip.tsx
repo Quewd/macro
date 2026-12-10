@@ -28,7 +28,7 @@ export function GranolaPromoChip(props: {
           Connect Granola
         </span>
         <span class="block text-xs text-ink-muted">
-          Import meetings as calls
+          Import meetings into Qonnect
         </span>
       </span>
       <Show

@@ -36,7 +36,7 @@ export function CallsHeader() {
         return true;
       },
     },
-    sort: { description: 'Sort calls', run: () => setSortOpen(true) },
+    sort: { description: 'Sort Qonnect', run: () => setSortOpen(true) },
   });
   const { consolidatedFiltersList, resetToTabDefaults } =
     useFilterRefinements();
@@ -58,7 +58,7 @@ export function CallsHeader() {
           <ListSortDropdown
             grouped
             size="icon-md"
-            label="Sort calls"
+            label="Sort Qonnect"
             value={
               DEFAULT_SORT_OPTIONS.find(
                 (option) => option.value === view.soup.sort.active()[0]?.id

@@ -31,6 +31,8 @@ import { useSoupView } from './soup-view-context';
 
 type FallbackContent = {
   plural: string;
+  /** Replaces the generic "No {plural} to show" heading. */
+  title?: string;
   graphic?: Component<{ class?: string }>;
   description?: JSXElement;
   create?: { label: string; blockName: CreatableName };
@@ -64,12 +66,13 @@ const FALLBACK_CONTENT: Partial<Record<ListView, FallbackContent>> = {
   },
   calls: {
     plural: 'calls',
+    title: 'Nothing in Qonnect yet',
     graphic: EmptyStateCallsGraphic,
     description: (
       <>
-        See recordings, transcriptions and summaries of your Quewd calls.
+        Recordings, transcripts and summaries from Qonnect show up here.
         <br />
-        Calls are available to agents.
+        Agents can use them too.
       </>
     ),
     documentationUrl: `${DOCS_BASE}/product/calls`,
@@ -355,7 +358,7 @@ export function EmptyState(props: {
           return (
             <EmptyStatePanel
               graphic={fallback.graphic ?? EmptyStateInboxZeroGraphic}
-              title={`No ${fallback.plural} to show`}
+              title={fallback.title ?? `No ${fallback.plural} to show`}
               description={fallback.description}
               primaryAction={createAction()}
               documentationUrl={fallback.documentationUrl}

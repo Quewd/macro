@@ -491,7 +491,7 @@ export function ChatInput(props: ChatInputComponentProps) {
                 onConnect={itemDrop.onConnect}
                 placeholder={
                   props.placeholder ??
-                  (isTouchDevice() ? 'Ask AI…' : 'Ask AI, @mention anything')
+                  (isTouchDevice() ? 'Ask Q…' : 'Ask Q, @mention anything')
                 }
                 initialValue={props.initialValue}
                 autofocus={
