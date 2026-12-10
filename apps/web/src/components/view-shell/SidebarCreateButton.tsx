@@ -1,5 +1,5 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import PlusIcon from '@icon/system/regular/plus.svg';
+import NotePencilIcon from '@icon/system/regular/note-pencil.svg';
 import { pressHandlers } from '@ui';
 import { type JSX, Show } from 'solid-js';
 import { ViewCreateButton } from './ViewCreateButton';
@@ -56,9 +56,10 @@ export function SidebarCreateButton(props: {
             props.onCreate();
           })}
         >
-          <ViewSidebar.Icon>
-            <PlusIcon class="size-4" />
-          </ViewSidebar.Icon>
+          <NotePencilIcon
+            data-sidebar-row-icon=""
+            class="size-4 shrink-0 text-ink"
+          />
           <span class="truncate">{props.label}</span>
         </ViewSidebar.Action>
       }

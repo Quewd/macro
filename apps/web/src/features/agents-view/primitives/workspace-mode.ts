@@ -1,21 +1,26 @@
-import { useFeatureFlag } from '@app/lib/analytics/posthog';
-import { enableComposerAutoMode } from '@core/constant/featureFlags';
 import { createSignal } from 'solid-js';
-import type { ComposerMode } from '../core/mode';
+import type { AgentsMode, ComposerMode } from '../core/mode';
 
 /**
- * Whether the new-conversation composer picks the agent kind per prompt
- * (Auto), or always starts chat agents (Chat) or coding agents (Code).
- * Every composer opens in Auto; a Chat or Code choice lasts only while it is
- * mounted. Auto reads as Chat for anyone without {@link enableComposerAutoMode}.
+ * Chat or Code, chosen in the top-left view menu (as Codex's ChatGPT / Codex
+ * switcher). One choice for the whole app: Home's composer, the Agents
+ * composer and the menu's check all read it. Opens in Chat.
+ */
+const [sharedMode, setSharedMode] = createSignal<AgentsMode>('chat');
+
+/** The app's composer mode, for surfaces outside a composer (the view menu). */
+export const composerMode = sharedMode;
+
+export function setComposerMode(mode: ComposerMode) {
+  // Auto is no longer offered; a stale caller asking for it gets Chat.
+  setSharedMode(mode === 'code' ? 'code' : 'chat');
+}
+
+/**
+ * Whether a new-conversation composer starts chat agents (Chat) or coding
+ * agents (Code). Every composer shares {@link composerMode}.
  */
 export function createWorkspaceMode() {
-  const autoFlag = useFeatureFlag(enableComposerAutoMode);
-  const autoAvailable = () => autoFlag().enabled;
-  const [stored, setMode] = createSignal<ComposerMode>('auto');
-  const mode = (): ComposerMode => {
-    const value = stored();
-    return value === 'auto' && !autoAvailable() ? 'chat' : value;
-  };
-  return { mode, setMode, autoAvailable };
+  const mode = (): ComposerMode => sharedMode();
+  return { mode, setMode: setComposerMode, autoAvailable: () => false };
 }

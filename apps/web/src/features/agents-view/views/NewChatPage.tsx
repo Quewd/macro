@@ -24,14 +24,10 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { uploadFile } from '@core/util/upload';
 import type { AgentSessionEntity } from '@entity';
-import ChatIcon from '@icon/system/regular/chat-circle.svg';
-import CodeIcon from '@icon/system/regular/code.svg';
-import AutoIcon from '@icon/system/regular/sparkle.svg';
 import { useAgentCapabilitiesQuery } from '@queries/agents/capabilities';
 import { chooseAgentMode } from '@queries/agents/mode-choice';
 import { useAiBillingSummaryQuery } from '@queries/auth/ai-billing';
 import type { PromptAttachment } from '@service-agent-harness/generated/schemas';
-import { Tabs } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
 import {
   createEffect,
@@ -51,11 +47,7 @@ import { createChatUsage } from '../../usage/chat-usage';
 import { ChatComposer } from '../components/ChatComposer';
 import { QuewdBackdrop } from '../components/quewd-backdrop/QuewdBackdrop';
 import { type AgentKind, kindForMode, modeForKind } from '../core/agent-kind';
-import {
-  type AgentsMode,
-  agentsModeLabel,
-  type ComposerMode,
-} from '../core/mode';
+import type { AgentsMode, ComposerMode } from '../core/mode';
 import { defaultBranchFor, sameRepository } from '../core/repository';
 import {
   MACRO_PERSONA_ID,
@@ -726,48 +718,6 @@ export function NewChatPage(props: {
   // Full new-session views share Home's below-composer mode/repository row.
   // Only the collapsed phone accessory keeps its compact upper drawer.
   const homeLayout = () => Boolean(props.homeLayout || !props.compact);
-  const modeSwitch = () => (
-    <div
-      ref={tourTarget(AGENTS_TOUR.modeSwitch)}
-      // Home's row doesn't wrap, so its switch shrinks to fit narrow windows.
-      class={homeLayout() ? 'min-w-0' : 'shrink-0'}
-    >
-      <Tabs
-        aria-label="Conversation mode"
-        options={[
-          ...(ownMode.autoAvailable()
-            ? [
-                {
-                  value: 'auto' as const,
-                  label: agentsModeLabel('auto'),
-                  icon: AutoIcon,
-                },
-              ]
-            : []),
-          { value: 'chat', label: agentsModeLabel('chat'), icon: ChatIcon },
-          { value: 'code', label: agentsModeLabel('code'), icon: CodeIcon },
-        ]}
-        {...(homeLayout()
-          ? {
-              variant: 'track' as const,
-              fullWidth: true,
-              class: ownMode.autoAvailable()
-                ? 'w-72 max-w-full touch:w-36'
-                : 'w-56 max-w-full touch:w-24',
-            }
-          : {
-              variant: 'grouped' as const,
-              touch: 'inset' as const,
-              size: isTouchDevice() ? ('composer' as const) : ('sm' as const),
-            })}
-        // Phones keep the icons; the name stays for assistive tech.
-        iconOnly={isTouchDevice()}
-        value={mode()}
-        onChange={setMode}
-      />
-    </div>
-  );
-
   const repositoryPicker = () => (
     <RepositoryPicker
       compactPhone={phoneComposer()}
@@ -813,16 +763,17 @@ export function NewChatPage(props: {
           </div>
         </div>
       }
+      // Chat or Code is chosen in the top-left view menu; Code keeps its
+      // repository picker under the composer.
       drawer={
-        <div
-          class="flex min-w-0 items-center gap-2"
-          classList={{
-            'w-full': isTouchDevice() || homeLayout(),
-            'flex-wrap not-touch:justify-end': !homeLayout(),
-          }}
-        >
-          {modeSwitch()}
-          <Show when={coding()}>
+        coding() ? (
+          <div
+            class="flex min-w-0 items-center gap-2"
+            classList={{
+              'w-full': isTouchDevice() || homeLayout(),
+              'flex-wrap not-touch:justify-end': !homeLayout(),
+            }}
+          >
             <div
               class="min-w-0"
               classList={{
@@ -833,10 +784,11 @@ export function NewChatPage(props: {
             >
               {repositoryPicker()}
             </div>
-          </Show>
-        </div>
+          </div>
+        ) : undefined
       }
-      drawerOpen
+      drawerOpen={coding()}
+      expanded={homeLayout()}
       placeholder={coding() ? 'Describe what you want to build' : undefined}
       onSend={send}
       onMentionUser={selectMentionedAgent}

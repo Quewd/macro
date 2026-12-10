@@ -5,7 +5,8 @@ import type { JSX } from 'solid-js';
 export type BubbleSender = 'me' | 'claude' | 'chatgpt' | 'other';
 
 const tones: Record<BubbleSender, string> = {
-  me: 'bg-(--quewd-brand-deep) text-white',
+  // Quewd azure, the brand's bright blue (Send's face), not the deep navy end.
+  me: 'bg-(--quewd-brand-azure) text-white',
   claude: 'bg-[#c15f3c] text-white',
   // White in the dark theme, black in the light one.
   chatgpt:
