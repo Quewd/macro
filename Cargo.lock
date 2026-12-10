@@ -781,7 +781,6 @@ dependencies = [
  "macro_env",
  "macro_env_var",
  "macro_event_broker",
- "macro_middleware",
  "macro_queues",
  "macro_service_urls",
  "macro_tower_layers",
@@ -812,6 +811,7 @@ dependencies = [
  "projects",
  "prompt",
  "properties",
+ "quewd_middleware",
  "rate_limit",
  "rdkafka",
  "readonly_pool",
@@ -2512,7 +2512,6 @@ dependencies = [
  "macro_env",
  "macro_env_var",
  "macro_event_broker",
- "macro_middleware",
  "macro_queues",
  "macro_service_urls",
  "macro_tower_layers",
@@ -2534,6 +2533,7 @@ dependencies = [
  "onboarding",
  "passwords",
  "quewd_cache_client",
+ "quewd_middleware",
  "rand 0.9.4",
  "rate_limit",
  "redis",
@@ -5880,7 +5880,6 @@ dependencies = [
  "macro_entrypoint",
  "macro_env",
  "macro_env_var",
- "macro_middleware",
  "macro_queues",
  "macro_uuid",
  "model",
@@ -5889,6 +5888,7 @@ dependencies = [
  "opentelemetry",
  "opentelemetry_sdk",
  "pptx_engine",
+ "quewd_middleware",
  "rs-libreoffice-bindings",
  "s3_client",
  "s3_key",
@@ -7338,7 +7338,6 @@ dependencies = [
  "macro_env",
  "macro_env_var",
  "macro_event_broker",
- "macro_middleware",
  "macro_queues",
  "macro_service_urls",
  "macro_tower_layers",
@@ -7369,6 +7368,7 @@ dependencies = [
  "projects",
  "properties",
  "quewd_axum_utils",
+ "quewd_middleware",
  "quewd_sha_count_client",
  "quewd_sync_service_jwt",
  "rate_limit",
@@ -8354,7 +8354,6 @@ dependencies = [
  "macro_env",
  "macro_env_var",
  "macro_event_broker",
- "macro_middleware",
  "macro_queues",
  "macro_service_urls",
  "macro_tower_layers",
@@ -8371,6 +8370,7 @@ dependencies = [
  "notification",
  "opentelemetry",
  "opentelemetry_sdk",
+ "quewd_middleware",
  "rand 0.9.4",
  "redis",
  "regex",
@@ -11820,9 +11820,9 @@ dependencies = [
  "macro_cors",
  "macro_entrypoint",
  "macro_env",
- "macro_middleware",
  "macro_tower_layers",
  "model",
+ "quewd_middleware",
  "reqwest 0.13.4",
  "secretsmanager_client",
  "serde",
@@ -13805,28 +13805,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "macro_middleware"
-version = "0.1.0"
-dependencies = [
- "agent_correlation",
- "anyhow",
- "axum",
- "entity_access_db_utils",
- "ip_extractor",
- "macro_db_client",
- "macro_user_id",
- "macro_uuid",
- "model",
- "model-entity",
- "models_permissions",
- "serde",
- "sqlx",
- "tokio",
- "tracing",
- "workspace-hack",
-]
-
-[[package]]
 name = "macro_queues"
 version = "0.1.0"
 dependencies = [
@@ -15299,7 +15277,6 @@ dependencies = [
  "macro_env",
  "macro_env_var",
  "macro_event_broker",
- "macro_middleware",
  "macro_queues",
  "macro_service_urls",
  "macro_tower_layers",
@@ -15314,6 +15291,7 @@ dependencies = [
  "notification",
  "notification_db_client",
  "notification_inbox",
+ "quewd_middleware",
  "rate_limit",
  "readonly_pool",
  "redis",
@@ -17672,6 +17650,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "quewd_middleware"
+version = "0.1.0"
+dependencies = [
+ "agent_correlation",
+ "anyhow",
+ "axum",
+ "entity_access_db_utils",
+ "ip_extractor",
+ "macro_db_client",
+ "macro_user_id",
+ "macro_uuid",
+ "model",
+ "model-entity",
+ "models_permissions",
+ "serde",
+ "sqlx",
+ "tokio",
+ "tracing",
+ "workspace-hack",
+]
+
+[[package]]
 name = "quewd_redis"
 version = "0.1.0"
 dependencies = [
@@ -19397,7 +19397,6 @@ dependencies = [
  "macro_env_var",
  "macro_event_broker",
  "macro_event_topics",
- "macro_middleware",
  "macro_queues",
  "macro_service_urls",
  "macro_user_id",
@@ -19417,6 +19416,7 @@ dependencies = [
  "projects",
  "properties",
  "psd_engine",
+ "quewd_middleware",
  "rand 0.9.4",
  "rdkafka",
  "rootcause",

@@ -268,7 +268,7 @@ fn api_router(state: ApiContext) -> Router<ApiContext> {
         .nest(
             "/webhooks",
             webhooks::router().layer(axum::middleware::from_fn(
-                macro_middleware::connection_drop_prevention_handler,
+                quewd_middleware::connection_drop_prevention_handler,
             )),
         )
 }

@@ -4,7 +4,7 @@ use axum::{
     http::{HeaderMap, StatusCode, header::USER_AGENT},
     response::{IntoResponse, Response},
 };
-use macro_middleware::tracking::ClientIp;
+use quewd_middleware::tracking::ClientIp;
 
 use std::borrow::Cow;
 

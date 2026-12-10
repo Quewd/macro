@@ -95,7 +95,7 @@ impl<B: MacroEventBroker> EntityLifecycleService for DssEntityLifecycleAdapter<B
         // middleware's get-or-create so a first-time share succeeds. The
         // caller has already proven Owner access, so the thread exists.
         let permission =
-            macro_middleware::cloud_storage::thread::ensure_thread_exists::insert_thread_share_permissions(
+            quewd_middleware::cloud_storage::thread::ensure_thread_exists::insert_thread_share_permissions(
                 &self.db,
                 &entity.entity_id,
             )

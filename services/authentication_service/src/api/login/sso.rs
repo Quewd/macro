@@ -6,7 +6,7 @@ use axum::{
     http::{HeaderMap, StatusCode, header::USER_AGENT},
     response::{IntoResponse, Redirect, Response},
 };
-use macro_middleware::tracking::ClientIp;
+use quewd_middleware::tracking::ClientIp;
 use model::response::ErrorResponse;
 use serde_utils::urlencode::UrlEncoded;
 use url::Url;

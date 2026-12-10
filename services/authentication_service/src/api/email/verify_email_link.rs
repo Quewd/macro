@@ -4,7 +4,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Redirect, Response},
 };
-use macro_middleware::tracking::ClientIp;
+use quewd_middleware::tracking::ClientIp;
 
 use crate::api::{context::ApiContext, utils::default_redirect_url};
 use crate::service::user::create_user::create_user_profile;

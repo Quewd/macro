@@ -91,7 +91,7 @@ macro_event_broker = { path = "../../crates/macro_event_broker", default-feature
 ], optional = true }
 macro_event_topics = { path = "../../crates/macro_event_topics", optional = true }
 macro_queues = { path = "../../crates/macro_queues" }
-macro_middleware = { path = "../../crates/macro_middleware", default-features = false }
+quewd_middleware = { path = "../../crates/macro_middleware", default-features = false }
 macro_user_id = { path = "../../crates/macro_user_id" }
 mention_utils = { path = "../../crates/mention_utils" }
 document_sub_type = { path = "../../crates/document_sub_type" }

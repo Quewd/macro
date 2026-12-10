@@ -138,7 +138,7 @@ macro_event_broker = { path = "../../crates/macro_event_broker" }
 messages = { path = "../../crates/messages", features = ["broker", "delivery", "static_media"] }
 macro_env_var = { path = "../../crates/macro_env_var" }
 macro_queues = { path = "../../crates/macro_queues" }
-macro_middleware = { path = "../../crates/macro_middleware", default-features = false, features = [
+quewd_middleware = { path = "../../crates/macro_middleware", default-features = false, features = [
   "tracking",
 ] }
 mention_utils = { path = "../../crates/mention_utils" }

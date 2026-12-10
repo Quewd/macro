@@ -9,7 +9,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use http_body_util::BodyExt;
-use macro_middleware::tracking::ClientIp;
+use quewd_middleware::tracking::ClientIp;
 
 /// Rate limit for validating passwordless login code
 #[tracing::instrument(skip(ctx, req, next, ip_context), fields(client_ip=%ip_context), err(Debug))]

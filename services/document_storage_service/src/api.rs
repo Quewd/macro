@@ -226,13 +226,13 @@ fn api_router(state: ApiContext) -> Router {
                     state.documents_state.clone(),
                 ))
                 .layer(ServiceBuilder::new().layer(axum::middleware::from_fn(
-                    macro_middleware::connection_drop_prevention_handler,
+                    quewd_middleware::connection_drop_prevention_handler,
                 ))),
         )
         .nest(
             "/history",
             history::router().layer(compose_layers![
-                axum::middleware::from_fn(macro_middleware::connection_drop_prevention_handler),
+                axum::middleware::from_fn(quewd_middleware::connection_drop_prevention_handler),
                 CompressionLayer::new(),
             ]),
         )
@@ -241,19 +241,19 @@ fn api_router(state: ApiContext) -> Router {
         .nest(
             "/threads",
             threads::router(state.clone()).layer(axum::middleware::from_fn(
-                macro_middleware::connection_drop_prevention_handler,
+                quewd_middleware::connection_drop_prevention_handler,
             )),
         )
         .nest(
             "/user_document_view_location",
             user_document_view_location::router(state.clone()).layer(axum::middleware::from_fn(
-                macro_middleware::connection_drop_prevention_handler,
+                quewd_middleware::connection_drop_prevention_handler,
             )),
         )
         .nest(
             "/pins",
             pins::router().layer(axum::middleware::from_fn(
-                macro_middleware::connection_drop_prevention_handler,
+                quewd_middleware::connection_drop_prevention_handler,
             )),
         )
         .nest(
@@ -284,7 +284,7 @@ fn api_router(state: ApiContext) -> Router {
         .nest(
             "/annotations",
             annotations::router(state.clone()).layer(axum::middleware::from_fn(
-                macro_middleware::connection_drop_prevention_handler,
+                quewd_middleware::connection_drop_prevention_handler,
             )),
         )
         .nest(
@@ -529,7 +529,7 @@ fn api_router(state: ApiContext) -> Router {
                     ),
                 )
                 .layer(ServiceBuilder::new().layer(axum::middleware::from_fn(
-                    macro_middleware::connection_drop_prevention_handler,
+                    quewd_middleware::connection_drop_prevention_handler,
                 ))),
         )
         .nest("/recents", recents::router())

@@ -83,7 +83,7 @@ fn api_router<S: ::notification::domain::service::NotificationReader>(
 ) -> Router<ApiContext> {
     let middleware = {
         ServiceBuilder::new().layer(axum::middleware::from_fn(
-            macro_middleware::connection_drop_prevention_handler,
+            quewd_middleware::connection_drop_prevention_handler,
         ))
     };
 
