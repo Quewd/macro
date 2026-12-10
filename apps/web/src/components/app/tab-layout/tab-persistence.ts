@@ -38,3 +38,28 @@ export function readPersistedTabs(userId: string): PersistedTabs | undefined {
 export function writePersistedTabs(userId: string, value: PersistedTabs) {
   storage.write(userId, JSON.stringify(value));
 }
+
+// With tabs off there is no tab list to save, only the page the person was
+// on: the desktop app reopens there (`last-url-restore.ts`).
+const lastUrlSchema = z.object({
+  version: z.literal(1),
+  url: z.string().min(1),
+});
+
+const lastUrlStorage = createUserScopedStorage('quewd:desktop:last-url');
+
+export function readLastUrl(userId: string): string | undefined {
+  const raw = lastUrlStorage.read(userId);
+  if (!raw) return;
+
+  try {
+    const parsed = lastUrlSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data.url : undefined;
+  } catch {
+    return;
+  }
+}
+
+export function writeLastUrl(userId: string, url: string) {
+  lastUrlStorage.write(userId, JSON.stringify({ version: 1, url }));
+}

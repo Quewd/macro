@@ -82,6 +82,7 @@ import {
   Suspense,
 } from 'solid-js';
 import { BundleUpdateProgressBar } from './BundleUpdateProgressBar';
+import { ConnectionBanner } from './ConnectionBanner';
 import { DesktopTitleBar } from './DesktopTitleBar';
 import { useFirstRunSetup } from './FirstRunSetup';
 import GlobalShortcuts from './GlobalHotkeys';
@@ -93,6 +94,7 @@ import { installRowPress } from './mobile/rowPress';
 import { SwipeDownDismissKeyboard } from './mobile/SwipeDownDismissKeyboard';
 import { SessionExpiredRedirect } from './SessionExpiredRedirect';
 import { useCloseTabShortcut } from './tab-layout/close-tab-shortcut';
+import { useLastUrlRestore } from './tab-layout/last-url-restore';
 import { useAppSquishHandlers } from './useAppSquishHandlers';
 
 const StarterDatabase = lazy(async () => {
@@ -168,6 +170,8 @@ export function RootFrame(props: ParentProps) {
   // render without app chrome (login, booking, meetings).
   useDesktopZoom();
   useCloseTabShortcut();
+  // Desktop, tabs off: reopen the last page at launch.
+  useLastUrlRestore();
 
   // save last_path to cookie
   createEffect(() => {
@@ -209,6 +213,7 @@ export function RootFrame(props: ParentProps) {
         <Show when={hasOverlayTitleBar}>
           <DesktopTitleBar />
         </Show>
+        <ConnectionBanner />
         <BundleUpdateProgressBar />
         <Show when={paywallOpen()}>
           <Suspense>
