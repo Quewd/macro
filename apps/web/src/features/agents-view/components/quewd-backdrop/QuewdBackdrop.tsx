@@ -76,6 +76,12 @@ export function QuewdBackdrop() {
     const onMouseLeave = (e: PointerEvent) => {
       if (e.pointerType === 'mouse') backdrop.setPointer(null);
     };
+    // pointerleave does not bubble to document, so also watch pointerout: a null relatedTarget
+    // means the mouse left the window.
+    const onMouseOut = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' && e.relatedTarget === null)
+        backdrop.setPointer(null);
+    };
     const onScroll = (e: Event) => {
       const el = e.target;
       if (!(el instanceof Element) || !el.contains(canvas)) return;
@@ -115,7 +121,8 @@ export function QuewdBackdrop() {
     window.addEventListener('touchmove', onTouch, { passive: true });
     window.addEventListener('touchend', onLeave, { passive: true });
     window.addEventListener('touchcancel', onLeave, { passive: true });
-    document.addEventListener('pointerleave', onMouseLeave);
+    document.documentElement.addEventListener('pointerleave', onMouseLeave);
+    document.addEventListener('pointerout', onMouseOut);
     window.addEventListener('scroll', onScroll, {
       capture: true,
       passive: true,
@@ -145,7 +152,11 @@ export function QuewdBackdrop() {
       window.removeEventListener('touchmove', onTouch);
       window.removeEventListener('touchend', onLeave);
       window.removeEventListener('touchcancel', onLeave);
-      document.removeEventListener('pointerleave', onMouseLeave);
+      document.documentElement.removeEventListener(
+        'pointerleave',
+        onMouseLeave
+      );
+      document.removeEventListener('pointerout', onMouseOut);
       window.removeEventListener('scroll', onScroll, { capture: true });
       window.removeEventListener(PRESS_EVENT, onPress);
       document.removeEventListener('visibilitychange', refresh);
