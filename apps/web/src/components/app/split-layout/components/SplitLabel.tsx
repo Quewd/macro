@@ -56,6 +56,8 @@ import { HeaderIsland } from './HeaderIsland';
 
 export function StaticSplitLabel(props: {
   label: string;
+  /** Drawn in place of the label text, e.g. a wordmark; the label still names the pane. */
+  mark?: JSX.Element;
   iconType?: EntityIconSelector;
   icon?: JSX.Element;
   badges?: JSX.Element;
@@ -116,7 +118,7 @@ export function StaticSplitLabel(props: {
                     props.weight === 'normal' ? 'font-normal' : 'font-semibold'
                   )}
                 >
-                  {props.label}
+                  {props.mark ?? props.label}
                 </span>
               }
             >

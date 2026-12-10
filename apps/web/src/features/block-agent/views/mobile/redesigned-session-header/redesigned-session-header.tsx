@@ -14,7 +14,7 @@ import { toast } from '@core/component/Toast/Toast';
 import { writeClipboardData } from '@core/util/dataTransfer';
 import { openExternalUrl } from '@core/util/url';
 import type { AgentSessionResponse } from '@service-agent-harness/generated/schemas';
-import { Show } from 'solid-js';
+import { type JSX, Show } from 'solid-js';
 import type { AgentSessionHeaderState } from '../../../component/agent-session-header';
 import { useAgentSession } from '../../../context/AgentSessionContext';
 import { sessionActionGroups } from '../../../core/session-action-groups';
@@ -24,6 +24,8 @@ export function MobileAgentSessionHeader(props: {
   session: AgentSessionResponse | undefined;
   header: AgentSessionHeaderState;
   onDelete?: () => void;
+  /** Drawn in place of the title text, as quewd's wordmark on its own thread. */
+  titleMark?: JSX.Element;
 }) {
   const { sessionId, metadata } = useAgentSession();
   const layout = useSplitLayout();
@@ -91,6 +93,7 @@ export function MobileAgentSessionHeader(props: {
         <MobileHeader.Title
           weight="normal"
           label={props.header.title()}
+          mark={props.titleMark}
           icon={
             <Show
               when={details()}
