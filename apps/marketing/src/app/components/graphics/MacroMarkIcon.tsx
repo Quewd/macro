@@ -1,5 +1,5 @@
 import type { JSX } from 'solid-js';
-import quewdBadgeUrl from '../../../assets/app-icons/macro-logo.svg?url';
+import quewdBadgeUrl from '../../../assets/app-icons/quewd-logo.svg?url';
 
 export const MACRO_MARK_PATHS = [
   'M0.121368 44.5707V94.6784L0.123097 94.8165C0.140592 95.5053 0.289921 96.1847 0.563153 96.8184C0.854625 97.4943 1.28114 98.1038 1.8166 98.6094L22.5065 118.144L37.6081 112.239V59.7876L15.2084 38.6654L0.121368 44.5707Z',

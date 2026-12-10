@@ -1,5 +1,5 @@
 import { For, type JSX, Show } from 'solid-js';
-import quewdBadgeUrl from '../../../assets/app-icons/macro-logo.svg?url';
+import quewdBadgeUrl from '../../../assets/app-icons/quewd-logo.svg?url';
 
 // A faithful, static implementation of the "Aidan Sketches" Figma list redesign
 // (file IOH8EtjS7V8rmxnbJzFZ2A) — a compact, denser take on the email list:
