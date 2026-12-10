@@ -1,5 +1,4 @@
 import { fileFolderDrop } from '@core/directive/fileFolderDrop';
-import ArrowsOutIcon from '@icon/system/regular/arrows-out.svg';
 import FileIcon from '@icon/system/regular/file.svg';
 import FolderIcon from '@icon/system/regular/folder.svg';
 import UploadIcon from '@icon/system/regular/upload-simple.svg';
@@ -28,7 +27,6 @@ export function FolderComposer(props: {
     folders: FileSystemDirectoryEntry[]
   ): void;
   onClose(): void;
-  onExpand?(): void;
   onSubmit(): void;
 }) {
   const [dragging, setDragging] = createSignal(false);
@@ -54,35 +52,9 @@ export function FolderComposer(props: {
       }}
     >
       <EntityComposer.Root>
-        <EntityComposer.Header>
-          <div class="flex-1 flex items-center">
-            <Show when={props.onExpand}>
-              <Button
-                variant="ghost"
-                tabIndex={-1}
-                size="icon-md"
-                aria-label="Continue editing in split"
-                tooltip="Continue editing in split"
-                disabled={props.busy}
-                onClick={props.onExpand}
-              >
-                <ArrowsOutIcon class="size-4 touch:size-6 shrink-0 pointer-events-none" />
-              </Button>
-            </Show>
-          </div>
-          <Button
-            variant="ghost"
-            tabIndex={-1}
-            size="icon-md"
-            aria-label="Close"
-            tooltip="Close"
-            disabled={props.busy}
-            onClick={props.onClose}
-          >
-            <XIcon class="size-4 touch:size-6 shrink-0 pointer-events-none" />
-          </Button>
-        </EntityComposer.Header>
-        <EntityComposer.Main class="gap-4">
+        {/* No header: Eric wants only the name, tags, Cancel and Create
+            folder. Escape and Cancel close it. */}
+        <EntityComposer.Main class="gap-4 pt-6">
           <EntityComposer.Title class="mb-0 justify-center">
             <input
               autofocus

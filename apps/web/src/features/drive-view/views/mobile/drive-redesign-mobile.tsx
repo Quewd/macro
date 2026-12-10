@@ -828,7 +828,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                             presentation="pill"
                           />
 
-                          <div class="island flex h-10 min-w-0 flex-1 items-center gap-1.5 rounded-full bg-chrome px-3.5">
+                          <div class="island flex h-10 min-w-0 flex-1 items-center gap-1.5 rounded-control bg-chrome px-3.5">
                             <Show when={activeFolderId()}>
                               <button
                                 type="button"
@@ -908,7 +908,7 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                       }
                     >
                       {/* Expanded inline search pill */}
-                      <div class="island flex h-11 min-w-0 items-center gap-2 rounded-full bg-chrome px-3">
+                      <div class="island flex h-11 min-w-0 items-center gap-2 rounded-control bg-chrome px-3">
                         <SearchIcon
                           class="size-4 shrink-0 text-ink-muted"
                           aria-hidden="true"

@@ -1,5 +1,10 @@
 import type { FileDetail } from './zipWorkerClient';
 
+/** The most files one folder upload takes. */
+export const MAX_FOLDER_FILE_COUNT = 10_000;
+// Folders are zipped without compression, so this is also the upload's size.
+export const MAX_FOLDER_BYTE_SIZE = 3 * 1000 * 1000 * 1000; // 3GB
+
 type PickedFile = Pick<File, 'name' | 'webkitRelativePath'>;
 
 export interface PickedFolderGroup<F extends PickedFile> {

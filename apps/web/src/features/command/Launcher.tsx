@@ -456,7 +456,6 @@ export function runCreateAction(
         asPopover: true,
         params: {
           parentId: options.projectId,
-          destination: options.destination,
           source,
         },
       });

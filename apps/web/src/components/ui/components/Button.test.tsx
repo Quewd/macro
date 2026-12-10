@@ -2,7 +2,7 @@ import { createLazyMemo } from '@solid-primitives/memo';
 import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Button } from './Button';
+import { Button, controlCorners } from './Button';
 import { ButtonGroup } from './ButtonGroup';
 
 afterEach(cleanup);
@@ -108,5 +108,23 @@ describe('Button', () => {
     const independent = screen.getByRole('button', { name: 'Independent' });
     expect(independent.getAttribute('data-variant')).toBe('primary');
     expect(independent.getAttribute('data-size')).toBe('md');
+  });
+});
+
+describe('controlCorners', () => {
+  it('turns pill and circle corners into the control corner', () => {
+    expect(
+      controlCorners(
+        'rounded-full touch:rounded-full rounded-full! !rounded-full rounded-l-full rounded-tr-full data-[open]:rounded-full'
+      )
+    ).toBe(
+      'rounded-control touch:rounded-control rounded-control! !rounded-control rounded-l-control rounded-tr-control data-[open]:rounded-control'
+    );
+  });
+
+  it('leaves classes aimed at the children and other corners alone', () => {
+    const classes =
+      '[&>img]:rounded-full *:rounded-full rounded-lg rounded-full-ish px-2';
+    expect(controlCorners(classes)).toBe(classes);
   });
 });

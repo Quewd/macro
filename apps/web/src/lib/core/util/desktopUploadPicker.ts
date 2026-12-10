@@ -1,4 +1,9 @@
 import {
+  MAX_FOLDER_BYTE_SIZE,
+  MAX_FOLDER_FILE_COUNT,
+} from '@core/client/folderUploadPaths';
+import { toast } from '@core/component/Toast/Toast';
+import {
   createNativeStagedUploadFile,
   NATIVE_UPLOAD_MIN_BYTES,
   type NativeStagedUploadData,
@@ -34,7 +39,27 @@ const INPUT_FALLBACK_WINDOW_MS = 1000;
 type DesktopUploadSupport = { picker: boolean; folderPicker?: boolean };
 
 /** A file in a natively picked folder: its path from the folder's parent. */
-type NativeFolderFile = NativeStagedUploadData & { relativePath: string };
+type NativeFolderFile = {
+  relativePath: string;
+  name: string;
+  mimeType: string;
+  size: number;
+  lastModified: number | null;
+  /** Null when the app may not read it. */
+  previewPath: string | null;
+};
+
+/** What `pick_desktop_upload_folder` found, and what it left out. */
+type NativeFolder = {
+  files: NativeFolderFile[];
+  /** Hidden files and folders, shortcuts, and anything unreadable. */
+  skipped: number;
+  /** Past `MAX_FOLDER_FILE_COUNT` files; `files` stops there. */
+  truncated: boolean;
+};
+
+/** How many picked files are read into the page at once. */
+const FOLDER_READ_CONCURRENCY = 6;
 
 type PickOptions = {
   multiple?: boolean;
@@ -109,7 +134,7 @@ async function pickedFile(item: NativeStagedUploadData): Promise<File | null> {
 /** Reads a picked file through the asset protocol, which streams it. */
 async function readLocalFile(
   path: string,
-  item: NativeStagedUploadData
+  item: Pick<NativeStagedUploadData, 'name' | 'mimeType' | 'lastModified'>
 ): Promise<File | null> {
   const response = await ResultAsync.fromPromise(
     webviewFetch(convertFileSrc(path)),
@@ -159,28 +184,102 @@ export async function pickUploadFilesOrOpenInput(
  * keeps the folder's structure (`Brand kit/logos/mark.svg`), as a browser's
  * folder input gives it, so the folder can be zipped as on the web.
  *
+ * A folder past the folder upload limits is refused before anything is read,
+ * and whatever the pick leaves out is counted in a toast, never dropped
+ * silently.
+ *
  * Call it inside the click that asks: a browser opens a file input only then.
  */
 export async function pickUploadFolderOrOpenInput(
   openFolderInput: () => void
 ): Promise<File[]> {
+  // Builds without the command (or before the startup probe answers) open
+  // the folder input inside the click, as before.
   if (!folderPickerAvailable) {
     openFolderInput();
     return [];
   }
   const startedAt = performance.now();
   const picked = await ResultAsync.fromPromise(
-    invoke<NativeFolderFile[]>('pick_desktop_upload_folder'),
+    invoke<NativeFolder>('pick_desktop_upload_folder'),
     (error) => error
   );
   if (picked.isErr()) {
     Telemetry.error(picked.error, { surface: 'desktop-upload-folder-picker' });
-    if (performance.now() - startedAt < INPUT_FALLBACK_WINDOW_MS)
-      openFolderInput();
+    return folderPickFailed(picked.error, startedAt, openFolderInput);
+  }
+  const folder = picked.value;
+  if (folder.truncated) {
+    toast.failure('That folder is too big to upload', {
+      subtext: `It has more than ${MAX_FOLDER_FILE_COUNT.toLocaleString()} files. Pick a smaller folder.`,
+    });
     return [];
   }
-  const files = await Promise.all(picked.value.map(folderFile));
-  return files.filter((file): file is File => file !== null);
+  const bytes = folder.files.reduce((total, file) => total + file.size, 0);
+  if (bytes > MAX_FOLDER_BYTE_SIZE) {
+    toast.failure('That folder is too big to upload', {
+      subtext: 'It is over 3 GB. Pick a smaller folder.',
+    });
+    return [];
+  }
+  const read = await readFolderFiles(folder.files);
+  const files = read.filter((file): file is File => file !== null);
+  reportLeftOut(folder.skipped + read.length - files.length);
+  return files;
+}
+
+/**
+ * The native picker failed. Inside the click's user activation the folder
+ * input opens instead; later, the next click goes straight to the input,
+ * since this build's picker can't be trusted.
+ */
+function folderPickFailed(
+  error: unknown,
+  startedAt: number,
+  openFolderInput: () => void
+): File[] {
+  folderPickerAvailable = false;
+  if (performance.now() - startedAt < INPUT_FALLBACK_WINDOW_MS) {
+    openFolderInput();
+    return [];
+  }
+  toast.failure("Couldn't open that folder", {
+    subtext:
+      typeof error === 'string' && error ? error : 'Try Add folder again.',
+  });
+  return [];
+}
+
+function reportLeftOut(count: number) {
+  if (count <= 0) return;
+  toast.alert(
+    count === 1 ? '1 item was left out' : `${count} items were left out`,
+    {
+      subtext:
+        "Hidden files, shortcuts and files that couldn't be read aren't uploaded.",
+    }
+  );
+}
+
+/** Reads the picked files a few at a time, in the folder's order. */
+async function readFolderFiles(
+  items: NativeFolderFile[]
+): Promise<(File | null)[]> {
+  const out: (File | null)[] = new Array(items.length).fill(null);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next++;
+      out[index] = await folderFile(items[index]);
+    }
+  };
+  await Promise.all(
+    Array.from(
+      { length: Math.min(FOLDER_READ_CONCURRENCY, items.length) },
+      worker
+    )
+  );
+  return out;
 }
 
 /** A picked folder's file, read in full and placed at its folder path. */

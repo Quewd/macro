@@ -97,19 +97,47 @@ pub(crate) struct DesktopUploadSupport {
     folder_picker: bool,
 }
 
+/// What a folder pick found: its files, and what it left out.
+#[derive(Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct DesktopUploadFolder {
+    files: Vec<DesktopUploadFolderFile>,
+    /// Entries left out: hidden files and folders, symlinks, names that
+    /// aren't UTF-8, and anything that couldn't be read.
+    skipped: usize,
+    /// The folder has more than [`MAX_FOLDER_FILES`] files; `files` stops
+    /// there.
+    truncated: bool,
+}
+
 /// A file inside a picked folder, with its path from the picked folder's
 /// parent (`Brand kit/logos/mark.svg`), as a browser's folder input gives it.
+/// JS reads it through the asset protocol to zip the folder, so it is never
+/// registered for a native upload.
 #[derive(Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct DesktopUploadFolderFile {
     relative_path: String,
-    #[serde(flatten)]
-    file: DesktopUploadFile,
+    name: String,
+    mime_type: String,
+    size: u64,
+    last_modified: Option<f64>,
+    /// None when the asset protocol scope refused the file.
+    preview_path: Option<String>,
 }
 
-/// The most files one folder pick takes; a folder past it is cut short
-/// rather than hanging the app.
+/// The most files one folder pick takes, the web's folder upload limit
+/// (`MAX_FOLDER_FILE_COUNT`); past it the walk stops and says so.
 const MAX_FOLDER_FILES: usize = 10_000;
+
+/// A walked folder: each file's relative path, path and metadata, and what
+/// the walk left out.
+#[derive(Debug, Default)]
+struct FolderWalk {
+    files: Vec<(String, PathBuf, Metadata)>,
+    skipped: usize,
+    truncated: bool,
+}
 
 impl DesktopUploadFiles {
     fn record_dropped(&self, paths: &[PathBuf]) {
@@ -376,94 +404,152 @@ pub(crate) async fn pick_desktop_upload_files<R: Runtime>(
     Ok(registered)
 }
 
-/// Opens the system folder picker (folders only) and registers every file in
-/// the picked folder and its subfolders, keeping each one's path inside it.
-/// Hidden files and folders (a leading `.`) stay behind, as on the web.
+/// Opens the system folder picker (folders only) and lists every file in the
+/// picked folder and its subfolders, keeping each one's path inside it.
+/// Hidden files and folders (a leading `.`) stay behind, as on the web, and
+/// are counted with everything else left out.
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 #[tauri::command]
 #[tracing::instrument(
     name = "desktop.upload_files.pick_folder",
     skip_all,
-    fields(count = tracing::field::Empty),
+    fields(
+        count = tracing::field::Empty,
+        skipped = tracing::field::Empty,
+        truncated = tracing::field::Empty
+    ),
     err
 )]
 pub(crate) async fn pick_desktop_upload_folder<R: Runtime>(
     app: AppHandle<R>,
     window: tauri::Window<R>,
-) -> Result<Vec<DesktopUploadFolderFile>, String> {
+) -> Result<DesktopUploadFolder, String> {
     let Some(folder) = rfd::AsyncFileDialog::new()
         .set_parent(&window)
         .pick_folder()
         .await
     else {
-        return Ok(Vec::new());
+        return Ok(DesktopUploadFolder {
+            files: Vec::new(),
+            skipped: 0,
+            truncated: false,
+        });
     };
     let root = folder.path().to_path_buf();
-    let walked = tauri::async_runtime::spawn_blocking(move || folder_files(&root))
+    let walk = tauri::async_runtime::spawn_blocking(move || folder_files(&root, MAX_FOLDER_FILES))
         .await
-        .map_err(|error| format!("folder walk failed: {error}"))?;
+        .map_err(|error| format!("folder walk failed: {error}"))??;
 
-    let files = app.state::<DesktopUploadFiles>();
     let scope = app.asset_protocol_scope();
-    let mut registered = Vec::with_capacity(walked.len());
-    for (relative_path, path, metadata) in walked {
-        let preview = scope.allow_file(&path).is_ok();
-        if let Some(file) = files.describe(path, &metadata, preview) {
-            registered.push(DesktopUploadFolderFile {
-                relative_path,
-                file,
-            });
-        }
-    }
-    tracing::Span::current().record("count", registered.len());
-    Ok(registered)
+    let files: Vec<_> = walk
+        .files
+        .into_iter()
+        .map(|(relative_path, path, metadata)| {
+            let preview = scope.allow_file(&path).is_ok();
+            folder_file(relative_path, &path, &metadata, preview)
+        })
+        .collect();
+    let span = tracing::Span::current();
+    span.record("count", files.len());
+    span.record("skipped", walk.skipped);
+    span.record("truncated", walk.truncated);
+    Ok(DesktopUploadFolder {
+        files,
+        skipped: walk.skipped,
+        truncated: walk.truncated,
+    })
 }
 
-/// Every non-hidden file under `root`, depth first in name order, with its
-/// path from `root`'s parent joined by `/`. Symlinks are not followed.
 #[cfg_attr(
     not(any(target_os = "macos", target_os = "windows", test)),
     allow(dead_code)
 )]
-fn folder_files(root: &Path) -> Vec<(String, PathBuf, Metadata)> {
-    let Some(top) = root.file_name().and_then(|name| name.to_str()) else {
-        return Vec::new();
-    };
-    let mut out = Vec::new();
+fn folder_file(
+    relative_path: String,
+    path: &Path,
+    metadata: &Metadata,
+    preview: bool,
+) -> DesktopUploadFolderFile {
+    let name = relative_path
+        .rsplit('/')
+        .next()
+        .unwrap_or(&relative_path)
+        .to_string();
+    DesktopUploadFolderFile {
+        mime_type: mime_guess::from_path(path)
+            .first_or_octet_stream()
+            .essence_str()
+            .to_string(),
+        name,
+        size: metadata.len(),
+        last_modified: modified_millis(metadata),
+        preview_path: preview.then(|| path.to_string_lossy().into_owned()),
+        relative_path,
+    }
+}
+
+/// Every non-hidden file under `root`, depth first in name order, with its
+/// path from `root`'s parent joined by `/`, up to `limit` files. Symlinks are
+/// not followed. Fails for a root with no name (a drive root) or one that
+/// can't be read, rather than returning an empty folder.
+#[cfg_attr(
+    not(any(target_os = "macos", target_os = "windows", test)),
+    allow(dead_code)
+)]
+fn folder_files(root: &Path, limit: usize) -> Result<FolderWalk, String> {
+    let top = root
+        .file_name()
+        .ok_or("Pick a folder, not a whole drive.")?
+        .to_str()
+        .ok_or("This folder's name can't be uploaded. Rename it and try again.")?;
+    std::fs::read_dir(root).map_err(|error| format!("Couldn't open the folder: {error}"))?;
+    let mut walk = FolderWalk::default();
     let mut stack = vec![(root.to_path_buf(), top.to_string())];
     while let Some((dir, prefix)) = stack.pop() {
         let Ok(entries) = std::fs::read_dir(&dir) else {
+            walk.skipped += 1;
             continue;
         };
-        let mut entries: Vec<_> = entries.filter_map(Result::ok).collect();
-        entries.sort_by_key(|entry| entry.file_name());
-        let mut subfolders = Vec::new();
+        let mut readable = Vec::new();
         for entry in entries {
+            match entry {
+                Ok(entry) => readable.push(entry),
+                Err(_) => walk.skipped += 1,
+            }
+        }
+        readable.sort_by_key(|entry| entry.file_name());
+        let mut subfolders = Vec::new();
+        for entry in readable {
             let Some(name) = entry.file_name().to_str().map(str::to_string) else {
+                walk.skipped += 1;
                 continue;
             };
-            if name.starts_with('.') {
-                continue;
-            }
-            let Ok(kind) = entry.file_type() else {
-                continue;
+            let kind = match entry.file_type() {
+                Ok(kind) if !name.starts_with('.') && !kind.is_symlink() => kind,
+                _ => {
+                    walk.skipped += 1;
+                    continue;
+                }
             };
             let relative = format!("{prefix}/{name}");
             if kind.is_dir() {
                 subfolders.push((entry.path(), relative));
-            } else if kind.is_file() {
-                if out.len() >= MAX_FOLDER_FILES {
-                    return out;
-                }
-                if let Ok(metadata) = entry.metadata() {
-                    out.push((relative, entry.path(), metadata));
+            } else if !kind.is_file() {
+                walk.skipped += 1;
+            } else if walk.files.len() >= limit {
+                walk.truncated = true;
+                return Ok(walk);
+            } else {
+                match entry.metadata() {
+                    Ok(metadata) => walk.files.push((relative, entry.path(), metadata)),
+                    Err(_) => walk.skipped += 1,
                 }
             }
         }
         // Reversed so the stack visits subfolders in name order.
         stack.extend(subfolders.into_iter().rev());
     }
-    out
+    Ok(walk)
 }
 
 /// The file extensions an accept list allows, or `None` to allow every file.
@@ -660,31 +746,97 @@ mod tests {
         );
     }
 
+    fn walked_paths(walk: &FolderWalk) -> Vec<&str> {
+        walk.files
+            .iter()
+            .map(|(relative, _, _)| relative.as_str())
+            .collect()
+    }
+
     #[test]
-    fn walks_a_folder_keeping_nested_paths_and_skipping_hidden_files() {
+    fn walks_a_folder_keeping_nested_paths_in_name_order() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().join("Brand kit");
         std::fs::create_dir_all(root.join("logos/dark")).unwrap();
-        std::fs::create_dir_all(root.join(".git")).unwrap();
+        std::fs::create_dir_all(root.join("b-roll")).unwrap();
         write_file(&root, "brief.txt", b"brief");
+        write_file(&root, "a-notes.txt", b"notes");
         write_file(&root.join("logos"), "mark.svg", b"<svg/>");
         write_file(&root.join("logos/dark"), "mark.png", b"png");
-        write_file(&root, ".DS_Store", b"x");
-        write_file(&root.join(".git"), "HEAD", b"ref");
+        write_file(&root.join("b-roll"), "clip.mov", b"mov");
 
-        let paths: Vec<String> = folder_files(&root)
-            .into_iter()
-            .map(|(relative, _, _)| relative)
-            .collect();
+        let walk = folder_files(&root, MAX_FOLDER_FILES).unwrap();
 
         assert_eq!(
-            paths,
+            walked_paths(&walk),
             vec![
+                "Brand kit/a-notes.txt",
                 "Brand kit/brief.txt",
+                "Brand kit/b-roll/clip.mov",
                 "Brand kit/logos/mark.svg",
                 "Brand kit/logos/dark/mark.png",
             ]
         );
+        assert_eq!((walk.skipped, walk.truncated), (0, false));
+    }
+
+    #[test]
+    fn counts_hidden_entries_and_symlinks_it_leaves_out() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("Brand kit");
+        std::fs::create_dir_all(root.join(".git")).unwrap();
+        write_file(&root, "brief.txt", b"brief");
+        write_file(&root, ".DS_Store", b"x");
+        write_file(&root.join(".git"), "HEAD", b"ref");
+        #[cfg(unix)]
+        std::os::unix::fs::symlink(root.join("brief.txt"), root.join("alias.txt")).unwrap();
+
+        let walk = folder_files(&root, MAX_FOLDER_FILES).unwrap();
+
+        assert_eq!(walked_paths(&walk), vec!["Brand kit/brief.txt"]);
+        // .DS_Store and .git (not its contents), plus the symlink on unix.
+        let symlinks = if cfg!(unix) { 1 } else { 0 };
+        assert_eq!(walk.skipped, 2 + symlinks);
+        assert!(!walk.truncated);
+    }
+
+    #[test]
+    fn stops_at_the_file_limit_and_says_so() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().join("Footage");
+        std::fs::create_dir_all(&root).unwrap();
+        for name in ["a.mov", "b.mov", "c.mov"] {
+            write_file(&root, name, b"mov");
+        }
+
+        let walk = folder_files(&root, 2).unwrap();
+        assert_eq!(walked_paths(&walk), vec!["Footage/a.mov", "Footage/b.mov"]);
+        assert!(walk.truncated);
+
+        let exact = folder_files(&root, 3).unwrap();
+        assert_eq!(exact.files.len(), 3);
+        assert!(!exact.truncated);
+    }
+
+    #[test]
+    fn refuses_a_drive_root_and_a_missing_folder() {
+        assert!(folder_files(Path::new("/"), MAX_FOLDER_FILES).is_err());
+        let dir = tempfile::tempdir().unwrap();
+        assert!(folder_files(&dir.path().join("gone"), MAX_FOLDER_FILES).is_err());
+    }
+
+    #[test]
+    fn describes_a_folder_file_by_its_relative_path() {
+        let dir = tempfile::tempdir().unwrap();
+        let (path, _) = write_file(dir.path(), "mark.svg", b"<svg/>");
+        let metadata = std::fs::metadata(&path).unwrap();
+
+        let file = folder_file("Brand kit/logos/mark.svg".into(), &path, &metadata, false);
+
+        assert_eq!(file.name, "mark.svg");
+        assert_eq!(file.mime_type, "image/svg+xml");
+        assert_eq!(file.size, 6);
+        assert_eq!(file.preview_path, None);
     }
 
     #[test]

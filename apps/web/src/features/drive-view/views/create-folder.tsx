@@ -21,7 +21,6 @@ export function CreateFolder(props: {
   showUploads?: boolean;
   onClose(): void;
   onSubmit(submission: FolderSubmission): void;
-  onExpand?(draft: FolderDraft): void;
 }) {
   const composer = createFolderComposer(props.commands, props.initialDraft);
   const [preparing, setPreparing] = createSignal(false);
@@ -76,11 +75,6 @@ export function CreateFolder(props: {
         onName={composer.setName}
         onRemove={composer.removeFile}
         onClose={props.onClose}
-        onExpand={
-          props.onExpand
-            ? () => props.onExpand?.(composer.snapshot())
-            : undefined
-        }
         onSubmit={submit}
         onFiles={() => {
           openFilePicker({ multiple: true, nativeUpload: true }, (files) => {

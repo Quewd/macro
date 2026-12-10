@@ -221,7 +221,7 @@ export function createDriveHostActions(options: {
       }),
 
     uploadFolder: () =>
-      openFolderPicker({}, async (files) => {
+      openFolderPicker({ nativeUpload: true }, async (files) => {
         await handleFolderSelect(files, async (entries) => {
           await upload(entries, false);
         });

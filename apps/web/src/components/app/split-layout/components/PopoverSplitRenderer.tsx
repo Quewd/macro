@@ -68,6 +68,10 @@ function PopoverSplitModal(props: {
       ? props.popover.content.params?.dayDraftRange
       : undefined;
   const dayDraft = isDayDraftRangeBinding(draftParam) ? draftParam : undefined;
+  // Popovers are centred dialogs on every device (Eric 2026-12-10: "all
+  // should be the same no matter the device"). Only a touch calendar's day
+  // draft keeps its non-modal sheet, which leaves the calendar usable.
+  const asSheet = () => isTouchDevice() && dayDraft !== undefined;
   const [panelRef, setPanelRef] = createSignal<HTMLElement | null>(null);
   const [displayName, setDisplayName] = createSignal(props.popover.content.id);
   const [contentOffsetTop, setContentOffsetTop] = createSignal(0);
@@ -155,7 +159,7 @@ function PopoverSplitModal(props: {
     drawerHeader,
     drawerFooter,
     drawerScrollBody,
-    ...(isTouchDevice() ? { fillDrawer } : {}),
+    ...(asSheet() ? { fillDrawer } : {}),
     panelSize: { width: null, height: null },
     contentOffsetTop,
     setContentOffsetTop,
@@ -201,7 +205,7 @@ function PopoverSplitModal(props: {
 
   return (
     <Show
-      when={isTouchDevice()}
+      when={asSheet()}
       fallback={
         <Dialog
           open={props.popover.isOpen}

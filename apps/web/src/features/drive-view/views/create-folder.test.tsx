@@ -75,7 +75,7 @@ it('Add folder picks a whole folder and keeps its nested files; Add files picks 
   expect(upload.openFolderPicker).toHaveBeenCalledOnce();
 });
 
-it('offers only Cancel and Create folder, with tags, and no Clear Draft or destination line', () => {
+it('offers only Cancel and Create folder, with tags: no Clear Draft, destination line, expand or close', () => {
   const view = open();
 
   expect(view.getByRole('button', { name: 'Cancel' })).toBeTruthy();
@@ -83,4 +83,8 @@ it('offers only Cancel and Create folder, with tags, and no Clear Draft or desti
   expect(view.getByRole('button', { name: 'Add tags' })).toBeTruthy();
   expect(view.queryByRole('button', { name: 'Clear Draft' })).toBeNull();
   expect(view.queryByText(/^Inside /)).toBeNull();
+  expect(
+    view.queryByRole('button', { name: 'Continue editing in split' })
+  ).toBeNull();
+  expect(view.queryByRole('button', { name: 'Close' })).toBeNull();
 });

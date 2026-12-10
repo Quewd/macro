@@ -2102,9 +2102,18 @@ input[type="number"] {
 /* Every button is a rounded rectangle (Eric 2026-12-10: "ALL OF OUR BUTTONS
    ALL OF THEM"). Button already wears `rounded-control`; this catches the
    hand-rolled pill and circle buttons (`<button class="rounded-full">`).
-   Switches, radios and checkboxes keep their round tracks and dots. */
-:is(button, [role="button"]).rounded-full:not([role="switch"], [role="radio"], [role="checkbox"]) {
-  border-radius: var(--radius-control);
+   In the utilities layer, so an important (`!rounded-full`) or unlayered
+   rule still wins. Switches, radios, checkboxes and avatar buttons (a photo
+   inside) keep their round shape. */
+@layer utilities {
+  :is(button, [role="button"]).rounded-full:not(
+      [role="switch"],
+      [role="radio"],
+      [role="checkbox"],
+      :has(img, [data-slot="avatar"])
+    ) {
+    border-radius: var(--radius-control);
+  }
 }
 
 /* Quewd black graphite button (matte black, soft blue tint when pressed).

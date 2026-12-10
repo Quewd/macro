@@ -7,6 +7,7 @@ const native = vi.hoisted(() => ({
 }));
 const telemetryError = vi.hoisted(() => vi.fn());
 const webviewFetch = vi.hoisted(() => vi.fn<typeof fetch>());
+const toast = vi.hoisted(() => ({ failure: vi.fn(), alert: vi.fn() }));
 
 vi.mock('@tauri-apps/api/core', () => ({
   invoke: native.invoke,
@@ -20,6 +21,7 @@ vi.mock('@core/util/platform', () => ({
 vi.mock('@core/util/platformFetch', () => ({ webviewFetch }));
 vi.mock('@core/util/hashFile', () => ({ hashFile: vi.fn() }));
 vi.mock('@core/util/hash', () => ({ contentHash: vi.fn() }));
+vi.mock('@core/component/Toast/Toast', () => ({ toast }));
 vi.mock('@macro-inc/observability', () => ({
   Telemetry: { error: telemetryError, warn: vi.fn() },
 }));
@@ -41,6 +43,8 @@ beforeEach(() => {
   native.desktop = true;
   telemetryError.mockClear();
   webviewFetch.mockReset();
+  toast.failure.mockClear();
+  toast.alert.mockClear();
   vi.restoreAllMocks();
 });
 
@@ -197,25 +201,35 @@ it('keeps the selection lost to a late native failure out of the file input', as
   expect(telemetryError).toHaveBeenCalledOnce();
 });
 
-it('picks a folder with the folders-only picker and keeps its nested paths', async () => {
-  const { pickUploadFolderOrOpenInput } = await loadPicker(async () => ({
+const folderFile = (relativePath: string, size = 5) => ({
+  relativePath,
+  name: relativePath.split('/').at(-1),
+  mimeType: 'text/plain',
+  size,
+  lastModified: 1_700_000_000,
+  previewPath: `/Users/someone/${relativePath}`,
+});
+
+async function loadFolderPicker(folder: unknown) {
+  const picker = await loadPicker(async () => ({
     picker: true,
     folderPicker: true,
   }));
-  const picked = (relativePath: string) => ({
-    relativePath,
-    token: `desktop-file-${relativePath.length}`,
-    name: relativePath.split('/').at(-1),
-    mimeType: 'text/plain',
-    size: 5,
-    lastModified: 1_700_000_000,
-    previewPath: `/Users/someone/${relativePath}`,
-  });
   native.invoke.mockImplementation(async (command) =>
-    command === 'pick_desktop_upload_folder'
-      ? [picked('Brand kit/brief.txt'), picked('Brand kit/logos/mark.svg')]
-      : undefined
+    command === 'pick_desktop_upload_folder' ? folder : undefined
   );
+  return picker;
+}
+
+it('picks a folder with the folders-only picker and keeps its nested paths', async () => {
+  const { pickUploadFolderOrOpenInput } = await loadFolderPicker({
+    files: [
+      folderFile('Brand kit/brief.txt'),
+      folderFile('Brand kit/logos/mark.svg'),
+    ],
+    skipped: 0,
+    truncated: false,
+  });
   webviewFetch.mockImplementation(
     async () =>
       ({ ok: true, blob: async () => new Blob(['bytes']) }) as Response
@@ -236,6 +250,93 @@ it('picks a folder with the folders-only picker and keeps its nested paths', asy
   ]);
   // Real bytes, so the folder can be zipped as on the web.
   expect(files[0].size).toBe(5);
+  expect(toast.alert).not.toHaveBeenCalled();
+});
+
+it('reads a big folder a few files at a time', async () => {
+  const items = Array.from({ length: 40 }, (_, index) =>
+    folderFile(`Footage/clip-${index}.mov`)
+  );
+  const { pickUploadFolderOrOpenInput } = await loadFolderPicker({
+    files: items,
+    skipped: 0,
+    truncated: false,
+  });
+  let reading = 0;
+  let mostAtOnce = 0;
+  webviewFetch.mockImplementation(async () => {
+    reading += 1;
+    mostAtOnce = Math.max(mostAtOnce, reading);
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    reading -= 1;
+    return { ok: true, blob: async () => new Blob(['bytes']) } as Response;
+  });
+
+  const files = await pickUploadFolderOrOpenInput(vi.fn());
+
+  expect(files).toHaveLength(40);
+  expect(files.map((file) => file.webkitRelativePath)).toEqual(
+    items.map((item) => item.relativePath)
+  );
+  expect(mostAtOnce).toBeLessThanOrEqual(6);
+});
+
+it('counts skipped and unreadable files in a toast instead of dropping them silently', async () => {
+  const { pickUploadFolderOrOpenInput } = await loadFolderPicker({
+    files: [
+      folderFile('Brand kit/brief.txt'),
+      folderFile('Brand kit/locked.txt'),
+      { ...folderFile('Brand kit/outside.txt'), previewPath: null },
+    ],
+    skipped: 2,
+    truncated: false,
+  });
+  webviewFetch.mockImplementation(async (url) =>
+    String(url).includes('locked')
+      ? ({ ok: false } as Response)
+      : ({ ok: true, blob: async () => new Blob(['bytes']) } as Response)
+  );
+
+  const files = await pickUploadFolderOrOpenInput(vi.fn());
+
+  expect(files.map((file) => file.name)).toEqual(['brief.txt']);
+  expect(toast.alert).toHaveBeenCalledWith(
+    '4 items were left out',
+    expect.anything()
+  );
+});
+
+it('refuses a folder past the file limit before reading anything', async () => {
+  const { pickUploadFolderOrOpenInput } = await loadFolderPicker({
+    files: [folderFile('Footage/a.mov')],
+    skipped: 0,
+    truncated: true,
+  });
+
+  await expect(pickUploadFolderOrOpenInput(vi.fn())).resolves.toEqual([]);
+  expect(webviewFetch).not.toHaveBeenCalled();
+  expect(toast.failure).toHaveBeenCalledWith(
+    'That folder is too big to upload',
+    { subtext: expect.stringContaining('10,000 files') }
+  );
+});
+
+it('refuses a folder past the size limit before reading anything', async () => {
+  const { pickUploadFolderOrOpenInput } = await loadFolderPicker({
+    files: [
+      folderFile('Footage/a.mov', 2_000_000_000),
+      folderFile('Footage/b.mov', 2_000_000_000),
+    ],
+    skipped: 0,
+    truncated: false,
+  });
+
+  await expect(pickUploadFolderOrOpenInput(vi.fn())).resolves.toEqual([]);
+  expect(webviewFetch).not.toHaveBeenCalled();
+  expect(toast.failure).toHaveBeenCalledWith(
+    'That folder is too big to upload',
+    { subtext: expect.stringContaining('3 GB') }
+  );
 });
 
 it('opens the folder input on a build without the folders-only picker', async () => {
@@ -249,4 +350,65 @@ it('opens the folder input on a build without the folders-only picker', async ()
   );
   expect(openFolderInput).toHaveBeenCalledOnce();
   expect(native.invoke).not.toHaveBeenCalledWith('pick_desktop_upload_folder');
+});
+
+it('opens the folder input on an older build that cannot answer the probe', async () => {
+  const { pickUploadFolderOrOpenInput } = await loadPicker(() =>
+    Promise.reject(new Error('Command desktop_upload_support not found'))
+  );
+  const openFolderInput = vi.fn();
+
+  const picking = pickUploadFolderOrOpenInput(openFolderInput);
+
+  // Synchronously, inside the click's user activation.
+  expect(openFolderInput).toHaveBeenCalledOnce();
+  await expect(picking).resolves.toEqual([]);
+  expect(native.invoke).not.toHaveBeenCalledWith('pick_desktop_upload_folder');
+});
+
+it('falls back to the folder input when the native picker fails at once', async () => {
+  const { pickUploadFolderOrOpenInput } = await loadPicker(async () => ({
+    picker: true,
+    folderPicker: true,
+  }));
+  native.invoke.mockImplementation(async (command) => {
+    if (command === 'pick_desktop_upload_folder')
+      throw 'Command pick_desktop_upload_folder not found';
+    return undefined;
+  });
+  const openFolderInput = vi.fn();
+
+  await expect(pickUploadFolderOrOpenInput(openFolderInput)).resolves.toEqual(
+    []
+  );
+  expect(openFolderInput).toHaveBeenCalledOnce();
+  expect(toast.failure).not.toHaveBeenCalled();
+});
+
+it('says so on a late failure, and the next click uses the folder input', async () => {
+  const { pickUploadFolderOrOpenInput } = await loadPicker(async () => ({
+    picker: true,
+    folderPicker: true,
+  }));
+  const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+  native.invoke.mockImplementation(async (command) => {
+    if (command === 'pick_desktop_upload_folder') {
+      now.mockReturnValue(5_000);
+      throw 'Pick a folder, not a whole drive.';
+    }
+    return undefined;
+  });
+  const openFolderInput = vi.fn();
+
+  await expect(pickUploadFolderOrOpenInput(openFolderInput)).resolves.toEqual(
+    []
+  );
+  expect(openFolderInput).not.toHaveBeenCalled();
+  expect(toast.failure).toHaveBeenCalledWith("Couldn't open that folder", {
+    subtext: 'Pick a folder, not a whole drive.',
+  });
+
+  const nextClick = pickUploadFolderOrOpenInput(openFolderInput);
+  expect(openFolderInput).toHaveBeenCalledOnce();
+  await nextClick;
 });

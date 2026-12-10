@@ -15,7 +15,6 @@ import { CreateFolder } from './views/create-folder';
 
 type FolderComposeProps = {
   parentId?: string;
-  destination?: string;
   source?: string;
   initialDraft?: FolderDraft;
 };
@@ -84,25 +83,9 @@ export function FolderComposeView(props: FolderComposeProps) {
             showUploads={!isTouchDevice()}
             initialDraft={props.initialDraft}
             onClose={close}
-            onExpand={
-              panel.handle.isPopover()
-                ? (initialDraft) => {
-                    layout.openWithSplit(
-                      {
-                        type: 'component',
-                        id: 'folder-compose',
-                        params: { ...props, initialDraft },
-                      },
-                      { preferNewSplit: true }
-                    );
-                    close();
-                  }
-                : undefined
-            }
             onSubmit={(submission) => {
               const options = {
                 parentId: props.parentId,
-                destination: props.destination,
                 source: props.source,
               };
               close();

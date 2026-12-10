@@ -737,11 +737,14 @@ export default function GlobalShortcuts() {
     description: () => t('commands.uploadFolders'),
     icon: () => <Upload class="size-4" />,
     keyDownHandler: () => {
-      openFolderPicker({ multiple: true }, async (files) => {
-        await handleFolderSelect(files, async (entries) => {
-          await handleFileUpload(entries, false);
-        });
-      });
+      openFolderPicker(
+        { multiple: true, nativeUpload: true },
+        async (files) => {
+          await handleFolderSelect(files, async (entries) => {
+            await handleFileUpload(entries, false);
+          });
+        }
+      );
       return true;
     },
   });

@@ -188,7 +188,7 @@ export const SoupViewCreateButton = () => {
       return;
     }
     if (option.id === 'import-folder') {
-      openFolderPicker({}, async (files) => {
+      openFolderPicker({ nativeUpload: true }, async (files) => {
         await handleFolderSelect(files, async (fileEntries) => {
           await handleFileUpload(fileEntries, false);
         });

@@ -184,6 +184,8 @@ export function CommandMenu() {
 
   return (
     <Dialog
+      // Centred at its tallest; its top stays put as results come and go.
+      position="pinned"
       class="[&>[data-command-menu]>[data-layer]>[data-surface]]:border-0! [&>[data-command-menu]>[data-layer]>[data-surface]]:bg-transparent [&>[data-command-menu]>[data-layer]>[data-surface]]:rounded-[24px]"
       // A click outside or Escape the menu's keys left to the dialog keeps
       // what was typed for the next opening.

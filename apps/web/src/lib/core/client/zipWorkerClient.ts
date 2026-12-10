@@ -12,11 +12,11 @@ import type {
   ZipWorkerResponse,
 } from '../../workers/folder-upload/zip-worker';
 import ZipWorker from '../../workers/folder-upload/zip-worker?worker';
-import { joinZipPath } from './folderUploadPaths';
-
-const MAX_FOLDER_FILE_COUNT = 10_000;
-// Folders are zipped without compression, so this is also the upload's size.
-const MAX_FOLDER_BYTE_SIZE = 3 * 1000 * 1000 * 1000; // 3GB
+import {
+  joinZipPath,
+  MAX_FOLDER_BYTE_SIZE,
+  MAX_FOLDER_FILE_COUNT,
+} from './folderUploadPaths';
 
 export class DirectoryFileCountExceededError extends Error {
   public limit: number;

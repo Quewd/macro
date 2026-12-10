@@ -199,11 +199,51 @@ export function buttonClasses(options: ButtonClassOptions = {}) {
 
 /**
  * Every button is a rounded rectangle (Eric 2026-12-10: "ALL OF OUR BUTTONS
- * ALL OF THEM"), so a call site's pill or circle (`rounded-full`, in any
- * variant such as `touch:rounded-full`) becomes the control corner.
+ * ALL OF THEM"), so a call site's pill or circle corner (`rounded-full`,
+ * `rounded-l-full`, important or not, under any variant such as
+ * `touch:rounded-full`) becomes the control corner. A class aimed at the
+ * button's children (`[&>img]:rounded-full`, `*:rounded-full`) is theirs and
+ * stays.
  */
 export function controlCorners(classes: string | undefined) {
-  return classes?.replace(/(^|\s|:)rounded-full(?=\s|$)/g, '$1rounded-control');
+  return classes
+    ?.split(/(\s+)/)
+    .map((token) => {
+      const parts = splitVariants(token);
+      const utility = parts.at(-1) ?? '';
+      const variants = parts.slice(0, -1);
+      if (variants.some(targetsChildren) || !PILL_CORNER.test(utility))
+        return token;
+      return [...variants, utility.replace(/-full(?=!?$)/, '-control')].join(
+        ':'
+      );
+    })
+    .join('');
+}
+
+/** `rounded-full`, a side or corner of it, with `!` either end. */
+const PILL_CORNER = /^!?rounded(?:-(?:[trblse]|[tb][lr]|[se][se]))?-full!?$/;
+
+/** A class's variants and utility, split on `:` outside brackets. */
+function splitVariants(token: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let index = 0; index < token.length; index++) {
+    const char = token[index];
+    if (char === '[' || char === '(') depth++;
+    else if (char === ']' || char === ')') depth--;
+    else if (char === ':' && depth === 0) {
+      parts.push(token.slice(start, index));
+      start = index + 1;
+    }
+  }
+  parts.push(token.slice(start));
+  return parts;
+}
+
+function targetsChildren(variant: string) {
+  return variant.startsWith('[') || variant === '*' || variant === '**';
 }
 
 /**

@@ -53,7 +53,7 @@ function submit() {
     Promise.withResolvers<Awaited<FolderSubmission['result']>>();
   host.submission = { result: completion.promise };
   const view = render(() => (
-    <FolderComposeView parentId="parent" destination="Design" source="drive" />
+    <FolderComposeView parentId="parent" source="drive" />
   ));
   fireEvent.click(view.getByRole('button', { name: 'Confirm' }));
   expect(host.close).toHaveBeenCalledOnce();
@@ -70,7 +70,7 @@ it('closes before the result and never closes a later composer when the upload c
   expect(host.openWithSplit).not.toHaveBeenCalled();
 });
 
-it('offers retry after failure with the original destination and unfinished draft', async () => {
+it('offers retry after failure with the original folder and unfinished draft', async () => {
   const completion = submit();
   const draft = {
     name: 'Assets',
@@ -88,7 +88,6 @@ it('offers retry after failure with the original destination and unfinished draf
     id: 'folder-compose',
     params: {
       parentId: 'parent',
-      destination: 'Design',
       source: 'drive',
       initialDraft: draft,
     },
