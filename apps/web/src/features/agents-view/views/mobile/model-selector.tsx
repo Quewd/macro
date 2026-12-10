@@ -3,7 +3,13 @@ import { createCloseOnNavigation } from '@components/app/mobile/close-on-navigat
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
 import * as Popover from '@kobalte/core/popover';
 import { Button } from '@ui';
-import { createSignal, onCleanup, Show, untrack } from 'solid-js';
+import {
+  createRenderEffect,
+  createSignal,
+  onCleanup,
+  Show,
+  untrack,
+} from 'solid-js';
 import { useUnifiedModelSelector } from '../../components/unified-model-selector/root';
 import { createModelSelectorNavigation } from '../../primitives/model-selector-navigation';
 import { ModelSelectionList } from '../shared/model-selection-list';
@@ -30,9 +36,16 @@ export function MobileModelSelector() {
     queueMicrotask(() => {
       if (!disposed && !nav.open()) state.onFocusScopeChange?.(false);
     });
+  // Cleanup must not read `state`: its getters resolve memos, and reading one
+  // while this owner is being disposed re-runs a computation Solid is already
+  // cleaning (TypeError in cleanNode), which blanked the phone Home composer.
+  let focusScopeChange = state.onFocusScopeChange;
+  createRenderEffect(() => {
+    focusScopeChange = state.onFocusScopeChange;
+  });
   onCleanup(() => {
     disposed = true;
-    state.onFocusScopeChange?.(false);
+    focusScopeChange?.(false);
   });
   const sheetOpen = () => nav.open() && nav.page() !== 'card';
   const openSheet = (page: 'list' | 'agentModels') => {
