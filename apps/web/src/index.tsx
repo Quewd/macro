@@ -71,22 +71,18 @@ const renderApp = () => {
     { capture: true, passive: true }
   );
 
-  if (import.meta.env.MODE === 'development') {
-    return render(
-      () => (
-        <ErrorBoundary
-          fallback={(error, reset) => (
-            <FatalError error={error} reset={reset} />
-          )}
-        >
-          <Root />
-        </ErrorBoundary>
-      ),
-      root
-    );
-  }
-
-  render(() => <Root />, root);
+  // Every build, not only development: a render crash shows the branded
+  // error screen instead of a blank page.
+  render(
+    () => (
+      <ErrorBoundary
+        fallback={(error, reset) => <FatalError error={error} reset={reset} />}
+      >
+        <Root />
+      </ErrorBoundary>
+    ),
+    root
+  );
 };
 
 async function observabilityReady() {

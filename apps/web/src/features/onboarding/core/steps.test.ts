@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canBypassOnboarding, isMacroStaffEmail } from './staff';
+import { canBypassOnboarding, isQuewdStaffEmail } from './staff';
 import { restoreOnboardingStep } from './steps';
 
 describe('onboarding resume', () => {
@@ -49,27 +49,27 @@ describe('onboarding resume', () => {
 const testMailbox = 'onboarding-test@';
 
 describe('canBypassOnboarding', () => {
-  it('shows Bypass for @macro.com accounts', () => {
-    expect(canBypassOnboarding(`${testMailbox}macro.com`)).toBe(true);
-    expect(canBypassOnboarding(`${testMailbox.toUpperCase()}Macro.com`)).toBe(
+  it('shows Bypass for @quewd.com accounts', () => {
+    expect(canBypassOnboarding(`${testMailbox}quewd.com`)).toBe(true);
+    expect(canBypassOnboarding(`${testMailbox.toUpperCase()}Quewd.com`)).toBe(
       true
     );
-    expect(canBypassOnboarding(`  ${testMailbox}macro.com  `)).toBe(true);
+    expect(canBypassOnboarding(`  ${testMailbox}quewd.com  `)).toBe(true);
   });
 
   it('hides Bypass from everyone else', () => {
     expect(canBypassOnboarding('test-user@example.com')).toBe(false);
-    expect(canBypassOnboarding(`${testMailbox}notmacro.com`)).toBe(false);
+    expect(canBypassOnboarding(`${testMailbox}notquewd.com`)).toBe(false);
     expect(canBypassOnboarding(undefined)).toBe(false);
     expect(canBypassOnboarding('not-an-email')).toBe(false);
   });
 });
 
-describe('isMacroStaffEmail', () => {
-  it('matches only the macro.com domain', () => {
-    expect(isMacroStaffEmail(`${testMailbox}macro.com`)).toBe(true);
-    expect(isMacroStaffEmail(`${testMailbox}MACRO.com`)).toBe(true);
-    expect(isMacroStaffEmail(`${testMailbox}sub.macro.com`)).toBe(false);
-    expect(isMacroStaffEmail('test-user@example.com')).toBe(false);
+describe('isQuewdStaffEmail', () => {
+  it('matches only the quewd.com domain', () => {
+    expect(isQuewdStaffEmail(`${testMailbox}quewd.com`)).toBe(true);
+    expect(isQuewdStaffEmail(`${testMailbox}QUEWD.com`)).toBe(true);
+    expect(isQuewdStaffEmail(`${testMailbox}sub.quewd.com`)).toBe(false);
+    expect(isQuewdStaffEmail('test-user@example.com')).toBe(false);
   });
 });

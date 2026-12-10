@@ -1,14 +1,16 @@
 import { t } from '@app/lib/i18n';
+import { useIsAuthenticated } from '@core/auth';
 import { linkGithubAccount } from '@core/auth/authorize-github';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isDesktopPlatform } from '@core/util/platform';
+import GithubIcon from '@icon/mcp-github.svg';
 import {
   readGithubLinkStatus,
   useGithubLinkStatusQuery,
 } from '@queries/auth/github-link';
-import { useNavigate } from '@solidjs/router';
-import { Button } from '@ui';
+import { useLocation, useNavigate } from '@solidjs/router';
+import { Button, EmptyStatePanel } from '@ui';
 import { ResultAsync } from 'neverthrow';
 import {
   createEffect,
@@ -24,7 +26,7 @@ const STARTED_KEY = 'github-connect-started';
 
 const INTEGRATIONS_PATH = '/settings/connections';
 
-type Phase = 'starting' | 'in-browser' | 'failed';
+type Phase = 'signed-out' | 'starting' | 'in-browser' | 'failed';
 
 function markStarted(started: boolean) {
   try {
@@ -53,10 +55,19 @@ function wasStarted(): boolean {
  */
 export function GithubConnectPage() {
   const navigate = useNavigate();
-  const [phase, setPhase] = createSignal<Phase>('starting');
+  const location = useLocation();
+  const isAuthenticated = useIsAuthenticated();
+  const [phase, setPhase] = createSignal<Phase>(
+    isAuthenticated() ? 'starting' : 'signed-out'
+  );
   const link = useGithubLinkStatusQuery({
-    enabled: () => phase() !== 'starting',
+    enabled: () => phase() !== 'starting' && phase() !== 'signed-out',
   });
+  // A signed-out visitor signs in first and comes back here to connect.
+  const signIn = () => {
+    const returnTo = `${location.pathname}${location.search}`;
+    navigate(`/login?redirect=${encodeURIComponent(returnTo)}`);
+  };
   const backToSettings = () => navigate(INTEGRATIONS_PATH, { replace: true });
 
   // The desktop app learns of the link from its deep-link return, which
@@ -113,42 +124,67 @@ export function GithubConnectPage() {
     await start();
   }
 
-  onMount(() => fireAndForget(begin(), 'github-connect'));
+  onMount(() => {
+    if (!isAuthenticated()) {
+      signIn();
+      return;
+    }
+    fireAndForget(begin(), 'github-connect');
+  });
 
   return (
-    <div class="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
-      <Switch>
-        <Match when={phase() === 'starting'}>
-          <p class="text-sm text-ink-muted" role="status">
-            {t('githubConnect.connecting')}
-          </p>
-        </Match>
-        <Match when={phase() === 'in-browser'}>
-          <p class="text-sm text-ink-muted" role="status">
-            {t('githubConnect.inBrowser')}
-          </p>
-          <Button variant="secondary" size="sm" onClick={backToSettings}>
-            {t('githubConnect.backToSettings')}
-          </Button>
-        </Match>
-        <Match when={phase() === 'failed'}>
-          <p class="text-sm text-ink" role="alert">
-            {t('githubConnect.failed')}
-          </p>
-          <div class="flex gap-2">
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => fireAndForget(start(), 'github-connect')}
-            >
-              {t('githubConnect.tryAgain')}
-            </Button>
-            <Button variant="secondary" size="sm" onClick={backToSettings}>
-              {t('githubConnect.backToSettings')}
-            </Button>
-          </div>
-        </Match>
-      </Switch>
-    </div>
+    <Switch>
+      <Match when={phase() === 'signed-out'}>
+        <EmptyStatePanel
+          centered
+          graphic={GithubIcon}
+          graphicClass="mb-6 size-16"
+          title={t('githubConnect.signInTitle')}
+          primaryAction={{ label: t('githubConnect.signIn'), onClick: signIn }}
+        />
+      </Match>
+      <Match when={phase() === 'failed'}>
+        <div role="alert" class="size-full">
+          <EmptyStatePanel
+            centered
+            graphic={GithubIcon}
+            graphicClass="mb-6 size-16"
+            title={t('githubConnect.failed')}
+            description={t('githubConnect.failedReason')}
+          >
+            <div class="flex gap-2">
+              <Button
+                variant="primary"
+                onClick={() => fireAndForget(start(), 'github-connect')}
+              >
+                {t('githubConnect.tryAgain')}
+              </Button>
+              <Button variant="secondary" onClick={backToSettings}>
+                {t('githubConnect.backToSettings')}
+              </Button>
+            </div>
+          </EmptyStatePanel>
+        </div>
+      </Match>
+      <Match when={true}>
+        <div class="flex h-full flex-col items-center justify-center gap-4 p-6 text-center">
+          <Switch>
+            <Match when={phase() === 'starting'}>
+              <p class="text-sm text-ink-muted" role="status">
+                {t('githubConnect.connecting')}
+              </p>
+            </Match>
+            <Match when={phase() === 'in-browser'}>
+              <p class="text-sm text-ink-muted" role="status">
+                {t('githubConnect.inBrowser')}
+              </p>
+              <Button variant="secondary" size="sm" onClick={backToSettings}>
+                {t('githubConnect.backToSettings')}
+              </Button>
+            </Match>
+          </Switch>
+        </div>
+      </Match>
+    </Switch>
   );
 }

@@ -178,7 +178,7 @@ export function TeamInviteAcceptance() {
 
 function GoHome() {
   const navigate = useNavigate();
-  return <InviteAction label="Go to Home" onClick={() => navigate('/')} />;
+  return <InviteAction label="Go home" onClick={() => navigate('/')} />;
 }
 
 function NoInviteId() {
@@ -195,10 +195,10 @@ function NoInviteId() {
 function UnauthenticatedView(props: { onLogin: () => void }) {
   return (
     <InviteMessage
-      title="You've Been Invited"
+      title="You’ve been invited"
       body="Sign in or create an account to view and accept this team invitation."
     >
-      <InviteAction label="Sign In to Continue" onClick={props.onLogin} />
+      <InviteAction label="Sign in to continue" onClick={props.onLogin} />
     </InviteMessage>
   );
 }
@@ -206,7 +206,7 @@ function UnauthenticatedView(props: { onLogin: () => void }) {
 function AlreadyOnTeam(props: { teamName: string }) {
   return (
     <InviteMessage
-      title={`Already on Team ${props.teamName}`}
+      title={`Already on team ${props.teamName}`}
       body={
         <>
           You're already a member of{' '}
@@ -223,7 +223,7 @@ function AlreadyOnTeam(props: { teamName: string }) {
 function InviteNotFound() {
   return (
     <InviteMessage
-      title="Invite Not Found"
+      title="Invite not found"
       body="This invitation may have already been accepted, expired, or was sent to a different email address."
     >
       <GoHome />
@@ -260,7 +260,7 @@ function InviteDetails(props: {
       }
     >
       <InviteAction
-        label="Accept Invitation"
+        label="Accept invitation"
         pending={props.isJoining}
         disabled={isDisabled()}
         onClick={props.onAccept}

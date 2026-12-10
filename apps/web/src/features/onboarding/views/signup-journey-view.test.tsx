@@ -46,7 +46,7 @@ describe('sign-up starts before authentication', () => {
   it('walks through color, interests, and security before starting Google signup', () => {
     const { google } = setup();
     expect(
-      screen.getByRole('heading', { name: 'Create your workspace' })
+      screen.getByRole('heading', { name: 'Make Quewd yours' })
     ).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: 'Coral' }));
     fireEvent.click(screen.getByRole('button', { name: 'Get started' }));
@@ -58,7 +58,7 @@ describe('sign-up starts before authentication', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(
       screen.getByRole('heading', {
-        name: 'A workspace built to earn your trust.',
+        name: 'Quewd is built to earn your trust.',
       })
     ).toBeTruthy();
     expect(screen.getByText('Encrypted')).toBeTruthy();
@@ -92,7 +92,7 @@ describe('sign-up starts before authentication', () => {
     saveSignupDraft({ step: 'work', accent: '#65d8ac', authenticating: true });
     const { google } = setup();
     expect(
-      screen.queryByRole('heading', { name: 'Create your workspace' })
+      screen.queryByRole('heading', { name: 'Make Quewd yours' })
     ).toBeNull();
     expect(google).not.toHaveBeenCalled();
     fireEvent.click(

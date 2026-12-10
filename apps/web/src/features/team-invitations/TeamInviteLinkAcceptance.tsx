@@ -139,7 +139,7 @@ function Outcome(props: { title: string; body: string }) {
   const navigate = useNavigate();
   return (
     <InviteMessage title={props.title} body={props.body}>
-      <InviteAction label="Go to Home" onClick={() => navigate('/')} />
+      <InviteAction label="Go home" onClick={() => navigate('/')} />
     </InviteMessage>
   );
 }

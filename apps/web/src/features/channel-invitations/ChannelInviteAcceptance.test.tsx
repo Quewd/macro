@@ -61,10 +61,6 @@ vi.mock('@solidjs/router', () => ({
   ],
 }));
 
-vi.mock('@core/component/LoadingBlock', () => ({
-  LoadingBlock: () => <div>Joining channel…</div>,
-}));
-
 import { ChannelInviteAcceptance } from './ChannelInviteAcceptance';
 
 let dispose: (() => void) | undefined;
@@ -116,7 +112,7 @@ describe('ChannelInviteAcceptance', () => {
 
     const container = renderAcceptance();
 
-    expect(container.textContent).toContain('Invalid Invite Link');
+    expect(container.textContent).toContain('This invite link isn’t valid');
     expect(mocks.mutate).not.toHaveBeenCalled();
   });
 
@@ -125,7 +121,7 @@ describe('ChannelInviteAcceptance', () => {
     mocks.search = '?code=code%2Fwith%2Bcharacters';
 
     const container = renderAcceptance();
-    fireEvent.click(buttonWithText(container, 'Sign In to Continue'));
+    fireEvent.click(buttonWithText(container, 'Sign in to continue'));
 
     expect(mocks.navigate).toHaveBeenCalledWith(
       `/login?redirect=${encodeURIComponent(
@@ -141,7 +137,7 @@ describe('ChannelInviteAcceptance', () => {
     const container = renderAcceptance();
 
     expect(mocks.mutate).not.toHaveBeenCalled();
-    fireEvent.click(buttonWithText(container, 'Join Channel'));
+    fireEvent.click(buttonWithText(container, 'Join channel'));
 
     expect(mocks.mutate).toHaveBeenCalledWith({ joinCode: mocks.code });
     expect(mocks.navigate).toHaveBeenCalledWith('/', { replace: true });
@@ -152,7 +148,9 @@ describe('ChannelInviteAcceptance', () => {
 
     const container = renderAcceptance();
 
-    expect(container.textContent).toContain('Joining channel…');
+    expect(
+      container.querySelector('[aria-label="Loading invite"]')
+    ).not.toBeNull();
     expect(container.textContent).not.toContain(
       'Confirm that you want to join'
     );
@@ -166,7 +164,7 @@ describe('ChannelInviteAcceptance', () => {
 
     const container = renderAcceptance();
 
-    expect(container.textContent).toContain('Invalid Invite Link');
+    expect(container.textContent).toContain('This invite link isn’t valid');
   });
 
   it('shows a retryable message for a server error', () => {
@@ -176,9 +174,9 @@ describe('ChannelInviteAcceptance', () => {
     ]);
 
     const container = renderAcceptance();
-    expect(container.textContent).toContain('Couldn’t Join Channel');
+    expect(container.textContent).toContain('Couldn’t join channel');
 
-    fireEvent.click(buttonWithText(container, 'Try Again'));
+    fireEvent.click(buttonWithText(container, 'Try again'));
     expect(mocks.mutate).toHaveBeenCalledWith({ joinCode: mocks.code });
   });
 });

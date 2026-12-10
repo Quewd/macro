@@ -48,7 +48,7 @@ export function WorkspaceIntro(props: {
     onCleanup(() => observer.disconnect());
   });
   createEffect(() => {
-    if (creamMode() && accent().name === 'Pearl') props.onSelectAccent('Mint');
+    if (creamMode() && accent().name === 'Pearl') props.onSelectAccent('Quewd');
   });
   const noiseId = createUniqueId();
   let burst!: HTMLDivElement;
@@ -86,7 +86,7 @@ export function WorkspaceIntro(props: {
         tabindex="-1"
         class="w-full font-[Roboto_Slab_Variable] text-[30px] font-[315] leading-[1.2] tracking-[-.025em] outline-none wrap-anywhere [text-wrap:balance] sm:text-[36px]"
       >
-        <Switch fallback="Create your workspace">
+        <Switch fallback="Make Quewd yours">
           <Match when={teamName(props.welcome)}>
             {(name) => `Welcome to ${name()}`}
           </Match>
@@ -96,14 +96,14 @@ export function WorkspaceIntro(props: {
       <p class="mt-6 max-w-[460px] font-[Inter_Variable] text-sm leading-6 text-ink-muted sm:text-[15px] [text-wrap:balance]">
         <Show
           when={props.welcome && props.welcome.t !== 'workspace'}
-          fallback="Pick a workspace color. Next, you’ll connect accounts and invite teammates."
+          fallback="Pick a colour. Next, you’ll connect your accounts."
         >
           Pick an accent color. Next, you’ll connect your accounts and tools.
         </Show>
       </p>
       <div
         class="relative mt-6 flex h-32 w-full max-w-[400px] items-center justify-center sm:mt-8 sm:h-44"
-        aria-label={`${accent().name} workspace preview`}
+        aria-label={`${accent().name} accent preview`}
       >
         <div
           aria-hidden="true"
@@ -161,7 +161,7 @@ export function WorkspaceIntro(props: {
           <MacroMarkIcon class="h-7 w-10 overflow-visible" />
         </button>
       </div>
-      <fieldset class="mt-6 w-full max-w-[270px]">
+      <fieldset class="mt-6 w-full max-w-[320px]">
         <legend class="mb-3 w-full text-xs text-ink-muted">
           Your accent{' '}
           <span class="text-ink-extra-muted">· {accent().name}</span>

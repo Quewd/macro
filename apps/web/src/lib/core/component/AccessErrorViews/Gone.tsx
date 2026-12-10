@@ -1,18 +1,23 @@
-import Question from '@icon/system/regular/question.svg';
+import UploadGraphic from '@design/empty-state-doc.svg';
+import { EmptyStatePanel } from '@ui';
 
 /**
  * @description This is the view for when a user tries to access an item that returns a 410 indicating it was not successfully uploaded.
+ * `onUploadAgain` offers the upload again where the caller can start one.
  */
-export default function Gone() {
+export default function Gone(props: { onUploadAgain?: () => void }) {
   return (
-    <div class="flex flex-col items-center justify-center h-full space-y-4">
-      <div class="rounded-full">
-        <Question class="size-10" />
-      </div>
-      <p class="text-ink-muted text-center max-w-xs">
-        That file didn’t finish uploading. Upload it again to open it.
-      </p>
-      <span class="text-accent">410</span>
-    </div>
+    <EmptyStatePanel
+      centered
+      graphic={UploadGraphic}
+      graphicClass="mb-6"
+      title="That file didn’t finish uploading"
+      description="Upload it again to open it."
+      primaryAction={
+        props.onUploadAgain
+          ? { label: 'Upload again', onClick: props.onUploadAgain }
+          : undefined
+      }
+    />
   );
 }
