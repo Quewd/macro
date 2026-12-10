@@ -23,7 +23,7 @@ mod test;
 pub const HANDOFF_ENV: &str = "QUEWD_DESKTOP_HANDOFF_FD";
 
 mod environment {
-    macro_env_var::maybe_env_var! {
+    quewd_env_var::maybe_env_var! {
         /// Set only by quewd-desktop when it `execve`s into an update.
         pub struct QuewdDesktopHandoffFd;
     }

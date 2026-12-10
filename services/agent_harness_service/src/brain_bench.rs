@@ -49,12 +49,12 @@ use crate::{captcha_gateway, fireworks_gateway, solver_runs};
 const BENCH_AGENT: &str = "macro|brain-bench@agents.macro.invalid";
 const BENCH_TEAM: Uuid = Uuid::from_u128(0x0193_a1b2_0000_7000_8000_0000_0000_0b0b);
 
-macro_env_var::env_vars!(
+quewd_env_var::env_vars!(
     /// The bearer key the bench accepts.
     struct BrainBenchKey;
 );
 
-macro_env_var::maybe_env_vars!(
+quewd_env_var::maybe_env_vars!(
     /// Quewd's OpenAI key; unset leaves `/brain/openai` unmounted.
     struct OpenaiApiKey;
     /// Quewd's shared Gemini key; unset leaves `/brain/google` unmounted.

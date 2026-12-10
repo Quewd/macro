@@ -5,7 +5,7 @@ use documents::outbound::pg_document_repo::PgDocumentRepo;
 use entity_registry::OwnerGrantPolicy;
 use entity_registry_db_utils::OwnedEntityRegistrar;
 use lexical_client::LexicalClient;
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 use quewd_service_urls::{LexicalServiceUrl, SyncServiceUrl};
 use sqlx::postgres::PgPoolOptions;
 use sync_service_client::SyncServiceClient;

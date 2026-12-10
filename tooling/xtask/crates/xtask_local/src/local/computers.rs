@@ -332,7 +332,7 @@ fn built_store_paths(stdout: &str, expected: usize) -> Result<Vec<String>> {
 /// Machine-wide lock on computer image loads (the Docker daemon is shared),
 /// held until the returned file drops.
 fn lock_image_loads(stage: &Stage) -> Result<File> {
-    let home = macro_env_var::maybe_read_env("HOME").context("HOME is not set")?;
+    let home = quewd_env_var::maybe_read_env("HOME").context("HOME is not set")?;
     let dir = PathBuf::from(home).join(".local/state/macro-local");
     std::fs::create_dir_all(&dir).with_context(|| format!("creating {}", dir.display()))?;
     let path = dir.join(IMAGE_LOAD_LOCK_FILE);

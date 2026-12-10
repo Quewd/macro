@@ -9,7 +9,7 @@ use connectors::composition::{
     PreRegisteredProviders,
 };
 use quewd_env::Environment;
-use macro_env_var::maybe_env_var;
+use quewd_env_var::maybe_env_var;
 use secretsmanager_client::{SecretManager, SecretsManager};
 
 maybe_env_var! {

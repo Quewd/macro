@@ -37,7 +37,7 @@ agent-client-protocol = { workspace = true }
 agent_runtime_protocol = { path = "../agent_runtime_protocol" }
 agent_session = { path = "../agent_session", default-features = false, features = ["test-utils"] }
 chrono = { workspace = true }
-macro_env_var = { path = "../macro_env_var" }
+quewd_env_var = { path = "../macro_env_var" }
 quewd_uuid = { path = "../macro_uuid" }
 serde_json = { workspace = true }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread", "test-util", "time"] }

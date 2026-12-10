@@ -1,7 +1,7 @@
 //! Run against the CI Redis, or set `REDIS_URL` to a private one.
 use super::*;
 
-macro_env_var::maybe_env_var! {
+quewd_env_var::maybe_env_var! {
     struct RedisUrl;
 }
 

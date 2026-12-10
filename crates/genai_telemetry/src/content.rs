@@ -28,7 +28,7 @@
 #[cfg(test)]
 mod test;
 
-use macro_env_var::maybe_env_vars;
+use quewd_env_var::maybe_env_vars;
 use std::borrow::Cow;
 use std::future::Future;
 use std::sync::OnceLock;

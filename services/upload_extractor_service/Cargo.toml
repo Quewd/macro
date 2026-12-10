@@ -18,7 +18,7 @@ futures = { workspace = true }
 lambda_runtime = { workspace = true }
 quewd_aws_config = { path = "../../crates/macro_aws_config" }
 quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-macro_env_var = { path = "../../crates/macro_env_var" }
+quewd_env_var = { path = "../../crates/macro_env_var" }
 model = { path = "../../crates/model" }
 model-entity = { path = "../../crates/model-entity" }
 models_bulk_upload = { path = "../../crates/models_bulk_upload" }

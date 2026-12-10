@@ -1,6 +1,6 @@
 use super::*;
 
-macro_env_var::env_var! {
+quewd_env_var::env_var! {
     #[derive(Debug)]
     struct TestSecretName;
 }

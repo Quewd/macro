@@ -47,12 +47,12 @@ impl Drop for EnvGuard {
     }
 }
 
-macro_env_var::env_var! {
+quewd_env_var::env_var! {
     #[derive(Debug)]
     struct ConfigSecret;
 }
 
-macro_env_var::maybe_env_var! {
+quewd_env_var::maybe_env_var! {
     #[derive(Debug)]
     struct OptionalConfigSecret;
 }
@@ -442,7 +442,7 @@ fn load_errors_when_required_value_is_missing() {
     ));
 }
 
-macro_env_var::env_var! {
+quewd_env_var::env_var! {
     #[derive(Debug, Clone)]
     struct NarrowableSecret;
 }
@@ -481,12 +481,12 @@ fn from_ref_narrows_tagged_marker_field() {
     assert_eq!(&*narrowed, "secret-value");
 }
 
-macro_env_var::env_var! {
+quewd_env_var::env_var! {
     #[derive(Debug, Clone)]
     struct AllConfigDatabaseUrl;
 }
 
-macro_env_var::env_var! {
+quewd_env_var::env_var! {
     #[derive(Debug, Clone)]
     struct AllConfigRedisUri;
 }

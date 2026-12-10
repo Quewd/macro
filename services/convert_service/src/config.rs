@@ -4,7 +4,7 @@ use anyhow::Context;
 use database_env_vars::DatabaseUrl;
 use quewd_auth::InternalApiKey;
 pub use quewd_env::Environment;
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 
 /// The path to the LibreOffice binary
 pub static LOK_PATH: LazyLock<String> = LazyLock::new(|| {

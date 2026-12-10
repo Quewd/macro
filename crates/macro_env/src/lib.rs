@@ -1,12 +1,12 @@
 #![deny(missing_docs)]
 //! This crate provides a typed utility for determining what environment we are in at runtime
 
-use macro_env_var::VarNameErr;
+use quewd_env_var::VarNameErr;
 use std::{fmt::Display, str::FromStr};
 use thiserror::Error;
 
 mod var {
-    macro_env_var::env_var!(
+    quewd_env_var::env_var!(
         #[derive(Clone)]
         pub struct Environment;
     );

@@ -16,7 +16,7 @@ use secretsmanager_client::LocalOrRemoteSecret;
 #[cfg(test)]
 pub(crate) mod test;
 
-macro_env_var::env_vars!(
+quewd_env_var::env_vars!(
     /// Local static file bucket, read only when using local AWS.
     pub struct StaticStorageBucket;
     /// Comma-separated Kafka bootstrap servers.
@@ -63,7 +63,7 @@ macro_env_var::env_vars!(
     pub struct AgentBrowserProxyKmsKeyId;
 );
 
-macro_env_var::maybe_env_vars!(
+quewd_env_var::maybe_env_vars!(
     /// PostHog project token for feature flags and public MCP analytics. When
     /// unset, both are off.
     pub struct PosthogApiKey;
@@ -423,7 +423,7 @@ impl Config {
     }
 }
 
-macro_env_var::env_vars! {
+quewd_env_var::env_vars! {
     /// Public MCP OAuth configuration.
     pub struct FusionauthBaseUrl;
     /// Public MCP OAuth configuration.
@@ -440,7 +440,7 @@ macro_env_var::env_vars! {
     /// served at `/.well-known/openai-apps-challenge`.
     pub struct OpenaiDomainVerificationToken;
 }
-macro_env_var::maybe_env_vars! {
+quewd_env_var::maybe_env_vars! {
     /// Optional public MCP OAuth configuration.
     pub struct FusionauthPublicUrl;
     /// Optional public MCP OAuth configuration.

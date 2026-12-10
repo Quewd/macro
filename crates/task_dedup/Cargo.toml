@@ -28,7 +28,7 @@ backfill = [
   "dep:quewd_aws_config",
   "dep:secretsmanager_client",
   "dep:tokio",
-  "dep:macro_env_var"
+  "dep:quewd_env_var"
 ]
 
 default = ["backfill"]
@@ -64,7 +64,7 @@ tokio = { workspace = true, features = [
   "macros",
   "rt-multi-thread",
 ], optional = true }
-macro_env_var = { path = "../macro_env_var", optional = true }
+quewd_env_var = { path = "../macro_env_var", optional = true }
 
 quewd_service_urls = { path = "../macro_service_urls" }
 workspace-hack = { version = "0.1", path = "../workspace-hack" }
@@ -72,5 +72,5 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 [dev-dependencies]
 automod = { workspace = true }
 macro_db_migrator = { path = "../macro_db_migrator" }
-macro_env_var = { path = "../macro_env_var" }
+quewd_env_var = { path = "../macro_env_var" }
 tokio = { workspace = true, features = ["macros", "rt-multi-thread"] }

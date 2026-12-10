@@ -18,7 +18,7 @@ operator = [
   "dep:chrono",
   "dep:hosted_runtimes",
   "dep:macro_authorization",
-  "dep:macro_env_var",
+  "dep:quewd_env_var",
   "dep:quewd_service_urls",
   "dep:quewd_tower_layers",
   "dep:macro_user_id",
@@ -50,7 +50,7 @@ futures = { workspace = true }
 hosted_runtimes = { path = "../../crates/hosted_runtimes", optional = true, default-features = false, features = ["inbound"] }
 http = { workspace = true }
 macro_authorization = { path = "../../crates/macro_authorization", optional = true, default-features = false, features = ["axum"] }
-macro_env_var = { path = "../../crates/macro_env_var", optional = true }
+quewd_env_var = { path = "../../crates/macro_env_var", optional = true }
 quewd_service_urls = { path = "../../crates/macro_service_urls", optional = true }
 quewd_tower_layers = { path = "../../crates/macro_tower_layers", optional = true }
 macro_user_id = { path = "../../crates/macro_user_id", optional = true }

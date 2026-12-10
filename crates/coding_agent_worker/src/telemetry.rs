@@ -7,7 +7,7 @@ use opentelemetry_otlp::{WithExportConfig, WithHttpConfig};
 use opentelemetry_sdk::trace::SdkTracerProvider;
 use tracing_subscriber::{Layer, layer::SubscriberExt, util::SubscriberInitExt};
 
-macro_env_var::maybe_env_vars! {
+quewd_env_var::maybe_env_vars! {
     pub struct OtelExporterOtlpEndpoint;
     pub struct OtelExporterOtlpProtocol;
 }

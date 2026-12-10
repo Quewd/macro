@@ -84,7 +84,7 @@ item_filters = { path = "../item_filters" }
 lexical_client = { path = "../lexical_client" }
 lexical_mention_extractor = { path = "../lexical_mention_extractor" }
 quewd_aws_config = { path = "../macro_aws_config" }
-macro_env_var = { path = "../macro_env_var" }
+quewd_env_var = { path = "../macro_env_var" }
 quewd_event_broker = { path = "../macro_event_broker" }
 messages = { path = "../messages", features = ["ai_tools", "broker", "delivery", "static_media"] }
 quewd_queues = { path = "../macro_queues" }

@@ -21,7 +21,7 @@ use email::domain::{
 };
 use email::outbound::S3DraftAttachmentStorage;
 use entity_access::domain::models::{EntityAccessReceipt, ViewAccessLevel};
-use macro_env_var::maybe_env_var;
+use quewd_env_var::maybe_env_var;
 use model::document::{ContentType, FileType};
 
 maybe_env_var! {

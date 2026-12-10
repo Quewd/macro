@@ -179,7 +179,7 @@ fn write_executable(path: &Path, binary: &[u8]) -> std::io::Result<()> {
 }
 
 #[cfg(unix)]
-macro_env_var::maybe_env_var! {
+quewd_env_var::maybe_env_var! {
     struct QuewdDesktopApplyReceiptFd;
 }
 

@@ -4,7 +4,7 @@ use anyhow::{Context, bail};
 use aws_lambda_events::event::s3::{S3Event, S3EventRecord};
 use aws_sdk_s3::{Client as S3Client, primitives::ByteStream};
 use lambda_runtime::{Error, LambdaEvent};
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 use sqlx::{PgPool, Postgres};
 use tracing::Instrument;
 

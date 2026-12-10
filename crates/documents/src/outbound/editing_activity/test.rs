@@ -3,7 +3,7 @@ use activity::{Actor, Attribution, CommonAction, EntityType};
 use chrono::Utc;
 use macro_user_id::user_id::MacroUserIdStr;
 
-macro_env_var::maybe_env_var! {
+quewd_env_var::maybe_env_var! {
     struct RedisUrl;
 }
 

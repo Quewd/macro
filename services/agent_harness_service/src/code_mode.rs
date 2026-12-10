@@ -365,7 +365,7 @@ pub(crate) fn trace_headers() -> BTreeMap<String, String> {
         .collect()
 }
 
-macro_env_var::env_var! { struct DocumentStorageServiceCloudfrontDistributionUrl; }
+quewd_env_var::env_var! { struct DocumentStorageServiceCloudfrontDistributionUrl; }
 
 /// A host code mode's SDK reaches, named as the SDK names it. The test
 /// `every_sdk_host_holds_a_scoped_credential_to_its_scope` says how each

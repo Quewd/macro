@@ -15,7 +15,7 @@ axum = [
   "dep:tracing-opentelemetry",
 ]
 default = ["axum", "outbound"]
-local_auth = ["dep:macro_env_var"]
+local_auth = ["dep:quewd_env_var"]
 outbound = ["dep:quewd_auth"]
 postgres = ["dep:sqlx", "dep:sha2"]
 
@@ -27,7 +27,7 @@ constant_time_eq = { workspace = true }
 harness_id = { path = "../harness_id" }
 harness_token = { path = "../harness_token" }
 quewd_auth = { path = "../macro_auth", optional = true }
-macro_env_var = { path = "../macro_env_var", optional = true }
+quewd_env_var = { path = "../macro_env_var", optional = true }
 macro_user_id = { path = "../macro_user_id" }
 model-error-response = { path = "../model-error-response", optional = true }
 model_user = { path = "../model_user" }

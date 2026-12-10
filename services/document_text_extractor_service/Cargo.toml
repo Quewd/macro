@@ -20,7 +20,7 @@ aws_lambda_events = { workspace = true, features = [
 ] }
 lambda_runtime = { workspace = true }
 quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-macro_env_var = { path = "../../crates/macro_env_var" }
+quewd_env_var = { path = "../../crates/macro_env_var" }
 mockall = { workspace = true }
 model = { path = "../../crates/model" }
 s3_key = { path = "../../crates/s3_key" }

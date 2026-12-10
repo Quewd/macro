@@ -8,7 +8,7 @@ use lambda_runtime::{
     tracing::{self},
 };
 use quewd_entrypoint::MacroEntrypoint;
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 use models_bulk_upload::UploadFolderStatus;
 use serde::{Deserialize, Serialize};
 

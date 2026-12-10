@@ -4,7 +4,7 @@ use std::time::Duration;
 use anyhow::Context as _;
 use aws_sdk_sqs::types::Message;
 use lambda_runtime::tracing;
-use macro_env_var::maybe_env_vars;
+use quewd_env_var::maybe_env_vars;
 
 use crate::AppContext;
 use crate::inbound::s3_notification::object_created_events_from_body;

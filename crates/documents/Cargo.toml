@@ -153,7 +153,7 @@ macro_authorization = { path = "../macro_authorization", optional = true, defaul
 ] }
 quewd_aws_config = { path = "../macro_aws_config", features = ["s3"] }
 quewd_entrypoint = { path = "../macro_entrypoint", optional = true }
-macro_env_var = { path = "../macro_env_var" }
+quewd_env_var = { path = "../macro_env_var" }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }

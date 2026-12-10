@@ -26,7 +26,7 @@ impl ForwardedCommands for RecordingHarness {
 }
 
 fn redis_client() -> redis::Client {
-    let url = macro_env_var::optional_read_env_var("REDIS_URI")
+    let url = quewd_env_var::optional_read_env_var("REDIS_URI")
         .ok()
         .flatten()
         .unwrap_or_else(|| "redis://127.0.0.1:6379".to_owned());

@@ -226,7 +226,7 @@ impl From<HerdrError> for RpcError {
 }
 
 mod environment {
-    macro_env_var::maybe_env_var! {
+    quewd_env_var::maybe_env_var! {
         pub struct Home;
     }
 }

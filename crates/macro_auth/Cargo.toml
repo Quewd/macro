@@ -15,7 +15,7 @@ axum-extra = { workspace = true, features = ["cookie", "typed-header"] }
 cookie = { workspace = true, features = ["percent-encode"] }
 jsonwebtoken = { workspace = true }
 quewd_env = { path = "../macro_env" }
-macro_env_var = { path = "../macro_env_var" }
+quewd_env_var = { path = "../macro_env_var" }
 macro_user_id = { path = "../macro_user_id" }
 remote_env_var = { path = "../remote_env_var" }
 serde = { workspace = true }

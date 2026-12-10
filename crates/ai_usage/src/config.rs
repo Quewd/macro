@@ -47,7 +47,7 @@ pub fn load_ai_usage_enforcement() -> Result<AiUsageEnforcement, rootcause::Repo
 pub fn load_startup_flag(name: &'static str) -> Result<bool, rootcause::Report> {
     // Unlike maybe_env_var!, this preserves errors for present non-Unicode values.
     let value =
-        macro_env_var::optional_read_env_var(name).context(format!("failed to read {name}"))?;
+        quewd_env_var::optional_read_env_var(name).context(format!("failed to read {name}"))?;
     parse_startup_flag(name, value.as_deref())
 }
 

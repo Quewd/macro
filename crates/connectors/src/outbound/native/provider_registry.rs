@@ -6,7 +6,7 @@ const SLACK_SERVER_URL: &str = "https://mcp.slack.com/mcp";
 use super::models::GITHUB_MCP_SERVER_URL as GITHUB_SERVER_URL;
 const LINEAR_SERVER_URL: &str = "https://mcp.linear.app/mcp";
 
-macro_env_var::env_var! {
+quewd_env_var::env_var! {
     /// Environment variables for pre-registered MCP providers.
     #[allow(missing_docs)]
     pub struct ProviderEnvVars {
@@ -54,7 +54,7 @@ pub struct PreRegisteredProviders {
 
 impl PreRegisteredProviders {
     /// Build the registry from environment variables.
-    pub fn from_env() -> Result<Self, macro_env_var::VarNameErr> {
+    pub fn from_env() -> Result<Self, quewd_env_var::VarNameErr> {
         ProviderEnvVars::new().map(|env| Self { env: Some(env) })
     }
 

@@ -13379,10 +13379,6 @@
       "crates/macro_db_migrator",
       "crates/workspace-hack"
     ],
-    "macro_env_var": [
-      "crates/macro_env_var",
-      "crates/workspace-hack"
-    ],
     "macro_user_id": [
       "crates/cowlike",
       "crates/macro_user_id"
@@ -15429,6 +15425,10 @@
     ],
     "quewd_env": [
       "crates/macro_env",
+      "crates/macro_env_var",
+      "crates/workspace-hack"
+    ],
+    "quewd_env_var": [
       "crates/macro_env_var",
       "crates/workspace-hack"
     ],

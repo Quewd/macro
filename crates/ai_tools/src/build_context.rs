@@ -40,7 +40,7 @@ use image_generation::domain::ports::{ImageGenerator, UnconfiguredImageGenerator
 use image_generation::outbound::gemini::GeminiImageGenerator;
 use lexical_client::LexicalClient;
 use quewd_env::Environment;
-use macro_env_var::{env_var, maybe_env_var};
+use quewd_env_var::{env_var, maybe_env_var};
 use quewd_service_urls::{
     AiEditingWorkerUrl, AppServiceUrl, CalendarServiceUrl, ConnectionGatewayUrl,
     DocumentStorageServiceUrl, EmailServiceUrl, LexicalServiceUrl, SyncServiceUrl,
@@ -540,7 +540,7 @@ pub async fn build_tool_service_context_from_env(
         env.internal_api_key.to_string(),
         call_tool_context.service.clone(),
         AppServiceUrl::new()?,
-        macro_env_var::maybe_read_env("ENABLE_CALENDAR_ADD_SHARED_EVENT")
+        quewd_env_var::maybe_read_env("ENABLE_CALENDAR_ADD_SHARED_EVENT")
             .and_then(|value| value.parse::<bool>().ok())
             .unwrap_or(false),
     );
@@ -782,7 +782,7 @@ pub async fn build_tool_service_context_from_env(
         calendar_tool_context,
         team_calendar_tool_context: crate::tool_context::build_team_calendar_tool_context(
             pool.clone(),
-            macro_env_var::maybe_read_env("CALENDAR_TEAM_SHARING_ENABLED")
+            quewd_env_var::maybe_read_env("CALENDAR_TEAM_SHARING_ENABLED")
                 .and_then(|value| value.parse::<bool>().ok())
                 .unwrap_or(false),
         ),

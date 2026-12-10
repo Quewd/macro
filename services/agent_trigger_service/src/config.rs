@@ -2,7 +2,7 @@
 
 use anyhow::Context as _;
 use database_env_vars::DatabaseUrl;
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 
 env_vars! {
     /// Comma-separated Kafka bootstrap servers.

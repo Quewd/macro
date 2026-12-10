@@ -18,7 +18,7 @@ fn no_shas_release_nothing() {
 async fn an_increment_restarts_the_counter_expiry() -> anyhow::Result<()> {
     use redis::AsyncCommands;
 
-    let url = macro_env_var::optional_read_env_var("REDIS_URI")?
+    let url = quewd_env_var::optional_read_env_var("REDIS_URI")?
         .unwrap_or_else(|| "redis://127.0.0.1:6379".to_owned());
     let client = redis::Client::open(url)?;
     let mut connection = client.get_multiplexed_async_connection().await?;

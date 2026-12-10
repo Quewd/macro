@@ -6,7 +6,7 @@ publish = false
 
 [features]
 default = ["providers"]
-providers = ["macro_env_var"]
+providers = ["quewd_env_var"]
 # `fake::FakeConnectors`: the real services over in-memory sources, for
 # consumers' tests.
 test-fakes = ["rmcp/server", "tokio/io-util"]
@@ -29,7 +29,7 @@ macro_authorization = { path = "../macro_authorization", default-features = fals
   "axum",
 ] }
 quewd_env = { path = "../macro_env" }
-macro_env_var = { path = "../macro_env_var", optional = true }
+quewd_env_var = { path = "../macro_env_var", optional = true }
 macro_user_id = { path = "../macro_user_id" }
 mcp_toolset = { path = "../mcp_toolset" }
 model-error-response = { path = "../model-error-response" }

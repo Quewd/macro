@@ -2,7 +2,7 @@
 use super::*;
 use std::sync::Arc;
 
-macro_env_var::maybe_env_var! {
+quewd_env_var::maybe_env_var! {
     struct RedisUrl;
 }
 

@@ -18,11 +18,11 @@ use std::path::{Path, PathBuf};
 mod test;
 
 mod environment {
-    macro_env_var::maybe_env_var! {
+    quewd_env_var::maybe_env_var! {
         pub struct Home;
     }
     // Windows usually sets no `HOME`; this is its home directory.
-    macro_env_var::maybe_env_var! {
+    quewd_env_var::maybe_env_var! {
         pub struct Userprofile;
     }
 }

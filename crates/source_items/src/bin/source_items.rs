@@ -1,5 +1,5 @@
 use clap::{Parser, Subcommand};
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 
 env_vars! {
     struct DatabaseUrl;

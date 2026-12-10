@@ -3,7 +3,7 @@ mod test;
 
 use ::axum::extract::FromRef;
 #[cfg(feature = "local_auth")]
-use macro_env_var::maybe_env_vars;
+use quewd_env_var::maybe_env_vars;
 #[cfg(feature = "local_auth")]
 use model_user::UserContext;
 use rootcause::Report;

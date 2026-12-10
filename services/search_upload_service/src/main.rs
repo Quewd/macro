@@ -4,7 +4,7 @@ use document_storage_service_client::DocumentStorageServiceClient;
 use handler::handler;
 use lambda_runtime::{Error, LambdaEvent, run, service_fn, tracing};
 use quewd_entrypoint::MacroEntrypoint;
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 use quewd_service_urls::DocumentStorageServiceUrl;
 
 mod handler;

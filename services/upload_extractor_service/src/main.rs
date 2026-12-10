@@ -13,7 +13,7 @@ use lambda_runtime::{
     tracing::{self},
 };
 use quewd_entrypoint::MacroEntrypoint;
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 use quewd_service_urls::ConnectionGatewayUrl;
 use model::{
     document::{FileType, FileTypeExt},

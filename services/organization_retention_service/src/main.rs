@@ -8,7 +8,7 @@ use aws_lambda_events::sqs::SqsEvent;
 use handler::handler;
 use lambda_runtime::{Error, LambdaEvent, run, service_fn, tracing};
 use quewd_entrypoint::MacroEntrypoint;
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 use sqlx::postgres::PgPoolOptions;
 
 env_vars! {

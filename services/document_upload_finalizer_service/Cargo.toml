@@ -21,7 +21,7 @@ lambda_runtime = { workspace = true }
 lexical_client = { path = "../../crates/lexical_client" }
 quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
 quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-macro_env_var = { path = "../../crates/macro_env_var" }
+quewd_env_var = { path = "../../crates/macro_env_var" }
 quewd_queues = { path = "../../crates/macro_queues" }
 quewd_uuid = { path = "../../crates/macro_uuid" }
 model = { path = "../../crates/model" }

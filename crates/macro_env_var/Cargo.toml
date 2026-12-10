@@ -1,6 +1,6 @@
 [package]
 edition = "2024"
-name = "macro_env_var"
+name = "quewd_env_var"
 publish = false
 version = "0.1.0"
 

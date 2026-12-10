@@ -1,6 +1,6 @@
 use anyhow::Context;
 use email_service::config::Environment;
-use macro_env_var::{env_vars, maybe_env_vars};
+use quewd_env_var::{env_vars, maybe_env_vars};
 
 /// Holds all configuration loaded from environment variables.
 pub struct Config {

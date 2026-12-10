@@ -2,7 +2,7 @@ use anyhow::Context;
 use calendar_events::domain::models::GoogleWatchConfig;
 use quewd_auth::InternalApiKey;
 pub use quewd_env::Environment;
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 use secretsmanager_client::LocalOrRemoteSecret;
 
 #[cfg(test)]
@@ -15,7 +15,7 @@ pub fn calendar_watch_config() -> Option<GoogleWatchConfig> {
     // A variable set to an empty string must count as unset: a blank token
     // would verify blank-header webhook requests.
     let read = |name| {
-        macro_env_var::maybe_read_env(name)
+        quewd_env_var::maybe_read_env(name)
             .map(|value| value.trim().to_owned())
             .filter(|value| !value.is_empty())
     };

@@ -1,7 +1,7 @@
 use super::*;
 
 mod live_env {
-    macro_env_var::maybe_env_vars! {
+    quewd_env_var::maybe_env_vars! {
         pub struct DaytonaApiKey;
         pub struct DaytonaSnapshot;
         pub struct DaytonaApiUrl;

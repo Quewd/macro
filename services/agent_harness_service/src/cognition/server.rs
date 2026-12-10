@@ -827,7 +827,7 @@ pub async fn build(
         internal_api_key.clone(),
         call_tool_context.service.clone(),
         AppServiceUrl::new()?,
-        macro_env_var::maybe_read_env("ENABLE_CALENDAR_ADD_SHARED_EVENT")
+        quewd_env_var::maybe_read_env("ENABLE_CALENDAR_ADD_SHARED_EVENT")
             .and_then(|value| value.parse::<bool>().ok())
             .unwrap_or(false),
     );
@@ -887,7 +887,7 @@ pub async fn build(
         calendar_tool_context,
         team_calendar_tool_context: ai_tools::build_team_calendar_tool_context(
             db.clone(),
-            macro_env_var::maybe_read_env("CALENDAR_TEAM_SHARING_ENABLED")
+            quewd_env_var::maybe_read_env("CALENDAR_TEAM_SHARING_ENABLED")
                 .and_then(|value| value.parse::<bool>().ok())
                 .unwrap_or(false),
         ),

@@ -29,7 +29,7 @@ use documents::domain::{models::DocumentError, ports::DocumentService};
 use entity_access::domain::models::{EditAccessLevel, ViewAccessLevel};
 use github_pull_requests::domain::ports::GithubPullRequestService;
 use hmac::{Hmac, Mac};
-use macro_env_var::maybe_env_vars;
+use quewd_env_var::maybe_env_vars;
 use notification::domain::service::NotificationIngress;
 use sha2::Sha256;
 use std::{

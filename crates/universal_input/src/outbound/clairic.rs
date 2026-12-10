@@ -2,7 +2,7 @@
 use std::{collections::BTreeMap, sync::Arc, time::Duration};
 
 use ai_usage::{UsageAmount, UsageContext, UsageRecorder};
-use macro_env_var::maybe_env_var;
+use quewd_env_var::maybe_env_var;
 use reqwest::Client;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;

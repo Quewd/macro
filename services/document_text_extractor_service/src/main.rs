@@ -7,7 +7,7 @@ use lambda_runtime::{
     tracing::{self},
 };
 use quewd_entrypoint::MacroEntrypoint;
-use macro_env_var::env_var;
+use quewd_env_var::env_var;
 use model::IncomingEvent;
 use pdfium_render::prelude::*;
 use sqlx::postgres::PgPoolOptions;

@@ -2,12 +2,12 @@
 use super::{ToolDocumentService, ToolDocumentToolContext, ToolEntityAccessService};
 use std::sync::Arc;
 
-macro_env_var::env_var! {
+quewd_env_var::env_var! {
     /// Static file bucket, used only with local AWS.
     pub struct StaticStorageBucket;
 }
 
-macro_env_var::env_var! {
+quewd_env_var::env_var! {
     /// Internal service authentication for static file uploads.
     struct InternalApiKey;
 }

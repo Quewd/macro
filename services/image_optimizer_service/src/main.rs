@@ -9,7 +9,7 @@ use aws_sdk_s3::Client as S3Client;
 use lambda_runtime::{Error, LambdaEvent, run, service_fn};
 use request::LambdaRequest;
 
-macro_env_var::env_var! {
+quewd_env_var::env_var! {
     pub struct EnvConfig {
         pub Bucket,
         pub AwsLambdaFunctionName,

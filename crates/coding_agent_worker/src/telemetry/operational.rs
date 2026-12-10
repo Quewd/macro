@@ -21,7 +21,7 @@ use crate::update::{ReleaseTag, log::CheckOutcome};
 mod version;
 use version::BuildVersion;
 
-macro_env_var::maybe_env_vars! {
+quewd_env_var::maybe_env_vars! {
     pub struct QuewdDesktopOperationalLogsUrl;
 }
 

@@ -4,7 +4,7 @@
 //! the doppler configuration.
 #![deny(missing_docs)]
 
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 
 env_vars! {
 /// MacroDB database url

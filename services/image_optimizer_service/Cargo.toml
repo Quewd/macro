@@ -13,7 +13,7 @@ image = { workspace = true }
 lambda_runtime = { workspace = true }
 quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
 quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
-macro_env_var = { path = "../../crates/macro_env_var" }
+quewd_env_var = { path = "../../crates/macro_env_var" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 serde_urlencoded = { workspace = true }

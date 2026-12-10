@@ -1,7 +1,7 @@
 //! This entrypoint is used to periodically clean up stale connections from the db
 use aws_sdk_dynamodb::types::AttributeValue;
 use chrono::{DateTime, Utc};
-use macro_env_var::maybe_env_vars;
+use quewd_env_var::maybe_env_vars;
 use std::collections::HashMap;
 use std::time::{SystemTime, UNIX_EPOCH};
 

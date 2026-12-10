@@ -33,7 +33,7 @@ use rdkafka::consumer::CommitMode;
 use rdkafka::message::Message;
 use tokio::sync::mpsc;
 
-macro_env_var::env_var! {
+quewd_env_var::env_var! {
     struct ConsumerEnvVars {
         KafkaBrokers,
     }

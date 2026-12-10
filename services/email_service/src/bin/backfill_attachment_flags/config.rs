@@ -1,5 +1,5 @@
 use anyhow::Context;
-use macro_env_var::{env_vars, maybe_env_vars};
+use quewd_env_var::{env_vars, maybe_env_vars};
 use std::time::Duration;
 
 const DEFAULT_BLOCKS_PER_BATCH: i64 = 50;

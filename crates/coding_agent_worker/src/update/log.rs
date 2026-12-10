@@ -11,11 +11,11 @@ use crate::telemetry::operational::{Mode, OperationalLogs, Record};
 mod test;
 
 mod environment {
-    macro_env_var::maybe_env_var! {
+    quewd_env_var::maybe_env_var! {
         pub struct Home;
     }
     #[cfg(windows)]
-    macro_env_var::maybe_env_var! {
+    quewd_env_var::maybe_env_var! {
         pub struct Userprofile;
     }
 }

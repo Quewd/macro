@@ -14,15 +14,15 @@ use super::theme::THEME;
 mod test;
 
 mod environment {
-    macro_env_var::maybe_env_var! {
+    quewd_env_var::maybe_env_var! {
         /// `truecolor` or `24bit` when the terminal takes RGB colors.
         pub struct Colorterm;
     }
-    macro_env_var::maybe_env_var! {
+    quewd_env_var::maybe_env_var! {
         /// The terminal application, e.g. `Apple_Terminal` or `iTerm.app`.
         pub struct TermProgram;
     }
-    macro_env_var::maybe_env_var! {
+    quewd_env_var::maybe_env_var! {
         pub struct Term;
     }
 }

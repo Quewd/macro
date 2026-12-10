@@ -7,7 +7,7 @@ use std::{str::FromStr, sync::Arc, time::Duration};
 
 use lambda_runtime::{Error, run, service_fn};
 use quewd_entrypoint::MacroEntrypoint;
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 use notification::{
     domain::retention::NotificationRetentionService,
     outbound::retention::PgNotificationRetentionRepository,

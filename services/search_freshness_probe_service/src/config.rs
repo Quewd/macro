@@ -2,7 +2,7 @@
 //! (`APP_SECRETS_JSON` in ECS), and the health port. The gateway it calls
 //! follows `ENVIRONMENT`.
 
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 
 env_vars! {
     /// A user API key (`mak_...`) of the account the probe acts as, one per

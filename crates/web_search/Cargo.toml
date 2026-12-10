@@ -25,7 +25,7 @@ chrono.workspace = true
 macro_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
-macro_env_var = { path = "../macro_env_var" }
+quewd_env_var = { path = "../macro_env_var" }
 macro_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid" }
 rate_limit = { path = "../rate_limit", default-features = false, features = [

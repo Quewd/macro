@@ -19,5 +19,5 @@ sqs_client = { path = "../../crates/sqs_client" }
 tokio = { workspace = true }
 tracing = { workspace = true }
 workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
-macro_env_var = { path = "../../crates/macro_env_var" }
+quewd_env_var = { path = "../../crates/macro_env_var" }
 quewd_queues = { path = "../../crates/macro_queues" }

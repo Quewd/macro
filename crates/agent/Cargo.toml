@@ -31,7 +31,7 @@ ai_usage = { path = "../ai_usage" }
 ai_toolset = { path = "../ai_toolset" }
 attachment = { path = "../attachment" }
 genai_telemetry = { path = "../genai_telemetry" }
-macro_env_var = { path = "../macro_env_var" }
+quewd_env_var = { path = "../macro_env_var" }
 quewd_service_urls = { path = "../macro_service_urls" }
 macro_user_id = { path = "../macro_user_id" }
 prompt = { path = "../prompt" }

@@ -20,7 +20,7 @@ use crate::outbound::redis_stream::publisher::RedisLogStreamRealtime;
 const RECV_TIMEOUT: Duration = Duration::from_secs(10);
 
 fn client() -> redis::Client {
-    let url = macro_env_var::maybe_read_env("REDIS_URL")
+    let url = quewd_env_var::maybe_read_env("REDIS_URL")
         .unwrap_or_else(|| "redis://127.0.0.1:6379".to_owned());
     redis::Client::open(url).expect("valid Redis URL")
 }

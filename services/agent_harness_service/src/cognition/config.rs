@@ -2,7 +2,7 @@ use anyhow::Context;
 use entity_registry::NonUserOwners;
 use quewd_auth::InternalApiKey;
 pub use quewd_env::Environment;
-use macro_env_var::{env_vars, maybe_env_vars};
+use quewd_env_var::{env_vars, maybe_env_vars};
 use quewd_service_urls::AiEditingWorkerUrl;
 use secretsmanager_client::LocalOrRemoteSecret;
 

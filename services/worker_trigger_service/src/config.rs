@@ -1,7 +1,7 @@
 use anyhow::Context;
 
 pub use quewd_env::Environment;
-use macro_env_var::env_vars;
+use quewd_env_var::env_vars;
 
 env_vars! {
     pub struct TaskDefinition;

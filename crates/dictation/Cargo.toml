@@ -21,7 +21,7 @@ outbound = [
   "dep:async-openai",
   "dep:backoff",
   "dep:genai_telemetry",
-  "dep:macro_env_var",
+  "dep:quewd_env_var",
   "dep:opus-pure",
   "dep:reqwest",
   "dep:serde",
@@ -40,7 +40,7 @@ infer = { workspace = true }
 macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
-macro_env_var = { path = "../macro_env_var", optional = true }
+quewd_env_var = { path = "../macro_env_var", optional = true }
 macro_user_id = { path = "../macro_user_id" }
 model-error-response = { path = "../model-error-response", optional = true }
 opus-pure = { workspace = true, optional = true }
