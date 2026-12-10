@@ -33,9 +33,12 @@ use crate::AppRuntime;
 mod items;
 
 pub(crate) use items::{
-    BACK, FORWARD, KEYBOARD_SHORTCUTS, MenuAction, NEW_CHAT, SEARCH, SETTINGS, TOGGLE_SIDEBAR,
-    menu_action,
+    BACK, FORCE_RELOAD, FORWARD, KEYBOARD_SHORTCUTS, MenuAction, NEW_CHAT, NativeItem, RELOAD,
+    SEARCH, SETTINGS, TOGGLE_SIDEBAR, menu_action,
 };
+
+/// The runtime build's way to reload past the HTTP cache, managed as state.
+pub(crate) struct ForceReloadHook(pub(crate) crate::ForceReload);
 
 /// The event the frontend listens for; keep in sync with `CLOSE_TAB_EVENT` in
 /// `close-tab-shortcut.ts`.
@@ -54,6 +57,13 @@ pub(crate) fn install(app: &AppHandle<AppRuntime>) -> tauri::Result<()> {
     app.set_menu(build(app)?)?;
     app.on_menu_event(on_menu_event);
     Ok(())
+}
+
+fn native_item(
+    app: &AppHandle<AppRuntime>,
+    item: NativeItem,
+) -> tauri::Result<MenuItem<AppRuntime>> {
+    MenuItem::with_id(app, item.id, item.label, true, item.accelerator)
 }
 
 fn item(app: &AppHandle<AppRuntime>, action: MenuAction) -> tauri::Result<MenuItem<AppRuntime>> {
@@ -128,6 +138,9 @@ fn build(app: &AppHandle<AppRuntime>) -> tauri::Result<Menu<AppRuntime>> {
         "View",
         true,
         &[
+            &native_item(app, RELOAD)?,
+            &native_item(app, FORCE_RELOAD)?,
+            &PredefinedMenuItem::separator(app)?,
             &item(app, TOGGLE_SIDEBAR)?,
             &PredefinedMenuItem::separator(app)?,
             &item(app, BACK)?,
@@ -176,6 +189,10 @@ fn build(app: &AppHandle<AppRuntime>) -> tauri::Result<Menu<AppRuntime>> {
 /// Handles the menu's own items; predefined items act natively.
 fn on_menu_event(app: &AppHandle<AppRuntime>, event: MenuEvent) {
     let id = event.id().as_ref();
+    if id == RELOAD.id || id == FORCE_RELOAD.id {
+        reload(app, id == FORCE_RELOAD.id);
+        return;
+    }
     let action = menu_action(id);
     if action.is_none() && id != CLOSE_TAB_ID && id != CLOSE_WINDOW_ID {
         return;
@@ -209,12 +226,7 @@ fn on_menu_event(app: &AppHandle<AppRuntime>, event: MenuEvent) {
 /// while no Quewd window has focus (all hidden, or a popup in front).
 fn emit_to_main_window(app: &AppHandle<AppRuntime>, action: &'static str) {
     super::main_window::reveal(app);
-    let mut windows = app.webview_windows();
-    // The startup window by label; any other window only when it is gone.
-    let main = super::main_window::main_label(app)
-        .and_then(|label| windows.remove(&label))
-        .or_else(|| windows.into_values().next());
-    let Some(window) = main else {
+    let Some(window) = main_window(app) else {
         tracing::warn!(action, "no Quewd window for menu action");
         return;
     };
@@ -222,6 +234,31 @@ fn emit_to_main_window(app: &AppHandle<AppRuntime>, action: &'static str) {
     if let Err(error) = app.emit_to(target, MENU_ACTION_EVENT, action) {
         tracing::warn!(%error, action, "menu action failed");
     }
+}
+
+/// Reloads the focused Quewd window, or the startup window when none has
+/// focus. Native, so it works when the page is stuck.
+fn reload(app: &AppHandle<AppRuntime>, bypass_cache: bool) {
+    let Some(window) = focused_window(app).or_else(|| main_window(app)) else {
+        tracing::warn!("no Quewd window to reload");
+        return;
+    };
+    let hook = app.try_state::<ForceReloadHook>().map(|hook| hook.0);
+    let result = match (bypass_cache, hook) {
+        (true, Some(force_reload)) => force_reload(&window),
+        _ => window.reload().map_err(|error| error.to_string()),
+    };
+    if let Err(error) = result {
+        tracing::warn!(%error, bypass_cache, window = %window.label(), "reload failed");
+    }
+}
+
+/// The startup window by label; any other window only when it is gone.
+fn main_window(app: &AppHandle<AppRuntime>) -> Option<WebviewWindow<AppRuntime>> {
+    let mut windows = app.webview_windows();
+    super::main_window::main_label(app)
+        .and_then(|label| windows.remove(&label))
+        .or_else(|| windows.into_values().next())
 }
 
 fn focused_window(app: &AppHandle<AppRuntime>) -> Option<WebviewWindow<AppRuntime>> {

@@ -11,18 +11,27 @@ fn normalized(accelerator: &str) -> Vec<String> {
     parts
 }
 
+/// Every native shortcut in the menu, from page actions and native items.
+fn menu_accelerators() -> Vec<(&'static str, &'static str)> {
+    MENU_ACTIONS
+        .iter()
+        .filter_map(|item| Some((item.label, item.accelerator?)))
+        .chain(
+            NATIVE_ITEMS
+                .iter()
+                .filter_map(|item| Some((item.label, item.accelerator?))),
+        )
+        .collect()
+}
+
 #[test]
 fn no_menu_shortcut_takes_a_page_hotkey() {
-    for item in MENU_ACTIONS {
-        let Some(accelerator) = item.accelerator else {
-            continue;
-        };
+    for (label, accelerator) in menu_accelerators() {
         for page_key in PAGE_OWNED_KEYS {
             assert_ne!(
                 normalized(accelerator),
                 normalized(page_key),
-                "{} would take {page_key} from the page",
-                item.label
+                "{label} would take {page_key} from the page"
             );
         }
     }
@@ -58,5 +67,34 @@ fn labels_use_quewd_names() {
             "{}",
             item.label
         );
+    }
+}
+
+#[test]
+fn reload_is_cmd_r_and_force_reload_shift_cmd_r() {
+    assert_eq!(RELOAD.accelerator, Some("CmdOrCtrl+R"));
+    assert_eq!(FORCE_RELOAD.accelerator, Some("Shift+CmdOrCtrl+R"));
+}
+
+#[test]
+fn no_two_items_share_a_shortcut_or_id() {
+    let accelerators = menu_accelerators();
+    for (index, (label, key)) in accelerators.iter().enumerate() {
+        for (other, other_key) in &accelerators[index + 1..] {
+            assert_ne!(
+                normalized(key),
+                normalized(other_key),
+                "{label} and {other}"
+            );
+        }
+    }
+    for item in NATIVE_ITEMS {
+        assert_eq!(
+            menu_action(item.id),
+            None,
+            "{} is not a page action",
+            item.label
+        );
+        assert!(MENU_ACTIONS.iter().all(|action| action.id != item.id));
     }
 }

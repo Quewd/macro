@@ -56,6 +56,32 @@ pub(crate) const KEYBOARD_SHORTCUTS: MenuAction = MenuAction {
     action: "keyboard-shortcuts",
 };
 
+/// A menu item the native side carries out on the window's webview, so it
+/// works even when the page is stuck and its listeners are gone.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct NativeItem {
+    pub id: &'static str,
+    pub label: &'static str,
+    pub accelerator: Option<&'static str>,
+}
+
+/// Reloads the page. No page hotkey uses Cmd+R, so it is a native shortcut.
+pub(crate) const RELOAD: NativeItem = NativeItem {
+    id: "quewd_reload",
+    label: "Reload",
+    accelerator: Some("CmdOrCtrl+R"),
+};
+/// Reloads the page and refetches every file instead of using the cache.
+pub(crate) const FORCE_RELOAD: NativeItem = NativeItem {
+    id: "quewd_force_reload",
+    label: "Force Reload",
+    accelerator: Some("Shift+CmdOrCtrl+R"),
+};
+
+/// Every item the native side carries out; the tests hold it to the page keys.
+#[cfg_attr(not(test), allow(dead_code))]
+pub(crate) const NATIVE_ITEMS: [NativeItem; 2] = [RELOAD, FORCE_RELOAD];
+
 /// Every item the frontend carries out.
 pub(crate) const MENU_ACTIONS: [MenuAction; 7] = [
     NEW_CHAT,

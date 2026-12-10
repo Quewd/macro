@@ -28,10 +28,24 @@ fn main() {
                 }
                 browser_agent::start(app.handle());
             })),
+            force_reload: Some(force_reload),
         },
     );
     #[cfg(not(target_os = "macos"))]
     compile_error!("desktop-cef is the macOS build; other platforms build ../src-tauri");
+}
+
+/// View > Force Reload: asks Chromium to reload the page and refetch every
+/// file instead of using its cache, as Shift+Cmd+R does in Chrome.
+#[cfg(target_os = "macos")]
+fn force_reload(window: &tauri::WebviewWindow<app_lib::AppRuntime>) -> Result<(), String> {
+    use tauri_runtime_cef::{WebviewCefExt, allocate_devtools_message_id};
+    let id = allocate_devtools_message_id().map_err(|error| error.to_string())?;
+    let message =
+        format!(r#"{{"id":{id},"method":"Page.reload","params":{{"ignoreCache":true}}}}"#);
+    window
+        .send_dev_tools_message(message.as_bytes())
+        .map_err(|error| error.to_string())
 }
 
 /// Alloy style has no screen picker, so screen sharing is granted only after

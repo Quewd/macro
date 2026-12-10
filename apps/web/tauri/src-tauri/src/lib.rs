@@ -245,7 +245,14 @@ impl ExtraCommands {
 pub struct Extensions {
     pub commands: Option<ExtraCommands>,
     pub setup: Option<Box<dyn FnOnce(&mut tauri::App<AppRuntime>) + Send>>,
+    /// Reloads a window's page without the HTTP cache (View > Force Reload);
+    /// without it Force Reload is a plain reload.
+    pub force_reload: Option<ForceReload>,
 }
+
+/// Reloads a window's page past the HTTP cache. The runtime build supplies
+/// it, since only the runtime can ask its engine for that.
+pub type ForceReload = fn(&tauri::WebviewWindow<AppRuntime>) -> Result<(), String>;
 
 /// Runs the app on a builder whose webview runtime is already selected.
 /// `desktop-cef` passes a Chromium builder and its window options; every other
@@ -264,6 +271,7 @@ pub fn run_with_extensions(
     let Extensions {
         commands: extra_commands,
         setup: extra_setup,
+        force_reload,
     } = extensions;
 
     #[cfg(mobile)]
@@ -321,6 +329,12 @@ pub fn run_with_extensions(
     };
     let navigation = navigation_plugin();
     let mut builder = builder;
+    #[cfg(desktop)]
+    if let Some(force_reload) = force_reload {
+        builder = builder.manage(desktop::app_menu::ForceReloadHook(force_reload));
+    }
+    #[cfg(mobile)]
+    let _ = force_reload;
 
     #[cfg(any(target_os = "ios", target_os = "macos"))]
     {
