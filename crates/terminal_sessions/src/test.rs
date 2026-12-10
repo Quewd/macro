@@ -290,3 +290,22 @@ fn reading_never_changes_session_files() {
     }
     assert_eq!(snapshot(home.path()), before);
 }
+
+#[test]
+fn a_replaced_transcript_says_it_starts_again() {
+    let home = tempfile::tempdir().unwrap();
+    let project = home.path().join(".claude/projects/-tmp-app");
+    std::fs::create_dir_all(&project).unwrap();
+    let file = project.join("11111111-2222-4333-8444-555555555555.jsonl");
+    std::fs::write(
+        &file,
+        r#"{"type":"user","cwd":"/tmp/app","entrypoint":"cli","message":{"role":"user","content":"hi"}}"#.to_owned() + "\n",
+    )
+    .unwrap();
+    let session = discover(home.path(), SystemTime::now()).remove(0);
+    let first = read_page(&session, 0).unwrap();
+    assert!(!first.reset);
+    let again = read_page(&session, first.next_offset + 500).unwrap();
+    assert!(again.reset, "an offset past the end restarts from the top");
+    assert_eq!(again.items.len(), first.items.len());
+}

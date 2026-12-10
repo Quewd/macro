@@ -154,6 +154,7 @@ struct ReadResponse {
     items: Vec<Item>,
     files: Vec<String>,
     next_offset: u64,
+    reset: bool,
 }
 
 async fn read(
@@ -171,6 +172,7 @@ async fn read(
         Some(ReadResponse {
             files: files_touched(&page.items),
             next_offset: page.next_offset,
+            reset: page.reset,
             items: page.items,
             session,
         })

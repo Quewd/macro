@@ -94,6 +94,20 @@ describe('bridge client', () => {
 });
 
 describe('mirror', () => {
+  it('a reset page replaces the mirror instead of appending', () => {
+    const first = appendPage(
+      EMPTY_MIRROR,
+      page([{ kind: 'user', text: 'hi' }], 10),
+      0
+    );
+    const reset = appendPage(
+      first,
+      { ...page([{ kind: 'user', text: 'hi' }], 10), reset: true },
+      10
+    );
+    expect(reset.items).toHaveLength(1);
+  });
+
   it('appends pages in order and keeps files unique', () => {
     const first = appendPage(
       EMPTY_MIRROR,

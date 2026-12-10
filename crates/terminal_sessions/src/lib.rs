@@ -123,6 +123,9 @@ pub struct Page {
     pub items: Vec<Item>,
     /// Where the next read starts.
     pub next_offset: u64,
+    /// The transcript shrank below the asked offset (it was replaced), so
+    /// this page starts again from the top: the reader drops what it has.
+    pub reset: bool,
 }
 
 /// Why a transcript could not be read.
@@ -210,6 +213,7 @@ pub fn read_page(session: &SessionSummary, offset: u64) -> Result<Page, ReadErro
     Ok(Page {
         items,
         next_offset: start + complete as u64,
+        reset: offset > len,
     })
 }
 

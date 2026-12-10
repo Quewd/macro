@@ -52,6 +52,8 @@ export type TerminalPage = {
   items: TerminalItem[];
   files: string[];
   nextOffset: number;
+  /** The transcript was replaced; this page starts again from the top. */
+  reset?: boolean;
 };
 
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
@@ -189,7 +191,7 @@ export function appendPage(
   requestedOffset: number
 ): Mirror {
   if (requestedOffset !== mirror.offset) return mirror;
-  const base = requestedOffset === 0 ? EMPTY_MIRROR : mirror;
+  const base = requestedOffset === 0 || page.reset ? EMPTY_MIRROR : mirror;
   const files = [...base.files];
   for (const file of page.files) if (!files.includes(file)) files.push(file);
   return {
