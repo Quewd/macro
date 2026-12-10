@@ -748,7 +748,7 @@ describe('database board view', () => {
         },
       ],
     });
-    loadEngine.mockRejectedValueOnce(new Error('Failed to fetch wasm'));
+    loadEngine.mockRejectedValueOnce(new Error('Couldn’t fetch wasm'));
     render(() => (
       <DatabaseBoardView
         view={view}
@@ -805,7 +805,7 @@ describe('database board view', () => {
     ));
     const alert = await screen.findByRole('alert');
     expect(
-      within(alert).getByText('This board could not be loaded')
+      within(alert).getByText('This board couldn’t be loaded')
     ).toBeTruthy();
     expect(
       within(alert).getByText('Check your connection, then try again.')
@@ -922,10 +922,10 @@ describe('database board view', () => {
     setPlaces({ kind: 'failed', retry });
     const alert = await screen.findByRole('alert');
     expect(
-      within(alert).getByText('This board could not be loaded')
+      within(alert).getByText('This board couldn’t be loaded')
     ).toBeTruthy();
     expect(
-      within(alert).getByText('The order of its cards could not be read.')
+      within(alert).getByText('The order of its cards couldn’t be read.')
     ).toBeTruthy();
     fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
     expect(retry).toHaveBeenCalledOnce();

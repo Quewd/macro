@@ -1,6 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { startUiOperation } from '@app/observability/ui-operation';
 import { toast } from '@core/component/Toast/Toast';
+import { friendlyError } from '@core/util/friendlyError';
 import { ThrownResultError } from '@core/util/result';
 import { Telemetry } from '@macro-inc/observability';
 import {
@@ -98,7 +99,7 @@ export function createMergePullRequestAction(options: {
     } else if (state === 'enqueued') {
       toast.success(t('entityActions.toastPrMergeQueued'));
     } else if (state === 'failed') {
-      toast.failure(response.message);
+      toast.failure(friendlyError(response.message));
     }
   };
   createEffect(
@@ -202,7 +203,7 @@ export function createMergePullRequestAction(options: {
       operation.finish('error');
       if (!isCurrentQueryAccount(account)) return;
       toast.failure(
-        pullRequestFailureMessage(error, 'Failed to merge pull request')
+        pullRequestFailureMessage(error, 'Couldn’t merge pull request')
       );
     }
   };

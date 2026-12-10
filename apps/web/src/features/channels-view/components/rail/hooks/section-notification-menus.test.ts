@@ -208,7 +208,7 @@ describe('section notification conflicts', () => {
     menus('team_channels', 'Team')!.settings.onPreset('all');
     await settle();
 
-    expect(mocks.failures).toEqual(['Failed to update notification settings']);
+    expect(mocks.failures).toEqual(['Couldn’t update notification settings']);
     expect(mocks.conflictDialogs).toEqual([]);
     expect(mocks.sectionWrites).toEqual([]);
     expect(settings.pending()).toBe(false);

@@ -147,7 +147,7 @@ describe('useUploadDraftAttachmentsMutation', () => {
 
     expect(removeDraftAttachmentMock).toHaveBeenCalled();
     expect(onAttachmentUploadFailed).not.toHaveBeenCalled();
-    expect(toastFailureMock).toHaveBeenCalledWith('Failed to save attachments');
+    expect(toastFailureMock).toHaveBeenCalledWith('Couldn’t save attachments');
   });
 
   it('removes the record and clears the id when the content upload throws', async () => {
@@ -169,7 +169,7 @@ describe('useUploadDraftAttachmentsMutation', () => {
       undefined
     );
     expect(onAttachmentUploadFailed).toHaveBeenCalledWith(attachment);
-    expect(toastFailureMock).toHaveBeenCalledWith('Failed to save attachments');
+    expect(toastFailureMock).toHaveBeenCalledWith('Couldn’t save attachments');
   });
 
   it('removes the record and clears the id when the content upload fails', async () => {
@@ -196,7 +196,7 @@ describe('useUploadDraftAttachmentsMutation', () => {
       undefined
     );
     expect(onAttachmentUploadFailed).toHaveBeenCalledWith(attachment);
-    expect(toastFailureMock).toHaveBeenCalledWith('Failed to save attachments');
+    expect(toastFailureMock).toHaveBeenCalledWith('Couldn’t save attachments');
   });
 
   it('fails with readable copy when S3 rejects the content upload', async () => {

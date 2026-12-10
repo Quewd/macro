@@ -12,7 +12,7 @@ export default function NotFound(props: { message?: string }) {
       </div>
       <p class="text-ink-muted">
         {props.message ??
-          "Whoops! It doesn't look like a file exists at this link."}
+          'We can’t find anything at this link. It may have been moved or deleted.'}
       </p>
       <span class="text-accent">404</span>
     </div>

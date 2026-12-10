@@ -231,13 +231,13 @@ describe('useSsoLogin', () => {
     mocks.platform = 'desktop';
     mocks.openDesktopAuthSession.mockResolvedValue({
       success: false,
-      error: 'Unable to start authentication',
+      error: 'Couldn’t start authentication',
     });
 
     await useSsoLogin()('google');
 
     expect(mocks.toastFailure).toHaveBeenCalledWith(
-      'Sign-in failed. Please try again.'
+      'Sign-in failed. Try again.'
     );
   });
 
@@ -328,7 +328,7 @@ describe('useSsoLogin', () => {
     expect(mocks.syncLoginStorage).not.toHaveBeenCalled();
     expect(mocks.invalidateAllAfterLogin).not.toHaveBeenCalled();
     expect(mocks.toastFailure).toHaveBeenCalledWith(
-      'Sign-in failed. Please try again.'
+      'Sign-in failed. Try again.'
     );
     expect(mocks.reloadHolds).toBe(0);
   });

@@ -7,17 +7,17 @@ import type { Result } from '../types';
  */
 export const ERROR_MESSAGES = {
   // Property operations
-  PROPERTY_FETCH: 'Unable to load properties',
-  PROPERTY_SAVE: 'Unable to save property',
-  PROPERTY_DELETE: 'Unable to delete property',
-  PROPERTY_ADD: 'Unable to add property',
-  PROPERTY_CREATE: 'Unable to create property',
+  PROPERTY_FETCH: 'Couldn’t load properties',
+  PROPERTY_SAVE: 'Couldn’t save property',
+  PROPERTY_DELETE: 'Couldn’t delete property',
+  PROPERTY_ADD: 'Couldn’t add property',
+  PROPERTY_CREATE: 'Couldn’t create property',
   PROPERTY_NAME_TAKEN: 'A property with that name already exists',
 
   // Option operations
-  OPTION_FETCH: 'Unable to load options',
-  OPTION_ADD: 'Unable to add option',
-  OPTION_CREATE: 'Unable to create option',
+  OPTION_FETCH: 'Couldn’t load options',
+  OPTION_ADD: 'Couldn’t add option',
+  OPTION_CREATE: 'Couldn’t create option',
 
   // Validation
   VALIDATION_REQUIRED: 'This field is required',

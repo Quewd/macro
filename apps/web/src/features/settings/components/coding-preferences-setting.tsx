@@ -22,7 +22,7 @@ export function CodingPreferencesSetting() {
     try {
       await setPreferences.mutateAsync({ ...current, [preference]: enabled });
     } catch {
-      toast.failure('Could not update coding preferences');
+      toast.failure('Couldn’t update coding preferences');
     }
   };
 

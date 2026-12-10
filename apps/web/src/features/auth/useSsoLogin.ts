@@ -59,7 +59,7 @@ async function startDesktopSso(
   const result = await openDesktopAuthSession(authUrl.toString());
   if (!result.success) {
     console.error('Failed to open the browser for sign-in', result.error);
-    toast.failure('Sign-in failed. Please try again.');
+    toast.failure('Sign-in failed. Try again.');
   }
 }
 
@@ -82,7 +82,7 @@ async function nativeSsoLogin(
     // A canceled sheet is a deliberate user action, not a failure.
     if (result.error === 'User canceled login') return 'canceled';
     console.error('Authentication failed:', result.error);
-    toast.failure('Sign-in failed. Please try again.');
+    toast.failure('Sign-in failed. Try again.');
     return 'failed';
   }
 
@@ -92,7 +92,7 @@ async function nativeSsoLogin(
 
   if (res.isErr()) {
     console.error('Failed to redeem session code', res.error);
-    toast.failure('Sign-in failed. Please try again.');
+    toast.failure('Sign-in failed. Try again.');
     return 'redeem_failed';
   }
 

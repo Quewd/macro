@@ -141,7 +141,7 @@ export function ProjectsList(props: ProjectsListProps) {
         />
         <Show when={backgroundError()}>
           <p role="status" class="px-3 text-xs text-ink-muted">
-            Could not refresh projects. Showing the last loaded list.
+            Couldn’t refresh projects. Showing the last loaded list.
           </p>
         </Show>
         <Switch>

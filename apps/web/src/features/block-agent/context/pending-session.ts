@@ -265,7 +265,7 @@ export function startPendingSession(
               handleAiUsageLimitError(result.error);
               fail(
                 result.error.map((error) => error.message).join(' ') ||
-                  'The agent session could not be created.'
+                  'The agent session couldn’t be created.'
               );
               return;
             }
@@ -342,7 +342,7 @@ export function startPendingSession(
                   if (delivered.isErr()) {
                     fail(
                       delivered.error.map((error) => error.message).join(' ') ||
-                        'The first message could not be sent.'
+                        'The first message couldn’t be sent.'
                     );
                   } else {
                     options.onDelivered?.();
@@ -352,7 +352,7 @@ export function startPendingSession(
                 fail(
                   error instanceof Error
                     ? error.message
-                    : 'The selected settings could not be applied.',
+                    : 'The selected settings couldn’t be applied.',
                   error
                 );
               } finally {
@@ -364,7 +364,7 @@ export function startPendingSession(
           })
           .catch((error: unknown) =>
             fail(
-              'Could not reach the agent service. Check your connection and try again.',
+              'Couldn’t reach the agent service. Check your connection and try again.',
               error
             )
           )

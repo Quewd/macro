@@ -24,7 +24,7 @@ export function loadCanvasFile(
   } catch (error) {
     return {
       kind: 'error',
-      message: error instanceof Error ? error.message : 'Could not open canvas',
+      message: error instanceof Error ? error.message : 'Couldn’t open canvas',
     };
   }
 }

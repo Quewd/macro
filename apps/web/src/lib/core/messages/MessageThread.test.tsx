@@ -343,9 +343,9 @@ it('shows member-equivalent failures for guest edit, delete, and reactions', asy
   });
   fireEvent.click(view.getByRole('button', { name: 'React' }));
   await waitFor(() => {
-    expect(mocks.toastFailure).toHaveBeenCalledWith('Failed to delete message');
-    expect(mocks.toastFailure).toHaveBeenCalledWith('Failed to update message');
-    expect(mocks.toastFailure).toHaveBeenCalledWith('Failed to add reaction');
+    expect(mocks.toastFailure).toHaveBeenCalledWith('Couldn’t delete message');
+    expect(mocks.toastFailure).toHaveBeenCalledWith('Couldn’t update message');
+    expect(mocks.toastFailure).toHaveBeenCalledWith('Couldn’t add reaction');
   });
 
   cleanup();
@@ -357,7 +357,7 @@ it('shows member-equivalent failures for guest edit, delete, and reactions', asy
   openActions(reactedView);
   fireEvent.click(reactedView.getByRole('button', { name: 'React' }));
   await waitFor(() =>
-    expect(mocks.toastFailure).toHaveBeenCalledWith('Failed to remove reaction')
+    expect(mocks.toastFailure).toHaveBeenCalledWith('Couldn’t remove reaction')
   );
 });
 

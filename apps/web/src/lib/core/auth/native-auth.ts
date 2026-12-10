@@ -38,7 +38,7 @@ export async function openDesktopAuthSession(
   } catch {
     // Mirrors createNativeAuthSession: a bridge failure settles the caller
     // instead of leaving the sign-in button spinning.
-    return { success: false, error: 'Unable to start authentication' };
+    return { success: false, error: 'Couldn’t start authentication' };
   }
 }
 
@@ -81,7 +81,7 @@ export function createNativeAuthSession(iosCallbackHost: string) {
           // Bridge failures must settle the caller just like browser cancellation.
           // Do not log callback URLs or session codes.
           span.setAttr('auth.native_session.outcome', 'bridge_failed');
-          return { success: false, error: 'Unable to start authentication' };
+          return { success: false, error: 'Couldn’t start authentication' };
         } finally {
           releaseReloadHold();
         }

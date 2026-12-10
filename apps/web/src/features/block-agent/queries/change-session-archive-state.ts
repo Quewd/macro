@@ -10,7 +10,7 @@ export async function changeSessionArchiveState(
     return true;
   } catch {
     toast.failure(
-      archived ? 'Unable to archive session' : 'Unable to unarchive session'
+      archived ? 'Couldn’t archive session' : 'Couldn’t unarchive session'
     );
     return false;
   }

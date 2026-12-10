@@ -438,7 +438,7 @@ it('preserves the search after a failed person lookup and on return from a succe
   fireEvent.click(screen.getByRole('button', { name: 'Teo' }));
   await waitFor(() =>
     expect(mocks.failure).toHaveBeenCalledWith(
-      'Unable to open result. Please try again.'
+      'Couldn’t open result. Try again.'
     )
   );
   expect(SearchState.isOpen()).toBe(true);

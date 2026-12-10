@@ -279,12 +279,12 @@ describe('agent avatar uploads', () => {
   it('propagates upload errors without returning an avatar URL', async () => {
     vi.mocked(uploadFile).mockResolvedValue({
       failed: true,
-      error: new Error('Failed to upload file'),
+      error: new Error('Couldn’t upload file'),
       name: 'avatar.png',
     });
     const mutation = renderHook(() => useUploadAgentAvatarMutation());
     await expect(
       mutation.mutateAsync(new File(['avatar'], 'avatar.png'))
-    ).rejects.toThrow('Failed to upload file');
+    ).rejects.toThrow('Couldn’t upload file');
   });
 });

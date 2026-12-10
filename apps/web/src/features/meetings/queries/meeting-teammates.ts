@@ -45,7 +45,7 @@ export function useMeetingTeammatesSource(
     loading: () => Boolean(userId()) && query.isPending,
     error: () =>
       userId() && (query.isError || (team() && !belongsToViewer()))
-        ? 'Could not load your teammates. Please try again.'
+        ? 'Couldn’t load your teammates. Try again.'
         : undefined,
     refresh: () => {
       if (userId()) fireAndForget(query.refetch(), 'meetings');

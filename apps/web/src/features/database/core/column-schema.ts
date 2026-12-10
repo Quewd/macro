@@ -17,7 +17,7 @@ function refusalMessage(error: DatabaseOpsError): string | undefined {
 export function tableRenameMessage(error: DatabaseOpsError): string {
   return (
     refusalMessage(error) ??
-    'Could not rename this table. Its name may have changed. Check your connection, or reopen Rename table and try again.'
+    'Couldn’t rename this table. Its name may have changed. Check your connection, or reopen Rename table and try again.'
   );
 }
 
@@ -25,7 +25,7 @@ export function tableRenameMessage(error: DatabaseOpsError): string {
 export function tableDeleteMessage(error: DatabaseOpsError): string {
   return (
     refusalMessage(error) ??
-    'Could not delete this table. Check your connection and try again.'
+    'Couldn’t delete this table. Check your connection and try again.'
   );
 }
 
@@ -33,7 +33,7 @@ export function tableDeleteMessage(error: DatabaseOpsError): string {
 export function tableCreateMessage(error: DatabaseOpsError): string {
   return (
     refusalMessage(error) ??
-    'Could not create this table. Check your connection and try again.'
+    'Couldn’t create this table. Check your connection and try again.'
   );
 }
 
@@ -42,10 +42,10 @@ export function tableOrderMessage(error: DatabaseOpsError): string {
   return match(error.code)
     .with(
       'NETWORK_ERROR',
-      () => 'Could not move this table. Check your connection and try again.'
+      () => 'Couldn’t move this table. Check your connection and try again.'
     )
     .otherwise(
-      () => 'Could not move this table. The tables may have changed; try again.'
+      () => 'Couldn’t move this table. The tables may have changed; try again.'
     );
 }
 
@@ -78,9 +78,9 @@ export function columnSchemaMessage(error: DatabaseOpsError): string {
     )
     .with(
       { code: 'NETWORK_ERROR' },
-      () => 'Your change could not be sent. Check your connection.'
+      () => 'Your change couldn’t be sent. Check your connection.'
     )
-    .otherwise(() => 'This column could not be updated. Try again.');
+    .otherwise(() => 'This column couldn’t be updated. Try again.');
 }
 
 /** A type a column can become; a relation names its table's database, which may be another one. */

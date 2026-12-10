@@ -25,7 +25,7 @@ type CreatedWebhook = { webhook: DatabaseWebhookResponse; token: string };
 
 function copy(text: string) {
   return navigator.clipboard.writeText(text).catch(() => {
-    toast.failure('Could not copy to the clipboard.');
+    toast.failure('Couldn’t copy to the clipboard.');
     return false as const;
   });
 }
@@ -74,9 +74,7 @@ export function WebhooksDialog(props: {
     setPending(false);
     if (props.databaseId !== databaseId || props.table.table.id !== tableId)
       return;
-    result.match(setCreated, () =>
-      toast.failure('Could not create a webhook.')
-    );
+    result.match(setCreated, () => toast.failure('Couldn’t create a webhook.'));
   }
 
   createEffect(
@@ -98,7 +96,7 @@ export function WebhooksDialog(props: {
       () => {
         if (created()?.webhook.id === webhook.id) setCreated(undefined);
       },
-      () => toast.failure('Could not delete this webhook.')
+      () => toast.failure('Couldn’t delete this webhook.')
     );
   }
 
@@ -181,7 +179,7 @@ export function WebhooksDialog(props: {
             </Show>
             <Show when={failed()}>
               <p class="text-sm text-failure" role="alert">
-                Could not load this table's webhooks.
+                Couldn’t load this table's webhooks.
               </p>
             </Show>
             <Show when={webhooks()?.length}>

@@ -4,6 +4,6 @@ export default {
   openInChannel: 'Open in channel',
   copyText: 'Copy text',
   copyLink: 'Copy link',
-  copyTextFailed: 'Failed to copy message',
-  copyLinkFailed: 'Failed to copy link',
+  copyTextFailed: 'Couldn’t copy message',
+  copyLinkFailed: 'Couldn’t copy link',
 };

@@ -48,8 +48,8 @@ export const makeHideCompanyAction = (options: MakeHideCompanyOptions) => {
       } catch {
         toast.failure(
           hidden
-            ? 'Could not restore. Try again.'
-            : 'Could not archive. Try again.'
+            ? 'Couldn’t restore. Try again.'
+            : 'Couldn’t archive. Try again.'
         );
       }
 

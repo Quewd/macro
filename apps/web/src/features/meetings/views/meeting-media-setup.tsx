@@ -68,7 +68,7 @@ export function MeetingMediaSetup(props: {
     } catch (error) {
       if (!disposed)
         setUploadError(
-          error instanceof Error ? error.message : 'Could not read this image.'
+          error instanceof Error ? error.message : 'Couldn’t read this image.'
         );
     } finally {
       if (!disposed) {

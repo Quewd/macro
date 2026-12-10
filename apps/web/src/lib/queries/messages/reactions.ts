@@ -251,7 +251,7 @@ export function useAddReactionMutation(
         },
         onError(error, vars, context) {
           console.error('failed to add reaction', error);
-          toast.failure('Failed to add reaction');
+          toast.failure('Couldn’t add reaction');
           if (context) {
             rollbackAddReaction(vars.parent, context);
           }
@@ -321,7 +321,7 @@ export function useRemoveReactionMutation(
         },
         onError(error, vars, context) {
           console.error('failed to remove reaction', error);
-          toast.failure('Failed to remove reaction');
+          toast.failure('Couldn’t remove reaction');
           if (context) {
             rollbackRemoveReaction(vars.parent, context);
           }

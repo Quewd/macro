@@ -259,8 +259,8 @@ async function handleRoutineMention(
     }
   );
   if (!shared) {
-    toast.failure('Could not share this routine', {
-      subtext: 'Please try again',
+    toast.failure('Couldn’t share this routine', {
+      subtext: 'Try again',
     });
     return;
   }

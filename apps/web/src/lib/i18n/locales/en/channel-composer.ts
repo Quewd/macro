@@ -32,10 +32,10 @@ export default {
   voiceMemoMicrophoneDenied:
     'Microphone access is blocked. Allow it in your browser settings and try again.',
   voiceMemoMicrophoneMissing: 'No microphone was found.',
-  voiceMemoMicrophoneFailed: 'Could not start the microphone. Try again.',
+  voiceMemoMicrophoneFailed: 'Couldn’t start the microphone. Try again.',
   voiceMemoRecordingFailed: 'Recording stopped unexpectedly. Try again.',
   voiceMemoEmpty: 'Nothing was recorded. Try again.',
   voiceMemoLimit: 'Voice memos stop at 5 minutes; this one was attached.',
-  voiceMemoUploadFailed: 'Could not attach the voice memo.',
+  voiceMemoUploadFailed: 'Couldn’t attach the voice memo.',
   voiceMemoInterrupted: 'Recording moved to another message box.',
 };

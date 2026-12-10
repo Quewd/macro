@@ -7,7 +7,7 @@ export default {
   copy: 'Copy',
   copyLink: 'Copy link',
   askQuewd: 'Ask Quewd',
-  renameFailed: 'Failed to rename',
+  renameFailed: 'Couldn’t rename',
   share: 'Share',
   shareTask: 'Share {{name}}',
   task: 'Task',

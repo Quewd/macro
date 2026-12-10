@@ -86,7 +86,7 @@ function TurnStatus(props: {
   const mutation = useAgentConversationControl({
     onSuccess: props.onChanged,
     onError: () =>
-      toast.failure('Could not retry this message. Refresh and try again.'),
+      toast.failure('Couldn’t retry this message. Refresh and try again.'),
   });
   return (
     <div
@@ -100,7 +100,7 @@ function TurnStatus(props: {
             ? 'Interrupted. Review completed actions before retrying.'
             : props.turn.state === 'stopped'
               ? 'Stopped'
-              : 'Could not finish this message.'}
+              : 'Couldn’t finish this message.'}
       </span>
       <Show when={failed() && retryable()}>
         <Button

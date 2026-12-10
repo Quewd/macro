@@ -70,7 +70,7 @@ function BlockUnknownContent() {
       await downloadFile(blob, downloadName());
     } catch (error) {
       console.error('error downloading file', error);
-      toast.failure('Error downloading file');
+      toast.failure('Couldn’t download that file. Try again.');
     }
   });
 

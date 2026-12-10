@@ -372,7 +372,7 @@ describe('pull request preview card', () => {
 
     await waitFor(() =>
       expect(mocks.toastFailure).toHaveBeenCalledWith(
-        'Could not copy GitHub link'
+        'Couldn’t copy GitHub link'
       )
     );
     expect(mocks.toastSuccess).not.toHaveBeenCalled();

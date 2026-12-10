@@ -227,7 +227,7 @@ describe('TeamInviteLinkAcceptance', () => {
 
   it('explains a link that was reset or turned off', () => {
     state.teamError = new ThrownResultError([
-      { code: 'NOT_FOUND', message: 'Resource not found' },
+      { code: 'NOT_FOUND', message: 'We couldn’t find that' },
     ]);
     render(() => <TeamInviteLinkAcceptance token="abc-123" />);
 

@@ -152,7 +152,7 @@ function CallChatHistoryContent(props: CallChatHistoryProps) {
       <Show when={chat.failed()}>
         <div>
           <p role="alert" class="text-sm text-ink-muted">
-            Could not load chat.
+            Couldn’t load chat.
           </p>
           <button
             type="button"

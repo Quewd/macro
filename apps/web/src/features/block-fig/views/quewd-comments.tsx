@@ -91,7 +91,7 @@ export function useMacroComments(options: {
         input={{ mode: 'reply', placeholder: 'Add a comment...' }}
         onClose={() => props.onCancel()}
         onEscape={() => props.onCancel()}
-        onSendError={() => toast.failure('Could not post the comment')}
+        onSendError={() => toast.failure('Couldn’t post the comment')}
         onSend={async (snapshot) => {
           props.onPosted(await source.post(props.anchor, snapshot));
         }}

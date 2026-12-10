@@ -91,7 +91,7 @@ export function GoogleAccountsStep(props: GoogleAccountsStepProps) {
                 <br /> Disconnect anytime.
               </span>
               <span class="hidden sm:inline">
-                Sync your inbox and calendar securely.
+                Sync your inbox and calendar, securely.
                 <br /> You can disconnect anytime.
               </span>
             </Match>

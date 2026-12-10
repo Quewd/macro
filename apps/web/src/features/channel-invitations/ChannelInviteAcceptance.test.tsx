@@ -176,7 +176,7 @@ describe('ChannelInviteAcceptance', () => {
     ]);
 
     const container = renderAcceptance();
-    expect(container.textContent).toContain('Unable to Join Channel');
+    expect(container.textContent).toContain('Couldn’t Join Channel');
 
     fireEvent.click(buttonWithText(container, 'Try Again'));
     expect(mocks.mutate).toHaveBeenCalledWith({ joinCode: mocks.code });

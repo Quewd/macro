@@ -190,14 +190,14 @@ export function RoutineCard(props: { id: string; placement?: CardPlacement }) {
   const routine = () => (queryReadyGate(query) ? query.data : undefined);
   const toggle = useSetScheduleEnabledMutation({
     onError: (error) =>
-      toast.alert('Could not update routine', {
+      toast.alert('Couldn’t update routine', {
         subtext: getErrorMessage(error),
       }),
   });
   const run = useRunScheduleNowMutation({
     onSuccess: () => toast.success('Routine started'),
     onError: (error) =>
-      toast.alert('Could not run routine', {
+      toast.alert('Couldn’t run routine', {
         subtext: runRefusalMessage(error) ?? getErrorMessage(error),
       }),
   });

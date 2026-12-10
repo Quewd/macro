@@ -25,7 +25,7 @@ export function createOnboardingToolConnect() {
       }
       await connectConnector({ key });
     } catch {
-      toast.failure(`Failed to connect ${tool.name}`);
+      toast.failure(`Couldn’t connect ${tool.name}`);
     }
   };
 }

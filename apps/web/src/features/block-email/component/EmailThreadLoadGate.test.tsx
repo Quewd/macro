@@ -213,7 +213,7 @@ it('shows loading while identity resolution has not started the thread query', (
   expect(screen.queryByText(/unexpected error/)).toBeNull();
 
   setError('LOAD_FAILED');
-  expect(screen.getByText('Unable to load this email')).toBeTruthy();
+  expect(screen.getByText('Couldn’t load this email')).toBeTruthy();
   expect(screen.queryByText('Loading')).toBeNull();
 
   setError(undefined);

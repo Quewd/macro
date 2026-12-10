@@ -142,7 +142,7 @@ const Block: Component = () => {
           rowId: target.rowId,
         });
       } catch {
-        toast.failure('This related record could not be opened.');
+        toast.failure('This related record couldn’t be opened.');
       }
       return;
     }
@@ -443,7 +443,7 @@ const Block: Component = () => {
                 class="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center"
                 role="alert"
               >
-                <p class="font-medium">This database could not be displayed</p>
+                <p class="font-medium">This database couldn’t be displayed</p>
                 <p class="max-w-md text-sm text-ink-muted">
                   {error instanceof Error
                     ? error.message
@@ -469,7 +469,7 @@ const Block: Component = () => {
                     class="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center"
                     role="alert"
                   >
-                    <p class="font-medium">Could not open this database</p>
+                    <p class="font-medium">Couldn’t open this database</p>
                     <p class="max-w-md text-sm text-ink-muted">
                       It may be unavailable, or you may no longer have access.
                     </p>

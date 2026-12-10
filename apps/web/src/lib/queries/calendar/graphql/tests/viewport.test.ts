@@ -616,7 +616,7 @@ describe('readCalendarViewport', () => {
     const cancelled = read(host, {
       signal: controller.signal,
       direct: async () => {
-        throw new TypeError('Failed to fetch');
+        throw new TypeError('Couldn’t fetch');
       },
     });
     const watch = settlement(cancelled.result);

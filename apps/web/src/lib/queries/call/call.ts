@@ -167,7 +167,7 @@ function _useJoinCallMutation() {
         });
         return;
       }
-      toast.failure('Failed to join call');
+      toast.failure('Couldn’t join call');
       console.error('failed to join call', error);
     },
   }));

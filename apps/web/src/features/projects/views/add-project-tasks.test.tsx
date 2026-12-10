@@ -113,7 +113,7 @@ it('keeps only failed tasks selected for retry', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Add 2 tasks' }));
   expect(await screen.findByRole('alert')).toHaveProperty(
     'textContent',
-    '1 task could not be added. You need edit access to this task.'
+    '1 task couldn’t be added. You need edit access to this task.'
   );
   expect(screen.getByTestId('selection').textContent).toBe('two');
   expect(screen.getByRole('menu')).toBeTruthy();

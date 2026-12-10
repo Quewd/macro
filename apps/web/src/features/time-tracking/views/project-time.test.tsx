@@ -264,7 +264,7 @@ it('says when the export failed', async () => {
 
   await waitFor(() =>
     expect(toast.failure).toHaveBeenCalledWith(
-      'Could not export the time. Try again.'
+      'Couldn’t export the time. Try again.'
     )
   );
   expect(save).not.toHaveBeenCalled();
@@ -286,7 +286,7 @@ it('never shows the last period under the name of a new one whose read failed', 
   await screen.findByText('Logged in October');
   expect(screen.queryByText('2h 15m')).toBeNull();
   expect(screen.queryByText('alice')).toBeNull();
-  expect(screen.getByText('Could not load the time logged')).toBeTruthy();
+  expect(screen.getByText('Couldn’t load the time logged')).toBeTruthy();
   expect(screen.getByText('Try again')).toBeTruthy();
 });
 

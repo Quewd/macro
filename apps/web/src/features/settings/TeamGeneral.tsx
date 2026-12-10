@@ -222,7 +222,7 @@ export function TeamGeneral(props: { team: TeamSummary }) {
       return true;
     } catch (error) {
       console.error('Failed to copy GitHub autolink URL', error);
-      toast.failure('Failed to copy GitHub autolink URL');
+      toast.failure('Couldn’t copy GitHub autolink URL');
       return false;
     }
   };

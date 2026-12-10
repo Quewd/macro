@@ -105,7 +105,7 @@ export function createPipelineApi(
 ): DatabaseApi {
   const failure = () => ({
     kind: 'fetch' as const,
-    message: 'Could not read this pipeline.',
+    message: 'Couldn’t read this pipeline.',
   });
   const table = () =>
     new ResultAsync(storage.getCrmPipelineTable(pipeline.id)).mapErr(failure);

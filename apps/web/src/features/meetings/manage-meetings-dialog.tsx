@@ -33,7 +33,7 @@ export function ManageMeetingsDialog(props: { onClose: () => void }) {
 
   const copy = async (meeting: ManagedMeeting) => {
     if (await writeClipboardData({ 'text/plain': meeting.url })) return true;
-    toast.failure('Could not copy link. Select the link and copy it manually.');
+    toast.failure('Couldn’t copy link. Select the link and copy it manually.');
     return false;
   };
 
@@ -42,7 +42,7 @@ export function ManageMeetingsDialog(props: { onClose: () => void }) {
       await cancel.mutateAsync(id);
       setConfirmId(undefined);
     } catch {
-      toast.failure('Could not revoke call link. Please try again.');
+      toast.failure('Couldn’t revoke call link. Try again.');
     }
   };
 
@@ -71,7 +71,7 @@ export function ManageMeetingsDialog(props: { onClose: () => void }) {
               </Match>
               <Match when={meetings.isError}>
                 <p class="py-4 text-sm text-ink-muted">
-                  Could not load your call links.
+                  Couldn’t load your call links.
                 </p>
                 <Button
                   variant="secondary"

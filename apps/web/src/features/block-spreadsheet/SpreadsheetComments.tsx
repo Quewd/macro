@@ -398,7 +398,7 @@ export function SpreadsheetComments(props: {
               </Show>
               <Show when={query.isError}>
                 <p role="alert" class="text-sm">
-                  Could not load comments.{' '}
+                  Couldn’t load comments.{' '}
                   <button
                     class="underline"
                     onClick={() =>

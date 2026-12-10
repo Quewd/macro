@@ -14,7 +14,7 @@ export default {
   resetSizes: 'Reset sizes',
   copyDebugInfo: 'Copy debug info',
   toastDebugInfoCopied: 'Debug info copied to clipboard',
-  toastCopyDebugInfoFailed: 'Failed to copy debug info',
+  toastCopyDebugInfoFailed: 'Couldn’t copy debug info',
 
   // Split header and drawer controls.
   goBack: 'Go Back',

@@ -94,7 +94,7 @@ export function CodexConnection(props: {
                       </Show>
                       <Show when={props.login?.status === 'failed'}>
                         <p role="alert" class="text-sm text-negative">
-                          ChatGPT sign-in failed. Please try again.
+                          ChatGPT sign-in failed. Try again.
                         </p>
                       </Show>
                       <Button
@@ -187,7 +187,7 @@ export function CodexConnection(props: {
               <Show when={props.environmentsError}>
                 <div class="flex items-center gap-2">
                   <p role="alert" class="text-sm text-negative">
-                    Could not load environments.
+                    Couldn’t load environments.
                   </p>
                   <a
                     href="https://chatgpt.com/codex"

@@ -134,11 +134,8 @@ const SECURITY_QUESTIONS: TrustQuestion[] = [
     answer: () => (
       <>
         Yes. Our security program includes SOC 2, ISO 27001, and Google CASA
-        Tier 2, with external audits and penetration testing. Visit our{' '}
-        <EvidenceLink href="https://security.macro.com">
-          Trust Center
-        </EvidenceLink>{' '}
-        for security information. Our{' '}
+        Tier 2, with external audits and penetration testing. Ask us for the
+        latest reports. Our{' '}
         <EvidenceLink href="https://quewd.com/dpa">
           Data Processing Agreement
         </EvidenceLink>{' '}
@@ -150,13 +147,7 @@ const SECURITY_QUESTIONS: TrustQuestion[] = [
   {
     title: 'Is Quewd open source?',
     answer: () => (
-      <>
-        Quewd is open source: you can inspect our{' '}
-        <EvidenceLink href="https://github.com/macro-inc/macro">
-          code on GitHub
-        </EvidenceLink>
-        .
-      </>
+      <>Quewd is open source. Ask us and we’ll point you to the code.</>
     ),
   },
 ];
@@ -282,10 +273,6 @@ export function OnboardingTrustDetails(props: {
         More detail in our{' '}
         <EvidenceLink href="https://quewd.com/privacy/">
           Privacy Policy
-        </EvidenceLink>{' '}
-        and{' '}
-        <EvidenceLink href="https://security.macro.com">
-          Trust Center
         </EvidenceLink>
         .
       </p>

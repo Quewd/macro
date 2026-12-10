@@ -449,7 +449,7 @@ describe('project row context menu', () => {
     fireEvent.click(save);
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
-      'Could not rename project. Please try again.'
+      'Couldn’t rename project. Try again.'
     );
     fireEvent.click(save);
     await waitFor(() =>
@@ -568,7 +568,7 @@ describe('project row context menu', () => {
     );
     expect(await screen.findByRole('alert')).toHaveProperty(
       'textContent',
-      'Deleted 1 of 2. The rest could not be deleted.'
+      'Deleted 1 of 2. The rest couldn’t be deleted.'
     );
     expect(screen.getByText('Delete project?')).toBeTruthy();
     expect(view.collection.list.selection.isKeySelected('launch')).toBe(false);

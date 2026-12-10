@@ -15,7 +15,7 @@ export function createBotAvatarUpload(onUploaded: (url: string) => void) {
         try {
           const result = await uploadFile(file, 'static');
           if (result.failed || result.destination !== 'static') {
-            toast.failure('Failed to upload avatar');
+            toast.failure('Couldn’t upload avatar');
             return;
           }
           onUploaded(staticFileIdEndpoint(result.id));

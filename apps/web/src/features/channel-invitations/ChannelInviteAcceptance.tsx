@@ -146,9 +146,9 @@ function JoinConfirmation(props: { onJoin: () => void }) {
 function ServerError(props: { onRetry: () => void }) {
   return (
     <div class="w-full flex flex-col items-center gap-4 text-center">
-      <h2 class="text-lg font-medium text-ink">Unable to Join Channel</h2>
+      <h2 class="text-lg font-medium text-ink">Couldn’t Join Channel</h2>
       <p class="text-sm text-ink-muted">
-        Something went wrong while joining the channel. Please try again.
+        Something went wrong while joining the channel. Try again.
       </p>
       <Button
         variant="secondary"

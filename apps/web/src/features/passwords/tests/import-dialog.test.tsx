@@ -622,7 +622,7 @@ it('returns to the file picker when the file cannot be read at all', async () =>
   chooseFileOnClick(new File(['{}'], 'export.json'));
   fireEvent.click(screen.getByRole('button', { name: 'Choose file' }));
 
-  await screen.findByText('The file could not be read. Try again.');
+  await screen.findByText('The file couldn’t be read. Try again.');
   expect(screen.getByRole('button', { name: 'Choose file' })).toBeTruthy();
 });
 

@@ -35,7 +35,7 @@ describe('isPaymentError', () => {
   it('ignores unrelated errors', () => {
     expect(
       isPaymentError(
-        err([{ code: 'NOT_FOUND', message: 'Resource not found' }])
+        err([{ code: 'NOT_FOUND', message: 'We couldn’t find that' }])
       )
     ).toBe(false);
     expect(

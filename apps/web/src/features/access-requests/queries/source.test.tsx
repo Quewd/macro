@@ -162,7 +162,7 @@ it('keeps loaded request and grant rows available through a failed background re
     errAsync([{ code: 'NETWORK_ERROR', message: 'offline' }])
   );
   await source.refresh();
-  expect(source.error()).toBe('Could not load access requests.');
+  expect(source.error()).toBe('Couldn’t load access requests.');
   expect(source.state()?.mine).toEqual(request);
   expect(source.grants()).toEqual(grants);
 });
@@ -194,7 +194,7 @@ it('drops a grants failure from before the viewer lost access', async () => {
   const { source, update } = mount({ accessLevel: 'comment' });
   await failed.promise;
   await vi.waitFor(() =>
-    expect(source.error()).toBe('Could not load access requests.')
+    expect(source.error()).toBe('Couldn’t load access requests.')
   );
   update('accessLevel', null);
   expect(source.error()).toBeUndefined();

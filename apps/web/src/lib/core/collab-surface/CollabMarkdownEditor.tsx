@@ -201,7 +201,7 @@ export function CollabMarkdownEditor(props: CollabMarkdownEditorProps) {
         </Show>
         <Show when={session.connectionError()}>
           <div class="text-alert-ink p-2 bg-alert-bg w-full border-alert/30 border mb-2">
-            Could not connect to the content.
+            Couldn’t connect to the content.
           </div>
         </Show>
         <div

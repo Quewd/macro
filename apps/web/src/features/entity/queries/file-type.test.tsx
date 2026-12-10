@@ -72,7 +72,7 @@ it.each([false, true])(
       oldFileType: 'txt',
     });
     const rejected = expect(pending).rejects.toThrow(
-      'Failed to update file type'
+      'Couldn’t update file type'
     );
     await started.promise;
     expect(cache).toEqual({ preview: 'md', history: 'md' });
@@ -89,7 +89,7 @@ it.each([false, true])(
       history: expected,
     });
     expect(mocks.failure).toHaveBeenCalledExactlyOnceWith(
-      'Failed to update file type'
+      'Couldn’t update file type'
     );
   }
 );

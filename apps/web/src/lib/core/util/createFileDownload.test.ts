@@ -289,7 +289,7 @@ describe('file download lifecycle', () => {
     rejectShare(new Error('Share failed'));
     await vi.waitFor(() =>
       expect(mocks.failure).toHaveBeenCalledWith(
-        'Unable to download file',
+        'Couldn’t download file',
         expect.anything()
       )
     );

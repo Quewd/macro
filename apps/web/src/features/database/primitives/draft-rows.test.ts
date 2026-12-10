@@ -452,7 +452,7 @@ describe('editable blank row', () => {
     );
     expect(drafts.error()?.failure).toEqual(offline);
     expect(drafts.error()?.error).toBe(
-      'Your change could not be sent. Check your connection.'
+      'Your change couldn’t be sent. Check your connection.'
     );
     expect(await drafts.retry(id)).toBe(true);
     expect(source.addOption).not.toHaveBeenCalled();

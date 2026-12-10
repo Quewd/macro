@@ -53,7 +53,7 @@ export function createFormShareInput(options: {
           onAudienceChange={(next) =>
             fireAndForget(audience.change(next), 'form-share')
           }
-          onCopyFailure={() => options.notify.failure('Could not copy link.')}
+          onCopyFailure={() => options.notify.failure('Couldn’t copy link.')}
         />
       )}
     </Show>

@@ -99,7 +99,7 @@ export function createRecordActions(options: {
     const failed = controller.failure();
     return failed?.mutation.kind === 'delete' &&
       failed.mutation.rowId === deleteTarget()?.rowId
-      ? 'Could not delete this record. Try again.'
+      ? 'Couldn’t delete this record. Try again.'
       : undefined;
   };
   const hiddenRecord = () => {

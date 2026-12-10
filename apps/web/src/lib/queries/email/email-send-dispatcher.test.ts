@@ -258,7 +258,7 @@ describe('independent email dispatch', () => {
   it.each([
     [
       'the request never reaches the API',
-      new CombinedError({ networkError: new TypeError('Failed to fetch') }),
+      new CombinedError({ networkError: new TypeError('Couldn’t fetch') }),
       'Waiting for a connection.',
     ],
     [

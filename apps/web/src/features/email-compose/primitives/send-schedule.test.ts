@@ -681,7 +681,7 @@ describe('send and schedule ordering', () => {
       expect(composeContext.delivery.schedule).not.toHaveBeenCalled();
       expect(
         composeContext.notices.feedback.failure
-      ).toHaveBeenCalledExactlyOnceWith('Failed to save draft');
+      ).toHaveBeenCalledExactlyOnceWith('Couldn’t save draft');
       expect(composeContext.notices.reportError).toHaveBeenCalledWith(failure);
     } finally {
       state.dispose();
@@ -875,7 +875,7 @@ describe('send and schedule ordering', () => {
         restoreFailure
       );
       expect(composeContext.notices.feedback.alert).toHaveBeenCalledWith(
-        'Schedule cancelled, but the draft could not be reopened. Check Drafts.'
+        'Schedule cancelled, but the draft couldn’t be reopened. Check Drafts.'
       );
       expect(composeContext.notices.feedback.success).not.toHaveBeenCalledWith(
         'Schedule cancelled.'
@@ -1008,7 +1008,7 @@ describe('send and schedule ordering', () => {
       await vi.advanceTimersByTimeAsync(0);
 
       expect(composeContext.notices.feedback.failure).toHaveBeenCalledWith(
-        'Failed to undo scheduled send'
+        'Couldn’t undo scheduled send'
       );
       expect(composeContext.drafts.restoreDraft).not.toHaveBeenCalled();
     } finally {

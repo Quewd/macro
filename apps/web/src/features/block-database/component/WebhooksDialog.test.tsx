@@ -121,7 +121,7 @@ it('allows retrying a failed initial creation without an automatic retry loop', 
   api.create.mockReturnValueOnce(errAsync(new Error('failed')));
   open();
   await waitFor(() =>
-    expect(toast.failure).toHaveBeenCalledWith('Could not create a webhook.')
+    expect(toast.failure).toHaveBeenCalledWith('Couldn’t create a webhook.')
   );
   expect(api.create).toHaveBeenCalledTimes(1);
   fireEvent.click(screen.getByRole('button', { name: 'Create webhook' }));

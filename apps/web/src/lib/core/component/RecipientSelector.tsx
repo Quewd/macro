@@ -479,7 +479,7 @@ export function RecipientSelector<K extends CombinedRecipientKind>(
       if (inputEl) inputEl.value = '';
 
       setIsOpen(false);
-      return toast.failure('You cannot add yourself');
+      return toast.failure('You can’t add yourself');
     }
 
     // We can only select one channel at a time

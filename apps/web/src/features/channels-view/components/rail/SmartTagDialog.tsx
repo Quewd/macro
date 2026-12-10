@@ -56,7 +56,7 @@ function SmartTagDialog(props: SmartTagDialogProps & ManagedDialogProps) {
       setError(
         error instanceof Error
           ? error.message
-          : 'Could not save smart label. Please try again.'
+          : 'Couldn’t save smart label. Try again.'
       );
     } finally {
       setSaving(false);
@@ -187,7 +187,7 @@ function SmartTagDialog(props: SmartTagDialogProps & ManagedDialogProps) {
                 when={!preview.isError}
                 fallback={
                   <div class="flex items-center justify-between gap-2 px-2 py-1 text-xs text-ink-muted">
-                    <span>Could not load matches.</span>
+                    <span>Couldn’t load matches.</span>
                     <Button
                       type="button"
                       variant="ghost"

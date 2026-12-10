@@ -13,7 +13,7 @@ export function DraftLoadError(props: {
   onMount(() => props.onMountRetry?.(retry));
   return (
     <div role="alert" class="flex flex-wrap items-center gap-2 py-3 text-sm">
-      <p class="min-w-0 flex-1">Unable to load this draft</p>
+      <p class="min-w-0 flex-1">Couldn’t load this draft</p>
       <Button ref={retry} size="sm" variant="secondary" onClick={props.onRetry}>
         Retry
       </Button>

@@ -275,7 +275,7 @@ describe('email sign-in', () => {
     await screen.findByText('returning@acme.com');
     click('Change email');
     await screen.findByPlaceholderText('you@company.com');
-    click('Back to sign in');
+    click('Back to sign-in options');
     await screen.findByRole('button', { name: 'Continue with Google' });
   });
 
@@ -365,9 +365,7 @@ describe('single sign-on', () => {
     setToken('tok-deep-link');
 
     await waitFor(() =>
-      expect(fake.notifications()).toEqual([
-        'Sign-in failed. Please try again.',
-      ])
+      expect(fake.notifications()).toEqual(['Sign-in failed. Try again.'])
     );
     consoleError.mockRestore();
   });
@@ -375,9 +373,7 @@ describe('single sign-on', () => {
   it('reports a session code that cannot be redeemed', async () => {
     const { fake } = setup({ token: 'expired' });
     await waitFor(() =>
-      expect(fake.notifications()).toEqual([
-        'Sign-in failed. Please try again.',
-      ])
+      expect(fake.notifications()).toEqual(['Sign-in failed. Try again.'])
     );
     expect(
       screen.getByRole('button', { name: 'Continue with Google' })

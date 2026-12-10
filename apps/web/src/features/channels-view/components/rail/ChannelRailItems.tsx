@@ -187,7 +187,7 @@ export function IncomingCallActions(props: {
                 callId: callId(),
               }).catch((error) => {
                 console.error('Failed to join call', error);
-                toast.failure('Failed to join call');
+                toast.failure('Couldn’t join call');
               });
             }}
           >

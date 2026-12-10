@@ -118,7 +118,7 @@ function fixture() {
 }
 
 const disconnected = () =>
-  new CombinedError({ networkError: new TypeError('Failed to fetch') });
+  new CombinedError({ networkError: new TypeError('Couldn’t fetch') });
 
 describe('grouped Soup transport failures', () => {
   it.each([false, true])(
@@ -174,7 +174,7 @@ describe('grouped Soup transport failures', () => {
     new CombinedError({ graphQLErrors: ['Access denied'] }),
     new CombinedError({
       graphQLErrors: ['Resolver failed'],
-      networkError: new TypeError('Failed to fetch'),
+      networkError: new TypeError('Couldn’t fetch'),
     }),
     ...[401, 403, 500].map(
       (status) =>

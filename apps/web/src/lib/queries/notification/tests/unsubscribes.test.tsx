@@ -169,7 +169,7 @@ describe('offline mute writes', () => {
     'settles an offline %s instead of waiting for the network',
     async (kind) => {
       onlineManager.setOnline(false);
-      const networkDown = new TypeError('Failed to fetch');
+      const networkDown = new TypeError('Couldn’t fetch');
       client.unsubscribeItem.mockRejectedValue(networkDown);
       client.removeUnsubscribeItem.mockRejectedValue(networkDown);
       const mutations = setup();

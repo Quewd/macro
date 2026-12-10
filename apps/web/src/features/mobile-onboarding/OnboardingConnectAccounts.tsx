@@ -60,19 +60,19 @@ export function OnboardingConnectAccounts() {
     try {
       const linked = await authorizeGithub(
         (callbackUrl) => initGithubLink.mutateAsync(callbackUrl),
-        'Failed to connect GitHub'
+        'Couldn’t connect GitHub'
       );
       if (linked) toast.success('GitHub connected');
     } catch (error) {
       console.error('connect github failed', error);
-      toast.failure('Failed to connect GitHub');
+      toast.failure('Couldn’t connect GitHub');
     }
   };
 
   return (
     <div class="h-full flex flex-col gap-6 justify-between">
       <h1 class="text-2xl font-semibold tracking-tight text-ink">
-        Connect More Accounts
+        Add more accounts
       </h1>
       <div>
         <div class="flex flex-col gap-2">
@@ -84,10 +84,10 @@ export function OnboardingConnectAccounts() {
             onClick={() => fireAndForget(addInbox(), 'add-inbox')}
           >
             <IconGoogle class="size-5" />
-            Connect Another Gmail
+            Add another Gmail
           </Button>
           <p class="text-sm/relaxed text-ink-muted">
-            Connect multiple accounts to see all your emails in one inbox.
+            Add more accounts to see all your email in one inbox.
           </p>
         </div>
 
@@ -104,10 +104,10 @@ export function OnboardingConnectAccounts() {
             onClick={() => fireAndForget(connectGithub(), 'mobile-onboarding')}
           >
             <GithubIcon class="size-5" />
-            {githubLinked() ? 'GitHub Connected' : 'Connect GitHub'}
+            {githubLinked() ? 'GitHub connected' : 'Connect GitHub'}
           </Button>
           <p class="text-sm/relaxed text-ink-muted">
-            Connect GitHub account to see pull requests in your inbox.
+            Connect GitHub to see your pull requests in your inbox.
           </p>
         </div>
       </div>

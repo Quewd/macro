@@ -275,7 +275,7 @@ export function createAiCollabSession(
       : await manager.initializeFromSnapshot(initial.snapshot);
     if (disposed) return;
     if (result.isErr()) {
-      setState({ t: 'error', message: 'This document could not be shared.' });
+      setState({ t: 'error', message: 'This document couldn’t be shared.' });
       return;
     }
     if (!started) await start();
@@ -326,7 +326,7 @@ export function createAiCollabSession(
       if (!started)
         setState({
           t: 'error',
-          message: 'Unable to connect to this document.',
+          message: 'Couldn’t connect to this document.',
         });
       return;
     }
@@ -341,7 +341,7 @@ export function createAiCollabSession(
     } catch (cause) {
       console.error('[ai] collaboration failed to resync', cause);
       if (!disposed)
-        setState({ t: 'error', message: 'This document could not be shared.' });
+        setState({ t: 'error', message: 'This document couldn’t be shared.' });
     }
   }
 
@@ -351,7 +351,7 @@ export function createAiCollabSession(
     } catch (cause) {
       console.error('[ai] collaboration failed to open', cause);
       if (!disposed)
-        setState({ t: 'error', message: 'Unable to share this document.' });
+        setState({ t: 'error', message: 'Couldn’t share this document.' });
     }
   }
   fireAndForget(open(), 'ai-collab');

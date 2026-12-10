@@ -152,7 +152,7 @@ function initEmailLink(args?: {
         (e) => e.code === ALREADY_INITIALIZED_CODE
       )
         ? { tag: 'AlreadyInitialized' }
-        : { tag: 'FailedToInitialize', message: 'Failed to initialize' };
+        : { tag: 'FailedToInitialize', message: 'Couldn’t initialize' };
       return err<string, EmailInitError>(error);
     }
     return okAsync<string, EmailInitError>(initResult.value.link_id);
@@ -348,7 +348,7 @@ export function useAddInboxFlow() {
           toast.failure(INBOX_CHANGED_MESSAGE);
           return;
         }
-        toast.failure('Failed to add inbox');
+        toast.failure('Couldn’t add inbox');
       }
     );
   };
@@ -391,7 +391,7 @@ export function useAddInboxFlow() {
         announceTooManyPendingLinks(pending.retryAt);
         return;
       }
-      toast.failure('Failed to start inbox connection');
+      toast.failure('Couldn’t start inbox connection');
       return;
     }
 
@@ -400,7 +400,7 @@ export function useAddInboxFlow() {
     );
     if (!auth.success) {
       if (auth.error === 'User canceled login') announceConsentCancelled();
-      else toast.failure('Failed to add inbox');
+      else toast.failure('Couldn’t add inbox');
       return;
     }
 
@@ -476,7 +476,7 @@ export function useAddInboxFlow() {
           if (!opened.success) {
             span.error('Unable to open account connection browser');
             toast.failure(
-              'Failed to open the browser to connect your account. Please try again.'
+              'Couldn’t open the browser to connect your account. Try again.'
             );
           }
         });
@@ -494,7 +494,7 @@ export function useAddInboxFlow() {
       announceTooManyPendingLinks(pending.retryAt);
       return;
     }
-    toast.failure('Failed to start inbox connection');
+    toast.failure('Couldn’t start inbox connection');
   };
 }
 

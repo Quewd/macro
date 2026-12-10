@@ -195,7 +195,7 @@ export function DiscussionInput(props: DiscussionInputProps) {
         toast.failure(
           error instanceof Error
             ? error.message
-            : 'Unable to send comment. Your draft has been kept.'
+            : 'Couldn’t send comment. Your draft has been kept.'
         );
         return false;
       } finally {

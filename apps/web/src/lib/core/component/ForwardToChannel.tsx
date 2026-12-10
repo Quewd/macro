@@ -279,7 +279,7 @@ export function ForwardToChannel(props: ForwardToChannelProps) {
     }
 
     if (!accessLevel) {
-      toast.failure('Failed to set channel permissions');
+      toast.failure('Couldn’t set channel permissions');
       return false;
     }
 
@@ -295,7 +295,7 @@ export function ForwardToChannel(props: ForwardToChannelProps) {
       return result !== false;
     } catch (error) {
       console.error('Failed to set channel permissions', error);
-      toast.failure('Failed to set channel permissions');
+      toast.failure('Couldn’t set channel permissions');
       return false;
     }
   };

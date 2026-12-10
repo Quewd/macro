@@ -129,7 +129,7 @@ describe('TaskRoute', () => {
 
   it('shows a not-found state for an unknown task reference', async () => {
     mocks.getDocumentByTeamSlug.mockResolvedValue(
-      err([{ code: 'NOT_FOUND', message: 'Resource not found' }])
+      err([{ code: 'NOT_FOUND', message: 'We couldn’t find that' }])
     );
 
     const container = renderRoute();
@@ -171,7 +171,7 @@ describe('TaskRoute', () => {
     const container = renderRoute();
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain('Unable to open task');
+      expect(container.textContent).toContain('Couldn’t open task');
     });
 
     const retryButton = [...container.querySelectorAll('button')].find(
@@ -202,7 +202,7 @@ describe('TaskRoute', () => {
     const container = renderRoute();
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain('Unable to open task');
+      expect(container.textContent).toContain('Couldn’t open task');
     });
     expect(container.textContent).toContain('Try again');
     expect(mocks.navigate).not.toHaveBeenCalled();

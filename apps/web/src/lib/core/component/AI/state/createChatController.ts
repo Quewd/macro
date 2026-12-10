@@ -7,6 +7,7 @@ import {
 } from '@core/component/AI/util/stream';
 import { tailContext } from '@core/component/LexicalMarkdown/tailContext';
 import { toast } from '@core/component/Toast/Toast';
+import { friendlyError } from '@core/util/friendlyError';
 import type { ChatMessageStream } from '@service-connection/stream';
 import { getEntityStreams } from '@service-connection/stream';
 import type { EditorState } from 'lexical';
@@ -115,7 +116,7 @@ export function createChatController(
             !!onSwitchModel &&
             (options?.hasAlternateModel?.() ?? true);
           if (canSwitch) {
-            toast.failure(e.message, {
+            toast.failure(friendlyError(e.message), {
               duration: 10000,
               actions: [{ label: 'Switch model', onClick: onSwitchModel! }],
             });
@@ -124,10 +125,10 @@ export function createChatController(
             // on another provider, or every other provider has already failed
             // this session). Don't offer a dead button — tell the user to wait.
             toast.failure(
-              'The AI provider is currently unavailable. Please try again later.'
+              'The AI provider is currently unavailable. Try again later.'
             );
           } else {
-            toast.failure(e.message);
+            toast.failure(friendlyError(e.message));
           }
         })
         .with({ type: 'show_paywall' }, () => options?.onShowPaywall?.())

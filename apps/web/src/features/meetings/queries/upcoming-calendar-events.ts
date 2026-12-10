@@ -140,7 +140,7 @@ export function useUpcomingCalendarEventsSource(options: SourceOptions) {
       activeWindows().some(({ query }) => query.isPending),
     error: () =>
       activeWindows().some(({ query }) => query.isError)
-        ? 'Could not load upcoming events.'
+        ? 'Couldn’t load upcoming events.'
         : undefined,
     refresh: () => {
       for (const { query } of activeWindows())

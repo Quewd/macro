@@ -142,7 +142,7 @@ export function Harness(
         fireAndForget(invalidateHarnesses(), 'harness-settings');
         return;
       }
-      toast.failure(failureMessage(error, 'Failed to remove machine'));
+      toast.failure(failureMessage(error, 'Couldn’t remove machine'));
     } finally {
       setRemoving(false);
     }
@@ -160,9 +160,7 @@ export function Harness(
       setCursorApiKey('');
       toast.success('Cursor connected');
     } catch (error) {
-      toast.failure(
-        failureMessage(error, 'Failed to save your Cursor API key')
-      );
+      toast.failure(failureMessage(error, 'Couldn’t save your Cursor API key'));
     }
   };
 
@@ -179,7 +177,7 @@ export function Harness(
       await disconnectCursor.mutateAsync();
       setCursorApiKey('');
     } catch (error) {
-      toast.failure(failureMessage(error, 'Failed to disconnect Cursor'));
+      toast.failure(failureMessage(error, 'Couldn’t disconnect Cursor'));
     }
   };
 
@@ -292,7 +290,7 @@ export function Harness(
                       fallback={
                         <p class="mt-4 text-xs text-ink-muted">
                           {cursorStatus.isError
-                            ? 'Could not load your Cursor connection. Try refreshing this page.'
+                            ? 'Couldn’t load your Cursor connection. Try refreshing this page.'
                             : 'Loading…'}
                         </p>
                       }
@@ -436,7 +434,7 @@ function HarnessRenameDialog(props: {
       });
       props.onClose();
     } catch (error) {
-      toast.failure(failureMessage(error, 'Failed to rename machine'));
+      toast.failure(failureMessage(error, 'Couldn’t rename machine'));
     }
   };
 
@@ -522,8 +520,8 @@ function HarnessRemoveDialog(props: {
         </Panel.Header>
         <Panel.Body class="p-5">
           <Dialog.Description class="text-sm leading-5 text-ink-muted">
-            Agents using this machine will stop running until it's reconnected.
-            macrod on it will need to pair again.
+            Agents using this computer will stop running until it’s reconnected.
+            You’ll need to pair the Quewd app on it again.
           </Dialog.Description>
         </Panel.Body>
         <Panel.Footer class="justify-end gap-2 px-5 py-3">

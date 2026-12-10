@@ -76,7 +76,7 @@ export async function runQueuedUndoSend(options: {
       return;
     }
     Telemetry.error(
-      error instanceof Error ? error : new Error('Failed to undo send')
+      error instanceof Error ? error : new Error('Couldn’t undo send')
     );
     if (error instanceof EmailSendCancellationTooLate) {
       toast.failure('Too late to undo', {
@@ -86,7 +86,7 @@ export async function runQueuedUndoSend(options: {
       toast.failure(
         error instanceof EmailSendDeliveryUnconfirmed
           ? error.message
-          : 'Failed to undo send'
+          : 'Couldn’t undo send'
       );
     }
   }
@@ -123,7 +123,7 @@ export async function runUndoSend(options: {
           subtext: 'The email was already sent',
         });
       } else {
-        toast.failure('Failed to undo send');
+        toast.failure('Couldn’t undo send');
       }
       return;
     }
@@ -141,7 +141,7 @@ export async function runUndoSend(options: {
         ? e
         : new Error(`Failed to undo send for draft ${draftId}`)
     );
-    toast.failure('Failed to undo send');
+    toast.failure('Couldn’t undo send');
   }
 }
 

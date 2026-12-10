@@ -151,7 +151,7 @@ test('failed exclusions offer retry without claiming an empty blocklist', async 
 }) => {
   await openSettings(page, '/?selective-settings&contributing&privacy-retry');
   await expect(
-    page.getByText('Email settings could not be loaded.')
+    page.getByText('Email settings couldn’t be loaded.')
   ).toBeVisible();
   await expect(page.getByText('No domains blocked.')).toHaveCount(0);
   await page.getByRole('button', { name: 'Retry', exact: true }).click();
@@ -178,7 +178,7 @@ test('a failed exclusion refresh retains the last known blocklists', async ({
     .first()
     .click();
   await expect(
-    page.getByText('Email settings could not be loaded.')
+    page.getByText('Email settings couldn’t be loaded.')
   ).toBeVisible();
   await expect(
     page.getByText('team.example.com', { exact: true })

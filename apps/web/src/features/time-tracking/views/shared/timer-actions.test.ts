@@ -347,7 +347,7 @@ it('leaves one record of the time when Undo cannot delete the saved entry', asyn
   mocks.success.mock.calls[0]?.[1].actions[0].onClick();
   await vi.waitFor(() =>
     expect(mocks.failure).toHaveBeenCalledWith(
-      'Could not undo. Check the time logged on both tasks.'
+      'Couldn’t undo. Check the time logged on both tasks.'
     )
   );
   const restartId = timer.start.mock.calls[1]?.[0].id;
@@ -381,7 +381,7 @@ it('removes the block it planned again when Undo cannot delete the saved entry',
   ]);
   expect(removedSessions).toEqual([{ id: 'session-1', taskId: 'task-a' }]);
   expect(mocks.failure).toHaveBeenCalledWith(
-    'Could not undo. Check the time logged on both tasks.'
+    'Couldn’t undo. Check the time logged on both tasks.'
   );
 });
 
@@ -440,7 +440,7 @@ it('discards a restart whose reply was lost when Undo cannot delete the entry', 
   mocks.success.mock.calls[0]?.[1].actions[0].onClick();
   await vi.waitFor(() =>
     expect(mocks.failure).toHaveBeenCalledWith(
-      'Could not undo. Check the time logged on both tasks.'
+      'Couldn’t undo. Check the time logged on both tasks.'
     )
   );
   const restartId = timer.start.mock.calls[1]?.[0].id;
@@ -475,7 +475,7 @@ it('keeps the saved entry when Undo cannot start the first timer again', async (
   mocks.success.mock.calls[0]?.[1].actions[0].onClick();
   await vi.waitFor(() =>
     expect(mocks.failure).toHaveBeenCalledWith(
-      'Could not undo. Check the time logged on both tasks.'
+      'Couldn’t undo. Check the time logged on both tasks.'
     )
   );
   expect(mocks.remove).not.toHaveBeenCalled();

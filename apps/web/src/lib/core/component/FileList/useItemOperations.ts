@@ -40,14 +40,14 @@ export const useItemOperations = createSingletonRoot(() => {
       loading: `Deleting ${items.length} ${items.length === 1 ? 'item' : 'items'}...`,
       success: ({ failedItems }) => {
         if (failedItems.length > 0) {
-          return `Failed to delete ${failedItems.length} ${failedItems.length === 1 ? 'item' : 'items'}`;
+          return `Couldn’t delete ${failedItems.length} ${failedItems.length === 1 ? 'item' : 'items'}`;
         }
         return items.length === 5 && DEV_MODE_ENV
           ? 'PENTAKILL'
           : `Successfully deleted ${items.length} ${items.length === 1 ? 'item' : 'items'}`;
       },
       error: (error) =>
-        `Failed to delete items: ${error.message || 'Unknown error'}`,
+        `Couldn’t delete items: ${error.message || 'Unknown error'}`,
       toastTypeDeterminer: (result) =>
         result.failedItems.length > 0 ? ToastType.FAILURE : ToastType.SUCCESS,
     });
@@ -60,7 +60,7 @@ export const useItemOperations = createSingletonRoot(() => {
       if (success) {
         toast.success(`${args.itemName} deleted`);
       } else {
-        toast.failure('Unable to delete item');
+        toast.failure('Couldn’t delete item');
       }
     }
   );
@@ -70,12 +70,12 @@ export const useItemOperations = createSingletonRoot(() => {
       loading: `Deleting ${items.length} ${items.length === 1 ? 'item' : 'items'}...`,
       success: ({ failedItems }) => {
         if (failedItems.length > 0) {
-          return `Failed to delete ${failedItems.length} ${failedItems.length === 1 ? 'item' : 'items'}.`;
+          return `Couldn’t delete ${failedItems.length} ${failedItems.length === 1 ? 'item' : 'items'}.`;
         }
         return `Successfully deleted ${items.length} ${items.length === 1 ? 'item' : 'items'}`;
       },
       error: (error) =>
-        `Failed to delete items: ${error.message || 'Unknown error'}`,
+        `Couldn’t delete items: ${error.message || 'Unknown error'}`,
       toastTypeDeterminer: (result) =>
         result.failedItems.length > 0 ? ToastType.FAILURE : ToastType.SUCCESS,
     });

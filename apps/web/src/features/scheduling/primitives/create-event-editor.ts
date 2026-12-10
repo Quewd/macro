@@ -267,7 +267,7 @@ export function createEventEditor(options: {
       setSubmitError(
         cause instanceof Error
           ? cause.message
-          : 'Could not save this booking link.'
+          : 'Couldn’t save this booking link.'
       );
     }
   };

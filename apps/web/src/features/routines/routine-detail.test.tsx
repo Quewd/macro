@@ -498,7 +498,7 @@ describe('routine execution target autosave', () => {
       key: 'Enter',
     });
     await vi.advanceTimersByTimeAsync(0);
-    expect(toast.alert).toHaveBeenCalledWith('Could not copy prompt');
+    expect(toast.alert).toHaveBeenCalledWith('Couldn’t copy prompt');
     expect(toast.success).not.toHaveBeenCalled();
   });
 
@@ -1048,9 +1048,7 @@ describe('routine editor triggers', () => {
     setStatus('error');
     setSchedules([]);
     render(() => <Routine />);
-    expect(
-      screen.getByText('Unable to load routine. Please try again.')
-    ).toBeTruthy();
+    expect(screen.getByText('Couldn’t load routine. Try again.')).toBeTruthy();
   });
 
   it.each(['UNAUTHORIZED', 'NOT_FOUND'])(

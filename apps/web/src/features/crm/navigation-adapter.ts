@@ -37,7 +37,7 @@ async function copyCrmLink(url: string) {
     await navigator.clipboard.writeText(url);
     return true;
   } catch {
-    toast.failure('Failed to copy link');
+    toast.failure('Couldn’t copy link');
     return false;
   }
 }
@@ -49,7 +49,7 @@ export async function copyCrmRecordLink(target: {
     await navigator.clipboard.writeText(buildSimpleEntityUrl(target));
     return true;
   } catch {
-    toast.failure('Could not copy link. Please try again.');
+    toast.failure('Couldn’t copy link. Try again.');
     return false;
   }
 }

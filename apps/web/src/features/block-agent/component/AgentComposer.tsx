@@ -123,7 +123,7 @@ export function AgentComposer(props: {
       toast.failure(
         error instanceof Error
           ? error.message
-          : 'The model settings could not be changed'
+          : 'The model settings couldn’t be changed'
       );
       return false;
     } finally {
@@ -252,7 +252,7 @@ export function AgentComposer(props: {
         await selectModel(meta.model, { configId: tiers.id, value: tier });
       } catch {
         persistedDraft.setDraft(markdown);
-        toast.failure('The speed setting could not be applied. Please retry.');
+        toast.failure('The speed setting couldn’t be applied. Try again.');
         return;
       } finally {
         setConfiguring(false);
@@ -270,7 +270,7 @@ export function AgentComposer(props: {
       .filter((part) => part.length > 0)
       .join('\n\n');
     fireAndForget(
-      act(promptActionOf(prompt, attachments), 'The message could not be sent'),
+      act(promptActionOf(prompt, attachments), 'The message couldn’t be sent'),
       'agent-composer'
     );
     attachmentTracker.clearAttachments();
@@ -390,7 +390,7 @@ export function AgentComposer(props: {
         onEnterEmpty={steerTopRow()}
         onStop={() =>
           fireAndForget(
-            act({ type: 'stop' }, 'The agent could not be stopped'),
+            act({ type: 'stop' }, 'The agent couldn’t be stopped'),
             'agent-composer'
           )
         }

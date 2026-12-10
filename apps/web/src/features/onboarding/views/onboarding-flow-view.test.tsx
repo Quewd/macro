@@ -153,7 +153,7 @@ describe('onboarding flow', () => {
     await heading('Welcome to Northwind');
     expect(
       screen.getByText(
-        'Choose your accent color. You’ll connect your accounts and tools next.'
+        'Pick an accent color. Next, you’ll connect your accounts and tools.'
       )
     ).toBeTruthy();
     expect(screen.queryByText(/invite teammates/)).toBeNull();
@@ -179,7 +179,7 @@ describe('onboarding flow', () => {
     await heading('Welcome to Quewd');
     expect(
       screen.getByText(
-        'Choose your accent color. You’ll connect your accounts and tools next.'
+        'Pick an accent color. Next, you’ll connect your accounts and tools.'
       )
     ).toBeTruthy();
     expect(
@@ -210,7 +210,7 @@ describe('onboarding flow', () => {
     await heading(/Add your personal/);
     click('Skip for now');
 
-    await heading('Connect your tools.');
+    await heading('Bring in your tools.');
     click('Connect Linear');
     await screen.findByRole('button', { name: 'Connected to Linear' });
     click('Continue');
@@ -258,7 +258,7 @@ describe('onboarding flow', () => {
     setup({ resume: 'work' });
     await heading(/Connect your work/);
     click('Skip for now');
-    await heading('Connect your tools.');
+    await heading('Bring in your tools.');
   });
 
   it('requires a team for a work domain and lets the creator close it to the domain', async () => {
@@ -565,12 +565,12 @@ describe('onboarding flow', () => {
 
   it('keeps a deep-linked step after the link is gone and the session is new', async () => {
     setup({ step: 'tools' });
-    await heading('Connect your tools.');
+    await heading('Bring in your tools.');
     expect(readSavedStep(FAKE_VIEWER_ID)).toBe('tools');
     cleanup();
     sessionStorage.clear();
     setup();
-    await heading('Connect your tools.');
+    await heading('Bring in your tools.');
     expect(localStorage.getItem('onboarding-flow-step')).toContain(
       '"step":"tools"'
     );
@@ -592,7 +592,7 @@ describe('onboarding flow', () => {
     setup({ resume: 'team' });
     await heading('Built for teams.');
     click('Back to previous step');
-    await heading('Connect your tools.');
+    await heading('Bring in your tools.');
     expect(readSavedStep(FAKE_VIEWER_ID)).toBe('tools');
   });
 
@@ -701,7 +701,7 @@ describe('onboarding flow', () => {
       resume: 'tools',
       world: { teams: [ACME] },
     });
-    await heading('Connect your tools.');
+    await heading('Bring in your tools.');
     click('Continue');
     // Only the team's owner buys a plan, for the whole team.
     await waitFor(() =>
@@ -751,7 +751,7 @@ describe('onboarding flow', () => {
         },
       },
     });
-    await heading('Connect your tools.');
+    await heading('Bring in your tools.');
     click('Continue');
     await waitFor(() =>
       expect(navigate).toHaveBeenCalledExactlyOnceWith('/home')
@@ -983,7 +983,7 @@ describe('onboarding flow', () => {
         },
       },
     });
-    await heading('Put your busywork on autopilot.');
+    await heading('Hand off the busywork.');
     expect(
       screen.getByText('For you · You get a lot of newsletters.')
     ).toBeTruthy();
@@ -1048,7 +1048,7 @@ describe('onboarding flow', () => {
           },
         },
       });
-      await heading('Put your busywork on autopilot.');
+      await heading('Hand off the busywork.');
       // Templates wait while AI is suggesting.
       expect(screen.queryByText('Share updates')).toBeNull();
       expect(screen.queryByText('Triage new tasks')).toBeNull();
@@ -1107,7 +1107,7 @@ describe('onboarding flow', () => {
         },
       },
     });
-    await heading('Put your busywork on autopilot.');
+    await heading('Hand off the busywork.');
     expect(screen.queryByText('Share updates')).toBeNull();
     fake.update((draft) => {
       draft.routineSuggestions = {
@@ -1150,7 +1150,7 @@ describe('onboarding flow', () => {
           },
         },
       });
-      await heading('Put your busywork on autopilot.');
+      await heading('Hand off the busywork.');
       expect(screen.queryByText('Share updates')).toBeNull();
       await vi.advanceTimersByTimeAsync(30_000);
       await screen.findByText('Share updates');
@@ -1181,7 +1181,7 @@ describe('onboarding flow', () => {
         },
       },
     });
-    await heading('Put your busywork on autopilot.');
+    await heading('Hand off the busywork.');
     expect(screen.getByText('Share updates')).toBeTruthy();
     expect(screen.getByText('Template from Quewd')).toBeTruthy();
   });
@@ -1201,7 +1201,7 @@ describe('onboarding flow', () => {
         },
       },
     });
-    await heading('Put your busywork on autopilot.');
+    await heading('Hand off the busywork.');
     click('Turn on 2 routines');
     await screen.findByText(
       'Couldn’t turn this on. Try again, or leave it off.'
@@ -1235,7 +1235,7 @@ describe('onboarding flow', () => {
         },
       },
     });
-    await heading('Put your busywork on autopilot.');
+    await heading('Hand off the busywork.');
     fireEvent.click(screen.getByRole('button', { name: /Sort my inbox/ }));
     const name = screen.getByRole('textbox', { name: 'Name' });
     fireEvent.input(name, { target: { value: 'Label my mail' } });
@@ -1253,7 +1253,7 @@ describe('onboarding flow', () => {
     fireEvent.click(
       screen.getAllByRole('button', { name: 'Continue with Free' }).at(-1)!
     );
-    await heading('Put your busywork on autopilot.');
+    await heading('Hand off the busywork.');
     expect(fake.calls()).not.toContain('completeOnboarding');
     // The plan is settled: no going back to it.
     expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
@@ -1272,7 +1272,7 @@ describe('onboarding flow', () => {
       resume: 'tools',
       world: { routineSuggestionsEnabled: true },
     });
-    await heading('Connect your tools.');
+    await heading('Bring in your tools.');
     expect(fake.calls()).not.toContain('startSuggestionGeneration');
     fake.update((draft) => {
       draft.emailAccounts = [inbox('work@example.com')];
@@ -1297,7 +1297,7 @@ describe('onboarding flow', () => {
       resume: 'tools',
       world: { suggestionsEnabled: true },
     });
-    await heading('Connect your tools.');
+    await heading('Bring in your tools.');
     expect(fake.calls()).not.toContain('startSuggestionGeneration');
     fake.update((draft) => {
       draft.emailAccounts = [inbox('work@example.com')];
@@ -1314,7 +1314,7 @@ describe('onboarding flow', () => {
         emailAccounts: [inbox('work@example.com')],
       },
     });
-    await heading('Connect your tools.');
+    await heading('Bring in your tools.');
     expect(fake.calls()).not.toContain('startSuggestionGeneration');
   });
 });

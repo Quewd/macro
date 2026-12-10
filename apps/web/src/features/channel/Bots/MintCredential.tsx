@@ -16,7 +16,7 @@ export function useMintBotToken() {
     if (createToken.isPending) return;
     createToken.mutate(vars, {
       onSuccess: ({ bearer_token }) => setToken(bearer_token),
-      onError: () => toast.failure('Failed to create token'),
+      onError: () => toast.failure('Couldn’t create token'),
     });
   };
 

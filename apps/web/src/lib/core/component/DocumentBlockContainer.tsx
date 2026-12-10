@@ -72,7 +72,7 @@ export function DocumentBlockContainer(
           <Switch
             fallback={
               <LoadErrorPanel
-                title="Unable to load this document"
+                title="Couldn’t load this document"
                 onRetry={retryLoad}
               />
             }
@@ -82,7 +82,7 @@ export function DocumentBlockContainer(
                 returns, so no Retry (a second concurrent load could leak
                 the first one's sync source). */}
             <Match when={isLoading() && nativeNetworkStatus() === 'offline'}>
-              <LoadErrorPanel title="Unable to load this document" />
+              <LoadErrorPanel title="Couldn’t load this document" />
             </Match>
             <Match when={isLoading()}>
               {local.loadingFallback ?? <LoadingPanel />}

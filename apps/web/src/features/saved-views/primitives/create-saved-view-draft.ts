@@ -171,7 +171,7 @@ export function createSavedViewDraft<Config, Issue>(options: {
     if (currentViewer && options.source.error())
       return {
         kind: 'unavailable',
-        message: 'This saved view could not be loaded. Try again.',
+        message: 'This saved view couldn’t be loaded. Try again.',
       };
     return { kind: 'loading' };
   });

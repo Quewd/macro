@@ -77,7 +77,7 @@ export default {
   joinCallFrom: 'Join call from {{name}}',
   declineCallFrom: 'Decline call from {{name}}',
   decline: 'Decline',
-  joinFailed: 'Failed to join call',
+  joinFailed: 'Couldn’t join call',
   ringTimeRemaining: 'Time until incoming call dismisses',
   ringSecondsRemaining: {
     one: '{{count}} second remaining',
@@ -88,13 +88,13 @@ export default {
   nativeMediaSetup: 'Call audio and video',
   nativeMediaNote:
     'You join with your microphone on and camera off. Mute or turn on your camera on the call screen.',
-  openFailed: 'Failed to open call',
+  openFailed: 'Couldn’t open call',
   anotherCallConnecting:
     'Another call is connecting. Wait for it to finish before joining this call.',
   emptyChat: 'Start the conversation.',
   leave: 'Leave call',
   copyLink: 'Copy meeting link',
-  linkCopyFailed: 'Could not load call link. Try again.',
+  linkCopyFailed: 'Couldn’t load call link. Try again.',
   showPlayer: 'Show floating player',
   collapsePlayer: 'Collapse',
   more: 'More',
@@ -201,9 +201,9 @@ export default {
   detailGeneratingSummary: 'Generating summary…',
   detailLoadingChat: 'Loading chat…',
   detailEmptyChat: 'No messages were sent during this call.',
-  detailFailedChat: 'Could not load chat.',
+  detailFailedChat: 'Couldn’t load chat.',
   detailLoadingRecording: 'Loading call recording',
-  detailFailedRecording: 'This call recording could not be displayed.',
+  detailFailedRecording: 'This call recording couldn’t be displayed.',
   detailMediaFailed: "This recording couldn't be played.",
   detailMediaRecovery:
     'Reload the page to try again, or open or download the recording to play it in another app.',

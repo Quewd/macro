@@ -22,7 +22,7 @@ self.onmessage = async (event: MessageEvent<WorkbookFileRequest>) => {
       message:
         error instanceof Error
           ? error.message
-          : 'Unable to process this Excel workbook.',
+          : 'Couldn’t process this Excel workbook.',
     } satisfies WorkbookFileReply);
   }
 };

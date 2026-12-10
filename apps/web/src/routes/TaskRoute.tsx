@@ -70,7 +70,7 @@ function TaskRouteError(props: { notFound: boolean; onRetry?: () => void }) {
     <div class="size-full flex items-center justify-center p-8">
       <div class="flex max-w-sm flex-col items-center gap-4 text-center">
         <h1 class="text-lg font-medium text-ink">
-          {props.notFound ? 'Task not found' : 'Unable to open task'}
+          {props.notFound ? 'Task not found' : 'Couldn’t open task'}
         </h1>
         <p class="text-sm text-ink-muted">
           {props.notFound

@@ -40,10 +40,10 @@ export default {
   searchTasks: 'Search tasks…',
   loadingTasks: 'Loading tasks…',
   addTasksPartialFailure: {
-    one: '{{count}} task could not be added. {{reason}}',
-    other: '{{count}} tasks could not be added. {{reason}}',
+    one: '{{count}} task couldn’t be added. {{reason}}',
+    other: '{{count}} tasks couldn’t be added. {{reason}}',
   },
-  addTasksFailed: 'Could not add tasks. Try again.',
+  addTasksFailed: 'Couldn’t add tasks. Try again.',
 
   // App update waiting for Wi-Fi
   updateOffWifiTitle: 'Update available',

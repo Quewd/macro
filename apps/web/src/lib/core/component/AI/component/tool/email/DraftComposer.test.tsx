@@ -271,7 +271,7 @@ it('recovers from a failed reply lookup through Retry', async () => {
   );
   showDraft();
   expect(screen.getByRole('status').textContent).toContain(
-    'Could not resolve the reply sender'
+    'Couldn’t resolve the reply sender'
   );
   expect(screen.getByText('Send')).toHaveProperty('disabled', true);
   expect(screen.queryByLabelText('Signature')).toBeNull();

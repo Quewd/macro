@@ -34,7 +34,7 @@ for (const viewport of [
     await page.getByRole('button', { name: 'Next month' }).click();
     await page.getByLabel(/\b15, \d{4}$/).click();
     await expect(page.getByRole('alert')).toHaveText(
-      'Availability could not be loaded. Please retry or contact the host.'
+      'Availability couldn’t be loaded. Try again or contact the host.'
     );
     const retry = page.getByRole('button', { name: 'Try again' });
     const startOver = page.getByRole('button', { name: 'Start over' });

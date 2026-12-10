@@ -43,9 +43,7 @@ export function createConnectorContinuation(deps: {
       await deps.resume(app);
     } catch {
       if (!disposed)
-        deps.notify(
-          `Could not connect ${app.name} and continue. Please try again.`
-        );
+        deps.notify(`Couldn’t connect ${app.name} and continue. Try again.`);
     } finally {
       setPending(false);
     }

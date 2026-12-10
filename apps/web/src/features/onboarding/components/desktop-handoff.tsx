@@ -33,11 +33,11 @@ export function DesktopHandoff(props: {
         tabindex="-1"
         class="mt-8 font-[Roboto_Slab_Variable] text-[clamp(26px,7.4vw,30px)] font-[315] leading-[1.2] tracking-[-.025em] outline-none [text-wrap:balance]"
       >
-        Quewd is better on desktop.
+        Quewd works best on a big screen.
       </h1>
       <p class="mt-5 max-w-[340px] font-[Inter_Variable] text-sm leading-6 text-ink-muted [text-wrap:balance]">
-        Your workspace is ready. Open quewd.com on your computer, and get the
-        app to keep up from your phone.
+        You’re all set. Open quewd.com on your computer, and install the app to
+        stay in the loop from your phone.
       </p>
       <div class="mt-9 flex w-full max-w-xs flex-col items-stretch gap-3">
         <a

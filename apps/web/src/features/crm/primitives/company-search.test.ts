@@ -145,7 +145,7 @@ it('recognizes only the refusal of the company search field', () => {
       )
     )
   ).toBe(true);
-  expect(refusesCompanySearch(new Error('[Network] Failed to fetch'))).toBe(
+  expect(refusesCompanySearch(new Error('[Network] Couldn’t fetch'))).toBe(
     false
   );
   expect(refusesCompanySearch(null)).toBe(false);

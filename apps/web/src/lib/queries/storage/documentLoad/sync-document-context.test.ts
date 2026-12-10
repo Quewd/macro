@@ -304,7 +304,7 @@ describe('native document identity bootstrap', () => {
       }
       restored.resolve(entry);
       expect((await opening)._unsafeUnwrapErr()).toEqual([
-        { code: 'UNAUTHORIZED', message: 'Unauthorized access' },
+        { code: 'UNAUTHORIZED', message: 'Sign in to see this' },
       ]);
       expect(mocks.snapshot).not.toHaveBeenCalled();
       expect(mocks.bundle).not.toHaveBeenCalled();

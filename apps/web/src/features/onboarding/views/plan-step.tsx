@@ -84,8 +84,7 @@ export function PlanStep(props: {
         })()}
       >
         <p role="alert" class="mt-8 text-center text-sm text-ink-muted">
-          We're still waiting for payment confirmation. Please try again in a
-          moment.
+          We're still waiting for payment confirmation. Try again in a moment.
         </p>
       </Show>
       <div class="mt-9">

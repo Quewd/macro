@@ -519,8 +519,8 @@ function SharePermissionsError(props: {
     >
       <span>
         {props.cached
-          ? 'Could not refresh sharing permissions. Showing the last loaded settings.'
-          : 'Could not load sharing permissions.'}
+          ? 'Couldn’t refresh sharing permissions. Showing the last loaded settings.'
+          : 'Couldn’t load sharing permissions.'}
       </span>
       <Button variant="secondary" onClick={props.retry}>
         Retry
@@ -1280,8 +1280,8 @@ export function ShareModal(props: ShareModalProps) {
       if (result.isOk()) {
         fireAndForget(refetch(), 'share-modal');
       } else {
-        toast.alert('Failed to remove channel access', {
-          subtext: 'Please try again',
+        toast.alert('Couldn’t remove channel access', {
+          subtext: 'Try again',
         });
       }
     } else if (usesGraphqlSharePolicy(props.itemType)) {
@@ -1291,8 +1291,8 @@ export function ShareModal(props: ShareModalProps) {
       if (result.isOk()) {
         fireAndForget(refetch(), 'share-modal');
       } else {
-        toast.alert('Failed to remove channel access', {
-          subtext: 'Please try again',
+        toast.alert('Couldn’t remove channel access', {
+          subtext: 'Try again',
         });
       }
     } else if (props.itemType === 'crm_pipeline') {
@@ -1302,8 +1302,8 @@ export function ShareModal(props: ShareModalProps) {
       if (result.isOk()) {
         fireAndForget(refetch(), 'share-modal');
       } else {
-        toast.alert('Failed to remove channel access', {
-          subtext: 'Please try again',
+        toast.alert('Couldn’t remove channel access', {
+          subtext: 'Try again',
         });
       }
     } else if (props.itemType === 'agent_session') {
@@ -1313,8 +1313,8 @@ export function ShareModal(props: ShareModalProps) {
       if (result.isOk()) {
         fireAndForget(refetch(), 'share-modal');
       } else {
-        toast.alert('Failed to remove channel access', {
-          subtext: 'Please try again',
+        toast.alert('Couldn’t remove channel access', {
+          subtext: 'Try again',
         });
       }
     } else if (props.itemType === 'initiative') {
@@ -1324,8 +1324,8 @@ export function ShareModal(props: ShareModalProps) {
       if (result.isOk()) {
         fireAndForget(refetch(), 'share-modal');
       } else {
-        toast.alert('Failed to remove channel access', {
-          subtext: 'Please try again',
+        toast.alert('Couldn’t remove channel access', {
+          subtext: 'Try again',
         });
         console.error(result);
       }
@@ -1337,8 +1337,8 @@ export function ShareModal(props: ShareModalProps) {
       if (result.isOk()) {
         await refetch();
       } else {
-        toast.alert('Failed to remove channel access', {
-          subtext: 'Please try again',
+        toast.alert('Couldn’t remove channel access', {
+          subtext: 'Try again',
         });
       }
     } else if (props.itemType === 'form') {
@@ -1349,8 +1349,8 @@ export function ShareModal(props: ShareModalProps) {
       if (result.isOk()) {
         await refetch();
       } else {
-        toast.alert('Failed to remove channel access', {
-          subtext: 'Please try again',
+        toast.alert('Couldn’t remove channel access', {
+          subtext: 'Try again',
         });
       }
     }
@@ -1419,8 +1419,8 @@ export function ShareModal(props: ShareModalProps) {
         });
         return true;
       } else {
-        toast.alert('Failed to change channel access', {
-          subtext: 'Please try again',
+        toast.alert('Couldn’t change channel access', {
+          subtext: 'Try again',
         });
         console.error(result);
         return false;
@@ -1487,8 +1487,8 @@ export function ShareModal(props: ShareModalProps) {
         return;
       }
       if (result.isErr()) {
-        toast.alert('Failed to change team access', {
-          subtext: 'Please try again',
+        toast.alert('Couldn’t change team access', {
+          subtext: 'Try again',
         });
         console.error(result);
         return;
@@ -1566,8 +1566,8 @@ export function ShareModal(props: ShareModalProps) {
 
       const entityLabel = getShareItemNoun(props.itemType);
       if (!result || result.isErr()) {
-        toast.alert(`Failed to change ${entityLabel} access`, {
-          subtext: 'Please try again',
+        toast.alert(`Couldn’t change ${entityLabel} access`, {
+          subtext: 'Try again',
         });
         console.error(result);
         return;

@@ -60,7 +60,7 @@ export default {
   mailFailureRejected: 'The mail provider refused the mailbox',
   mailFailureKey: 'The mail provider refused Quewd’s key',
   mailFailureOff: 'Agent teammates are off for this team',
-  mailFailureInternal: 'Something went wrong on our side',
+  mailFailureInternal: 'Something went wrong on our end',
   mailFailed: 'Mail couldn’t be loaded.',
   mailBack: 'Back to mail',
   mailFrom: 'From',

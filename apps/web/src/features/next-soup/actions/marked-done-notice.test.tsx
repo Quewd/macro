@@ -116,7 +116,7 @@ it('leaves 3 seconds after the latest done', () => {
 it('opens the next done in front of a toast that opened after the notice', () => {
   render(() => <ToastRegion />);
   markDoneInARow(1);
-  toast.failure('Failed to mark as done', { stack: true });
+  toast.failure('Couldn’t mark as done', { stack: true });
   const [latest] = markDoneInARow(1);
   vi.advanceTimersByTime(200);
 

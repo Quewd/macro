@@ -13,7 +13,7 @@ export default {
   defaultColor: 'Default',
   color: 'Icon color',
   saving: 'Saving…',
-  saveFailed: 'Could not change the icon. Try again.',
+  saveFailed: 'Couldn’t change the icon. Try again.',
   iconCount: { one: '{{count}} icon', other: '{{count}} icons' },
   emojiCount: { other: 'Emoji · {{count}}' },
   categories: 'Emoji categories',

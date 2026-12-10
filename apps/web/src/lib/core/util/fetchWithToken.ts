@@ -42,7 +42,7 @@ function fetchWithCredentials<
       response
     ) {
       if (response.status === 401) {
-        return { code: 'UNAUTHORIZED', message: 'Unauthorized access' };
+        return { code: 'UNAUTHORIZED', message: 'Sign in to see this' };
       }
 
       return errorResponseHandler(response);

@@ -228,7 +228,7 @@ function renderThread(loadFailed: boolean) {
 
 it('goes back to the list on Escape when the thread failed to load', () => {
   const view = renderThread(true);
-  expect(view.getByText('Unable to load this email')).toBeTruthy();
+  expect(view.getByText('Couldn’t load this email')).toBeTruthy();
 
   press('Escape');
 

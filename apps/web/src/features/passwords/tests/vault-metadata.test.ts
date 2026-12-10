@@ -175,7 +175,7 @@ function createFakeGraphqlServer(
 
   async function answer(operation: Operation): Promise<OperationResult> {
     if (state.offline)
-      return makeErrorResult(operation, new TypeError('Failed to fetch'));
+      return makeErrorResult(operation, new TypeError('Couldn’t fetch'));
     const variables = operation.variables as Record<string, unknown>;
     const items = await source.list();
     const vault = (fields: Record<string, unknown>) => ({

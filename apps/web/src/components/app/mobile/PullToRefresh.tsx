@@ -121,7 +121,7 @@ export function PullToRefresh(props: {
         // quiet unless the native monitor is certain there is no path out
         // — that case is indistinguishable from success otherwise.
         if (outcome === 'failed') {
-          toast.failure('Failed to refresh');
+          toast.failure('Couldn’t refresh');
         } else if (
           outcome === 'pending' &&
           nativeNetworkStatus() === 'offline'

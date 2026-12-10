@@ -992,7 +992,7 @@ export function Channel(props: ChannelProps) {
       <EntityLoadGate
         result={messagesLoadResult}
         loadingFallback={<ChannelLoading />}
-        loadErrorTitle="Unable to load this channel"
+        loadErrorTitle="Couldn’t load this channel"
         onRetry={() => fireAndForget(messagesQuery.refetch(), 'channel')}
         unauthorized={
           <ChannelAccessDenied

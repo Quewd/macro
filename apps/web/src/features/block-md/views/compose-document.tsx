@@ -91,7 +91,7 @@ export function ComposeDocument(props: ComposeDocumentProps) {
         }
       );
     } catch {
-      toast.failure('Failed to create Document');
+      toast.failure('Couldn’t create Document');
       reopen();
       return;
     }

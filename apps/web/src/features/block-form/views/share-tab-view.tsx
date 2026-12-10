@@ -98,7 +98,7 @@ export function ShareTabView(props: {
             canChange={isOwner()}
             respondLink={props.respondLink}
             onCopyFailure={() =>
-              context.notify.failure('Could not copy form link.')
+              context.notify.failure('Couldn’t copy form link.')
             }
             pending={pending() || audience.pending()}
             onChange={(next) =>

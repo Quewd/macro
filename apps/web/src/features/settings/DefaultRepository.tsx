@@ -62,7 +62,7 @@ export function DefaultRepository() {
         </Show>
         <Show when={reachable.error()}>
           <p class="mt-2 text-xs text-ink-muted" role="status">
-            Could not load GitHub repositories.
+            Couldn’t load GitHub repositories.
           </p>
           <Button variant="ghost" size="sm" onClick={reachable.retry}>
             Retry

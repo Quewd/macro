@@ -446,7 +446,7 @@ internal object Calls {
                 if (room != null || accepted) return@launch
                 when (RingPolicy.decide(next.sentTime, ringTime(), status)) {
                     RingPolicy.Decision.RESOLVE -> { attempt?.end("resolved"); end(ctx, id, outcome = "resolved_before_answer"); return@launch }
-                    RingPolicy.Decision.RETRY -> { attempt?.end("verification_unavailable", failed = true); error = "Could not verify this call. Check your connection and try again."; publish(); return@launch }
+                    RingPolicy.Decision.RETRY -> { attempt?.end("verification_unavailable", failed = true); error = "Couldn’t verify this call. Check your connection and try again."; publish(); return@launch }
                     RingPolicy.Decision.RING -> error = null
                 }
                 if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {

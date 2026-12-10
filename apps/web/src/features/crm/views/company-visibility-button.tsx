@@ -41,7 +41,7 @@ export function CompanyVisibilityButton(props: {
               () => success(),
               () => {
                 failure();
-                context.feedback.failure('Could not update company');
+                context.feedback.failure('Couldn’t update company');
               }
             );
           }}

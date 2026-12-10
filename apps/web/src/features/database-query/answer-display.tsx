@@ -39,7 +39,7 @@ function AnswerRowLink(props: AnswerRow) {
       const handle = await orchestrator.getBlockHandle(databaseId, 'database');
       await handle?.goToLocationFromParams({ tableId, rowId: props.id });
     } catch {
-      toast.failure('This record could not be opened.');
+      toast.failure('This record couldn’t be opened.');
     }
   }
   return (

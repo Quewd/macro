@@ -313,7 +313,11 @@ it('reports a native request that gets no response as a network error', async ()
     method: 'HEAD',
   });
   expect(result._unsafeUnwrapErr()).toEqual([
-    { code: 'NETWORK_ERROR', message: 'Network error occurred' },
+    {
+      code: 'NETWORK_ERROR',
+      message:
+        'Can’t reach Quewd right now. Check your connection and try again.',
+    },
   ]);
 });
 

@@ -628,7 +628,7 @@ describe('form collaboration session', () => {
         initializations++;
         if (initializations === 1) {
           refused.resolve();
-          throw new TypeError('Failed to fetch');
+          throw new TypeError('Couldn’t fetch');
         }
       },
       connect: () => {
@@ -863,7 +863,7 @@ describe('form collaboration session', () => {
     });
     expect(
       await until(ada.session.state, (state) => state.kind === 'error')
-    ).toEqual({ kind: 'error', message: 'Unable to connect to this form.' });
+    ).toEqual({ kind: 'error', message: 'Couldn’t connect to this form.' });
     expect(surface.transports.size).toBe(0);
     ada.dispose();
     window.dispatchEvent(new Event('online'));

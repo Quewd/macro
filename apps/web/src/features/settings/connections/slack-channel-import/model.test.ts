@@ -218,7 +218,7 @@ describe('progress labels', () => {
   it.each([
     ['running', 'Finding channels and checking members…'],
     ['ready', 'Channels ready to import'],
-    ['failed', 'Could not find channels'],
+    ['failed', 'Couldn’t find channels'],
     ['importing', 'Importing channels…'],
     ['completed', 'Import complete'],
     ['dismissed', 'Find public Slack channels to import.'],

@@ -60,7 +60,7 @@ export function ChannelBotsPanel(props: {
       await navigator.clipboard.writeText(channelWebhookUrl(props.channelId));
       return true;
     } catch {
-      toast.failure('Failed to copy webhook URL');
+      toast.failure('Couldn’t copy webhook URL');
       return false;
     }
   };
@@ -68,7 +68,7 @@ export function ChannelBotsPanel(props: {
   const removeBot = (botId: string) => {
     removeBotMutation.mutate(
       { channelId: props.channelId, botId },
-      { onError: () => toast.failure('Failed to remove bot') }
+      { onError: () => toast.failure('Couldn’t remove bot') }
     );
   };
 

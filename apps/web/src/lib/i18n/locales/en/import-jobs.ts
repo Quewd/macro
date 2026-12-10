@@ -52,7 +52,7 @@ export default {
   viewDetails: 'View details',
   reconnected: '{{source}} is reconnected',
   reconnectedNext: 'Ask the agent to plan the import again.',
-  reconnectFailed: '{{source}} could not be reconnected',
+  reconnectFailed: '{{source}} couldn’t be reconnected',
   failed: 'Import failed',
   failedAccessLost: 'Failed: {{source}} access lost',
   failedConnectionUnavailable: 'Failed: couldn’t use {{source}}',

@@ -119,7 +119,7 @@ export function createTableActions(options: {
       options.setNotice(
         failure instanceof Error
           ? failure.message
-          : 'Unable to change the table.'
+          : 'Couldn’t change the table.'
       );
       return false;
     }
@@ -236,7 +236,7 @@ export function createTableActions(options: {
       setDialog(undefined);
     } catch (failure) {
       setError(
-        failure instanceof Error ? failure.message : 'Unable to save the table.'
+        failure instanceof Error ? failure.message : 'Couldn’t save the table.'
       );
     }
   }

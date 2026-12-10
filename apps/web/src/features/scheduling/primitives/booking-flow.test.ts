@@ -75,7 +75,7 @@ describe('a booking without an answer', () => {
   it('resends the same request by itself and holds the time until it is answered', async () => {
     const book = vi
       .fn()
-      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockRejectedValueOnce(new TypeError('Couldn’t fetch'))
       .mockResolvedValueOnce({ token: 't' } as BookingReceipt);
     const flow = createRoot(() =>
       createBookingFlow({ slots: vi.fn(), book }, 'profile')
@@ -107,7 +107,7 @@ describe('a booking without an answer', () => {
   it('says it is taking longer after four unanswered retries and still finishes', async () => {
     const book = vi.fn().mockResolvedValue({ token: 't' } as BookingReceipt);
     for (let i = 0; i < 5; i++)
-      book.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      book.mockRejectedValueOnce(new TypeError('Couldn’t fetch'));
     const flow = createRoot(() =>
       createBookingFlow({ slots: vi.fn(), book }, 'profile')
     );
@@ -127,7 +127,7 @@ describe('a booking without an answer', () => {
   });
 
   it('stops resending after six unanswered resends until the visitor tries again', async () => {
-    const book = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    const book = vi.fn().mockRejectedValue(new TypeError('Couldn’t fetch'));
     const flow = createRoot(() =>
       createBookingFlow({ slots: vi.fn(), book }, 'profile')
     );
@@ -156,7 +156,7 @@ describe('a booking without an answer', () => {
   it('holds a refused automatic resend until the visitor tries again, which settles it', async () => {
     const book = vi
       .fn()
-      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockRejectedValueOnce(new TypeError('Couldn’t fetch'))
       .mockRejectedValueOnce(new BookingRejectedError())
       .mockRejectedValueOnce(new BookingRejectedError());
     const flow = createRoot(() =>
@@ -186,7 +186,7 @@ describe('a booking without an answer', () => {
   it('holds an automatic resend refused as taken until Try again, then goes back to the times', async () => {
     const book = vi
       .fn()
-      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockRejectedValueOnce(new TypeError('Couldn’t fetch'))
       .mockRejectedValueOnce(new TimeTakenError())
       .mockRejectedValueOnce(new TimeTakenError());
     const slots = vi.fn<BookingSource['slots']>().mockResolvedValue([]);
@@ -227,7 +227,7 @@ describe('a booking without an answer', () => {
   });
 
   it('stops resending once the page closes', async () => {
-    const book = vi.fn().mockRejectedValue(new TypeError('Failed to fetch'));
+    const book = vi.fn().mockRejectedValue(new TypeError('Couldn’t fetch'));
     const { flow, dispose } = createRoot((dispose) => ({
       flow: createBookingFlow({ slots: vi.fn(), book }, 'profile'),
       dispose,

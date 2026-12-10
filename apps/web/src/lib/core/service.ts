@@ -176,7 +176,7 @@ export class Svc<
    * @param description - Optional error description
    *
    * @example
-   * myService.err('NOT_FOUND', 'Resource not found');
+   * myService.err('NOT_FOUND', 'We couldn’t find that');
    */
   err<NewE extends string>(
     this: Svc<ErrorCodes, Functions, Services>,
@@ -300,15 +300,26 @@ export type ServiceClient<T extends Svc<any, any, any>> =
  * Defines common fetch errors that can occur during API requests.
  */
 export const fetchErrorsSvc = new Svc('Common fetch errors')
-  .err('NETWORK_ERROR', { description: 'Network error occurred' })
-  .err('HTTP_ERROR', { description: 'HTTP error occurred' })
-  .err('NOT_FOUND', { description: 'Resource not found' })
-  .err('UNAUTHORIZED', { description: 'Unauthorized access' })
+  .err('NETWORK_ERROR', {
+    description:
+      'Can’t reach Quewd right now. Check your connection and try again.',
+  })
+  .err('HTTP_ERROR', {
+    description: 'Something went wrong on our end. Try again in a moment.',
+  })
+  .err('NOT_FOUND', { description: 'We couldn’t find that' })
+  .err('UNAUTHORIZED', { description: 'Sign in to see this' })
   .err('FORBIDDEN', { description: 'Forbidden' })
   .err('CONFLICT', { description: 'Resource conflict' })
-  .err('SERVER_ERROR', { description: 'Internal server error' })
-  .err('INVALID_JSON', { description: 'Invalid JSON in response' })
-  .err('UNKNOWN_ERROR', { description: 'An unknown error occurred' })
+  .err('SERVER_ERROR', {
+    description: 'Something went wrong on our end. Try again in a moment.',
+  })
+  .err('INVALID_JSON', {
+    description: 'We got an unreadable reply. Try again.',
+  })
+  .err('UNKNOWN_ERROR', {
+    description: 'Something went wrong on our end. Try again in a moment.',
+  })
   .err('GONE', { description: 'Resource deleted' });
 
 export type FetchError = keyof typeof fetchErrorsSvc.state.errors;

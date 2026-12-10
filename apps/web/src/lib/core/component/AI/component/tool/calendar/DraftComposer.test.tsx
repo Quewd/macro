@@ -388,7 +388,7 @@ describe('AI calendar draft account selection', () => {
     async (errors) => {
       Object.assign(mocks, errors);
       showDraft();
-      expect(screen.getByText('Could not load your calendars.')).not.toBeNull();
+      expect(screen.getByText('Couldn’t load your calendars.')).not.toBeNull();
       expect(screen.queryByText(/Wait for it to sync/)).toBeNull();
       expect(
         screen.queryByRole('button', {

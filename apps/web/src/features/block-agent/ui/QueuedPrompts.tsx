@@ -338,7 +338,7 @@ function QueuedRow(props: QueuedRowProps) {
             <span
               class="shrink-0 text-xs text-failure-ink"
               role="status"
-              title="This message could not be sent. It is still queued."
+              title="This message couldn’t be sent. It is still queued."
             >
               Not sent
             </span>

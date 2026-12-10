@@ -43,7 +43,7 @@ export async function downloadPdfDocument(
   if (!requireAuth(auth)) return;
 
   const proxy = auth.documentProxy;
-  if (!proxy) return toast.failure('Unable to download file');
+  if (!proxy) return toast.failure('Couldn’t download file');
 
   const blob = await pdfBytes(proxy);
   const fileNameWithExtension = `${auth.fileName}.pdf`;
@@ -84,6 +84,6 @@ export async function downloadDocxDocument(
       toast.success('File downloaded successfully');
   } catch (error) {
     console.error('Download failed:', error);
-    toast.failure('Failed to download file');
+    toast.failure('Couldn’t download file');
   }
 }

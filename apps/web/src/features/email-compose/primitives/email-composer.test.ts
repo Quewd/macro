@@ -65,7 +65,7 @@ describe('standalone compose controller', () => {
       expect(root.state.context.fromAddress?.()).toBeUndefined();
       expect(root.state.context.validationError('no_link')).toMatchObject({
         type: 'no_link',
-        message: 'Unable to find linked email account. Select a sending inbox.',
+        message: 'Couldn’t find linked email account. Select a sending inbox.',
       });
       expect(context.delivery.sendMessage).not.toHaveBeenCalled();
     } finally {
@@ -443,7 +443,7 @@ describe('standalone compose controller', () => {
       expect(root.state.context.schedule.selectedTime()).toEqual(requested);
       expect(root.state.context.schedule.state().type).toBe('editing');
       expect(context.notices.feedback.failure).toHaveBeenCalledWith(
-        'Failed to schedule email'
+        'Couldn’t schedule email'
       );
       vi.mocked(context.delivery.archive).mockRejectedValueOnce(
         new Error('archive offline')

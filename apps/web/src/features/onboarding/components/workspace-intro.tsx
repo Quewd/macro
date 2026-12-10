@@ -96,9 +96,9 @@ export function WorkspaceIntro(props: {
       <p class="mt-6 max-w-[460px] font-[Inter_Variable] text-sm leading-6 text-ink-muted sm:text-[15px] [text-wrap:balance]">
         <Show
           when={props.welcome && props.welcome.t !== 'workspace'}
-          fallback="Choose your workspace color. You’ll connect accounts and invite teammates next."
+          fallback="Pick a workspace color. Next, you’ll connect accounts and invite teammates."
         >
-          Choose your accent color. You’ll connect your accounts and tools next.
+          Pick an accent color. Next, you’ll connect your accounts and tools.
         </Show>
       </p>
       <div

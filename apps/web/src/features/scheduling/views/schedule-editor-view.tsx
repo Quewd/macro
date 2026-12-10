@@ -35,7 +35,7 @@ export function ScheduleEditor(props: {
       await props.onSave(draft());
     } catch (error) {
       setError(
-        error instanceof Error ? error.message : 'Could not save schedule.'
+        error instanceof Error ? error.message : 'Couldn’t save schedule.'
       );
     }
   };

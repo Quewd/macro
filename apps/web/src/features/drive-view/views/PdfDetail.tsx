@@ -73,7 +73,7 @@ function PdfDetailContent(props: {
       });
     } catch (error) {
       Telemetry.error(error, { surface: 'pdf-file-actions' });
-      toast.failure('Unable to download file');
+      toast.failure('Couldn’t download file');
     }
   };
   const operations: FileOperation[] = [

@@ -556,7 +556,7 @@ export function AddPipelineRecordDialog(
                 >
                   <p role="status" class="text-sm text-ink-muted">
                     {props.requirementsError
-                      ? 'Could not load stage requirements. Reopen this form to retry.'
+                      ? 'Couldn’t load stage requirements. Reopen this form to retry.'
                       : 'Loading stage requirements…'}
                   </p>
                 </Show>

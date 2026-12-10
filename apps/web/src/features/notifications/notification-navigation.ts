@@ -647,7 +647,7 @@ function getSupportedHandler(
               span.setAttr('access_requests.outcome', 'error');
               span.error('Access-request notification could not be opened');
               toast.failure(
-                'Could not open sharing. You may no longer have access.'
+                'Couldn’t open sharing. You may no longer have access.'
               );
             }
           });

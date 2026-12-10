@@ -180,7 +180,7 @@ describe('useNotificationStackActions', () => {
       await reversal;
       await vi.waitFor(() =>
         expect(mocks.toast.failure).toHaveBeenCalledExactlyOnceWith(
-          'Failed to mark as done'
+          'Couldn’t mark as done'
         )
       );
       expect(mocks.toast.dismiss).toHaveBeenCalledWith(7);

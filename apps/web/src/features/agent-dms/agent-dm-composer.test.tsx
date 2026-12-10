@@ -134,7 +134,7 @@ describe('agent DM composer availability', () => {
     expect(view.getByRole('textbox')).toBeTruthy();
     setState('status', 'error');
     expect(view.getByRole('textbox')).toBeTruthy();
-    expect(view.queryByText('Could not load this conversation.')).toBeNull();
+    expect(view.queryByText('Couldn’t load this conversation.')).toBeNull();
     expect(mounts).toBe(1);
   });
 

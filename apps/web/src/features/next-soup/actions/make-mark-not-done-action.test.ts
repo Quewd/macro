@@ -159,7 +159,7 @@ describe('makeMarkNotDoneAction', () => {
         notificationIds: ['local-inbound', 'server-inbound'],
       });
       expect(mocks.alert).toHaveBeenCalledWith(
-        'Marked 1 of 2 items as not done. 1 could not be restored.',
+        'Marked 1 of 2 items as not done. 1 couldn’t be restored.',
         expect.objectContaining({ stack: true })
       );
       expect(mocks.failure).not.toHaveBeenCalled();
@@ -193,7 +193,7 @@ describe('makeMarkNotDoneAction', () => {
       ).resolves.toBe('committed');
       expect(optimisticFor('inbound').rollback).not.toHaveBeenCalled();
       expect(mocks.alert).toHaveBeenCalledWith(
-        'Marked as not done. Some notifications could not be restored.',
+        'Marked as not done. Some notifications couldn’t be restored.',
         expect.any(Object)
       );
       const notifications = mocks.applyOptimistic.mock.results.at(-1)!.value;
@@ -219,7 +219,7 @@ describe('makeMarkNotDoneAction', () => {
     );
     expect(optimisticFor('sent-only').rollback).toHaveBeenCalledOnce();
     expect(mocks.fetchDoneNotificationIds).not.toHaveBeenCalled();
-    expect(mocks.failure).toHaveBeenCalledWith('Failed to mark as not done');
+    expect(mocks.failure).toHaveBeenCalledWith('Couldn’t mark as not done');
     expect(mocks.success).not.toHaveBeenCalled();
   });
 

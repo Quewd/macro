@@ -39,7 +39,7 @@ function stepFromDraft(drafted: DraftedStep): StepDraft | undefined {
   return { ...step, problems: drafted.problems };
 }
 
-const FAILED = 'Couldn’t write that step. Please try again.';
+const FAILED = 'Couldn’t write that step. Try again.';
 
 /**
  * Draft one step to add at the end of `routine` from a description. AI
@@ -84,7 +84,7 @@ export async function reviseStep(opts: {
   /** Aborts once nobody waits for the step. */
   left?: AbortSignal;
 }): Promise<CodeStepDraft | string> {
-  const failed = 'Couldn’t change that step. Please try again.';
+  const failed = 'Couldn’t change that step. Try again.';
   const index = opts.routine.steps.findIndex(
     (step) => step.id === opts.step.id
   );

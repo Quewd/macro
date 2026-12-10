@@ -68,7 +68,7 @@ export function useRemoveHighlight() {
       await deleteHighlight(uuid);
     } catch (error) {
       console.error('Unable to remove highlight', error);
-      toast.failure('Unable to remove highlight');
+      toast.failure('Couldn’t remove highlight');
     }
     // Supersede the reload the discussion delete started, which can
     // otherwise land after the highlight is gone and restore it.

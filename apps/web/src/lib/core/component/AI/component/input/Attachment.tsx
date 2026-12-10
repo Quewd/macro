@@ -87,7 +87,7 @@ function ImageAttachment(props: {
         isDss={false}
         onError={(e) => {
           console.error('Failed to load image', e);
-          toast.failure('Failed to load image');
+          toast.failure('Couldn’t load image');
           props.onRemove();
         }}
       />

@@ -94,7 +94,7 @@ class CallService : Service() {
                 intent?.getBooleanExtra("camera", false) == true, promote)
         } catch (_: Exception) {
             if (foregroundTypes and ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE != 0 && Calls.room != null) {
-                Calls.error = "Could not update call capture. Please try again."
+                Calls.error = "Couldn’t update call capture. Try again."
                 val media = Calls.room
                 Calls.scope.launch { runCatching { Calls.camera(this@CallService, false, media) }; Calls.publish() }
             } else { Calls.end(this, call.callId); stop() }

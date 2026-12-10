@@ -85,8 +85,8 @@ export function createProjectRowMenus(options: {
       const name = property.displayName.toLowerCase();
       toast.failure(
         rows.length === 1
-          ? `Could not update ${name}`
-          : `Could not update ${name} for every project`
+          ? `Couldn’t update ${name}`
+          : `Couldn’t update ${name} for every project`
       );
     }
   };
@@ -118,8 +118,8 @@ export function createProjectRowMenus(options: {
       rows: failed,
       error:
         failed.length === rows.length
-          ? 'Could not delete. Please try again.'
-          : `Deleted ${rows.length - failed.length} of ${rows.length}. The rest could not be deleted.`,
+          ? 'Couldn’t delete. Try again.'
+          : `Deleted ${rows.length - failed.length} of ${rows.length}. The rest couldn’t be deleted.`,
     });
   };
 

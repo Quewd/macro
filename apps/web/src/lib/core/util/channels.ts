@@ -126,7 +126,7 @@ export function useSendMessageToPeople() {
             });
       return result.channel_id;
     } catch (err) {
-      toast.failure('Failed to send message to people');
+      toast.failure('Couldn’t send message to people');
       console.error('failed to create new channel to forward', err);
       return undefined;
     }

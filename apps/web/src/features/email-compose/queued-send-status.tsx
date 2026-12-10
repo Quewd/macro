@@ -76,7 +76,7 @@ function sendFailure(message: FailedSendMessage) {
     .with(
       'INVALID_CONTENT',
       () =>
-        'Your mail provider could not save this draft. Cancel to recover it and edit the message or attachments.'
+        'Your mail provider couldn’t save this draft. Cancel to recover it and edit the message or attachments.'
     )
     .otherwise(() => 'Cancel to recover this draft.');
   return `Send failed before delivery. ${reason}`;
@@ -195,7 +195,7 @@ function ServerSendStatus(props: { row: ServerEmailSend }) {
       setError(
         error instanceof Error
           ? error.message
-          : 'Could not update delivery status'
+          : 'Couldn’t update delivery status'
       );
     } finally {
       setWorking(false);
@@ -276,7 +276,7 @@ function SendStatus(props: {
       await props.refresh();
     } catch (error) {
       setError(
-        error instanceof Error ? error.message : 'Unable to cancel the send'
+        error instanceof Error ? error.message : 'Couldn’t cancel the send'
       );
     } finally {
       setWorking(false);
@@ -290,7 +290,7 @@ function SendStatus(props: {
       await props.refresh();
     } catch (error) {
       setError(
-        error instanceof Error ? error.message : 'Unable to check send status'
+        error instanceof Error ? error.message : 'Couldn’t check send status'
       );
     } finally {
       setWorking(false);

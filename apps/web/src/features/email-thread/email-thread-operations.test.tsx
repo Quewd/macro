@@ -45,7 +45,7 @@ it('does not announce queued category changes as applied', () => {
 });
 it('keeps a failed change visible and explains recovery', () => {
   render(() => <MailboxOperationsNotice operations={[operation('failed')]} />);
-  expect(screen.getByText(/Could not apply this change/).textContent).toContain(
+  expect(screen.getByText(/Couldn’t apply this change/).textContent).toContain(
     'Try the action again'
   );
 });
@@ -142,7 +142,7 @@ it('reports a mark-as-read that the mailbox rejected', () => {
     <MailboxOperationsNotice operations={[operation('failed', read)]} />
   ));
   expect(screen.getByText(/Mark as read/).textContent).toContain(
-    'Could not apply this change'
+    'Couldn’t apply this change'
   );
 });
 it('still announces a pending mark-as-unread', () => {

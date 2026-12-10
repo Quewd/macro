@@ -330,7 +330,7 @@ export function createFigEditor(options: FigEditorOptions) {
         dirtySinceSave = true;
         setSaveState('error');
         options.notifyError(
-          e instanceof Error ? e.message : 'The design could not be saved'
+          e instanceof Error ? e.message : 'The design couldn’t be saved'
         );
       }
     })();

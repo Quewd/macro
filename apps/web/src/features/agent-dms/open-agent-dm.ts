@@ -18,7 +18,7 @@ export function useOpenAgentDm() {
       // elsewhere the conversation took the settings split's place.
       if (isMobile()) settings.closeSettings();
     } catch {
-      toast.failure('Could not open this conversation. Please try again.');
+      toast.failure('Couldn’t open this conversation. Try again.');
     }
   };
 

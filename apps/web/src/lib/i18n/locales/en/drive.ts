@@ -249,11 +249,11 @@ export default {
     other: 'Moved {{count}} items back',
   },
   toastRenameUndone: 'Rename undone',
-  toastUndoFailed: 'Could not undo that change',
-  toastRestoreFailed: 'Could not restore from Trash',
-  toastDeleteForeverFailed: 'Could not permanently delete',
-  toastTrashFailed: 'Could not move to Trash',
-  toastFolderCreateFailed: 'Could not create folder',
+  toastUndoFailed: 'Couldn’t undo that change',
+  toastRestoreFailed: 'Couldn’t restore from Trash',
+  toastDeleteForeverFailed: 'Couldn’t permanently delete',
+  toastTrashFailed: 'Couldn’t move to Trash',
+  toastFolderCreateFailed: 'Couldn’t create folder',
   toastDatabaseMovedToFolder: 'Created in {{destination}}',
 
   // Empty & loading states

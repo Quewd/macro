@@ -72,7 +72,7 @@ export function createProjectDescriptionSession<Access>(
         setConnectionError(
           error instanceof Error
             ? error.message
-            : 'Could not load the project description.'
+            : 'Couldn’t load the project description.'
         );
     }
   })();

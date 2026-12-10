@@ -14,7 +14,7 @@ export function ConversationNotice(props: {
         {props.state === 'loading'
           ? 'Loading conversation…'
           : props.state === 'error'
-            ? 'Could not load this conversation.'
+            ? 'Couldn’t load this conversation.'
             : 'This agent is no longer available to you. Your conversation is still here.'}
       </span>
       <Show when={props.state === 'error'}>

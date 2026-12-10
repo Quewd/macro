@@ -46,7 +46,7 @@ export function useInviteToTeamMutation(callbacks?: InviteToTeamCallbacks) {
 
         onError: (error) => {
           console.error('Failed to invite to team', error);
-          toast.failure('Failed to send invitation');
+          toast.failure('Couldn’t send invitation');
         },
       },
       callbacks
@@ -72,7 +72,7 @@ export function useResendTeamInviteMutation() {
 
     onError: (error: Error) => {
       console.error('Failed to resend team invite', error);
-      toast.failure('Failed to resend invitation');
+      toast.failure('Couldn’t resend invitation');
     },
   }));
 }
@@ -129,7 +129,7 @@ export function useDeleteTeamInviteMutation(
 
         onError: (error, { teamId }, context) => {
           console.error('Failed to delete team invite', error);
-          toast.failure('Failed to cancel invitation');
+          toast.failure('Couldn’t cancel invitation');
 
           if (context?.previousInvites) {
             queryClient.setQueryData(

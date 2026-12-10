@@ -606,9 +606,7 @@ it('says when a cell’s entries could not be read and reads them again on Try a
   fireEvent.click(
     screen.getByRole('button', { name: /^Draft the plan, Mon, Nov 23/ })
   );
-  expect(
-    await screen.findByText('Could not load the time logged')
-  ).toBeTruthy();
+  expect(await screen.findByText('Couldn’t load the time logged')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(taskTime.refetch).toHaveBeenCalled();
 });

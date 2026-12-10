@@ -58,7 +58,7 @@ export default {
     other: 'Couldn’t mark these notifications as done',
   },
   undo: 'Undo',
-  undoFailed: 'Failed to undo',
+  undoFailed: 'Couldn’t undo',
 
   // Clearing
   clear: 'Clear notifications',

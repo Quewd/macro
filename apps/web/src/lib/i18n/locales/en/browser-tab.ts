@@ -25,7 +25,7 @@ export default {
   askQuewd: 'Ask Quewd',
   capture: 'Copy a screenshot of the page',
   captureCopied: 'Screenshot copied',
-  captureFailed: 'Could not copy a screenshot',
+  captureFailed: 'Couldn’t copy a screenshot',
   more: 'More',
   copyLink: 'Copy link',
 };

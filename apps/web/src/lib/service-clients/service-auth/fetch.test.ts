@@ -211,7 +211,7 @@ describe('getMacroApiToken', () => {
     const fresh = jwt(Math.floor(Date.now() / 1000) + 3600);
     macroApiToken
       .mockResolvedValueOnce(
-        err([{ code: 'UNAUTHORIZED' as const, message: 'Unauthorized access' }])
+        err([{ code: 'UNAUTHORIZED' as const, message: 'Sign in to see this' }])
       )
       .mockResolvedValueOnce(ok({ macro_api_token: fresh }));
     const { getMacroApiToken } = await import('./fetch');

@@ -206,7 +206,7 @@ it.each([
 );
 
 it.each([
-  ['a deleted link', { code: 'NOT_FOUND', message: 'Resource not found' }],
+  ['a deleted link', { code: 'NOT_FOUND', message: 'We couldn’t find that' }],
   [
     'a malformed link',
     { code: 'HTTP_ERROR', message: 'HTTP error! status: 400' },

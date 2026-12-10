@@ -91,7 +91,7 @@ export function useRemoveUserFromTeamMutation(
 
         onError: (error, { teamId }, context) => {
           console.error('Failed to remove user from team', error);
-          toast.failure('Failed to remove team member');
+          toast.failure('Couldn’t remove team member');
 
           if (context?.previousTeam) {
             queryClient.setQueryData(
@@ -147,7 +147,7 @@ export function useSetTeamMemberPlanMutation(
 
         onError: (error) => {
           console.error('Failed to change team member plan', error);
-          toast.failure("Couldn't change the seat's plan. Please try again.");
+          toast.failure("Couldn't change the seat's plan. Try again.");
         },
       },
       callbacks

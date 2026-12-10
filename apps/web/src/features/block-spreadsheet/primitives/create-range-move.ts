@@ -71,7 +71,7 @@ export function createRangeMove(options: {
       } catch (error) {
         span.error(error);
         options.setNotice(
-          error instanceof Error ? error.message : 'Unable to move cells.'
+          error instanceof Error ? error.message : 'Couldn’t move cells.'
         );
       } finally {
         options.setBusy(false);

@@ -215,10 +215,10 @@ describe('inbox consent callback', () => {
       )
     );
     const mounted = render(() => <EmailLinkCallback />);
-    expect(
-      await screen.findByText('Finishing account connection…')
-    ).toBeTruthy();
-    await fireEvent.click(screen.getByRole('button', { name: 'Back to app' }));
+    expect(await screen.findByText('Connecting your account…')).toBeTruthy();
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Back to Quewd' })
+    );
     expect(mocks.navigate).toHaveBeenCalledOnce();
     mounted.unmount();
     finish();
@@ -350,7 +350,7 @@ describe('consent that ended without a grant', () => {
       { title: string; actions: Array<{ label: string; onClick: () => void }> },
       { persistent: boolean; region: string },
     ];
-    expect(prompt.title).toBe('Email access required');
+    expect(prompt.title).toBe('We need email access');
     expect(options).toEqual({ persistent: true, region: 'prompt-region' });
     expect(mocks.init).not.toHaveBeenCalled();
     expect(mocks.failure).not.toHaveBeenCalled();

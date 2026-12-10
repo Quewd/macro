@@ -273,7 +273,7 @@ test('call sharing read failure is visible and Retry restores saved policy', asy
   if (info.project.name === 'phone')
     await page.getByText('Link', { exact: true }).click();
   await expect(
-    page.getByText('Could not load sharing permissions.').first()
+    page.getByText('Couldn’t load sharing permissions.').first()
   ).toBeVisible();
   await expect(page.getByText('Just me', { exact: true })).toHaveCount(0);
   await expect(
@@ -308,7 +308,7 @@ test('call sharing keeps loaded settings visible after a failed background refre
     window.dispatchEvent(new Event('call-sharing-refetch'))
   );
   const warning = page.getByText(
-    'Could not refresh sharing permissions. Showing the last loaded settings.'
+    'Couldn’t refresh sharing permissions. Showing the last loaded settings.'
   );
   await expect(warning.first()).toBeVisible();
   await expect(scope).toBeChecked();

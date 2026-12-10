@@ -45,7 +45,7 @@ export function useAndroidShares(
         }
       } catch (error) {
         console.error('Unable to load Android shares', error);
-        toast.failure('Unable to load shared attachments');
+        toast.failure('Couldn’t load shared attachments');
       } finally {
         loading = false;
       }

@@ -98,7 +98,7 @@ export function createDatabaseController(args: {
     errAsync({
       code: 'FORBIDDEN' as const,
       refusal: null,
-      message: 'You cannot edit columns.',
+      message: 'You can’t edit columns.',
     });
   const schemaApply: typeof apply = (ops, version) =>
     args.capabilities().editColumns
@@ -136,7 +136,7 @@ export function createDatabaseController(args: {
         return errAsync({
           code: 'FORBIDDEN',
           refusal: null,
-          message: 'You cannot edit columns.',
+          message: 'You can’t edit columns.',
         });
       const column = uuidv7();
       const name = defaultDatabaseColumnName(

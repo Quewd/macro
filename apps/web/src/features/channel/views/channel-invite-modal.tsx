@@ -99,7 +99,7 @@ export function ChannelInviteModal(props: {
                     {props.teamLoading
                       ? 'Loading your team…'
                       : props.teamError
-                        ? 'Could not load your team. Reopen this dialog to try again.'
+                        ? 'Couldn’t load your team. Reopen this dialog to try again.'
                         : !props.team
                           ? 'You need to belong to a team to use this option.'
                           : 'Add current teammates who are not already in this channel.'}

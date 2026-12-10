@@ -7,7 +7,7 @@ export default {
   schedulingByMacro: 'Scheduling by Quewd',
   pageLoading: 'Loading booking page…',
   pageUnavailable: 'This booking page is unavailable.',
-  pageUnreachable: 'We could not load this booking page.',
+  pageUnreachable: 'We couldn’t load this booking page.',
   eventClosed: 'This event is no longer accepting bookings.',
   findATime: 'Find a time to connect',
   chooseMeeting: 'Choose a meeting',
@@ -31,7 +31,7 @@ export default {
   checkingCalendars: 'Checking calendars…',
   noTimes: 'No times available. Please choose another date.',
   timesFailed:
-    'Availability could not be loaded. Please retry or contact the host.',
+    'Availability couldn’t be loaded. Try again or contact the host.',
   chooseAnotherTime: 'Choose another time',
   detailsHint: 'Tell the host who is joining.',
   name: 'Name',
@@ -57,7 +57,7 @@ export default {
   receiptInvalid:
     'This booking link isn’t valid. Open it again from your calendar invitation.',
   receiptUnreachable:
-    'We could not load this booking. Keep this private link and try again before making another booking.',
+    'We couldn’t load this booking. Keep this private link and try again before making another booking.',
   cancelling: 'Cancelling your booking',
   moving: 'Moving your booking',
   cancelled: 'Booking cancelled',
@@ -88,21 +88,21 @@ export default {
   cancellingShort: 'Cancelling…',
   keepBooking: 'Keep booking',
   cancelFailed:
-    'Cancellation failed. Your booking has not been marked cancelled. Please try again.',
+    'Cancellation failed. Your booking has not been marked cancelled. Try again.',
   cancelNotOnCalendar:
-    'The cancellation didn’t reach your host’s calendar. Please try again later.',
+    'The cancellation didn’t reach your host’s calendar. Try again later.',
   moveFailed:
-    'Rescheduling failed. Your booking stays at its original time. Please try again.',
+    'Rescheduling failed. Your booking stays at its original time. Try again.',
   chooseNewTime: 'Choose a new time',
   date: 'Date',
   time: 'Time',
   checkingAvailability: 'Checking availability…',
   noTimesOnDate: 'No available times on this date.',
-  replacementTimesFailed: 'Could not load replacement times.',
+  replacementTimesFailed: 'Couldn’t load replacement times.',
   rescheduleRefused:
     'Your host’s calendar couldn’t take the new time. Your booking stays at its original time.',
   rescheduleFailed:
-    'Could not reschedule this meeting. Refresh before trying again.',
+    'Couldn’t reschedule this meeting. Refresh before trying again.',
   rescheduling: 'Rescheduling…',
   confirmNewTime: 'Confirm new time',
   keepCurrentTime: 'Keep current time',

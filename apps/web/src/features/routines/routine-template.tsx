@@ -176,7 +176,7 @@ function EnabledRoutineFromTemplate(props: {
     >
       <Match when={query.isError}>
         <div class="flex size-full items-center justify-center p-3 text-sm text-ink-muted">
-          Unable to load this routine. Please try again.
+          Couldn’t load this routine. Try again.
         </div>
       </Match>
       <Match when={query.isSuccess && !template()}>
@@ -252,12 +252,12 @@ function ShareRoutine(
     try {
       await publish('link');
     } catch {
-      toast.failure('Could not share this routine');
+      toast.failure('Couldn’t share this routine');
       return false;
     }
     const url = buildSimpleEntityUrl({ type: 'routine', id: props.routineId });
     if (await writeClipboardData({ 'text/plain': url })) return true;
-    toast.alert('Could not copy the link');
+    toast.alert('Couldn’t copy the link');
     return false;
   }
 
@@ -265,7 +265,7 @@ function ShareRoutine(
     try {
       await unshare.mutateAsync({ scheduleId: props.routineId });
     } catch {
-      toast.failure('Could not stop sharing', { subtext: 'Please try again' });
+      toast.failure('Couldn’t stop sharing', { subtext: 'Try again' });
     }
   }
 

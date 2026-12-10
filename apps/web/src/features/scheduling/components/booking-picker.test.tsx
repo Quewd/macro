@@ -228,7 +228,7 @@ describe('BookingPicker', () => {
     expect(screen.getByRole('status').textContent).toBe('Checking calendars…');
     pending.reject(new Error('offline'));
     expect((await screen.findByRole('alert')).textContent).toContain(
-      'Availability could not be loaded'
+      'Availability couldn’t be loaded'
     );
 
     await user.click(screen.getByRole('button', { name: 'Refresh' }));

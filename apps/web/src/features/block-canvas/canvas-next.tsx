@@ -79,11 +79,11 @@ const importFailureMessage = (failure: ArtifactImportFailure) =>
       () =>
         'Pick the project folder, or its zip, with deck.json or canvas.json in it'
     )
-    .with({ kind: 'invalid-index' }, ({ path }) => `${path} could not be read`)
+    .with({ kind: 'invalid-index' }, ({ path }) => `${path} couldn’t be read`)
     .with({ kind: 'empty' }, () => 'That project has no slides or artboards')
     .with({ kind: 'too-large' }, ({ name }) => `${name} is too large to import`)
     .with({ kind: 'read-only' }, () => 'This canvas cannot be changed')
-    .with({ kind: 'unreadable' }, () => 'That file could not be opened')
+    .with({ kind: 'unreadable' }, () => 'That file couldn’t be opened')
     .with(
       { kind: 'deck-not-offered' },
       () => 'That project is a slide deck, which cannot be imported yet'
@@ -448,7 +448,7 @@ function EditableCanvasNext(props: {
           { activate: true }
         );
       } catch {
-        state.setNotice('Could not open this document');
+        state.setNotice('Couldn’t open this document');
       }
     },
     clipboard,

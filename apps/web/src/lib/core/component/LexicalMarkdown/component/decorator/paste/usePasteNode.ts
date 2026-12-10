@@ -55,7 +55,7 @@ export function usePasteNode(props: PasteNodeDecoratorProps) {
       return true;
     } catch (e) {
       console.error('Failed to copy pasted text to clipboard', e);
-      toast.failure('Could not copy text');
+      toast.failure('Couldn’t copy text');
       return false;
     }
   };

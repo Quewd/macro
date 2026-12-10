@@ -84,7 +84,7 @@ it('says so when the host’s calendar refuses the cancellation', async () => {
   renderReceipt(receipt());
   await confirmCancel();
   expect(screen.getByRole('alert').textContent).toBe(
-    'The cancellation didn’t reach your host’s calendar. Please try again later.'
+    'The cancellation didn’t reach your host’s calendar. Try again later.'
   );
 });
 
@@ -140,7 +140,7 @@ it('says a processing booking updates by itself, and a cancelled one does not', 
   expect(screen.queryByText(/this page updates by itself/)).toBeNull();
 });
 
-it('offers Try again when the booking could not be loaded', async () => {
+it('offers Try again when the booking couldn’t be loaded', async () => {
   const onRetry = vi.fn();
   render(() => (
     <BookingReceiptView
@@ -151,7 +151,7 @@ it('offers Try again when the booking could not be loaded', async () => {
       reschedule={async () => {}}
     />
   ));
-  expect(screen.getByText(/We could not load this booking/)).toBeTruthy();
+  expect(screen.getByText(/We couldn’t load this booking/)).toBeTruthy();
   await userEvent
     .setup()
     .click(screen.getByRole('button', { name: 'Try again' }));
@@ -231,7 +231,7 @@ it('says a cancellation whose answer was lost never reached the booking', () => 
   });
   expect(screen.getByRole('heading', { name: 'You’re booked' })).toBeTruthy();
   expect(screen.getByRole('alert').textContent).toBe(
-    'Cancellation failed. Your booking has not been marked cancelled. Please try again.'
+    'Cancellation failed. Your booking has not been marked cancelled. Try again.'
   );
   expect(screen.getByRole('button', { name: 'Cancel booking' })).toBeTruthy();
 });
@@ -256,7 +256,7 @@ it('follows a move whose answer was lost until it settles', () => {
   ).toBeTruthy();
   setChange({ kind: 'move', progress: 'not-applied' });
   expect(screen.getByRole('alert').textContent).toBe(
-    'Rescheduling failed. Your booking stays at its original time. Please try again.'
+    'Rescheduling failed. Your booking stays at its original time. Try again.'
   );
 });
 
@@ -275,6 +275,6 @@ it('says a link that names no booking is not valid, without Try again', () => {
       'This booking link isn’t valid. Open it again from your calendar invitation.'
     )
   ).toBeTruthy();
-  expect(screen.queryByText(/We could not load this booking/)).toBeNull();
+  expect(screen.queryByText(/We couldn’t load this booking/)).toBeNull();
   expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
 });

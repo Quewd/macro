@@ -52,7 +52,7 @@ export function useJoinTeamMutation(callbacks?: JoinTeamCallbacks) {
 
         onError: (error, _vars, context) => {
           console.error('Failed to join team', error);
-          toast.failure('Failed to join team');
+          toast.failure('Couldn’t join team');
 
           if (context?.previousInvites) {
             queryClient.setQueryData(
@@ -100,7 +100,7 @@ export function useRejectInvitationMutation(
 
         onError: (error, _vars, context) => {
           console.error('Failed to reject invitation', error);
-          toast.failure('Failed to reject invitation');
+          toast.failure('Couldn’t reject invitation');
 
           if (context?.previousInvites) {
             queryClient.setQueryData(

@@ -145,7 +145,7 @@ export function useEmailDetailListNavigation(
       });
     },
     isHeldElsewhere: (entity) => threadShownElsewhere(entity.id),
-    onError: () => toast.failure('Unable to open the next or previous email'),
+    onError: () => toast.failure('Couldn’t open the next or previous email'),
   });
 
   return {

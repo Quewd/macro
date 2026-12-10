@@ -245,7 +245,7 @@ export function addParticipantsMutationOptions(
           }),
         onError(error, vars, context, mutation) {
           console.error('failed to add participants', error);
-          toast.failure('Failed to add participants to channel');
+          toast.failure('Couldn’t add participants to channel');
           if (context && sameSignIn(mutation)) {
             rollbackAddParticipants(vars.channelId, context);
           }
@@ -301,7 +301,7 @@ export function removeParticipantsMutationOptions(
           }),
         onError(error, vars, context, mutation) {
           console.error('failed to remove participants', error);
-          toast.failure('Failed to remove participants from channel');
+          toast.failure('Couldn’t remove participants from channel');
           if (context && sameSignIn(mutation)) {
             rollbackRemoveParticipants(vars.channelId, context);
           }

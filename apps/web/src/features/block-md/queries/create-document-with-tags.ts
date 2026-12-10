@@ -28,7 +28,7 @@ export async function createDocumentWithTags(
   });
 
   if (!documentId) {
-    toast.failure('Failed to create Document');
+    toast.failure('Couldn’t create Document');
     return null;
   }
 

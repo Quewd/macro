@@ -6,7 +6,7 @@ export default {
   on: 'On',
   create: 'Create routine',
   search: 'Search routines',
-  loadFailed: 'Could not load routines.',
+  loadFailed: 'Couldn’t load routines.',
   retry: 'Retry',
   activity: 'When something happens',
   schedule: 'On a schedule',

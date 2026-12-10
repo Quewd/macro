@@ -1214,7 +1214,7 @@ describe('database board', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add group' }));
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'Your change could not be sent. Check your connection.'
+        'Your change couldn’t be sent. Check your connection.'
       )
     );
     expect(input.value).toBe('In review');

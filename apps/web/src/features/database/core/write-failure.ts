@@ -69,9 +69,9 @@ export function databaseOpMessage(
         )
         .with(
           'NETWORK_ERROR',
-          () => 'Your change could not be sent. Check your connection.'
+          () => 'Your change couldn’t be sent. Check your connection.'
         )
-        .otherwise(() => `Could not change ${subject}. Try again.`)
+        .otherwise(() => `Couldn’t change ${subject}. Try again.`)
     )
     .with(
       { kind: 'unexpected-result' },
@@ -118,7 +118,7 @@ export function databaseWriteMessage(failure: DatabaseWriteFailure): string {
     )
     .with(
       { kind: 'malformed-list' },
-      () => 'This value could not be read. Refresh and try again.'
+      () => 'This value couldn’t be read. Refresh and try again.'
     )
     .with(
       { kind: 'untyped-entity' },
@@ -142,7 +142,7 @@ export function databaseWriteMessage(failure: DatabaseWriteFailure): string {
     .with({ kind: 'type-refused' }, ({ errors }) =>
       match(errors[0])
         .with({ code: 'INVALID_SCHEMA' }, ({ message }) => message)
-        .otherwise(() => 'Could not set the column type. Your entry is kept.')
+        .otherwise(() => 'Couldn’t set the column type. Your entry is kept.')
     )
     .with({ kind: 'ops' }, ({ error }) =>
       match(error.code)
@@ -152,9 +152,9 @@ export function databaseWriteMessage(failure: DatabaseWriteFailure): string {
         .with('NOT_FOUND', 'GONE', () => 'This table is no longer available.')
         .with(
           'NETWORK_ERROR',
-          () => 'Your change could not be sent. Check your connection.'
+          () => 'Your change couldn’t be sent. Check your connection.'
         )
-        .otherwise(() => 'The database could not apply that change.')
+        .otherwise(() => 'The database couldn’t apply that change.')
     )
     .with(
       { kind: 'outcome-unknown' },
@@ -168,7 +168,7 @@ export function databaseWriteMessage(failure: DatabaseWriteFailure): string {
     .with(
       { kind: 'schema-unreachable' },
       () =>
-        'This table could not be read again. Check your connection; your entry is kept.'
+        'This table couldn’t be read again. Check your connection; your entry is kept.'
     )
     .with(
       { kind: 'unexpected-result' },
@@ -184,7 +184,7 @@ export function databaseReadMessage(failure: DatabaseReadFailure): string {
     .with({ kind: 'engine' }, { kind: 'crash' }, ({ message }) => message)
     .with(
       { kind: 'fetch' },
-      () => 'The rows could not be loaded. Check your connection.'
+      () => 'The rows couldn’t be loaded. Check your connection.'
     )
     .with({ kind: 'rejected' }, ({ message }) => message)
     .with(
@@ -232,8 +232,8 @@ export function databaseEntityMessage(
     .with({ kind: 'refused' }, ({ message }) => message)
     .with({ kind: 'unreachable' }, () =>
       match(action)
-        .with('rename', () => 'Could not rename this database.')
-        .with('delete', () => 'Could not delete this database. Try again.')
+        .with('rename', () => 'Couldn’t rename this database.')
+        .with('delete', () => 'Couldn’t delete this database. Try again.')
         .exhaustive()
     )
     .exhaustive();

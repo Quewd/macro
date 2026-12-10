@@ -26,12 +26,12 @@ export function createGithubConnection(): Accessor<GithubConnection> {
     try {
       const linked = await authorizeGithub(
         (callbackUrl) => init.mutateAsync(callbackUrl),
-        'Failed to connect GitHub'
+        'Couldn’t connect GitHub'
       );
       if (linked) toast.success('GitHub connected');
     } catch (error) {
       console.error('connect github failed', error);
-      toast.failure('Failed to connect GitHub');
+      toast.failure('Couldn’t connect GitHub');
     }
   };
   return () => ({

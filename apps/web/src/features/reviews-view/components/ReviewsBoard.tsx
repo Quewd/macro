@@ -47,9 +47,9 @@ import { ReviewContextMenuContent } from './ReviewContextMenu';
 import type { ReviewsListLinks } from './ReviewsList';
 
 const ACTION_FAILURE: Record<ReviewsBoardAction, string> = {
-  merge: 'Failed to merge pull request',
-  'convert-to-draft': 'Failed to convert pull request to a draft',
-  'mark-ready': 'Failed to mark pull request ready for review',
+  merge: 'Couldn’t merge pull request',
+  'convert-to-draft': 'Couldn’t convert pull request to a draft',
+  'mark-ready': 'Couldn’t mark pull request ready for review',
 };
 
 /**

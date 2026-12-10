@@ -44,9 +44,7 @@ export function DraftComposer(props: {
       await props.onSend(snapshot);
     } catch (sendError) {
       setError(
-        sendError instanceof Error
-          ? sendError.message
-          : 'Failed to send message'
+        sendError instanceof Error ? sendError.message : 'Couldn’t send message'
       );
       throw sendError;
     }

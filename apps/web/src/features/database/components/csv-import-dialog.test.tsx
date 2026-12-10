@@ -47,7 +47,7 @@ describe('CSV import dialog lifecycle', () => {
     fireEvent.submit(name.closest('form')!);
     await waitFor(() =>
       expect(screen.getByRole('alert').textContent).toBe(
-        'The CSV could not be sent. Check your connection and try again.'
+        'The CSV couldn’t be sent. Check your connection and try again.'
       )
     );
     expect(name.disabled).toBe(true);

@@ -66,7 +66,7 @@ export function createComposerModels(agent: Accessor<RosterAgent | undefined>) {
       if (query.isError)
         return (
           providerCredentialRejectedMessage(query.error) ??
-          'Could not load models from this machine.'
+          'Couldn’t load models from this machine.'
         );
       if (query.isPending) return 'Loading models…';
       if (data()?.status === 'unsupported') {

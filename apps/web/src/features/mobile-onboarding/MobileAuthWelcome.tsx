@@ -31,7 +31,7 @@ export function MobileAuthWelcome() {
               size="xl"
               onClick={() => navigate('/onboarding')}
             >
-              Create new account
+              Create an account
             </Button>
             <Button
               variant="secondary"
@@ -39,7 +39,7 @@ export function MobileAuthWelcome() {
               class="border border-edge-muted"
               onClick={() => navigate('/login')}
             >
-              Log into existing account
+              Sign in
             </Button>
           </div>
         </Surface>

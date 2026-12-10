@@ -111,7 +111,7 @@ class CallActivity : Activity() {
             permissionTrace?.end("request_error", failed = true); permissionTrace = null
             permissionCallId?.let { Calls.finishMicrophonePermission(it) }
             permissionCallId = null; permissionAction = null
-            Calls.error = "Could not request permission. Try again."; render()
+            Calls.error = "Couldn’t request permission. Try again."; render()
         }
     }
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, grants: IntArray) {
@@ -322,13 +322,13 @@ class CallActivity : Activity() {
             control(speaker, "Speaker")
             control(icon(if (Calls.muted) R.drawable.macro_call_microphone_slash else R.drawable.macro_call_microphone,
                 "mic", if (Calls.muted) "Unmute" else "Mute", Calls.muted) {
-                Calls.scope.launch { runCatching { Calls.microphone(Calls.muted) }.onSuccess { Calls.error = null; render() }.onFailure { Calls.error = "Could not change microphone"; render() } }
+                Calls.scope.launch { runCatching { Calls.microphone(Calls.muted) }.onSuccess { Calls.error = null; render() }.onFailure { Calls.error = "Couldn’t change microphone"; render() } }
             }, if (Calls.muted) "Unmute" else "Mute")
             control(icon(if (Calls.video) R.drawable.macro_call_video_camera else R.drawable.macro_call_video_camera_slash,
                 "video", if (Calls.video) "Video off" else "Video on", Calls.video) {
                 val cameraRoom = media ?: return@icon
                 val enabled = !Calls.video
-                permission(Manifest.permission.CAMERA) { Calls.scope.launch { runCatching { Calls.camera(this@CallActivity, enabled, expectedRoom = cameraRoom) }.onSuccess { Calls.error = null; render() }.onFailure { Calls.error = "Could not change camera"; render() } } }
+                permission(Manifest.permission.CAMERA) { Calls.scope.launch { runCatching { Calls.camera(this@CallActivity, enabled, expectedRoom = cameraRoom) }.onSuccess { Calls.error = null; render() }.onFailure { Calls.error = "Couldn’t change camera"; render() } } }
             }, "Video")
         }
         drawer.addView(controls, LinearLayout.LayoutParams(-1, -2))

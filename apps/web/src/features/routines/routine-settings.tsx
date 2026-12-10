@@ -15,7 +15,7 @@ export function RoutineSettings() {
   const settings = useMobileSettings();
   const userId = useUserId();
   const source = createRoutineListSource((error) =>
-    toast.alert('Could not update routine', { subtext: getErrorMessage(error) })
+    toast.alert('Couldn’t update routine', { subtext: getErrorMessage(error) })
   );
   const open = (id: string) => {
     settings.close();

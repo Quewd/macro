@@ -401,8 +401,8 @@ export function createEmailComposer(props: EmailComposerOptions) {
     props.notices.reportError(error);
     const failureMessage =
       operation === 'save' && props.drafts.saveLocalDraft
-        ? 'Draft could not be synced'
-        : `Failed to ${operation} draft`;
+        ? 'Draft couldn’t be synced'
+        : `Couldn’t ${operation} draft`;
     if (!session.serverConfirmed()) {
       // A best-effort pre-send save may fail while delivery still succeeds.
       // Background saves and explicit draft actions report their own failure.
@@ -781,7 +781,7 @@ export function createEmailComposer(props: EmailComposerOptions) {
     {
       error: {
         type: 'no_link',
-        message: 'Unable to find linked email account. Select a sending inbox.',
+        message: 'Couldn’t find linked email account. Select a sending inbox.',
       },
       met: () => !!link(),
     },
@@ -1301,7 +1301,7 @@ export function createEmailComposer(props: EmailComposerOptions) {
     props.notices.feedback.alert(message);
     if (omittedAttachments) {
       props.notices.feedback.alert(
-        'Previously saved attachments could not be copied to the new draft. Please attach those files again.'
+        'Previously saved attachments couldn’t be copied to the new draft. Please attach those files again.'
       );
     }
     void autosave.save().catch(() => {});
@@ -1506,7 +1506,7 @@ export function createEmailComposer(props: EmailComposerOptions) {
       props.notices.feedback.failure(
         error instanceof Error
           ? error.message
-          : 'Could not change inbox. Retry the same inbox to recover.',
+          : 'Couldn’t change inbox. Retry the same inbox to recover.',
         {
           actions: [
             {

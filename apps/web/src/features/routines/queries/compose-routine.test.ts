@@ -118,12 +118,12 @@ describe('composeRoutine', () => {
       err([{ code: 'HTTP_ERROR', message: 'boom' }])
     );
     expect(await composeRoutine('x', context)).toBe(
-      'Couldn’t draft that routine. Please try again.'
+      'Couldn’t draft that routine. Try again.'
     );
   });
 
   it('says when the request was too large, timed out or hit the usage limit', async () => {
-    const generic = 'Couldn’t draft that routine. Please try again.';
+    const generic = 'Couldn’t draft that routine. Try again.';
     draftRoutine.mockResolvedValueOnce(
       err([{ code: 'PAYLOAD_TOO_LARGE', message: 'Request too large' }])
     );

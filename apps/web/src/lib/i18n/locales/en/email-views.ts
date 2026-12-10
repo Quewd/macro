@@ -8,7 +8,7 @@ export default {
     'Save a set of senders, subjects, or filters to triage first.',
   retryLoading: 'Retry loading views',
   loadMore: 'Load more views',
-  reorderFailed: 'Could not reorder views',
+  reorderFailed: 'Couldn’t reorder views',
   // Header and drawer actions
   viewActions: 'Saved view actions',
   saveView: 'Save view',

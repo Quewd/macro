@@ -42,7 +42,7 @@ export async function sendEmailCode(input: {
       ? {
           t: 'failed',
           message:
-            'Failed to login. Check your email and password then try again.',
+            'Couldn’t login. Check your email and password then try again.',
         }
       : { t: 'signed-in' };
   }
@@ -64,7 +64,7 @@ export async function sendEmailCode(input: {
       }),
     }
   ).catch(() => undefined);
-  if (!response) return { t: 'failed', message: 'Unable to reach Quewd.' };
+  if (!response) return { t: 'failed', message: 'Couldn’t reach Quewd.' };
   if (!response.ok) return { t: 'failed', message: await response.text() };
 
   // 202: the address must sign in through its organization's identity provider.
@@ -79,7 +79,7 @@ export async function sendEmailCode(input: {
     )
       return {
         t: 'failed',
-        message: 'Unable to start SSO login for this email.',
+        message: 'Couldn’t start SSO login for this email.',
       };
     const sso = new URL(`${SERVER_HOSTS['auth-service']}/login/sso`);
     sso.searchParams.set('idp_id', body.idp_id);

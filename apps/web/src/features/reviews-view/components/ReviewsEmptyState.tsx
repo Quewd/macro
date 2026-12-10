@@ -32,14 +32,14 @@ export function ReviewsEmptyState(props: {
     return match(props.githubAccountStatus)
       .with('linked', () => ({
         title: 'GitHub account details unavailable',
-        description: `We could not identify your linked account to find ${subject}. Try again later.`,
+        description: `We couldn’t identify your linked account to find ${subject}. Try again later.`,
       }))
       .with('reauthentication_required', () => ({
         title: 'Reconnect your GitHub account',
         description: `Your GitHub link has expired. Reconnect to see ${subject}.`,
       }))
       .with('error', () => ({
-        title: 'Could not check your GitHub account',
+        title: 'Couldn’t check your GitHub account',
         description: `Try again later to see ${subject}.`,
       }))
       .otherwise(() => ({

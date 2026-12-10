@@ -45,7 +45,7 @@ export function getChannelJoinLinkMutationOptions(
       {
         onError(error) {
           console.error('failed to get channel join link', error);
-          toast.failure('Failed to generate channel join link');
+          toast.failure('Couldn’t generate channel join link');
         },
       },
       callbacks
@@ -96,7 +96,7 @@ export function joinChannelByCodeMutationOptions(
         },
         onError(error) {
           console.error('failed to join channel by code', error);
-          toast.failure('Failed to join channel');
+          toast.failure('Couldn’t join channel');
         },
       },
       callbacks
@@ -157,7 +157,7 @@ export function joinChannelMutationOptions(
         },
         onError(error) {
           console.error('failed to join channel', error);
-          toast.failure('Failed to join channel');
+          toast.failure('Couldn’t join channel');
         },
       },
       callbacks

@@ -155,7 +155,7 @@ export function CrmSidebar(props: {
                     {props.listsLoading
                       ? 'Loading lists…'
                       : props.listsError
-                        ? 'Could not load lists.'
+                        ? 'Couldn’t load lists.'
                         : 'Your own collections of companies.'}
                   </p>
                 </Show>

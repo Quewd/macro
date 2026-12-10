@@ -241,7 +241,7 @@ export function createPresentationCollabSession(
     if (result.isErr()) {
       setState({
         t: 'error',
-        message: 'This presentation could not be opened.',
+        message: 'This presentation couldn’t be opened.',
       });
       return;
     }
@@ -287,7 +287,7 @@ export function createPresentationCollabSession(
             if (!disposed)
               setState({
                 t: 'error',
-                message: 'This presentation could not be opened.',
+                message: 'This presentation couldn’t be opened.',
               });
           });
     });
@@ -298,7 +298,7 @@ export function createPresentationCollabSession(
       if (!started)
         setState({
           t: 'error',
-          message: 'Unable to connect to this presentation.',
+          message: 'Couldn’t connect to this presentation.',
         });
       return;
     }
@@ -308,7 +308,7 @@ export function createPresentationCollabSession(
   hydrate().catch((cause: unknown) => {
     console.error('[pptx] collaboration failed to open', cause);
     if (!disposed)
-      setState({ t: 'error', message: 'Unable to open this presentation.' });
+      setState({ t: 'error', message: 'Couldn’t open this presentation.' });
   });
 
   onCleanup(() => {

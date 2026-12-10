@@ -83,7 +83,7 @@ export function AiProviderPage(props: {
   const setEnabled = (enabled: boolean) =>
     update.mutate(
       { key, enabled },
-      { onError: () => toast.failure('Failed to update connector') }
+      { onError: () => toast.failure('Couldn’t update connector') }
     );
 
   const askDisconnect = () =>
@@ -97,7 +97,7 @@ export function AiProviderPage(props: {
       onConfirm: () =>
         remove.mutate(
           { key },
-          { onError: () => toast.failure('Failed to disconnect') }
+          { onError: () => toast.failure('Couldn’t disconnect') }
         ),
     });
 

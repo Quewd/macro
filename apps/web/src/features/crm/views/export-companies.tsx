@@ -199,7 +199,7 @@ export function CrmExport(props: {
                 </Show>
                 <Show when={metadataError()}>
                   <p role="alert" class="mt-2 text-sm text-failure">
-                    Could not load CRM properties. Close and reopen Export to
+                    Couldn’t load CRM properties. Close and reopen Export to
                     retry.
                   </p>
                 </Show>

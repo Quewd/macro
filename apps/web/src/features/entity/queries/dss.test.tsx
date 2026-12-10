@@ -673,9 +673,9 @@ describe('bulk delete GraphQL optimism', () => {
     mocks.deleteItem.mockResolvedValue(false);
     const { mutation } = mount();
     const result = mutation.mutateAsync([entity('failed')]);
-    await expect(result).rejects.toThrow('Failed to delete items');
+    await expect(result).rejects.toThrow('Couldn’t delete items');
     expect(mocks.rollbackSearch).toHaveBeenCalledOnce();
-    expect(mocks.failure).toHaveBeenCalledWith('Failed to delete items');
+    expect(mocks.failure).toHaveBeenCalledWith('Couldn’t delete items');
   });
 
   it('hides only deletable ids until deletion and GraphQL refresh both finish', async () => {
@@ -732,7 +732,7 @@ describe('bulk delete GraphQL optimism', () => {
     await result;
     expect(mocks.refresh).not.toHaveBeenCalled();
     expect(mocks.rollbackSearch).toHaveBeenCalledOnce();
-    expect(mocks.failure).toHaveBeenCalledWith('Failed to delete items');
+    expect(mocks.failure).toHaveBeenCalledWith('Couldn’t delete items');
     expect(pendingKeys().has('GraphqlSoupDocument:task')).toBe(false);
     await vi.waitFor(() => expect(pendingKeys().size).toBe(0));
   });

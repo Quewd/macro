@@ -841,7 +841,7 @@ export function DocumentPreviewContent(props: DocumentPreviewContentProps) {
       return true;
     } catch (e) {
       console.error(e);
-      toast.failure('Could not copy link');
+      toast.failure('Couldn’t copy link');
       return false;
     }
   };

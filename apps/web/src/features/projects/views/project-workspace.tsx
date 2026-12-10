@@ -12,7 +12,7 @@ export function ProjectWorkspace(props: ProjectWorkspaceProps) {
       <div class="flex size-full min-h-0 min-w-0 flex-col overflow-hidden">
         <Show when={props.source.error()}>
           <p role="status" class="px-6 py-2 text-sm text-ink-muted">
-            Could not refresh this project.
+            Couldn’t refresh this project.
           </p>
         </Show>
         <div class="min-h-0 flex-1">

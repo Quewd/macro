@@ -87,7 +87,7 @@ function traceparentOf(pathSuffix: string) {
 it('keeps the recover request and the detached cache refresh in the move’s trace', async () => {
   vi.stubGlobal('fetch', fetch);
   fetch
-    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    .mockRejectedValueOnce(new TypeError('Couldn’t fetch'))
     .mockResolvedValueOnce(Response.json({ committed: movedDraft }));
   const transfer = createDraftTransfer({
     session: createDraftSession({

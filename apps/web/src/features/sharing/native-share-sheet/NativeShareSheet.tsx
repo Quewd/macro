@@ -179,7 +179,7 @@ function NativeShareSheetComposer(props: { handleCancel: () => void }) {
       }
       // Without a sender the post never runs, so nothing else would say so.
       if (!userId()) {
-        toast.failure('Failed to send message');
+        toast.failure('Couldn’t send message');
         throw new Error('Missing sender id for native share sheet send');
       }
       const options = recipients.selected();

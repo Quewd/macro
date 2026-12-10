@@ -83,7 +83,7 @@ export function useEmailListNavigation(
         notificationSource,
       });
     } catch {
-      toast.failure('Unable to open the next or previous email');
+      toast.failure('Couldn’t open the next or previous email');
     }
   };
   /** Resolves whether it archived the thread through `archiveThread`. */
@@ -131,7 +131,7 @@ export function useEmailListNavigation(
       return archived;
     } catch {
       if (isCurrent())
-        toast.failure('Unable to open the next or previous email');
+        toast.failure('Couldn’t open the next or previous email');
       return false;
     } finally {
       setNavigating(false);

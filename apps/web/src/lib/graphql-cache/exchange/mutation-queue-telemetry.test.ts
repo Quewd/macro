@@ -161,7 +161,7 @@ describe('classifyMutationFailure', () => {
     ],
     [
       'offline',
-      new CombinedError({ networkError: new TypeError('Failed to fetch') }),
+      new CombinedError({ networkError: new TypeError('Couldn’t fetch') }),
       undefined,
       'network',
     ],

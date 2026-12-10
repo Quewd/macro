@@ -40,7 +40,7 @@ export function createSnoozeController<Item>(options: {
       setError(
         saved
           ? `${saved} of ${options.items.length} items snoozed. Choose a time to retry the ${remainingCount()} remaining. Closing keeps saved snoozes.`
-          : 'Could not snooze the selected items. Please try again.'
+          : 'Couldn’t snooze the selected items. Try again.'
       );
       return;
     }

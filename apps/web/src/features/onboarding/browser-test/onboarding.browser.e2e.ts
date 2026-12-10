@@ -40,7 +40,7 @@ test('a new user signs up, connects everything, and starts the trial', async ({
   await expect(heading(page, /Add your personal/)).toBeVisible();
   await page.getByRole('button', { name: 'Skip for now' }).click();
 
-  await expect(heading(page, 'Connect your tools.')).toBeVisible();
+  await expect(heading(page, 'Bring in your tools.')).toBeVisible();
   await page.getByLabel('Search integrations and MCPs').fill('lin');
   await expect(page.getByRole('button', { name: /Notion/ })).toHaveCount(0);
   await page.getByRole('button', { name: 'Connect Linear' }).click();
@@ -194,7 +194,7 @@ test('someone who joined a team is welcomed to it, never to workspace creation',
   await expect(heading(page, 'Welcome to Northwind')).toBeVisible();
   await expect(
     page.getByText(
-      'Choose your accent color. You’ll connect your accounts and tools next.'
+      'Pick an accent color. Next, you’ll connect your accounts and tools.'
     )
   ).toBeVisible();
   await expect(page.getByText(/invite teammates/)).toHaveCount(0);
@@ -241,13 +241,13 @@ test('a team list that cannot be read promises neither a team nor a workspace', 
     teams: [{ name: 'Northwind', ownerId: 'macro|owner@example.com' }],
     failures: { teams: 'Offline' },
   });
-  await expect(heading(page, 'Welcome to Quewd')).toBeVisible();
+  await expect(heading(page, 'Sign in to Quewd')).toBeVisible();
   await expect(
     page.getByText(
-      'Choose your accent color. You’ll connect your accounts and tools next.'
+      'Pick an accent color. Next, you’ll connect your accounts and tools.'
     )
   ).toBeVisible();
-  expect(await seenHeadings()).toEqual(['Welcome to Quewd']);
+  expect(await seenHeadings()).toEqual(['Sign in to Quewd']);
   await proofShot(page, 'unread-teams-welcome-desktop');
 });
 
@@ -258,7 +258,7 @@ test('a new user without a team still creates a workspace', async ({
   await expect(heading(page, 'Create your workspace')).toBeVisible();
   await expect(
     page.getByText(
-      'Choose your workspace color. You’ll connect accounts and invite teammates next.'
+      'Pick a workspace color. Next, you’ll connect accounts and invite teammates.'
     )
   ).toBeVisible();
   await proofShot(page, 'new-user-welcome-desktop');
@@ -678,7 +678,7 @@ test('tools keep Drive and Sheets, hide excluded Google apps and preserve native
     )
   );
   await page.reload();
-  await expect(heading(page, 'Connect your tools.')).toBeVisible();
+  await expect(heading(page, 'Bring in your tools.')).toBeVisible();
   for (const name of ['Gmail', 'Google Calendar']) {
     await expect(
       page.getByRole('button', { name: `Connect ${name}`, exact: true })
@@ -800,7 +800,7 @@ for (const status of ['notConnected', 'needsReauth'] as const) {
       )
     );
     await page.reload();
-    await expect(heading(page, 'Connect your tools.')).toBeVisible();
+    await expect(heading(page, 'Bring in your tools.')).toBeVisible();
     await page
       .getByRole('button', { name: 'Connect GitHub', exact: true })
       .click();
@@ -810,7 +810,7 @@ for (const status of ['notConnected', 'needsReauth'] as const) {
         exact: true,
       })
     ).toBeDisabled();
-    await expect(heading(page, 'Connect your tools.')).toBeVisible();
+    await expect(heading(page, 'Bring in your tools.')).toBeVisible();
     expect((await fakeWorld(page)).connectors).toEqual([
       { slug: 'github', status: 'connected' },
     ]);
@@ -944,7 +944,7 @@ test('connecting an inbox starts the first suggestions generation once, without 
   await openFixture(page, '/?view=flow&step=tools', {
     suggestionsEnabled: true,
   });
-  await expect(heading(page, 'Connect your tools.')).toBeVisible();
+  await expect(heading(page, 'Bring in your tools.')).toBeVisible();
   const starts = () =>
     page.evaluate(
       () =>
@@ -983,7 +983,9 @@ test.describe('a phone browser finishing onboarding', () => {
     await openFixture(page, '/?view=flow&step=plan&handoff');
     await page.getByRole('button', { name: 'Start 30 day trial' }).click();
 
-    await expect(heading(page, 'Quewd is better on desktop.')).toBeVisible();
+    await expect(
+      heading(page, 'Quewd works best on a big screen.')
+    ).toBeVisible();
     await expect(
       page.getByRole('link', { name: 'Download mobile app' })
     ).toHaveAttribute('href', /apps\.apple\.com/);
@@ -1006,7 +1008,9 @@ test.describe('a phone browser finishing onboarding', () => {
       .getByRole('button', { name: 'Continue with Free' })
       .last()
       .click();
-    await expect(heading(page, 'Quewd is better on desktop.')).toBeVisible();
+    await expect(
+      heading(page, 'Quewd works best on a big screen.')
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Continue in browser' }).click();
     await expectLanded(page, 'Entered Quewd at /home');
   });
@@ -1023,7 +1027,9 @@ test.describe('a phone browser finishing onboarding', () => {
       heading(page, 'Put your busywork on autopilot.')
     ).toBeVisible();
     await page.getByRole('button', { name: 'Continue to workspace' }).click();
-    await expect(heading(page, 'Quewd is better on desktop.')).toBeVisible();
+    await expect(
+      heading(page, 'Quewd works best on a big screen.')
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Continue in browser' }).click();
     await expectLanded(page, 'Entered Quewd at /home');
   });

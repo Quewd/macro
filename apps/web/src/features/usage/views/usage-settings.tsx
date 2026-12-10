@@ -82,7 +82,7 @@ export function UsageSettingsView(props: { context: UsageContext }) {
               <div class="flex flex-col gap-3 p-6" role="status">
                 <p class="text-sm text-ink-muted">
                   {props.context.failed()
-                    ? "Couldn't load usage. Please try again."
+                    ? "Couldn't load usage. Try again."
                     : 'Loading usage…'}
                 </p>
                 <Show when={props.context.failed()}>

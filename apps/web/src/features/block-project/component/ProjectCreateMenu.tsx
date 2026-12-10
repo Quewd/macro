@@ -25,6 +25,7 @@ import {
   createTask,
 } from '@core/util/create';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { friendlyError } from '@core/util/friendlyError';
 import type { ObjectLike } from '@core/util/result';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from '@property/constants';
@@ -288,7 +289,9 @@ function makeCreateBlock({
         const id = await createFn();
         return id;
       } catch (cause) {
-        toast.failure(cause instanceof Error ? cause.message : String(cause));
+        toast.failure(
+          friendlyError(cause instanceof Error ? cause.message : String(cause))
+        );
         return null;
       }
     };

@@ -9,7 +9,7 @@ export default {
   draftFocusAhead: 'Draft replies to Focus emails ahead of time',
   aheadDraftModel: 'Ahead-of-time draft model',
   freeModel: 'Free model',
-  draftSettingsFailed: 'Failed to update draft settings.',
+  draftSettingsFailed: 'Couldn’t update draft settings.',
   rowStyle: 'Row style',
   minimalist: 'Minimalist',
   classic: 'Classic',

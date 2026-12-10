@@ -112,7 +112,7 @@ function openFailureMessage(cause: unknown) {
     return 'This document is still processing. Try opening it again shortly.';
   if (thrownResultErrorHasCode(cause, 'NOT_FOUND'))
     return 'The original file is no longer available. Upload it again.';
-  return 'Unable to open this document.';
+  return 'Couldn’t open this document.';
 }
 
 /**
@@ -262,7 +262,7 @@ export function createDocxSession(options: DocxSessionOptions): DocxSession {
       : [];
     if (failed.length) {
       console.error('DOCX snapshot import failed', failed);
-      setState({ t: 'error', message: 'This document could not be opened.' });
+      setState({ t: 'error', message: 'This document couldn’t be opened.' });
       return;
     }
     if (started) notify();
@@ -311,7 +311,7 @@ export function createDocxSession(options: DocxSessionOptions): DocxSession {
             if (!disposed)
               setState({
                 t: 'error',
-                message: 'Unable to open this document.',
+                message: 'Couldn’t open this document.',
               });
           });
     });
@@ -322,7 +322,7 @@ export function createDocxSession(options: DocxSessionOptions): DocxSession {
       if (!started)
         setState({
           t: 'error',
-          message: 'Unable to connect to this document.',
+          message: 'Couldn’t connect to this document.',
         });
       return;
     }

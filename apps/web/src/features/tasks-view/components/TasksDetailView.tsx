@@ -39,7 +39,7 @@ export function TasksDetailView(props: {
     open: (task) =>
       openTask({ id: task.id, fallbackName: task.name }, { keepActive: true }),
     isHeldElsewhere: (task) => taskShownElsewhere(task.id),
-    onError: () => toast.failure('Unable to open the next or previous task'),
+    onError: () => toast.failure('Couldn’t open the next or previous task'),
   });
   useListNavigationHotkeys({
     scopeId: panel.splitHotkeyScope,

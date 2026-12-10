@@ -68,7 +68,7 @@ export default {
   rewriteDraftHint: 'Ask Quewd to rewrite this draft',
   runFailed:
     'The run didn’t finish. Nothing more will happen unless you retry it.',
-  actionFailed: 'That didn’t work. Try again.',
+  actionFailed: 'Something went wrong on our end. Try again in a moment.',
   suggestionChanged:
     'This suggestion was updated just now. Check it, then try again.',
   loading: 'Loading your suggestions',

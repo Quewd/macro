@@ -259,7 +259,7 @@ it('reports a failed deletion and keeps a draft its host still shows editable', 
   await expect(root.state.deleteDraftAndReset()).rejects.toThrow('offline');
   expect(goBack).toHaveBeenCalledOnce();
   expect(composeContext.notices.feedback.failure).toHaveBeenCalledWith(
-    'Failed to delete draft'
+    'Couldn’t delete draft'
   );
   root.edit('Still here');
   await vi.advanceTimersByTimeAsync(600);
@@ -279,7 +279,7 @@ it('reports a failed deletion after the composer has left without saving the dra
   await vi.advanceTimersByTimeAsync(1000);
   expect(goBack).toHaveBeenCalledOnce();
   expect(composeContext.notices.feedback.failure).toHaveBeenCalledWith(
-    'Failed to delete draft'
+    'Couldn’t delete draft'
   );
   expect(composeContext.drafts.saveDraft).toHaveBeenCalledOnce();
 });
@@ -1063,7 +1063,7 @@ it('preserves local intent on schedule failure without falling back to send', as
   expect(root.state.context.schedule.selectedTime()).toEqual(sendTime);
   expect(root.state.context.schedule.state().type).toBe('editing');
   expect(composeContext.notices.feedback.failure).toHaveBeenCalledWith(
-    'Failed to schedule email'
+    'Couldn’t schedule email'
   );
   expect(composeContext.delivery.sendMessage).not.toHaveBeenCalled();
   root.dispose();
@@ -1300,7 +1300,7 @@ it('keeps the confirmed time authoritative until update or cancellation succeeds
   expect(await root.state.context.schedule.onCancel()).toBe(false);
   expect(root.state.context.schedule.confirmedTime()).toEqual(replacement);
   expect(composeContext.notices.feedback.failure).toHaveBeenCalledWith(
-    'Failed to cancel schedule'
+    'Couldn’t cancel schedule'
   );
 
   expect(await root.state.context.schedule.onCancel()).toBe(true);
@@ -1406,7 +1406,7 @@ it('reports delivery specifically when it races draft deletion', async () => {
   await vi.advanceTimersByTimeAsync(0);
 
   expect(composeContext.notices.feedback.failure).not.toHaveBeenCalledWith(
-    'Failed to delete draft'
+    'Couldn’t delete draft'
   );
   expect(composeContext.notices.feedback.alert).toHaveBeenCalledWith(
     'This scheduled email was sent. Your composer has been updated.'
@@ -1518,7 +1518,7 @@ it('recovers local and forwarded attachments without retaining remote-only attac
       .map((attachment) => attachment.attachmentId)
   ).toEqual(['recovered-attachment', 'original-file']);
   expect(context.notices.feedback.alert).toHaveBeenCalledWith(
-    'Previously saved attachments could not be copied to the new draft. Please attach those files again.'
+    'Previously saved attachments couldn’t be copied to the new draft. Please attach those files again.'
   );
   root.dispose();
 });
@@ -1539,7 +1539,7 @@ it.each(['standalone', 'reply'] as const)(
       root.edit('Failed edit');
       await vi.advanceTimersByTimeAsync(600);
       expect(context.notices.feedback.failure).toHaveBeenCalledExactlyOnceWith(
-        'Failed to save draft'
+        'Couldn’t save draft'
       );
       expect(context.notices.reportError).toHaveBeenCalledExactlyOnceWith(
         error
@@ -1564,7 +1564,7 @@ it.each(['standalone', 'reply'] as const)(
       root.edit('Unsaved edit');
       await vi.advanceTimersByTimeAsync(600);
       expect(context.notices.feedback.failure).toHaveBeenCalledExactlyOnceWith(
-        'Failed to save draft'
+        'Couldn’t save draft'
       );
       expect(context.notices.reportError).toHaveBeenCalledExactlyOnceWith(
         error
@@ -1735,7 +1735,7 @@ it.each(['standalone', 'reply'] as const)(
         await vi.advanceTimersByTimeAsync(600);
       }
       expect(context.notices.feedback.failure).toHaveBeenCalledExactlyOnceWith(
-        'Draft could not be saved on this device',
+        'Draft couldn’t be saved on this device',
         { subtext: 'Error: Disk full', persistent: true }
       );
       expect(context.notices.feedback.dismiss).not.toHaveBeenCalled();
@@ -1764,7 +1764,7 @@ it.each(['standalone', 'reply'] as const)(
     expect(context.notices.feedback.dismiss).toHaveBeenLastCalledWith(8);
     expect(context.notices.feedback.failure).toHaveBeenCalledTimes(3);
     expect(context.notices.feedback.failure).toHaveBeenLastCalledWith(
-      'Draft could not be saved on this device',
+      'Draft couldn’t be saved on this device',
       { subtext: 'Error: Disk full', persistent: false }
     );
   }
@@ -1841,7 +1841,7 @@ it.each(['standalone', 'reply'] as const)(
       );
       expect(context.drafts.saveDraft).toHaveBeenCalledOnce();
       expect(context.notices.feedback.failure).toHaveBeenCalledWith(
-        'Draft could not be saved on this device',
+        'Draft couldn’t be saved on this device',
         expect.anything()
       );
     } finally {

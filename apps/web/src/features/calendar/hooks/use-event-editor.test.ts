@@ -934,7 +934,7 @@ describe('scheduling a Quewd call', () => {
     try {
       await editor.save(values);
       expect(mocks.createMeeting).not.toHaveBeenCalled();
-      expect(mocks.failure).toHaveBeenCalledWith('Failed to create event', {
+      expect(mocks.failure).toHaveBeenCalledWith('Couldn’t create event', {
         subtext: 'Calendar unavailable',
       });
     } finally {
@@ -961,7 +961,7 @@ describe('scheduling a Quewd call', () => {
     );
     try {
       await editor.save(values);
-      expect(mocks.failure).toHaveBeenCalledWith('Failed to create event', {
+      expect(mocks.failure).toHaveBeenCalledWith('Couldn’t create event', {
         subtext: 'the Quewd call for the event could not be created',
       });
       expect(editor.saveError()).toBeUndefined();
@@ -1197,7 +1197,7 @@ describe('closing once a save is queued', () => {
       server.refuse(new Error('This calendar is read-only.'));
       await saving;
       expect(mocks.failure).toHaveBeenCalledExactlyOnceWith(
-        'Failed to create event',
+        'Couldn’t create event',
         { subtext: 'This calendar is read-only.' }
       );
       expect(saved).toHaveBeenCalledOnce();
@@ -1229,7 +1229,7 @@ describe('closing once a save is queued', () => {
       server.refuse(new Error('Event not found'));
       await saving;
       expect(mocks.failure).toHaveBeenCalledExactlyOnceWith(
-        'Failed to update event',
+        'Couldn’t update event',
         { subtext: 'Event not found' }
       );
       expect(saved).toHaveBeenCalledOnce();
@@ -1416,7 +1416,7 @@ describe('guests of an event the viewer was invited to', () => {
         ...unchanged,
         guestEmails: ['host@example.com', 'dana@example.com'],
       });
-      expect(mocks.failure).toHaveBeenCalledWith('Failed to update event', {
+      expect(mocks.failure).toHaveBeenCalledWith('Couldn’t update event', {
         subtext: 'Only the organizer can invite guests.',
       });
     } finally {

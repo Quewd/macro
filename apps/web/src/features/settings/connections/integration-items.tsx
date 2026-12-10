@@ -189,7 +189,7 @@ export function useGithubItem(
   const disconnect = () =>
     remove.mutate(
       { key: GITHUB_CONNECTOR_KEY },
-      { onError: () => toast.failure('Failed to disconnect GitHub') }
+      { onError: () => toast.failure('Couldn’t disconnect GitHub') }
     );
 
   function Actions() {

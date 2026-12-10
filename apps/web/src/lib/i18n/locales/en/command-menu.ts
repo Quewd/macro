@@ -45,7 +45,7 @@ export default {
   loading: 'Loading…',
   searching: 'Searching…',
   noResults: 'No results',
-  searchFailed: 'Search failed. Please try again.',
+  searchFailed: 'Search failed. Try again.',
   retry: 'Retry',
-  unableToOpenResult: 'Unable to open result. Please try again.',
+  unableToOpenResult: 'Couldn’t open result. Try again.',
 };

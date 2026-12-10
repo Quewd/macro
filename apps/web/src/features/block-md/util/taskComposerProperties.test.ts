@@ -497,7 +497,7 @@ it('lets the composer own failed-create feedback without silencing other callers
   ).toBeNull();
   expect(mock.failure).not.toHaveBeenCalled();
   expect(await create()).toBeNull();
-  expect(mock.failure).toHaveBeenCalledExactlyOnceWith('Failed to create Task');
+  expect(mock.failure).toHaveBeenCalledExactlyOnceWith('Couldn’t create Task');
 });
 
 it('sends creation-time pin definitions without assigning empty properties', async () => {

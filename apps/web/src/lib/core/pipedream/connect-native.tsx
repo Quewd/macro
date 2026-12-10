@@ -51,9 +51,7 @@ export function openNativePipedreamConnectUI(
             Quewd did not pick it up, choose Done and Quewd will check for it.
           </Dialog.Description>
           <Show when={openFailed()}>
-            <p role="alert">
-              Could not open your browser. Try again or cancel.
-            </p>
+            <p role="alert">Couldn’t open your browser. Try again or cancel.</p>
           </Show>
           <div class="flex gap-2">
             <Button

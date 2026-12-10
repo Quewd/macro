@@ -102,7 +102,7 @@ export async function fetchContactReferencePage(
   signal: AbortSignal
 ) {
   signal.throwIfAborted();
-  if (!navigator.onLine) throw new TypeError('Failed to fetch');
+  if (!navigator.onLine) throw new TypeError('Couldn’t fetch');
   setReferencePages((count) => count + 1);
   const query = normalizeNameText(args.search);
   const matched = people.filter((user) => {

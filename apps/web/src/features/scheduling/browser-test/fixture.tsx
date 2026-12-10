@@ -647,7 +647,7 @@ function Fixture() {
                   slots: async (_p, _e, date) => {
                     if (timesFailures()) {
                       setTimesFailures(timesFailures() - 1);
-                      throw new TypeError('Failed to fetch');
+                      throw new TypeError('Couldn’t fetch');
                     }
                     return sampleSlots(date);
                   },
@@ -657,7 +657,7 @@ function Fixture() {
                     const lose = () => {
                       if (!lostAnswers()) return;
                       setLostAnswers(lostAnswers() - 1);
-                      throw new TypeError('Failed to fetch');
+                      throw new TypeError('Couldn’t fetch');
                     };
                     const existing = receipts.get(r.requestId);
                     if (existing) {

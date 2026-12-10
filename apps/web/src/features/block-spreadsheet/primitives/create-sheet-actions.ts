@@ -190,7 +190,7 @@ export function createSheetActions(
       );
     } catch (error) {
       setNotice(
-        error instanceof Error ? error.message : 'Unable to sort the selection.'
+        error instanceof Error ? error.message : 'Couldn’t sort the selection.'
       );
     } finally {
       if (revision === operation) setPending(false);
@@ -315,7 +315,7 @@ export function createSheetActions(
       setNotice(`Imported ${Object.keys(result.edits).length} cells`);
     } catch (error) {
       setNotice(
-        error instanceof Error ? error.message : 'Unable to import CSV.'
+        error instanceof Error ? error.message : 'Couldn’t import CSV.'
       );
     }
   }

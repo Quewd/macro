@@ -585,7 +585,7 @@ export function createTaskComposer(
     if (!createdTask) {
       if (!started) {
         setErrorMessage(
-          'Unable to save this draft on your device. Keep the composer open and try again.'
+          'Couldn’t save this draft on your device. Keep the composer open and try again.'
         );
         return;
       }

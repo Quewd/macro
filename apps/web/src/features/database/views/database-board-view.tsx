@@ -375,7 +375,7 @@ function GroupedBoard(
         </Match>
         <Match when={laidOut()?.isErr()}>
           <DatabaseLoadFailure
-            title="This board could not be laid out"
+            title="This board couldn’t be laid out"
             message="Refresh the table, then try again."
             onRetry={() => {
               props.source.refresh();

@@ -150,7 +150,7 @@ function Fixture() {
         slots: async (_profile: string, _event: string, date: string) => {
           if (timesFailures() > 0) {
             setTimesFailures((n) => n - 1);
-            throw new TypeError('Failed to fetch');
+            throw new TypeError('Couldn’t fetch');
           }
           return sampleSlots(date).filter(
             (slot) => !taken().includes(slot.startsAt)

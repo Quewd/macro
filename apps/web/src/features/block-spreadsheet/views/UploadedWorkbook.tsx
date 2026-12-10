@@ -53,7 +53,7 @@ export default function UploadedWorkbook() {
             <span>
               {query.error instanceof Error
                 ? query.error.message
-                : 'Unable to open this workbook.'}
+                : 'Couldn’t open this workbook.'}
             </span>
             <Button
               variant="ghost"
@@ -107,7 +107,7 @@ function UploadedWorkbookImport(props: { workbook: WorkbookFileData }) {
         setError(
           reason instanceof Error
             ? reason.message
-            : 'Unable to open this workbook.'
+            : 'Couldn’t open this workbook.'
         );
     }
   );
@@ -155,7 +155,7 @@ function UploadedWorkbookPreview(props: {
         referredFrom: 'entity-actions-menu',
       }),
     onSaveFailure: () =>
-      toast.failure('Could not save spreadsheet', {
+      toast.failure('Couldn’t save spreadsheet', {
         subtext: 'Your original file is unchanged. Try converting again.',
       }),
   });

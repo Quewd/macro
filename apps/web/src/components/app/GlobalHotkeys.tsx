@@ -199,7 +199,7 @@ async function toggleKeyboardShortcuts(sheet: ShortcutSheet) {
     if (loaded.isErr()) {
       span.setAttr('shortcut_sheet.outcome', 'load_failed');
       span.error(loaded.error);
-      toast.failure('Unable to show keyboard shortcuts');
+      toast.failure('Couldn’t show keyboard shortcuts');
       return;
     }
     loaded.value.toggleKeyboardShortcuts(sheet);

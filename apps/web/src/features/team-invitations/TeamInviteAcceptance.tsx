@@ -184,7 +184,7 @@ function GoHome() {
 function NoInviteId() {
   return (
     <InviteMessage
-      title="Invalid Invite Link"
+      title="This invite link isn’t valid"
       body="This invite link appears to be invalid or incomplete."
     >
       <GoHome />

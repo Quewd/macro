@@ -524,13 +524,13 @@ describe('shared call lifecycle', () => {
     },
     {
       error: new Error('Network unavailable'),
-      message: 'Unable to join the call. Please check your connection.',
+      message: 'Couldn’t join the call. Please check your connection.',
     },
     {
       error: new ThrownResultError([
         { code: 'NETWORK_ERROR', message: 'Network error occurred' },
       ]),
-      message: 'Unable to join the call. Please check your connection.',
+      message: 'Couldn’t join the call. Please check your connection.',
     },
     {
       error: new ThrownResultError([

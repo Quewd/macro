@@ -193,7 +193,7 @@ describe('column header interactions', () => {
       err({ code: 'NETWORK_ERROR', message: 'Connection lost', refusal: null })
     );
     expect((await screen.findByRole('alert')).textContent).toBe(
-      'Your change could not be sent. Check your connection.'
+      'Your change couldn’t be sent. Check your connection.'
     );
     expect(input.value).toBe(' Task ');
     fireEvent.keyDown(input, { key: 'Enter' });

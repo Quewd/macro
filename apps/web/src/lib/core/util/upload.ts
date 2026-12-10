@@ -22,6 +22,7 @@ import {
 } from '@core/constant/allBlocks';
 import { heicConversionService } from '@core/heic/service';
 import { openFilePicker, openFolderPicker } from '@core/util/filePicker';
+import { friendlyError } from '@core/util/friendlyError';
 import { humanFileSize } from '@core/util/humanFileSize';
 import { NativeRequestTooLargeError } from '@core/util/platformFetch';
 import { holdAutomaticReload } from '@core/util/reloadForNewerBuild';
@@ -433,7 +434,7 @@ function handleUploadError(error: Error): void {
   }
   const original = error instanceof UploadError ? error.originalError : error;
   if (original instanceof NativeRequestTooLargeError) {
-    toast.failure(original.message);
+    toast.failure(friendlyError(original.message));
     return;
   }
   if (
@@ -445,7 +446,7 @@ function handleUploadError(error: Error): void {
   ) {
     toast.failure(error.toString());
   } else {
-    toast.failure('Upload failed. Please try again.');
+    toast.failure('Upload failed. Try again.');
   }
 }
 

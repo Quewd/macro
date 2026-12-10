@@ -238,7 +238,7 @@ export function MarkdownImage(props: ImageDecoratorProps) {
           ([key]) => {
             if (key !== props.key) return false;
             setUploading(false);
-            toast.failure('Failed to upload image');
+            toast.failure('Couldn’t upload image');
             return true;
           },
           COMMAND_PRIORITY_LOW

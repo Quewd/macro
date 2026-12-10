@@ -266,13 +266,13 @@ describe('inbox consent return', () => {
     );
     expect(mocks.init).not.toHaveBeenCalled();
     expect(mocks.custom).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ title: 'Account not connected' }),
+      expect.objectContaining({ title: 'Account not connected yet' }),
       { persistent: true, region: 'prompt-region' }
     );
     const [config] = mocks.custom.mock.calls[0];
     expect(config.content()).toBe('That sign-in expired before it finished.');
     const [connectAgain] = config.actions;
-    expect(connectAgain.label).toBe('Connect again');
+    expect(connectAgain.label).toBe('Try connecting again');
 
     connectAgain.onClick();
 

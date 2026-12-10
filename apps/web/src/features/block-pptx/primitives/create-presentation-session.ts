@@ -283,7 +283,7 @@ export function createPresentationSession(
       return await settle(await action());
     } catch (error) {
       options.notifyError(
-        error instanceof Error ? error.message : 'The change could not be made.'
+        error instanceof Error ? error.message : 'The change couldn’t be made.'
       );
       return null;
     }

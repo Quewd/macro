@@ -63,7 +63,7 @@ describe('Codex connection', () => {
     ));
     expect(screen.queryByLabelText('Branch')).toBeNull();
     expect(screen.getByRole('alert').textContent).toBe(
-      'Could not load environments.'
+      'Couldn’t load environments.'
     );
     fireEvent.click(
       screen.getByRole('button', { name: 'Save Codex settings' })

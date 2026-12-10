@@ -32,10 +32,10 @@ export function AgentChangesProvider(props: ParentProps) {
     try {
       const result = await session.issue({ type: 'prompt', prompt: markdown });
       if (!result || result.isErr()) {
-        toast.failure('The review notes could not be sent');
+        toast.failure('The review notes couldn’t be sent');
       }
     } catch {
-      toast.failure('The review notes could not be sent');
+      toast.failure('The review notes couldn’t be sent');
     }
   };
   const pullRequestStats = createPullRequestStatsSource(

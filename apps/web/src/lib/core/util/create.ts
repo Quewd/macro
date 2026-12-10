@@ -365,7 +365,7 @@ export async function createCodeFileFromText({
       return err([
         {
           code: 'UNSUPPORTED_LANGUAGE',
-          message: `Could not find file extension for language: ${language}`,
+          message: `Couldn’t find file extension for language: ${language}`,
         },
       ]);
     }
@@ -404,7 +404,7 @@ export async function createCodeFileFromText({
     type: mimeType,
   });
   if (uploadResult.isErr())
-    return err([{ code: 'SERVER_ERROR', message: 'Failed to upload file' }]);
+    return err([{ code: 'SERVER_ERROR', message: 'Couldn’t upload file' }]);
   fireAndForget(
     postNewHistoryItem('document', document.metadata.documentId),
     'create-entity'
@@ -498,7 +498,7 @@ export async function createCanvasFileFromJsonString(args: {
     type: 'application/x-quewd-canvas',
   });
 
-  if (uploadResult.isErr()) return { error: 'Failed to upload file.' };
+  if (uploadResult.isErr()) return { error: 'Couldn’t upload file.' };
 
   fireAndForget(
     postNewHistoryItem('document', canvas.metadata.documentId),
@@ -531,7 +531,7 @@ export async function createStaticFile(file: File): Promise<string> {
     content_type: contentType,
   });
   fireAndForget(invalidateUserQuota(), 'create-entity');
-  if (result.isErr()) throw new Error('Failed to upload file');
+  if (result.isErr()) throw new Error('Couldn’t upload file');
 
   const { upload_url, id } = result.value;
   const uploadResult = await staticFileClient.uploadToPresignedUrl({
@@ -540,7 +540,7 @@ export async function createStaticFile(file: File): Promise<string> {
     contentType,
   });
   if (!uploadResult.success) {
-    throw new Error('Failed to upload file');
+    throw new Error('Couldn’t upload file');
   }
   return id;
 }

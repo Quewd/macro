@@ -408,7 +408,7 @@ describe('draft session: compose composer', () => {
         );
         if (firstSave === 'autosave') {
           expect(context.notices.feedback.failure).toHaveBeenCalledWith(
-            'Failed to save draft'
+            'Couldn’t save draft'
           );
         } else {
           expect(context.notices.feedback.failure).not.toHaveBeenCalled();
@@ -593,7 +593,7 @@ describe.each(['reply', 'compose'] as const)(
         expect(context.delivery.schedule).not.toHaveBeenCalled();
         expect(context.delivery.sendMessage).not.toHaveBeenCalled();
         expect(context.notices.feedback.failure).toHaveBeenLastCalledWith(
-          'Failed to schedule email',
+          'Couldn’t schedule email',
           {
             subtext:
               'Draft is not ready to schedule. Resolve any save or connection errors and try again',
@@ -690,7 +690,7 @@ describe.each(['reply', 'compose'] as const)(
         await root.send();
         expect(context.delivery.schedule).not.toHaveBeenCalled();
         expect(context.notices.feedback.failure).toHaveBeenLastCalledWith(
-          'Failed to schedule email',
+          'Couldn’t schedule email',
           {
             subtext:
               'Draft is not ready to schedule. Resolve any save or connection errors and try again',

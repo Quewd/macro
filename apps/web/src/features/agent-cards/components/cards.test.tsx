@@ -224,7 +224,7 @@ describe('a routine card', () => {
       message: 'Server explanation',
     };
     mocks.runOptions?.onError?.(new ThrownResultError([refusal]));
-    expect(mocks.alert).toHaveBeenCalledWith('Could not run routine', {
+    expect(mocks.alert).toHaveBeenCalledWith('Couldn’t run routine', {
       subtext:
         "This routine needs GitHub connected. Connect it under Connections on the routine's page, then run it again.",
     });

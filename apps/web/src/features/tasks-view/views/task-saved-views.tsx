@@ -458,7 +458,7 @@ async function copySavedViewLink(id: string) {
     { [tasksTabSearch.namespace]: params },
   ]);
   const copied = await writeClipboardData({ 'text/plain': url.toString() });
-  if (!copied) toast.failure('Could not copy link');
+  if (!copied) toast.failure('Couldn’t copy link');
   return copied;
 }
 

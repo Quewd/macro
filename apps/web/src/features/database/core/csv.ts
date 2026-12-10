@@ -118,9 +118,9 @@ export function csvImportMessage(
     .with({ code: 'INVALID_SCHEMA' }, ({ message }) => message)
     .with(
       { code: 'NETWORK_ERROR' },
-      () => 'The CSV could not be sent. Check your connection and try again.'
+      () => 'The CSV couldn’t be sent. Check your connection and try again.'
     )
-    .otherwise(() => 'Could not import the CSV. Please try again.');
+    .otherwise(() => 'Couldn’t import the CSV. Try again.');
 }
 
 /** Papa Parse handles quoting, line endings, and formula-safe text exports. */

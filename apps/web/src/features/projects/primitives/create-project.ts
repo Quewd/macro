@@ -42,7 +42,7 @@ export function failedProjectDraft(
     error:
       error instanceof Error && error.message
         ? error.message
-        : 'Could not create project.',
+        : 'Couldn’t create project.',
   };
 }
 

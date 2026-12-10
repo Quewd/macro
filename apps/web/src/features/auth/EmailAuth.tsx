@@ -29,6 +29,7 @@ import {
 import { isMobile } from '@core/mobile/isMobile';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { friendlyError } from '@core/util/friendlyError';
 import { whenSettled } from '@core/util/whenSettled';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg?component-solid';
 import EnvelopeIcon from '@icon/system/regular/envelope.svg';
@@ -127,14 +128,15 @@ function EmailSignupCallback(props: Pick<EmailAuthParams, 'successPath'>) {
           onSuccess();
           return;
         }
-        toast.alert('Failed to connect email', {
-          subtext: 'Select email permissions on sign-in to enable',
+        toast.alert('Couldn’t connect email', {
+          subtext: 'Allow email access when you sign in to turn this on',
         });
         navigateToSuccess();
       });
     },
     (error) => {
-      toast.failure(error.message);
+      console.error('Email auth failed', error);
+      toast.failure(friendlyError(error.message));
       navigateToSuccess();
     }
   );
@@ -204,15 +206,13 @@ function FinishingConnection(props: { onBack: () => void }) {
         class="flex max-w-sm flex-col items-center gap-3 text-center"
       >
         <SpinnerIcon class="size-6 animate-spin motion-reduce:animate-none text-accent" />
-        <h1 class="text-sm font-semibold text-ink">
-          Finishing account connection…
-        </h1>
+        <h1 class="text-sm font-semibold text-ink">Connecting your account…</h1>
         <p class="text-sm text-ink-muted">
           We’re applying your Google permissions. Calendar events may take a few
           minutes to sync after you return.
         </p>
         <Button variant="secondary" size="sm" onClick={props.onBack}>
-          Back to app
+          Back to Quewd
         </Button>
       </div>
     </div>
@@ -228,7 +228,7 @@ function FinishingConnection(props: { onBack: () => void }) {
 function promptForEmailAccess(scopes: ConsentScopes | undefined) {
   const toastId = toast.custom(
     {
-      title: 'Email access required',
+      title: 'We need email access',
       icon: EnvelopeIcon,
       color: 'var(--color-failure)',
       titleColor: 'var(--color-failure)',
@@ -261,7 +261,7 @@ function promptForEmailAccess(scopes: ConsentScopes | undefined) {
 function announceLinkExpired(scopes: ConsentScopes | undefined) {
   const toastId = toast.custom(
     {
-      title: 'Account not connected',
+      title: 'Account not connected yet',
       icon: EnvelopeIcon,
       color: 'var(--color-failure)',
       titleColor: 'var(--color-failure)',
@@ -269,7 +269,7 @@ function announceLinkExpired(scopes: ConsentScopes | undefined) {
       content: () => 'That sign-in expired before it finished.',
       actions: [
         {
-          label: 'Connect again',
+          label: 'Try connecting again',
           icon: ArrowCounterClockwise,
           onClick: () => {
             toast.dismiss(toastId);
@@ -487,7 +487,7 @@ function EmailLinkCallbackHandler(props: Pick<EmailAuthParams, 'successPath'>) {
               return;
             }
             trackOutcome('failed');
-            toast.failure('Failed to add inbox');
+            toast.failure('Couldn’t add inbox');
             navigateAfterLink();
           }
         );
@@ -496,7 +496,7 @@ function EmailLinkCallbackHandler(props: Pick<EmailAuthParams, 'successPath'>) {
       trackOutcome('exception');
       if (disposed) return;
       toast.failure(
-        'Failed to finish connecting your account. Please try again from Settings.'
+        'Couldn’t finish connecting your account. Try again from Settings.'
       );
       navigateAfterLink();
     }
@@ -533,7 +533,7 @@ function EmailLinkCallbackHandler(props: Pick<EmailAuthParams, 'successPath'>) {
     }
     if (error !== ADMIN_CONSENT_REQUIRED_ERROR) {
       trackOutcome('failed');
-      toast.failure('Failed to connect your account. Please try again.');
+      toast.failure('Couldn’t connect your account. Try again.');
       navigateAfterLink();
       return;
     }

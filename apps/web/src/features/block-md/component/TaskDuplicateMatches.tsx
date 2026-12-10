@@ -84,9 +84,7 @@ function useTaskDuplicateMatches() {
       });
     } catch {
       toast.failure(
-        plural
-          ? 'Could not dismiss duplicates.'
-          : 'Could not dismiss duplicate.'
+        plural ? 'Couldn’t dismiss duplicates.' : 'Couldn’t dismiss duplicate.'
       );
     }
   };

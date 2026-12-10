@@ -198,7 +198,7 @@ export function RoutineDetailView(props: {
         <div class="flex size-full flex-col items-center justify-center gap-2 p-3 text-center text-sm text-ink-muted">
           <Switch fallback={<>Routine not found.</>}>
             <Match when={props.source.error() && !schedule()}>
-              Unable to load routine. Please try again.
+              Couldn’t load routine. Try again.
             </Match>
             <Match when={props.source.loading()}>Loading…</Match>
           </Switch>
@@ -495,7 +495,7 @@ export function RoutineDetailView(props: {
             <>
               <Show when={props.source.historyError()}>
                 <p role="alert" class="px-4 py-3 text-sm text-failure">
-                  Could not load run history.{' '}
+                  Couldn’t load run history.{' '}
                   <button
                     class="underline"
                     onClick={() =>

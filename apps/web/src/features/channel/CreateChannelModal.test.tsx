@@ -217,7 +217,7 @@ describe('CreateChannelModal', () => {
 
     await waitFor(() =>
       expect(mocks.toast.failure).toHaveBeenCalledWith(
-        'Could not save the new channel’s picture. Set it again from the channel menu.'
+        'Couldn’t save the new channel’s picture. Set it again from the channel menu.'
       )
     );
     expect(mocks.createChannel).toHaveBeenCalled();

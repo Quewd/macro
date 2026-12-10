@@ -85,9 +85,9 @@ type DeletePropertyOptionParams = {
   optionId: string;
 };
 
-const updateFailed = () => toast.failure('Failed to update option');
-const deleteFailed = () => toast.failure('Failed to delete option');
-const addFailed = () => toast.failure('Failed to add option');
+const updateFailed = () => toast.failure('Couldn’t update option');
+const deleteFailed = () => toast.failure('Couldn’t delete option');
+const addFailed = () => toast.failure('Couldn’t add option');
 
 export function useUpdatePropertyOptionMutation(
   callbacks?: CatalogMutationCallbacks<void, UpdatePropertyOptionParams>

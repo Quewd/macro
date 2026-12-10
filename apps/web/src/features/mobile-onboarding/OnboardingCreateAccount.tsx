@@ -21,12 +21,11 @@ export function OnboardingCreateAccount() {
           Welcome to Quewd
         </h1>
         <p class="text-sm/relaxed text-ink-muted">
-          Connect a Gmail account to start syncing your emails, contacts, and
+          Connect a Gmail account and Quewd will sync your email, contacts, and
           attachments.
         </p>
         <p class="text-sm/relaxed text-ink-muted">
-          This will be your primary email account that you will use to sign in
-          to Quewd.
+          This becomes your main account, and the one you’ll use to sign in.
         </p>
       </div>
 
@@ -44,7 +43,7 @@ export function OnboardingCreateAccount() {
           class="self-start pt-4 text-xs text-ink-muted/70 underline hover:text-ink/70"
           onClick={() => navigate('/signup')}
         >
-          Create account without connecting email
+          Skip email for now
         </button>
       </div>
     </div>

@@ -19,12 +19,12 @@ export function LoginCard(props: {
             tabindex="-1"
             class="mt-8 font-[Roboto_Slab_Variable] text-[30px] font-[315] leading-[1.2] tracking-[-.025em] outline-none [text-wrap:balance] sm:text-[36px]"
           >
-            {props.agentSignup ? 'Sign up as an agent' : 'Welcome to Quewd'}
+            {props.agentSignup ? 'Sign up as an agent' : 'Sign in to Quewd'}
           </h1>
           <p class="mt-4 font-[Inter_Variable] text-sm leading-6 text-ink-muted sm:text-[15px]">
             {props.agentSignup
-              ? 'Use your own Google account or email address. You get an SDK token next.'
-              : 'The open source workspace'}
+              ? 'Use your Google account or email address. Your SDK token comes next.'
+              : 'Your work, all in one place.'}
           </p>
         </Show>
         <div

@@ -18,7 +18,7 @@ export function companyCreationError(cause: unknown): string {
       return "CRM isn't enabled for your team.";
     }
   }
-  return 'Failed to create company. Try again.';
+  return 'Couldn’t create company. Try again.';
 }
 
 export function CreateCompanyModal(props: {

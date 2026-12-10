@@ -157,7 +157,7 @@ export const TOAST_INVENTORY: ToastInventoryEntry[] = [
     name: 'Microphone access is off',
     category: 'Recovery',
     source: 'features/channel/Call/microphone-blocked-toast.tsx',
-    trigger: 'A call could not use the microphone because access is denied.',
+    trigger: 'A call couldn’t use the microphone because access is denied.',
     behavior: '10 seconds · Open Settings only in the iOS and Android apps',
     create: (dismiss) => ({
       custom: {
@@ -287,7 +287,7 @@ export const TOAST_INVENTORY: ToastInventoryEntry[] = [
     create: (dismiss) => ({
       dismissStyle: 'icon',
       custom: {
-        title: 'Draft could not be saved',
+        title: 'Draft couldn’t be saved',
         icon: ExclamationIcon,
         color: 'var(--color-failure)',
         titleColor: 'var(--color-failure)',
@@ -712,8 +712,8 @@ export const TOAST_INVENTORY: ToastInventoryEntry[] = [
     behavior: '4.5 seconds · supporting error detail is illustrative',
     create: () => ({
       toastType: ToastType.ALERT,
-      message: 'Could not update routine',
-      subtext: 'Failed to fetch',
+      message: 'Couldn’t update routine',
+      subtext: 'Couldn’t fetch',
     }),
   },
   {
@@ -724,8 +724,8 @@ export const TOAST_INVENTORY: ToastInventoryEntry[] = [
     behavior: '4.5 seconds · supporting error detail is illustrative',
     create: () => ({
       toastType: ToastType.ALERT,
-      message: 'Could not run routine',
-      subtext: 'Failed to fetch',
+      message: 'Couldn’t run routine',
+      subtext: 'Couldn’t fetch',
     }),
   },
   {
@@ -818,7 +818,7 @@ export const TOAST_INVENTORY: ToastInventoryEntry[] = [
     behavior: '4.5 seconds',
     create: () => ({
       toastType: ToastType.FAILURE,
-      message: 'Failed to undo send',
+      message: 'Couldn’t undo send',
     }),
   },
   {
@@ -863,11 +863,11 @@ export const TOAST_INVENTORY: ToastInventoryEntry[] = [
     behavior: '4.5 seconds',
     create: () => ({
       toastType: ToastType.FAILURE,
-      message: 'Failed to download file',
+      message: 'Couldn’t download file',
     }),
   },
   {
-    name: 'Unable to download file',
+    name: 'Couldn’t download file',
     category: 'File transfer',
     source: 'lib/core/util/createFileDownload.ts',
     trigger:
@@ -875,7 +875,7 @@ export const TOAST_INVENTORY: ToastInventoryEntry[] = [
     behavior: '4.5 seconds',
     create: () => ({
       toastType: ToastType.FAILURE,
-      message: 'Unable to download file',
+      message: 'Couldn’t download file',
       subtext: 'Try again. The file may no longer be available.',
     }),
   },
@@ -888,7 +888,7 @@ export const TOAST_INVENTORY: ToastInventoryEntry[] = [
     create: () => ({
       toastType: ToastType.FAILURE,
       message: 'Attachment unavailable',
-      subtext: 'Please try again',
+      subtext: 'Try again',
     }),
   },
   {

@@ -130,7 +130,7 @@ describe('ChannelJoinLinkButton', () => {
 
     await waitFor(() => {
       expect(mocks.toastFailure).toHaveBeenCalledWith(
-        'Failed to copy channel join link'
+        'Couldn’t copy channel join link'
       );
     });
     expect(

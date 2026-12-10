@@ -228,7 +228,7 @@ function CallChatView(props: ChatViewProps) {
               <div inert={!canSend()} classList={{ 'opacity-50': !canSend() }}>
                 <Show when={sendFailed()}>
                   <p role="alert" class="mb-2 text-xs text-failure">
-                    Message could not be sent. Try again.
+                    Message couldn’t be sent. Try again.
                   </p>
                 </Show>
                 <ChannelInput
@@ -257,7 +257,7 @@ function CallChatView(props: ChatViewProps) {
               <p role="alert" class="text-sm text-ink-muted">
                 {props.guest && chat.denied?.()
                   ? 'Chat is available while you are in this call.'
-                  : 'Could not load chat.'}
+                  : 'Couldn’t load chat.'}
               </p>
               <button
                 type="button"

@@ -108,7 +108,7 @@ export default function SpreadsheetDemo() {
         referredFrom: 'entity-actions-menu',
       }),
     onSaveFailure: (action) =>
-      toast.failure('Could not save spreadsheet', {
+      toast.failure('Couldn’t save spreadsheet', {
         subtext: `Your changes are still here. Try ${action === 'share' ? 'sharing' : 'Ask Quewd'} again.`,
       }),
   });

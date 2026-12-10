@@ -9,10 +9,10 @@ export default {
   transcribing: 'Transcribing…',
   limitReached: 'Limit reached',
   noSpeech: 'No speech was detected. Try again.',
-  noAudio: 'No audio was recorded. Please try again.',
+  noAudio: 'No audio was recorded. Try again.',
   limitNotice: 'Recording limit reached.',
-  transcriptionFailed: 'Transcription failed. Please try again.',
+  transcriptionFailed: 'Transcription failed. Try again.',
   moved: 'Dictation moved to another composer.',
   microphoneFailed:
-    'Could not access your microphone. Check permissions and try again.',
+    'Couldn’t access your microphone. Check permissions and try again.',
 };

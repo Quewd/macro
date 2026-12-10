@@ -934,6 +934,6 @@ describe('sending', () => {
         optimisticId: newMessageId(),
       })
     ).rejects.toThrow();
-    expect(toast.failure).toHaveBeenCalledWith('Failed to send message');
+    expect(toast.failure).toHaveBeenCalledWith('Couldn’t send message');
   });
 });

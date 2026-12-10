@@ -97,7 +97,7 @@ export function createCallMediaSettings(call: CallMediaControlsState) {
         setError(
           error instanceof Error
             ? error.message
-            : 'Could not update call settings.'
+            : 'Couldn’t update call settings.'
         );
       return false;
     }

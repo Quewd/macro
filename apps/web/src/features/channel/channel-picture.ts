@@ -56,7 +56,7 @@ export function useChannelPictureEditor() {
   const save = async (
     channelId: string,
     file: File | null,
-    failure = 'Could not update channel picture. Please try again.'
+    failure = 'Couldn’t update channel picture. Try again.'
   ) => {
     try {
       await mutation.mutateAsync({ channelId, file });
@@ -89,7 +89,7 @@ export function useChannelPictureEditor() {
       save(
         channelId,
         file,
-        'Could not save the new channel’s picture. Set it again from the channel menu.'
+        'Couldn’t save the new channel’s picture. Set it again from the channel menu.'
       ),
   };
 }

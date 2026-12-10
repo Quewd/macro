@@ -23,7 +23,7 @@ export function AdminConsentRequiredDialog(props: {
       await navigator.clipboard.writeText(url);
       return true;
     } catch {
-      toast.failure('Could not copy link');
+      toast.failure('Couldn’t copy link');
       return false;
     }
   };

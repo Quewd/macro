@@ -65,7 +65,7 @@ export function RenameProjectDialog(props: {
             </TextField>
             <Show when={failed()}>
               <p role="alert" class="text-sm text-failure">
-                Could not rename project. Please try again.
+                Couldn’t rename project. Try again.
               </p>
             </Show>
           </ActionDialogShell.Body>

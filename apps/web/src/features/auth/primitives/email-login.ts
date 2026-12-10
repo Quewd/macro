@@ -12,7 +12,7 @@ export type LoginStep = 'choose' | 'email' | 'verify';
 const VERIFY_ERRORS = {
   'invalid-code': 'Invalid code.',
   'rate-limited': 'Too many attempts. Wait a minute, then try again.',
-  failed: 'Unable to perform verification.',
+  failed: 'Couldn’t perform verification.',
 } satisfies Record<Exclude<VerifyCodeResult['t'], 'verified'>, string>;
 
 type EmailLoginCapabilities = Pick<
