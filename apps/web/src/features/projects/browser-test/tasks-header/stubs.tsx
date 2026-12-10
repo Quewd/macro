@@ -65,7 +65,7 @@ export function PropertyEntitySelector(props: {
 }) {
   return (
     <>
-      <input type="text" aria-label="Search tasks" />
+      <input type="text" aria-label="Search Quews" />
       <Button
         variant="secondary"
         onClick={() => props.setSelectedOptions(new Set(['unlinked']))}

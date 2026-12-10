@@ -80,7 +80,7 @@ async function open(page: Page, url: string) {
 }
 
 const recordCalls = (page: Page) =>
-  page.getByRole('switch', { name: 'Record calls' });
+  page.getByRole('switch', { name: 'Record Qonnects' });
 const askConsent = (page: Page) =>
   page.getByRole('switch', {
     name: 'Ask people to agree before they’re recorded',
@@ -107,7 +107,7 @@ test('recording is on by default and can be turned off, which turns asking for c
   await expect(askConsent(page)).not.toBeChecked();
   await expect(
     page.getByText(
-      'Turn on Record calls to ask people to agree before they’re recorded.'
+      'Turn on Record Qonnects to ask people to agree before they’re recorded.'
     )
   ).toBeVisible();
   await screenshot(page, testInfo, 'settings-recording-off');
@@ -141,7 +141,7 @@ test('a failed save puts the switch back and says so', async ({ page }) => {
   await recordCalls(page).click({ force: true });
 
   await expect(
-    page.getByText('Your call settings couldn’t be saved')
+    page.getByText('Your Qonnect settings couldn’t be saved')
   ).toBeVisible();
   await expect(recordCalls(page)).toBeChecked();
 });
@@ -153,7 +153,7 @@ test('the settings follow the dark theme', async ({ page }, testInfo) => {
   await screenshot(page, testInfo, 'settings-dark');
 });
 
-const NOTICE = { name: 'This call is recorded and transcribed' };
+const NOTICE = { name: 'This Qonnect is recorded and transcribed' };
 const recordingPill = (page: Page) =>
   page.locator('[data-call-recording-indicator]');
 
@@ -163,7 +163,7 @@ test('a participant whose call owner asks joins muted and publishes once they jo
   await scriptCallService(page, { consentRequired: true });
   await open(page, '/?view=join');
 
-  await page.getByRole('button', { name: 'Join call' }).click();
+  await page.getByRole('button', { name: 'Join Qonnect' }).click();
 
   const notice = page.getByRole('dialog', NOTICE);
   await expect(notice).toBeVisible();
@@ -186,7 +186,7 @@ test('a participant who disconnects leaves the call with nothing published', asy
   await scriptCallService(page, { consentRequired: true });
   await open(page, '/?view=join&dark');
 
-  await page.getByRole('button', { name: 'Join call' }).click();
+  await page.getByRole('button', { name: 'Join Qonnect' }).click();
   const notice = page.getByRole('dialog', NOTICE);
   await expect(
     notice.getByRole('button', { name: 'Disconnect' })
@@ -203,7 +203,7 @@ test('without the setting nobody is asked, and a recorded call still says so', a
   await scriptCallService(page, { consentRequired: false });
   await open(page, '/?view=join');
 
-  await page.getByRole('button', { name: 'Join call' }).click();
+  await page.getByRole('button', { name: 'Join Qonnect' }).click();
 
   await expect(page.getByText('Microphone on')).toBeVisible();
   await expect(recordingPill(page)).toBeVisible();
@@ -220,7 +220,7 @@ test('a call that is not recorded shows no Recording pill and asks nothing', asy
   });
   await open(page, '/?view=join');
 
-  await page.getByRole('button', { name: 'Join call' }).click();
+  await page.getByRole('button', { name: 'Join Qonnect' }).click();
 
   await expect(page.getByText('Microphone on')).toBeVisible();
   await expect(recordingPill(page)).toHaveCount(0);

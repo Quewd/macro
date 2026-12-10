@@ -61,7 +61,7 @@ describe('sign-up starts before authentication', () => {
         name: 'A workspace built to earn your trust.',
       })
     ).toBeTruthy();
-    expect(screen.getByText('Open source')).toBeTruthy();
+    expect(screen.getByText('Encrypted')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     expect(google).not.toHaveBeenCalled();
     fireEvent.click(

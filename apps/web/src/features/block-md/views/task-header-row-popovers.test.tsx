@@ -33,9 +33,9 @@ function Row() {
         onOpenChange={change('menu')}
         modal={false}
       >
-        <Dropdown.Trigger>Task actions</Dropdown.Trigger>
+        <Dropdown.Trigger>Quew actions</Dropdown.Trigger>
         <Dropdown.Content
-          aria-label="Task actions"
+          aria-label="Quew actions"
           onInteractOutside={keepTaskHeaderPopoverOpen}
         >
           <Dropdown.Item>Rename</Dropdown.Item>
@@ -115,7 +115,7 @@ async function expectOpen(name: string, open: boolean) {
 
 it('keeps each popover open through outside clicks until its icon is clicked again', async () => {
   render(() => <Row />);
-  for (const name of ['Task actions', 'Share', 'Linked items']) {
+  for (const name of ['Quew actions', 'Share', 'Linked items']) {
     pressIcon(name);
     await expectOpen(name, true);
     clickOutside();

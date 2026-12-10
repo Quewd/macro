@@ -130,18 +130,18 @@ it('switches the launcher with the flag while forwarding sandbox choices and clo
   const [enabled, setEnabled] = createSignal(false);
   host.carouselFlag = enabled;
   const onClose = vi.fn();
-  const blocks = CREATABLE_BLOCKS.filter((item) => item.label === 'Task');
+  const blocks = CREATABLE_BLOCKS.filter((item) => item.blockName === 'task');
   const view = render(() => (
     <LauncherInner blocks={blocks} onClose={onClose} />
   ));
-  await view.findByText('Details: Task');
+  await view.findByText('Details: Quew');
   setEnabled(true);
-  fireEvent.click(await view.findByText('Carousel: Task'));
+  fireEvent.click(await view.findByText('Carousel: Quew'));
   expect(onClose).toHaveBeenCalledExactlyOnceWith(false);
-  expect(view.queryByText('Details: Task')).toBeNull();
+  expect(view.queryByText('Details: Quew')).toBeNull();
   setEnabled(false);
-  await view.findByText('Details: Task');
-  expect(view.queryByText('Carousel: Task')).toBeNull();
+  await view.findByText('Details: Quew');
+  expect(view.queryByText('Carousel: Quew')).toBeNull();
 });
 afterEach(() => {
   cleanup();

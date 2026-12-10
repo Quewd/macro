@@ -1,7 +1,7 @@
 export default {
   surfaceEmail: 'Email',
   surfaceCalendar: 'Calendar',
-  surfaceTasks: 'Tasks',
+  surfaceTasks: 'Quews',
   surfaceFiles: 'Files',
   surfaceCrm: 'CRM',
   surfaceChat: 'Chat',

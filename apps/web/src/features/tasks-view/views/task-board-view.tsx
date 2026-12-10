@@ -239,7 +239,7 @@ export function TaskBoardView(props: {
             props.onOpen(task(), event);
           }}
         >
-          {task().name || 'Untitled task'}
+          {task().name || 'Untitled Quew'}
         </button>
         <TaskTimerCount taskId={task().id} />
         <div data-kanban-no-drag class="flex shrink-0 items-center">

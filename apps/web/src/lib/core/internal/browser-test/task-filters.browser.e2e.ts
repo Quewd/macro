@@ -346,7 +346,7 @@ test('Task list drawer offers Sort only while not searching', async ({
   await expect(drawer.getByRole('radiogroup', { name: 'Sort' })).toBeVisible();
 
   await page.reload();
-  await page.getByRole('button', { name: 'Search tasks' }).click();
+  await page.getByRole('button', { name: 'Search Quews' }).click();
   await open.click();
   await expect(drawer.getByRole('radiogroup', { name: 'Group' })).toBeVisible();
   await expect(drawer.getByRole('radiogroup', { name: 'Sort' })).toHaveCount(0);
@@ -365,7 +365,7 @@ test('Task list header offers no column sort while searching', async ({
     '[{"id":"due_date_earliest","reversed":false}]'
   );
 
-  await page.getByRole('button', { name: 'Search tasks' }).click();
+  await page.getByRole('button', { name: 'Search Quews' }).click();
   await expect(header.getByRole('button')).toHaveCount(0);
   const arrows = (name: string) =>
     header.getByRole('columnheader', { name }).locator('svg:visible');

@@ -167,7 +167,7 @@ function _useJoinCallMutation() {
         });
         return;
       }
-      toast.failure('Couldn’t join call');
+      toast.failure('Couldn’t join Qonnect');
       console.error('failed to join call', error);
     },
   }));

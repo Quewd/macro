@@ -165,9 +165,9 @@ async function turnOffTeams(page: Page, device: 'desktop' | 'phone') {
     await expect(
       composer.getByRole('button', { name: 'Microsoft Teams', pressed: true })
     ).toBeVisible();
-    await expect(
-      composer.getByRole('button', { name: 'Quewd call' })
-    ).toHaveCount(0);
+    await expect(composer.getByRole('button', { name: 'Qonnect' })).toHaveCount(
+      0
+    );
     await composer.getByRole('button', { name: 'No meeting link' }).click();
   }
   await expect(meeting).toContainText('No meeting link');
@@ -1016,7 +1016,7 @@ test.describe("a new event's Task tab", () => {
   const chooseKind = (composer: Locator, name: string) =>
     kinds(composer).getByText(name, { exact: true }).click();
   const search = (composer: Locator) =>
-    composer.getByRole('combobox', { name: 'Search tasks' });
+    composer.getByRole('combobox', { name: 'Search Quews' });
   const tasks = (composer: Locator) =>
     composer.getByRole('listbox').getByRole('option');
   const planned = (page: Page) =>
@@ -1052,7 +1052,7 @@ test.describe("a new event's Task tab", () => {
     );
 
     await search(composer).fill('zzz');
-    await expect(composer.getByText('No open tasks match')).toBeVisible();
+    await expect(composer.getByText('No open Quews match')).toBeVisible();
     await expect(composer.getByRole('button', { name: 'Plan' })).toBeDisabled();
 
     await search(composer).fill('brief');
@@ -1112,10 +1112,10 @@ test.describe("a new event's Task tab", () => {
     const { composer } = await newEvent(page, '&plan&tasks=failed');
     await chooseKind(composer, 'Task');
     const retry = composer.getByRole('button', {
-      name: 'Couldn’t load tasks. Try again',
+      name: 'Couldn’t load Quews. Try again',
     });
     await expect(retry).toBeVisible();
-    await expect(composer.getByText('No open tasks')).toHaveCount(0);
+    await expect(composer.getByText('No open Quews')).toHaveCount(0);
 
     await retry.click();
     await expect(tasks(composer)).toHaveCount(3);
@@ -1165,7 +1165,7 @@ test.describe("a new event's Task tab", () => {
     await chooseKind(composer, 'Task');
     await composer.getByRole('button', { name: 'Plan' }).click();
     await expect(composer.getByRole('alert')).toHaveText(
-      'You need edit access to plan time on this task'
+      'You need edit access to plan time on this Quew'
     );
     await expect(search(composer)).toBeFocused();
   });

@@ -27,9 +27,9 @@ export default {
   // Missing values, by the field that takes them.
   watchedChannels: 'Channels it watches',
   watchedDocuments: 'Documents it watches',
-  watchedTasks: 'Tasks it watches',
+  watchedTasks: 'Quews it watches',
   watchedEmail: 'Email threads it watches',
-  watchedCalls: 'Calls it watches',
+  watchedCalls: 'Qonnects it watches',
   watchedItems: 'Items it watches',
   watchedProjects: 'Projects it watches',
   whenItRuns: 'When it runs',

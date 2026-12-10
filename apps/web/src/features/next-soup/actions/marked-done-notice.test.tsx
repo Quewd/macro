@@ -65,11 +65,11 @@ it('leaves the keyboard where it was when its Undo is clicked', async () => {
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   render(() => (
     <>
-      <input aria-label="Task title" />
+      <input aria-label="Quew title" />
       <ToastRegion />
     </>
   ));
-  const field = screen.getByRole('textbox', { name: 'Task title' });
+  const field = screen.getByRole('textbox', { name: 'Quew title' });
   field.focus();
   const [done] = markDoneInARow(1);
 

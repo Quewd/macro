@@ -52,7 +52,7 @@ export function DriveCallDetail(props: {
       header={(data) => (
         <DriveCallBreadcrumb
           callId={props.callId}
-          name={data()?.name ?? 'Call Recording'}
+          name={data()?.name ?? 'Qonnect Recording'}
         />
       )}
     />

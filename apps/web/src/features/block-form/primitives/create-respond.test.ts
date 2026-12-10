@@ -1102,7 +1102,7 @@ describe('createRespond', () => {
     const INTRO_CALL = { profileId: 'profile-1', eventTypeId: 'intro-call' };
     const UNLOCKED = {
       sectionId: 'call',
-      title: 'Book a call',
+      title: 'Book a Qonnect',
       description: 'Thirty minutes with the team.',
       target: INTRO_CALL,
     };
@@ -1113,7 +1113,7 @@ describe('createRespond', () => {
         detail.layout.sections = [
           {
             id: 'call',
-            title: 'Book a call',
+            title: 'Book a Qonnect',
             description: '',
             kind: 'booking',
             gateRules: null,
@@ -1197,7 +1197,7 @@ describe('createRespond', () => {
       const detail = offsite();
       detail.layout.sections.push({
         id: 'call',
-        title: 'Book a call',
+        title: 'Book a Qonnect',
         description: 'Thirty minutes with the team.',
         kind: 'booking',
         gateRules: null,

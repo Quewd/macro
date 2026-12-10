@@ -4,7 +4,7 @@ const FIXTURE =
   '/src/features/channel/Call/discussion/browser-test/call-overlay.html?chat=off&work=off';
 /** A call whose owner asks participants to agree before they're recorded. */
 const PATH = `${FIXTURE}&consent=ask`;
-const NOTICE = { name: 'This call is recorded and transcribed' };
+const NOTICE = { name: 'This Qonnect is recorded and transcribed' };
 
 test.beforeEach(async ({ page }) => {
   await page.route('**/*', async (route) => {
@@ -51,7 +51,7 @@ test('recording consent: the notice offers Join or Disconnect, and Join publishe
   const notice = page.getByRole('dialog', NOTICE);
   await expect(notice).toBeVisible();
   await expect(notice).toContainText(
-    'Join to be included in the recording and transcript, or disconnect to leave the call.'
+    'Join to be included in the recording and transcript, or disconnect to leave the Qonnect.'
   );
   await expect(notice.getByRole('button')).toHaveText(['Disconnect', 'Join']);
   await expect(page.getByText('Stay muted')).toHaveCount(0);

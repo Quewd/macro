@@ -35,14 +35,14 @@ export default {
   // How many items a cell references, when their names are unknown.
   peopleCount: { one: '{{count}} person', other: '{{count}} people' },
   documentCount: { one: '{{count}} document', other: '{{count}} documents' },
-  taskCount: { one: '{{count}} task', other: '{{count}} tasks' },
+  taskCount: { one: '{{count}} Quew', other: '{{count}} Quews' },
   channelCount: { one: '{{count}} channel', other: '{{count}} channels' },
   projectCount: { one: '{{count}} project', other: '{{count}} projects' },
   chatCount: { one: '{{count}} chat', other: '{{count}} chats' },
   emailCount: { one: '{{count}} email', other: '{{count}} emails' },
   companyCount: { one: '{{count}} company', other: '{{count}} companies' },
   contactCount: { one: '{{count}} contact', other: '{{count}} contacts' },
-  callCount: { one: '{{count}} call', other: '{{count}} calls' },
+  callCount: { one: '{{count}} Qonnect', other: '{{count}} Qonnects' },
   eventCount: { one: '{{count}} event', other: '{{count}} events' },
   linkedRecordCount: {
     one: '{{count}} linked record',

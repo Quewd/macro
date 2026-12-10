@@ -16,11 +16,11 @@ export default {
   newEmail: 'New email',
   newMessage: 'New message',
   newDocument: 'New document',
-  newTask: 'New task',
+  newTask: 'New Quew',
   newCompany: 'New company',
   company: 'Company',
   event: 'Event',
-  call: 'Call',
+  call: 'Qonnect',
   more: 'More',
   createNew: 'Create new',
   chooseWhatToCreate: 'Choose what to create.',
@@ -35,15 +35,15 @@ export default {
   done: 'Done',
 
   // Adding existing tasks to a project
-  addExistingTasks: 'Add existing tasks',
-  addTasks: 'Add tasks',
-  searchTasks: 'Search tasks…',
-  loadingTasks: 'Loading tasks…',
+  addExistingTasks: 'Add existing Quews',
+  addTasks: 'Add Quews',
+  searchTasks: 'Search Quews…',
+  loadingTasks: 'Loading Quews…',
   addTasksPartialFailure: {
-    one: '{{count}} task couldn’t be added. {{reason}}',
-    other: '{{count}} tasks couldn’t be added. {{reason}}',
+    one: '{{count}} Quew couldn’t be added. {{reason}}',
+    other: '{{count}} Quews couldn’t be added. {{reason}}',
   },
-  addTasksFailed: 'Couldn’t add tasks. Try again.',
+  addTasksFailed: 'Couldn’t add Quews. Try again.',
 
   // App update waiting for Wi-Fi
   updateOffWifiTitle: 'Update available',

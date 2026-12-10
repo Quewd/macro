@@ -148,7 +148,7 @@ function TaskDuplicateMention(props: { match: TaskDuplicate }) {
       <DocumentMention
         key={props.match.id}
         documentId={props.match.taskId}
-        documentName={props.match.taskName || 'Untitled task'}
+        documentName={props.match.taskName || 'Untitled Quew'}
         blockName="task"
         theme={{}}
       />

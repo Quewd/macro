@@ -15,8 +15,8 @@ export default {
     other: 'Reading {{count}} issues',
   },
   scanningTasks: {
-    one: 'Reading {{count}} task',
-    other: 'Reading {{count}} tasks',
+    one: 'Reading {{count}} Quew',
+    other: 'Reading {{count}} Quews',
   },
   scanningRecords: {
     one: 'Reading {{count}} record',

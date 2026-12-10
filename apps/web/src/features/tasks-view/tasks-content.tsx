@@ -10,7 +10,7 @@ export function TasksLoading() {
     <div class="grid size-full min-h-0 min-w-0 place-items-center text-ink-muted">
       <SpinnerIcon
         aria-hidden={false}
-        aria-label="Loading tasks"
+        aria-label="Loading Quews"
         class="size-5 animate-spin"
       />
     </div>

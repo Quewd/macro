@@ -133,7 +133,7 @@ it('names both ORed types on the Type pill and keeps them when it is tapped', ()
   );
   const [query, setQuery] = createSignal('budget type:task OR type:meeting');
   render(() => <MobileSearchStarters query={query} setQuery={setQuery} />);
-  const pill = screen.getByRole('button', { name: 'Tasks or Calendar' });
+  const pill = screen.getByRole('button', { name: 'Quews or Calendar' });
   fireEvent.click(pill);
   expect(query()).toBe('budget type:task OR type:meeting type:');
 });

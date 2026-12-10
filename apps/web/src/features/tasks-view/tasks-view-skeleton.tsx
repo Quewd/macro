@@ -4,11 +4,11 @@ import { ViewSkeleton } from '@app/components/view-shell/ViewSkeleton';
 export function TasksViewSkeleton() {
   return (
     <ViewSkeleton.Root asidePreferenceKey="tasks">
-      <ViewSkeleton.Sidebar title="Quew" createLabel="New task" />
+      <ViewSkeleton.Sidebar title="Quew" createLabel="New Quew" />
       <ViewSkeleton.Main
-        title="My tasks"
+        title="My Quews"
         controls={[1, 3, 2, '+ New ⌄', 1]}
-        searchPlaceholder="Search tasks"
+        searchPlaceholder="Search Quews"
       />
     </ViewSkeleton.Root>
   );

@@ -10,28 +10,28 @@ export default {
   statusNotAdded: 'Not added yet',
   draftTitle: 'Nothing here yet',
   draftDescription:
-    'Its tasks, computer, mail, access and costs show here once it is added.',
+    'Its Quews, computer, mail, access and costs show here once it is added.',
   loading: 'Loading',
   retry: 'Try again',
   adminsOnly: 'Only team owners and admins can see this.',
   actionsFor: 'Actions for {{name}}',
 
-  tasks: 'Tasks',
+  tasks: 'Quews',
   computer: 'Computer',
   mail: 'Mail',
   access: 'Access',
   costs: 'Costs',
 
-  tasksFailed: 'Tasks couldn’t be loaded.',
-  tasksEmpty: 'No tasks yet',
-  tasksEmptyDescription: 'Tasks assigned to {{name}} show here.',
+  tasksFailed: 'Quews couldn’t be loaded.',
+  tasksEmpty: 'No Quews yet',
+  tasksEmptyDescription: 'Quews assigned to {{name}} show here.',
 
   computerSize: 'Machine',
   /** A teammate's computer comes in one size: no size name. */
   machineSpecs: '{{cpus}} vCPU · {{memory}} GB memory · {{disk}} GB disk',
   computerReleased: 'No computer',
   computerReleasedDescription:
-    '{{name}}’s computer was deleted. Its tasks and mail are still here.',
+    '{{name}}’s computer was deleted. Its Quews and mail are still here.',
   screenUnavailable: 'Screen not available',
   screenUnavailableDescription:
     'The computer isn’t connected, or you can’t view it.',

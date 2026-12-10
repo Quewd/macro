@@ -743,7 +743,7 @@ describe('Input slots', () => {
       expect.arrayContaining([
         'Mention@',
         'Attach files',
-        'New task',
+        'New Quew',
         'New document',
       ])
     );

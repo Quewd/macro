@@ -66,7 +66,7 @@ export default {
   logEmpty: 'No interactions yet.',
   forgottenLine: 'Forgotten at their request',
   channelChat: 'Chat',
-  channelCall: 'Call',
+  channelCall: 'Qonnect',
   channelMail: 'Mail',
   private: 'Said in private',
   forgottenNotice:

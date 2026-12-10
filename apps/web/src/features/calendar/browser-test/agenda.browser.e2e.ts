@@ -6,7 +6,7 @@ const WORDINGS = [
     locale: 'en-US',
     allDay: 'All day',
     untitled: '(Untitled)',
-    untitledTask: 'Untitled task',
+    untitledTask: 'Untitled Quew',
     noEvents: 'No events',
     dayEvents: 'Day events',
     create: 'Create event on selected day',
@@ -54,7 +54,7 @@ for (const words of WORDINGS) {
 
     // Class web-cal-interface-language: when this fails, Agenda, the phone
     // Month grid or its day sheet mixes languages: a date or "All day" in the
-    // interface language beside English "(Untitled)", "Untitled task" or
+    // interface language beside English "(Untitled)", "Untitled Quew" or
     // "No events".
     test('Agenda rows speak one language', async ({ page }) => {
       await serveFromNode(page);

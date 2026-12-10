@@ -122,7 +122,7 @@ describe('BookingPicker', () => {
         onReceipt={vi.fn()}
       />
     ));
-    expect(screen.getByText('Quewd call')).toBeTruthy();
+    expect(screen.getByText('Qonnect')).toBeTruthy();
     expect(screen.queryByText('Google Meet')).toBeNull();
   });
 

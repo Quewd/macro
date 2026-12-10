@@ -89,7 +89,7 @@ for (const saved of [false, true]) {
   test(`keeps the ${saved ? 'saved' : 'built-in'} list title whole beside scrolling controls`, async ({
     page,
   }) => {
-    const title = saved ? 'Follow-up tasks' : 'My tasks';
+    const title = saved ? 'Follow-up tasks' : 'My Quews';
     await page.goto(
       `${fixture}?list&${saved ? 'saved&' : ''}title=${encodeURIComponent(title)}&width=480`
     );

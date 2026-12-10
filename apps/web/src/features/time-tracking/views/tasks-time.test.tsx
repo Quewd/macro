@@ -328,7 +328,7 @@ it('reads My week by task and day, Monday to Friday with weekends hidden', () =>
       .getAllByRole('columnheader')
       .map((header) => header.textContent)
   ).toEqual([
-    'Task',
+    'Quew',
     'Mon 23',
     'Tue 24',
     'Wed 25',
@@ -458,7 +458,7 @@ it('opens a task from its name, and from its status and priority', () => {
 it('puts a picked task on the sheet with its status and priority, and starts a timer on a picked task', async () => {
   renderWeek('week');
 
-  fireEvent.click(screen.getByRole('button', { name: 'Add task' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add Quew' }));
   fireEvent.click(
     await screen.findByRole('button', { name: 'Pick Review the plan' })
   );
@@ -484,7 +484,7 @@ it('puts a picked task on the sheet with its status and priority, and starts a t
 it('holds a picked task’s status and priority place, unseen, while the task is read', async () => {
   setReadsAnswered(false);
   renderWeek('week');
-  fireEvent.click(screen.getByRole('button', { name: 'Add task' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add Quew' }));
   fireEvent.click(
     await screen.findByRole('button', { name: 'Pick Review the plan' })
   );
@@ -509,7 +509,7 @@ it('holds a picked task’s status and priority place, unseen, while the task is
 
 it('keeps a picked task’s status and priority in place when its first time is logged', async () => {
   renderWeek('week');
-  fireEvent.click(screen.getByRole('button', { name: 'Add task' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Add Quew' }));
   fireEvent.click(
     await screen.findByRole('button', { name: 'Pick Review the plan' })
   );

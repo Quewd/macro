@@ -107,7 +107,7 @@ it('joins only the selected waiting-room session after an explicit Join', async 
   ));
   expect(call.joinCall).not.toHaveBeenCalled();
 
-  await userEvent.click(screen.getByRole('button', { name: 'Join call' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Join Qonnect' }));
   expect(call.joinCall).toHaveBeenCalledExactlyOnceWith('user', {
     kind: 'join',
     callId: 'selected-call',
@@ -132,7 +132,7 @@ it('retains same-session retries without leaking a failure to another waiting ro
     }
   );
   render(() => <ChannelCallTab channelId="channel-id" callId={callId()} />);
-  await userEvent.click(screen.getByRole('button', { name: 'Join call' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Join Qonnect' }));
   expect(call.setActiveTab).not.toHaveBeenCalled();
   await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
   expect(call.joinCall).toHaveBeenLastCalledWith('user', {
@@ -141,7 +141,7 @@ it('retains same-session retries without leaking a failure to another waiting ro
   });
 
   setCallId('replacement-call');
-  await userEvent.click(screen.getByRole('button', { name: 'Join call' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Join Qonnect' }));
   expect(call.joinCall).toHaveBeenLastCalledWith('user', {
     kind: 'join',
     callId: 'replacement-call',
@@ -152,7 +152,7 @@ it('retains same-session retries without leaking a failure to another waiting ro
   setError(null);
   expect(screen.getByTestId('live-call')).toBeTruthy();
   setConnected(null);
-  expect(screen.getByRole('button', { name: 'Join call' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Join Qonnect' })).toBeTruthy();
   call.connectedCallId = () => null;
 });
 
@@ -176,7 +176,7 @@ it('does not replace another selected session with the active call in the same c
   render(() => (
     <ChannelCallTab channelId="channel-id" callId="selected-call" />
   ));
-  expect(screen.getByRole('button', { name: 'Join call' })).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Join Qonnect' })).toBeTruthy();
   expect(screen.queryByTestId('live-call')).toBeNull();
   call.connectedCallId = () => null;
 });

@@ -18,7 +18,7 @@ test('enables the composer from its rollout flag without a local preference or e
     .getByPlaceholder('Search...', { exact: true })
     .fill('notification clicks are broken on iOS');
   await expect(
-    dialog.getByRole('button', { name: 'Create task', exact: true })
+    dialog.getByRole('button', { name: 'Create Quew', exact: true })
   ).toBeEnabled();
 });
 

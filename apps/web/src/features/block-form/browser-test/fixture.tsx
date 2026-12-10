@@ -42,7 +42,7 @@ const EVENTS = {
 
 const BOOKING_STEP: FormSection = {
   id: 'call',
-  title: 'Book a call',
+  title: 'Book a Qonnect',
   description: 'Thirty minutes with the team.',
   kind: 'booking',
   gateRules: null,

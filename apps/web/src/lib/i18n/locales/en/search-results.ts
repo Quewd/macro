@@ -19,7 +19,7 @@ export default {
   noResultsFor: 'No results for “{{query}}”',
   documentation: 'Documentation',
   noResultsHint:
-    'Search across messages, documents, tasks, and more. Try a different query or broaden your filters.',
+    'Search across messages, documents, Quews, and more. Try a different query or broaden your filters.',
   waitsLeftOut: 'Words after a minus are left out. Add a word to search for.',
   waitsSender: 'A search by sender needs a word to search for.',
   waitsUnfinished: 'Finish the filter, or add a word to search for.',

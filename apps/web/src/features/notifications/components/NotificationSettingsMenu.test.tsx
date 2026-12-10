@@ -101,7 +101,7 @@ describe('phone notification settings page', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Custom settings…' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Emoji reactions' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Calls' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Qonnects' }));
 
     expect(new Set(page.kinds())).toEqual(
       new Set([
@@ -154,10 +154,10 @@ describe('phone notification settings page', () => {
 
     fireEvent.click(screen.getByRole('radio', { name: 'Custom settings…' }));
     fireEvent.click(screen.getByRole('checkbox', { name: 'Emoji reactions' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Calls' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Qonnects' }));
     expect(
       screen
-        .getByRole('checkbox', { name: 'Calls' })
+        .getByRole('checkbox', { name: 'Qonnects' })
         .getAttribute('aria-checked')
     ).toBe('false');
     expect(page.onSetKinds).not.toHaveBeenCalled();
@@ -179,7 +179,7 @@ describe('phone notification settings page', () => {
     const page = setup(PRESET_KINDS.all, { saveCustomOnLeave: true });
 
     fireEvent.click(screen.getByRole('radio', { name: 'Custom settings…' }));
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Calls' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Qonnects' }));
     page.view.unmount();
     await Promise.resolve();
 

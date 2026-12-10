@@ -21,7 +21,7 @@ function filters(page: Page, project: string) {
 
 function taskAction(page: Page, project: string) {
   return page.getByRole('button', {
-    name: project === 'desktop' ? 'Add task' : 'Task',
+    name: project === 'desktop' ? 'Add Quew' : 'Task',
     exact: true,
   });
 }
@@ -81,8 +81,8 @@ test('Add existing tasks opens its picker and cancels without adding', async ({
 }, info) => {
   await open(page);
   await taskAction(page, info.project.name).click();
-  await page.getByText('Add existing tasks', { exact: true }).click();
-  const picker = page.getByRole('textbox', { name: 'Search tasks' });
+  await page.getByText('Add existing Quews', { exact: true }).click();
+  const picker = page.getByRole('textbox', { name: 'Search Quews' });
   await expect(picker).toBeVisible();
   await page.getByRole('button', { name: 'Cancel' }).click();
   await expect(picker).toBeHidden();
@@ -94,7 +94,7 @@ test('Add existing tasks adds the picked tasks, from a sheet on touch', async ({
 }, info) => {
   await open(page);
   await taskAction(page, info.project.name).click();
-  await page.getByText('Add existing tasks', { exact: true }).click();
+  await page.getByText('Add existing Quews', { exact: true }).click();
   await page.getByRole('button', { name: 'Select tasks' }).click();
   if (info.project.name === 'desktop') {
     await expect(page.getByRole('menu')).toBeVisible();
@@ -104,7 +104,7 @@ test('Add existing tasks adds the picked tasks, from a sheet on touch', async ({
   await page.getByRole('button', { name: 'Add 1 task' }).click();
   await expect(page.getByTestId('assignments')).toHaveText('1');
   await expect(
-    page.getByRole('textbox', { name: 'Search tasks' })
+    page.getByRole('textbox', { name: 'Search Quews' })
   ).toBeHidden();
 });
 
@@ -139,7 +139,7 @@ test('the one New task control creates the task in the project', async ({
 }, info) => {
   await open(page);
   await taskAction(page, info.project.name).click();
-  await page.getByText('New task', { exact: true }).click();
+  await page.getByText('New Quew', { exact: true }).click();
   await expect(page.getByTestId('creates')).toHaveText('1');
   await expect(taskAction(page, info.project.name)).toHaveCount(1);
 });
@@ -151,5 +151,5 @@ test('without edit access, nothing creates a task outside the project', async ({
   await expect(
     page.getByRole('button', { name: 'Search in Launch' })
   ).toBeVisible();
-  await expect(page.getByRole('button', { name: 'New task' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'New Quew' })).toHaveCount(0);
 });

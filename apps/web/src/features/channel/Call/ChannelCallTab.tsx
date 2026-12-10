@@ -89,7 +89,7 @@ function JoinCallEmptyState(props: {
           showTooltip
         />
         <div class="flex flex-col items-center gap-1">
-          <h2 class="text-lg font-semibold">Call in progress</h2>
+          <h2 class="text-lg font-semibold">Qonnect in progress</h2>
           <ParticipantNamesLine ids={participantIds()} />
         </div>
       </div>
@@ -104,7 +104,7 @@ function JoinCallEmptyState(props: {
         disabled={props.isJoining}
       >
         <PhoneIcon class="size-5" />
-        {props.isJoining ? 'Connecting...' : 'Join call'}
+        {props.isJoining ? 'Connecting...' : 'Join Qonnect'}
       </Button>
     </div>
   );

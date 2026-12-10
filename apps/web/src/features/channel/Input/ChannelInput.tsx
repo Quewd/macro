@@ -182,7 +182,7 @@ export type ChannelInputProps = InputCallbacks & {
   /** Dismiss the host after Escape has closed inline menus or dictation. */
   onEscape?: () => void;
   onReady?: (handle: InputHandle) => void;
-  /** Offers "Start a call" in the add menu; omitted where a call can't start. */
+  /** Offers "Start a Qonnect" in the add menu; omitted where a call can't start. */
   onStartCall?: () => void;
   /** A call is live in the channel, so the add menu offers to join it. */
   callInProgress?: boolean;

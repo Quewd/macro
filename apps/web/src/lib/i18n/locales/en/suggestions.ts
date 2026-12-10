@@ -81,12 +81,12 @@ export default {
   refreshFailed: 'Couldn’t refresh. Try again.',
   caughtUpTitle: 'You’re all caught up',
   caughtUpBody: {
-    one: '{{count}} thing done today. New suggestions show up here as mail, meetings and tasks come in.',
+    one: '{{count}} thing done today. New suggestions show up here as mail, meetings and Quews come in.',
     other:
-      '{{count}} things done today. New suggestions show up here as mail, meetings and tasks come in.',
+      '{{count}} things done today. New suggestions show up here as mail, meetings and Quews come in.',
   },
   caughtUpBodyNone:
-    'New suggestions show up here as mail, meetings and tasks come in.',
+    'New suggestions show up here as mail, meetings and Quews come in.',
   dateNothingNeeded: '{{date}} · Nothing needs you right now',
   seeDone: 'See what’s done',
   browseRoutines: 'Browse routines',

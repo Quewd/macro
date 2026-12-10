@@ -157,10 +157,10 @@ function ContactContent(props: ContactProps) {
               <RecordFilesSection scope={scope()} />
             </Match>
             <Match when={section() === 'tasks'}>
-              <Suspense fallback={<CrmListSkeleton label="Loading tasks" />}>
+              <Suspense fallback={<CrmListSkeleton label="Loading Quews" />}>
                 <Show
                   when={scope()}
-                  fallback={<CrmListSkeleton label="Loading tasks" />}
+                  fallback={<CrmListSkeleton label="Loading Quews" />}
                 >
                   {(current) => <context.RecordTasks scope={current()} />}
                 </Show>

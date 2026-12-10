@@ -133,21 +133,13 @@ const SECURITY_QUESTIONS: TrustQuestion[] = [
     title: 'Can my team review the security evidence?',
     answer: () => (
       <>
-        Yes. Our security program includes SOC 2, ISO 27001, and Google CASA
-        Tier 2, with external audits and penetration testing. Ask us for the
-        latest reports. Our{' '}
+        Yes. Ask us about how we protect your data. Our{' '}
         <EvidenceLink href="https://quewd.com/dpa">
           Data Processing Agreement
         </EvidenceLink>{' '}
         describes confidentiality, safeguards, subprocessors, and data return or
         deletion.
       </>
-    ),
-  },
-  {
-    title: 'Is Quewd open source?',
-    answer: () => (
-      <>Quewd is open source. Ask us and we’ll point you to the code.</>
     ),
   },
 ];
@@ -204,9 +196,8 @@ export function OnboardingTrustDetails(props: {
                 in a separate environment.
               </p>
               <p>
-                Quewd is open source. Our security program includes independent
-                audits and penetration testing. The FAQs below link to our code,
-                security information, and data policies.
+                The FAQs below link to our security information and data
+                policies.
               </p>
             </>
           }

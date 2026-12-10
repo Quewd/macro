@@ -233,7 +233,10 @@ function CallChatView(props: ChatViewProps) {
                 </Show>
                 <ChannelInput
                   parent={chat.parent()}
-                  input={{ mode: 'channel', placeholder: 'Message this call…' }}
+                  input={{
+                    mode: 'channel',
+                    placeholder: 'Message this Qonnect…',
+                  }}
                   persistenceKey={props.persistenceKey}
                   features={props.guest ? guestFeatures : undefined}
                   autofocus={false}
@@ -257,7 +260,7 @@ function CallChatView(props: ChatViewProps) {
               <p role="alert" class="text-sm text-ink-muted">
                 {props.guest && chat.denied?.()
                   ? 'Chat is available while you are in this call.'
-                  : 'Couldn’t load chat.'}
+                  : 'Couldn’t load messages.'}
               </p>
               <button
                 type="button"

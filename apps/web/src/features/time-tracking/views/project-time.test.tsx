@@ -213,7 +213,7 @@ it('shows a person’s tasks as task rows that open from anywhere, their status 
 it('reads the breakdown again by task, with the people under each task', () => {
   const { onOpenTask } = renderTime();
 
-  fireEvent.click(screen.getByRole('radio', { name: 'Task' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Quew' }));
 
   expect(inputs.at(-1)).toMatchObject({ groupBy: 'TASK', thenBy: 'PERSON' });
   const group = screen.getByRole('button', { name: /^Draft the plan/ });
@@ -310,7 +310,7 @@ it('changes the period and says when the project held more tasks than a report c
   expect(screen.getByText('Logged in October')).toBeTruthy();
   expect(
     screen.getByText(
-      'This project has more tasks than one report can count, so these totals leave some of them out.'
+      'This project has more Quews than one report can count, so these totals leave some of them out.'
     )
   ).toBeTruthy();
 });

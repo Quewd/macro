@@ -22,7 +22,7 @@ export function useCallAgain(
     try {
       await joinChannelCall(channel, intent);
     } catch (error) {
-      toast.failure('Couldn’t join call');
+      toast.failure('Couldn’t join Qonnect');
       Telemetry.error(error, { surface: 'call-again' });
     }
   };

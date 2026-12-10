@@ -331,7 +331,7 @@ export function PrLinkChips(props: {
     props.links.tasks.map((task) => ({
       key: task.id,
       content: { type: 'md', id: task.id },
-      text: () => task.name || 'Untitled task',
+      text: () => task.name || 'Untitled Quew',
       label: () => (
         <span class="flex min-w-0 items-center gap-1">
           <PrPriorityIcon priority={task.priority} class="shrink-0" />
@@ -341,7 +341,7 @@ export function PrLinkChips(props: {
               task.closed && 'text-ink-muted line-through'
             )}
           >
-            {task.name || 'Untitled task'}
+            {task.name || 'Untitled Quew'}
           </span>
         </span>
       ),

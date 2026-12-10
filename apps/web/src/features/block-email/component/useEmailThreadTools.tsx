@@ -342,7 +342,7 @@ export function useEmailThreadTools(props: EmailThreadToolsOptions) {
       condition: offersDraftReply,
     },
     createTask: {
-      label: 'Create task',
+      label: 'Create Quew',
       icon: TaskIcon,
       action: () => props.onCreateTask?.(),
       condition: () => !!props.onCreateTask && !!emailCtx.thread()?.db_id,

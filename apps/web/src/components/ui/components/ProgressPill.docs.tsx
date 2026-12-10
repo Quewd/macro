@@ -7,7 +7,7 @@ import { ProgressPill, ProgressRing } from './ProgressPill';
 function StatesDemo() {
   return (
     <div class="flex flex-wrap items-center gap-3">
-      <ProgressPill value={0} max={0} label="No tasks" />
+      <ProgressPill value={0} max={0} label="No Quews" />
       <ProgressPill value={0} max={4} label="0 of 4 done" />
       <ProgressPill value={2} max={4} label="2 of 4 done" />
       <ProgressPill value={4} max={4} label="All done" />

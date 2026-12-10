@@ -263,7 +263,7 @@ export function useChannelRailActivity(
 
     return callStatusesByCallId().get(source.callId) === 'incoming'
       ? 'Incoming call'
-      : 'Active call';
+      : 'Active Qonnect';
   };
 
   return {

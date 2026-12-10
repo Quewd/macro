@@ -1,5 +1,5 @@
 export default {
-  chat: 'Chat',
+  chat: 'Messages',
   conversations: 'Conversations',
   search: 'Search conversations',
   notJoined: 'Not joined',
@@ -206,7 +206,7 @@ export default {
   kindThreadReplies: 'Thread replies',
   kindMentions: '@mentions',
   kindReactions: 'Emoji reactions',
-  kindCalls: 'Calls',
+  kindCalls: 'Qonnects',
   kindJoinRequests: 'Join requests',
   notificationSettingsSaved: 'Notification settings saved',
   notificationSettingsFailed: 'Couldn’t update notification settings',

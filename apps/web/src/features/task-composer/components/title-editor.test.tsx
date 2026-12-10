@@ -71,7 +71,7 @@ function openPopoverComposer(releaseEscape?: boolean) {
       }}
       onOpenAutoFocus={(event) => focusPopoverInput(event, panel ?? null)}
     >
-      <Dialog.Title>New task</Dialog.Title>
+      <Dialog.Title>New Quew</Dialog.Title>
       <div tabIndex={-1} ref={setContainer}>
         <button type="button">No template</button>
         <ComposeTaskTitleEditor

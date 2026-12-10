@@ -24,7 +24,7 @@ export function useActiveQuickCallsSource(
           }))
         : [],
     error: () =>
-      userId() && query.isError ? 'Couldn’t load active calls.' : undefined,
+      userId() && query.isError ? 'Couldn’t load active Qonnects.' : undefined,
     refresh: () => {
       fireAndForget(query.refetch(), 'meetings');
     },

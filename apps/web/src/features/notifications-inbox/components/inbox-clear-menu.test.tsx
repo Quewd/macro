@@ -44,7 +44,7 @@ describe('InboxClearMenu', () => {
       'Messages',
       'Comments',
       'Email',
-      'Tasks',
+      'Quews',
       'Pull requests',
       'Calendar',
       'Access requests',

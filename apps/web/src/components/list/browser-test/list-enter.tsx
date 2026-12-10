@@ -161,7 +161,7 @@ function TasksPane(props: { scopeId: string }) {
   const list = useFixtureList(props.scopeId, grid);
   return (
     <>
-      <PaneButton name="All tasks" />
+      <PaneButton name="All Quews" />
       <div
         ref={setGrid}
         role="grid"

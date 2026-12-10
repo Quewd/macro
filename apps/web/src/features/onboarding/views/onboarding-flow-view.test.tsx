@@ -922,7 +922,6 @@ describe('onboarding flow', () => {
   });
 
   it.each([
-    { account: 'staff', email: 'wolf@macro.com', local: false },
     { account: 'local non-staff', email: 'tester@example.com', local: true },
   ])(
     'lets $account accounts complete setup with Bypass',
@@ -946,9 +945,18 @@ describe('onboarding flow', () => {
     }
   );
 
-  it('hides Bypass from non-staff accounts outside local development', async () => {
-    setup({ resume: 'team' });
-    await heading('Built for teams.');
+  it('hides Bypass from every account outside local development, staff included', async () => {
+    setup({
+      world: {
+        viewer: {
+          id: 'macro|wolf@macro.com',
+          email: 'wolf@macro.com',
+          tutorialComplete: false,
+          licensed: false,
+        },
+      },
+    });
+    await heading('Create your workspace');
     expect(screen.queryByRole('button', { name: 'Bypass' })).toBeNull();
   });
 

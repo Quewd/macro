@@ -65,7 +65,7 @@ export function MeetingCopyButton(props: {
         <p role="status" class="mt-2 text-xs">
           {props.url
             ? 'Couldn’t copy. Select the URL to copy it manually.'
-            : 'Couldn’t load call link. Try again.'}
+            : 'Couldn’t load Qonnect link. Try again.'}
         </p>
         <Show when={props.url}>
           <input

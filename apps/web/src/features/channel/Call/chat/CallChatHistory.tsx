@@ -30,9 +30,11 @@ type CallChatHistoryProps = {
 export function CallChatHistory(props: CallChatHistoryProps) {
   if (props.render) return <CallChatHistoryContent {...props} />;
   return (
-    <section class="flex min-w-0 flex-col gap-3" aria-label="Call chat">
-      <h3 class="text-sm font-semibold text-ink">Call chat</h3>
-      <Suspense fallback={<p class="text-sm text-ink-muted">Loading chat…</p>}>
+    <section class="flex min-w-0 flex-col gap-3" aria-label="Qonnect messages">
+      <h3 class="text-sm font-semibold text-ink">Qonnect messages</h3>
+      <Suspense
+        fallback={<p class="text-sm text-ink-muted">Loading messages…</p>}
+      >
         <CallChatHistoryContent {...props} />
       </Suspense>
     </section>
@@ -69,9 +71,12 @@ function ChannelThreadHistory(props: {
   return (
     <Show when={thread.isSuccess && thread.data}>
       {(data) => (
-        <section class="flex min-w-0 flex-col gap-3" aria-label="Call chat">
+        <section
+          class="flex min-w-0 flex-col gap-3"
+          aria-label="Qonnect messages"
+        >
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-sm font-semibold text-ink">Call chat</h3>
+            <h3 class="text-sm font-semibold text-ink">Qonnect messages</h3>
             <a
               class="text-xs text-ink-muted hover:text-ink"
               href={buildMessageLink(props.channelId, props.rootId)}

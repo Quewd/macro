@@ -13,7 +13,7 @@ export default {
   chooseMeeting: 'Choose a meeting',
   noEvents: 'There are no bookable events right now.',
   minutes: { one: '{{count}} minute', other: '{{count}} minutes' },
-  macroCall: 'Quewd call',
+  macroCall: 'Qonnect',
   videoMeeting: 'Video meeting',
   meeting: 'Meeting',
   selectedTime: 'Your selected time',

@@ -20,7 +20,7 @@ export function TasksMobileControls(props: {
     scopeId: panel.splitHotkeyScope,
     enabled: panel.isPanelActive,
     search: {
-      description: 'Search tasks',
+      description: 'Search Quews',
       run: () => {
         focusSearch?.();
         return true;
@@ -35,7 +35,7 @@ export function TasksMobileControls(props: {
         <div class="ml-auto flex min-w-0 flex-1 items-center justify-end gap-2">
           <ListHeaderSearch
             wide
-            label="Search tasks"
+            label="Search Quews"
             value={state.search}
             onValueChange={(search) => setState('search', search)}
             focusResults={props.focusSearchResults}
