@@ -424,12 +424,14 @@ export function SplitHeader(props: {
               </div>
             }
           >
-            {/* The phone website opens its menu where a list view has no Back. */}
+            {/* The phone website opens its menu where a list view has no Back.
+                Notifications put it in their own filter row. */}
             <Show
               when={
-                (!panel.handle.canGoBack() &&
+                panel.handle.content().id !== 'notifications' &&
+                ((!panel.handle.canGoBack() &&
                   !splitBackFallback(panel.handle.content())) ||
-                hideMobileBack()
+                  hideMobileBack())
               }
             >
               <MobileWebMenuButton />
