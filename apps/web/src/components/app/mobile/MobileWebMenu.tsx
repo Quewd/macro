@@ -4,8 +4,9 @@ import { useSplitLayout } from '@components/app/split-layout/layout';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import NewChatIcon from '@icon/system/regular/note-pencil.svg';
+import PlusIcon from '@icon/system/regular/plus.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
+import { fireAndForget } from '@core/util/fireAndForget';
 import { cn } from '@ui';
 import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
@@ -21,14 +22,21 @@ import { ProfileRowContent, ProfileSheet } from '../sidebar-next/profile-menu';
 import { useNavItemGates } from '../sidebar-next/use-nav-item-gates';
 import { useNavigationUnread } from '../use-navigation-unread';
 import { MobileDrawer } from './MobileDrawer';
+import { MobileWebRecents } from './MobileWebRecents';
 import { foregroundPageId } from './mobile-web-menu-parts';
 import { MobileWebMenuState } from './mobile-web-menu-state';
 
-/** One of the menu's rows: 44px tall on a 48px pitch, a 20px icon, 16px text. */
+/**
+ * One of the menu's rows, sized like ChatGPT's and Claude's phone sidebars:
+ * 40px tall on a 44px pitch, a 22px icon, 17px text. Pixel sizes, so a large
+ * iOS text size does not blow the menu up.
+ */
 function MenuRow(props: {
   icon?: (props: { class?: string }) => JSX.Element;
   label: string;
   current?: boolean;
+  /** Claude's New row: a filled surface even when not current. */
+  filled?: boolean;
   unread?: boolean;
   trailing?: JSX.Element;
   onClick: () => void;
@@ -39,13 +47,19 @@ function MenuRow(props: {
       type="button"
       data-press-surface=""
       aria-current={props.current ? 'page' : undefined}
-      class="relative flex h-11 w-full shrink-0 items-center gap-3 rounded-[10px] px-3 text-left text-base text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:bg-ink/8 aria-[current=page]:font-medium"
+      class={cn(
+        'relative flex h-10 w-full shrink-0 items-center gap-3 rounded-[10px] px-3 text-left text-[17px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:bg-ink/8 aria-[current=page]:font-medium',
+        props.filled && 'bg-ink/8'
+      )}
       onClick={() => props.onClick()}
       {...props.attributes}
     >
       <Show when={props.icon}>
         {(icon) => (
-          <Dynamic component={icon()} class="size-5 shrink-0 text-ink" />
+          <Dynamic
+            component={icon()}
+            class="size-[22px] shrink-0 text-ink"
+          />
         )}
       </Show>
       <span class="min-w-0 flex-1 truncate">{props.label}</span>
@@ -126,14 +140,13 @@ export function MobileWebMenu() {
       referredFrom: 'sidebar',
     });
   };
-  const newChat = () => {
+  // The same centred New menu as the desktop's New button (chat, task, doc...).
+  const openNew = async () => {
     close();
-    navigateToSidebarView({
-      viewId: 'home',
-      shiftKey: false,
-      openWithSplit: layout.openWithSplit,
-      referredFrom: 'sidebar',
-    });
+    const { setCreateMenuOpen } = await import(
+      '@app/features/command/Launcher'
+    );
+    setCreateMenuOpen(true);
   };
   const search = () => {
     close();
@@ -181,15 +194,17 @@ export function MobileWebMenu() {
                 </button>
               </div>
             </div>
+            <div class="flex min-h-0 flex-1 flex-col overflow-y-auto">
             <nav
               aria-label={t('nav.sidebar')}
               class="flex shrink-0 flex-col gap-1 px-3 pt-1.5"
             >
               <MenuRow
-                icon={NewChatIcon}
-                label={t('nav.newChat')}
-                onClick={newChat}
-                attributes={{ 'data-mobile-web-menu-new-chat': '' }}
+                icon={PlusIcon}
+                label={t('nav.newItem')}
+                filled
+                onClick={() => fireAndForget(openNew(), 'mobile-web-menu-new')}
+                attributes={{ 'data-mobile-web-menu-new': '' }}
               />
               <For each={sections()}>
                 {(item) => (
@@ -257,8 +272,10 @@ export function MobileWebMenu() {
                 if (control && control !== row && row.contains(control)) return;
                 close();
               }}
-              class="relative mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto [--mobile-content-inset-top:0px] [--safe-top:0px]"
+              class="relative flex shrink-0 flex-col empty:hidden [--mobile-content-inset-top:0px] [--safe-top:0px] not-empty:mt-4"
             />
+            <MobileWebRecents onPick={close} />
+            </div>
             <div class="shrink-0 px-3 pt-2 pb-[max(12px,var(--safe-bottom,0px))]">
               <button
                 type="button"

@@ -58,7 +58,10 @@ export function InboxSenderAvatar(props: {
     return isMobile() ? 'lg' : 'md';
   };
   const frame = () =>
-    props.compact ? 'size-4 mobile:size-6' : 'size-6 mobile:size-10';
+    props.compact
+      ? 'size-4 mobile:size-6'
+      : // The phone website's denser rows shrink the 40px avatar to 32px.
+        'size-6 mobile:size-10 mobile-web:size-8 mobile-web:[&>:first-child]:size-8!';
 
   const Person = (person: { children: JSX.Element }) => (
     <span class={cn('relative block', frame())}>
@@ -75,14 +78,14 @@ export function InboxSenderAvatar(props: {
             data-kind-badge={props.kind}
             // Cuts the badge out of the avatar, in the color of the row behind it.
             class={cn(
-              'flex size-[18px] items-center justify-center rounded-full bg-control-raised ring-2 ring-(--inbox-row-surface) mobile:size-6',
+              'flex size-[18px] items-center justify-center rounded-full bg-control-raised ring-2 ring-(--inbox-row-surface) mobile:size-6 mobile-web:size-5',
               inboxEntityColor(props.entity)
             )}
           >
             <InboxKindIcon
               kind={props.kind}
               entity={props.entity}
-              class="size-[11px] mobile:size-3.5"
+              class="size-[11px] mobile:size-3.5 mobile-web:size-3"
             />
           </span>
         </Tooltip>

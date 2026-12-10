@@ -92,7 +92,7 @@ export function NotificationRow(props: NotificationRowProps) {
     >
       <div
         role="gridcell"
-        class="relative flex gap-3 py-3 pr-4 pl-6 touch:min-h-[44px] mobile:pl-7"
+        class="relative flex gap-3 py-3 pr-4 pl-6 touch:min-h-[44px] mobile:pl-7 mobile-web:py-2.5"
       >
         <UnreadGutter unseen={props.unseen} />
         <span

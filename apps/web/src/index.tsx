@@ -7,6 +7,7 @@ import '@fontsource-variable/playfair-display';
 // SolidDevtools retains disposed memos, causes memory leak
 // import 'solid-devtools';
 import { initializeLexical } from '@core/component/LexicalMarkdown/init';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { markHighlightInheritance } from '@core/util/highlightInheritance';
@@ -37,6 +38,8 @@ const renderApp = () => {
   document.documentElement.dataset.touchDevice = isTouchDevice()
     ? 'true'
     : 'false';
+  // The phone website sizes like ChatGPT's and Claude's: no Dynamic Type root.
+  if (isMobileWeb()) document.documentElement.dataset.mobileWeb = '';
   markHighlightInheritance();
 
   // Track current input modality (keyboard / mouse / touch) on the document element.
@@ -141,8 +144,10 @@ async function main() {
 
   // Local vite dev server only (its /__review middleware stores the comments):
   // `import.meta.hot` is absent from every built bundle, so this is stripped.
+  // VITE_REVIEW_MODE=off keeps it off a dev server someone uses as the app.
   if (
     import.meta.env.VITE_LOCAL_STACK === 'true' &&
+    import.meta.env.VITE_REVIEW_MODE !== 'off' &&
     import.meta.env.DEV &&
     import.meta.hot
   ) {
