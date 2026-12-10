@@ -3,7 +3,7 @@
 Quewd computers: hosted VMs a team gets, each running macrod; nothing here bills.
 `domain::lifecycle::transition` is pure; `ComputerRepo::apply` locks the row and
 stores state, outbox effects and timers in one transaction. Read [Quewd
-computers](../../docs/architecture/macro-computers.md) first, and the [rollout
+computers](../../docs/architecture/quewd-computers.md) first, and the [rollout
 runbook](../../docs/runbooks/firecracker-computers-rollout.md) for release
 channels, the release rollout and runtime updates.
 

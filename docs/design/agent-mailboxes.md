@@ -9,7 +9,7 @@ and address of its own. The agent reads, sends and replies through routes and
 SDK methods that act only on its own mailbox. In v1 the mailbox is hosted by
 deadsimple.email, a mailbox-as-a-service provider, through its REST API. The
 provider sits behind one provider-neutral port (`MailProvider`), so an
-IMAP/SMTP-attached mailbox or a Quewd-hosted one (`macro-hosted-email.md`) can
+IMAP/SMTP-attached mailbox or a Quewd-hosted one (`quewd-hosted-email.md`) can
 replace it later.
 
 ## Shape

@@ -22,7 +22,7 @@ paths:
   - "crates/hosted_runtimes/src/domain/models.rs"
   - "crates/hosted_runtimes/src/domain/operator/test.rs"
   - "docs/agent-guide/settings.md"
-  - "docs/architecture/macro-computers.md"
+  - "docs/architecture/quewd-computers.md"
   - "packages/sdk/generated/auth/index.ts"
   - "packages/sdk/generated/auth/types.gen.ts"
   - "packages/sdk/specs/auth.json"

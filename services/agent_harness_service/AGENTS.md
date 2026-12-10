@@ -46,5 +46,5 @@ tables here.
   `-- --include-ignored` with Deno 2.9.6 on `PATH` for real-runtime routines.
 - `just session-log <channel_id>` reads a session's protocol log.
 
-Docs: [computers](../../docs/architecture/macro-computers.md),
+Docs: [computers](../../docs/architecture/quewd-computers.md),
 [rollout](../../docs/runbooks/firecracker-computers-rollout.md).

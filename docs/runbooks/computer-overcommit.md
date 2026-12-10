@@ -5,7 +5,7 @@ allocation ratios let awake computers' vCPUs and memory exceed the host's,
 and live memory limits keep what they actually use in check. Every setting is
 a column of the host's `hosted_runtime_host` row, so tuning a host is an
 `UPDATE`, never a deploy. How it works: the **Overcommit** and **Relief and
-wakes** entries of [Quewd computers](../architecture/macro-computers.md);
+wakes** entries of [Quewd computers](../architecture/quewd-computers.md);
 rollout order: [Firecracker computers rollout](../architecture/firecracker-computers-rollout.md).
 
 ## Settings

@@ -22,7 +22,7 @@ Email: [frontend architecture](architecture/email.md) and
 
 Billing: the [Stripe event inbox](architecture/stripe-event-inbox.md).
 
-Quewd computers: [architecture](architecture/macro-computers.md), the
+Quewd computers: [architecture](architecture/quewd-computers.md), the
 [setup trace runbook](runbooks/computer-setup-traces.md), the
 [Firecracker security model](architecture/firecracker-computers-security.md), the
 [teammate Home Manager](architecture/teammate-home-manager.md), the

@@ -23,7 +23,7 @@ paths:
   - "crates/hosted_runtimes/src/outbound/pg/test.rs"
   - "crates/hosted_runtimes/src/outbound/pg/test/capacity.rs"
   - "docs/agent-guide/settings.md"
-  - "docs/architecture/macro-computers.md"
+  - "docs/architecture/quewd-computers.md"
 severity: user-facing
 source: enriched
 ---

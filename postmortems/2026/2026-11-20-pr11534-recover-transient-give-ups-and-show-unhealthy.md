@@ -66,7 +66,7 @@ paths:
   - "crates/team_agents/src/outbound/hosted_runtimes_computers.rs"
   - "crates/team_agents/src/outbound/hosted_runtimes_computers/test.rs"
   - "docs/agent-guide/settings.md"
-  - "docs/architecture/macro-computers.md"
+  - "docs/architecture/quewd-computers.md"
   - "packages/sdk/generated/auth/types.gen.ts"
   - "packages/sdk/specs/auth.json"
   - "services/agent_harness_service/src/computers/default_agent/test.rs"

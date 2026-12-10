@@ -6,7 +6,7 @@ there is no cutover, no dual backend, and no data migration from Incus.
 
 Related: [host agent](../architecture/firecracker-computers.md),
 [security model](../architecture/firecracker-computers-security.md),
-[Quewd computers](../architecture/macro-computers.md),
+[Quewd computers](../architecture/quewd-computers.md),
 [host provisioning](../guides/firecracker-host-provisioning.md),
 [Firecracker runbook](firecracker-computers.md),
 [capacity runbook](computer-capacity.md).

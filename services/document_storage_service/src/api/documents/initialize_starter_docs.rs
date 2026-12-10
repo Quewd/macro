@@ -31,7 +31,7 @@ use system_properties::{PriorityOption, StatusOption, SystemPropertyKey};
 /// Also the name `get_starter_docs` resolves the guide by, so the two stay in
 /// sync from one definition.
 pub(in crate::api) const HOW_TO_GUIDE_NAME: &str = "Quewd how to guide";
-const HOW_TO_GUIDE_TEMPLATE: &str = include_str!("./template/macro_how_to_guide.md");
+const HOW_TO_GUIDE_TEMPLATE: &str = include_str!("./template/quewd_how_to_guide.md");
 
 /// A starter task the templates can mention. Mention tags embed the target's
 /// document id and name, which don't exist at authoring time, so templates

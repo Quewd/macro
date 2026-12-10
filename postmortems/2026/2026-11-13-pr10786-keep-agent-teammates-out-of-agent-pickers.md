@@ -86,7 +86,7 @@ paths:
   - "crates/hosted_runtimes/src/outbound/pg/test/agents.rs"
   - "crates/scheduled_action/src/inbound/axum_router.rs"
   - "docs/agent-guide/settings.md"
-  - "docs/architecture/macro-computers.md"
+  - "docs/architecture/quewd-computers.md"
   - "packages/sdk/generated/storage/types.gen.ts"
   - "packages/sdk/specs/storage.json"
   - "services/agent_harness_service/src/bots_directory.rs"

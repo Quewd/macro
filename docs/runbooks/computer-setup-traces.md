@@ -8,7 +8,7 @@ agent is online.
 
 The purchase request is the root (for an agent teammate, the web app's
 `team-agent.add`). Every later step joins it during the first start, which for
-an agent teammate lasts until the agent reports online ([Quewd computers: Observability](../architecture/macro-computers.md#observability)):
+an agent teammate lasts until the agent reports online ([Quewd computers: Observability](../architecture/quewd-computers.md#observability)):
 
 | Span | Service | Meaning |
 | --- | --- | --- |

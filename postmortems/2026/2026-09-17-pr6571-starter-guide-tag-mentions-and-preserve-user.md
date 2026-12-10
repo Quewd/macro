@@ -22,7 +22,7 @@ paths:
   - "crates/properties/src/outbound/property_option_queries.rs"
   - "docs/AGENT_GUIDE/login.md"
   - "services/document_storage_service/src/api/documents/initialize_starter_docs.rs"
-  - "services/document_storage_service/src/api/documents/template/macro_how_to_guide.md"
+  - "services/document_storage_service/src/api/documents/template/quewd_how_to_guide.md"
 severity: user-facing
 source: enriched
 ---

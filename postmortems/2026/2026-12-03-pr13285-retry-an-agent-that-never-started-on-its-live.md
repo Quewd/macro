@@ -9,7 +9,7 @@ paths:
   - "crates/hosted_runtimes/src/domain/lifecycle.rs"
   - "crates/hosted_runtimes/src/domain/lifecycle/test.rs"
   - "crates/hosted_runtimes/src/domain/lifecycle/test/first_start.rs"
-  - "docs/architecture/macro-computers.md"
+  - "docs/architecture/quewd-computers.md"
 severity: user-facing
 source: enriched
 ---

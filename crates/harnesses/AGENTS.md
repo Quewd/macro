@@ -37,4 +37,4 @@ authorize through `authorize_harness(caller, id, HarnessPermission::…)`.
 - Hosted harnesses start with `allow_permission_bypass` on; paired machines
   keep it off until their owner turns it on.
 
-Design: `docs/architecture/macro-computers.md`.
+Design: `docs/architecture/quewd-computers.md`.

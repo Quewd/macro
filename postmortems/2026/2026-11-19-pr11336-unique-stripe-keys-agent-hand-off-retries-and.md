@@ -61,7 +61,7 @@ paths:
   - "crates/teams/AGENTS.md"
   - "crates/teams/src/outbound/customer_repo/item_changes.rs"
   - "crates/teams/src/outbound/customer_repo/item_changes/test.rs"
-  - "docs/architecture/macro-computers.md"
+  - "docs/architecture/quewd-computers.md"
   - "docs/runbooks/firecracker-computers-rollout.md"
   - "infra/stacks/monitoring/monitors/computers.ts"
   - "services/agent_harness_service/Cargo.toml"

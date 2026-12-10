@@ -1,4 +1,4 @@
-id: rust-macro-connect-flag-in-policy
+id: rust-quewd-connect-flag-in-policy
 valid:
   - |
     // A comment may name the `macro-connect` rollout.

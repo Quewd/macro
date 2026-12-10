@@ -19,7 +19,7 @@ paths:
   - "crates/incus_client/src/client/test/volumes.rs"
   - "crates/incus_client/src/lib.rs"
   - "crates/incus_client/src/model.rs"
-  - "docs/architecture/macro-computers.md"
+  - "docs/architecture/quewd-computers.md"
 severity: user-facing
 source: enriched
 ---

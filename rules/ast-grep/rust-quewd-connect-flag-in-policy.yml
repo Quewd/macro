@@ -1,4 +1,4 @@
-id: rust-macro-connect-flag-in-policy
+id: rust-quewd-connect-flag-in-policy
 language: rust
 severity: error
 message: Only crates/connectors/src/domain/policy.rs names the `macro-connect` flag; ask the connectors services what a user has instead.

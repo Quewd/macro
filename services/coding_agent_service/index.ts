@@ -1,7 +1,7 @@
 import { msg } from '@macro-inc/sdk';
 import { Hono } from 'hono';
 import { logger } from 'hono/logger';
-import { macro } from './src/macro';
+import { macro } from './src/quewd';
 import { startSession } from './src/session';
 
 // "start_agent_session <repo-url> [prompt...]" in any channel the bot can see.

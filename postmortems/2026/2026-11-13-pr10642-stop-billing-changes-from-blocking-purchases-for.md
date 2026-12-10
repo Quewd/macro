@@ -30,7 +30,7 @@ paths:
   - "crates/teams/src/outbound/customer_repo/billing.rs"
   - "crates/teams/src/outbound/customer_repo/item_changes.rs"
   - "crates/teams/src/outbound/customer_repo/item_changes/test.rs"
-  - "docs/architecture/macro-computers.md"
+  - "docs/architecture/quewd-computers.md"
   - "packages/sdk/generated/auth/types.gen.ts"
   - "packages/sdk/specs/auth.json"
   - "services/agent_harness_service/src/computers.rs"

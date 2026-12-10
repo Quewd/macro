@@ -31,7 +31,7 @@ paths:
   - "crates/hosted_runtimes/src/outbound/docker_fleet.rs"
   - "crates/hosted_runtimes/src/outbound/incus_fleet.rs"
   - "crates/hosted_runtimes/src/outbound/incus_fleet/test.rs"
-  - "docs/architecture/macro-computers.md"
+  - "docs/architecture/quewd-computers.md"
   - "nix/macro-box/AGENTS.md"
   - "nix/macro-box/_guest.nix"
   - "nix/macro-box/_vm-test.nix"

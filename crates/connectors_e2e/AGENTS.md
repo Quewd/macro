@@ -38,6 +38,6 @@ fixture is unset skips the same way. CI reads secrets and repository variables
 - A scenario restores what it changed (re-enables, removes the server it
   added) even when it fails, so the next run starts clean.
 
-Rules: `rules/ast-grep/rust-macro-connect-flag-in-policy.yml`,
+Rules: `rules/ast-grep/rust-quewd-connect-flag-in-policy.yml`,
 `rules/ast-grep/ts-connection-state-through-connectors-queries.yml`; alerts:
 `docs/development/ci.md`.

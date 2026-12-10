@@ -1,4 +1,4 @@
-id: rust-macro-connect-flag-in-policy
+id: rust-quewd-connect-flag-in-policy
 snapshots:
   ? |
     async fn on(flags: &Flags, user: &User) -> bool { flags.is_enabled("macro-connect", user).await }
