@@ -177,6 +177,7 @@ async fn position_and_cached_watermarks_show_records_not_yet_received() {
                 inner: DefaultConsumerContext,
                 observer: None,
                 offset_resets: statistics::offset_resets_counter(),
+                membership: Default::default(),
             })
             .expect("consumer");
     let mut assignment = TopicPartitionList::new();
@@ -275,6 +276,7 @@ async fn a_position_past_the_log_is_reset_and_counted() {
                     .meter("test")
                     .u64_counter("kafka.consumer.offset_resets")
                     .build(),
+                membership: Default::default(),
             })
             .expect("consumer");
     let mut assignment = TopicPartitionList::new();
@@ -383,4 +385,232 @@ fn a_record_hands_on_its_producers_trace_context_and_drops_a_malformed_one() {
     );
     let _attached = ambient.attach();
     assert!(record_trace_context(&record(traceparent("not-a-trace"))).is_none());
+}
+
+/// An idle grouped consumer parked in one long `recv`, as the services are,
+/// loses its coordinator for longer than its session timeout, then gets its
+/// partitions back once the coordinator answers.
+#[tokio::test(flavor = "multi_thread")]
+async fn idle_member_rejoins_after_its_coordinator_comes_back() {
+    use rdkafka::types::{RDKafkaApiKey, RDKafkaRespErr};
+    use std::sync::Arc;
+
+    let cluster = MockCluster::new(1).expect("mock cluster");
+    cluster.create_topic("idle", 2, 1).expect("topic");
+    let mut config = grouped_config::<TestConsumerGroup>(&cluster.bootstrap_servers());
+    config
+        .set("session.timeout.ms", "6000")
+        .set("heartbeat.interval.ms", "500");
+    let consumer: StreamConsumer<_> = config
+        .create_with_context(StatisticsContext {
+            inner: DefaultConsumerContext,
+            observer: None,
+            offset_resets: statistics::offset_resets_counter(),
+            membership: Default::default(),
+        })
+        .expect("consumer");
+    let consumer = Arc::new(KafkaEventConsumer::<TestConsumerGroup> {
+        consumer: ConsumerTransport(Either::Left(consumer)),
+        marker: PhantomData,
+    });
+    consumer.subscribe(&["idle"]).expect("subscribe");
+    let parked = Arc::clone(&consumer);
+    let receiver = tokio::spawn(async move {
+        loop {
+            let _ = parked.recv().await;
+        }
+    });
+
+    let assigned = |consumer: &KafkaEventConsumer<TestConsumerGroup>| {
+        consumer.assignment().map(|list| list.count()).unwrap_or(0)
+    };
+    let wait_for = async |want: bool, within: Duration| {
+        let deadline = tokio::time::Instant::now() + within;
+        while tokio::time::Instant::now() < deadline {
+            if (assigned(&consumer) > 0) == want {
+                return true;
+            }
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        false
+    };
+    assert!(
+        wait_for(true, Duration::from_secs(20)).await,
+        "first assignment"
+    );
+
+    let outage: Vec<_> =
+        std::iter::repeat_n(RDKafkaRespErr::RD_KAFKA_RESP_ERR_NOT_COORDINATOR, 1_000).collect();
+    for api in [
+        RDKafkaApiKey::Heartbeat,
+        RDKafkaApiKey::JoinGroup,
+        RDKafkaApiKey::SyncGroup,
+        RDKafkaApiKey::FindCoordinator,
+        RDKafkaApiKey::OffsetCommit,
+    ] {
+        cluster.request_errors(api, &outage);
+    }
+    let lost = wait_for(false, Duration::from_secs(20)).await;
+    for api in [
+        RDKafkaApiKey::Heartbeat,
+        RDKafkaApiKey::JoinGroup,
+        RDKafkaApiKey::SyncGroup,
+        RDKafkaApiKey::FindCoordinator,
+        RDKafkaApiKey::OffsetCommit,
+    ] {
+        cluster.clear_request_errors(api);
+    }
+    eprintln!("assignment lost during the outage: {lost}");
+
+    let back = wait_for(true, Duration::from_secs(30)).await;
+    receiver.abort();
+    assert!(back, "the idle member never got its partitions back");
+}
+
+/// The same when the broker itself goes away for longer than the session
+/// timeout (connections refused), then comes back.
+#[tokio::test(flavor = "multi_thread")]
+async fn idle_member_rejoins_after_its_broker_restarts() {
+    use std::sync::Arc;
+
+    let cluster = MockCluster::new(1).expect("mock cluster");
+    cluster.create_topic("idle", 2, 1).expect("topic");
+    let mut config = grouped_config::<TestConsumerGroup>(&cluster.bootstrap_servers());
+    config
+        .set("session.timeout.ms", "6000")
+        .set("heartbeat.interval.ms", "500");
+    let consumer: StreamConsumer<_> = config
+        .create_with_context(StatisticsContext {
+            inner: DefaultConsumerContext,
+            observer: None,
+            offset_resets: statistics::offset_resets_counter(),
+            membership: Default::default(),
+        })
+        .expect("consumer");
+    let consumer = Arc::new(KafkaEventConsumer::<TestConsumerGroup> {
+        consumer: ConsumerTransport(Either::Left(consumer)),
+        marker: PhantomData,
+    });
+    consumer.subscribe(&["idle"]).expect("subscribe");
+    let parked = Arc::clone(&consumer);
+    let receiver = tokio::spawn(async move {
+        loop {
+            let _ = parked.recv().await;
+        }
+    });
+    let assigned = |consumer: &KafkaEventConsumer<TestConsumerGroup>| {
+        consumer.assignment().map(|list| list.count()).unwrap_or(0)
+    };
+    let wait_for = async |want: bool, within: Duration| {
+        let deadline = tokio::time::Instant::now() + within;
+        while tokio::time::Instant::now() < deadline {
+            if (assigned(&consumer) > 0) == want {
+                return true;
+            }
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        false
+    };
+    assert!(
+        wait_for(true, Duration::from_secs(20)).await,
+        "first assignment"
+    );
+    cluster.broker_down(1).expect("broker down");
+    let lost = wait_for(false, Duration::from_secs(20)).await;
+    tokio::time::sleep(Duration::from_secs(4)).await;
+    cluster.broker_up(1).expect("broker up");
+    eprintln!("assignment lost while the broker was down: {lost}");
+    let back = wait_for(true, Duration::from_secs(40)).await;
+    receiver.abort();
+    assert!(back, "the idle member never got its partitions back");
+}
+
+/// The watch itself: a member kept out of its group past the grace period
+/// (the coordinator refuses its joins) subscribes again, and once the
+/// coordinator answers it holds its partitions again.
+#[tokio::test(flavor = "multi_thread")]
+async fn a_member_kept_out_of_its_group_rejoins_and_gets_its_partitions_back() {
+    use rdkafka::types::{RDKafkaApiKey, RDKafkaRespErr};
+    use std::sync::Arc;
+
+    let cluster = MockCluster::new(1).expect("mock cluster");
+    cluster.create_topic("idle", 2, 1).expect("topic");
+    let mut config = grouped_config::<TestConsumerGroup>(&cluster.bootstrap_servers());
+    config
+        .set("session.timeout.ms", "6000")
+        .set("heartbeat.interval.ms", "500");
+    let consumer: StreamConsumer<_> = config
+        .create_with_context(StatisticsContext {
+            inner: DefaultConsumerContext,
+            observer: None,
+            offset_resets: statistics::offset_resets_counter(),
+            membership: Default::default(),
+        })
+        .expect("consumer");
+    let consumer = Arc::new(KafkaEventConsumer::<TestConsumerGroup> {
+        consumer: ConsumerTransport(Either::Left(consumer)),
+        marker: PhantomData,
+    });
+    consumer.subscribe(&["idle"]).expect("subscribe");
+    let parked = Arc::clone(&consumer);
+    let receiver = tokio::spawn(async move {
+        loop {
+            let _ = parked.recv().await;
+        }
+    });
+    let assigned = |consumer: &KafkaEventConsumer<TestConsumerGroup>| {
+        consumer.assignment().map(|list| list.count()).unwrap_or(0)
+    };
+    let rejoins = |consumer: &KafkaEventConsumer<TestConsumerGroup>| {
+        either::for_both!(&consumer.consumer.0, inner => {
+            inner.context().membership.with(|watch| watch.rejoins())
+        })
+    };
+    let wait_for = async |want: bool, within: Duration| {
+        let deadline = tokio::time::Instant::now() + within;
+        while tokio::time::Instant::now() < deadline {
+            if (assigned(&consumer) > 0) == want {
+                return true;
+            }
+            tokio::time::sleep(Duration::from_millis(200)).await;
+        }
+        false
+    };
+    assert!(
+        wait_for(true, Duration::from_secs(20)).await,
+        "first assignment"
+    );
+    assert_eq!(rejoins(&consumer), 0, "a healthy member does not rejoin");
+
+    let refused: Vec<_> =
+        std::iter::repeat_n(RDKafkaRespErr::RD_KAFKA_RESP_ERR_NOT_COORDINATOR, 100_000).collect();
+    let group_apis = [
+        RDKafkaApiKey::Heartbeat,
+        RDKafkaApiKey::JoinGroup,
+        RDKafkaApiKey::SyncGroup,
+        RDKafkaApiKey::FindCoordinator,
+    ];
+    for api in group_apis {
+        cluster.request_errors(api, &refused);
+    }
+    assert!(
+        wait_for(false, Duration::from_secs(20)).await,
+        "partitions lost"
+    );
+    let deadline = tokio::time::Instant::now() + membership::REJOIN_AFTER * 3;
+    while rejoins(&consumer) == 0 && tokio::time::Instant::now() < deadline {
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    let rejoined = rejoins(&consumer);
+    for api in group_apis {
+        cluster.clear_request_errors(api);
+    }
+    eprintln!("rejoins while kept out: {rejoined}");
+    let back = wait_for(true, Duration::from_secs(40)).await;
+    receiver.abort();
+    assert!(
+        rejoined >= 1,
+        "the watch never rejoined a member kept out of its group"
+    );
+    assert!(back, "the member never got its partitions back");
 }

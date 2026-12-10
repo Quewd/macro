@@ -1,12 +1,13 @@
 //! Opt-in statistics delivery without changing assignment or commit behavior.
 
 use std::sync::Arc;
+use std::time::Instant;
 
 use opentelemetry::{KeyValue, metrics::Counter};
 use rdkafka::{
     client::{ClientContext, OAuthToken},
     config::RDKafkaLogLevel,
-    consumer::ConsumerContext,
+    consumer::{BaseConsumer, Consumer as _, ConsumerContext, Rebalance, RebalanceProtocol},
     error::KafkaError,
     statistics::Statistics,
 };
@@ -28,6 +29,8 @@ pub(crate) struct StatisticsContext<C> {
     pub(crate) inner: C,
     pub(crate) observer: Option<ConsumerStatistics>,
     pub(crate) offset_resets: Counter<u64>,
+    /// Whether this member holds an assignment, for [`crate::membership`].
+    pub(crate) membership: Arc<crate::membership::Membership>,
 }
 
 /// [`OFFSET_RESETS`] on the global meter provider. Build it after the
@@ -102,8 +105,25 @@ impl<C: ClientContext> ClientContext for StatisticsContext<C> {
     }
 }
 
-// Both supported inner contexts use the default rebalance/commit callbacks.
-impl<C: ConsumerContext> ConsumerContext for StatisticsContext<C> {}
+// Both supported inner contexts use the default rebalance/commit callbacks;
+// this only watches their outcome.
+impl<C: ConsumerContext> ConsumerContext for StatisticsContext<C> {
+    fn post_rebalance(&self, base_consumer: &BaseConsumer<Self>, rebalance: &Rebalance<'_>) {
+        let now = Instant::now();
+        self.membership.with(|watch| match rebalance {
+            Rebalance::Assign(_) => watch.assigned(),
+            // A cooperative revoke can take some partitions and leave others.
+            Rebalance::Revoke(_)
+                if matches!(
+                    base_consumer.rebalance_protocol(),
+                    RebalanceProtocol::Cooperative
+                ) && base_consumer
+                    .assignment()
+                    .is_ok_and(|assignment| assignment.count() > 0) => {}
+            Rebalance::Revoke(_) | Rebalance::Error(_) => watch.unassigned(now),
+        });
+    }
+}
 
 #[cfg(test)]
 mod test;

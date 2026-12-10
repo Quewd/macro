@@ -31,6 +31,7 @@ pub use msk_iam::{MskIamClientContext, configure_sasl_iam};
 pub use statistics::ConsumerStatistics;
 use statistics::StatisticsContext;
 
+mod membership;
 mod msk_iam;
 pub mod progress;
 mod statistics;
@@ -325,6 +326,7 @@ fn create_consumer_from_env<T>(
                     inner: DefaultConsumerContext,
                     observer,
                     offset_resets: statistics::offset_resets_counter(),
+                    membership: Default::default(),
                 })
                 .map_err(KafkaConsumerError::Plaintext)?,
         ),
@@ -336,6 +338,7 @@ fn create_consumer_from_env<T>(
                         inner: MskIamClientContext::from_env(),
                         observer,
                         offset_resets: statistics::offset_resets_counter(),
+                        membership: Default::default(),
                     })
                     .map_err(KafkaConsumerError::MskIam)?,
             )
@@ -471,9 +474,49 @@ impl KafkaEventProducer {
 impl<T> KafkaEventConsumer<T> {
     /// Receives the next Kafka message.
     ///
-    /// `StreamConsumer::recv` is cancel-safe and may be used in `tokio::select!`.
+    /// Cancel-safe, so it may be used in `tokio::select!`. While it waits, a
+    /// subscribed consumer that lost its partitions and did not get them back
+    /// rejoins its group ([`membership`]).
     pub async fn recv(&self) -> KafkaResult<BorrowedMessage<'_>> {
-        either::for_both!(&self.consumer.0, consumer => consumer.recv().await)
+        loop {
+            // `StreamConsumer::recv` is cancel-safe. Starting it again each
+            // check also polls the queue afresh, serving a rebalance event
+            // that arrived without waking the receive. This is a liveness
+            // watchdog over librdkafka, which offers no signal to wait on.
+            let received = either::for_both!(&self.consumer.0, consumer => {
+                tokio::time::timeout(membership::CHECK_EVERY, consumer.recv()).await
+            });
+            match received {
+                Ok(message) => return message,
+                Err(_) => self.watch_membership(),
+            }
+        }
+    }
+
+    fn watch_membership(&self) {
+        either::for_both!(&self.consumer.0, consumer => {
+            let membership = &consumer.context().membership;
+            let verdict = membership.with(|watch| watch.check(std::time::Instant::now()));
+            if let membership::Verdict::Rejoin(out_for) = verdict {
+                let (group, topics) = membership
+                    .with(|watch| (watch.group(), watch.topics().to_vec()));
+                tracing::warn!(
+                    messaging.consumer.group.name = group,
+                    ?topics,
+                    out_for_secs = out_for.as_secs(),
+                    "kafka consumer has had no partitions too long; rejoining its group"
+                );
+                consumer.unsubscribe();
+                let topics: Vec<&str> = topics.iter().map(String::as_str).collect();
+                if let Err(error) = consumer.subscribe(&topics) {
+                    tracing::error!(
+                        messaging.consumer.group.name = group,
+                        error = ?error,
+                        "kafka consumer failed to subscribe again; retrying later"
+                    );
+                }
+            }
+        });
     }
 
     /// Pauses the partition containing `message`.
@@ -535,7 +578,13 @@ impl<T: GroupName> KafkaEventConsumer<T> {
 
     /// Subscribes the consumer to exactly the provided topics.
     pub fn subscribe(&self, topics: &[&str]) -> KafkaResult<()> {
-        either::for_both!(&self.consumer.0, consumer => consumer.subscribe(topics))
+        either::for_both!(&self.consumer.0, consumer => {
+            consumer.subscribe(topics)?;
+            consumer.context().membership.with(|watch| {
+                watch.subscribed(T::GROUP_NAME, topics, std::time::Instant::now());
+            });
+            Ok(())
+        })
     }
 
     /// Commits a message using the caller-selected commit mode.

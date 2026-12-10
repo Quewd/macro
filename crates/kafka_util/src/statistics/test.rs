@@ -19,6 +19,7 @@ fn observer_receives_statistics_once_without_default_payload_logging() {
     let context = StatisticsContext {
         inner: DefaultConsumerContext,
         offset_resets: offset_resets_counter(),
+        membership: Default::default(),
         observer: Some(Arc::new(move |stats| {
             assert_eq!(stats.rxmsgs, 12);
             observed.fetch_add(1, Ordering::SeqCst);
@@ -54,6 +55,7 @@ fn wrapping_statistics_preserves_iam_token_refresh() {
     let context = StatisticsContext {
         inner: AuthContext,
         offset_resets: offset_resets_counter(),
+        membership: Default::default(),
         observer: None,
     };
     let token = context
@@ -97,6 +99,7 @@ async fn ungrouped_consumer_reports_application_offsets_without_commits() {
         .create_with_context(StatisticsContext {
             inner: DefaultConsumerContext,
             offset_resets: offset_resets_counter(),
+            membership: Default::default(),
             observer: Some(observer),
         })
         .expect("consumer");
@@ -182,6 +185,7 @@ fn only_offset_reset_warnings_are_counted_by_topic() {
         inner: DefaultConsumerContext,
         observer: None,
         offset_resets: provider.meter("test").u64_counter(OFFSET_RESETS).build(),
+        membership: Default::default(),
     };
 
     context.log(RDKafkaLogLevel::Warning, OFFSET_FACILITY, OUT_OF_RANGE);
@@ -234,6 +238,7 @@ async fn statistics_keep_arriving_while_idle_and_stop_without_polling() {
         .create_with_context(StatisticsContext {
             inner: DefaultConsumerContext,
             offset_resets: offset_resets_counter(),
+            membership: Default::default(),
             observer: Some(observer),
         })
         .expect("consumer");
