@@ -15,7 +15,7 @@ import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import DownloadIcon from '@icon/system/regular/download-simple.svg';
 import RecordIcon from '@icon/system/regular/record.svg';
 import SlidersIcon from '@icon/system/regular/sliders-horizontal.svg';
-import { Button, Dropdown } from '@ui';
+import { Dropdown } from '@ui';
 import { createSignal, For, Show } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { CustomizeSidebarModal } from './customize-sidebar-modal';
@@ -72,6 +72,11 @@ export function MoreMenu(props: MoreMenuProps) {
   // Qonnect sits at the bottom beside Qapture; the rest list above.
   const menuItems = () => allItems().filter((item) => item.id !== 'calls');
   const bottomItems = () => allItems().filter((item) => item.id === 'calls');
+  // The first row leaves room on its right for the customize icon above it.
+  const firstRow = () =>
+    menuItems()[0]?.id ??
+    (showDownloads() ? 'downloads' : (bottomItems()[0]?.id ?? 'qapture'));
+  const firstRowClass = (id: string) => (firstRow() === id ? 'pr-10' : '');
 
   // Capture shift key before onSelect fires (which omits the event)
   let shiftHeld = false;
@@ -81,7 +86,7 @@ export function MoreMenu(props: MoreMenuProps) {
 
   const renderNavItem = (item: SidebarNextMenuItem) => (
     <Dropdown.Item
-      class="gap-2"
+      class={`gap-2 ${firstRowClass(item.id)}`}
       onMouseEnter={() => preloadItem(item)}
       onFocus={() => preloadItem(item)}
       onPointerDown={captureSplitIntent}
@@ -114,21 +119,19 @@ export function MoreMenu(props: MoreMenuProps) {
         >
           <DotsThreeIcon class="size-5" />
         </Dropdown.Trigger>
-        <Dropdown.Content class="relative min-w-[14rem] pt-9">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            class="absolute top-1.5 right-1.5 text-ink"
+        <Dropdown.Content class="relative min-w-[14rem]">
+          <Dropdown.Item
+            class="absolute top-2.5 right-2.5 z-10 size-7 justify-center rounded-md p-0 text-white data-highlighted:bg-ink/10 data-highlighted:ring-2 data-highlighted:ring-accent"
             aria-label={t('nav.customizeSidebar')}
-            tooltip={{ content: t('nav.customizeSidebar'), placement: 'top' }}
+            title={t('nav.customizeSidebar')}
             data-more-item="customize"
-            onClick={() => {
+            onSelect={() => {
               setMenuOpen(false);
               setCustomizeSidebarOpen(true);
             }}
           >
             <SlidersIcon class="size-4" />
-          </Button>
+          </Dropdown.Item>
           <Show when={menuItems().length > 0}>
             <Dropdown.Group>
               <For each={menuItems()}>{renderNavItem}</For>
@@ -138,7 +141,7 @@ export function MoreMenu(props: MoreMenuProps) {
           <Dropdown.Group>
             <Show when={showDownloads()}>
               <Dropdown.Item
-                class="gap-2"
+                class={`gap-2 ${firstRowClass('downloads')}`}
                 data-more-item="downloads"
                 onSelect={() => {
                   analytics.track('sidebar_click', { view: 'downloads' });
@@ -157,7 +160,7 @@ export function MoreMenu(props: MoreMenuProps) {
             <For each={bottomItems()}>{renderNavItem}</For>
             <Show when={!isTouchDevice()}>
               <Dropdown.Item
-                class="gap-2"
+                class={`gap-2 ${firstRowClass('qapture')}`}
                 data-more-item="qapture"
                 onSelect={() => {
                   analytics.track('sidebar_click', { view: 'qapture' });

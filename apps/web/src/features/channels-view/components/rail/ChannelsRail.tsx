@@ -58,6 +58,7 @@ import {
   createSignal,
   createUniqueId,
   getOwner,
+  type JSX,
   on,
   onCleanup,
   Show,
@@ -158,6 +159,11 @@ export type ChannelsRailProps = {
    * `sources` already leave out the ones it doesn't.
    */
   listedInChat?: (channel: ChannelEntity) => boolean;
+  /**
+   * Conversations from this computer (e.g. Hermes), listed under the rail's
+   * own sections. Gets the search text while the rail search is open.
+   */
+  localSessions?: (search: string) => JSX.Element;
 };
 
 export function ChannelsRail(props: ChannelsRailProps) {
@@ -1813,6 +1819,16 @@ export function ChannelsRail(props: ChannelsRailProps) {
           fallback={<ExpandedChannelsRail search={search} />}
         >
           <NextChannelsRail search={search} />
+        </Show>
+        <Show when={props.localSessions}>
+          {(render) => (
+            <div
+              data-channels-local-sessions
+              class="max-h-[40%] shrink-0 overflow-y-auto"
+            >
+              {render()(props.searchOpen ? props.searchQuery : '')}
+            </div>
+          )}
         </Show>
       </aside>
     </ChannelsRailProvider>

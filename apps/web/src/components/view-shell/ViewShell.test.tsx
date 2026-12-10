@@ -202,9 +202,9 @@ describe('ViewShell aside resize preference', () => {
     const [touch, setTouch] = createSignal(true);
     measurement.touch = touch;
     const view = setup(false);
-    expect(view.asideWidth()).toBeCloseTo(566.71875);
+    expect(view.asideWidth()).toBeCloseTo(403);
     view.setWidth(1000);
-    expect(view.asideWidth()).toBeCloseTo(566.71875);
+    expect(view.asideWidth()).toBeCloseTo(403);
     view.setWidth(600);
     fireEvent.click(view.getByRole('button', { name: 'Show navigation' }));
     const overlay = view.container.querySelector<HTMLElement>(
@@ -212,7 +212,7 @@ describe('ViewShell aside resize preference', () => {
     )!;
     expect(Number.parseFloat(overlay.style.width)).toBeCloseTo(360);
     view.setWidth(1200);
-    expect(view.asideWidth()).toBeCloseTo(566.71875);
+    expect(view.asideWidth()).toBeCloseTo(403);
     setTouch(false);
     expect(view.asideWidth()).toBeCloseTo(360);
     expect(view.savedWidth()).toBeNull();
@@ -223,15 +223,15 @@ describe('ViewShell aside resize preference', () => {
     measurement.touch = touch;
     const view = setup(false);
     await view.growAside();
-    expect(view.asideWidth()).toBeCloseTo(587);
-    expect(Number(view.savedWidth())).toBeCloseTo(587 / 1.57421875);
+    expect(view.asideWidth()).toBeCloseTo(423);
+    expect(Number(view.savedWidth())).toBeCloseTo((423 * 360) / 403);
     view.unmount();
     setTouch(false);
     const restored = setup(false);
-    expect(restored.asideWidth()).toBeCloseTo(587 / 1.57421875);
+    expect(restored.asideWidth()).toBeCloseTo((423 * 360) / 403);
     setTouch(true);
-    expect(restored.asideWidth()).toBeCloseTo(587);
-    expect(Number(restored.savedWidth())).toBeCloseTo(587 / 1.57421875);
+    expect(restored.asideWidth()).toBeCloseTo(423);
+    expect(Number(restored.savedWidth())).toBeCloseTo((423 * 360) / 403);
   });
 
   it('keeps a pointer resize from the sidebar minimum stable as the split grows', () => {
