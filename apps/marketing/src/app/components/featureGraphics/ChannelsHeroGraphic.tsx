@@ -24,7 +24,7 @@ import avatarGabriel from '../../../assets/people/gabriel.webp';
 import avatarJacob from '../../../assets/people/jacob-work.webp';
 import avatarJulia from '../../../assets/people/julia.webp';
 import avatarTeo from '../../../assets/people/teo.webp';
-import { MacroMarkIcon } from '../graphics/MacroMarkIcon';
+import { QuewdMarkIcon } from '../graphics/QuewdMarkIcon';
 
 // ---------------------------------------------------------------------------
 // The two hero panels, as DOM rather than as exported SVG.
@@ -1090,7 +1090,7 @@ function ChannelPanel(props: {
                       when={row.face}
                       fallback={
                         <span class="chh-agentface">
-                          <MacroMarkIcon
+                          <QuewdMarkIcon
                             style={{
                               color: '#ff8f00',
                               height: '14px',

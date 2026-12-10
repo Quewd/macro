@@ -1,5 +1,5 @@
 import { createUniqueId, For, onCleanup, onMount } from 'solid-js';
-import { MACRO_MARK_PATHS } from './MacroMarkIcon';
+import { MACRO_MARK_PATHS } from './QuewdMarkIcon';
 import { createOrthoPerspectiveTransform } from './orthoPerspective';
 
 const BOB_KEYFRAMES: Keyframe[] = [

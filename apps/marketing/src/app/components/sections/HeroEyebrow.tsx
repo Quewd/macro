@@ -1,5 +1,5 @@
 import type { Accessor } from 'solid-js';
-import { MacroMarkIcon } from '../graphics/MacroMarkIcon';
+import { QuewdMarkIcon } from '../graphics/QuewdMarkIcon';
 
 // The small brand tag that sits above each hero headline — the Quewd mark
 // followed by the product name in a spaced, uppercase Inter cap. Shared by
@@ -23,7 +23,7 @@ export function HeroEyebrow(props: {
         'text-transform': 'uppercase',
       }}
     >
-      <MacroMarkIcon
+      <QuewdMarkIcon
         style={{
           color: 'var(--a0)',
           display: 'block',

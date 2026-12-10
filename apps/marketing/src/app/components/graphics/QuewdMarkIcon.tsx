@@ -9,7 +9,7 @@ export const MACRO_MARK_PATHS = [
 
 // The Quewd glass icon badge (swirl), the official favicon artwork. The
 // 182x119 viewBox is kept so every call site's sizing still applies.
-export function MacroMarkIcon(props: {
+export function QuewdMarkIcon(props: {
   style?: JSX.CSSProperties;
   class?: string;
 }) {

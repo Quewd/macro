@@ -1,5 +1,5 @@
 import { For } from 'solid-js';
-import { MACRO_MARK_PATHS } from './MacroMarkIcon';
+import { MACRO_MARK_PATHS } from './QuewdMarkIcon';
 
 const CX = 120;
 const CY = 120;

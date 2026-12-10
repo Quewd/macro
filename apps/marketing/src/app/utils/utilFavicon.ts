@@ -4,6 +4,6 @@ import { createEffect } from 'solid-js';
 export function utilFaviconEffect() {
   createEffect(() => {
     const elementFavicon = document.getElementById('favicon')!;
-    elementFavicon.setAttribute('href', '/macro-favicon.svg');
+    elementFavicon.setAttribute('href', '/quewd-favicon.svg');
   });
 }

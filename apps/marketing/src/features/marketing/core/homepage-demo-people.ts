@@ -5,7 +5,7 @@ import eric from '../../../assets/people/eric.jpeg';
 import gabriel from '../../../assets/people/gabriel.webp';
 import jacob from '../../../assets/people/jacob-work.webp';
 import julia from '../../../assets/people/julia.webp';
-import macro from '../../../assets/people/macro-agent.svg?url';
+import macro from '../../../assets/people/quewd-agent.svg?url';
 import peter from '../../../assets/people/peter.jpeg';
 import rahul from '../../../assets/people/rahul-initials.svg?url';
 import teo from '../../../assets/people/teo.webp';

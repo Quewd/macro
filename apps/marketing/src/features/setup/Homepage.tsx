@@ -12,7 +12,7 @@ import { HomepageTrustBadges } from '../marketing/components/HomepageTrustBadges
 import { HomepageTour } from '../marketing/components/homepage/HomepageTour';
 import { SiteHeader } from '../marketing/components/SiteHeader';
 import { wallpapers } from '../marketing/components/TutorialWallpaper';
-import '../marketing/components/homepage/macro-homepage.css';
+import '../marketing/components/homepage/quewd-homepage.css';
 import '../marketing/components/page-aura.css';
 
 const HomepageSections = lazy(() =>

@@ -35,7 +35,7 @@ import {
   AnimatedStarIcon,
   AnimatedTaskIcon,
 } from '../graphics/CreateMenuIcons';
-import { MacroMarkIcon } from '../graphics/MacroMarkIcon';
+import { QuewdMarkIcon } from '../graphics/QuewdMarkIcon';
 
 // The homepage "app preview" — a clickable Quewd window. The left rail mirrors
 // the real product nav; selecting a section swaps the main panel to that
@@ -891,7 +891,7 @@ export function SceneAppPreview(props: {
                       'margin-top': '-5px',
                     }}
                   >
-                    <MacroMarkIcon
+                    <QuewdMarkIcon
                       style={{
                         color: 'currentColor',
                         display: 'block',
