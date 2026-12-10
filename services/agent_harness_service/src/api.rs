@@ -93,6 +93,7 @@ pub struct ApiStates<T, R, Opener, Bots, Requests, Access, Auth, Models, Changes
     session_tasks: Router,
     updates: Router,
     auto_archive: Router,
+    q_thread: Router,
     tool_approvals: Router,
     app_connections: Router,
     teammates: Router,
@@ -161,6 +162,7 @@ impl<T, R, Opener, Bots, Requests, Access, Auth, Models, Changes>
             session_tasks: Router::new(),
             updates: Router::new(),
             auto_archive: Router::new(),
+            q_thread: Router::new(),
             tool_approvals: Router::new(),
             app_connections: Router::new(),
             teammates: Router::new(),
@@ -328,6 +330,12 @@ impl<T, R, Opener, Bots, Requests, Access, Auth, Models, Changes>
     /// Attach the caller's auto-archive defaults and per-session choices.
     pub fn with_auto_archive(mut self, router: Router) -> Self {
         self.auto_archive = router;
+        self
+    }
+
+    /// Attach the routes reading and choosing the caller's Q thread.
+    pub fn with_q_thread(mut self, router: Router) -> Self {
+        self.q_thread = router;
         self
     }
 
@@ -500,6 +508,7 @@ where
         .merge(agent_sandbox_size_router(states.read.clone()))
         .merge(agent_coding_preferences_router(states.read))
         .merge(states.auto_archive)
+        .merge(states.q_thread)
         .merge(agent_models_router(states.models))
         .merge(agent_repositories_router(states.repositories))
         .merge(states.routine_sessions)

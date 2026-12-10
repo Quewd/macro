@@ -3,7 +3,7 @@
   "info": {
     "title": "agent_harness_service",
     "description": "",
-    "termsOfService": "https://macro.com/terms",
+    "termsOfService": "https://quewd.com/terms",
     "license": {
       "name": ""
     },
@@ -519,6 +519,45 @@
             "bearerAuth": []
           }
         ]
+      }
+    },
+    "/agent-q-thread": {
+      "get": {
+        "tags": ["agent-sessions"],
+        "summary": "Read the caller's Q thread, so every device reopens the same one.",
+        "operationId": "get_agent_q_thread",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QThreadResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/agent-repositories": {
@@ -2823,6 +2862,67 @@
         }
       }
     },
+    "/agent-sessions/{session_id}/q-thread": {
+      "put": {
+        "tags": ["agent-sessions"],
+        "summary": "Make one of the caller's sessions their Q thread. Owner only.",
+        "operationId": "put_agent_q_thread",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "description": "ID of the agent session",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QThreadResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/agent-sessions/{session_id}/queue": {
       "get": {
         "tags": ["agent-sessions"],
@@ -4133,7 +4233,7 @@
     "/team_agents/me/browser_network/failed": {
       "post": {
         "tags": ["team-agents"],
-        "summary": "The computer reports its proxy failing, at the generation it ran on.\nMacro checks it at once; a failed check makes it bad and moves the agent\nto another proxy, which its next renewal sees. A report for a lease the\nagent no longer holds is ignored.",
+        "summary": "The computer reports its proxy failing, at the generation it ran on.\nQuewd checks it at once; a failed check makes it bad and moves the agent\nto another proxy, which its next renewal sees. A report for a lease the\nagent no longer holds is ignored.",
         "operationId": "report_own_team_agent_browser_proxy_failed",
         "parameters": [
           {
@@ -5194,7 +5294,7 @@
               "validForSeconds": {
                 "type": ["integer", "null"],
                 "format": "int32",
-                "description": "Seconds the proxy may still be used, by its provider's expiry at\nMacro's clock; absent when the provider gave none. The computer\nstops using it then, whatever the network does.",
+                "description": "Seconds the proxy may still be used, by its provider's expiry at\nQuewd's clock; absent when the provider gave none. The computer\nstops using it then, whatever the network does.",
                 "minimum": 0
               }
             }
@@ -7124,6 +7224,10 @@
             "type": ["string", "null"],
             "description": "Explicit GitHub repository for a managed Cursor session, as one of the\nurls `GET /agent-repositories` lists for the caller. Access is checked\nfor the session owner. On a managed request that names no `botId`,\nthis starts the session as Cursor — the only managed persona that\nhonors a repository. For external sessions this is informational:\ncloning it is the runtime operator's job."
           },
+          "resumeSessionId": {
+            "type": ["string", "null"],
+            "description": "The agent's own id for a conversation it already has on the runtime's\nmachine (a Claude Code or Codex session started outside Quewd). The\nexternal shape only, and only from a signed-in person. The session\nforks that conversation (`session/fork`) and works on the fork; the\nconversation itself is never loaded, resumed or written to. Refused\nwith 409 while another of the person's sessions that is not archived\nalready is or continues it."
+          },
           "thread": {
             "oneOf": [
               {
@@ -8531,7 +8635,7 @@
       },
       "ProxyCountry": {
         "type": "string",
-        "description": "A country a residential exit can be in: one of the ISO 3166-1 countries\nMacro buys exits in, as its alpha-2 code.",
+        "description": "A country a residential exit can be in: one of the ISO 3166-1 countries\nQuewd buys exits in, as its alpha-2 code.",
         "enum": [
           "AU",
           "BR",
@@ -8718,6 +8822,17 @@
               "$ref": "#/components/schemas/PullRequestSessions"
             },
             "description": "One entry per requested pull request, in request order."
+          }
+        }
+      },
+      "QThreadResponse": {
+        "type": "object",
+        "description": "The caller's one ongoing thread with Q.",
+        "properties": {
+          "sessionId": {
+            "type": ["string", "null"],
+            "format": "uuid",
+            "description": "The agent session every device reopens for Q, or `null` before the caller first opens Q."
           }
         }
       },

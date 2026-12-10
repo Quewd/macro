@@ -34,6 +34,7 @@ import type {
   PreviewAgentSessionsResponse,
   PullRequestSessionsResponse,
   PullRequestsSessionsResponse,
+  QThreadResponse,
   SandboxSize,
   SandboxSizeBody,
   ScreenTicket,
@@ -56,6 +57,7 @@ export type {
   AutoArchiveOverridesBody,
   AutoArchivePreferencesBody,
   CodingPreferencesBody,
+  QThreadResponse,
   SandboxSize,
   SandboxSizeBody,
   SessionAutoArchiveResponse,
@@ -477,6 +479,24 @@ export const agentHarnessServiceClient = {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(preferences),
       }
+    );
+  },
+
+  /** The caller's Q thread, shared by every device; `sessionId` is null before Q is first opened. */
+  getQThread() {
+    return fetchWithToken<QThreadResponse>(
+      `${agentHarnessHost}/agent-q-thread`,
+      {
+        method: 'GET',
+      }
+    );
+  },
+
+  /** Make one of the caller's own sessions their Q thread on every device. */
+  setQThread(sessionId: string) {
+    return fetchWithToken<QThreadResponse>(
+      `${agentHarnessHost}/agent-sessions/${sessionId}/q-thread`,
+      { method: 'PUT' }
     );
   },
 

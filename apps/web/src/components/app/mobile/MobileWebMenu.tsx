@@ -1,4 +1,7 @@
-import { startQThread } from '@app/features/q-assistant/primitives/q-thread';
+import {
+  openQThread,
+  syncQThread,
+} from '@app/features/q-assistant/primitives/q-thread';
 import { t } from '@app/lib/i18n';
 import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import { useSplitLayout } from '@components/app/split-layout/layout';
@@ -10,7 +13,14 @@ import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
 import { cn } from '@ui';
-import { createMemo, createSignal, For, type JSX, Show } from 'solid-js';
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  type JSX,
+  Show,
+} from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import {
   isNavItemAvailable,
@@ -149,12 +159,17 @@ export function MobileWebMenu() {
     );
     setCreateMenuOpen(true);
   };
-  const openQ = () => {
+  // Learn the thread another device started, so Recents hides it here too.
+  createEffect(() => {
+    const id = userId();
+    if (id) void syncQThread(id);
+  });
+  const openQ = async () => {
     const id = userId();
     if (!id) return;
     close();
     layout.openWithSplit(
-      { type: 'agent', id: startQThread(id) },
+      { type: 'agent', id: await openQThread(id) },
       { referredFrom: 'sidebar' }
     );
   };

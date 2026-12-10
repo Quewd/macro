@@ -619,6 +619,21 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
   }
 
   /**
+   * Make this session the caller's thread with Q, the built-in assistant, so
+   * every device opens it when the caller opens Q. Owner only.
+   *
+   * @write
+   * @idempotent
+   */
+  async makeQThread(): Promise<void> {
+    unwrap(
+      await this.client.agentHarness.putAgentQThread({
+        path: { session_id: this.id },
+      }),
+    );
+  }
+
+  /**
    * Which kinds of notification this session sends the caller. A kind turned off for the whole account stays off whatever
    * these say, and muting the session silences everything.
    *
@@ -747,6 +762,12 @@ export class AgentSession extends MacroEntity<AgentSessionResponse> {
     client: MacroClient,
   ): Promise<AutoArchivePreferencesBody> {
     return unwrap(await client.agentHarness.getAgentAutoArchivePreferences());
+  }
+
+  /** The caller's thread with Q, or undefined before they first open Q. */
+  static async qThread(client: MacroClient): Promise<AgentSession | undefined> {
+    const { sessionId } = unwrap(await client.agentHarness.getAgentQThread());
+    return sessionId ? AgentSession.byId(client, sessionId) : undefined;
   }
 
   /** Replace which triggers archive the caller's sessions by default. */

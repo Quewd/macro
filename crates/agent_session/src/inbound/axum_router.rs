@@ -82,6 +82,9 @@ pub mod pull_requests;
 /// Auto-archive defaults and per-session choices.
 pub mod auto_archive;
 
+/// Each user's one ongoing thread with Q.
+pub mod q_thread;
+
 /// Linking a session to the Quewd task it works on.
 pub mod task;
 

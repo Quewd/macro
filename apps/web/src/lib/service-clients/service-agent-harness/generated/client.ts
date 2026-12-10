@@ -77,6 +77,7 @@ import type {
   PullRequestsSessionsResponse,
   PullRequestUrl,
   PullRequestUrls,
+  QThreadResponse,
   RenameAgentSessionRequest,
   RenewLease,
   RetryAgentConversationTurnRequest,
@@ -786,6 +787,60 @@ export const loadAgentModelsHandler = async (
     status: res.status,
     headers: res.headers,
   } as loadAgentModelsHandlerResponse;
+};
+
+/**
+ * @summary Read the caller's Q thread, so every device reopens the same one.
+ */
+export type getAgentQThreadResponse200 = {
+  data: QThreadResponse;
+  status: 200;
+};
+
+export type getAgentQThreadResponse401 = {
+  data: string;
+  status: 401;
+};
+
+export type getAgentQThreadResponse500 = {
+  data: string;
+  status: 500;
+};
+
+export type getAgentQThreadResponseSuccess = getAgentQThreadResponse200 & {
+  headers: Headers;
+};
+export type getAgentQThreadResponseError = (
+  | getAgentQThreadResponse401
+  | getAgentQThreadResponse500
+) & {
+  headers: Headers;
+};
+
+export type getAgentQThreadResponse =
+  | getAgentQThreadResponseSuccess
+  | getAgentQThreadResponseError;
+
+export const getGetAgentQThreadUrl = () => {
+  return `/agent-q-thread`;
+};
+
+export const getAgentQThread = async (
+  options?: RequestInit
+): Promise<getAgentQThreadResponse> => {
+  const res = await fetch(getGetAgentQThreadUrl(), {
+    ...options,
+    method: 'GET',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: getAgentQThreadResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as getAgentQThreadResponse;
 };
 
 /**
@@ -3365,6 +3420,67 @@ export const unlinkAgentSessionPullRequest = async (
     status: res.status,
     headers: res.headers,
   } as unlinkAgentSessionPullRequestResponse;
+};
+
+/**
+ * @summary Make one of the caller's sessions their Q thread. Owner only.
+ */
+export type putAgentQThreadResponse200 = {
+  data: QThreadResponse;
+  status: 200;
+};
+
+export type putAgentQThreadResponse401 = {
+  data: string;
+  status: 401;
+};
+
+export type putAgentQThreadResponse403 = {
+  data: string;
+  status: 403;
+};
+
+export type putAgentQThreadResponse500 = {
+  data: string;
+  status: 500;
+};
+
+export type putAgentQThreadResponseSuccess = putAgentQThreadResponse200 & {
+  headers: Headers;
+};
+export type putAgentQThreadResponseError = (
+  | putAgentQThreadResponse401
+  | putAgentQThreadResponse403
+  | putAgentQThreadResponse500
+) & {
+  headers: Headers;
+};
+
+export type putAgentQThreadResponse =
+  | putAgentQThreadResponseSuccess
+  | putAgentQThreadResponseError;
+
+export const getPutAgentQThreadUrl = (sessionId: string) => {
+  return `/agent-sessions/${sessionId}/q-thread`;
+};
+
+export const putAgentQThread = async (
+  sessionId: string,
+  options?: RequestInit
+): Promise<putAgentQThreadResponse> => {
+  const res = await fetch(getPutAgentQThreadUrl(sessionId), {
+    ...options,
+    method: 'PUT',
+  });
+
+  const body = [204, 205, 304].includes(res.status) ? null : await res.text();
+
+  const data: putAgentQThreadResponse['data'] = body ? JSON.parse(body) : {};
+  return {
+    data,
+    status: res.status,
+    headers: res.headers,
+  } as putAgentQThreadResponse;
 };
 
 /**

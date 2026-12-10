@@ -24,6 +24,8 @@ pub mod name_generation;
 pub mod ports;
 pub mod pull_request;
 pub mod pull_request_links;
+/// Each user's one ongoing thread with Q.
+pub mod q_thread;
 pub mod read;
 pub mod retitle;
 mod sandbox_size;
