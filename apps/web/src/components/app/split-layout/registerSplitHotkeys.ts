@@ -24,18 +24,38 @@ function focusOwnsArrowKeys(event: KeyboardEvent | undefined) {
 }
 
 /**
- * Back or Forward's keys. The macOS desktop app adds Cmd+Arrow, listed first
- * so tooltips show it. Windows and Linux snap or tile windows with
- * Win/Super+Arrow, and the web leaves Cmd+Arrow to the browser, so both keep
- * only Option/Alt+bracket.
+ * Back or Forward's keys. The macOS desktop app adds Cmd+[ / Cmd+] (as
+ * Safari, Finder and the chat apps do), listed first so tooltips show it, and
+ * Cmd+Arrow. Windows and Linux snap or tile windows with Win/Super+Arrow, and
+ * the web leaves Cmd+Arrow and Cmd+bracket to the browser, so both keep only
+ * Option/Alt+bracket.
  */
-function historyHotkeys(
+export function historyHotkeys(
   arrow: 'arrowleft' | 'arrowright',
   optionKey: ValidHotkey
 ): ValidHotkey[] {
-  if (isDesktopPlatform() && IS_MAC) return [`cmd+${arrow}`, optionKey];
+  if (isDesktopPlatform() && IS_MAC) {
+    const bracket: ValidHotkey = arrow === 'arrowleft' ? 'cmd+[' : 'cmd+]';
+    return [bracket, `cmd+${arrow}`, optionKey];
+  }
 
   return [optionKey];
+}
+
+/**
+ * Cmd+[ and Cmd+] outdent and indent in a text field, a rich-text or code
+ * editor (CodeMirror and Lexical are contenteditable), so there they stay
+ * with the editor. Option+bracket still goes back everywhere.
+ */
+function focusKeepsMetaBracket(event: KeyboardEvent | undefined) {
+  if (!event?.metaKey || (event.key !== '[' && event.key !== ']')) return false;
+
+  const focused = document.activeElement;
+  if (isEditableInput(focused)) return true;
+
+  return !!focused?.closest(
+    '[contenteditable]:not([contenteditable="false"]), .cm-editor, .monaco-editor'
+  );
 }
 
 /**
@@ -128,7 +148,8 @@ export function registerSplitHotkeys(args: {
     condition: () => canGoBack(),
     description: () => t('commands.goBack'),
     keyDownHandler: (event) => {
-      if (focusKeepsMetaArrow(event)) return false;
+      if (focusKeepsMetaArrow(event) || focusKeepsMetaBracket(event))
+        return false;
       goBack();
       return true;
     },
@@ -142,7 +163,8 @@ export function registerSplitHotkeys(args: {
     condition: () => canGoForward(),
     description: () => t('commands.goForward'),
     keyDownHandler: (event) => {
-      if (focusKeepsMetaArrow(event)) return false;
+      if (focusKeepsMetaArrow(event) || focusKeepsMetaBracket(event))
+        return false;
       goForward();
       return true;
     },

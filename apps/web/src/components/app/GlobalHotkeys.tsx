@@ -17,7 +17,9 @@ import { inEnglish, t } from '@app/lib/i18n';
 import { beginInteraction } from '@app/observability/flow';
 import { useSubscribeToKeypress } from '@app/signal/hotkeyRoot';
 import { globalSplitManager } from '@app/signal/splitLayout';
+import { globalTabManager } from '@app/signal/tabLayout';
 import { useHandleFileUpload } from '@app/util/handleFileUpload';
+import { shellGoBack } from '@components/app/split-layout/shell-back';
 import { useLogout } from '@core/auth/logout';
 import { toast } from '@core/component/Toast/Toast';
 import { LOCAL_ONLY } from '@core/constant/featureFlags';
@@ -42,6 +44,7 @@ import Plus from '@icon/system/regular/plus.svg';
 import LogoutIcon from '@icon/system/regular/sign-out.svg';
 import Upload from '@icon/system/regular/upload.svg';
 import UserIcon from '@icon/system/regular/user.svg';
+import { zoomIn, zoomOut, zoomReset } from '@macro/tauri/zoom';
 import { Telemetry } from '@macro-inc/observability';
 import { useMutationUndoContext } from '@queries/undo';
 import { debounce } from '@solid-primitives/scheduled';
@@ -66,6 +69,13 @@ import {
 } from '@theme/utils/themeUtils';
 import { ResultAsync } from 'neverthrow';
 import { type Component, onCleanup, Show } from 'solid-js';
+import { splitAside } from '../view-shell/split-aside-registry';
+import { useDesktopMenuCommands } from './desktop-menu-commands';
+import {
+  registerNewChatHotkey,
+  settingsHotkeys,
+  startNewChat,
+} from './desktop-shortcuts';
 import { rightPanel } from './right-panel';
 import { useSplitLayout } from './split-layout/layout';
 
@@ -437,6 +447,8 @@ export default function GlobalShortcuts() {
     keyDownHandler: createNewSplitBelow,
   });
 
+  registerNewChatHotkey(openWithSplit);
+
   // Open settings to a specific tab, switching the page in place if settings
   // are already open.
   const openSettingsAt = (tab?: SettingsTab) => {
@@ -449,7 +461,7 @@ export default function GlobalShortcuts() {
 
   registerHotkey({
     hotkeyToken: TOKENS.global.toggleSettings,
-    hotkey: 'cmd+;',
+    hotkey: settingsHotkeys(),
     scopeId: 'global',
     description: () => t('commands.toggleSettings'),
     keyDownHandler: () => {
@@ -751,6 +763,46 @@ export default function GlobalShortcuts() {
       return true;
     },
     condition: () => undoCtx.canRedo(),
+  });
+
+  const showKeyboardShortcuts = () =>
+    fireAndForget(
+      toggleKeyboardShortcuts(getShortcutSheet(activeScope())),
+      'global-hotkeys'
+    );
+
+  // The native app menu's items run the same actions as the keys above.
+  useDesktopMenuCommands({
+    settings: () => toggleSettings(),
+    'new-chat': () => startNewChat(openWithSplit),
+    'new-tab': () => {
+      const tabs = globalTabManager();
+      // With tabs off, a new tab is a new chat.
+      if (tabs) tabs.newTab();
+      else startNewChat(openWithSplit);
+    },
+    'toggle-sidebar': () => {
+      const manager = globalSplitManager();
+      const aside =
+        splitAside(manager?.activeSplitId()) ??
+        splitAside(manager?.splits().at(0)?.id);
+      if (aside?.canCollapse()) aside.toggle();
+    },
+    back: () => {
+      shellGoBack();
+    },
+    forward: () => {
+      const split = globalSplitManager()?.activeSplit();
+      if (split?.canGoForward()) split.goForward();
+    },
+    'zoom-reset': zoomReset,
+    'zoom-in': zoomIn,
+    'zoom-out': zoomOut,
+    shortcuts: showKeyboardShortcuts,
+    // The in-app updater is off in this build, so there is nothing newer.
+    'check-updates': () => {
+      toast.success('You’re on the latest version');
+    },
   });
 
   return null;
