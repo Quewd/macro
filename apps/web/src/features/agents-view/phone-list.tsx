@@ -165,7 +165,7 @@ export function PhoneAgentsList(props: {
         class="flex h-11 w-full shrink-0 items-center rounded-[10px] px-3 text-left text-sm font-medium text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-ink/50"
         onClick={onClick}
       >
-        {`Show all ${count}`}
+        {t('agentWork.showAllRows', { count })}
       </button>
     </Show>
   );
