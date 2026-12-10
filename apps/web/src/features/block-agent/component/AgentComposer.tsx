@@ -23,15 +23,19 @@ import {
   type InputAttachmentData,
   uploadInputAttachments,
 } from '@channel/Input';
+import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { toast } from '@core/component/Toast/Toast';
+import { registerHotkey } from '@core/hotkey/hotkeys';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { catchToResult } from '@core/util/result';
 import { uploadFile } from '@core/util/upload';
 import { useAgentCapabilitiesQuery } from '@queries/agents/capabilities';
 import type { AgentAction } from '@service-agent-harness/generated/schemas';
 import { isNoRuntimeAccessError } from '@service-agent-harness/no-runtime-access';
 import { type Component, createMemo, createSignal, For, Show } from 'solid-js';
 import { useAgentSession } from '../context/AgentSessionContext';
+import { lastCodeBlock, lastReplyText } from '../core/chat-copy';
 import {
   createSessionAttachmentTracker,
   createSessionComposerDraft,
@@ -65,6 +69,9 @@ export function AgentComposer(props: {
    */
   autofocus?: boolean;
   input?: Component<AgentInputProps>;
+  /** Ref-style: how files dropped elsewhere on the chat pane reach the
+   *  composer's attachments; `undefined` again when the input unmounts. */
+  registerDropFiles?: (drop: ((files: File[]) => void) | undefined) => void;
 }) {
   const Input = props.input ?? AgentInput;
   const {
@@ -86,12 +93,18 @@ export function AgentComposer(props: {
     registerQuoteInsert,
     initialInput,
     sessionId,
+    bot,
   } = useAgentSession();
   const persistedDraft = createSessionComposerDraft(
     sessionId,
     () => initialInput
   );
   const changes = useOptionalChanges();
+  // The built-in assistant is "Q" in the product; other bots keep their name.
+  const assistantName = () => {
+    const name = bot()?.name;
+    return !name || name === 'Quewd' ? 'Q' : name;
+  };
   const readOnly = () => session()?.canEdit === false;
 
   // The fold speculates the action the moment it is issued, so success is
@@ -313,6 +326,63 @@ export function AgentComposer(props: {
     return canSteer() && top ? () => steer(top.actionId) : undefined;
   };
 
+  // Chat shortcuts, as in ChatGPT and Claude: Esc stops a running reply
+  // (only with nothing typed, so Esc keeps its other jobs while writing),
+  // Cmd+Shift+C copies the last reply, Cmd+Shift+; its last code block.
+  const draftEmpty = () => (persistedDraft.draft() ?? '').trim().length === 0;
+  const stop = () =>
+    fireAndForget(
+      act({ type: 'stop' }, 'The agent couldn’t be stopped'),
+      'agent-composer'
+    );
+  const copyToClipboard = async (text: string, done: string) => {
+    const copied = await catchToResult(() =>
+      navigator.clipboard.writeText(text)
+    );
+    if (copied.isErr()) toast.failure('Could not copy');
+    else toast.success(done);
+  };
+  const splitPanel = useSplitPanel();
+  const hotkeyScope = splitPanel?.splitHotkeyScope;
+  if (hotkeyScope) {
+    registerHotkey({
+      hotkey: 'escape',
+      scopeId: hotkeyScope,
+      description: 'Stop reply',
+      runWithInputFocused: true,
+      condition: () => busy() && draftEmpty() && !readOnly(),
+      keyDownHandler: () => {
+        if (!busy() || !draftEmpty() || readOnly()) return false;
+        stop();
+        return true;
+      },
+    });
+    registerHotkey({
+      hotkey: 'shift+cmd+c',
+      scopeId: hotkeyScope,
+      description: 'Copy last reply',
+      runWithInputFocused: true,
+      keyDownHandler: () => {
+        const text = lastReplyText(messages());
+        if (!text) return false;
+        fireAndForget(copyToClipboard(text, 'Reply copied'), 'agent-composer');
+        return true;
+      },
+    });
+    registerHotkey({
+      hotkey: 'shift+cmd+;',
+      scopeId: hotkeyScope,
+      description: 'Copy last code block',
+      runWithInputFocused: true,
+      keyDownHandler: () => {
+        const code = lastCodeBlock(lastReplyText(messages()) ?? '');
+        if (code === undefined) return false;
+        fireAndForget(copyToClipboard(code, 'Code copied'), 'agent-composer');
+        return true;
+      },
+    });
+  }
+
   return (
     <>
       <Show when={queuedItems().length > 0}>
@@ -374,7 +444,7 @@ export function AgentComposer(props: {
         placeholder={
           readOnly()
             ? 'You have view-only access to this agent session'
-            : 'Message the agent, @mention anything'
+            : `Reply to ${assistantName()}…`
         }
         readOnly={readOnly()}
         autofocus={props.autofocus}
@@ -388,12 +458,7 @@ export function AgentComposer(props: {
           fireAndForget(send(markdown, attachments), 'agent-composer')
         }
         onEnterEmpty={steerTopRow()}
-        onStop={() =>
-          fireAndForget(
-            act({ type: 'stop' }, 'The agent couldn’t be stopped'),
-            'agent-composer'
-          )
-        }
+        onStop={stop}
         modelName={catalogModelLabel(sessionModel(), runtimeModels())}
         supportsImages={
           runtimeModels().find((model) => model.id === sessionModel())
@@ -415,6 +480,7 @@ export function AgentComposer(props: {
           focusInput = focus;
         }}
         registerQuoteInsert={registerQuoteInsert}
+        registerDropFiles={props.registerDropFiles}
         modelControl={
           <div class="flex min-w-0 items-center gap-1">
             {usage.meter()}

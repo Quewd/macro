@@ -18,7 +18,12 @@ import { StaleRuntimeCredentialNotice } from '@app/features/block-agent/componen
 import { AgentSidePanelSections } from '@app/features/block-agent/component/sidepanel/AgentSidePanelSections';
 import { Transcript } from '@app/features/block-agent/component/Transcript';
 import { useAgentSession } from '@app/features/block-agent/context/AgentSessionContext';
+import { CHAT_COLUMN_CLASS } from '@app/features/block-agent/primitives/chat-column';
 import { createAgentRouteTarget } from '@app/features/block-agent/primitives/create-agent-route-target';
+import {
+  createPaneFileDrop,
+  PANE_DROP_HINT,
+} from '@app/features/block-agent/primitives/create-pane-file-drop';
 import { MobileAgentSessionHeader } from '@app/features/block-agent/views/mobile/redesigned-session-header/redesigned-session-header';
 import { AgentChangesProvider } from '@app/features/changes/agent-session-changes';
 import {
@@ -129,6 +134,16 @@ function SessionContent(props: {
     retryStartup,
   } = useAgentSession();
   const searchTarget = createAgentRouteTarget();
+  // Files dropped anywhere on the chat take the composer's attachment path,
+  // which the composer registers while mounted.
+  let dropFiles: ((files: File[]) => void) | undefined;
+  const paneDrop = createPaneFileDrop({
+    enabled: () =>
+      dropFiles !== undefined &&
+      !isSessionArchived(session()) &&
+      session()?.canEdit !== false,
+    onFiles: (files) => dropFiles?.(files),
+  });
   const panel = useSplitPanelOrThrow();
   // A narrow touch pane hands the session to the agent block once measured,
   // and BlockLoader records that open; record here only where the pane stays.
@@ -336,10 +351,23 @@ function SessionContent(props: {
             >
               <AgentSidePanelSections />
               <section
-                class="page pane size-full min-w-0 @container/agent-session"
+                class="page pane relative size-full min-w-0 @container/agent-session"
                 data-active
+                data-chat-pane
                 aria-label="Agent session"
+                onDragEnter={paneDrop.handlers.onDragEnter}
+                onDragOver={paneDrop.handlers.onDragOver}
+                onDragLeave={paneDrop.handlers.onDragLeave}
+                onDrop={paneDrop.handlers.onDrop}
               >
+                <Show when={paneDrop.isDraggedOver()}>
+                  <div
+                    data-chat-drop-overlay
+                    class="pointer-events-none absolute inset-2 z-50 flex items-center justify-center rounded-2xl border-2 border-dashed border-accent bg-panel/80 text-sm font-medium text-ink"
+                  >
+                    {PANE_DROP_HINT}
+                  </div>
+                </Show>
                 <Show
                   when={!loadFailed()}
                   fallback={
@@ -350,7 +378,7 @@ function SessionContent(props: {
                           when={accessDenied()}
                           fallback={
                             <LoadErrorPanel
-                              title="Couldn’t load this session"
+                              title="Couldn’t load this chat"
                               onRetry={loadRetryable() ? retryLoad : undefined}
                             />
                           }
@@ -397,7 +425,9 @@ function SessionContent(props: {
                       holdsPrompts={!isTouchDevice()}
                       class="flex w-full justify-center shrink-0 px-4 pb-2.5 pointer-events-auto touch:px-(--mobile-chrome-gutter) touch:pb-0 @min-[900px]/agent-session:pr-[max(16px,var(--details-clearance,0px))]"
                     >
-                      <div class="composer-anchor mx-auto flex w-full max-w-[896px] flex-col gap-2">
+                      <div
+                        class={`composer-anchor mx-auto flex flex-col gap-2 ${CHAT_COLUMN_CLASS}`}
+                      >
                         <Show
                           when={!isSessionArchived(session())}
                           fallback={
@@ -422,6 +452,9 @@ function SessionContent(props: {
                             )}
                           </Show>
                           <AgentComposer
+                            registerDropFiles={(drop) => {
+                              dropFiles = drop;
+                            }}
                             autofocus={!searchTarget()}
                             input={ChatSessionInput}
                           />

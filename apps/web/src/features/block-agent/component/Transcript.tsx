@@ -22,6 +22,7 @@ import { SessionEventRow } from '../components/session-event-row';
 import { useAgentSession } from '../context/AgentSessionContext';
 import type { AgentMessageTarget } from '../core/search-location';
 import { minimapMarks } from '../core/transcript-minimap';
+import { CHAT_COLUMN_CLASS } from '../primitives/chat-column';
 import { isLiveTurn, liveTurnMessage } from '../state/live-turn';
 import { timelineNotifications } from '../state/session-notifications';
 import { TranscriptMinimap } from '../ui/TranscriptMinimap';
@@ -193,21 +194,21 @@ export function Transcript(props: { searchTarget?: AgentMessageTarget }) {
           <Show
             when={id !== workingKey()}
             fallback={
-              <div class="macro-message-width mx-auto px-4 pb-4 min-w-0">
+              <div class={`${CHAT_COLUMN_CLASS} mx-auto px-4 pb-4 min-w-0`}>
                 <WorkingLine label={workingLabel()} />
               </div>
             }
           >
             <Show when={id === refusalKey() && runtimeRefusal()}>
               {(reason) => (
-                <div class="macro-message-width mx-auto px-4 pb-4 min-w-0">
+                <div class={`${CHAT_COLUMN_CLASS} mx-auto px-4 pb-4 min-w-0`}>
                   <RuntimeRefusalRow reason={reason()} />
                 </div>
               )}
             </Show>
             <Show when={eventsById().get(id)}>
               {(event) => (
-                <div class="macro-message-width mx-auto px-4 pb-2 min-w-0">
+                <div class={`${CHAT_COLUMN_CLASS} mx-auto px-4 pb-2 min-w-0`}>
                   <SessionEventRow event={event()} viewerId={userId()} />
                 </div>
               )}
@@ -215,7 +216,7 @@ export function Transcript(props: { searchTarget?: AgentMessageTarget }) {
             <Show when={messageById().get(id)}>
               {(message) => (
                 <div
-                  class="macro-message-width mx-auto px-4 pb-4 min-w-0 rounded-lg"
+                  class={`${CHAT_COLUMN_CLASS} mx-auto px-4 pb-4 min-w-0 rounded-lg`}
                   classList={{ 'bg-accent/10': highlightedId() === id }}
                   data-search-target={
                     highlightedId() === id ? 'true' : undefined

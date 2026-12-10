@@ -37,7 +37,12 @@ import {
 import { AgentSessionProvider } from '../agent-session-provider';
 import { useAgentSession } from '../context/AgentSessionContext';
 import { parseAgentMessageTarget } from '../core/search-location';
+import { CHAT_COLUMN_CLASS } from '../primitives/chat-column';
 import { createAgentRouteTarget } from '../primitives/create-agent-route-target';
+import {
+  createPaneFileDrop,
+  PANE_DROP_HINT,
+} from '../primitives/create-pane-file-drop';
 import { AgentSessionHeader } from '../views/agent-session-header';
 import { MobileAgentSessionHeader } from '../views/mobile/redesigned-session-header/redesigned-session-header';
 import { AgentComposer } from './AgentComposer';
@@ -135,6 +140,16 @@ function AgentBlockContent(props: {
     startupError,
     retryStartup,
   } = useAgentSession();
+  // Files dropped anywhere on the chat go through the composer's own
+  // attachment path; the composer registers it while it is mounted.
+  let dropFiles: ((files: File[]) => void) | undefined;
+  const paneDrop = createPaneFileDrop({
+    enabled: () =>
+      dropFiles !== undefined &&
+      !isSessionArchived(session()) &&
+      session()?.canEdit !== false,
+    onFiles: (files) => dropFiles?.(files),
+  });
   const canAutofocusSplitContent = useCanAutofocusSplitContent();
   const { navigatedFromJK } = useNavigatedFromJK();
   const activityFlag = useFeatureFlag(enableAgentSessionActivity);
@@ -160,7 +175,7 @@ function AgentBlockContent(props: {
               when={accessDenied()}
               fallback={
                 <LoadErrorPanel
-                  title="Couldn’t load this agent session"
+                  title="Couldn’t load this chat"
                   onRetry={loadRetryable() ? retryLoad : undefined}
                 />
               }
@@ -197,7 +212,22 @@ function AgentBlockContent(props: {
           active={props.active}
           notificationSource={props.notificationSource}
         />
-        <div class="size-full overflow-hidden flex @container/agent-session">
+        <div
+          class="relative size-full overflow-hidden flex @container/agent-session"
+          data-chat-pane
+          onDragEnter={paneDrop.handlers.onDragEnter}
+          onDragOver={paneDrop.handlers.onDragOver}
+          onDragLeave={paneDrop.handlers.onDragLeave}
+          onDrop={paneDrop.handlers.onDrop}
+        >
+          <Show when={paneDrop.isDraggedOver()}>
+            <div
+              data-chat-drop-overlay
+              class="pointer-events-none absolute inset-2 z-50 flex items-center justify-center rounded-2xl border-2 border-dashed border-accent bg-panel/80 text-sm font-medium text-ink"
+            >
+              {PANE_DROP_HINT}
+            </div>
+          </Show>
           {/* Collapsed by default, like the other conversation-shaped blocks —
             the transcript wants the width; `]` or the header button opens it. */}
           <SidePanel.Layout
@@ -236,7 +266,9 @@ function AgentBlockContent(props: {
                   holdsPrompts={!isTouchDevice()}
                   class="flex w-full justify-center shrink-0 px-4 pb-2.5 pointer-events-auto touch:px-(--mobile-chrome-gutter) touch:pb-0 @min-[900px]/agent-session:pr-(--details-clearance)"
                 >
-                  <div class="macro-message-width mx-auto flex flex-col gap-2">
+                  <div
+                    class={`${CHAT_COLUMN_CLASS} mx-auto flex flex-col gap-2`}
+                  >
                     <Show
                       when={!isSessionArchived(session())}
                       fallback={
@@ -253,6 +285,9 @@ function AgentBlockContent(props: {
                         stale={session()?.runtimeCredentialStale ?? false}
                       />
                       <AgentComposer
+                        registerDropFiles={(drop) => {
+                          dropFiles = drop;
+                        }}
                         autofocus={
                           canAutofocusSplitContent &&
                           !navigatedFromJK() &&

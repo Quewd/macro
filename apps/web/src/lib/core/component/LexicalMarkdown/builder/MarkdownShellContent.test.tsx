@@ -45,7 +45,7 @@ describe('MarkdownShell content', () => {
         disabled={false}
         showPlaceholder={showPlaceholder()}
         placeholder={placeholder()}
-        ariaLabel="Message the agent"
+        ariaLabel="Message Q"
       />
     ));
 
@@ -54,9 +54,7 @@ describe('MarkdownShell content', () => {
     setPlaceholder('Reply to thread');
     expect(screen.queryByText('Write a message')).toBeNull();
     expect(screen.getByText('Reply to thread')).toBeTruthy();
-    expect(screen.getByRole('textbox', { name: 'Message the agent' })).toBe(
-      editable
-    );
+    expect(screen.getByRole('textbox', { name: 'Message Q' })).toBe(editable);
     setShowPlaceholder(false);
     expect(screen.queryByText('Reply to thread')).toBeNull();
     setShowPlaceholder(true);
