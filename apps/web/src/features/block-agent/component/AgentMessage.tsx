@@ -22,11 +22,14 @@ import { idToDisplayName } from '@core/user/util';
 import { messageSendMotion } from '@core/util/message-send-motion';
 import { openExternalUrl } from '@core/util/url';
 import { stripAgentContext } from '@macro-inc/lexical-core/utils/parsers';
+import { firstPartyBotName } from '@queries/bots/first-party-bot-name';
+import { useBotProfile } from '@queries/bots/profiles';
+import { queryReadyGate } from '@queries/gate';
 import type {
   FoldedMessage,
   MessagePart,
 } from '@service-agent-fold/generated/types';
-import { UserMessageBubble } from '@ui';
+import { type BubbleSender, UserMessageBubble } from '@ui';
 import {
   createMemo,
   For,
@@ -62,6 +65,7 @@ import {
   WorkingLine,
 } from '../ui';
 import { useCodeExecutionRecord } from '../views/code-execution-record';
+import { PromptAttachments } from './PromptAttachments';
 import { PromptFooter, ReplyFooter } from './PromptFooter';
 import { AttachmentPart } from './parts/AttachmentPart';
 import { ControlPart } from './parts/ControlPart';
@@ -384,6 +388,33 @@ function UserMessage(props: { message: FoldedMessage }) {
   const userId = useUserId();
   const authorName = () => promptAuthorName(props.message.author, userId());
   const openOrigin = useOpenPromptOrigin();
+  const session = useOptionalAgentSession();
+  const text = () =>
+    props.message.parts
+      .flatMap((part) =>
+        part.kind === 'text' ? [stripAgentContext(part.text)] : []
+      )
+      .join('\n')
+      .trim();
+  // A prompt a bot sent wears that bot's color; everyone else is a person.
+  const botId = () => {
+    const author = props.message.author;
+    const id = author.kind === 'user' ? author.userId : null;
+    return id?.startsWith('bot|') ? id.slice('bot|'.length) : '';
+  };
+  const profile = useBotProfile(() =>
+    firstPartyBotName(botId()) ? '' : botId()
+  );
+  const sender = (): BubbleSender => {
+    if (!botId()) return authorName() ? 'other' : 'me';
+    const name =
+      firstPartyBotName(botId()) ??
+      (queryReadyGate(profile) ? profile.data?.name : undefined) ??
+      '';
+    if (/claude/i.test(name)) return 'claude';
+    if (/codex|chatgpt|gpt/i.test(name)) return 'chatgpt';
+    return 'other';
+  };
   // Memoized: reading the origin parses the context's XML.
   const origin = createMemo(() => {
     const first = props.message.parts.find((part) => part.kind === 'text');
@@ -394,7 +425,7 @@ function UserMessage(props: { message: FoldedMessage }) {
 
   return (
     <div
-      class="flex w-full flex-col items-end gap-0.5"
+      class="group/prompt flex w-full flex-col items-end gap-1"
       // Still on the wire: the fold shows the prompt before the log confirms
       // it. It reads as sent at once - dimming it made the wait feel longer.
       aria-busy={props.message.pending || undefined}
@@ -413,20 +444,34 @@ function UserMessage(props: { message: FoldedMessage }) {
           </div>
         )}
       </Show>
-      <UserMessageBubble>
-        <For each={props.message.parts}>
-          {(part, index) => (
-            <AgentMessagePart
-              part={part}
-              message={props.message}
-              index={index()}
-              inFlight={false}
-            />
-          )}
-        </For>
-      </UserMessageBubble>
+      <PromptAttachments
+        parts={props.message.parts.filter((part) => part.kind === 'attachment')}
+      />
+      <Show when={text()}>
+        <UserMessageBubble sender={sender()}>
+          <For each={props.message.parts}>
+            {(part, index) => (
+              <Show when={part.kind !== 'attachment'}>
+                <AgentMessagePart
+                  part={part}
+                  message={props.message}
+                  index={index()}
+                  inFlight={false}
+                />
+              </Show>
+            )}
+          </For>
+        </UserMessageBubble>
+      </Show>
       <Show when={origin() || props.message.postedAt}>
         <PromptFooter
+          text={text() || undefined}
+          onEdit={
+            session ? (value) => session.quoteSelection(value, true) : undefined
+          }
+          onReply={
+            session ? (value) => session.quoteSelection(value) : undefined
+          }
           origin={origin()}
           postedAt={props.message.postedAt ?? undefined}
           onOpen={

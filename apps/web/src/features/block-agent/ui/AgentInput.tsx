@@ -59,7 +59,7 @@ import { openComposerTypeahead } from './open-composer-typeahead';
 export const AGENT_INPUT_TEXT_AREA_ID = 'agent-input-text-area';
 
 /** Quote text into the composer as a referenced paste chip. */
-export type QuoteInsert = (text: string) => void;
+export type QuoteInsert = (text: string, edit?: boolean) => void;
 
 export interface AgentInputProps {
   /** Image capability of the selected model; unknown runtimes omit it. */
@@ -297,8 +297,15 @@ export function AgentInput(props: AgentInputProps) {
   onMount(() => {
     props.registerFocus?.(() => editor.controls.focus());
     onCleanup(() => props.registerFocus?.(undefined));
-    props.registerQuoteInsert?.((text) => {
+    props.registerQuoteInsert?.((text, edit) => {
       if (props.readOnly) return;
+      // Edit puts the prompt back in the box to change and send again.
+      if (edit) {
+        editor.controls.setMarkdown(text);
+        setMarkdown(text);
+        editor.controls.focus();
+        return;
+      }
       // Discrete so the chip is committed to the DOM before focus moves in.
       editor.lexical.update(() => $insertReferencedPaste(text), {
         discrete: true,
@@ -355,6 +362,7 @@ export function AgentInput(props: AgentInputProps) {
         {/* h-auto beats Surface's size-full so the in-flow controls are not
             clipped over the editor (that was Auto sitting on the placeholder). */}
         <ComposerSurface
+          data-composer-box
           ref={itemDrop.ref}
           classList={{ 'outline-2 outline-accent': itemDrop.isDraggedOver() }}
           class="relative h-auto transition-[height] duration-150 ease-out motion-reduce:transition-none"

@@ -9,10 +9,12 @@ export function Topbar(props: {
   onBack?: () => void;
   titleContent?: JSX.Element;
   children?: JSX.Element;
+  ownActions?: boolean;
 }) {
   return (
     <ViewShell.TopBar
       class="touch:flex"
+      ownActions={props.ownActions}
       navigation={
         props.onBack ? (
           <ViewShell.TopBarIsland>

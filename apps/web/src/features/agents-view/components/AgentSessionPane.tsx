@@ -30,14 +30,12 @@ import {
 import { useBlockEntityCommands } from '@app/features/next-soup/actions';
 import { SessionAgentRuntime } from '@app/features/runtime-sharing/views/SessionAgentRuntime';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
+import { t } from '@app/lib/i18n';
 import { FloatRegion } from '@components/app/mobile/float-regions/FloatRegion';
 import { SplitHeaderScope } from '@components/app/SplitHeaderScope';
 import { SidePanel, useSidePanel } from '@components/app/side-panel';
 import { SplitFileMenu } from '@components/app/split-layout/components/SplitFileMenu';
-import {
-  SplitTitleFileMenu,
-  StaticSplitLabel,
-} from '@components/app/split-layout/components/SplitLabel';
+import { StaticSplitLabel } from '@components/app/split-layout/components/SplitLabel';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import {
   modelProvider,
@@ -46,7 +44,6 @@ import {
 import { EntityIcon } from '@core/component/EntityIcon';
 import { LoadErrorPanel } from '@core/component/EntityLoadGate';
 import { Permissions } from '@core/component/SharePermissions';
-import { ShareTrigger } from '@core/component/TopBar/ShareButton';
 import { useShareModal } from '@core/component/TopBar/shareModal';
 import { enableAgentSessionActivity } from '@core/constant/featureFlags';
 import { useUserId } from '@core/context/user';
@@ -58,7 +55,7 @@ import ShareIcon from '@icon/share.svg';
 import ArrowSquareOut from '@icon/system/regular/arrow-square-out.svg';
 import type { NotificationSource } from '@notifications/notification-source';
 import { isSessionArchived } from '@service-agent-harness/session-archive';
-import { EmptyStatePanel } from '@ui';
+import { Button, EmptyStatePanel } from '@ui';
 import { type ParentProps, Show } from 'solid-js';
 import { changeSessionArchiveState } from '../../block-agent/queries/change-session-archive-state';
 import { ChatSessionInput } from './ChatComposer';
@@ -218,6 +215,7 @@ function SessionContent(props: {
             fallback={
               <Topbar
                 title={title()}
+                ownActions
                 titleContent={
                   <>
                     <StaticSplitLabel
@@ -250,46 +248,6 @@ function SessionContent(props: {
                             entity={current()}
                             onDeleted={props.onDeleted}
                           />
-                          <SplitTitleFileMenu>
-                            <SplitFileMenu
-                              id={current().id}
-                              itemType="agent_session"
-                              entityKind="agent"
-                              name={title()}
-                              entity={current()}
-                              permissions={permissions()}
-                              onDelete={props.onDeleted}
-                              ops={agentSessionFileOperations(
-                                session(),
-                                permissions(),
-                                setArchived,
-                                autoArchive()
-                              )}
-                              tools={[
-                                {
-                                  label: () => {
-                                    const provider =
-                                      session()?.external?.provider;
-                                    return provider
-                                      ? `Open in ${provider.charAt(0).toUpperCase()}${provider.slice(1)}`
-                                      : 'Open externally';
-                                  },
-                                  icon: ArrowSquareOut,
-                                  condition: () =>
-                                    Boolean(session()?.external?.url),
-                                  action: () => {
-                                    const url = session()?.external?.url;
-                                    if (url) openExternalUrl(url);
-                                  },
-                                },
-                                {
-                                  label: 'Share',
-                                  icon: ShareIcon,
-                                  action: openShare,
-                                },
-                              ]}
-                            />
-                          </SplitTitleFileMenu>
                         </>
                       )}
                     </Show>
@@ -302,18 +260,60 @@ function SessionContent(props: {
                 <Show when={session()?.pullRequestUrl}>
                   {(url) => <AgentPullRequestChip url={url()} />}
                 </Show>
-                <Show when={sessionId()}>
-                  {(id) => (
-                    <ShareTrigger
-                      onClick={openShare}
-                      id={id()}
-                      blockType="agent"
-                      hotkeyScope={panel.splitHotkeyScope}
-                    />
+                <Show when={entity()}>
+                  {(current) => (
+                    <>
+                      <SplitFileMenu
+                        id={current().id}
+                        itemType="agent_session"
+                        entityKind="agent"
+                        name={title()}
+                        entity={current()}
+                        permissions={permissions()}
+                        onDelete={props.onDeleted}
+                        ops={agentSessionFileOperations(
+                          session(),
+                          permissions(),
+                          setArchived,
+                          autoArchive()
+                        )}
+                        tools={[
+                          {
+                            label: () => {
+                              const provider = session()?.external?.provider;
+                              return provider
+                                ? `Open in ${provider.charAt(0).toUpperCase()}${provider.slice(1)}`
+                                : 'Open externally';
+                            },
+                            icon: ArrowSquareOut,
+                            condition: () => Boolean(session()?.external?.url),
+                            action: () => {
+                              const url = session()?.external?.url;
+                              if (url) openExternalUrl(url);
+                            },
+                          },
+                          {
+                            label: 'Share',
+                            icon: ShareIcon,
+                            action: openShare,
+                          },
+                        ]}
+                      />
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        class="rounded-full"
+                        aria-label={t('nav.share')}
+                        tooltip={t('nav.share')}
+                        onClick={openShare}
+                      >
+                        <ShareIcon class="size-[18px]" />
+                      </Button>
+                    </>
                   )}
                 </Show>
                 <ChangesToggle />
-                <SidePanel.Toggle />
+                <SidePanel.Toggle summary />
               </Topbar>
             }
           >

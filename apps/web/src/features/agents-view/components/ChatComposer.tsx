@@ -513,6 +513,7 @@ export function ChatComposer(props: {
                 {repositoryDrawer()}
               </Show>
               <ComposerSurface
+                data-composer-box=""
                 ref={itemDrop.ref}
                 classList={{
                   'outline-2 outline-accent': itemDrop.isDraggedOver(),

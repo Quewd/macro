@@ -901,6 +901,8 @@ function TopBar(
     touch?: boolean;
     /** Replaces automatic navigation when the host owns the leading action. */
     navigation?: JSX.Element;
+    /** The page draws its whole right end itself; only the panel toggle follows. */
+    ownActions?: boolean;
   }
 ) {
   const [local, rest] = splitProps(props, [
@@ -910,6 +912,7 @@ function TopBar(
     'floating',
     'touch',
     'navigation',
+    'ownActions',
   ]);
   const [bar, setBar] = createSignal<HTMLDivElement>();
   // On touch the bar floats over its pane as islands, like a standalone
@@ -963,7 +966,9 @@ function TopBar(
             the page's other controls behind one button, then the side
             panel's toggle. */}
         <Show
-          when={!isTouchDevice() && !split?.isInlinePreview}
+          when={
+            !isTouchDevice() && !split?.isInlinePreview && !local.ownActions
+          }
           fallback={
             <>
               {local.children}

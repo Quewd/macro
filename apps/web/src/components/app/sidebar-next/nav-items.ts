@@ -36,8 +36,7 @@ import {
   QuewdMessagesOutlineIcon,
   QuewdNotificationsIcon,
   QuewdNotificationsOutlineIcon,
-  QuewdQuewIcon,
-  QuewdQuewOutlineIcon,
+  QuewdSwirlIcon,
 } from './quewd-icons';
 import type { SidebarPrefs } from './use-sidebar-prefs';
 
@@ -88,8 +87,8 @@ export const SIDEBAR_NEXT_NAV_ITEMS = [
       return t('nav.tasks');
     },
     href: LIST_VIEW_PATHS.tasks,
-    icon: QuewdQuewOutlineIcon,
-    iconActive: QuewdQuewIcon,
+    icon: QuewdSwirlIcon,
+    iconActive: QuewdSwirlIcon,
     hotkey: 't',
     hotkeyToken: TOKENS.sidebar.goTo.tasks,
   },

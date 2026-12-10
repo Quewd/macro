@@ -151,7 +151,7 @@ export function AgentSessionProvider(
   const registerQuoteInsert = (insert: QuoteInsert | undefined) => {
     quoteInsert = insert;
   };
-  const quoteSelection: QuoteInsert = (text) => quoteInsert?.(text);
+  const quoteSelection: QuoteInsert = (text, edit) => quoteInsert?.(text, edit);
 
   // A prompt to a stopped agent is answered in the transcript, not a toast:
   // the reason is the conversation's state until a prompt runs again.

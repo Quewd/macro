@@ -23,6 +23,8 @@ export function BlockToolbar(props: {
   tools?: BlockTool[];
   /** Controls after the side panel's header actions, such as Share. */
   trailing?: JSX.Element;
+  /** Put the three-dot menu at the right end, before `trailing`. */
+  menuAtEnd?: boolean;
   /** Title menu rows, before the shared entity actions and `ops`. */
   menuTools: BlockTool[];
   ops: FileOperation[];
@@ -42,6 +44,20 @@ export function BlockToolbar(props: {
   const activeTools = () =>
     (props.tools ?? []).filter((tool) => !tool.condition || tool.condition());
 
+  const menu = () => (
+    <BlockSplitFileMenu
+      id={props.id}
+      itemType={props.itemType}
+      name={props.name}
+      formattedName={props.formattedName}
+      ops={props.ops}
+      tools={props.menuTools}
+      entity={props.entity}
+      permissions={props.permissions}
+      buttonClass="order-first"
+    />
+  );
+
   return (
     <>
       <SplitHeaderRight>
@@ -60,22 +76,13 @@ export function BlockToolbar(props: {
             </HeaderActionGroup>
           </Show>
           <SidePanel.HeaderActionsOutlet />
+          <Show when={props.menuAtEnd}>{menu()}</Show>
           {props.trailing}
         </div>
       </SplitHeaderRight>
-      <SplitTitleFileMenu>
-        <BlockSplitFileMenu
-          id={props.id}
-          itemType={props.itemType}
-          name={props.name}
-          formattedName={props.formattedName}
-          ops={props.ops}
-          tools={props.menuTools}
-          entity={props.entity}
-          permissions={props.permissions}
-          buttonClass="order-first"
-        />
-      </SplitTitleFileMenu>
+      <Show when={!props.menuAtEnd}>
+        <SplitTitleFileMenu>{menu()}</SplitTitleFileMenu>
+      </Show>
     </>
   );
 }

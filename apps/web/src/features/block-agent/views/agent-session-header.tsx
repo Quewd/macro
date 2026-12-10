@@ -1,6 +1,9 @@
 import { ChangesToggle } from '@app/features/changes/changes';
+import { t } from '@app/lib/i18n';
 import { BlockToolbar } from '@components/app/block-toolbar';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
+import { RightPanelToggle, rightPanel } from '@components/app/right-panel';
+import { SidePanel } from '@components/app/side-panel';
 import {
   SplitHeaderLeft,
   SplitHeaderRight,
@@ -9,8 +12,9 @@ import { StaticSplitLabel } from '@components/app/split-layout/components/SplitL
 import { ToolButton } from '@components/app/tool-button';
 import { ProviderIcon } from '@core/component/AI/component/ProviderIcon';
 import { BlockLiveIndicators } from '@core/component/LiveIndicators';
-import { ShareTrigger } from '@core/component/TopBar/ShareButton';
+import ShareIcon from '@icon/share.svg';
 import type { AgentSessionResponse } from '@service-agent-harness/generated/schemas';
+import { Button } from '@ui';
 import { Show } from 'solid-js';
 import { AgentPullRequestChip } from '../component/AgentPullRequestChip';
 import { AgentTaskChip } from '../component/AgentTaskChip';
@@ -65,10 +69,26 @@ export function AgentSessionHeader(props: {
       </SplitHeaderRight>
 
       <BlockToolbar
+        menuAtEnd
         trailing={
-          <Show when={props.header.entity()}>
-            <ShareTrigger onClick={props.header.openShare} id={sessionId()} />
-          </Show>
+          <>
+            <Show when={props.header.entity()}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                class="rounded-full"
+                aria-label={t('nav.share')}
+                tooltip={t('nav.share')}
+                onClick={props.header.openShare}
+              >
+                <ShareIcon class="size-[18px]" />
+              </Button>
+            </Show>
+            <SidePanel.Toggle summary />
+            <Show when={!rightPanel.isOpen()}>
+              <RightPanelToggle />
+            </Show>
+          </>
         }
         menuTools={[actions.openExternally, actions.share]}
         ops={props.header.ops()}
