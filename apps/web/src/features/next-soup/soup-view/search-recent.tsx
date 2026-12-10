@@ -12,7 +12,7 @@ import { fetchGraphqlSoupPage } from '@queries/soup/graphql/fetch-page';
 import { graphqlSoupEntity } from '@queries/soup/graphql/soup-entity';
 import { soupKeys } from '@queries/soup/keys';
 import { queryOptions, useQuery } from '@tanstack/solid-query';
-import { For, Match, Switch } from 'solid-js';
+import { For, Match, Show, Switch } from 'solid-js';
 import { openEntityInSplitFromUnifiedList } from '../utils';
 
 /** How many items Search lists before anything is typed. */
@@ -85,7 +85,10 @@ function entityUpdated(entity: EntityData): string | undefined {
  * What Search shows before anything is typed: the 20 most recently updated
  * items, as ChatGPT's and Claude's search open on recent chats.
  */
-export function SearchRecent() {
+export function SearchRecent(props: {
+  /** Recent names itself in its page title; Search heads the list. */
+  headed: boolean;
+}) {
   const query = useQuery(() => searchRecentQueryOptions());
   const notificationSource = useGlobalNotificationSource();
   const open = (entity: EntityData, event: MouseEvent) =>
@@ -100,16 +103,15 @@ export function SearchRecent() {
 
   return (
     <section
-      class="flex min-h-0 w-full flex-col gap-1 overflow-auto px-3 py-3"
-      aria-labelledby="search-recent-title"
+      class="flex min-h-0 w-full flex-col gap-1 overflow-auto px-3 py-3 touch:pt-(--mobile-content-inset-top)"
+      aria-label={t('tasks.recentTitle')}
       data-search-recent=""
     >
-      <h2
-        id="search-recent-title"
-        class="px-2 pb-1 text-xs font-semibold text-ink-muted"
-      >
-        {t('tasks.recentTitle')}
-      </h2>
+      <Show when={props.headed}>
+        <h2 class="px-2 pb-1 text-xs font-semibold text-ink-muted">
+          {t('tasks.recentTitle')}
+        </h2>
+      </Show>
       <Switch>
         <Match when={query.isPending}>
           <div class="flex flex-col gap-4 px-2 py-2" aria-hidden="true">

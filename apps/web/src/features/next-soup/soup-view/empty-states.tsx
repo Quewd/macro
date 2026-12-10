@@ -296,10 +296,10 @@ export function EmptyState(props: {
         </EmptyStatePanel>
       </Match>
 
-      {/* Search before anything is typed opens on recent items, never on
-          an empty panel. */}
-      <Match when={props.listView === 'search'}>
-        <SearchRecent />
+      {/* Search before anything is typed, and an empty Recent, open on
+          recently updated items, never on an empty panel. */}
+      <Match when={props.listView === 'search' || props.listView === 'recent'}>
+        <SearchRecent headed={props.listView === 'search'} />
       </Match>
 
       <Match when={true}>
