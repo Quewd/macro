@@ -47,6 +47,7 @@ import {
 } from '../component/CallRecording/CallRecordingRoot';
 import { CallSidePanelSections } from '../component/sidepanel/CallSidePanelSections';
 import type { CallTranscriptTarget } from '../constants';
+import { createCanManageCall } from '../primitives/can-manage-call';
 import { createRecordingDownload } from '../primitives/recording-download';
 import { recordingName } from '../primitives/recording-identity';
 
@@ -85,9 +86,14 @@ function CallDetailMoreMenu(props: { data: CallDetailData }) {
     ),
     owner: props.data.record.createdBy,
   }));
+  const canManage = createCanManageCall({
+    permissions: () =>
+      getPermissions(props.data.record.userAccessLevel ?? undefined),
+    createdBy: () => props.data.record.createdBy,
+  });
   const operations = (): ComponentProps<typeof SplitFileMenu>['ops'] => {
-    const rename = { op: 'rename' as const };
-    const remove = { op: 'delete' as const };
+    const rename = { op: 'rename' as const, allowed: canManage() };
+    const remove = { op: 'delete' as const, allowed: canManage() };
     if (!download.available()) return [rename, remove];
     return [
       rename,

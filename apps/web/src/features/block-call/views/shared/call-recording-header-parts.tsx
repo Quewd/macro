@@ -16,6 +16,7 @@ import IconShared from '@icon/share.svg';
 import DownloadSimple from '@icon/system/regular/download-simple.svg';
 import type { CallRecord } from '@service-call/client';
 import { useRecordingPartPosition } from '../../component/CallRecording/CallRecordingRoot';
+import { createCanManageCall } from '../../primitives/can-manage-call';
 import { createRecordingDownload } from '../../primitives/recording-download';
 
 /**
@@ -40,8 +41,12 @@ export function useCallRecordingHeaderTools(record: () => CallRecord) {
     callName,
     partPosition
   );
+  const canManage = createCanManageCall({
+    permissions,
+    createdBy: () => record().createdBy,
+  });
   const ops = (): FileOperation[] => [
-    { op: 'rename' },
+    { op: 'rename', allowed: canManage() },
     ...(recordingDownload.available()
       ? [
           {
@@ -58,7 +63,7 @@ export function useCallRecordingHeaderTools(record: () => CallRecord) {
           },
         ]
       : []),
-    { op: 'delete' },
+    { op: 'delete', allowed: canManage() },
   ];
 
   const askMacro: BlockTool = {

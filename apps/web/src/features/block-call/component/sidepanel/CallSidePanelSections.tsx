@@ -2,6 +2,7 @@ import { EntityActivitySectionConditional } from '@app/features/activity/views/e
 import { EntityPropertiesSection } from '@app/features/property/side-panel/properties';
 import { formatLocale, t } from '@app/lib/i18n';
 import { useCallContextOptional } from '@channel/Call/CallContext';
+import { mayToggleTeamMemory } from '@channel/Call/use-toggle-share-with-team';
 import { SidePanel } from '@components/app/side-panel';
 import {
   EntityMetadata,
@@ -23,6 +24,7 @@ import {
   useToggleShareWithTeamMutation,
 } from '@queries/call/call';
 import { useAttachmentReferencesQuery } from '@queries/storage/attachment-references';
+import { useCurrentTeamQuery } from '@queries/team/teams';
 import type { CallRecord } from '@service-call/client';
 import { ToggleSwitch } from '@ui';
 import { isSameDay } from 'date-fns';
@@ -164,13 +166,24 @@ function SharingSectionContent(props: { record: CallRecord }) {
   const userId = useUserId();
   const toggleLiveShare = useToggleShareWithTeamMutation();
   const setTeamShare = useSetCallRecordTeamShareMutation();
+  const team = useCurrentTeamQuery();
 
   // While the call is live this is the pending toggle; once archived it is
   // the canonical `SharePermission` team share (`view` or nothing).
   const isShared = () => isCallSharedWithTeam(record());
-  // Any participant with edit access may flip the toggle during the call;
-  // once archived only the creator may change it (the backend enforces both).
-  const canEdit = () => record().isActive || record().createdBy === userId();
+  // During the call the creator and the creator's teammates may flip the
+  // toggle; once archived only the creator may change it. Everyone else (an
+  // outside channel member) sees the state read-only, as the backend refuses.
+  const canEdit = () =>
+    record().isActive
+      ? mayToggleTeamMemory({
+          userId: userId(),
+          createdBy: record().createdBy,
+          teamMemberIds: team.isSuccess
+            ? (team.data?.members.map((m) => m.user_id) ?? [])
+            : [],
+        })
+      : record().createdBy === userId();
   const isPending = () => toggleLiveShare.isPending || setTeamShare.isPending;
 
   const handleChange = async (checked: boolean) => {
