@@ -31,13 +31,16 @@ export function iosCursorScrollPlugin(options: IosCursorScrollPluginOptions) {
         if (!caretRect) return;
 
         const scrollRect = scrollEl.getBoundingClientRect();
-        // Cap the safe zone at the visual viewport bottom minus any native keyboard
-        // height. On iOS web, visualViewport.height already reflects the reduced
-        // viewport. On native mobile, virtualKeyboardHeight() holds the keyboard
-        // height that isn't reflected in the visual viewport.
-        const viewportBottom =
-          (window.visualViewport?.height ?? window.innerHeight) -
-          virtualKeyboardHeight();
+        // Cap the safe zone at the keyboard's top. On the phone website the
+        // visual viewport already ends there, and virtualKeyboardHeight() is
+        // the layout bottom it covers (the same edge, so taking the smaller
+        // never counts the keyboard twice). On native mobile the visual
+        // viewport keeps its height and virtualKeyboardHeight() alone marks it.
+        const visual = window.visualViewport;
+        const viewportBottom = Math.min(
+          visual ? visual.offsetTop + visual.height : window.innerHeight,
+          window.innerHeight - virtualKeyboardHeight()
+        );
         const safeZoneBottom =
           Math.min(scrollRect.bottom, viewportBottom) - CURSOR_PADDING;
 
