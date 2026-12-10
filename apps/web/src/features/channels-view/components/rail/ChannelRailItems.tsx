@@ -1,3 +1,4 @@
+import { ViewSidebar } from '@app/components/view-shell';
 import { dismissIncomingCallEverywhere } from '@app/features/block-call/sidebar/incoming-calls';
 import { toEntityActionListState } from '@app/features/next-soup/actions';
 import { SoupEntityContextMenu } from '@app/features/soup/SoupEntityContextMenu';
@@ -304,7 +305,9 @@ export function ConversationCard(props: ConversationCardProps) {
       role="treeitem"
       tabIndex={-1}
       class={cn(
-        'relative min-h-20 w-full min-w-0 overflow-hidden px-2 py-4 text-left outline-none',
+        // The left padding is the rows' dot slot, so the dot lines up with
+        // every other side-panel row.
+        'relative min-h-20 w-full min-w-0 overflow-hidden py-4 pr-2 pl-(--sidebar-dot-content-x) text-left outline-none',
         props.selected && !isTouchDevice() && 'bg-active',
         !props.selected && !isTouchDevice() && props.focused && 'bg-hover',
         (!props.selected || isTouchDevice()) && 'bg-transparent',
@@ -320,6 +323,11 @@ export function ConversationCard(props: ConversationCardProps) {
         if (isPrimaryMouseDown(event)) props.onActivate(event);
       }}
     >
+      <Show when={showUnreadDot()}>
+        <ViewSidebar.UnreadDot
+          class={props.showLatestMessage === false ? 'top-1/2' : 'top-6.5'}
+        />
+      </Show>
       <div
         class={cn(
           'flex min-w-0 gap-3 overflow-hidden',
@@ -329,12 +337,6 @@ export function ConversationCard(props: ConversationCardProps) {
         <ChannelAvatar channel={props.channel} size="md" />
         <div class="min-w-0 flex-1 overflow-hidden">
           <span class="flex min-w-0 items-center gap-2">
-            <Show when={showUnreadDot()}>
-              <span
-                aria-label="Unread"
-                class="size-2 shrink-0 rounded-full bg-accent touch:absolute touch:left-2 touch:top-7.5 touch:-translate-y-1/2"
-              />
-            </Show>
             <span class="min-w-0 flex-1 truncate text-sm font-medium text-ink">
               {props.channel.name}
             </span>

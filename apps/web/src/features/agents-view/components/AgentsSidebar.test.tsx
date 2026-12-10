@@ -871,43 +871,35 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
     expect(view.container.querySelector('[data-kind="code"]')).toBeTruthy();
   });
 
-  it('combines unread and activity in the Agents dot while Home shows unread in the leading slot', () => {
+  it('shows unread in the leading slot on every surface, and only the working spinner beside the time', () => {
     unreadFilter.mockReturnValue(true);
     const { view, setEntity } = setup();
     const dot = () => screen.getByLabelText('Unread');
-    const isInCodeDetails = () => !!dot().closest('[data-agent-code-details]');
     const isLeading = () => !!dot().closest('[data-view-sidebar-dot]');
-    expect(dot().classList.contains('motion-safe:animate-spin')).toBe(false);
+    const indicators = () =>
+      view.container.querySelectorAll('[data-agent-status-indicator]');
 
     for (const turnState of ['running', 'blocked', 'idle']) {
       setEntity({ ...conversation, turnState });
       expect(screen.getAllByLabelText('Unread')).toHaveLength(1);
-      expect(
-        view.container.querySelectorAll('[data-agent-status-indicator]')
-      ).toHaveLength(surface === 'sidebar' ? 1 : 0);
-      if (surface === 'sidebar') {
-        expect(isInCodeDetails()).toBe(true);
-      } else {
-        expect(isLeading()).toBe(true);
+      expect(isLeading()).toBe(true);
+      expect(dot().classList.contains('motion-safe:animate-spin')).toBe(false);
+      expect(indicators()).toHaveLength(
+        surface === 'sidebar' && turnState === 'running' ? 1 : 0
+      );
+      for (const indicator of indicators()) {
+        expect(indicator.classList.contains('motion-safe:animate-spin')).toBe(
+          true
+        );
       }
-      expect(dot().classList.contains('motion-safe:animate-spin')).toBe(
-        surface === 'sidebar' && turnState === 'running'
-      );
-      expect(dot().classList.contains('ring-accent/30')).toBe(
-        surface === 'sidebar' && turnState === 'blocked'
-      );
     }
 
     unreadFilter.mockReturnValue(false);
     setEntity({ ...conversation, turnState: 'running' });
     expect(screen.queryByLabelText('Unread')).toBeNull();
-    expect(
-      view.container.querySelectorAll('[data-agent-status-indicator]')
-    ).toHaveLength(surface === 'sidebar' ? 1 : 0);
+    expect(indicators()).toHaveLength(surface === 'sidebar' ? 1 : 0);
     setEntity({ ...conversation, turnState: 'idle' });
-    expect(
-      view.container.querySelector('[data-agent-status-indicator]')
-    ).toBeNull();
+    expect(indicators()).toHaveLength(0);
   });
 
   it('opens a synced PR on GitHub without activating its session', () => {

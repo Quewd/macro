@@ -479,7 +479,8 @@ describe('unread mention counts on rail rows', () => {
     rowActivity.unread = true;
     render(() => <ChannelOption channel={channel} />);
 
-    expect(screen.getByLabelText('Unread')).toBeTruthy();
+    // The dot is the row's leading slot (ViewSidebar.Item's `unread`).
+    expect(screen.getByRole('treeitem').getAttribute('unread')).toBe('true');
     expect(screen.queryByRole('img', { name: /mention/ })).toBeNull();
   });
 

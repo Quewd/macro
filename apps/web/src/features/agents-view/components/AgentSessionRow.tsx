@@ -24,8 +24,8 @@ export function AgentSessionRow(props: {
   active?: boolean;
   /** The list's keyboard focus, which is not DOM focus. */
   focused?: boolean;
-  /** Show the unread dot in the row's leading slot (Home). */
-  leadingUnread?: boolean;
+  /** The row's dot, in its leading slot: failed (red) or unread (blue). */
+  leadingDot?: 'unread' | 'failed';
   /** When true, hides the leading icon slot to save horizontal space. */
   hideLeading?: boolean;
   children?: JSX.Element;
@@ -44,14 +44,13 @@ export function AgentSessionRow(props: {
     <ViewSidebar.Item
       as="div"
       active={props.active}
-      // Home rows show unread in the leading slot; other lists use their
-      // status dot.
-      unread={props.leadingUnread}
+      // Every list shows unread and failed in the leading slot.
+      unread={props.leadingDot === 'unread'}
+      failed={props.leadingDot === 'failed'}
       class={cn(
         'group/agent-session relative text-ink',
         props.focused && !props.active && 'not-touch:bg-hover',
-        hasMetadata() && 'h-auto min-h-12 items-start py-1.5 touch:h-auto',
-        props.hideLeading && 'pl-3'
+        hasMetadata() && 'h-auto min-h-12 items-start py-1.5 touch:h-auto'
       )}
       data-agent-session-row={props.id}
       data-kind={props.kind}
@@ -102,20 +101,21 @@ export function AgentSessionStatusIndicator(props: {
   state: ConversationState;
   unread?: boolean;
   failed?: boolean;
+  /** The row already shows its dot in the leading slot: draw only motion. */
+  leadingDot?: boolean;
 }) {
   return (
     <Show
       when={
         props.state === 'starting' ||
         props.state === 'working' ||
-        props.state === 'waiting' ||
-        props.failed ||
-        props.unread
+        (!props.leadingDot &&
+          (props.state === 'waiting' || props.failed || props.unread))
       }
     >
       <span
         data-agent-status-indicator
-        aria-label={props.unread ? 'Unread' : undefined}
+        aria-label={props.unread && !props.leadingDot ? 'Unread' : undefined}
         class={cn(
           'shrink-0 rounded-full',
           props.failed && 'size-1.5 bg-failure',

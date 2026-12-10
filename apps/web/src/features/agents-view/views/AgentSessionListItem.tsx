@@ -48,6 +48,13 @@ export function AgentSessionListItem(props: Props) {
   const details = () =>
     mode() === 'code' ? conversationCodeDetails(props.entity) : undefined;
 
+  // One dot per row, in the leading slot: failed, or unread / needs you.
+  const leadingDot = () =>
+    failed()
+      ? ('failed' as const)
+      : props.unread || state() === 'waiting'
+        ? ('unread' as const)
+        : undefined;
   const hideLeading = () => props.surface === 'agents';
   const codeStatusIndicator = () =>
     props.surface === 'agents' && mode() === 'code' ? (
@@ -55,6 +62,7 @@ export function AgentSessionListItem(props: Props) {
         state={state()}
         unread={props.unread}
         failed={failed()}
+        leadingDot
       />
     ) : undefined;
   const workStatusIndicator = () =>
@@ -63,6 +71,7 @@ export function AgentSessionListItem(props: Props) {
         state={state()}
         unread={props.unread}
         failed={failed()}
+        leadingDot
       />
     ) : undefined;
 
@@ -77,7 +86,7 @@ export function AgentSessionListItem(props: Props) {
       active={props.active}
       focused={props.focused}
       unread={props.unread}
-      leadingUnread={props.surface === 'home' && props.unread}
+      leadingDot={leadingDot()}
       hideLeading={hideLeading()}
       onOpen={props.onOpen}
       hoverAction={hoverAction()}
@@ -90,6 +99,7 @@ export function AgentSessionListItem(props: Props) {
               state={state()}
               unread={props.unread}
               failed={failed()}
+              leadingDot
             />
           }
         >
@@ -105,15 +115,6 @@ export function AgentSessionListItem(props: Props) {
               aria-hidden={false}
               aria-label="Routine run"
               class="size-3.5 shrink-0 text-ink-extra-muted"
-            />
-          </Show>
-          <Show when={props.surface === 'home' && failed()}>
-            <span
-              aria-label="Last turn failed"
-              class="size-1.5 shrink-0 rounded-full bg-failure"
-              classList={{
-                'group-hover/agent-session:hidden': Boolean(hoverAction()),
-              }}
             />
           </Show>
           {workStatusIndicator()}

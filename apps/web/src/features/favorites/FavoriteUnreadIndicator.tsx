@@ -1,8 +1,8 @@
+import { ViewSidebar } from '@app/components/view-shell';
 import { getEntityNotifications } from '@app/features/soup/entity-notifications';
 import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { useIsAuthenticated } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { UnreadIndicator } from '@entity/components/UnreadIndicator';
 import {
   createEffectOnEntityTypeNotification,
   notificationIsRead,
@@ -67,7 +67,7 @@ export function FavoriteUnreadIndicator(props: { favorite: Favorite }) {
 
   return (
     <Show when={unread()}>
-      <UnreadIndicator active class="ml-auto" />
+      <ViewSidebar.UnreadDot />
     </Show>
   );
 }

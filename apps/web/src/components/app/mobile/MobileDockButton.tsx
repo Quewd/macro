@@ -1,7 +1,6 @@
 import { unreadLabel } from '@app/features/notifications-inbox/core/inbox-unread';
 import { t } from '@app/lib/i18n';
 import { UnreadCount } from '@entity/components/UnreadCount';
-import { UnreadIndicator } from '@entity/components/UnreadIndicator';
 import { cn } from '@ui';
 import {
   type Component,
@@ -73,35 +72,16 @@ export function MobileDockButton(props: MobileDockButtonProps) {
         )}
       >
         <Dynamic component={local.icon} />
-        {/* The page you are on carries a Quewd-blue dot. */}
-        <Show when={local.active}>
-          <span
-            aria-hidden="true"
-            data-mobile-dock-active-dot=""
-            class="pointer-events-none absolute -bottom-2 left-1/2 size-1 -translate-x-1/2 rounded-full bg-accent"
-          />
-        </Show>
-        <Show when={local.unread}>
-          <Show
-            when={unreadLabel(local.unreadCount)}
-            fallback={
-              <span
-                aria-hidden="true"
-                class="pointer-events-none absolute -right-1 -top-1 rounded-full ring-2 ring-chrome"
-              >
-                <UnreadIndicator active class="size-1.5" />
-              </span>
-            }
-          >
-            {(count) => (
-              // Anchored by its right edge, so a longer count stays inside
-              // the button instead of reaching its neighbour.
-              <UnreadCount
-                label={count()}
-                class="absolute -right-2.5 -top-1.5 ring-chrome"
-              />
-            )}
-          </Show>
+        {/* No dots on the dock's icons; an unread count keeps its pill. */}
+        <Show when={local.unread && unreadLabel(local.unreadCount)}>
+          {(count) => (
+            // Anchored by its right edge, so a longer count stays inside
+            // the button instead of reaching its neighbour.
+            <UnreadCount
+              label={count()}
+              class="absolute -right-2.5 -top-1.5 ring-chrome"
+            />
+          )}
         </Show>
       </div>
     </button>

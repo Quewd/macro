@@ -76,31 +76,30 @@ function epoch(value: string | null | undefined): number | undefined {
 }
 
 function PresenceBadge(props: { presence: TeammatePresence }) {
+  // Needs-you and failed setup show as the row's leading dot instead.
   return (
-    <span
-      aria-hidden="true"
-      data-teammate-presence-badge={props.presence}
-      class="absolute -right-0.5 -bottom-0.5 flex size-[18px] items-center justify-center rounded-full bg-control-raised ring-2 ring-panel"
+    <Show
+      when={props.presence !== 'waiting' && props.presence !== 'setupFailed'}
     >
-      <Switch
-        fallback={
-          <span class="size-2 rounded-full border-[1.5px] border-ink/20" />
-        }
+      <span
+        aria-hidden="true"
+        data-teammate-presence-badge={props.presence}
+        class="absolute -right-0.5 -bottom-0.5 flex size-[18px] items-center justify-center rounded-full bg-control-raised ring-2 ring-panel"
       >
-        <Match when={props.presence === 'working'}>
-          <WorkingDots />
-        </Match>
-        <Match when={props.presence === 'waiting'}>
-          <span class="size-2 rounded-full bg-accent ring-2 ring-accent/30" />
-        </Match>
-        <Match when={props.presence === 'online'}>
-          <span class="size-2 rounded-full bg-success" />
-        </Match>
-        <Match when={props.presence === 'setupFailed'}>
-          <span class="size-2 rounded-full bg-failure" />
-        </Match>
-      </Switch>
-    </span>
+        <Switch
+          fallback={
+            <span class="size-2 rounded-full border-[1.5px] border-ink/20" />
+          }
+        >
+          <Match when={props.presence === 'working'}>
+            <WorkingDots />
+          </Match>
+          <Match when={props.presence === 'online'}>
+            <span class="size-2 rounded-full bg-success" />
+          </Match>
+        </Switch>
+      </span>
+    </Show>
   );
 }
 
@@ -142,6 +141,8 @@ function TeammateAgentRow(props: {
     <ViewSidebar.Item
       as="div"
       active={props.active}
+      unread={props.row.presence === 'waiting'}
+      failed={props.row.presence === 'setupFailed'}
       class={cn(
         'group/teammate-row relative h-[58px] items-center gap-3 py-2 text-ink touch:h-16',
         props.onRemove && 'pr-9 touch:pr-12'

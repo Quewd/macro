@@ -35,6 +35,8 @@
   --sidebar-row-height: 2rem;
   --sidebar-row-gap: 0.125rem;
   --sidebar-label-gap: 0.375rem;
+  /* Where a row's content starts after its leading dot slot (inset + 6px dot + gap). */
+  --sidebar-dot-content-x: calc(var(--sidebar-item-inset) + 0.375rem + var(--sidebar-label-gap));
   --sidebar-section-gap: 1.5rem;
   --sidebar-section-content-gap: 0.25rem;
   --sidebar-content-inset: calc(var(--sidebar-gutter) + var(--sidebar-item-inset));

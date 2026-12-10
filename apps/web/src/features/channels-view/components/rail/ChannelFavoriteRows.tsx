@@ -4,7 +4,6 @@ import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
 import { useFavoriteDisplayName } from '@app/util/favorites';
 import { ChannelMutedIndicator } from '@channel/components/ChannelMutedIndicator';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import { UnreadIndicator } from '@entity/components/UnreadIndicator';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import { cn } from '@ui';
@@ -85,8 +84,7 @@ export function ChannelFavoriteRow(props: { favorite: Favorite }) {
           <ChannelMentionCount count={item().mentions} />
         </Match>
         <Match when={item().unread}>
-          {/* `mx-1` centers the dot where a one-digit count sits. */}
-          <UnreadIndicator active class="mx-1" />
+          <ViewSidebar.UnreadDot />
         </Match>
       </Switch>
     </ViewSidebar.Item>

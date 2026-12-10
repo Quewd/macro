@@ -381,6 +381,8 @@ function Item(
     active?: boolean;
     /** Shows the unread dot in the row's leading slot. */
     unread?: boolean;
+    /** Shows a red dot in the same slot (the last turn failed); wins over unread. */
+    failed?: boolean;
     as?: 'div';
   }
 ) {
@@ -388,6 +390,7 @@ function Item(
     'as',
     'active',
     'unread',
+    'failed',
     'children',
     'aria-current',
     'class',
@@ -420,11 +423,11 @@ function Item(
           shell.aside.collapse();
       }}
       class={cn(
-        'flex h-(--sidebar-row-height) w-full min-w-0 shrink-0 items-center justify-start gap-(--sidebar-label-gap) rounded-lg border-0 px-(--sidebar-item-inset) py-0 text-left text-sm leading-5 font-normal transition-none touch:h-11',
+        'relative flex h-(--sidebar-row-height) w-full min-w-0 shrink-0 items-center justify-start gap-(--sidebar-label-gap) rounded-lg border-0 px-(--sidebar-item-inset) py-0 text-left text-sm leading-5 font-normal transition-none touch:h-11',
         'outline-none focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50',
         // The current page's row glows Quewd blue.
         local.active
-          ? 'relative selected-glow'
+          ? 'selected-glow'
           : 'text-ink-muted not-disabled:hover:bg-hover not-disabled:hover:text-ink',
         local.class
       )}
@@ -433,15 +436,10 @@ function Item(
           the same place on every row. */}
       <span
         data-view-sidebar-dot=""
-        class="flex w-1.5 shrink-0 items-center justify-center"
+        class="flex h-5 w-1.5 shrink-0 items-center justify-center"
       >
-        <Show when={local.unread}>
-          <span
-            role="img"
-            aria-label={t('viewMenus.unread')}
-            data-view-sidebar-unread=""
-            class="size-1.5 rounded-full bg-accent"
-          />
+        <Show when={local.unread || local.failed}>
+          <RowDot failed={local.failed} />
         </Show>
       </span>
       {local.children}
@@ -456,6 +454,43 @@ function Item(
  */
 function Icon(_props: JSX.HTMLAttributes<HTMLSpanElement>) {
   return null;
+}
+
+/** The one row dot: unread (blue) or failed (red), one size. */
+function RowDot(props: { failed?: boolean; class?: string }) {
+  return (
+    <span
+      role="img"
+      aria-label={
+        props.failed ? t('agentWork.rowFailed') : t('viewMenus.unread')
+      }
+      data-view-sidebar-unread=""
+      data-failed={props.failed ? '' : undefined}
+      class={cn(
+        'size-1.5 shrink-0 rounded-full',
+        props.failed ? 'bg-failure' : 'bg-accent',
+        props.class
+      )}
+    />
+  );
+}
+
+/**
+ * The row dot for rows that are not a ViewSidebar.Item. It sits where an
+ * Item's leading slot puts it: at the row's inset, centered on the first
+ * line. The row must be `relative` and leave the slot free (start its content
+ * at `--sidebar-dot-content-x`).
+ */
+function UnreadDot(props: { failed?: boolean; class?: string }) {
+  return (
+    <RowDot
+      failed={props.failed}
+      class={cn(
+        'pointer-events-none absolute left-(--sidebar-item-inset) top-[calc(var(--sidebar-row-height)/2)] -translate-y-1/2',
+        props.class
+      )}
+    />
+  );
 }
 
 /** Non-interactive trailing glyphs use the same rail as trailing buttons. */
@@ -586,6 +621,7 @@ export const ViewSidebar = Object.assign(Root, {
   SectionHeader: SidebarSectionHeader,
   Item,
   Icon,
+  UnreadDot,
   Trailing,
   TreeItem,
   Branch,

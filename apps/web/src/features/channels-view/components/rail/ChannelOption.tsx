@@ -9,7 +9,7 @@ import {
 } from '@thisbeyond/solid-dnd';
 import { cn, Tooltip } from '@ui';
 import { tourTarget } from '@ui/components/Tour';
-import { Match, Show, Switch } from 'solid-js';
+import { Show } from 'solid-js';
 import { canLabelChannel } from '../../core/channel-label-eligibility';
 import { CHANNELS_TOUR } from '../../tour';
 import { formatDetailedTimestamp } from '../../utils';
@@ -177,6 +177,9 @@ export function ChannelOption(props: {
           id={item().domId}
           role="treeitem"
           tabIndex={-1}
+          // Unread sits in the row's leading dot slot; a mention count, at
+          // the end, takes its place.
+          unread={!unjoined() && item().unread && !(item().mentions > 0)}
           class={cn(
             'group/channel-option relative',
             !item().selected &&
@@ -261,18 +264,9 @@ export function ChannelOption(props: {
               <ChannelLiveCallBadge channelId={props.channel.id} />
             </Show>
             <Show when={!unjoined()}>
-              <Switch>
-                <Match when={item().mentions > 0}>
-                  <ChannelMentionCount count={item().mentions} />
-                </Match>
-                <Match when={item().unread}>
-                  {/* `mx-1` centers the dot where a one-digit count sits. */}
-                  <span
-                    aria-label="Unread"
-                    class="mx-1 size-2 shrink-0 rounded-full bg-accent"
-                  />
-                </Match>
-              </Switch>
+              <Show when={item().mentions > 0}>
+                <ChannelMentionCount count={item().mentions} />
+              </Show>
             </Show>
           </span>
           <IncomingCallActions
