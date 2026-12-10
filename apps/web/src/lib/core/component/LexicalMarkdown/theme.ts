@@ -179,6 +179,23 @@ export const channelTheme = createTheme(
   { join: true }
 );
 
+/**
+ * Agent chat (Q) replies and prompts: channel markdown plus a reading-first
+ * code block (rounded-xl, flush with the prose, 13.5px, no line gutter; see
+ * `.agent-markdown` in styles.css) and compact tables. Scoped to its own root
+ * class so channel messages and documents keep their look.
+ */
+export const agentChatTheme = createTheme(
+  {
+    root: 'channel-markdown agent-markdown max-w-full min-w-0',
+    code: 'bg-transparent font-mono p-3 rounded-xl block md-code-box whitespace-pre w-full text-[13.5px] leading-6',
+    static: {
+      'code-container': 'bg-code-buffer rounded-xl my-3 mx-0',
+    },
+  },
+  channelTheme
+);
+
 export const channelThemeSender = createTheme(
   {
     text: {
