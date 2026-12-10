@@ -13,6 +13,7 @@ import type { PreviewSelection } from '@components/app/previewTarget';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { lazyNamed } from '@core/util/lazyNamed';
 import { ListEntityMetadataQueryProvider } from '@entity';
@@ -127,7 +128,9 @@ function HomeViewRoot() {
 
   // The touch nav item calls this "Notifications".
   onMount(() =>
-    panel.handle.setDisplayName(isTouchDevice() ? 'Notifications' : 'Home')
+    panel.handle.setDisplayName(
+      isTouchDevice() && !isMobileWeb() ? 'Notifications' : 'Home'
+    )
   );
 
   return (
@@ -150,7 +153,10 @@ function HomeViewRoot() {
               <DebugSuspense name="HomeView.outlet" fallback={<HomeFallback />}>
                 <SplitRouter.Outlet
                   fallback={() => (
-                    <Show when={isTouchDevice()} fallback={<HomeChatStart />}>
+                    <Show
+                      when={isTouchDevice() && !isMobileWeb()}
+                      fallback={<HomeChatStart />}
+                    >
                       <div class="flex min-h-0 flex-1 items-center justify-center px-6 text-center text-ink-muted">
                         Select a notification to open it here.
                       </div>

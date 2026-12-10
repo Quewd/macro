@@ -39,6 +39,11 @@ export default {
   sidebar: 'Sidebar',
   backToList: 'Back',
 
+  // The phone website's menu: every destination, opened from the top bar
+  openMenu: 'Open menu',
+  closeMenu: 'Close menu',
+  newChat: 'New chat',
+
   // Go-to shortcuts
   goTo: 'Go to {{label}}',
   goToPage: 'Go to page',

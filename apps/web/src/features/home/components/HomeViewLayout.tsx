@@ -1,4 +1,6 @@
 import { ViewShell } from '@app/components/view-shell';
+import { MobileWebMenuSection } from '@components/app/mobile/mobile-web-menu-parts';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { type JSX, Show } from 'solid-js';
 
 /** Notifications docks its feed beside details at the shared workspace breakpoint. */
@@ -24,8 +26,15 @@ export function HomeViewLayout(props: {
       <ViewShell.Main
         class={props.inlinePreview ? 'overflow-hidden' : undefined}
       >
-        <Show when={props.inlinePreview} fallback={props.list}>
+        <Show
+          when={props.inlinePreview || isMobileWeb()}
+          fallback={props.list}
+        >
           {props.children}
+        </Show>
+        {/* The phone website opens on a new chat; the feed is in its menu. */}
+        <Show when={!props.inlinePreview && isMobileWeb()}>
+          <MobileWebMenuSection>{props.list}</MobileWebMenuSection>
         </Show>
       </ViewShell.Main>
     </ViewShell.Root>

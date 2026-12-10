@@ -42,6 +42,7 @@ import { SplitLayoutContext, SplitPanelContext } from '../context';
 import type { SplitContent } from '../layoutManager';
 import { projectLocation } from '../project-back-navigation';
 import { canSpotlight } from '../utils/canSpotlight';
+import { MobileWebMenuButton } from '../../mobile/mobile-web-menu-parts';
 import { HeaderIsland } from './HeaderIsland';
 import { SplitBackButton, splitBackFallback } from './SplitBackButton';
 import { SplitHeaderContextMenu } from './SplitHeaderContextMenu';
@@ -423,6 +424,16 @@ export function SplitHeader(props: {
               </div>
             }
           >
+            {/* The phone website opens its menu where a list view has no Back. */}
+            <Show
+              when={
+                (!panel.handle.canGoBack() &&
+                  !splitBackFallback(panel.handle.content())) ||
+                hideMobileBack()
+              }
+            >
+              <MobileWebMenuButton />
+            </Show>
             {/* List views and Scheduling use navigation islands instead of Back. */}
             <HeaderIsland
               class={cn(

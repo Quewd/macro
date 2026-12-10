@@ -3,6 +3,7 @@ import { HeaderIsland } from '@components/app/split-layout/components/HeaderIsla
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { SplitPanel } from '@components/app/split-panel';
 import { TOKENS } from '@core/hotkey/tokens';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { hasOverlayTitleBar } from '@core/util/platform';
@@ -64,6 +65,8 @@ export function ViewSidebarToggle(props: {
     !ws?.aside.isSheet() &&
     !ws?.aside.isOverlay();
   const visible = () =>
+    // The phone website's top bar opens one menu that holds this navigation.
+    !(isMobileWeb() && ws?.aside.isSheet()) &&
     !inTitleBar() &&
     !(ws?.collectionLayout() && pane === 'detail') &&
     ws?.aside.canCollapse() &&

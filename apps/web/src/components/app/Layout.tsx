@@ -56,6 +56,7 @@ import {
 import { usePaywallState } from '@core/constant/PaywallState';
 import { attachGlobalDOMScope } from '@core/hotkey/hotkeys';
 import { isMobile } from '@core/mobile/isMobile';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { useNativeNavigationEdge } from '@core/mobile/nativeNavigationEdge';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
@@ -119,6 +120,11 @@ const MacrodPairingApprover = lazyNamed(
 const PropertyEditorModal = lazyNamed(
   () => import('@app/features/property/editor/PropertyEditorModal'),
   'PropertyEditorModal'
+);
+// The phone website's menu: every destination, in place of the dock.
+const MobileWebMenu = lazyNamed(
+  () => import('./mobile/MobileWebMenu'),
+  'MobileWebMenu'
 );
 const MobileSettings = lazyNamed(
   () => import('@app/features/settings/MobileSettings'),
@@ -365,6 +371,12 @@ export function AppChrome(props: ParentProps) {
                     navigation; the route draws its own loading state. */}
                 <Suspense>{props.children}</Suspense>
               </PageContent>
+              {/* The phone website's menu reads the rail's order and gates. */}
+              <Show when={isMobileWeb() && isAuthenticated()}>
+                <Suspense>
+                  <MobileWebMenu />
+                </Suspense>
+              </Show>
               {/* The third panel: the browser, its tabs at the top, full height. */}
               <Show when={isSidebarVisible()}>
                 <DockedBrowser />
@@ -397,12 +409,15 @@ export function AppChrome(props: ParentProps) {
           priority={100}
           active={SearchState.isOpen}
         />
-        <FloatRegion
-          region="dock"
-          active={() => !virtualKeyboardVisible() || SearchState.isOpen()}
-        >
-          <MobileDockRow vertical={dockEdge() !== 'bottom'} />
-        </FloatRegion>
+        {/* The phone website has no dock; its menu holds every destination. */}
+        <Show when={!isMobileWeb()}>
+          <FloatRegion
+            region="dock"
+            active={() => !virtualKeyboardVisible() || SearchState.isOpen()}
+          >
+            <MobileDockRow vertical={dockEdge() !== 'bottom'} />
+          </FloatRegion>
+        </Show>
       </Show>
       <Suspense>
         <Show when={isAuthenticated()}>

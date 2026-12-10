@@ -1,0 +1,279 @@
+import { t } from '@app/lib/i18n';
+import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
+import { useSplitLayout } from '@components/app/split-layout/layout';
+import CaretDownIcon from '@icon/system/regular/caret-down.svg';
+import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
+import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
+import NewChatIcon from '@icon/system/regular/note-pencil.svg';
+import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
+import { cn } from '@ui';
+import {
+  createMemo,
+  createSignal,
+  For,
+  type JSX,
+  Show,
+} from 'solid-js';
+import { Dynamic } from 'solid-js/web';
+import { ProfileRowContent, ProfileSheet } from '../sidebar-next/profile-menu';
+import {
+  isNavItemAvailable,
+  moreMenuItems,
+  SIDEBAR_NEXT_NAV_ITEMS,
+  type SidebarNextMenuItem,
+  visibleNavItems,
+} from '../sidebar-next/nav-items';
+import { navSectionForRailId, navSectionOf } from '../sidebar-next/nav-map';
+import { useNavItemGates } from '../sidebar-next/use-nav-item-gates';
+import { useNavigationUnread } from '../use-navigation-unread';
+import { MobileDrawer } from './MobileDrawer';
+import { foregroundPageId } from './mobile-web-menu-parts';
+import { MobileWebMenuState } from './mobile-web-menu-state';
+
+/** One of the menu's rows: 44px tall on a 48px pitch, a 20px icon, 16px text. */
+function MenuRow(props: {
+  icon?: (props: { class?: string }) => JSX.Element;
+  label: string;
+  current?: boolean;
+  unread?: boolean;
+  trailing?: JSX.Element;
+  onClick: () => void;
+  attributes?: Record<string, string>;
+}) {
+  return (
+    <button
+      type="button"
+      data-press-surface=""
+      aria-current={props.current ? 'page' : undefined}
+      class="relative flex h-11 w-full shrink-0 items-center gap-3 rounded-[10px] px-3 text-left text-base text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink/50 aria-[current=page]:bg-ink/8 aria-[current=page]:font-medium"
+      onClick={() => props.onClick()}
+      {...props.attributes}
+    >
+      <Show when={props.icon}>
+        {(icon) => (
+          <Dynamic component={icon()} class="size-5 shrink-0 text-ink" />
+        )}
+      </Show>
+      <span class="min-w-0 flex-1 truncate">{props.label}</span>
+      <Show when={props.unread}>
+        <span
+          aria-label={t('nav.unreadItems')}
+          class="size-2 shrink-0 rounded-full bg-accent"
+        />
+      </Show>
+      {props.trailing}
+    </button>
+  );
+}
+
+/**
+ * The phone website's menu (ChatGPT's and Claude's phone sites; quewd.com's
+ * sidebar: min(384px, 100vw - 48px) wide from the left, a 56px brand row, 44px
+ * rows). Every destination is here: the rail's sections and More's pages on
+ * top, then the page's own list. Picking anything closes it.
+ */
+export function MobileWebMenu() {
+  const layout = useSplitLayout();
+  const gates = useNavItemGates();
+  const unread = useNavigationUnread();
+  const [moreOpen, setMoreOpen] = createSignal(false);
+  const [profileOpen, setProfileOpen] = createSignal(false);
+  const close = () => MobileWebMenuState.setOpen(false);
+
+  // The rail's buttons in its order, each followed by its section's bell.
+  const sections = createMemo(() => {
+    const visible = visibleNavItems(gates());
+    const items: SidebarNextMenuItem[] = [];
+    for (const item of visible) {
+      items.push(item);
+      const bellId = navSectionForRailId(item.id)?.bell;
+      const bell = SIDEBAR_NEXT_NAV_ITEMS.find((entry) => entry.id === bellId);
+      if (
+        bell &&
+        isNavItemAvailable(bell, gates()) &&
+        !visible.some((entry) => entry.id === bell.id)
+      )
+        items.push(bell);
+    }
+    return items;
+  });
+  const more = createMemo(() =>
+    moreMenuItems(gates()).filter(
+      (item) => !sections().some((entry) => entry.id === item.id)
+    )
+  );
+
+  const currentSection = () => {
+    const page = foregroundPageId();
+    return page ? navSectionOf(page) : undefined;
+  };
+  const isCurrent = (item: SidebarNextMenuItem) => {
+    const page = foregroundPageId();
+    if (!page) return false;
+    if (page === item.id) return true;
+    // A section's button stays lit on its other pages, as on the rail.
+    const section = navSectionForRailId(item.id);
+    return (
+      section !== undefined &&
+      section.id === currentSection() &&
+      !SIDEBAR_NEXT_NAV_ITEMS.some(
+        (entry) => entry.id === page && entry.id !== item.id
+      )
+    );
+  };
+
+  const open = (item: SidebarNextMenuItem) => {
+    close();
+    navigateToSidebarView({
+      viewId: item.id,
+      params: item.params,
+      shiftKey: false,
+      openWithSplit: layout.openWithSplit,
+      referredFrom: 'sidebar',
+    });
+  };
+  const newChat = () => {
+    close();
+    navigateToSidebarView({
+      viewId: 'home',
+      shiftKey: false,
+      openWithSplit: layout.openWithSplit,
+      referredFrom: 'sidebar',
+    });
+  };
+  const search = () => {
+    close();
+    navigateToSidebarView({
+      viewId: 'search',
+      shiftKey: false,
+      openWithSplit: layout.openWithSplit,
+      referredFrom: 'sidebar',
+    });
+  };
+
+  return (
+    <>
+      <MobileDrawer
+        side="left"
+        open={MobileWebMenuState.open()}
+        onOpenChange={MobileWebMenuState.setOpen}
+      >
+        <MobileDrawer.Portal mount={document.body}>
+          <MobileDrawer.Overlay class="bg-black/50" />
+          <MobileDrawer.Content
+            aria-label={t('nav.sidebar')}
+            opaque
+            data-mobile-web-menu=""
+            class="w-[min(384px,calc(100vw-48px))] border-r-0 bg-panel pt-(--safe-top) shadow-none [--color-dialog:var(--color-panel)]"
+          >
+            <div class="flex h-14 shrink-0 items-center justify-between pr-2 pl-4.5">
+              <span class="text-[17px] font-semibold text-ink">Quewd</span>
+              <div class="flex items-center">
+                <button
+                  type="button"
+                  aria-label={t('nav.search')}
+                  class="flex size-10 items-center justify-center rounded-[10px] text-ink-muted"
+                  onClick={search}
+                >
+                  <SearchIcon class="size-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('nav.closeMenu')}
+                  class="flex size-10 items-center justify-center rounded-[10px] text-ink-muted"
+                  onClick={close}
+                >
+                  <SidebarIcon class="size-5" />
+                </button>
+              </div>
+            </div>
+            <nav
+              aria-label={t('nav.sidebar')}
+              class="flex shrink-0 flex-col gap-1 px-3 pt-1.5"
+            >
+              <MenuRow
+                icon={NewChatIcon}
+                label={t('nav.newChat')}
+                onClick={newChat}
+                attributes={{ 'data-mobile-web-menu-new-chat': '' }}
+              />
+              <For each={sections()}>
+                {(item) => (
+                  <MenuRow
+                    icon={item.icon}
+                    label={item.label}
+                    current={isCurrent(item)}
+                    unread={unread.has(item.id)}
+                    onClick={() => open(item)}
+                    attributes={{ 'data-mobile-web-menu-item': item.id }}
+                  />
+                )}
+              </For>
+              <Show when={more().length > 0}>
+                <MenuRow
+                  icon={DotsThreeIcon}
+                  label={t('nav.more')}
+                  onClick={() => setMoreOpen((value) => !value)}
+                  attributes={{
+                    'data-mobile-web-menu-more': '',
+                    'aria-expanded': String(moreOpen()),
+                  }}
+                  trailing={
+                    <CaretDownIcon
+                      class={cn(
+                        'size-4 shrink-0 text-ink-muted transition-transform',
+                        moreOpen() && 'rotate-180'
+                      )}
+                    />
+                  }
+                />
+                <Show when={moreOpen()}>
+                  <For each={more()}>
+                    {(item) => (
+                      <MenuRow
+                        icon={item.icon}
+                        label={item.label}
+                        current={foregroundPageId() === item.id}
+                        unread={unread.has(item.id)}
+                        onClick={() => open(item)}
+                        attributes={{ 'data-mobile-web-menu-item': item.id }}
+                      />
+                    )}
+                  </For>
+                </Show>
+              </Show>
+            </nav>
+            {/* The page's own list: Home's feed, or a view's navigation. */}
+            <div
+              ref={MobileWebMenuState.setSlot}
+              data-mobile-web-menu-section=""
+              // Picking a row of the page's list closes the menu, as a
+              // destination does; its tabs and filters leave it open.
+              onClick={(event) => {
+                if (
+                  event.target instanceof Element &&
+                  event.target.closest(
+                    'a[href], [data-press-surface], [role="option"], [role="menuitem"], [role="treeitem"]'
+                  )
+                )
+                  close();
+              }}
+              class="relative mt-4 flex min-h-0 flex-1 flex-col overflow-y-auto [--mobile-content-inset-top:0px] [--safe-top:0px]"
+            />
+            <div class="shrink-0 px-3 pt-2 pb-[max(12px,var(--safe-bottom,0px))]">
+              <button
+                type="button"
+                data-mobile-web-menu-profile=""
+                class="flex h-12 w-full items-center gap-3 rounded-[10px] px-3 text-left text-base text-ink"
+                onClick={() => setProfileOpen(true)}
+              >
+                <ProfileRowContent />
+              </button>
+            </div>
+          </MobileDrawer.Content>
+        </MobileDrawer.Portal>
+      </MobileDrawer>
+      <ProfileSheet open={profileOpen()} onOpenChange={setProfileOpen} />
+    </>
+  );
+}

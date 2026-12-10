@@ -1,5 +1,8 @@
 import { t } from '@app/lib/i18n';
 import { MobileDrawer } from '@components/app/mobile/MobileDrawer';
+import { MobileWebMenuSection } from '@components/app/mobile/mobile-web-menu-parts';
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
+import { cn } from '@ui';
 import { autoUpdate } from '@floating-ui/dom';
 import {
   createEffect,
@@ -8,6 +11,7 @@ import {
   type JSX,
   on,
   onCleanup,
+  Show,
   splitProps,
 } from 'solid-js';
 import { useViewShellInternal } from './view-shell-context';
@@ -66,6 +70,22 @@ export function NavigationSheet(props: JSX.HTMLAttributes<HTMLDivElement>) {
     })
   );
   return (
+    <Show
+      when={!isMobileWeb()}
+      fallback={
+        // The phone website lists a view's navigation in its one menu.
+        <MobileWebMenuSection>
+          <div
+            {...rest}
+            class={cn('flex min-h-0 flex-col', local.class)}
+            data-view-shell-aside
+            data-view-shell-navigation-sheet
+          >
+            {local.children}
+          </div>
+        </MobileWebMenuSection>
+      }
+    >
     <MobileDrawer
       side="left"
       open={ws.aside.isOverlay()}
@@ -109,5 +129,6 @@ export function NavigationSheet(props: JSX.HTMLAttributes<HTMLDivElement>) {
         </MobileDrawer.Content>
       </MobileDrawer.Portal>
     </MobileDrawer>
+    </Show>
   );
 }
