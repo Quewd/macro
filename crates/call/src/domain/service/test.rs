@@ -3026,10 +3026,11 @@ async fn failed_delete_call_record_does_not_publish_deleted_event() {
     assert!(event_broker.events().is_empty());
 }
 
-/// A channel member's receipt: they view and comment, nothing more.
+/// A channel member's receipt (the same actor as
+/// `authenticated_mutation_receipt`): they view and comment, nothing more.
 fn comment_mutation_receipt() -> EntityAccessReceipt<ViewAccessLevel> {
     EntityAccessReceipt::try_new_authenticated_user(
-        user("staff-manager@example.com"),
+        user("editor@example.com"),
         entity_access::domain::models::Entity {
             entity_id: MUTATED_EVENT_CALL_ID.to_string(),
             entity_type: EntityType::Call,
