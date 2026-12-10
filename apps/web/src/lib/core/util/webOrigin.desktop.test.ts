@@ -7,6 +7,9 @@ vi.mock('./platform', async (importOriginal) => ({
   isTauri: () => platform.tauri,
 }));
 
+// Each case re-imports a large module graph; the first, cold import is slow.
+vi.setConfig({ testTimeout: 30_000 });
+
 const SITE = 'https://quewd.com';
 const NO_OLD_BRAND = /macro/i;
 
