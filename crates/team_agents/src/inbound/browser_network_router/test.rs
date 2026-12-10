@@ -4,7 +4,7 @@ use axum::extract::FromRequestParts as _;
 use axum::http::Request;
 use axum::response::IntoResponse as _;
 use entity_access::domain::models::{AdminTeamRole, EntityAccessReceipt};
-use macro_authorization::MacroAuthorizationState;
+use quewd_authorization::MacroAuthorizationState;
 use macro_user_id::cowlike::CowLike;
 use macro_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;

@@ -6,7 +6,7 @@ publish = false
 
 [features]
 default = []
-local_auth = ["macro_authorization/local_auth"]
+local_auth = ["quewd_authorization/local_auth"]
 
 [dependencies]
 ai_billing = { path = "../ai_billing", features = ["pg-admission"] }
@@ -49,7 +49,7 @@ thiserror = { workspace = true }
 serde = { workspace = true }
 strum = { workspace = true }
 serde_json = { workspace = true }
-macro_authorization = { path = "../macro_authorization", features = [
+quewd_authorization = { path = "../macro_authorization", features = [
   "postgres",
 ] }
 sqlx = { workspace = true }

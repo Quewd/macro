@@ -19,7 +19,7 @@ inbound = [
   "dep:axum-extra",
   "dep:channels",
   "dep:documents",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "dep:model_user",
   "dep:rate_limit",
@@ -91,7 +91,7 @@ entity_access = { path = "../entity_access", default-features = false, features 
 ], optional = true }
 futures = { workspace = true, optional = true }
 kafka_util = { path = "../kafka_util", optional = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }

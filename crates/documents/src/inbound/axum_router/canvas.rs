@@ -27,7 +27,7 @@ use entity_access::{
     },
     inbound::axum_extractors::DocumentAccessExtractor,
 };
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 use std::collections::BTreeMap;
 
 /// Which part of the scene to read.

@@ -26,13 +26,13 @@ fn service() -> Router {
         .behavior_version(BehaviorVersion::latest())
         .region(Region::new("us-east-1"))
         .build();
-    service_with(aws, macro_authorization::NoUserApiKeyAuthorizer)
+    service_with(aws, quewd_authorization::NoUserApiKeyAuthorizer)
 }
 
 /// The real router over `aws`, with `user_api_keys` deciding user API keys.
 fn service_with(
     aws: quewd_aws_config::SdkConfig,
-    user_api_keys: impl macro_authorization::UserApiKeyAuthorizer,
+    user_api_keys: impl quewd_authorization::UserApiKeyAuthorizer,
 ) -> Router {
     let jwt = JwtValidationArgs::testing_macro_token("fixture", PUBLIC);
     let config = Config {
@@ -60,7 +60,7 @@ fn service_with(
                 api_key: "internal".to_owned(),
                 default_user_id: Some(MACRO_INTERNAL_USER_ID.to_owned()),
             },
-            macro_authorization::NoBotAuthorizer,
+            quewd_authorization::NoBotAuthorizer,
             user_api_keys,
         ))),
     };
@@ -216,8 +216,8 @@ async fn a_user_api_key_gets_a_presigned_upload_and_an_unknown_one_is_refused(po
         )))
         .build();
     let keys = || {
-        macro_authorization::PgUserApiKeyAuthorizer::new(
-            macro_authorization::PgUserApiKeyAuthorizationRepo::new(pool.clone()),
+        quewd_authorization::PgUserApiKeyAuthorizer::new(
+            quewd_authorization::PgUserApiKeyAuthorizationRepo::new(pool.clone()),
         )
     };
 

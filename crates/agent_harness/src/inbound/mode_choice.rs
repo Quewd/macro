@@ -9,7 +9,7 @@ use axum::extract::{FromRef, Json, State};
 use axum::http::StatusCode;
 use axum::response::{IntoResponse, Response};
 use axum::routing::post;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
 };
 use serde::{Deserialize, Serialize};

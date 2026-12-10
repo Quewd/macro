@@ -5,7 +5,7 @@ use axum::extract::State;
 use chrono::{DateTime, Utc};
 use email_formatting::EmailDigestNotification;
 use itertools::{Either, Itertools};
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use macro_user_id::user_id::MacroUserIdStr;
 use model_entity::Entity;
 use model_error_response::ErrorResponse;

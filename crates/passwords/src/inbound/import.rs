@@ -7,7 +7,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use macro_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOnly};
+use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOnly};
 use uuid::Uuid;
 
 /// Import normalized credentials with independently retryable per-item outcomes.

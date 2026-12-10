@@ -1,7 +1,7 @@
 //! Handler for `GET /code`.
 
 use axum::{Json, extract::State};
-use macro_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
 
 use super::ReferralRouterState;
 use crate::domain::models::{ReferralCode, ReferralError};

@@ -10,7 +10,7 @@ use axum::{
     routing::{get, post},
 };
 use bot_id::BotId;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
 };
 use quewd_uuid::Uuid;

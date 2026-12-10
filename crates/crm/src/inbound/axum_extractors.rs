@@ -26,7 +26,7 @@ use entity_access::{
     },
     inbound::axum_extractors::ExtractorError,
 };
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use uuid::Uuid;

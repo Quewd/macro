@@ -20,7 +20,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 #[allow(deprecated)]
-use macro_authorization::{
+use quewd_authorization::{
     INTERNAL_API_KEY_HEADER, InternalAuthConfig, JwtValidator, LEGACY_DSS_INTERNAL_API_KEY_HEADER,
     MacroAuthorizationError, MacroAuthorizationExtractor, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, UserOrInternal, ValidatedIdentity,
@@ -231,10 +231,10 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         match jwt {
-            "valid" => Ok(macro_authorization::ValidatedCredential {
-                origin: macro_authorization::CredentialOrigin::Session,
+            "valid" => Ok(quewd_authorization::ValidatedCredential {
+                origin: quewd_authorization::CredentialOrigin::Session,
                 identity: ValidatedIdentity {
                     agent_id: None,
                     agent_via: None,
@@ -266,8 +266,8 @@ fn authorization_state() -> MacroAuthorizationState<TestAuthorizationService> {
             api_key: INTERNAL_API_KEY.to_string(),
             default_user_id: Some(DEFAULT_INTERNAL_USER_ID.to_string()),
         },
-        macro_authorization::NoBotAuthorizer,
-        macro_authorization::NoUserApiKeyAuthorizer,
+        quewd_authorization::NoBotAuthorizer,
+        quewd_authorization::NoUserApiKeyAuthorizer,
     );
     MacroAuthorizationState::new(Arc::new(service))
 }

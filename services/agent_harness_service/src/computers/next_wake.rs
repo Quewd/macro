@@ -18,7 +18,7 @@ use axum::routing::put;
 use axum::{Json, Router};
 use chrono::{DateTime, Utc};
 use hosted_runtimes::domain::service::ComputerError;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
 };
 use macro_user_id::user_id::MacroUserIdStr;

@@ -2,7 +2,7 @@
 use super::*;
 use crate::outbound::postgres::PostgresRepository;
 use chrono::{DateTime, Duration, Utc};
-use macro_authorization::{InternalIdentityClaims, MacroAuthorizationError};
+use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
 use model_user::UserContext;
 use rootcause::Report;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -52,10 +52,10 @@ impl MacroAuthorizationService for Identity {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         self.authorize(jwt)
             .await
-            .map(macro_authorization::ValidatedCredential::session)
+            .map(quewd_authorization::ValidatedCredential::session)
     }
     async fn authorize_internal(
         &self,

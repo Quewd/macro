@@ -10,7 +10,7 @@ use axum::{
     routing::get,
 };
 use chrono::{DateTime, Utc};
-use macro_authorization::{
+use quewd_authorization::{
     ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
 };
 use serde::{Deserialize, Serialize};

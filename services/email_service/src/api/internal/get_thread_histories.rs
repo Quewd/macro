@@ -6,7 +6,7 @@ use axum::{
     response::{IntoResponse, Json, Response},
 };
 use email::domain::message_reads::SummaryReadError;
-use macro_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 use models_email::service::message::ThreadHistoryRequest;
 use strum_macros::AsRefStr;
 use thiserror::Error;

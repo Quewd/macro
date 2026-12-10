@@ -12,7 +12,7 @@ use entity_access::domain::models::{
     RequiredPermission, TeamRole, UserTeamInfo, ViewAccessLevel,
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
 };
@@ -46,15 +46,15 @@ impl JwtValidator for Tokens {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         let (user_id, agent_id) = match jwt {
             "owner" => (OWNER, None),
             "respondent" => (RESPONDENT, None),
             "agent" => (OWNER, Some(AGENT)),
             _ => return Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
         };
-        Ok(macro_authorization::ValidatedCredential {
-            origin: macro_authorization::CredentialOrigin::MacroApiJwt,
+        Ok(quewd_authorization::ValidatedCredential {
+            origin: quewd_authorization::CredentialOrigin::MacroApiJwt,
             identity: ValidatedIdentity {
                 agent_id,
                 agent_via: None,

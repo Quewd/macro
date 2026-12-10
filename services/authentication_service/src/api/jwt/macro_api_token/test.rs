@@ -4,7 +4,7 @@ use axum::{Router, body::Body, extract::FromRef, http::Request, routing::get};
 use quewd_auth::{
     macro_api_token::encode_macro_api_token, middleware::decode_jwt::JwtValidationArgs,
 };
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
@@ -55,7 +55,7 @@ fn router() -> Router {
             api_key: "test-internal-key".to_owned(),
             default_user_id: None,
         },
-        macro_authorization::NoBotAuthorizer,
+        quewd_authorization::NoBotAuthorizer,
         PgUserApiKeyAuthorizer::new(PgUserApiKeyAuthorizationRepo::new(db.clone())),
     )));
     Router::new()
@@ -96,7 +96,7 @@ async fn mint_with(bearer: &str, code_execution: bool) -> (StatusCode, String) {
     let mut request =
         Request::get("/jwt/macro_api_token").header("authorization", format!("Bearer {bearer}"));
     if code_execution {
-        request = request.header(macro_authorization::CODE_EXECUTION_HEADER, "1");
+        request = request.header(quewd_authorization::CODE_EXECUTION_HEADER, "1");
     }
     let response = router()
         .oneshot(request.body(Body::empty()).unwrap())

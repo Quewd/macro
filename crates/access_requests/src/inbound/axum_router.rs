@@ -12,7 +12,7 @@ use axum::{
     routing::{get, post, put},
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
 };
 use macro_user_id::user_id::MacroUserIdStr;
@@ -98,7 +98,7 @@ impl TargetPath {
     /// takes the owner in person: an agent or API token can ask, never decide.
     fn require_decider(
         &self,
-        authorization: &macro_authorization::MacroUserAuthentication,
+        authorization: &quewd_authorization::MacroUserAuthentication,
     ) -> Result<(), RequestError> {
         if self.entity_type == ShareEntityType::Harness && !authorization.is_human_session() {
             return Err(RequestError::Forbidden);

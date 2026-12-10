@@ -14,7 +14,7 @@ use bots::domain::ports::BotService;
 use codex_connection::domain::ConnectionService;
 use harness_id::{HarnessId, HarnessSlug};
 use harnesses::domain::ports::HarnessRepo;
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use macro_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 

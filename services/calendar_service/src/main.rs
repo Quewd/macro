@@ -17,7 +17,7 @@ use calendar_service::calendar_reauth::LinkManagerReauthNotifier;
 use calendar_service::calendar_tokens::CalendarTokenProviderAdapter;
 use calendar_service::config::{Config, calendar_watch_config};
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
@@ -192,7 +192,7 @@ async fn main() -> anyhow::Result<()> {
             api_key: config.internal_api_key.to_string(),
             default_user_id: None,
         },
-        macro_authorization::NoBotAuthorizer,
+        quewd_authorization::NoBotAuthorizer,
         PgUserApiKeyAuthorizer::new(PgUserApiKeyAuthorizationRepo::new(db.clone())),
     )));
 

@@ -15,7 +15,7 @@ use axum::{
     routing::{get, post},
 };
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
-use macro_authorization::{
+use quewd_authorization::{
     CredentialOrigin, InternalAuthConfig, JwtValidator, MacroAuthorizationError,
     MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
     NoUserApiKeyAuthorizer, ValidatedCredential, ValidatedIdentity,

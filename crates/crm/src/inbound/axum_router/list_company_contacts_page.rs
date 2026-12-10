@@ -3,7 +3,7 @@ use axum::{
     extract::{Path, Query, State},
 };
 use entity_access::domain::{models::ViewAccessLevel, ports::EntityAccessService};
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 use model_error_response::ErrorResponse;
 use models_pagination::Base64Str;
 use serde::{Deserialize, Serialize};

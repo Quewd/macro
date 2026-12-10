@@ -7,7 +7,7 @@ use databases::domain::models::Viewer;
 use databases::domain::receipt::database_receipt;
 use entity_access::domain::models::{EditAccessLevel, OwnerAccessLevel, ViewAccessLevel};
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 use models_databases::DatabaseId;
 use models_forms::{
     CreateForm, Form, FormCollaboration, FormDetail, FormErrorResponse, FormLayout, FormSource,

@@ -5,7 +5,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use macro_authorization::MacroAuthorizationRejection;
+use quewd_authorization::MacroAuthorizationRejection;
 
 use super::ExtractorError;
 

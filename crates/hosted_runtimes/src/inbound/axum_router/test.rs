@@ -42,7 +42,7 @@ use entity_access::domain::models::{
     AccessError, AccessLevel, BotAccessScope, BotId, CallChannelInfo, EntityPermission, EntityType,
     TeamRole, UserTeamInfo,
 };
-use macro_authorization::{InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential};
+use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential};
 use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use model_user::UserContext;
 use rootcause::Report;

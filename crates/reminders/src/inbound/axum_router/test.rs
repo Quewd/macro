@@ -8,7 +8,7 @@ use entity_access::domain::models::{
     AccessError, AccessLevel, BotAccessScope, BotId, CallChannelInfo, Entity as AccessEntity,
     EntityPermission, RequiredPermission, TeamRole, UserTeamInfo,
 };
-use macro_authorization::{
+use quewd_authorization::{
     InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
 };
 use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
@@ -86,10 +86,10 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         self.authorize(jwt)
             .await
-            .map(macro_authorization::ValidatedCredential::session)
+            .map(quewd_authorization::ValidatedCredential::session)
     }
 
     async fn authorize_internal(

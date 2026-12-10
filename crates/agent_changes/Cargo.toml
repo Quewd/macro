@@ -9,9 +9,9 @@ default = ["inbound", "outbound"]
 # The axum router serving a session's changes over HTTP.
 inbound = [
   "dep:axum",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "entity_access/inbound",
-  "macro_authorization/axum",
+  "quewd_authorization/axum",
   "schema",
 ]
 # Postgres and S3.
@@ -35,7 +35,7 @@ git_patch = { path = "../git_patch" }
 github_pull_requests = { path = "../github_pull_requests", default-features = false, features = [
   "ports",
 ] }
-macro_authorization = { path = "../macro_authorization", default-features = false, optional = true }
+quewd_authorization = { path = "../macro_authorization", default-features = false, optional = true }
 macro_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid" }
 rootcause = { workspace = true }

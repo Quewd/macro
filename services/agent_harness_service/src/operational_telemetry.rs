@@ -13,7 +13,7 @@ use harness_id::HarnessId;
 use harnesses::domain::ports::HarnessRepo;
 use hosted_runtimes::domain::ids::ComputerId;
 use jsonwebtoken::{Algorithm, EncodingKey, Header};
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationService,
     inbound::axum::{HarnessOnly, MacroAuthorizationExtractor, MacroAuthorizationState},
 };

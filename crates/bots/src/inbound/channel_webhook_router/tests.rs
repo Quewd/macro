@@ -19,7 +19,7 @@ use entity_access::domain::{
     },
     ports::EntityAccessService,
 };
-use macro_authorization::{
+use quewd_authorization::{
     BOT_FOR_FUSIONAUTH_USER_ID_HEADER, BOT_FOR_MACRO_USER_ID_HEADER,
     BOT_FOR_ORGANIZATION_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER,
     BotActingUserClaims as AuthorizationBotActingUserClaims, BotAuthentication, BotAuthorizer,
@@ -740,9 +740,9 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
-        Ok(macro_authorization::ValidatedCredential {
-            origin: macro_authorization::CredentialOrigin::Session,
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+        Ok(quewd_authorization::ValidatedCredential {
+            origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
                 agent_id: None,
                 agent_via: None,
@@ -835,7 +835,7 @@ fn bot_authentication_with_acting_user(bot_id: BotId) -> BotAuthentication {
         bot_scope: BotScope::User,
         team_id: None,
         acting_user: Some(MacroUserAuthentication {
-            origin: macro_authorization::CredentialOrigin::Bot,
+            origin: quewd_authorization::CredentialOrigin::Bot,
             agent_id: None,
             agent_via: None,
             routine_id: None,
@@ -942,7 +942,7 @@ async fn an_agents_program_cannot_create_a_scoped_bot_with_its_token() {
         .method("POST")
         .uri(format!("/channels/{channel_id}/bots/scoped"))
         .header("content-type", "application/json")
-        .header(macro_authorization::CODE_EXECUTION_HEADER, "1")
+        .header(quewd_authorization::CODE_EXECUTION_HEADER, "1")
         .body(scoped_bot_request_body())
         .unwrap();
 

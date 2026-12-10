@@ -6,7 +6,7 @@ use axum::http::StatusCode;
 use axum::{Json, extract::State};
 use axum_extra::extract::Cached;
 use ip_extractor::ClientIp;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationRejection, MacroAuthorizationService,
     MacroAuthorizationState, UserOrInternal,
 };

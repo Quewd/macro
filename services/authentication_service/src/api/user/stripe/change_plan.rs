@@ -3,7 +3,7 @@ use entity_access::domain::{
     models::{AdminTeamRole, Entity, EntityAccessReceipt, EntityPermission, EntityType},
     ports::EntityAccessService,
 };
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use macro_user_id::cowlike::CowLike;
 use serde::{Deserialize, Serialize};
 use teams::domain::{model::SetTeamMemberPlanError, team_repo::TeamService};

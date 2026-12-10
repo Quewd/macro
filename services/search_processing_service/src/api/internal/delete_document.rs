@@ -4,7 +4,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use macro_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 
 #[derive(serde::Deserialize)]
 pub struct Params {

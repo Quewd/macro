@@ -2,7 +2,7 @@ use std::sync::Mutex;
 
 use axum::body::Body;
 use axum::http::{Request, header};
-use macro_authorization::{InternalIdentityClaims, MacroAuthorizationError};
+use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
 use model_user::UserContext;
 use rootcause::Report;
 use tower::ServiceExt;
@@ -274,10 +274,10 @@ impl MacroAuthorizationService for FakeAuthorization {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         let context = self.authorize(jwt).await?;
-        let mut credential = macro_authorization::ValidatedCredential::session(context);
-        credential.origin = macro_authorization::CredentialOrigin::MacroApiJwt;
+        let mut credential = quewd_authorization::ValidatedCredential::session(context);
+        credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
         Ok(credential)
     }
 
@@ -543,7 +543,7 @@ async fn release_admits_only_internal_callers() {
     let as_internal = internal_router_for(service.clone())
         .oneshot(
             Request::delete(&path)
-                .header(macro_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
+                .header(quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -591,7 +591,7 @@ async fn an_agent_without_a_mailbox_reads_as_a_null_address_and_an_empty_page() 
     let agent = urlencoding::encode(AGENT).into_owned();
     let get = |path: String| {
         Request::get(path)
-            .header(macro_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
+            .header(quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
             .body(Body::empty())
             .unwrap()
     };
@@ -658,7 +658,7 @@ async fn only_the_team_admins_read_carries_html() {
     let as_admins = internal_router_for(service.clone())
         .oneshot(
             Request::get(format!("/user/{agent}/messages/{HTML_MESSAGE}"))
-                .header(macro_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
+                .header(quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -692,7 +692,7 @@ async fn the_index_pages_after_a_message_and_reads_one() {
     let agent = urlencoding::encode(AGENT).into_owned();
     let get = |path: String| {
         Request::get(path)
-            .header(macro_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
+            .header(quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
             .body(Body::empty())
             .unwrap()
     };

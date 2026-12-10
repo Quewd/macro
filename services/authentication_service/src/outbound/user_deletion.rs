@@ -4,7 +4,7 @@ use std::{sync::Arc, time::Duration};
 
 use contacts::domain::ports::ContactListIngress;
 use document_storage_service_client::DocumentStorageServiceClient;
-use macro_authorization::INTERNAL_API_KEY_HEADER;
+use quewd_authorization::INTERNAL_API_KEY_HEADER;
 use macro_user_id::user_id::MacroUserIdStr;
 use onboarding::domain::ports::OnboardingRepo;
 use rootcause::{

@@ -2,7 +2,7 @@
 
 use axum::{Json, extract::State};
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationService, OptionalMacroAuthorizationExtractor, UserOrInternalService,
 };
 use model::project::{

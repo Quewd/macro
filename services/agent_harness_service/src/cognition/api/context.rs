@@ -20,7 +20,7 @@ use email::inbound::attachment::EmailAttachmentService;
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
 use entity_registry::NonUserOwners;
 use quewd_auth::InternalApiKey;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
 };
 use notification::domain::service::SqsNotificationIngress;

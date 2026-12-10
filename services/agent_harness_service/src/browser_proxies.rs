@@ -12,7 +12,7 @@ use entity_access::domain::ports::EntityAccessService;
 use hosted_runtimes::domain::ports::{PaidPlan, PaidPlanError};
 use hosted_runtimes::domain::service::{ComputerService, SystemClock};
 use hosted_runtimes::outbound::pg::PgComputerRepo;
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use sqlx::PgPool;
 use team_agents::domain::browser_proxies::{BrowserProxyService, BrowserProxyServiceImpl};
 use team_agents::inbound::browser_network_router::{

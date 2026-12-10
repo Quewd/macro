@@ -17,7 +17,7 @@ use bots::domain::{
     models::{Agent, BotOwner},
     ports::{BotError, BotService},
 };
-use macro_authorization::{MacroAuthorizationExtractor, UserOnly};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOnly};
 use macro_user_id::user_id::MacroUserIdStr;
 use utoipa::ToSchema;
 

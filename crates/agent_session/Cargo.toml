@@ -17,10 +17,10 @@ inbound = [
   "admission",
   "dep:axum",
   "dep:entity_registry",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:nom",
   "entity_access/inbound",
-  "macro_authorization/axum",
+  "quewd_authorization/axum",
   "schema",
 ]
 # Postgres, the connection gateway, and the model-backed name generator.
@@ -36,11 +36,11 @@ outbound = [
   "dep:model-entity",
   "dep:reqwest",
   "dep:quewd_tower_layers",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:sqlx",
   "dep:share_permission_db_utils",
   "macro_user_id/sqlx",
-  "macro_authorization/axum",
+  "quewd_authorization/axum",
 ]
 # OpenAPI schemas for the vocabulary that reaches an HTTP boundary: the
 # router's DTOs, and the lifecycle events the webhook union carries.
@@ -90,7 +90,7 @@ models_permissions = { path = "../models_permissions" }
 share_permission_db_utils = { path = "../share_permission_db_utils", optional = true }
 shared_entity_registry = { path = "../entity_registry/shared_entity_registry" }
 clap = { workspace = true, optional = true }
-macro_authorization = { path = "../macro_authorization", default-features = false, optional = true }
+quewd_authorization = { path = "../macro_authorization", default-features = false, optional = true }
 macro_user_id = { path = "../macro_user_id" }
 utoipa = { workspace = true, optional = true }
 rootcause = { workspace = true }

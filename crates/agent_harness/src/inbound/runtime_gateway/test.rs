@@ -7,7 +7,7 @@
 //! reached the registry.
 
 use super::*;
-use macro_authorization::{
+use quewd_authorization::{
     HARNESS_TOKEN_HEADER, HarnessAuthentication, HarnessAuthorizationOwner, HarnessAuthorizer,
     InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
     MacroUserAuthentication, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
@@ -25,9 +25,9 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
-        Ok(macro_authorization::ValidatedCredential {
-            origin: macro_authorization::CredentialOrigin::Session,
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+        Ok(quewd_authorization::ValidatedCredential {
+            origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
                 agent_id: None,
                 agent_via: None,
@@ -64,7 +64,7 @@ impl HarnessAuthorizer for SelfHarnessAuthorizer {
                 user_id: user_id.clone(),
             },
             acting_user: MacroUserAuthentication {
-                origin: macro_authorization::CredentialOrigin::Harness,
+                origin: quewd_authorization::CredentialOrigin::Harness,
                 agent_id: None,
                 agent_via: None,
                 routine_id: None,

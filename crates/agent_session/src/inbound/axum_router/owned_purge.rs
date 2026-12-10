@@ -6,7 +6,7 @@ use axum::{
     http::StatusCode,
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::{InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService};
 use quewd_uuid::Uuid;
 use model_owner::Owner;
 use serde::Deserialize;

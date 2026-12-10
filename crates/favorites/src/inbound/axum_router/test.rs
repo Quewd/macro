@@ -5,7 +5,7 @@ use axum::http::header;
 use chrono::{TimeZone, Utc};
 use entity_access::domain::ports::NoOpEntityAccessService;
 use http_body_util::BodyExt;
-use macro_authorization::{
+use quewd_authorization::{
     InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
 };
 use macro_user_id::user_id::MacroUserIdStr;
@@ -38,10 +38,10 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         self.authorize(jwt)
             .await
-            .map(macro_authorization::ValidatedCredential::session)
+            .map(quewd_authorization::ValidatedCredential::session)
     }
 
     async fn authorize_internal(
@@ -150,7 +150,7 @@ fn build_router(service: FakeFavoritesService) -> axum::Router {
     favorites_router(FavoritesRouterState::new(
         Arc::new(service),
         Arc::new(NoOpEntityAccessService),
-        macro_authorization::MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
+        quewd_authorization::MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
     ))
 }
 

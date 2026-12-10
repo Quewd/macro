@@ -13,7 +13,7 @@ use axum::{
 use axum_extra::extract::Cached;
 use crm::domain::{model::CrmError, service::CrmService};
 use lru::LruCache;
-use macro_authorization::{AnyPrincipal, MacroAuthorization, OptionalMacroAuthorizationExtractor};
+use quewd_authorization::{AnyPrincipal, MacroAuthorization, OptionalMacroAuthorizationExtractor};
 use tokio::{sync::Mutex, time::Instant};
 
 pub(crate) const HEADER: &str = "x-quewd-crm-access";

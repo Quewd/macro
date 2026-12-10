@@ -19,7 +19,7 @@ use entity_access::domain::models::{
     EntityPermission, EntityType as AccessEntityType, RequiredPermission, ViewAccessLevel,
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationRejection, MacroAuthorizationService,
     OptionalMacroAuthorizationExtractor, UserOrInternal, UserOrInternalService,
 };

@@ -7,7 +7,7 @@ use axum::http::{Request, StatusCode};
 use http_body_util::BodyExt;
 use jsonwebtoken::{Algorithm, EncodingKey, Header};
 use quewd_auth::middleware::decode_jwt::{JwtValidationArgs, MacroAccessToken};
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
     MacroAuthorizationState,
 };
@@ -29,8 +29,8 @@ fn test_context() -> ApiContext {
             api_key: TEST_INTERNAL_API_KEY.to_string(),
             default_user_id: None,
         },
-        macro_authorization::NoBotAuthorizer,
-        macro_authorization::NoUserApiKeyAuthorizer,
+        quewd_authorization::NoBotAuthorizer,
+        quewd_authorization::NoUserApiKeyAuthorizer,
     );
 
     ApiContext {
@@ -495,8 +495,8 @@ async fn a_scoped_credential_is_refused_every_fetch() {
                     api_key: TEST_INTERNAL_API_KEY.to_string(),
                     default_user_id: None,
                 },
-                macro_authorization::NoBotAuthorizer,
-                macro_authorization::NoUserApiKeyAuthorizer,
+                quewd_authorization::NoBotAuthorizer,
+                quewd_authorization::NoUserApiKeyAuthorizer,
             ),
         )),
         jwt_validation_args: validation,

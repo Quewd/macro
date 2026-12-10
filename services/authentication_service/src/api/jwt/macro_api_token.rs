@@ -6,7 +6,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use quewd_auth::macro_api_token::EncodeMacroApiTokenArgs;
-use macro_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor, is_program_run};
+use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor, is_program_run};
 use sqlx::PgPool;
 use utoipa::ToSchema;
 

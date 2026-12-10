@@ -15,7 +15,7 @@ use jev::domain::{
     batch_decisions::{BATCH_DEADLINE, decide_batch},
     decisions::DecisionError,
 };
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use serde::Serialize;
 use tower_http::limit::RequestBodyLimitLayer;
 use utoipa::ToSchema;

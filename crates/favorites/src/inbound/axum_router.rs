@@ -16,7 +16,7 @@ use axum_extra::extract::Query;
 use entity_access::{
     domain::ports::EntityAccessService, inbound::axum_extractors::EntityBodyAccessLevelExtractor,
 };
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use model_entity::EntityType;

@@ -5,7 +5,7 @@ use crate::{
     },
     inbound::axum_extractors::test_support::{BotAccessCall, FakeEntityAccessService},
 };
-use macro_authorization::MacroUserAuthentication;
+use quewd_authorization::MacroUserAuthentication;
 use model_user::UserContext;
 
 #[tokio::test]
@@ -17,7 +17,7 @@ async fn signed_agent_uses_owner_scope_and_preserves_both_identities() {
     let agent_id = bot_id::MACRO_NEW_BOT_ID;
     let owner = "macro|owner@example.com".to_string().try_into().unwrap();
     let principal = MacroAuthorization::User(MacroUserAuthentication {
-        origin: macro_authorization::CredentialOrigin::MacroApiJwt,
+        origin: quewd_authorization::CredentialOrigin::MacroApiJwt,
         agent_id: Some(agent_id),
         agent_via: None,
         routine_id: None,
@@ -61,7 +61,7 @@ async fn signed_agent_uses_owner_scope_and_preserves_both_identities() {
 async fn signed_agent_cannot_send_without_owner_access() {
     let service = FakeEntityAccessService::new(None);
     let principal = MacroAuthorization::User(MacroUserAuthentication {
-        origin: macro_authorization::CredentialOrigin::MacroApiJwt,
+        origin: quewd_authorization::CredentialOrigin::MacroApiJwt,
         agent_id: Some(bot_id::MACRO_NEW_BOT_ID),
         agent_via: None,
         routine_id: None,
@@ -89,7 +89,7 @@ async fn signed_agent_cannot_send_without_owner_access() {
 async fn signed_agent_does_not_change_caller_identity_for_existing_messages() {
     let service = FakeEntityAccessService::new(Some(AccessLevel::Edit));
     let principal = MacroAuthorization::User(MacroUserAuthentication {
-        origin: macro_authorization::CredentialOrigin::MacroApiJwt,
+        origin: quewd_authorization::CredentialOrigin::MacroApiJwt,
         agent_id: Some(bot_id::MACRO_NEW_BOT_ID),
         agent_via: None,
         routine_id: None,

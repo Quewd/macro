@@ -25,7 +25,7 @@ use hosted_runtimes::domain::{
     agent::{AgentEnrollment, AgentEnrollmentError},
     enrollment::EnrollmentGeneration,
 };
-use macro_authorization::{
+use quewd_authorization::{
     AccountHolderOrInternal, InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService,
     MacroAuthorizationState, USER_API_KEY_HEADER,
 };
@@ -221,7 +221,7 @@ where
     // computer: a person does that, never an agent's program (a credential
     // signed for an agent or a routine run, or the code-mode header).
     let attribution = authorization.authorization.user.attribution();
-    if macro_authorization::is_program_run(attribution, &headers) {
+    if quewd_authorization::is_program_run(attribution, &headers) {
         tracing::warn!(?attribution, "refused creating a team agent to a program");
         return Err(TeamAgentError::Forbidden(
             "An agent's program cannot add an agent teammate: it adds a team member and buys a computer. Tell the user to add one in Quewd, under Settings, Agents.",

@@ -14,7 +14,7 @@ use axum::{
     routing::post,
 };
 use jev::domain::YesNoClassifier;
-use macro_authorization::{
+use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
     UserOrInternal,
 };

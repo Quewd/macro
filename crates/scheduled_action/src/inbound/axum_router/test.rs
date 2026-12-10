@@ -14,7 +14,7 @@ use entity_access::domain::{
     },
     ports::EntityAccessService,
 };
-use macro_authorization::{
+use quewd_authorization::{
     BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims, BotAuthentication, BotScope,
     InternalIdentityClaims, MacroAuthorizationError, MacroUserAuthentication,
 };
@@ -166,19 +166,19 @@ impl MacroAuthorizationService for FakeAuth {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         let mut credential = self
             .authorize(jwt)
             .await
-            .map(macro_authorization::ValidatedCredential::session)?;
+            .map(quewd_authorization::ValidatedCredential::session)?;
         // The owner's credential signed for an agent, or for a routine's run.
         match jwt {
             "agent" => {
-                credential.origin = macro_authorization::CredentialOrigin::MacroApiJwt;
+                credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
                 credential.identity.agent_id = Some(bot_id::BotId::TEST_A);
             }
             "routine" => {
-                credential.origin = macro_authorization::CredentialOrigin::MacroApiJwt;
+                credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
                 credential.identity.routine_id = Some(quewd_uuid::Uuid::from_u128(9));
             }
             _ => {}
@@ -208,7 +208,7 @@ impl MacroAuthorizationService for FakeAuth {
                         agent_id: None,
                         agent_via: None,
                         routine_id: None,
-                        origin: macro_authorization::CredentialOrigin::Bot,
+                        origin: quewd_authorization::CredentialOrigin::Bot,
                         user_context: UserContext {
                             user_id: macro_user_id.to_string(),
                             ..Default::default()
@@ -691,10 +691,10 @@ async fn authenticates_user_and_internal_requests_and_rejects_missing_credential
     let internal = Request::builder()
         .uri("/scheduled-actions")
         .header(
-            macro_authorization::INTERNAL_API_KEY_HEADER,
+            quewd_authorization::INTERNAL_API_KEY_HEADER,
             "test-internal-key",
         )
-        .header(macro_authorization::INTERNAL_MACRO_USER_ID_HEADER, USER)
+        .header(quewd_authorization::INTERNAL_MACRO_USER_ID_HEADER, USER)
         .body(Body::empty())
         .unwrap();
     assert_eq!(
@@ -1049,7 +1049,7 @@ async fn bare_internal_key_on_an_id_route_is_unauthorized() {
                     quewd_uuid::generate_uuid_v7()
                 ))
                 .header(
-                    macro_authorization::INTERNAL_API_KEY_HEADER,
+                    quewd_authorization::INTERNAL_API_KEY_HEADER,
                     "test-internal-key",
                 )
                 .body(Body::empty())
@@ -1187,11 +1187,11 @@ async fn the_catalog_is_served_in_the_zone_asked_for() {
 
 async fn internal_get(app: &Router, uri: &str, acting_user: Option<&str>) -> StatusCode {
     let mut request = Request::builder().uri(uri).header(
-        macro_authorization::INTERNAL_API_KEY_HEADER,
+        quewd_authorization::INTERNAL_API_KEY_HEADER,
         "test-internal-key",
     );
     if let Some(user) = acting_user {
-        request = request.header(macro_authorization::INTERNAL_MACRO_USER_ID_HEADER, user);
+        request = request.header(quewd_authorization::INTERNAL_MACRO_USER_ID_HEADER, user);
     }
     app.clone()
         .oneshot(request.body(Body::empty()).unwrap())
@@ -1273,7 +1273,7 @@ async fn a_program_cannot_create_a_routine_that_writes_as_its_owner() {
                 .method("POST")
                 .uri("/scheduled-actions")
                 .header(header::AUTHORIZATION, "Bearer owner")
-                .header(macro_authorization::CODE_EXECUTION_HEADER, "1")
+                .header(quewd_authorization::CODE_EXECUTION_HEADER, "1")
                 .header(header::CONTENT_TYPE, "application/json")
                 .body(Body::from(owner_identity.to_string()))
                 .unwrap(),
@@ -1288,10 +1288,10 @@ async fn a_program_cannot_create_a_routine_that_writes_as_its_owner() {
                 .method("POST")
                 .uri("/scheduled-actions")
                 .header(
-                    macro_authorization::INTERNAL_API_KEY_HEADER,
+                    quewd_authorization::INTERNAL_API_KEY_HEADER,
                     "test-internal-key",
                 )
-                .header(macro_authorization::INTERNAL_MACRO_USER_ID_HEADER, USER)
+                .header(quewd_authorization::INTERNAL_MACRO_USER_ID_HEADER, USER)
                 .header(header::CONTENT_TYPE, "application/json")
                 .body(Body::from(owner_identity.to_string()))
                 .unwrap(),

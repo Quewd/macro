@@ -8,7 +8,7 @@ use axum::{
 };
 use chrono::Utc;
 use ip_extractor::ClientIp;
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 use rate_limit::{RateLimitConfig, RateLimitKey, inbound::RateLimitExtractable};
 
 use super::GtmInviteRouterState;

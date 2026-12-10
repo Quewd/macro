@@ -138,7 +138,7 @@ fn refuse_programs<S: Clone + Send + Sync + 'static>(
             let authorization = authorization.clone();
             async move {
                 let (request, program) =
-                    macro_authorization::request_is_program(request, &authorization).await;
+                    quewd_authorization::request_is_program(request, &authorization).await;
                 if program {
                     tracing::warn!("refused GraphQL to a program");
                     return (
@@ -163,7 +163,7 @@ fn hide_sign_in_emails_from_programs<S: Clone + Send + Sync + 'static>(
 ) -> Router<S> {
     let authorization = state.authorization_state.clone();
     router.layer(axum::middleware::from_fn(move |request, next| {
-        macro_authorization::rewrite_program_json(
+        quewd_authorization::rewrite_program_json(
             authorization.clone(),
             request,
             next,

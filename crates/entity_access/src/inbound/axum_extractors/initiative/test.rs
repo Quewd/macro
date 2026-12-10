@@ -5,7 +5,7 @@ use axum::{
     routing::get,
 };
 use harness_id::HarnessId;
-use macro_authorization::{
+use quewd_authorization::{
     BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotScope, HarnessAuthentication, HarnessAuthorizationOwner,
     INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, MacroAuthorization,
     MacroUserAuthentication,
@@ -85,7 +85,7 @@ async fn response_body(response: axum::response::Response) -> String {
 
 fn user_authentication(user_id: &str) -> MacroUserAuthentication {
     MacroUserAuthentication {
-        origin: macro_authorization::CredentialOrigin::Session,
+        origin: quewd_authorization::CredentialOrigin::Session,
         agent_id: None,
         agent_via: None,
         routine_id: None,

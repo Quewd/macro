@@ -9,7 +9,7 @@ use axum::{
     http::{Request, StatusCode, header},
 };
 use futures::stream::BoxStream;
-use macro_authorization::{
+use quewd_authorization::{
     InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
     MacroAuthorizationState,
 };
@@ -198,18 +198,18 @@ impl MacroAuthorizationService for SignedIn {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         self.authorize(jwt)
             .await
-            .map(macro_authorization::ValidatedCredential::session)
+            .map(quewd_authorization::ValidatedCredential::session)
     }
 
     async fn authorize_bot(
         &self,
         _bot_token: &str,
-        _bot_scope: macro_authorization::BotScope,
-        _acting_user: Option<macro_authorization::BotActingUserClaims>,
-    ) -> Result<macro_authorization::BotAuthentication, Report<MacroAuthorizationError>> {
+        _bot_scope: quewd_authorization::BotScope,
+        _acting_user: Option<quewd_authorization::BotActingUserClaims>,
+    ) -> Result<quewd_authorization::BotAuthentication, Report<MacroAuthorizationError>> {
         Err(Report::new(MacroAuthorizationError::InvalidCredentials))
     }
 

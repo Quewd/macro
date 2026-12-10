@@ -9,7 +9,7 @@ use std::sync::Arc;
 use anyhow::Context;
 use config::Config;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
     MacroAuthorizationState,
 };
@@ -36,8 +36,8 @@ async fn main() -> anyhow::Result<()> {
             api_key: config.internal_api_key.to_string(),
             default_user_id: None,
         },
-        macro_authorization::NoBotAuthorizer,
-        macro_authorization::NoUserApiKeyAuthorizer,
+        quewd_authorization::NoBotAuthorizer,
+        quewd_authorization::NoUserApiKeyAuthorizer,
     );
     let authorization_state = MacroAuthorizationState::new(Arc::new(authorization_service));
 

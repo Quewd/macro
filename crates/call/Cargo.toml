@@ -11,7 +11,7 @@ inbound = [
   "dep:agent_correlation",
   "dep:axum",
   "dep:ip_extractor",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "dep:rate_limit",
   "dep:utoipa",
@@ -76,7 +76,7 @@ item_filters = { path = "../item_filters" }
 invite_email = { path = "../invite_email" }
 livekit-api = { workspace = true, optional = true }
 livekit-protocol = { workspace = true, optional = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
 quewd_aws_config = { path = "../macro_aws_config", optional = true, features = [

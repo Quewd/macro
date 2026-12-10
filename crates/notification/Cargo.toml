@@ -15,7 +15,7 @@ ai_tool = [
 ]
 axum = [
   "dep:axum",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "dep:model_user",
   "dep:serde_with",
@@ -50,7 +50,7 @@ hmac = { workspace = true }
 itertools = { workspace = true }
 kafka_util = { path = "../kafka_util", optional = true }
 last_online_tracker = { path = "../last_online_tracker" }
-macro_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }

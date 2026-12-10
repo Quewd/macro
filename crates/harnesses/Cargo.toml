@@ -8,8 +8,8 @@ version = "0.1.0"
 default = ["inbound", "outbound", "ports"]
 inbound = [
   "dep:axum",
-  "dep:macro_authorization",
-  "macro_authorization/axum",
+  "dep:quewd_authorization",
+  "quewd_authorization/axum",
   "dep:model-error-response",
   "ports",
   "schema",
@@ -33,7 +33,7 @@ harness_id = { path = "../harness_id", features = ["schema", "sqlx"] }
 harness_token = { path = "../harness_token" }
 harnessd_protocol = { workspace = true }
 hex = { workspace = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false }
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false }
 macro_user_id = { path = "../macro_user_id" }
 mockall = { workspace = true, optional = true }
 model-error-response = { path = "../model-error-response", optional = true }

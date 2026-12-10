@@ -13,7 +13,7 @@ use axum::{
     routing::post,
 };
 use chrono::{DateTime, Utc};
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use macro_user_id::user_id::MacroUserIdStr;

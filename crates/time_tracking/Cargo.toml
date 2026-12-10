@@ -18,7 +18,7 @@ consumer = [
 default = []
 inbound = [
   "dep:axum",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "dep:serde_with",
   "dep:utoipa",
@@ -46,7 +46,7 @@ csv = { workspace = true }
 entity_access = { path = "../entity_access", default-features = false, features = ["ports"] }
 feature_flags = { path = "../feature_flags", optional = true }
 kafka_util = { path = "../kafka_util", optional = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 macro_user_id = { path = "../macro_user_id" }

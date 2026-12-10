@@ -16,7 +16,7 @@ use entity_access::{
     domain::{models::MemberParticipantRole, ports::EntityAccessService},
     inbound::axum_extractors::ChannelAccessLevelExtractor,
 };
-use macro_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOnly};
+use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOnly};
 use model_error_response::ErrorResponse;
 use serde::Deserialize;
 use uuid::Uuid;

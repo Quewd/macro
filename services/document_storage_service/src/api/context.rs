@@ -131,7 +131,7 @@ use initiative::{
     outbound::PgInitiativeRepo,
 };
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
 };
 use quewd_env_var::env_var;

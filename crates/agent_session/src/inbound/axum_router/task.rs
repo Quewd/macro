@@ -10,7 +10,7 @@ use axum::{
     routing::put,
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::{ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService};
 use quewd_uuid::Uuid;
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;

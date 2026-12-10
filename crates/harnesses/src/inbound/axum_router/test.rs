@@ -44,7 +44,7 @@ mod approve_pairing_route {
     use crate::domain::ports::MockHarnessService;
     use axum::body::Body;
     use axum::http::Request;
-    use macro_authorization::{
+    use quewd_authorization::{
         CredentialOrigin, InternalAuthConfig, JwtValidator, MacroAuthorizationError,
         MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
         NoUserApiKeyAuthorizer, ValidatedCredential, ValidatedIdentity,
@@ -115,7 +115,7 @@ mod approve_pairing_route {
     async fn a_program_cannot_approve_a_pairing() {
         let mut header_only = approve(PERSON);
         header_only.headers_mut().insert(
-            macro_authorization::CODE_EXECUTION_HEADER,
+            quewd_authorization::CODE_EXECUTION_HEADER,
             HeaderValue::from_static("1"),
         );
         for (program, request) in [

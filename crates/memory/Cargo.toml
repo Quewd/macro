@@ -25,7 +25,7 @@ chrono = { workspace = true }
 futures = { workspace = true }
 quewd_env = { path = "../macro_env" }
 quewd_env_var = { path = "../macro_env_var" }
-macro_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ] }
 macro_user_id = { path = "../macro_user_id" }

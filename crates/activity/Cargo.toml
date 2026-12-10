@@ -6,7 +6,7 @@ version = "0.1.0"
 
 [features]
 schema = ["dep:utoipa"]
-axum = ["reads", "schema", "dep:axum", "dep:macro_authorization", "dep:tracing"]
+axum = ["reads", "schema", "dep:axum", "dep:quewd_authorization", "dep:tracing"]
 # The read service: ranges and feeds with display metadata resolved.
 reads = ["dep:async-trait"]
 # JSON schemas of the range types, for saved transcripts of the removed
@@ -35,7 +35,7 @@ entity_access = { path = "../entity_access", optional = true, default-features =
 agent_correlation = { path = "../agent_correlation" }
 utoipa = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
-macro_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
 async-trait = { workspace = true, optional = true }

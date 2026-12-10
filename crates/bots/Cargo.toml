@@ -21,9 +21,9 @@ inbound = [
   "dep:entity_access",
   "entity_access/inbound",
   "entity_access/ports",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
-  "macro_authorization/axum",
+  "quewd_authorization/axum",
   "dep:serde_json",
   "dep:utoipa",
   "messages/schema",
@@ -63,7 +63,7 @@ model_owner = { path = "../model_owner", optional = true }
 rootcause = { workspace = true, optional = true }
 hex = { workspace = true }
 kafka_util = { path = "../kafka_util", optional = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false }
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false }
 messages = { path = "../messages" }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 mockall = { workspace = true, optional = true }

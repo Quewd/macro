@@ -11,7 +11,7 @@ inbound = [
   "dep:axum",
   "dep:hex",
   "dep:hmac",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:serde_json",
   "dep:sha2",
   "dep:utoipa",
@@ -50,7 +50,7 @@ hex = { workspace = true, optional = true }
 hmac = { workspace = true, optional = true }
 http = { workspace = true, optional = true }
 lazy-regex = { workspace = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
 quewd_event_broker = { path = "../macro_event_broker", optional = true }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }
 quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
@@ -77,7 +77,7 @@ workspace-hack = { version = "0.1", path = "../workspace-hack" }
 agent_mailbox = { path = ".", features = ["inbound", "outbound"] }
 agent_mailbox_fake_vendor = { path = "../agent_mailbox_fake_vendor" }
 axum = { workspace = true }
-macro_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"] }
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"] }
 reqwest = { workspace = true, features = ["json"] }
 macro_db_migrator = { path = "../macro_db_migrator" }
 model_user = { path = "../model_user" }

@@ -26,7 +26,7 @@ use hosted_runtimes::domain::{
     agent::{AgentEnrollment, AgentEnrollmentError},
     enrollment::EnrollmentGeneration,
 };
-use macro_authorization::{InternalIdentityClaims, MacroAuthorizationError};
+use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
 use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use model_user::UserContext;
 use rootcause::Report;
@@ -168,16 +168,16 @@ impl MacroAuthorizationService for FakeAuthorization {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         let context = self.authorize(jwt).await?;
-        let mut credential = macro_authorization::ValidatedCredential::session(context);
+        let mut credential = quewd_authorization::ValidatedCredential::session(context);
         match jwt {
             "agent" => {
-                credential.origin = macro_authorization::CredentialOrigin::MacroApiJwt;
+                credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
                 credential.identity.agent_id = Some(bot_id::MACRO_AI_BOT_ID);
             }
             "routine" => {
-                credential.origin = macro_authorization::CredentialOrigin::MacroApiJwt;
+                credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
                 credential.identity.routine_id = Some(uuid::Uuid::nil());
             }
             _ => {}
@@ -334,7 +334,7 @@ fn create(bearer: &str, code_execution: bool) -> Request<Body> {
         .header(header::AUTHORIZATION, format!("Bearer {bearer}"))
         .header(header::CONTENT_TYPE, "application/json");
     if code_execution {
-        request = request.header(macro_authorization::CODE_EXECUTION_HEADER, "1");
+        request = request.header(quewd_authorization::CODE_EXECUTION_HEADER, "1");
     }
     request
         .body(Body::from(
@@ -615,7 +615,7 @@ async fn only_an_internal_caller_finishes_a_removal() {
     let as_internal = internal
         .oneshot(
             Request::delete(&path)
-                .header(macro_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
+                .header(quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
                 .body(Body::empty())
                 .unwrap(),
         )
@@ -653,7 +653,7 @@ async fn only_an_internal_caller_redelivers_an_agents_enrollment() {
     let as_internal = internal
         .oneshot(
             Request::post(&path)
-                .header(macro_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
+                .header(quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
                 .body(Body::empty())
                 .unwrap(),
         )

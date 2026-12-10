@@ -47,7 +47,7 @@ use entity_access::{
         ChannelAccessLevelExtractor,
     },
 };
-use macro_authorization::{
+use quewd_authorization::{
     AnyPrincipal, CODE_EXECUTION_HEADER, CredentialAttribution, CredentialOrigin,
     MacroAuthorization, MacroAuthorizationExtractor, MacroAuthorizationService,
     MacroAuthorizationState, OptionalMacroAuthorizationExtractor, UserOrInternal, is_program_run,
@@ -534,9 +534,9 @@ async fn refuse_program_link<Auth: MacroAuthorizationService>(
 ) -> axum::response::Response {
     use axum::extract::FromRequestParts as _;
     let (mut parts, body) = request.into_parts();
-    let principal = match macro_authorization::OptionalMacroAuthorizationExtractor::<
+    let principal = match quewd_authorization::OptionalMacroAuthorizationExtractor::<
         Auth,
-        macro_authorization::AnyPrincipal,
+        quewd_authorization::AnyPrincipal,
     >::from_request_parts(&mut parts, &authorization)
     .await
     {
@@ -544,10 +544,10 @@ async fn refuse_program_link<Auth: MacroAuthorizationService>(
         Err(rejection) => return rejection.into_response(),
     };
     let program = match &principal {
-        Some(macro_authorization::MacroAuthorization::User(user)) => {
-            macro_authorization::is_program_run(user.attribution(), &parts.headers)
+        Some(quewd_authorization::MacroAuthorization::User(user)) => {
+            quewd_authorization::is_program_run(user.attribution(), &parts.headers)
         }
-        Some(macro_authorization::MacroAuthorization::Bot(_)) => true,
+        Some(quewd_authorization::MacroAuthorization::Bot(_)) => true,
         _ => parts.headers.contains_key(CODE_EXECUTION_HEADER),
     };
     if program {

@@ -76,7 +76,7 @@ use graphql_work_feed::{
     GraphqlWorkFeedPage, WorkFeedInput, WorkFeedMutationRoot, WorkFeedSubscriptionRoot,
     resolve_work_feed,
 };
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthorizationService, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, NoopMacroAuthJwtValidator,
 };
@@ -301,8 +301,8 @@ impl FromRef<SchemaOnlyState> for MacroAuthorizationState<SchemaOnlyAuthorizatio
                 api_key: String::new(),
                 default_user_id: None,
             },
-            macro_authorization::NoBotAuthorizer,
-            macro_authorization::NoUserApiKeyAuthorizer,
+            quewd_authorization::NoBotAuthorizer,
+            quewd_authorization::NoUserApiKeyAuthorizer,
         );
         MacroAuthorizationState::new(Arc::new(service))
     }

@@ -26,7 +26,7 @@ use hosted_runtimes::domain::agent_redelivery::{
     AgentRedeliveries, AgentRedelivery, AgentRedeliveryError,
 };
 use hosted_runtimes::domain::ids::ComputerId;
-use macro_authorization::{
+use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
 };
 use macro_user_id::cowlike::CowLike as _;

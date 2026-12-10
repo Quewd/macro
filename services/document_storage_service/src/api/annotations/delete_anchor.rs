@@ -10,7 +10,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use connection_gateway_client::ConnectionGatewayClient;
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::{
     annotations::{
         AnnotationIncrementalUpdate,

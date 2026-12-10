@@ -4,7 +4,7 @@ use axum::{
     response::{IntoResponse, Json, Response},
 };
 use futures::StreamExt;
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use quewd_event_broker::MacroEventBroker;
 use macro_user_id::cowlike::CowLike;
 use model::{

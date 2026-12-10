@@ -48,7 +48,7 @@ graphql_team_agent_mail = { path = "../graphql_team_agent_mail" }
 graphql_passwords = { path = "../graphql_passwords" }
 graphql_time_tracking = { path = "../graphql_time_tracking" }
 graphql_work_feed = { path = "../graphql_work_feed" }
-macro_authorization = { path = "../macro_authorization", features = [
+quewd_authorization = { path = "../macro_authorization", features = [
   "axum",
   "outbound",
 ] }

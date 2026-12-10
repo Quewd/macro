@@ -3,7 +3,7 @@ use crate::api::email::links::access::InboxActionError;
 use axum::extract::{Path, State};
 use axum::response::{IntoResponse, Json, Response};
 use email::domain::mailbox::lifecycle::InboxActor;
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use utoipa::ToSchema;
 use uuid::Uuid;

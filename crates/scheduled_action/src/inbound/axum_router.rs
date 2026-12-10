@@ -30,7 +30,7 @@ use entity_access::domain::models::{EditAccessLevel, OwnerAccessLevel, ViewAcces
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::ScheduledActionAccessExtractor;
 use entity_registry::{CreationPrincipalExtractor, NonUserOwners, OwnedPurgeOutcome};
-use macro_authorization::{
+use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
     UserOnly, UserOrInternal, UserOrInternalAuthorization, UserOrInternalCaller, is_program_run,
 };
@@ -404,7 +404,7 @@ pub async fn create_action<S, Svc, Auth>(
     CreationPrincipalExtractor { principal, .. }: CreationPrincipalExtractor<Auth>,
     user: Result<
         MacroAuthorizationExtractor<Auth, UserOrInternal>,
-        macro_authorization::MacroAuthorizationRejection,
+        quewd_authorization::MacroAuthorizationRejection,
     >,
     headers: axum::http::HeaderMap,
     Query(query): Query<CreateActionQuery>,
@@ -488,7 +488,7 @@ pub async fn spawn_sub_routine<S, Svc, Auth>(
     CreationPrincipalExtractor { principal, .. }: CreationPrincipalExtractor<Auth>,
     user: Result<
         MacroAuthorizationExtractor<Auth, UserOrInternal>,
-        macro_authorization::MacroAuthorizationRejection,
+        quewd_authorization::MacroAuthorizationRejection,
     >,
     headers: axum::http::HeaderMap,
     body: Result<Json<SpawnSubRoutine>, JsonRejection>,
@@ -614,7 +614,7 @@ pub async fn update_action<S, Svc, Auth>(
     }: ScheduledActionAccessExtractor<EditAccessLevel, Svc, Auth>,
     user: Result<
         MacroAuthorizationExtractor<Auth, UserOrInternal>,
-        macro_authorization::MacroAuthorizationRejection,
+        quewd_authorization::MacroAuthorizationRejection,
     >,
     headers: axum::http::HeaderMap,
     body: Result<Json<ActionConfigurationUpdate>, JsonRejection>,
@@ -710,7 +710,7 @@ pub async fn set_action_enabled<S, Svc, Auth>(
     }: ScheduledActionAccessExtractor<EditAccessLevel, Svc, Auth>,
     user: Result<
         MacroAuthorizationExtractor<Auth, UserOrInternal>,
-        macro_authorization::MacroAuthorizationRejection,
+        quewd_authorization::MacroAuthorizationRejection,
     >,
     headers: axum::http::HeaderMap,
     body: Result<Json<SetScheduledActionEnabled>, JsonRejection>,

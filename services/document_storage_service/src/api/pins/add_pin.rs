@@ -9,7 +9,7 @@ use axum::{
 };
 
 use entity_access::inbound::axum_extractors::PinAccessLevelExtractor;
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::{
     GenericErrorResponse, GenericResponse, GenericSuccessResponse, SuccessResponse,
 };

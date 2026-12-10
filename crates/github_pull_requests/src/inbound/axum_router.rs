@@ -19,7 +19,7 @@ use entity_access::{
     },
 };
 use foreign_entity::domain::models::ForeignEntityError;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use model_error_response::ErrorResponse;

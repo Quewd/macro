@@ -1,7 +1,7 @@
 //! Internal tool calls cannot impersonate a human approval or omit the acting user.
 use super::*;
 use crate::domain::tool_actions::SessionAction;
-use macro_authorization::{InternalOnly, UserOrInternal};
+use quewd_authorization::{InternalOnly, UserOrInternal};
 
 /// Session controls for authenticated services acting for a verified user.
 pub fn agent_session_tool_actions_router<

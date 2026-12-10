@@ -22,7 +22,7 @@ use axum::extract::FromRef;
 use axum::routing::{get, post, put};
 use databases::domain::models::Viewer;
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use utoipa::OpenApi;
 
 use crate::domain::ports::FormsService;

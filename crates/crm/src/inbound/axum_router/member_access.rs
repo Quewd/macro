@@ -3,7 +3,7 @@
 use super::CrmRouterState;
 use crate::domain::{model::CrmError, service::CrmService};
 use axum::{Json, extract::State};
-use macro_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
 use serde::Serialize;
 use utoipa::ToSchema;
 use uuid::Uuid;

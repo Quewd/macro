@@ -42,7 +42,7 @@ use gtm_invite::{
 };
 use loops_client::LoopsClient;
 use quewd_auth::{InternalApiKey, middleware::decode_jwt::JwtValidationArgs};
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
 };
 use quewd_cache_client::MacroCache;

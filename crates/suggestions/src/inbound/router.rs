@@ -10,7 +10,7 @@ use axum::response::IntoResponse;
 use axum::routing::{get, post, put};
 use axum::{Json, Router};
 use entity_registry::{CreationPrincipalExtractor, NonUserOwners};
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
     MacroUserAuthentication, UserOnly,
 };
@@ -198,7 +198,7 @@ fn caller(user: &MacroUserAuthentication, headers: &HeaderMap) -> SuggestionCall
     let correlation = agent_correlation::context::current();
     if correlation.is_none()
         && user.is_human_session()
-        && !headers.contains_key(macro_authorization::CODE_EXECUTION_HEADER)
+        && !headers.contains_key(quewd_authorization::CODE_EXECUTION_HEADER)
     {
         SuggestionCaller::User
     } else {

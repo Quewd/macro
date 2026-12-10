@@ -7,7 +7,7 @@ use axum::{
     http::StatusCode,
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::{InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService};
 use macro_user_id::user_id::MacroUserIdStr;
 use serde::Deserialize;
 

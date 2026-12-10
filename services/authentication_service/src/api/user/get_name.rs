@@ -8,7 +8,7 @@ use quewd_db_client::user::get_user_name::get_user_name;
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use model::user::UserName;
 

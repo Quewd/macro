@@ -7,7 +7,7 @@ use axum::{
     middleware::Next,
     response::{IntoResponse, Response},
 };
-use macro_authorization::{
+use quewd_authorization::{
     AnyPrincipal, CredentialAttribution, MacroAuthorization, MacroAuthorizationState,
     OptionalMacroAuthorizationExtractor, PROGRAM_SIGN_IN_REFUSAL, is_program_run,
 };

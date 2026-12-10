@@ -5,7 +5,7 @@ use axum::{
 };
 use axum_extra::extract::Cached;
 use email::{domain::ports::EmailService, inbound::axum::axum_impls::EmailLinkExtractor};
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 
 pub(in crate::api) async fn attach_link_context<U, Auth>(
     Cached(EmailLinkExtractor(link, _)): Cached<EmailLinkExtractor<U, Auth>>,

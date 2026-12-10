@@ -6,7 +6,7 @@ use axum::{
 };
 use entity_access::domain::models::EntityPermission;
 use entity_access::inbound::axum_extractors::DocumentAccessExtractor;
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::document::get_document_version;
 use quewd_db_client::user_document_view_location::get::get_user_document_view_location;
 use model::document::response::{GetDocumentResponse, GetDocumentResponseData};

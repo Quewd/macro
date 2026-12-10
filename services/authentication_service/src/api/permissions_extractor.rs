@@ -6,7 +6,7 @@ use axum::{
     http::{StatusCode, request::Parts},
     response::{IntoResponse, Response},
 };
-use macro_authorization::{MacroAuthorizationExtractor, MacroAuthorizationState, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationState, UserOrInternal};
 use model::response::ErrorResponse;
 use sqlx::PgPool;
 

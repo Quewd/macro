@@ -4,7 +4,7 @@ use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
 use hosted_runtimes::domain::operator::AgentWake;
 use hosted_runtimes::domain::service::ComputerError;
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
     NoUserApiKeyAuthorizer,
 };
@@ -20,16 +20,16 @@ const ADA: &str = "macro|ada@example.com";
 #[derive(Clone)]
 struct NoSessions;
 
-impl macro_authorization::JwtValidator for NoSessions {
+impl quewd_authorization::JwtValidator for NoSessions {
     fn validate_credential(
         &self,
         _: &str,
     ) -> Result<
-        macro_authorization::ValidatedCredential,
-        rootcause::Report<macro_authorization::MacroAuthorizationError>,
+        quewd_authorization::ValidatedCredential,
+        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
     > {
         Err(rootcause::Report::new(
-            macro_authorization::MacroAuthorizationError::InvalidCredentials,
+            quewd_authorization::MacroAuthorizationError::InvalidCredentials,
         ))
     }
 }

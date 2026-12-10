@@ -2,7 +2,7 @@ use crate::api::context::{ApiContext, AuthorizationService};
 use crate::model::response::history::GetUserHistoryResponse;
 use axum::extract::State;
 use axum::{Extension, http::StatusCode, response::IntoResponse};
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::{GenericErrorResponse, GenericResponse};
 use model::version::ApiVersionEnum;
 

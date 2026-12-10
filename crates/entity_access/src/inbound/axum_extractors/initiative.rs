@@ -11,7 +11,7 @@ use axum::{
     extract::{FromRef, FromRequestParts, Path},
     http::request::Parts,
 };
-use macro_authorization::{
+use quewd_authorization::{
     AnyPrincipal, BotAuthentication, MacroAuthorization, MacroAuthorizationService,
     MacroAuthorizationState, OptionalMacroAuthorizationExtractor,
 };

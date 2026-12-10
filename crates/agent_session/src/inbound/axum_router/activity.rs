@@ -12,7 +12,7 @@ use entity_access::{
     domain::{models::ViewAccessLevel, ports::EntityAccessService},
     inbound::axum_extractors::AgentSessionAccessLevelExtractor,
 };
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use serde::Deserialize;
 use std::{num::NonZeroU32, sync::Arc};
 use utoipa::IntoParams;

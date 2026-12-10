@@ -6,7 +6,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use axum_extra::headers::{Authorization, HeaderMapExt, authorization::Basic};
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationRejection, MacroAuthorizationService, MacroAuthorizationState,
     OptionalMacroAuthorizationExtractor, UserOnly,
 };

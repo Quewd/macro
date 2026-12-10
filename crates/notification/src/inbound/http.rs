@@ -12,7 +12,7 @@ use axum::{
     routing::{delete, get, patch, put},
 };
 use hmac::Hmac;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use macro_user_id::user_id::MacroUserIdStr;

@@ -11,7 +11,7 @@ use axum::{
     routing::{delete, get, patch, post, put},
 };
 use harness_id::HarnessId;
-use macro_authorization::{
+use quewd_authorization::{
     AccountHolderOrInternal, HarnessOnly, MacroAuthorizationExtractor, MacroAuthorizationService,
     MacroAuthorizationState, UserOnly, UserOrInternal,
 };
@@ -223,7 +223,7 @@ pub async fn approve_pairing_handler<S: HarnessService, Auth: MacroAuthorization
     // person approves, never a program (a credential signed for an agent or
     // routine run, or the code-mode header).
     let attribution = authorization.authorization.user.attribution();
-    if macro_authorization::is_program_run(attribution, &headers) {
+    if quewd_authorization::is_program_run(attribution, &headers) {
         tracing::warn!(
             ?attribution,
             "refused a harness pairing approval to a program"

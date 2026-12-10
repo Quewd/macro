@@ -817,7 +817,7 @@ async fn http_creation_listing_schema_and_records_use_pipeline_access(pool: PgPo
         http::{Request, StatusCode},
     };
     use crm::inbound::pipelines::{PipelineRouterState, router};
-    use macro_authorization::{
+    use quewd_authorization::{
         InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
         MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
     };
@@ -829,7 +829,7 @@ async fn http_creation_listing_schema_and_records_use_pipeline_access(pool: PgPo
             &self,
             jwt: &str,
         ) -> Result<
-            macro_authorization::ValidatedCredential,
+            quewd_authorization::ValidatedCredential,
             rootcause::Report<MacroAuthorizationError>,
         > {
             if jwt != "owner" && jwt != "outsider" {
@@ -837,8 +837,8 @@ async fn http_creation_listing_schema_and_records_use_pipeline_access(pool: PgPo
                     MacroAuthorizationError::InvalidCredentials,
                 ));
             }
-            Ok(macro_authorization::ValidatedCredential {
-                origin: macro_authorization::CredentialOrigin::Session,
+            Ok(quewd_authorization::ValidatedCredential {
+                origin: quewd_authorization::CredentialOrigin::Session,
                 identity: ValidatedIdentity {
                     agent_id: None,
                     agent_via: None,

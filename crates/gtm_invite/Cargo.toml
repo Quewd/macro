@@ -8,7 +8,7 @@ version = "0.1.0"
 axum = [
   "dep:axum",
   "dep:ip_extractor",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "dep:tower",
   "dep:utoipa",
@@ -29,7 +29,7 @@ tracing = { workspace = true }
 uuid = { workspace = true }
 
 # Domain models
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
 macro_user_id = { path = "../macro_user_id" }

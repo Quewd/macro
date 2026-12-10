@@ -4,7 +4,7 @@ use axum::Json;
 use axum::extract::State;
 use entity_access::domain::models::OwnerAccessLevel;
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 use models_forms::FormErrorResponse;
 use models_permissions::share_permission::{SharePermissionV2, UpdateSharePermissionRequestV2};
 

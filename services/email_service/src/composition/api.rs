@@ -27,7 +27,7 @@ use email_api_client::GmailApiClientRepository;
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
@@ -96,7 +96,7 @@ pub(crate) async fn api_context(deps: ApiDependencies) -> anyhow::Result<ApiCont
             api_key: config.internal_api_key.to_string(),
             default_user_id: Some("macro|INTERNAL@macro.com".to_string()),
         },
-        macro_authorization::NoBotAuthorizer,
+        quewd_authorization::NoBotAuthorizer,
         PgUserApiKeyAuthorizer::new(PgUserApiKeyAuthorizationRepo::new(db.clone())),
     )));
 

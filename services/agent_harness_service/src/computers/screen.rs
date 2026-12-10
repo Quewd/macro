@@ -23,7 +23,7 @@ use computer_screen::domain::service::{ScreenError, ScreenService};
 use computer_screen::outbound::lease_changes::PgLeaseChanges;
 use computer_screen::outbound::pg::PgScreenRepo;
 use harness_id::HarnessId;
-use macro_authorization::{
+use quewd_authorization::{
     AccountHolderOrInternal, MacroAuthorizationExtractor, MacroAuthorizationService,
     MacroAuthorizationState, is_program_run,
 };

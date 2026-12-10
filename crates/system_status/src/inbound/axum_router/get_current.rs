@@ -1,7 +1,7 @@
 //! Handler for `GET /system-status`.
 
 use axum::{Json, extract::State};
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 
 use super::SystemStatusRouterState;
 use crate::domain::models::{CurrentSystemStatus, SystemStatusError};

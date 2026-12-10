@@ -25,7 +25,7 @@ connect_client = { path = "../connect_client" }
 feature_flags = { path = "../feature_flags" }
 futures.workspace = true
 http.workspace = true
-macro_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ] }
 quewd_env = { path = "../macro_env" }

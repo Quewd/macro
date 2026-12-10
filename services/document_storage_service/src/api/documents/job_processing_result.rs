@@ -6,7 +6,7 @@ use axum::{
     response::IntoResponse,
 };
 use entity_access::inbound::axum_extractors::DocumentAccessExtractor;
-use macro_authorization::{OptionalMacroAuthorizationExtractor, UserOrInternalService};
+use quewd_authorization::{OptionalMacroAuthorizationExtractor, UserOrInternalService};
 use quewd_db_client::document::get_document_process_content_from_job_id;
 use model::response::GenericErrorResponse;
 use model::response::GenericResponse;

@@ -9,7 +9,7 @@ use chrono::{DateTime, Utc};
 use entity_access::domain::models::OwnerAccessLevel;
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::ScheduledActionAccessExtractor;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use quewd_uuid::Uuid;

@@ -54,7 +54,7 @@ pub(crate) struct Dependencies {
     pub pool: PgPool,
     pub redis: redis::Client,
     pub access: Arc<EntityAccessService>,
-    pub authorization: macro_authorization::MacroAuthorizationState<AuthorizationService>,
+    pub authorization: quewd_authorization::MacroAuthorizationState<AuthorizationService>,
     pub notifications: Arc<NotificationIngressType>,
     pub connection_gateway: Arc<ConnectionGatewayClient>,
     pub tracker: TaskTracker,

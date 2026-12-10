@@ -5,7 +5,7 @@ use axum::{
     extract::State,
     routing::{delete, post},
 };
-use macro_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
 use model_error_response::ErrorResponse;
 use reqwest::StatusCode;
 

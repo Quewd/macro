@@ -19,7 +19,7 @@ use entity_access::domain::{
 use entity_registry::NonUserOwners;
 use http_body_util::BodyExt;
 use lexical_client::LexicalClient;
-use macro_authorization::{
+use quewd_authorization::{
     BOT_FOR_MACRO_USER_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims,
     BotAuthentication, BotScope, INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER,
     InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
@@ -1019,10 +1019,10 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         self.authorize(jwt)
             .await
-            .map(macro_authorization::ValidatedCredential::session)
+            .map(quewd_authorization::ValidatedCredential::session)
     }
 
     async fn authorize_internal(
@@ -1063,7 +1063,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
             acting_user: acting_user
                 .and_then(|claims| claims.user_id)
                 .map(|user_id| MacroUserAuthentication {
-                    origin: macro_authorization::CredentialOrigin::Bot,
+                    origin: quewd_authorization::CredentialOrigin::Bot,
                     agent_id: None,
                     agent_via: None,
                     routine_id: None,

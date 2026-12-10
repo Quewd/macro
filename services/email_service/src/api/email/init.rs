@@ -10,7 +10,7 @@ use email::domain::mailbox::connection::{
 };
 use email::domain::mailbox::initialization::InitializationError;
 use email_api_client::domain::models::EmailApiError;
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use thiserror::Error;
 use utoipa::ToSchema;

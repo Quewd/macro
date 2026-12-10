@@ -8,7 +8,7 @@ use utoipa::ToSchema;
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 
 #[derive(serde::Deserialize, serde::Serialize, Debug)]

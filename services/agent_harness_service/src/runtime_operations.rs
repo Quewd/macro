@@ -18,7 +18,7 @@ use hosted_runtimes::inbound::operator_router::{
 };
 use hosted_runtimes::outbound::pg::PgReleaseChannels;
 use hosted_runtimes::outbound::runtime_release_catalog::S3RuntimeReleaseCatalog;
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use sqlx::PgPool;
 use teammates_control::domain::ControlPlane;
 use teammates_control::inbound::admin_router::{self, AdminRouterState};

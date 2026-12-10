@@ -268,7 +268,7 @@ deny = [
     "lexical_client",            # Refused-answer body redaction tests only (dev-dependency)
     "loom",                      # External concurrency testing dependency
     "quewd_entrypoint",
-    "macro_authorization",      # Credential-redaction span tests only
+    "quewd_authorization",      # Credential-redaction span tests only
     "quewd_tower_layers",        # OpenTelemetry layer tests
     "mcp_toolset",               # MCP trace-context propagation tests only (dev-dependency)
     "name_search",               # Search-term redaction span tests only (dev-dependency)

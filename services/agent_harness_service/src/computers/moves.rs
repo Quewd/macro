@@ -23,7 +23,7 @@ use hosted_runtimes::domain::ids::{ComputerId, HostId};
 use hosted_runtimes::domain::models::ComputerStatus;
 use hosted_runtimes::domain::moves::{ComputerMove, MoveStage};
 use hosted_runtimes::domain::service::ComputerError;
-use macro_authorization::{
+use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
 };
 use serde::{Deserialize, Serialize};

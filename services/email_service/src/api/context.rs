@@ -21,7 +21,7 @@ use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccess
 use entity_access_management::domain::service::EntityAccessManagementServiceImpl;
 use frecency::{domain::services::FrecencyQueryServiceImpl, outbound::postgres::FrecencyPgStorage};
 use quewd_auth::InternalApiKey;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
 };
 use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};

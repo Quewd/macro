@@ -1,7 +1,7 @@
 //! Which kind of caller a search came from, as far as its credential says.
 
 use crate::domain::search_lanes::{SearchActor, SearchCaller};
-use macro_authorization::{CredentialOrigin, MacroUserAuthentication};
+use quewd_authorization::{CredentialOrigin, MacroUserAuthentication};
 
 /// The credential a search arrived with, as a span value. A session is one of
 /// the apps, an API JWT the SDK or MCP, and an internal caller another service

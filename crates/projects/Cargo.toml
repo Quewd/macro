@@ -15,7 +15,7 @@ axum = [
   "dep:agent_correlation",
   "dep:axum",
   "dep:entity_registry",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:utoipa",
   "entity_access/axum",
   "entity_registry/axum",
@@ -89,7 +89,7 @@ schemars = { workspace = true, optional = true }
 
 # Axum dependencies
 axum = { workspace = true, optional = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
 utoipa = { workspace = true, optional = true }

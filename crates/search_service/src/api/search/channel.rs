@@ -17,7 +17,7 @@ use axum::{
 };
 use channels::domain::models::ChannelHistoryInfo;
 use channels::outbound::channel_name::batch_resolve_channel_names;
-use macro_authorization::{InternalOnly, MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, UserOrInternal};
 use macro_user_id::user_id::{MacroUserId, MacroUserIdStr};
 use models_search::MatchType;
 use models_search::channel::{

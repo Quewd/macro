@@ -9,7 +9,7 @@ use quewd_auth::{
     macro_api_token::{EncodeMacroApiTokenArgs, encode_macro_api_token},
     middleware::decode_jwt::JwtValidationArgs,
 };
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, PgUserApiKeyAuthorizationRepo,
     PgUserApiKeyAuthorizer,
 };
@@ -37,7 +37,7 @@ fn router() -> Router {
             api_key: "test-internal-key".to_owned(),
             default_user_id: None,
         },
-        macro_authorization::NoBotAuthorizer,
+        quewd_authorization::NoBotAuthorizer,
         PgUserApiKeyAuthorizer::new(PgUserApiKeyAuthorizationRepo::new(db)),
     )));
     Router::new()
@@ -82,7 +82,7 @@ async fn sign_in_with(
         request = request.header(*name, *value);
     }
     if code_execution {
-        request = request.header(macro_authorization::CODE_EXECUTION_HEADER, "1");
+        request = request.header(quewd_authorization::CODE_EXECUTION_HEADER, "1");
     }
     let response = router()
         .oneshot(request.body(Body::empty()).unwrap())
@@ -148,7 +148,7 @@ async fn a_credential_that_does_not_verify_never_blocks_a_sign_in() {
         ),
         (
             "a user API key the store cannot check",
-            vec![(macro_authorization::USER_API_KEY_HEADER, "mk_unchecked")],
+            vec![(quewd_authorization::USER_API_KEY_HEADER, "mk_unchecked")],
             "/login/passwordless",
         ),
     ] {

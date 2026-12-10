@@ -6,7 +6,7 @@ use axum::{
     http::StatusCode,
     response::{IntoResponse, Response},
 };
-use macro_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
+use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
 use quewd_middleware::tracking::ClientIp;
 
 use crate::api::context::{ApiContext, AuthorizationService};

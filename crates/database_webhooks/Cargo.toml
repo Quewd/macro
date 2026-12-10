@@ -9,7 +9,7 @@ default = []
 # Axum HTTP router: managing a database's webhooks, and receiving one.
 inbound = [
   "dep:axum",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "databases/inbound",
   "entity_access/inbound",
@@ -23,7 +23,7 @@ chrono = { workspace = true, features = ["serde"] }
 databases = { path = "../databases", features = ["ports"] }
 entity_access = { path = "../entity_access", default-features = false, features = ["ports"] }
 hex = { workspace = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
 macro_user_id = { path = "../macro_user_id" }
 quewd_uuid = { path = "../macro_uuid" }
 model-error-response = { path = "../model-error-response", optional = true }

@@ -24,7 +24,7 @@ use axum::{
     http::{HeaderMap, StatusCode},
     routing::{get, post},
 };
-use macro_authorization::{
+use quewd_authorization::{
     AccountHolderOrInternal, MacroAuthorizationExtractor, MacroAuthorizationService,
     UserOrInternalAuthorization, is_program_run,
 };

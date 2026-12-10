@@ -27,7 +27,7 @@ jev = { path = "../../crates/jev", features = ["outbound"] }
 kafka_util = { path = "../../crates/kafka_util" }
 quewd_auth = { path = "../../crates/macro_auth" }
 quewd_aws_config = { path = "../../crates/macro_aws_config" }
-macro_authorization = { path = "../../crates/macro_authorization", default-features = false, features = ["axum"] }
+quewd_authorization = { path = "../../crates/macro_authorization", default-features = false, features = ["axum"] }
 quewd_config = { path = "../../crates/macro_config" }
 quewd_entrypoint = { path = "../../crates/macro_entrypoint" }
 quewd_env = { path = "../../crates/macro_env" }

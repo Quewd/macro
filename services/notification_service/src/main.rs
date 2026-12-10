@@ -20,7 +20,7 @@ use config::Config;
 use email_formatting::EmailDigestNotification;
 use hmac::{Hmac, Mac};
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
@@ -146,7 +146,7 @@ pub async fn main() -> anyhow::Result<()> {
             api_key: config.internal_api_key.as_ref().to_string(),
             default_user_id: None,
         },
-        macro_authorization::NoBotAuthorizer,
+        quewd_authorization::NoBotAuthorizer,
         PgUserApiKeyAuthorizer::new(PgUserApiKeyAuthorizationRepo::new(db.clone())),
     )));
 

@@ -7,7 +7,7 @@ use axum::Router;
 use connectors::fake::{FakeConnection, FakeConnectors};
 use import_quewd::inbound::{quewd_router, QuewdRouterState};
 use import_quewd::ids::{foreign_id, link_id};
-use macro_authorization::{
+use quewd_authorization::{
     InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
     ValidatedCredential,
 };

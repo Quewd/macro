@@ -7,7 +7,7 @@ use hosted_runtimes::domain::agent_redelivery::{
 };
 use hosted_runtimes::domain::enrollment::EnrollmentGeneration;
 use hosted_runtimes::domain::ids::ComputerId;
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
     NoUserApiKeyAuthorizer,
 };
@@ -29,22 +29,22 @@ const INTERNAL_KEY: &str = "test-internal-key";
 #[derive(Clone)]
 struct TestIdentity;
 
-impl macro_authorization::JwtValidator for TestIdentity {
+impl quewd_authorization::JwtValidator for TestIdentity {
     fn validate_credential(
         &self,
         jwt: &str,
     ) -> Result<
-        macro_authorization::ValidatedCredential,
-        rootcause::Report<macro_authorization::MacroAuthorizationError>,
+        quewd_authorization::ValidatedCredential,
+        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
     > {
         if jwt != "person" {
             return Err(rootcause::Report::new(
-                macro_authorization::MacroAuthorizationError::InvalidCredentials,
+                quewd_authorization::MacroAuthorizationError::InvalidCredentials,
             ));
         }
-        Ok(macro_authorization::ValidatedCredential {
-            origin: macro_authorization::CredentialOrigin::Session,
-            identity: macro_authorization::ValidatedIdentity {
+        Ok(quewd_authorization::ValidatedCredential {
+            origin: quewd_authorization::CredentialOrigin::Session,
+            identity: quewd_authorization::ValidatedIdentity {
                 agent_id: None,
                 agent_via: None,
                 routine_id: None,
@@ -127,7 +127,7 @@ async fn post(
 }
 
 fn internal() -> Option<(&'static str, &'static str)> {
-    Some((macro_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY))
+    Some((quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY))
 }
 
 #[tokio::test]

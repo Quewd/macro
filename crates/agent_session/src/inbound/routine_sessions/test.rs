@@ -3,7 +3,7 @@ use crate::domain::routines::RoutinePendingReason;
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
 use bot_id::BotId;
-use macro_authorization::{
+use quewd_authorization::{
     BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims, BotAuthentication, BotAuthorizer,
     BotScope, HARNESS_TOKEN_HEADER, HarnessAuthentication, HarnessAuthorizationOwner,
     HarnessAuthorizer, INTERNAL_API_KEY_HEADER, InternalAuthConfig, JwtValidator,
@@ -30,9 +30,9 @@ impl JwtValidator for Credentials {
     fn validate_credential(
         &self,
         _: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
-        Ok(macro_authorization::ValidatedCredential {
-            origin: macro_authorization::CredentialOrigin::Session,
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+        Ok(quewd_authorization::ValidatedCredential {
+            origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
                 agent_id: None,
                 agent_via: None,
@@ -76,7 +76,7 @@ impl HarnessAuthorizer for Credentials {
                 user_id: OWNER.into(),
             },
             acting_user: MacroUserAuthentication {
-                origin: macro_authorization::CredentialOrigin::Harness,
+                origin: quewd_authorization::CredentialOrigin::Harness,
                 agent_id: None,
                 agent_via: None,
                 routine_id: None,

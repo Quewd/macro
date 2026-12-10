@@ -8,7 +8,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use fusionauth::identity_provider::{IdentityProviderLink, LinkUserRequest};
-use macro_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 use model::response::ErrorResponse;
 
 use crate::api::context::{ApiContext, AuthorizationService};

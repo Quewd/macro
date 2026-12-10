@@ -1,5 +1,5 @@
 use bot_id::BotId;
-use macro_authorization::{BotAuthentication, BotScope, MacroAuthorization};
+use quewd_authorization::{BotAuthentication, BotScope, MacroAuthorization};
 use uuid::Uuid;
 
 use super::token_identity;

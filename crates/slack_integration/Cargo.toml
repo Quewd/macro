@@ -7,7 +7,7 @@ version = "0.1.0"
 [features]
 default = []
 # Adapter implementations are added separately; models remain usable alone.
-inbound = ["dep:axum", "dep:utoipa", "dep:macro_authorization", "entity_access/inbound", "ports"]
+inbound = ["dep:axum", "dep:utoipa", "dep:quewd_authorization", "entity_access/inbound", "ports"]
 outbound = ["ports"]
 ports = ["dep:entity_access", "dep:futures", "dep:rootcause", "dep:tracing"]
 gateway = ["dep:connection_gateway_client", "outbound"]
@@ -28,7 +28,7 @@ connection_gateway_client = { path = "../connection_gateway_client", optional = 
 entity_access = { path = "../entity_access", optional = true, default-features = false }
 futures = { workspace = true, optional = true }
 import = { path = "../import", optional = true }
-macro_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
 quewd_aws_config = { path = "../macro_aws_config", optional = true }
 quewd_queues = { path = "../macro_queues", optional = true }
 macro_user_id = { path = "../macro_user_id" }

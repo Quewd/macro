@@ -7,7 +7,7 @@ use axum::{
 
 use crate::api::context::{ApiContext, AuthorizationService};
 
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::authentication::user::GetUserInfo;
 use model::response::ErrorResponse;
 

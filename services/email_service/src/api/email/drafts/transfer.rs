@@ -8,7 +8,7 @@ use email::inbound::axum::{
     api_types::ApiAttachmentDraft, axum_impls::EmailLinkExtractor,
     thread_labels_router::UpdateThreadLabelError,
 };
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;

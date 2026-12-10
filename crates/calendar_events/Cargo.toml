@@ -33,7 +33,7 @@ google = ["dep:quewd_service_urls", "dep:reqwest", "dep:urlencoding"]
 mutation-client = ["dep:reqwest"]
 inbound = [
   "dep:axum",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:models_pagination",
   "dep:urlencoding",
   "schema",
@@ -58,7 +58,7 @@ chrono-tz = { workspace = true }
 connection_gateway_client = { path = "../connection_gateway_client", optional = true }
 email_utils = { path = "../email_utils" }
 futures = { workspace = true }
-macro_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }

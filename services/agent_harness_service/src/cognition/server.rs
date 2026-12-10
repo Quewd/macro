@@ -43,7 +43,7 @@ use github_pull_requests::{
     outbound::pg_github_pull_request_repo::PgGithubPullRequestRepo,
 };
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
@@ -172,7 +172,7 @@ pub async fn build(
                 api_key: internal_api_key.clone(),
                 default_user_id: None,
             },
-            macro_authorization::NoBotAuthorizer,
+            quewd_authorization::NoBotAuthorizer,
             PgUserApiKeyAuthorizer::new(PgUserApiKeyAuthorizationRepo::new(db.clone())),
         )));
 

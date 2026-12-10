@@ -35,7 +35,7 @@ ai_tools = [
 axum = [
   "dep:axum",
   "dep:axum-extra",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "dep:utoipa",
   "models_pagination/axum",
@@ -90,7 +90,7 @@ google_token = { path = "../google_token", optional = true }
 item_filters = { path = "../item_filters" }
 lol_html = { workspace = true }
 scraper = { workspace = true }
-macro_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 entity_mutation = { path = "../entity_mutation" }

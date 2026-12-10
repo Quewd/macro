@@ -4,7 +4,7 @@ use axum::{
     routing::get,
 };
 use axum_extra::extract::Cached;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use model_error_response::ErrorResponse;

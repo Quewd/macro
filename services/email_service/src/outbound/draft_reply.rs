@@ -5,7 +5,7 @@ use email::domain::draft_reply::{
     DraftReplyRollout, ReplyRequest, ReplyWriteError, ReplyWriter, WrittenReply,
 };
 use feature_flags::{FeatureFlags, outbound::posthog::PostHogFeatureFlags};
-use macro_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
+use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
 use macro_user_id::user_id::MacroUserIdStr;
 use reqwest::{Client, StatusCode, Url, header::HeaderValue};
 use std::time::Duration;

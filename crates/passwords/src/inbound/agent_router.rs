@@ -30,7 +30,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, patch, post, put},
 };
-use macro_authorization::{
+use quewd_authorization::{
     CredentialOrigin, MacroAuthorizationExtractor, MacroAuthorizationService,
     MacroAuthorizationState, UserOnly,
 };

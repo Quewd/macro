@@ -16,7 +16,7 @@ use axum::{
     Json, Router,
 };
 use connectors::McpConnectionsService;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use serde::{Deserialize, Serialize};

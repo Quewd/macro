@@ -10,7 +10,7 @@ use entity_access::domain::{
     models::{EntityAccessReceipt, EntityType, RequiredPermission},
     ports::EntityAccessService,
 };
-use macro_authorization::{
+use quewd_authorization::{
     AnyPrincipal, CredentialOrigin, MacroAuthorization, MacroAuthorizationExtractor,
     MacroAuthorizationService, MacroAuthorizationState,
 };

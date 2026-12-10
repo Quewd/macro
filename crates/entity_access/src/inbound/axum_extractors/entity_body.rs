@@ -9,7 +9,7 @@ use axum::{
     Json, RequestExt,
     extract::{FromRef, FromRequest, Request},
 };
-use macro_authorization::{
+use quewd_authorization::{
     AnyPrincipal, MacroAuthorization, MacroAuthorizationService, MacroAuthorizationState,
     OptionalMacroAuthorizationExtractor,
 };

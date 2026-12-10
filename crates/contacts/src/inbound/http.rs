@@ -8,7 +8,7 @@ use axum::response::IntoResponse;
 use axum::routing::get;
 use axum::{RequestPartsExt, Router};
 use axum_extra::extract::Cached;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use macro_user_id::cowlike::CowLike;
@@ -305,7 +305,7 @@ where
     Auth: MacroAuthorizationService,
     MacroAuthorizationState<Auth>: FromRef<S>,
 {
-    type Rejection = macro_authorization::MacroAuthorizationRejection;
+    type Rejection = quewd_authorization::MacroAuthorizationRejection;
 
     async fn from_request_parts(
         parts: &mut axum::http::request::Parts,
@@ -347,7 +347,7 @@ where
     Auth: MacroAuthorizationService,
     MacroAuthorizationState<Auth>: FromRef<S>,
 {
-    type Rejection = macro_authorization::MacroAuthorizationRejection;
+    type Rejection = quewd_authorization::MacroAuthorizationRejection;
 
     async fn from_request_parts(
         parts: &mut axum::http::request::Parts,

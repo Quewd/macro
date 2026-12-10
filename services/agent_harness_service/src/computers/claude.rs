@@ -18,7 +18,7 @@ use harnesses::domain::models::{ClaudeMode, HarnessPermission};
 use harnesses::domain::ports::{HarnessError, HarnessService};
 use hosted_runtimes::domain::ids::ComputerId;
 use hosted_runtimes::domain::models::{FleetAttachment, FleetUnavailable};
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use macro_user_id::user_id::MacroUserIdStr;

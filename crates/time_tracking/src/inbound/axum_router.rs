@@ -23,7 +23,7 @@ use entity_access::domain::{
     models::{AccessError, EntityAccessReceipt, EntityType, RequiredPermission},
     ports::EntityAccessService,
 };
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
 };
 use model_error_response::ErrorResponse;

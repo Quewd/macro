@@ -1,7 +1,7 @@
 use super::*;
 use bot_id::{BotId, SYSTEM_BOTS};
 use harness_id::HarnessId;
-use macro_authorization::{
+use quewd_authorization::{
     HarnessAuthentication, HarnessAuthorizationOwner, MacroUserAuthentication,
 };
 use macro_user_id::user_id::MacroUserIdStr;
@@ -17,7 +17,7 @@ fn user_id() -> MacroUserIdStr<'static> {
 
 fn user() -> MacroUserAuthentication {
     MacroUserAuthentication {
-        origin: macro_authorization::CredentialOrigin::Session,
+        origin: quewd_authorization::CredentialOrigin::Session,
         agent_id: None,
         agent_via: None,
         routine_id: None,

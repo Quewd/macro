@@ -11,7 +11,7 @@ use axum::{
     routing::{get, post},
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 
 use crate::domain::{models::ImportError, ports::ImportService};
 

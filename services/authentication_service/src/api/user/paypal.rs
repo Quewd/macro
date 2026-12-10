@@ -2,7 +2,7 @@
 //! approval page, and cancel it.
 
 use axum::{Json, extract::State};
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use quewd_service_urls::PayPalApiUrl;
 use model::response::ErrorResponse;
 use serde::{Deserialize, Serialize};

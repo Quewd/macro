@@ -9,7 +9,7 @@ use axum::{
     response::IntoResponse,
     routing::{delete, get, post},
 };
-use macro_authorization::{
+use quewd_authorization::{
     AccountHolderOrInternal, MacroAuthorizationExtractor, MacroAuthorizationService,
     MacroAuthorizationState, is_program_run,
 };

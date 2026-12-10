@@ -24,7 +24,7 @@ use crate::domain::{
     },
     ports::EntityAccessService,
 };
-use macro_authorization::{
+use quewd_authorization::{
     AnyPrincipal, BotAuthentication, MacroAuthorization, MacroAuthorizationExtractor,
     MacroAuthorizationService, MacroAuthorizationState,
 };

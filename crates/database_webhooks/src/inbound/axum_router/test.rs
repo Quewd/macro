@@ -168,7 +168,7 @@ async fn an_unknown_or_orphaned_webhook_answers_its_status() {
 mod creation_by_programs {
     use super::*;
     use axum::http::{Request, header};
-    use macro_authorization::{InternalIdentityClaims, MacroAuthorizationError};
+    use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
     use model_user::UserContext;
     use rootcause::Report;
     use tower::ServiceExt;
@@ -197,17 +197,17 @@ mod creation_by_programs {
         async fn authorize_identity(
             &self,
             jwt: &str,
-        ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>>
+        ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>>
         {
             let context = self.authorize(jwt).await?;
-            let mut credential = macro_authorization::ValidatedCredential::session(context);
+            let mut credential = quewd_authorization::ValidatedCredential::session(context);
             match jwt {
                 "agent" => {
-                    credential.origin = macro_authorization::CredentialOrigin::MacroApiJwt;
+                    credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
                     credential.identity.agent_id = Some(bot_id::MACRO_AI_BOT_ID);
                 }
                 "routine" => {
-                    credential.origin = macro_authorization::CredentialOrigin::MacroApiJwt;
+                    credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
                     credential.identity.routine_id = Some(Uuid::nil());
                 }
                 _ => {}
@@ -238,7 +238,7 @@ mod creation_by_programs {
         let mut request = Request::post(format!("/{}/webhooks", Uuid::from_u128(1)))
             .header(header::AUTHORIZATION, format!("Bearer {bearer}"));
         if code_execution {
-            request = request.header(macro_authorization::CODE_EXECUTION_HEADER, "1");
+            request = request.header(quewd_authorization::CODE_EXECUTION_HEADER, "1");
         }
         router()
             .oneshot(request.body(axum::body::Body::empty()).unwrap())

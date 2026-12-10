@@ -14,7 +14,7 @@ axum = { workspace = true, features = ["ws", "form"] }
 base64 = { workspace = true }
 bytes = { workspace = true }
 entity_access = { path = "../entity_access", default-features = false, features = ["ports", "inbound"] }
-macro_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"] }
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"] }
 macro_user_id = { path = "../macro_user_id" }
 http-body-util = { workspace = true }
 hyper = { workspace = true, features = ["client", "http1"] }

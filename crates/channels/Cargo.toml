@@ -25,7 +25,7 @@ attachment = [
 inbound = [
   "dep:axum",
   "dep:entity_access",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "dep:utoipa",
   "entity_access/inbound",
@@ -118,7 +118,7 @@ futures = { workspace = true, optional = true }
 indexmap = { workspace = true, optional = true }
 item_filters = { path = "../item_filters", default-features = false }
 kafka_util = { path = "../kafka_util", optional = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }

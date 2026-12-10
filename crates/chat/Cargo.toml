@@ -15,7 +15,7 @@ inbound = [
   "dep:agent_correlation",
   "dep:axum",
   "dep:entity_registry",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:roles_and_permissions",
   "entity_access/inbound",
   "entity_registry/axum",
@@ -77,7 +77,7 @@ schemars = { workspace = true, optional = true }
 
 # Inbound (HTTP handlers)
 axum = { workspace = true, optional = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
 roles_and_permissions = { path = "../roles_and_permissions", optional = true, default-features = false, features = [

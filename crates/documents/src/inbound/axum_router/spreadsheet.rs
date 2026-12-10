@@ -30,7 +30,7 @@ use entity_access::{
     inbound::axum_extractors::{DocumentAccessExtractor, ProjectBodyAccessLevelExtractorV2},
 };
 use entity_registry::CreationPrincipalExtractor;
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 use model_error_response::ErrorResponse;
 
 /// Request to create a blank native spreadsheet.

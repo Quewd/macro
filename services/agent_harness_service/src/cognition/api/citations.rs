@@ -6,7 +6,7 @@ use axum::{
     response::Json,
     routing::get,
 };
-use macro_authorization::{
+use quewd_authorization::{
     OptionalMacroAuthorizationExtractor, UserOrInternalService, UserOrInternalServiceAuthorization,
 };
 use quewd_db_client::dcs::get_part_by_id::get_part_by_id;

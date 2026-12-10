@@ -36,7 +36,7 @@ use entity_access::domain::models::{EditAccessLevel, OwnerAccessLevel, ViewAcces
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::AgentSessionAccessLevelExtractor;
 use entity_registry::{NonUserOwners, resolve_creation_principal};
-use macro_authorization::{
+use quewd_authorization::{
     ActingUser, InternalOnly, MacroAuthorization, MacroAuthorizationExtractor,
     MacroAuthorizationService, MacroAuthorizationState, UserBotOrHarness,
     UserBotOrHarnessAuthorization, UserOnly,
@@ -1063,7 +1063,7 @@ pub(crate) fn control_principal(
 
     match caller {
         UserBotOrHarnessAuthorization::User(user)
-            if macro_authorization::is_program_run(user.attribution(), headers) =>
+            if quewd_authorization::is_program_run(user.attribution(), headers) =>
         {
             ControlPrincipal::Program
         }

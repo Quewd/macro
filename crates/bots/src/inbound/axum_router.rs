@@ -26,7 +26,7 @@ use entity_access::{
     },
     inbound::axum_extractors::ChannelAccessLevelExtractor,
 };
-use macro_authorization::{
+use quewd_authorization::{
     AccountHolderOrInternal, AnyPrincipal, BotOnly, CredentialAttribution, MacroAuthorization,
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
     UserOrInternal, is_program_run,

@@ -15,7 +15,7 @@ use entity_access::{
     inbound::axum_extractors::MacroUserTeamExtractorV2,
 };
 use feature_flags::FeatureFlags;
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use model_error_response::ErrorResponse;
 use team_agents::domain::models::{TeamAgentError, VoiceModel};
 use team_agents::domain::voice::{Voice, VoiceProvider, Voices};

@@ -20,7 +20,7 @@ use axum::{
     body::Body,
     http::{Request, StatusCode},
 };
-use macro_authorization::{
+use quewd_authorization::{
     INTERNAL_API_KEY_HEADER, InternalAuthConfig, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, NoopMacroAuthJwtValidator,
 };

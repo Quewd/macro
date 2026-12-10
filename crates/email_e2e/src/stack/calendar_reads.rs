@@ -23,7 +23,7 @@ use calendar_events::inbound::team_router::{CalendarTeamRouterState, team_calend
 use calendar_events::outbound::pg::PgCalendarRepository;
 use calendar_events::outbound::pg_team::PgCalendarTeamRepository;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer,
 };

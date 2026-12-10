@@ -20,7 +20,7 @@ use crate::domain::{
     },
     ports::EntityAccessService,
 };
-use macro_authorization::{
+use quewd_authorization::{
     AnyPrincipal, MacroAuthorization, MacroAuthorizationService, MacroAuthorizationState,
     OptionalMacroAuthorizationExtractor,
 };

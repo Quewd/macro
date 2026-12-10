@@ -22,7 +22,7 @@ all = ["ai_tools", "axum", "inbound", "outbound", "ports"]
 axum = [
   "dep:axum",
   "dep:axum-extra",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "dep:utoipa",
   "email/axum",
@@ -72,7 +72,7 @@ frecency = { path = "../frecency" }
 github_pull_requests = { path = "../github_pull_requests", default-features = false, features = ["ports"] }
 indexmap = { workspace = true }
 item_filters = { path = "../item_filters" }
-macro_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = ["axum"], optional = true }
 macro_user_id = { path = "../macro_user_id" }
 model-entity = { path = "../model-entity" }
 model-error-response = { path = "../model-error-response", optional = true }

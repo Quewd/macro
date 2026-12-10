@@ -14,7 +14,7 @@ use entity_access::domain::models::{EditAccessLevel, EntityType};
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::principal_entity_access_receipt;
 use entity_registry::CreationPrincipalExtractor;
-use macro_authorization::{AnyPrincipal, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{AnyPrincipal, MacroAuthorizationExtractor, MacroAuthorizationService};
 
 use super::DocumentRouterState;
 use crate::domain::create::upload::NewFileUpload;

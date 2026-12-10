@@ -9,7 +9,7 @@ use email::inbound::axum::api_types::DraftEditPrecondition;
 use email::{
     domain::draft_attachments::DraftAttachmentUpload, inbound::axum::axum_impls::EmailLinkExtractor,
 };
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use utoipa::IntoParams;
 use utoipa::ToSchema;

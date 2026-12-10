@@ -13,7 +13,7 @@ use axum::{
 };
 use chrono::{DateTime, Utc};
 use entity_access::domain::models::AccessError;
-use macro_authorization::{
+use quewd_authorization::{
     ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
 };
 use serde::{Deserialize, Serialize};

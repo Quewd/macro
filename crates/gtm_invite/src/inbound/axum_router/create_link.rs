@@ -2,7 +2,7 @@
 
 use axum::{Json, extract::State};
 use chrono::Utc;
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 
 use super::GtmInviteRouterState;
 use super::dto::{CreateGtmInviteLinkRequest, GtmInviteLink};

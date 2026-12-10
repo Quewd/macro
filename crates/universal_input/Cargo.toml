@@ -14,7 +14,7 @@ chrono-tz = { workspace = true }
 futures = { workspace = true }
 schemars = { workspace = true }
 jev = { path = "../jev" }
-macro_authorization = { path = "../macro_authorization" }
+quewd_authorization = { path = "../macro_authorization" }
 quewd_env_var = { path = "../macro_env_var" }
 quewd_tower_layers = { path = "../macro_tower_layers" }
 macro_user_id = { path = "../macro_user_id" }

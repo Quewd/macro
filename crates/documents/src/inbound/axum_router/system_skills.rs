@@ -1,7 +1,7 @@
 //! Handler for `GET /documents/system_skills`.
 
 use axum::Json;
-use macro_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
 
 use crate::domain::models::{SystemSkillSummary, SystemSkillsResponse};
 

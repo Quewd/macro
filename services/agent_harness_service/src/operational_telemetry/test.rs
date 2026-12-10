@@ -7,7 +7,7 @@ use harnesses::domain::{
     models::{Harness, HarnessOwner},
     ports::MockHarnessRepo,
 };
-use macro_authorization::{
+use quewd_authorization::{
     CredentialOrigin, HarnessAuthentication, HarnessAuthorizationOwner, HarnessAuthorizer,
     InternalAuthConfig, MacroAuthorizationError, MacroAuthorizationServiceImpl,
     MacroUserAuthentication, NoBotAuthorizer, NoUserApiKeyAuthorizer, NoopMacroAuthJwtValidator,
@@ -336,7 +336,7 @@ async fn signing_failures_log_only_the_error_class() {
 #[ignore = "local replay fixture with a generated key on stdin and a seeded PostgreSQL database"]
 async fn serve_local_replay_issuer() {
     use harnesses::outbound::pg_harness_repo::PgHarnessRepo;
-    use macro_authorization::{PgHarnessAuthorizationRepo, PgHarnessAuthorizer};
+    use quewd_authorization::{PgHarnessAuthorizationRepo, PgHarnessAuthorizer};
 
     let database = database_env_vars::DatabaseUrl::new().unwrap().to_string();
     let url = quewd_service_urls::Url::parse(&database).unwrap();

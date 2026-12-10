@@ -5,7 +5,7 @@ use super::structured_completion::StructuredCompletionError;
 use crate::cognition::service::database_query::{self, DatabaseQueryAnswer, DatabaseQueryRequest};
 use ai_billing::inbound::admission::admission_status;
 use axum::{Json, extract::State, http::StatusCode};
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use std::sync::Arc;
 use std::time::Duration;
 use tracing::Instrument;

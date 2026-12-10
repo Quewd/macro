@@ -3,7 +3,7 @@ use axum::{
     extract::{Query, State},
     http::StatusCode,
 };
-use macro_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
+use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
 use macro_user_id::user_id::MacroUserIdStr;
 use model::response::ErrorResponse;
 use teams::domain::team_repo::TeamService;

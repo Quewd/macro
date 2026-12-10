@@ -8,7 +8,7 @@ use axum::{
 };
 use chrono::NaiveDate;
 use jev::domain::{JevError, Probability, YesNoQuestion};
-use macro_authorization::{
+use quewd_authorization::{
     INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalIdentityClaims,
     MacroAuthorizationError, ValidatedCredential,
 };

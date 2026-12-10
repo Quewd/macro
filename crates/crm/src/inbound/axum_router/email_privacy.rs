@@ -17,7 +17,7 @@ use entity_access::{
     domain::{models::MemberTeamRole, ports::EntityAccessService},
     inbound::axum_extractors::MacroUserTeamExtractorV2,
 };
-use macro_authorization::{AnyPrincipal, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{AnyPrincipal, MacroAuthorizationExtractor, MacroAuthorizationService};
 
 /// Select the lightweight mailbox-consent projection for thread controls.
 #[derive(serde::Deserialize, utoipa::IntoParams)]

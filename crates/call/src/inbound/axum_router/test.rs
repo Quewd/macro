@@ -72,7 +72,7 @@ fn maps_domain_errors_to_status_codes() {
 
 #[test]
 fn token_routes_refuse_a_program_by_its_signed_claims() {
-    use macro_authorization::CredentialAttribution;
+    use quewd_authorization::CredentialAttribution;
     let browser = axum::http::HeaderMap::new();
     for program in [CredentialAttribution::Agent, CredentialAttribution::Routine] {
         assert!(
@@ -90,7 +90,7 @@ fn token_routes_refuse_a_program_by_its_signed_claims() {
 fn token_routes_refuse_code_execution_header() {
     let mut headers = axum::http::HeaderMap::new();
     headers.insert(
-        macro_authorization::CODE_EXECUTION_HEADER,
+        quewd_authorization::CODE_EXECUTION_HEADER,
         "1".parse().unwrap(),
     );
     assert!(matches!(
@@ -98,7 +98,7 @@ fn token_routes_refuse_code_execution_header() {
         Err(CallError::Forbidden(_))
     ));
     assert!(matches!(
-        super::refuse_program_token(macro_authorization::CredentialAttribution::Person, &headers),
+        super::refuse_program_token(quewd_authorization::CredentialAttribution::Person, &headers),
         Err(CallError::Forbidden(_))
     ));
 }
@@ -291,7 +291,7 @@ mod authenticated_join_routes {
         http::{Request, StatusCode},
     };
     use entity_access::domain::ports::NoOpEntityAccessService;
-    use macro_authorization::{
+    use quewd_authorization::{
         CredentialOrigin, InternalIdentityClaims, MacroAuthorizationError,
         MacroAuthorizationService, MacroAuthorizationState, ValidatedCredential,
     };
@@ -470,7 +470,7 @@ mod authenticated_join_routes {
 
         let mut request = join(Uuid::now_v7(), "member");
         request.headers_mut().insert(
-            macro_authorization::CODE_EXECUTION_HEADER,
+            quewd_authorization::CODE_EXECUTION_HEADER,
             "1".parse().unwrap(),
         );
         let response = router_with_flag(service, false)
@@ -701,7 +701,7 @@ mod scoped_edits {
         EntityPermission, EntityType, RequiredPermission, TeamRole, UserTeamInfo,
     };
     use entity_access::domain::ports::EntityAccessService;
-    use macro_authorization::{
+    use quewd_authorization::{
         InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
         MacroAuthorizationState, ValidatedCredential,
     };
@@ -920,7 +920,7 @@ mod scoped_edits {
 }
 
 mod call_record_urls {
-    use macro_authorization::CredentialAttribution;
+    use quewd_authorization::CredentialAttribution;
     use uuid::Uuid;
 
     fn recorded_call() -> crate::domain::models::CallRecord {
@@ -979,7 +979,7 @@ mod call_record_urls {
     fn a_program_reads_a_call_record_without_presigned_urls() {
         let mut code_mode = axum::http::HeaderMap::new();
         code_mode.insert(
-            macro_authorization::CODE_EXECUTION_HEADER,
+            quewd_authorization::CODE_EXECUTION_HEADER,
             "1".parse().unwrap(),
         );
         let browser = axum::http::HeaderMap::new();
@@ -1035,7 +1035,7 @@ mod meeting_links {
         let mut request = Request::post(format!("/record/{}/link", Uuid::nil()))
             .header("authorization", format!("Bearer {bearer}"));
         if code_execution {
-            request = request.header(macro_authorization::CODE_EXECUTION_HEADER, "1");
+            request = request.header(quewd_authorization::CODE_EXECUTION_HEADER, "1");
         }
         router(service)
             .oneshot(request.body(Body::empty()).unwrap())
@@ -1089,7 +1089,7 @@ mod recording_settings {
             .header("authorization", format!("Bearer {bearer}"))
             .header("content-type", "application/json");
         if code_execution {
-            request = request.header(macro_authorization::CODE_EXECUTION_HEADER, "1");
+            request = request.header(quewd_authorization::CODE_EXECUTION_HEADER, "1");
         }
         request
             .body(Body::from(
@@ -1174,7 +1174,7 @@ mod stop_recording {
         let mut request = Request::post(format!("/record/{CALL_ID}/recording/stop"))
             .header("authorization", format!("Bearer {bearer}"));
         if code_execution {
-            request = request.header(macro_authorization::CODE_EXECUTION_HEADER, "1");
+            request = request.header(quewd_authorization::CODE_EXECUTION_HEADER, "1");
         }
         request.body(Body::empty()).unwrap()
     }
@@ -1304,7 +1304,7 @@ mod resume_recording {
         let mut request = Request::post(format!("/record/{CALL_ID}/recording/resume"))
             .header("authorization", format!("Bearer {bearer}"));
         if code_execution {
-            request = request.header(macro_authorization::CODE_EXECUTION_HEADER, "1");
+            request = request.header(quewd_authorization::CODE_EXECUTION_HEADER, "1");
         }
         request.body(Body::empty()).unwrap()
     }

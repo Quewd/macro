@@ -6,7 +6,7 @@ use entity_access::{
     inbound::axum_extractors::ProjectBodyAccessLevelExtractorV2,
 };
 use entity_registry::CreationPrincipalExtractor;
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 use model::project::{request::CreateProjectRequest, response::CreateProjectResponse};
 
 use super::ProjectRouterState;

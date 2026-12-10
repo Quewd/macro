@@ -6,7 +6,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use email::domain::{models::EmailErr, ports::EmailService};
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::{EmptyResponse, ErrorResponse};
 use utoipa::ToSchema;
 use uuid::Uuid;

@@ -9,7 +9,7 @@ use entity_access::{
     },
     inbound::axum_extractors::AgentSessionAccessLevelExtractor,
 };
-use macro_authorization::{ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 

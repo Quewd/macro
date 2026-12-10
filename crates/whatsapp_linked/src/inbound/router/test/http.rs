@@ -24,7 +24,7 @@ use external_chat::{
     inbound::router::{ExternalChatRouterState, external_chats_router},
     outbound::pg::PgExternalChatRepository,
 };
-use macro_authorization::{
+use quewd_authorization::{
     AuthorizedUserApiKey, BotActingUserClaims, BotAuthentication, BotScope, CredentialOrigin,
     HarnessAuthentication, HarnessAuthorizationOwner, InternalIdentityClaims,
     MacroAuthorizationError, MacroUserAuthentication, ValidatedCredential, ValidatedIdentity,
@@ -234,13 +234,13 @@ fn request(principal: Principal, method: Method, path: &str, body: Body) -> Requ
             builder.header(header::AUTHORIZATION, format!("Bearer {ALICE_API_JWT}"))
         }
         Principal::ApiKey => {
-            builder.header(macro_authorization::USER_API_KEY_HEADER, ALICE_API_KEY)
+            builder.header(quewd_authorization::USER_API_KEY_HEADER, ALICE_API_KEY)
         }
         Principal::Bot => builder
-            .header(macro_authorization::BOT_TOKEN_HEADER, BOT_TOKEN)
-            .header(macro_authorization::BOT_SCOPE_HEADER, "user"),
+            .header(quewd_authorization::BOT_TOKEN_HEADER, BOT_TOKEN)
+            .header(quewd_authorization::BOT_SCOPE_HEADER, "user"),
         Principal::Harness => {
-            builder.header(macro_authorization::HARNESS_TOKEN_HEADER, HARNESS_TOKEN)
+            builder.header(quewd_authorization::HARNESS_TOKEN_HEADER, HARNESS_TOKEN)
         }
     };
     builder.body(body).unwrap()
@@ -581,7 +581,7 @@ async fn a_program_cannot_pair_a_linked_device(pool: PgPool) {
                 .header(header::CONTENT_TYPE, "application/json")
                 .header(header::AUTHORIZATION, format!("Bearer {bearer}"));
             if code_execution {
-                request = request.header(macro_authorization::CODE_EXECUTION_HEADER, "1");
+                request = request.header(quewd_authorization::CODE_EXECUTION_HEADER, "1");
             }
             let status = app
                 .clone()

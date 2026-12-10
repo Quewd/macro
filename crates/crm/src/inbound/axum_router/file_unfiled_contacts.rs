@@ -6,7 +6,7 @@ use axum::{
     Json,
     extract::{Path, State},
 };
-use macro_authorization::{InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 

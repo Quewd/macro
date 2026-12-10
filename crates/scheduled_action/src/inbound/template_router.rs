@@ -9,7 +9,7 @@ use entity_access::domain::models::OwnerAccessLevel;
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::ScheduledActionAccessExtractor;
 use entity_registry::{CreationPrincipalExtractor, NonUserOwners};
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use quewd_uuid::Uuid;
@@ -202,8 +202,8 @@ pub async fn activate_template<T, Svc, Auth>(
     Path(id): Path<Uuid>,
     CreationPrincipalExtractor { principal, .. }: CreationPrincipalExtractor<Auth>,
     user: Result<
-        macro_authorization::MacroAuthorizationExtractor<Auth, macro_authorization::UserOrInternal>,
-        macro_authorization::MacroAuthorizationRejection,
+        quewd_authorization::MacroAuthorizationExtractor<Auth, quewd_authorization::UserOrInternal>,
+        quewd_authorization::MacroAuthorizationRejection,
     >,
     headers: axum::http::HeaderMap,
     body: Result<Json<ActionConfiguration>, JsonRejection>,

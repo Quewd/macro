@@ -29,7 +29,7 @@ use chat::domain::events::{ChatCreatedMetadata, ChatMacroEvent};
 use chat::domain::ports::MessageService;
 use futures::StreamExt;
 use quewd_auth::headers::AccessTokenExtractor;
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::dcs::create_chat;
 use quewd_event_broker::MacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;

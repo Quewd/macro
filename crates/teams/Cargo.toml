@@ -19,7 +19,7 @@ ai_tools = [
 ]
 axum = [
   "dep:axum",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "dep:utoipa",
   "entity_access/axum",
@@ -69,7 +69,7 @@ chrono = { workspace = true }
 channels = { path = "../channels", default-features = false, features = ["ports"] }
 contacts = { path = "../contacts", default-features = false, optional = true }
 database_env_vars = { path = "../database_env_vars", optional = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
 quewd_entrypoint = { path = "../macro_entrypoint", optional = true }

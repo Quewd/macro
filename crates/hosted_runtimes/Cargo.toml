@@ -12,8 +12,8 @@ inbound = [
   "entity_access/axum",
   "entity_access/inbound",
   "entity_access/ports",
-  "dep:macro_authorization",
-  "macro_authorization/axum",
+  "dep:quewd_authorization",
+  "quewd_authorization/axum",
   "dep:model-error-response",
   "schema",
   "bot_id/schema",
@@ -56,7 +56,7 @@ futures = { workspace = true }
 harness_id = { path = "../harness_id" }
 hex = { workspace = true }
 harnesses = { path = "../harnesses", optional = true, default-features = false, features = ["outbound"] }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false }
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false }
 quewd_aws_config = { path = "../macro_aws_config", optional = true, features = ["s3"] }
 quewd_env = { path = "../macro_env", optional = true }
 macro_user_id = { path = "../macro_user_id" }

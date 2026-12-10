@@ -16,7 +16,7 @@ use axum::{
     http::StatusCode,
 };
 use entity_registry::{OwnedPurgeOutcome, Owner, PurgeOwnedEntity, RegisteredEntityType};
-use macro_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 use uuid::Uuid;
 
 use crate::api::context::AuthorizationService;

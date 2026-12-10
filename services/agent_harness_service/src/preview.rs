@@ -18,7 +18,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use config::Config;
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, PgBotAuthorizationRepo, PgBotAuthorizer,
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,

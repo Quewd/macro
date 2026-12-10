@@ -8,7 +8,7 @@ publish = false
 axum = [
   "dep:axum",
   "dep:axum-extra",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:rate_limit",
   "dep:rootcause",
 ]
@@ -22,7 +22,7 @@ async-trait.workspace = true
 axum = { workspace = true, optional = true }
 axum-extra = { workspace = true, optional = true }
 chrono.workspace = true
-macro_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
 quewd_env_var = { path = "../macro_env_var" }

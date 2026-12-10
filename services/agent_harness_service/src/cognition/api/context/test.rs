@@ -687,12 +687,12 @@ pub async fn test_api_context(pool: sqlx::Pool<sqlx::Postgres>) -> std::sync::Ar
             MacroAuthJwtValidator::new(
                 quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
             ),
-            macro_authorization::InternalAuthConfig {
+            quewd_authorization::InternalAuthConfig {
                 api_key: "testing".to_string(),
                 default_user_id: None,
             },
-            macro_authorization::NoBotAuthorizer,
-            macro_authorization::NoUserApiKeyAuthorizer,
+            quewd_authorization::NoBotAuthorizer,
+            quewd_authorization::NoUserApiKeyAuthorizer,
         )));
 
     let user_permissions_service = Arc::new(

@@ -141,6 +141,6 @@ wiremock = { workspace = true }
 harnesses = { path = "../harnesses", default-features = false, features = ["test-utils"] }
 macro_db_migrator = { path = "../macro_db_migrator" }
 calendar_scheduling = { path = "../calendar_scheduling", features = ["inbound"] }
-macro_authorization = { path = "../macro_authorization", features = ["axum"] }
+quewd_authorization = { path = "../macro_authorization", features = ["axum"] }
 model_user = { path = "../model_user" }
 tracing-subscriber = { workspace = true }

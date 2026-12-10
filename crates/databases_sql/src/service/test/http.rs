@@ -5,7 +5,7 @@ use axum::{
     body::{Body, to_bytes},
     http::{Request, StatusCode},
 };
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
 };
@@ -19,7 +19,7 @@ impl JwtValidator for Token {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, rootcause::Report<MacroAuthorizationError>>
+    ) -> Result<quewd_authorization::ValidatedCredential, rootcause::Report<MacroAuthorizationError>>
     {
         let user_id = match jwt {
             "owner" => OWNER,
@@ -30,8 +30,8 @@ impl JwtValidator for Token {
                 ));
             }
         };
-        Ok(macro_authorization::ValidatedCredential {
-            origin: macro_authorization::CredentialOrigin::Session,
+        Ok(quewd_authorization::ValidatedCredential {
+            origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
                 agent_id: None,
                 agent_via: None,

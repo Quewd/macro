@@ -14,7 +14,7 @@ use axum::{
     routing::get,
 };
 use futures::future::BoxFuture;
-use macro_authorization::{
+use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
 };
 use macro_user_id::user_id::MacroUserIdStr;

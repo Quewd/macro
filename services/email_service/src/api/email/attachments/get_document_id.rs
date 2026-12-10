@@ -4,7 +4,7 @@ use axum::{
     Json,
     extract::{Path, State},
 };
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use utoipa::ToSchema;
 use uuid::Uuid;

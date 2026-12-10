@@ -15,7 +15,7 @@ use axum::{
     routing::get,
 };
 use entity_registry::CreationPrincipalExtractor;
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use serde::Deserialize;
 use utoipa::ToSchema;

@@ -12,9 +12,9 @@ required-features = ["cli"]
 [features]
 # The `brain-migrations` binary operators use to ask teammates to migrate.
 cli = ["client", "dep:clap", "dep:quewd_service_urls", "tokio/macros", "tokio/rt-multi-thread"]
-client = ["dep:macro_authorization", "dep:quewd_tower_layers", "dep:reqwest", "dep:tracing", "dep:urlencoding"]
+client = ["dep:quewd_authorization", "dep:quewd_tower_layers", "dep:reqwest", "dep:tracing", "dep:urlencoding"]
 default = ["client", "inbound", "outbound"]
-inbound = ["dep:axum", "dep:axum-extra", "dep:macro_authorization", "dep:tracing", "dep:urlencoding"]
+inbound = ["dep:axum", "dep:axum-extra", "dep:quewd_authorization", "dep:tracing", "dep:urlencoding"]
 outbound = ["dep:httparse", "dep:rustix", "dep:sqlx", "dep:teams", "dep:tempfile", "dep:tokio-util", "dep:tracing"]
 
 [dependencies]
@@ -30,7 +30,7 @@ hex = { workspace = true }
 lazy-regex = { workspace = true }
 sha2 = { workspace = true }
 httparse = { workspace = true, optional = true }
-macro_authorization = { path = "../macro_authorization", optional = true }
+quewd_authorization = { path = "../macro_authorization", optional = true }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }
 quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
 macro_user_id = { path = "../macro_user_id" }
@@ -59,7 +59,7 @@ opentelemetry_sdk = { workspace = true, features = ["testing", "trace"] }
 rand = { workspace = true }
 rustix = { workspace = true, features = ["event", "process"] }
 flate2 = { workspace = true }
-macro_authorization = { path = "../macro_authorization", features = ["postgres"] }
+quewd_authorization = { path = "../macro_authorization", features = ["postgres"] }
 macro_db_migrator = { path = "../macro_db_migrator" }
 axum = { workspace = true }
 reqwest = { workspace = true }

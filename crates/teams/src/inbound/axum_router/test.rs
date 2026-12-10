@@ -17,7 +17,7 @@ use entity_access::domain::{
     },
     ports::EntityAccessService,
 };
-use macro_authorization::{
+use quewd_authorization::{
     INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalIdentityClaims,
     MacroAuthorizationError, MacroAuthorizationRejection, MacroAuthorizationService,
     MacroAuthorizationState,
@@ -772,7 +772,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         // `agent` and `routine` stand for a Quewd API JWT signed for an agent
         // or a routine run, acting as the same user as `valid`.
         let (credential, agent, routine) = match jwt {
@@ -781,9 +781,9 @@ impl MacroAuthorizationService for FakeAuthorizationService {
             other => (other, None, None),
         };
         self.authorize(credential).await.map(|context| {
-            let mut credential = macro_authorization::ValidatedCredential::session(context);
+            let mut credential = quewd_authorization::ValidatedCredential::session(context);
             if agent.is_some() || routine.is_some() {
-                credential.origin = macro_authorization::CredentialOrigin::MacroApiJwt;
+                credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
             }
             credential.identity.agent_id = agent;
             credential.identity.routine_id = routine;
@@ -1092,7 +1092,7 @@ async fn a_program_cannot_invite_or_change_who_is_on_the_team() {
                 .header(header::AUTHORIZATION, format!("Bearer {bearer}"))
                 .header(header::CONTENT_TYPE, "application/json");
             if code_execution {
-                request = request.header(macro_authorization::CODE_EXECUTION_HEADER, "1");
+                request = request.header(quewd_authorization::CODE_EXECUTION_HEADER, "1");
             }
             let response = router(
                 FakeTeamService::default(),

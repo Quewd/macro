@@ -5,7 +5,7 @@ use axum::{
     body::{Body, to_bytes},
     http::Request,
 };
-use macro_authorization::{InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential};
+use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential};
 use macro_db_migrator::MACRO_DB_MIGRATIONS;
 use model_user::UserContext;
 use rootcause::Report;
@@ -45,8 +45,8 @@ impl MacroAuthorizationService for Authorization {
     async fn authorize_user_api_key(
         &self,
         _: &str,
-    ) -> Result<macro_authorization::AuthorizedUserApiKey, Report<MacroAuthorizationError>> {
-        Ok(macro_authorization::AuthorizedUserApiKey {
+    ) -> Result<quewd_authorization::AuthorizedUserApiKey, Report<MacroAuthorizationError>> {
+        Ok(quewd_authorization::AuthorizedUserApiKey {
             user_context: self.authorize("session").await?,
             account_manager: None,
         })

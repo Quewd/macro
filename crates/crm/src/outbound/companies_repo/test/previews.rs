@@ -11,7 +11,7 @@ use axum::{
 };
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
 use harness_id::HarnessId;
-use macro_authorization::{
+use quewd_authorization::{
     AuthorizedUserApiKey, CredentialOrigin, HARNESS_TOKEN_HEADER, HarnessAuthentication,
     HarnessAuthorizationOwner, HarnessAuthorizer, INTERNAL_API_KEY_HEADER,
     INTERNAL_MACRO_USER_ID_HEADER, InternalAuthConfig, JwtValidator, MacroAuthorizationError,

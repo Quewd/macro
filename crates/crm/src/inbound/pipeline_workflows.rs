@@ -18,7 +18,7 @@ use axum::{
     routing::{get, post},
 };
 use databases::domain::models::{RowId, TableVersion, Viewer};
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use model_error_response::ErrorResponse;

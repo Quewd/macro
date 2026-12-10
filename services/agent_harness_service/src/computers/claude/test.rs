@@ -5,13 +5,13 @@ use hosted_runtimes::domain::models::FleetAttachment;
 #[derive(Clone)]
 struct TestIdentity;
 
-impl macro_authorization::JwtValidator for TestIdentity {
+impl quewd_authorization::JwtValidator for TestIdentity {
     fn validate_credential(
         &self,
         jwt: &str,
     ) -> Result<
-        macro_authorization::ValidatedCredential,
-        rootcause::Report<macro_authorization::MacroAuthorizationError>,
+        quewd_authorization::ValidatedCredential,
+        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
     > {
         let user_id = match jwt {
             "owner" => "macro|owner@example.com",
@@ -21,13 +21,13 @@ impl macro_authorization::JwtValidator for TestIdentity {
             "resident" => "macro|resident@example.com",
             _ => {
                 return Err(rootcause::Report::new(
-                    macro_authorization::MacroAuthorizationError::InvalidCredentials,
+                    quewd_authorization::MacroAuthorizationError::InvalidCredentials,
                 ));
             }
         };
-        Ok(macro_authorization::ValidatedCredential {
-            origin: macro_authorization::CredentialOrigin::Session,
-            identity: macro_authorization::ValidatedIdentity {
+        Ok(quewd_authorization::ValidatedCredential {
+            origin: quewd_authorization::CredentialOrigin::Session,
+            identity: quewd_authorization::ValidatedIdentity {
                 agent_id: None,
                 agent_via: None,
                 routine_id: None,
@@ -91,7 +91,7 @@ fn claude_routes(
         ports::{MockComputerTeamAgents, MockHarnessRepo},
         service::HarnessServiceImpl,
     };
-    use macro_authorization::{
+    use quewd_authorization::{
         InternalAuthConfig, MacroAuthorizationServiceImpl, MacroAuthorizationState,
         NoBotAuthorizer, NoUserApiKeyAuthorizer,
     };
@@ -559,7 +559,7 @@ async fn a_completion_whose_caller_left_still_records_its_signer() {
         ),
         fleet_attachment: FleetAttachment::Attached,
         cleanup: cleanup.clone(),
-        authorization_state: macro_authorization::MacroAuthorizationState::new(Arc::new(())),
+        authorization_state: quewd_authorization::MacroAuthorizationState::new(Arc::new(())),
     };
     let signer =
         macro_user_id::user_id::MacroUserIdStr::try_from("macro|owner@example.com".to_owned())
@@ -645,7 +645,7 @@ async fn claude_sign_in_follows_the_computer_teams_admins_not_its_buyer() {
         ports::{MockComputerTeamAgents, MockHarnessRepo},
         service::HarnessServiceImpl,
     };
-    use macro_authorization::{
+    use quewd_authorization::{
         InternalAuthConfig, MacroAuthorizationServiceImpl, MacroAuthorizationState,
         NoBotAuthorizer, NoUserApiKeyAuthorizer,
     };

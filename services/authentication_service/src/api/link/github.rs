@@ -9,7 +9,7 @@ use github::domain::{
     models::{GithubError, GithubLinkStatus},
     ports::GithubLinkService,
 };
-use macro_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
+use quewd_authorization::{AccountHolderOrInternal, MacroAuthorizationExtractor};
 use quewd_middleware::tracking::ClientIp;
 use model::response::{EmptyResponse, ErrorResponse};
 use serde_utils::urlencode::UrlEncoded;

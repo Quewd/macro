@@ -95,7 +95,7 @@ use axum::{
 use entity_access::domain::ports::EntityAccessService;
 use entity_registry::NonUserOwners;
 use lexical_client::LexicalClient;
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use model_error_response::ErrorResponse;
 use serde::Deserialize;
 // Existing router composition state; the text handler uses domain services, never SQL.

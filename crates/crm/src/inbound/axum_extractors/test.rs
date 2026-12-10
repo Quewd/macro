@@ -16,7 +16,7 @@ use entity_access::domain::{
     },
     ports::EntityAccessService,
 };
-use macro_authorization::{
+use quewd_authorization::{
     INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalAuthConfig, JwtValidator,
     MacroAuthorizationError, MacroAuthorizationServiceImpl, MacroAuthorizationState,
     ValidatedIdentity,
@@ -59,10 +59,10 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         match jwt {
-            VALID_TOKEN => Ok(macro_authorization::ValidatedCredential {
-                origin: macro_authorization::CredentialOrigin::Session,
+            VALID_TOKEN => Ok(quewd_authorization::ValidatedCredential {
+                origin: quewd_authorization::CredentialOrigin::Session,
                 identity: ValidatedIdentity {
                     agent_id: None,
                     agent_via: None,
@@ -704,8 +704,8 @@ fn test_router(
             api_key: INTERNAL_KEY.to_string(),
             default_user_id: None,
         },
-        macro_authorization::NoBotAuthorizer,
-        macro_authorization::NoUserApiKeyAuthorizer,
+        quewd_authorization::NoBotAuthorizer,
+        quewd_authorization::NoUserApiKeyAuthorizer,
     );
     let state: CrmRouterState<
         FakeCrmService,
@@ -1002,8 +1002,8 @@ async fn contact_mutation_http_contract_covers_addresses_and_company_links(
                 api_key: INTERNAL_KEY.to_string(),
                 default_user_id: None,
             },
-            macro_authorization::NoBotAuthorizer,
-            macro_authorization::NoUserApiKeyAuthorizer,
+            quewd_authorization::NoBotAuthorizer,
+            quewd_authorization::NoUserApiKeyAuthorizer,
         );
         Router::new()
             .route(
@@ -1279,8 +1279,8 @@ async fn contact_detail_http_contract_carries_the_company_summary(
                 api_key: INTERNAL_KEY.to_string(),
                 default_user_id: None,
             },
-            macro_authorization::NoBotAuthorizer,
-            macro_authorization::NoUserApiKeyAuthorizer,
+            quewd_authorization::NoBotAuthorizer,
+            quewd_authorization::NoUserApiKeyAuthorizer,
         );
         Router::new()
             .route(

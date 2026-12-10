@@ -7,7 +7,7 @@ use axum::http::{Request, StatusCode, header};
 use entity_access::domain::models::TeamRole;
 use entity_registry::NonUserOwners;
 use http_body_util::BodyExt;
-use macro_authorization::{
+use quewd_authorization::{
     BotActingUserClaims, BotAuthentication, BotScope, InternalIdentityClaims,
     MacroAuthorizationError, MacroAuthorizationService, MacroAuthorizationState,
     MacroUserAuthentication,
@@ -527,12 +527,12 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         jwt: &str,
     ) -> std::result::Result<
-        macro_authorization::ValidatedCredential,
+        quewd_authorization::ValidatedCredential,
         Report<MacroAuthorizationError>,
     > {
         self.authorize(jwt)
             .await
-            .map(macro_authorization::ValidatedCredential::session)
+            .map(quewd_authorization::ValidatedCredential::session)
     }
 
     async fn authorize_internal(
@@ -561,7 +561,7 @@ impl MacroAuthorizationService for FakeAuthorizationService {
             acting_user: acting_user
                 .and_then(|claims| claims.user_id)
                 .map(|user_id| MacroUserAuthentication {
-                    origin: macro_authorization::CredentialOrigin::Bot,
+                    origin: quewd_authorization::CredentialOrigin::Bot,
                     agent_id: None,
                     agent_via: None,
                     routine_id: None,

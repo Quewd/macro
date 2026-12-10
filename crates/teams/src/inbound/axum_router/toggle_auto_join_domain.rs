@@ -3,7 +3,7 @@ use entity_access::{
     domain::{models::AdminTeamRole, ports::EntityAccessService},
     inbound::axum_extractors::MacroUserTeamExtractorV2,
 };
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 use model_error_response::ErrorResponse;
 
 use crate::domain::{model::ToggleAutoJoinDomainError, team_repo::TeamService};

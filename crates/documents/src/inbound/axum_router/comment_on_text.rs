@@ -19,7 +19,7 @@ use entity_access::{
     },
     inbound::axum_extractors::message_sender_entity_access_receipt,
 };
-use macro_authorization::{AnyPrincipal, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{AnyPrincipal, MacroAuthorizationExtractor, MacroAuthorizationService};
 use messages::{
     domain::{
         models::{Message, SimpleMention},

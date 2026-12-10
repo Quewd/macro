@@ -2,7 +2,7 @@ use axum::{
     Json,
     extract::{self, State},
 };
-use macro_authorization::{MacroAuthorizationExtractor, UserOnly};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOnly};
 use utoipa::ToSchema;
 
 use super::{CursorApiKeyError, CursorApiKeyStatus};

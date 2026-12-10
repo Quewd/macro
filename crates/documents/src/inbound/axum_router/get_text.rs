@@ -10,7 +10,7 @@ use entity_access::{
     domain::{models::ViewAccessLevel, ports::EntityAccessService},
     inbound::axum_extractors::DocumentAccessExtractor,
 };
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 use model::document::DocumentBasic;
 
 /// Read current Markdown or extracted file text with the document's view receipt.

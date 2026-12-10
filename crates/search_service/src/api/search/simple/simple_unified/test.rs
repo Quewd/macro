@@ -690,7 +690,7 @@ fn channel_name_cursor_round_trips_through_the_unified_cursor() {
     assert_eq!(channel_cursor.as_updated_at(), Some((entity_id, ts(1000))));
 }
 
-fn caller(origin: macro_authorization::CredentialOrigin) -> MacroUserAuthentication {
+fn caller(origin: quewd_authorization::CredentialOrigin) -> MacroUserAuthentication {
     let user_id = "macro|user@example.com";
     MacroUserAuthentication {
         origin,
@@ -735,7 +735,7 @@ fn the_unified_search_span_carries_the_mode_and_not_the_request() {
     };
 
     let span = unified_search_span(
-        &caller(macro_authorization::CredentialOrigin::Internal),
+        &caller(quewd_authorization::CredentialOrigin::Internal),
         &query_params,
         &req,
     );
@@ -815,7 +815,7 @@ fn the_unified_search_span_defaults_the_page_size() {
     };
 
     let _span = unified_search_span(
-        &caller(macro_authorization::CredentialOrigin::Session),
+        &caller(quewd_authorization::CredentialOrigin::Session),
         &query_params,
         &req,
     );
@@ -832,7 +832,7 @@ fn the_unified_search_span_leaves_out_a_missing_fusionauth_id() {
     use crate::api::search::span_capture::SpanFields;
 
     let (fields, _guard) = SpanFields::install();
-    let mut user = caller(macro_authorization::CredentialOrigin::Internal);
+    let mut user = caller(quewd_authorization::CredentialOrigin::Internal);
     user.user_context.fusion_user_id = String::new();
     let req = UnifiedSearchRequest {
         query: "quarterly plan".to_string(),
@@ -1205,7 +1205,7 @@ async fn a_checked_page_counts_hits_as_an_unfiltered_page_does() {
 fn agent_of_caller() -> MacroUserAuthentication {
     MacroUserAuthentication {
         agent_id: Some(bot_id::BotId::new_from_uuid(Uuid::from_u128(0xA9E7))),
-        ..caller(macro_authorization::CredentialOrigin::MacroApiJwt)
+        ..caller(quewd_authorization::CredentialOrigin::MacroApiJwt)
     }
 }
 
@@ -1326,17 +1326,17 @@ fn unreachable_state(lanes: SearchLanes) -> SearchHandlerState {
                 entity_access::outbound::PgAccessRepository::new(pool),
             ),
         ),
-        authorization_state: macro_authorization::MacroAuthorizationState::new(
-            std::sync::Arc::new(macro_authorization::MacroAuthorizationServiceImpl::new(
-                macro_authorization::MacroAuthJwtValidator::new(
+        authorization_state: quewd_authorization::MacroAuthorizationState::new(
+            std::sync::Arc::new(quewd_authorization::MacroAuthorizationServiceImpl::new(
+                quewd_authorization::MacroAuthJwtValidator::new(
                     quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
                 ),
-                macro_authorization::InternalAuthConfig {
+                quewd_authorization::InternalAuthConfig {
                     api_key: "test-internal-key".to_string(),
                     default_user_id: None,
                 },
-                macro_authorization::NoBotAuthorizer,
-                macro_authorization::NoUserApiKeyAuthorizer,
+                quewd_authorization::NoBotAuthorizer,
+                quewd_authorization::NoUserApiKeyAuthorizer,
             )),
         ),
         agent_session_search_metadata: std::sync::Arc::new(NoSessions),
@@ -1530,7 +1530,7 @@ async fn a_search_records_its_wait_for_the_callers_turn_on_its_span() {
 /// search tools, or their API key, each of which has a lane of its own.
 #[tokio::test(start_paused = true)]
 async fn a_persons_app_search_never_waits_behind_what_searches_for_them() {
-    use macro_authorization::CredentialOrigin;
+    use quewd_authorization::CredentialOrigin;
 
     let lanes = one_at_a_time();
     let routine = MacroUserAuthentication {
@@ -1600,7 +1600,7 @@ impl rate_limit::TokenBucketPort for FixedBucket {
 /// waiting for its turn, and told when to retry.
 #[tokio::test(start_paused = true)]
 async fn an_api_key_search_past_its_accounts_allowance_is_refused_before_it_waits() {
-    use macro_authorization::CredentialOrigin;
+    use quewd_authorization::CredentialOrigin;
 
     let ctx = SearchHandlerState {
         api_key_search_buckets: std::sync::Arc::new(FixedBucket::answering(Some(
@@ -1644,7 +1644,7 @@ async fn an_api_key_search_past_its_accounts_allowance_is_refused_before_it_wait
 /// gets as far as waiting for its turn.
 #[tokio::test(start_paused = true)]
 async fn an_api_key_search_runs_when_its_allowance_cannot_be_read() {
-    use macro_authorization::CredentialOrigin;
+    use quewd_authorization::CredentialOrigin;
 
     let ctx = SearchHandlerState {
         api_key_search_buckets: std::sync::Arc::new(FixedBucket::answering(None)),
@@ -1674,7 +1674,7 @@ async fn an_api_key_search_runs_when_its_allowance_cannot_be_read() {
 /// services, Quewd API tokens and account managers never ask the bucket.
 #[tokio::test(start_paused = true)]
 async fn only_user_api_key_searches_draw_on_the_allowance() {
-    use macro_authorization::{AccountManagerCredential, CredentialOrigin};
+    use quewd_authorization::{AccountManagerCredential, CredentialOrigin};
 
     let bucket = std::sync::Arc::new(FixedBucket::answering(Some(
         rate_limit::TokenBucketResult::Empty {

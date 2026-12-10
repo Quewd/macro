@@ -8,7 +8,7 @@ use axum::{
     middleware::Next,
     response::{IntoResponse, Response},
 };
-use macro_authorization::{
+use quewd_authorization::{
     AnyPrincipal, CredentialOrigin, MacroAuthorization, MacroAuthorizationState,
     OptionalMacroAuthorizationExtractor, is_program_run,
 };
@@ -55,7 +55,7 @@ pub(in crate::api) async fn handler(
         Some(MacroAuthorization::Bot(_)) => true,
         _ => parts
             .headers
-            .contains_key(macro_authorization::CODE_EXECUTION_HEADER),
+            .contains_key(quewd_authorization::CODE_EXECUTION_HEADER),
     };
     if program {
         tracing::warn!(

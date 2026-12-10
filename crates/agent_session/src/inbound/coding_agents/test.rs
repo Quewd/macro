@@ -1,6 +1,6 @@
 use super::*;
 use axum::body::{Body, to_bytes};
-use macro_authorization::{
+use quewd_authorization::{
     INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalAuthConfig, JwtValidator,
     MacroAuthorizationError, MacroAuthorizationServiceImpl, NoBotAuthorizer,
     NoUserApiKeyAuthorizer, ValidatedIdentity,
@@ -21,9 +21,9 @@ impl JwtValidator for UserCredentials {
     fn validate_credential(
         &self,
         _: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
-        Ok(macro_authorization::ValidatedCredential {
-            origin: macro_authorization::CredentialOrigin::Session,
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+        Ok(quewd_authorization::ValidatedCredential {
+            origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
                 agent_id: None,
                 agent_via: None,

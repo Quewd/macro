@@ -13359,22 +13359,6 @@
       "crates/loops_client",
       "crates/workspace-hack"
     ],
-    "macro_authorization": [
-      "crates/bot_id",
-      "crates/bot_token",
-      "crates/cowlike",
-      "crates/harness_id",
-      "crates/harness_token",
-      "crates/macro_auth",
-      "crates/macro_authorization",
-      "crates/macro_env",
-      "crates/macro_env_var",
-      "crates/macro_user_id",
-      "crates/model-error-response",
-      "crates/model_user",
-      "crates/remote_env_var",
-      "crates/workspace-hack"
-    ],
     "macro_db_migrator": [
       "crates/macro_db_migrator",
       "crates/workspace-hack"
@@ -15305,6 +15289,22 @@
       "crates/macro_env",
       "crates/macro_env_var",
       "crates/macro_user_id",
+      "crates/remote_env_var",
+      "crates/workspace-hack"
+    ],
+    "quewd_authorization": [
+      "crates/bot_id",
+      "crates/bot_token",
+      "crates/cowlike",
+      "crates/harness_id",
+      "crates/harness_token",
+      "crates/macro_auth",
+      "crates/macro_authorization",
+      "crates/macro_env",
+      "crates/macro_env_var",
+      "crates/macro_user_id",
+      "crates/model-error-response",
+      "crates/model_user",
       "crates/remote_env_var",
       "crates/workspace-hack"
     ],

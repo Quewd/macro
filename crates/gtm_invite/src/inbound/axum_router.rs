@@ -36,7 +36,7 @@ use axum::{
     response::IntoResponse,
     routing::{delete, get, post},
 };
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use model_error_response::ErrorResponse;
 use rate_limit::{RateLimitService, inbound::rate_limit_middleware};
 

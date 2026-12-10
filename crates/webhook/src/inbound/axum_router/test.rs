@@ -10,7 +10,7 @@ use axum::{
     body::{Body, to_bytes},
     http::{Request, StatusCode, header},
 };
-use macro_authorization::{
+use quewd_authorization::{
     InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
     MacroAuthorizationState,
 };
@@ -105,32 +105,32 @@ impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         self.authorize(jwt)
             .await
-            .map(macro_authorization::ValidatedCredential::session)
+            .map(quewd_authorization::ValidatedCredential::session)
     }
 
     async fn authorize_bot(
         &self,
         bot_token: &str,
-        bot_scope: macro_authorization::BotScope,
-        acting_user: Option<macro_authorization::BotActingUserClaims>,
-    ) -> Result<macro_authorization::BotAuthentication, Report<MacroAuthorizationError>> {
+        bot_scope: quewd_authorization::BotScope,
+        acting_user: Option<quewd_authorization::BotActingUserClaims>,
+    ) -> Result<quewd_authorization::BotAuthentication, Report<MacroAuthorizationError>> {
         if bot_token != "mbot_feed_test" {
             return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
         }
         let acting_user = acting_user
             .and_then(|claims| claims.user_id)
-            .map(|user_id| macro_authorization::MacroUserAuthentication {
-                origin: macro_authorization::CredentialOrigin::Bot,
+            .map(|user_id| quewd_authorization::MacroUserAuthentication {
+                origin: quewd_authorization::CredentialOrigin::Bot,
                 agent_id: None,
                 agent_via: None,
                 routine_id: None,
                 macro_user_id: MacroUserIdStr::try_from(user_id).unwrap(),
                 user_context: UserContext::default(),
             });
-        Ok(macro_authorization::BotAuthentication {
+        Ok(quewd_authorization::BotAuthentication {
             bot_id: bot_id::BotId::TEST_A,
             token_id: uuid::Uuid::new_v4(),
             bot_scope,

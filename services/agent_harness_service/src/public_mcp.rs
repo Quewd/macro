@@ -80,8 +80,8 @@ pub async fn router(
     // Agent teammates' brains authenticate with their own Quewd API key; no
     // one else's user key is accepted here.
     let user_api_keys = Arc::new(agent_keys::AgentUserApiKeys::new(
-        macro_authorization::PgUserApiKeyAuthorizer::new(
-            macro_authorization::PgUserApiKeyAuthorizationRepo::new(db.clone()),
+        quewd_authorization::PgUserApiKeyAuthorizer::new(
+            quewd_authorization::PgUserApiKeyAuthorizationRepo::new(db.clone()),
         ),
         rollout,
     ));

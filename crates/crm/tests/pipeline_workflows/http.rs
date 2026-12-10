@@ -13,7 +13,7 @@ use crm::inbound::{
     pipeline_workflows::{self, PipelineWorkflowRouterState},
     pipelines::{self, PipelineRouterState},
 };
-use macro_authorization::{
+use quewd_authorization::{
     CredentialOrigin, InternalAuthConfig, JwtValidator, MacroAuthorizationError,
     MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
     NoUserApiKeyAuthorizer, ValidatedCredential, ValidatedIdentity,

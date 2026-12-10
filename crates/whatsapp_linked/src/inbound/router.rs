@@ -11,7 +11,7 @@ use axum::{
     routing::{get, post},
 };
 use external_chat::inbound::router::{ApiError, authority, no_store};
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
 };
 use serde::{Deserialize, Serialize};
@@ -108,15 +108,15 @@ where
 /// signed for an agent or a routine run, or the code-mode header). A
 /// credential that does not verify is rejected here.
 async fn refuse_programs<Auth: MacroAuthorizationService>(
-    State(authorization): State<macro_authorization::MacroAuthorizationState<Auth>>,
+    State(authorization): State<quewd_authorization::MacroAuthorizationState<Auth>>,
     request: axum::extract::Request,
     next: axum::middleware::Next,
 ) -> axum::response::Response {
     use axum::{extract::FromRequestParts as _, response::IntoResponse as _};
     let (mut parts, body) = request.into_parts();
-    let principal = match macro_authorization::OptionalMacroAuthorizationExtractor::<
+    let principal = match quewd_authorization::OptionalMacroAuthorizationExtractor::<
         Auth,
-        macro_authorization::AnyPrincipal,
+        quewd_authorization::AnyPrincipal,
     >::from_request_parts(&mut parts, &authorization)
     .await
     {
@@ -124,12 +124,12 @@ async fn refuse_programs<Auth: MacroAuthorizationService>(
         Err(rejection) => return rejection.into_response(),
     };
     let program = match &principal {
-        Some(macro_authorization::MacroAuthorization::User(user)) => {
-            macro_authorization::is_program_run(user.attribution(), &parts.headers)
+        Some(quewd_authorization::MacroAuthorization::User(user)) => {
+            quewd_authorization::is_program_run(user.attribution(), &parts.headers)
         }
         _ => parts
             .headers
-            .contains_key(macro_authorization::CODE_EXECUTION_HEADER),
+            .contains_key(quewd_authorization::CODE_EXECUTION_HEADER),
     };
     if program {
         tracing::warn!("refused a WhatsApp pairing to a program");

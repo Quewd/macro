@@ -3,7 +3,7 @@ use crate::domain::models::{ImageAspectRatio, StoredImage};
 use ai_billing::{AiAdmissionError, DenyReason};
 use axum::body::{Body, to_bytes};
 use axum::http::Request;
-use macro_authorization::{InternalIdentityClaims, MacroAuthorizationError};
+use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
 use model_owner::CreationPrincipal;
 use model_user::UserContext;
 use rootcause::Report;
@@ -35,10 +35,10 @@ impl MacroAuthorizationService for TestAuthorizationService {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         self.authorize(jwt)
             .await
-            .map(macro_authorization::ValidatedCredential::session)
+            .map(quewd_authorization::ValidatedCredential::session)
     }
 
     async fn authorize_internal(

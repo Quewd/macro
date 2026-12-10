@@ -1,7 +1,7 @@
 use crate::config::Config;
 use axum::extract::FromRef;
 use quewd_auth::InternalApiKey;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
 };
 use sqlx::PgPool;

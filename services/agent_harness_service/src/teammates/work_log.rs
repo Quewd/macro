@@ -15,7 +15,7 @@ use entity_access::domain::{
     models::{AccessError, ViewAccessLevel},
     ports::EntityAccessService,
 };
-use macro_authorization::{
+use quewd_authorization::{
     AccountHolderOrInternal, MacroAuthorizationExtractor, MacroAuthorizationService,
     MacroAuthorizationState,
 };

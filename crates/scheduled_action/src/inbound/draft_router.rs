@@ -5,7 +5,7 @@ use axum::extract::{FromRef, State, rejection::JsonRejection};
 use axum::response::IntoResponse;
 use axum::routing::post;
 use axum::{Json, Router};
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
 };
 use serde::Deserialize;

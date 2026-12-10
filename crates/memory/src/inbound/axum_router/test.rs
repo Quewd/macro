@@ -1,7 +1,7 @@
 use super::*;
 use crate::domain::{Memory, Result, models::Activity};
 use axum::{body::Body, http::Request};
-use macro_authorization::{InternalIdentityClaims, MacroAuthorizationError};
+use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
 use model_user::UserContext;
 use rootcause::Report;
 use std::sync::Mutex;
@@ -32,12 +32,12 @@ impl MacroAuthorizationService for FakeAuthorization {
         &self,
         jwt: &str,
     ) -> std::result::Result<
-        macro_authorization::ValidatedCredential,
+        quewd_authorization::ValidatedCredential,
         Report<MacroAuthorizationError>,
     > {
         self.authorize(jwt)
             .await
-            .map(macro_authorization::ValidatedCredential::session)
+            .map(quewd_authorization::ValidatedCredential::session)
     }
 
     async fn authorize_internal(

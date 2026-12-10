@@ -9,7 +9,7 @@ axum = { workspace = true }
 chrono = { workspace = true }
 entity_access = { path = "../entity_access" }
 entity_access_db_utils = { path = "../entity_access_db_utils" }
-macro_authorization = { path = "../macro_authorization", features = ["axum"] }
+quewd_authorization = { path = "../macro_authorization", features = ["axum"] }
 macro_user_id = { path = "../macro_user_id" }
 model-entity = { path = "../model-entity" }
 model_owner = { path = "../model_owner" }

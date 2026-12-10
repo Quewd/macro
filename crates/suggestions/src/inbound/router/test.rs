@@ -2,7 +2,7 @@ use std::sync::Mutex;
 
 use axum::body::Body;
 use axum::http::{Request, header};
-use macro_authorization::{
+use quewd_authorization::{
     CODE_EXECUTION_HEADER, CredentialOrigin, InternalIdentityClaims, MacroAuthorizationError,
     ValidatedCredential, ValidatedIdentity,
 };

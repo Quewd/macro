@@ -4,7 +4,7 @@ use crate::domain::{
     ports::ClaimedCredential,
 };
 use axum::{body::Body, http::Request};
-use macro_authorization::{
+use quewd_authorization::{
     CredentialOrigin, InternalAuthConfig, JwtValidator, MacroAuthorizationError,
     MacroAuthorizationServiceImpl, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedCredential,
     ValidatedIdentity,
@@ -137,7 +137,7 @@ fn requests(bearer: &str, code_execution: bool) -> Vec<(&'static str, Request<Bo
             .header("authorization", format!("Bearer {bearer}"))
             .header("content-type", "application/json");
         if code_execution {
-            request = request.header(macro_authorization::CODE_EXECUTION_HEADER, "1");
+            request = request.header(quewd_authorization::CODE_EXECUTION_HEADER, "1");
         }
         request.body(Body::from(body)).unwrap()
     };

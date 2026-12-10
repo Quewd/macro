@@ -3,7 +3,7 @@ use axum::{
     extract::{self, State},
 };
 use cursor_api_key::cipher::CursorApiKey;
-use macro_authorization::{MacroAuthorizationExtractor, UserOnly};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOnly};
 use utoipa::ToSchema;
 
 use super::{CursorApiKeyError, CursorApiKeyStatus};

@@ -5,7 +5,7 @@ use axum::{
     extract::{Path, State},
 };
 use chrono::Utc;
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 use uuid::Uuid;
 
 use super::GtmInviteRouterState;

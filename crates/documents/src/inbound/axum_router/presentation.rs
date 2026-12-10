@@ -22,7 +22,7 @@ use entity_access::{
     inbound::axum_extractors::{DocumentAccessExtractor, principal_entity_access_receipt},
 };
 use entity_registry::CreationPrincipalExtractor;
-use macro_authorization::{AnyPrincipal, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{AnyPrincipal, MacroAuthorizationExtractor, MacroAuthorizationService};
 use model::document::{DocumentBasic, FileType};
 use pptx_engine::EditOp;
 

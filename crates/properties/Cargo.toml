@@ -14,7 +14,7 @@ ai_tools = [
 default = ["ai_tools", "inbound", "outbound", "ports"]
 inbound = [
   "dep:axum",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:tokio",
   "dep:utoipa",
   "entity_access/inbound",
@@ -50,7 +50,7 @@ entity_access = { path = "../entity_access", default-features = false, features 
 entity_access_db_utils = { path = "../entity_access_db_utils", optional = true }
 feature_flags = { path = "../feature_flags", optional = true }
 futures = { workspace = true, optional = true }
-macro_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }

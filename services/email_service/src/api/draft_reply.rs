@@ -11,7 +11,7 @@ use chrono::Utc;
 use email::domain::draft_reply::{
     DraftReplyError, DraftReplyOrigin, DraftReplyOutcome, DraftReplySettings, DraftReplyTrigger,
 };
-use macro_authorization::{InternalOnly, MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor, UserOrInternal};
 use utoipa::ToSchema;
 use uuid::Uuid;
 

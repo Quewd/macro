@@ -1,5 +1,5 @@
 use axum::http::request::Builder;
-use macro_authorization::{BOT_FOR_MACRO_USER_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER};
+use quewd_authorization::{BOT_FOR_MACRO_USER_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER};
 use serde_json::{Value, json};
 
 use super::*;

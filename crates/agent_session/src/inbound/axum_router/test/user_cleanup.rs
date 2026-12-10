@@ -92,7 +92,7 @@ async fn cleanup_requires_internal_credentials_not_user_bot_or_harness_authority
         vec![("authorization", bearer.as_str())],
         vec![(BOT_TOKEN_HEADER, BOT_TOKEN), (BOT_SCOPE_HEADER, "user")],
         vec![(HARNESS_TOKEN_HEADER, HARNESS_TOKEN)],
-        vec![(macro_authorization::INTERNAL_API_KEY_HEADER, "bad-key")],
+        vec![(quewd_authorization::INTERNAL_API_KEY_HEADER, "bad-key")],
     ] {
         let mut request = Request::builder()
             .method("DELETE")
@@ -114,7 +114,7 @@ async fn cleanup_requires_internal_credentials_not_user_bot_or_harness_authority
                 .method("DELETE")
                 .uri("/user/macro%7Cowner%40example.com")
                 .header(
-                    macro_authorization::INTERNAL_API_KEY_HEADER,
+                    quewd_authorization::INTERNAL_API_KEY_HEADER,
                     "test-internal-key",
                 )
                 .body(Body::empty())

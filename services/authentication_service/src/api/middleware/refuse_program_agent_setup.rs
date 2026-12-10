@@ -8,7 +8,7 @@ use axum::{
     middleware::Next,
     response::{IntoResponse, Response},
 };
-use macro_authorization::{
+use quewd_authorization::{
     AnyPrincipal, MacroAuthorization, MacroAuthorizationState, OptionalMacroAuthorizationExtractor,
     is_program_run,
 };
@@ -51,7 +51,7 @@ pub(in crate::api) async fn handler(
             Some(attribution) => is_program_run(attribution, &parts.headers),
             None => parts
                 .headers
-                .contains_key(macro_authorization::CODE_EXECUTION_HEADER),
+                .contains_key(quewd_authorization::CODE_EXECUTION_HEADER),
         };
     if program {
         tracing::warn!(?attribution, bot, "refused an agent's setup to a program");

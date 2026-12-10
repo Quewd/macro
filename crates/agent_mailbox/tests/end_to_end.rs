@@ -17,7 +17,7 @@ use agent_mailbox_fake_vendor::FakeVendor;
 use axum::Router;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
-use macro_authorization::{
+use quewd_authorization::{
     InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
     MacroAuthorizationState,
 };
@@ -54,10 +54,10 @@ impl MacroAuthorizationService for BearerIsTheAgent {
     async fn authorize_identity(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         let mut credential =
-            macro_authorization::ValidatedCredential::session(self.authorize(jwt).await?);
-        credential.origin = macro_authorization::CredentialOrigin::MacroApiJwt;
+            quewd_authorization::ValidatedCredential::session(self.authorize(jwt).await?);
+        credential.origin = quewd_authorization::CredentialOrigin::MacroApiJwt;
         Ok(credential)
     }
 
@@ -289,7 +289,7 @@ async fn two_teammates_send_receive_and_reply_and_removal_deletes_the_mailbox(po
 
     // Removing Ben deletes his mailbox and its mail; asking again makes a new one.
     let release = Request::delete(format!("/user/{}", urlencoding::encode(BEN)))
-        .header(macro_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
+        .header(quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
         .body(Body::empty())
         .unwrap();
     let released = stack

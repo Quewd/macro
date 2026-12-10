@@ -19,7 +19,7 @@ use entity_access::domain::{
     ports::EntityAccessService,
 };
 use entity_access::{domain::service::EntityAccessServiceImpl, outbound::PgAccessRepository};
-use macro_authorization::{
+use quewd_authorization::{
     BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims, BotAuthentication, BotAuthorizer,
     BotScope, InternalAuthConfig, JwtValidator, MacroAuthorizationError,
     MacroAuthorizationServiceImpl, MacroAuthorizationState, NoBotAuthorizer,
@@ -439,7 +439,7 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         if jwt == INVALID_BEARER_TOKEN {
             return Err(Report::new(MacroAuthorizationError::InvalidCredentials));
         }
@@ -449,11 +449,11 @@ impl JwtValidator for FakeJwtValidator {
         let agent = jwt.strip_prefix(AGENT_BEARER_PREFIX);
         let routine = jwt.strip_prefix(ROUTINE_BEARER_PREFIX);
         let user_id = agent.or(routine).unwrap_or(jwt);
-        Ok(macro_authorization::ValidatedCredential {
+        Ok(quewd_authorization::ValidatedCredential {
             origin: if user_id == jwt {
-                macro_authorization::CredentialOrigin::Session
+                quewd_authorization::CredentialOrigin::Session
             } else {
-                macro_authorization::CredentialOrigin::MacroApiJwt
+                quewd_authorization::CredentialOrigin::MacroApiJwt
             },
             identity: ValidatedIdentity {
                 agent_id: agent.map(|_| bot_id::MACRO_AI_BOT_ID),
@@ -1390,7 +1390,7 @@ async fn an_agents_program_cannot_mint_a_bot_token() {
     let agent_bearer = format!("{AGENT_BEARER_PREFIX}{DEFAULT_BEARER_TOKEN}");
     let mut code_mode = mint_request(bot_id, DEFAULT_BEARER_TOKEN);
     code_mode.headers_mut().insert(
-        macro_authorization::CODE_EXECUTION_HEADER,
+        quewd_authorization::CODE_EXECUTION_HEADER,
         "1".parse().unwrap(),
     );
     let routine_bearer = format!("{ROUTINE_BEARER_PREFIX}{DEFAULT_BEARER_TOKEN}");

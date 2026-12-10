@@ -1,7 +1,7 @@
 use crate::api::context::AuthorizationService;
 use axum::extract::{Query, State};
 use axum::{http::StatusCode, response::IntoResponse};
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use quewd_db_client::recents::deleted::{MAX_TRASH_PAGE_SIZE, TrashPosition};
 use model::item::Item;
 use model::response::{GenericErrorResponse, GenericResponse, TypedSuccessResponse};

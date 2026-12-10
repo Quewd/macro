@@ -21,7 +21,7 @@ use axum::{
     routing::{get, post},
 };
 use chrono::NaiveDate;
-use macro_authorization::{
+use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
 };
 use model_error_response::ErrorResponse;

@@ -3,7 +3,7 @@ use crate::domain::model::{SessionStatus, session_owner_user};
 use axum::body::Body;
 use axum::http::{Request, header};
 use chrono::Utc;
-use macro_authorization::{
+use quewd_authorization::{
     BOT_FOR_MACRO_USER_ID_HEADER, BOT_SCOPE_HEADER, BOT_TOKEN_HEADER, BotActingUserClaims,
     BotAuthentication, BotAuthorizer, BotScope, HARNESS_FOR_MACRO_USER_ID_HEADER,
     HARNESS_TOKEN_HEADER, HarnessAuthentication, HarnessAuthorizationOwner, HarnessAuthorizer,
@@ -101,9 +101,9 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
-        Ok(macro_authorization::ValidatedCredential {
-            origin: macro_authorization::CredentialOrigin::Session,
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+        Ok(quewd_authorization::ValidatedCredential {
+            origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
                 agent_id: None,
                 agent_via: None,
@@ -136,7 +136,7 @@ impl BotAuthorizer for SelfBotAuthorizer {
                 let macro_user_id = MacroUserIdStr::try_from(user_id.clone())
                     .map_err(|_| Report::new(MacroAuthorizationError::ActingUserNotAuthorized))?;
                 Some(MacroUserAuthentication {
-                    origin: macro_authorization::CredentialOrigin::Bot,
+                    origin: quewd_authorization::CredentialOrigin::Bot,
                     agent_id: None,
                     agent_via: None,
                     routine_id: None,
@@ -186,7 +186,7 @@ impl HarnessAuthorizer for SelfHarnessAuthorizer {
                 user_id: user_id.clone(),
             },
             acting_user: MacroUserAuthentication {
-                origin: macro_authorization::CredentialOrigin::Harness,
+                origin: quewd_authorization::CredentialOrigin::Harness,
                 agent_id: None,
                 agent_via: None,
                 routine_id: None,
@@ -1373,7 +1373,7 @@ async fn a_program_using_a_persons_credential_has_its_tab_dropped_on_the_create(
         .to_string(),
     );
     request.headers_mut().insert(
-        macro_authorization::CODE_EXECUTION_HEADER,
+        quewd_authorization::CODE_EXECUTION_HEADER,
         axum::http::HeaderValue::from_static("1"),
     );
 
@@ -1961,7 +1961,7 @@ async fn internal_notifications_use_the_session_mount_once() {
 #[test]
 fn an_agents_program_is_not_a_user_principal() {
     use crate::domain::control::ControlPrincipal;
-    use macro_authorization::{CODE_EXECUTION_HEADER, CredentialOrigin};
+    use quewd_authorization::{CODE_EXECUTION_HEADER, CredentialOrigin};
 
     let user = |origin: CredentialOrigin, agent: bool| {
         UserBotOrHarnessAuthorization::User(MacroUserAuthentication {

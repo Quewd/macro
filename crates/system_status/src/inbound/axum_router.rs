@@ -19,7 +19,7 @@ use std::sync::Arc;
 use axum::{
     Json, Router, extract::FromRef, http::StatusCode, response::IntoResponse, routing::get,
 };
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use model_error_response::ErrorResponse;
 use serde::Serialize;
 use utoipa::ToSchema;

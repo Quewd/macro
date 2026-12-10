@@ -5,7 +5,7 @@ use axum::{
     http::header,
     response::{IntoResponse, Response},
 };
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use uuid::Uuid;
 
@@ -59,7 +59,7 @@ pub async fn handler(
     tracing::Span::current().record("eml_bytes", source.bytes.len());
     // The raw message carries the code itself; a program reads Quewd's
     // sign-in emails only redacted, through the JSON message routes.
-    if macro_authorization::is_program_run(authorization.authorization.user.attribution(), &headers)
+    if quewd_authorization::is_program_run(authorization.authorization.user.attribution(), &headers)
         && models_email::sign_in_email::is_macro_sign_in_eml(&source.bytes)
     {
         return Ok((

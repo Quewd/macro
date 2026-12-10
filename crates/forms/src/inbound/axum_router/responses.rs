@@ -4,7 +4,7 @@ use axum::Json;
 use axum::extract::State;
 use entity_access::domain::models::{EditAccessLevel, ViewAccessLevel};
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 use models_forms::{
     FormErrorResponse, FormTally, MyResponse, ResponseSummary, Submission, SubmissionOutcome,
 };

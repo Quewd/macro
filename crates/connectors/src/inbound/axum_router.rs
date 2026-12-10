@@ -24,7 +24,7 @@ use axum::{
     response::IntoResponse,
     routing::{get, post},
 };
-use macro_authorization::{
+use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
     UserOrInternal,
 };

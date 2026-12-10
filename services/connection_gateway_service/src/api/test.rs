@@ -10,8 +10,8 @@ use axum::{
 use http_body_util::BodyExt;
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 #[allow(deprecated)]
-use macro_authorization::LEGACY_DSS_INTERNAL_API_KEY_HEADER;
-use macro_authorization::{
+use quewd_authorization::LEGACY_DSS_INTERNAL_API_KEY_HEADER;
+use quewd_authorization::{
     INTERNAL_API_KEY_HEADER, InternalAuthConfig, InternalOnly, MacroAuthJwtValidator,
     MacroAuthorizationExtractor, MacroAuthorizationServiceImpl, MacroAuthorizationState,
 };
@@ -72,8 +72,8 @@ fn test_state() -> TestState {
             api_key: TEST_INTERNAL_API_KEY.to_string(),
             default_user_id: None,
         },
-        macro_authorization::NoBotAuthorizer,
-        macro_authorization::NoUserApiKeyAuthorizer,
+        quewd_authorization::NoBotAuthorizer,
+        quewd_authorization::NoUserApiKeyAuthorizer,
     );
 
     TestState {

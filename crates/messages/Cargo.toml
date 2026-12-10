@@ -24,7 +24,7 @@ inbound = [
   "dep:axum",
   "dep:ip_extractor",
   "dep:rate_limit",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "entity_access/inbound",
   "ports",
   "schema",
@@ -62,7 +62,7 @@ chrono = { workspace = true }
 connection_gateway_client = { path = "../connection_gateway_client", optional = true }
 entity_access = { path = "../entity_access", default-features = false, optional = true }
 initiative = { path = "../initiative", default-features = false, features = ["ports"], optional = true }
-macro_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false, optional = true }

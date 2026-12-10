@@ -11,7 +11,7 @@ use agent_session::inbound::routine_sessions::{RoutineSessionsState, routine_ses
 use axum::Router;
 use bots::domain::models::AgentMcpServer;
 use connectors::{ConnectionManagementService, ConnectorId, ConnectorKey, McpConnectionsService};
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use quewd_event_broker::MacroEventBroker;
 use macro_user_id::user_id::MacroUserIdStr;
 use scheduled_action::domain::ports::DraftApps;

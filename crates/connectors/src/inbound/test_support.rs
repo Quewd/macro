@@ -5,7 +5,7 @@ use crate::domain::discovery::{AppDirectory, AppTool, Catalog, CatalogApp, Catal
 use crate::domain::models::ConnectorId;
 use crate::domain::service::Connectors;
 use crate::fake::FakeConnectors;
-use macro_authorization::{
+use quewd_authorization::{
     InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
     MacroAuthorizationState, ValidatedCredential,
 };

@@ -5,7 +5,7 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use documents::domain::events::{DocumentMacroEvent, DocumentSyncContentUpdatedMetadata};
-use macro_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 use quewd_event_broker::MacroEventBroker as _;
 use model::document::FileType;
 

@@ -25,7 +25,7 @@ use agent_git::outbound::push_rate_limiter::PgPushRateLimiter;
 use agent_git::outbound::repo_directories::RepoDirectories;
 use agent_git::outbound::team_admins::TeamRepositoryAdmins;
 use axum::Router;
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use quewd_service_urls::AgentGitServiceUrl;
 use sqlx::PgPool;
 use tokio_util::task::TaskTracker;

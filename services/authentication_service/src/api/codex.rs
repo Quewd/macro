@@ -9,7 +9,7 @@ use axum::{
     routing::{get, post, put},
 };
 use codex_connection::domain::{ConnectionError, ConnectionStatus, LoginStatus};
-use macro_authorization::{MacroAuthorizationExtractor, UserOnly};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOnly};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;

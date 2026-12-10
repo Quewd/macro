@@ -9,7 +9,7 @@ default = []
 inbound = [
   "dep:axum",
   "dep:axum-extra",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "dep:rate_limit",
   "dep:rootcause",
@@ -37,7 +37,7 @@ backoff = { workspace = true, optional = true }
 bytes = { workspace = true }
 genai_telemetry = { path = "../genai_telemetry", optional = true }
 infer = { workspace = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = [
   "axum",
 ] }
 quewd_env_var = { path = "../macro_env_var", optional = true }

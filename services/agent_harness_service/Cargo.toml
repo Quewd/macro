@@ -149,7 +149,7 @@ lexical_mention_extractor = { path = "../../crates/lexical_mention_extractor" }
 log = { workspace = true }
 lru = { workspace = true }
 quewd_auth = { path = "../../crates/macro_auth" }
-macro_authorization = { path = "../../crates/macro_authorization", features = ["axum", "outbound", "postgres"] }
+quewd_authorization = { path = "../../crates/macro_authorization", features = ["axum", "outbound", "postgres"] }
 quewd_aws_config = { path = "../../crates/macro_aws_config", features = ["s3"] }
 quewd_config = { path = "../../crates/macro_config" }
 quewd_cors = { path = "../../crates/macro_cors" }
@@ -266,5 +266,5 @@ wiremock = { workspace = true }
 [features]
 brain-bench = []
 local = []
-local_auth = ["macro_authorization/local_auth"]
+local_auth = ["quewd_authorization/local_auth"]
 local_queue = []

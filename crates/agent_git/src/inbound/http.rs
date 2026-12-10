@@ -16,7 +16,7 @@ use axum::{
 };
 use futures::TryStreamExt;
 use futures::future::BoxFuture;
-use macro_authorization::{
+use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
     UserOnly,
 };

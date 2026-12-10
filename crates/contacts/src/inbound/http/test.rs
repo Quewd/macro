@@ -5,7 +5,7 @@ use axum::{
     http::{Request, header},
 };
 use http_body_util::BodyExt;
-use macro_authorization::{
+use quewd_authorization::{
     INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER, InternalAuthConfig, JwtValidator,
     MacroAuthorizationError, MacroAuthorizationServiceImpl, ValidatedIdentity,
 };
@@ -146,7 +146,7 @@ impl JwtValidator for FakeJwtValidator {
     fn validate_credential(
         &self,
         jwt: &str,
-    ) -> Result<macro_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
+    ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
         self.validation_count.fetch_add(1, Ordering::SeqCst);
 
         let user_id = match jwt {
@@ -156,8 +156,8 @@ impl JwtValidator for FakeJwtValidator {
             _ => return Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
         };
 
-        Ok(macro_authorization::ValidatedCredential {
-            origin: macro_authorization::CredentialOrigin::Session,
+        Ok(quewd_authorization::ValidatedCredential {
+            origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
                 agent_id: None,
                 agent_via: None,
@@ -212,8 +212,8 @@ fn build_test_router(should_exceed: bool) -> (Router, FakeJwtValidator) {
             api_key: VALID_INTERNAL_KEY.to_string(),
             default_user_id: None,
         },
-        macro_authorization::NoBotAuthorizer,
-        macro_authorization::NoUserApiKeyAuthorizer,
+        quewd_authorization::NoBotAuthorizer,
+        quewd_authorization::NoUserApiKeyAuthorizer,
     );
     let state = ContactsRouterState {
         contacts_service: Arc::new(MockService),

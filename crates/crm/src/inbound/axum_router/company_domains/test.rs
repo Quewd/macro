@@ -7,7 +7,7 @@ use axum::{
 };
 use chrono::Utc;
 use entity_access::domain::models::AccessLevel;
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, MacroAuthorizationServiceImpl, MacroAuthorizationState,
 };
 use serde_json::{Value, json};
@@ -63,8 +63,8 @@ fn router(repo: CompaniesRepositoryImpl, level: AccessLevel) -> Router {
             api_key: INTERNAL_KEY.to_string(),
             default_user_id: None,
         },
-        macro_authorization::NoBotAuthorizer,
-        macro_authorization::NoUserApiKeyAuthorizer,
+        quewd_authorization::NoBotAuthorizer,
+        quewd_authorization::NoUserApiKeyAuthorizer,
     );
     Router::new()
         .route(

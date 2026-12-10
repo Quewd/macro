@@ -21,7 +21,7 @@ use complete_graph::{GraphqlRequestParts, MAIL_CACHE_PROFILE_HEADER, MailCachePr
 use entity_registry::OwnerGrantPolicy;
 use entity_registry_db_utils::OwnedEntityRegistrar;
 use graphql_soup::email_mutation_thread_loader;
-use macro_authorization::{
+use quewd_authorization::{
     MacroUserAuthentication, OptionalMacroAuthorizationExtractor, UserOrInternalService,
     UserOrInternalServiceAuthorization,
 };
@@ -154,7 +154,7 @@ fn passwords_viewer(
 ) -> graphql_passwords::PasswordsViewer {
     graphql_passwords::PasswordsViewer(match authorization {
         Some(UserOrInternalServiceAuthorization::User(user))
-            if user.origin == macro_authorization::CredentialOrigin::Session =>
+            if user.origin == quewd_authorization::CredentialOrigin::Session =>
         {
             Some(passwords::domain::models::Actor {
                 user_id: user.macro_user_id.clone(),

@@ -17,7 +17,7 @@ use github::domain::{
     },
     ports::GithubLinkService,
 };
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::ErrorResponse;
 use upstream_error::UpstreamErrorResponse;
 

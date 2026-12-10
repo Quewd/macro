@@ -10,7 +10,7 @@ use hosted_runtimes::domain::ids::ComputerId;
 use hosted_runtimes::domain::runtime_admin::{
     RuntimeChoice, RuntimeCommand, RuntimeCommandKind, RuntimeOutcome,
 };
-use macro_authorization::{InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential};
+use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential};
 use model_user::UserContext;
 use rootcause::Report;
 use semver::Version;
@@ -160,7 +160,7 @@ fn examples() -> Vec<AdminCommand> {
 
 fn post(body: String, key: &str) -> Request<Body> {
     Request::post(ADMIN_PATH)
-        .header(macro_authorization::INTERNAL_API_KEY_HEADER, key)
+        .header(quewd_authorization::INTERNAL_API_KEY_HEADER, key)
         .header(header::CONTENT_TYPE, "application/json")
         .body(Body::from(body))
         .unwrap()

@@ -6,7 +6,7 @@ use axum::response::Response;
 use axum::{extract::Path, http::StatusCode, response::IntoResponse};
 use documents_hex::domain::purge::DocumentPurgeService as _;
 use entity_access::inbound::axum_extractors::DocumentAccessExtractor;
-use macro_authorization::{MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use model::response::{
     ErrorResponse, GenericErrorResponse, GenericResponse, GenericSuccessResponse, SuccessResponse,
 };

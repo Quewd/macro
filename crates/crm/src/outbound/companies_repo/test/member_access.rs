@@ -30,7 +30,7 @@ use entity_access::{
 };
 use filter_ast::Expr;
 use item_filters::ast::crm_contact::CrmContactLiteral;
-use macro_authorization::{
+use quewd_authorization::{
     InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedCredential,
     ValidatedIdentity,
@@ -61,7 +61,7 @@ impl JwtValidator for Credentials {
             }
         };
         Ok(ValidatedCredential {
-            origin: macro_authorization::CredentialOrigin::Session,
+            origin: quewd_authorization::CredentialOrigin::Session,
             identity: ValidatedIdentity {
                 agent_id: None,
                 agent_via: None,

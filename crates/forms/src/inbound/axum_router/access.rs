@@ -11,7 +11,7 @@ use axum::http::request::Parts;
 use entity_access::domain::models::{EntityAccessReceipt, RequiredPermission};
 use entity_access::domain::ports::EntityAccessService;
 use entity_access::inbound::axum_extractors::{ExtractorError, FormAccessLevelExtractor};
-use macro_authorization::{
+use quewd_authorization::{
     AnyPrincipal, MacroAuthorizationExtractor, MacroAuthorizationRejection,
     MacroAuthorizationService, MacroAuthorizationState, OptionalMacroAuthorizationExtractor,
     UserOrInternal,

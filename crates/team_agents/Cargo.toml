@@ -8,7 +8,7 @@ version = "0.1.0"
 default = []
 inbound = [
   "dep:axum",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "dep:utoipa",
   "hosted_runtimes/schema",
@@ -20,7 +20,7 @@ outbound = [
   "dep:agent_mailbox",
   "dep:ai_billing",
   "dep:aws-sdk-kms",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:quewd_service_urls",
   "dep:quewd_tower_layers",
   "dep:model-entity",
@@ -51,7 +51,7 @@ futures = { workspace = true }
 harness_id = { path = "../harness_id" }
 hosted_runtimes = { path = "../hosted_runtimes", default-features = false, features = ["ports"] }
 isocountry = { workspace = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
 quewd_service_urls = { path = "../macro_service_urls", optional = true }
 quewd_tower_layers = { path = "../macro_tower_layers", optional = true }
 macro_user_id = { path = "../macro_user_id" }

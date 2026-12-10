@@ -25,7 +25,7 @@ use entity_access::{
     },
     inbound::axum_extractors::MacroUserTeamExtractorV2,
 };
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
 };
 use models_permissions::share_permission::{SharePermissionV2, UpdateSharePermissionRequestV2};

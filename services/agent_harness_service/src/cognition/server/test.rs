@@ -6,7 +6,7 @@ use axum::{
 };
 use connectors::fake::{FakeConnection, FakeConnectors};
 use connectors::inbound::axum_router::{ConnectorsRouterState, connectors_router};
-use macro_authorization::{
+use quewd_authorization::{
     INTERNAL_API_KEY_HEADER, InternalAuthConfig, MacroAuthorizationServiceImpl,
     MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, NoopMacroAuthJwtValidator,
 };

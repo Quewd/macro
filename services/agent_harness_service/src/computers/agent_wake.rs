@@ -33,7 +33,7 @@ use futures::FutureExt as _;
 use futures::future::{BoxFuture, Shared};
 use hosted_runtimes::domain::operator::AgentWake;
 use hosted_runtimes::domain::service::ComputerError;
-use macro_authorization::{
+use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
 };
 use macro_user_id::user_id::MacroUserIdStr;

@@ -17,7 +17,7 @@ use entity_access::{
     },
     inbound::axum_extractors::{ExtractorError, MacroUserTeamExtractorV2},
 };
-use macro_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
 use serde::Deserialize;
 
 use super::DocumentRouterState;

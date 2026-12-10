@@ -25,7 +25,7 @@ use axum::{
 };
 use entity_access::domain::ports::EntityAccessService;
 use entity_registry::NonUserOwners;
-use macro_authorization::{MacroAuthorizationService, MacroAuthorizationState};
+use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
 use model::response::GenericErrorResponse;
 use serde::Deserialize;
 

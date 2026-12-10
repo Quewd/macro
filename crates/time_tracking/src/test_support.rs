@@ -902,17 +902,17 @@ impl Clock for TestClock {
 pub(crate) struct BearerIsUser;
 
 #[cfg(feature = "inbound")]
-impl macro_authorization::MacroAuthorizationService for BearerIsUser {
+impl quewd_authorization::MacroAuthorizationService for BearerIsUser {
     async fn authorize(
         &self,
         jwt: &str,
     ) -> Result<
         model_user::UserContext,
-        rootcause::Report<macro_authorization::MacroAuthorizationError>,
+        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
     > {
         if !jwt.starts_with("macro|") {
             return Err(rootcause::Report::new(
-                macro_authorization::MacroAuthorizationError::InvalidCredentials,
+                quewd_authorization::MacroAuthorizationError::InvalidCredentials,
             ));
         }
         Ok(model_user::UserContext {
@@ -927,24 +927,24 @@ impl macro_authorization::MacroAuthorizationService for BearerIsUser {
         &self,
         jwt: &str,
     ) -> Result<
-        macro_authorization::ValidatedCredential,
-        rootcause::Report<macro_authorization::MacroAuthorizationError>,
+        quewd_authorization::ValidatedCredential,
+        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
     > {
         self.authorize(jwt)
             .await
-            .map(macro_authorization::ValidatedCredential::session)
+            .map(quewd_authorization::ValidatedCredential::session)
     }
 
     async fn authorize_internal(
         &self,
         _provided_key: &str,
-        _claims: macro_authorization::InternalIdentityClaims,
+        _claims: quewd_authorization::InternalIdentityClaims,
     ) -> Result<
         Option<model_user::UserContext>,
-        rootcause::Report<macro_authorization::MacroAuthorizationError>,
+        rootcause::Report<quewd_authorization::MacroAuthorizationError>,
     > {
         Err(rootcause::Report::new(
-            macro_authorization::MacroAuthorizationError::InvalidCredentials,
+            quewd_authorization::MacroAuthorizationError::InvalidCredentials,
         ))
     }
 }

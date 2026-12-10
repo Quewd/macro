@@ -1,7 +1,7 @@
 //! Handler for `GET /gtm-invite/offer`.
 
 use axum::{Json, extract::State};
-use macro_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, MacroAuthorizationService, UserOrInternal};
 
 use super::GtmInviteRouterState;
 use super::dto::{GtmInviteOffer, GtmInviteOfferStatus};

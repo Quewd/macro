@@ -5,7 +5,7 @@ use entity_access::domain::models::{
     AccessError, AccessLevel, BotAccessScope, CallChannelInfo, EntityAccessReceipt,
     EntityPermission, EntityType, RequiredPermission, TeamRole, UserTeamInfo,
 };
-use macro_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
+use quewd_authorization::{INTERNAL_API_KEY_HEADER, INTERNAL_MACRO_USER_ID_HEADER};
 use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use shared_entity_registry::OwnedPurgeOutcome;
 

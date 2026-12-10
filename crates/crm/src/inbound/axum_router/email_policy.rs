@@ -20,7 +20,7 @@ use entity_access::{
     domain::{models::MemberTeamRole, ports::EntityAccessService},
     inbound::axum_extractors::user_team_receipt,
 };
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorization, MacroAuthorizationExtractor, MacroAuthorizationService,
     MacroAuthorizationState, MacroUserAuthentication, UserOnly,
 };

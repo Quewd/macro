@@ -1,5 +1,5 @@
 use axum::extract::FromRef;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthorizationServiceImpl, MacroAuthorizationState, NoopMacroAuthJwtValidator,
 };
 use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};

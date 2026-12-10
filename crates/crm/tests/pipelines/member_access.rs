@@ -185,7 +185,7 @@ async fn deny_crm_access(pool: &PgPool, team: Uuid, member: &str) {
 /// The pipeline routes, with `owner` and `member` bearer tokens for those users.
 fn pipeline_app(service: Arc<Service>, access: Arc<Access>) -> axum::Router {
     use crm::inbound::pipelines::{PipelineRouterState, router};
-    use macro_authorization::{
+    use quewd_authorization::{
         InternalAuthConfig, JwtValidator, MacroAuthorizationError, MacroAuthorizationServiceImpl,
         MacroAuthorizationState, NoBotAuthorizer, NoUserApiKeyAuthorizer, ValidatedIdentity,
     };
@@ -196,7 +196,7 @@ fn pipeline_app(service: Arc<Service>, access: Arc<Access>) -> axum::Router {
             &self,
             jwt: &str,
         ) -> Result<
-            macro_authorization::ValidatedCredential,
+            quewd_authorization::ValidatedCredential,
             rootcause::Report<MacroAuthorizationError>,
         > {
             let user_id = match jwt {
@@ -208,8 +208,8 @@ fn pipeline_app(service: Arc<Service>, access: Arc<Access>) -> axum::Router {
                     ));
                 }
             };
-            Ok(macro_authorization::ValidatedCredential {
-                origin: macro_authorization::CredentialOrigin::Session,
+            Ok(quewd_authorization::ValidatedCredential {
+                origin: quewd_authorization::CredentialOrigin::Session,
                 identity: ValidatedIdentity {
                     agent_id: None,
                     agent_via: None,

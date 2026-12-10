@@ -28,7 +28,7 @@ use axum::{
 use chrono::DateTime;
 use crm::domain::auth::CrmTeamReceipt;
 use entity_access::domain::models::MemberTeamRole;
-use macro_authorization::{MacroAuthorizationExtractor, MacroUserAuthentication, UserOrInternal};
+use quewd_authorization::{MacroAuthorizationExtractor, MacroUserAuthentication, UserOrInternal};
 use macro_user_id::{lowercased::Lowercase, user_id::MacroUserId};
 use model::{response::ErrorResponse, user::UserContext};
 use models_opensearch::SearchEntityType;

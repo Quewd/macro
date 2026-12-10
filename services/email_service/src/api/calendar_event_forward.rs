@@ -15,7 +15,7 @@ use email::domain::{
     models::ContactInfo,
 };
 use email::inbound::axum::send_router::{PROGRAM_SEND_REFUSAL, refuse_program_send};
-use macro_authorization::{CredentialAttribution, MacroAuthorizationExtractor, UserOrInternal};
+use quewd_authorization::{CredentialAttribution, MacroAuthorizationExtractor, UserOrInternal};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
 use uuid::Uuid;

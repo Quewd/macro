@@ -8,7 +8,7 @@ use axum::{
     routing::get,
 };
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::{ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService};
 
 use super::AgentSessionRouterState;
 use crate::domain::{

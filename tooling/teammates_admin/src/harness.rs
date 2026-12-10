@@ -6,7 +6,7 @@
 
 use std::time::Duration;
 
-use macro_authorization::INTERNAL_API_KEY_HEADER;
+use quewd_authorization::INTERNAL_API_KEY_HEADER;
 use quewd_env_var::env_vars;
 use quewd_service_urls::AgentHarnessServiceUrl;
 use reqwest::Method;

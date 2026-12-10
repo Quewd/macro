@@ -2,7 +2,7 @@
 
 use axum::{Json, extract::State};
 use entity_access::domain::ports::EntityAccessService;
-use macro_authorization::{ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService};
+use quewd_authorization::{ActingUser, MacroAuthorizationExtractor, MacroAuthorizationService};
 
 use super::DocumentRouterState;
 use crate::domain::models::{

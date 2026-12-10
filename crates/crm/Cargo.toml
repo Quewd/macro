@@ -19,7 +19,7 @@ axum = [
   "dep:agent_correlation",
   "dep:axum",
   "dep:messages",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:quewd_uuid",
   "dep:model-error-response",
   "dep:models_pagination",
@@ -133,7 +133,7 @@ strum = { workspace = true }
 
 # Axum / inbound dependencies
 axum = { workspace = true, optional = true }
-macro_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_authorization = { path = "../macro_authorization", optional = true, default-features = false, features = ["axum"] }
 quewd_uuid = { path = "../macro_uuid", optional = true }
 model-error-response = { path = "../model-error-response", optional = true }
 models_pagination = { path = "../models_pagination", optional = true }

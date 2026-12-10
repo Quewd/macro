@@ -2,7 +2,7 @@ use std::sync::Mutex;
 
 use axum::{body::Body, http::Request};
 use http_body_util::BodyExt;
-use macro_authorization::{
+use quewd_authorization::{
     InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService, ValidatedCredential,
 };
 use model_user::UserContext;

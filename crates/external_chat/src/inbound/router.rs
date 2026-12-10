@@ -18,7 +18,7 @@ use entity_access::domain::models::{OwnerAccessLevel, ViewAccessLevel};
 use entity_access::{
     domain::ports::EntityAccessService, inbound::axum_extractors::ExternalChatAccessLevelExtractor,
 };
-use macro_authorization::{
+use quewd_authorization::{
     CredentialAttribution, CredentialOrigin, MacroAuthorizationExtractor,
     MacroAuthorizationService, MacroAuthorizationState, MacroUserAuthentication, UserOnly,
     is_agent_run,

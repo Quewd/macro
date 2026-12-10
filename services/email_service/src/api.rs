@@ -72,10 +72,10 @@ pub(crate) fn app(state: ApiContext) -> Router {
 /// the code could sign in as the user. A person's responses pass unchanged.
 fn hide_sign_in_emails_from_programs<S: Clone + Send + Sync + 'static>(
     router: Router<S>,
-    authorization: macro_authorization::MacroAuthorizationState<context::AuthorizationService>,
+    authorization: quewd_authorization::MacroAuthorizationState<context::AuthorizationService>,
 ) -> Router<S> {
     router.layer(axum::middleware::from_fn(move |request, next| {
-        macro_authorization::rewrite_program_json(
+        quewd_authorization::rewrite_program_json(
             authorization.clone(),
             request,
             next,

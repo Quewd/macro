@@ -10,7 +10,7 @@ use axum::{
     response::ErrorResponse,
     routing::get,
 };
-use macro_authorization::{InternalOnly, MacroAuthorizationExtractor};
+use quewd_authorization::{InternalOnly, MacroAuthorizationExtractor};
 use model_entity::Entity;
 use utoipa::ToSchema;
 

@@ -24,7 +24,7 @@ use axum::{
     extract::{FromRef, State},
     routing::post,
 };
-use macro_authorization::{
+use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
 };
 

@@ -3,7 +3,7 @@ use axum::extract::FromRef;
 use calendar_events::domain::ports::CalendarEventLabelReader;
 use entity_access::domain::service::EntityAccessServiceImpl;
 use entity_access::outbound::PgAccessRepository;
-use macro_authorization::{
+use quewd_authorization::{
     MacroAuthJwtValidator, MacroAuthorizationServiceImpl, MacroAuthorizationState,
 };
 use opensearch_client::OpensearchClient;

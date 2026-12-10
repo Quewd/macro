@@ -22,7 +22,7 @@ use entity_access::{
     },
     inbound::axum_extractors::DocumentAccessExtractor,
 };
-use macro_authorization::MacroAuthorizationService;
+use quewd_authorization::MacroAuthorizationService;
 use model::document::DocumentBasic;
 
 /// The body to write and the revision it was written against.

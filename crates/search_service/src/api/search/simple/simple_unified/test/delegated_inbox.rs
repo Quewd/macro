@@ -144,17 +144,17 @@ fn state(
                 entity_access::outbound::PgAccessRepository::new(pool),
             ),
         ),
-        authorization_state: macro_authorization::MacroAuthorizationState::new(
-            std::sync::Arc::new(macro_authorization::MacroAuthorizationServiceImpl::new(
-                macro_authorization::MacroAuthJwtValidator::new(
+        authorization_state: quewd_authorization::MacroAuthorizationState::new(
+            std::sync::Arc::new(quewd_authorization::MacroAuthorizationServiceImpl::new(
+                quewd_authorization::MacroAuthJwtValidator::new(
                     quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
                 ),
-                macro_authorization::InternalAuthConfig {
+                quewd_authorization::InternalAuthConfig {
                     api_key: INTERNAL_KEY.to_string(),
                     default_user_id: None,
                 },
-                macro_authorization::NoBotAuthorizer,
-                macro_authorization::NoUserApiKeyAuthorizer,
+                quewd_authorization::NoBotAuthorizer,
+                quewd_authorization::NoUserApiKeyAuthorizer,
             )),
         ),
         agent_session_search_metadata: std::sync::Arc::new(NoSessions),
@@ -195,8 +195,8 @@ async fn post(
         .oneshot(
             Request::post(route)
                 .header("content-type", "application/json")
-                .header(macro_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
-                .header(macro_authorization::INTERNAL_MACRO_USER_ID_HEADER, user)
+                .header(quewd_authorization::INTERNAL_API_KEY_HEADER, INTERNAL_KEY)
+                .header(quewd_authorization::INTERNAL_MACRO_USER_ID_HEADER, user)
                 .body(Body::from(serde_json::to_vec(request)?))?,
         )
         .await?;

@@ -8,7 +8,7 @@ version = "0.1.0"
 axum = [
   "dep:axum",
   "dep:entity_access",
-  "dep:macro_authorization",
+  "dep:quewd_authorization",
   "dep:model-error-response",
   "dep:utoipa",
   "github_pull_requests/schema",
@@ -70,7 +70,7 @@ quewd_env = { path = "../macro_env" }
 quewd_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 quewd_env_var = { path = "../macro_env_var" }
-macro_authorization = { path = "../macro_authorization", default-features = false, features = [
+quewd_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ], optional = true }
 quewd_service_urls = { path = "../macro_service_urls" }
