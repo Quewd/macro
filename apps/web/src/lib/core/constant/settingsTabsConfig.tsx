@@ -136,7 +136,8 @@ export const NATIVE_APP_TAB_ITEM: SettingsTabItem = {
  * and grouping. Consumed by the settings panel's side nav (and bottom tabs) and
  * the app sidebar's settings dropdown. Group ids retain desktop sidebar ordering
  * across translations and availability changes; `flatTabs` keeps the default order.
- * Your own account comes first, then your team, then the per-block settings.
+ * Your own account comes first, then your team, then the apps (Email, Calendar,
+ * Tags, Integrations…), Admin, and the developer pages under Advanced last.
  *
  * Presentation-free and hook-free: gating lives in {@link useSettingsTabAvailable}.
  * Search keywords live on each item so the nav and the settings search share
@@ -226,7 +227,7 @@ export const SETTINGS_TAB_GROUPS: SettingsTabGroup[] = [
     ],
   },
   {
-    id: 'blocks',
+    id: 'apps',
     get label() {
       return t('settingsNav.groupBlocks');
     },
@@ -261,14 +262,6 @@ export const SETTINGS_TAB_GROUPS: SettingsTabGroup[] = [
         icon: BuildingsIcon,
         keywords: ['contacts', 'customers', 'deals'],
       }),
-    ],
-  },
-  {
-    id: 'workspace',
-    get label() {
-      return t('settingsNav.groupWorkspace');
-    },
-    items: [
       tabItem('tabTags', {
         tab: 'Tags',
         icon: TagIcon,
@@ -292,9 +285,16 @@ export const SETTINGS_TAB_GROUPS: SettingsTabGroup[] = [
     ],
   },
   {
-    id: 'developer',
+    id: 'admin',
     get label() {
-      return t('settingsNav.groupDeveloper');
+      return t('settingsNav.groupAdmin');
+    },
+    items: [tabItem('tabDebug', { tab: 'Admin', icon: BugIcon, keywords: [] })],
+  },
+  {
+    id: 'advanced',
+    get label() {
+      return t('settingsNav.groupAdvanced');
     },
     items: [
       tabItem('tabRuntimes', {
@@ -331,13 +331,6 @@ export const SETTINGS_TAB_GROUPS: SettingsTabGroup[] = [
         keywords: ['routine', 'bot'],
       }),
     ],
-  },
-  {
-    id: 'admin',
-    get label() {
-      return t('settingsNav.groupAdmin');
-    },
-    items: [tabItem('tabDebug', { tab: 'Admin', icon: BugIcon, keywords: [] })],
   },
 ];
 

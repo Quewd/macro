@@ -1,5 +1,7 @@
 import { GO_TO_COMMAND_SCOPE, GO_TO_LEADER_KEY } from '@app/constants/hotkeys';
-import { inEnglish } from '@app/lib/i18n';
+import { openAgentComposer } from '@app/features/agents-view/primitives/open-composer';
+import { inEnglish, t } from '@app/lib/i18n';
+import { globalSplitManager } from '@app/signal/splitLayout';
 import type {
   EntityItem,
   QuickAccessItem,
@@ -11,11 +13,15 @@ import {
   getActiveCommandsFromScope,
 } from '@core/hotkey/getCommands';
 import { activeScope, hotkeyScopeTree } from '@core/hotkey/state';
+import { TOKENS } from '@core/hotkey/tokens';
 import type { HotkeyCommand, ValidHotkey } from '@core/hotkey/types';
 import type { TimestampedItem } from '@core/util/freshSort';
 import { mergeSortedArrays } from '@core/util/list';
 import { startsWordsOf } from '@core/util/name-match-score';
 import type { CrmContactEntity } from '@entity';
+import GearIcon from '@icon/system/regular/gear.svg';
+import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
+import PlusIcon from '@icon/system/regular/plus.svg';
 import { type Accessor, createMemo } from 'solid-js';
 import { channelNameQuery } from './core/channel-name-query';
 import {
@@ -69,13 +75,28 @@ type AskAiItem = {
   query: string;
 };
 
+/**
+ * A group label in the list ("Quick actions", "Recent chats"). It is never
+ * selected: the arrow keys and the pointer pass over it.
+ */
+type HeaderItem = {
+  id: string;
+  kind: 'header';
+  bucket: 'header';
+  searchText: string;
+  sortTimestamp: number;
+  timestamps: TimestampedItem;
+  readonly title: string;
+};
+
 /** Combined item type for command menu (quickAccess items + commands) */
 type CommandMenuItem =
   | QuickAccessItem
   | CommandItem
   | SearchItem
   | AskAiItem
-  | CreateProjectCommandItem;
+  | CreateProjectCommandItem
+  | HeaderItem;
 
 export type PaginationControls = {
   windowKey?: Accessor<string | undefined>;
@@ -111,6 +132,140 @@ function isSearchItem(item: CommandMenuItem): item is SearchItem {
 
 function isAskAiItem(item: CommandMenuItem): item is AskAiItem {
   return item.kind === 'ask-ai';
+}
+
+function isHeaderItem(item: CommandMenuItem): item is HeaderItem {
+  return item.kind === 'header';
+}
+
+/** How many recent chats the empty palette lists. */
+export const RECENT_CHAT_LIMIT = 8;
+
+/** The Quick Access buckets the palette's Chats tab lists. */
+const CHAT_BUCKETS: ReadonlySet<string> = new Set(['agent_session', 'chat']);
+
+function makeHeaderItem(id: string, title: () => string): HeaderItem {
+  return {
+    id: `header:${id}`,
+    kind: 'header',
+    bucket: 'header',
+    searchText: '',
+    sortTimestamp: 0,
+    timestamps: { viewedAt: undefined, updatedAt: undefined },
+    get title() {
+      return title();
+    },
+  };
+}
+
+/**
+ * The palette before anything is typed (ChatGPT's search palette): Quick
+ * actions, then the most recent chats, each under its own header.
+ */
+export function emptyQueryItems(
+  quickActions: readonly CommandMenuItem[],
+  cached: readonly CommandMenuItem[]
+): CommandMenuItem[] {
+  const chats = cached
+    .filter((item) => isEntityItem(item) && CHAT_BUCKETS.has(item.bucket))
+    .sort((a, b) => b.sortTimestamp - a.sortTimestamp)
+    .slice(0, RECENT_CHAT_LIMIT);
+  return [
+    ...(quickActions.length > 0
+      ? [
+          makeHeaderItem('quick-actions', () =>
+            t('commandMenu.headerQuickActions')
+          ),
+          ...quickActions,
+        ]
+      : []),
+    ...(chats.length > 0
+      ? [
+          makeHeaderItem('recent-chats', () =>
+            t('commandMenu.headerRecentChats')
+          ),
+          ...chats,
+        ]
+      : []),
+  ];
+}
+
+/**
+ * The index the selection lands on when it moves from `from` to `to`: the
+ * nearest row that isn't a header, in the direction it moved, wrapping at the
+ * ends as the arrow keys do. -1 when no row can be selected.
+ */
+export function nextSelectableIndex(
+  items: readonly CommandMenuItem[],
+  from: number | undefined,
+  to: number
+): number {
+  if (items.length === 0) return -1;
+  if (to >= 0 && to < items.length && !isHeaderItem(items[to]!)) return to;
+  // One row up, or wrapping from the first row to the last, moves up; any
+  // other change (a step down, a reset to the top) moves down.
+  const movedUp =
+    from !== undefined &&
+    (to === from - 1 || (from === 0 && to === items.length - 1));
+  const step = movedUp ? -1 : 1;
+  for (let offset = 1; offset <= items.length; offset++) {
+    const index =
+      (((to + step * offset) % items.length) + items.length) % items.length;
+    if (!isHeaderItem(items[index]!)) return index;
+  }
+  return -1;
+}
+
+/** A command the palette lists under Quick actions, by its own name. */
+function quickAction(
+  id: string,
+  data: HotkeyCommand,
+  description: () => string,
+  icon: HotkeyCommand['icon']
+): CommandItem {
+  return {
+    id: `quick-action:${id}`,
+    kind: 'command',
+    bucket: 'command',
+    searchText: description(),
+    sortTimestamp: 0,
+    timestamps: { viewedAt: undefined, updatedAt: undefined },
+    data: { ...data, description, icon, commandPaletteIcon: undefined },
+  };
+}
+
+/** Starts a new chat with Q in the active split, as the rail's New does. */
+const NEW_CHAT_COMMAND: HotkeyCommand = {
+  scopeId: 'global',
+  description: () => t('nav.newChat'),
+  runWithInputFocused: true,
+  icon: PlusIcon,
+  keyDownHandler: () => {
+    const manager = globalSplitManager();
+    if (!manager) return false;
+    openAgentComposer(manager);
+    return true;
+  },
+};
+
+/**
+ * New chat, Search and Settings. Search and Settings run the app's own
+ * commands (so their keys show), when those are registered.
+ */
+function quickActionItems(commands: readonly CommandItem[]): CommandItem[] {
+  const byToken = (token: string) =>
+    commands.find((item) => item.data.hotkeyToken === token)?.data;
+  const search = byToken(TOKENS.sidebar.goTo.search);
+  const settings = byToken(TOKENS.global.toggleSettings);
+  return [
+    quickAction('new-chat', NEW_CHAT_COMMAND, () => t('nav.newChat'), PlusIcon),
+    ...(search
+      ? [quickAction('search', search, () => t('nav.search'), SearchIcon)]
+      : []),
+    ...(settings
+      ? [quickAction('settings', settings, () => t('nav.settings'), GearIcon)]
+      : []),
+  ];
 }
 
 /** Categories that surface a "Search for [query]" row in the command menu */
@@ -434,6 +589,17 @@ export function useCommandItems(
 
   const filteredItems = createMemo(() => {
     const q = query();
+    if (
+      !q.trim() &&
+      listCategory() === 'all' &&
+      commandScopeCommands().length === 0 &&
+      !CommandState.isEntityActionMode()
+    ) {
+      return emptyQueryItems(
+        quickActionItems(commands()),
+        entities.cachedItems()
+      );
+    }
     const ranked = rankItems(rankInput(), nameQuery());
 
     if (
@@ -490,5 +656,12 @@ export function useCommandItems(
   };
 }
 
-export type { AskAiItem, CommandMenuItem, SearchItem, UserItem };
-export { isAskAiItem, isCommandItem, isEntityItem, isSearchItem, isUserItem };
+export type { AskAiItem, CommandMenuItem, HeaderItem, SearchItem, UserItem };
+export {
+  isAskAiItem,
+  isCommandItem,
+  isEntityItem,
+  isHeaderItem,
+  isSearchItem,
+  isUserItem,
+};

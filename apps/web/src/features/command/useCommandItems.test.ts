@@ -16,7 +16,13 @@ import {
   useEntitySearch,
 } from './queries/entity-search';
 import type { CategoryFilter } from './types';
-import { useCommandItems } from './useCommandItems';
+import {
+  type CommandMenuItem,
+  isHeaderItem,
+  nextSelectableIndex,
+  RECENT_CHAT_LIMIT,
+  useCommandItems,
+} from './useCommandItems';
 
 const mocks = vi.hoisted(() => ({
   list: undefined as QuickAccessList | undefined,
@@ -24,6 +30,7 @@ const mocks = vi.hoisted(() => ({
   entityMode: (): boolean => false,
   scope: (): CommandWithInfo[] => [],
   goTo: [] as CommandWithInfo[],
+  global: undefined as CommandWithInfo[] | undefined,
 }));
 // These tests exercise entity loading independently of Projects and its providers.
 vi.mock('@queries/team/members', () => ({
@@ -60,7 +67,7 @@ vi.mock('@core/hotkey/getCommands', () => ({
   getActiveCommandsFromScope: (scope: string) =>
     scope === 'go-to'
       ? mocks.goTo
-      : [
+      : (mocks.global ?? [
           {
             scopeId: 'global',
             description: 'Create',
@@ -68,7 +75,7 @@ vi.mock('@core/hotkey/getCommands', () => ({
             scopeLevel: 0,
             hotkeyIsShadowed: false,
           },
-        ],
+        ]),
 }));
 vi.mock('@core/hotkey/state', () => ({
   activeScope: () => 'global',
@@ -86,6 +93,7 @@ let dispose: (() => void) | undefined;
 afterEach(() => {
   dispose?.();
   mocks.goTo = [];
+  mocks.global = undefined;
 });
 function setup(query = '', serviceSearch?: CommandServiceSearch) {
   return createRoot((cleanup) => {
@@ -146,14 +154,15 @@ const entity: QuickAccessItem = {
 
 describe('command menu entity loading', () => {
   it('keeps commands available while entities load, then shows arriving results', () => {
-    const { result, setItems, setLoading } = setup();
+    const { result, setItems, setLoading, setCategory } = setup();
+    setCategory('commands');
     expect(result.items().map((item) => item.kind)).toEqual(['command']);
+    setCategory('all');
     expect(result.isLoadingEntities()).toBe(true);
     setItems([entity]);
-    expect(result.items().map((item) => item.kind)).toEqual([
-      'command',
-      'entity',
-    ]);
+    setCategory('documents');
+    expect(result.items().map((item) => item.kind)).toEqual(['entity']);
+    setCategory('all');
     // A dirty follow-up may still be fetching; available entities remove the notice.
     expect(result.isLoadingEntities()).toBe(false);
     setLoading(false);
@@ -375,7 +384,7 @@ describe('command menu entity loading', () => {
 
 describe('command menu database categories', () => {
   it('keeps databases discoverable in All and Documents without view history', () => {
-    const { result, setItems, setLoading, setCategory } = setup();
+    const { result, setItems, setLoading, setCategory, setQuery } = setup();
     const database: QuickAccessItem = {
       id: 'book-organizer',
       kind: 'entity',
@@ -394,6 +403,7 @@ describe('command menu database categories', () => {
     };
     setItems([database]);
     setLoading(false);
+    setQuery('Book');
     for (const category of ['all', 'documents'] as const) {
       setCategory(category);
       expect(result.items()).toContain(database);
@@ -480,7 +490,8 @@ describe('command menu go-to sequences', () => {
       hotkeyIsShadowed: false,
     });
     mocks.goTo = [goTo('Go to Tasks'), goTo('Go to Sent', 3)];
-    const { result } = setup();
+    const { result, setCategory } = setup();
+    setCategory('commands');
 
     const item = (description: string) => {
       const found = result
@@ -498,5 +509,143 @@ describe('command menu go-to sequences', () => {
     expect(item('Go to Sent')?.hideHotkey).toBe(false);
     expect(item('Go to Tasks')?.displayHotkeySequence).toBeUndefined();
     expect(item('Go to Tasks')?.hideHotkey).toBe(true);
+  });
+});
+
+describe('command menu empty palette', () => {
+  const command = (
+    description: string,
+    hotkeyToken?: string
+  ): CommandWithInfo => ({
+    scopeId: 'global',
+    description,
+    hotkeyToken: hotkeyToken as CommandWithInfo['hotkeyToken'],
+    runWithInputFocused: true,
+    scopeLevel: 0,
+    hotkeyIsShadowed: false,
+  });
+
+  const chat = (id: string, sortTimestamp: number): QuickAccessItem => ({
+    id,
+    kind: 'entity',
+    bucket: id.startsWith('legacy') ? 'chat' : 'agent_session',
+    searchText: id,
+    sortTimestamp,
+    timestamps: {},
+    data: {
+      type: 'agent_session',
+      id,
+      name: id,
+      ownerId: 'owner',
+      botId: 'bot',
+      status: 'idle',
+    },
+  });
+
+  function emptyPalette() {
+    mocks.global = [
+      command('Create'),
+      command('Change theme'),
+      command('Go to Settings', 'global.toggleSettings'),
+    ];
+    mocks.goTo = [command('Go to Search', 'sidebar.goTo.search')];
+    const palette = setup();
+    const chats = Array.from({ length: 11 }, (_, index) =>
+      chat(`session-${index}`, 100 + index)
+    );
+    palette.setItems([entity, chat('legacy-chat', 500), ...chats]);
+    palette.setLoading(false);
+    return palette;
+  }
+
+  const describeRow = (item: CommandMenuItem) => {
+    if (isHeaderItem(item)) return `# ${item.title}`;
+    if (item.kind === 'command') {
+      const { description } = item.data;
+      return typeof description === 'function' ? description() : description;
+    }
+    return item.id;
+  };
+
+  it('lists Quick actions, then the 8 most recent chats, under headers', () => {
+    const { result } = emptyPalette();
+    expect(result.items().map(describeRow)).toEqual([
+      '# Quick actions',
+      'New chat',
+      'Search',
+      'Settings',
+      '# Recent chats',
+      'legacy-chat',
+      'session-10',
+      'session-9',
+      'session-8',
+      'session-7',
+      'session-6',
+      'session-5',
+      'session-4',
+    ]);
+    const chats = result.items().filter((item) => item.kind === 'entity');
+    expect(chats).toHaveLength(RECENT_CHAT_LIMIT);
+  });
+
+  it('runs the app own Search and Settings commands from Quick actions', () => {
+    const { result } = emptyPalette();
+    const tokens = result
+      .items()
+      .flatMap((item) =>
+        item.kind === 'command' ? [item.data.hotkeyToken ?? 'none'] : []
+      );
+    expect(tokens).toEqual([
+      'none',
+      'sidebar.goTo.search',
+      'global.toggleSettings',
+    ]);
+  });
+
+  it('leaves out the chats header when there are no chats', () => {
+    mocks.global = [command('Create')];
+    const { result, setLoading } = setup();
+    setLoading(false);
+    expect(result.items().map(describeRow)).toEqual([
+      '# Quick actions',
+      'New chat',
+    ]);
+  });
+
+  it('goes back to ranked results once something is typed', () => {
+    const { result, setQuery } = emptyPalette();
+    setQuery('session');
+    expect(result.items().some(isHeaderItem)).toBe(false);
+  });
+
+  it('never lets the arrow keys select a header', () => {
+    const { result } = emptyPalette();
+    const items = result.items();
+    const recentHeader = items.findIndex(
+      (item) => isHeaderItem(item) && item.id === 'header:recent-chats'
+    );
+    // Opening resets to the top, which is a header: the first action.
+    expect(nextSelectableIndex(items, undefined, 0)).toBe(1);
+    // Down from the last action onto the chats header: the first chat.
+    expect(nextSelectableIndex(items, recentHeader - 1, recentHeader)).toBe(
+      recentHeader + 1
+    );
+    // Up from the first chat onto the header: the last action.
+    expect(nextSelectableIndex(items, recentHeader + 1, recentHeader)).toBe(
+      recentHeader - 1
+    );
+    // Up from the first action onto the top header wraps to the last chat.
+    expect(nextSelectableIndex(items, 1, 0)).toBe(items.length - 1);
+    // Down from the last chat wraps to the top header, then the first action.
+    expect(nextSelectableIndex(items, items.length - 1, 0)).toBe(1);
+    // Walking down with the arrow key visits every row but no header.
+    const visited: number[] = [];
+    let index = nextSelectableIndex(items, undefined, 0);
+    for (let step = 0; step < items.length; step++) {
+      visited.push(index);
+      const to = (index + 1) % items.length;
+      index = nextSelectableIndex(items, index, to);
+    }
+    expect(visited.every((at) => !isHeaderItem(items[at]!))).toBe(true);
   });
 });

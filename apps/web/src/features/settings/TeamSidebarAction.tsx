@@ -2,6 +2,12 @@ import { ViewSidebar } from '@app/components/view-shell';
 import { agentCreatorContent } from '@app/features/agent-creator/agent-creator-content';
 import { t } from '@app/lib/i18n';
 import { useSplitLayout } from '@components/app/split-layout/layout';
+import type { SettingsTab } from '@core/constant/SettingsState';
+import {
+  isTeamSettingsGroup,
+  type SettingsTabGroup,
+  type SettingsTabItem,
+} from '@core/constant/settingsTabsConfig';
 import { useUserId } from '@core/context/user';
 import RobotIcon from '@icon/system/regular/robot.svg';
 import UserPlusIcon from '@icon/system/regular/user-plus.svg';
@@ -21,39 +27,76 @@ import { CreateTeamDialog, InviteToTeamDialog } from './Team';
 import { canInviteToTeam, isTeamAdminOrOwner } from './teamMemberPermissions';
 
 /**
- * The settings sidebar's top action: invite people to your team, or create a
- * team when you don't have one yet.
+ * The settings sidebar's top action: invite people (and agents) to your team.
+ * Without a team there is nothing above the groups; "Create a team" is the
+ * last row of the Team group instead (see {@link CREATE_TEAM_NAV_ITEM}).
  */
 export function TeamSidebarAction() {
   const userTeamsQuery = useUserTeamsQuery();
-  // Wait for the teams so the label doesn't flip from Create to Invite.
-  const teams = () =>
-    userTeamsQuery.isSuccess ? userTeamsQuery.data : undefined;
+  const team = () =>
+    userTeamsQuery.isSuccess ? userTeamsQuery.data[0] : undefined;
 
   return (
-    <Show when={teams()}>
-      {(loaded) => (
-        <Show when={loaded()[0]} keyed fallback={<CreateTeamAction />}>
-          {(team) => <InviteToTeamAction teamId={team.id} />}
-        </Show>
-      )}
+    <Show when={team()} keyed>
+      {(loaded) => <InviteToTeamAction teamId={loaded.id} />}
     </Show>
   );
 }
 
-function CreateTeamAction() {
-  const [open, setOpen] = createSignal(false);
+/**
+ * Stands in for a settings tab on the "Create a team" row: selecting it opens
+ * the create-team dialog instead of a page. Never routed or stored.
+ */
+export const CREATE_TEAM_NAV_TAB = '__create-team__' as SettingsTab;
+
+/** The Team group's last row when the viewer has no team yet. */
+export const CREATE_TEAM_NAV_ITEM: SettingsTabItem = {
+  tab: CREATE_TEAM_NAV_TAB,
+  icon: UsersThreeIcon,
+  keywords: [],
+  get label() {
+    return t('settingsNav.createTeam');
+  },
+  englishLabel: 'Create a team',
+};
+
+/**
+ * Appends "Create a team" to the end of the Team group once the teams have
+ * loaded and the viewer has none.
+ */
+export function withCreateTeamItem(
+  groups: SettingsTabGroup[],
+  hasNoTeam: boolean
+): SettingsTabGroup[] {
+  if (!hasNoTeam) return groups;
+  return groups.map((group) =>
+    isTeamSettingsGroup(group)
+      ? {
+          id: group.id,
+          get label() {
+            return group.label;
+          },
+          items: [...group.items, CREATE_TEAM_NAV_ITEM],
+        }
+      : group
+  );
+}
+
+/** Whether the teams have loaded and the viewer belongs to none. */
+export function useHasNoTeam() {
+  const userTeamsQuery = useUserTeamsQuery();
+  return () => userTeamsQuery.isSuccess && userTeamsQuery.data.length === 0;
+}
+
+/** The create-team dialog the "Create a team" row opens. */
+export function CreateTeamNavDialog(props: {
+  open: boolean;
+  onClose: () => void;
+}) {
   return (
-    <>
-      <ActionItem
-        icon={UsersThreeIcon}
-        label={t('settingsNav.createTeam')}
-        onPress={() => setOpen(true)}
-      />
-      <Show when={open()}>
-        <CreateTeamDialog open onClose={() => setOpen(false)} />
-      </Show>
-    </>
+    <Show when={props.open}>
+      <CreateTeamDialog open onClose={props.onClose} />
+    </Show>
   );
 }
 
