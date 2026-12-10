@@ -9,7 +9,7 @@ const MIGRATION: &str =
     include_str!("../migrations/20261210125848_downgrade_call_channel_edit_grants.sql");
 
 /// A live call (c1) and an archived call (c2) made in their channels gave the
-/// channel Edit. Both drop to View. A channel the creator later shared a call
+/// channel Edit. Both drop to Comment. A channel the creator later shared a call
 /// to (other), user grants, the owner, and other entities keep their level.
 #[sqlx::test(migrations = false)]
 async fn migration_downgrades_only_a_calls_own_channel_grant(
@@ -80,10 +80,10 @@ async fn migration_downgrades_only_a_calls_own_channel_grant(
     assert_eq!(
         grants,
         vec![
-            grant("0000000000c1", "00000000-0000-0000-0000-00000000aaaa", "view", true),
+            grant("0000000000c1", "00000000-0000-0000-0000-00000000aaaa", "comment", true),
             grant("0000000000c1", "macro|creator", "owner", false),
             grant("0000000000c1", "macro|helper", "edit", false),
-            grant("0000000000c2", "00000000-0000-0000-0000-00000000bbbb", "view", true),
+            grant("0000000000c2", "00000000-0000-0000-0000-00000000bbbb", "comment", true),
             grant("0000000000c2", "00000000-0000-0000-0000-00000000cccc", "edit", false),
             grant("0000000000d1", "00000000-0000-0000-0000-00000000aaaa", "edit", false),
         ]
@@ -109,8 +109,8 @@ async fn migration_downgrades_only_a_calls_own_channel_grant(
         channel_grants,
         vec![
             channel("doc-sp", "00000000aaaa", "edit"),
-            channel("sp1", "00000000aaaa", "view"),
-            channel("sp2", "00000000bbbb", "view"),
+            channel("sp1", "00000000aaaa", "comment"),
+            channel("sp2", "00000000bbbb", "comment"),
             channel("sp2", "00000000cccc", "edit"),
         ]
     );

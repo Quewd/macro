@@ -1353,7 +1353,7 @@ pub trait CallService: Send + Sync + 'static {
     /// table are untouched, and a call with a live session (including a
     /// resumed scheduled meeting) is refused with [`CallError::Conflict`].
     /// Idempotent. Only the call's Owner (its creator) may delete it: channel
-    /// members hold View, so a channel guest cannot remove the recording.
+    /// members hold Comment, so a channel guest cannot remove the recording.
     fn delete_call_record(
         &self,
         receipt: EntityAccessReceipt<OwnerAccessLevel>,
@@ -1361,7 +1361,7 @@ pub trait CallService: Send + Sync + 'static {
 
     /// Edit a [`CallRecord`]: rename it or change its link, channel, or team
     /// sharing. Requires the call's Owner (its creator); channel members only
-    /// view. Team sharing (`sharePermission.teamShareAccessLevel` or legacy
+    /// view and comment. Team sharing (`sharePermission.teamShareAccessLevel` or legacy
     /// `shareWithTeam`) accepts only `view`, and archived sharing is
     /// authorized against the persisted creator. Standalone calls may clear
     /// existing team intent or grants but cannot enable them.

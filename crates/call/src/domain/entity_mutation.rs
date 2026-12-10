@@ -99,7 +99,7 @@ where
     Self: CallService,
 {
     // Renaming, resharing, and deleting a call are its creator's: channel
-    // members (outside clients included) hold View.
+    // members (outside clients included) hold Comment.
     type Receipt = OwnerAccessLevel;
 
     async fn rename_entity(
@@ -138,7 +138,7 @@ where
     Self: CallService,
 {
     // Renaming, resharing, and deleting a call are its creator's: channel
-    // members (outside clients included) hold View.
+    // members (outside clients included) hold Comment.
     type Receipt = OwnerAccessLevel;
 
     async fn update_share_policy(
@@ -177,7 +177,7 @@ where
     Self: CallService,
 {
     // Renaming, resharing, and deleting a call are its creator's: channel
-    // members (outside clients included) hold View.
+    // members (outside clients included) hold Comment.
     type Receipt = OwnerAccessLevel;
 
     async fn delete_entity_permanently(

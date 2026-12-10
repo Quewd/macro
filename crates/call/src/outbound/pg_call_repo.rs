@@ -518,9 +518,10 @@ impl CallRepository for PgCallRepo {
 
         // Create the share permission. Call access is channel-based by design,
         // so the team default link-share preference intentionally does not
-        // apply: link sharing is off and the channel gets an explicit view
-        // grant. Channel members (outside clients included) watch and read the
-        // call; only the creator, its Owner, deletes, renames, or reshares it.
+        // apply: link sharing is off and the channel gets an explicit comment
+        // grant. Channel members (outside clients included) watch, read, and
+        // comment on the call; Edit comes only from an explicit share, and
+        // only the creator, its Owner, deletes, renames, or reshares it.
         let share_permission_id = uuid::Uuid::now_v7().to_string();
         sqlx::query!(
             r#"
@@ -546,7 +547,7 @@ impl CallRepository for PgCallRepo {
             "#,
             share_permission_id,
             &channel_id.to_string(),
-            AccessLevel::View as _,
+            AccessLevel::Comment as _,
         )
         .execute(tx.as_mut())
         .await?;
@@ -568,7 +569,7 @@ impl CallRepository for PgCallRepo {
             entity_access_db_utils::EntityType::Call,
             &channel_id.to_string(),
             entity_access_db_utils::EntityAccessSourceType::Channel,
-            entity_access_db_utils::AccessLevel::View,
+            entity_access_db_utils::AccessLevel::Comment,
         )
         .await?;
 

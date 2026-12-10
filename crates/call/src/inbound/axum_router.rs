@@ -919,11 +919,11 @@ pub async fn get_call_recording_handler<
 
 /// Permission the call-record routes that remove or reshape a call require
 /// (`DELETE` and `PATCH /call/record/{call_id}`): only its Owner, the creator.
-/// Channel members, outside clients included, are granted View.
+/// Channel members, outside clients included, are granted Comment.
 pub(crate) type ManageCallRecordPermission = OwnerAccessLevel;
 
 /// Permission `PATCH /call/record/{call_id}/transcript` requires: an explicit
-/// Edit grant (or Owner). Channel members only view.
+/// Edit grant (or Owner). Channel members only view and comment.
 pub(crate) type EditCallTranscriptPermission = EditAccessLevel;
 
 /// Permission `POST /call/record/{call_id}/share-with-team/toggle` requires
@@ -969,7 +969,8 @@ pub async fn delete_call_record_handler<
 /// Handler for `PATCH /call/record/{call_id}`.
 ///
 /// Edits a call record: link/channel share permissions, display name, and
-/// team sharing. Only the call's Owner (its creator) may; channel members view.
+/// team sharing. Only the call's Owner (its creator) may; channel members
+/// view and comment.
 /// `sharePermission.teamShareAccessLevel` only accepts `view` or `null`; while
 /// the call is live it sets the pending share-with-team toggle, and once the
 /// call is archived it is additionally authorized against the call's creator.
@@ -1018,7 +1019,7 @@ pub async fn edit_call_record_handler<
 ///
 /// Applies per-diarized-speaker `custom_speaker` overrides to the call's
 /// archived transcript rows. Requires Edit (an explicit grant or the
-/// Owner); channel members only view.
+/// Owner); channel members only view and comment.
 #[utoipa::path(
     patch,
     operation_id = "edit_call_transcript",

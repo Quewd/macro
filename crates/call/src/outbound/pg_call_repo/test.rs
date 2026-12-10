@@ -241,10 +241,10 @@ async fn create_call_returns_call(pool: Pool<Postgres>) -> anyhow::Result<()> {
     )
     .fetch_one(&pool)
     .await?;
-    assert_eq!(channel_access_level, "view");
+    assert_eq!(channel_access_level, "comment");
 
-    // Channel members (outside clients included) view the call; only its
-    // creator holds more.
+    // Channel members (outside clients included) view and comment on the
+    // call; only its creator holds more.
     let grants = sqlx::query!(
         r#"
         SELECT source_id, source_type::text AS "source_type!", access_level::text AS "access_level!"
@@ -262,7 +262,7 @@ async fn create_call_returns_call(pool: Pool<Postgres>) -> anyhow::Result<()> {
     assert_eq!(
         grants,
         vec![
-            (CH2.to_string(), "channel".to_string(), "view".to_string()),
+            (CH2.to_string(), "channel".to_string(), "comment".to_string()),
             (
                 USER_B.as_ref().to_string(),
                 "user".to_string(),

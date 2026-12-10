@@ -117,7 +117,7 @@ fn permission(access_level: AccessLevel) -> EntityPermission {
     EntityPermission::AccessLevel { access_level }
 }
 
-/// Channel members hold View (Edit on calls made before the downgrade): only
+/// Channel members hold Comment (Edit on calls made before the downgrade): only
 /// the creator's Owner grant may delete, rename, or reshare a call record.
 #[test]
 fn only_the_owner_manages_a_call_record() {
@@ -134,6 +134,7 @@ fn only_the_owner_manages_a_call_record() {
 #[test]
 fn a_channel_viewer_cannot_rename_transcript_speakers() {
     assert!(!permission(AccessLevel::View).satisfies::<super::EditCallTranscriptPermission>());
+    assert!(!permission(AccessLevel::Comment).satisfies::<super::EditCallTranscriptPermission>());
     assert!(permission(AccessLevel::Owner).satisfies::<super::EditCallTranscriptPermission>());
 }
 
@@ -142,6 +143,7 @@ fn a_channel_viewer_cannot_rename_transcript_speakers() {
 #[test]
 fn the_team_memory_toggle_reaches_the_service_for_viewers() {
     assert!(permission(AccessLevel::View).satisfies::<super::ToggleShareWithTeamPermission>());
+    assert!(permission(AccessLevel::Comment).satisfies::<super::ToggleShareWithTeamPermission>());
 }
 
 mod public_routes {

@@ -2720,8 +2720,8 @@ async fn toggle_share_with_team_refuses_an_outside_channel_member() {
     assert!(event_broker.events().is_empty());
 }
 
-/// A teammate of the creator holds only View on the call (as a channel
-/// member) and may still flip team memory.
+/// A teammate of the creator may hold only View or Comment on the call (as
+/// a channel member) and may still flip team memory.
 #[tokio::test]
 async fn toggle_share_with_team_admits_a_viewer_on_the_creators_team() {
     let mut repo = MockCallRepository::new();

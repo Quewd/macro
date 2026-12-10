@@ -1,6 +1,7 @@
--- Channel members view the calls made in their channel; only the call's
--- creator (its Owner) deletes, renames, or reshares it. Calls used to grant
--- their own channel Edit, so downgrade those grants to View: the
+-- Channel members view and comment on the calls made in their channel; Edit
+-- comes only from an explicit share, and only the call's creator (its Owner)
+-- deletes, renames, or reshares it. Calls used to grant their own channel
+-- Edit, so lower those grants to Comment: the
 -- `entity_access` row access checks read and the `ChannelSharePermission`
 -- row the sharing menu shows. Only a call's own channel is touched; a channel
 -- the creator later shared the call to keeps the level they chose.
@@ -10,7 +11,7 @@
 SET LOCAL lock_timeout = '5s';
 
 UPDATE entity_access ea
-SET access_level = 'view', updated_at = NOW()
+SET access_level = 'comment', updated_at = NOW()
 FROM (
     SELECT id, channel_id FROM calls WHERE channel_id IS NOT NULL
     UNION
@@ -23,7 +24,7 @@ WHERE ea.entity_id = call.id
   AND ea.access_level = 'edit';
 
 UPDATE "ChannelSharePermission" csp
-SET access_level = 'view'
+SET access_level = 'comment'
 FROM (
     SELECT share_permission_id, channel_id FROM calls WHERE channel_id IS NOT NULL
     UNION
