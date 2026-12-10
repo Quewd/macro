@@ -1,16 +1,16 @@
 import { $convertToMarkdownString } from '@lexical/markdown';
 import type { InferType } from '@loro-mirror/core';
-import { LoroManager } from '@macro-inc/collaboration/collab/manager';
+import { LoroManager } from '@quewd/collaboration/collab/manager';
 import {
   MARKDOWN_LORO_SCHEMA,
   type MarkdownLoroSchemaType,
-} from '@macro-inc/lexical-core/markdown-loro-schema';
-import { $updateAllNodeIds } from '@macro-inc/lexical-core/plugins/nodeIdPlugin';
-import { INTERNAL_TRANSFORMERS } from '@macro-inc/lexical-core/transformers';
+} from '@quewd/lexical-core/markdown-loro-schema';
+import { $updateAllNodeIds } from '@quewd/lexical-core/plugins/nodeIdPlugin';
+import { INTERNAL_TRANSFORMERS } from '@quewd/lexical-core/transformers';
 import {
   E_TABLE_NODE,
   isolatePipeTables,
-} from '@macro-inc/lexical-core/transformers/tables';
+} from '@quewd/lexical-core/transformers/tables';
 import { diffArrays } from 'diff';
 import {
   $createParagraphNode,

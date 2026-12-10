@@ -2,7 +2,7 @@ import {
   type ImagePolicy,
   type PreparedEmailBody,
   prepareEmailBody,
-} from '@macro-inc/email-renderer';
+} from '@quewd/email-renderer';
 
 /**
  * A message body as the Mail pane shows it, whatever read it came from. Both

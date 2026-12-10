@@ -10,14 +10,14 @@ import {
   useHotKeyRoot,
   useHotkeyDOMScope,
 } from '@core/hotkey/hotkeys';
-import { DocumentMentionNode } from '@macro-inc/lexical-core';
-import { setDecorator } from '@macro-inc/lexical-core/decoratorRegistry';
 import { authKeys } from '@queries/auth/keys';
 import type { UserInfoData } from '@queries/auth/user-info';
 import { calendarKeys } from '@queries/calendar/keys';
 import { queryClient } from '@queries/client';
 import { previewKeys } from '@queries/preview/keys';
 import type { PreviewItem } from '@queries/preview/types';
+import { DocumentMentionNode } from '@quewd/lexical-core';
+import { setDecorator } from '@quewd/lexical-core/decoratorRegistry';
 import { MemoryRouter, Route } from '@solidjs/router';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { For } from 'solid-js';

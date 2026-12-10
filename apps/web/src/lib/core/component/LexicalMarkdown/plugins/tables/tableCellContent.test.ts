@@ -14,19 +14,19 @@ import {
 import {
   $createDateMentionNode,
   $isDateMentionNode,
-} from '@macro-inc/lexical-core/nodes/DateMentionNode';
+} from '@quewd/lexical-core/nodes/DateMentionNode';
 import {
   $createImageNode,
   $isImageNode,
-} from '@macro-inc/lexical-core/nodes/ImageNode';
+} from '@quewd/lexical-core/nodes/ImageNode';
 import {
   $isTaskListNode,
   TaskListNode,
-} from '@macro-inc/lexical-core/nodes/TaskListNode';
+} from '@quewd/lexical-core/nodes/TaskListNode';
 import {
   $createVideoNode,
   $isVideoNode,
-} from '@macro-inc/lexical-core/nodes/VideoNode';
+} from '@quewd/lexical-core/nodes/VideoNode';
 import { $createTextNode, $isElementNode, type LexicalEditor } from 'lexical';
 import { describe, expect, it } from 'vitest';
 import {

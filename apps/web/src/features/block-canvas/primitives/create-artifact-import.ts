@@ -1,16 +1,16 @@
 import { beginInteraction } from '@app/observability/flow';
+import type { Span } from '@macro-inc/observability';
 import {
   type GraphicsDocument,
   insertShapesCommand,
   layoutBounds,
   presentationOrder,
   sortKeysBetween,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import type {
   ArtifactLibrary,
   ArtifactLibraryEdit,
-} from '@macro-inc/graphics/loro';
-import type { Span } from '@macro-inc/observability';
+} from '@quewd/graphics/loro';
 import { err, ok, type Result, ResultAsync } from 'neverthrow';
 import { createSignal } from 'solid-js';
 import { artifactKind, staticImageReference } from '../core/artifact-document';

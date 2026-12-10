@@ -1,9 +1,9 @@
 import { getUploadFileSize } from '@core/mobile/nativeStagedUpload';
+import { Telemetry } from '@macro-inc/observability';
 import {
   $createDocumentMentionNode,
   $isClassedBlockNode,
-} from '@macro-inc/lexical-core';
-import { Telemetry } from '@macro-inc/observability';
+} from '@quewd/lexical-core';
 import {
   $addUpdateTag,
   $createParagraphNode,

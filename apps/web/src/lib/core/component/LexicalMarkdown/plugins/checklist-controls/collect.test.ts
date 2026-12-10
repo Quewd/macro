@@ -4,12 +4,12 @@ import {
   ListItemNode,
   ListNode,
 } from '@lexical/list';
+import { PROPERTY_OPTION_IDS } from '@property/constants';
 import {
   $createDocumentMentionNode,
   $setTaskListViewSettings,
   DocumentMentionNode,
-} from '@macro-inc/lexical-core';
-import { PROPERTY_OPTION_IDS } from '@property/constants';
+} from '@quewd/lexical-core';
 import {
   $createParagraphNode,
   $createTextNode,

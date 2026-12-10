@@ -1,4 +1,4 @@
-import { markdownToSearchText } from '@macro-inc/lexical-core/utils/parsers';
+import { markdownToSearchText } from '@quewd/lexical-core/utils/parsers';
 import { z } from 'zod';
 import { searchFiltersSchema } from '../../next-soup/core/search-filters';
 import { formatRecipientTerms } from './recipients';

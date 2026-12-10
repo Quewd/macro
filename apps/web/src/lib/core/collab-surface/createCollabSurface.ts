@@ -1,18 +1,18 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import type { LoroManager } from '@macro-inc/collaboration/collab/manager';
-import { createLoroManager } from '@macro-inc/collaboration/collab/manager';
-import type { RawUpdate } from '@macro-inc/collaboration/collab/shared';
+import { Telemetry } from '@macro-inc/observability';
+import type { LoroManager } from '@quewd/collaboration/collab/manager';
+import { createLoroManager } from '@quewd/collaboration/collab/manager';
+import type { RawUpdate } from '@quewd/collaboration/collab/shared';
 import {
   IDBSnapshotStore,
   LORO_SNAPSHOT_DB_NAME,
-} from '@macro-inc/collaboration/collab/snapshot-store';
-import type { LiveSyncSource } from '@macro-inc/collaboration/collab/source';
+} from '@quewd/collaboration/collab/snapshot-store';
+import type { LiveSyncSource } from '@quewd/collaboration/collab/source';
 import {
   BrowserWALStore,
   LORO_WAL_DB_NAME,
-} from '@macro-inc/collaboration/collab/wal';
-import { MARKDOWN_LORO_SCHEMA } from '@macro-inc/lexical-core/markdown-loro-schema';
-import { Telemetry } from '@macro-inc/observability';
+} from '@quewd/collaboration/collab/wal';
+import { MARKDOWN_LORO_SCHEMA } from '@quewd/lexical-core/markdown-loro-schema';
 import { storageServiceClient } from '@service-storage/client';
 import type { CollabSurfaceResponse } from '@service-storage/service';
 import { createCollabSurfaceSource } from '@service-sync/source';

@@ -1,7 +1,7 @@
 import { AccountManagerCardFrame } from '@app/features/account-manager/account-manager-card-frame';
 import { useTeammateSidebar } from '@app/features/teammate-sidebar/context/teammate-sidebar';
 import { lazyNamed } from '@core/util/lazyNamed';
-import type { AccountManagerRequestDecoratorProps } from '@macro-inc/lexical-core';
+import type { AccountManagerRequestDecoratorProps } from '@quewd/lexical-core';
 import { Show, Suspense } from 'solid-js';
 
 const AccountManagerCard = lazyNamed(

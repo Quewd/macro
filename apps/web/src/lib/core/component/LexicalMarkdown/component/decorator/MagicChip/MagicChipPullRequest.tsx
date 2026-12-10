@@ -8,8 +8,8 @@ import {
 import { openExternalUrl } from '@core/util/url';
 import GitMerge from '@icon/system/regular/git-merge.svg';
 import GitPullRequest from '@icon/system/regular/git-pull-request.svg';
-import { isAllowedLinkUrl } from '@macro-inc/lexical-core/utils/link-url';
 import { usePullRequestByGithubKeyQuery } from '@queries/storage/pr-mention';
+import { isAllowedLinkUrl } from '@quewd/lexical-core/utils/link-url';
 import { buttonClasses } from '@ui';
 import { type Component, createMemo, Show } from 'solid-js';
 

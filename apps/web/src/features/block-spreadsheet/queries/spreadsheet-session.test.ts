@@ -1,11 +1,11 @@
-import { noopChatter } from '@macro-inc/collaboration/collab/chatter';
-import type { SnapshotStore } from '@macro-inc/collaboration/collab/snapshot-store';
+import { noopChatter } from '@quewd/collaboration/collab/chatter';
+import type { SnapshotStore } from '@quewd/collaboration/collab/snapshot-store';
 import {
   createNoopLiveSyncSource,
   type LiveSyncSource,
   type SyncSourceEvent,
-} from '@macro-inc/collaboration/collab/source';
-import { InMemoryWALStore } from '@macro-inc/collaboration/collab/wal';
+} from '@quewd/collaboration/collab/source';
+import { InMemoryWALStore } from '@quewd/collaboration/collab/wal';
 import { LoroDoc } from 'loro-crdt';
 import { errAsync, okAsync } from 'neverthrow';
 import { createRoot } from 'solid-js';

@@ -18,13 +18,13 @@ import { toast } from '@core/component/Toast/Toast';
 import { MACRO_HARNESS_NAME } from '@core/constant/quewdAgent';
 import { useUserId } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { useAgentSessionQuery } from '@queries/agent-session/session';
+import { queryReadyGate } from '@queries/gate';
 import {
   MAGIC_CHIP_STATUSES,
   type MagicChipData,
   type MagicChipStatus,
-} from '@macro-inc/lexical-core';
-import { useAgentSessionQuery } from '@queries/agent-session/session';
-import { queryReadyGate } from '@queries/gate';
+} from '@quewd/lexical-core';
 import type {
   FoldedMessage,
   FoldedStreamEvent,

@@ -1,10 +1,10 @@
-import { markdownToPlainText } from '@macro-inc/lexical-core/utils/parsers';
 import {
   formatBoolean,
   formatDate,
   formatNumber,
   formatTimeRange,
 } from '@property/utils/formatting';
+import { markdownToPlainText } from '@quewd/lexical-core/utils/parsers';
 import { fromCellDate } from './cell-date';
 import { cellTimeRange } from './cell-date-range';
 import type { DatabaseColumnType } from './column-inference';

@@ -1,5 +1,5 @@
-import { createGraphicsEditor, insertShapesCommand } from '@macro-inc/graphics';
-import { attachCameraControls } from '@macro-inc/graphics/browser';
+import { createGraphicsEditor, insertShapesCommand } from '@quewd/graphics';
+import { attachCameraControls } from '@quewd/graphics/browser';
 import { createRoot } from 'solid-js';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createCanvasState } from './create-canvas-state';

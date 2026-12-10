@@ -2,30 +2,30 @@ import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDown from '@icon/system/regular/caret-down.svg';
 import Square from '@icon/system/regular/square.svg';
-import { cellPlainText } from '@macro-inc/spreadsheet/cell-mentions';
+import CheckSquare from '@phosphor-fill/check-square-fill.svg';
+import { cellPlainText } from '@quewd/spreadsheet/cell-mentions';
 import {
   checkboxChecked,
   selectedCheckboxes,
-} from '@macro-inc/spreadsheet/checkboxes';
-import type { ConditionalAppearance } from '@macro-inc/spreadsheet/conditional-formatting';
+} from '@quewd/spreadsheet/checkboxes';
+import type { ConditionalAppearance } from '@quewd/spreadsheet/conditional-formatting';
 import {
   accountingParts,
   literalNumber,
   literalNumberDisplay,
-} from '@macro-inc/spreadsheet/number-display';
+} from '@quewd/spreadsheet/number-display';
 import type {
   DrawingPlacement,
   SheetChart,
   SheetDrawing,
-} from '@macro-inc/spreadsheet/sheet-drawings';
-import { sqrefBounds } from '@macro-inc/spreadsheet/sheet-rules';
+} from '@quewd/spreadsheet/sheet-drawings';
+import { sqrefBounds } from '@quewd/spreadsheet/sheet-rules';
 import {
   type SheetTable,
   tableAt,
   tableBounds,
-} from '@macro-inc/spreadsheet/sheet-tables';
-import { tableCellLook } from '@macro-inc/spreadsheet/table-styles';
-import CheckSquare from '@phosphor-fill/check-square-fill.svg';
+} from '@quewd/spreadsheet/sheet-tables';
+import { tableCellLook } from '@quewd/spreadsheet/table-styles';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import {
   createEffect,

@@ -9,7 +9,7 @@ import {
   type ArtifactContent,
   type GraphicsEditor,
   setArtifactCommand,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import { Button } from '@ui';
 import { createMemo, createSignal, onCleanup, onMount, Show } from 'solid-js';
 import {

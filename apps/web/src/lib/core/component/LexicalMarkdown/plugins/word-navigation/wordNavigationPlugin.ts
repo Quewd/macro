@@ -1,5 +1,5 @@
 import { $findMatchingParent, mergeRegister } from '@lexical/utils';
-import { $isSelectionInsideCode } from '@macro-inc/lexical-core';
+import { $isSelectionInsideCode } from '@quewd/lexical-core';
 import {
   $getSelection,
   $isDecoratorNode,

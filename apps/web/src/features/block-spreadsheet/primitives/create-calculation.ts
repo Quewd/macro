@@ -1,13 +1,13 @@
 import type {
   GoalSeekRequest,
   GoalSeekResult,
-} from '@macro-inc/spreadsheet/goal-seek';
-import { sheetPivotLayouts } from '@macro-inc/spreadsheet/pivot-layout';
-import { sheetTableLayouts } from '@macro-inc/spreadsheet/sheet-tables';
+} from '@quewd/spreadsheet/goal-seek';
+import { sheetPivotLayouts } from '@quewd/spreadsheet/pivot-layout';
+import { sheetTableLayouts } from '@quewd/spreadsheet/sheet-tables';
 import type {
   AxisChange,
   RangeMove,
-} from '@macro-inc/spreadsheet/workbook-structure';
+} from '@quewd/spreadsheet/workbook-structure';
 import {
   type Accessor,
   createEffect,

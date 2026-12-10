@@ -1,5 +1,5 @@
-import { WebsocketEvent } from '@macro-inc/collaboration/websocket';
 import { Telemetry } from '@macro-inc/observability';
+import { WebsocketEvent } from '@quewd/collaboration/websocket';
 import { CombinedError, createClient, type Operation } from '@urql/core';
 import { createRoot, createSignal } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';

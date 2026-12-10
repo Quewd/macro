@@ -1,1 +1,1 @@
-export * from '@macro-inc/spreadsheet/workbook-document';
+export * from '@quewd/spreadsheet/workbook-document';

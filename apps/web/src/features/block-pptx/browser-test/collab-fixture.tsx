@@ -6,16 +6,16 @@
  * the shared document to tests.
  */
 
-import { noopChatter } from '@macro-inc/collaboration/collab/chatter';
-import type { SnapshotStore } from '@macro-inc/collaboration/collab/snapshot-store';
-import { InMemoryWALStore } from '@macro-inc/collaboration/collab/wal';
-import { InitializeFromSnapshotRequest } from '@macro-inc/collaboration/sync-service/generated/schema';
-import { createSyncSocket } from '@macro-inc/collaboration/sync-service/socket';
+import { noopChatter } from '@quewd/collaboration/collab/chatter';
+import type { SnapshotStore } from '@quewd/collaboration/collab/snapshot-store';
+import { InMemoryWALStore } from '@quewd/collaboration/collab/wal';
+import { InitializeFromSnapshotRequest } from '@quewd/collaboration/sync-service/generated/schema';
+import { createSyncSocket } from '@quewd/collaboration/sync-service/socket';
 import {
   mapToSyncStatus,
   SyncServiceSource,
-} from '@macro-inc/collaboration/sync-service/source';
-import { createWebsocketStateSignal } from '@macro-inc/collaboration/websocket/solid/state-signal';
+} from '@quewd/collaboration/sync-service/source';
+import { createWebsocketStateSignal } from '@quewd/collaboration/websocket/solid/state-signal';
 import { LoroDoc } from 'loro-crdt';
 import { createSignal, Match, onCleanup, Show, Switch } from 'solid-js';
 import {

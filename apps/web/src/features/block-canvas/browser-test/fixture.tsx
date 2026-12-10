@@ -1,14 +1,14 @@
-import { noopChatter } from '@macro-inc/collaboration/collab/chatter';
-import { InMemoryWALStore } from '@macro-inc/collaboration/collab/wal';
+import { noopChatter } from '@quewd/collaboration/collab/chatter';
+import { InMemoryWALStore } from '@quewd/collaboration/collab/wal';
 import {
   createGraphicsEditorFromBackend,
   createScene,
   type GraphicsEditor,
   translation,
-} from '@macro-inc/graphics';
-import type { GraphicsInputOptions } from '@macro-inc/graphics/browser';
-import { createLoroGraphicsBackendFromDoc } from '@macro-inc/graphics/loro';
-import { CollaborativeGraphicsSurface } from '@macro-inc/graphics/loro/solid';
+} from '@quewd/graphics';
+import type { GraphicsInputOptions } from '@quewd/graphics/browser';
+import { createLoroGraphicsBackendFromDoc } from '@quewd/graphics/loro';
+import { CollaborativeGraphicsSurface } from '@quewd/graphics/loro/solid';
 import type { LoroDoc } from 'loro-crdt';
 import { createSignal, For, onCleanup, Show } from 'solid-js';
 import { render } from 'solid-js/web';

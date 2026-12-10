@@ -5,4 +5,4 @@ export {
   hasLayoutTable,
   processEmailColors,
   type ThemeColorParams,
-} from '@macro-inc/email-renderer/browser';
+} from '@quewd/email-renderer/browser';

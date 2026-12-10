@@ -4,7 +4,7 @@ import {
   $convertCardToMention,
   $isDocumentCardNode,
   type DocumentCardDecoratorProps,
-} from '@macro-inc/lexical-core';
+} from '@quewd/lexical-core';
 import { Card } from '@ui';
 import { $getNodeByKey, SKIP_DOM_SELECTION_TAG } from 'lexical';
 import { createSignal, onCleanup, Show, Suspense, useContext } from 'solid-js';

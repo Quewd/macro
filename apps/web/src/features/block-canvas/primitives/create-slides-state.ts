@@ -9,7 +9,7 @@ import {
   setArtifactCommand,
   setPresentationOrderCommand,
   sortKeysBetween,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import { createMemo, createSignal, onCleanup } from 'solid-js';
 import {
   isSlideSource,

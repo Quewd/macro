@@ -26,16 +26,17 @@ import {
   CodeNode,
 } from '@lexical/code';
 import { mergeRegister } from '@lexical/utils';
-import { createAwareness } from '@macro-inc/collaboration/collab/awareness';
-import { createSyncEngine } from '@macro-inc/collaboration/collab/engine';
-import { logSyncService } from '@macro-inc/collaboration/collab/logger';
-import type { LoroManager } from '@macro-inc/collaboration/collab/manager';
+import { type Span, Telemetry } from '@macro-inc/observability';
+import { createAwareness } from '@quewd/collaboration/collab/awareness';
+import { createSyncEngine } from '@quewd/collaboration/collab/engine';
+import { logSyncService } from '@quewd/collaboration/collab/logger';
+import type { LoroManager } from '@quewd/collaboration/collab/manager';
 import {
   IDBSnapshotStore,
   LORO_SNAPSHOT_DB_NAME,
-} from '@macro-inc/collaboration/collab/snapshot-store';
-import type { LiveSyncSource } from '@macro-inc/collaboration/collab/source';
-import { createWALSyncSource } from '@macro-inc/collaboration/collab/wal';
+} from '@quewd/collaboration/collab/snapshot-store';
+import type { LiveSyncSource } from '@quewd/collaboration/collab/source';
+import { createWALSyncSource } from '@quewd/collaboration/collab/wal';
 import {
   $isCustomCodeNode,
   $updateAllNodeIds,
@@ -47,8 +48,7 @@ import {
   SKIP_DOM_SELECTION_TAG,
   SKIP_SCROLL_INTO_VIEW_TAG,
   stripDraftCommentMarks,
-} from '@macro-inc/lexical-core';
-import { type Span, Telemetry } from '@macro-inc/observability';
+} from '@quewd/lexical-core';
 import type { NodeKey, UpdateListenerPayload } from 'lexical';
 import {
   $addUpdateTag,

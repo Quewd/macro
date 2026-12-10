@@ -1,9 +1,6 @@
-import { SyncSourceStatus } from '@macro-inc/collaboration/collab/source';
-import type { GraphicsEditor, Point } from '@macro-inc/graphics';
-import {
-  capturePresence,
-  type GraphicsPresence,
-} from '@macro-inc/graphics/loro';
+import { SyncSourceStatus } from '@quewd/collaboration/collab/source';
+import type { GraphicsEditor, Point } from '@quewd/graphics';
+import { capturePresence, type GraphicsPresence } from '@quewd/graphics/loro';
 import { createEffect, on, onCleanup } from 'solid-js';
 import type { CanvasSession } from '../queries/canvas-session';
 

@@ -13,7 +13,7 @@ import {
   $getCommentMarkContext,
   $isCommentNode,
   type CommentNode,
-} from '@macro-inc/lexical-core';
+} from '@quewd/lexical-core';
 import {
   $createRangeSelection,
   $getRoot,

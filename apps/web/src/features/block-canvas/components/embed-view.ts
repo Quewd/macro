@@ -1,4 +1,4 @@
-import type { DocumentGeometry } from '@macro-inc/graphics';
+import type { DocumentGeometry } from '@quewd/graphics';
 export type CanvasEmbedViewProps = {
   geometry: DocumentGeometry;
   active: boolean;

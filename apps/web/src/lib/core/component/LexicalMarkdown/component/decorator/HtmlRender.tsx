@@ -4,8 +4,8 @@ import {
   processEmailColors,
 } from '@core/email';
 import { interceptMailtoLinks } from '@core/util/interceptMailtoLinks';
-import { sanitizeEmailHtml } from '@macro-inc/email-renderer';
-import type { HtmlRenderDecoratorProps } from '@macro-inc/lexical-core/nodes/HtmlRenderNode';
+import { sanitizeEmailHtml } from '@quewd/email-renderer';
+import type { HtmlRenderDecoratorProps } from '@quewd/lexical-core/nodes/HtmlRenderNode';
 import {
   type Component,
   createEffect,

@@ -5,13 +5,13 @@ import { PosthogProvider } from '@app/lib/analytics/posthog';
 import { ToastRegion } from '@core/component/Toast/ToastRegion';
 import { UserContextProvider } from '@core/context/user';
 import { attachGlobalDOMScope, useHotKeyRoot } from '@core/hotkey/hotkeys';
+import { queryClient } from '@queries/client';
 import {
   createScene,
   type GraphicsEditor,
   sortKeysBetween,
   translation,
-} from '@macro-inc/graphics';
-import { queryClient } from '@queries/client';
+} from '@quewd/graphics';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { DragDropProvider } from '@thisbeyond/solid-dnd';
 import { LoroDoc } from 'loro-crdt';

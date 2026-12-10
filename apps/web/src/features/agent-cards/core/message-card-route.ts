@@ -1,4 +1,4 @@
-import { isGithubPullRequestUrl } from '@macro-inc/lexical-core';
+import { isGithubPullRequestUrl } from '@quewd/lexical-core';
 import { match, P } from 'ts-pattern';
 
 /** What an `<m-document-card>` names: its block, its id and its params. */

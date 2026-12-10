@@ -12,18 +12,18 @@ import { SERVER_HOSTS, staticFileIdEndpoint } from '@core/constant/servers';
 import { useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { fireAndForget } from '@core/util/fireAndForget';
-import type { GraphicsEditor, TextMeasurer } from '@macro-inc/graphics';
+import { fetchDocumentMetadata } from '@queries/storage/document-metadata';
+import type { GraphicsEditor, TextMeasurer } from '@quewd/graphics';
 import {
   createGraphicsEditor,
   createGraphicsEditorFromBackend,
   screenToWorld,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import {
   type ArtifactLibraryEdit,
   createLoroGraphicsBackendFromDoc,
   type GraphicsPresence,
-} from '@macro-inc/graphics/loro';
-import { fetchDocumentMetadata } from '@queries/storage/document-metadata';
+} from '@quewd/graphics/loro';
 import { until } from '@solid-primitives/promise';
 import type { LoroDoc } from 'loro-crdt';
 import { createSignal, Match, onCleanup, Show, Switch } from 'solid-js';

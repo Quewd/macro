@@ -61,7 +61,7 @@ vi.mock('../plugins/shared', () => ({
   mapRegisterDelete: () => () => {},
 }));
 
-import { SupportedNodeTypes } from '@macro-inc/lexical-core/node-list';
+import { SupportedNodeTypes } from '@quewd/lexical-core/node-list';
 import {
   $createParagraphNode,
   $getRoot,

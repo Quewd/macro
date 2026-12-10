@@ -1,4 +1,4 @@
-import { DiffTextNode } from '@macro-inc/lexical-core';
+import { DiffTextNode } from '@quewd/lexical-core';
 import type { LexicalEditor } from 'lexical';
 import { userColor } from './utils';
 

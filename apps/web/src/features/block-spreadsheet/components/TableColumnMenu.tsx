@@ -5,16 +5,16 @@ import SortAscending from '@icon/system/regular/sort-ascending.svg';
 import SortDescending from '@icon/system/regular/sort-descending.svg';
 import Trash from '@icon/system/regular/trash.svg';
 import XCircle from '@icon/system/regular/x-circle.svg';
+import ArrowLineLeft from '@phosphor/arrow-line-left.svg';
+import ArrowLineRight from '@phosphor/arrow-line-right.svg';
+import FunnelFill from '@phosphor-fill/funnel-simple-fill.svg';
 import {
   TABLE_COLUMN_TYPES,
   type TableColumnFilter,
   type TableColumnType,
-} from '@macro-inc/spreadsheet/sheet-tables';
-import { TABLE_COLUMN_TYPE_LABELS } from '@macro-inc/spreadsheet/table-columns';
-import { filterSummary } from '@macro-inc/spreadsheet/table-filters';
-import ArrowLineLeft from '@phosphor/arrow-line-left.svg';
-import ArrowLineRight from '@phosphor/arrow-line-right.svg';
-import FunnelFill from '@phosphor-fill/funnel-simple-fill.svg';
+} from '@quewd/spreadsheet/sheet-tables';
+import { TABLE_COLUMN_TYPE_LABELS } from '@quewd/spreadsheet/table-columns';
+import { filterSummary } from '@quewd/spreadsheet/table-filters';
 import { Dropdown } from '@ui/components/Dropdown';
 import { createSignal, For, Show } from 'solid-js';
 import type { TableFilterChoice } from '../core/table-types';

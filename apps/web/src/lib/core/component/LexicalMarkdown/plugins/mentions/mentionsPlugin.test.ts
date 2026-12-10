@@ -10,7 +10,7 @@ import {
   $isDocumentMentionNode,
   $isInlineSearchNode,
   SupportedNodeTypes,
-} from '@macro-inc/lexical-core';
+} from '@quewd/lexical-core';
 import {
   $createParagraphNode,
   $createTextNode,

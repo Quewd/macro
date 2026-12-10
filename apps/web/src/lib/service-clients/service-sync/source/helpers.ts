@@ -1,24 +1,24 @@
 import { isFeatureEnabled, syncViaGateway } from '@core/constant/featureFlags';
 import { SYNC_SERVICE_HOSTS } from '@core/constant/servers';
+import type { Span } from '@macro-inc/observability';
 import type {
   InitialSync,
   LiveSyncSource,
   SyncError,
   TimeoutError,
-} from '@macro-inc/collaboration/collab/source';
-import { SyncRouterTransport } from '@macro-inc/collaboration/sync-service/router';
+} from '@quewd/collaboration/collab/source';
+import { SyncRouterTransport } from '@quewd/collaboration/sync-service/router';
 import {
   createSyncSocket,
   type SyncSocket,
   type SyncWebsocket,
-} from '@macro-inc/collaboration/sync-service/socket';
+} from '@quewd/collaboration/sync-service/socket';
 import {
   mapToSyncStatus,
   SyncServiceSource,
-} from '@macro-inc/collaboration/sync-service/source';
-import type { UrlResolver } from '@macro-inc/collaboration/websocket';
-import { createWebsocketStateSignal } from '@macro-inc/collaboration/websocket/solid/state-signal';
-import type { Span } from '@macro-inc/observability';
+} from '@quewd/collaboration/sync-service/source';
+import type { UrlResolver } from '@quewd/collaboration/websocket';
+import { createWebsocketStateSignal } from '@quewd/collaboration/websocket/solid/state-signal';
 import { storageServiceClient } from '@service-storage/client';
 import type { ResultAsync } from 'neverthrow';
 import { resolveSyncRouterWsUrl } from '../websocket-url';

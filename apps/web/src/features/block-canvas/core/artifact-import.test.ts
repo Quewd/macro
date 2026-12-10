@@ -1,4 +1,4 @@
-import { ARTIFACT_HTML_MAX_LENGTH } from '@macro-inc/graphics';
+import { ARTIFACT_HTML_MAX_LENGTH } from '@quewd/graphics';
 import { describe, expect, it } from 'vitest';
 import {
   type ArtifactImport,

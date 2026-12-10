@@ -1,33 +1,30 @@
 import { schema } from '@loro-mirror/core';
-import { createAwareness } from '@macro-inc/collaboration/collab/awareness';
-import { SyncEngine } from '@macro-inc/collaboration/collab/engine';
-import { LoroManager } from '@macro-inc/collaboration/collab/manager';
+import { Telemetry } from '@macro-inc/observability';
+import { createAwareness } from '@quewd/collaboration/collab/awareness';
+import { SyncEngine } from '@quewd/collaboration/collab/engine';
+import { LoroManager } from '@quewd/collaboration/collab/manager';
 import {
   type InitialSync,
   type LiveSyncSource,
   type SyncError,
   SyncSourceStatus,
-} from '@macro-inc/collaboration/collab/source';
-import {
-  InMemoryWALStore,
-  WALSyncer,
-} from '@macro-inc/collaboration/collab/wal';
-import type { TextFitEffect, TextFitResult } from '@macro-inc/graphics';
+} from '@quewd/collaboration/collab/source';
+import { InMemoryWALStore, WALSyncer } from '@quewd/collaboration/collab/wal';
+import type { TextFitEffect, TextFitResult } from '@quewd/graphics';
 import {
   type GraphicsDocument,
   worldBounds,
   worldMatrix,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import {
   type ArtifactLibrary,
   createLoroGraphicsBackendFromDoc,
   type PeerPresence,
-} from '@macro-inc/graphics/loro';
+} from '@quewd/graphics/loro';
 import {
   richTextPlainText,
   validCanvasText,
-} from '@macro-inc/lexical-core/canvas-text';
-import { Telemetry } from '@macro-inc/observability';
+} from '@quewd/lexical-core/canvas-text';
 import type { ResultAsync } from 'neverthrow';
 import { createRoot } from 'solid-js';
 import {

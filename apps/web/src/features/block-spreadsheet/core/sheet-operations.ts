@@ -1,8 +1,5 @@
-import {
-  cellPlainText,
-  cellTextParts,
-} from '@macro-inc/spreadsheet/cell-mentions';
-import type { RangeMove } from '@macro-inc/spreadsheet/workbook-structure';
+import { cellPlainText, cellTextParts } from '@quewd/spreadsheet/cell-mentions';
+import type { RangeMove } from '@quewd/spreadsheet/workbook-structure';
 import type { CellCopy, SpreadsheetCalculation } from './calculation';
 import { csvCellValue } from './csv-value';
 import {

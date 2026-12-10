@@ -2,7 +2,7 @@ import { verifyBlockName } from '@core/constant/allBlocks';
 import { untrackMention } from '@core/signal/mention';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { $wrapNodeInElement, mergeRegister } from '@lexical/utils';
-import type { PeerIdValidator } from '@macro-inc/lexical-core';
+import type { PeerIdValidator } from '@quewd/lexical-core';
 import {
   $collapseInlineSearch,
   $createAgentSessionMentionNode,
@@ -49,9 +49,9 @@ import {
   type UserMentionInfo,
   UserMentionNode,
   validTriggerPosition,
-} from '@macro-inc/lexical-core';
-import { $getId } from '@macro-inc/lexical-core/plugins/nodeIdPlugin';
-import type { MentionNode } from '@macro-inc/lexical-core/utils/mentions';
+} from '@quewd/lexical-core';
+import { $getId } from '@quewd/lexical-core/plugins/nodeIdPlugin';
+import type { MentionNode } from '@quewd/lexical-core/utils/mentions';
 import { blockNameToItemType, type ItemType } from '@service-storage/client';
 import {
   $createParagraphNode,

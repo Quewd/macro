@@ -352,7 +352,7 @@ does not, and neither does a gesture the system cancelled.
 Each finger reports its own moves, so the camera is moved once per animation
 frame, to where both fingers are by then, rather than once per event.
 `attachTouchNavigation` in `packages/graphics/src/browser` owns this for every
-`GraphicsSurface`; the glide and the pinch math are `@macro-inc/graphics/pan-zoom`,
+`GraphicsSurface`; the glide and the pinch math are `@quewd/graphics/pan-zoom`,
 which the lightbox and opened images also use for their momentum.
 
 In the touch view the first press of a pen gives the drawing to the pen

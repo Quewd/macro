@@ -11,10 +11,10 @@ import type {
 } from '@core/context/quickAccess/types';
 import { attachGlobalDOMScope, useHotKeyRoot } from '@core/hotkey/hotkeys';
 import { fireAndForget } from '@core/util/fireAndForget';
-import { $createUserMentionNode } from '@macro-inc/lexical-core';
 import { authKeys } from '@queries/auth/keys';
 import { useContactRecipientSource } from '@queries/contacts/recipient-source';
 import { routeCatalogQueries } from '@queries/properties/catalog/fixture-routes';
+import { $createUserMentionNode } from '@quewd/lexical-core';
 import { ComposerSurface } from '@ui';
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
 import type { ComponentProps } from 'solid-js';

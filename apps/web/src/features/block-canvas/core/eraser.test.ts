@@ -1,8 +1,4 @@
-import {
-  createGraphicsEditor,
-  drawableIds,
-  groupNodes,
-} from '@macro-inc/graphics';
+import { createGraphicsEditor, drawableIds, groupNodes } from '@quewd/graphics';
 import { expect, it } from 'vitest';
 import { eraseCommand, eraserHits } from './eraser';
 import { createCanvasNextScene } from './seed-scene';

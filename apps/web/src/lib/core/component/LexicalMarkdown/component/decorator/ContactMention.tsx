@@ -11,7 +11,7 @@ import UserIcon from '@icon/system/regular/user.svg';
 import {
   type ContactMentionDecoratorProps,
   contactMentionDisplayName,
-} from '@macro-inc/lexical-core';
+} from '@quewd/lexical-core';
 import { cn } from '@ui';
 import { COMMAND_PRIORITY_NORMAL, KEY_ENTER_COMMAND } from 'lexical';
 import { createSignal, Show, useContext } from 'solid-js';

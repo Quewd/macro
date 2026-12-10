@@ -67,10 +67,6 @@ import {
   extractUserMentions,
   trimEdgeUserMentions,
 } from '@core/util/taskExtraction';
-import {
-  buildMentionMarkdownString,
-  markdownToPlainText,
-} from '@macro-inc/lexical-core';
 import { Telemetry } from '@macro-inc/observability';
 import { MessageNotificationIndexContext } from '@notifications/components/MarkMessageNotifications';
 import { recordChannelViewWhenIdle } from '@queries/channel/activity';
@@ -96,6 +92,10 @@ import {
 } from '@queries/messages/timeline';
 import { timelineEntryKey } from '@queries/messages/timeline-entries';
 import { usePostTypingUpdateMutation } from '@queries/messages/typing';
+import {
+  buildMentionMarkdownString,
+  markdownToPlainText,
+} from '@quewd/lexical-core';
 import { ChannelTypeEnum } from '@service-storage/client';
 import { tourTarget } from '@ui/components/Tour';
 import { cn } from '@ui/utils/classname';

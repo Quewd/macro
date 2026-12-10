@@ -1,7 +1,7 @@
 import { t } from '@app/lib/i18n';
 import { interceptMailtoLinks } from '@core/util/interceptMailtoLinks';
 import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
-import { mountEmailBody } from '@macro-inc/email-renderer/browser';
+import { mountEmailBody } from '@quewd/email-renderer/browser';
 import { Button } from '@ui';
 import {
   createMemo,

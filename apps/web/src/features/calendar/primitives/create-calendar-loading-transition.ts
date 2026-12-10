@@ -1,5 +1,5 @@
-import type { Transition } from '@macro-inc/machine';
-import { createSolidMachine } from '@macro-inc/machine/solid';
+import type { Transition } from '@quewd/machine';
+import { createSolidMachine } from '@quewd/machine/solid';
 import { onCleanup } from 'solid-js';
 
 const SKELETON_SHOW_DELAY_MS = 120;

@@ -1,6 +1,6 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { mergeRegister } from '@lexical/utils';
-import { $getId } from '@macro-inc/lexical-core';
+import { $getId } from '@quewd/lexical-core';
 import {
   $getNearestNodeFromDOMNode,
   $isTextNode,

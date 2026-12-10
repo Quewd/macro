@@ -43,7 +43,7 @@ vi.mock('@core/component/EntityIcon', () => ({
   getIconConfig: () => ({ icon: () => null, foreground: 'text-ink' }),
 }));
 vi.mock('@core/util/create', () => ({}));
-vi.mock('@macro-inc/lexical-core/markdown-golden', () => ({}));
+vi.mock('@quewd/lexical-core/markdown-golden', () => ({}));
 vi.mock('./mobile/MobileCreateSheet', () => ({}));
 vi.mock('./DetailsLauncher', () => ({}));
 vi.mock('./CarouselLauncher', () => ({}));

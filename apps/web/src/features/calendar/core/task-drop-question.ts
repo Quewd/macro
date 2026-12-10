@@ -1,4 +1,4 @@
-import type { MachineDef, Transition } from '@macro-inc/machine';
+import type { MachineDef, Transition } from '@quewd/machine';
 import type { CalendarTask } from './calendar-task';
 import type { CalendarTaskDrop, TaskDropChoice } from './task-drop';
 

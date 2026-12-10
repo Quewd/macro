@@ -1,4 +1,4 @@
-import type { GraphicsDocument, GraphicsEditor } from '@macro-inc/graphics';
+import type { GraphicsDocument, GraphicsEditor } from '@quewd/graphics';
 import { createSignal, onCleanup } from 'solid-js';
 
 /**

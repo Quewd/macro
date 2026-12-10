@@ -1,4 +1,4 @@
-import type { ArtifactItem } from '@macro-inc/graphics';
+import type { ArtifactItem } from '@quewd/graphics';
 import { createMemo, createSignal, onCleanup, onMount, Show } from 'solid-js';
 import { TextFormatToolbar } from '../components/text-format-toolbar';
 import type { ArtifactEditing } from '../primitives/create-artifact-editing';

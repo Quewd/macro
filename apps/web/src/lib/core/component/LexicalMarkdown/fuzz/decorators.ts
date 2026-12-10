@@ -37,8 +37,8 @@ import {
   $createVideoNode,
   $createWatermarkNode,
   SupportedNodeTypes,
-} from '@macro-inc/lexical-core';
-import { getDecorator } from '@macro-inc/lexical-core/decoratorRegistry';
+} from '@quewd/lexical-core';
+import { getDecorator } from '@quewd/lexical-core/decoratorRegistry';
 import {
   $createParagraphNode,
   $createTextNode,

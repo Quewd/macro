@@ -1,13 +1,13 @@
 import type { BrowserWorker } from '@cloudflare/puppeteer';
+import { Telemetry } from '@macro-inc/observability';
 import {
   type Bounds,
   type GraphicsDocument,
   type TextFitRequest,
   type TextFitResult,
   worldBounds,
-} from '@macro-inc/graphics';
-import type { ArtifactLibrary } from '@macro-inc/graphics/loro';
-import { Telemetry } from '@macro-inc/observability';
+} from '@quewd/graphics';
+import type { ArtifactLibrary } from '@quewd/graphics/loro';
 import PQueue from 'p-queue';
 import { z } from 'zod';
 import { withRenderPage } from './browser';

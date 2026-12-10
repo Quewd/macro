@@ -1,1 +1,1 @@
-export * from '@macro-inc/spreadsheet/spreadsheet-sheet-registry';
+export * from '@quewd/spreadsheet/spreadsheet-sheet-registry';

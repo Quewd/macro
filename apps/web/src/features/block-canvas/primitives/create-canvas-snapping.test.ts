@@ -1,8 +1,4 @@
-import {
-  createGraphicsEditor,
-  dotGridLevels,
-  IDENTITY,
-} from '@macro-inc/graphics';
+import { createGraphicsEditor, dotGridLevels, IDENTITY } from '@quewd/graphics';
 import { createRoot } from 'solid-js';
 import { afterEach, expect, it, vi } from 'vitest';
 import { canvasSnapUnit } from '../core/snapping';

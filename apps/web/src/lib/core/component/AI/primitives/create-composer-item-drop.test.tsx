@@ -4,11 +4,8 @@ import {
   buildConfig,
   type EditorConfigBuilder,
 } from '@core/component/LexicalMarkdown/builder/MarkdownConfigBuilder';
-import {
-  DocumentMentionNode,
-  SupportedNodeTypes,
-} from '@macro-inc/lexical-core';
 import { Telemetry } from '@macro-inc/observability';
+import { DocumentMentionNode, SupportedNodeTypes } from '@quewd/lexical-core';
 import { cleanup, render } from '@solidjs/testing-library';
 import {
   createDraggable,

@@ -53,9 +53,9 @@ import {
 import { getBrowserTursoCacheRolloutDecision } from '@graphql-cache/rollout';
 import { getOrCreateCacheScope } from '@graphql-cache/scope';
 import { classifyCacheError } from '@graphql-cache/telemetry';
-import { TauriWebSocketWrapper } from '@macro-inc/collaboration/websocket/platform/tauri-websocket';
 import { type Span, Telemetry } from '@macro-inc/observability';
 import { localDraftQueueLifecycle } from '@queries/email/local-drafts';
+import { TauriWebSocketWrapper } from '@quewd/collaboration/websocket/platform/tauri-websocket';
 import { getMacroApiToken } from '@service-auth/fetch';
 import { raceTimeout } from '@solid-primitives/promise';
 import {

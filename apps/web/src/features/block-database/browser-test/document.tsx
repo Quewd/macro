@@ -25,15 +25,15 @@ import { selectionDataPlugin } from '@core/component/LexicalMarkdown/plugins/sel
 import { createMenuOperations } from '@core/component/LexicalMarkdown/shared/inlineMenu';
 import { UserContextProvider } from '@core/context/user';
 import { registerRichText } from '@lexical/rich-text';
+import { authKeys } from '@queries/auth/keys';
+import { queryClient } from '@queries/client';
+import { databasesKeys } from '@queries/storage/keys';
 import {
   DatabaseQueryNode,
   DocumentCardNode,
   DocumentMentionNode,
   setDecorator,
-} from '@macro-inc/lexical-core';
-import { authKeys } from '@queries/auth/keys';
-import { queryClient } from '@queries/client';
-import { databasesKeys } from '@queries/storage/keys';
+} from '@quewd/lexical-core';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { $createParagraphNode, $createTextNode, $getRoot } from 'lexical';
 import { createSignal, onCleanup, onMount } from 'solid-js';

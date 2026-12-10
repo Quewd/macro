@@ -1,1 +1,1 @@
-export * from '@macro-inc/spreadsheet/cell-copy';
+export * from '@quewd/spreadsheet/cell-copy';

@@ -1,5 +1,5 @@
-import { ARTIFACT_HTML_MAX_LENGTH } from '@macro-inc/graphics';
-import { ARTIFACT_LIBRARY_ENTRY_MAX_LENGTH } from '@macro-inc/graphics/loro';
+import { ARTIFACT_HTML_MAX_LENGTH } from '@quewd/graphics';
+import { ARTIFACT_LIBRARY_ENTRY_MAX_LENGTH } from '@quewd/graphics/loro';
 import { err, ok, type Result } from 'neverthrow';
 import {
   parseDesignComponent,

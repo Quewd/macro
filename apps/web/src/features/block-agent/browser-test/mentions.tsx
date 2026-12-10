@@ -7,8 +7,8 @@ import {
   LexicalWrapperContext,
 } from '@core/component/LexicalMarkdown/context/LexicalWrapperContext';
 import { channelTheme } from '@core/component/LexicalMarkdown/theme';
-import { buildAgentSessionMentionMarkdown } from '@macro-inc/lexical-core';
 import { agentSessionKeys } from '@queries/agent-session/keys';
+import { buildAgentSessionMentionMarkdown } from '@quewd/lexical-core';
 import type { FoldedMessage } from '@service-agent-fold/generated/types';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { createSignal, onCleanup } from 'solid-js';

@@ -10,15 +10,15 @@ import { PosthogProvider } from '@app/lib/analytics/posthog';
 import { UserContextProvider } from '@core/context/user';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { onElementConnect } from '@core/util/onElementConnect';
-import { createLoroManager } from '@macro-inc/collaboration/collab/manager';
+import { createLoroManager } from '@quewd/collaboration/collab/manager';
 import {
   type LiveSyncSource,
   type SyncSourceEvent,
   SyncSourceStatus,
-} from '@macro-inc/collaboration/collab/source';
-import { createPeerIdValidator } from '@macro-inc/lexical-core';
-import { MARKDOWN_LORO_SCHEMA } from '@macro-inc/lexical-core/markdown-loro-schema';
-import { markdownToLoroSnapshot } from '@macro-inc/lexical-core/markdown-loro-snapshot';
+} from '@quewd/collaboration/collab/source';
+import { createPeerIdValidator } from '@quewd/lexical-core';
+import { MARKDOWN_LORO_SCHEMA } from '@quewd/lexical-core/markdown-loro-schema';
+import { markdownToLoroSnapshot } from '@quewd/lexical-core/markdown-loro-snapshot';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { DragDropProvider } from '@thisbeyond/solid-dnd';
 import {

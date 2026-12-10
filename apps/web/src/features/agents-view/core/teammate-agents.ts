@@ -1,7 +1,7 @@
 // The list's shape (badge, one line, fold after five, newest activity first)
 // follows the personified agents list of #12978.
 import { teamAgentRunState } from '@app/features/settings/core/team-agent-setup';
-import { markdownToPlainText } from '@macro-inc/lexical-core/utils/parsers';
+import { markdownToPlainText } from '@quewd/lexical-core/utils/parsers';
 import type { TeamAgent } from '@service-auth/team-agents';
 import { match } from 'ts-pattern';
 

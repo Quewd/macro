@@ -9,7 +9,7 @@ import {
   $createCustomCodeNode,
   $isCustomCodeNode,
   CustomCodeNode,
-} from '@macro-inc/lexical-core';
+} from '@quewd/lexical-core';
 import {
   $createParagraphNode,
   $getSelection,

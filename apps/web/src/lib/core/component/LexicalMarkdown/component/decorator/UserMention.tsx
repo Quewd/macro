@@ -1,9 +1,9 @@
 import { UserCardTrigger } from '@core/component/UserCardTrigger';
 import { getDisplayNameParts, getShownEmailFor, tryMacroId } from '@core/user';
-import type { UserMentionDecoratorProps } from '@macro-inc/lexical-core';
 import { firstPartyBotName } from '@queries/bots/first-party-bot-name';
 import { useBotProfile } from '@queries/bots/profiles';
 import { queryReadyGate } from '@queries/gate';
+import type { UserMentionDecoratorProps } from '@quewd/lexical-core';
 import { cn } from '@ui';
 import { createEffect, createMemo, useContext } from 'solid-js';
 import { LexicalWrapperContext } from '../../context/LexicalWrapperContext';

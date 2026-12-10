@@ -1,14 +1,14 @@
-import { pivotLayout } from '@macro-inc/spreadsheet/pivot-layout';
+import { pivotLayout } from '@quewd/spreadsheet/pivot-layout';
 import {
   MAX_NOTE_LENGTH,
   MAX_SHEET_NOTES,
-} from '@macro-inc/spreadsheet/sheet-rules';
+} from '@quewd/spreadsheet/sheet-rules';
 import {
   displayStructuredReferences,
   resolveStructuredReferences,
   type WorkbookTable,
-} from '@macro-inc/spreadsheet/structured-references';
-import type { WorkbookSheetMetadata } from '@macro-inc/spreadsheet/workbook-metadata';
+} from '@quewd/spreadsheet/structured-references';
+import type { WorkbookSheetMetadata } from '@quewd/spreadsheet/workbook-metadata';
 import {
   DEFAULT_COLUMN_WIDTH,
   formatCellAddress,

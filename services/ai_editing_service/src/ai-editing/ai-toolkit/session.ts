@@ -6,15 +6,15 @@ import {
 import {
   NodeReplacements,
   SupportedNodeTypes,
-} from '@macro-inc/lexical-core/node-list';
+} from '@quewd/lexical-core/node-list';
 import {
   $getId,
   $setId,
   $updateAllNodeIds,
   type NodeIdMappings,
   nodeIdPlugin,
-} from '@macro-inc/lexical-core/plugins/nodeIdPlugin';
-import { INTERNAL_TRANSFORMERS } from '@macro-inc/lexical-core/transformers';
+} from '@quewd/lexical-core/plugins/nodeIdPlugin';
+import { INTERNAL_TRANSFORMERS } from '@quewd/lexical-core/transformers';
 import {
   $createParagraphNode,
   $getRoot,

@@ -1,5 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { createSolidMachine } from '@macro-inc/machine/solid';
+import { createSolidMachine } from '@quewd/machine/solid';
 import { cn } from '@ui';
 import { createSignal, onCleanup, onMount } from 'solid-js';
 import { match, P } from 'ts-pattern';

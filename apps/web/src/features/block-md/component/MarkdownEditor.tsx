@@ -88,14 +88,14 @@ import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { onElementConnect } from '@core/util/onElementConnect';
 import { bufToString } from '@core/util/string';
-import type { LoroManager } from '@macro-inc/collaboration/collab/manager';
+import { Telemetry } from '@macro-inc/observability';
+import { useDocTags } from '@property/tags';
+import type { LoroManager } from '@quewd/collaboration/collab/manager';
 import {
   $isInlineSearchNode,
   createPeerIdValidator,
   type PeerIdValidator,
-} from '@macro-inc/lexical-core';
-import { Telemetry } from '@macro-inc/observability';
-import { useDocTags } from '@property/tags';
+} from '@quewd/lexical-core';
 import { EntityType } from '@service-properties/generated/schemas/entityType';
 import { isIOS } from '@solid-primitives/platform';
 import { createCallback } from '@solid-primitives/rootless';

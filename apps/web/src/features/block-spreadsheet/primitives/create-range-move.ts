@@ -1,5 +1,5 @@
 import { Telemetry } from '@macro-inc/observability';
-import type { RangeMove } from '@macro-inc/spreadsheet/workbook-structure';
+import type { RangeMove } from '@quewd/spreadsheet/workbook-structure';
 import { type Accessor, createSignal } from 'solid-js';
 import {
   type CellPosition,

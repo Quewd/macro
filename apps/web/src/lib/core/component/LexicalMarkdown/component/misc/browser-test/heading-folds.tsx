@@ -7,7 +7,7 @@ import {
   type HeadingTagType,
   registerRichText,
 } from '@lexical/rich-text';
-import { $setId } from '@macro-inc/lexical-core';
+import { $setId } from '@quewd/lexical-core';
 import {
   $createParagraphNode,
   $createTextNode,

@@ -1,9 +1,5 @@
-import {
-  IDENTITY,
-  type PencilPoint,
-  type ShapeItem,
-} from '@macro-inc/graphics';
-import { defaultRenderers } from '@macro-inc/graphics/solid';
+import { IDENTITY, type PencilPoint, type ShapeItem } from '@quewd/graphics';
+import { defaultRenderers } from '@quewd/graphics/solid';
 import { createMemo, Show } from 'solid-js';
 
 const Pencil = defaultRenderers.pencil;

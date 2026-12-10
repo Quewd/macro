@@ -1,6 +1,6 @@
 import { staticFileIdEndpoint } from '@core/constant/servers';
-import type { MediaSource } from '@macro-inc/graphics';
 import { useBinaryDocumentQuery } from '@queries/storage/binary-document';
+import type { MediaSource } from '@quewd/graphics';
 import type { Accessor } from 'solid-js';
 
 export function useCanvasMediaSource(

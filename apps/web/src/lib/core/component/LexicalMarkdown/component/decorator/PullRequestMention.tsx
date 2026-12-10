@@ -19,18 +19,18 @@ import ChatCircle from '@icon/system/regular/chat-circle.svg';
 import GitMerge from '@icon/system/regular/git-merge.svg';
 import GitPullRequest from '@icon/system/regular/git-pull-request.svg';
 import LinkIcon from '@icon/system/regular/link.svg';
-import {
-  $isPullRequestMentionNode,
-  BACKGROUND_UPDATE_TAGS,
-  isGithubPullRequestUrl,
-  type PullRequestMentionDecoratorProps,
-} from '@macro-inc/lexical-core';
 import { useGithubLinkStatusQuery } from '@queries/auth/github-link';
 import { queryReadyGate } from '@queries/gate';
 import {
   usePrMentionQuery,
   usePullRequestByGithubKeyQuery,
 } from '@queries/storage/pr-mention';
+import {
+  $isPullRequestMentionNode,
+  BACKGROUND_UPDATE_TAGS,
+  isGithubPullRequestUrl,
+  type PullRequestMentionDecoratorProps,
+} from '@quewd/lexical-core';
 import type {
   ForeignEntity,
   GithubPullRequestCheckRun,

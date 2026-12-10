@@ -7,7 +7,7 @@ import LocationIcon from '@icon/system/regular/map-pin.svg';
 import DescriptionIcon from '@icon/system/regular/text-align-left.svg';
 import UsersIcon from '@icon/system/regular/users.svg';
 import VideoIcon from '@icon/system/regular/video-camera.svg';
-import BriefcaseIcon from '@macro-inc/entity-icons/svg/briefcase.svg';
+import BriefcaseIcon from '@quewd/entity-icons/svg/briefcase.svg';
 import { type ComponentProps, type JSX, Match, Show, Switch } from 'solid-js';
 import { createStore } from 'solid-js/store';
 import { match } from 'ts-pattern';

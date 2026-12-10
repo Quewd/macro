@@ -1,12 +1,12 @@
 import { interfaceLanguageReady } from '@app/lib/i18n';
 import { initializeUiOperationTelemetry } from '@app/observability/ui-operation';
 import { UserMention } from '@core/component/LexicalMarkdown/component/decorator/UserMention';
-import { setDecorator, UserMentionNode } from '@macro-inc/lexical-core';
 import { Telemetry } from '@macro-inc/observability';
 import {
   createWebTracingProvider,
   StackContextManager,
 } from '@macro-inc/observability/web';
+import { setDecorator, UserMentionNode } from '@quewd/lexical-core';
 import { render } from 'solid-js/web';
 import { UniversalInputFixture } from './fixture';
 

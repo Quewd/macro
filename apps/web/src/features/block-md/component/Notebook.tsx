@@ -20,7 +20,7 @@ import {
   restoreScrollAnchor,
   type ScrollAnchor,
 } from '@core/util/scrollAnchor';
-import type { LoroManager } from '@macro-inc/collaboration/collab/manager';
+import type { LoroManager } from '@quewd/collaboration/collab/manager';
 import {
   createResizeObserver,
   makeResizeObserver,

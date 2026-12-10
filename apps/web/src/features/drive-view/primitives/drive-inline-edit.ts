@@ -1,5 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { createSolidMachine } from '@macro-inc/machine/solid';
+import { createSolidMachine } from '@quewd/machine/solid';
 import { type Accessor, onCleanup, untrack } from 'solid-js';
 import { match } from 'ts-pattern';
 import {

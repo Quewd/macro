@@ -1,4 +1,12 @@
 import { Telemetry } from '@macro-inc/observability';
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
+import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
+import {
+  CallToolRequestSchema,
+  ErrorCode,
+  ListToolsRequestSchema,
+  McpError,
+} from '@modelcontextprotocol/sdk/types.js';
 import {
   buildTools,
   catalog,
@@ -12,15 +20,7 @@ import {
   runOperation,
   type Tool,
   type ToolGrouping,
-} from '@macro-inc/sdk-mcp';
-import { Server } from '@modelcontextprotocol/sdk/server/index.js';
-import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
-import {
-  CallToolRequestSchema,
-  ErrorCode,
-  ListToolsRequestSchema,
-  McpError,
-} from '@modelcontextprotocol/sdk/types.js';
+} from '@quewd/sdk-mcp';
 import { match } from 'ts-pattern';
 import { HOSTS, type ServiceName } from '../../../packages/sdk/src/config';
 import { Quewd } from '../../../packages/sdk/src/macro';

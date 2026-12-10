@@ -19,7 +19,7 @@ import LinkIcon from '@icon/system/regular/link.svg';
 import PencilIcon from '@icon/system/regular/pencil-line.svg';
 import StarIcon from '@icon/system/regular/star.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
-import { createSolidMachine } from '@macro-inc/machine/solid';
+import { createSolidMachine } from '@quewd/machine/solid';
 import { Button } from '@ui';
 import { createMemo, createSignal, Show, untrack } from 'solid-js';
 import { match } from 'ts-pattern';

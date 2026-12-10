@@ -1,4 +1,4 @@
-import type { DocumentMentionInfo } from '@macro-inc/lexical-core';
+import type { DocumentMentionInfo } from '@quewd/lexical-core';
 
 /** Replace Quewd document-mention elements with portable HTML links. */
 export function convertDocumentMentionsToLinks(

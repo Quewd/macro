@@ -60,7 +60,7 @@ vi.mock('@tauri-apps/api/core', () => ({
   }),
 }));
 
-import { TauriWebSocketWrapper } from '@macro-inc/collaboration/websocket/platform/tauri-websocket';
+import { TauriWebSocketWrapper } from '@quewd/collaboration/websocket/platform/tauri-websocket';
 import {
   createGraphqlSoupWebSocketLiveness,
   createGraphqlSoupWebSocketUrlResolver,

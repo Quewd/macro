@@ -9,7 +9,7 @@ import {
   isSerializedVideoNode,
   type NodeIdMappings,
   stripDraftCommentMarks,
-} from '@macro-inc/lexical-core';
+} from '@quewd/lexical-core';
 import {
   $getEditor,
   $isElementNode,

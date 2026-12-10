@@ -1,5 +1,5 @@
-import { createReconnectEffect } from '@macro-inc/collaboration/websocket';
 import { queryClient } from '@queries/client';
+import { createReconnectEffect } from '@quewd/collaboration/websocket';
 import {
   createConnectionWebsocketEffect,
   parseWebsocketPayload,

@@ -1,6 +1,6 @@
-import { createScene, translation } from '@macro-inc/graphics';
-import type { ArtifactLibrary } from '@macro-inc/graphics/loro';
 import { expect, type Frame, type Page, test } from '@playwright/test';
+import { createScene, translation } from '@quewd/graphics';
+import type { ArtifactLibrary } from '@quewd/graphics/loro';
 
 // A fresh page loads the render bundle unbundled from the dev server.
 test.setTimeout(180_000);

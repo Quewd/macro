@@ -1,12 +1,9 @@
-import { LoroManager } from '@macro-inc/collaboration/collab/manager';
-import type { RawUpdate } from '@macro-inc/collaboration/collab/shared';
-import type { LiveSyncSource } from '@macro-inc/collaboration/collab/source';
-import {
-  InMemoryWALStore,
-  WALSyncer,
-} from '@macro-inc/collaboration/collab/wal';
-import type { SyncServiceSource } from '@macro-inc/collaboration/sync-service/source';
-import { MARKDOWN_LORO_SCHEMA } from '@macro-inc/lexical-core/markdown-loro-schema';
+import { LoroManager } from '@quewd/collaboration/collab/manager';
+import type { RawUpdate } from '@quewd/collaboration/collab/shared';
+import type { LiveSyncSource } from '@quewd/collaboration/collab/source';
+import { InMemoryWALStore, WALSyncer } from '@quewd/collaboration/collab/wal';
+import type { SyncServiceSource } from '@quewd/collaboration/sync-service/source';
+import { MARKDOWN_LORO_SCHEMA } from '@quewd/lexical-core/markdown-loro-schema';
 import { EditingWorkspace } from '../editing-workspace';
 import type { AnchorResult } from './anchor';
 import { $addCommentMark, $removeCommentMark } from './anchor';

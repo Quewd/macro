@@ -7,7 +7,7 @@ import {
   pasteCommand,
   screenToWorld,
   worldBounds,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import { importExcalidraw } from './core/excalidraw';
 import { validCanvasTextDocument } from './core/text-codec';
 

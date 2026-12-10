@@ -4,7 +4,7 @@ import {
   $createQuoteNode,
   type HeadingTagType,
 } from '@lexical/rich-text';
-import { $isCustomCodeNode } from '@macro-inc/lexical-core/nodes/CustomCodeNode';
+import { $isCustomCodeNode } from '@quewd/lexical-core/nodes/CustomCodeNode';
 import {
   $createParagraphNode,
   $createTextNode,

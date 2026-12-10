@@ -1,7 +1,7 @@
 import { ThrownResultError } from '@core/util/result';
-import { noopChatter } from '@macro-inc/collaboration/collab/chatter';
-import type { SnapshotStore } from '@macro-inc/collaboration/collab/snapshot-store';
-import { InMemoryWALStore } from '@macro-inc/collaboration/collab/wal';
+import { noopChatter } from '@quewd/collaboration/collab/chatter';
+import type { SnapshotStore } from '@quewd/collaboration/collab/snapshot-store';
+import { InMemoryWALStore } from '@quewd/collaboration/collab/wal';
 import { zipSync } from 'fflate';
 import { createRoot } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';

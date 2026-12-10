@@ -2,7 +2,7 @@ import { emailSharingStoppedByAdminBody } from '@app/features/crm/email-sharing-
 import { providerIdentity } from '@app/features/external-chat/providers/identity';
 import { t } from '@app/lib/i18n';
 import { isNamedForPeople } from '@channel/group-chat-name';
-import { stripLeadingReplyTargetMarkdown } from '@macro-inc/lexical-core';
+import { stripLeadingReplyTargetMarkdown } from '@quewd/lexical-core';
 import type { AgentProvider } from '@service-notification/generated/schemas';
 import { format } from 'date-fns';
 import { match, P } from 'ts-pattern';

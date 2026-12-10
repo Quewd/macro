@@ -1,16 +1,13 @@
-import { LoroManager } from '@macro-inc/collaboration/collab/manager';
-import type { RawUpdate } from '@macro-inc/collaboration/collab/shared';
+import { Telemetry } from '@macro-inc/observability';
+import { LoroManager } from '@quewd/collaboration/collab/manager';
+import type { RawUpdate } from '@quewd/collaboration/collab/shared';
 import {
   createNoopLiveSyncSource,
   type LiveSyncSource,
-} from '@macro-inc/collaboration/collab/source';
-import {
-  InMemoryWALStore,
-  WALSyncer,
-} from '@macro-inc/collaboration/collab/wal';
-import type { SyncServiceSource } from '@macro-inc/collaboration/sync-service/source';
-import { MARKDOWN_LORO_SCHEMA } from '@macro-inc/lexical-core/markdown-loro-schema';
-import { Telemetry } from '@macro-inc/observability';
+} from '@quewd/collaboration/collab/source';
+import { InMemoryWALStore, WALSyncer } from '@quewd/collaboration/collab/wal';
+import type { SyncServiceSource } from '@quewd/collaboration/sync-service/source';
+import { MARKDOWN_LORO_SCHEMA } from '@quewd/lexical-core/markdown-loro-schema';
 import type { LanguageModel } from 'ai';
 import type { LoroDoc } from 'loro-crdt';
 import { fastEditor, supervisor } from './ai-editing/agents';

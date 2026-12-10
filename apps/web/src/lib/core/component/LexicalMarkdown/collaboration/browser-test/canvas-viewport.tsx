@@ -6,23 +6,20 @@ import { PosthogProvider } from '@app/lib/analytics/posthog';
 import { UserContextProvider } from '@core/context/user';
 import { onElementConnect } from '@core/util/onElementConnect';
 import { Mirror } from '@loro-mirror/core';
-import { createLoroManager } from '@macro-inc/collaboration/collab/manager';
-import {
-  BrowserWALStore,
-  LORO_WAL_DB_NAME,
-} from '@macro-inc/collaboration/collab/wal';
-import { createSyncSocket } from '@macro-inc/collaboration/sync-service/socket';
-import { SyncServiceSource } from '@macro-inc/collaboration/sync-service/source';
-import {
-  $isEquationNode,
-  createPeerIdValidator,
-} from '@macro-inc/lexical-core';
-import { MARKDOWN_LORO_SCHEMA } from '@macro-inc/lexical-core/markdown-loro-schema';
-import { markdownToLoroSnapshot } from '@macro-inc/lexical-core/markdown-loro-snapshot';
 import { authKeys } from '@queries/auth/keys';
 import { queryClient } from '@queries/client';
 import { previewKeys } from '@queries/preview/keys';
 import type { PreviewItem } from '@queries/preview/types';
+import { createLoroManager } from '@quewd/collaboration/collab/manager';
+import {
+  BrowserWALStore,
+  LORO_WAL_DB_NAME,
+} from '@quewd/collaboration/collab/wal';
+import { createSyncSocket } from '@quewd/collaboration/sync-service/socket';
+import { SyncServiceSource } from '@quewd/collaboration/sync-service/source';
+import { $isEquationNode, createPeerIdValidator } from '@quewd/lexical-core';
+import { MARKDOWN_LORO_SCHEMA } from '@quewd/lexical-core/markdown-loro-schema';
+import { markdownToLoroSnapshot } from '@quewd/lexical-core/markdown-loro-snapshot';
 import { MemoryRouter, Route } from '@solidjs/router';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { DragDropProvider } from '@thisbeyond/solid-dnd';

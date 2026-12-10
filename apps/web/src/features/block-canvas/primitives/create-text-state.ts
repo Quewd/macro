@@ -25,7 +25,7 @@ import {
   translation,
   withShapeLabel,
   worldMatrix,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import { createSignal, onCleanup } from 'solid-js';
 import { initialAppearance } from '../core/defaults';
 import {

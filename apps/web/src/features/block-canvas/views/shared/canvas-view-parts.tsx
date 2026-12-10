@@ -5,20 +5,20 @@ import {
   type DocumentGeometry,
   type Point,
   screenToWorld,
-} from '@macro-inc/graphics';
-import { attachConnectorControls } from '@macro-inc/graphics/browser';
-import type { GraphicsPresence } from '@macro-inc/graphics/loro';
+} from '@quewd/graphics';
+import { attachConnectorControls } from '@quewd/graphics/browser';
+import type { GraphicsPresence } from '@quewd/graphics/loro';
 import {
   attachPresencePointer,
   GraphicsPresenceOverlay,
-} from '@macro-inc/graphics/loro/solid';
+} from '@quewd/graphics/loro/solid';
 import {
   ConnectorView,
   EllipseView,
   GraphicsSurface,
   RectangleView,
   TextView,
-} from '@macro-inc/graphics/solid';
+} from '@quewd/graphics/solid';
 import {
   type Component,
   createContext,

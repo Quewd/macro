@@ -24,7 +24,7 @@ import { formatLocale } from '@app/lib/i18n';
 import { ScopedPortal } from '@core/component/ScopedPortal';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { Popover } from '@kobalte/core/popover';
-import { createSolidMachine } from '@macro-inc/machine/solid';
+import { createSolidMachine } from '@quewd/machine/solid';
 import { format, isSameDay } from 'date-fns';
 import { createSignal, createUniqueId, onCleanup, Show } from 'solid-js';
 

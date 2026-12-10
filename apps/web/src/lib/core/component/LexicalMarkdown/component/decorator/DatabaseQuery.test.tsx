@@ -2,7 +2,7 @@ import { registerRichText } from '@lexical/rich-text';
 import {
   $createDatabaseQueryNode,
   DatabaseQueryNode,
-} from '@macro-inc/lexical-core/nodes/DatabaseQueryNode';
+} from '@quewd/lexical-core/nodes/DatabaseQueryNode';
 import { fireEvent, render, waitFor } from '@solidjs/testing-library';
 import {
   $createParagraphNode,

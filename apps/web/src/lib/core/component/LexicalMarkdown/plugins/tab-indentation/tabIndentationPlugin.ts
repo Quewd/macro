@@ -8,7 +8,7 @@ import {
   $getNearestBlockElementAncestorOrThrow,
   mergeRegister,
 } from '@lexical/utils';
-import { $isSelectionInsideCode } from '@macro-inc/lexical-core';
+import { $isSelectionInsideCode } from '@quewd/lexical-core';
 import type { ElementNode, LexicalCommand, LexicalEditor } from 'lexical';
 import {
   $getSelection,

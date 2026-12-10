@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { initSync } from '@ironcalc/wasm';
-import { createInitializedSpreadsheetCalculator } from '@macro-inc/spreadsheet/calculation';
+import { createInitializedSpreadsheetCalculator } from '@quewd/spreadsheet/calculation';
 import {
   importSpreadsheetSheets,
   readSpreadsheetWorkbook,
-} from '@macro-inc/spreadsheet/workbook-document';
+} from '@quewd/spreadsheet/workbook-document';
 import ExcelJS from 'exceljs';
 import { LoroDoc } from 'loro-crdt';
 import { beforeAll, describe, expect, it } from 'vitest';

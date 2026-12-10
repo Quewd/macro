@@ -1,8 +1,5 @@
-import {
-  type Websocket,
-  WebsocketEvent,
-} from '@macro-inc/collaboration/websocket';
 import { Telemetry } from '@macro-inc/observability';
+import { type Websocket, WebsocketEvent } from '@quewd/collaboration/websocket';
 import type { TrackEntityMessage } from './generated/schemas/trackEntityMessage';
 
 /** Socket lifecycle; a socket that stops retrying drops the user from every entity's presence. */

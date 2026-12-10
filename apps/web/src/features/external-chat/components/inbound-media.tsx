@@ -1,8 +1,8 @@
 import type { MediaItem } from '@channel/Media/media-items';
 import { MediaPreview } from '@channel/Message/MediaPreview';
 import { staticFileSizedUrl } from '@core/constant/servers';
-import { constrainImageDimensions } from '@macro-inc/lexical-core/utils/media';
 import MicrophoneIcon from '@phosphor/microphone.svg';
+import { constrainImageDimensions } from '@quewd/lexical-core/utils/media';
 import { createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import { formatDuration } from '../core/rich';
 import { InboundAttachmentPlaceholder } from './inbound-attachment';

@@ -1,12 +1,12 @@
 import { $isLinkNode, LinkNode } from '@lexical/link';
 import {
-  $isPullRequestMentionNode,
-  PullRequestMentionNode,
-} from '@macro-inc/lexical-core';
-import {
   fetchPullRequestByGithubKey,
   getCachedPullRequestByGithubKey,
 } from '@queries/storage/pr-mention';
+import {
+  $isPullRequestMentionNode,
+  PullRequestMentionNode,
+} from '@quewd/lexical-core';
 import type { ForeignEntity } from '@service-storage/generated/schemas';
 import {
   $createParagraphNode,

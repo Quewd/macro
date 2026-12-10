@@ -15,7 +15,7 @@ import {
   stretchShapes,
   translation,
   worldMatrix,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 
 export type LayoutField =
   | 'x'

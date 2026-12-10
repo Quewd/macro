@@ -1,8 +1,8 @@
 import '@app/index.css';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
 import { PosthogProvider } from '@app/lib/analytics/posthog';
-import { buildAgentSessionMentionMarkdown } from '@macro-inc/lexical-core';
 import { agentSessionKeys } from '@queries/agent-session/keys';
+import { buildAgentSessionMentionMarkdown } from '@quewd/lexical-core';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { For, onCleanup } from 'solid-js';
 import { render } from 'solid-js/web';

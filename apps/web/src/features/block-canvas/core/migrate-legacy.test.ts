@@ -3,7 +3,7 @@ import {
   createGraphicsEditor,
   drawableIds,
   setShapeLabelCommand,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import { LoroDoc } from 'loro-crdt';
 import { describe, expect, it, vi } from 'vitest';
 import { readSharedCanvas } from './collaboration';

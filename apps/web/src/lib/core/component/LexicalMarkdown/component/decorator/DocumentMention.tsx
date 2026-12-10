@@ -45,12 +45,6 @@ import ArrowsOut from '@icon/system/regular/arrows-out-simple.svg';
 import EyeSlashDuo from '@icon/system/regular/eye-slash.svg';
 import TrashSimple from '@icon/system/regular/trash-simple.svg';
 import WarningIcon from '@icon/system/regular/warning.svg';
-import {
-  $convertMentionToCard,
-  $isDocumentMentionNode,
-  DocumentCardNode,
-  type DocumentMentionDecoratorProps,
-} from '@macro-inc/lexical-core';
 import { useExternalChatDetailQuery } from '@queries/external-chats';
 import {
   type AccessiblePreviewItem,
@@ -64,6 +58,12 @@ import {
 import { useDatabaseDetailQuery } from '@queries/storage/databases';
 import { useFormDetailQuery } from '@queries/storage/forms';
 import { useSystemSkillsQuery } from '@queries/storage/system-skills';
+import {
+  $convertMentionToCard,
+  $isDocumentMentionNode,
+  DocumentCardNode,
+  type DocumentMentionDecoratorProps,
+} from '@quewd/lexical-core';
 import { blockNameToItemType } from '@service-storage/client';
 import { createCallback } from '@solid-primitives/rootless';
 import { Button, cn, Tooltip } from '@ui';

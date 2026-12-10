@@ -3,8 +3,8 @@ import {
   isCallRecord,
 } from '@app/features/block-agent/state/code-execution';
 import { isCodeExecution } from '@app/features/block-agent/state/tool-groups';
-import type { AgentActivityRow } from '@macro-inc/lexical-core';
 import { agentCodeExecutionQueryOptions } from '@queries/agent-session/code-execution';
+import type { AgentActivityRow } from '@quewd/lexical-core';
 import type {
   ActivityRow,
   FoldedMessage,

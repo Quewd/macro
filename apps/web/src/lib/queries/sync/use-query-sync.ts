@@ -1,7 +1,6 @@
 import { AgentSession } from '@core/agent-session/AgentSession';
 import { publishSessionActivity } from '@core/agent-session/session-activity';
 import { noteSessionActivity } from '@core/agent-session/session-turn';
-import { WebsocketEvent } from '@macro-inc/collaboration/websocket';
 import { handleAgentSessionChanges } from '@queries/agent-session/changes-sync';
 import { handleAgentSessionPreview } from '@queries/agent-session/preview';
 import { handleAgentSessionQueue } from '@queries/agent-session/queue-sync';
@@ -53,6 +52,7 @@ import {
   invalidateCurrentSystemStatus,
   SYSTEM_STATUS_MESSAGE_TYPE,
 } from '@queries/system-status/status';
+import { WebsocketEvent } from '@quewd/collaboration/websocket';
 import { handleRefreshCalendar } from '../calendar/sync';
 // Side-effect import: registers the scheduled-action live-update websocket
 // listener. Must be imported somewhere that always loads on app start — this

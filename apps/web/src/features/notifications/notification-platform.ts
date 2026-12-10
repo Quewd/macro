@@ -2,7 +2,7 @@ import { popsUpAtOnce } from '@app/features/agents-view/core/session-attention';
 import type { SessionNudge } from '@app/features/agents-view/primitives/session-nudges';
 import { getFaviconUrl } from '@app/util/favicon';
 import type { SplitManager } from '@components/app/split-layout/layoutManager';
-import { markdownToPlainText } from '@macro-inc/lexical-core';
+import { markdownToPlainText } from '@quewd/lexical-core';
 import { committedThemeAccent } from '../theme/signals/themeSignals';
 import { channelPlace } from './channel-place';
 import type { PlatformNotificationState } from './components/PlatformNotificationProvider';

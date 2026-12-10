@@ -1,4 +1,4 @@
-import { WebsocketConnectionState } from '@macro-inc/collaboration/websocket';
+import { WebsocketConnectionState } from '@quewd/collaboration/websocket';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ws } from './websocket';
 

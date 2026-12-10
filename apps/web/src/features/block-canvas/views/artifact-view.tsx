@@ -1,4 +1,4 @@
-import type { ShapeViewProps } from '@macro-inc/graphics/solid';
+import type { ShapeViewProps } from '@quewd/graphics/solid';
 import { Show } from 'solid-js';
 import { ArtifactFrame } from './artifact-frame';
 

@@ -1,1 +1,1 @@
-export * from '@macro-inc/spreadsheet/grid-selection';
+export * from '@quewd/spreadsheet/grid-selection';

@@ -1,5 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { createReconnectEffect } from '@macro-inc/collaboration/websocket';
+import { createReconnectEffect } from '@quewd/collaboration/websocket';
 import { ws } from '@service-connection/websocket';
 import { callKeys } from './call/keys';
 import { queryClient } from './client';

@@ -1,8 +1,8 @@
 import '../../../index.css';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
 import { PosthogProvider } from '@app/lib/analytics/posthog';
-import { createScene, type ShapeItem, translation } from '@macro-inc/graphics';
 import { queryClient } from '@queries/client';
+import { createScene, type ShapeItem, translation } from '@quewd/graphics';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { DragDropProvider } from '@thisbeyond/solid-dnd';
 import { render } from 'solid-js/web';

@@ -1,4 +1,4 @@
-import type { GraphicsEditor } from '@macro-inc/graphics';
+import type { GraphicsEditor } from '@quewd/graphics';
 import { createMemo, createSignal, onCleanup } from 'solid-js';
 import { parseDesignComponent } from '../core/design-component';
 

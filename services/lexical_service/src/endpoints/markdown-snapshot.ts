@@ -1,4 +1,4 @@
-import { markdownToLoroSnapshot } from '@macro-inc/lexical-core/markdown-loro-snapshot';
+import { markdownToLoroSnapshot } from '@quewd/lexical-core/markdown-loro-snapshot';
 import { OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { z } from 'zod';

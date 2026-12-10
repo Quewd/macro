@@ -2,12 +2,8 @@ import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isResponseFreeNetworkError } from '@core/util/request-error';
 import { ThrownResultError, thrownResultErrorHasCode } from '@core/util/result';
-import {
-  type Cleanup,
-  createMachine,
-  type MachineDef,
-} from '@macro-inc/machine';
 import { Telemetry } from '@macro-inc/observability';
+import { type Cleanup, createMachine, type MachineDef } from '@quewd/machine';
 import type { CallTokenResponse } from '@service-call/client';
 import type { DisconnectReason } from 'livekit-client';
 import { match } from 'ts-pattern';

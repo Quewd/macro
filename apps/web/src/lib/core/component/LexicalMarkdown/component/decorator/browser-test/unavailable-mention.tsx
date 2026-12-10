@@ -6,11 +6,6 @@ import { UserContextProvider } from '@core/context/user';
 import { onElementConnect } from '@core/util/onElementConnect';
 import { ThrownResultError } from '@core/util/result';
 import { $dfs } from '@lexical/utils';
-import {
-  $isDocumentMentionNode,
-  DocumentMentionNode,
-} from '@macro-inc/lexical-core';
-import { setDecorator } from '@macro-inc/lexical-core/decoratorRegistry';
 import { agentSessionKeys } from '@queries/agent-session/keys';
 import { authKeys } from '@queries/auth/keys';
 import type { UserInfoData } from '@queries/auth/user-info';
@@ -20,6 +15,11 @@ import type { PreviewItem, PreviewItemNoAccess } from '@queries/preview/types';
 import { databaseDetailQueryOptions } from '@queries/storage/databases';
 import { formDetailQueryOptions } from '@queries/storage/forms';
 import { systemSkillsQueryOptions } from '@queries/storage/system-skills';
+import {
+  $isDocumentMentionNode,
+  DocumentMentionNode,
+} from '@quewd/lexical-core';
+import { setDecorator } from '@quewd/lexical-core/decoratorRegistry';
 import { MemoryRouter, Route } from '@solidjs/router';
 import { QueryClientProvider } from '@tanstack/solid-query';
 import { $createNodeSelection, $setSelection } from 'lexical';

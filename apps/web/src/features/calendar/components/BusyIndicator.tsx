@@ -1,5 +1,5 @@
 import { t } from '@app/lib/i18n';
-import BriefcaseIcon from '@macro-inc/entity-icons/svg/briefcase.svg';
+import BriefcaseIcon from '@quewd/entity-icons/svg/briefcase.svg';
 import { Tooltip } from '@ui';
 import { Show } from 'solid-js';
 

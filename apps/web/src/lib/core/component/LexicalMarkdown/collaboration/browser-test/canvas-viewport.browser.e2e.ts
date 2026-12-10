@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
+import { test as base, expect, type Page } from '@playwright/test';
 import {
   FromPeer,
   FromRemote,
   type IFromRemote,
-} from '@macro-inc/collaboration/sync-service/generated/schema';
-import { test as base, expect, type Page } from '@playwright/test';
+} from '@quewd/collaboration/sync-service/generated/schema';
 import { LoroDoc, LoroMap, VersionVector } from 'loro-crdt';
 import { type WebSocket, WebSocketServer } from 'ws';
 import {

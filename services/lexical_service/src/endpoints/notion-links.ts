@@ -1,7 +1,7 @@
 import {
   type NotionReference,
   parseNotionReference,
-} from '@macro-inc/lexical-core/notion/links';
+} from '@quewd/lexical-core/notion/links';
 import { OpenAPIRoute } from 'chanfana';
 import type { Context } from 'hono';
 import { LoroDoc, LoroMap, LoroMovableList } from 'loro-crdt';

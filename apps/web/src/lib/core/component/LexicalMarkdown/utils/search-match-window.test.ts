@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { $isListNode } from '@lexical/list';
-import { SupportedNodeTypes } from '@macro-inc/lexical-core';
+import { SupportedNodeTypes } from '@quewd/lexical-core';
 import { $getRoot, createEditor } from 'lexical';
 import { describe, expect, it, vi } from 'vitest';
 import { editorStateAsMarkdown, setEditorStateFromMarkdown } from '../utils';

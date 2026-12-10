@@ -1,5 +1,5 @@
 import { $dfsIterator, $findMatchingParent } from '@lexical/utils';
-import { $isSearchMatchNode } from '@macro-inc/lexical-core/nodes/SearchMatchNode';
+import { $isSearchMatchNode } from '@quewd/lexical-core/nodes/SearchMatchNode';
 import {
   $isElementNode,
   $isLineBreakNode,

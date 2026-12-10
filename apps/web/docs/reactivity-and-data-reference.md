@@ -159,7 +159,7 @@ The libraries rule applies across `apps/web` and `packages/` except
   `catchToResult` for legacy `ResultError`.
 - **FE-79** Keep handlers free of Solid, timers, and queries (move the table
   to its own module once it grows). `createSolidMachine` (from
-  `@macro-inc/machine/solid`) is disposed by its Solid owner; outside an
+  `@quewd/machine/solid`) is disposed by its Solid owner; outside an
   owner, call `dispose()`. Read `state()` or `matches(tag)` and send events
   with `dispatch`. A `scopes` entry returns its cleanup if it has one;
   commands run by `execute`. Wrap a scope in `solidScope` only when it needs

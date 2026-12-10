@@ -1,6 +1,8 @@
 /**
  * @file Wrap the Lexical Editor in some helpful utilities.
  */
+
+import { Telemetry } from '@macro-inc/observability';
 import {
   type EditorType,
   type NodeIdMappings,
@@ -8,8 +10,7 @@ import {
   nodeIdPlugin,
   RegisteredNodesByType,
   SupportedNodeTypes,
-} from '@macro-inc/lexical-core';
-import { Telemetry } from '@macro-inc/observability';
+} from '@quewd/lexical-core';
 import type { NodeKey } from 'lexical';
 import {
   createEditor,

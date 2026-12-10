@@ -3,7 +3,7 @@ import {
   ARTIFACT_HTML_MAX_LENGTH,
   type ArtifactContent,
   type ArtifactItem,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 import { artifactKind, usesArtifactLibrary } from '../core/artifact-document';
 import {

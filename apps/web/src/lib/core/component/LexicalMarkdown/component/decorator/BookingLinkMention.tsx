@@ -8,7 +8,7 @@ import {
   BACKGROUND_UPDATE_TAGS,
   type BookingLinkMentionDecoratorProps,
   parseBookingUrl,
-} from '@macro-inc/lexical-core';
+} from '@quewd/lexical-core';
 import { cn, Surface } from '@ui';
 import {
   $getNodeByKey,

@@ -23,10 +23,10 @@
 			"bun-types"
 		],
 		"paths": {
-			"@macro-inc/lexical-core": [
+			"@quewd/lexical-core": [
 				"../../packages/lexical-core"
 			],
-			"@macro-inc/lexical-core/*": [
+			"@quewd/lexical-core/*": [
 				"../../packages/lexical-core/*"
 			]
 		}

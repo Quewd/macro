@@ -1,4 +1,4 @@
-import { cellPlainText } from '@macro-inc/spreadsheet/cell-mentions';
+import { cellPlainText } from '@quewd/spreadsheet/cell-mentions';
 import {
   excelTotalsFunction,
   MAX_SHEET_TABLES,
@@ -9,11 +9,11 @@ import {
   tableColumnNames,
   totalsFunction,
   validSheetTable,
-} from '@macro-inc/spreadsheet/sheet-tables';
+} from '@quewd/spreadsheet/sheet-tables';
 import {
   qualifyStructuredReferences,
   type WorkbookTable,
-} from '@macro-inc/spreadsheet/structured-references';
+} from '@quewd/spreadsheet/structured-references';
 import {
   formatCellAddress,
   SPREADSHEET_MAX_ROWS,

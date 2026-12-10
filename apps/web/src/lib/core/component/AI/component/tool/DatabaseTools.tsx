@@ -17,11 +17,11 @@ import { isFeatureEnabled, showDatabaseSql } from '@core/constant/featureFlags';
 import { fireAndForget } from '@core/util/fireAndForget';
 import DatabaseIcon from '@icon/system/regular/database.svg';
 import TableIcon from '@icon/system/regular/table.svg';
-import { decodeHtmlEntities } from '@macro-inc/lexical-core/utils/html-entities';
 import {
   invalidateDatabase,
   useDatabaseDetailQuery,
 } from '@queries/storage/databases';
+import { decodeHtmlEntities } from '@quewd/lexical-core/utils/html-entities';
 import type { NamedTool } from '@service-cognition/generated/tools/tool';
 import { createSignal, For, Show } from 'solid-js';
 import { match } from 'ts-pattern';

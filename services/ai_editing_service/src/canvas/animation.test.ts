@@ -1,4 +1,4 @@
-import { createScene } from '@macro-inc/graphics';
+import { createScene } from '@quewd/graphics';
 import { describe, expect, it } from 'vitest';
 import {
   type CanvasPresentation,

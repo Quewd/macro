@@ -9,7 +9,7 @@ import {
   setArtifactCommand,
   setPresentationOrderCommand,
   styleCommand,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import { Button, CopyButton } from '@ui';
 import { createMemo, Show } from 'solid-js';
 import { ArtifactInspector } from '../../components/artifact-inspector';

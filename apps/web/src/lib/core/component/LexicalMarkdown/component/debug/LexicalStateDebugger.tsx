@@ -1,5 +1,5 @@
 import { CodeNode } from '@lexical/code';
-import type { CommentNode, ElementName } from '@macro-inc/lexical-core';
+import type { CommentNode, ElementName } from '@quewd/lexical-core';
 import {
   $getId,
   $getPeerId,
@@ -8,7 +8,7 @@ import {
   DocumentMentionNode,
   ImageNode,
   UserMentionNode,
-} from '@macro-inc/lexical-core';
+} from '@quewd/lexical-core';
 import { cn, Layer } from '@ui';
 import {
   $getNodeByKey,

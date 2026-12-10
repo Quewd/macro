@@ -1,7 +1,7 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { sanitizeEmailHtml } from '@macro-inc/email-renderer';
 import { authKeys } from '@queries/auth/keys';
 import { emailKeys } from '@queries/email/keys';
+import { sanitizeEmailHtml } from '@quewd/email-renderer';
 import type {
   Link,
   ListLinksResponse,

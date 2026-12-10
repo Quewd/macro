@@ -2,7 +2,7 @@ import {
   canLabel,
   type GraphicsDocument,
   type RichText,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import type { SerializedEditorState } from 'lexical';
 
 export {
@@ -10,13 +10,13 @@ export {
   richTextPlainText,
   type TextAlign,
   validCanvasText,
-} from '@macro-inc/lexical-core/canvas-text';
+} from '@quewd/lexical-core/canvas-text';
 
 import {
   plainRichText,
   type TextAlign,
   validCanvasText,
-} from '@macro-inc/lexical-core/canvas-text';
+} from '@quewd/lexical-core/canvas-text';
 
 /** Lexical's text format bits. */
 const BOLD = 1;

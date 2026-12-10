@@ -27,8 +27,6 @@ import {
 } from '@core/messages/scroll-to-rendered-target';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { onElementConnect } from '@core/util/onElementConnect';
-import type { LoroManager } from '@macro-inc/collaboration/collab/manager';
-import type { CommentNode } from '@macro-inc/lexical-core';
 import { Telemetry } from '@macro-inc/observability';
 import {
   useMessageLink,
@@ -37,6 +35,8 @@ import {
 import { usePatchThreadMutation } from '@queries/messages/mutations';
 import { hasPostedComment } from '@queries/messages/posted-comment';
 import { onThreadStateUpdated } from '@queries/messages/sync';
+import type { LoroManager } from '@quewd/collaboration/collab/manager';
+import type { CommentNode } from '@quewd/lexical-core';
 import type { MessageThread } from '@service-storage/messages';
 import {
   $getNodeByKey,

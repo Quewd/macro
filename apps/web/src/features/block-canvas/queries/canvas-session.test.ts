@@ -1,17 +1,17 @@
-import { noopChatter } from '@macro-inc/collaboration/collab/chatter';
-import type { SnapshotStore } from '@macro-inc/collaboration/collab/snapshot-store';
+import { noopChatter } from '@quewd/collaboration/collab/chatter';
+import type { SnapshotStore } from '@quewd/collaboration/collab/snapshot-store';
 import {
   createNoopLiveSyncSource,
   type SyncSourceEvent,
   SyncSourceStatus,
-} from '@macro-inc/collaboration/collab/source';
-import { InMemoryWALStore } from '@macro-inc/collaboration/collab/wal';
+} from '@quewd/collaboration/collab/source';
+import { InMemoryWALStore } from '@quewd/collaboration/collab/wal';
 import {
   createGraphicsEditorFromBackend,
   translation,
   worldMatrix,
-} from '@macro-inc/graphics';
-import { createLoroGraphicsBackendFromDoc } from '@macro-inc/graphics/loro';
+} from '@quewd/graphics';
+import { createLoroGraphicsBackendFromDoc } from '@quewd/graphics/loro';
 import { LoroDoc } from 'loro-crdt';
 import { errAsync, okAsync } from 'neverthrow';
 import { createEffect, createRoot, createSignal, on } from 'solid-js';

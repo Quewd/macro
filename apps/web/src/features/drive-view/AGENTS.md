@@ -18,7 +18,7 @@ the on-device cache (`lib/graphql-cache`), Projects (`features/projects`).
 
 ## Gotchas
 
-- Model modes with lifecycles (writes in flight, timers) as `@macro-inc/machine`
+- Model modes with lifecycles (writes in flight, timers) as `@quewd/machine`
   machines, never interdependent booleans. Keep typed text outside machine
   states; keep selection in the view (`registerSelection`), never in context.
 - `trashEntity` updates Soup lists through cache effects: Trash refetches only

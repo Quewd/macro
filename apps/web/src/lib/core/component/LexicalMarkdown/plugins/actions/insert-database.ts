@@ -1,12 +1,12 @@
 import { toast } from '@core/component/Toast/Toast';
 import { trackMention, untrackMention } from '@core/signal/mention';
+import { createDatabase } from '@queries/storage/databases';
 import {
   $convertMentionToCard,
   $createAwaitNode,
   $createDocumentMentionNode,
   $isAwaitNode,
-} from '@macro-inc/lexical-core';
-import { createDatabase } from '@queries/storage/databases';
+} from '@quewd/lexical-core';
 import {
   $createParagraphNode,
   $getNodeByKey,

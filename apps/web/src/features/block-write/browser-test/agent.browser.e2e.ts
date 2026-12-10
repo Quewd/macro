@@ -1,5 +1,5 @@
-import type { DocxAgentRequest } from '@macro-inc/collaboration/docx/agent';
 import { expect, type Page, test } from '@playwright/test';
+import type { DocxAgentRequest } from '@quewd/collaboration/docx/agent';
 import type { Miniflare } from 'miniflare';
 import { fixtureUrl, startSyncServer } from './sync-server';
 

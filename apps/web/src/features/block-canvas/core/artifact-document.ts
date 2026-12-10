@@ -1,4 +1,4 @@
-import type { ArtifactLibrary } from '@macro-inc/graphics/loro';
+import type { ArtifactLibrary } from '@quewd/graphics/loro';
 import editBridgeSource from './artifact-runtime/edit-bridge.js?raw';
 import { stampSourcePaths } from './artifact-source-edit';
 import {

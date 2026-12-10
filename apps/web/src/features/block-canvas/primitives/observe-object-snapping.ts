@@ -1,5 +1,5 @@
-import type { GraphicsEditor, ObjectSnapStats } from '@macro-inc/graphics';
 import { Telemetry } from '@macro-inc/observability';
+import type { GraphicsEditor, ObjectSnapStats } from '@quewd/graphics';
 import { onCleanup } from 'solid-js';
 
 /** One trace per gesture, with aggregate query work rather than per-pointer spans. */

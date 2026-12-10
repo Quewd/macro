@@ -2,7 +2,7 @@ import {
   type ArtifactItem,
   sortKeysBetween,
   translation,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import { createRoot, createSignal } from 'solid-js';
 import { describe, expect, it } from 'vitest';
 import type { SourceEditError } from '../core/artifact-source-edit';

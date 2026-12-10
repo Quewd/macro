@@ -27,12 +27,12 @@ import GitCommitIcon from '@icon/system/regular/git-commit.svg';
 import GitPullRequestIcon from '@icon/system/regular/git-pull-request.svg';
 import TimerIcon from '@icon/system/regular/timer.svg';
 import XCircleIcon from '@icon/system/regular/x-circle.svg';
+import GithubLogoIcon from '@phosphor/github-logo.svg';
+import SlackLogoIcon from '@phosphor/slack-logo.svg';
 import {
   type CursorSystemNotificationDecoratorProps,
   normalizeGithubMarkdown,
-} from '@macro-inc/lexical-core';
-import GithubLogoIcon from '@phosphor/github-logo.svg';
-import SlackLogoIcon from '@phosphor/slack-logo.svg';
+} from '@quewd/lexical-core';
 import { createResizeObserver } from '@solid-primitives/resize-observer';
 import { Button, Card, cn } from '@ui';
 import {

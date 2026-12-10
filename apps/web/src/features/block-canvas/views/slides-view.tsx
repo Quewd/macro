@@ -16,10 +16,7 @@ import Shapes from '@icon/system/regular/shapes.svg';
 import SidebarSimple from '@icon/system/regular/sidebar-simple.svg';
 import TableIcon from '@icon/system/regular/table.svg';
 import TextT from '@icon/system/regular/text-t.svg';
-import {
-  ARTIFACT_HTML_MAX_LENGTH,
-  type GraphicsEditor,
-} from '@macro-inc/graphics';
+import { ARTIFACT_HTML_MAX_LENGTH, type GraphicsEditor } from '@quewd/graphics';
 import { Button, ButtonGroup, Dropdown } from '@ui';
 import {
   createMemo,

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { LoroManager } from '@macro-inc/collaboration/collab/manager';
+import { LoroManager } from '@quewd/collaboration/collab/manager';
 import {
   $addSharedPeer,
   $createCommentNode,
@@ -14,9 +14,9 @@ import {
   DocumentCardNode,
   LOCAL_STATUS_TAG,
   nodeIdPlugin,
-} from '@macro-inc/lexical-core';
-import { MARKDOWN_LORO_SCHEMA } from '@macro-inc/lexical-core/markdown-loro-schema';
-import { serializedEditorStateToLoroSnapshot } from '@macro-inc/lexical-core/markdown-loro-snapshot';
+} from '@quewd/lexical-core';
+import { MARKDOWN_LORO_SCHEMA } from '@quewd/lexical-core/markdown-loro-schema';
+import { serializedEditorStateToLoroSnapshot } from '@quewd/lexical-core/markdown-loro-snapshot';
 import {
   $createParagraphNode,
   $createTextNode,

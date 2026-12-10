@@ -4,7 +4,7 @@ Part of Documents' AI editing: a Cloudflare Worker that joins a document as a re
 collaboration peer and streams AI-driven edits through it, plus the Canvas, DOCX, forms,
 spreadsheet, markdown-body and comment-mark endpoints. Read `AI_EDITING.md` (the full edit
 flow) before touching it; see also `src/spreadsheet/README.md` and
-`docs/architecture/canvas.md`. The Loro/sync wire protocol is `@macro-inc/collaboration`.
+`docs/architecture/canvas.md`. The Loro/sync wire protocol is `@quewd/collaboration`.
 
 - `src/endpoints/index.ts`: the route table, one file per surface.
 - `src/run-edit.ts`: `runEditSession` (joins sync-service, drives the agents, flushes

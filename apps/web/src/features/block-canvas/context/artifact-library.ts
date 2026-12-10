@@ -1,7 +1,7 @@
 import type {
   ArtifactLibrary,
   ArtifactLibraryEdit,
-} from '@macro-inc/graphics/loro';
+} from '@quewd/graphics/loro';
 import { type Accessor, createContext, useContext } from 'solid-js';
 import type { ArtifactImages } from '../core/artifact-document';
 

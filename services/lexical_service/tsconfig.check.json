@@ -2,11 +2,11 @@
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
 		"paths": {
-			"@macro-inc/lexical-core/markdown-loro-snapshot": [
+			"@quewd/lexical-core/markdown-loro-snapshot": [
 				"./src/types/markdown-loro-snapshot.d.ts"
 			],
-			"@macro-inc/lexical-core": ["../../packages/lexical-core/"],
-			"@macro-inc/lexical-core/*": ["../../packages/lexical-core/*"]
+			"@quewd/lexical-core": ["../../packages/lexical-core/"],
+			"@quewd/lexical-core/*": ["../../packages/lexical-core/*"]
 		}
 	}
 }

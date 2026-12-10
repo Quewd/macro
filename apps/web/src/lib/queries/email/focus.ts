@@ -2,8 +2,8 @@ import { TRACE_PARENT_CONTEXT_KEY } from '@app/lib/urql-solid/trace-parent-excha
 import { type EmailEntity, isEmailEntity } from '@entity';
 import { normalizedCacheResultMetadata } from '@graphql-cache/exchange/normalized-cache-exchange';
 import { createLiveQuery } from '@graphql-cache/solid/create-live-query';
-import { WebsocketEvent } from '@macro-inc/collaboration/websocket';
 import { Telemetry, type TraceContext } from '@macro-inc/observability';
+import { WebsocketEvent } from '@quewd/collaboration/websocket';
 import {
   createConnectionWebsocketEffect,
   parseWebsocketPayload,

@@ -24,7 +24,7 @@
  * but the last unchanged from one version to the next.
  */
 
-import { codeFenceLines } from '@macro-inc/lexical-core/transformers/transformers';
+import { codeFenceLines } from '@quewd/lexical-core/transformers/transformers';
 
 const HEADING = /^#{1,6}(?:[ \t]|$)/;
 const FENCE_AT_COLUMN_ZERO = /^`{3,}/;

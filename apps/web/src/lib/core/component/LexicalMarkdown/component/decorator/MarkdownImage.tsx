@@ -16,8 +16,8 @@ import {
   $isImageNode,
   BACKGROUND_UPDATE_TAGS,
   type ImageDecoratorProps,
-} from '@macro-inc/lexical-core';
-import { calculateEffectiveDimensions } from '@macro-inc/lexical-core/utils/media';
+} from '@quewd/lexical-core';
+import { calculateEffectiveDimensions } from '@quewd/lexical-core/utils/media';
 import { debounce } from '@solid-primitives/scheduled';
 import { cn, Layer } from '@ui';
 import {

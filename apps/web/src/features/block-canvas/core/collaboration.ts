@@ -1,7 +1,4 @@
-import {
-  createLoroSeed,
-  readLoroGraphicsDocument,
-} from '@macro-inc/graphics/loro';
+import { createLoroSeed, readLoroGraphicsDocument } from '@quewd/graphics/loro';
 import { LoroDoc } from 'loro-crdt';
 import { type CanvasFile, readCanvasFile } from './document-format';
 

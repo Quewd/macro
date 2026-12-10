@@ -7,9 +7,9 @@
  */
 
 import { fireAndForget } from '@core/util/fireAndForget';
-import { markdownToPlainText } from '@macro-inc/lexical-core';
 import { useMessageRootsQuery } from '@queries/messages/document-messages';
 import { usePatchThreadMutation } from '@queries/messages/mutations';
+import { markdownToPlainText } from '@quewd/lexical-core';
 import type { NewThreadAnchor } from '@service-storage/generated/schemas/newThreadAnchor';
 import type { ThreadAnchor } from '@service-storage/generated/schemas/threadAnchor';
 import type { MessageListItem } from '@service-storage/messages';

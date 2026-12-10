@@ -7,7 +7,7 @@ import {
   type DatabaseQueryChartMode,
   type DatabaseQueryDisplayMode,
   parseDatabaseQueryChart,
-} from '@macro-inc/lexical-core/nodes/databaseQueryData';
+} from '@quewd/lexical-core/nodes/databaseQueryData';
 import {
   type ReferenceNames,
   resultCell,

@@ -9,7 +9,7 @@ import {
 } from '@core/component/LexicalMarkdown/utils';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { $dfs } from '@lexical/utils';
-import { $isImageNode, $isVideoNode } from '@macro-inc/lexical-core';
+import { $isImageNode, $isVideoNode } from '@quewd/lexical-core';
 import type { LexicalEditor } from 'lexical';
 import { tabbable } from 'tabbable';
 

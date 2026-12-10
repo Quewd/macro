@@ -1,4 +1,4 @@
-import { $createCommentNode, CommentNode } from '@macro-inc/lexical-core';
+import { $createCommentNode, CommentNode } from '@quewd/lexical-core';
 import {
   $createParagraphNode,
   $createRangeSelection,

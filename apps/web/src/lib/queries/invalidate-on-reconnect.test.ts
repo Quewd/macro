@@ -34,7 +34,7 @@ vi.mock('./client', async () => {
   return { queryClient: mocks.client };
 });
 vi.mock('@service-connection/websocket', () => ({ ws: {} }));
-vi.mock('@macro-inc/collaboration/websocket', () => ({
+vi.mock('@quewd/collaboration/websocket', () => ({
   createReconnectEffect: (_ws: unknown, callback: () => void) => {
     mocks.onReconnect = callback;
   },

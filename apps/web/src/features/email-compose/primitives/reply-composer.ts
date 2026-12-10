@@ -11,7 +11,7 @@ import { $generateHtmlFromNodes } from '@lexical/html';
 import {
   $appendWatermarkNodeToLast,
   $removeAllWatermarkNodes,
-} from '@macro-inc/lexical-core';
+} from '@quewd/lexical-core';
 import type { LexicalEditor } from 'lexical';
 import { $addUpdateTag, $getRoot } from 'lexical';
 import {

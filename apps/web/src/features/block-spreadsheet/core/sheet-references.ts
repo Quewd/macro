@@ -1,1 +1,1 @@
-export * from '@macro-inc/spreadsheet/sheet-references';
+export * from '@quewd/spreadsheet/sheet-references';

@@ -1,18 +1,18 @@
 import { DocumentPreviewContent } from '@core/component/DocumentPreview';
 import { fileTypeToBlockName } from '@core/constant/allBlocks';
-import type { GraphicsEditor } from '@macro-inc/graphics';
-import type { GraphicsPresence } from '@macro-inc/graphics/loro';
+import type { GraphicsEditor } from '@quewd/graphics';
+import type { GraphicsPresence } from '@quewd/graphics/loro';
 import {
   attachPresencePointer,
   GraphicsPresenceOverlay,
-} from '@macro-inc/graphics/loro/solid';
+} from '@quewd/graphics/loro/solid';
 import {
   ConnectorView,
   EllipseView,
   GraphicsSurface,
   RectangleView,
   TextView,
-} from '@macro-inc/graphics/solid';
+} from '@quewd/graphics/solid';
 import {
   createContext,
   createSignal,

@@ -8,7 +8,7 @@ task statuses, uploads, and catalog generation (`tooling/icons/AGENTS.md`).
 
 - `entity-appearance.tsx` + `appearance-dialog.tsx`: the lazy editor launcher
   and production mutation wiring; `appearance-menu.tsx`: the device switch.
-- `core/`: eligibility, the `@macro-inc/entity-icons` catalog, grid traversal.
+- `core/`: eligibility, the `@quewd/entity-icons` catalog, grid traversal.
 - `primitives/create-appearance-editor.ts`: immediate picks and guarded async
   settlement; `create-recent-icons.ts`: account-scoped recents.
 - `queries/save-entity-appearance.ts`: `setEntityAppearance`, per-service

@@ -1,7 +1,7 @@
 import type { BlockName } from '@core/block';
 import { smoothScroll } from '@core/util/scrollBehavior';
 import { mergeRegister } from '@lexical/utils';
-import { $getId, type NodeIdMappings } from '@macro-inc/lexical-core';
+import { $getId, type NodeIdMappings } from '@quewd/lexical-core';
 import {
   $getNodeByKey,
   $getRoot,

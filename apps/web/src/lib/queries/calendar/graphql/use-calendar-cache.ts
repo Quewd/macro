@@ -1,7 +1,7 @@
 import { createCrossTabBus } from '@core/cross-tab/cross-tab-bus';
 import { createTabLeaderSignal } from '@core/cross-tab/tab-leader';
-import { createReconnectEffect } from '@macro-inc/collaboration/websocket';
 import { queryClient } from '@queries/client';
+import { createReconnectEffect } from '@quewd/collaboration/websocket';
 import { ws } from '@service-connection/websocket';
 import { CalendarSyncStatus } from '@service-storage/generated/schemas/calendarSyncStatus';
 import { subscribeGraphqlSoupReconnected } from '@service-storage/graphql-soup';

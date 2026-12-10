@@ -1,5 +1,5 @@
 ---
-description: "Use the web app's standard libraries and house helpers: ts-pattern, neverthrow, TanStack Query, solid-primitives, @macro-inc/machine, Kobalte wrappers, and friends."
+description: "Use the web app's standard libraries and house helpers: ts-pattern, neverthrow, TanStack Query, solid-primitives, @quewd/machine, Kobalte wrappers, and friends."
 paths:
   - "apps/web/**"
   - "packages/**"
@@ -31,7 +31,7 @@ Details: [reference](../../../apps/web/docs/reactivity-and-data-reference.md#lib
 - **FE-39** Check `@solid-primitives/*` first and declare what you import. Debounce
   through `@core/util/debounce` (`debouncedDependent`), never `setTimeout` pairs; a
   phase's one-shot timer goes in a machine scope (FE-79).
-- **FE-79** State machines use `@macro-inc/machine` (FE-80 says when): a pure
+- **FE-79** State machines use `@quewd/machine` (FE-80 says when): a pure
   `MachineDef` tested with `step`/`simulate`, run by `createSolidMachine`; a state's
   timers, listeners, and async work go in `scopes`, one-shot effects in commands
   (`packages/machine/README.md`).

@@ -10,7 +10,7 @@ import {
   $isVideoNode,
   BACKGROUND_UPDATE_TAGS,
   type VideoDecoratorProps,
-} from '@macro-inc/lexical-core';
+} from '@quewd/lexical-core';
 import { debounce } from '@solid-primitives/scheduled';
 import { Button, cn } from '@ui';
 import {

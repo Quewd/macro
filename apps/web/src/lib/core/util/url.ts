@@ -1,7 +1,7 @@
 import {
   isAllowedLinkUrl,
   LINK_PROTOCOLS,
-} from '@macro-inc/lexical-core/utils/link-url';
+} from '@quewd/lexical-core/utils/link-url';
 import { invoke } from '@tauri-apps/api/core';
 import shortuuid from 'short-uuid';
 import { fireAndForget } from './fireAndForget';

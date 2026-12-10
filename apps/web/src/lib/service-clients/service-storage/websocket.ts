@@ -4,8 +4,8 @@ import {
   type Websocket,
   WebsocketBuilder,
   WebsocketEvent,
-} from '@macro-inc/collaboration/websocket';
-import { createWebsocketStateSignal } from '@macro-inc/collaboration/websocket/solid/state-signal';
+} from '@quewd/collaboration/websocket';
+import { createWebsocketStateSignal } from '@quewd/collaboration/websocket/solid/state-signal';
 import { createEffect, createRoot, createSignal, onCleanup } from 'solid-js';
 import { v7 as uuidv7 } from 'uuid';
 import { createSessionWebsocketTelemetry } from '../session-websocket-telemetry';

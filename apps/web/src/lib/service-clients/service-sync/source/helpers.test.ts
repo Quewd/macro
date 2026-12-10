@@ -1,17 +1,17 @@
+import { NOOP_SPAN } from '@macro-inc/observability';
 import {
   type UrlResolver,
   WebsocketBuilder,
   WebsocketConnectionState,
-} from '@macro-inc/collaboration/websocket';
-import { createWebsocketStateSignal } from '@macro-inc/collaboration/websocket/solid/state-signal';
-import { NOOP_SPAN } from '@macro-inc/observability';
+} from '@quewd/collaboration/websocket';
+import { createWebsocketStateSignal } from '@quewd/collaboration/websocket/solid/state-signal';
 import { createRoot } from 'solid-js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   socket: vi.fn<(resolver: UrlResolver) => object>(() => ({})),
 }));
-vi.mock('@macro-inc/collaboration/sync-service/socket', () => ({
+vi.mock('@quewd/collaboration/sync-service/socket', () => ({
   createSyncSocket: mocks.socket,
 }));
 vi.mock('@core/constant/servers', async (importOriginal) => ({

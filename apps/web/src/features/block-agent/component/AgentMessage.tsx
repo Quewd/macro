@@ -24,10 +24,10 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import { messageSendMotion } from '@core/util/message-send-motion';
 import { catchToResult } from '@core/util/result';
 import { openExternalUrl } from '@core/util/url';
-import { stripAgentContext } from '@macro-inc/lexical-core/utils/parsers';
 import { firstPartyBotName } from '@queries/bots/first-party-bot-name';
 import { useBotProfile } from '@queries/bots/profiles';
 import { queryReadyGate } from '@queries/gate';
+import { stripAgentContext } from '@quewd/lexical-core/utils/parsers';
 import type {
   FoldedMessage,
   MessagePart,

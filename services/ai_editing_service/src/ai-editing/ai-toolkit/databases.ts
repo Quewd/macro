@@ -3,13 +3,13 @@ import {
   $isDatabaseQueryNode,
   type DatabaseQueryNode,
   parseDatabaseQueryJson,
-} from '@macro-inc/lexical-core/nodes/DatabaseQueryNode';
-import { $isDocumentCardNode } from '@macro-inc/lexical-core/nodes/DocumentCardNode';
+} from '@quewd/lexical-core/nodes/DatabaseQueryNode';
+import { $isDocumentCardNode } from '@quewd/lexical-core/nodes/DocumentCardNode';
 import {
   type DatabaseQueryData,
   isDatabaseQueryChartMode,
   parseDatabaseQueryData,
-} from '@macro-inc/lexical-core/nodes/databaseQueryData';
+} from '@quewd/lexical-core/nodes/databaseQueryData';
 import type { LexicalNode } from 'lexical';
 import { EditError } from '../editor/errors';
 import type { DatabaseQueryView } from '../editor/ops';

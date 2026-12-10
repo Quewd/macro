@@ -1,6 +1,6 @@
 import { CLOSE_EMOJI_SEARCH_COMMAND } from '@core/component/LexicalMarkdown/plugins/emojis/emojisPlugin';
-import { createNoopLiveSyncSource } from '@macro-inc/collaboration/collab/source';
-import { $createInlineSearchNode } from '@macro-inc/lexical-core';
+import { createNoopLiveSyncSource } from '@quewd/collaboration/collab/source';
+import { $createInlineSearchNode } from '@quewd/lexical-core';
 import { render } from '@solidjs/testing-library';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import {

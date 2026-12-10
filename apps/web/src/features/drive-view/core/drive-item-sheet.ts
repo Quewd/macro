@@ -1,4 +1,4 @@
-import type { MachineDef, Transition } from '@macro-inc/machine';
+import type { MachineDef, Transition } from '@quewd/machine';
 import { match } from 'ts-pattern';
 
 /**

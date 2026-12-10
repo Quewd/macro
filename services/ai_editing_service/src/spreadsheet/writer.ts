@@ -2,14 +2,14 @@ import { Telemetry } from '@macro-inc/observability';
 import type {
   SpreadsheetEditResponse,
   SpreadsheetSheetSummary,
-} from '@macro-inc/spreadsheet/ai-types';
+} from '@quewd/spreadsheet/ai-types';
 import {
   calculateSpreadsheetForAi,
   prepareSpreadsheetEdit,
   readSpreadsheetForAi,
-} from '@macro-inc/spreadsheet/ai-workbook';
-import type { SpreadsheetCalculator } from '@macro-inc/spreadsheet/calculation';
-import { validateSpreadsheetDocument } from '@macro-inc/spreadsheet/document-validation';
+} from '@quewd/spreadsheet/ai-workbook';
+import type { SpreadsheetCalculator } from '@quewd/spreadsheet/calculation';
+import { validateSpreadsheetDocument } from '@quewd/spreadsheet/document-validation';
 import {
   generateText,
   hasToolCall,

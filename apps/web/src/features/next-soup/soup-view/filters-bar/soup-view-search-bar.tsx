@@ -31,7 +31,7 @@ import type { ValidHotkey } from '@core/hotkey/types';
 import { typesAnAddress } from '@core/util/member-address-match';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import XIcon from '@icon/system/regular/x.svg?component-solid';
-import { markdownToSearchText } from '@macro-inc/lexical-core/utils/parsers';
+import { markdownToSearchText } from '@quewd/lexical-core/utils/parsers';
 import { cn, Hotkey, Tooltip } from '@ui';
 import {
   $getRoot,

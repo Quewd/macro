@@ -1,14 +1,14 @@
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { useIsAuthenticated } from '@core/auth';
+import { TagDot } from '@property/tags/TagDot';
+import { navigateToTag } from '@property/tags/tagNavigation';
+import { useTagsQuery } from '@queries/properties/tags';
 import {
   $isTagMentionNode,
   BACKGROUND_UPDATE_TAGS,
   type TagMentionDecoratorProps,
-} from '@macro-inc/lexical-core';
-import { TagDot } from '@property/tags/TagDot';
-import { navigateToTag } from '@property/tags/tagNavigation';
-import { useTagsQuery } from '@queries/properties/tags';
+} from '@quewd/lexical-core';
 import {
   $getNodeByKey,
   COMMAND_PRIORITY_NORMAL,

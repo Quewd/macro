@@ -38,7 +38,7 @@ scroll position does not move while the node loads.
 
 A decorator or plugin that writes on its own (saving a size it measured, a URL
 it resolved, data it loaded) tags the update with `BACKGROUND_UPDATE_TAGS` from
-`@macro-inc/lexical-core` and writes only when the value changed, never just
+`@quewd/lexical-core` and writes only when the value changed, never just
 because it mounted. Lexical keeps a blurred editor's selection, and an untagged
 update writes it back into the page. Our Lexical patch stops that while focus
 is in another text field, but from a button, a menu or the page body the write

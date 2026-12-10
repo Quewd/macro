@@ -1,13 +1,10 @@
 import type { ListItemNode } from '@lexical/list';
-import {
-  $isDateMentionNode,
-  $isUserMentionNode,
-} from '@macro-inc/lexical-core';
+import { $isDateMentionNode, $isUserMentionNode } from '@quewd/lexical-core';
 import {
   parseContactMentions,
   parseDocumentMentions,
   parseGroupMentions,
-} from '@macro-inc/lexical-core/utils/parsers';
+} from '@quewd/lexical-core/utils/parsers';
 import { isValid } from 'date-fns';
 import { $isElementNode, type LexicalNode } from 'lexical';
 import { $elementNodeToMarkdown } from '../../utils';

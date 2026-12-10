@@ -13,15 +13,15 @@ import {
   shapeLabelLayout,
   type TextFitRequest,
   type TextFitResult,
-} from '@macro-inc/graphics';
-import type { ArtifactLibrary } from '@macro-inc/graphics/loro';
+} from '@quewd/graphics';
+import type { ArtifactLibrary } from '@quewd/graphics/loro';
 import {
   ConnectorView,
   EllipseView,
   GraphicsSurface,
   RectangleView,
   TextView,
-} from '@macro-inc/graphics/solid';
+} from '@quewd/graphics/solid';
 import { Show } from 'solid-js';
 import { render } from 'solid-js/web';
 import {

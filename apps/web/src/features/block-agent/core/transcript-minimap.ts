@@ -3,7 +3,7 @@
  * edge. A prompt's dash is longer than a reply's, the messages on screen are
  * the current position, and each dash names its message's first line.
  */
-import { stripAgentContext } from '@macro-inc/lexical-core/utils/parsers';
+import { stripAgentContext } from '@quewd/lexical-core/utils/parsers';
 import type { FoldedMessage } from '@service-agent-fold/generated/types';
 
 export type MinimapMark = {

@@ -1,14 +1,14 @@
 import type { InferType } from '@loro-mirror/core';
-import { SyncEngine } from '@macro-inc/collaboration/collab/engine';
-import type { LoroManager } from '@macro-inc/collaboration/collab/manager';
-import type { RawUpdate } from '@macro-inc/collaboration/collab/shared';
-import type { LiveSyncSource } from '@macro-inc/collaboration/collab/source';
-import type { WALSyncer } from '@macro-inc/collaboration/collab/wal';
+import { SyncEngine } from '@quewd/collaboration/collab/engine';
+import type { LoroManager } from '@quewd/collaboration/collab/manager';
+import type { RawUpdate } from '@quewd/collaboration/collab/shared';
+import type { LiveSyncSource } from '@quewd/collaboration/collab/source';
+import type { WALSyncer } from '@quewd/collaboration/collab/wal';
 import type {
   MARKDOWN_LORO_SCHEMA,
   MarkdownLoroSchemaType,
-} from '@macro-inc/lexical-core/markdown-loro-schema';
-import { $updateAllNodeIds } from '@macro-inc/lexical-core/plugins/nodeIdPlugin';
+} from '@quewd/lexical-core/markdown-loro-schema';
+import { $updateAllNodeIds } from '@quewd/lexical-core/plugins/nodeIdPlugin';
 import type { SerializedEditorState } from 'lexical';
 import {
   createEditingSession,

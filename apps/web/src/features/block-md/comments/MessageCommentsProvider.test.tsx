@@ -10,16 +10,16 @@ import {
 } from '@core/component/LexicalMarkdown/context/LexicalWrapperContext';
 import type { PluginManager } from '@core/component/LexicalMarkdown/plugins';
 import { CREATE_DRAFT_COMMENT_COMMAND } from '@core/component/LexicalMarkdown/plugins/comments/commentPlugin';
-import { LoroManager } from '@macro-inc/collaboration/collab/manager';
-import { createNoopLiveSyncSource } from '@macro-inc/collaboration/collab/source';
+import { LoroManager } from '@quewd/collaboration/collab/manager';
+import { createNoopLiveSyncSource } from '@quewd/collaboration/collab/source';
 import {
   $createCommentNode,
   $updateAllNodeIds,
   CommentNode,
   peerIdPlugin,
-} from '@macro-inc/lexical-core';
-import { MARKDOWN_LORO_SCHEMA } from '@macro-inc/lexical-core/markdown-loro-schema';
-import { markdownToLoroSnapshot } from '@macro-inc/lexical-core/markdown-loro-snapshot';
+} from '@quewd/lexical-core';
+import { MARKDOWN_LORO_SCHEMA } from '@quewd/lexical-core/markdown-loro-schema';
+import { markdownToLoroSnapshot } from '@quewd/lexical-core/markdown-loro-snapshot';
 import type { MessageListItem } from '@service-storage/messages';
 import { cleanup, render } from '@solidjs/testing-library';
 import {

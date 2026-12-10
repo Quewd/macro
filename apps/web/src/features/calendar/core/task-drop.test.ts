@@ -1,6 +1,6 @@
 import { untilAborted } from '@core/util/abort-signal';
-import { simulate, step } from '@macro-inc/machine';
 import type { StartDue } from '@property/utils/start-due';
+import { simulate, step } from '@quewd/machine';
 import { describe, expect, it } from 'vitest';
 import type { CalendarTask } from './calendar-task';
 import {

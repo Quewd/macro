@@ -3,7 +3,7 @@ import {
   $ensureForwardRangeSelection,
   $setBlocksType,
 } from '@lexical/selection';
-import { PROMPT_LANGUAGE } from '@macro-inc/lexical-core';
+import { PROMPT_LANGUAGE } from '@quewd/lexical-core';
 import { $getSelection, $isRangeSelection, type LexicalEditor } from 'lexical';
 
 const PROMPT_BLOCK_EDITORS = new WeakSet<LexicalEditor>();

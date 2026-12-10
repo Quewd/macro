@@ -29,7 +29,7 @@ import {
   normalizedLanguage,
   PROMPT_LANGUAGE,
   type SupportedLanguage,
-} from '@macro-inc/lexical-core';
+} from '@quewd/lexical-core';
 import { Button, CopyButton, cn, Dropdown, ToggleSwitch } from '@ui';
 import {
   $getNodeByKey,

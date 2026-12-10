@@ -1,5 +1,5 @@
 {
-  "name": "@macro-inc/captcha-vision-lab",
+  "name": "@quewd/captcha-vision-lab",
   "private": true,
   "type": "module",
   "engines": {

@@ -8,8 +8,8 @@ import {
   type ShapeKind,
   selectedShapeIds,
   type TextMeasurer,
-} from '@macro-inc/graphics';
-import { createGraphicsProjection } from '@macro-inc/graphics/solid';
+} from '@quewd/graphics';
+import { createGraphicsProjection } from '@quewd/graphics/solid';
 import { parsePickerColor } from '@ui/utils/color';
 import { createMemo, createSignal } from 'solid-js';
 import { initialAppearance } from '../core/defaults';

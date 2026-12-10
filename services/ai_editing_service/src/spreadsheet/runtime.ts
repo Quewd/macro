@@ -1,14 +1,14 @@
 import type {
   SpreadsheetRequest,
   SpreadsheetResponse,
-} from '@macro-inc/spreadsheet/ai-types';
+} from '@quewd/spreadsheet/ai-types';
 import {
   calculateSpreadsheetForAi,
   prepareSpreadsheetEdit,
   readSpreadsheetForAi,
-} from '@macro-inc/spreadsheet/ai-workbook';
-import type { SpreadsheetCalculator } from '@macro-inc/spreadsheet/calculation';
-import { validateSpreadsheetDocument } from '@macro-inc/spreadsheet/document-validation';
+} from '@quewd/spreadsheet/ai-workbook';
+import type { SpreadsheetCalculator } from '@quewd/spreadsheet/calculation';
+import { validateSpreadsheetDocument } from '@quewd/spreadsheet/document-validation';
 import { LoroDoc } from 'loro-crdt';
 import { match } from 'ts-pattern';
 import { nextAiPeerId } from '../ai-editing/awareness/ai-peer';

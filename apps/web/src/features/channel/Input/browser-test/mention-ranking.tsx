@@ -20,10 +20,10 @@ import type {
 import { UserContextProvider } from '@core/context/user';
 import { useHotKeyRoot } from '@core/hotkey/hotkeys';
 import { EntityProvider } from '@entity';
-import { DocumentMentionNode } from '@macro-inc/lexical-core';
-import { setDecorator } from '@macro-inc/lexical-core/decoratorRegistry';
 import { staticChannelDirectory } from '@queries/channel/directory';
 import { createContactDirectoryWindow } from '@queries/contacts/directory-query';
+import { DocumentMentionNode } from '@quewd/lexical-core';
+import { setDecorator } from '@quewd/lexical-core/decoratorRegistry';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { createSignal, onCleanup } from 'solid-js';
 import { render } from 'solid-js/web';

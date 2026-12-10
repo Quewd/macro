@@ -6,7 +6,7 @@ import {
   type ArtifactItem,
   type GraphicsEditor,
   presentationOrder,
-} from '@macro-inc/graphics';
+} from '@quewd/graphics';
 import { createMemo, createSignal, onCleanup, onMount, Show } from 'solid-js';
 import { Portal } from 'solid-js/web';
 import {

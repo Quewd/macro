@@ -1,8 +1,8 @@
 import type { ChatSendInput } from '@core/component/AI/component/input/buildRequest';
 import { getVisibleUserMessageAttachments } from '@core/component/AI/component/message/userMessageAttachments';
 import { itemToBlockName } from '@core/constant/allBlocks';
-import { buildMentionMarkdownString } from '@macro-inc/lexical-core/utils/mentions';
 import { getItemPreview, isAccessiblePreviewItem } from '@queries/preview';
+import { buildMentionMarkdownString } from '@quewd/lexical-core/utils/mentions';
 import { stringToItemType } from '@service-storage/itemType';
 
 /** Agent prompts carry context as markdown mentions instead of a separate attachment list. */

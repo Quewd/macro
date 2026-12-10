@@ -1,7 +1,7 @@
 import CopyIcon from '@icon/system/regular/copy.svg';
 import Plus from '@icon/system/regular/plus.svg';
 import TrashIcon from '@icon/system/regular/trash.svg';
-import type { ArtifactItem } from '@macro-inc/graphics';
+import type { ArtifactItem } from '@quewd/graphics';
 import { Button } from '@ui';
 import { createSignal, For, Show } from 'solid-js';
 import { slideTitle } from '../core/slide-document';

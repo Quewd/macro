@@ -52,7 +52,7 @@ import {
   type UserMentionNode,
   type VideoNode,
   type WatermarkNode,
-} from '@macro-inc/lexical-core';
+} from '@quewd/lexical-core';
 import { Card, cn } from '@ui';
 import {
   $getRoot,
@@ -91,8 +91,8 @@ import {
 } from '@core/constant/featureFlags';
 import { fireAndForget } from '@core/util/fireAndForget';
 import type { MarkNode } from '@lexical/mark';
-import type { SearchMatchNode } from '@macro-inc/lexical-core/nodes/SearchMatchNode';
-import { isAllowedLinkUrl } from '@macro-inc/lexical-core/utils/link-url';
+import type { SearchMatchNode } from '@quewd/lexical-core/nodes/SearchMatchNode';
+import { isAllowedLinkUrl } from '@quewd/lexical-core/utils/link-url';
 import { theme as baseTheme, createTheme } from '../../theme';
 import { forceSingleLine, setEditorStateFromMarkdown } from '../../utils';
 import { splitMarkdownSections } from '../../utils/markdown-sections';

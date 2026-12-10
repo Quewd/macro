@@ -4,12 +4,12 @@ import type { BlockChannelProps } from '@block-channel/component/NewChannelBlock
 import type { BlockMarkdownProps } from '@block-md/component/Block';
 import type { lazy } from '@core/util/lazy';
 import type { IDocumentStorageServiceFile } from '@filesystem/file';
+import type { Span } from '@macro-inc/observability';
 import type {
   InitialSync,
   LiveSyncSource,
   SyncError,
-} from '@macro-inc/collaboration/collab/source';
-import type { Span } from '@macro-inc/observability';
+} from '@quewd/collaboration/collab/source';
 import type { AccessLevel } from '@service-storage/generated/schemas/accessLevel';
 import type { DocumentMetadata } from '@service-storage/generated/schemas/documentMetadata';
 import type { GetDocumentResponseData } from '@service-storage/generated/schemas/getDocumentResponseData';

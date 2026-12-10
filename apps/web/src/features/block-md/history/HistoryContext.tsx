@@ -1,11 +1,7 @@
 import { getDisplayName, tryMacroId } from '@core/user';
 import { ThrownResultError } from '@core/util/result';
-import {
-  buildDiffState,
-  buildWhoMap,
-  diffStates,
-} from '@macro-inc/lexical-core';
 import { useDocumentPeersQuery } from '@queries/sync/document-peers';
+import { buildDiffState, buildWhoMap, diffStates } from '@quewd/lexical-core';
 import type { HistorySession, HistoryVersionId } from '@service-sync/client';
 import { syncServiceClient } from '@service-sync/client';
 import type { SerializedEditorState } from 'lexical';

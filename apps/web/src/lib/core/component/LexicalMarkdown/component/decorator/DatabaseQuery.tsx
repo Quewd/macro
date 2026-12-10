@@ -4,8 +4,8 @@ import {
   $createDatabaseQueryNode,
   $isDatabaseQueryNode,
   type DatabaseQueryDecoratorProps,
-} from '@macro-inc/lexical-core/nodes/DatabaseQueryNode';
-import type { DatabaseQueryData } from '@macro-inc/lexical-core/nodes/databaseQueryData';
+} from '@quewd/lexical-core/nodes/DatabaseQueryNode';
+import type { DatabaseQueryData } from '@quewd/lexical-core/nodes/databaseQueryData';
 import { cn } from '@ui';
 import {
   $createNodeSelection,

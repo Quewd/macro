@@ -12,6 +12,11 @@ import {
 } from '@core/util/uploadFile';
 
 import { mergeRegister } from '@lexical/utils';
+import { Telemetry } from '@macro-inc/observability';
+import {
+  type BinaryDocumentError,
+  fetchBinaryDocumentData,
+} from '@queries/storage/binary-document';
 import {
   $createImageNode,
   $createVideoNode,
@@ -21,12 +26,7 @@ import {
   ImageNode,
   type MediaType,
   VideoNode,
-} from '@macro-inc/lexical-core';
-import { Telemetry } from '@macro-inc/observability';
-import {
-  type BinaryDocumentError,
-  fetchBinaryDocumentData,
-} from '@queries/storage/binary-document';
+} from '@quewd/lexical-core';
 import { fileExtension } from '@service-storage/util/filename';
 import {
   $createNodeSelection,

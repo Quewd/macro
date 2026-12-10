@@ -1,5 +1,5 @@
 {
-	"name": "@macro-inc/code-mode-sdk",
+	"name": "@quewd/code-mode-sdk",
 	"version": "0.0.1",
 	"private": true,
 	"type": "module",
@@ -20,6 +20,6 @@
 		"bun-types": "^1.3.14",
 		"typescript": "7.1.0-beta",
 		"vitest": "5.1.0",
-		"@macro-inc/sdk-docs": "workspace:*"
+		"@quewd/sdk-docs": "workspace:*"
 	}
 }

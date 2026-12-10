@@ -1,4 +1,3 @@
-import { createSolidMachine } from '@macro-inc/machine/solid';
 import { markNotificationTargetVisible } from '@notifications/notification-open-trace';
 import { queryClient } from '@queries/client';
 import {
@@ -6,6 +5,7 @@ import {
   type MessageTimelineData,
 } from '@queries/messages/timeline';
 import { timelineEntryKey } from '@queries/messages/timeline-entries';
+import { createSolidMachine } from '@quewd/machine/solid';
 import { type Accessor, untrack } from 'solid-js';
 import { match } from 'ts-pattern';
 import {

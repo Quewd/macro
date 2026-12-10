@@ -1,17 +1,17 @@
 # Graphics API
 
-`@macro-inc/graphics` provides the reusable scene, editing, input, rendering, and
+`@quewd/graphics` provides the reusable scene, editing, input, rendering, and
 optional collaboration layers used by Canvas Next.
 
 ## Entry points
 
 | Import | Purpose |
 | --- | --- |
-| `@macro-inc/graphics` | Document model, editor, commands, geometry, queries, and shape definitions |
-| `@macro-inc/graphics/browser` | Browser input, clipboard, and gesture adapters |
-| `@macro-inc/graphics/pan-zoom` | Transform-agnostic inertial glide and two-finger pinch step, shared with the image viewers |
-| `@macro-inc/graphics/solid` | Solid renderers and scene projections |
-| `@macro-inc/graphics/loro` | Optional collaborative document and presence backend |
+| `@quewd/graphics` | Document model, editor, commands, geometry, queries, and shape definitions |
+| `@quewd/graphics/browser` | Browser input, clipboard, and gesture adapters |
+| `@quewd/graphics/pan-zoom` | Transform-agnostic inertial glide and two-finger pinch step, shared with the image viewers |
+| `@quewd/graphics/solid` | Solid renderers and scene projections |
+| `@quewd/graphics/loro` | Optional collaborative document and presence backend |
 
 The document is an immutable, normalized tree with stable IDs, sibling order,
 local affine transforms, typed item data, and durable references. The editor owns

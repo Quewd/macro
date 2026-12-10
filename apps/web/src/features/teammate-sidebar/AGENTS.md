@@ -23,7 +23,7 @@ identity header, status, and lazy panes (Tasks, Computer, Costs, Mail, People, A
   `TeammateSidebarProvider` so toggling never remounts the chat. Keep frame,
   panel, and head synchronous; lazy-load only panes behind `PaneLoading`.
 - Agent mail is untrusted. Render it only through `components/mail-body.tsx`
-  with `@macro-inc/email-renderer` `remote: 'block'`: no Show images override,
+  with `@quewd/email-renderer` `remote: 'block'`: no Show images override,
   `cid:` images stripped.
 - Mail reads the normalized cache (`lib/queries/team-agents/mail.ts`); wrap Mail
   and Costs in `AdminsOnly` (`views/panes/pane-states.tsx`) and gate Computer's

@@ -8,11 +8,11 @@ import { HoverCard } from '@core/component/HoverCard';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { openInNewSplitForMention } from '@core/util/openInNewSplit';
 import { useNativeSplitNavigationHandler } from '@core/util/useSplitNavigationHandler';
+import { useAgentSessionMentionPreview } from '@queries/agent-session/mentions';
 import {
   $isAgentSessionMentionNode,
   type AgentSessionMentionDecoratorProps,
-} from '@macro-inc/lexical-core';
-import { useAgentSessionMentionPreview } from '@queries/agent-session/mentions';
+} from '@quewd/lexical-core';
 import {
   $getNodeByKey,
   $isRootOrShadowRoot,

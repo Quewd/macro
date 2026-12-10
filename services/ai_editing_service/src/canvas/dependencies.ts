@@ -2,8 +2,8 @@ import {
   type Bounds,
   type GraphicsDocument,
   worldBounds,
-} from '@macro-inc/graphics';
-import { presenceItemState } from '@macro-inc/graphics/loro';
+} from '@quewd/graphics';
+import { presenceItemState } from '@quewd/graphics/loro';
 import type { CanvasOp } from './schema';
 
 export type CanvasDependencies = {

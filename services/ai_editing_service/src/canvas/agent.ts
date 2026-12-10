@@ -1,5 +1,5 @@
-import { type Bounds, worldBounds } from '@macro-inc/graphics';
 import { Telemetry } from '@macro-inc/observability';
+import { type Bounds, worldBounds } from '@quewd/graphics';
 import {
   generateText,
   hasToolCall,

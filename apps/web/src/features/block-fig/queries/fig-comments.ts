@@ -9,13 +9,13 @@
 
 import type { InputSnapshot } from '@channel/Input';
 import { buildPostMessageSendPayload } from '@channel/Input/message-payload';
-import { markdownToPlainText } from '@macro-inc/lexical-core';
 import { useMessageRootsQuery } from '@queries/messages/document-messages';
 import {
   newMessageId,
   usePatchThreadMutation,
   useSendMessageMutation,
 } from '@queries/messages/mutations';
+import { markdownToPlainText } from '@quewd/lexical-core';
 import type { ThreadAnchor } from '@service-storage/generated/schemas/threadAnchor';
 import type { Message, MessageListItem } from '@service-storage/messages';
 import { type Accessor, createMemo, createSignal } from 'solid-js';

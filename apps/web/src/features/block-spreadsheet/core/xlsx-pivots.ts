@@ -1,10 +1,10 @@
-import type { ConditionalStyle } from '@macro-inc/spreadsheet/sheet-rules';
-import type { WorkbookTable } from '@macro-inc/spreadsheet/structured-references';
+import type { ConditionalStyle } from '@quewd/spreadsheet/sheet-rules';
+import type { WorkbookTable } from '@quewd/spreadsheet/structured-references';
 import {
   MAX_PIVOT_PART_LENGTH,
   MAX_SHEET_PIVOT_TABLES,
   type SheetPivotTable,
-} from '@macro-inc/spreadsheet/workbook-metadata';
+} from '@quewd/spreadsheet/workbook-metadata';
 import {
   formatCellAddress,
   parseCellAddress,

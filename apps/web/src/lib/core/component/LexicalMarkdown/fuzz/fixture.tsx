@@ -31,13 +31,13 @@ import {
 } from '@lexical/markdown';
 import { $isHeadingNode, $isQuoteNode } from '@lexical/rich-text';
 import { $findMatchingParent } from '@lexical/utils';
-import { createLoroManager } from '@macro-inc/collaboration/collab/manager';
+import { createLoroManager } from '@quewd/collaboration/collab/manager';
 import {
   type LiveSyncSource,
   SyncError,
   type SyncSourceEvent,
   SyncSourceStatus,
-} from '@macro-inc/collaboration/collab/source';
+} from '@quewd/collaboration/collab/source';
 import {
   $createImageNode,
   $getId,
@@ -47,9 +47,9 @@ import {
   INTERNAL_TRANSFORMERS,
   NodeReplacements,
   SupportedNodeTypes,
-} from '@macro-inc/lexical-core';
-import { MARKDOWN_LORO_SCHEMA } from '@macro-inc/lexical-core/markdown-loro-schema';
-import { markdownToLoroSnapshot } from '@macro-inc/lexical-core/markdown-loro-snapshot';
+} from '@quewd/lexical-core';
+import { MARKDOWN_LORO_SCHEMA } from '@quewd/lexical-core/markdown-loro-schema';
+import { markdownToLoroSnapshot } from '@quewd/lexical-core/markdown-loro-snapshot';
 import { MemoryRouter, Route } from '@solidjs/router';
 import { QueryClient, QueryClientProvider } from '@tanstack/solid-query';
 import { DragDropProvider } from '@thisbeyond/solid-dnd';

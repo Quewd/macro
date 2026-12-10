@@ -32,7 +32,7 @@ Individual HTTP calls are no longer represented as synthetic tool receipts.
 interactive after execution. A review is an optional human workflow, not a
 security barrier against direct SDK writes.
 
-The independent `@macro-inc/sdk-docs` package uses TypeDoc and its Markdown plugin to generate the canonical public SDK Markdown
+The independent `@quewd/sdk-docs` package uses TypeDoc and its Markdown plugin to generate the canonical public SDK Markdown
 hierarchy and an HTML site from one reflection model. The backend catalog is built from those Markdown pages: an index per entity
 (classes, methods with signatures, and types, by symbol) and a reference per
 symbol, each class split into its own methods, with links rewritten to the

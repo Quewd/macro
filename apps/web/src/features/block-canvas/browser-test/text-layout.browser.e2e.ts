@@ -1,10 +1,10 @@
+import { expect, type Page, test } from '@playwright/test';
 import {
   createScene,
   type GraphicsDocument,
   type TextFitRequest,
   translation,
-} from '@macro-inc/graphics';
-import { expect, type Page, test } from '@playwright/test';
+} from '@quewd/graphics';
 import { prepareCanvasEdit } from '../../../../../../services/ai_editing_service/src/canvas/operations';
 
 async function fit(

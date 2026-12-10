@@ -1,6 +1,6 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import { markdownToEmbeddingText } from '@macro-inc/lexical-core/utils/parsers';
 import { queryClient } from '@queries/client';
+import { markdownToEmbeddingText } from '@quewd/lexical-core/utils/parsers';
 import {
   storageServiceClient,
   type TaskDuplicate,

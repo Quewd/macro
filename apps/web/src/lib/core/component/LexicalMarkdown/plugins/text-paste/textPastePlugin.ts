@@ -17,6 +17,10 @@ import { $isCodeNode } from '@lexical/code';
 import { $createLinkNode, $isLinkNode, LinkNode } from '@lexical/link';
 import { $findMatchingParent, mergeRegister } from '@lexical/utils';
 import {
+  fetchPullRequestByGithubKey,
+  getCachedPullRequestByGithubKey,
+} from '@queries/storage/pr-mention';
+import {
   $createBookingLinkMentionNode,
   $createPasteNode,
   $createPullRequestMentionNode,
@@ -27,11 +31,7 @@ import {
   PasteNode,
   PullRequestMentionNode,
   parseBookingUrl,
-} from '@macro-inc/lexical-core';
-import {
-  fetchPullRequestByGithubKey,
-  getCachedPullRequestByGithubKey,
-} from '@queries/storage/pr-mention';
+} from '@quewd/lexical-core';
 import { convertThemev2v3 } from '@theme/utils/themeMigrations';
 import {
   parseThemeV2Json,

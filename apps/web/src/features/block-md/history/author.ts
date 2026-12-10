@@ -2,8 +2,8 @@ import {
   isBotPrincipalId,
   MACRO_AGENT_BOT_ID,
 } from '@core/constant/quewdAgent';
-import { isAiPeer } from '@macro-inc/collaboration/collab/ai-peer';
 import { usePropertyUserDisplay } from '@property/hooks/usePropertyUserDisplay';
+import { isAiPeer } from '@quewd/collaboration/collab/ai-peer';
 import type { Accessor } from 'solid-js';
 import { AI_AUTHOR_PREFIX, aiAuthorOnBehalfOf, userLabel } from './utils';
 

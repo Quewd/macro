@@ -60,7 +60,7 @@ vi.mock('@core/cross-tab/tab-leader', () => ({
   createTabLeaderSignal: () => () => false,
 }));
 vi.mock('@service-connection/websocket', () => ({ ws: {} }));
-vi.mock('@macro-inc/collaboration/websocket', () => ({
+vi.mock('@quewd/collaboration/websocket', () => ({
   createReconnectEffect: (_ws: unknown, callback: () => void) => {
     mocks.gatewayReconnect = callback;
   },

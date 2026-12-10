@@ -12,11 +12,11 @@ import { useNativeSplitNavigationHandler } from '@core/util/useSplitNavigationHa
 import EyeSlashDuo from '@icon/system/regular/eye-slash.svg';
 import LoadingSpinner from '@icon/system/regular/spinner.svg';
 import TrashSimple from '@icon/system/regular/trash-simple.svg';
+import { isAccessiblePreviewItem, useItemPreview } from '@queries/preview';
 import {
   $isSnapshotNode,
   type SnapshotDecoratorProps,
-} from '@macro-inc/lexical-core';
-import { isAccessiblePreviewItem, useItemPreview } from '@queries/preview';
+} from '@quewd/lexical-core';
 import { blockNameToItemType } from '@service-storage/client';
 import { createCallback } from '@solid-primitives/rootless';
 import { COMMAND_PRIORITY_NORMAL, KEY_ENTER_COMMAND } from 'lexical';

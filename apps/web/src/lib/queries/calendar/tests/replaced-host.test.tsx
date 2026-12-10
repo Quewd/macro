@@ -85,7 +85,7 @@ vi.mock('@service-storage/graphql-soup', () => ({
   subscribeGraphqlSoupReconnected: () => () => {},
 }));
 vi.mock('@service-connection/websocket', () => ({ ws: {} }));
-vi.mock('@macro-inc/collaboration/websocket', () => ({
+vi.mock('@quewd/collaboration/websocket', () => ({
   createReconnectEffect: () => {},
 }));
 // For the mounted sync hook: no backfill and no create settlements.

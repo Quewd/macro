@@ -1,4 +1,4 @@
-import { createWebsocketEventEffect } from '@macro-inc/collaboration/websocket';
+import { createWebsocketEventEffect } from '@quewd/collaboration/websocket';
 import type { UploadFolderStatusUpdate } from '@service-connection/generated/schemas/uploadFolderStatusUpdate';
 import type { FromWebsocketMessage } from './websocket';
 import { ws } from './websocket';

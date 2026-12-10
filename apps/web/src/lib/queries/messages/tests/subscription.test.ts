@@ -43,7 +43,7 @@ vi.mock('@service-connection/websocket', async () => {
     },
   };
 });
-vi.mock('@macro-inc/collaboration/websocket', async () => {
+vi.mock('@quewd/collaboration/websocket', async () => {
   const { onCleanup } = await import('solid-js');
   return {
     createReconnectEffect: (_ws: unknown, callback: () => void) => {

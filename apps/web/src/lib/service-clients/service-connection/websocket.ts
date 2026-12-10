@@ -6,8 +6,8 @@ import {
   LinearBackoff,
   type Websocket,
   WebsocketBuilder,
-} from '@macro-inc/collaboration/websocket';
-import { createWebsocketStateSignal } from '@macro-inc/collaboration/websocket/solid/state-signal';
+} from '@quewd/collaboration/websocket';
+import { createWebsocketStateSignal } from '@quewd/collaboration/websocket/solid/state-signal';
 import { createCallback } from '@solid-primitives/rootless';
 import { createRoot } from 'solid-js';
 import { createSessionWebsocketTelemetry } from '../session-websocket-telemetry';
