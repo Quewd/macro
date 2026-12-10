@@ -87,17 +87,17 @@ function setup(options: { shellWidth: number; listWidth: number }) {
 
 it('opens Main at its width and gives the detail the rest', () => {
   const view = setup({ shellWidth: 1600, listWidth: 600 });
-  expect(view.widths()).toEqual({ aside: 256, main: 600, detail: 742 });
+  expect(view.widths()).toEqual({ aside: 360, main: 600, detail: 638 });
 });
 
 it('holds the width while the shell resizes', () => {
   const view = setup({ shellWidth: 1600, listWidth: 600 });
 
   view.setShellWidth(1900);
-  expect(view.widths()).toEqual({ aside: 256, main: 600, detail: 1042 });
+  expect(view.widths()).toEqual({ aside: 360, main: 600, detail: 938 });
 
   view.setShellWidth(1400);
-  expect(view.widths()).toEqual({ aside: 256, main: 600, detail: 542 });
+  expect(view.widths()).toEqual({ aside: 360, main: 598, detail: 440 });
 });
 
 it('holds a dragged width once the caller stores it', () => {
@@ -105,17 +105,17 @@ it('holds a dragged width once the caller stores it', () => {
 
   view.dragListDivider(857, 817);
   expect(view.listWidth()).toBe(560);
-  expect(view.widths()).toEqual({ aside: 256, main: 560, detail: 782 });
+  expect(view.widths()).toEqual({ aside: 360, main: 560, detail: 678 });
 
   view.setShellWidth(1900);
-  expect(view.widths()).toEqual({ aside: 256, main: 560, detail: 1082 });
+  expect(view.widths()).toEqual({ aside: 360, main: 560, detail: 978 });
 });
 
 it('gives way before the aside in a tight shell, then returns', () => {
   const view = setup({ shellWidth: 1600, listWidth: 600 });
 
   view.setShellWidth(1200);
-  expect(view.widths()).toEqual({ aside: 256, main: 502, detail: 440 });
+  expect(view.widths()).toEqual({ aside: 360, main: 398, detail: 440 });
 
   view.setShellWidth(1020);
   expect(view.widths()).toEqual({ aside: 238, main: 340, detail: 440 });
@@ -124,5 +124,5 @@ it('gives way before the aside in a tight shell, then returns', () => {
   expect(view.widths().detail).toBeUndefined();
 
   view.setShellWidth(1600);
-  expect(view.widths()).toEqual({ aside: 256, main: 600, detail: 742 });
+  expect(view.widths()).toEqual({ aside: 360, main: 600, detail: 638 });
 });

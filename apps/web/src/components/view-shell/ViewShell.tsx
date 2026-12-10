@@ -204,7 +204,7 @@ function Root(props: ViewShellRootProps) {
   // A width the user dragged to wins over the configured default.
   const [chosenAsideWidth, setChosenAsideWidth] = local.asidePreferenceKey
     ? usePreference<number | undefined>(
-        `macro:pref:view-sidebar:width:${local.asidePreferenceKey}`,
+        `macro:pref:view-sidebar:width:v2:${local.asidePreferenceKey}`,
         { default: undefined }
       )
     : createSignal<number>();

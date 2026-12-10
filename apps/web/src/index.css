@@ -1175,6 +1175,16 @@ html:not([data-touch-device='true']) {
   }
 }
 
+/* The selected side-panel row and the active rail icon: Codex's faint
+   selected tile, tinted Quewd blue with a soft glow. */
+@utility selected-glow {
+  background-color: color-mix(in oklab, var(--color-accent) 16%, transparent);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--color-accent) 28%, transparent),
+    0 0 14px color-mix(in oklab, var(--color-accent) 30%, transparent);
+  color: var(--color-ink);
+}
+
 /* Shared menu appearance follows a DOM Layer, with the normal menu surface
    outside one (including portals). Resolve glass and controls on this host so
    inherited aliases do not retain the page's surface. */

@@ -24,6 +24,8 @@ export function AgentSessionRow(props: {
   active?: boolean;
   /** The list's keyboard focus, which is not DOM focus. */
   focused?: boolean;
+  /** Show the unread dot in the row's leading slot (Home). */
+  leadingUnread?: boolean;
   /** When true, hides the leading icon slot to save horizontal space. */
   hideLeading?: boolean;
   children?: JSX.Element;
@@ -42,6 +44,9 @@ export function AgentSessionRow(props: {
     <ViewSidebar.Item
       as="div"
       active={props.active}
+      // Home rows show unread in the leading slot; other lists use their
+      // status dot.
+      unread={props.leadingUnread}
       class={cn(
         'group/agent-session relative text-ink',
         props.focused && !props.active && 'not-touch:bg-hover',

@@ -20,6 +20,7 @@ import {
 } from '../../components/unified-model-selector/root';
 import { ModelSelectionSection } from '../../components/unified-model-selector/selection-section';
 import { agentPickerGroups } from '../../core/agent-picker-groups';
+import { localAgentSetupChoices } from '../../core/local-agent-kinds';
 import { modelSelection } from '../../core/model-selection';
 import { MACRO_PERSONA_ID, type RosterAgent } from '../../core/roster';
 import type { createModelSelectorNavigation } from '../../primitives/model-selector-navigation';
@@ -142,6 +143,41 @@ export function ModelSelectionList(props: {
       props.onPick();
     } else finishPick(state.onAgent?.(agent));
   };
+  const setupChoices = () =>
+    searching() ? [] : localAgentSetupChoices(agents());
+  const agentRow = (agent: RosterAgent) => (
+    <Button
+      variant="ghost"
+      appearance="bare"
+      data-model-choice
+      class={cn(
+        'flex min-h-9 w-full gap-2.5 rounded-lg px-2.5 py-2 text-sm font-normal not-touch:hover:bg-hover',
+        props.mobile &&
+          'h-11 rounded-[22px] text-base leading-[22px]'
+      )}
+      disabled={
+        state.disabled ||
+        Boolean(
+          agent.unavailableReason && !agent.connectLabel
+        )
+      }
+      onClick={() => pickAgent(agent)}
+    >
+      <AgentAvatar
+        agent={agent}
+        coder={false}
+        class="size-[18px]"
+        iconClass="size-4"
+      />
+      <span class="flex-1 text-left">{agent.name}</span>
+      <span class="text-xs text-ink-extra-muted">
+        {agent.connectLabel ?? agent.runtime.label}
+      </span>
+      <Show when={state.agent?.id === agent.id}>
+        <Check class="size-3.5 text-accent" />
+      </Show>
+    </Button>
+  );
   const focusRow = (last = false) => {
     const rows = root?.querySelectorAll<HTMLButtonElement>(
       '[data-model-choice]:not(:disabled)'
@@ -499,44 +535,20 @@ export function ModelSelectionList(props: {
                   title={t(AGENT_GROUP_LABELS[group.id])}
                   mobile={props.mobile}
                 >
-                  <For each={group.agents}>
-                    {(agent) => (
-                      <Button
-                        variant="ghost"
-                        appearance="bare"
-                        data-model-choice
-                        class={cn(
-                          'flex min-h-9 w-full gap-2.5 rounded-lg px-2.5 py-2 text-sm font-normal not-touch:hover:bg-hover',
-                          props.mobile &&
-                            'h-11 rounded-[22px] text-base leading-[22px]'
-                        )}
-                        disabled={
-                          state.disabled ||
-                          Boolean(
-                            agent.unavailableReason && !agent.connectLabel
-                          )
-                        }
-                        onClick={() => pickAgent(agent)}
-                      >
-                        <AgentAvatar
-                          agent={agent}
-                          coder={false}
-                          class="size-[18px]"
-                          iconClass="size-4"
-                        />
-                        <span class="flex-1 text-left">{agent.name}</span>
-                        <span class="text-xs text-ink-extra-muted">
-                          {agent.connectLabel ?? agent.runtime.label}
-                        </span>
-                        <Show when={state.agent?.id === agent.id}>
-                          <Check class="size-3.5 text-accent" />
-                        </Show>
-                      </Button>
-                    )}
-                  </For>
+                  <For each={group.agents}>{agentRow}</For>
                 </ModelSelectionSection>
               )}
             </For>
+            {/* Every local agent kind is listed with its logo, saved or not;
+                picking an unsaved one opens its setup. */}
+            <Show when={setupChoices().length > 0}>
+              <ModelSelectionSection
+                title={t('agentControls.setUpOnComputer')}
+                mobile={props.mobile}
+              >
+                <For each={setupChoices()}>{agentRow}</For>
+              </ModelSelectionSection>
+            </Show>
           </div>
         </Show>
         <Show when={nav.page() === 'agentModels'}>

@@ -871,14 +871,12 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
     expect(view.container.querySelector('[data-kind="code"]')).toBeTruthy();
   });
 
-  it('combines unread and activity in the Agents dot while Home keeps its trailing unread dot', () => {
+  it('combines unread and activity in the Agents dot while Home shows unread in the leading slot', () => {
     unreadFilter.mockReturnValue(true);
     const { view, setEntity } = setup();
     const dot = () => screen.getByLabelText('Unread');
     const isInCodeDetails = () => !!dot().closest('[data-agent-code-details]');
-    const isTrailing = () =>
-      !dot().closest('[data-view-sidebar-icon]') &&
-      !dot().closest('[data-agent-code-details]');
+    const isLeading = () => !!dot().closest('[data-view-sidebar-dot]');
     expect(dot().classList.contains('motion-safe:animate-spin')).toBe(false);
 
     for (const turnState of ['running', 'blocked', 'idle']) {
@@ -890,7 +888,7 @@ describe.each(['home', 'sidebar'] as const)('%s agent rows', (surface) => {
       if (surface === 'sidebar') {
         expect(isInCodeDetails()).toBe(true);
       } else {
-        expect(isTrailing()).toBe(true);
+        expect(isLeading()).toBe(true);
       }
       expect(dot().classList.contains('motion-safe:animate-spin')).toBe(
         surface === 'sidebar' && turnState === 'running'

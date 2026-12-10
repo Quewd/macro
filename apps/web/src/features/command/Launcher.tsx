@@ -1586,7 +1586,7 @@ const DesktopLauncher = (props: LauncherProps) => {
         <Dialog.Overlay class="fixed inset-0 z-modal scrim-glass dialog-overlay-open-animation" />
         <Dialog.Content
           aria-label={t('create.createNew')}
-          class="fixed inset-x-0 top-0 bottom-(--virtual-keyboard-height,0) z-modal flex items-start justify-center px-2 pt-[10vh] outline-none [--color-surface:var(--color-dialog)]"
+          class="fixed inset-x-0 top-0 bottom-(--virtual-keyboard-height,0) z-modal flex items-center justify-center px-2 outline-none [--color-surface:var(--color-dialog)]"
           onClick={(e) => {
             if (e.target === e.currentTarget) {
               props.onOpenChange(false);

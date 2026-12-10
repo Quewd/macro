@@ -77,6 +77,7 @@ export function AgentSessionListItem(props: Props) {
       active={props.active}
       focused={props.focused}
       unread={props.unread}
+      leadingUnread={props.surface === 'home' && props.unread}
       hideLeading={hideLeading()}
       onOpen={props.onOpen}
       hoverAction={hoverAction()}
@@ -106,13 +107,11 @@ export function AgentSessionListItem(props: Props) {
               class="size-3.5 shrink-0 text-ink-extra-muted"
             />
           </Show>
-          <Show when={props.surface === 'home' && (props.unread || failed())}>
+          <Show when={props.surface === 'home' && failed()}>
             <span
-              aria-label={props.unread ? 'Unread' : 'Last turn failed'}
-              class="size-1.5 shrink-0 rounded-full"
+              aria-label="Last turn failed"
+              class="size-1.5 shrink-0 rounded-full bg-failure"
               classList={{
-                'bg-failure': failed(),
-                'bg-accent': !failed(),
                 'group-hover/agent-session:hidden': Boolean(hoverAction()),
               }}
             />

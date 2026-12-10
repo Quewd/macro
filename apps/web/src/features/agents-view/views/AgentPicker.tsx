@@ -1,3 +1,4 @@
+import { t } from '@app/lib/i18n';
 import { ModelCatalogMenu } from '@core/component/AI/component/input/ModelCatalogPicker';
 import { ModelIcon } from '@core/component/AI/component/ProviderIcon';
 import {
@@ -19,6 +20,7 @@ import type {
 import { AgentIcon } from '../components/AgentGlyph';
 import { AgentPickerIdentity } from '../components/AgentPickerIdentity';
 import { agentPickerGroups } from '../core/agent-picker-groups';
+import { localAgentSetupChoices } from '../core/local-agent-kinds';
 import { MACRO_PERSONA_ID, type RosterAgent } from '../core/roster';
 import { createComposerModels } from '../queries/composer-models';
 import { AGENTS_TOUR } from '../tour';
@@ -62,6 +64,7 @@ function DesktopAgentPicker(props: AgentPickerProps) {
     props.agents.find((agent) => agent.id === MACRO_PERSONA_ID);
   const macroCatalog = createComposerModels(macro);
   const groups = () => agentPickerGroups(props.agents);
+  const setupChoices = () => localAgentSetupChoices(props.agents);
   const rawModel = () => props.selected?.id === MACRO_PERSONA_ID;
   const model = () =>
     props.modelOverride ??
@@ -213,6 +216,28 @@ function DesktopAgentPicker(props: AgentPickerProps) {
                 </Dropdown.Group>
               )}
             </For>
+            {/* Every local agent kind is listed with its logo, saved or
+                not; picking an unsaved one opens its setup. */}
+            <Show when={!props.loading && setupChoices().length > 0}>
+              <Dropdown.Group class="py-0">
+                <Dropdown.GroupLabel class="h-6 font-medium text-ink-muted">
+                  {t('agentControls.setUpOnComputer')}
+                </Dropdown.GroupLabel>
+                <For each={setupChoices()}>
+                  {(agent) => (
+                    <AgentPickerRow
+                      agent={agent}
+                      selected={false}
+                      onSelect={() => {}}
+                      onConnect={() => {
+                        setOpen(false);
+                        props.onConnect(agent);
+                      }}
+                    />
+                  )}
+                </For>
+              </Dropdown.Group>
+            </Show>
             <Show when={!props.loading && !macro() && groups().length === 0}>
               <p role="status" class="px-3 py-2 text-sm text-ink-muted">
                 No agents available

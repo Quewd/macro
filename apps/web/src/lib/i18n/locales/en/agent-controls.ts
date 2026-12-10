@@ -10,6 +10,7 @@ export default {
   moreModels: 'More models',
   builtInAgents: 'Built-in',
   needsConnection: 'Needs connection',
+  setUpOnComputer: 'Set up on your computer',
   createAgent: 'Create agent',
   model: 'Model',
   keepModel: 'Keep {{model}} for {{agent}}',

@@ -1,12 +1,16 @@
 import { CURSOR_BOT_ID } from '@core/constant/cursorAgent';
 import { MACRO_AGENT_BOT_ID } from '@core/constant/quewdAgent';
 import { MACRO_CODER_BOT_ID } from '@core/constant/quewdCoder';
+import ClaudeLogo from '@icon/claude-color.svg';
 import MacroLogo from '@icon/quewd-logo.svg';
 import CodeIcon from '@icon/system/regular/code.svg';
 import RobotIcon from '@icon/system/regular/robot.svg';
+import CodexLogo from '@icon/wide-codex-ide.svg';
 import CursorIcon from '@icon/wide-cursor-ide.svg';
 import { cn } from '@ui';
 import { type JSX, Show } from 'solid-js';
+import { match } from 'ts-pattern';
+import { localAgentKind } from '../core/local-agent-kinds';
 import { MACRO_PERSONA_ID } from '../core/roster';
 
 /** What an agent's avatar shows when it has no picture of its own. */
@@ -23,25 +27,66 @@ const MACRO_IDS: ReadonlySet<string> = new Set([
   MACRO_CODER_BOT_ID,
 ]);
 
-/** The mark for an agent: Quewd's own logo, Cursor's, or a robot. */
+/** A local agent without a shipped logo wears its initial. */
+function Monogram(props: { letter: string; class?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      class={cn(
+        'flex items-center justify-center text-xs font-semibold',
+        props.class ?? 'ph'
+      )}
+    >
+      {props.letter}
+    </span>
+  );
+}
+
+/**
+ * The mark for an agent: Quewd's own logo, Cursor's, a local agent's logo
+ * (Claude Code, Codex), its initial, or a robot.
+ */
 export function AgentIcon(props: {
-  agent: Pick<GlyphAgent, 'id' | 'botId'>;
+  agent: Pick<GlyphAgent, 'id' | 'botId'> & { name?: string };
   class?: string;
 }) {
   const id = () => props.agent.botId ?? props.agent.id;
+  const cls = () => props.class ?? 'ph';
+  const local = () =>
+    localAgentKind({ id: props.agent.id, name: props.agent.name });
   return (
     <Show
       when={MACRO_IDS.has(id())}
       fallback={
         <Show
           when={id() === CURSOR_BOT_ID}
-          fallback={<RobotIcon class={props.class ?? 'ph'} />}
+          fallback={
+            <Show
+              when={local()}
+              fallback={<RobotIcon class={cls()} />}
+              keyed
+            >
+              {(slug) =>
+                match(slug)
+                  .with('claude-code', () => <ClaudeLogo class={cls()} />)
+                  .with('codex', () => <CodexLogo class={cls()} />)
+                  .with('hermes', () => <Monogram letter="H" class={cls()} />)
+                  .with('opencode', () => (
+                    <Monogram letter="O" class={cls()} />
+                  ))
+                  .with('openclaw', () => (
+                    <Monogram letter="C" class={cls()} />
+                  ))
+                  .exhaustive()
+              }
+            </Show>
+          }
         >
-          <CursorIcon class={props.class ?? 'ph'} />
+          <CursorIcon class={cls()} />
         </Show>
       }
     >
-      <MacroLogo class={props.class ?? 'ph'} />
+      <MacroLogo class={cls()} />
     </Show>
   );
 }
