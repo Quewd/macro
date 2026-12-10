@@ -8,7 +8,7 @@ use connectors::composition::{
     PIPEDREAM_DEFAULT_API_URL, PIPEDREAM_DEFAULT_MCP_URL, PipedreamConfig, PipedreamSettings,
     PreRegisteredProviders,
 };
-use macro_env::Environment;
+use quewd_env::Environment;
 use macro_env_var::maybe_env_var;
 use secretsmanager_client::{SecretManager, SecretsManager};
 

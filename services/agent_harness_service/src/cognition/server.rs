@@ -384,7 +384,7 @@ pub async fn build(
         ),
     };
     let whole_days = properties::outbound::whole_day_dates::whole_day_dates(
-        matches!(config.environment, macro_env::Environment::Local),
+        matches!(config.environment, quewd_env::Environment::Local),
         side_effect_clients.feature_flags.clone(),
     );
     let lexical_client_for_tools = (*lexical_client).clone();

@@ -14,7 +14,7 @@ use agent_mailbox::inbound::webhook::webhook_url;
 use agent_mailbox::outbound::deadsimple::webhooks::{EnsureWebhookError, EnsuredWebhook};
 use agent_mailbox::outbound::deadsimple::{ApiKey, DeadSimple, MailboxOwner};
 use clap::Parser;
-use quewd_service_urls::macro_env::Environment;
+use quewd_service_urls::quewd_env::Environment;
 use quewd_service_urls::{DeadSimpleApiUrl, EmailServiceUrl};
 
 #[derive(Parser)]

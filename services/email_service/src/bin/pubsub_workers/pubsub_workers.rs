@@ -9,7 +9,7 @@ use email_service::outbound::email_api::{
 };
 use email_service::util::redis::RedisClient;
 use macro_entrypoint::{MacroEntrypoint, shutdown_signal};
-use macro_env::Environment;
+use quewd_env::Environment;
 use macro_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use quewd_service_urls::{
     AuthServiceUrl, ConnectionGatewayUrl, DocumentStorageServiceUrl, StaticFileServiceUrl,

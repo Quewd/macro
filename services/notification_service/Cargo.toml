@@ -53,7 +53,7 @@ feature_flags = { path = "../../crates/feature_flags" }
 futures = { workspace = true }
 quewd_cors = { path = "../../crates/macro_cors" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
-macro_env = { path = "../../crates/macro_env" }
+quewd_env = { path = "../../crates/macro_env" }
 macro_env_var = { path = "../../crates/macro_env_var" }
 macro_event_broker = { path = "../../crates/macro_event_broker" }
 quewd_middleware = { path = "../../crates/macro_middleware", default-features = false }

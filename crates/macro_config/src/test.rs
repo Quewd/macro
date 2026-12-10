@@ -408,7 +408,7 @@ async fn macro_config_derived_resolve_remote_secrets_resolves_local_or_remote_fi
 
     let config = ConfigLoader::load::<RemoteSecretFieldConfig>().expect("config should load");
     let config = config
-        .resolve_remote_secrets(macro_env::Environment::Develop, &TestSecretManager)
+        .resolve_remote_secrets(quewd_env::Environment::Develop, &TestSecretManager)
         .await
         .expect("remote secrets should resolve");
 

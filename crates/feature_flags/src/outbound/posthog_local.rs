@@ -8,7 +8,7 @@
 //! rollout percentage. Any other definition fails the load: it never guesses.
 
 use crate::{FeatureFlags, FlagSnapshot, FlagValue};
-use macro_env::Environment;
+use quewd_env::Environment;
 use macro_user_id::user_id::MacroUserIdStr;
 use reqwest::{Client, StatusCode, Url, header};
 use rootcause::Report;

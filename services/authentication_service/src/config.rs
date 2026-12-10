@@ -6,7 +6,7 @@ use anyhow::Context;
 use database_env_vars::{DatabaseUrl, RedisUri};
 use gtm_invite::domain::models::{GtmInviteConfig, PromoCode};
 use quewd_auth::InternalApiKey;
-pub use macro_env::Environment;
+pub use quewd_env::Environment;
 use macro_env_var::{env_vars, maybe_env_vars};
 
 // BASE_URL config value. This is validated when creating the config in main.rs

@@ -268,7 +268,7 @@ impl World {
                     sqs_sdk.clone(),
                     format!("{services_url}/queue/contacts"),
                     // No flags: list-aware contacts messages stay off.
-                    macro_env::Environment::Develop,
+                    quewd_env::Environment::Develop,
                     None,
                 )),
                 email_api.clone(),
@@ -328,7 +328,7 @@ impl World {
                     sqs_sdk.clone(),
                     format!("{services_url}/queue/contacts"),
                     // No flags: list-aware contacts messages stay off.
-                    macro_env::Environment::Develop,
+                    quewd_env::Environment::Develop,
                     None,
                 )),
                 email_api.clone(),

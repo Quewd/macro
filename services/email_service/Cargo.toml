@@ -143,7 +143,7 @@ quewd_tower_layers = { path = "../../crates/macro_tower_layers" }
 quewd_config = { path = "../../crates/macro_config" }
 quewd_db_client = { path = "../../crates/macro_db_client" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
-macro_env = { path = "../../crates/macro_env" }
+quewd_env = { path = "../../crates/macro_env" }
 macro_event_broker = { path = "../../crates/macro_event_broker" }
 macro_env_var = { path = "../../crates/macro_env_var" }
 quewd_queues = { path = "../../crates/macro_queues" }

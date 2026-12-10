@@ -34,7 +34,7 @@ pub const TELEMETRY_ENVIRONMENT_KEY: &str = "OTEL_DEPLOYMENT_ENVIRONMENT";
 #[derive(Clone, Copy)]
 pub struct AgentAddresses {
     /// The deployment the agent's spans are tagged with.
-    pub environment: quewd_service_urls::macro_env::Environment,
+    pub environment: quewd_service_urls::quewd_env::Environment,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -97,7 +97,7 @@ fn browser_url(name: &'static str, raw: &str) -> Result<String, TeamAgentError> 
 /// computer can't reach (a local stack without a wired collector).
 fn telemetry(
     raw: &str,
-    environment: quewd_service_urls::macro_env::Environment,
+    environment: quewd_service_urls::quewd_env::Environment,
 ) -> Result<Vec<(&'static str, String)>, TeamAgentError> {
     let url = quewd_service_urls::Url::parse(raw).map_err(|_| {
         TeamAgentError::internal(UnreachableAddress {
@@ -114,7 +114,7 @@ fn telemetry(
 }
 
 fn resolve(
-    environment: quewd_service_urls::macro_env::Environment,
+    environment: quewd_service_urls::quewd_env::Environment,
 ) -> Result<Vec<(&'static str, String)>, TeamAgentError> {
     let storage = DocumentStorageServiceUrl::new().map_err(TeamAgentError::internal)?;
     let auth = AuthServiceUrl::new().map_err(TeamAgentError::internal)?;

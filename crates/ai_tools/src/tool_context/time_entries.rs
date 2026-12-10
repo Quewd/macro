@@ -37,11 +37,11 @@ pub fn build_time_tracking_tool_context(
     event_broker: ToolEventBroker,
     gateway: ConnectionGatewayClient,
     session_update_tracker: TaskTracker,
-    environment: macro_env::Environment,
+    environment: quewd_env::Environment,
     flags: Option<feature_flags::outbound::posthog::PostHogFeatureFlags>,
 ) -> ToolTimeTrackingToolContext {
     let rollout: Arc<dyn TimeTrackingRollout> = match (environment, flags) {
-        (macro_env::Environment::Local, _) => Arc::new(LocalTimeTracking),
+        (quewd_env::Environment::Local, _) => Arc::new(LocalTimeTracking),
         (_, Some(flags)) => Arc::new(FlaggedTimeTracking(flags)),
         (_, None) => Arc::new(TimeTrackingOff),
     };

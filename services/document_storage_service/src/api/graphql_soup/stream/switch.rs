@@ -6,7 +6,7 @@
 //! builds (where the client flag is forced on) included.
 
 use feature_flags::{ServiceContext, ServiceFeatureFlags};
-use macro_env::Environment;
+use quewd_env::Environment;
 use std::time::Duration;
 use tokio::sync::Mutex;
 use tokio::time::Instant;

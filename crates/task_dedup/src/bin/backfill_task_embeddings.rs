@@ -41,9 +41,9 @@ impl Env {
     /// Resolve the lexical-service URL for the environment.
     fn lexical_service_url(self) -> Result<String> {
         let environment = match self {
-            Env::Local => quewd_service_urls::macro_env::Environment::Local,
-            Env::Dev => quewd_service_urls::macro_env::Environment::Develop,
-            Env::Prod => quewd_service_urls::macro_env::Environment::Production,
+            Env::Local => quewd_service_urls::quewd_env::Environment::Local,
+            Env::Dev => quewd_service_urls::quewd_env::Environment::Develop,
+            Env::Prod => quewd_service_urls::quewd_env::Environment::Production,
         };
 
         Ok(LexicalServiceUrl::new_for_environment(environment)?.to_string())

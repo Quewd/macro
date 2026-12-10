@@ -29,7 +29,7 @@ quewd_aws_config = { path = "../../crates/macro_aws_config" }
 quewd_config = { path = "../../crates/macro_config" }
 quewd_cors = { path = "../../crates/macro_cors" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
-macro_env = { path = "../../crates/macro_env" }
+quewd_env = { path = "../../crates/macro_env" }
 quewd_middleware = { path = "../../crates/macro_middleware", default-features = false, features = [
   "tracking",
 ] }

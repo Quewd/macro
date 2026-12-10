@@ -10,7 +10,7 @@ use aws_sdk_cloudwatch::{
     Client,
     types::{Dimension, MetricDatum, StandardUnit},
 };
-use macro_env::Environment;
+use quewd_env::Environment;
 use rootcause::Report;
 
 use crate::metrics::{Batch, MetricSink, Unit, distinct_values};

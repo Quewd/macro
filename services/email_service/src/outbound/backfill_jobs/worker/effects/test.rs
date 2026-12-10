@@ -60,7 +60,7 @@ async fn effects(
             sqs_sdk.clone(),
             unused_url.to_string(),
             // No flags: list-aware contacts messages stay off.
-            macro_env::Environment::Develop,
+            quewd_env::Environment::Develop,
             None,
         )),
         email_api,

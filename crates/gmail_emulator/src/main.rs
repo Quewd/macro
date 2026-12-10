@@ -9,7 +9,7 @@ use gmail_emulator::{
     DEFAULT_PUSH_AUDIENCE, GmailEmulator, PushConfig, Seed, SeedError, StartError,
 };
 use macro_entrypoint::MacroEntrypoint;
-use macro_env::Environment;
+use quewd_env::Environment;
 
 /// A stateful fake of the Google APIs Quewd's email code calls.
 #[derive(Parser)]

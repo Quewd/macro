@@ -11,7 +11,7 @@ use macro_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationServiceImpl,
     MacroAuthorizationState,
 };
-use macro_env::Environment;
+use quewd_env::Environment;
 use serde_json::{Value, json};
 use tower::ServiceExt;
 

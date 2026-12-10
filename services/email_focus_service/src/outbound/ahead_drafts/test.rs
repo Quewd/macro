@@ -105,7 +105,7 @@ async fn asks_only_for_owners_with_draft_reply() {
         "test-secret-key".to_owned(),
         &[DRAFT_REPLY_FLAG],
         Duration::from_secs(2),
-        macro_env::Environment::Production,
+        quewd_env::Environment::Production,
     )
     .unwrap();
     let tracker = TaskTracker::new();

@@ -25,7 +25,7 @@ doppler-config = { workspace = true }
 quewd_aws_config = { path = "../../crates/macro_aws_config" }
 quewd_config = { path = "../../crates/macro_config" }
 macro_entrypoint = { path = "../../crates/macro_entrypoint" }
-macro_env = { path = "../../crates/macro_env" }
+quewd_env = { path = "../../crates/macro_env" }
 quewd_service_urls = { path = "../../crates/macro_service_urls" }
 nom = { workspace = true }
 rootcause = { workspace = true }

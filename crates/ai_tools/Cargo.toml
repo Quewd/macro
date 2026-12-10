@@ -127,7 +127,7 @@ tracing.workspace = true
 unicode-segmentation.workspace = true
 uuid.workspace = true
 web_search = { path = "../web_search" }
-macro_env = { path = "../macro_env" }
+quewd_env = { path = "../macro_env" }
 secretsmanager_client = { path = "../secretsmanager_client" }
 aws-sdk-secretsmanager = { workspace = true }
 

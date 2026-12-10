@@ -1,6 +1,6 @@
 //! Checks that Doppler `dev` and `prd` hold every key [`Config`] reads.
 
-use macro_env::Environment;
+use quewd_env::Environment;
 use search_freshness_probe::config::Config;
 
 const DOPPLER_PROJECT: &str = "search-freshness-probe";

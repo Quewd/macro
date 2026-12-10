@@ -110,7 +110,7 @@ fn main() -> Result<(), Report> {
     rustls::crypto::aws_lc_rs::default_provider()
         .install_default()
         .map_err(|_| rootcause::report!("a rustls crypto provider was already installed"))?;
-    let environment = macro_env::Environment::new_from_env()?;
+    let environment = quewd_env::Environment::new_from_env()?;
 
     // Before any thread starts: the move into `<unit>/agent` takes the
     // whole process, but a clear order keeps it obvious.

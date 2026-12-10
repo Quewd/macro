@@ -140,7 +140,7 @@ async fn stack(pool: PgPool) -> Stack {
         DeadSimple::new(
             &vendor,
             ApiKey::new(VENDOR_KEY.to_owned()),
-            MailboxOwner::of(quewd_service_urls::macro_env::Environment::Local),
+            MailboxOwner::of(quewd_service_urls::quewd_env::Environment::Local),
         )
         .unwrap(),
         PgAgentDirectory::new(pool),

@@ -39,7 +39,7 @@ use github_pull_requests::{
 use image_generation::domain::ports::{ImageGenerator, UnconfiguredImageGenerator};
 use image_generation::outbound::gemini::GeminiImageGenerator;
 use lexical_client::LexicalClient;
-use macro_env::Environment;
+use quewd_env::Environment;
 use macro_env_var::{env_var, maybe_env_var};
 use quewd_service_urls::{
     AiEditingWorkerUrl, AppServiceUrl, CalendarServiceUrl, ConnectionGatewayUrl,

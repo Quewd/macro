@@ -6,7 +6,7 @@
 //! webhook unless the signup request stored them.
 
 use analytics_client::MetaUserData;
-use macro_env::Environment;
+use quewd_env::Environment;
 use serde_json::{Value, json};
 
 const FBP_KEY: &str = "fbp";

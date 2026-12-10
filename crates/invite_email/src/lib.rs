@@ -16,7 +16,7 @@ mod colleague_joined;
 pub use colleague_joined::ColleagueJoinedMacro;
 
 use askama::Template;
-use macro_env::Environment;
+use quewd_env::Environment;
 use quewd_service_urls::AppServiceUrl;
 use macro_user_id::cowlike::CowLike;
 use macro_user_id::email::EmailStr;

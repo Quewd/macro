@@ -8,7 +8,7 @@
 use anyhow::Context;
 use database_env_vars::{DatabaseUrl, RedisUri};
 use entity_registry::NonUserOwners;
-pub use macro_env::Environment;
+pub use quewd_env::Environment;
 use macro_uuid::Uuid;
 
 use secretsmanager_client::LocalOrRemoteSecret;

@@ -8,7 +8,7 @@
 use anyhow::Context;
 use database_env_vars::{DatabaseUrl, RedisUri};
 use quewd_auth::InternalApiKey;
-use macro_env::Environment;
+use quewd_env::Environment;
 use macro_env_var::{env_var, env_vars, maybe_env_vars};
 
 env_vars! {

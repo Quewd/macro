@@ -27,7 +27,7 @@ outbound = [
   "dep:firecracker_host_api",
   "dep:harnesses",
   "dep:quewd_aws_config",
-  "dep:macro_env",
+  "dep:quewd_env",
   "dep:sqlx",
   "ports",
   "tokio/fs",
@@ -58,7 +58,7 @@ hex = { workspace = true }
 harnesses = { path = "../harnesses", optional = true, default-features = false, features = ["outbound"] }
 macro_authorization = { path = "../macro_authorization", optional = true, default-features = false }
 quewd_aws_config = { path = "../macro_aws_config", optional = true, features = ["s3"] }
-macro_env = { path = "../macro_env", optional = true }
+quewd_env = { path = "../macro_env", optional = true }
 macro_user_id = { path = "../macro_user_id" }
 model-error-response = { path = "../model-error-response", optional = true }
 rand = { workspace = true }

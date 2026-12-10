@@ -1,7 +1,7 @@
 use anyhow::Context;
 use quewd_auth::InternalApiKey;
 
-pub use macro_env::Environment;
+pub use quewd_env::Environment;
 
 /// The configuration parameters for the application.
 #[derive(quewd_config::MacroConfig)]

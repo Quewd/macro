@@ -1,6 +1,6 @@
 use anyhow::Context;
 
-pub use macro_env::Environment;
+pub use quewd_env::Environment;
 
 /// The configuration parameters for the application.
 ///

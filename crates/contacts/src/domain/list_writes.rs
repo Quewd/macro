@@ -7,7 +7,7 @@
 use crate::domain::models::{list::InboxSource, messages::ContactConnection};
 use crate::domain::ports::{ContactListIngress, ContactsIngress};
 use feature_flags::{ServiceContext, ServiceFeatureFlags};
-use macro_env::Environment;
+use quewd_env::Environment;
 use macro_user_id::user_id::MacroUserIdStr;
 use rootcause::Report;
 use std::collections::HashSet;

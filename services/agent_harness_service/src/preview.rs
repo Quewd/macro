@@ -38,7 +38,7 @@ pub async fn build(
     let control_url = quewd_service_urls::PreviewGatewayUrl::new()?;
     let mut allowed_hosts = Vec::new();
     let mut control_urls = vec![control_url.parse_url()?];
-    if matches!(config.environment, macro_env::Environment::Local) {
+    if matches!(config.environment, quewd_env::Environment::Local) {
         control_urls.push(app_url.parse_url()?);
     }
     for url in control_urls {
@@ -47,7 +47,7 @@ pub async fn build(
             .ok_or_else(|| rootcause::report!("preview control URL requires a host"))?;
         allowed_hosts.push(host.to_owned());
     }
-    if matches!(config.environment, macro_env::Environment::Local) {
+    if matches!(config.environment, quewd_env::Environment::Local) {
         allowed_hosts.extend(["localhost".to_owned(), "127.0.0.1".to_owned()]);
     }
     let aws = quewd_aws_config::get_macro_aws_config().await;
@@ -83,7 +83,7 @@ pub async fn build(
     let replica = macro_uuid::Uuid::now_v7();
     let service = PreviewService::new(
         Settings {
-            local_ssh_fallback: matches!(config.environment, macro_env::Environment::Local),
+            local_ssh_fallback: matches!(config.environment, quewd_env::Environment::Local),
             domain: config.preview_domain,
             https_port: config.preview_https_port,
             ssh_host: config.preview_ssh_host,

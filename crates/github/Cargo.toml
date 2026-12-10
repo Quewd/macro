@@ -66,7 +66,7 @@ hex = { workspace = true }
 hmac = { workspace = true }
 jsonwebtoken = { workspace = true }
 lru = { workspace = true }
-macro_env = { path = "../macro_env" }
+quewd_env = { path = "../macro_env" }
 macro_event_broker = { path = "../macro_event_broker", default-features = false }
 quewd_event_topics = { path = "../macro_event_topics" }
 macro_env_var = { path = "../macro_env_var" }

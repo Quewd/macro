@@ -40,7 +40,7 @@ mod with_posthog_and_the_database {
     };
     use feature_flags::outbound::posthog_local::PostHogLocalFeatureFlags;
     use macro_db_migrator::MACRO_DB_MIGRATIONS;
-    use macro_env::Environment;
+    use quewd_env::Environment;
     use serde_json::json;
     use sqlx::{Pool, Postgres};
     use wiremock::{

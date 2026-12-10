@@ -1,6 +1,6 @@
 use super::testing_harness::with_mock_override_env;
 use super::*;
-use macro_env::Environment;
+use quewd_env::Environment;
 
 const ENVS: [Environment; 3] = [
     Environment::Production,
@@ -388,19 +388,19 @@ fn missing_override(_: &'static str) -> Result<String, std::env::VarError> {
 fn defaults_are_selected_by_environment() {
     with_mock_override_env(missing_override, || {
         assert_eq!(
-            TestServiceUrl::new_for_environment(macro_env::Environment::Local)
+            TestServiceUrl::new_for_environment(quewd_env::Environment::Local)
                 .unwrap()
                 .as_ref(),
             "http://localhost:8080",
         );
         assert_eq!(
-            TestServiceUrl::new_for_environment(macro_env::Environment::Develop)
+            TestServiceUrl::new_for_environment(quewd_env::Environment::Develop)
                 .unwrap()
                 .as_ref(),
             "https://test-dev.macro.com",
         );
         assert_eq!(
-            TestServiceUrl::new_for_environment(macro_env::Environment::Production)
+            TestServiceUrl::new_for_environment(quewd_env::Environment::Production)
                 .unwrap()
                 .as_ref(),
             "https://test.macro.com",
@@ -410,7 +410,7 @@ fn defaults_are_selected_by_environment() {
 
 #[test]
 fn default_values_are_borrowed() {
-    let service_url = TestServiceUrl::default_for_environment(macro_env::Environment::Local);
+    let service_url = TestServiceUrl::default_for_environment(quewd_env::Environment::Local);
 
     assert_eq!(service_url.as_ref(), "http://localhost:8080");
     assert_eq!(
@@ -428,7 +428,7 @@ fn mock_test_service_override(var_name: &'static str) -> Result<String, std::env
 #[test]
 fn override_env_var_wins_over_environment_default() {
     let service_url = with_mock_override_env(mock_test_service_override, || {
-        TestServiceUrl::new_for_environment(macro_env::Environment::Local).unwrap()
+        TestServiceUrl::new_for_environment(quewd_env::Environment::Local).unwrap()
     });
 
     assert_eq!(service_url.as_ref(), "https://override.macro.com");
@@ -486,7 +486,7 @@ fn mock_group_overrides(var_name: &'static str) -> Result<String, std::env::VarE
 #[test]
 fn grouped_macro_resolves_all_service_urls() {
     let service_urls = with_mock_override_env(mock_group_overrides, || {
-        TestServiceUrls::new_for_environment(macro_env::Environment::Develop).unwrap()
+        TestServiceUrls::new_for_environment(quewd_env::Environment::Develop).unwrap()
     });
 
     assert_eq!(
@@ -501,7 +501,7 @@ fn grouped_macro_resolves_all_service_urls() {
 
 #[test]
 fn grouped_defaults_do_not_check_overrides() {
-    let service_urls = TestServiceUrls::default_for_environment(macro_env::Environment::Production);
+    let service_urls = TestServiceUrls::default_for_environment(quewd_env::Environment::Production);
 
     assert_eq!(
         service_urls.test_document_storage_service_url.as_ref(),
@@ -515,7 +515,7 @@ fn grouped_defaults_do_not_check_overrides() {
 
 #[test]
 fn exported_service_urls_match_local_values() {
-    let service_urls = ServiceUrls::default_for_environment(macro_env::Environment::Local);
+    let service_urls = ServiceUrls::default_for_environment(quewd_env::Environment::Local);
 
     assert_eq!(
         service_urls.app_service_url.as_ref(),
@@ -597,7 +597,7 @@ fn exported_service_urls_match_local_values() {
 
 #[test]
 fn exported_service_urls_match_dev_values() {
-    let service_urls = ServiceUrls::default_for_environment(macro_env::Environment::Develop);
+    let service_urls = ServiceUrls::default_for_environment(quewd_env::Environment::Develop);
 
     assert_eq!(
         service_urls.app_service_url.as_ref(),
@@ -683,7 +683,7 @@ fn exported_service_urls_match_dev_values() {
 
 #[test]
 fn exported_service_urls_match_prod_values() {
-    let service_urls = ServiceUrls::default_for_environment(macro_env::Environment::Production);
+    let service_urls = ServiceUrls::default_for_environment(quewd_env::Environment::Production);
 
     assert_eq!(service_urls.app_service_url.as_ref(), "https://macro.com");
     assert_eq!(

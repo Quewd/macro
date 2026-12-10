@@ -5,7 +5,7 @@ use std::net::SocketAddr;
 
 use clap::Parser;
 use macro_entrypoint::MacroEntrypoint;
-use macro_env::Environment;
+use quewd_env::Environment;
 use model_emulator::{ModelEmulator, StartError};
 
 /// A scripted stand-in for the Gemini GenerateContent API the assistant's

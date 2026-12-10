@@ -2,7 +2,7 @@ use crate::api::context::ApiContext;
 use cookie::{Cookie, SameSite};
 use email::domain::ports::{FirstInboxProvisionOutcome, FirstInboxProvisioner};
 use quewd_auth::constant::{MACRO_ACCESS_TOKEN_COOKIE, MACRO_REFRESH_TOKEN_COOKIE};
-use macro_env::Environment;
+use quewd_env::Environment;
 use macro_env_var::maybe_env_vars;
 use rand::{Rng, seq::SliceRandom};
 use url::Url;

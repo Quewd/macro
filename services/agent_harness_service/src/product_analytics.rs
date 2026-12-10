@@ -7,7 +7,7 @@ use analytics_client::{
     AnalyticsClient, AnalyticsClientConfig, BackgroundSender, PostHogConfig, ProductEventProperties,
 };
 use entity_access::{domain::ports::AccessRepository, outbound::PgAccessRepository};
-use macro_env::Environment;
+use quewd_env::Environment;
 use macro_user_id::user_id::MacroUserIdStr;
 use serde::Serialize;
 use sqlx::PgPool;

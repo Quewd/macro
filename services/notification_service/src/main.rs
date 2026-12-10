@@ -25,7 +25,7 @@ use macro_authorization::{
     PgUserApiKeyAuthorizationRepo, PgUserApiKeyAuthorizer,
 };
 use macro_entrypoint::MacroEntrypoint;
-use macro_env::Environment;
+use quewd_env::Environment;
 use macro_event_broker::{GlobalSpawner, KafkaEventPublisher, MacroEventBrokerService};
 use quewd_service_urls::ConnectionGatewayUrl;
 use secretsmanager_client::SecretManager;

@@ -332,7 +332,7 @@ pub struct ChannelSideEffectClients {
     pub macro_event_broker: ToolEventBroker,
     /// The host's environment, which turns list-aware contact changes on in
     /// a local stack.
-    pub environment: macro_env::Environment,
+    pub environment: quewd_env::Environment,
     /// Reads `contacts-list-writes` elsewhere; `None` keeps those changes off.
     pub feature_flags: Option<feature_flags::outbound::posthog::PostHogFeatureFlags>,
     /// Reads the size of images and videos an agent attaches without one.
@@ -582,7 +582,7 @@ pub type ToolBookingLinkToolContext =
 /// Construct scheduling adapters at the AI composition root.
 pub fn build_booking_link_tool_context(
     pool: sqlx::PgPool,
-    environment: macro_env::Environment,
+    environment: quewd_env::Environment,
 ) -> ToolBookingLinkToolContext {
     calendar_scheduling::inbound::toolset::BookingLinkToolContext {
         service: Arc::new(calendar_scheduling::domain::service::Service::new(
@@ -597,9 +597,9 @@ pub fn build_booking_link_tool_context(
             )),
         )),
         public_origin: match environment {
-            macro_env::Environment::Production => "https://macro.com",
-            macro_env::Environment::Develop => "https://dev.macro.com",
-            macro_env::Environment::Local => "",
+            quewd_env::Environment::Production => "https://macro.com",
+            quewd_env::Environment::Develop => "https://dev.macro.com",
+            quewd_env::Environment::Local => "",
         }
         .into(),
     }
@@ -614,14 +614,14 @@ pub type ToolBookingManagementToolContext =
 pub fn build_booking_management_tool_context(
     calendar_url: quewd_service_urls::CalendarServiceUrl,
     internal_api_key: String,
-    environment: macro_env::Environment,
+    environment: quewd_env::Environment,
 ) -> ToolBookingManagementToolContext {
     calendar_scheduling::inbound::toolset::BookingManagementToolContext {
         service: Arc::new(calendar_scheduling::outbound::administration_client::SchedulingAdministrationClient::new(calendar_url.to_string(), internal_api_key)),
         public_origin: match environment {
-            macro_env::Environment::Production => "https://macro.com",
-            macro_env::Environment::Develop => "https://dev.macro.com",
-            macro_env::Environment::Local => "",
+            quewd_env::Environment::Production => "https://macro.com",
+            quewd_env::Environment::Develop => "https://dev.macro.com",
+            quewd_env::Environment::Local => "",
         }.into(),
     }
 }

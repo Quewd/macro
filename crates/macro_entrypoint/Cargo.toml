@@ -6,7 +6,7 @@ version = "0.1.0"
 
 [dependencies]
 dotenvy = { workspace = true }
-macro_env = { path = "../macro_env" }
+quewd_env = { path = "../macro_env" }
 opentelemetry = { workspace = true, features = ["logs", "metrics", "trace"] }
 opentelemetry_sdk = { workspace = true, features = ["logs", "metrics", "rt-tokio", "trace"] }
 opentelemetry-appender-tracing = { workspace = true }

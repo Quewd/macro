@@ -6,7 +6,7 @@ use std::path::PathBuf;
 
 use clap::Parser;
 use macro_entrypoint::MacroEntrypoint;
-use macro_env::Environment;
+use quewd_env::Environment;
 use outlook_emulator::{Options, OutlookEmulator, Seed, SeedError, StartError};
 
 /// A stateful fake of the Microsoft Graph mail and calendar APIs and the

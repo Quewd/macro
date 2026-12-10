@@ -4,7 +4,7 @@
 //! variable overrides.
 //!
 //! Use [`service_url!`] to define a newtype whose default value is selected
-//! from [`macro_env::Environment`]. The generated type also checks an override
+//! from [`quewd_env::Environment`]. The generated type also checks an override
 //! environment variable derived from the type name. For example,
 //! `DocumentStorageServiceUrl` checks `OVERRIDE_DOCUMENT_STORAGE_SERVICE_URL`
 //! before falling back to its `local`, `dev`, or `prod` default.
@@ -12,7 +12,7 @@
 use std::{borrow::Cow, fmt, ops::Deref};
 
 #[doc(hidden)]
-pub use macro_env;
+pub use quewd_env;
 #[doc(hidden)]
 pub use paste;
 use thiserror::Error;
@@ -216,14 +216,14 @@ impl ServiceUrlVarErr {
 ///
 /// The override environment variable name is derived from the struct name:
 /// `DocumentStorageServiceUrl` checks `OVERRIDE_DOCUMENT_STORAGE_SERVICE_URL`.
-/// If that override is not set, [`macro_env::Environment`] selects one of the
+/// If that override is not set, [`quewd_env::Environment`] selects one of the
 /// provided `local`, `dev`, or `prod` defaults.
 ///
 /// # Example
 ///
 /// ```
-/// fn document_storage_service_url_example() -> Result<(), macro_service_urls::ServiceUrlVarErr> {
-///     macro_service_urls::service_url! {
+/// fn document_storage_service_url_example() -> Result<(), quewd_service_urls::ServiceUrlVarErr> {
+///     quewd_service_urls::service_url! {
 ///         #[derive(Debug, Clone)]
 ///         pub struct DocumentStorageServiceUrl {
 ///             local: "http://localhost:8086",
@@ -262,23 +262,23 @@ macro_rules! service_url {
                 #[doc = "Override environment variable checked before falling back to per-environment defaults."]
                 $v const OVERRIDE_ENV_VAR_NAME: &'static str = concat!("OVERRIDE_", stringify!([<$n:snake:upper>]));
 
-                #[doc = "Default URL for [`macro_env::Environment::Local`]."]
+                #[doc = "Default URL for [`quewd_env::Environment::Local`]."]
                 $v const LOCAL: &'static str = $local;
 
-                #[doc = "Default URL for [`macro_env::Environment::Develop`]."]
+                #[doc = "Default URL for [`quewd_env::Environment::Develop`]."]
                 $v const DEV: &'static str = $dev;
 
-                #[doc = "Default URL for [`macro_env::Environment::Production`]."]
+                #[doc = "Default URL for [`quewd_env::Environment::Production`]."]
                 $v const PROD: &'static str = $prod;
 
-                #[doc = "Create a new instance of [`Self`], using the override env var if set and otherwise selecting a default from [`macro_env::Environment::new_or_prod`]."]
+                #[doc = "Create a new instance of [`Self`], using the override env var if set and otherwise selecting a default from [`quewd_env::Environment::new_or_prod`]."]
                 #[allow(dead_code)]
                 $v fn new() -> Result<Self, $crate::ServiceUrlVarErr> {
                     if let Some(value) = $crate::read_override_env(Self::OVERRIDE_ENV_VAR_NAME)? {
                         return Ok(Self($crate::ServiceUrl::owned(value)));
                     }
 
-                    Ok(Self::default_for_environment($crate::macro_env::Environment::new_or_prod()))
+                    Ok(Self::default_for_environment($crate::quewd_env::Environment::new_or_prod()))
                 }
 
                 #[doc = "Create a new instance of [`Self`], panicking if the override env var is set but cannot be read."]
@@ -289,7 +289,7 @@ macro_rules! service_url {
 
                 #[doc = "Create a new instance of [`Self`] for a specific environment, using the override env var if set."]
                 #[allow(dead_code)]
-                $v fn new_for_environment(environment: $crate::macro_env::Environment) -> Result<Self, $crate::ServiceUrlVarErr> {
+                $v fn new_for_environment(environment: $crate::quewd_env::Environment) -> Result<Self, $crate::ServiceUrlVarErr> {
                     if let Some(value) = $crate::read_override_env(Self::OVERRIDE_ENV_VAR_NAME)? {
                         return Ok(Self($crate::ServiceUrl::owned(value)));
                     }
@@ -299,11 +299,11 @@ macro_rules! service_url {
 
                 #[doc = "Create a new instance of [`Self`] for a specific environment without checking the override env var."]
                 #[allow(dead_code)]
-                $v const fn default_for_environment(environment: $crate::macro_env::Environment) -> Self {
+                $v const fn default_for_environment(environment: $crate::quewd_env::Environment) -> Self {
                     match environment {
-                        $crate::macro_env::Environment::Local => Self::from_static(Self::LOCAL),
-                        $crate::macro_env::Environment::Develop => Self::from_static(Self::DEV),
-                        $crate::macro_env::Environment::Production => Self::from_static(Self::PROD),
+                        $crate::quewd_env::Environment::Local => Self::from_static(Self::LOCAL),
+                        $crate::quewd_env::Environment::Develop => Self::from_static(Self::DEV),
+                        $crate::quewd_env::Environment::Production => Self::from_static(Self::PROD),
                     }
                 }
 
@@ -457,7 +457,7 @@ macro_rules! service_url {
                 #[doc = "Create a new instance of [`Self`] with all service URLs resolved for the current macro environment."]
                 #[allow(dead_code)]
                 $v fn new() -> Result<Self, $crate::ServiceUrlVarErr> {
-                    let environment = $crate::macro_env::Environment::new_or_prod();
+                    let environment = $crate::quewd_env::Environment::new_or_prod();
                     Self::new_for_environment(environment)
                 }
 
@@ -469,7 +469,7 @@ macro_rules! service_url {
 
                 #[doc = "Create a new instance of [`Self`] with all service URLs resolved for a specific environment."]
                 #[allow(dead_code)]
-                $v fn new_for_environment(environment: $crate::macro_env::Environment) -> Result<Self, $crate::ServiceUrlVarErr> {
+                $v fn new_for_environment(environment: $crate::quewd_env::Environment) -> Result<Self, $crate::ServiceUrlVarErr> {
                     Ok(Self {
                         $(
                             [<$field_name:snake>]: $field_name::new_for_environment(environment)?,
@@ -479,7 +479,7 @@ macro_rules! service_url {
 
                 #[doc = "Create a new instance of [`Self`] with all service URLs set to environment defaults without checking overrides."]
                 #[allow(dead_code)]
-                $v const fn default_for_environment(environment: $crate::macro_env::Environment) -> Self {
+                $v const fn default_for_environment(environment: $crate::quewd_env::Environment) -> Self {
                     Self {
                         $(
                             [<$field_name:snake>]: $field_name::default_for_environment(environment),

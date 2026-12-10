@@ -79,8 +79,8 @@ pub struct MailboxOwner {
 impl MailboxOwner {
     /// Mailboxes `environment` makes.
     #[must_use]
-    pub fn of(environment: quewd_service_urls::macro_env::Environment) -> Self {
-        use quewd_service_urls::macro_env::Environment;
+    pub fn of(environment: quewd_service_urls::quewd_env::Environment) -> Self {
+        use quewd_service_urls::quewd_env::Environment;
         let environment = match environment {
             Environment::Production => "prod",
             Environment::Develop => "dev",

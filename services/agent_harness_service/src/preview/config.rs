@@ -1,5 +1,5 @@
 //! Typed deployment configuration, loaded through macro_env_var by MacroConfig.
-use macro_env::Environment;
+use quewd_env::Environment;
 
 #[derive(quewd_config::MacroConfig)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]

@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use macro_entrypoint::{MacroEntrypoint, shutdown_signal};
-use macro_env::Environment;
+use quewd_env::Environment;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 use tokio_util::sync::CancellationToken;
 use whatsapp_session_service::config::{Config, SessionKmsKey};

@@ -7,7 +7,7 @@ version = "0.1.0"
 
 [dependencies]
 askama = { workspace = true }
-macro_env = { path = "../macro_env" }
+quewd_env = { path = "../macro_env" }
 quewd_service_urls = { path = "../macro_service_urls" }
 macro_user_id = { path = "../macro_user_id" }
 mention_utils = { path = "../mention_utils" }

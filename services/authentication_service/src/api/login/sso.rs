@@ -50,8 +50,8 @@ pub(crate) struct LoginQueryParams {
 }
 
 pub(crate) fn is_allowed_original_url(url: &Url) -> bool {
-    let local_origin = match macro_env::Environment::new_or_prod() {
-        macro_env::Environment::Local => Some(crate::api::utils::default_redirect_url()),
+    let local_origin = match quewd_env::Environment::new_or_prod() {
+        quewd_env::Environment::Local => Some(crate::api::utils::default_redirect_url()),
         _ => None,
     };
     is_allowed_original_url_with_local_origin(url, local_origin.as_ref())

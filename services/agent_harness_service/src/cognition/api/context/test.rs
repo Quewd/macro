@@ -455,7 +455,7 @@ pub async fn test_api_context(pool: sqlx::Pool<sqlx::Postgres>) -> std::sync::Ar
             "http://localhost".to_string(),
         ),
         TaskTracker::new(),
-        macro_env::Environment::Local,
+        quewd_env::Environment::Local,
         None,
     );
 
@@ -552,11 +552,11 @@ pub async fn test_api_context(pool: sqlx::Pool<sqlx::Postgres>) -> std::sync::Ar
         booking_management_tool_context: ai_tools::build_booking_management_tool_context(
             quewd_service_urls::ServiceUrl::owned("http://localhost:0").into(),
             "test-internal-api-key".to_string(),
-            macro_env::Environment::Local,
+            quewd_env::Environment::Local,
         ),
         booking_link_tool_context: ai_tools::build_booking_link_tool_context(
             pool.clone(),
-            macro_env::Environment::Local,
+            quewd_env::Environment::Local,
         ),
         calendar_tool_context: ai_tools::build_calendar_tool_context(
             pool.clone(),
@@ -827,7 +827,7 @@ pub async fn test_api_context(pool: sqlx::Pool<sqlx::Postgres>) -> std::sync::Ar
 fn test_connectors(pool: sqlx::PgPool) -> connectors::composition::Composed {
     connectors::composition::compose(
         connectors::composition::ConnectorsConfig {
-            environment: macro_env::Environment::Local,
+            environment: quewd_env::Environment::Local,
             app_origin: url::Url::parse("http://localhost:3000").expect("valid test origin"),
             mcp_credentials_key: connectors::composition::AesKey::try_from(vec![0u8; 32])
                 .expect("valid test key"),

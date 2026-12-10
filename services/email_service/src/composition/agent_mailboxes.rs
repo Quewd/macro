@@ -17,7 +17,7 @@ use agent_mailbox::outbound::rollout::CreatorRollout;
 use anyhow::Context;
 use computer_wake_client::ComputerWakeClient;
 use feature_flags::outbound::posthog::PostHogFeatureFlags;
-use macro_env::Environment;
+use quewd_env::Environment;
 use quewd_service_urls::{AgentHarnessServiceUrl, DeadSimpleApiUrl, EmailServiceUrl};
 use tokio_util::sync::CancellationToken;
 use tokio_util::task::TaskTracker;

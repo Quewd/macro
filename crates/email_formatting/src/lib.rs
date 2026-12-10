@@ -1,7 +1,7 @@
 use askama::Template;
 use chrono::{DateTime, Utc};
 use hmac::Hmac;
-use macro_env::Environment;
+use quewd_env::Environment;
 use quewd_service_urls::NotificationServiceUrl;
 use macro_user_id::cowlike::CowLike;
 use model_notifications::NotifEvent;

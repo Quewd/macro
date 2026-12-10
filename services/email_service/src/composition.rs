@@ -33,7 +33,7 @@ pub type ContactsProducer =
 pub fn contacts_producer(
     sqs: aws_sdk_sqs::Client,
     queue_url: String,
-    environment: macro_env::Environment,
+    environment: quewd_env::Environment,
     flags: Option<PostHogFeatureFlags>,
 ) -> ContactsProducer {
     ListWritesGate {
@@ -119,7 +119,7 @@ pub type ReadReceipts = email::domain::read_receipts::ReadReceiptService<
 /// Pixels point at this service's public URL, which serves `/opens/{token}`.
 pub fn read_receipts(
     db: sqlx::PgPool,
-    environment: macro_env::Environment,
+    environment: quewd_env::Environment,
 ) -> anyhow::Result<ReadReceipts> {
     let base = quewd_service_urls::EmailServiceUrl::new_for_environment(environment)?;
     Ok(email::domain::read_receipts::ReadReceiptService::new(

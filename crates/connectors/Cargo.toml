@@ -28,7 +28,7 @@ http.workspace = true
 macro_authorization = { path = "../macro_authorization", default-features = false, features = [
   "axum",
 ] }
-macro_env = { path = "../macro_env" }
+quewd_env = { path = "../macro_env" }
 macro_env_var = { path = "../macro_env_var", optional = true }
 macro_user_id = { path = "../macro_user_id" }
 mcp_toolset = { path = "../mcp_toolset" }

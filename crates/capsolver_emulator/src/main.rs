@@ -6,7 +6,7 @@ use std::net::SocketAddr;
 use capsolver_emulator::{CapsolverEmulator, StartError};
 use clap::Parser;
 use macro_entrypoint::MacroEntrypoint;
-use macro_env::Environment;
+use quewd_env::Environment;
 
 /// A scripted stand-in for CapSolver's createTask/getTaskResult API. It
 /// solves nothing.

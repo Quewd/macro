@@ -14,7 +14,7 @@ use aws_sdk_cloudwatch::{
     operation::put_metric_data::PutMetricDataError,
     types::{Dimension, MetricDatum, StandardUnit},
 };
-use macro_env::Environment;
+use quewd_env::Environment;
 
 #[cfg(test)]
 mod test;

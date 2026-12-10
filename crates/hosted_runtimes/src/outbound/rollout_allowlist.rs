@@ -1,6 +1,6 @@
 //! The dev-only rollout allowlist as a service's configuration supplies it.
 
-use macro_env::Environment;
+use quewd_env::Environment;
 
 use crate::domain::rollout::{RolloutAllowlist, RolloutAllowlistError};
 

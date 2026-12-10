@@ -805,7 +805,7 @@ where
     // older than sub-routines refuses a task holding them.
     let in_development = matches!(
         config.environment,
-        macro_env::Environment::Develop | macro_env::Environment::Local
+        quewd_env::Environment::Develop | quewd_env::Environment::Local
     );
     let event_routines = routine_flags.clone().map(|flags| {
         FlaggedEventRoutines::new(flags)
@@ -813,7 +813,7 @@ where
             .with_task_dates_without_flag(in_development)
             .with_sub_routines_without_flag(matches!(
                 config.environment,
-                macro_env::Environment::Local
+                quewd_env::Environment::Local
             ))
     });
     let event_dispatch = EventDispatchService::new(
@@ -841,7 +841,7 @@ where
             ),
             owner_zones,
             whole_days: properties::outbound::whole_day_dates::whole_day_dates(
-                matches!(config.environment, macro_env::Environment::Local),
+                matches!(config.environment, quewd_env::Environment::Local),
                 routine_flags.clone(),
             ),
         },

@@ -13,7 +13,7 @@ use std::marker::PhantomData;
 use std::time::Duration;
 
 use either::Either;
-use macro_env::Environment;
+use quewd_env::Environment;
 use opentelemetry::propagation::{Extractor, Injector};
 use opentelemetry::trace::TraceContextExt as _;
 use rdkafka::config::RDKafkaLogLevel;

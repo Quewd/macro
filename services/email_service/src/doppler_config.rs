@@ -1,7 +1,7 @@
 #![allow(unused)]
 #![recursion_limit = "256"]
 
-use macro_env::Environment;
+use quewd_env::Environment;
 
 mod config;
 

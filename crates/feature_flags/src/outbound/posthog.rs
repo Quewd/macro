@@ -1,7 +1,7 @@
 //! Strict remote evaluation through PostHog's V2 `/flags` endpoint.
 
 use crate::{FeatureFlags, FlagSnapshot, FlagValue, ServiceContext, ServiceFeatureFlags};
-use macro_env::Environment;
+use quewd_env::Environment;
 use macro_user_id::user_id::MacroUserIdStr;
 use reqwest::{Client, Url};
 use rootcause::Report;

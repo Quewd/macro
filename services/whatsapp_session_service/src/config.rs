@@ -3,7 +3,7 @@
 //! overrides from the process environment.
 
 use database_env_vars::DatabaseUrl;
-use macro_env::Environment;
+use quewd_env::Environment;
 
 #[cfg(test)]
 mod test;

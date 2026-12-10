@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use macro_env::Environment;
+use quewd_env::Environment;
 use sqlx::postgres::{PgConnectOptions, PgPoolOptions};
 
 use super::{

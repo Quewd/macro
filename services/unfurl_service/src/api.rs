@@ -84,7 +84,7 @@ mod tests {
         http::{Request, StatusCode},
     };
     use http_body_util::BodyExt; // for `collect`
-    use macro_env::Environment;
+    use quewd_env::Environment;
     use tower::ServiceExt;
 
     fn test_state() -> ApiContext {
