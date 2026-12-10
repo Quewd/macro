@@ -12,19 +12,28 @@ const workspaceDirectory = fileURLToPath(
 );
 
 /**
- * The avatar reads the signed-in account's contexts; with no services behind
- * the fixture, a local stand-in draws it.
+ * The page create control reads the signed-in shell (foreground page, launcher
+ * entries, calendar and CRM openers); the fixture supplies them.
  */
-function userIconStandIn(): Plugin {
+const PAGE_CREATE_SOURCES = new Set([
+  './use-mobile-nav',
+  '@app/features/command/Launcher',
+  '@app/features/calendar-view/components/use-open-event-composer',
+  '@app/features/calendar-view/open-calendar-event',
+  '@app/features/crm/creation-adapter',
+  '@service-storage/crm-access-authority',
+]);
+
+function pageCreateStandIns(): Plugin {
   return {
-    name: 'keyboard-sheets-user-icon',
+    name: 'keyboard-sheets-page-create',
     enforce: 'pre',
     resolveId(source, importer) {
       if (
-        source === '@core/component/UserIcon' &&
-        importer?.endsWith('mobile-web-menu-account.tsx')
+        PAGE_CREATE_SOURCES.has(source) &&
+        importer?.endsWith('MobilePageCreateButton.tsx')
       )
-        return `${directory}user-icon.tsx`;
+        return `${directory}page-create-stubs.ts`;
     },
   };
 }
@@ -34,7 +43,7 @@ export default defineConfig({
   root: directory,
   cacheDir: `${directory}/.vite`,
   plugins: [
-    userIconStandIn(),
+    pageCreateStandIns(),
     solidPlugin(),
     solidSvg({ defaultAsComponent: true }),
     tsconfigPaths({ projects: [`${webDirectory}/tsconfig.json`] }),

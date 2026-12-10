@@ -1,15 +1,19 @@
 import '@fontsource-variable/inter';
 import '../../../../index.css';
+import { EmailLinksContextProvider } from '@core/context/emailLinks';
+import { UserContextProvider } from '@core/context/user';
 import { queryClient } from '@queries/client';
 import { QueryClientProvider } from '@tanstack/solid-query';
-import { createSignal } from 'solid-js';
+import { createSignal, For } from 'solid-js';
 import { render } from 'solid-js/web';
 import { macroDarkTheme } from '../../../../features/theme/themes/quewd-dark';
 import { useAppSquishHandlers } from '../../useAppSquishHandlers';
 import { FloatRegionHost } from '../float-regions/FloatRegionHost';
 import { MobileDrawer } from '../MobileDrawer';
+import { MobilePageCreateButton } from '../MobilePageCreateButton';
 import { MenuAccountRow } from '../mobile-web-menu-account';
 import { MobileWebMenuState } from '../mobile-web-menu-state';
+import { showPage } from './page-create-stubs';
 
 for (const [token, value] of Object.entries(macroDarkTheme.colorTokens)) {
   document.documentElement.style.setProperty(`--color-${token}`, value);
@@ -36,6 +40,26 @@ function Fixture() {
         >
           Rename
         </button>
+        <div class="flex gap-2">
+          <For each={['tasks', 'notifications', 'explore'] as const}>
+            {(page) => (
+              <button
+                type="button"
+                data-show-page={page}
+                class="h-11 rounded-full bg-ink/10 px-4 capitalize"
+                onClick={() => showPage(page)}
+              >
+                {page}
+              </button>
+            )}
+          </For>
+        </div>
+      </div>
+      <div
+        data-page-create=""
+        class="fixed right-4 bottom-[max(16px,var(--safe-bottom,0px))]"
+      >
+        <MobilePageCreateButton />
       </div>
       <FloatRegionHost navigationEdge="bottom" />
       <MobileDrawer open={sheetOpen()} onOpenChange={setSheetOpen}>
@@ -88,7 +112,11 @@ function Fixture() {
 render(
   () => (
     <QueryClientProvider client={queryClient}>
-      <Fixture />
+      <UserContextProvider>
+        <EmailLinksContextProvider>
+          <Fixture />
+        </EmailLinksContextProvider>
+      </UserContextProvider>
     </QueryClientProvider>
   ),
   document.getElementById('root') as HTMLElement

@@ -54,6 +54,17 @@ panes keep their tiles: `layoutOf` says how a pane tiles, open or parked;
 `showLayout` brings a group back in its tiles; and snapshots of parked panes
 and `layoutFromHref` carry them.
 
+## Sheet entries
+
+`useHistorySheet(open, setOpen)` lets the browser's Back close a bottom sheet
+or the phone menu before it leaves the page (phone website only; the apps own
+their Back). Opening pushes a copy of the current entry, router slice included,
+marked with the sheet's id under `quewdSheets`; Back pops it and the sheet
+closes, and the router sees the same entry, so nothing navigates. Closing the
+sheet in the UI takes the entry back off, unless a router push already landed
+over it; Back onto such a stale entry steps over it, so one Back is one page.
+Pages never write `window.history` for this themselves (FE-81).
+
 ## Removed entries
 
 `removeEntries` drops a pane's entries that show something gone, such as a

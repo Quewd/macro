@@ -27,7 +27,10 @@ import {
 import type { MobileNavViewId } from './mobile-nav-views';
 import { mobilePageCreateBlock } from './mobile-page-create-action';
 import { pageCreateControl } from './mobile-page-create-control';
-import { useForegroundMobileView } from './use-mobile-nav';
+import {
+  useForegroundIsNotifications,
+  useForegroundMobileView,
+} from './use-mobile-nav';
 
 const QUICK_CREATE_VIEWS = [
   { view: 'mail', icon: EmailIcon },
@@ -59,6 +62,7 @@ type PageCreateAction = Pick<
 /** The current non-AI view's New action above the navigation dock. */
 export function MobilePageCreateButton() {
   const foregroundView = useForegroundMobileView();
+  const isNotifications = useForegroundIsNotifications();
   const createBlocks = useCreateMenuBlocks();
   const openEventComposer = useOpenEventComposer();
   const openCreateMenu = () => setCreateMenuOpen(true);
@@ -129,7 +133,11 @@ export function MobilePageCreateButton() {
   };
   const viewAction = () => actionForView(foregroundView());
   const control = () =>
-    pageCreateControl(foregroundView(), viewAction() !== undefined);
+    pageCreateControl(
+      foregroundView(),
+      viewAction() !== undefined,
+      isNotifications()
+    );
   const actionAriaLabel = (action: PageCreateAction) => {
     const view = foregroundView();
     const key = view ? NEW_ITEM_LABELS[view] : undefined;

@@ -1,6 +1,8 @@
 import { createRoot, createSignal } from 'solid-js';
 import { afterEach, expect, it } from 'vitest';
-import { historySheetIds, useHistorySheet } from './history-sheet';
+import { createBrowserHistory } from '../history/browser';
+import type { ExternalChange } from '../history/types';
+import { historySheetIds, useHistorySheet } from './use-history-sheet';
 
 const popped = () =>
   new Promise<void>((resolve) =>
@@ -70,4 +72,30 @@ it('does nothing when disabled (desktop, the apps)', () => {
     setOpen(true);
     expect(window.history.length).toBe(length);
   });
+});
+
+it("the router reads a sheet's Back as staying on the same entry", async () => {
+  window.history.replaceState(null, '', '/app/tasks');
+  const history = createBrowserHistory({ base: '/app' });
+  history.write(
+    { path: '/tasks', search: '', hash: '', state: undefined },
+    { mode: 'replace' }
+  );
+  const before = window.history.state.__splitRouter;
+  const changes: ExternalChange[] = [];
+  const unsubscribe = history.subscribe((change) => changes.push(change));
+
+  const sheet = mountSheet();
+  sheet.setOpen(true);
+  // The pushed entry carries the router's own slice unchanged.
+  expect(window.history.state.__splitRouter).toEqual(before);
+
+  const pop = popped();
+  window.history.back();
+  await pop;
+  unsubscribe();
+  expect(sheet.open()).toBe(false);
+  expect(window.location.pathname).toBe('/app/tasks');
+  expect(changes.map((change) => change.location.path)).toEqual(['/tasks']);
+  expect(window.history.state.__splitRouter).toEqual(before);
 });

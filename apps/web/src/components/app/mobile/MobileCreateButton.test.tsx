@@ -23,6 +23,8 @@ it('shows a create control only where the page creates something', () => {
   for (const view of ['notifications', 'explore', 'search', 'settings'])
     expect(pageCreateControl(view as MobileNavViewId, false)).toBeUndefined();
   expect(pageCreateControl(undefined, false)).toBeUndefined();
+  // Notifications is reported as Home (the dock's bell) yet gets no New menu.
+  expect(pageCreateControl('home', true, true)).toBeUndefined();
   // Q has its own composer.
   expect(pageCreateControl('agents', true)).toBeUndefined();
 });

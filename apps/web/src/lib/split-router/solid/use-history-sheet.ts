@@ -1,5 +1,5 @@
+import { isMobileWeb } from '@core/mobile/isMobileWeb';
 import { type Accessor, createEffect, on, onCleanup } from 'solid-js';
-import { isMobileWeb } from './isMobileWeb';
 
 /**
  * History-state key holding the open sheets that pushed an entry, innermost
@@ -48,6 +48,13 @@ function listenForStaleEntries() {
 }
 
 /**
+ * Part of the split router because it writes `window.history` (FE-81: only
+ * the router does). The entry it pushes is a copy of the current one, router
+ * slice included, so the router reads Back off it as staying put: no pane
+ * moves, no leave guard runs. A router push made while the sheet is open
+ * lands over the entry; the stale-entry step above then keeps one Back one
+ * page.
+ *
  * Lets the system Back (Android's Back, the iOS edge swipe, the browser's
  * Back button) close a sheet before it leaves the page, as on ChatGPT's and
  * Claude's phone websites.

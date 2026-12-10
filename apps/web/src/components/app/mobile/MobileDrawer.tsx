@@ -1,4 +1,4 @@
-import { useHistorySheet } from '@core/mobile/history-sheet';
+import { useHistorySheet } from '@app/lib/split-router';
 import { virtualKeyboardVisible } from '@core/mobile/virtualKeyboard';
 import { isEditableInput } from '@core/util/isEditableInput';
 import Drawer, { type Size } from '@corvu/drawer';

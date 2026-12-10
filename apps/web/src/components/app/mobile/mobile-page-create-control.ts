@@ -9,8 +9,11 @@ import type { MobileNavViewId } from './mobile-nav-views';
  */
 export function pageCreateControl(
   view: MobileNavViewId | undefined,
-  hasViewAction: boolean
+  hasViewAction: boolean,
+  isNotifications = false
 ): 'menu' | 'button' | undefined {
+  // Notifications reports itself as Home (the dock's bell) but creates nothing.
+  if (isNotifications) return undefined;
   if (view === 'agents') return undefined;
   if (view === 'home' || view === 'calendar') return 'menu';
   return hasViewAction ? 'button' : undefined;

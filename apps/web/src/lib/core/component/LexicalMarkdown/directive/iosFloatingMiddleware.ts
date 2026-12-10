@@ -4,10 +4,20 @@ import { virtualKeyboardHeight } from '@core/mobile/virtualKeyboard';
 import { type Placement, size } from '@floating-ui/dom';
 import { isIOS } from '@solid-primitives/platform';
 
-// iOS web, and both native apps, keep the viewport under the keyboard and
-// publish its height instead of shrinking the visual viewport.
+// iOS web, and both native apps, keep the layout under the keyboard.
 function keyboardOverlaysViewport() {
   return isIOS || isNativeMobilePlatform();
+}
+
+/**
+ * The keyboard height floating-ui's viewport boundary does not already leave
+ * out. The native apps keep the visual viewport under their keyboard, so its
+ * published height must come off. On the phone website the visual viewport
+ * itself shrinks (floating-ui measures it), so the published height is that
+ * same strip and taking it off again would count the keyboard twice.
+ */
+function keyboardBelowBoundary() {
+  return isNativeMobilePlatform() ? virtualKeyboardHeight() : 0;
 }
 
 /**
@@ -20,7 +30,7 @@ export function iosSafePadding(
   return {
     top: spacing + getSafeAreaInset('top'),
     right: spacing + getSafeAreaInset('right'),
-    bottom: spacing + (virtualKeyboardHeight() ?? getSafeAreaInset('bottom')),
+    bottom: spacing + keyboardBelowBoundary(),
     left: spacing + getSafeAreaInset('left'),
   };
 }
@@ -51,7 +61,7 @@ export function iosSizeMiddleware(
         : 0;
       const kbHeight =
         keyboardOverlaysViewport() && placement.startsWith('bottom')
-          ? virtualKeyboardHeight()
+          ? keyboardBelowBoundary()
           : 0;
       const h = Math.max(0, availableHeight - safeAreaTop - kbHeight);
       Object.assign(elements.floating.style, {

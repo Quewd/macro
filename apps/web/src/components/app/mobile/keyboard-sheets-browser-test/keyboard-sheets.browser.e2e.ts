@@ -38,6 +38,7 @@ async function raiseKeyboard(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
+  page.on('pageerror', (error) => console.log(`pageerror: ${error.message}`));
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Rename' })).toBeVisible();
 });
@@ -163,4 +164,38 @@ test('closing the menu itself leaves no extra Back step', async ({ page }) => {
     )
     .toBe(0);
   expect(await page.evaluate(() => history.length)).toBe(length + 1);
+});
+
+test('the menu footer shows the real account avatar', async ({ page }) => {
+  await page.getByRole('button', { name: 'Open menu' }).click();
+  const row = page.locator('[data-mobile-web-menu-profile]');
+  await expect(row).toBeInViewport({ ratio: 1 });
+  // The real UserIcon renders the design-system Avatar, initials as fallback.
+  const avatar = row.locator('[data-slot="avatar"]');
+  await expect(avatar).toBeVisible();
+  const box = await avatar.boundingBox();
+  console.log(
+    JSON.stringify({
+      test: 'menu-avatar',
+      text: await avatar.innerText(),
+      width: box?.width,
+    })
+  );
+  expect(box?.width ?? 0).toBeGreaterThanOrEqual(30);
+});
+
+test('Tasks keeps its New task button; Notifications and Explore show no New', async ({
+  page,
+}) => {
+  const create = page.locator('[data-page-create]');
+  await page.locator('[data-show-page="tasks"]').click();
+  await expect(create.getByRole('button', { name: 'New Quew' })).toBeVisible();
+  await shot(page, `page-create-tasks-${test.info().project.name}`);
+
+  for (const view of ['notifications', 'explore'] as const) {
+    await page.locator(`[data-show-page="${view}"]`).click();
+    await expect(create.getByRole('button')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^New/ })).toHaveCount(0);
+    await shot(page, `page-create-${view}-${test.info().project.name}`);
+  }
 });

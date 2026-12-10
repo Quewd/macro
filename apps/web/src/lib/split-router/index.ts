@@ -140,4 +140,9 @@ export type { RouterProps } from './solid/router';
 export { SplitRouter } from './solid/split-router';
 export { useBeforeLeave } from './solid/use-before-leave';
 export { useClaim } from './solid/use-claim';
+export {
+  HISTORY_SHEET_KEY,
+  historySheetIds,
+  useHistorySheet,
+} from './solid/use-history-sheet';
 export { isRecord, isSafeName } from './utils';
