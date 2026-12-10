@@ -1119,7 +1119,15 @@ describe('routines opened from a template', () => {
       opened()
     );
     expect(templateReview(filled, NOW)?.missing).toEqual([]);
-    expect(validateRoutineDraft(filled, true)).toBeNull();
+    // Creating checks the one-off time against the clock: read it at NOW,
+    // or the filled-in time becomes past once the real date reaches it.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    try {
+      expect(validateRoutineDraft(filled, true)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
     const body = JSON.stringify(draftToCreateBody(filled));
     expect(body).toContain('channel-mine');
     expect(body).not.toContain('"blockName":"missing"');

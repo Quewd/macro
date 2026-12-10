@@ -1260,10 +1260,12 @@ describe('routine toolbar on touch', () => {
       }
       return false;
     };
+    // The title row's own icons (More, Share, Page controls) are drawn only
+    // off touch, so they are not part of the touch bar.
     const controls = [
       ...within(toolbar).getAllByRole('button'),
       ...within(toolbar).getAllByRole('tab'),
-    ];
+    ].filter((control) => !control.closest('[data-title-row-actions]'));
     for (const name of [
       'Back to routines',
       'Change icon',

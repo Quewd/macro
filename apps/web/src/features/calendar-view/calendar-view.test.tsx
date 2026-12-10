@@ -341,6 +341,14 @@ const cachedEvent: CalendarEvent = {
   visibleCalendars: [],
 };
 
+/** An instant as the 24-hour clock shows it in the runner's own time zone. */
+const clock = (iso: string) =>
+  new Date(iso).toLocaleTimeString('en-GB', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+
 describe('phone Month presentation', () => {
   const event = cachedEvent;
   it('keeps timed titles without time labels in the fixed weekday columns', () => {
@@ -441,11 +449,11 @@ describe('phone Month presentation', () => {
     expect(screen.getByRole('dialog').classList.contains('bg-menu')).toBe(true);
     expect(screen.queryByRole('button', { name: 'Open day view' })).toBeNull();
     const eventRow = screen.getByRole('button', { name: /Planning/ });
-    expect(eventRow.textContent).toContain('09:00');
+    expect(eventRow.textContent).toContain(clock(event.start));
     expect(eventRow.classList.contains('calendar-agenda-event')).toBe(false);
     expect(eventRow.classList.contains('text-ink')).toBe(true);
     expect(eventRow.querySelector('.text-ink-muted')?.textContent).toContain(
-      '09:00 – 10:00'
+      `${clock(event.start)} – ${clock(event.end)}`
     );
     const dot = eventRow.querySelector<HTMLElement>(
       '[aria-hidden="true"] span'

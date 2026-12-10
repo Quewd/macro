@@ -94,10 +94,21 @@ function setup(overrides: Partial<Parameters<typeof RoutinesList>[0]> = {}) {
   render(() => <RoutinesList {...props} />);
   return props;
 }
+/**
+ * A control of the list's title row. On desktop the row's controls sit behind
+ * View options (the title row ends in icons), so open it first.
+ */
+function titleRowButton(name: string) {
+  const options = screen.queryByRole('button', { name: 'View options' });
+  if (options?.getAttribute('aria-expanded') === 'false')
+    fireEvent.click(options);
+  return screen.getByRole('button', { name });
+}
+
 describe('routines list', () => {
   it('filters routines and agents without losing navigation', () => {
     const props = setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Search routines' }));
+    fireEvent.click(titleRowButton('Search routines'));
     fireEvent.input(screen.getByRole('searchbox'), {
       target: { value: 'invoice' },
     });
@@ -127,7 +138,7 @@ describe('routines list', () => {
         },
       ],
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Search routines' }));
+    fireEvent.click(titleRowButton('Search routines'));
     fireEvent.input(screen.getByRole('searchbox'), {
       target: { value: 'New task created' },
     });
@@ -222,7 +233,7 @@ describe('routines list', () => {
     fireEvent.click(strip.getByRole('button', { name: 'All templates' }));
     expect(props.onCreate).toHaveBeenCalledOnce();
     // A search is about routines; the templates step aside.
-    fireEvent.click(screen.getByRole('button', { name: 'Search routines' }));
+    fireEvent.click(titleRowButton('Search routines'));
     fireEvent.input(screen.getByRole('searchbox'), {
       target: { value: 'invoice' },
     });
@@ -231,7 +242,7 @@ describe('routines list', () => {
 
   it('opens a blank routine without a templates section', () => {
     const props = setup();
-    fireEvent.click(screen.getByRole('button', { name: 'Create routine' }));
+    fireEvent.click(titleRowButton('Create routine'));
     expect(props.onCreate).toHaveBeenCalledOnce();
     expect(screen.queryByText(/templates/i)).toBeNull();
   });
@@ -283,7 +294,7 @@ describe('routines list', () => {
       expect(screen.queryByRole('region', { name: 'Routines' })).toBeNull();
       expect(onSeen).toHaveBeenCalledOnce();
       // The list's search narrows Discover too.
-      fireEvent.click(screen.getByRole('button', { name: 'Search routines' }));
+      fireEvent.click(titleRowButton('Search routines'));
       fireEvent.input(screen.getByRole('searchbox'), {
         target: { value: 'inbox' },
       });
