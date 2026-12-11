@@ -126,6 +126,8 @@ export default {
   stepChanged: 'Changed',
   onThisMac: 'On this Mac',
   sessionsOnThisMac: 'Sessions on this Mac',
+  showAllSessions: 'Show all {{count}}',
+  showFewerSessions: 'Show fewer',
   mirrorWorking: 'Working',
   mirrorIdle: 'Idle',
   mirrorReadOnly: 'Read-only mirror',

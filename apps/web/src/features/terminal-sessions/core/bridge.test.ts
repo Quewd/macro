@@ -166,10 +166,44 @@ describe('mirror', () => {
   });
 
   it('lists the most recent sessions first', () => {
-    const older = { ...session, id: 'old', lastActivityMs: 1 };
+    const older = {
+      ...session,
+      id: 'old',
+      lastActivityMs: 1,
+      alive: false,
+      working: false,
+    };
     expect(visibleSessions([older, session], 1).map((s) => s.id)).toEqual([
       'abc',
     ]);
+  });
+
+  it('never hides a session still open or working, past the limit', () => {
+    const closed = (id: string, at: number) => ({
+      ...session,
+      id,
+      lastActivityMs: at,
+      working: false,
+      alive: false,
+    });
+    const openInTerminal = { ...closed('open', 1), alive: true };
+    const working = { ...closed('busy', 2), working: true };
+    const shown = visibleSessions(
+      [closed('a', 50), closed('b', 40), openInTerminal, working],
+      1
+    );
+    expect(shown.map((s) => s.id)).toEqual(['a', 'busy', 'open']);
+  });
+
+  it('shows every session when the limit is lifted', () => {
+    const many = Array.from({ length: 30 }, (_, i) => ({
+      ...session,
+      id: `s${i}`,
+      lastActivityMs: i,
+      alive: false,
+      working: false,
+    }));
+    expect(visibleSessions(many, Number.POSITIVE_INFINITY)).toHaveLength(30);
   });
 });
 
