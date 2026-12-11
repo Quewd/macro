@@ -63,19 +63,29 @@ describe('admin format', () => {
   });
 
   it('lists only flag exports, sorted, with their values', () => {
+    const answers: Record<string, boolean> = { 'z-flag': true };
     const rows = listFlags(
       {
         zFlag: { key: 'z-flag', override: undefined },
+        yPending: { key: 'y-pending', override: undefined },
+        mForced: { key: 'm-forced', override: false },
         aEnv: { enabled: true },
         LOCAL_ONLY: true,
         helper: () => true,
         notAFlag: { enabled: true, other: 1 },
       },
-      (flag) => ('enabled' in flag ? flag.enabled : false)
+      (key) => answers[key]
     );
     expect(rows).toEqual([
       { name: 'aEnv', key: null, source: 'Env', enabled: true },
-      { name: 'zFlag', key: 'z-flag', source: 'PostHog', enabled: false },
+      { name: 'mForced', key: 'm-forced', source: 'Override', enabled: false },
+      {
+        name: 'yPending',
+        key: 'y-pending',
+        source: 'PostHog',
+        enabled: undefined,
+      },
+      { name: 'zFlag', key: 'z-flag', source: 'PostHog', enabled: true },
     ]);
   });
 });

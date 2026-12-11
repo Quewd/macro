@@ -16,7 +16,8 @@ export type AdminUser = {
   deactivatedAt: string | null;
 };
 
-export type AdminUsers = { users: AdminUser[] };
+/** One page of people plus how many match the search in all. */
+export type AdminUsers = { users: AdminUser[]; total: number };
 
 export type AiUsageSummary = {
   userId: string;
@@ -25,10 +26,19 @@ export type AiUsageSummary = {
   inputTokens: number;
   outputTokens: number;
   costUsd: number;
+  /** Calls with no recorded price, left out of `costUsd`. */
+  unpriced: number;
   lastUsedAt: string;
 };
 
-export type AdminAiUsage = { days: number; usage: AiUsageSummary[] };
+/** The costliest people plus totals across everyone in the window. */
+export type AdminAiUsage = {
+  days: number;
+  usage: AiUsageSummary[];
+  people: number;
+  costUsd: number;
+  unpriced: number;
+};
 
 export type AdminPaypalSubscription = {
   id: string;
@@ -47,4 +57,5 @@ export type AdminPaypalSubscription = {
 
 export type AdminPaypalSubscriptions = {
   subscriptions: AdminPaypalSubscription[];
+  total: number;
 };

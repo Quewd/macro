@@ -7,7 +7,8 @@ use sqlx::PgPool;
 use user_quota::CreateUserQuotaRequest;
 
 use crate::domain::models::{
-    AdminPaypalSubscription, AdminUser, AiUsageSummary, PROFESSIONAL_PERMISSION,
+    AdminPaypalSubscription, AdminUser, AiUsageReport, AiUsageSummary, PROFESSIONAL_PERMISSION,
+    Page,
 };
 use crate::domain::ports::StaffAdminRepo;
 
@@ -44,7 +45,7 @@ fn like_pattern(query: &str) -> String {
 impl StaffAdminRepo for PgStaffAdminRepo {
     type Err = PgStaffAdminRepoErr;
 
-    #[tracing::instrument(skip(self), err)]
+    #[tracing::instrument(skip_all, fields(permission = %permission), err)]
     async fn has_permission(&self, user_id: &str, permission: &str) -> Result<bool, Self::Err> {
         let row = sqlx::query!(
             r#"
@@ -63,12 +64,12 @@ impl StaffAdminRepo for PgStaffAdminRepo {
         Ok(row.allowed)
     }
 
-    #[tracing::instrument(skip(self), err)]
+    #[tracing::instrument(skip_all, fields(limit = limit, searching = query.is_some()), err)]
     async fn list_users(
         &self,
         query: Option<&str>,
         limit: u32,
-    ) -> Result<Vec<AdminUser>, Self::Err> {
+    ) -> Result<Page<AdminUser>, Self::Err> {
         let pattern = query.map(like_pattern);
         let rows = sqlx::query!(
             r#"
@@ -97,7 +98,8 @@ impl StaffAdminRepo for PgStaffAdminRepo {
                 (SELECT COUNT(*) FROM "ChatMessage" cm
                  JOIN "Chat" c ON c.id = cm."chatId"
                  WHERE c."userId" = u.id AND c."deletedAt" IS NULL AND cm.role = 'user')
-                    AS "ai_chat_messages!"
+                    AS "ai_chat_messages!",
+                COUNT(*) OVER () AS "total!"
             FROM "User" u
             LEFT JOIN user_last_seen ls ON ls.user_id = u.id
             LEFT JOIN team_user tu ON tu.user_id = u.id
@@ -113,7 +115,8 @@ impl StaffAdminRepo for PgStaffAdminRepo {
         .fetch_all(&self.pool)
         .await?;
 
-        Ok(rows
+        let total = rows.first().map_or(0, |r| r.total);
+        let items = rows
             .into_iter()
             .map(|r| AdminUser {
                 id: r.id,
@@ -133,21 +136,27 @@ impl StaffAdminRepo for PgStaffAdminRepo {
                 last_seen_at: r.last_seen_at,
                 deactivated_at: r.deactivated_at,
             })
-            .collect())
+            .collect();
+        Ok(Page { items, total })
     }
 
-    #[tracing::instrument(skip(self), err)]
-    async fn ai_usage(&self, days: u32, limit: u32) -> Result<Vec<AiUsageSummary>, Self::Err> {
+    #[tracing::instrument(skip_all, fields(days = days, limit = limit), err)]
+    async fn ai_usage(&self, days: u32, limit: u32) -> Result<AiUsageReport, Self::Err> {
         let rows = sqlx::query!(
             r#"
             SELECT
                 a.user_id AS "user_id!",
                 u.email AS "email?",
                 COUNT(*) AS "completions!",
-                SUM(a.input_tokens)::bigint AS "input_tokens!",
+                SUM(a.input_tokens + a.cache_read_input_tokens + a.cache_write_input_tokens)::bigint
+                    AS "input_tokens!",
                 SUM(a.output_tokens)::bigint AS "output_tokens!",
                 COALESCE(SUM(a.total), 0)::float8 AS "cost_usd!",
-                MAX(a.created_at) AS "last_used_at!"
+                COUNT(*) FILTER (WHERE a.total IS NULL) AS "unpriced!",
+                MAX(a.created_at) AS "last_used_at!",
+                COUNT(*) OVER () AS "people!",
+                (SUM(COALESCE(SUM(a.total), 0)) OVER ())::float8 AS "total_cost_usd!",
+                (SUM(COUNT(*) FILTER (WHERE a.total IS NULL)) OVER ())::bigint AS "total_unpriced!"
             FROM ai_usage a
             LEFT JOIN "User" u ON u.id = a.user_id
             WHERE a.created_at >= now() - make_interval(days => $1)
@@ -161,7 +170,10 @@ impl StaffAdminRepo for PgStaffAdminRepo {
         .fetch_all(&self.pool)
         .await?;
 
-        Ok(rows
+        let (people, cost_usd, unpriced) = rows.first().map_or((0, 0.0, 0), |r| {
+            (r.people, r.total_cost_usd, r.total_unpriced)
+        });
+        let usage = rows
             .into_iter()
             .map(|r| AiUsageSummary {
                 user_id: r.user_id,
@@ -170,16 +182,23 @@ impl StaffAdminRepo for PgStaffAdminRepo {
                 input_tokens: r.input_tokens,
                 output_tokens: r.output_tokens,
                 cost_usd: r.cost_usd,
+                unpriced: r.unpriced,
                 last_used_at: r.last_used_at,
             })
-            .collect())
+            .collect();
+        Ok(AiUsageReport {
+            usage,
+            people,
+            cost_usd,
+            unpriced,
+        })
     }
 
-    #[tracing::instrument(skip(self), err)]
+    #[tracing::instrument(skip_all, fields(limit = limit), err)]
     async fn paypal_subscriptions(
         &self,
         limit: u32,
-    ) -> Result<Vec<AdminPaypalSubscription>, Self::Err> {
+    ) -> Result<Page<AdminPaypalSubscription>, Self::Err> {
         let rows = sqlx::query!(
             r#"
             SELECT
@@ -194,7 +213,8 @@ impl StaffAdminRepo for PgStaffAdminRepo {
                 p.next_billing_time,
                 p.access_until,
                 p.created_at,
-                p.updated_at
+                p.updated_at,
+                COUNT(*) OVER () AS "total!"
             FROM paypal_subscription p
             LEFT JOIN "User" u ON u.id = p.user_id
             LEFT JOIN team t ON t.id = p.team_id
@@ -206,7 +226,8 @@ impl StaffAdminRepo for PgStaffAdminRepo {
         .fetch_all(&self.pool)
         .await?;
 
-        Ok(rows
+        let total = rows.first().map_or(0, |r| r.total);
+        let items = rows
             .into_iter()
             .map(|r| AdminPaypalSubscription {
                 id: r.id,
@@ -222,6 +243,7 @@ impl StaffAdminRepo for PgStaffAdminRepo {
                 created_at: r.created_at,
                 updated_at: r.updated_at,
             })
-            .collect())
+            .collect();
+        Ok(Page { items, total })
     }
 }

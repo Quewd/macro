@@ -2,7 +2,9 @@
 
 use std::future::Future;
 
-use crate::domain::models::{AdminPaypalSubscription, AdminUser, AiUsageSummary, StaffAdminError};
+use crate::domain::models::{
+    AdminPaypalSubscription, AdminUser, AiUsageReport, Page, StaffAdminError,
+};
 
 /// Read access to the tables the overview shows.
 pub trait StaffAdminRepo: Send + Sync + 'static {
@@ -21,20 +23,21 @@ pub trait StaffAdminRepo: Send + Sync + 'static {
         &self,
         query: Option<&str>,
         limit: u32,
-    ) -> impl Future<Output = Result<Vec<AdminUser>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Page<AdminUser>, Self::Err>> + Send;
 
-    /// AI usage per person over the last `days`, costliest first.
+    /// AI usage per person over the last `days`, costliest first, with totals
+    /// across everyone.
     fn ai_usage(
         &self,
         days: u32,
         limit: u32,
-    ) -> impl Future<Output = Result<Vec<AiUsageSummary>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<AiUsageReport, Self::Err>> + Send;
 
     /// Up to `limit` PayPal subscriptions, newest first.
     fn paypal_subscriptions(
         &self,
         limit: u32,
-    ) -> impl Future<Output = Result<Vec<AdminPaypalSubscription>, Self::Err>> + Send;
+    ) -> impl Future<Output = Result<Page<AdminPaypalSubscription>, Self::Err>> + Send;
 }
 
 /// The staff admin service. Every call refuses callers without the admin permission.
@@ -45,7 +48,7 @@ pub trait StaffAdminService: Send + Sync + 'static {
         caller: &str,
         query: Option<&str>,
         limit: Option<u32>,
-    ) -> impl Future<Output = Result<Vec<AdminUser>, StaffAdminError>> + Send;
+    ) -> impl Future<Output = Result<Page<AdminUser>, StaffAdminError>> + Send;
 
     /// AI usage and cost per person.
     fn ai_usage(
@@ -53,12 +56,12 @@ pub trait StaffAdminService: Send + Sync + 'static {
         caller: &str,
         days: Option<u32>,
         limit: Option<u32>,
-    ) -> impl Future<Output = Result<Vec<AiUsageSummary>, StaffAdminError>> + Send;
+    ) -> impl Future<Output = Result<AiUsageReport, StaffAdminError>> + Send;
 
     /// PayPal subscriptions.
     fn paypal_subscriptions(
         &self,
         caller: &str,
         limit: Option<u32>,
-    ) -> impl Future<Output = Result<Vec<AdminPaypalSubscription>, StaffAdminError>> + Send;
+    ) -> impl Future<Output = Result<Page<AdminPaypalSubscription>, StaffAdminError>> + Send;
 }

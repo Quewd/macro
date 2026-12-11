@@ -33,6 +33,7 @@ async fn admins_read_with_clamped_inputs() {
             .list_users(ADMIN_ID, Some("  ada "), Some(10_000))
             .await
             .unwrap()
+            .items
             .len(),
         1
     );

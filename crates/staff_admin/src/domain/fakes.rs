@@ -5,7 +5,7 @@ use std::sync::Mutex;
 use chrono::{TimeZone, Utc};
 
 use crate::domain::{
-    models::{AdminPaypalSubscription, AdminUser, AiUsageSummary},
+    models::{AdminPaypalSubscription, AdminUser, AiUsageReport, AiUsageSummary, Page},
     ports::StaffAdminRepo,
 };
 
@@ -57,33 +57,43 @@ impl StaffAdminRepo for FakeRepo {
         &self,
         query: Option<&str>,
         limit: u32,
-    ) -> Result<Vec<AdminUser>, FakeError> {
+    ) -> Result<Page<AdminUser>, FakeError> {
         self.user_calls
             .lock()
             .unwrap()
             .push((query.map(str::to_owned), limit));
-        Ok(vec![user()])
+        Ok(Page {
+            items: vec![user()],
+            total: 1,
+        })
     }
 
-    async fn ai_usage(&self, days: u32, limit: u32) -> Result<Vec<AiUsageSummary>, FakeError> {
+    async fn ai_usage(&self, days: u32, limit: u32) -> Result<AiUsageReport, FakeError> {
         self.usage_calls.lock().unwrap().push((days, limit));
-        Ok(vec![AiUsageSummary {
+        let usage = vec![AiUsageSummary {
             user_id: OUTSIDER_ID.into(),
             email: Some("ada@example.com".into()),
             completions: 2,
             input_tokens: 100,
             output_tokens: 50,
             cost_usd: 0.25,
+            unpriced: 1,
             last_used_at: Utc.with_ymd_and_hms(2026, 12, 1, 0, 0, 0).unwrap(),
-        }])
+        }];
+        Ok(AiUsageReport {
+            usage,
+            people: 3,
+            cost_usd: 0.75,
+            unpriced: 2,
+        })
     }
 
     async fn paypal_subscriptions(
         &self,
         _limit: u32,
-    ) -> Result<Vec<AdminPaypalSubscription>, FakeError> {
+    ) -> Result<Page<AdminPaypalSubscription>, FakeError> {
         let at = Utc.with_ymd_and_hms(2026, 12, 1, 0, 0, 0).unwrap();
-        Ok(vec![AdminPaypalSubscription {
+        let items = vec![AdminPaypalSubscription {
             id: "I-ABC".into(),
             user_id: OUTSIDER_ID.into(),
             email: Some("ada@example.com".into()),
@@ -96,6 +106,7 @@ impl StaffAdminRepo for FakeRepo {
             access_until: None,
             created_at: at,
             updated_at: at,
-        }])
+        }];
+        Ok(Page { items, total: 1 })
     }
 }

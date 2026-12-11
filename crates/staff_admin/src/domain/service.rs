@@ -5,7 +5,7 @@ mod test;
 
 use crate::domain::{
     models::{
-        ADMIN_PERMISSION, AdminPaypalSubscription, AdminUser, AiUsageSummary, StaffAdminError,
+        ADMIN_PERMISSION, AdminPaypalSubscription, AdminUser, AiUsageReport, Page, StaffAdminError,
         clamp_days, clamp_limit, normalize_query,
     },
     ports::{StaffAdminRepo, StaffAdminService},
@@ -43,13 +43,13 @@ impl<R: StaffAdminRepo> StaffAdminServiceImpl<R> {
 }
 
 impl<R: StaffAdminRepo> StaffAdminService for StaffAdminServiceImpl<R> {
-    #[tracing::instrument(skip(self), err)]
+    #[tracing::instrument(skip_all, fields(limit = ?limit), err)]
     async fn list_users(
         &self,
         caller: &str,
         query: Option<&str>,
         limit: Option<u32>,
-    ) -> Result<Vec<AdminUser>, StaffAdminError> {
+    ) -> Result<Page<AdminUser>, StaffAdminError> {
         self.require_admin(caller).await?;
         let query = normalize_query(query);
         self.repo
@@ -58,13 +58,13 @@ impl<R: StaffAdminRepo> StaffAdminService for StaffAdminServiceImpl<R> {
             .map_err(internal)
     }
 
-    #[tracing::instrument(skip(self), err)]
+    #[tracing::instrument(skip_all, fields(days = ?days, limit = ?limit), err)]
     async fn ai_usage(
         &self,
         caller: &str,
         days: Option<u32>,
         limit: Option<u32>,
-    ) -> Result<Vec<AiUsageSummary>, StaffAdminError> {
+    ) -> Result<AiUsageReport, StaffAdminError> {
         self.require_admin(caller).await?;
         self.repo
             .ai_usage(clamp_days(days), clamp_limit(limit))
@@ -72,12 +72,12 @@ impl<R: StaffAdminRepo> StaffAdminService for StaffAdminServiceImpl<R> {
             .map_err(internal)
     }
 
-    #[tracing::instrument(skip(self), err)]
+    #[tracing::instrument(skip_all, fields(limit = ?limit), err)]
     async fn paypal_subscriptions(
         &self,
         caller: &str,
         limit: Option<u32>,
-    ) -> Result<Vec<AdminPaypalSubscription>, StaffAdminError> {
+    ) -> Result<Page<AdminPaypalSubscription>, StaffAdminError> {
         self.require_admin(caller).await?;
         self.repo
             .paypal_subscriptions(clamp_limit(limit))

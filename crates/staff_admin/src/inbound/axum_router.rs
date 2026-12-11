@@ -1,7 +1,9 @@
 //! Axum router for the staff admin endpoints.
 //!
 //! Nested under `/admin` by the authentication service. Every route requires
-//! the `write:admin_panel` permission:
+//! a person signed in with a session (never an API key, SDK/MCP token, agent
+//! run, manager credential or internal service) who holds the
+//! `write:admin_panel` permission:
 //! - `GET /users?q=&limit=` — people, newest first
 //! - `GET /ai-usage?days=&limit=` — AI usage and cost per person
 //! - `GET /paypal-subscriptions?limit=` — PayPal subscriptions, newest first
@@ -20,7 +22,8 @@ use axum::{
 };
 use model_error_response::ErrorResponse;
 use quewd_authorization::{
-    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOrInternal,
+    CredentialOrigin, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
+    UserOnly,
 };
 use serde::{Deserialize, Serialize};
 use utoipa::{IntoParams, ToSchema};
@@ -100,27 +103,53 @@ pub struct LimitQuery {
 /// People.
 #[derive(Debug, Serialize, ToSchema)]
 pub struct AdminUsers {
-    /// The people.
+    /// The people on this page.
     pub users: Vec<AdminUser>,
+    /// People matching the search across every page.
+    pub total: i64,
 }
 
 /// AI usage per person.
 #[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
 pub struct AdminAiUsage {
     /// Window in days the totals cover.
     pub days: u32,
-    /// One row per person, costliest first.
+    /// The costliest people, one row each, up to the limit.
     pub usage: Vec<AiUsageSummary>,
+    /// People with any usage in the window.
+    pub people: i64,
+    /// Cost of every priced completion in the window, in US dollars.
+    pub cost_usd: f64,
+    /// Completions in the window with no recorded price, left out of the cost.
+    pub unpriced: i64,
 }
 
 /// PayPal subscriptions.
 #[derive(Debug, Serialize, ToSchema)]
 pub struct AdminPaypalSubscriptions {
-    /// The subscriptions.
+    /// The subscriptions on this page.
     pub subscriptions: Vec<AdminPaypalSubscription>,
+    /// Subscriptions across every page.
+    pub total: i64,
 }
 
-type Auth<A> = MacroAuthorizationExtractor<A, UserOrInternal>;
+type Auth<A> = MacroAuthorizationExtractor<A, UserOnly>;
+
+/// The signed-in person behind a request. Admin data is for staff at a
+/// screen, so only a session credential counts; delegated credentials acting
+/// for a staff account are refused.
+fn session_caller<A: MacroAuthorizationService>(
+    authorization: &Auth<A>,
+) -> Result<&str, StaffAdminError> {
+    let user = &authorization.authorization;
+    match user.origin {
+        CredentialOrigin::Session if user.agent_id.is_none() && user.routine_id.is_none() => {
+            Ok(user.macro_user_id.as_ref())
+        }
+        _ => Err(StaffAdminError::Forbidden),
+    }
+}
 
 /// People with roles, team, quota and last sign-in. Admin only.
 #[utoipa::path(
@@ -142,12 +171,15 @@ pub async fn list_users<T: StaffAdminService, A: MacroAuthorizationService>(
     authorization: Auth<A>,
     Query(query): Query<UsersQuery>,
 ) -> Result<Json<AdminUsers>, StaffAdminError> {
-    let caller = authorization.authorization.user.macro_user_id.as_ref();
-    let users = state
+    let caller = session_caller(&authorization)?;
+    let page = state
         .service
         .list_users(caller, query.q.as_deref(), query.limit)
         .await?;
-    Ok(Json(AdminUsers { users }))
+    Ok(Json(AdminUsers {
+        users: page.items,
+        total: page.total,
+    }))
 }
 
 /// AI usage and cost per person. Admin only.
@@ -170,14 +202,17 @@ pub async fn ai_usage<T: StaffAdminService, A: MacroAuthorizationService>(
     authorization: Auth<A>,
     Query(query): Query<AiUsageQuery>,
 ) -> Result<Json<AdminAiUsage>, StaffAdminError> {
-    let caller = authorization.authorization.user.macro_user_id.as_ref();
-    let usage = state
+    let caller = session_caller(&authorization)?;
+    let report = state
         .service
         .ai_usage(caller, query.days, query.limit)
         .await?;
     Ok(Json(AdminAiUsage {
         days: crate::domain::models::clamp_days(query.days),
-        usage,
+        usage: report.usage,
+        people: report.people,
+        cost_usd: report.cost_usd,
+        unpriced: report.unpriced,
     }))
 }
 
@@ -201,12 +236,15 @@ pub async fn paypal_subscriptions<T: StaffAdminService, A: MacroAuthorizationSer
     authorization: Auth<A>,
     Query(query): Query<LimitQuery>,
 ) -> Result<Json<AdminPaypalSubscriptions>, StaffAdminError> {
-    let caller = authorization.authorization.user.macro_user_id.as_ref();
-    let subscriptions = state
+    let caller = session_caller(&authorization)?;
+    let page = state
         .service
         .paypal_subscriptions(caller, query.limit)
         .await?;
-    Ok(Json(AdminPaypalSubscriptions { subscriptions }))
+    Ok(Json(AdminPaypalSubscriptions {
+        subscriptions: page.items,
+        total: page.total,
+    }))
 }
 
 /// Build the staff admin router.

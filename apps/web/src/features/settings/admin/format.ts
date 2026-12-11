@@ -72,9 +72,16 @@ export function signInStatus(
 export type FlagRow = {
   name: string;
   key: string | null;
-  source: 'PostHog' | 'Env';
-  enabled: boolean;
+  /**
+   * Who decides the value: PostHog, an env var or code default overriding a
+   * PostHog flag (`Override`), or a build-time env flag (`Env`).
+   */
+  source: 'PostHog' | 'Override' | 'Env';
+  /** `undefined` while PostHog has not answered yet. */
+  enabled: boolean | undefined;
 };
+
+type RemoteFlagLike = { key: string; override: boolean | undefined };
 
 export type AnyFlag =
   | { key: string; override: boolean | undefined }
@@ -87,21 +94,42 @@ function isFlag(value: unknown): value is AnyFlag {
   return Object.keys(v).length === 1 && typeof v.enabled === 'boolean';
 }
 
+function flagRow(
+  name: string,
+  flag: AnyFlag,
+  posthogAnswer: (key: string) => boolean | undefined
+): FlagRow {
+  if (!('key' in flag)) {
+    return { name, key: null, source: 'Env', enabled: flag.enabled };
+  }
+  const remote: RemoteFlagLike = flag;
+  if (remote.override !== undefined) {
+    return {
+      name,
+      key: remote.key,
+      source: 'Override',
+      enabled: remote.override,
+    };
+  }
+  return {
+    name,
+    key: remote.key,
+    source: 'PostHog',
+    enabled: posthogAnswer(remote.key),
+  };
+}
+
 /**
- * Every flag exported by the feature flag module, sorted by name, with its
- * current value from `read` (PostHog answer or env override).
+ * Every flag exported by the feature flag module, sorted by name. An override
+ * (env var or code default) wins over PostHog, as in `isFeatureEnabled`;
+ * otherwise the value is `posthogAnswer`, `undefined` until PostHog answers.
  */
 export function listFlags(
   module: Record<string, unknown>,
-  read: (flag: AnyFlag) => boolean
+  posthogAnswer: (key: string) => boolean | undefined
 ): FlagRow[] {
   return Object.entries(module)
     .filter((entry): entry is [string, AnyFlag] => isFlag(entry[1]))
-    .map(([name, flag]) => ({
-      name,
-      key: 'key' in flag ? flag.key : null,
-      source: 'key' in flag ? ('PostHog' as const) : ('Env' as const),
-      enabled: read(flag),
-    }))
+    .map(([name, flag]) => flagRow(name, flag, posthogAnswer))
     .sort((a, b) => a.name.localeCompare(b.name));
 }

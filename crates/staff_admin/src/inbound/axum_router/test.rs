@@ -9,7 +9,7 @@ use axum::{
 use http_body_util::BodyExt;
 use model_user::UserContext;
 use quewd_authorization::{
-    InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
+    CredentialOrigin, InternalIdentityClaims, MacroAuthorizationError, MacroAuthorizationService,
     MacroAuthorizationState,
 };
 use rootcause::Report;
@@ -24,6 +24,10 @@ use crate::inbound::axum_router::{StaffAdminRouterState, staff_admin_router};
 
 const ADMIN_JWT: &str = "admin";
 const OUTSIDER_JWT: &str = "outsider";
+/// Staff account reached through an API key rather than a session.
+const ADMIN_API_KEY: &str = "admin-api-key";
+/// Staff account reached through an agent run's scoped SDK token.
+const ADMIN_SCOPED_JWT: &str = "admin-scoped";
 const ROUTES: [&str; 3] = ["/users?q=ada", "/ai-usage?days=7", "/paypal-subscriptions"];
 
 #[derive(Clone)]
@@ -32,7 +36,7 @@ struct FakeAuthorizationService;
 impl MacroAuthorizationService for FakeAuthorizationService {
     async fn authorize(&self, jwt: &str) -> Result<UserContext, Report<MacroAuthorizationError>> {
         let user_id = match jwt {
-            ADMIN_JWT => ADMIN_ID,
+            ADMIN_JWT | ADMIN_API_KEY | ADMIN_SCOPED_JWT => ADMIN_ID,
             OUTSIDER_JWT => OUTSIDER_ID,
             _ => return Err(Report::new(MacroAuthorizationError::InvalidCredentials)),
         };
@@ -48,9 +52,16 @@ impl MacroAuthorizationService for FakeAuthorizationService {
         &self,
         jwt: &str,
     ) -> Result<quewd_authorization::ValidatedCredential, Report<MacroAuthorizationError>> {
-        self.authorize(jwt)
+        let mut credential = self
+            .authorize(jwt)
             .await
-            .map(quewd_authorization::ValidatedCredential::session)
+            .map(quewd_authorization::ValidatedCredential::session)?;
+        credential.origin = match jwt {
+            ADMIN_API_KEY => CredentialOrigin::UserApiKey,
+            ADMIN_SCOPED_JWT => CredentialOrigin::ScopedMacroApiJwt,
+            _ => CredentialOrigin::Session,
+        };
+        Ok(credential)
     }
 
     async fn authorize_internal(
@@ -109,6 +120,25 @@ async fn non_admins_never_see_admin_data() {
 }
 
 #[tokio::test]
+async fn delegated_credentials_on_a_staff_account_are_refused() {
+    let app = router();
+    for route in ROUTES {
+        for credential in [ADMIN_API_KEY, ADMIN_SCOPED_JWT] {
+            let response = app
+                .clone()
+                .oneshot(get(route, Some(credential)))
+                .await
+                .unwrap();
+            assert_eq!(
+                response.status(),
+                StatusCode::FORBIDDEN,
+                "{route} {credential}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
 async fn admins_read_every_section() {
     let app = router();
 
@@ -132,7 +162,13 @@ async fn admins_read_every_section() {
     .await;
     assert_eq!(usage["days"], 7);
     assert_eq!(usage["usage"][0]["costUsd"], 0.25);
+    assert_eq!(usage["usage"][0]["unpriced"], 1);
+    assert_eq!(usage["people"], 3);
+    assert_eq!(usage["costUsd"], 0.75);
+    assert_eq!(usage["unpriced"], 2);
+    assert_eq!(users["total"], 1);
 
     let subs = read_json(app.oneshot(get(ROUTES[2], Some(ADMIN_JWT))).await.unwrap()).await;
     assert_eq!(subs["subscriptions"][0]["status"], "ACTIVE");
+    assert_eq!(subs["total"], 1);
 }

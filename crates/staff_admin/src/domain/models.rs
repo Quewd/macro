@@ -92,14 +92,38 @@ pub struct AiUsageSummary {
     pub email: Option<String>,
     /// Completions recorded.
     pub completions: i64,
-    /// Input tokens.
+    /// Input tokens, including cache reads and writes.
     pub input_tokens: i64,
     /// Output tokens.
     pub output_tokens: i64,
-    /// Cost in US dollars.
+    /// Cost in US dollars of the priced completions.
     pub cost_usd: f64,
+    /// Completions with no recorded price, left out of `cost_usd`.
+    pub unpriced: i64,
     /// Most recent completion.
     pub last_used_at: DateTime<Utc>,
+}
+
+/// One page of a list plus how many rows match in all.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Page<T> {
+    /// The rows on this page.
+    pub items: Vec<T>,
+    /// Rows matching across every page.
+    pub total: i64,
+}
+
+/// AI usage per person plus totals across everyone in the window.
+#[derive(Debug, Clone, PartialEq)]
+pub struct AiUsageReport {
+    /// The costliest people, up to the limit.
+    pub usage: Vec<AiUsageSummary>,
+    /// People with any usage in the window.
+    pub people: i64,
+    /// Cost of every priced completion in the window, in US dollars.
+    pub cost_usd: f64,
+    /// Completions in the window with no recorded price.
+    pub unpriced: i64,
 }
 
 /// One PayPal subscription.

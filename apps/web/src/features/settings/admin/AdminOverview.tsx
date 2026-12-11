@@ -1,7 +1,8 @@
+import { usePosthog } from '@app/lib/analytics/posthog';
 import * as featureFlags from '@core/constant/featureFlags';
-import { isFeatureEnabled } from '@core/constant/featureFlags';
 import { getShownEmailFor } from '@core/user/displayName';
 import { debouncedDependent } from '@core/util/debounce';
+import { thrownResultErrorHasCode } from '@core/util/result';
 import {
   useAdminAiUsageQuery,
   useAdminPaypalSubscriptionsQuery,
@@ -48,6 +49,23 @@ function shortDate(iso: string | null): string {
   }).format(new Date(iso));
 }
 
+function flagStateLabel(enabled: boolean | undefined): string {
+  if (enabled === undefined) return 'Loading';
+  return enabled ? 'On' : 'Off';
+}
+
+/** Tells staff when a list stops short of everything that matches. */
+function ShownOf(props: { shown: number; total: number; noun: string }) {
+  return (
+    <Show when={props.total > props.shown}>
+      <p class="text-xs text-ink-muted">
+        Showing {formatCount(props.shown)} of {formatCount(props.total)}{' '}
+        {props.noun}. Search to narrow it down.
+      </p>
+    </Show>
+  );
+}
+
 /** A table that scrolls sideways on narrow screens instead of squashing. */
 function AdminTable(props: { head: string[]; children: JSX.Element }) {
   return (
@@ -68,22 +86,32 @@ function AdminTable(props: { head: string[]; children: JSX.Element }) {
   );
 }
 
+/** Says why a section failed: a refusal reads differently from an outage. */
+function errorText(error: unknown): string {
+  const refused = ['UNAUTHORIZED', 'FORBIDDEN'].some((code) =>
+    thrownResultErrorHasCode(error, code)
+  );
+  if (refused) {
+    return 'Only Quewd staff signed in on this device can see this.';
+  }
+  return 'Could not load this section. Try again in a moment.';
+}
+
 function QueryState(props: {
   pending: boolean;
-  error: boolean;
+  error: unknown;
   empty: boolean;
   emptyText: string;
   children: JSX.Element;
 }) {
+  const message = () => errorText(props.error);
   return (
     <Switch fallback={props.children}>
       <Match when={props.pending}>
         <p class="text-sm text-ink-muted">Loading…</p>
       </Match>
       <Match when={props.error}>
-        <p class="text-sm text-failure">
-          Could not load this section. Only Quewd staff can see it.
-        </p>
+        <p class="text-sm text-failure">{message()}</p>
       </Match>
       <Match when={props.empty}>
         <p class="text-sm text-ink-muted">{props.emptyText}</p>
@@ -111,10 +139,15 @@ function UsersSection() {
       />
       <QueryState
         pending={users.isPending}
-        error={users.isError}
+        error={users.error}
         empty={(users.data?.users.length ?? 0) === 0}
         emptyText="No one matches."
       >
+        <ShownOf
+          shown={users.data?.users.length ?? 0}
+          total={users.data?.total ?? 0}
+          noun="people"
+        />
         <AdminTable
           head={['Person', 'Roles', 'Team', 'Quota', 'Sign-in', 'Joined']}
         >
@@ -178,9 +211,6 @@ function UsersSection() {
 function AiUsageSection() {
   const [days, setDays] = createSignal<number>(30);
   const usage = useAdminAiUsageQuery(days);
-  const total = createMemo(() =>
-    (usage.data?.usage ?? []).reduce((sum, row) => sum + row.costUsd, 0)
-  );
 
   return (
     <SettingsSection
@@ -204,14 +234,26 @@ function AiUsageSection() {
     >
       <QueryState
         pending={usage.isPending}
-        error={usage.isError}
+        error={usage.error}
         empty={(usage.data?.usage.length ?? 0) === 0}
         emptyText="No AI usage in this window."
       >
         <p class="text-sm text-ink">
-          {formatUsd(total())} across {usage.data?.usage.length ?? 0} people in
-          the last {days()} days
+          {formatUsd(usage.data?.costUsd ?? 0)} across{' '}
+          {formatCount(usage.data?.people ?? 0)} people in the last {days()}{' '}
+          days
         </p>
+        <Show when={(usage.data?.unpriced ?? 0) > 0}>
+          <p class="text-xs text-ink-muted">
+            {formatCount(usage.data?.unpriced ?? 0)} calls had no price and are
+            not in the cost.
+          </p>
+        </Show>
+        <ShownOf
+          shown={usage.data?.usage.length ?? 0}
+          total={usage.data?.people ?? 0}
+          noun="people"
+        />
         <AdminTable
           head={[
             'Person',
@@ -229,6 +271,11 @@ function AiUsageSection() {
                 </td>
                 <td class="px-1 py-2 font-medium tabular-nums">
                   {formatUsd(row.costUsd)}
+                  <Show when={row.unpriced > 0}>
+                    <span class="ml-1 text-xs font-normal text-ink-muted">
+                      +{formatCount(row.unpriced)} unpriced
+                    </span>
+                  </Show>
                 </td>
                 <td class="px-1 py-2 tabular-nums">
                   {formatCount(row.completions)}
@@ -259,10 +306,15 @@ function PaypalSection() {
     >
       <QueryState
         pending={subscriptions.isPending}
-        error={subscriptions.isError}
+        error={subscriptions.error}
         empty={(subscriptions.data?.subscriptions.length ?? 0) === 0}
         emptyText="No PayPal subscriptions yet."
       >
+        <ShownOf
+          shown={subscriptions.data?.subscriptions.length ?? 0}
+          total={subscriptions.data?.total ?? 0}
+          noun="subscriptions"
+        />
         <AdminTable
           head={[
             'Subscriber',
@@ -314,11 +366,20 @@ function PaypalSection() {
 
 function FeatureFlagsSection() {
   const [filter, setFilter] = createSignal('');
-  const flags = listFlags(featureFlags, isFeatureEnabled);
+  const posthog = usePosthog();
+  // The PostHog SDK is not reactive: re-read every flag when its answer lands
+  // or refreshes, and show "Loading" until then.
+  const flags = createMemo(() => {
+    const loaded = posthog.flagsLoaded();
+    posthog.featureFlags();
+    return listFlags(featureFlags, (key) =>
+      loaded ? (posthog.instance.isFeatureEnabled(key) ?? false) : undefined
+    );
+  });
   const shown = createMemo(() => {
     const needle = filter().trim().toLowerCase();
-    if (!needle) return flags;
-    return flags.filter(
+    if (!needle) return flags();
+    return flags().filter(
       (flag) =>
         flag.name.toLowerCase().includes(needle) ||
         (flag.key ?? '').toLowerCase().includes(needle)
@@ -328,7 +389,7 @@ function FeatureFlagsSection() {
   return (
     <SettingsSection
       title="Feature flags"
-      description={`${flags.length} flags, as this app sees them now. Read-only: change PostHog flags in PostHog, env flags in the build.`}
+      description={`${flags().length} flags, as this app sees them now. Read-only: change PostHog flags in PostHog; overrides and env flags come from the build.`}
     >
       <Input
         size="sm"
@@ -354,7 +415,7 @@ function FeatureFlagsSection() {
                     flag.enabled ? TONE_CLASS.active : TONE_CLASS.off
                   )}
                 >
-                  {flag.enabled ? 'On' : 'Off'}
+                  {flagStateLabel(flag.enabled)}
                 </span>
               </td>
             </tr>
