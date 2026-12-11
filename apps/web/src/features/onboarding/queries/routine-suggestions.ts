@@ -1,3 +1,4 @@
+import { suggestionsOrNone } from '@app/features/routine-suggestions/core/read-suggestions';
 import { createEmptyDraft } from '@app/features/routines/core/routine-draft';
 import { templateChain } from '@app/features/routines/core/routine-templates';
 import { describeTrigger } from '@app/features/routines/core/routine-triggers';
@@ -89,10 +90,12 @@ export async function seedRoutineSuggestions() {
 }
 
 async function fetchSuggestions() {
-  return await throwOnErr(() =>
-    fetchWithToken<RoutineSuggestions>(
-      `${SCHEDULED_ACTION_HOST}${getListRoutineSuggestionsUrl()}`,
-      { method: 'GET' }
+  return await throwOnErr(async () =>
+    suggestionsOrNone(
+      await fetchWithToken<RoutineSuggestions>(
+        `${SCHEDULED_ACTION_HOST}${getListRoutineSuggestionsUrl()}`,
+        { method: 'GET' }
+      )
     )
   );
 }

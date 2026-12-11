@@ -14,6 +14,7 @@ import {
   useMutation,
   useQuery,
 } from '@tanstack/solid-query';
+import { suggestionsOrNone } from '../core/read-suggestions';
 import { routineSuggestionKeys } from './keys';
 
 /** How often to ask again while AI's suggestions are still arriving. */
@@ -26,13 +27,16 @@ function pollWhileGenerating(query: Query<RoutineSuggestions>) {
 function routineSuggestionsQueryOptions(enabled: boolean) {
   return queryOptions({
     queryKey: routineSuggestionKeys.all.queryKey,
-    queryFn: () => throwOnErr(() => scheduledActionClient.routineSuggestions()),
+    queryFn: () =>
+      throwOnErr(async () =>
+        suggestionsOrNone(await scheduledActionClient.routineSuggestions())
+      ),
     enabled,
     staleTime: 5 * 60 * 1000,
     refetchInterval: pollWhileGenerating,
     // FE-49: polls under open lists; unchanged rows keep their objects.
     reconcile: 'id',
-    // 404 means suggestions are off for this user; asking again won't help.
+    // Errors left after suggestionsOrNone are real; asking again won't help.
     retry: false,
   });
 }
