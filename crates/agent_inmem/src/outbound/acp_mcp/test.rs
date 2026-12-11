@@ -366,8 +366,18 @@ async fn a_refusing_server_is_not_dialed_again_on_every_turn() {
     let egress = StubEgress::refusing();
     let connector = connector(Arc::clone(&egress));
 
-    assert!(connector.connect(vec![server("linear", "session-token")]).await.is_none());
-    assert!(connector.connect(vec![server("linear", "session-token")]).await.is_none());
+    assert!(
+        connector
+            .connect(vec![server("linear", "session-token")])
+            .await
+            .is_none()
+    );
+    assert!(
+        connector
+            .connect(vec![server("linear", "session-token")])
+            .await
+            .is_none()
+    );
     assert_eq!(egress.initializes(), 1);
 }
 
@@ -380,7 +390,12 @@ async fn a_slow_server_does_not_hold_the_turn() {
     let connector = connector(Arc::clone(&egress));
 
     let started = tokio::time::Instant::now();
-    assert!(connector.connect(vec![server("notion", "session-token")]).await.is_none());
+    assert!(
+        connector
+            .connect(vec![server("notion", "session-token")])
+            .await
+            .is_none()
+    );
     assert!(started.elapsed() <= TURN_DIAL_BUDGET + std::time::Duration::from_millis(100));
 
     release.send(true).expect("the hold is open");

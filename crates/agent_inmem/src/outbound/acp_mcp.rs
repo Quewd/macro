@@ -122,53 +122,53 @@ where
                 Some(Entry::Failed { .. }) => return Lookup::Failed,
                 Some(Entry::Pending { fut, .. }) => fut.clone(),
                 Some(Entry::Ready { .. }) | None => {
-                if state.entries.len() >= MAX_POOLED_SERVERS {
-                    let oldest = state
-                        .entries
-                        .iter()
-                        .filter_map(|(key, entry)| match entry {
-                            Entry::Ready { touched, .. } | Entry::Failed { at: touched } => {
-                                Some((key.clone(), *touched))
-                            }
-                            Entry::Pending { .. } => None,
+                    if state.entries.len() >= MAX_POOLED_SERVERS {
+                        let oldest = state
+                            .entries
+                            .iter()
+                            .filter_map(|(key, entry)| match entry {
+                                Entry::Ready { touched, .. } | Entry::Failed { at: touched } => {
+                                    Some((key.clone(), *touched))
+                                }
+                                Entry::Pending { .. } => None,
+                            })
+                            .min_by_key(|(_, touched)| *touched)
+                            .map(|(key, _)| key);
+                        let Some(oldest) = oldest else {
+                            return Lookup::Failed;
+                        };
+                        state.entries.remove(&oldest);
+                    }
+                    let generation = state.generation;
+                    state.generation = state.generation.wrapping_add(1);
+                    let name = key.name.clone();
+                    let key_for_dial = key.clone();
+                    let pool_for_dial = Arc::clone(&pool);
+                    let fut = async move {
+                        let outcome = tokio::time::timeout(HANDSHAKE_TIMEOUT, async {
+                            let _permit = pool_for_dial.handshakes.acquire().await.ok()?;
+                            open_server(&client, &name, config).await
                         })
-                        .min_by_key(|(_, touched)| *touched)
-                        .map(|(key, _)| key);
-                    let Some(oldest) = oldest else {
-                        return Lookup::Failed;
-                    };
-                    state.entries.remove(&oldest);
-                }
-                let generation = state.generation;
-                state.generation = state.generation.wrapping_add(1);
-                let name = key.name.clone();
-                let key_for_dial = key.clone();
-                let pool_for_dial = Arc::clone(&pool);
-                let fut = async move {
-                    let outcome = tokio::time::timeout(HANDSHAKE_TIMEOUT, async {
-                        let _permit = pool_for_dial.handshakes.acquire().await.ok()?;
-                        open_server(&client, &name, config).await
-                    })
-                    .await
-                    .ok()
-                    .flatten();
-                    pool_for_dial.finish(&key_for_dial, generation, outcome.clone());
-                    outcome
-                }
-                .boxed()
-                .shared();
-                // The dial runs to the end on its own, so a turn that stops
-                // waiting for it still leaves its session (or its failure) in
-                // the pool for the next turn.
-                tokio::spawn(fut.clone().map(drop).in_current_span());
-                state.entries.insert(
-                    key,
-                    Entry::Pending {
-                        generation,
-                        started: Instant::now(),
-                        fut: fut.clone(),
-                    },
-                );
+                        .await
+                        .ok()
+                        .flatten();
+                        pool_for_dial.finish(&key_for_dial, generation, outcome.clone());
+                        outcome
+                    }
+                    .boxed()
+                    .shared();
+                    // The dial runs to the end on its own, so a turn that stops
+                    // waiting for it still leaves its session (or its failure) in
+                    // the pool for the next turn.
+                    tokio::spawn(fut.clone().map(drop).in_current_span());
+                    state.entries.insert(
+                        key,
+                        Entry::Pending {
+                            generation,
+                            started: Instant::now(),
+                            fut: fut.clone(),
+                        },
+                    );
                     fut
                 }
             }
@@ -247,7 +247,14 @@ where
         span.record("failed", failed);
         span.record("late", late);
         span.record("elapsed_ms", elapsed_ms);
-        tracing::info!(pooled, dialed, failed, late, elapsed_ms, "resolved MCP sessions");
+        tracing::info!(
+            pooled,
+            dialed,
+            failed,
+            late,
+            elapsed_ms,
+            "resolved MCP sessions"
+        );
         if listed.is_empty() {
             return None;
         }
