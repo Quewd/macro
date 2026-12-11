@@ -200,15 +200,26 @@ impl<'a, H: HttpClientExt + Clone + Default + std::fmt::Debug + 'static> RoutedM
             }
             RoutedModel::Gemini(m) => {
                 let thinking = m.thinking_params();
-                ProviderAgent::Gemini(build_agent(
-                    m.completion(),
-                    thinking,
-                    handle,
-                    system_prompt_text,
-                    max_turns,
-                    max_tokens,
-                    telemetry,
-                ))
+                // Gemini reads a prompt's prefix from cache only when the
+                // whole `systemInstruction` matches, so it holds just the
+                // shared part; the session's own part leads its first user
+                // message.
+                let (preamble, session_context) = match system_prompt.shared() {
+                    Some(shared) => (shared, Some(system_prompt.rest())),
+                    None => (system_prompt_text, None),
+                };
+                ProviderAgent::Gemini(GeminiAgent {
+                    agent: build_agent(
+                        m.completion(),
+                        thinking,
+                        handle,
+                        preamble,
+                        max_turns,
+                        max_tokens,
+                        telemetry,
+                    ),
+                    session_context: session_context.filter(|text| !text.trim().is_empty()),
+                })
             }
             RoutedModel::OpenAiChatCompletions(m) => {
                 let mut params = m
@@ -259,7 +270,7 @@ pub(crate) enum ProviderAgent<
     /// An agent over Anthropic's native completion model.
     Anthropic(AnthropicAgent<H>),
     /// An agent over Gemini's native GenerateContent model.
-    Gemini(Agent<TracedModel<GeminiCompletionModel<H>>>),
+    Gemini(GeminiAgent<H>),
     /// An agent over the OpenAI Chat Completions model.
     OpenAiChatCompletions(Agent<TracedModel<CompatibleCompletionModel<H>>>),
     /// An agent over the OpenAI Responses model.
@@ -316,9 +327,11 @@ impl<H: HttpClientExt + Clone + Default + std::fmt::Debug + 'static> ProviderAge
                 )
                 .await
             }
-            ProviderAgent::Gemini(agent) => {
+            ProviderAgent::Gemini(gemini) => {
+                let (prompt, history) =
+                    lead_with_session_context(gemini.session_context.as_deref(), prompt, history);
                 drive_stream(
-                    agent,
+                    &gemini.agent,
                     WireProtocol::Gemini,
                     prompt,
                     history,
@@ -391,6 +404,47 @@ pub(crate) struct AnthropicAgent<H: HttpClientExt + Clone + Default + std::fmt::
         TracedModel<LaidOutModel<anthropic::completion::CompletionModel<AnthropicPromptLayout<H>>>>,
     >,
     session_system: Option<String>,
+}
+
+/// The Gemini arm of [`ProviderAgent`]: the agent, whose preamble is the
+/// system prompt's shared part when it is split, and the per-session rest.
+pub(crate) struct GeminiAgent<H: HttpClientExt + Clone + Default + std::fmt::Debug + 'static> {
+    agent: Agent<TracedModel<GeminiCompletionModel<H>>>,
+    session_context: Option<String>,
+}
+
+/// Put the session's own part of the system prompt at the head of the
+/// conversation's first user message, the same bytes every turn of the
+/// session. Gemini's turns must alternate, so it joins that message rather
+/// than standing as a turn of its own.
+fn lead_with_session_context(
+    context: Option<&str>,
+    mut prompt: Message,
+    mut history: Vec<Message>,
+) -> (Message, Vec<Message>) {
+    let Some(context) = context else {
+        return (prompt, history);
+    };
+    let part = rig_core::message::UserContent::text(format!(
+        "<session_context>{context}\n</session_context>\n\n"
+    ));
+    let first_user = history
+        .iter_mut()
+        .chain(std::iter::once(&mut prompt))
+        .find_map(|message| match message {
+            Message::User { content } => Some(content),
+            _ => None,
+        });
+    match first_user {
+        Some(content) => content.insert(0, part),
+        None => history.insert(
+            0,
+            Message::User {
+                content: rig_core::OneOrMany::one(part),
+            },
+        ),
+    }
+    (prompt, history)
 }
 
 /// Routes model api-id strings to the provider client that serves them.
