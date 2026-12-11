@@ -213,15 +213,16 @@ export const enableGantt = defineFlag({
 });
 
 /**
- * Redesigned Drive workspace (unified My Drive hierarchy, List/Grid/Columns
- * views, inline rename and folder creation, Shared with me provenance, Trash,
- * and undoable moves/deletes). Visible in local previews; deployed apps defer
- * to PostHog. Override with VITE_ENABLE_DRIVE_REDESIGN.
+ * The Assets workspace: the quewd.com sidebar (All, Recent, Favorites,
+ * Clients, Projects, Recordings, Shared, kinds, library sections, Studio,
+ * Trash) with Clients a category whose folders get a task. On in every build,
+ * including the built app Eric runs; VITE_ENABLE_DRIVE_REDESIGN=false is the
+ * only way back to the old Folders tree.
  */
 export const enableDriveRedesign = defineFlag({
   key: 'enable-drive-redesign',
   env: 'ENABLE_DRIVE_REDESIGN',
-  default: LOCAL_ONLY || undefined,
+  default: true,
 });
 
 export const ENABLE_PDF_MODIFICATION_DATA_AUTOSAVE = defineFlag({
