@@ -4,11 +4,15 @@ import { createBackdrop } from './backdrop-controller';
 import { findPane, fitToPane } from './pane-fit';
 
 /**
- * Faint grey cell field behind the Home screen. Cells drift, glow Quewd blue near the
- * pointer or finger, and ripple outward from a pressed button. Paints nothing in the
- * light theme, pauses while the tab is hidden, and is one still frame under reduced motion.
+ * Faint grey cell field behind every page but Explore (Eric's "desktop explore"
+ * artifact background). Cells drift, glow Quewd blue near the pointer or finger, and
+ * ripple outward from a pressed button. Paints nothing in the light theme, pauses while
+ * the tab is hidden, and is one still frame under reduced motion.
+ *
+ * `cover="parent"` fills the positioned parent (a split's body); the default fills the
+ * nearest scrolling pane around a narrow centred column.
  */
-export function QuewdBackdrop() {
+export function QuewdBackdrop(props: { cover?: 'pane' | 'parent' } = {}) {
   let canvas!: HTMLCanvasElement;
 
   onMount(() => {
@@ -30,7 +34,7 @@ export function QuewdBackdrop() {
 
     // The Home column is narrow and centred; the backdrop belongs to the whole pane around it.
     const host = canvas.parentElement ?? canvas;
-    const pane = findPane(canvas);
+    const pane = props.cover === 'parent' ? host : findPane(canvas);
     const layout = () => {
       const p = pane.getBoundingClientRect();
       const h = host.getBoundingClientRect();

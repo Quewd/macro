@@ -1,5 +1,6 @@
 import { isListViewID, LIST_VIEW_ID } from '@app/constants/list-views';
 import { AccessRequestVisitProvider } from '@app/features/access-requests/context/visit';
+import { QuewdBackdrop } from '@app/features/agents-view/components/quewd-backdrop/QuewdBackdrop';
 import { createSoupState } from '@app/features/next-soup/create-soup-state';
 import { SoupContextProvider } from '@app/features/next-soup/soup-context';
 import { SoupViewContextProvider } from '@app/features/next-soup/soup-view/soup-view-context';
@@ -44,6 +45,7 @@ import { createSplitAutofocus } from '../utils/createSplitAutofocus';
 import { SplitDrawerGroup } from './SplitDrawerContext';
 import { SplitHeader } from './SplitHeader';
 import { SplitToolbar } from './SplitToolbar';
+import { splitShowsBackdrop } from './split-backdrop';
 
 type SplitPanelProps = {
   setPanelRef: (ref: HTMLDivElement) => void;
@@ -202,6 +204,9 @@ export function SplitPanel(props: SplitPanelProps) {
       )
     );
   };
+
+  const showsBackdrop = () =>
+    splitShowsBackdrop(props.handle.content(), props.handle.isSpotLight());
 
   const MountedContent = () => (
     <SplitPanelControllerProvider
@@ -381,7 +386,11 @@ export function SplitPanel(props: SplitPanelProps) {
                 </Show>
                 {/* Changing chrome must preserve the mounted view and its split-owned resources. */}
                 <Panel.Body>
-                  <div class="@container/split size-full min-h-0 overflow-hidden relative flex flex-col">
+                  <div class="@container/split size-full min-h-0 overflow-hidden relative isolate flex flex-col">
+                    {/* Eric's cell field behind every page but Explore, under the page's own surfaces. */}
+                    <Show when={showsBackdrop()}>
+                      <QuewdBackdrop cover="parent" />
+                    </Show>
                     <div
                       class={cn(
                         'min-h-0 min-w-0 overflow-hidden relative',

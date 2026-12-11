@@ -18,12 +18,16 @@ import {
 } from './sidebar-next/quewd-icons';
 import { startNewChat } from './start-new-chat';
 import {
+  navControlsOffset,
   setTitleBarControlsEnd,
   TITLE_BAR_HEIGHT,
   titleBarControlsEnd,
   titleBarControlsStart,
 } from './title-bar-layout';
 import { type FullscreenSource, watchFullscreen } from './window-fullscreen';
+
+/** How long the controls follow the navigation's edge after it opens or closes (its motion is 140ms). */
+const NAV_MOTION_FOLLOW_MS = 400;
 
 export function DesktopTitleBar(props: {
   /** The window to follow into full screen; the app's own by default. */
@@ -41,10 +45,14 @@ export function DesktopTitleBar(props: {
           document.querySelector(
             `[data-split-id="${firstId}"] [data-view-shell-aside]`
           ) ?? document.querySelector('[data-ui="sidebar-rail"]');
-        // A collapsed navigation has no width: the page then starts at the
-        // split's own edge.
+        // The navigation's panel is what opens and closes (its width is
+        // animated, the navigation inside keeps its own): follow its edge
+        // line every frame. A closed navigation has no width: the page then
+        // starts at the split's own edge.
+        const edgeOf = (element: Element | null | undefined) =>
+          element?.closest('[data-resize-panel]') ?? element;
         const measure = () => {
-          const aside = navigation()?.getBoundingClientRect();
+          const aside = edgeOf(navigation())?.getBoundingClientRect();
           const split = document
             .querySelector(`[data-split-id="${firstId}"]`)
             ?.getBoundingClientRect();
@@ -55,7 +63,7 @@ export function DesktopTitleBar(props: {
         // current one.
         let observed: Element | null = null;
         const follow = () => {
-          const element = navigation();
+          const element = edgeOf(navigation()) ?? null;
           if (element !== observed) {
             if (observed) resize.unobserve(observed);
             if (element) resize.observe(element);
@@ -70,8 +78,28 @@ export function DesktopTitleBar(props: {
           if (split) swaps.observe(split, { childList: true, subtree: true });
           follow();
         });
+        // Opening or closing animates the panel's width: measure every
+        // frame until it settles, so the controls move with the line.
+        let follower = 0;
+        createEffect(
+          on(
+            () => firstAside()?.isCollapsed(),
+            () => {
+              cancelAnimationFrame(follower);
+              const until = performance.now() + NAV_MOTION_FOLLOW_MS;
+              const step = () => {
+                measure();
+                if (performance.now() < until)
+                  follower = requestAnimationFrame(step);
+              };
+              follower = requestAnimationFrame(step);
+            },
+            { defer: true }
+          )
+        );
         onCleanup(() => {
           cancelAnimationFrame(frame);
+          cancelAnimationFrame(follower);
           resize.disconnect();
           swaps.disconnect();
         });
@@ -89,8 +117,25 @@ export function DesktopTitleBar(props: {
     );
   const controlsStart = () => titleBarControlsStart(lightsShown());
 
-  // Pages read where the controls end so their title starts past them.
+  // Back, Forward and New end at the open navigation's edge line and slide
+  // back beside the toggle as it closes, frame by frame with the panel.
   let controls: HTMLDivElement | undefined;
+  let history: HTMLDivElement | undefined;
+  const [historyOffset, setHistoryOffset] = createSignal(0);
+  createEffect(
+    on([navEdge, controlsStart, () => firstAside()?.canCollapse()], () => {
+      const group = history;
+      if (!group) return;
+      const start =
+        group.getBoundingClientRect().left -
+        (Number.parseFloat(group.style.marginLeft) || 0);
+      setHistoryOffset(
+        navControlsOffset({ start, width: group.offsetWidth, edge: navEdge() })
+      );
+    })
+  );
+
+  // Pages read where the controls end so their title starts past them.
   createEffect(
     on([controlsStart, () => firstAside()?.canCollapse()], () => {
       const group = controls;
@@ -153,43 +198,53 @@ export function DesktopTitleBar(props: {
             );
           }}
         </Show>
-        <Button
-          aria-label={t('splitMenu.goBack')}
-          tooltip={{
-            content: t('splitMenu.goBack'),
-            hotkey: TOKENS.split.go.back,
-          }}
-          variant="ghost"
-          size="icon-sm"
-          disabled={!canShellGoBack()}
-          onClick={() => shellGoBack()}
+        {/* Back, Forward and New: at the navigation's edge line while it is
+            open, beside the toggle once it closes, and always shown. */}
+        <div
+          ref={history}
+          data-tauri-drag-region
+          data-title-bar-history
+          class="flex items-center gap-px"
+          style={{ 'margin-left': `${historyOffset()}px` }}
         >
-          <QuewdBackIcon class="size-[18px]" />
-        </Button>
-        <Button
-          aria-label={t('splitMenu.goForward')}
-          tooltip={{
-            content: t('splitMenu.goForward'),
-            hotkey: TOKENS.split.go.forward,
-          }}
-          variant="ghost"
-          size="icon-sm"
-          disabled={!activeSplit()?.canGoForward()}
-          onClick={() => activeSplit()?.goForward()}
-        >
-          <QuewdForwardIcon class="size-[18px]" />
-        </Button>
-        {/* New starts a new chat, as the navigation's and phone menu's New. */}
-        <Button
-          aria-label={t('nav.newChat')}
-          tooltip={{ content: t('nav.newChat') }}
-          variant="ghost"
-          size="icon-sm"
-          data-title-bar-new=""
-          onClick={newChat}
-        >
-          <NotePencilIcon class="size-[18px]" />
-        </Button>
+          <Button
+            aria-label={t('splitMenu.goBack')}
+            tooltip={{
+              content: t('splitMenu.goBack'),
+              hotkey: TOKENS.split.go.back,
+            }}
+            variant="ghost"
+            size="icon-sm"
+            disabled={!canShellGoBack()}
+            onClick={() => shellGoBack()}
+          >
+            <QuewdBackIcon class="size-[18px]" />
+          </Button>
+          <Button
+            aria-label={t('splitMenu.goForward')}
+            tooltip={{
+              content: t('splitMenu.goForward'),
+              hotkey: TOKENS.split.go.forward,
+            }}
+            variant="ghost"
+            size="icon-sm"
+            disabled={!activeSplit()?.canGoForward()}
+            onClick={() => activeSplit()?.goForward()}
+          >
+            <QuewdForwardIcon class="size-[18px]" />
+          </Button>
+          {/* New starts a new chat, as the navigation's and phone menu's New. */}
+          <Button
+            aria-label={t('nav.newChat')}
+            tooltip={{ content: t('nav.newChat') }}
+            variant="ghost"
+            size="icon-sm"
+            data-title-bar-new=""
+            onClick={newChat}
+          >
+            <NotePencilIcon class="size-[18px]" />
+          </Button>
+        </div>
       </div>
     </div>
   );

@@ -19,6 +19,28 @@ const AFTER_LIGHTS = 12;
 /** Where the controls start when full screen hides the lights. */
 const WITHOUT_LIGHTS = 12;
 
+/**
+ * Space between New and the navigation's edge line while the navigation is
+ * open: Back, Forward and New sit at the edge, as Codex's Back and Forward.
+ */
+export const NAV_EDGE_INSET = 10;
+
+/**
+ * How far Back, Forward and New move right of where they would sit beside the
+ * toggle, so they end at the navigation's edge line. A closed (or closing)
+ * navigation's edge runs under the toggle: they then stay beside it.
+ */
+export function navControlsOffset(args: {
+  /** Where the group starts beside the toggle, from the window's left edge. */
+  start: number;
+  /** The group's width. */
+  width: number;
+  /** The navigation's right edge, from the window's left edge; 0 when none. */
+  edge: number;
+}): number {
+  return Math.max(0, args.edge - NAV_EDGE_INSET - args.width - args.start);
+}
+
 /** Space between the last control and the page's title. */
 export const BEFORE_TITLE = 16;
 

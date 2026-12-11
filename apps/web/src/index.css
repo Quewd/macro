@@ -2180,6 +2180,71 @@ input[type="number"] {
   box-shadow: var(--quewd-glass-blue-shadow-pressed);
 }
 
+/* The chat composer, in the material of Eric's composer (artifact "Quewd ·
+   desktop explore", 2026-12-11): a matte graphite box (fine grain, a soft
+   light from the top left, a lit top edge and a faint rim) and the Generate
+   button's blue. Only the box's shape, colour and material and the blue
+   button change; every control inside keeps its own look. Dark theme only. */
+html:not([data-theme-light='true']) [data-agent-composer='chat'][data-composer-box] {
+  backdrop-filter: none;
+  background-color: #121315;
+  background-image:
+    url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(90% 60% at 18% 0%, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 62%),
+    linear-gradient(180deg, #1d1e21, #121315);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 40px 80px -30px rgb(0 0 0 / 0.9);
+  transition: box-shadow 0.25s, height 0.2s cubic-bezier(0.77, 0, 0.175, 1);
+}
+html:not([data-theme-light='true']) [data-agent-composer='chat'][data-composer-box]::after {
+  content: none;
+}
+html:not([data-theme-light='true']) [data-agent-composer='chat'][data-composer-box]:focus-within {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(25 194 255 / 0.45),
+    0 0 0 4px rgb(25 194 255 / 0.1), 0 40px 80px -30px rgb(0 0 0 / 0.9);
+}
+
+/* The composer's blue button (Send, or voice while empty) is the Generate
+   button: 44px tall, a 15px corner, the four-stop glass blue, a white top
+   light and a deep bottom edge; pressing sinks it and lights it cyan. */
+[data-agent-composer='chat'] .quewd-glass-blue.quewd-send-blue {
+  height: 44px;
+  width: 56px;
+  min-width: 56px;
+  aspect-ratio: auto;
+  border-radius: 15px;
+  background-image: linear-gradient(45deg, #0768d9 0%, #089def 36%, #19c2ff 69%, #2fd2f8 100%);
+  box-shadow:
+    inset 0 1px 1px #fff, inset 0 -2px 1px rgb(7 104 217 / 0.53),
+    0 5px 8px rgb(2 69 129 / 0.2);
+  transition: transform 0.1s cubic-bezier(0.3, 0.7, 0.4, 1), box-shadow 0.12s;
+}
+/* With the taller blue button, the + and the settings (usage, model, mic)
+   centre on it rather than sitting on its baseline. */
+[data-agent-composer='chat'] [data-composer-controls] {
+  align-self: center;
+}
+[data-agent-composer='chat'] .quewd-glass-blue.quewd-send-blue::before,
+[data-agent-composer='chat'] .quewd-glass-blue.quewd-send-blue::after {
+  content: none;
+}
+[data-agent-composer='chat'] .quewd-glass-blue.quewd-send-blue svg {
+  filter: drop-shadow(0 1px 1px rgb(2 40 90 / 0.45));
+}
+[data-agent-composer='chat'] .quewd-glass-blue.quewd-send-blue:not([data-disabled]):not(:disabled):hover {
+  box-shadow:
+    inset 0 1px 1px #fff, inset 0 -2px 1px rgb(7 104 217 / 0.53),
+    0 7px 12px rgb(2 69 129 / 0.3);
+}
+[data-agent-composer='chat'] .quewd-glass-blue.quewd-send-blue:not([data-disabled]):not(:disabled):active {
+  transform: translateY(2px);
+  box-shadow:
+    inset 0 1px 3px rgb(0 30 70 / 0.45), 0 0 0 1.5px rgb(160 230 255 / 0.95),
+    0 0 16px 3px rgb(25 194 255 / 0.65), 0 8px 22px -2px rgb(25 194 255 / 0.55);
+}
+
 /* A branded form keeps its owner's accent on its buttons. */
 .form-branded .quewd-glass-blue {
   background-image: none;
