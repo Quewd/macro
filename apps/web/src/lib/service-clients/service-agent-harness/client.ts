@@ -258,7 +258,10 @@ export const agentHarnessServiceClient = {
     });
   },
 
-  /** Prepare a hidden, unprompted in-memory session for this browser. */
+  /**
+   * Prepare a hidden, unprompted in-memory session for this browser, or,
+   * given an existing session's id, start that session's runtime.
+   */
   warm(id: string, signal?: AbortSignal) {
     return fetchWithToken<WarmAgentSessionResponse>(
       `${agentHarnessHost}/agent-sessions/warm`,

@@ -496,6 +496,12 @@ where
             | HarnessCommand::RuntimeCredential { .. }
             | HarnessCommand::Reattach
             | HarnessCommand::Delete => {}
+            HarnessCommand::Prestart { actor } => {
+                let session = self.sessions.get_session(session_id).await?;
+                if session.owner_id.as_user() != Some(actor) {
+                    return Err(AgentSessionError::Forbidden.into());
+                }
+            }
             HarnessCommand::SetSandboxSize(_) => {
                 if self.sessions.get_session(session_id).await?.is_archived() {
                     return Err(AgentSessionError::Archived(session_id).into());
@@ -982,6 +988,10 @@ where
                 self.sessions
                     .set_runtime_credential_stale(session_id, stale)
                     .await?;
+                Ok(CommandOutcome::Completed)
+            }
+            HarnessCommand::Prestart { .. } => {
+                self.prestart(session_id).await?;
                 Ok(CommandOutcome::Completed)
             }
             HarnessCommand::Reattach => {

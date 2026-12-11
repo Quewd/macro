@@ -14,6 +14,7 @@ import { idToDisplayName } from '@core/user/util';
 import { useAgentSessionExternalUrlQuery } from '@queries/agent-session/session';
 import { useAgentSessionSubscription } from '@queries/agent-session/subscription';
 import { answerAgentSessionToolApproval } from '@queries/agent-session/tool-approvals';
+import { prestartAgentSession } from '@queries/agent-session/warm';
 import type {
   FoldedMessage,
   TurnState,
@@ -62,6 +63,13 @@ export function AgentSessionProvider(
   createEffect(() => {
     const id = sessionId();
     if (id && id !== props.blockId) props.onSessionId?.(id);
+  });
+
+  // Opening an existing session starts its runtime now, not on the first
+  // prompt, so that prompt's reply is not held up by the start.
+  createEffect(() => {
+    const id = sessionId();
+    if (id && !pending()) prestartAgentSession(id);
   });
 
   const userId = useUserId();

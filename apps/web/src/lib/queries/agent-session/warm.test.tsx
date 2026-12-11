@@ -7,6 +7,7 @@ import { ok } from 'neverthrow';
 import { render } from 'solid-js/web';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import {
+  prestartAgentSession,
   replenishWarmAgentSession,
   takeWarmAgentSession,
   useWarmAgentSessionQuery,
@@ -261,4 +262,16 @@ it('joins an in-flight refresh when an expired reservation is discarded', async 
   await settled();
   expect(take()).toBe('second');
   await settled();
+});
+
+it('prestarts an opened session at most once a minute', () => {
+  expect(prestartAgentSession('session-p', 1_000)).toBe(true);
+  expect(prestartAgentSession('session-p', 30_000)).toBe(false);
+  expect(prestartAgentSession('session-q', 30_000)).toBe(true);
+  expect(prestartAgentSession('session-p', 61_000)).toBe(true);
+  expect(warm.mock.calls.map(([id]) => id)).toEqual([
+    'session-p',
+    'session-q',
+    'session-p',
+  ]);
 });

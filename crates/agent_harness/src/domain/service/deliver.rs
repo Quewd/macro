@@ -219,6 +219,26 @@ where
         Ok(egress.sandbox)
     }
 
+    /// Start an idle in-memory session's runtime so its next prompt finds the
+    /// runtime up and its MCP servers connected. Anything else is left for
+    /// its next prompt: an attached session is already up, and an archived
+    /// one is not reopened by being looked at.
+    #[tracing::instrument(err, skip(self), fields(agent.session.id = %session_id, agent.session.prestarted = tracing::field::Empty))]
+    pub(super) async fn prestart(&self, session_id: AgentSessionId) -> Result<()> {
+        let span = tracing::Span::current();
+        let session = self.sessions.get_session(session_id).await?;
+        if session.is_archived()
+            || AgentKind::for_session(session.bot_id, &session.harness)? != AgentKind::InMemory
+            || self.sessions.attached_mcp_servers(session_id).is_some()
+        {
+            span.record("agent.session.prestarted", false);
+            return Ok(());
+        }
+        self.reconnect(session_id).await?;
+        span.record("agent.session.prestarted", true);
+        Ok(())
+    }
+
     /// Load a live external session onto its runtime's new connection.
     ///
     /// Safe to repeat: a session already attached here on the runtime's
