@@ -55,6 +55,7 @@ fn request() -> RequestContext {
 fn context(service: Arc<FakeCognition>) -> ServiceContext<CognitionToolContext> {
     ServiceContext(CognitionToolContext {
         service: Some(service),
+        routing: None,
     })
 }
 
@@ -159,4 +160,17 @@ async fn unconfigured_context_and_service_denial_remain_errors() {
         .await
         .unwrap_err();
     assert!(error.description.contains("allowance is exhausted"));
+}
+
+#[test]
+fn turn_routing_waits_only_on_fast_decisions() {
+    let service: Arc<dyn crate::domain::Cognition> = Arc::new(FakeCognition::default());
+    let fast = CognitionToolContext::new(Arc::clone(&service), true);
+    assert!(fast.service.is_some());
+    assert!(fast.routing.is_some());
+    // Without TypeSafe's Jev the fallback answers in about a second; a turn
+    // must not wait on it, while the Decide tool and the API still answer.
+    let slow = CognitionToolContext::new(service, false);
+    assert!(slow.service.is_some());
+    assert!(slow.routing.is_none());
 }

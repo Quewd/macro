@@ -105,7 +105,7 @@ impl RigTurnEngine {
                 tool_context.clone(),
             )),
             native_tools: Arc::new(NativeTools::new()),
-            auto_model: match &tool_context.cognition_tool_context.service {
+            auto_model: match &tool_context.cognition_tool_context.routing {
                 Some(cognition) => Arc::new(JevAutoModel::new(Arc::clone(cognition))),
                 None => Arc::new(DefaultAutoModel),
             },
@@ -611,7 +611,7 @@ fn select_skills<'a>(
 ) -> Pin<Box<dyn Future<Output = skills::domain::selection::SkillSelection> + Send + 'a>> {
     Box::pin(skills::domain::selection::select_skills(
         context.skill_tool_context.service.as_ref(),
-        context.cognition_tool_context.service.as_ref(),
+        context.cognition_tool_context.routing.as_ref(),
         owner,
         request,
         already_loaded,
@@ -787,7 +787,7 @@ async fn drive_turn(
             agent_code_mode::domain::select_documentation(
                 &owner,
                 request,
-                base_context.cognition_tool_context.service.as_ref(),
+                base_context.cognition_tool_context.routing.as_ref(),
                 if routed || unseen {
                     agent_code_mode::domain::Guidance::Selected
                 } else {

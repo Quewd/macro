@@ -23,9 +23,23 @@ mod test;
 pub struct CognitionToolContext {
     /// The composition root's authenticated cognition service client.
     pub service: Option<Arc<dyn Cognition>>,
+    /// The client a turn's own routing (documentation, skills, Auto's model)
+    /// waits on before the model call. Set only where decisions are fast
+    /// (TypeSafe's Jev); the fast-model fallback answers in about a second,
+    /// which every turn would pay, so without Jev turns skip that routing.
+    pub routing: Option<Arc<dyn Cognition>>,
 }
 
 impl CognitionToolContext {
+    /// A context for `service`. Turn routing gets it too only when its
+    /// decisions are fast (`fast_decisions`: TypeSafe's Jev is configured).
+    pub fn new(service: Arc<dyn Cognition>, fast_decisions: bool) -> Self {
+        Self {
+            routing: fast_decisions.then(|| Arc::clone(&service)),
+            service: Some(service),
+        }
+    }
+
     fn configured(&self) -> Result<&dyn Cognition, Report> {
         self.service
             .as_deref()
