@@ -5,6 +5,7 @@ import type { CodeDetailsActions } from '@app/features/agents-view/views/shared/
 import { CodeDetailsRoot } from '@app/features/agents-view/views/shared/code-details-drawer/root';
 import { CodeDetailsTrigger } from '@app/features/agents-view/views/shared/code-details-drawer/trigger';
 import { t } from '@app/lib/i18n';
+import type { BlockTool } from '@components/app/block-tool';
 import { MobileHeader } from '@components/app/mobile-header/mobile-header';
 import { SplitFileMenu } from '@components/app/split-layout/components/SplitFileMenu';
 import { useSplitLayout } from '@components/app/split-layout/layout';
@@ -26,8 +27,10 @@ export function MobileAgentSessionHeader(props: {
   onDelete?: () => void;
   /** Drawn in place of the title text, as quewd's wordmark on its own thread. */
   titleMark?: JSX.Element;
-  /** Replaces the model icon, as quewd's swirl on its own thread. */
+  /** Replaces the model icon; `false` shows none, as q.'s own thread. */
   titleIcon?: JSX.Element;
+  /** q.'s own actions, in the title menu. */
+  qActions?: { settings: BlockTool; menu: BlockTool[] };
 }) {
   const { sessionId, metadata } = useAgentSession();
   const layout = useSplitLayout();
@@ -100,12 +103,14 @@ export function MobileAgentSessionHeader(props: {
             <Show
               when={details()}
               fallback={
-                props.titleIcon ?? (
-                  <ProviderIcon
-                    model={metadata()?.model ?? props.session?.model}
-                    class="size-4 shrink-0"
-                  />
-                )
+                props.titleIcon === false
+                  ? undefined
+                  : (props.titleIcon ?? (
+                      <ProviderIcon
+                        model={metadata()?.model ?? props.session?.model}
+                        class="size-4 shrink-0"
+                      />
+                    ))
               }
             >
               {(code) => (
@@ -125,6 +130,9 @@ export function MobileAgentSessionHeader(props: {
         name={props.header.title()}
         ops={props.header.ops()}
         tools={[
+          ...(props.qActions
+            ? [props.qActions.settings, ...props.qActions.menu]
+            : []),
           props.header.actions.openExternally,
           props.header.actions.share,
         ]}

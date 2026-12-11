@@ -1,5 +1,6 @@
 import { ChangesToggle } from '@app/features/changes/changes';
 import { t } from '@app/lib/i18n';
+import type { BlockTool } from '@components/app/block-tool';
 import { BlockToolbar } from '@components/app/block-toolbar';
 import { HeaderActionGroup } from '@components/app/HeaderActionGroup';
 import { RightPanelToggle, rightPanel } from '@components/app/right-panel';
@@ -15,11 +16,17 @@ import { BlockLiveIndicators } from '@core/component/LiveIndicators';
 import ShareIcon from '@icon/share.svg';
 import type { AgentSessionResponse } from '@service-agent-harness/generated/schemas';
 import { Button } from '@ui';
-import { type JSX, Show } from 'solid-js';
+import { type Component, type JSX, Show } from 'solid-js';
+import { Dynamic } from 'solid-js/web';
 import { AgentPullRequestChip } from '../component/AgentPullRequestChip';
 import { AgentTaskChip } from '../component/AgentTaskChip';
 import type { AgentSessionHeaderState } from '../component/agent-session-header';
 import { useAgentSession } from '../context/AgentSessionContext';
+
+/** A tool's label, fixed or computed. */
+function toolLabel(tool: BlockTool): string {
+  return typeof tool.label === 'function' ? tool.label() : tool.label;
+}
 
 /**
  * The agent session block's header on desktop: the session's identity, its
@@ -30,8 +37,10 @@ export function AgentSessionHeader(props: {
   header: AgentSessionHeaderState;
   /** Drawn in place of the title text, as quewd's wordmark on its own thread. */
   titleMark?: JSX.Element;
-  /** Replaces the model icon, as quewd's swirl on its own thread. */
+  /** Replaces the model icon; `false` shows none, as q.'s own thread. */
   titleIcon?: JSX.Element;
+  /** q.'s own actions: Settings beside Share, the rest in the ⋯ menu. */
+  qActions?: { settings: BlockTool; menu: BlockTool[] };
 }) {
   const { sessionId, metadata } = useAgentSession();
   const { actions } = props.header;
@@ -42,12 +51,14 @@ export function AgentSessionHeader(props: {
         <StaticSplitLabel
           weight="normal"
           icon={
-            props.titleIcon ?? (
-              <ProviderIcon
-                model={metadata()?.model ?? props.session?.model}
-                class="size-4 shrink-0"
-              />
-            )
+            props.titleIcon === false
+              ? undefined
+              : (props.titleIcon ?? (
+                  <ProviderIcon
+                    model={metadata()?.model ?? props.session?.model}
+                    class="size-4 shrink-0"
+                  />
+                ))
           }
           label={props.header.title()}
           mark={props.titleMark}
@@ -79,6 +90,24 @@ export function AgentSessionHeader(props: {
         menuAtEnd
         trailing={
           <>
+            <Show when={props.qActions?.settings}>
+              {(settings) => (
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  class="rounded-full"
+                  data-q-settings=""
+                  aria-label={toolLabel(settings())}
+                  tooltip={toolLabel(settings())}
+                  onClick={() => settings().action()}
+                >
+                  <Dynamic
+                    component={settings().icon as Component<{ class?: string }>}
+                    class="size-[18px]"
+                  />
+                </Button>
+              )}
+            </Show>
             <Show when={props.header.entity()}>
               <Button
                 variant="ghost"
@@ -97,7 +126,11 @@ export function AgentSessionHeader(props: {
             </Show>
           </>
         }
-        menuTools={[actions.openExternally, actions.share]}
+        menuTools={[
+          ...(props.qActions?.menu ?? []),
+          actions.openExternally,
+          actions.share,
+        ]}
         ops={props.header.ops()}
         id={sessionId() ?? ''}
         itemType="agent_session"

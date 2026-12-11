@@ -546,10 +546,10 @@ const reply = (text: string) => ({
 });
 
 describe('chat placeholder', () => {
-  it('names the session bot, falling back to quewd', () => {
+  it('names the session bot, falling back to q.', () => {
     mocks.session = () => ({ canEdit: true });
     render(() => <AgentComposer />);
-    expect(mocks.input?.placeholder).toBe('Reply to quewd…');
+    expect(mocks.input?.placeholder).toBe('Reply to q.…');
     cleanup();
     mocks.bot = () => ({ name: 'Scout' });
     render(() => <AgentComposer />);
@@ -557,7 +557,7 @@ describe('chat placeholder', () => {
     cleanup();
     mocks.bot = () => ({ name: 'Quewd' });
     render(() => <AgentComposer />);
-    expect(mocks.input?.placeholder).toBe('Reply to quewd…');
+    expect(mocks.input?.placeholder).toBe('Reply to q.…');
   });
 });
 

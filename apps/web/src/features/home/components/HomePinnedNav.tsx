@@ -6,15 +6,17 @@ import {
 } from '@components/app/sidebar-next/quewd-icons';
 
 /**
- * Home's fixed row above its sessions, as in Claude or Codex: the Quew agent,
- * on the same rhythm as New above it and the rows below. Quew itself is the
- * rail icon.
+ * Home's fixed rows under New, as ChatGPT keeps Codex there: q., the person's
+ * assistant, then quewd, their tasks. Each is its white wordmark; quewd carries
+ * the swirl, and q.'s icon place stays empty so the words line up.
  */
 export function HomePinnedNav(props: {
-  /** Opens the agent's new-session screen beside the list. */
+  /** Opens q.'s thread beside the list. */
   onOpenAgent: () => void;
-  /** The agent's new-session screen is the one shown. */
+  /** q.'s thread is the one shown. */
   agentActive: boolean;
+  /** Opens the task list. */
+  onOpenTasks: () => void;
 }) {
   return (
     <div
@@ -28,12 +30,22 @@ export function HomePinnedNav(props: {
           active={props.agentActive}
           onClick={() => props.onOpenAgent()}
         >
-          {/* The assistant: its swirl, then the white quewd wordmark. */}
+          <span
+            data-sidebar-row-icon=""
+            aria-hidden="true"
+            class="size-4 shrink-0"
+          />
+          <QuewdWordmark word="q" class="text-[15px]" />
+        </ViewSidebar.Item>
+        <ViewSidebar.Item
+          data-home-pinned-item="tasks"
+          onClick={() => props.onOpenTasks()}
+        >
           <QuewdSwirlIcon
             data-sidebar-row-icon=""
             class="size-4 shrink-0 text-accent"
           />
-          <QuewdWordmark class="text-[15px]" />
+          <QuewdWordmark word="quewd" class="text-[15px]" />
         </ViewSidebar.Item>
       </ViewSidebar.Nav>
     </div>

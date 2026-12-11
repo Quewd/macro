@@ -9,7 +9,7 @@ export default {
   newPoll: 'New poll',
   newForm: 'New form',
   newDocument: 'New document',
-  askMacro: 'Ask quewd',
+  askMacro: 'Ask q.',
   joinCall: 'Join Qonnect',
   startCall: 'Start a Qonnect',
   microphone: 'Dictate or record',

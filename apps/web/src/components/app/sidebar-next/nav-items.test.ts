@@ -343,7 +343,7 @@ describe('the default page', () => {
 });
 
 describe('Quew and Explore on the rail', () => {
-  it('puts Quew directly below Home and Explore directly below Quew', () => {
+  it('puts quewd (the tasks) directly below Home and Explore below it; the phone dock keeps that order', () => {
     const items = visibleNavItems(defaultGates());
     expect(items.slice(0, 3).map((item) => item.id)).toEqual([
       'home',
@@ -352,7 +352,7 @@ describe('Quew and Explore on the rail', () => {
     ]);
     expect(items.slice(0, 3).map((item) => item.label)).toEqual([
       'Home',
-      'Quew',
+      'quewd',
       'Explore',
     ]);
   });

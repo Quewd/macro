@@ -1,43 +1,56 @@
-import { cleanup, fireEvent, render, screen } from '@solidjs/testing-library';
+import { cleanup, render, screen } from '@solidjs/testing-library';
 import { afterEach, expect, it, vi } from 'vitest';
 import { QHero } from './QHero';
 
-afterEach(cleanup);
-
-const setup = (canPause = false) => {
-  const handlers = {
-    onToggleActivity: vi.fn(),
-    onOpenSettings: vi.fn(),
-    onOpenInNewWindow: vi.fn(),
-    onPause: vi.fn(),
-  };
-  const view = render(() => (
-    <QHero activityOpen={false} canPause={canPause} {...handlers} />
-  ));
-  return { ...handlers, view };
-};
-
-it('shows the swirl with a looping spin that stops under reduced motion, over the quewd wordmark', () => {
-  const { view } = setup();
-  const spin = view.container.querySelector('[data-q-swirl-spin]');
-  const classes = spin?.getAttribute('class') ?? '';
-  expect(classes).toContain('animate-[spin_14s_linear_infinite]');
-  expect(classes).toContain('motion-reduce:animate-none');
-  expect(screen.getByRole('img', { name: 'quewd' }).textContent).toBe('quewd.');
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
 });
 
-it('wires Activity and Settings to their handlers', () => {
-  const { onToggleActivity, onOpenSettings } = setup();
-  fireEvent.click(screen.getByRole('button', { name: 'Activity' }));
-  fireEvent.click(screen.getByRole('button', { name: 'quewd settings' }));
-  expect(onToggleActivity).toHaveBeenCalledOnce();
-  expect(onOpenSettings).toHaveBeenCalledOnce();
+const motion = (reduce: boolean) =>
+  vi.stubGlobal(
+    'matchMedia',
+    (query: string) =>
+      ({
+        matches: reduce && query.includes('reduce'),
+        media: query,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      }) as unknown as MediaQueryList
+  );
+
+it('names q. under the swirl, close, with no buttons of its own', () => {
+  motion(false);
+  const view = render(() => <QHero />);
+  expect(screen.getByRole('img', { name: 'q.' }).textContent).toBe('q.');
+  expect(view.container.querySelectorAll('button').length).toBe(0);
+  const word = view.container.querySelector('[data-quewd-wordmark="q"]');
+  expect(word?.getAttribute('class')).toContain('mt-1');
 });
 
-it('puts every action on the raised plate, not a glow', () => {
-  const { view } = setup();
-  const actions = view.container.querySelectorAll('[data-q-action]');
-  expect(actions.length).toBe(3);
-  for (const action of actions)
-    expect(action.getAttribute('class')).toContain('row-plate');
+it('keeps only the black wash at the top: no blue glow or blue backdrop', () => {
+  motion(false);
+  const view = render(() => <QHero />);
+  const html = view.container.innerHTML;
+  expect(html).not.toContain('blur-');
+  expect(html).not.toMatch(
+    /bg-\(--quewd-brand-cyan\)|bg-accent|from-\(--quewd/
+  );
+  expect(view.container.querySelector('[data-q-wash]')).not.toBeNull();
+});
+
+it('tumbles the swirl in 3D, frame by frame', async () => {
+  motion(false);
+  const view = render(() => <QHero />);
+  const spin = view.container.querySelector<HTMLElement>('[data-q-swirl-spin]');
+  await new Promise((resolve) => setTimeout(resolve, 120));
+  expect(spin?.style.transform).toMatch(/^matrix3d\(/);
+});
+
+it('holds the swirl still under reduced motion', async () => {
+  motion(true);
+  const view = render(() => <QHero />);
+  const spin = view.container.querySelector<HTMLElement>('[data-q-swirl-spin]');
+  await new Promise((resolve) => setTimeout(resolve, 120));
+  expect(spin?.style.transform ?? '').toBe('');
 });

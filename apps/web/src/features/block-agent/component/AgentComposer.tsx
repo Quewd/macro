@@ -9,6 +9,7 @@ import {
   preferredSpeedRevision,
   setPreferredSpeed,
 } from '@core/component/AI/signal/speed';
+import { MACRO_AGENT_NAME } from '@core/constant/quewdAgent';
 /**
  * The block's composer container: reads the session from context and drives
  * the dumb `AgentInput` with derived props. Every in-flight state it shows
@@ -102,10 +103,12 @@ export function AgentComposer(props: {
     () => initialInput
   );
   const changes = useOptionalChanges();
-  // The built-in assistant is "quewd" in the product; other bots keep their name.
+  // The built-in assistant is "q." in the product; other bots keep their name.
   const assistantName = () => {
     const name = bot()?.name;
-    return !name || name.toLowerCase() === 'quewd' ? 'quewd' : name;
+    return !name || ['q', 'q.', 'quewd'].includes(name.toLowerCase())
+      ? MACRO_AGENT_NAME
+      : name;
   };
   const readOnly = () => session()?.canEdit === false;
 

@@ -62,20 +62,20 @@ export const CURATED_AI: Record<
   github: {
     title: 'GitHub',
     outcome:
-      'quewd can answer questions about your repos, pull requests, and issues.',
+      'q. can answer questions about your repos, pull requests, and issues.',
   },
   linear: {
     title: 'Linear',
     outcome:
-      'quewd can create, read, and update Linear issues without leaving Quewd.',
+      'q. can create, read, and update Linear issues without leaving Quewd.',
   },
   notion: {
     title: 'Notion',
-    outcome: 'quewd can search your pages and wikis.',
+    outcome: 'q. can search your pages and wikis.',
   },
   slack: {
     title: 'Slack',
-    outcome: 'quewd can search conversations and post updates for you.',
+    outcome: 'q. can search conversations and post updates for you.',
   },
 };
 

@@ -275,9 +275,14 @@ function TasksViewRoot() {
           aside={{ preserveDuringResize: false }}
           main={{ preferredWidth: 640 }}
         >
-          <ViewShell.Aside>
-            <TasksSidebar />
-          </ViewShell.Aside>
+          {/* Desktop keeps quewd under Home's sidebar, so the list has no
+              navigation of its own: whose tasks, projects and time are the
+              header's filter. The phone keeps its sheet. */}
+          <Show when={isTouchDevice()}>
+            <ViewShell.Aside>
+              <TasksSidebar />
+            </ViewShell.Aside>
+          </Show>
           <CollectionPanes
             hasDetail={!!selectedTask() || !!params.projectId}
             returnToList={returnToList}
