@@ -13,22 +13,68 @@ use serde_json::Value;
 
 use quewd_user_id::user_id::MacroUserIdStr;
 
+use roles_and_permissions::domain::{
+    model::UserRolesAndPermissionsError, port::StaffDirectory,
+};
+
 use super::{
-    MACRO_SUPPORT_EMAILS, UserCreateWebhookError, dispatch_user_create_webhook,
+    UserCreateWebhookError, support_participants, dispatch_user_create_webhook,
     identity_provider_name, signup_requested_agent, support_channel_name,
     user_create_webhook_error_response,
 };
 
-/// A bad entry would skip support channel creation for every signup.
-#[test]
-fn support_emails_are_distinct_user_ids() {
-    let participants = MACRO_SUPPORT_EMAILS
-        .into_iter()
-        .map(MacroUserIdStr::try_from_email)
-        .collect::<Result<std::collections::HashSet<_>, _>>()
-        .expect("every support email is a valid user id");
+struct FixedStaff(Result<Vec<&'static str>, ()>);
 
-    assert_eq!(participants.len(), MACRO_SUPPORT_EMAILS.len());
+impl StaffDirectory for FixedStaff {
+    async fn staff_user_ids(
+        &self,
+    ) -> Result<Vec<MacroUserIdStr<'static>>, UserRolesAndPermissionsError> {
+        match &self.0 {
+            Ok(ids) => Ok(ids
+                .iter()
+                .map(|id| MacroUserIdStr::try_from(id.to_string()).unwrap())
+                .collect()),
+            Err(()) => Err(UserRolesAndPermissionsError::UserDoesNotExist),
+        }
+    }
+}
+
+fn uid(id: &str) -> MacroUserIdStr<'static> {
+    MacroUserIdStr::try_from(id.to_string()).unwrap()
+}
+
+/// The support channel's members are exactly the Quewd staff accounts.
+#[tokio::test]
+async fn support_participants_are_the_staff_list() {
+    let staff = FixedStaff(Ok(vec!["macro|owner@example.com", "macro|second@example.com"]));
+
+    let participants = support_participants(&staff, &uid("macro|new.user@example.com")).await;
+
+    assert_eq!(
+        participants,
+        [uid("macro|owner@example.com"), uid("macro|second@example.com")]
+            .into_iter()
+            .collect()
+    );
+}
+
+/// A staff member signing up does not list themselves twice.
+#[tokio::test]
+async fn support_participants_leave_out_the_new_user() {
+    let staff = FixedStaff(Ok(vec!["macro|owner@example.com"]));
+
+    let participants = support_participants(&staff, &uid("macro|owner@example.com")).await;
+
+    assert!(participants.is_empty());
+}
+
+/// A failed lookup still creates the channel, with no extra members.
+#[tokio::test]
+async fn support_participants_are_empty_when_the_lookup_fails() {
+    let participants =
+        support_participants(&FixedStaff(Err(())), &uid("macro|new.user@example.com")).await;
+
+    assert!(participants.is_empty());
 }
 
 #[test]

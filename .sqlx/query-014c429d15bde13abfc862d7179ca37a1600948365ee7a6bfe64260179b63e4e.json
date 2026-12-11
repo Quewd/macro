@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT DISTINCT ru.\"userId\" AS \"user_id!\"\n            FROM \"RolesOnPermissions\" rp\n            INNER JOIN \"RolesOnUsers\" ru ON ru.\"roleId\" = rp.\"roleId\"\n            WHERE rp.\"permissionId\" = $1\n            ORDER BY 1\n            LIMIT $2\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "014c429d15bde13abfc862d7179ca37a1600948365ee7a6bfe64260179b63e4e"
+}

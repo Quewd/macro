@@ -74,3 +74,14 @@ pub trait UserRolesAndPermissionsService: Clone + Send + Sync + 'static {
         role_ids: &non_empty::NonEmpty<&[RoleId]>,
     ) -> impl Future<Output = Result<(), UserRolesAndPermissionsError>> + Send;
 }
+
+/// Who counts as Quewd staff: accounts holding the admin panel permission.
+pub trait StaffDirectory: Send + Sync {
+    /// Staff user ids, at most [`MAX_STAFF`].
+    fn staff_user_ids(
+        &self,
+    ) -> impl Future<Output = Result<Vec<MacroUserIdStr<'static>>, UserRolesAndPermissionsError>> + Send;
+}
+
+/// Most staff accounts a lookup returns.
+pub const MAX_STAFF: i64 = 50;
