@@ -429,7 +429,10 @@ fn claude_through_openrouter_turns_on_prompt_caching() {
     };
     let mut params = serde_json::json!({});
     model.apply_prompt_caching(&mut params);
-    assert_eq!(params, serde_json::json!({ "cache_control": { "type": "ephemeral" } }));
+    assert_eq!(
+        params,
+        serde_json::json!({ "cache_control": { "type": "ephemeral" } })
+    );
 }
 
 #[test]

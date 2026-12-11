@@ -1034,7 +1034,10 @@ fn openrouter_final_usage_chunk_is_reported() {
     let UsageEvidence::Reported(tokens) = chat.evidence() else {
         panic!("expected reported usage, got {:?}", chat.evidence());
     };
-    assert_eq!(tokens, TrustedTokenUsage::from_disjoint(50, 20, 800, 150, 0));
+    assert_eq!(
+        tokens,
+        TrustedTokenUsage::from_disjoint(50, 20, 800, 150, 0)
+    );
 }
 
 /// Usage on a chunk that still carries text is not the final snapshot.

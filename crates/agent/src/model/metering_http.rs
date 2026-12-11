@@ -915,7 +915,9 @@ fn is_final_usage_event(value: &Value) -> bool {
                     || part.as_array().is_some_and(Vec::is_empty)
             })
         };
-        choice.get("finish_reason").is_some_and(|reason| !reason.is_null())
+        choice
+            .get("finish_reason")
+            .is_some_and(|reason| !reason.is_null())
             && empty("content")
             && empty("tool_calls")
             && empty("reasoning")
