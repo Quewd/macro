@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { orderOnboardingTools } from './tools';
+import { onboardingToolOffer, orderOnboardingTools } from './tools';
 
 const tools = (slugs: string[]) => slugs.map((slug) => ({ slug }));
 
@@ -62,5 +62,26 @@ describe('onboarding tool ordering', () => {
       'google_drive',
       'mysql',
     ]);
+  });
+});
+
+describe('onboarding tool offer', () => {
+  const ready = (apps: boolean, github: boolean) =>
+    ({ t: 'ready', value: { apps, github } }) as const;
+
+  it('offers GitHub on the account link and other tools on the catalog', () => {
+    expect(onboardingToolOffer('github', ready(false, true))).toBe('offered');
+    expect(onboardingToolOffer('linear', ready(false, true))).toBe(
+      'comingSoon'
+    );
+    expect(onboardingToolOffer('github', ready(true, false))).toBe(
+      'comingSoon'
+    );
+    expect(onboardingToolOffer('linear', ready(true, false))).toBe('offered');
+  });
+
+  it('never offers a tool it cannot confirm', () => {
+    expect(onboardingToolOffer('linear', { t: 'loading' })).toBe('checking');
+    expect(onboardingToolOffer('linear', { t: 'error' })).toBe('comingSoon');
   });
 });

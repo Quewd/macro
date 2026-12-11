@@ -50,6 +50,10 @@ export type FakeOnboardingWorld = {
   connectors: HeldApp[];
   /** Reading the connector list fails. */
   connectorsFail: boolean;
+  /** What the deployment can connect at all. */
+  toolAvailability: { apps: boolean; github: boolean };
+  /** A connect opens its sign-in and never reports back. */
+  connectNeverReturns: boolean;
   inviteOffer: InviteOffer | null;
   trialEligible: boolean;
   existingSubscription: boolean;
@@ -77,6 +81,7 @@ export type FakeOnboardingWorld = {
       | 'record'
       | 'teams'
       | 'catalog'
+      | 'toolAvailability'
       | 'createTeam'
       | 'joinTeam'
       | 'teamInviteLink'
@@ -121,6 +126,8 @@ export function defaultFakeWorld(): FakeOnboardingWorld {
     ),
     connectors: [],
     connectorsFail: false,
+    toolAvailability: { apps: true, github: true },
+    connectNeverReturns: false,
     inviteOffer: null,
     trialEligible: true,
     existingSubscription: false,
@@ -276,6 +283,8 @@ export function createFakeOnboarding(
       );
     },
     createOutlookAvailability: () => () => world.outlookAvailable,
+    createToolAvailability: () => () =>
+      loadable('toolAvailability', () => world.toolAvailability),
     createToolCatalog: () => {
       const [search, setSearch] = createSignal('');
       return {
@@ -317,6 +326,10 @@ export function createFakeOnboarding(
           if (app) app.status = 'connected';
         });
         return;
+      }
+      if (world.connectNeverReturns) {
+        call(`connectTool:${tool.slug}`);
+        return new Promise<void>(() => {});
       }
       const connect = () =>
         update((draft) => {

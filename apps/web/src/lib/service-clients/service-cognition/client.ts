@@ -17,6 +17,7 @@ import {
 import type { AddServerRequest } from './generated/schemas/addServerRequest';
 import type { CatalogPage } from './generated/schemas/catalogPage';
 import type { Connector } from './generated/schemas/connector';
+import type { ConnectorAvailability } from './generated/schemas/connectorAvailability';
 import type { ConnectStep } from './generated/schemas/connectStep';
 import type { DatabaseQueryAnswer } from './generated/schemas/databaseQueryAnswer';
 import type { DatabaseQueryRequest } from './generated/schemas/databaseQueryRequest';
@@ -186,6 +187,15 @@ export const cognitionApiServiceClient = {
     const query = params.size > 0 ? `?${params}` : '';
     return (
       await dcsFetch<CatalogPage>(`/connectors/catalog${query}`, {
+        method: 'GET',
+      })
+    ).map((result) => result);
+  },
+
+  /** What this deployment can connect at all: catalog apps, and GitHub. */
+  async connectorAvailability() {
+    return (
+      await dcsFetch<ConnectorAvailability>('/connectors/availability', {
         method: 'GET',
       })
     ).map((result) => result);

@@ -14,6 +14,7 @@ import type {
   SuggestionEdits,
   SuggestionRow,
 } from '../core/routine-suggestions';
+import type { ToolAvailability } from '../primitives/tools';
 
 /** Data availability as a source reports it; primitives decide presentation. */
 export type Loadable<T> =
@@ -129,6 +130,8 @@ export type OnboardingContext = {
    */
   createOutlookAvailability(): Accessor<boolean>;
   createToolCatalog(): ToolCatalogSource;
+  /** What this deployment can connect at all: hosted apps, and GitHub. */
+  createToolAvailability(): Accessor<Loadable<ToolAvailability>>;
   /**
    * Independent provider states. `poll` re-checks while connections change.
    */

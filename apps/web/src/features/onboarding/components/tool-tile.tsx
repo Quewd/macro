@@ -10,25 +10,33 @@ export function ToolTile(props: {
   state: ToolConnectionState;
   busy: boolean;
   disabled: boolean;
+  /** This deployment cannot connect the tool yet: shown, never clickable. */
+  comingSoon?: boolean;
   onConnect: () => void;
 }) {
   const connected = () => props.state === 'connected';
   const label = () =>
     props.state === 'connected'
       ? 'Connected'
-      : props.state === 'disabled'
-        ? 'Enable'
-        : props.state === 'loading'
-          ? 'Checking connection…'
-          : props.state === 'error'
-            ? 'Status unavailable'
-            : 'Integration';
+      : props.comingSoon
+        ? 'Coming soon'
+        : props.state === 'disabled'
+          ? 'Enable'
+          : props.state === 'loading'
+            ? 'Checking connection…'
+            : props.state === 'error'
+              ? 'Status unavailable'
+              : 'Integration';
   return (
     <button
       type="button"
-      aria-label={`${connected() ? 'Connected to' : props.busy ? 'Connecting' : props.state === 'disabled' ? 'Enable' : 'Connect'} ${props.tool.name}`}
+      aria-label={
+        props.comingSoon && !connected()
+          ? `${props.tool.name}, coming soon`
+          : `${connected() ? 'Connected to' : props.busy ? 'Connecting' : props.state === 'disabled' ? 'Enable' : 'Connect'} ${props.tool.name}`
+      }
       aria-busy={props.busy}
-      disabled={props.disabled || props.busy || connected()}
+      disabled={props.disabled || props.busy || connected() || props.comingSoon}
       onClick={() => props.onConnect()}
       class="group flex min-w-0 flex-col items-center gap-3 rounded-2xl p-2 text-center outline-none focus-visible:ring-2 focus-visible:ring-ink/50"
     >
@@ -36,6 +44,7 @@ export function ToolTile(props: {
         class="onboarding-tool-icon relative flex size-20 items-center justify-center rounded-[22px] bg-ink/5 transition-colors group-hover:bg-ink/10"
         classList={{
           glass: !connected(),
+          'opacity-50': props.comingSoon && !connected(),
           'border-2 border-success': connected(),
         }}
       >

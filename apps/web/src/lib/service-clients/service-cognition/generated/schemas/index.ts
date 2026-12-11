@@ -104,6 +104,7 @@ export * from './completionUsageEntity';
 export * from './confirmedNotionWrites';
 export * from './connectedServer';
 export * from './connector';
+export * from './connectorAvailability';
 export * from './connectorKind';
 export * from './connectorOauthCallbackParams';
 export * from './connectorStatus';

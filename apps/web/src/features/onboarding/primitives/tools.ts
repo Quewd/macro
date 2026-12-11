@@ -25,3 +25,28 @@ export function orderOnboardingTools<T extends { slug: string }>(
         (priority.get(b.slug) ?? Number.MAX_SAFE_INTEGER)
     );
 }
+
+/** What this deployment can connect at all (`GET /connectors/availability`). */
+export type ToolAvailability = { apps: boolean; github: boolean };
+
+/**
+ * Whether a tile is offered. GitHub follows the account link, every other
+ * tile the hosted catalog. A tool the deployment cannot connect is "coming
+ * soon", never a tile that fails on click; so is every tool while that can't
+ * be read.
+ */
+export type ToolOffer = 'checking' | 'offered' | 'comingSoon';
+
+export function onboardingToolOffer(
+  slug: string,
+  availability:
+    | { t: 'loading' }
+    | { t: 'error' }
+    | { t: 'ready'; value: ToolAvailability }
+): ToolOffer {
+  if (availability.t === 'loading') return 'checking';
+  if (availability.t === 'error') return 'comingSoon';
+  const can =
+    slug === 'github' ? availability.value.github : availability.value.apps;
+  return can ? 'offered' : 'comingSoon';
+}

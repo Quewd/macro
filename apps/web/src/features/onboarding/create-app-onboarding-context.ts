@@ -67,6 +67,7 @@ import {
 } from './queries/routine-suggestions';
 import { useTeamContacts } from './queries/team-contacts';
 import { useOnboardingTeams } from './queries/team-membership';
+import { createOnboardingToolAvailability } from './queries/tool-availability';
 import { createOnboardingToolCatalog } from './queries/tool-catalog';
 import { createOnboardingToolConnect } from './queries/tool-connect';
 
@@ -263,6 +264,7 @@ export function createAppOnboardingContext(): OnboardingContext {
     createOutlookAvailability: createAppOutlookAvailability,
 
     createToolCatalog: createOnboardingToolCatalog,
+    createToolAvailability: createOnboardingToolAvailability,
     createConnectedTools: ({ poll }) => {
       const connectors = useConnectors({
         refetchInterval: poll ? CONNECTED_TOOLS_POLL_MS : undefined,

@@ -1211,6 +1211,35 @@
         }
       }
     },
+    "/connectors/availability": {
+      "get": {
+        "tags": ["connectors"],
+        "summary": "What the user can connect here at all: whether this deployment has a\nworking client for catalog apps and for GitHub.",
+        "operationId": "connector_availability",
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorAvailability"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/connectors/catalog": {
       "get": {
         "tags": ["connectors"],
@@ -4354,6 +4383,21 @@
           "slug": {
             "type": "string",
             "description": "Its canonical slug."
+          }
+        }
+      },
+      "ConnectorAvailability": {
+        "type": "object",
+        "description": "What the user can connect here at all. An app or GitHub this\ndeployment has no working client for is not offered, rather than\noffered and failing.",
+        "required": ["apps", "github"],
+        "properties": {
+          "apps": {
+            "type": "boolean",
+            "description": "Catalog apps can be connected."
+          },
+          "github": {
+            "type": "boolean",
+            "description": "GitHub can be connected."
           }
         }
       },

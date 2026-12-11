@@ -6,6 +6,8 @@ export const connectorKeys = createQueryKeys('connectors', {
   managed: (account: string) => [account],
   catalog: (search: string) => [search],
   catalogIcons: null,
+  /** What this deployment can connect at all. */
+  availability: null,
 });
 
 /** The viewer's own list, or the list of an account they manage. */

@@ -8,13 +8,27 @@ import {
   readPendingConnectors,
   savePendingConnectors,
 } from '../primitives/flow-storage';
-import { orderOnboardingTools } from '../primitives/tools';
+import { onboardingToolOffer, orderOnboardingTools } from '../primitives/tools';
+
+/**
+ * How long a tile shows its spinner. A hosted sign-in can sit in another tab
+ * or the system browser for minutes; it still counts once polling sees it,
+ * so the step never waits on it.
+ */
+export const CONNECT_SPINNER_MS = 20_000;
 
 /** Uses the same searchable, paginated catalog and hosted connection flow as Settings. */
 export function ToolsStep(props: { onContinue: () => void }) {
   const context = useOnboardingContext();
   const catalog = context.createToolCatalog();
   const connected = context.createConnectedTools({ poll: true });
+  const availability = context.createToolAvailability();
+  const offer = (slug: string) => onboardingToolOffer(slug, availability());
+  // The hosted catalog only has entries this deployment can connect.
+  const appsOffered = () => {
+    const read = availability();
+    return read.t === 'ready' && read.value.apps;
+  };
   const entries = () => orderOnboardingTools(catalog.entries());
   const [busy, setBusy] = createSignal<string>();
   // Hosted OAuth finishes out of band, so a connection counts once polling
@@ -35,31 +49,41 @@ export function ToolsStep(props: { onContinue: () => void }) {
   const connect = async (tool: Tool) => {
     if (
       busy() ||
+      offer(tool.slug) !== 'offered' ||
       !['available', 'disabled'].includes(connected.state(tool.slug))
     )
       return;
     setBusy(tool.slug);
     setPending((set) => new Set(set).add(tool.slug));
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      await context.connectTool(tool);
+      await Promise.race([
+        context.connectTool(tool),
+        new Promise<void>((resolve) => {
+          timer = setTimeout(resolve, CONNECT_SPINNER_MS);
+        }),
+      ]);
     } finally {
-      setBusy(undefined);
+      clearTimeout(timer);
+      setBusy((current) => (current === tool.slug ? undefined : current));
     }
   };
 
   return (
     <div class="flex flex-col gap-7">
-      <label class="flex items-center gap-3 rounded-full border border-edge bg-input px-5 py-4 shadow-sm focus-within:ring-1 focus-within:ring-ink/30">
-        <SearchIcon aria-hidden="true" class="size-5 shrink-0 text-ink/35" />
-        <input
-          type="search"
-          aria-label="Search integrations and MCPs"
-          placeholder="Search integrations and MCPs"
-          value={catalog.search()}
-          onInput={(event) => catalog.setSearch(event.currentTarget.value)}
-          class="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-placeholder"
-        />
-      </label>
+      <Show when={appsOffered()}>
+        <label class="flex items-center gap-3 rounded-full border border-edge bg-input px-5 py-4 shadow-sm focus-within:ring-1 focus-within:ring-ink/30">
+          <SearchIcon aria-hidden="true" class="size-5 shrink-0 text-ink/35" />
+          <input
+            type="search"
+            aria-label="Search integrations and MCPs"
+            placeholder="Search integrations and MCPs"
+            value={catalog.search()}
+            onInput={(event) => catalog.setSearch(event.currentTarget.value)}
+            class="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-ink-placeholder"
+          />
+        </label>
+      </Show>
       <div role="region" aria-label="Available integrations" class="px-1 py-1">
         <div class="grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-4">
           <For each={entries()}>
@@ -69,8 +93,10 @@ export function ToolsStep(props: { onContinue: () => void }) {
                 busy={busy() === tool.slug}
                 disabled={
                   busy() !== undefined ||
+                  offer(tool.slug) === 'checking' ||
                   ['loading', 'error'].includes(connected.state(tool.slug))
                 }
+                comingSoon={offer(tool.slug) === 'comingSoon'}
                 state={connected.state(tool.slug)}
                 onConnect={() => fireAndForget(connect(tool), 'onboarding')}
               />
@@ -106,7 +132,15 @@ export function ToolsStep(props: { onContinue: () => void }) {
             </button>
           </p>
         </Show>
-        <Show when={catalog.failed()}>
+        <Show
+          when={entries().some((tool) => offer(tool.slug) === 'comingSoon')}
+        >
+          <p class="py-4 text-center text-sm text-ink-muted">
+            Integrations marked coming soon aren't set up yet. Continue now and
+            connect them later from Settings.
+          </p>
+        </Show>
+        <Show when={appsOffered() && catalog.failed()}>
           <p role="alert" class="py-6 text-center text-sm text-ink-muted">
             Couldn't load integrations.{' '}
             <button type="button" class="underline" onClick={catalog.retry}>
@@ -114,13 +148,14 @@ export function ToolsStep(props: { onContinue: () => void }) {
             </button>
           </p>
         </Show>
-        <Show when={catalog.fetching()}>
+        <Show when={appsOffered() && catalog.fetching()}>
           <p role="status" class="py-6 text-center text-sm text-ink-muted">
             Loading integrations…
           </p>
         </Show>
         <Show
           when={
+            appsOffered() &&
             !catalog.fetching() &&
             !catalog.failed() &&
             entries().length === 0 &&
@@ -131,7 +166,7 @@ export function ToolsStep(props: { onContinue: () => void }) {
             No integrations match “{catalog.search()}”. Try another name.
           </p>
         </Show>
-        <Show when={catalog.hasMore()}>
+        <Show when={appsOffered() && catalog.hasMore()}>
           <button
             type="button"
             disabled={catalog.fetching()}
@@ -143,10 +178,8 @@ export function ToolsStep(props: { onContinue: () => void }) {
         </Show>
       </div>
       <div class="sticky bottom-0 z-10 bg-surface pb-[var(--safe-bottom,0px)]">
-        <ContinueButton
-          disabled={busy() !== undefined}
-          onClick={props.onContinue}
-        />
+        {/* Connecting is optional: Continue never waits on it. */}
+        <ContinueButton onClick={props.onContinue} />
       </div>
     </div>
   );

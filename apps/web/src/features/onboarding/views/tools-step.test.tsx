@@ -5,7 +5,7 @@ import {
   savePendingConnectors,
 } from '../primitives/flow-storage';
 import { renderWithFakeOnboarding } from '../tests/render';
-import { ToolsStep } from './tools-step';
+import { CONNECT_SPINNER_MS, ToolsStep } from './tools-step';
 
 afterEach(() => {
   cleanup();
@@ -154,4 +154,83 @@ it('reports a GitHub connect that lands after the OAuth reload', async () => {
     ])
   );
   expect(readPendingConnectors().size).toBe(0);
+});
+
+it('shows tools this deployment cannot connect as coming soon, and lets the person continue', () => {
+  const onContinue = vi.fn();
+  const { fake } = renderWithFakeOnboarding(
+    () => <ToolsStep onContinue={onContinue} />,
+    {
+      toolAvailability: { apps: false, github: false },
+      catalog: ['Linear', 'Notion', 'Slack', 'GitHub'].map((name) => ({
+        slug: name.toLowerCase(),
+        name,
+        iconUrl: null,
+      })),
+    }
+  );
+  for (const name of ['Linear', 'Notion', 'Slack', 'GitHub']) {
+    const tile = screen.getByRole('button', {
+      name: `${name}, coming soon`,
+    }) as HTMLButtonElement;
+    expect(tile.disabled).toBe(true);
+    fireEvent.click(tile);
+  }
+  expect(fake.calls().filter((c) => c.startsWith('connect'))).toEqual([]);
+  expect(screen.queryByRole('searchbox')).toBeNull();
+  const next = screen.getByRole('button', { name: 'Continue' });
+  expect((next as HTMLButtonElement).disabled).toBe(false);
+  fireEvent.click(next);
+  expect(onContinue).toHaveBeenCalledOnce();
+});
+
+it('offers GitHub on its own when only the account link is set up', () => {
+  renderWithFakeOnboarding(() => <ToolsStep onContinue={vi.fn()} />, {
+    toolAvailability: { apps: false, github: true },
+    catalog: ['Linear', 'Notion', 'Slack', 'GitHub'].map((name) => ({
+      slug: name.toLowerCase(),
+      name,
+      iconUrl: null,
+    })),
+  });
+  expect(
+    (
+      screen.getByRole('button', {
+        name: 'Connect GitHub',
+      }) as HTMLButtonElement
+    ).disabled
+  ).toBe(false);
+  expect(
+    screen.getByRole('button', { name: 'Linear, coming soon' })
+  ).toBeTruthy();
+});
+
+it('never leaves Continue or a tile waiting on a sign-in that does not report back', async () => {
+  vi.useFakeTimers();
+  try {
+    const onContinue = vi.fn();
+    renderWithFakeOnboarding(() => <ToolsStep onContinue={onContinue} />, {
+      connectNeverReturns: true,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'Connect GitHub' }));
+    expect(
+      screen.getByRole('button', { name: 'Connecting GitHub' })
+    ).toBeTruthy();
+    const next = screen.getByRole('button', {
+      name: 'Continue',
+    }) as HTMLButtonElement;
+    expect(next.disabled).toBe(false);
+    await vi.advanceTimersByTimeAsync(CONNECT_SPINNER_MS);
+    expect(
+      (
+        screen.getByRole('button', {
+          name: 'Connect GitHub',
+        }) as HTMLButtonElement
+      ).disabled
+    ).toBe(false);
+    fireEvent.click(next);
+    expect(onContinue).toHaveBeenCalledOnce();
+  } finally {
+    vi.useRealTimers();
+  }
 });
