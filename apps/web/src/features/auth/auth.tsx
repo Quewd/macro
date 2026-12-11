@@ -1,7 +1,6 @@
 import { DesktopDragStrip } from '@app/components/app/DesktopDragStrip';
 import {
   clearSignupDraft,
-  Onboarding,
   OnboardingPending,
   OnboardingSignup,
 } from '@app/features/onboarding/onboarding';
@@ -136,7 +135,10 @@ function PostAuthGate(props: { user: AuthUser; redirect: unknown }) {
   return (
     <>
       {match(target())
-        .with({ t: 'onboarding' }, ({ next }) => <Onboarding next={next} />)
+        // Onboarding reads the sign-up draft, so the redirect keeps it.
+        .with({ t: 'onboarding' }, ({ to }) => (
+          <PostLoginRedirect target={to} keepSignupDraft />
+        ))
         .with({ t: 'navigate' }, ({ to }) => <PostLoginRedirect target={to} />)
         .exhaustive()}
     </>
@@ -148,10 +150,13 @@ function PostAuthGate(props: { user: AuthUser; redirect: unknown }) {
  * sign-in's surface until the next page draws, so leaving sign-in (for an
  * invite, or the app) never shows the app's bare background in between.
  */
-function PostLoginRedirect(props: { target: string }) {
+function PostLoginRedirect(props: {
+  target: string;
+  keepSignupDraft?: boolean;
+}) {
   const navigate = useNavigate();
   onMount(() => {
-    clearSignupDraft();
+    if (!props.keepSignupDraft) clearSignupDraft();
     navigate(props.target, { replace: true });
   });
   return <OnboardingPending />;
