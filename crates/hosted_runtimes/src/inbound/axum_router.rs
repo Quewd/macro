@@ -17,9 +17,11 @@ use entity_access::{
     domain::ports::EntityAccessService,
     inbound::axum_extractors::MacroUserTeamExtractorV2,
 };
-use quewd_authorization::{MacroAuthorizationService, MacroAuthorizationState};
-use quewd_user_id::user_id::MacroUserIdStr;
 use model_error_response::ErrorResponse;
+use quewd_authorization::{
+    MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState, UserOnly,
+};
+use quewd_user_id::user_id::MacroUserIdStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -261,12 +263,16 @@ pub async fn rollout<
     Auth: MacroAuthorizationService,
     Attachment: FleetAttachmentSource,
 >(
-    access: MacroUserTeamExtractorV2<MemberTeamRole, EntityAccess, Auth>,
+    caller: MacroAuthorizationExtractor<Auth, UserOnly>,
     State(state): State<ComputerRouterState<Repo, Plan, Time, EntityAccess, Auth, Attachment>>,
 ) -> Result<Json<ComputerRollout>, ComputersHttpError> {
-    let user = user_id(&access.entity_access_receipt)?;
+    // The rollout is per user, so any signed-in user gets an answer; one with
+    // no team is simply not rolled out (every settings page asks).
     Ok(Json(ComputerRollout {
-        enabled: state.service.rollout_enabled(&user).await,
+        enabled: state
+            .service
+            .rollout_enabled(&caller.authorization.macro_user_id)
+            .await,
     }))
 }
 
