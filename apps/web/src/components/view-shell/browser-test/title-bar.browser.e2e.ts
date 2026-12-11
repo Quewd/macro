@@ -111,12 +111,16 @@ for (const aside of ['none', 'collapsed', 'open']) {
       );
     }
 
-    // Back, Forward and New always show, in a row, evenly spaced; closed,
-    // the toggle leads that row.
-    expect(m.controls['New chat']).toBeTruthy();
-    const history = ['Go Back', 'Go Forward', 'New chat'].map(
-      (name) => m.controls[name]!
-    );
+    // Back and Forward always show, in a row, evenly spaced; New shows
+    // only while the navigation is closed (Eric: "SHOW ONLY WHEN THE SIDE
+    // PANEL IS CLOSED"). Closed, the toggle leads that row.
+    if (aside === 'open') expect(m.controls['New chat']).toBeUndefined();
+    else expect(m.controls['New chat']).toBeTruthy();
+    const history = (
+      aside === 'open'
+        ? ['Go Back', 'Go Forward']
+        : ['Go Back', 'Go Forward', 'New chat']
+    ).map((name) => m.controls[name]!);
     const row = aside === 'open' ? history : boxes;
     const lefts = row.map((b) => b.x);
     const steps = lefts.slice(1).map((x, i) => x - lefts[i]!);
@@ -133,8 +137,8 @@ for (const aside of ['none', 'collapsed', 'open']) {
           nav.closest('[data-resize-panel]') ?? nav
         ).getBoundingClientRect().right;
       });
-      const newChat = m.controls['New chat']!;
-      expect(edge - (newChat.x + newChat.width)).toBeCloseTo(10, 0);
+      const last = m.controls['Go Forward']!;
+      expect(edge - (last.x + last.width)).toBeCloseTo(10, 0);
       expect(m.controls['Hide navigation']!.x).toBeCloseTo(90, 0);
     }
 
@@ -214,33 +218,39 @@ test('full screen hides the lights: the controls and title move to the edge', as
   expect((await toggle.boundingBox())!.x).toBeGreaterThanOrEqual(LIGHTS_INSET);
 });
 
-test('Back, Forward and New follow the edge line as the navigation closes and opens', async ({
+test('Back and Forward follow the edge line; New shows only while the navigation is closed', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${fixture}?aside=open`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(300);
-  const newRight = async () => {
+  const right = async (name: string) => {
     const b = (await page
-      .getByRole('button', { name: 'New chat', exact: true })
+      .getByRole('button', { name, exact: true })
       .boundingBox())!;
     return b.x + b.width;
   };
-  const open = await newRight();
+  const newChat = page.getByRole('button', { name: 'New chat', exact: true });
+  const open = await right('Go Forward');
+  await expect(newChat).toHaveCount(0);
   await page
     .getByRole('button', { name: 'Hide navigation', exact: true })
     .click();
   await page.waitForTimeout(500);
-  const closed = await newRight();
-  // Closed: beside the toggle, as before the navigation existed.
+  // Closed: New is back, beside Forward, beside the toggle.
+  await expect(newChat).toBeVisible();
   const toggle = (await page
     .getByRole('button', { name: 'Show navigation', exact: true })
     .boundingBox())!;
-  expect(closed).toBeLessThan(open);
-  expect(closed).toBeCloseTo(toggle.x + toggle.width + 3 * 29, 0);
+  expect(await right('Go Forward')).toBeLessThan(open);
+  expect(await right('New chat')).toBeCloseTo(
+    toggle.x + toggle.width + 3 * 29,
+    0
+  );
   await page
     .getByRole('button', { name: 'Show navigation', exact: true })
     .click();
   await page.waitForTimeout(500);
-  expect(await newRight()).toBeCloseTo(open, 0);
+  await expect(newChat).toHaveCount(0);
+  expect(await right('Go Forward')).toBeCloseTo(open, 0);
 });
