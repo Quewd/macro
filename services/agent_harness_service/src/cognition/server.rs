@@ -6,6 +6,7 @@ use crate::cognition::{
     config::{Config, Environment},
     service::{
         self,
+        completion_classifier::{CompletionClassifier, DecisionClassifier},
         integration_analytics::{IntegrationAnalytics, IntegrationChange},
     },
 };
@@ -597,13 +598,24 @@ pub async fn build(
         routine: crate::routine_code::current_run(),
     });
 
-    let decision_classifier = config
-        .typesafe_api_key
-        .value()
-        .map(crate::typesafe_jev)
-        .transpose()
-        .context("failed to configure the decision classifier")?
-        .map(|provider| jev::domain::JevClassifier::new(provider, recorder.clone()));
+    // TypeSafe's Jev when its key is set; otherwise the metered fast model, so
+    // a deployment without TYPESAFE_API_KEY still answers named decisions
+    // (behind the same admission) instead of failing every one with 503.
+    let decision_classifier = Some(
+        match config
+            .typesafe_api_key
+            .value()
+            .map(crate::typesafe_jev)
+            .transpose()
+            .context("failed to configure the decision classifier")?
+        {
+            Some(provider) => DecisionClassifier::Jev(jev::domain::JevClassifier::new(
+                provider,
+                recorder.clone(),
+            )),
+            None => DecisionClassifier::Completion(CompletionClassifier::new(recorder.clone())),
+        },
+    );
     let decisions = Arc::new(jev::domain::decisions::DecisionServiceImpl::new(
         decision_classifier,
         admission.clone(),
