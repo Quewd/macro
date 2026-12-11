@@ -301,6 +301,28 @@ impl PayPalStore for PgPayPalStore {
         .map(StoredSubscription::try_from)
         .collect()
     }
+
+    async fn stale_pending(
+        &self,
+        before: DateTime<Utc>,
+    ) -> Result<Vec<StoredSubscription>, PayPalStoreError> {
+        sqlx::query_as!(
+            Row,
+            r#"
+            SELECT id, user_id, plan_id, status, next_billing_time, access_until, payer, for_team, team_id, quantity, duplicate
+            FROM paypal_subscription
+            WHERE status = 'APPROVAL_PENDING' AND created_at < $1
+            ORDER BY created_at
+            LIMIT 500
+            "#,
+            before,
+        )
+        .fetch_all(&self.pool)
+        .await?
+        .into_iter()
+        .map(StoredSubscription::try_from)
+        .collect()
+    }
 }
 
 /// A roles or identity failure.

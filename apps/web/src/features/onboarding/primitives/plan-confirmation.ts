@@ -1,4 +1,5 @@
 import {
+  type PayPalReturnNotice,
   paypalReturnNotice,
   syncPayPalReturn,
 } from '@app/features/paywall/paypal-return';
@@ -12,6 +13,11 @@ import type { CheckoutReturn } from '../core/checkout';
 /** Webhook settling can lag the Stripe redirect; poll this long before asking for a retry. */
 const LICENSE_POLL_ATTEMPTS = 10;
 const LICENSE_POLL_MS = 1_000;
+
+function showNotice(notice: PayPalReturnNotice) {
+  if (notice.tone === 'success') toast.success(notice.text);
+  else toast.alert(notice.text);
+}
 
 export type PlanState =
   /** No paid license: offer the trial. */
@@ -32,8 +38,11 @@ export function createPlanConfirmation(
   options: {
     checkoutReturn: CheckoutReturn | undefined;
     onConfirmed: (tier: PaidPlanTier) => Promise<void>;
+    /** Shows how the PayPal return went; a toast unless given. */
+    notify?: (notice: PayPalReturnNotice) => void;
   }
 ) {
+  const notify = options.notify ?? showNotice;
   const returned = options.checkoutReturn?.t === 'success';
   const tier: PaidPlanTier =
     options.checkoutReturn?.t === 'success'
@@ -75,7 +84,8 @@ export function createPlanConfirmation(
   if (returned) {
     context.track('subscription_success', { type: tier });
     // PayPal: apply the approved subscription alongside the license
-    // polling, and say how it went.
+    // polling, and say how it went. The license can confirm first and move
+    // onboarding on, so the notice is shown even after this step is gone.
     const search = window.location.search;
     fireAndForget(
       (async () => {
@@ -88,9 +98,7 @@ export function createPlanConfirmation(
           trial: params.get('trial') === 'true',
           plan: params.get('type'),
         });
-        if (disposed) return;
-        if (notice.tone === 'success') toast.success(notice.text);
-        else toast.alert(notice.text);
+        notify(notice);
       })(),
       'onboarding'
     );

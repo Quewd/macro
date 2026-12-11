@@ -32,6 +32,8 @@ struct FakeApi {
     refunded: Mutex<Vec<String>>,
     /// Subscriptions whose cancel fails (PayPal down for them).
     failing_cancel: Mutex<Vec<String>>,
+    /// Subscriptions PayPal fails to read (PayPal down for them).
+    failing_read: Mutex<Vec<String>>,
     signature_valid: bool,
 }
 
@@ -72,6 +74,9 @@ impl PayPalApi for Arc<FakeApi> {
     }
 
     async fn subscription(&self, id: &str) -> Result<Option<PayPalSubscriptionFacts>, FakeError> {
+        if self.failing_read.lock().unwrap().iter().any(|f| f == id) {
+            return Err(FakeError);
+        }
         Ok(self.subscriptions.lock().unwrap().get(id).cloned())
     }
 
@@ -255,6 +260,23 @@ impl PayPalStore for Arc<FakeStore> {
             })
             .cloned()
             .collect())
+    }
+    /// Every row awaiting approval counts as stale: the 24-hour cutoff is
+    /// the Postgres store's query, tested there.
+    async fn stale_pending(
+        &self,
+        _before: DateTime<Utc>,
+    ) -> Result<Vec<StoredSubscription>, FakeError> {
+        let mut rows: Vec<_> = self
+            .0
+            .lock()
+            .unwrap()
+            .values()
+            .filter(|row| row.status == PayPalStatus::ApprovalPending)
+            .cloned()
+            .collect();
+        rows.sort_by(|a, b| a.id.cmp(&b.id));
+        Ok(rows)
     }
 }
 
@@ -1361,4 +1383,51 @@ async fn a_team_bought_on_max_gets_max_seats() {
         *h.access.effects.lock().unwrap(),
         vec![Effect::GrantTeam(team, SeatPlan::Max)]
     );
+}
+
+/// A2: a checkout left awaiting approval past a day expires; one PayPal says
+/// the buyer approved after all is granted, not expired; one PayPal fails to
+/// read is left for the next round.
+#[tokio::test]
+async fn abandoned_checkouts_expire_and_an_approved_one_is_granted() {
+    let h = harness(true);
+    for _ in 0..4 {
+        CheckoutService::new(h.billing.clone())
+            .create(checkout(SeatPlan::Premium, true))
+            .await
+            .unwrap();
+    }
+    // I-1: still pending at PayPal. I-2: unknown to PayPal. I-3: approved
+    // but its return never synced. I-4: PayPal fails to read it.
+    let mut pending = approved("I-1", USER, "P-TRIAL");
+    pending.status = PayPalStatus::ApprovalPending;
+    h.api.set(pending);
+    h.api.set(approved("I-3", USER, "P-TRIAL"));
+    h.api.failing_read.lock().unwrap().push("I-4".into());
+
+    assert_eq!(h.billing.expire_pending(now()).await.unwrap(), 2);
+
+    let rows = h.store.0.lock().unwrap().clone();
+    assert_eq!(rows["I-1"].status, PayPalStatus::Expired);
+    assert_eq!(rows["I-2"].status, PayPalStatus::Expired);
+    assert_eq!(rows["I-3"].status, PayPalStatus::Active);
+    assert_eq!(
+        rows["I-4"].status,
+        PayPalStatus::ApprovalPending,
+        "retried next round"
+    );
+    assert!(
+        h.access
+            .effects
+            .lock()
+            .unwrap()
+            .contains(&Effect::Grant(USER.into(), premium()))
+    );
+    // Expired checkouts are no longer synced as pending.
+    h.api.failing_read.lock().unwrap().clear();
+    let mut pending = approved("I-4", USER, "P-TRIAL");
+    pending.status = PayPalStatus::ApprovalPending;
+    h.api.set(pending);
+    assert_eq!(h.billing.expire_pending(now()).await.unwrap(), 1);
+    assert_eq!(h.billing.expire_pending(now()).await.unwrap(), 0);
 }
