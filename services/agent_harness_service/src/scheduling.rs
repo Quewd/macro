@@ -798,6 +798,18 @@ where
         })
         .transpose()
         .map_err(|error| anyhow::anyhow!("invalid routine feature flag configuration: {error}"))?;
+    // Suggestions and routine suggestions are on in a local stack, as the web
+    // app has them there by itself; PostHog is never asked locally, so the
+    // onboarding routines step and the feed don't wait on, or fail with, a
+    // provider a local stack can't reach.
+    let suggestion_flags = feature_flags::outbound::local_defaults::LocalDefaults::new(
+        config.environment,
+        &[
+            scheduled_action::domain::suggestions::ROUTINE_SUGGESTIONS_FLAG,
+            suggestions::domain::service::SUGGESTIONS_FLAG,
+        ],
+        routine_flags.clone(),
+    );
     // Event routines follow each owner's PostHog flag; without PostHog no one has it.
     // `email.labeled`, `task.due` and `task.starting` are on in development
     // until PostHog has their flags. Sub-routines are on without their flag
@@ -1029,7 +1041,7 @@ where
             request_sessions,
             generations.clone(),
             generations.clone(),
-            routine_flags.clone(),
+            suggestion_flags.clone(),
             RoutineBriefing {
                 guide: agent_code_mode::domain::entity_guide("routines").unwrap_or_default(),
                 agent_model: chat::domain::models::FREE_MODEL.to_owned(),
@@ -1064,7 +1076,7 @@ where
             // Reading the feed counts paid readers in for nightly runs.
             Arc::new(PaidAudience::new(generations.clone(), Arc::clone(&plans))),
             Arc::new(RoutineCards(Arc::clone(&suggestions))),
-            routine_flags.clone(),
+            suggestion_flags.clone(),
         )
         // Accepting a background prompt suggestion runs it in a hidden session of the
         // in-process Quewd agent, as the person, billed as their agent usage.
@@ -1099,7 +1111,7 @@ where
             sessions,
             Arc::clone(&suggestions),
             Arc::clone(&feed),
-            routine_flags.clone(),
+            suggestion_flags.clone(),
             GenerationAgent {
                 bot: bot_id::MACRO_NEW_BOT_ID,
                 model: chat::domain::models::FREE_MODEL.to_owned(),
