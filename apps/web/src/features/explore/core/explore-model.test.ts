@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import sample from './explore-live-sample.json';
 import {
-  ASK_PROMPTS,
   type CatalogProduct,
   exploreContent,
   formatUsd,
@@ -57,9 +56,7 @@ describe('Explore: every tile plays a real video and goes somewhere (must not br
     for (const tile of videoTiles) {
       expect(tile.media.src, tile.key).toMatch(/^https:\/\/.+\.mp4$/);
       expect(tile.media.poster, tile.key).toMatch(/^https:\/\//);
-      expect(tile.action.kind).toBe('link');
-      if (tile.action.kind === 'link')
-        expect(isLiveUrl(tile.action.href), tile.action.href).toBe(true);
+      expect(isLiveUrl(tile.href), tile.href).toBe(true);
     }
   });
 
@@ -68,7 +65,7 @@ describe('Explore: every tile plays a real video and goes somewhere (must not br
       expect(isLiveUrl(poster.art)).toBe(true);
       expect(isLiveUrl(poster.href)).toBe(true);
       expect(poster.href).toContain('/services/reelroom/');
-      expect(poster.price).toBe('from $150');
+      expect(poster.priceCents).toBe(15000);
     }
   });
 
@@ -76,25 +73,19 @@ describe('Explore: every tile plays a real video and goes somewhere (must not br
     const keys = [...content.top, ...content.services].map((t) => t.media.src);
     expect(new Set(keys).size).toBe(keys.length);
   });
-
-  it('gives every Ask prompt words to send', () => {
-    expect(ASK_PROMPTS).toHaveLength(8);
-    for (const prompt of ASK_PROMPTS) expect(prompt.prompt.trim()).not.toBe('');
-  });
 });
 
 describe('top row', () => {
   it('shows the configured flagship videos in the configured order', () => {
     const tiles = topRowTiles(PORTFOLIO);
-    expect(tiles.map((t) => t.title)).toEqual(
-      TOP_ROW_SERVICES.map((s) => s.label)
+    expect(tiles.map((t) => t.service)).toEqual(
+      TOP_ROW_SERVICES.map((s) => s.service)
     );
-    expect(tiles[0]?.subtitle).toBe('Voltana Charging');
+    expect(tiles[0]?.client).toBe('Voltana Charging');
     for (const [index, tile] of tiles.entries())
-      expect(tile.action).toEqual({
-        kind: 'link',
-        href: `${QUEWD_ORIGIN}/portfolio?video=${TOP_ROW_SERVICES[index]!.slug}&from=explore`,
-      });
+      expect(tile.href).toBe(
+        `${QUEWD_ORIGIN}/portfolio?video=${TOP_ROW_SERVICES[index]!.slug}&from=explore`
+      );
   });
 
   it('falls back to the first video of the service kind and never leaves a hole', () => {
@@ -102,7 +93,7 @@ describe('top row', () => {
       item({ slug: 'shipforce-ugc-ad-pool', id: 'a' }),
       item({ slug: 'no-video', id: 'b', loopUrl: null }),
     ]);
-    expect(tiles.map((t) => t.title)).toEqual(['UGC']);
+    expect(tiles.map((t) => t.service)).toEqual(['ugc']);
   });
 
   it('plays a 1080p-or-better file in its big cards', () => {
@@ -118,28 +109,22 @@ describe('top row', () => {
 describe('service tiles', () => {
   it('opens each service offer on quewd.com and Editing in Studio', () => {
     const tiles = serviceTiles(PORTFOLIO, CATALOG);
-    expect(tiles.map((t) => t.title)).toEqual([
-      'UGC',
-      'Ads',
-      'Spokesperson',
-      'VSLs',
-      'Organic',
-      'Editing',
+    expect(tiles.map((t) => t.key)).toEqual([
+      'ugc',
+      'ads',
+      'spokesperson',
+      'vsls',
+      'organic',
+      'editing',
     ]);
-    expect(tiles[0]?.action).toEqual({
-      kind: 'link',
-      href: `${QUEWD_ORIGIN}/actors/offer?type=ugc`,
-    });
-    expect(tiles[5]?.action).toEqual({
-      kind: 'link',
-      href: `${QUEWD_ORIGIN}/studio`,
-    });
-    expect(tiles.map((t) => t.price)).toEqual([
-      'from $150',
-      'from $150',
-      'from $150',
-      'from $150',
-      'from $150',
+    expect(tiles[0]?.href).toBe(`${QUEWD_ORIGIN}/actors/offer?type=ugc`);
+    expect(tiles[5]?.href).toBe(`${QUEWD_ORIGIN}/studio`);
+    expect(tiles.map((t) => t.priceCents)).toEqual([
+      15000,
+      15000,
+      15000,
+      15000,
+      15000,
       null,
     ]);
   });
@@ -158,11 +143,14 @@ describe('portfolio groups', () => {
 
   it('opens Recreate for the video and skips items without a poster', () => {
     const tiles = portfolioGroupTiles(
-      [item({ slug: 'a', id: 'a' }), item({ slug: 'b', id: 'b', posterUrl: null })],
+      [
+        item({ slug: 'a', id: 'a' }),
+        item({ slug: 'b', id: 'b', posterUrl: null }),
+      ],
       'content'
     );
-    expect(tiles.map((t) => t.action)).toEqual([
-      { kind: 'link', href: `${QUEWD_ORIGIN}/portfolio/a/recreate` },
+    expect(tiles.map((t) => t.href)).toEqual([
+      `${QUEWD_ORIGIN}/portfolio/a/recreate`,
     ]);
   });
 });

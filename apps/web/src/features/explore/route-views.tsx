@@ -4,43 +4,22 @@ import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { withAuth } from '@components/app/split-layout/split-router/app-route-shell';
 import { SplitPanel } from '@components/app/split-panel';
 import { fireAndForget } from '@core/util/fireAndForget';
-import SparkleIcon from '@icon/system/regular/sparkle.svg';
-import CompassIcon from '@phosphor/compass.svg';
-import { EmptyStatePanel } from '@ui';
 import { onMount } from 'solid-js';
+import { ExploreView } from './views/explore-home';
 
-/**
- * Explore: a full-width destination with no content yet. Until it has some,
- * it shows a real empty state whose action opens a new Q chat in this split.
- */
+/** Explore as a full-width destination; its Ask prompts open a Q chat in this split. */
 export const ExploreRouteView = withAuth(() => {
   const panel = useSplitPanelOrThrow();
   onMount(() => panel.handle.setDisplayName(t('nav.explore')));
-  const askQ = () =>
+  const ask = (input: string) =>
     fireAndForget(
-      openChatWithInputReplacingSplit('', panel.handle),
+      openChatWithInputReplacingSplit(input, panel.handle),
       'explore-ask-q'
     );
   return (
     <SplitPanel.Root>
       <SplitPanel.Body>
-        <div class="@container h-full min-h-0 bg-panel">
-          <EmptyStatePanel
-            centered
-            graphic={CompassIcon}
-            graphicClass="size-14 text-ink-muted"
-            title={t('explore.emptyTitle')}
-            description={t('explore.emptyBody')}
-            descriptionClass="mt-1 text-balance"
-            actionsClass="mt-5 flex-row @max-sm:flex-row"
-            primaryAction={{
-              label: t('entityActions.askMacro'),
-              icon: SparkleIcon,
-              onClick: askQ,
-            }}
-            class="px-4 touch:px-(--mobile-chrome-gutter) @4xl:px-4"
-          />
-        </div>
+        <ExploreView onAsk={ask} />
       </SplitPanel.Body>
     </SplitPanel.Root>
   );

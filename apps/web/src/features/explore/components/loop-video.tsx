@@ -1,0 +1,57 @@
+import { cn } from '@ui/utils/classname';
+import { onCleanup } from 'solid-js';
+
+/** How far outside the viewport a loop starts loading, so it plays as it scrolls in. */
+const PRELOAD_MARGIN = '400px 0px';
+
+/**
+ * A muted, looping, autoplaying tile video. The poster shows first; the file
+ * is attached only once the tile nears the viewport and pauses when it
+ * leaves, so a page of loops never decodes more than the visible ones. If the
+ * file fails, the poster stays.
+ */
+export function LoopVideo(props: {
+  src: string;
+  poster: string;
+  class?: string;
+}) {
+  let observer: IntersectionObserver | undefined;
+  onCleanup(() => observer?.disconnect());
+
+  const attach = (video: HTMLVideoElement) => {
+    // Muted must be a property before play(), or autoplay is refused.
+    video.muted = true;
+    video.defaultMuted = true;
+    observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry) return;
+        if (entry.isIntersecting) {
+          if (!video.getAttribute('src')) video.src = props.src;
+          video.play().catch(() => {
+            // Refused autoplay (power saving): the poster stays.
+          });
+        } else if (!video.paused) {
+          video.pause();
+        }
+      },
+      { rootMargin: PRELOAD_MARGIN }
+    );
+    observer.observe(video);
+  };
+
+  return (
+    <video
+      ref={attach}
+      class={cn('size-full object-cover', props.class)}
+      poster={props.poster}
+      muted
+      loop
+      playsinline
+      preload="none"
+      disablepictureinpicture
+      disableremoteplayback
+      aria-hidden="true"
+      tabIndex={-1}
+    />
+  );
+}

@@ -56,17 +56,11 @@ export interface TileMedia {
   poster: string;
 }
 
-/** Where a tile goes: a live quewd.com page, or a V2 Q chat with a prompt. */
-export type TileAction =
-  | { kind: 'link'; href: string }
-  | { kind: 'ask'; prompt: string };
-
+/** A video tile: what it plays and the live quewd.com page it opens. */
 export interface VideoTile {
   key: string;
-  title: string;
-  subtitle: string;
   media: TileMedia;
-  action: TileAction;
+  href: string;
 }
 
 /** A live quewd.com address for a site path. */
@@ -132,9 +126,16 @@ export function recreateHref(slug: string): string {
 // ---------------------------------------------------------------------------
 // Top row: one flagship example per service (quewd.com portfolio-top-row.ts).
 
+export type TopRowServiceKey =
+  | 'vsl'
+  | 'spokesperson'
+  | 'ugc'
+  | 'ads'
+  | 'demo'
+  | 'organic';
+
 export interface TopRowService {
-  service: string;
-  label: string;
+  service: TopRowServiceKey;
   slug: string;
   kinds: readonly string[];
 }
@@ -142,37 +143,31 @@ export interface TopRowService {
 export const TOP_ROW_SERVICES: readonly TopRowService[] = [
   {
     service: 'vsl',
-    label: 'VSL',
     slug: 'portfolio-voltana-charging-vsl-horizontal',
     kinds: ['vsl'],
   },
   {
     service: 'spokesperson',
-    label: 'Spokesperson',
     slug: 'presidio-presidio-apple-practice-horizontal',
     kinds: ['explainer', 'overview'],
   },
   {
     service: 'ugc',
-    label: 'UGC',
     slug: 'shipforce-ugc-ad-pool',
     kinds: ['ugc'],
   },
   {
     service: 'ads',
-    label: 'Ads',
     slug: 'cottonking-cottonking-oxford-shirt-vertical',
     kinds: ['ad'],
   },
   {
     service: 'demo',
-    label: 'Demo',
     slug: 'enhancv-enhancv-ten-minute-resume-vertical-4k',
     kinds: ['demo'],
   },
   {
     service: 'organic',
-    label: 'Organic',
     slug: 'airback-airback-brief-3-street-interviews-vertical-1080p',
     kinds: ['organic'],
   },
@@ -182,10 +177,16 @@ export const TOP_ROW_EXCLUDED_SLUGS: readonly string[] = [
   'portfolio-life-saver-pool-fence-vsl-2-after-consultation-booked-horizontal',
 ];
 
+export interface TopRowTile extends VideoTile {
+  service: TopRowServiceKey;
+  /** The client, else the video's title. */
+  client: string;
+}
+
 /** The row's cards: the configured video, else the first of the service's kinds; never a hole. */
-export function topRowTiles(portfolio: readonly PortfolioItem[]): VideoTile[] {
+export function topRowTiles(portfolio: readonly PortfolioItem[]): TopRowTile[] {
   const used = new Set<string>();
-  const tiles: VideoTile[] = [];
+  const tiles: TopRowTile[] = [];
   const usable = portfolio.filter(
     (item) =>
       !TOP_ROW_EXCLUDED_SLUGS.includes(item.slug) &&
@@ -201,10 +202,10 @@ export function topRowTiles(portfolio: readonly PortfolioItem[]): VideoTile[] {
     used.add(item.slug);
     tiles.push({
       key: item.id,
-      title: service.label,
-      subtitle: item.client || item.title,
+      service: service.service,
+      client: item.client || item.title,
       media: tileMedia(item, { large: true })!,
-      action: { kind: 'link', href: portfolioViewerHref(item.slug) },
+      href: portfolioViewerHref(item.slug),
     });
   }
   return tiles;
@@ -213,10 +214,16 @@ export function topRowTiles(portfolio: readonly PortfolioItem[]): VideoTile[] {
 // ---------------------------------------------------------------------------
 // Services: six tiles, each a loop of a different piece in that service.
 
+export type ServiceKey =
+  | 'ugc'
+  | 'ads'
+  | 'spokesperson'
+  | 'vsls'
+  | 'organic'
+  | 'editing';
+
 export interface ServiceTileSpec {
-  key: string;
-  name: string;
-  blurb: string;
+  key: ServiceKey;
   /** The live offer page's `type`, or null for Editing (opens Studio). */
   offerType: string | null;
   /** The gig whose starting price the tile shows; null shows "New". */
@@ -229,7 +236,8 @@ const UGC_GIG =
 const AD_GIG = 'create-a-professional-social-media-ad-video';
 const SPOKESPERSON_GIG =
   'record-a-4k-business-spokesperson-video-for-your-website-or-brand';
-const PODCAST_GIG = 'create-a-podcast-style-video-ad-for-your-brand-or-business';
+const PODCAST_GIG =
+  'create-a-podcast-style-video-ad-for-your-brand-or-business';
 const RAW_GIG =
   'create-authentic-raw-unedited-spokesperson-video-footage-as-your-male-actor';
 const VSL_GIG = 'create-high-converting-vsl-video-sales-letter-or-sales-video';
@@ -239,48 +247,36 @@ const VIRAL_AD_GIG = 'create-you-viral-ad-for-meta-and-tiktok';
 export const SERVICE_TILES: readonly ServiceTileSpec[] = [
   {
     key: 'ugc',
-    name: 'UGC',
-    blurb: 'Creator-style videos that sell like a recommendation.',
     offerType: 'ugc',
     priceGig: UGC_GIG,
     kinds: ['ugc'],
   },
   {
     key: 'ads',
-    name: 'Ads',
-    blurb: 'Scroll-stopping video ads for Meta, TikTok and YouTube.',
     offerType: 'ad',
     priceGig: AD_GIG,
     kinds: ['ad'],
   },
   {
     key: 'spokesperson',
-    name: 'Spokesperson',
-    blurb: 'A professional on camera for your brand.',
     offerType: 'spokesperson',
     priceGig: SPOKESPERSON_GIG,
     kinds: ['explainer', 'overview'],
   },
   {
     key: 'vsls',
-    name: 'VSLs',
-    blurb: 'Video sales letters that turn viewers into buyers.',
     offerType: 'vsl',
     priceGig: VSL_GIG,
     kinds: ['vsl'],
   },
   {
     key: 'organic',
-    name: 'Organic',
-    blurb: 'Short-form content that grows your audience.',
     offerType: 'organic',
     priceGig: ON_CAMERA_GIG,
     kinds: ['testimonial', 'raw', 'organic'],
   },
   {
     key: 'editing',
-    name: 'Editing',
-    blurb: 'Hooks, captions and sound design, cut for retention.',
     offerType: null,
     priceGig: null,
     kinds: ['brand-film', 'promo', 'website-film'],
@@ -288,8 +284,9 @@ export const SERVICE_TILES: readonly ServiceTileSpec[] = [
 ];
 
 export interface ServiceTile extends VideoTile {
-  /** "from $150", or null for a new service. */
-  price: string | null;
+  key: ServiceKey;
+  /** The starting price in cents, or null for a new service. */
+  priceCents: number | null;
 }
 
 /** "$150" from cents; whole dollars stay whole. */
@@ -335,19 +332,13 @@ export function serviceTiles(
       .find(Boolean);
     if (!item) continue;
     taken.add(item.id);
-    const cents = gigPrice(catalog, spec.priceGig);
     tiles.push({
       key: spec.key,
-      title: spec.name,
-      subtitle: spec.blurb,
       media: tileMedia(item)!,
-      price: cents ? `from ${formatUsd(cents)}` : null,
-      action: {
-        kind: 'link',
-        href: spec.offerType
-          ? liveHref(`/actors/offer?type=${spec.offerType}`)
-          : liveHref('/studio'),
-      },
+      priceCents: gigPrice(catalog, spec.priceGig),
+      href: spec.offerType
+        ? liveHref(`/actors/offer?type=${spec.offerType}`)
+        : liveHref('/studio'),
     });
   }
   return tiles;
@@ -371,11 +362,16 @@ export function groupOf(
   return item.height > item.width ? 'shorts' : 'content';
 }
 
+export interface PortfolioTile extends VideoTile {
+  title: string;
+  client: string;
+}
+
 /** A group's tiles, in feed order; each opens Recreate for that video. */
 export function portfolioGroupTiles(
   portfolio: readonly PortfolioItem[],
   group: PortfolioGroup
-): VideoTile[] {
+): PortfolioTile[] {
   return portfolio
     .filter((item) => groupOf(item) === group)
     .flatMap((item) => {
@@ -385,12 +381,9 @@ export function portfolioGroupTiles(
             {
               key: item.id,
               title: item.title,
-              subtitle: item.client ?? '',
+              client: item.client ?? '',
               media,
-              action: {
-                kind: 'link' as const,
-                href: recreateHref(item.slug),
-              },
+              href: recreateHref(item.slug),
             },
           ]
         : [];
@@ -407,36 +400,47 @@ export function groupViewAllHref(group: PortfolioGroup): string {
 
 export type PosterStar = 'eric' | 'cherish';
 
+export type OfferKey =
+  | 'ugc'
+  | 'ads'
+  | 'spokesperson'
+  | 'vsls'
+  | 'podcast-ads'
+  | 'organic'
+  | 'editing'
+  | 'product-demos'
+  | 'raw-footage'
+  | 'unboxing'
+  | 'commercials'
+  | 'courses';
+
 export interface OfferPosterSpec {
-  key: string;
-  name: string;
+  key: OfferKey;
   star: PosterStar;
   gigSlug: string;
 }
 
 export const OFFER_POSTERS: readonly OfferPosterSpec[] = [
-  { key: 'ugc', name: 'UGC', star: 'eric', gigSlug: UGC_GIG },
-  { key: 'ads', name: 'Ads', star: 'cherish', gigSlug: AD_GIG },
+  { key: 'ugc', star: 'eric', gigSlug: UGC_GIG },
+  { key: 'ads', star: 'cherish', gigSlug: AD_GIG },
   {
     key: 'spokesperson',
-    name: 'Spokesperson',
     star: 'eric',
     gigSlug: SPOKESPERSON_GIG,
   },
-  { key: 'vsls', name: 'VSLs', star: 'cherish', gigSlug: VSL_GIG },
-  { key: 'podcast-ads', name: 'Podcast Ads', star: 'eric', gigSlug: PODCAST_GIG },
-  { key: 'organic', name: 'Organic', star: 'cherish', gigSlug: ON_CAMERA_GIG },
-  { key: 'editing', name: 'Editing', star: 'eric', gigSlug: AD_GIG },
+  { key: 'vsls', star: 'cherish', gigSlug: VSL_GIG },
+  { key: 'podcast-ads', star: 'eric', gigSlug: PODCAST_GIG },
+  { key: 'organic', star: 'cherish', gigSlug: ON_CAMERA_GIG },
+  { key: 'editing', star: 'eric', gigSlug: AD_GIG },
   {
     key: 'product-demos',
-    name: 'Product Demos',
     star: 'cherish',
     gigSlug: UGC_GIG,
   },
-  { key: 'raw-footage', name: 'Raw Footage', star: 'eric', gigSlug: RAW_GIG },
-  { key: 'unboxing', name: 'Unboxing', star: 'cherish', gigSlug: UGC_GIG },
-  { key: 'commercials', name: 'Commercials', star: 'eric', gigSlug: AD_GIG },
-  { key: 'courses', name: 'Courses', star: 'cherish', gigSlug: VIRAL_AD_GIG },
+  { key: 'raw-footage', star: 'eric', gigSlug: RAW_GIG },
+  { key: 'unboxing', star: 'cherish', gigSlug: UGC_GIG },
+  { key: 'commercials', star: 'eric', gigSlug: AD_GIG },
+  { key: 'courses', star: 'cherish', gigSlug: VIRAL_AD_GIG },
 ];
 
 export const POSTER_STAR_NAMES: Record<PosterStar, string> = {
@@ -468,30 +472,29 @@ export function posterAvatar(star: PosterStar): string {
 }
 
 export interface OfferPoster {
-  key: string;
-  name: string;
+  key: OfferKey;
   star: string;
   art: string;
   avatar: string;
-  price: string | null;
-  words: string | null;
+  priceCents: number | null;
+  /** The words the starting package includes, or null. */
+  words: number | null;
   href: string;
 }
 
 /** Every poster opens its live gig; the price line comes from the catalog. */
-export function offerPosters(catalog: readonly CatalogProduct[]): OfferPoster[] {
+export function offerPosters(
+  catalog: readonly CatalogProduct[]
+): OfferPoster[] {
   return OFFER_POSTERS.map((spec) => {
     const product = catalog.find((p) => p.slug === spec.gigSlug);
-    const cents = gigPrice(catalog, spec.gigSlug);
-    const words = product?.startingIncludedWords;
     return {
       key: spec.key,
-      name: spec.name,
       star: POSTER_STAR_NAMES[spec.star],
       art: posterArt(spec.key, 640),
       avatar: posterAvatar(spec.star),
-      price: cents ? `from ${formatUsd(cents)}` : null,
-      words: words ? `up to ${words} words` : null,
+      priceCents: gigPrice(catalog, spec.gigSlug),
+      words: product?.startingIncludedWords || null,
       href: liveHref(`/services/reelroom/${spec.gigSlug}`),
     };
   });
@@ -500,70 +503,51 @@ export function offerPosters(catalog: readonly CatalogProduct[]): OfferPoster[] 
 // ---------------------------------------------------------------------------
 // Ask Q: the live page's "Claude + Quewd MCP" prompts, asked of V2's own Q.
 
+export type AskKey =
+  | 'orderSpokesperson'
+  | 'scriptToOrder'
+  | 'checkQuew'
+  | 'schedulePlan'
+  | 'monthOfContent'
+  | 'editInStudio'
+  | 'clipUnderLimit'
+  | 'spendThisMonth';
+
+export type AskTag =
+  | 'order'
+  | 'spokesperson'
+  | 'script'
+  | 'quew'
+  | 'schedule'
+  | 'bulk'
+  | 'studio'
+  | 'edit'
+  | 'generate'
+  | 'spending';
+
+/** One prompt card; its title and the words sent to Q are messages under the key. */
 export interface AskPrompt {
-  key: string;
-  title: string;
-  tags: readonly string[];
-  prompt: string;
+  key: AskKey;
+  tags: readonly AskTag[];
 }
 
 export const ASK_PROMPTS: readonly AskPrompt[] = [
-  {
-    key: 'order-spokesperson',
-    title: 'Order a spokesperson video',
-    tags: ['Order', 'Spokesperson'],
-    prompt: 'Order a spokesperson video from Quewd for me.',
-  },
-  {
-    key: 'script-to-order',
-    title: 'Turn my script into an order',
-    tags: ['Script', 'Order'],
-    prompt: 'Turn my script into a Quewd order.',
-  },
-  {
-    key: 'check-quew',
-    title: 'Check my Quew',
-    tags: ['Quew'],
-    prompt: 'Check my Quew: what is in progress and what needs me?',
-  },
-  {
-    key: 'schedule-plan',
-    title: 'Schedule my plan',
-    tags: ['Schedule', 'Quew'],
-    prompt: 'Schedule my plan in my Quew.',
-  },
-  {
-    key: 'month-of-content',
-    title: 'Plan a month of content',
-    tags: ['Bulk', 'Order'],
-    prompt: 'Plan a month of video content for my brand.',
-  },
-  {
-    key: 'edit-in-studio',
-    title: 'Edit my video in Studio',
-    tags: ['Studio', 'Edit'],
-    prompt: 'Edit my video in Quewd Studio.',
-  },
-  {
-    key: 'clip-under-limit',
-    title: 'Generate a clip under a limit',
-    tags: ['Studio', 'Generate'],
-    prompt: 'Generate a video clip in Quewd Studio and keep it under my spending limit.',
-  },
-  {
-    key: 'spend-this-month',
-    title: 'What did I spend this month',
-    tags: ['Spending', 'Quew'],
-    prompt: 'What did I spend on Quewd this month?',
-  },
+  { key: 'orderSpokesperson', tags: ['order', 'spokesperson'] },
+  { key: 'scriptToOrder', tags: ['script', 'order'] },
+  { key: 'checkQuew', tags: ['quew'] },
+  { key: 'schedulePlan', tags: ['schedule', 'quew'] },
+  { key: 'monthOfContent', tags: ['bulk', 'order'] },
+  { key: 'editInStudio', tags: ['studio', 'edit'] },
+  { key: 'clipUnderLimit', tags: ['studio', 'generate'] },
+  { key: 'spendThisMonth', tags: ['spending', 'quew'] },
 ];
 
 /** The whole page's content from the two public reads. */
 export interface ExploreContent {
-  top: VideoTile[];
+  top: TopRowTile[];
   services: ServiceTile[];
-  shorts: VideoTile[];
-  content: VideoTile[];
+  shorts: PortfolioTile[];
+  content: PortfolioTile[];
   offers: OfferPoster[];
 }
 
