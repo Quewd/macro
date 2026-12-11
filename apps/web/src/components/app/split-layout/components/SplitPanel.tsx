@@ -20,6 +20,7 @@ import { useHotkeyDOMScope } from '@core/hotkey/hotkeys';
 import { TOKENS } from '@core/hotkey/tokens';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { getSafeAreaInset } from '@core/mobile/safeAreaInsets';
+import { hasOverlayTitleBar } from '@core/util/platform';
 import CloseIcon from '@icon/system/regular/x.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, cn, Panel } from '@ui';
@@ -353,10 +354,26 @@ export function SplitPanel(props: SplitPanelProps) {
                 depth={isTouchDevice() ? 0 : 1}
                 hideBorder={isTouchDevice() || !props.handle.isSpotLight()}
               >
+                {/* Eric's cell field behind every page but Explore, under the
+                    page's own surfaces: the whole split, title row included,
+                    so it reaches the top of the window. */}
+                <Show when={showsBackdrop()}>
+                  <div
+                    class="pointer-events-none relative min-h-0 min-w-0 overflow-hidden"
+                    style={{ 'grid-row': '1 / -1', 'grid-column': '1 / -1' }}
+                    data-split-backdrop=""
+                  >
+                    <QuewdBackdrop cover="parent" />
+                  </div>
+                </Show>
                 <Show when={hasSplitHeader()}>
                   <Panel.Header
                     class={cn(
-                      'relative block min-h-12 p-0 overflow-visible border-b-0!',
+                      'relative block p-0 overflow-visible border-b-0!',
+                      // One row with the window's traffic lights, centred on them.
+                      hasOverlayTitleBar() && !isTouchDevice()
+                        ? 'min-h-11'
+                        : 'min-h-12',
                       'z-split-panel-chrome',
                       // On mobile/tablet the header collapses to a zero-height grid row;
                       // SplitHeader overlays the body as floating islands.
@@ -387,10 +404,6 @@ export function SplitPanel(props: SplitPanelProps) {
                 {/* Changing chrome must preserve the mounted view and its split-owned resources. */}
                 <Panel.Body>
                   <div class="@container/split size-full min-h-0 overflow-hidden relative isolate flex flex-col">
-                    {/* Eric's cell field behind every page but Explore, under the page's own surfaces. */}
-                    <Show when={showsBackdrop()}>
-                      <QuewdBackdrop cover="parent" />
-                    </Show>
                     <div
                       class={cn(
                         'min-h-0 min-w-0 overflow-hidden relative',
