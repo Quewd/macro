@@ -41,6 +41,16 @@ impl PgStaffAdminRepo {
         Self { pool, roles }
     }
 
+    /// A transaction whose statements give up after 10 seconds. Admin lists
+    /// read whole tables, so a slow one can never hold the database for long.
+    async fn bounded(&self) -> Result<sqlx::Transaction<'static, sqlx::Postgres>, sqlx::Error> {
+        let mut tx = self.pool.begin().await?;
+        sqlx::query!("SET LOCAL statement_timeout = '10s'")
+            .execute(&mut *tx)
+            .await?;
+        Ok(tx)
+    }
+
     /// Roles, then quota unless the person has professional features. An id
     /// that is not a Quewd user id has neither.
     async fn roles_and_quota(
@@ -117,6 +127,7 @@ impl StaffAdminRepo for PgStaffAdminRepo {
         limit: u32,
     ) -> Result<Page<AdminUser>, Self::Err> {
         let pattern = query.map(like_pattern);
+        let mut tx = self.bounded().await?;
         let rows = sqlx::query!(
             r#"
             WITH page AS (
@@ -147,8 +158,9 @@ impl StaffAdminRepo for PgStaffAdminRepo {
             pattern,
             i64::from(limit),
         )
-        .fetch_all(&self.pool)
+        .fetch_all(&mut *tx)
         .await?;
+        tx.commit().await?;
 
         let total = rows.first().map_or(0, |r| r.total);
         let items = stream::iter(rows)
@@ -175,33 +187,56 @@ impl StaffAdminRepo for PgStaffAdminRepo {
 
     #[tracing::instrument(skip_all, fields(days = days, limit = limit), err)]
     async fn ai_usage(&self, days: u32, limit: u32) -> Result<AiUsageReport, Self::Err> {
+        let mut tx = self.bounded().await?;
         let rows = sqlx::query!(
             r#"
+            WITH per_person AS (
+                -- Sum per person first; emails are read for one page only.
+                SELECT
+                    a.user_id,
+                    COUNT(*) AS completions,
+                    SUM(a.input_tokens + a.cache_read_input_tokens + a.cache_write_input_tokens)::bigint
+                        AS input_tokens,
+                    SUM(a.output_tokens)::bigint AS output_tokens,
+                    COALESCE(SUM(a.total), 0)::float8 AS cost_usd,
+                    COUNT(*) FILTER (WHERE a.total IS NULL) AS unpriced,
+                    MAX(a.created_at) AS last_used_at
+                FROM ai_usage a
+                WHERE a.created_at >= now() - make_interval(days => $1)
+                GROUP BY a.user_id
+            ),
+            page AS (
+                SELECT
+                    p.*,
+                    COUNT(*) OVER () AS people,
+                    SUM(p.cost_usd) OVER () AS total_cost_usd,
+                    (SUM(p.unpriced) OVER ())::bigint AS total_unpriced
+                FROM per_person p
+                ORDER BY p.cost_usd DESC, p.user_id
+                LIMIT $2
+            )
             SELECT
-                a.user_id AS "user_id!",
+                page.user_id AS "user_id!",
                 u.email AS "email?",
-                COUNT(*) AS "completions!",
-                SUM(a.input_tokens + a.cache_read_input_tokens + a.cache_write_input_tokens)::bigint
-                    AS "input_tokens!",
-                SUM(a.output_tokens)::bigint AS "output_tokens!",
-                COALESCE(SUM(a.total), 0)::float8 AS "cost_usd!",
-                COUNT(*) FILTER (WHERE a.total IS NULL) AS "unpriced!",
-                MAX(a.created_at) AS "last_used_at!",
-                COUNT(*) OVER () AS "people!",
-                (SUM(COALESCE(SUM(a.total), 0)) OVER ())::float8 AS "total_cost_usd!",
-                (SUM(COUNT(*) FILTER (WHERE a.total IS NULL)) OVER ())::bigint AS "total_unpriced!"
-            FROM ai_usage a
-            LEFT JOIN "User" u ON u.id = a.user_id
-            WHERE a.created_at >= now() - make_interval(days => $1)
-            GROUP BY a.user_id, u.email
-            ORDER BY 6 DESC, a.user_id
-            LIMIT $2
+                page.completions AS "completions!",
+                page.input_tokens AS "input_tokens!",
+                page.output_tokens AS "output_tokens!",
+                page.cost_usd AS "cost_usd!",
+                page.unpriced AS "unpriced!",
+                page.last_used_at AS "last_used_at!",
+                page.people AS "people!",
+                page.total_cost_usd AS "total_cost_usd!",
+                page.total_unpriced AS "total_unpriced!"
+            FROM page
+            LEFT JOIN "User" u ON u.id = page.user_id
+            ORDER BY page.cost_usd DESC, page.user_id
             "#,
             i32::try_from(days).unwrap_or(i32::MAX),
             i64::from(limit),
         )
-        .fetch_all(&self.pool)
+        .fetch_all(&mut *tx)
         .await?;
+        tx.commit().await?;
 
         let (people, cost_usd, unpriced) = rows.first().map_or((0, 0.0, 0), |r| {
             (r.people, r.total_cost_usd, r.total_unpriced)
@@ -232,32 +267,40 @@ impl StaffAdminRepo for PgStaffAdminRepo {
         &self,
         limit: u32,
     ) -> Result<Page<AdminPaypalSubscription>, Self::Err> {
+        let mut tx = self.bounded().await?;
         let rows = sqlx::query!(
             r#"
+            WITH page AS (
+                -- Count and page first; people and teams are read for one page.
+                SELECT s.*, COUNT(*) OVER () AS total
+                FROM paypal_subscription s
+                ORDER BY s.created_at DESC, s.id
+                LIMIT $1
+            )
             SELECT
-                p.id,
-                p.user_id,
+                p.id AS "id!",
+                p.user_id AS "user_id!",
                 u.email AS "email?",
-                p.plan_id,
-                p.status,
-                p.quantity,
-                p.for_team,
+                p.plan_id AS "plan_id!",
+                p.status AS "status!",
+                p.quantity AS "quantity!",
+                p.for_team AS "for_team!",
                 t.name AS "team?",
                 p.next_billing_time,
                 p.access_until,
-                p.created_at,
-                p.updated_at,
-                COUNT(*) OVER () AS "total!"
-            FROM paypal_subscription p
+                p.created_at AS "created_at!",
+                p.updated_at AS "updated_at!",
+                p.total AS "total!"
+            FROM page p
             LEFT JOIN "User" u ON u.id = p.user_id
             LEFT JOIN team t ON t.id = p.team_id
             ORDER BY p.created_at DESC, p.id
-            LIMIT $1
             "#,
             i64::from(limit),
         )
-        .fetch_all(&self.pool)
+        .fetch_all(&mut *tx)
         .await?;
+        tx.commit().await?;
 
         let total = rows.first().map_or(0, |r| r.total);
         let items = rows

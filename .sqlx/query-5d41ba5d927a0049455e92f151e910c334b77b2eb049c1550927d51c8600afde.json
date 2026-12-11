@@ -1,16 +1,16 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n            SELECT\n                p.id,\n                p.user_id,\n                u.email AS \"email?\",\n                p.plan_id,\n                p.status,\n                p.quantity,\n                p.for_team,\n                t.name AS \"team?\",\n                p.next_billing_time,\n                p.access_until,\n                p.created_at,\n                p.updated_at,\n                COUNT(*) OVER () AS \"total!\"\n            FROM paypal_subscription p\n            LEFT JOIN \"User\" u ON u.id = p.user_id\n            LEFT JOIN team t ON t.id = p.team_id\n            ORDER BY p.created_at DESC, p.id\n            LIMIT $1\n            ",
+  "query": "\n            WITH page AS (\n                -- Count and page first; people and teams are read for one page.\n                SELECT s.*, COUNT(*) OVER () AS total\n                FROM paypal_subscription s\n                ORDER BY s.created_at DESC, s.id\n                LIMIT $1\n            )\n            SELECT\n                p.id AS \"id!\",\n                p.user_id AS \"user_id!\",\n                u.email AS \"email?\",\n                p.plan_id AS \"plan_id!\",\n                p.status AS \"status!\",\n                p.quantity AS \"quantity!\",\n                p.for_team AS \"for_team!\",\n                t.name AS \"team?\",\n                p.next_billing_time,\n                p.access_until,\n                p.created_at AS \"created_at!\",\n                p.updated_at AS \"updated_at!\",\n                p.total AS \"total!\"\n            FROM page p\n            LEFT JOIN \"User\" u ON u.id = p.user_id\n            LEFT JOIN team t ON t.id = p.team_id\n            ORDER BY p.created_at DESC, p.id\n            ",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "id",
+        "name": "id!",
         "type_info": "Text"
       },
       {
         "ordinal": 1,
-        "name": "user_id",
+        "name": "user_id!",
         "type_info": "Text"
       },
       {
@@ -20,22 +20,22 @@
       },
       {
         "ordinal": 3,
-        "name": "plan_id",
+        "name": "plan_id!",
         "type_info": "Text"
       },
       {
         "ordinal": 4,
-        "name": "status",
+        "name": "status!",
         "type_info": "Text"
       },
       {
         "ordinal": 5,
-        "name": "quantity",
+        "name": "quantity!",
         "type_info": "Int4"
       },
       {
         "ordinal": 6,
-        "name": "for_team",
+        "name": "for_team!",
         "type_info": "Bool"
       },
       {
@@ -55,12 +55,12 @@
       },
       {
         "ordinal": 10,
-        "name": "created_at",
+        "name": "created_at!",
         "type_info": "Timestamptz"
       },
       {
         "ordinal": 11,
-        "name": "updated_at",
+        "name": "updated_at!",
         "type_info": "Timestamptz"
       },
       {
@@ -90,5 +90,5 @@
       null
     ]
   },
-  "hash": "d0a0f73a9e7918b57561c7f8edb240ea47de0cf3d0d5f3cf7ae9ab02f7294b73"
+  "hash": "5d41ba5d927a0049455e92f151e910c334b77b2eb049c1550927d51c8600afde"
 }

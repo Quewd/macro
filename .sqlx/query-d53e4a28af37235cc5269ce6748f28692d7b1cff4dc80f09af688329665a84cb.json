@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n        -- Two separate counts: joining messages and documents in one FROM\n        -- multiplies them (messages x documents rows for a busy person).\n        SELECT\n            (\n                SELECT COUNT(*)\n                FROM \"Chat\" c\n                JOIN \"ChatMessage\" cm ON cm.\"chatId\" = c.id AND cm.role = 'user'\n                WHERE c.\"userId\" = u.id AND c.\"deletedAt\" IS NULL\n            ) AS ai_chat_messages,\n            (\n                SELECT COUNT(*)\n                FROM \"Document\" d\n                WHERE d.\"owner\" = u.id AND d.\"deletedAt\" IS NULL\n            ) AS documents\n        FROM \"User\" u\n        WHERE u.id = $1;\n        ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ai_chat_messages",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "documents",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "d53e4a28af37235cc5269ce6748f28692d7b1cff4dc80f09af688329665a84cb"
+}
