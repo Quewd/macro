@@ -124,8 +124,15 @@ function UsersSection() {
               return (
                 <tr>
                   <td class="px-1 py-2">
-                    <div class="font-medium text-ink">{user.name ?? '—'}</div>
-                    <div class="text-xs text-ink-muted">
+                    <Show when={user.name}>
+                      <div class="font-medium text-ink">{user.name}</div>
+                    </Show>
+                    <div
+                      class={cn(
+                        'text-xs',
+                        user.name ? 'text-ink-muted' : 'text-ink'
+                      )}
+                    >
                       {shownEmail(user.id, user.email)}
                     </div>
                   </td>
