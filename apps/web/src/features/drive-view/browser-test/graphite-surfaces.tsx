@@ -3,14 +3,15 @@
 import '@fontsource-variable/inter';
 import '@app/index.css';
 import '@app/features/tasks-view/components/task-list/quew-card.css';
-import { Input, TextField } from '@ui';
+import { ComposerSurface, Input, TextField } from '@ui';
 import { render } from 'solid-js/web';
 import { FolderComposer } from '../components/folder-composer';
 
 function QuewCard() {
   return (
     <div class="quew-card-row w-[560px]">
-      <div class="quew-card rounded-[28px] p-4" data-tone="neutral">
+      {/* The real card's surface: QuewCardLayout draws it the same way. */}
+      <ComposerSurface as="div" card class="quew-card" data-tone="neutral">
         <div class="quew-card-person">Jordan Lee</div>
         <div class="text-sm text-ink-muted" style={{ 'grid-area': 'due' }}>
           Due Fri
@@ -21,7 +22,7 @@ function QuewCard() {
         <div class="text-sm" style={{ 'grid-area': 'timer' }}>
           2d 4h left
         </div>
-      </div>
+      </ComposerSurface>
     </div>
   );
 }
