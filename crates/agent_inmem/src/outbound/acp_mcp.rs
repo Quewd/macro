@@ -105,21 +105,31 @@ where
         let (key, config) = prepare(&server);
         let client = self.client.clone();
         let pool = Arc::clone(&self.pool);
+        // The harness's own server is in-process and carries the agent's
+        // core tools, so it is always waited for; any other server gets
+        // [`TURN_DIAL_BUDGET`] before this turn goes on without it.
+        let budget = (key.name != MACRO_INTERNAL_MCP_NAME).then_some(TURN_DIAL_BUDGET);
         let wait = {
             let mut state = pool.lock();
             state.entries.retain(|_, entry| !entry.expired());
             if let Some(listed) = take_ready(&mut state, &key) {
                 return Lookup::Pooled(listed);
             }
-            if let Some(Entry::Pending { fut, .. }) = state.entries.get(&key) {
-                fut.clone()
-            } else {
+            match state.entries.get(&key) {
+                // A server that just refused or timed out is not dialed again
+                // for every turn: it answers as failed until it may have
+                // recovered.
+                Some(Entry::Failed { .. }) => return Lookup::Failed,
+                Some(Entry::Pending { fut, .. }) => fut.clone(),
+                Some(Entry::Ready { .. }) | None => {
                 if state.entries.len() >= MAX_POOLED_SERVERS {
                     let oldest = state
                         .entries
                         .iter()
                         .filter_map(|(key, entry)| match entry {
-                            Entry::Ready { touched, .. } => Some((key.clone(), *touched)),
+                            Entry::Ready { touched, .. } | Entry::Failed { at: touched } => {
+                                Some((key.clone(), *touched))
+                            }
                             Entry::Pending { .. } => None,
                         })
                         .min_by_key(|(_, touched)| *touched)
@@ -147,6 +157,10 @@ where
                 }
                 .boxed()
                 .shared();
+                // The dial runs to the end on its own, so a turn that stops
+                // waiting for it still leaves its session (or its failure) in
+                // the pool for the next turn.
+                tokio::spawn(fut.clone().map(drop).in_current_span());
                 state.entries.insert(
                     key,
                     Entry::Pending {
@@ -155,10 +169,18 @@ where
                         fut: fut.clone(),
                     },
                 );
-                fut
+                    fut
+                }
             }
         };
-        match wait.await {
+        let outcome = match budget {
+            Some(budget) => match tokio::time::timeout(budget, wait).await {
+                Ok(outcome) => outcome,
+                Err(_) => return Lookup::Late,
+            },
+            None => wait.await,
+        };
+        match outcome {
             Some(cached) => Lookup::Dialed(listed_from(&cached)),
             None => Lookup::Failed,
         }
@@ -170,7 +192,10 @@ where
 enum Lookup {
     Pooled(ListedServer),
     Dialed(ListedServer),
+    /// The server refused or broke, now or within [`FAILED_DIAL_TTL`].
     Failed,
+    /// Still handshaking after [`TURN_DIAL_BUDGET`]; it joins a later turn.
+    Late,
 }
 
 impl<Client> McpToolConnector for AcpMcpConnector<Client>
@@ -184,6 +209,7 @@ where
             pooled = tracing::field::Empty,
             dialed = tracing::field::Empty,
             failed = tracing::field::Empty,
+            late = tracing::field::Empty,
             elapsed_ms = tracing::field::Empty,
         )
     )]
@@ -195,6 +221,7 @@ where
         let mut pooled = 0usize;
         let mut dialed = 0usize;
         let mut failed = 0usize;
+        let mut late = 0usize;
         let mut listed = Vec::with_capacity(servers.len());
         for lookup in
             futures::future::join_all(servers.into_iter().map(|server| self.cached_server(server)))
@@ -210,6 +237,7 @@ where
                     listed.push(server);
                 }
                 Lookup::Failed => failed += 1,
+                Lookup::Late => late += 1,
             }
         }
         let elapsed_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
@@ -217,8 +245,9 @@ where
         span.record("pooled", pooled);
         span.record("dialed", dialed);
         span.record("failed", failed);
+        span.record("late", late);
         span.record("elapsed_ms", elapsed_ms);
-        tracing::info!(pooled, dialed, failed, elapsed_ms, "resolved MCP sessions");
+        tracing::info!(pooled, dialed, failed, late, elapsed_ms, "resolved MCP sessions");
         if listed.is_empty() {
             return None;
         }
@@ -258,6 +287,13 @@ const MAX_CONCURRENT_HANDSHAKES: usize = 16;
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(30);
 const POOL_REAP_INTERVAL: Duration = Duration::from_secs(60);
 const POOL_IDLE_TTL: Duration = Duration::from_secs(600);
+/// How long a server that refused or broke answers as failed without a dial.
+/// A dead connector (expired authorization) costs one dial per this, not one
+/// per turn.
+const FAILED_DIAL_TTL: Duration = Duration::from_secs(120);
+/// How long a turn waits for an external server's handshake before it goes
+/// on without that server's tools.
+const TURN_DIAL_BUDGET: Duration = Duration::from_secs(2);
 
 enum Entry {
     Ready {
@@ -269,6 +305,8 @@ enum Entry {
         started: Instant,
         fut: DialFut,
     },
+    /// The last dial refused or broke at `at`.
+    Failed { at: Instant },
 }
 
 impl Entry {
@@ -278,6 +316,7 @@ impl Entry {
                 touched.elapsed() >= POOL_IDLE_TTL || session_closed(cached)
             }
             Self::Pending { started, .. } => started.elapsed() >= HANDSHAKE_TIMEOUT,
+            Self::Failed { at } => at.elapsed() >= FAILED_DIAL_TTL,
         }
     }
 }
@@ -334,7 +373,9 @@ impl ServerPool {
                 );
             }
             None => {
-                state.entries.remove(key);
+                state
+                    .entries
+                    .insert(key.clone(), Entry::Failed { at: Instant::now() });
             }
         }
     }

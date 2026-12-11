@@ -46,6 +46,9 @@ struct StubEgress {
     /// When set, `initialize` waits until the sender publishes `true`.
     hold: Option<tokio::sync::watch::Receiver<bool>>,
     started: tokio::sync::Notify,
+    /// When set, `initialize` is refused as unauthorized, like a connector
+    /// whose authorization expired.
+    refuse: bool,
 }
 
 impl StubEgress {
@@ -54,6 +57,16 @@ impl StubEgress {
             initializes: AtomicUsize::new(0),
             hold: None,
             started: tokio::sync::Notify::new(),
+            refuse: false,
+        })
+    }
+
+    fn refusing() -> Arc<Self> {
+        Arc::new(Self {
+            initializes: AtomicUsize::new(0),
+            hold: None,
+            started: tokio::sync::Notify::new(),
+            refuse: true,
         })
     }
 
@@ -62,6 +75,7 @@ impl StubEgress {
             initializes: AtomicUsize::new(0),
             hold: Some(hold),
             started: tokio::sync::Notify::new(),
+            refuse: false,
         })
     }
 
@@ -94,6 +108,12 @@ impl EgressService for StubEgress {
             Some("initialize") => {
                 self.initializes.fetch_add(1, Ordering::SeqCst);
                 self.started.notify_one();
+                if self.refuse {
+                    return Ok(json_response(
+                        StatusCode::UNAUTHORIZED,
+                        json!({"message": "Unauthorized"}),
+                    ));
+                }
                 if let Some(hold) = &self.hold {
                     let mut hold = hold.clone();
                     while !*hold.borrow() {
@@ -337,4 +357,37 @@ async fn pool_evicts_oldest_when_at_capacity() {
             .entries
             .contains_key(&prepare(&server("bounded", "token-0")).0)
     );
+}
+
+/// A connector whose authorization expired refuses every handshake; later
+/// turns answer from the pool instead of dialing it again each time.
+#[tokio::test]
+async fn a_refusing_server_is_not_dialed_again_on_every_turn() {
+    let egress = StubEgress::refusing();
+    let connector = connector(Arc::clone(&egress));
+
+    assert!(connector.connect(vec![server("linear", "session-token")]).await.is_none());
+    assert!(connector.connect(vec![server("linear", "session-token")]).await.is_none());
+    assert_eq!(egress.initializes(), 1);
+}
+
+/// A server still handshaking after the turn's budget does not hold the turn,
+/// and its dial finishes in the background for the next turn.
+#[tokio::test(start_paused = true)]
+async fn a_slow_server_does_not_hold_the_turn() {
+    let (release, hold) = tokio::sync::watch::channel(false);
+    let egress = StubEgress::held(hold);
+    let connector = connector(Arc::clone(&egress));
+
+    let started = tokio::time::Instant::now();
+    assert!(connector.connect(vec![server("notion", "session-token")]).await.is_none());
+    assert!(started.elapsed() <= TURN_DIAL_BUDGET + std::time::Duration::from_millis(100));
+
+    release.send(true).expect("the hold is open");
+    let tools = connector
+        .connect(vec![server("notion", "session-token")])
+        .await
+        .expect("the background dial finished");
+    assert!(!tools.searchable_catalog().is_empty());
+    assert_eq!(egress.initializes(), 1);
 }
