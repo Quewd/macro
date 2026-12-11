@@ -5,6 +5,7 @@
  * authenticated load redeems it and the plan step shows the offer.
  */
 import { isTauri } from '@core/util/platform';
+import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 import type { GtmInviteLinkStatus } from '@service-auth/generated/schemas/gtmInviteLinkStatus';
 import { match } from 'ts-pattern';
 
@@ -31,17 +32,16 @@ export function isPlausibleInviteToken(value: unknown): value is string {
  * the desktop app, whose own origin (`tauri://…`) means nothing to a
  * prospect, so links always point at the web app.
  */
-export function inviteLinkOrigin(): string {
-  if (
-    typeof window !== 'undefined' &&
-    !isTauri() &&
-    window.location.hostname === 'localhost'
-  ) {
-    return window.location.origin;
+export function inviteLinkOrigin(
+  env: { tauri: boolean; location: Pick<Location, 'hostname' | 'origin'> } = {
+    tauri: isTauri(),
+    location: window.location,
   }
-  return import.meta.env.MODE === 'development'
-    ? 'https://dev.macro.com'
-    : 'https://macro.com';
+): string {
+  if (!env.tauri && env.location.hostname === 'localhost') {
+    return env.location.origin;
+  }
+  return QUEWD_WEB_ORIGIN;
 }
 
 export function buildInviteLinkUrl(

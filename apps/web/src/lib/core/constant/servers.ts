@@ -89,6 +89,12 @@ const releaseBackendOrigin: string | undefined =
     ? import.meta.env.VITE_QUEWD_BACKEND_ORIGIN?.replace(/\/$/, '') ||
       undefined
     : undefined;
+/**
+ * Quewd's hosted backend: the stack the release desktop app talks to. Used
+ * where a build without `VITE_QUEWD_BACKEND_ORIGIN` still needs a Quewd host.
+ */
+export const QUEWD_HOSTED_BACKEND_ORIGIN =
+  releaseBackendOrigin ?? 'https://v2-api.quewd.com';
 const proxyOrigin: string | undefined =
   releaseBackendOrigin ??
   (rawLocalBackendOrigin === 'same-origin'

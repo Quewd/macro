@@ -1,3 +1,4 @@
+import { isQuewdStaffEmail } from '@app/features/onboarding/core/staff';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { toast } from '@core/component/Toast/Toast';
 import { useEmail, useIsAuthenticated } from '@core/context/user';
@@ -34,8 +35,6 @@ import {
   type InviteStatusTone,
 } from './core/invite-link';
 
-const STAFF_EMAIL_DOMAIN = '@macro.com';
-
 /**
  * Internal portal for the GTM team: mint personal 48-hour invite links and
  * watch them get opened, signed up through, and converted. Reachable at
@@ -48,8 +47,7 @@ export function InviteLinksPortal() {
   const navigate = useNavigate();
   const analytics = useAnalytics();
 
-  const isStaff = () =>
-    email()?.toLowerCase().endsWith(STAFF_EMAIL_DOMAIN) ?? false;
+  const isStaff = () => isQuewdStaffEmail(email());
 
   onMount(() => {
     analytics.pageView('gtm_invite_portal');
