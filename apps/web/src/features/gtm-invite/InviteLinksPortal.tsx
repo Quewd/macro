@@ -1,7 +1,7 @@
-import { isQuewdStaffEmail } from '@app/features/onboarding/core/staff';
+import { useIsQuewdStaff } from '@app/features/onboarding/core/staff';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { toast } from '@core/component/Toast/Toast';
-import { useEmail, useIsAuthenticated } from '@core/context/user';
+import { useIsAuthenticated } from '@core/context/user';
 import { idToDisplayName } from '@core/user/util';
 import { fireAndForget } from '@core/util/fireAndForget';
 import LogoIcon from '@icon/quewd-logo.svg';
@@ -43,11 +43,10 @@ import {
  */
 export function InviteLinksPortal() {
   const isAuthenticated = useIsAuthenticated();
-  const email = useEmail();
   const navigate = useNavigate();
   const analytics = useAnalytics();
 
-  const isStaff = () => isQuewdStaffEmail(email());
+  const isStaff = useIsQuewdStaff();
 
   onMount(() => {
     analytics.pageView('gtm_invite_portal');

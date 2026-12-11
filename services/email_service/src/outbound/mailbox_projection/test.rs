@@ -162,6 +162,7 @@ fn context() -> ProjectionContext {
             version: None,
         }),
         viewers: HashSet::new(),
+        staff: std::collections::HashSet::new(),
     }
 }
 

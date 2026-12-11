@@ -66,7 +66,7 @@ use crate::domain::error::{HarnessError, Result};
 use crate::domain::model::{
     AgentKind, AnnounceOrigin, AnnouncePrompt, CommandOutcome, DeclinedMention, DeliverAction,
     HarnessCommand, HarnessDefaults, OpenSession, PromptPeople, ReplyOutcome, ResolvedReply,
-    SessionAnnouncement, SpawnContainer, ToolApprovalChange, is_macro_staff,
+    SessionAnnouncement, SpawnContainer, ToolApprovalChange,
 };
 use crate::domain::pending::PendingCommands;
 use crate::domain::ports::{
@@ -162,6 +162,9 @@ struct AgentHarnessInner<
     /// Where reviews came from, so a wake the owner's review decision caused
     /// can act for them; without it such wakes act for nobody.
     review_origins: Option<Arc<dyn crate::domain::owner_wakes::ReviewOrigins>>,
+    /// Who is Quewd staff (the admin role), for the sandboxed-coder gate.
+    /// Without one configured nobody is staff, so the gate refuses.
+    staff: Arc<dyn roles_and_permissions::domain::port::StaffDirectory>,
     /// Discovery advances past busy or unreachable sessions and wraps each cycle.
     notification_cursor: tokio::sync::Mutex<Option<AgentSessionId>>,
     notification_drains:
@@ -401,6 +404,7 @@ where
                 external_replies: None,
                 notification_store: None,
                 review_origins: None,
+                staff: Arc::new(roles_and_permissions::domain::port::NoStaff),
                 notification_cursor: tokio::sync::Mutex::new(None),
                 notification_drains: Default::default(),
                 notification_batches: DashMap::new(),
@@ -484,6 +488,18 @@ where
         Arc::get_mut(&mut self.inner)
             .expect("configure review origins before cloning harness")
             .review_origins = Some(origins);
+        self
+    }
+
+    /// Who is Quewd staff (the admin role): the only accounts the
+    /// sandboxed-coder gate admits.
+    pub fn with_staff(
+        mut self,
+        staff: Arc<dyn roles_and_permissions::domain::port::StaffDirectory>,
+    ) -> Self {
+        Arc::get_mut(&mut self.inner)
+            .expect("configure staff before cloning harness")
+            .staff = staff;
         self
     }
 

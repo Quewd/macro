@@ -24,6 +24,7 @@ chrono = { workspace = true, features = ["serde"] }
 connection_gateway_client = { path = "../connection_gateway_client", optional = true }
 quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = ["axum"] }
 quewd_user_id = { path = "../quewd_user_id" }
+roles_and_permissions = { path = "../roles_and_permissions", default-features = false, features = ["ports"] }
 quewd_uuid = { path = "../quewd_uuid" }
 model-error-response = { path = "../model-error-response", optional = true }
 rootcause = { workspace = true }

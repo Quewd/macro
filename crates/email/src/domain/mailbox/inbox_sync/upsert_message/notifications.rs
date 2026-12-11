@@ -120,7 +120,9 @@ where
         })?;
 
     let recipient_ids = build_notification_recipients(&link.macro_id, primaries);
-    let (staff_recipients, customer_recipients) = partition_email_push_recipients(recipient_ids);
+    let staff = staff_among(ctx, recipient_ids.iter().cloned().collect()).await?;
+    let (staff_recipients, customer_recipients) =
+        partition_email_push_recipients(recipient_ids, &staff);
 
     if !staff_recipients.is_empty() {
         let mut request = notification.clone();
@@ -137,16 +139,39 @@ where
     Ok(())
 }
 
-/// Split recipients so only `@macro.com` users are on the APNS path.
+/// Split recipients so only staff (the admin role) are on the APNS path.
 fn partition_email_push_recipients(
     recipient_ids: HashSet<MacroUserIdStr<'static>>,
+    staff: &HashSet<MacroUserIdStr<'static>>,
 ) -> (
     HashSet<MacroUserIdStr<'static>>,
     HashSet<MacroUserIdStr<'static>>,
 ) {
     recipient_ids
         .into_iter()
-        .partition(|id| id.is_macro_staff())
+        .partition(|id| staff.contains(id))
+}
+
+/// Which of `users` are Quewd staff (the admin role).
+async fn staff_among<L, R, G, Q, E>(
+    ctx: &InboxSyncService<L, R, G, Q, E>,
+    users: Vec<MacroUserIdStr<'static>>,
+) -> result::Result<HashSet<MacroUserIdStr<'static>>, ProcessingError>
+where
+    L: GmailOpsLinks,
+    R: InboxSyncImportRepository,
+    G: InboxSyncImportGmail,
+    Q: InboxSyncQueue,
+    E: MacroEventBroker + InboxSyncRefresher + InboxSyncImportEffects,
+{
+    ctx.repository.staff_among(&users).await.map_err(|e| {
+        ProcessingError::Retryable(DetailedError {
+            reason: FailureReason::DatabaseQueryFailed,
+            source: e
+                .into_original()
+                .context("Failed to look up staff".to_string()),
+        })
+    })
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -221,7 +246,10 @@ where
     if thread_in_inbox(ctx, link, signal_filter(thread_id)).await? {
         return Ok(Some(NewEmailTier::Signal));
     }
-    let staff_inbox = link.macro_id.is_macro_staff()
+    let owner_is_staff = staff_among(ctx, vec![link.macro_id.clone()])
+        .await?
+        .contains(&link.macro_id);
+    let staff_inbox = owner_is_staff
         && thread_in_inbox(ctx, link, Expr::Literal(EmailLiteral::ThreadId(thread_id))).await?;
     Ok(staff_inbox.then_some(NewEmailTier::StaffInbox))
 }

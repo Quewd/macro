@@ -365,6 +365,17 @@ where
         Box::pin(self.execute_unboxed(session_id, command))
     }
 
+    /// Whether `user` is Quewd staff. A failed lookup refuses.
+    async fn is_staff(&self, user: Option<&MacroUserIdStr<'_>>) -> bool {
+        let Some(user) = user else {
+            return false;
+        };
+        roles_and_permissions::domain::port::is_staff(self.staff.as_ref(), user)
+            .await
+            .inspect_err(|e| tracing::error!(error = ?e, "staff lookup failed; refusing"))
+            .unwrap_or(false)
+    }
+
     async fn execute_unboxed(
         &self,
         session_id: AgentSessionId,
@@ -451,11 +462,15 @@ where
         if !matches!(command, HarnessCommand::Open(_)) {
             self.ensure_hydrated(session_id).await?;
         }
+        // Sandboxed coders run for staff only (the admin role).
+        let open_refused = match &command {
+            HarnessCommand::Open(open) if AgentKind::of(open.bot_id) == AgentKind::SandboxedCoder => {
+                !self.is_staff(Some(open.origin.actor())).await
+            }
+            _ => false,
+        };
         match &command {
-            HarnessCommand::Open(open)
-                if AgentKind::of(open.bot_id) == AgentKind::SandboxedCoder
-                    && !is_macro_staff(open.origin.actor()) =>
-            {
+            HarnessCommand::Open(_) if open_refused => {
                 return Err(AgentSessionError::Forbidden.into());
             }
             // The queue mutations sit behind the same staff gate as delivery:
@@ -480,7 +495,7 @@ where
                     return Err(AgentSessionError::Archived(session_id).into());
                 }
                 if AgentKind::of(session.bot_id) == AgentKind::SandboxedCoder
-                    && !actor.as_ref().is_some_and(is_macro_staff)
+                    && !self.is_staff(actor.as_ref()).await
                 {
                     return Err(AgentSessionError::Forbidden.into());
                 }

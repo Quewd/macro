@@ -320,6 +320,7 @@ fn listing_harness() -> (
         crate::domain::pending::PendingCommands::new(),
         NotifierMock::new(),
     )
+    .with_staff(crate::domain::service::test::test_staff())
     .with_session_funding(admitting_funding());
     turn_observer.bind(NoOpTurnObserver);
     (service, repo, runtimes, reports)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canBypassOnboarding, isQuewdStaffEmail } from './staff';
+import { isQuewdStaff } from './staff';
 import { restoreOnboardingStep } from './steps';
 
 describe('onboarding resume', () => {
@@ -46,30 +46,10 @@ describe('onboarding resume', () => {
   });
 });
 
-const testMailbox = 'onboarding-test@';
-
-describe('canBypassOnboarding', () => {
-  it('shows Bypass for @quewd.com accounts', () => {
-    expect(canBypassOnboarding(`${testMailbox}quewd.com`)).toBe(true);
-    expect(canBypassOnboarding(`${testMailbox.toUpperCase()}Quewd.com`)).toBe(
-      true
-    );
-    expect(canBypassOnboarding(`  ${testMailbox}quewd.com  `)).toBe(true);
-  });
-
-  it('hides Bypass from everyone else', () => {
-    expect(canBypassOnboarding('test-user@example.com')).toBe(false);
-    expect(canBypassOnboarding(`${testMailbox}notquewd.com`)).toBe(false);
-    expect(canBypassOnboarding(undefined)).toBe(false);
-    expect(canBypassOnboarding('not-an-email')).toBe(false);
-  });
-});
-
-describe('isQuewdStaffEmail', () => {
-  it('matches only the quewd.com domain', () => {
-    expect(isQuewdStaffEmail(`${testMailbox}quewd.com`)).toBe(true);
-    expect(isQuewdStaffEmail(`${testMailbox}QUEWD.com`)).toBe(true);
-    expect(isQuewdStaffEmail(`${testMailbox}sub.quewd.com`)).toBe(false);
-    expect(isQuewdStaffEmail('test-user@example.com')).toBe(false);
+describe('isQuewdStaff', () => {
+  it('is the admin role the server grants, never an email domain', () => {
+    expect(isQuewdStaff(['read:app', 'write:admin_panel'])).toBe(true);
+    expect(isQuewdStaff(['read:app'])).toBe(false);
+    expect(isQuewdStaff([])).toBe(false);
   });
 });

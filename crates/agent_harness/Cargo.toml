@@ -61,6 +61,7 @@ quewd_event_broker = { path = "../quewd_event_broker", features = ["outbound"] }
 quewd_authorization = { path = "../quewd_authorization", features = ["axum"] }
 quewd_tower_layers = { path = "../quewd_tower_layers" }
 quewd_user_id = { path = "../quewd_user_id" }
+roles_and_permissions = { path = "../roles_and_permissions", default-features = false, features = ["ports"] }
 quewd_uuid = { path = "../quewd_uuid" }
 model = { path = "../model" }
 model-entity = { path = "../model-entity" }

@@ -3,6 +3,7 @@
 #[cfg(test)]
 mod test;
 
+use roles_and_permissions::domain::port::{StaffDirectory, is_staff};
 use chrono::Utc;
 use quewd_user_id::{cowlike::CowLike, email::Email, user_id::MacroUserIdStr};
 use uuid::Uuid;
@@ -19,14 +20,16 @@ use crate::domain::{
 const DASHBOARD_LIST_LIMIT: i64 = 500;
 
 /// The concrete invite link service implementation.
-pub struct GtmInviteServiceImpl<R> {
+pub struct GtmInviteServiceImpl<R, S> {
     /// Invite link repository.
     pub repo: R,
     /// The offer every new link carries.
     pub config: GtmInviteConfig,
+    /// Who may manage links: the admin-role accounts.
+    pub staff: S,
 }
 
-impl<R: GtmInviteRepo> GtmInviteService for GtmInviteServiceImpl<R> {
+impl<R: GtmInviteRepo, S: StaffDirectory + 'static> GtmInviteService for GtmInviteServiceImpl<R, S> {
     fn config(&self) -> &GtmInviteConfig {
         &self.config
     }
@@ -37,7 +40,7 @@ impl<R: GtmInviteRepo> GtmInviteService for GtmInviteServiceImpl<R> {
         creator: &MacroUserIdStr<'_>,
         request: CreateInviteLink,
     ) -> Result<InviteLink, GtmInviteError> {
-        require_staff(creator)?;
+        require_staff(&self.staff, creator).await?;
         let request = normalize_create_request(request)?;
 
         let now = Utc::now();
@@ -67,7 +70,7 @@ impl<R: GtmInviteRepo> GtmInviteService for GtmInviteServiceImpl<R> {
         caller: &MacroUserIdStr<'_>,
         only_mine: bool,
     ) -> Result<Vec<InviteLink>, GtmInviteError> {
-        require_staff(caller)?;
+        require_staff(&self.staff, caller).await?;
         let filter = ListInviteLinks {
             created_by: only_mine.then(|| caller.clone().into_owned()),
             limit: DASHBOARD_LIST_LIMIT,
@@ -81,7 +84,7 @@ impl<R: GtmInviteRepo> GtmInviteService for GtmInviteServiceImpl<R> {
         caller: &MacroUserIdStr<'_>,
         id: Uuid,
     ) -> Result<InviteLink, GtmInviteError> {
-        require_staff(caller)?;
+        require_staff(&self.staff, caller).await?;
         let link = self
             .repo
             .get_link_by_id(id)
@@ -213,8 +216,11 @@ impl<R: GtmInviteRepo> GtmInviteService for GtmInviteServiceImpl<R> {
     }
 }
 
-fn require_staff(user: &MacroUserIdStr<'_>) -> Result<(), GtmInviteError> {
-    if user.is_macro_staff() {
+async fn require_staff(
+    staff: &impl StaffDirectory,
+    user: &MacroUserIdStr<'_>,
+) -> Result<(), GtmInviteError> {
+    if is_staff(staff, user).await.map_err(internal)? {
         Ok(())
     } else {
         Err(GtmInviteError::Forbidden)

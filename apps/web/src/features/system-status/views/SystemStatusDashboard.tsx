@@ -1,6 +1,6 @@
-import { isQuewdStaffEmail } from '@app/features/onboarding/core/staff';
+import { useIsQuewdStaff } from '@app/features/onboarding/core/staff';
 import { SERVER_HOSTS } from '@core/constant/servers';
-import { useEmail, useIsAuthenticated } from '@core/context/user';
+import { useIsAuthenticated } from '@core/context/user';
 import { idToDisplayName } from '@core/user/util';
 import CopyIcon from '@phosphor/copy.svg';
 import {
@@ -28,8 +28,7 @@ import {
  */
 export function SystemStatusDashboard() {
   const isAuthenticated = useIsAuthenticated();
-  const email = useEmail();
-  const isStaff = () => isQuewdStaffEmail(email());
+  const isStaff = useIsQuewdStaff();
 
   return (
     <div class="size-full overflow-y-auto bg-surface font-sans text-ink">

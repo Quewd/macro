@@ -1,13 +1,15 @@
-import { emailDomain } from './team';
+import { PERMISSION_IDS } from '@core/constant/permissions';
+import { useHasPermission } from '@core/context/user';
 
-const QUEWD_STAFF_DOMAIN = 'quewd.com';
-
-/** Whether the address belongs to a Quewd staff account (`@quewd.com`). */
-export function isQuewdStaffEmail(address: string | undefined): boolean {
-  return emailDomain(address) === QUEWD_STAFF_DOMAIN;
+/**
+ * Whether the account is Quewd staff: the admin role the server grants
+ * (`write:admin_panel`), never an email domain. The backend uses the same rule.
+ */
+export function isQuewdStaff(permissions: readonly string[]): boolean {
+  return permissions.includes(PERMISSION_IDS.WRITE_ADMIN_PANEL);
 }
 
-/** Whether this account gets the staff Bypass button on the onboarding flow. */
-export function canBypassOnboarding(address: string | undefined): boolean {
-  return isQuewdStaffEmail(address?.trim());
+/** Reactive staff check for the signed-in account, read from the server. */
+export function useIsQuewdStaff() {
+  return useHasPermission(PERMISSION_IDS.WRITE_ADMIN_PANEL);
 }

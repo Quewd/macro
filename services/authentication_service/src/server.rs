@@ -601,6 +601,7 @@ async fn run_server() -> anyhow::Result<()> {
     let gtm_invite_service = GtmInviteServiceImpl {
         repo: PgGtmInviteRepo::new(db.clone()),
         config: gtm_invite_config,
+        staff: MacroDB::new(db.clone()),
     };
     // Staff see PayPal plan names, not ids, for the plans billing knows.
     let paypal_plan_names = config
@@ -614,6 +615,7 @@ async fn run_server() -> anyhow::Result<()> {
     let system_status_service = Arc::new(SystemStatusServiceImpl::new(
         PgSystemStatusRepo::new(db.clone()),
         ConnectionGatewayStatusBroadcaster::new(connection_gateway_client.clone()),
+        MacroDB::new(db.clone()),
     ));
 
     let codex_connection = if let Some(key_id) = config.codex_oauth_kms_key_id() {

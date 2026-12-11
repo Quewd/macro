@@ -146,6 +146,8 @@ pub struct ProjectionContext {
     pub link: Link,
     pub message: Option<ProjectedMessage>,
     pub viewers: HashSet<MacroUserIdStr<'static>>,
+    /// The owner and viewers who are Quewd staff (the admin role).
+    pub staff: HashSet<MacroUserIdStr<'static>>,
 }
 
 pub struct MailboxNotification {
@@ -873,8 +875,8 @@ fn notifications(lease: &ProjectionLease, context: &ProjectionContext) -> Vec<Ma
         let recipients: HashSet<_> = context
             .viewers
             .iter()
-            .filter(|id| id.is_macro_staff() == staff)
-            .filter(|_| current.is_signal || context.link.macro_id.is_macro_staff())
+            .filter(|id| context.staff.contains(*id) == staff)
+            .filter(|_| current.is_signal || context.staff.contains(&context.link.macro_id))
             .cloned()
             .collect();
         if recipients.is_empty() {

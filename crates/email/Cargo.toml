@@ -44,7 +44,7 @@ gmail_senders = ["gmail_token", "dep:gmail_client", "dep:models_email"]
 gmail_token = ["dep:authentication_service_client", "dep:google_token", "dep:redis", "ports"]
 http_client = ["dep:reqwest", "ports"]
 inbound = ["ports"]
-outbound = ["dep:calendar_events", "dep:entity_access_db_utils", "dep:sqlx", "ports"]
+outbound = ["dep:calendar_events", "dep:entity_access_db_utils", "dep:sqlx", "ports", "roles_and_permissions/outbound"]
 sqs = ["dep:models_email", "dep:sqs_client", "ports"]
 ports = ["crm/ports", "dep:chrono-tz", "dep:tokio", "dep:upstream_error", "frecency/ports"]
 # The S3 adapter for staged draft attachments.
@@ -95,6 +95,7 @@ quewd_event_broker = { path = "../quewd_event_broker", default-features = false 
 quewd_event_topics = { path = "../quewd_event_topics" }
 entity_mutation = { path = "../entity_mutation" }
 quewd_user_id = { path = "../quewd_user_id" }
+roles_and_permissions = { path = "../roles_and_permissions", default-features = false, features = ["ports"] }
 quewd_uuid = { path = "../quewd_uuid" }
 model-entity = { path = "../model-entity" }
 non_empty = { path = "../non_empty", optional = true }

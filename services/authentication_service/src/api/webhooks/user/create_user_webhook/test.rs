@@ -14,7 +14,8 @@ use serde_json::Value;
 use quewd_user_id::user_id::MacroUserIdStr;
 
 use roles_and_permissions::domain::{
-    model::UserRolesAndPermissionsError, port::StaffDirectory,
+    model::UserRolesAndPermissionsError,
+    port::{StaffDirectory, StaffFuture},
 };
 
 use super::{
@@ -26,16 +27,23 @@ use super::{
 struct FixedStaff(Result<Vec<&'static str>, ()>);
 
 impl StaffDirectory for FixedStaff {
-    async fn staff_user_ids(
-        &self,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, UserRolesAndPermissionsError> {
-        match &self.0 {
-            Ok(ids) => Ok(ids
-                .iter()
-                .map(|id| MacroUserIdStr::try_from(id.to_string()).unwrap())
-                .collect()),
-            Err(()) => Err(UserRolesAndPermissionsError::UserDoesNotExist),
-        }
+    fn staff_user_ids(&self) -> StaffFuture<'_, Vec<MacroUserIdStr<'static>>> {
+        Box::pin(async {
+            match &self.0 {
+                Ok(ids) => Ok(ids
+                    .iter()
+                    .map(|id| MacroUserIdStr::try_from(id.to_string()).unwrap())
+                    .collect()),
+                Err(()) => Err(UserRolesAndPermissionsError::UserDoesNotExist),
+            }
+        })
+    }
+
+    fn staff_among<'a>(
+        &'a self,
+        _users: &'a [MacroUserIdStr<'static>],
+    ) -> StaffFuture<'a, std::collections::HashSet<MacroUserIdStr<'static>>> {
+        unreachable!("the support channel reads the whole staff list")
     }
 }
 

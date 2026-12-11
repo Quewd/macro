@@ -852,6 +852,7 @@ async fn rejection_persistence_failure_keeps_work_and_defers_reply_resolution() 
             crate::domain::pending::PendingCommands::new(),
             NotifierMock::new(),
         )
+    .with_staff(crate::domain::service::test::test_staff())
         .with_session_funding(admitting_funding());
         service.inner.queues.enqueue(id, entry.clone()).unwrap();
         service.inner.busy.admit(id);

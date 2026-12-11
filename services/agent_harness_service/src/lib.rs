@@ -2006,6 +2006,10 @@ pub async fn run() -> anyhow::Result<()> {
             )),
         )))
         .with_conversation_turns(conversation_turns)
+        // Sandboxed coders admit staff only: the admin role, never a domain.
+        .with_staff(Arc::new(roles_and_permissions::outbound::pgpool::MacroDB::new(
+            pool.clone(),
+        )))
         .with_worker_idle_timeout(config.agent_session_idle_timeout()?)
         // Kill switch for retrying idle releases that kept their session.
         .with_idle_release_flags(feature_flags.clone())

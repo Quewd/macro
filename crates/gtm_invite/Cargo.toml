@@ -33,6 +33,7 @@ quewd_authorization = { path = "../quewd_authorization", optional = true, defaul
   "axum",
 ] }
 quewd_user_id = { path = "../quewd_user_id" }
+roles_and_permissions = { path = "../roles_and_permissions", default-features = false, features = ["ports"] }
 quewd_uuid = { path = "../quewd_uuid" }
 rate_limit = { path = "../rate_limit", features = ["axum"] }
 

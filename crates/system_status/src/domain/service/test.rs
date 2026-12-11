@@ -1,4 +1,5 @@
 use quewd_user_id::user_id::MacroUserIdStr;
+use roles_and_permissions::domain::port::StaffList;
 
 use super::SystemStatusServiceImpl;
 use crate::domain::{
@@ -8,7 +9,12 @@ use crate::domain::{
 };
 
 fn staff() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::parse_from_str("macro|oncall@macro.com").unwrap()
+    MacroUserIdStr::parse_from_str("macro|oncall@example.com").unwrap()
+}
+
+/// The admin-role accounts: only [`staff`].
+fn staff_list() -> StaffList {
+    StaffList(vec![staff()])
 }
 
 fn degraded(message: &str) -> SystemStatus {
@@ -19,7 +25,7 @@ fn degraded(message: &str) -> SystemStatus {
 
 #[tokio::test]
 async fn current_status_is_operational_before_any_update() {
-    let service = SystemStatusServiceImpl::new(FakeRepo::default(), FakeBroadcaster::default());
+    let service = SystemStatusServiceImpl::new(FakeRepo::default(), FakeBroadcaster::default(), staff_list());
 
     let current = service.current_status().await.unwrap();
 
@@ -35,7 +41,7 @@ async fn current_status_is_operational_before_any_update() {
 
 #[tokio::test]
 async fn set_status_stores_it_as_current_and_broadcasts_it() {
-    let service = SystemStatusServiceImpl::new(FakeRepo::default(), FakeBroadcaster::default());
+    let service = SystemStatusServiceImpl::new(FakeRepo::default(), FakeBroadcaster::default(), staff_list());
 
     let update = service
         .set_status(&staff(), degraded("Search is slow"))
@@ -53,7 +59,7 @@ async fn set_status_stores_it_as_current_and_broadcasts_it() {
 
 #[tokio::test]
 async fn newest_update_wins_and_history_keeps_every_update() {
-    let service = SystemStatusServiceImpl::new(FakeRepo::default(), FakeBroadcaster::default());
+    let service = SystemStatusServiceImpl::new(FakeRepo::default(), FakeBroadcaster::default(), staff_list());
 
     service
         .set_status(&staff(), degraded("Search is slow"))
@@ -89,6 +95,7 @@ async fn set_status_succeeds_when_the_broadcast_fails() {
             fail: true,
             ..FakeBroadcaster::default()
         },
+        staff_list(),
     );
 
     service
@@ -104,7 +111,7 @@ async fn set_status_succeeds_when_the_broadcast_fails() {
 
 #[tokio::test]
 async fn non_staff_cannot_set_status_or_read_history() {
-    let service = SystemStatusServiceImpl::new(FakeRepo::default(), FakeBroadcaster::default());
+    let service = SystemStatusServiceImpl::new(FakeRepo::default(), FakeBroadcaster::default(), staff_list());
     let outsider = MacroUserIdStr::parse_from_str("macro|someone@example.com").unwrap();
 
     let set = service
@@ -160,4 +167,17 @@ fn wire_shape_is_flat_and_omits_message_when_operational() {
         )
         .is_err()
     );
+}
+
+/// Staff is the admin role, never an email domain.
+#[tokio::test]
+async fn an_old_domain_account_without_the_admin_role_is_refused() {
+    let service = SystemStatusServiceImpl::new(FakeRepo::default(), FakeBroadcaster::default(), staff_list());
+    let old_domain = MacroUserIdStr::parse_from_str("macro|someone@macro.com").unwrap();
+
+    let set = service
+        .set_status(&old_domain, degraded("Search is slow"))
+        .await;
+
+    assert!(matches!(set, Err(SystemStatusError::Forbidden)));
 }

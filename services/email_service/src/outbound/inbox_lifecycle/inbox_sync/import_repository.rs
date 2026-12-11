@@ -184,6 +184,17 @@ impl InboxSyncNotificationFacts for PgInboxSync {
             .await
             .map_err(Into::into)
     }
+    async fn staff_among(
+        &self,
+        users: &[MacroUserIdStr<'static>],
+    ) -> Result<HashSet<MacroUserIdStr<'static>>, Self::Err> {
+        use roles_and_permissions::domain::port::StaffDirectory;
+        roles_and_permissions::outbound::pgpool::MacroDB::new(self.0.clone())
+            .staff_among(users)
+            .await
+            .map_err(anyhow::Error::from)
+            .map_err(Into::into)
+    }
     async fn previews(
         &self,
         query: PreviewCursorQuery,

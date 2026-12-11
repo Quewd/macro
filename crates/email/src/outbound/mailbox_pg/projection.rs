@@ -97,10 +97,12 @@ impl MailboxProjectionRepository for PgMailboxSync {
         } else {
             None
         };
+        let staff = staff_among(&self.db, &link.macro_id, &viewers).await?;
         Ok(Some(ProjectionContext {
             link,
             message,
             viewers,
+            staff,
         }))
     }
 
@@ -186,4 +188,24 @@ impl PgMailboxSync {
             version: facts.provider_version,
         }))
     }
+}
+
+/// Which of the owner and viewers are Quewd staff (the admin role).
+async fn staff_among(
+    db: &sqlx::PgPool,
+    owner: &MacroUserIdStr<'static>,
+    viewers: &HashSet<MacroUserIdStr<'static>>,
+) -> Result<HashSet<MacroUserIdStr<'static>>, MailboxError> {
+    use roles_and_permissions::domain::port::StaffDirectory;
+    let mut people: Vec<_> = viewers.iter().cloned().collect();
+    if !viewers.contains(owner) {
+        people.push(owner.clone());
+    }
+    roles_and_permissions::outbound::pgpool::MacroDB::new(db.clone())
+        .staff_among(&people)
+        .await
+        .map_err(|e| {
+            tracing::error!(error = ?e, "staff lookup failed");
+            MailboxError::Persistence
+        })
 }

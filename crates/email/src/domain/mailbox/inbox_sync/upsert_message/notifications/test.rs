@@ -50,26 +50,38 @@ fn skips_unparseable_primaries_keeping_valid_ones() {
 
 #[test]
 fn staff_recipients_are_split_onto_the_apns_path() {
-    let (staff, customers) = partition_email_push_recipients(HashSet::from([
-        id("macro|staff@macro.com"),
-        id("macro|staff+notify@macro.com"),
-        id("macro|user@example.com"),
-    ]));
-
-    assert_eq!(
-        staff,
+    let admins = HashSet::from([id("macro|staff@example.com"), id("macro|ops@example.org")]);
+    let (staff, customers) = partition_email_push_recipients(
         HashSet::from([
-            id("macro|staff@macro.com"),
-            id("macro|staff+notify@macro.com"),
-        ])
+            id("macro|staff@example.com"),
+            id("macro|ops@example.org"),
+            id("macro|user@example.com"),
+        ]),
+        &admins,
     );
+
+    assert_eq!(staff, admins);
     assert_eq!(customers, HashSet::from([id("macro|user@example.com")]));
+}
+
+/// Staff is the admin role, never an email domain.
+#[test]
+fn an_old_domain_recipient_without_the_admin_role_stays_off_the_apns_path() {
+    let (staff, customers) = partition_email_push_recipients(
+        HashSet::from([id("macro|someone@macro.com")]),
+        &HashSet::new(),
+    );
+
+    assert!(staff.is_empty());
+    assert_eq!(customers, HashSet::from([id("macro|someone@macro.com")]));
 }
 
 #[test]
 fn customer_only_recipients_do_not_take_the_apns_path() {
-    let (staff, customers) =
-        partition_email_push_recipients(HashSet::from([id("macro|user@example.com")]));
+    let (staff, customers) = partition_email_push_recipients(
+        HashSet::from([id("macro|user@example.com")]),
+        &HashSet::from([id("macro|staff@example.com")]),
+    );
 
     assert!(staff.is_empty());
     assert_eq!(customers, HashSet::from([id("macro|user@example.com")]));

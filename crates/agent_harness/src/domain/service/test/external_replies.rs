@@ -519,6 +519,7 @@ async fn creation_retries_repair_reservation_for_both_primary_key_and_thread_con
         crate::domain::pending::PendingCommands::new(),
         NotifierMock::new(),
     )
+    .with_staff(crate::domain::service::test::test_staff())
     .with_session_funding(admitting_funding())
     .with_external_replies(store.clone());
     let id = AgentSessionId::new();
