@@ -622,7 +622,7 @@ describe('the pairing row', () => {
       />
     ));
     return screen
-      .getByText('Run Claude Code and Codex in Quewd')
+      .getByText('Coding agents on your computer (Claude Code, Codex and more)')
       .closest('[role=row]')?.textContent;
   }
   const mac = (overrides: Partial<Harness>): Harness => ({

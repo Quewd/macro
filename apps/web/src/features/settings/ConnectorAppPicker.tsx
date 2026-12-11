@@ -1,6 +1,7 @@
 import { ConnectedAppIcon } from '@core/connectors/ConnectedAppIcon';
 import { ConnectorIcon } from '@core/connectors/ConnectorIcon';
 import { createConnectAction } from '@core/connectors/connect-action';
+import { COMING_SOON, canConnectApp } from '@core/connectors/quewd-apps';
 import { fireAndForget } from '@core/util/fireAndForget';
 import SpinnerIcon from '@icon/system/regular/spinner-gap.svg';
 import XIcon from '@icon/system/regular/x.svg';
@@ -233,11 +234,16 @@ function SelectedAppRow(props: {
       }
     >
       <Show when={props.connectionsReady() && state() === 'disconnected'}>
-        <ConnectAction
-          label="Connect"
-          loading={busy()}
-          onClick={() => fireAndForget(connect(), 'agent-settings')}
-        />
+        <Show
+          when={canConnectApp(props.server.app_slug)}
+          fallback={<span class="text-xs text-ink-muted">{COMING_SOON}</span>}
+        >
+          <ConnectAction
+            label="Connect"
+            loading={busy()}
+            onClick={() => fireAndForget(connect(), 'agent-settings')}
+          />
+        </Show>
       </Show>
       <Button
         type="button"

@@ -508,13 +508,13 @@ export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
     localAgentsState(harnesses.isSuccess ? harnesses.data : undefined);
   items.unshift({
     id: 'local-agents',
-    name: 'Run Claude Code and Codex in Quewd',
+    name: 'Coding agents on your computer (Claude Code, Codex and more)',
     kind: 'native',
     icon: <DesktopIcon />,
     get description() {
       const paired = state().paired;
       if (paired.length > 0) return `Paired: ${paired.join(', ')}`;
-      return 'Pair your computer so Quewd chats run on Claude Code or Codex there, each session streamed into Quewd.';
+      return 'Pair your computer so Quewd chats run on Claude Code, Codex or another coding agent there, each session streamed into Quewd.';
     },
     categories: ['AI apps'],
     get status() {

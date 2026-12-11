@@ -4,6 +4,7 @@ import {
   clearPendingConnectApp,
   pendingConnectApp,
 } from '@core/connectors/pendingConnect';
+import { isIntegrationReady } from '@core/connectors/quewd-apps';
 import { fireAndForget } from '@core/util/fireAndForget';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import {
@@ -54,7 +55,6 @@ import {
   type ProviderId,
 } from './model';
 import { CATALOG_HIDDEN_SLUGS, OWN_ROW_APPS } from './provider-meta';
-import { isIntegrationReady } from './readiness';
 import { SlackChannelImportFlow } from './slack-channel-import/SlackChannelImportFlow';
 import { useConnectionsModel } from './use-connections-model';
 import {
@@ -232,10 +232,7 @@ function IntegrationsOverview(
   // The catalog is Pipedream's app directory; without Quewd's own Pipedream
   // project every request fails, so it is neither fetched nor shown.
   const catalogReady = isIntegrationReady('catalog');
-  const catalog = createConnectorCatalogSearch(
-    () => CATALOG_HIDDEN_SLUGS,
-    () => catalogReady
-  );
+  const catalog = createConnectorCatalogSearch(() => CATALOG_HIDDEN_SLUGS);
   const search = (value: string) => {
     setQuery(value);
     catalog.onSearchInput(value);

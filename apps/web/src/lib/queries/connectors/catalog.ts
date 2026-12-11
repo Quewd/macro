@@ -1,3 +1,4 @@
+import { isIntegrationReady } from '@core/connectors/quewd-apps';
 import { debouncedDependent } from '@core/util/debounce';
 import { throwOnErr } from '@core/util/result';
 import { queryReadyGate } from '@queries/gate';
@@ -98,11 +99,13 @@ export function useConnectorCatalogIconsQuery() {
  * Debounced search over the connector catalog, shared by every surface that
  * offers apps to connect. Holds the query and the input/committed search
  * split; the caller owns presentation. `exclude` drops apps the surface has
- * already accounted for, by slug. `enabled` false never asks the server.
+ * already accounted for, by slug. The catalog is Pipedream's directory: until
+ * Quewd has its own Pipedream project every request fails, so it is not
+ * asked for (`isIntegrationReady('catalog')`).
  */
 export function createConnectorCatalogSearch(
   exclude: Accessor<ReadonlySet<string>>,
-  enabled: Accessor<boolean> = () => true
+  enabled: Accessor<boolean> = () => isIntegrationReady('catalog')
 ) {
   const [searchInput, setSearchInput] = createSignal('');
   const onSearchInput = (value: string) => setSearchInput(value);

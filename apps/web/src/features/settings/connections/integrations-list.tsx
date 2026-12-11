@@ -1,11 +1,11 @@
 import { rowPillClasses } from '@app/features/entity/components/row-pill';
 import { TAG_COLORS } from '@app/features/property/tags/tagColors';
+import { COMING_SOON } from '@core/connectors/quewd-apps';
 import { Badge, cn, TagDot } from '@ui';
 import { type Component, For, type JSX, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { settingsTarget } from '../core/settings-target';
 import { type ConnectionState, StatusDot } from '../integration-ui';
-import { COMING_SOON } from './readiness';
 
 /** Whether an integration is in use; connected rows sort to the top. */
 export type IntegrationStatus = ConnectionState | 'available';

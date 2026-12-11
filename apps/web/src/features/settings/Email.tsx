@@ -3,6 +3,7 @@ import {
   type TurnOffCalendarTarget,
 } from '@app/features/calendar/components/TurnOffCalendarDialog';
 import { toast } from '@core/component/Toast/Toast';
+import { COMING_SOON, isIntegrationReady } from '@core/connectors/quewd-apps';
 import {
   ENABLE_INBOX_RESYNC,
   ENABLE_INBOX_SYNC_STATUS,
@@ -279,11 +280,18 @@ export function EmailCard(props: { class?: string } = {}) {
             }
             description="Sync a Gmail or Google Workspace inbox into Quewd Email."
           >
-            <ConnectAction
-              label="Connect"
-              ariaLabel="Connect a Google Workspace account"
-              onClick={() => onConnectEmail('GMAIL')}
-            />
+            <Show
+              when={isIntegrationReady('gmail')}
+              fallback={
+                <span class="text-xs text-ink-muted">{COMING_SOON}</span>
+              }
+            >
+              <ConnectAction
+                label="Connect"
+                ariaLabel="Connect a Google Workspace account"
+                onClick={() => onConnectEmail('GMAIL')}
+              />
+            </Show>
           </IntegrationRow>
         </SettingsSurface>
         <Show when={outlookOffered()}>
@@ -294,11 +302,18 @@ export function EmailCard(props: { class?: string } = {}) {
               badge={<OutlookBetaBadge />}
               description="Sync an Outlook.com or Microsoft 365 inbox into Quewd Email."
             >
-              <ConnectAction
-                label="Connect"
-                ariaLabel="Connect an Outlook account"
-                onClick={() => onConnectEmail('OUTLOOK')}
-              />
+              <Show
+                when={isIntegrationReady('outlook')}
+                fallback={
+                  <span class="text-xs text-ink-muted">{COMING_SOON}</span>
+                }
+              >
+                <ConnectAction
+                  label="Connect"
+                  ariaLabel="Connect an Outlook account"
+                  onClick={() => onConnectEmail('OUTLOOK')}
+                />
+              </Show>
             </IntegrationRow>
           </SettingsSurface>
         </Show>

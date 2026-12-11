@@ -22,7 +22,15 @@ import {
 } from '@tanstack/solid-query';
 import { Suspense } from 'solid-js';
 import { createStore } from 'solid-js/store';
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { Agents } from './Agents';
 import {
   agentSettingsRequest,
@@ -400,6 +408,9 @@ const MACROD_HARNESS = {
 } satisfies Harness;
 
 describe('Agents', () => {
+  // The app picker needs Pipedream; these tests assume Quewd has it.
+  beforeEach(() => vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', 'all'));
+  afterEach(() => vi.unstubAllEnvs());
   it('returns from a phone agent editor to its list before navigating away', () => {
     device.touch = true;
     updateSearchParams({ createAgent: 'true' });

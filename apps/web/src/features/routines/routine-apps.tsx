@@ -1,4 +1,5 @@
 import { createConnectAction } from '@core/connectors/connect-action';
+import { COMING_SOON, canConnectApp } from '@core/connectors/quewd-apps';
 import { fireAndForget } from '@core/util/fireAndForget';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import { Popover } from '@kobalte/core/popover';
@@ -130,12 +131,17 @@ export function RoutineConnectApp(props: { app: RoutineApp }) {
   });
   return (
     <span ref={anchor} class="contents">
-      <ConnectAction
-        label="Connect"
-        ariaLabel={`Connect ${props.app.server_name}`}
-        loading={busy()}
-        onClick={() => fireAndForget(connect(), 'routines')}
-      />
+      <Show
+        when={canConnectApp(props.app.app_slug)}
+        fallback={<span class="text-xs text-ink-muted">{COMING_SOON}</span>}
+      >
+        <ConnectAction
+          label="Connect"
+          ariaLabel={`Connect ${props.app.server_name}`}
+          loading={busy()}
+          onClick={() => fireAndForget(connect(), 'routines')}
+        />
+      </Show>
     </span>
   );
 }

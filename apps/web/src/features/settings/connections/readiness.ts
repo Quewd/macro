@@ -1,50 +1,6 @@
 import type { Harness } from '@service-storage/client';
 import type { IntegrationStatus } from './integrations-list';
 
-/**
- * Integrations whose Connect needs an app registered under Quewd's own name
- * (an OAuth client id and secret, or a Pipedream project). Until one is, the
- * row says "Coming soon" instead of offering a Connect that fails.
- */
-export const NEEDS_QUEWD_APP = {
-  gmail: 'a Google OAuth client with the Gmail and Calendar scopes',
-  outlook: 'a Microsoft Entra app with the Mail and Calendar scopes',
-  github: 'a GitHub OAuth app and a GitHub App (pull request sync)',
-  slack: 'a Pipedream Connect project (or a Slack app)',
-  linear: 'a Pipedream Connect project (or a Linear OAuth app)',
-  notion: 'a Pipedream Connect project (or a Notion integration)',
-  granola: 'a Pipedream Connect project',
-  catalog: 'a Pipedream Connect project (the app directory)',
-} as const;
-
-export type GatedIntegration = keyof typeof NEEDS_QUEWD_APP;
-
-export const COMING_SOON = 'Coming soon';
-
-/**
- * Which gated integrations are switched on, from a comma list of ids or
- * `all`. Unset means none: no Quewd app is registered yet.
- */
-export function readyIntegrations(
-  raw: string | undefined
-): ReadonlySet<string> {
-  const ids = (raw ?? '')
-    .split(',')
-    .map((id) => id.trim().toLowerCase())
-    .filter(Boolean);
-  if (ids.includes('all')) return new Set(Object.keys(NEEDS_QUEWD_APP));
-  return new Set(ids);
-}
-
-/** Whether `id` can connect here; ids that need no Quewd app always can. */
-export function isIntegrationReady(
-  id: string,
-  raw: string | undefined = import.meta.env.VITE_QUEWD_INTEGRATIONS_READY
-): boolean {
-  if (!(id in NEEDS_QUEWD_APP)) return true;
-  return readyIntegrations(raw).has(id);
-}
-
 /** What the "run coding agents in Quewd" row shows. */
 export type LocalAgentsState = {
   status: IntegrationStatus;
@@ -69,10 +25,32 @@ export function localAgentsState(
       !harness.computer_id &&
       !harness.team_agent_user_id
   );
-  const paired = [...new Set(own.map((harness) => harness.name))];
+  const paired = [...new Set(own.map((harness) => pairedLabel(harness.name)))];
   const online = own.some((harness) => harness.connected);
   if (online) return { status: 'connected', paired };
   if (own.length > 0)
     return { status: 'disconnected', statusLabel: 'Offline', paired };
   return { status: 'available', paired };
+}
+
+/** The coding agent a pairing name ends in, by the name its agent goes by. */
+const AGENT_NAMES: [RegExp, string][] = [
+  [/claude/i, 'Claude Code'],
+  [/chatgpt|codex|openai/i, 'Codex'],
+  [/hermes/i, 'Hermes'],
+  [/opencode/i, 'OpenCode'],
+  [/openclaw/i, 'OpenClaw'],
+];
+
+/**
+ * A paired computer as "<computer> (<agent>)", naming the agent it runs:
+ * Codex signs in with a ChatGPT account, so "(ChatGPT)" reads "(Codex)".
+ * A name with no agent in brackets is shown as it is.
+ */
+export function pairedLabel(name: string): string {
+  const parts = /^(.*\S)\s*\(([^()]+)\)\s*$/.exec(name);
+  if (!parts) return name;
+  const [, computer, agent] = parts;
+  const known = AGENT_NAMES.find(([pattern]) => pattern.test(agent));
+  return `${computer} (${known ? known[1] : agent})`;
 }

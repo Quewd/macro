@@ -1,11 +1,6 @@
 import type { Harness } from '@service-storage/client';
 import { describe, expect, it } from 'vitest';
-import {
-  isIntegrationReady,
-  localAgentsState,
-  NEEDS_QUEWD_APP,
-  readyIntegrations,
-} from './readiness';
+import { localAgentsState, pairedLabel } from './readiness';
 
 function harness(overrides: Partial<Harness> = {}): Harness {
   return {
@@ -25,40 +20,6 @@ function harness(overrides: Partial<Harness> = {}): Harness {
   };
 }
 
-describe('readyIntegrations', () => {
-  it('reads nothing as ready when unset', () => {
-    expect(readyIntegrations(undefined).size).toBe(0);
-    expect(readyIntegrations('').size).toBe(0);
-  });
-
-  it('reads a comma list, ignoring case and spaces', () => {
-    expect([...readyIntegrations(' Slack, linear ,')]).toEqual([
-      'slack',
-      'linear',
-    ]);
-  });
-
-  it('reads all as every gated integration', () => {
-    expect([...readyIntegrations('all')].sort()).toEqual(
-      Object.keys(NEEDS_QUEWD_APP).sort()
-    );
-  });
-});
-
-describe('isIntegrationReady', () => {
-  it('holds back every row that needs a Quewd app until switched on', () => {
-    for (const id of Object.keys(NEEDS_QUEWD_APP))
-      expect(isIntegrationReady(id, undefined)).toBe(false);
-    expect(isIntegrationReady('slack', 'slack')).toBe(true);
-    expect(isIntegrationReady('linear', 'slack')).toBe(false);
-  });
-
-  it('never holds back rows that need no Quewd app', () => {
-    expect(isIntegrationReady('local-agents', undefined)).toBe(true);
-    expect(isIntegrationReady('macro-mcp', undefined)).toBe(true);
-  });
-});
-
 describe('localAgentsState', () => {
   it('is Connected when one of my paired computers is online, and names them', () => {
     const state = localAgentsState([
@@ -68,7 +29,7 @@ describe('localAgentsState', () => {
     expect(state.status).toBe('connected');
     expect(state.paired).toEqual([
       "Eric's Mac (Claude Code)",
-      "Eric's Mac (ChatGPT)",
+      "Eric's Mac (Codex)",
     ]);
   });
 
@@ -90,5 +51,22 @@ describe('localAgentsState', () => {
         }),
       ]).status
     ).toBe('available');
+  });
+});
+
+describe('pairedLabel', () => {
+  it('names the agent a pairing runs, Codex for a ChatGPT sign-in', () => {
+    expect(pairedLabel("Eric's Mac (ChatGPT)")).toBe("Eric's Mac (Codex)");
+    expect(pairedLabel("Eric's Mac (Claude Code)")).toBe(
+      "Eric's Mac (Claude Code)"
+    );
+    expect(pairedLabel('Studio box (Hermes agent)')).toBe(
+      'Studio box (Hermes)'
+    );
+  });
+
+  it('keeps a name with no agent, or an agent it does not know, as it is', () => {
+    expect(pairedLabel('Office Mac')).toBe('Office Mac');
+    expect(pairedLabel('Office Mac (Aider)')).toBe('Office Mac (Aider)');
   });
 });
