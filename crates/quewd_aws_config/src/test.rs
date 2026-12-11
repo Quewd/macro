@@ -216,3 +216,49 @@ fn test_transform_leaves_an_endpoint_by_address_alone() {
         input
     );
 }
+
+#[test]
+fn object_storage_switch_defaults_to_unchanged() {
+    assert_eq!(ObjectStorage::parse(None, None), Ok(ObjectStorage::Default));
+    assert_eq!(
+        ObjectStorage::parse(Some("  "), None),
+        Ok(ObjectStorage::Default)
+    );
+    assert!(!ObjectStorage::Default.is_remote());
+}
+
+#[test]
+fn object_storage_switch_aws_uses_the_given_region() {
+    assert_eq!(
+        ObjectStorage::parse(Some("aws"), Some("us-east-2")),
+        Ok(ObjectStorage::Aws {
+            region: "us-east-2".into()
+        })
+    );
+    assert_eq!(
+        ObjectStorage::parse(Some("aws"), None),
+        Ok(ObjectStorage::Aws {
+            region: "us-east-1".into()
+        })
+    );
+}
+
+#[test]
+fn object_storage_switch_r2_endpoint_defaults_to_auto_region() {
+    let storage =
+        ObjectStorage::parse(Some("https://account.r2.cloudflarestorage.com/"), None).unwrap();
+    assert_eq!(
+        storage,
+        ObjectStorage::Endpoint {
+            url: "https://account.r2.cloudflarestorage.com".into(),
+            region: "auto".into(),
+        }
+    );
+    assert!(storage.is_remote());
+}
+
+#[test]
+fn object_storage_switch_refuses_typos() {
+    assert!(ObjectStorage::parse(Some("r2"), None).is_err());
+    assert!(ObjectStorage::parse(Some("AWS"), None).is_err());
+}

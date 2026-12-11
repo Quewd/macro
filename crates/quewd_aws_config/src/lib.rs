@@ -16,11 +16,150 @@ maybe_env_var! {
     pub struct LocalAwsPublicUrl;
 }
 
+maybe_env_var! {
+    /// The one switch that moves object storage (S3 only) off LocalStack while
+    /// queues, tables and keys stay where `LOCAL_AWS_URL` points.
+    /// Unset: unchanged. `aws`: real Amazon S3 with the default credential
+    /// chain (instance role). An `https://` URL: that S3-compatible endpoint,
+    /// e.g. Cloudflare R2 `https://<account-id>.r2.cloudflarestorage.com`.
+    #[derive(Clone)]
+    pub struct ObjectStorageEndpoint;
+}
+
+maybe_env_var! {
+    /// Region for `OBJECT_STORAGE_ENDPOINT`. Defaults: `us-east-1` for `aws`, `auto` otherwise.
+    #[derive(Clone)]
+    pub struct ObjectStorageRegion;
+}
+
+maybe_env_var! {
+    /// Access key for an `https://` `OBJECT_STORAGE_ENDPOINT` (R2 API token).
+    #[derive(Clone)]
+    pub struct ObjectStorageAccessKeyId;
+}
+
+maybe_env_var! {
+    /// Secret for an `https://` `OBJECT_STORAGE_ENDPOINT` (R2 API token).
+    #[derive(Clone)]
+    pub struct ObjectStorageSecretAccessKey;
+}
+
+/// Where S3 objects live, decided by `OBJECT_STORAGE_ENDPOINT`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ObjectStorage {
+    /// Same as `get_macro_aws_config` (LocalStack when `LOCAL_AWS_URL` is set).
+    Default,
+    /// Real Amazon S3, default credential chain.
+    Aws {
+        /// AWS region of the buckets.
+        region: String,
+    },
+    /// An S3-compatible endpoint such as Cloudflare R2.
+    Endpoint {
+        /// Endpoint URL.
+        url: String,
+        /// Signing region (`auto` for R2).
+        region: String,
+    },
+}
+
+impl ObjectStorage {
+    /// Parses the switch value. Anything that is not `aws` or an http(s) URL
+    /// is refused, so a typo cannot silently fall back to LocalStack.
+    pub fn parse(endpoint: Option<&str>, region: Option<&str>) -> Result<Self, String> {
+        match endpoint.map(str::trim).filter(|v| !v.is_empty()) {
+            None => Ok(Self::Default),
+            Some("aws") => Ok(Self::Aws {
+                region: region.unwrap_or("us-east-1").to_owned(),
+            }),
+            Some(url) if url.starts_with("https://") || url.starts_with("http://") => {
+                Ok(Self::Endpoint {
+                    url: url.trim_end_matches('/').to_owned(),
+                    region: region.unwrap_or("auto").to_owned(),
+                })
+            }
+            Some(other) => Err(format!(
+                "OBJECT_STORAGE_ENDPOINT must be `aws` or an https:// URL, got `{other}`"
+            )),
+        }
+    }
+
+    /// Reads the switch from the environment. Panics on an invalid value at startup.
+    pub fn from_env() -> Self {
+        let endpoint = ObjectStorageEndpoint::new();
+        let region = ObjectStorageRegion::new();
+        Self::parse(
+            endpoint.as_ref().map(|v| v.as_ref()),
+            region.as_ref().map(|v| v.as_ref()),
+        )
+        .unwrap_or_else(|e| panic!("{e}"))
+    }
+
+    /// True when objects live outside LocalStack, so URLs must not be rewritten.
+    pub fn is_remote(&self) -> bool {
+        !matches!(self, Self::Default)
+    }
+}
+
 /// Creates an S3 client
 #[cfg(feature = "s3")]
 pub async fn s3_client() -> aws_sdk_s3::Client {
-    let s3_config = aws_sdk_s3::config::Builder::from(&get_macro_aws_config().await)
-        .force_path_style(is_local_aws())
+    let storage = ObjectStorage::from_env();
+    let credentials = match &storage {
+        ObjectStorage::Endpoint { .. } => Some((
+            ObjectStorageAccessKeyId::new()
+                .expect("OBJECT_STORAGE_ACCESS_KEY_ID is required with an endpoint URL")
+                .as_ref()
+                .to_owned(),
+            ObjectStorageSecretAccessKey::new()
+                .expect("OBJECT_STORAGE_SECRET_ACCESS_KEY is required with an endpoint URL")
+                .as_ref()
+                .to_owned(),
+        )),
+        _ => None,
+    };
+    s3_client_for(storage, credentials).await
+}
+
+/// Creates an S3 client for the given object storage. `credentials` (access
+/// key, secret) are used only with [`ObjectStorage::Endpoint`].
+#[cfg(feature = "s3")]
+pub async fn s3_client_for(
+    storage: ObjectStorage,
+    credentials: Option<(String, String)>,
+) -> aws_sdk_s3::Client {
+    let (sdk_config, path_style) = match storage {
+        ObjectStorage::Default => (get_macro_aws_config().await, is_local_aws()),
+        ObjectStorage::Aws { region } => (
+            aws_config::defaults(aws_config::BehaviorVersion::latest())
+                .region(aws_config::Region::new(region))
+                .load()
+                .await,
+            false,
+        ),
+        ObjectStorage::Endpoint { url, region } => {
+            let (key, secret) =
+                credentials.expect("an endpoint URL needs an access key and secret");
+            (
+                aws_config::defaults(aws_config::BehaviorVersion::latest())
+                    .region(aws_config::Region::new(region))
+                    .endpoint_url(url)
+                    .credentials_provider(aws_sdk_s3::config::Credentials::new(
+                        key,
+                        secret,
+                        None,
+                        None,
+                        "object-storage-endpoint",
+                    ))
+                    .load()
+                    .await,
+                // Path style needs no per-bucket DNS; R2 and S3 both accept it.
+                true,
+            )
+        }
+    };
+    let s3_config = aws_sdk_s3::config::Builder::from(&sdk_config)
+        .force_path_style(path_style)
         .build();
     aws_sdk_s3::Client::from_conf(s3_config)
 }
@@ -99,7 +238,7 @@ fn transform_local_url(url: &str, public_url: Option<&str>) -> String {
 /// `LOCAL_AWS_PUBLIC_URL`, when set by the local stack, supplies the browser-facing
 /// endpoint so named instances can use their HTTPS storage proxy.
 pub fn transform_aws_url(url: &str) -> String {
-    if is_local_aws() {
+    if is_local_aws() && !ObjectStorage::from_env().is_remote() {
         let public_url = LocalAwsPublicUrl::new();
         return transform_local_url(url, public_url.as_ref().map(|url| url.as_ref()));
     }
@@ -142,6 +281,9 @@ fn transform_internal_url(url: &str, local_aws_url: &str, public_url: Option<&st
 /// origin and proxy prefix so container clients reach LocalStack directly.
 /// Legacy localhost URLs are also supported. No-op outside local AWS.
 pub fn transform_aws_url_for_internal_fetch(url: &str) -> String {
+    if ObjectStorage::from_env().is_remote() {
+        return url.to_string();
+    }
     if let Some(local_aws_url) = LocalAwsUrl::new() {
         let public_url = LocalAwsPublicUrl::new();
         return transform_internal_url(
