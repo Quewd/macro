@@ -1,8 +1,8 @@
 # drive-view
 
 The Drive workspace (`/app/drive`): browse, organize, search, preview, share,
-and recover items. The redesign is gated by `enable-drive-redesign`; the legacy
-workspace stays when it is off. Not here: Soup transport (`lib/queries/soup`),
+and recover items. The redesign (the Assets categories sidebar) is on by
+default; `VITE_ENABLE_DRIVE_REDESIGN=false` brings back the legacy workspace. Not here: Soup transport (`lib/queries/soup`),
 the on-device cache (`lib/graphql-cache`), Projects (`features/projects`).
 
 ## Start here
