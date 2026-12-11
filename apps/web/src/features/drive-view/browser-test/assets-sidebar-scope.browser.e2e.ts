@@ -31,7 +31,7 @@ function sidebar(page: Page) {
   return page.locator('[data-view-shell-aside]');
 }
 
-test('an account without staff access sees none of Quewd’s own library rows', async ({
+test('an account without staff access sees the Quewd group but none of Quewd’s own library rows', async ({
   page,
 }) => {
   await signIn(page, []);
@@ -42,7 +42,12 @@ test('an account without staff access sees none of Quewd’s own library rows', 
   for (const label of STAFF_ONLY) {
     await expect(aside.getByText(label, { exact: true })).toHaveCount(0);
   }
-  await expect(aside.getByText('Quewd', { exact: true })).toHaveCount(0);
+  // The Quewd group (with its refresh) is for everyone, under Favorites.
+  const branch = aside.locator('[data-drive-favorites-branch]');
+  await expect(branch.getByText('Quewd', { exact: true })).toBeVisible();
+  await expect(
+    branch.getByRole('button', { name: 'Refresh from Quewd' })
+  ).toBeVisible();
   // The lower FAVORITES section is gone; favorites sit under the Favorites row.
   await expect(aside.getByText('FAVORITES', { exact: true })).toHaveCount(0);
   await expect(
