@@ -123,3 +123,36 @@ it.each([
     expect(usesLocalStackProxy()).toBe(expected);
   }
 );
+
+// A packaged desktop release for a self-hosted stack talks to that stack's
+// proxy by absolute URL, from a tauri://localhost page.
+it('points a release build at its self-hosted backend origin', async () => {
+  vi.stubEnv('MODE', 'production');
+  vi.stubEnv('VITE_QUEWD_BACKEND_ORIGIN', 'https://v2-api.quewd.com/');
+  vi.stubGlobal('location', new URL('tauri://localhost/app/login'));
+  vi.resetModules();
+  const { SERVER_HOSTS, SYNC_SERVICE_HOSTS, usesLocalStackProxy } =
+    await import('./servers');
+  expect(SERVER_HOSTS['auth-service']).toBe('https://v2-api.quewd.com/auth');
+  expect(SERVER_HOSTS['cognition-service']).toBe(
+    'https://v2-api.quewd.com/cognition'
+  );
+  expect(SERVER_HOSTS['connection-gateway']).toBe(
+    'wss://v2-api.quewd.com/connection-gateway'
+  );
+  expect(SYNC_SERVICE_HOSTS).toEqual({
+    worker: 'https://v2-api.quewd.com/sync',
+    ws: 'wss://v2-api.quewd.com/sync',
+  });
+  expect(usesLocalStackProxy()).toBe(true);
+});
+
+it('ignores the release backend origin in development builds', async () => {
+  vi.stubEnv('MODE', 'development');
+  vi.stubEnv('VITE_LOCAL_SERVERS', '');
+  vi.stubEnv('VITE_QUEWD_BACKEND_ORIGIN', 'https://v2-api.quewd.com');
+  vi.stubGlobal('location', new URL('https://localhost:3003/app'));
+  vi.resetModules();
+  const { SERVER_HOSTS } = await import('./servers');
+  expect(SERVER_HOSTS['auth-service']).not.toContain('v2-api.quewd.com');
+});

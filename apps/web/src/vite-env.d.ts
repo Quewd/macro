@@ -24,6 +24,8 @@ interface ImportMetaEnv {
    * Unset for `run_dev`, whose proxy shares cookies with the dev gateway.
    */
   readonly VITE_LOCAL_STACK?: string;
+  /** Release builds only: the self-hosted stack's proxy origin. */
+  readonly VITE_QUEWD_BACKEND_ORIGIN?: string;
   /** `off` hides the local review (Comment) tool on a dev server. */
   readonly VITE_REVIEW_MODE?: string;
   readonly VITE_OTEL_EXPORTER_URL?: string;

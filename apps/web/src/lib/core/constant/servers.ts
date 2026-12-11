@@ -80,10 +80,20 @@ const serverHostRemote = Object.fromEntries(
 // exists in both windows and workers.)
 const rawLocalBackendOrigin: string | undefined = import.meta.env
   .VITE_LOCAL_BACKEND_ORIGIN;
+// A release build for a self-hosted stack (the Quewd desktop app on the cloud
+// server) names that stack's single-origin proxy here, e.g.
+// https://v2-api.quewd.com. Only non-development builds read it, and it is
+// used as given: a packaged app's own origin (tauri://localhost) never is.
+const releaseBackendOrigin: string | undefined =
+  import.meta.env.MODE !== 'development'
+    ? import.meta.env.VITE_QUEWD_BACKEND_ORIGIN?.replace(/\/$/, '') ||
+      undefined
+    : undefined;
 const proxyOrigin: string | undefined =
-  rawLocalBackendOrigin === 'same-origin'
+  releaseBackendOrigin ??
+  (rawLocalBackendOrigin === 'same-origin'
     ? globalThis.location?.origin
-    : resolveProxyOrigin(rawLocalBackendOrigin);
+    : resolveProxyOrigin(rawLocalBackendOrigin));
 const wsProxyOrigin = proxyOrigin?.replace(/^http/, 'ws');
 
 // Follow the page's hostname (keeping the proxy's port) so the app works from
@@ -105,7 +115,7 @@ function resolveProxyOrigin(configured: string | undefined) {
 export const SERVER_HOSTS: Servers =
   import.meta.env.MODE === 'development'
     ? selectLocalServers()
-    : serverHostRemote;
+    : ((releaseBackendOrigin && proxyServers()) ?? serverHostRemote);
 
 /**
  * The app talks to a self-contained local stack (`run_local`, `just stack`)
@@ -114,7 +124,8 @@ export const SERVER_HOSTS: Servers =
  */
 export function usesLocalStackProxy(): boolean {
   return (
-    import.meta.env.VITE_LOCAL_STACK === 'true' &&
+    (import.meta.env.VITE_LOCAL_STACK === 'true' ||
+      releaseBackendOrigin !== undefined) &&
     SERVER_HOSTS['auth-service'] === proxyServers()?.['auth-service']
   );
 }
@@ -215,6 +226,9 @@ function selectSyncServiceHost():
     };
   }
   if (import.meta.env.MODE !== 'development') {
+    if (releaseBackendOrigin && proxyOrigin && wsProxyOrigin) {
+      return { worker: `${proxyOrigin}/sync`, ws: `${wsProxyOrigin}/sync` };
+    }
     return syncServiceHostRemote;
   }
   const selectedLocalServers: string = import.meta.env.VITE_LOCAL_SERVERS;
