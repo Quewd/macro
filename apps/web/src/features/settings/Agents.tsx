@@ -22,6 +22,7 @@ import { toast } from '@core/component/Toast/Toast';
 import { ENABLE_AGENT_DMS } from '@core/constant/featureFlags';
 import {
   MACRO_AGENT_BOT_ID,
+  MACRO_AGENT_HANDLE,
   MACRO_HARNESS_NAME,
 } from '@core/constant/quewdAgent';
 import { MACRO_NEW_BOT_ID } from '@core/constant/quewdNew';
@@ -164,7 +165,7 @@ function macroAgentSummary(): AgentSummary {
   return {
     id: MACRO_AGENT_BOT_ID,
     name: 'Quewd',
-    tag: 'macro',
+    tag: MACRO_AGENT_HANDLE,
     instructions: '',
     whereItRuns: t('settingsAgents.inMacro'),
     defaultModel: MODEL_PRETTYNAME[Model.sonnet55],
