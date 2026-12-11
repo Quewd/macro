@@ -283,12 +283,12 @@ export function MobileWebMenu() {
                   <SidebarNewIcon />
                   <span class="truncate">{t('nav.newItem')}</span>
                 </Button>
-                {/* q.: the person's one ongoing thread, apart from New chat. Its
+                {/* Q.: the person's one ongoing thread, apart from New chat. Its
                     wordmark is its mark; the swirl belongs to quewd, the tasks. */}
                 <MenuRow
                   icon={BlankIcon}
                   label={t('nav.quewAgent')}
-                  mark={<QuewdWordmark word="q" class="text-[19px]" />}
+                  mark={<QuewdWordmark word="Q" class="text-[19px]" />}
                   onClick={openQ}
                   attributes={{ 'data-mobile-web-menu-q': '' }}
                 />

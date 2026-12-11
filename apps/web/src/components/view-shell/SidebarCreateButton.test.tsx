@@ -43,6 +43,11 @@ describe('the sidebar New', () => {
     expect(button.classList.contains('w-full')).toBe(false);
     const plus = button.querySelector('[data-sidebar-new-icon]');
     expect(plus?.getAttribute('data-macro-icon')).toBe('plus');
-    expect(plus?.getAttribute('class')).toContain('stroke-[3]');
+    // Chunky as Drive's: 20px with a 4-unit stroke on the 24 grid = 3.33px,
+    // round caps, well past the 14px label's stems.
+    const classes = plus?.getAttribute('class') ?? '';
+    expect(classes).toContain('size-5');
+    expect(classes).toContain('stroke-[4]');
+    expect(plus?.getAttribute('stroke-linecap')).toBe('round');
   });
 });

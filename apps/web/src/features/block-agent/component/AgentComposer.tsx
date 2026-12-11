@@ -103,7 +103,7 @@ export function AgentComposer(props: {
     () => initialInput
   );
   const changes = useOptionalChanges();
-  // The built-in assistant is "q." in the product; other bots keep their name.
+  // The built-in assistant is "Q." in the product; other bots keep their name.
   const assistantName = () => {
     const name = bot()?.name;
     return !name || ['q', 'q.', 'quewd'].includes(name.toLowerCase())

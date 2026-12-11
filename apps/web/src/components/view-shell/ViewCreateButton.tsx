@@ -14,13 +14,13 @@ import { createSignal, Show, splitProps } from 'solid-js';
 export const SIDEBAR_NEW_BUTTON_CLASS =
   'h-10 w-1/2 min-w-28 max-w-full justify-start gap-2 self-start rounded-control px-3.5 text-left text-sm font-medium text-ink';
 
-/** The sidebar New's + : our plus icon at a heavier stroke. */
+/**
+ * The sidebar New's + : chunky, as Drive's. Our plus at 20px with a 4-unit
+ * stroke on its 24 grid (3.33px), round caps, heavier than the label.
+ */
 export function SidebarNewIcon() {
   return (
-    <PlusIcon
-      data-sidebar-new-icon=""
-      class="size-[18px] shrink-0 stroke-[3]"
-    />
+    <PlusIcon data-sidebar-new-icon="" class="size-5 shrink-0 stroke-[4]" />
   );
 }
 

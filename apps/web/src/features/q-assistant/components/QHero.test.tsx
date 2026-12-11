@@ -19,12 +19,12 @@ const motion = (reduce: boolean) =>
       }) as unknown as MediaQueryList
   );
 
-it('names q. under the swirl, close, with no buttons of its own', () => {
+it('names Q. under the swirl, close, with no buttons of its own', () => {
   motion(false);
   const view = render(() => <QHero />);
-  expect(screen.getByRole('img', { name: 'q.' }).textContent).toBe('q.');
+  expect(screen.getByRole('img', { name: 'Q.' }).textContent).toBe('Q.');
   expect(view.container.querySelectorAll('button').length).toBe(0);
-  const word = view.container.querySelector('[data-quewd-wordmark="q"]');
+  const word = view.container.querySelector('[data-quewd-wordmark="Q"]');
   expect(word?.getAttribute('class')).toContain('mt-1');
 });
 

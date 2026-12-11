@@ -1,5 +1,5 @@
 /**
- * The q. swirl's tumble: it turns slowly about an axis that drifts, every few
+ * The Q. swirl's tumble: it turns slowly about an axis that drifts, every few
  * seconds, toward a new random one, so it rolls like a globe rather than
  * spinning flat. Kept as a unit quaternion so it never stretches.
  */

@@ -37,9 +37,9 @@ export function AgentSessionHeader(props: {
   header: AgentSessionHeaderState;
   /** Drawn in place of the title text, as quewd's wordmark on its own thread. */
   titleMark?: JSX.Element;
-  /** Replaces the model icon; `false` shows none, as q.'s own thread. */
+  /** Replaces the model icon; `false` shows none, as Q.'s own thread. */
   titleIcon?: JSX.Element;
-  /** q.'s own actions: Settings beside Share, the rest in the ⋯ menu. */
+  /** Q.'s own actions: Settings beside Share, the rest in the ⋯ menu. */
   qActions?: { settings: BlockTool; menu: BlockTool[] };
 }) {
   const { sessionId, metadata } = useAgentSession();
