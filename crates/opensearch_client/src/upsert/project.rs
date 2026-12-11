@@ -52,6 +52,7 @@ pub(crate) async fn upsert_project(
 
     let response = client
         .index(opensearch::IndexParts::IndexId(index, &args.project_id))
+        .require_alias(super::through_alias(index))
         .body(body)
         .send()
         .await

@@ -112,6 +112,7 @@ pub(crate) async fn upsert_calendar_event(
 
     let response = client
         .index(opensearch::IndexParts::IndexId(index, &args.event_id))
+        .require_alias(super::through_alias(index))
         .body(body)
         .send()
         .await

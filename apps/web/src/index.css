@@ -2185,25 +2185,40 @@ input[type="number"] {
    light from the top left, a lit top edge and a faint rim) and the Generate
    button's blue. Only the box's shape, colour and material and the blue
    button change; every control inside keeps its own look. Dark theme only. */
-html:not([data-theme-light='true']) [data-agent-composer='chat'][data-composer-box] {
+html:not([data-theme-light='true'])
+  :is([data-agent-composer='chat'][data-composer-box], .quew-card, .quewd-graphite:where(html:not([data-touch-device='true']) *)) {
   backdrop-filter: none;
   background-color: #121315;
   background-image:
+    var(--graphite-wash, linear-gradient(transparent, transparent)),
     url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),
     radial-gradient(90% 60% at 18% 0%, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0) 62%),
     linear-gradient(180deg, #1d1e21, #121315);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.06),
     0 40px 80px -30px rgb(0 0 0 / 0.9);
+}
+html:not([data-theme-light='true']) [data-agent-composer='chat'][data-composer-box] {
   transition: box-shadow 0.25s, height 0.2s cubic-bezier(0.77, 0, 0.175, 1);
 }
-html:not([data-theme-light='true']) [data-agent-composer='chat'][data-composer-box]::after {
+html:not([data-theme-light='true'])
+  :is([data-agent-composer='chat'][data-composer-box], .quew-card, .quewd-graphite:where(html:not([data-touch-device='true']) *))::after {
   content: none;
 }
-html:not([data-theme-light='true']) [data-agent-composer='chat'][data-composer-box]:focus-within {
+/* Cards and fields sit closer to the page than the composer: a shorter drop.
+   Fields drop their frame border (the inset rim draws the edge) and keep a
+   grey keyboard focus ring; the pointer shows no outline, like the composer. */
+html:not([data-theme-light='true']) :is(.quew-card, .quewd-graphite:where(html:not([data-touch-device='true']) *)) {
+  border-color: transparent;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(25 194 255 / 0.45),
-    0 0 0 4px rgb(25 194 255 / 0.1), 0 40px 80px -30px rgb(0 0 0 / 0.9);
+    inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 12px 28px -14px rgb(0 0 0 / 0.8);
+}
+html:not([data-theme-light='true']):not([data-modality='mouse']):not([data-modality='touch'])
+  .quewd-graphite:where(html:not([data-touch-device='true']) *):is(:focus-visible, :has(:focus-visible)) {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 0 0 2px var(--color-edge-muted), 0 12px 28px -14px rgb(0 0 0 / 0.8);
 }
 
 /* The composer's blue button (Send, or voice while empty) is the Generate

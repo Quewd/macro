@@ -503,3 +503,20 @@ fn an_event_s_organizer_and_creator_are_indexed_lowercased() {
     assert!(indexed.get("organizer_email").is_none(), "{indexed}");
     assert!(indexed.get("creator_email").is_none(), "{indexed}");
 }
+
+#[test]
+fn only_alias_names_require_an_alias() {
+    for alias in [
+        "documents",
+        "channels",
+        "chats",
+        "projects",
+        "calendar_events",
+        "call_records",
+    ] {
+        assert!(super::through_alias(alias), "{alias}");
+    }
+    for physical in ["documents_v2", "channels_v1", "anything"] {
+        assert!(!super::through_alias(physical), "{physical}");
+    }
+}

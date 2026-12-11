@@ -97,6 +97,7 @@ pub(crate) async fn upsert_chat_message(
     let parent_body = parent_doc_body(args);
     let parent_response = client
         .index(opensearch::IndexParts::IndexId(index, &args.chat_id))
+        .require_alias(super::through_alias(index))
         .routing(routing)
         .body(parent_body)
         .send()
@@ -131,6 +132,7 @@ pub(crate) async fn upsert_chat_message(
     let child_body = child_doc_body(args);
     let child_response = client
         .index(opensearch::IndexParts::IndexId(index, &child_id))
+        .require_alias(super::through_alias(index))
         .routing(routing)
         .body(child_body)
         .send()

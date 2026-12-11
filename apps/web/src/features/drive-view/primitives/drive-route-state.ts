@@ -22,6 +22,7 @@ import {
   on,
   onMount,
   type Setter,
+  untrack,
 } from 'solid-js';
 import type { DriveLocation, DriveState } from '../core/types';
 import { driveDestination } from '../drive-route-navigation';
@@ -127,6 +128,10 @@ export function createDriveViewState(
       rootOpen: true,
     },
   });
+  // Folders start closed on every visit: a restored entry keeps everything
+  // but which folders were open.
+  if (untrack(saved).expandedFolderIds.length)
+    setSaved((entry) => ({ ...entry, expandedFolderIds: [] }));
   const value = (): DriveState => ({ ...saved(), ...route.selection() });
   const update = (next: DriveState, options: NavigationOptions = {}) => {
     const previous = value();

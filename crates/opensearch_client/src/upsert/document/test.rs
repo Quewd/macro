@@ -529,3 +529,43 @@ fn a_success_without_items_acknowledges_nothing() {
         );
     }
 }
+
+/// A write to a missing alias must fail rather than create a bare index
+/// under its name: one made by dynamic mapping lacks the join field and the
+/// keyword fields every search needs, so search fails from then on.
+#[tokio::test]
+async fn a_document_write_goes_only_through_an_existing_alias() {
+    let ok = r#"{"errors":false,"items":[{"index":{"_id":"doc1","status":201}},{"index":{"_id":"doc1:n1","status":201}}]}"#;
+    let (url, server) = serve_once("200 OK", ok);
+    let client = crate::OpensearchClient::new(url, "".into(), "".into()).unwrap();
+    client
+        .bulk_upsert_documents(&[args("doc1", "n1")], None)
+        .await
+        .unwrap();
+    let (request_line, _) = server.join().unwrap();
+    assert!(
+        request_line.starts_with("POST /documents/_bulk?"),
+        "{request_line}"
+    );
+    assert!(
+        request_line.contains("require_alias=true"),
+        "{request_line}"
+    );
+
+    // A reindex writes to a physical index by name, which is no alias.
+    let (url, server) = serve_once("200 OK", ok);
+    let client = crate::OpensearchClient::new(url, "".into(), "".into()).unwrap();
+    client
+        .bulk_upsert_documents(&[args("doc1", "n1")], Some("documents_v2"))
+        .await
+        .unwrap();
+    let (request_line, _) = server.join().unwrap();
+    assert!(
+        request_line.starts_with("POST /documents_v2/_bulk"),
+        "{request_line}"
+    );
+    assert!(
+        !request_line.contains("require_alias=true"),
+        "{request_line}"
+    );
+}
