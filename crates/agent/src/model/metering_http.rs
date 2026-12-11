@@ -242,7 +242,6 @@ impl<H> MeteredHttpClient<H> {
         }
         if let Some(body) = &sent {
             record_request_settings(&tracing::Span::current(), self.protocol, body);
-            log_request_shape(&self.provider, body);
         }
         if self.protocol == WireProtocol::Anthropic
             && sent
@@ -272,6 +271,11 @@ impl<H> MeteredHttpClient<H> {
         let Some(context) = MeteringContext::current().filter(MeteringContext::enabled) else {
             return Ok((request, None));
         };
+        // Metered calls are the model turns users pay for; their size is worth
+        // a line in the log.
+        if let Some(body) = &sent {
+            log_request_shape(&self.provider, body);
+        }
         let parsed = (|| {
             let body = sent.ok_or(MeteringError::Unsupported)?;
             let model = if self.protocol == WireProtocol::Gemini {
