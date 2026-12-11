@@ -173,3 +173,17 @@ export async function refreshActiveGraphqlFoldersQueries(
     )
   );
 }
+
+/**
+ * Every folder the user can see, read once from the network, for code that
+ * runs with no Drive view mounted. Undefined when the read fails.
+ */
+export async function loadDriveFolders(): Promise<
+  GraphqlDriveFolder[] | undefined
+> {
+  const result = await getGraphqlSoupClient()
+    .query(DriveFoldersDocument, {}, { requestPolicy: 'network-only' })
+    .toPromise();
+  if (!result.data || result.error) return undefined;
+  return selectFolders(result.data);
+}

@@ -38,10 +38,12 @@ import { refreshActiveGraphqlFoldersQueries } from '@queries/storage/graphql-fol
 import { createProject } from '@queries/storage/projects';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import type { EntityRefInput } from '@service-storage/graphql/generated/graphql';
+import { confirmDialog } from '@ui';
 import type { Accessor } from 'solid-js';
 import type { DriveHostActions } from './context/drive-context';
 import type { DriveRedesignHostActions } from './context/drive-redesign-context';
 import type { DriveFolderMetadata } from './context/drive-source';
+import { resolveClientsRootId } from './core/asset-categories';
 import {
   isOptimisticFolderId,
   OPTIMISTIC_FOLDER_ID_PREFIX,
@@ -52,6 +54,7 @@ import type {
   UndoableEntityType,
 } from './core/drive-undo';
 import { driveCreateDestinationLabel } from './core/location-label';
+import { rememberedClientsRoot } from './primitives/client-folder-tasks-app';
 import type { DriveOptimisticFoldersController } from './primitives/drive-optimistic-folders';
 import {
   createDriveUndoManager,
@@ -407,6 +410,13 @@ export function createDriveRedesignHost(options: {
     });
   };
 
+  const clientsRootId = () =>
+    resolveClientsRootId(
+      options.folders(),
+      options.userId(),
+      rememberedClientsRoot(options.userId())
+    );
+
   const renameEntityInline = async (
     entity: EntityData,
     nextName: string
@@ -415,6 +425,11 @@ export function createDriveRedesignHost(options: {
     if (!trimmed || trimmed === entity.name) return true;
     const previousName = entity.name;
     const isFolder = entity.type === 'project';
+    if (
+      isFolder &&
+      !(await confirmClientsRootChange([entity], clientsRootId(), 'rename'))
+    )
+      return false;
     if (isFolder) {
       options.optimisticFolders?.beginRename(entity.id, trimmed);
     }
@@ -636,6 +651,8 @@ export function createDriveRedesignHost(options: {
     span?: Span
   ): Promise<boolean> => {
     if (entities.length === 0) return false;
+    if (!(await confirmClientsRootChange(entities, clientsRootId(), 'trash')))
+      return false;
     const softTrashable: { entity: EntityData; ref: EntityRefInput }[] = [];
     const fallback: EntityData[] = [];
 
@@ -923,4 +940,34 @@ export function createDriveRedesignHost(options: {
         ),
     },
   };
+}
+
+/**
+ * Renaming or trashing the Clients folder changes which new folders get a
+ * task: ask first. True when the change may go ahead.
+ */
+async function confirmClientsRootChange(
+  entities: readonly EntityData[],
+  rootId: string | undefined,
+  change: 'rename' | 'trash'
+): Promise<boolean> {
+  if (
+    !rootId ||
+    !entities.some(
+      (entity) => entity.type === 'project' && entity.id === rootId
+    )
+  )
+    return true;
+  return confirmDialog({
+    title: t(
+      change === 'rename'
+        ? 'drive.clientsRootRenameTitle'
+        : 'drive.clientsRootTrashTitle'
+    ),
+    body: t('drive.clientsRootWarning'),
+    confirmLabel: t(
+      change === 'rename' ? 'drive.clientsRootRename' : 'drive.clientsRootTrash'
+    ),
+    tone: change === 'trash' ? 'danger' : 'default',
+  });
 }

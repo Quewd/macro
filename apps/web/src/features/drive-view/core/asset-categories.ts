@@ -5,6 +5,8 @@
  * owner's top-level folder named "Clients"; each folder directly inside it is a
  * client folder. Projects is every other top-level folder the owner has.
  */
+import { SYSTEM_PROPERTY_IDS } from '@property/identifiers';
+import type { PropertyApiValues } from '@property/types';
 import type { DriveFolderNode } from './types';
 
 export const CLIENTS_FOLDER_NAME = 'Clients';
@@ -56,4 +58,42 @@ export function splitAssetCategories(
     clients: root ? [...root.children] : [],
     projects: ownedTree.filter((node) => node.id !== root?.id),
   };
+}
+
+/**
+ * The Clients folder's id. The remembered id wins while that folder still
+ * exists at the top level, so renaming it keeps it Clients; otherwise the
+ * owner's top-level folder named "Clients" (oldest first).
+ */
+export function resolveClientsRootId(
+  folders: readonly CategoryFolder[],
+  userId: string | undefined,
+  rememberedId: string | undefined
+): string | undefined {
+  if (
+    rememberedId &&
+    folders.some((folder) => folder.id === rememberedId && !folder.parentId)
+  )
+    return rememberedId;
+  return findClientsRoot(folders, userId)?.id;
+}
+
+/** Whether a folder named `name` at the top level becomes the Clients folder. */
+export function isClientsRootName(name: string, parentId: string | null) {
+  return !parentId && isClientsName(name);
+}
+
+/** The new client task's properties: its Source is the client folder. */
+export function clientTaskProperties(
+  folderId: string
+): Array<[string, PropertyApiValues]> {
+  return [
+    [
+      SYSTEM_PROPERTY_IDS.SOURCE,
+      {
+        valueType: 'ENTITY',
+        refs: [{ entity_id: folderId, entity_type: 'PROJECT' }],
+      },
+    ],
+  ];
 }

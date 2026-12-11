@@ -5,6 +5,7 @@ import {
   useAgentSessionNudges,
 } from '@app/features/agents-view/primitives/session-nudges';
 import { useUploadBrowserCalendarColors } from '@app/features/calendar/hooks/use-calendar-color';
+import { useClientFolderTasks } from '@app/features/drive-view/primitives/client-folder-tasks-app';
 import { IncomingMeetingInvitationsProvider } from '@app/features/meetings/incoming-meeting-invitations';
 import { quietHoursMute } from '@app/features/notification-sounds/core/quiet-hours';
 import { readNotificationSoundSettings } from '@app/features/notification-sounds/primitives/sound-settings';
@@ -184,6 +185,7 @@ export function AppProviders(props: ParentProps) {
   useUploadBrowserCalendarColors();
   useWarmPromptDismissals(userId);
   useResumeFolderUploads(userId);
+  useClientFolderTasks();
   useInterfaceLanguageSync();
 
   return (

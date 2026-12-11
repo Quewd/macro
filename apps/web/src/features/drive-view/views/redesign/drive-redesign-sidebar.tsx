@@ -21,6 +21,7 @@ import { TutorialSidebarItem } from '@app/features/video-tutorials';
 import { t } from '@app/lib/i18n';
 import { useFavoriteDisplayName } from '@app/util/favorites';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
+import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isEntityDragData } from '@entity';
 import AddressBookIcon from '@icon/system/regular/address-book.svg';
@@ -48,11 +49,13 @@ import { createDroppable, useDragDropContext } from '@thisbeyond/solid-dnd';
 import { Button, cn } from '@ui';
 import {
   type Component,
+  createEffect,
   createMemo,
   createSignal,
   createUniqueId,
   For,
   type JSX,
+  on,
   Show,
 } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
@@ -63,17 +66,22 @@ import { useDriveRedesign } from '../../context/drive-redesign-context';
 import type { DriveFolderMetadata } from '../../context/drive-source';
 import {
   CLIENTS_FOLDER_NAME,
-  findClientsRoot,
+  resolveClientsRootId,
   splitAssetCategories,
 } from '../../core/asset-categories';
 import {
   countDirectSubfolders,
   splitOwnedAndSharedFolders,
 } from '../../core/drive-items';
+import { isOptimisticFolderId } from '../../core/drive-optimistic-folders';
 import { buildFolderTree, filterFolderTree } from '../../core/folder-tree';
 import type { DriveFolderNode, DriveTab } from '../../core/types';
 import { DriveLocationMenu } from '../../drive-location-menu';
 import { DriveRedesignCreateMenu } from '../../drive-redesign-create-menu';
+import {
+  rememberClientsRoot,
+  rememberedClientsRoot,
+} from '../../primitives/client-folder-tasks-app';
 import { createDriveFolderSearch } from '../../primitives/drive-folder-search';
 import { folderToProjectEntity } from '../shared/use-drive-display-items';
 
@@ -340,8 +348,21 @@ export function DriveRedesignSidebarContent(props: {
     filterFolderTree(buildFolderTree(split().shared), folderSearch.query())
   );
   const [sharedFoldersOpen, setSharedFoldersOpen] = createSignal(true);
-  const clientsRoot = createMemo(() =>
-    findClientsRoot(owned(), actions.userId())
+  const clientsRoot = createMemo(() => {
+    const id = resolveClientsRootId(
+      owned(),
+      actions.userId(),
+      rememberedClientsRoot(actions.userId())
+    );
+    return id ? owned().find((folder) => folder.id === id) : undefined;
+  });
+  // Remember Clients by id (device storage), so a later rename keeps it.
+  createEffect(
+    on(clientsRoot, (root) => {
+      const userId = actions.userId();
+      if (root && userId && !isOptimisticFolderId(root.id))
+        rememberClientsRoot(userId, root.id);
+    })
   );
   const categories = createMemo(() => {
     const { clients, projects } = splitAssetCategories(
@@ -446,12 +467,30 @@ export function DriveRedesignSidebarContent(props: {
     return Boolean(root && creatingSidebarParentId() === root.id);
   };
 
+  // The Clients folder being made by +, so a second + waits for its real id.
+  let creatingClientsRoot: Promise<string | undefined> | undefined;
+  const makeClientsRoot = async () => {
+    const id = await host.createFolderInline(CLIENTS_FOLDER_NAME, null);
+    const userId = actions.userId();
+    if (id && userId) rememberClientsRoot(userId, id);
+    return id;
+  };
+
   /** + on Clients: a client folder, inside Clients (made first if missing). */
   const addClientFolder = async () => {
     setClientsOpen(true);
-    const rootId =
-      clientsRoot()?.id ??
-      (await host.createFolderInline(CLIENTS_FOLDER_NAME, null));
+    const known = clientsRoot()?.id;
+    let rootId = known && !isOptimisticFolderId(known) ? known : undefined;
+    if (!rootId && known && !creatingClientsRoot) {
+      // Clients is still saving from another surface: say so, don't guess.
+      toast.alert(t('drive.clientsRootPending'));
+      return;
+    }
+    if (!rootId) {
+      creatingClientsRoot ??= makeClientsRoot();
+      rootId = await creatingClientsRoot;
+      creatingClientsRoot = undefined;
+    }
     if (!rootId) return;
     inlineEdit.startCreateFolder({ parentId: rootId, surface: 'sidebar' });
   };
