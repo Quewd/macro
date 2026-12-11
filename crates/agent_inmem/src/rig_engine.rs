@@ -32,11 +32,11 @@ use ai_tools::{DeferredToolSet, ToolServiceContext};
 use ai_toolset::{AsyncToolCollection, ToolSet as AiToolSet};
 use axum::extract::FromRef;
 use futures::{FutureExt as _, StreamExt as _};
-use quewd_user_id::user_id::MacroUserIdStr;
 use memory::domain::MemoryService as _;
 use memory::domain::service::MemoryServiceImpl;
 use memory::outbound::pg_memory_repo::PgMemoryRepo;
 use model_owner::Owner;
+use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::PgPool;
 use tokio::sync::mpsc;
 use tokio_util::sync::CancellationToken;
@@ -718,7 +718,8 @@ async fn drive_turn(
     );
     // How the race went, on one span per turn. `outcome` is `complete` (the
     // line was the whole reply), `opening` (the line opened the turn's
-    // reply), `silent` (no line fit this follow-up), `turn_first` (the
+    // reply), `silent` (no line fit this follow-up), `cut` (the line broke off
+    // and was dropped), `turn_first` (the
     // turn's model spoke first), `no_verdict` (the
     // fast model failed or answered without one) or `timeout`.
     let opener_span = if !opening {
@@ -1106,29 +1107,24 @@ async fn drive_turn(
                 opener_span.record("agent.opener.outcome", outcome);
                 if let Some((complete, head)) = line {
                     let deadline = tokio::time::Instant::now() + opener::LINE_TIMEOUT;
-                    let mut line_chars = 0;
-                    let mut finished = false;
-                    let mut delta = Some(head);
-                    while let Some(text) = delta {
-                        line_chars += text.chars().count();
-                        opener_span.record("agent.opener.line_chars", line_chars);
-                        if !text.is_empty()
-                            && parts.send(Ok(StreamPart::Content(text))).await.is_err()
-                        {
-                            loop_cancel.cancel();
-                            return Ok(());
-                        }
-                        delta = match tokio::time::timeout_at(deadline, opening_line.recv()).await {
-                            Ok(next) => {
-                                finished = next.is_none();
-                                next
-                            }
-                            Err(_) => None,
-                        };
+                    let (text, finished) =
+                        opener::read_line(head, &mut opening_line, deadline).await;
+                    // A line is shown only whole: one that broke off or
+                    // stalled is dropped and the reply is this model's, so a
+                    // fast opener never leaves a cut reply ("mar" for
+                    // "marigold").
+                    let line_chars = if finished { text.chars().count() } else { 0 };
+                    opener_span.record("agent.opener.line_chars", line_chars);
+                    if !finished {
+                        opener_span.record("agent.opener.outcome", "cut");
                     }
-                    // Only a whole line stands alone: one that stalled or
-                    // came out empty leaves the reply to this model.
-                    if complete && finished && line_chars > 0 {
+                    if line_chars > 0 && parts.send(Ok(StreamPart::Content(text))).await.is_err() {
+                        loop_cancel.cancel();
+                        return Ok(());
+                    }
+                    // Only a whole line stands alone: one that came out
+                    // empty leaves the reply to this model.
+                    if complete && line_chars > 0 {
                         loop_cancel.cancel();
                         return Ok(());
                     }
