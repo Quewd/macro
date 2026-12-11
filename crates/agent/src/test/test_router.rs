@@ -345,6 +345,23 @@ fn gpt_routes_through_openrouter_with_the_same_name() {
     assert_eq!(routed.model_name(), "openai/gpt-6.2-sol");
 }
 
+// The opening line runs gpt-5.4-mini with no reasoning and a 64-token cap.
+// Through OpenRouter its id read `openrouter/openai/gpt-5.4-mini`, the
+// explicit `none` was not recognized, and `low` reasoning spent the cap: about
+// half the opening lines came back empty.
+#[test]
+fn gpt_through_openrouter_keeps_an_explicit_effort() {
+    let RoutedModel::OpenAiChatCompletions(mini) =
+        openrouter_router().route("openai/gpt-5.4-mini").unwrap()
+    else {
+        panic!("GPT should go through OpenRouter");
+    };
+    assert_eq!(
+        mini.thinking_params(Some(ReasoningEffort::None)).unwrap()["reasoning"]["effort"],
+        "none"
+    );
+}
+
 #[test]
 fn gemini_stays_native_when_openrouter_serves_claude_and_gpt() {
     let routed = openrouter_router()
