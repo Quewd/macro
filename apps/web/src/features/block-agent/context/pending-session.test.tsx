@@ -59,6 +59,25 @@ const listSync = vi.hoisted(() => ({
   refreshCreatedAgentSession: vi.fn(async () => {}),
 }));
 vi.mock('@queries/agent-session/list-sync', () => listSync);
+const warmClaim = vi.hoisted(() => ({
+  next: undefined as
+    | { id?: string; claim: string; ready?: Promise<boolean> }
+    | undefined,
+}));
+vi.mock('@queries/agent-session/warm', async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import('@queries/agent-session/warm')>();
+  return {
+    ...actual,
+    takeWarmAgentSession: (
+      ...args: Parameters<typeof actual.takeWarmAgentSession>
+    ) => {
+      const next = warmClaim.next;
+      warmClaim.next = undefined;
+      return next ?? actual.takeWarmAgentSession(...args);
+    },
+  };
+});
 vi.mock('@queries/agent-session/queue-sync', () => ({
   subscribeSocketSessionStarted: () => () => {},
 }));
@@ -622,5 +641,39 @@ describe('first prompt on the create', () => {
     expect(onDelivered).toHaveBeenCalledOnce();
     expect(onFailure).not.toHaveBeenCalled();
     expect(harness.control).not.toHaveBeenCalled();
+  });
+});
+
+// Typing right after Home loads claims a reservation still on its way. The
+// create waits for it, and starts a session of its own only when it cannot
+// be used.
+describe('a reservation on its way', () => {
+  it('creates on the reservation once it is ready', async () => {
+    const ready = deferred<boolean>();
+    warmClaim.next = {
+      id: 'warm-on-the-way',
+      claim: 'pending',
+      ready: ready.promise,
+    };
+    const id = startPendingSession({ prompt: 'Hello' });
+    expect(id).toBe('warm-on-the-way');
+    await settle();
+    expect(harness.create).not.toHaveBeenCalled();
+    ready.resolve(true);
+    await settle();
+    expect(harness.create).toHaveBeenCalledOnce();
+    expect(harness.create.mock.calls[0][0].id).toBe('warm-on-the-way');
+  });
+
+  it('creates a session of its own when the reservation cannot be used', async () => {
+    warmClaim.next = {
+      id: 'warm-unusable',
+      claim: 'pending',
+      ready: Promise.resolve(false),
+    };
+    startPendingSession({ prompt: 'Hello' });
+    await settle();
+    expect(harness.create).toHaveBeenCalledOnce();
+    expect(harness.create.mock.calls[0][0].id).not.toBe('warm-unusable');
   });
 });
