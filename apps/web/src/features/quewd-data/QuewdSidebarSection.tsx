@@ -1,4 +1,5 @@
 import { CollapsibleSection, ViewSidebar } from '@app/components/view-shell';
+import { useIsQuewdStaff } from '@app/features/onboarding/core/staff';
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { openExternalUrl } from '@core/util/url';
@@ -63,6 +64,10 @@ export function QuewdSidebarSection() {
   const folders = useQuewdItems('folder');
   const files = useQuewdItems('file');
   const tree = () => buildFolderTree(folders.items(), files.items());
+  // An account with no linked Quewd library never sees the section; staff
+  // keep it to link and refresh theirs.
+  const isStaff = useIsQuewdStaff();
+  const shown = () => isStaff() || tree().length > 0;
 
   async function refresh() {
     await syncQuewd();
@@ -71,49 +76,51 @@ export function QuewdSidebarSection() {
   }
 
   return (
-    <CollapsibleSection.Root
-      sectionId="quewd"
-      sectionLabel={t('drive.sidebarQuewd')}
-      open={open()}
-      onOpenChange={setOpen}
-    >
-      <CollapsibleSection.Header>
-        <CollapsibleSection.Trigger class="flex-1">
-          <span class="min-w-0 truncate">{t('drive.sidebarQuewd')}</span>
-          <CollapsibleSection.Indicator />
-        </CollapsibleSection.Trigger>
-        <CollapsibleSection.Action
-          aria-label={t('drive.quewdRefresh')}
-          onClick={() => fireAndForget(refresh(), 'quewd-assets')}
-        >
-          <ArrowsClockwiseIcon class="size-3.5" />
-        </CollapsibleSection.Action>
-      </CollapsibleSection.Header>
-      <CollapsibleSection.Content>
-        <ViewSidebar.Nav aria-label={t('drive.sidebarQuewd')}>
-          <Show
-            when={folders.ready()}
-            fallback={
-              <p role="status" class="px-3 py-1.5 text-xs text-ink-subtle">
-                {folders.error()
-                  ? t('drive.loadFailed')
-                  : t('drive.loadingMore')}
-              </p>
-            }
+    <Show when={shown()}>
+      <CollapsibleSection.Root
+        sectionId="quewd"
+        sectionLabel={t('drive.sidebarQuewd')}
+        open={open()}
+        onOpenChange={setOpen}
+      >
+        <CollapsibleSection.Header>
+          <CollapsibleSection.Trigger class="flex-1">
+            <span class="min-w-0 truncate">{t('drive.sidebarQuewd')}</span>
+            <CollapsibleSection.Indicator />
+          </CollapsibleSection.Trigger>
+          <CollapsibleSection.Action
+            aria-label={t('drive.quewdRefresh')}
+            onClick={() => fireAndForget(refresh(), 'quewd-assets')}
           >
+            <ArrowsClockwiseIcon class="size-3.5" />
+          </CollapsibleSection.Action>
+        </CollapsibleSection.Header>
+        <CollapsibleSection.Content>
+          <ViewSidebar.Nav aria-label={t('drive.sidebarQuewd')}>
             <Show
-              when={tree().length > 0}
+              when={folders.ready()}
               fallback={
-                <p class="px-3 py-1.5 text-xs text-ink-subtle">
-                  {t('drive.quewdEmpty')}
+                <p role="status" class="px-3 py-1.5 text-xs text-ink-subtle">
+                  {folders.error()
+                    ? t('drive.loadFailed')
+                    : t('drive.loadingMore')}
                 </p>
               }
             >
-              <For each={tree()}>{(node) => <FolderRow node={node} />}</For>
+              <Show
+                when={tree().length > 0}
+                fallback={
+                  <p class="px-3 py-1.5 text-xs text-ink-subtle">
+                    {t('drive.quewdEmpty')}
+                  </p>
+                }
+              >
+                <For each={tree()}>{(node) => <FolderRow node={node} />}</For>
+              </Show>
             </Show>
-          </Show>
-        </ViewSidebar.Nav>
-      </CollapsibleSection.Content>
-    </CollapsibleSection.Root>
+          </ViewSidebar.Nav>
+        </CollapsibleSection.Content>
+      </CollapsibleSection.Root>
+    </Show>
   );
 }

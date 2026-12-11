@@ -114,7 +114,7 @@ import { DriveRedesignList } from '../views/redesign/drive-redesign-list';
 import { DriveRedesignSideEmpty } from '../views/redesign/drive-redesign-side-empty';
 import {
   DriveRedesignSidebarContent,
-  DriveSidebarTrash,
+  DriveSidebarFooter,
 } from '../views/redesign/drive-redesign-sidebar';
 import { DriveRedesignStarred } from '../views/redesign/drive-redesign-starred';
 import { DriveRedesignTrash } from '../views/redesign/drive-redesign-trash';
@@ -463,6 +463,27 @@ function DriveRedesignFixture() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, enabled: false } },
   });
+  // The real sidebar's cards read loaded queries: nothing dismissed, and a
+  // linked Quewd library only with ?quewd.
+  queryClient.setQueryData(['promptDismissals'], { dismissed: [] });
+  queryClient.setQueryData(
+    ['quewd', 'items', 'folder'],
+    params.has('quewd')
+      ? [
+          {
+            quewdId: 'q1',
+            kind: 'folder',
+            metadata: { name: 'Brand Films', path: 'Brand Films' },
+          },
+          {
+            quewdId: 'q2',
+            kind: 'folder',
+            metadata: { name: 'Clients', path: 'Clients' },
+          },
+        ]
+      : []
+  );
+  queryClient.setQueryData(['quewd', 'items', 'file'], []);
   const router = createSplitRouter({
     routes: {
       definitions: [
@@ -1356,7 +1377,7 @@ function DriveRedesignFixture() {
                                                   />
                                                 </div>
                                                 <DriveRedesignSidebarContent />
-                                                <DriveSidebarTrash />
+                                                <DriveSidebarFooter />
                                               </div>
                                             }
                                           >
