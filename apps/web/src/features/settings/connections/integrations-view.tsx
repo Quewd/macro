@@ -30,6 +30,11 @@ import {
 } from 'solid-js';
 import { SettingsPage } from '../primitives';
 import { AddCustomMcpDialog } from './add-custom-mcp-dialog';
+import {
+  ADD_PLUGIN_DESCRIPTION,
+  ADD_PLUGIN_LABEL,
+  useAddPlugin,
+} from './add-plugin';
 import { AiProviderPage } from './ai-provider';
 import { CatalogRows } from './catalog-rows';
 import {
@@ -54,8 +59,10 @@ import {
   type Leftover,
   type ProviderId,
 } from './model';
+import { addPluginItem, pluginItem } from './plugin-rows';
 import { CATALOG_HIDDEN_SLUGS, OWN_ROW_APPS } from './provider-meta';
 import { SlackChannelImportFlow } from './slack-channel-import/SlackChannelImportFlow';
+import { isPluginServer, suggestedPlugin } from './suggested-plugins';
 import { useConnectionsModel } from './use-connections-model';
 import {
   ConnectionsViewProvider,
@@ -243,11 +250,35 @@ function IntegrationsOverview(
     useAgentProviderItem(props.model, 'linear'),
     useAgentProviderItem(props.model, 'notion'),
   ];
-  const gate = (item: IntegrationItem) =>
-    gateIntegration(item, isIntegrationReady(item.id));
+  const plugins = useAddPlugin();
+  // A row Quewd cannot connect yet becomes its vendor's plugin (MCP server)
+  // when there is one, else "Coming soon". A plugin row the user already
+  // added (or that is connected the other way) is not suggested again.
+  const gate = (item: IntegrationItem) => {
+    const ready = isIntegrationReady(item.id);
+    const plugin = suggestedPlugin(item.id);
+    if (ready || !plugin || item.status !== 'available')
+      return gateIntegration(item, ready);
+    return pluginItem(item, plugin, plugins);
+  };
+  const pluginAdded = (item: IntegrationItem) => {
+    const plugin = suggestedPlugin(item.id);
+    return (
+      plugin !== undefined &&
+      item.statusLabel === 'Plugin (MCP)' &&
+      props
+        .model()
+        .leftovers.some(
+          (leftover) =>
+            leftover.kind === 'server' &&
+            isPluginServer(plugin, leftover.subtitle)
+        )
+    );
+  };
   const emailItems = useEmailItems(props);
   const gatedEmail = createMemo(() => emailItems().map(gate));
   const gatedAgentTools = agentTools.map(gate);
+  const addPlugin = addPluginItem(() => setAddingCustom(true));
   const otherItems = [
     gate(useGithubItem(props.model)),
     ...gatedAgentTools,
@@ -259,6 +290,7 @@ function IntegrationsOverview(
     [...gatedEmail(), ...otherItems].filter(
       (item) =>
         (props.agentToolsAvailable || !gatedAgentTools.includes(item)) &&
+        !pluginAdded(item) &&
         matchesIntegration(item, query())
     );
   const inUse = () => matching().filter((item) => item.status !== 'available');
@@ -332,9 +364,10 @@ function IntegrationsOverview(
           <Button
             variant="secondary"
             size="md"
+            title={ADD_PLUGIN_DESCRIPTION}
             onClick={() => setAddingCustom(true)}
           >
-            <PlusIcon class="size-4" /> Add custom
+            <PlusIcon class="size-4" /> {ADD_PLUGIN_LABEL}
           </Button>
         </Show>
       </div>
@@ -347,6 +380,13 @@ function IntegrationsOverview(
           </Show>
         }
       >
+        <Show
+          when={
+            props.agentToolsAvailable && matchesIntegration(addPlugin, query())
+          }
+        >
+          <IntegrationItemRow item={addPlugin} />
+        </Show>
         <For each={customLeftovers()}>
           {(leftover) => <LeftoverRow leftover={leftover} />}
         </For>

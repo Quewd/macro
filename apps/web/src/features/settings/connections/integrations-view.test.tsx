@@ -28,6 +28,7 @@ const mocks = vi.hoisted(() => ({
   failure: vi.fn(),
   granolaConnected: false,
   harnesses: [] as Harness[],
+  addServer: vi.fn(),
 }));
 const [state, setState] = createSignal<ImportState>({ runs: [], entities: [] });
 vi.mock('@core/context/user', () => ({ useUserId: () => () => 'me' }));
@@ -72,6 +73,10 @@ vi.mock('@queries/connectors', () => ({
   }),
   useRemoveConnectorMutation: () => ({
     mutate: mocks.remove,
+    isPending: false,
+  }),
+  useAddConnectorServerMutation: () => ({
+    mutateAsync: mocks.addServer,
     isPending: false,
   }),
 }));
@@ -424,7 +429,12 @@ describe('unified Integrations page', () => {
       .getAllByRole('row')
       .slice(1)
       .map((row) => row.querySelector('span.font-medium')?.textContent);
-    expect(names.slice(0, 3)).toEqual(['Team tools', 'Granola', 'PostHog']);
+    expect(names.slice(0, 4)).toEqual([
+      'Add any plugin (MCP) by URL',
+      'Team tools',
+      'Granola',
+      'PostHog',
+    ]);
     expect(names).toContain('GitHub');
     expect(screen.getByText('Integration catalog')).toBeTruthy();
   });
@@ -609,6 +619,75 @@ describe('integrations without a Quewd app', () => {
     // Granola is connected, so it keeps its status instead.
     const granola = screen.getByText('Granola').closest('[role=row]');
     expect(granola?.textContent).toContain('Connected');
+  });
+});
+
+describe('plugins (MCP servers) by URL', () => {
+  const view = () =>
+    render(() => (
+      <IntegrationsView
+        onOpenEmailSettings={() => {}}
+        onOpenMacroMcp={() => {}}
+        onOpenLocalAgents={() => {}}
+      />
+    ));
+  const row = (name: string) =>
+    screen.getByText(name).closest('[role=row]') as HTMLElement;
+
+  it('leads the list with adding any plugin by URL', () => {
+    view();
+    expect(row('Add any plugin (MCP) by URL').textContent).toContain('Add');
+    // The toolbar button and the row's own.
+    expect(
+      screen.getAllByRole('button', { name: 'Add plugin (MCP)' })
+    ).toHaveLength(2);
+  });
+
+  it('offers Linear, Notion and Granola as plugins, not Coming soon, without Quewd apps', () => {
+    vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
+    view();
+    // The stand-in rows are named by provider id: 'linear', 'notion'.
+    const rows = { Linear: 'linear', Notion: 'notion', Granola: 'Granola' };
+    for (const [name, shown] of Object.entries(rows)) {
+      expect(row(shown).textContent).toContain('Plugin (MCP)');
+      expect(row(shown).textContent).not.toContain('Coming soon');
+      expect(
+        screen.getByRole('button', { name: `Connect ${name}` })
+      ).toBeTruthy();
+    }
+    // Slack's own server takes no self-registered client: still Coming soon.
+    expect(row('Slack').textContent).toContain('Coming soon');
+  });
+
+  it('adds the vendor server by its URL, then signs in with the key it gave', async () => {
+    vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
+    mocks.addServer.mockResolvedValue({ key: 'server/linear-key' });
+    mocks.connect.mockResolvedValue('connected');
+    view();
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Linear' }));
+    await vi.waitFor(() =>
+      expect(mocks.connect).toHaveBeenCalledWith({ key: 'server/linear-key' })
+    );
+    expect(mocks.addServer).toHaveBeenCalledWith({
+      name: 'Linear',
+      url: 'https://mcp.linear.app/mcp',
+    });
+  });
+
+  it('does not suggest a plugin the user already added', () => {
+    vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
+    mocks.connectors = [
+      connector(
+        { type: 'server', url: 'https://mcp.granola.ai/mcp' },
+        'My meetings',
+        'needsReauth'
+      ),
+    ];
+    view();
+    expect(
+      screen.queryByRole('button', { name: 'Connect Granola' })
+    ).toBeNull();
+    expect(screen.getByText('My meetings')).toBeTruthy();
   });
 });
 

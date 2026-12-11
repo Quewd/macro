@@ -98,7 +98,7 @@ const parseUrl = Result.fromThrowable(
   () => ({ kind: 'invalid-url' as const })
 );
 
-function urlPreview(url: string): string {
+export function urlPreview(url: string): string {
   const parsed = parseUrl(url);
   if (parsed.isErr()) return url;
   const path = parsed.value.pathname.replace(/\/$/, '');

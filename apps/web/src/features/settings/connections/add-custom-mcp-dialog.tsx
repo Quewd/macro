@@ -1,8 +1,15 @@
-import { toast } from '@core/component/Toast/Toast';
-import { useAddConnectorServerMutation } from '@queries/connectors';
 import { Button, Dialog, Panel } from '@ui';
 import { createSignal } from 'solid-js';
+import {
+  ADD_PLUGIN_DESCRIPTION,
+  pluginNameFromUrl,
+  useAddPlugin,
+} from './add-plugin';
 
+/**
+ * Add any remote MCP server (a plugin, as Claude and ChatGPT call them) by
+ * its URL. Its sign-in page opens right after, if it has one.
+ */
 export function AddCustomMcpDialog(props: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -10,7 +17,7 @@ export function AddCustomMcpDialog(props: {
 }) {
   const [name, setName] = createSignal('');
   const [url, setUrl] = createSignal('');
-  const addMutation = useAddConnectorServerMutation();
+  const plugin = useAddPlugin();
 
   const reset = () => {
     setName('');
@@ -23,23 +30,15 @@ export function AddCustomMcpDialog(props: {
   };
 
   const handleSubmit = () => {
-    if (addMutation.isPending) return;
-    const n = name().trim();
+    if (plugin.pending()) return;
     const u = url().trim();
+    const n = name().trim() || pluginNameFromUrl(u);
     if (!n || !u) return;
-
-    addMutation.mutate(
-      { name: n, url: u },
-      {
-        onSuccess: () => {
-          close();
-          props.onAdded?.();
-        },
-        onError: () => {
-          toast.failure('Couldn’t add server');
-        },
-      }
-    );
+    void plugin.add({ name: n, url: u }).then((added) => {
+      if (!added) return;
+      close();
+      props.onAdded?.();
+    });
   };
 
   return (
@@ -54,18 +53,25 @@ export function AddCustomMcpDialog(props: {
     >
       <Panel depth={2} class="rounded-xl">
         <Panel.Header class="p-6">
-          <span class="text-ink text-sm font-semibold">Add MCP Server</span>
+          <span class="text-ink text-sm font-semibold">
+            {ADD_PLUGIN_DESCRIPTION}
+          </span>
+          <p class="mt-1 text-xs text-ink-muted">
+            Paste the address of any MCP server, the plugins Claude and ChatGPT
+            use. If it needs an account, its sign-in page opens next.
+          </p>
         </Panel.Header>
         <Panel.Body class="p-6 flex flex-col gap-5">
           <div class="flex flex-col gap-4">
             <label class="flex flex-col gap-1.5">
-              <span class="text-xs text-ink-muted">Name</span>
+              <span class="text-xs text-ink-muted">URL</span>
               <input
-                type="text"
+                type="url"
                 class="settings-input w-full"
-                placeholder="My MCP Server"
-                value={name()}
-                onInput={(e) => setName(e.currentTarget.value)}
+                placeholder="https://mcp.example.com/mcp"
+                autofocus
+                value={url()}
+                onInput={(e) => setUrl(e.currentTarget.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleSubmit();
                   if (e.key === 'Escape') close();
@@ -73,13 +79,13 @@ export function AddCustomMcpDialog(props: {
               />
             </label>
             <label class="flex flex-col gap-1.5">
-              <span class="text-xs text-ink-muted">URL</span>
+              <span class="text-xs text-ink-muted">Name (optional)</span>
               <input
-                type="url"
+                type="text"
                 class="settings-input w-full"
-                placeholder="https://example.com/mcp"
-                value={url()}
-                onInput={(e) => setUrl(e.currentTarget.value)}
+                placeholder={pluginNameFromUrl(url()) || 'Linear'}
+                value={name()}
+                onInput={(e) => setName(e.currentTarget.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleSubmit();
                   if (e.key === 'Escape') close();
@@ -95,12 +101,10 @@ export function AddCustomMcpDialog(props: {
             <Button
               variant="primary"
               size="sm"
-              disabled={
-                !name().trim() || !url().trim() || addMutation.isPending
-              }
+              disabled={!url().trim() || plugin.pending()}
               onClick={handleSubmit}
             >
-              {addMutation.isPending ? 'Adding...' : 'Add'}
+              {plugin.pending() ? 'Adding…' : 'Add'}
             </Button>
           </div>
         </Panel.Body>

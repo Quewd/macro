@@ -16,6 +16,8 @@ import BooksIcon from '@phosphor/books.svg';
 import { Button, Dialog } from '@ui';
 import { createSignal, Show, Suspense } from 'solid-js';
 import { match } from 'ts-pattern';
+import { AddCustomMcpDialog } from '../../settings/connections/add-custom-mcp-dialog';
+import { ADD_PLUGIN_DESCRIPTION } from '../../settings/connections/add-plugin';
 import type {
   CapabilityStatus,
   ProviderId,
@@ -35,6 +37,7 @@ const LeftoverRow = lazy(async () => ({
 
 type Target =
   | { kind: 'overview' }
+  | { kind: 'plugin' }
   | { kind: 'provider'; provider: ProviderId; title: string }
   | { kind: 'other'; connectionId: string; title: string };
 
@@ -183,6 +186,13 @@ export function AgentComposerAddMenu(props: {
             ]
           : []),
         {
+          id: 'plugin',
+          label: ADD_PLUGIN_DESCRIPTION,
+          description: 'Any MCP server, like plugins in Claude or ChatGPT',
+          icon: <PlugsIcon />,
+          onSelect: () => openTarget({ kind: 'plugin' }),
+        },
+        {
           id: 'connect',
           label: 'Add connections',
           description: 'Connect more apps to Quewd',
@@ -218,7 +228,21 @@ export function AgentComposerAddMenu(props: {
           if (!drawerOpen()) setFocusScope('drawer', false);
         }}
       />
-      <Show when={target()} keyed>
+      <AddCustomMcpDialog
+        open={target()?.kind === 'plugin'}
+        onOpenChange={(open) => {
+          if (open) return;
+          setTarget(undefined);
+          queueMicrotask(() => setFocusScope('target', false));
+        }}
+      />
+      <Show
+        when={(() => {
+          const selected = target();
+          return selected?.kind === 'plugin' ? undefined : selected;
+        })()}
+        keyed
+      >
         {(selected) => (
           <Dialog
             open
