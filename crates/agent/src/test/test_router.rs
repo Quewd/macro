@@ -307,3 +307,91 @@ fn luna_defaults_to_low_effort_like_the_mini_it_replaces() {
         "high"
     );
 }
+
+fn openrouter_router() -> ModelRouter {
+    test_router()
+        .with_openai_client(
+            "openrouter",
+            openai::CompletionsClient::builder()
+                .api_key("test-openrouter-key")
+                .base_url("https://openrouter.ai/api/v1")
+                .build()
+                .unwrap(),
+        )
+        .with_gemini_client(
+            gemini::Client::builder()
+                .api_key("test-google-key")
+                .build()
+                .unwrap(),
+        )
+        .with_native_models_via("openrouter")
+}
+
+#[test]
+fn claude_routes_through_openrouter_with_its_dotted_name() {
+    let routed = openrouter_router()
+        .route("anthropic/claude-sonnet-5-5")
+        .unwrap();
+    assert!(matches!(routed, RoutedModel::OpenAiChatCompletions(_)));
+    assert_eq!(routed.provider(), "openrouter");
+    assert_eq!(routed.model_name(), "anthropic/claude-sonnet-5.5");
+}
+
+#[test]
+fn gpt_routes_through_openrouter_with_the_same_name() {
+    let routed = openrouter_router().route("openai/gpt-6.2-sol").unwrap();
+    assert!(matches!(routed, RoutedModel::OpenAiChatCompletions(_)));
+    assert_eq!(routed.provider(), "openrouter");
+    assert_eq!(routed.model_name(), "openai/gpt-6.2-sol");
+}
+
+#[test]
+fn gemini_stays_native_when_openrouter_serves_claude_and_gpt() {
+    let routed = openrouter_router()
+        .route("google/gemini-3.8-flash")
+        .unwrap();
+    assert!(matches!(routed, RoutedModel::Gemini(_)));
+    assert_eq!(routed.provider(), "google");
+}
+
+#[test]
+fn native_clients_serve_claude_and_gpt_without_openrouter() {
+    // Naming a provider that was never registered changes nothing.
+    let router = test_router().with_native_models_via("openrouter");
+    assert!(matches!(
+        router.route("anthropic/claude-sonnet-5-5").unwrap(),
+        RoutedModel::Anthropic(_)
+    ));
+    assert!(matches!(
+        router.route("openai/gpt-6.2-sol").unwrap(),
+        RoutedModel::OpenAiResponses(_)
+    ));
+}
+
+#[test]
+fn openrouter_names_match_its_catalog() {
+    let cases = [
+        ("anthropic", "claude-sonnet-5-5", "anthropic/claude-sonnet-5.5"),
+        ("anthropic", "claude-opus-5-5", "anthropic/claude-opus-5.5"),
+        ("anthropic", "claude-haiku-5-5", "anthropic/claude-haiku-5.5"),
+        ("anthropic", "claude-fable-5-2", "anthropic/claude-fable-5.2"),
+        ("anthropic", "claude-haiku-4-5-20251001", "anthropic/claude-haiku-4-5-20251001"),
+        ("openai", "gpt-6-astra", "openai/gpt-6-astra"),
+        ("openai", "gpt-6.2-sol", "openai/gpt-6.2-sol"),
+        ("openai", "gpt-6-luna", "openai/gpt-6-luna"),
+    ];
+    for (provider, name, wire) in cases {
+        assert_eq!(openrouter_model_name(provider, name), wire, "{provider}/{name}");
+    }
+}
+
+#[test]
+fn openrouter_gpt_effort_is_a_reasoning_object() {
+    let RoutedModel::OpenAiChatCompletions(model) =
+        openrouter_router().route("openai/gpt-6.2-sol").unwrap()
+    else {
+        panic!("expected Chat Completions");
+    };
+    let params = model.thinking_params(None).expect("GPT-6 reasons");
+    assert_eq!(params, serde_json::json!({ "reasoning": { "effort": "high" } }));
+}

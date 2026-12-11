@@ -77,6 +77,15 @@ const CEREBRAS_BASE_URL: &str = "https://api.cerebras.ai/v1";
 const FIREWORKS_PROVIDER: &str = "fireworks";
 /// Fireworks inference endpoint (OpenAI-compatible Chat Completions API).
 const FIREWORKS_BASE_URL: &str = "https://api.fireworks.ai/inference/v1";
+/// Provider segment OpenRouter is registered under (OpenAI-compatible Chat
+/// Completions). Registered only when `OPENROUTER_API_KEY` is set; then it
+/// also serves the `anthropic/` and `openai/` ids (see
+/// [`ModelRouter::with_native_models_via`]).
+pub(crate) const OPENROUTER_PROVIDER: &str = "openrouter";
+/// OpenRouter inference endpoint (OpenAI-compatible Chat Completions API).
+const OPENROUTER_BASE_URL: &str = "https://openrouter.ai/api/v1";
+/// Optional key that sends Claude and GPT turns through OpenRouter.
+const OPENROUTER_API_KEY: &str = "OPENROUTER_API_KEY";
 /// Provider segment Google Gemini is registered under (native GenerateContent).
 const GOOGLE_PROVIDER: &str = "google";
 /// Output cap for OpenAI-compatible Chat Completions hosts, whose limits
@@ -399,6 +408,9 @@ pub struct ModelRouter<H = ReqwestClient> {
     /// Builds the shared Gemini client again for one turn's signature replay.
     gemini_replay: Option<GeminiReplayClient<H>>,
     openai_compatible: HashMap<String, Arc<openai::CompletionsClient<H>>>,
+    /// Compatible provider that serves `anthropic/` and `openai/` ids in place
+    /// of the native clients (OpenRouter when its key is set), if any.
+    native_via: Option<String>,
 }
 
 /// Builds a shared-credential Gemini client bound to one turn's replay state.
@@ -421,6 +433,7 @@ impl<H: HttpClientExt + Clone + 'static> ModelRouter<H> {
             gemini_4_models: &[],
             gemini_replay: None,
             openai_compatible: HashMap::new(),
+            native_via: None,
         }
     }
 }
@@ -480,7 +493,7 @@ impl ModelRouter {
                 .map_err(AgentError::from)
         };
         let gemini = build_gemini(None)?;
-        ModelRouter::new(anthropic, openai)
+        let router = ModelRouter::new(anthropic, openai)
             .with_gemini_client(gemini)
             .with_gemini_replay_client(Arc::new(move |replay| build_gemini(Some(replay))))
             .with_openai_provider(CEREBRAS_PROVIDER, CEREBRAS_BASE_URL, &env.cerebras_api_key)?
@@ -488,7 +501,15 @@ impl ModelRouter {
                 FIREWORKS_PROVIDER,
                 FIREWORKS_BASE_URL,
                 &env.firework_api_key,
-            )
+            )?;
+        // Optional: with an OpenRouter key, Claude and GPT turns go through
+        // OpenRouter; Gemini and the other providers keep their own clients.
+        match std::env::var(OPENROUTER_API_KEY) {
+            Ok(key) if !key.trim().is_empty() => Ok(router
+                .with_openai_provider(OPENROUTER_PROVIDER, OPENROUTER_BASE_URL, key.trim())?
+                .with_native_models_via(OPENROUTER_PROVIDER)),
+            _ => Ok(router),
+        }
     }
 
     /// The process-wide full router, built from the environment on first use.
@@ -554,6 +575,40 @@ impl<H: HttpClientExt + Clone + 'static> ModelRouter<H> {
             .insert(provider.into(), Arc::new(client));
         self
     }
+
+    /// Serve `anthropic/` and `openai/` ids through the compatible provider
+    /// registered as `provider` (OpenRouter), instead of the native clients.
+    /// Ids keep their Quewd spelling everywhere else; only the wire name
+    /// changes ([`openrouter_model_name`]). Has no effect until `provider` is
+    /// registered.
+    pub fn with_native_models_via(mut self, provider: impl Into<String>) -> Self {
+        self.native_via = Some(provider.into());
+        self
+    }
+}
+
+/// The OpenRouter model name for a native `provider/name` id.
+///
+/// OpenRouter spells Claude versions with a dot (`claude-sonnet-5.5`) where
+/// Anthropic uses a dash (`claude-sonnet-5-5`); GPT names are the same on
+/// both. Dated snapshots (`claude-haiku-4-5-20251001`) are left alone.
+pub(crate) fn openrouter_model_name(provider: &str, name: &str) -> String {
+    let slug = if provider == ANTHROPIC_PROVIDER {
+        dotted_version(name).unwrap_or_else(|| name.to_owned())
+    } else {
+        name.to_owned()
+    };
+    format!("{provider}/{slug}")
+}
+
+/// `family-5-5` becomes `family-5.5` when the last two segments are short
+/// version numbers.
+fn dotted_version(name: &str) -> Option<String> {
+    let (head, minor) = name.rsplit_once('-')?;
+    let (family, major) = head.rsplit_once('-')?;
+    let short_number = |part: &str| (1..=2).contains(&part.len()) && part.bytes().all(|b| b.is_ascii_digit());
+    (short_number(major) && short_number(minor) && !family.is_empty())
+        .then(|| format!("{family}-{major}.{minor}"))
 }
 
 impl ModelRouter<MeteredHttpClient> {
@@ -571,6 +626,8 @@ impl ModelRouter<MeteredHttpClient> {
             .build()
             .map_err(|error| rig_core::http_client::Error::Instance(Box::new(error)))?;
         let mut router = self.clone();
+        // A turn on the agent's own key calls that provider directly.
+        router.native_via = None;
         match provider {
             ANTHROPIC_PROVIDER => {
                 router.anthropic = Arc::new(
@@ -643,6 +700,22 @@ impl<H: HttpClientExt + Clone + Default + std::fmt::Debug + 'static> ModelRouter
     /// [`AgentError::MalformedModel`] if the id has no `provider/` segment).
     pub(crate) fn route<'a>(&self, model: &'a str) -> Result<RoutedModel<'a, H>, AgentError> {
         let parsed = Model::try_from(model)?;
+
+        if matches!(parsed.provider(), ANTHROPIC_PROVIDER | OPENAI_PROVIDER)
+            && let Some(via) = self.native_via.as_deref()
+            && let Some(client) = self.openai_compatible.get(via)
+        {
+            let routed = Model {
+                provider: std::borrow::Cow::Owned(via.to_owned()),
+                name: std::borrow::Cow::Owned(openrouter_model_name(
+                    parsed.provider(),
+                    parsed.name(),
+                )),
+            };
+            return Ok(RoutedModel::OpenAiChatCompletions(
+                OpenAiChatCompletionsModel::new(routed, Arc::clone(client)),
+            ));
+        }
 
         if parsed.provider() == ANTHROPIC_PROVIDER {
             return Ok(RoutedModel::Anthropic(AnthropicModel::new(

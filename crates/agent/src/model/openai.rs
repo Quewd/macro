@@ -94,6 +94,10 @@ impl<'a, H: HttpClientExt + Clone + Default + std::fmt::Debug + 'static>
                 ReasoningEffort::as_str,
             );
 
+        // OpenRouter takes the effort as a `reasoning` object.
+        if self.model.provider() == crate::model::router::OPENROUTER_PROVIDER {
+            return Some(serde_json::json!({ "reasoning": { "effort": effort } }));
+        }
         Some(serde_json::json!({ "reasoning_effort": effort }))
     }
 }
