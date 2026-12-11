@@ -29,8 +29,8 @@ export type TabOption<T extends string> = {
   /** Shown after the label in muted figures; strings retain caller formatting. */
   count?: number | string;
   /**
-   * A small attention dot after the label; `violet` where what is new was
-   * picked by AI, as the app's violet means.
+   * A small attention dot after the label (Quewd blue; `violet` is kept as a
+   * name for AI picks, violet itself is retired from the brand).
    */
   dot?: boolean | 'violet';
   disabled?: boolean;
@@ -276,8 +276,7 @@ function OptionContent<T extends string>(props: {
   iconBoxClass?: string;
 }) {
   const iconOnly = () => props.iconOnly && props.option.icon !== undefined;
-  const dotColor = () =>
-    props.option.dot === 'violet' ? 'bg-violet' : 'bg-accent';
+  const dotColor = () => 'bg-accent';
   return (
     <>
       <Show when={props.option.icon}>

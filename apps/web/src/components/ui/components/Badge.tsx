@@ -18,8 +18,8 @@ export const badgeVariants = createVariants(
       outline: 'bg-transparent text-ink-muted border-edge-muted',
       /** AI-made choices, e.g. a routine step AI picks for. */
       accent: 'bg-accent-bg text-accent',
-      /** Picked for the person by AI, as the app's violet means. */
-      violet: 'bg-violet-bg text-violet-ink',
+      /** Picked for the person by AI; Quewd blue (violet is retired from the brand). */
+      violet: 'bg-accent-bg text-accent',
       /** Done or running, e.g. a routine that is on. */
       success: 'bg-success-bg text-success',
     },

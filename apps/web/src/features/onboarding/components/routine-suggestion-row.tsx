@@ -37,13 +37,13 @@ function surfaceIcon(surface: Surface) {
     .exhaustive();
 }
 
-/** The suggested-routines mark: the repeat icon on a flat violet tile. */
+/** The suggested-routines mark: the repeat icon on a flat Quewd blue tile. */
 export function RoutineSparkGlyph(props: { size?: 'md' | 'lg' }) {
   return (
     <span
       aria-hidden="true"
       class={cn(
-        'relative flex shrink-0 items-center justify-center overflow-hidden bg-violet-bg text-violet-ink ring-1 ring-violet/25 ring-inset',
+        'relative flex shrink-0 items-center justify-center overflow-hidden bg-accent-bg text-accent ring-1 ring-accent/25 ring-inset',
         props.size === 'lg' ? 'size-11 rounded-xl' : 'size-8 rounded-lg'
       )}
     >
@@ -84,7 +84,7 @@ export function RoutineSuggestionRow(props: {
       <div class="flex min-w-0 items-start gap-3 p-3">
         <span
           aria-hidden="true"
-          class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-violet-bg text-violet-ink"
+          class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg bg-accent-bg text-accent"
         >
           <Dynamic component={surfaceIcon(props.row.surface)} class="size-4" />
         </span>
@@ -115,7 +115,7 @@ export function RoutineSuggestionRow(props: {
           <span class="mt-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[11px] leading-4 text-ink-extra-muted">
             <Show when={props.row.when}>
               {(when) => (
-                <span class="flex items-center gap-1 text-violet-ink">
+                <span class="flex items-center gap-1 text-accent">
                   <LightningIcon class="size-3.5" aria-hidden="true" />
                   {when()}
                 </span>

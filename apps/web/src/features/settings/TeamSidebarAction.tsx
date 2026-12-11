@@ -144,7 +144,7 @@ function InviteToTeamAction(props: { teamId: string }) {
 
 type SvgIcon = Component<ComponentProps<'svg'>>;
 
-function ActionItem(props: {
+export function ActionItem(props: {
   icon: SvgIcon;
   label: string;
   /** Paint the icon and label in a soft gradient to draw the eye. */
@@ -195,14 +195,17 @@ function ActionItem(props: {
 }
 
 /**
- * A restrained pink → violet → indigo sweep. The icon carries the first leg
+ * A restrained sweep along the Quewd blue ramp (cyan → azure → deep). The icon carries the first leg
  * and the label picks up from there, so the two read as one gradient. Each hue
  * is pulled 40% toward the ink color, which mutes it and keeps the small label
- * at 4.5:1 or better on both the light and dark sidebars.
+ * at 4.5:1 or better on both the light and dark sidebars. Mixed in oklab: in
+ * oklch the ink's 0deg hue drags the blue round the wheel to violet.
  */
-const GRADIENT_STOPS = ['#d6409f', '#8e4ec6', '#3e63dd'].map(
-  (hue) => `color-mix(in oklch, ${hue} 60%, var(--color-ink))`
-);
+const GRADIENT_STOPS = [
+  'var(--quewd-brand-cyan)',
+  'var(--quewd-brand-azure)',
+  'var(--quewd-brand-deep)',
+].map((hue) => `color-mix(in oklab, ${hue} 60%, var(--color-ink))`);
 
 const GRADIENT_TEXT_STYLE: JSX.CSSProperties = {
   'background-image': `linear-gradient(90deg, ${GRADIENT_STOPS.slice(1).join(', ')})`,
