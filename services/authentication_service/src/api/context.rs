@@ -61,6 +61,9 @@ use roles_and_permissions::{
     domain::service::UserRolesAndPermissionsServiceImpl, outbound::pgpool::MacroDB,
 };
 use sqlx::PgPool;
+use staff_admin::{
+    domain::service::StaffAdminServiceImpl, outbound::pg_staff_admin_repo::PgStaffAdminRepo,
+};
 use system_status::{
     domain::service::SystemStatusServiceImpl,
     outbound::{
@@ -174,6 +177,7 @@ pub(crate) type ReferralServiceType =
 pub(crate) type GtmInviteServiceType = GtmInviteServiceImpl<PgGtmInviteRepo>;
 
 pub(crate) type UserLanguageServiceType = UserLanguageServiceImpl<PgUserLanguageRepo>;
+pub(crate) type StaffAdminServiceType = StaffAdminServiceImpl<PgStaffAdminRepo>;
 pub(crate) type SystemStatusServiceType =
     SystemStatusServiceImpl<PgSystemStatusRepo, ConnectionGatewayStatusBroadcaster>;
 
@@ -352,6 +356,8 @@ pub(crate) struct ApiContext {
     pub gtm_invite_service: Arc<GtmInviteServiceType>,
     pub user_language_service: Arc<UserLanguageServiceType>,
     pub system_status_service: Arc<SystemStatusServiceType>,
+    /// Read-only staff admin overview.
+    pub staff_admin_service: Arc<StaffAdminServiceType>,
     pub rate_limit_service: RateLimiter,
     /// Publishes user profile events such as `user.picture_changed`.
     pub event_broker: AuthenticationEventBroker,

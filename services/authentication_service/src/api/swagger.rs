@@ -17,6 +17,8 @@ use gtm_invite::inbound::axum_router::dto::{
 };
 use model::authentication::login::request::{AppleLoginRequest, PasswordRequest};
 use system_status::domain::models::{CurrentSystemStatus, StatusUpdate, SystemStatus};
+use staff_admin::domain::models::{AdminPaypalSubscription, AdminUser, AiUsageSummary};
+use staff_admin::inbound::axum_router::{AdminAiUsage, AdminPaypalSubscriptions, AdminUsers};
 use system_status::inbound::axum_router::SystemStatusHistory;
 use teams::domain::model::{
     PatchTeamCrmSettingsRequest, PatchTeamCrmSettingsResponse, PatchTeamMemberPlanRequest,
@@ -262,6 +264,11 @@ use model::user::{
                 system_status::inbound::axum_router::set_status::handler::<crate::api::context::SystemStatusServiceType, crate::api::context::AuthorizationService>,
                 system_status::inbound::axum_router::list_history::handler::<crate::api::context::SystemStatusServiceType, crate::api::context::AuthorizationService>,
 
+                /// /admin
+                staff_admin::inbound::axum_router::list_users::<crate::api::context::StaffAdminServiceType, crate::api::context::AuthorizationService>,
+                staff_admin::inbound::axum_router::ai_usage::<crate::api::context::StaffAdminServiceType, crate::api::context::AuthorizationService>,
+                staff_admin::inbound::axum_router::paypal_subscriptions::<crate::api::context::StaffAdminServiceType, crate::api::context::AuthorizationService>,
+
                 /// /mobile-welcome-email
                 mobile_welcome_email::handler,
 
@@ -327,6 +334,12 @@ use model::user::{
                         CurrentSystemStatus,
                         StatusUpdate,
                         SystemStatusHistory,
+                        AdminUsers,
+                        AdminUser,
+                        AdminAiUsage,
+                        AiUsageSummary,
+                        AdminPaypalSubscriptions,
+                        AdminPaypalSubscription,
 
                         // Plans and AI billing
                         PaidPlan,

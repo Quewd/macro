@@ -83,6 +83,9 @@ use gtm_invite::{
     domain::service::GtmInviteServiceImpl, outbound::pg_gtm_invite_repo::PgGtmInviteRepo,
 };
 use referral::{domain::service::ReferralServiceImpl, outbound::pg_referral_repo::PgReferralRepo};
+use staff_admin::{
+    domain::service::StaffAdminServiceImpl, outbound::pg_staff_admin_repo::PgStaffAdminRepo,
+};
 use system_status::{
     domain::service::SystemStatusServiceImpl,
     outbound::{
@@ -599,6 +602,9 @@ async fn run_server() -> anyhow::Result<()> {
         repo: PgGtmInviteRepo::new(db.clone()),
         config: gtm_invite_config,
     };
+    let staff_admin_service = Arc::new(StaffAdminServiceImpl::new(PgStaffAdminRepo::new(
+        db.clone(),
+    )));
     let system_status_service = Arc::new(SystemStatusServiceImpl::new(
         PgSystemStatusRepo::new(db.clone()),
         ConnectionGatewayStatusBroadcaster::new(connection_gateway_client.clone()),
@@ -1146,6 +1152,7 @@ async fn run_server() -> anyhow::Result<()> {
             user_language_service,
             gtm_invite_service,
             system_status_service,
+            staff_admin_service,
             native_app_service: Arc::new(NativeAppServiceImpl {
                 bundle_fetcher: DefaultBundleFetcher::new(
                     AppServiceUrl::new_for_environment(config.environment)

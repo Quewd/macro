@@ -181,6 +181,7 @@ sqs_client = { path = "../../crates/sqs_client", default-features = false, featu
 ] }
 stripe_inbox = { path = "../../crates/stripe_inbox" }
 strum = { workspace = true }
+staff_admin = { path = "../../crates/staff_admin", features = ["inbound", "postgres"] }
 system_status = { path = "../../crates/system_status", features = [
   "connection_gateway",
   "inbound",

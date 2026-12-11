@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT\n                a.user_id AS \"user_id!\",\n                u.email AS \"email?\",\n                COUNT(*) AS \"completions!\",\n                SUM(a.input_tokens)::bigint AS \"input_tokens!\",\n                SUM(a.output_tokens)::bigint AS \"output_tokens!\",\n                COALESCE(SUM(a.total), 0)::float8 AS \"cost_usd!\",\n                MAX(a.created_at) AS \"last_used_at!\"\n            FROM ai_usage a\n            LEFT JOIN \"User\" u ON u.id = a.user_id\n            WHERE a.created_at >= now() - make_interval(days => $1)\n            GROUP BY a.user_id, u.email\n            ORDER BY 6 DESC, a.user_id\n            LIMIT $2\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "email?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "completions!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "input_tokens!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 4,
+        "name": "output_tokens!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "cost_usd!",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 6,
+        "name": "last_used_at!",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "10428471f0322e7e6d33a7805bc29e250154a605fab43bc84f05c1821a566076"
+}
