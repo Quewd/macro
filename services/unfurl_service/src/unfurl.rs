@@ -435,12 +435,12 @@ mod tests {
         let empty_tags = HashMap::new();
 
         // Test Notion URLs
-        let notion_url1 = "https://www.notion.so/macrocom/Enterprise-Product-Bottlenecks-5acb869109a747c1a1a92bbf1891ff2d";
+        let notion_url1 = "https://www.notion.so/quewd/Enterprise-Product-Bottlenecks-5acb869109a747c1a1a92bbf1891ff2d";
         let title1 = GetUnfurlResponse::get_title(notion_url1, &empty_tags);
         assert_eq!(title1, "Enterprise Product Bottlenecks");
 
         let notion_url2 =
-            "https://www.notion.so/Macro-Work-Thoughts-e52b32630b2e45fab665b3e5c566cf3b";
+            "https://www.notion.so/Quewd-Work-Thoughts-e52b32630b2e45fab665b3e5c566cf3b";
         let title2 = GetUnfurlResponse::get_title(notion_url2, &empty_tags);
         assert_eq!(title2, "Quewd Work Thoughts");
 
@@ -478,12 +478,12 @@ mod tests {
         let empty_tags = HashMap::new();
 
         // Test Linear URLs
-        let linear_url1 = "https://linear.app/macro-eng/issue/M-3586/ability-to-archive-emails";
+        let linear_url1 = "https://linear.app/quewd-eng/issue/M-3586/ability-to-archive-emails";
         let title1 = GetUnfurlResponse::get_title(linear_url1, &empty_tags);
         assert_eq!(title1, "Ability To Archive Emails");
 
         let linear_url2 =
-            "https://linear.app/macro-eng/issue/M-3421/add-macro-permissions-to-jwt-token";
+            "https://linear.app/quewd-eng/issue/M-3421/add-quewd-permissions-to-jwt-token";
         let title2 = GetUnfurlResponse::get_title(linear_url2, &empty_tags);
         assert_eq!(title2, "Add Quewd Permissions To Jwt Token");
 
