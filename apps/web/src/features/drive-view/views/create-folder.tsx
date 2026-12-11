@@ -1,10 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
-import {
-  handleFileFolderDrop,
-  handleFolderSelect,
-  openFilePicker,
-  openFolderPicker,
-} from '@core/util/upload';
+import { handleFileFolderDrop } from '@core/util/upload';
 import { InlineTagsPill, useLocalDocTags } from '@property/tags';
 import { createSignal, onMount, Suspense } from 'solid-js';
 import { FolderComposer } from '../components/folder-composer';
@@ -76,19 +71,6 @@ export function CreateFolder(props: {
         onRemove={composer.removeFile}
         onClose={props.onClose}
         onSubmit={submit}
-        onFiles={() => {
-          openFilePicker({ multiple: true, nativeUpload: true }, (files) => {
-            if (!busy())
-              composer.addFiles(
-                files.map((file) => ({ file, isFolder: false }))
-              );
-          });
-        }}
-        onFolder={() => {
-          openFolderPicker({ nativeUpload: true }, (files) =>
-            prepare(() => handleFolderSelect(files, composer.addFiles))
-          );
-        }}
         onDrop={(files, folders) => {
           fireAndForget(
             prepare(() =>

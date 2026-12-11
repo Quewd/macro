@@ -74,7 +74,7 @@
   pointer-events: none;
 }
 .quew-card-row[data-quew-checked='true'] .quew-card {
-  background-image: linear-gradient(
+  --graphite-wash: linear-gradient(
     color-mix(in srgb, var(--quewd-brand-azure) 5%, transparent),
     color-mix(in srgb, var(--quewd-brand-azure) 5%, transparent)
   );
@@ -94,7 +94,7 @@
   }
 }
 .quew-card[data-tone='success'] {
-  background-image: linear-gradient(
+  --graphite-wash: linear-gradient(
     color-mix(in srgb, var(--quew-card-success) 8%, transparent),
     color-mix(in srgb, var(--quew-card-success) 8%, transparent)
   );
@@ -415,4 +415,9 @@
   clip: auto;
   clip-path: none;
   white-space: nowrap;
+}
+
+/* Light theme keeps the card's own surface; the wash still tints it. */
+[data-theme-light='true'] .quew-card {
+  background-image: var(--graphite-wash, none);
 }

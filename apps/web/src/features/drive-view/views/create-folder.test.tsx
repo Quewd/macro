@@ -1,10 +1,9 @@
-import { cleanup, fireEvent, render, waitFor } from '@solidjs/testing-library';
+import { cleanup, fireEvent, render } from '@solidjs/testing-library';
 import { afterEach, expect, it, vi } from 'vitest';
 
-type Picked = (files: File[]) => void | Promise<void>;
 const upload = vi.hoisted(() => ({
-  openFilePicker: vi.fn<(options: object, onSelect: Picked) => void>(),
-  openFolderPicker: vi.fn<(options: object, onSelect: Picked) => void>(),
+  openFilePicker: vi.fn(),
+  openFolderPicker: vi.fn(),
   handleFolderSelect: vi.fn(),
   handleFileFolderDrop: vi.fn(),
 }));
@@ -35,44 +34,21 @@ function open() {
   ));
 }
 
-function pathed(path: string) {
-  const file = new File(['x'], path.split('/').at(-1)!);
-  Object.defineProperty(file, 'webkitRelativePath', { value: path });
-  return file;
-}
-
-it('Add folder picks a whole folder and keeps its nested files; Add files picks files', async () => {
-  // The zip step: one entry per picked folder, named for its top folder.
-  upload.handleFolderSelect.mockImplementation(
-    async (files: File[], ready: (entries: object[]) => void) => {
-      const top = files[0].webkitRelativePath.split('/')[0];
-      await ready([{ file: new File([], `${top}.zip`), isFolder: true }]);
-    }
-  );
+it('the drop zone is drag and drop only: "Upload Files Here", its subtitle, no pick buttons', () => {
   const view = open();
 
-  fireEvent.click(view.getByRole('button', { name: 'Add folder' }));
-  expect(upload.openFolderPicker).toHaveBeenCalledOnce();
+  expect(view.getByText('Upload Files Here')).toBeTruthy();
+  expect(
+    view.getByText('Add everything you want inside this folder.')
+  ).toBeTruthy();
+  expect(view.queryByRole('button', { name: 'Add files' })).toBeNull();
+  expect(view.queryByRole('button', { name: 'Add folder' })).toBeNull();
   expect(upload.openFilePicker).not.toHaveBeenCalled();
-  expect(upload.openFolderPicker.mock.calls[0][0]).toEqual({
-    nativeUpload: true,
-  });
-  const nested = [
-    pathed('Brand kit/brief.txt'),
-    pathed('Brand kit/logos/mark.svg'),
-    pathed('Brand kit/logos/dark/mark.png'),
-  ];
-  await upload.openFolderPicker.mock.calls[0][1](nested);
-  expect(upload.handleFolderSelect.mock.calls[0][0]).toEqual(nested);
-  await waitFor(() =>
-    expect(
-      view.getByRole('list', { name: 'Folder contents' }).textContent
-    ).toContain('Brand kit')
-  );
-
-  fireEvent.click(view.getByRole('button', { name: 'Add files' }));
-  expect(upload.openFilePicker).toHaveBeenCalledOnce();
-  expect(upload.openFolderPicker).toHaveBeenCalledOnce();
+  expect(upload.openFolderPicker).not.toHaveBeenCalled();
+  // The folder name is still typed straight into the title.
+  const name = view.getByRole('textbox', { name: 'Folder name' });
+  fireEvent.input(name, { target: { value: 'Brand kit' } });
+  expect((name as HTMLInputElement).value).toBe('Brand kit');
 });
 
 it('offers only Cancel and Create folder, with tags: no Clear Draft, destination line, expand or close', () => {
