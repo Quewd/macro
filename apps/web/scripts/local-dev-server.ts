@@ -1,4 +1,6 @@
 import { readFileSync, statSync } from 'node:fs';
+import { Agent as HttpAgent } from 'node:http';
+import { Agent as HttpsAgent } from 'node:https';
 import type { ServerOptions } from 'vite';
 import { quewdEnv } from './quewd-env';
 
@@ -29,6 +31,11 @@ export function localDevServer(
   // instead of its IP. The file is re-read when it changes, so rotating the
   // secret needs no restart; its value is never logged.
   const secretFile = quewdEnv(env, 'QUEWD_LOCAL_BACKEND_SECRET_FILE');
+  // Reuse backend connections: without an agent every proxied request pays a
+  // new TCP + TLS handshake, which costs ~150 ms per call to a remote backend.
+  const agent = target.startsWith('https:')
+    ? new HttpsAgent({ keepAlive: true, maxSockets: 64 })
+    : new HttpAgent({ keepAlive: true, maxSockets: 64 });
   return {
     hmr,
     // The launcher calls hostname; localhost and IPs remain Vite defaults.
@@ -49,6 +56,7 @@ export function localDevServer(
           ws: true,
           xfwd: true,
           changeOrigin: true,
+          agent,
           configure: secretFile ? addEdgeSecret(secretFile) : undefined,
         },
       ])
