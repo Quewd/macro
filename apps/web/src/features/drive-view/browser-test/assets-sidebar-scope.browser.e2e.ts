@@ -65,6 +65,9 @@ test('staff see the library rows; the import card sits just above Trash', async 
   await expect(
     aside.locator('[data-drive-favorites-branch]').getByText('Brand Films')
   ).toBeVisible();
+  // A library row with no data yet opens an empty view.
+  await aside.getByText('LUTs', { exact: true }).click();
+  await expect(page.locator('[data-assets-empty-view="luts"]')).toBeVisible();
   const card = aside.getByRole('button', { name: 'Import files', exact: true });
   const trash = aside.getByText('Trash', { exact: true });
   await expect(card).toBeVisible();
