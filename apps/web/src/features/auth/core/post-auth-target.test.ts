@@ -27,17 +27,19 @@ describe('postAuthTarget', () => {
     ).toEqual({ t: 'navigate', to: '/channel-invite?id=abc' });
   });
 
+  // Onboarding opens at its own address, not under /login: the address bar
+  // must say where the user is (Eric 2026-12-11: phone showed /app/login).
   it('carries any other deep link through onboarding as next', () => {
     expect(postAuthTarget({ ...newUser, redirect: '/meet/new' })).toEqual({
       t: 'onboarding',
-      next: '/meet/new',
+      to: '/onboarding?next=%2Fmeet%2Fnew',
     });
   });
 
-  it('onboards without a deep link', () => {
+  it('onboards without a deep link at /onboarding', () => {
     expect(postAuthTarget({ ...newUser, redirect: undefined })).toEqual({
       t: 'onboarding',
-      next: undefined,
+      to: '/onboarding',
     });
   });
 
@@ -70,7 +72,10 @@ describe('postAuthTarget', () => {
   it('does not treat a lookalike path as an invite', () => {
     expect(
       postAuthTarget({ ...newUser, redirect: '/team-invites-archive' })
-    ).toEqual({ t: 'onboarding', next: '/team-invites-archive' });
+    ).toEqual({
+      t: 'onboarding',
+      to: '/onboarding?next=%2Fteam-invites-archive',
+    });
   });
 
   it('skips desktop onboarding on mobile and honors the deep link', () => {

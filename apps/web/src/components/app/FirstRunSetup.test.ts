@@ -1,4 +1,6 @@
 /** @vitest-environment jsdom */
+
+import { rememberEmailCodeSignIn } from '@core/auth/sign-in-method';
 import { okAsync } from 'neverthrow';
 import { batch, createRoot, createSignal } from 'solid-js';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -92,6 +94,17 @@ beforeEach(() => {
 afterEach(() => {
   dispose?.();
   dispose = undefined;
+  sessionStorage.clear();
+});
+
+// An emailed code carries no Gmail grant; asking the email service to
+// provision an inbox only answered 400 NoGmailGrant.
+it('sends an emailed-code user to onboarding without starting email sync', () => {
+  rememberEmailCodeSignIn(true);
+
+  arrive(NEW_USER);
+
+  expect(mocks.calls).toEqual(['navigate /onboarding?next=%2Fmail']);
 });
 
 it('starts a new web user’s email sync before sending them to onboarding', () => {

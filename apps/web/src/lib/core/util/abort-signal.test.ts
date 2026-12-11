@@ -55,6 +55,24 @@ describe('untilAborted', () => {
     ).rejects.toBe('done');
   });
 
+  // Logging out aborted the channel directory's reads: work begun with an
+  // already-aborted signal rejected later with no one listening, an
+  // unhandled AbortError on every logout.
+  it('leaves no unhandled rejection when the signal had already aborted', async () => {
+    const unhandled = vi.fn();
+    process.on('unhandledRejection', unhandled);
+    try {
+      const work = Promise.reject(new Error('aborted read'));
+      await expect(untilAborted(work, AbortSignal.abort('done'))).rejects.toBe(
+        'done'
+      );
+      await new Promise((resolve) => setTimeout(resolve, 10));
+      expect(unhandled).not.toHaveBeenCalled();
+    } finally {
+      process.off('unhandledRejection', unhandled);
+    }
+  });
+
   it('settles as the work does and stops listening', async () => {
     const controller = new AbortController();
     const add = vi.spyOn(controller.signal, 'addEventListener');

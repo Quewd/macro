@@ -4,6 +4,7 @@
  * rows and group membership without a TanStack invalidation round-trip.
  */
 
+import { pageUnloading } from '@core/util/pageUnloading';
 import { isTransientRequestError } from '@core/util/request-error';
 import { Telemetry } from '@macro-inc/observability';
 import {
@@ -136,7 +137,9 @@ export function createGraphqlGroupedSoupItemsQuery(
   createComputed(
     on(error, (queryError) => {
       if (queryError) {
-        Telemetry.error(queryError, { graphqlOperation: 'GroupSoup' });
+        // A fetch cut off by the page leaving is not a failure.
+        if (!pageUnloading())
+          Telemetry.error(queryError, { graphqlOperation: 'GroupSoup' });
       }
     })
   );

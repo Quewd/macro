@@ -156,3 +156,17 @@ it('ignores the release backend origin in development builds', async () => {
   const { SERVER_HOSTS } = await import('./servers');
   expect(SERVER_HOSTS['auth-service']).not.toContain('v2-api.quewd.com');
 });
+
+// The server session is already ended by POST /auth/logout before the page
+// leaves; a single-origin stack has no hosted identity-provider logout page,
+// so signing out lands on this app's own sign-in page.
+it('signs a single-origin stack out to the app sign-in page', async () => {
+  vi.stubEnv('MODE', 'development');
+  vi.stubEnv('VITE_LOCAL_SERVERS', 'ALL');
+  vi.stubEnv('VITE_LOCAL_BACKEND_ORIGIN', 'same-origin');
+  vi.stubEnv('VITE_LOCAL_STACK', 'true');
+  vi.stubGlobal('location', new URL('http://localhost:3009/app/settings'));
+  vi.resetModules();
+  const { SERVER_HOSTS } = await import('./servers');
+  expect(SERVER_HOSTS['auth-logout']).toBe('http://localhost:3009/app/login');
+});

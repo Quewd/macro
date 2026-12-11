@@ -29,7 +29,11 @@ import {
   type PromptSubmitSurface,
   PromptTrace,
 } from '@core/agent-session/prompt-telemetry';
-import { markSessionCreated } from '@core/agent-session/recently-created';
+import {
+  forgetSessionMinted,
+  markSessionCreated,
+  markSessionMinted,
+} from '@core/agent-session/recently-created';
 import { typedInClientId } from '@core/agent-session/ui-client';
 import {
   enableFirstPromptOnCreate,
@@ -194,6 +198,7 @@ export function startPendingSession(
     navigation = undefined;
   };
   const fail = (message: string, cause?: unknown) => {
+    forgetSessionMinted(id);
     trace?.end('failed', cause ?? new Error(message));
     releaseNavigation();
     setError(message);
@@ -256,7 +261,8 @@ export function startPendingSession(
 
   // One attempt at creating the session and delivering its first prompt;
   // `retry` runs it again after a failure.
-  const run = () =>
+  const run = () => {
+    markSessionMinted(id);
     fireAndForget(
       traced(() =>
         createWithFallback()
@@ -371,6 +377,7 @@ export function startPendingSession(
       ),
       'agent-session'
     );
+  };
   run();
 
   return id;

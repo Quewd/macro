@@ -2,12 +2,16 @@
  * The window in which this tab's own create explains a refusal.
  */
 
+import { createMemo, createRoot } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  awaitingCreate,
   createdRecently,
   forgetSessionCreated,
+  forgetSessionMinted,
   markSessionCreated,
+  markSessionMinted,
 } from './recently-created';
 
 const SESSION = '01a0abed-279f-724c-9f49-60dbedc79b6e';
@@ -55,5 +59,27 @@ describe('recently created sessions', () => {
 
     expect(createdRecently(OTHER)).toBe(false);
     expect(createdRecently(SESSION)).toBe(true);
+  });
+});
+
+// A block opens against the id this tab minted before the server has the
+// session; per-entity reads (access state) asked then and got 404.
+describe('a session awaiting its create', () => {
+  it('is awaiting from mint until its create answers, reactively', () => {
+    createRoot((dispose) => {
+      const awaiting = createMemo(() => awaitingCreate('minted'));
+      expect(awaiting()).toBe(false);
+      markSessionMinted('minted');
+      expect(awaiting()).toBe(true);
+      markSessionCreated('minted');
+      expect(awaiting()).toBe(false);
+      dispose();
+    });
+  });
+
+  it('stops awaiting a create that failed', () => {
+    markSessionMinted('failed');
+    forgetSessionMinted('failed');
+    expect(awaitingCreate('failed')).toBe(false);
   });
 });

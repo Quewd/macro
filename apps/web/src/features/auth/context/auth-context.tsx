@@ -56,8 +56,11 @@ export type AuthContext = {
   }): Promise<VerifyCodeResult>;
   /** Exchanges the auth service's return-URL code for session cookies. */
   redeemSessionToken(token: string): Promise<boolean>;
-  /** Refreshes everything that depends on who is signed in. */
-  completeLogin(): Promise<void>;
+  /**
+   * Refreshes everything that depends on who is signed in. An emailed code
+   * carries no Gmail grant, so that sign-in does not provision an inbox.
+   */
+  completeLogin(options?: { method?: 'email-code' }): Promise<void>;
   identify(user: { id: string; email: string | undefined }): void;
   pageView(name: AuthIntent): void;
   track: TrackAuth;

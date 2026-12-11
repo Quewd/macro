@@ -122,6 +122,14 @@ async function tracedFetch(
   });
 }
 
+/** A fetch rejected because its caller aborted it. */
+function isAbort(error: unknown, signal: AbortSignal | null | undefined) {
+  return (
+    signal?.aborted === true ||
+    (error instanceof DOMException && error.name === 'AbortError')
+  );
+}
+
 /**
  * Base error codes for fetch operations.
  */
@@ -405,6 +413,11 @@ export async function safeFetch<
             code: 'INVALID_JSON',
             message: 'We got an unreadable reply. Try again.',
           },
+        ]);
+      } else if (isAbort(error, fetchInit.signal)) {
+        // The caller cancelled it (a superseded query, a closed view).
+        return fetchErr([
+          { code: 'UNKNOWN_ERROR', message: 'The request was cancelled.' },
         ]);
       } else {
         console.error('safeFetch failed', redactLinkTokens(String(error)));

@@ -2,6 +2,7 @@ import { useSharedAccessUpdates } from '@app/features/access-requests/access-req
 import { shareEntity } from '@app/features/access-requests/core/types';
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { useFlow, usePending } from '@app/observability/flow';
+import { awaitingCreate } from '@core/agent-session/recently-created';
 import { useIsAuthenticated } from '@core/context/user';
 import type { OwnedBlockHandle } from '@core/orchestrator';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -87,7 +88,12 @@ export function BlockLoader<
   const isNested = useIsNestedBlock();
   const analytics = useAnalytics();
   const currentSharedAccess = useSharedAccessUpdates(
-    () => shareEntity(blockNameToItemType(props.definition.name), props.id),
+    // A session this tab minted has no server row until its create answers:
+    // its access state could only answer 404, so ask once it exists.
+    () =>
+      awaitingCreate(props.id)
+        ? undefined
+        : shareEntity(blockNameToItemType(props.definition.name), props.id),
     (level, previous) => {
       if (level === null) {
         clearLoadedDocument();

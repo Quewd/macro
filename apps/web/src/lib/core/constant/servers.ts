@@ -141,7 +141,11 @@ function proxyServers(): Servers | undefined {
   if (!proxyOrigin || !wsProxyOrigin) return undefined;
   return {
     'auth-service': `${proxyOrigin}/auth`,
-    'auth-logout': serverHostLocal['auth-logout'],
+    // POST /auth/logout already ended the server session; a single-origin
+    // stack has no hosted identity-provider logout page, so the browser
+    // lands on this app's own sign-in page (the page's origin, not the
+    // proxy's, which can differ).
+    'auth-logout': `${globalThis.location?.origin ?? ''}/app/login`,
     'pdf-service': serverHostLocal['pdf-service'], // no local container
     'document-storage-service': `${proxyOrigin}/dss`,
     'websocket-service': `${wsProxyOrigin}/websocket`,

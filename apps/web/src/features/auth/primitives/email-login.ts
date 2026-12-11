@@ -77,7 +77,7 @@ export function createEmailLogin(
   onCleanup(() => clearInterval(countdown));
 
   const finish = async () => {
-    await context.completeLogin();
+    await context.completeLogin({ method: 'email-code' });
     const session = context.session();
     if (session.t === 'signed-in') {
       context.track('login', { method: 'email' });

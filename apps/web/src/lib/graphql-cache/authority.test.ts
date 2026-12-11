@@ -1,5 +1,10 @@
+import { CombinedError } from '@urql/core';
 import { expect, it } from 'vitest';
-import { createAuthorityObserver, StaleCacheAuthorityError } from './authority';
+import {
+  createAuthorityObserver,
+  isAuthorityRecovery,
+  StaleCacheAuthorityError,
+} from './authority';
 
 it('does not let a tagged read undo the first proof or account witness', () => {
   const owner = createAuthorityObserver('profile');
@@ -50,4 +55,17 @@ it('accepts its transition completion after the corresponding begin event', () =
   expect(() => owner.observe(beginning, version)).toThrow(
     StaleCacheAuthorityError
   );
+});
+
+// Signing in changes the cache's account: a read started for the old one is
+// discarded and the exchange refetches it. That is the cache working, so it
+// must not reach the console or Datadog as an error.
+it('treats a stale-authority discard as a recovery, not a failure', () => {
+  expect(isAuthorityRecovery(new StaleCacheAuthorityError())).toBe(true);
+  expect(
+    isAuthorityRecovery(
+      new CombinedError({ networkError: new StaleCacheAuthorityError() })
+    )
+  ).toBe(true);
+  expect(isAuthorityRecovery(new Error('disk full'))).toBe(false);
 });

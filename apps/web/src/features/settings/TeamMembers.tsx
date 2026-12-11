@@ -323,7 +323,10 @@ export function TeamMembers(props: { team: TeamSummary }) {
     isAdminOrOwner,
     allowNonAdminInvites,
   } = useTeamViewer(() => props.team);
-  const invitesQuery = useTeamInvitesQuery(() => props.team.id);
+  const invitesQuery = useTeamInvitesQuery(
+    () => props.team.id,
+    () => isAdminOrOwner()
+  );
 
   const deleteInviteMutation = useDeleteTeamInviteMutation();
   const resendInviteMutation = useResendTeamInviteMutation();

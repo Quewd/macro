@@ -1,4 +1,5 @@
 import { fireAndForget } from '@core/util/fireAndForget';
+import { pageUnloading } from '@core/util/pageUnloading';
 import { markNotificationsForEntityAsRead } from '@notifications/notification-helpers';
 import type { NotificationSource } from '@notifications/notification-source';
 import { debounce } from '@solid-primitives/scheduled';
@@ -32,6 +33,8 @@ function ActiveSessionReadMarker(props: {
     try {
       await markNotificationsForEntityAsRead(props.notificationSource, entity);
     } catch (error) {
+      // Leaving the page cancels the request; the next visit marks it.
+      if (pageUnloading()) return;
       console.error(
         'Failed to mark agent session notifications as read',
         error

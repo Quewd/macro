@@ -1,6 +1,7 @@
 import { usePendingEntityAppearance } from '@app/features/entity-appearance/queries/pending-appearance';
 import { usePending } from '@app/observability/flow';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { pageUnloading } from '@core/util/pageUnloading';
 import { Telemetry, type TraceContext } from '@macro-inc/observability';
 import type { CombinedError } from '@urql/core';
 import {
@@ -1572,7 +1573,9 @@ export function createSoupLiveQuery(
   createComputed(
     on(error, (queryError) => {
       if (queryError) {
-        Telemetry.error(queryError, { graphqlOperation: 'Soup' });
+        // A fetch cut off by the page leaving is not a failure.
+        if (!pageUnloading())
+          Telemetry.error(queryError, { graphqlOperation: 'Soup' });
       }
     })
   );

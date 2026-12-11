@@ -14,11 +14,18 @@ function fetchTeamInvites() {
   return throwOnErr(() => authServiceClient.getTeamInvites());
 }
 
-export function useTeamInvitesQuery(teamId: Accessor<string>) {
+/**
+ * The team's pending invites. Only its admins and owner may list them; for
+ * anyone else the server answers 401, so `canSee` keeps members from asking.
+ */
+export function useTeamInvitesQuery(
+  teamId: Accessor<string>,
+  canSee: Accessor<boolean | undefined>
+) {
   return useQuery(() => ({
     queryKey: teamKeys.invites(teamId()).queryKey,
     queryFn: fetchTeamInvites,
-    enabled: !!teamId(),
+    enabled: !!teamId() && canSee() === true,
   }));
 }
 

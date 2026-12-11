@@ -13,6 +13,7 @@ import { contentHash } from '@core/util/hash';
 import { isTauri } from '@core/util/platform';
 import { reloadForSupersededCache } from '@core/util/reloadForNewerBuild';
 import { timeResponseBody } from '@core/util/responseBodyTiming';
+import { isAuthorityRecovery } from '@graphql-cache/authority';
 import {
   createMutationQueueTelemetry,
   type MutationQueueClearCause,
@@ -946,7 +947,9 @@ export function getGraphqlSoupClient(): Client {
         // disposal must still report.
         if (
           isCacheNavigationCancellation(error) ||
-          isOwnerLockUnavailableError(error)
+          isOwnerLockUnavailableError(error) ||
+          // A read for an account the cache has moved on from: refetched.
+          isAuthorityRecovery(error)
         )
           return;
         // One owner loss rejects every queued operation at once.

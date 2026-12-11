@@ -1,6 +1,7 @@
 import { ROUTER_BASE_CONCAT } from '@app/constants/routerBase';
 import { onboardingRedirectPath } from '@app/features/onboarding/core/next-target';
 import { useSplitRouter } from '@app/lib/split-router';
+import { signedInWithEmailCode } from '@core/auth/sign-in-method';
 import { initAndStartEmailSync } from '@core/email-link';
 import { isNativeMobilePlatform } from '@core/mobile/isNativeMobilePlatform';
 import { fireAndForget } from '@core/util/fireAndForget';
@@ -67,7 +68,7 @@ export function useFirstRunSetup() {
     }
     if (emailInitForUserId !== data.id) {
       emailInitForUserId = data.id;
-      startFirstRunEmailSync();
+      if (!signedInWithEmailCode()) startFirstRunEmailSync();
     }
     if (isNativeMobilePlatform()) return;
     // Preserve the deep link the user arrived on (a shared doc, a channel)

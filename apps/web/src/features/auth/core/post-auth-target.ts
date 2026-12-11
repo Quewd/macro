@@ -1,10 +1,17 @@
-import { sanitizeNext } from '@app/features/onboarding/core/next-target';
+import {
+  onboardingRedirectPath,
+  sanitizeNext,
+} from '@app/features/onboarding/core/next-target';
 
 export const AGENT_SETUP_PATH = '/agent-setup';
 
-/** Where a freshly signed-in user goes: into onboarding, or straight to a path. */
+/**
+ * Where a freshly signed-in user goes: into onboarding at its own address
+ * (which keeps the sign-up draft for onboarding to read), or straight to a
+ * path.
+ */
 export type PostAuthTarget =
-  | { t: 'onboarding'; next: string | undefined }
+  | { t: 'onboarding'; to: string }
   | { t: 'navigate'; to: string };
 
 /**
@@ -36,7 +43,7 @@ export function postAuthTarget(input: {
   const needsOnboarding =
     input.onboardsOnThisDevice && !input.tutorialComplete && !input.isAgent;
   if (needsOnboarding && !(redirect && isInvitePath(redirect))) {
-    return { t: 'onboarding', next: redirect };
+    return { t: 'onboarding', to: onboardingRedirectPath(redirect ?? '/') };
   }
   return { t: 'navigate', to: redirect ?? '/' };
 }
