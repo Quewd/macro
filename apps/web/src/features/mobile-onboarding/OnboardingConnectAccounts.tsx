@@ -9,6 +9,10 @@ import {
   useGithubLinkStatusQuery,
   useInitGithubLinkMutation,
 } from '@queries/auth';
+import {
+  GITHUB_CONNECTOR_KEY,
+  useConnectors,
+} from '@queries/connectors/connectors';
 import { useEmailLinksQuery } from '@queries/email/link';
 import { Button } from '@ui';
 import { createSignal, For, type JSX, Show } from 'solid-js';
@@ -31,7 +35,14 @@ export function OnboardingConnectAccounts() {
   const linksQuery = useEmailLinksQuery();
   const addInbox = useAddInboxFlow();
 
-  const githubLink = useGithubLinkStatusQuery();
+  // Only a user who holds GitHub has a link to read; for anyone else the
+  // status answers 404 ("no link").
+  const connectors = useConnectors();
+  const holdsGithub = () =>
+    connectors.ready() &&
+    (connectors.find(GITHUB_CONNECTOR_KEY)?.status ?? 'notConnected') !==
+      'notConnected';
+  const githubLink = useGithubLinkStatusQuery({ enabled: holdsGithub });
   const initGithubLink = useInitGithubLinkMutation();
 
   // Locally-simulated GitHub connection, gated behind DEBUG_FAKE_GITHUB. Starts
