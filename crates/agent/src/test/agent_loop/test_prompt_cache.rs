@@ -221,6 +221,17 @@ async fn run_session(
     system_prompt: impl Into<SystemPrompt>,
     prompt: &str,
 ) -> (Vec<Value>, util::Collected) {
+    run_session_on(&router(transport), transport, model, system_prompt, prompt).await
+}
+
+/// [`run_session`] over a router of the caller's.
+async fn run_session_on(
+    router: &ModelRouter<ScriptedProvider>,
+    transport: &ScriptedProvider,
+    model: &str,
+    system_prompt: impl Into<SystemPrompt>,
+    prompt: &str,
+) -> (Vec<Value>, util::Collected) {
     let toolset: Arc<dyn AiToolSet<()> + Send + Sync> = Arc::new(DeferringToolSet {
         eager: AsyncToolCollection::<()>::new().add_tool::<LoadToolsStandIn, ()>(),
     });
@@ -229,7 +240,7 @@ async fn run_session(
         .with_streamed_tool_calls()
         .with_model(model)
         .test_routed_session(
-            &router(transport),
+            router,
             toolset,
             Arc::new(()),
             system_prompt,
@@ -697,4 +708,56 @@ async fn openai_sibling_sessions_share_the_system_prompt_prefix() {
     assert!(text(&first[0]).starts_with(shared), "{}", first[0]);
     assert!(text(&second[0]).starts_with(shared), "{}", second[0]);
     assert_ne!(text(&first[0]), text(&second[0]));
+}
+
+fn gemini_text_response(text: &str) -> String {
+    let chunk = json!({
+        "candidates": [{
+            "content": {"parts": [{"text": text}], "role": "model"},
+            "finishReason": "STOP",
+            "index": 0
+        }],
+        "usageMetadata": {"promptTokenCount": 1, "candidatesTokenCount": 1, "totalTokenCount": 2},
+        "modelVersion": "gemini-4-hydrogen",
+        "responseId": "r1"
+    });
+    format!("data: {chunk}\n\n")
+}
+
+/// Gemini caches a prompt's prefix across sessions only when everything before
+/// the conversation is the same bytes: one per-session line in
+/// `systemInstruction` and no first turn ever read from cache. A session's
+/// own part rides at the head of its first user message instead.
+#[tokio::test]
+async fn gemini_sessions_share_everything_before_the_conversation() {
+    let transport = ScriptedProvider::new([gemini_text_response("hi"), gemini_text_response("hi")]);
+    let gemini = rig_core::providers::gemini::Client::builder()
+        .api_key("test-google-key")
+        .http_client(transport.clone())
+        .build()
+        .unwrap();
+    let router = router(&transport).with_gemini_client(gemini);
+    let model = "google/gemini-4-hydrogen";
+    let (first, _) = run_session_on(&router, &transport, model, split_prompt("task A"), "hi").await;
+    let (second, _) =
+        run_session_on(&router, &transport, model, split_prompt("task B"), "hi").await;
+
+    assert_eq!(
+        first[0]["systemInstruction"],
+        second[0]["systemInstruction"]
+    );
+    assert_eq!(first[0]["tools"], second[0]["tools"]);
+    assert!(!first[0]["systemInstruction"].to_string().contains("task A"));
+    // The session's part still reaches the model, ahead of what it answers.
+    let contents = first[0]["contents"].as_array().unwrap();
+    assert_eq!(contents.len(), 1, "{contents:?}");
+    assert_eq!(contents[0]["role"], json!("user"));
+    let text: String = contents[0]["parts"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(|part| part["text"].as_str())
+        .collect();
+    let session = text.find("task A").expect("session part sent");
+    assert!(session < text.find("hi").expect("prompt sent"), "{text}");
 }
