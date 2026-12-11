@@ -101,6 +101,21 @@ impl ObjectStorage {
     }
 }
 
+/// AWS config for the queue that receives object-storage events. Real AWS in
+/// the bucket region with `OBJECT_STORAGE_ENDPOINT=aws` (S3 can only notify a
+/// real queue); otherwise the same as [`get_macro_aws_config`].
+pub async fn object_storage_events_aws_config() -> aws_config::SdkConfig {
+    match ObjectStorage::from_env() {
+        ObjectStorage::Aws { region } => {
+            aws_config::defaults(aws_config::BehaviorVersion::latest())
+                .region(aws_config::Region::new(region))
+                .load()
+                .await
+        }
+        _ => get_macro_aws_config().await,
+    }
+}
+
 /// Creates an S3 client
 #[cfg(feature = "s3")]
 pub async fn s3_client() -> aws_sdk_s3::Client {

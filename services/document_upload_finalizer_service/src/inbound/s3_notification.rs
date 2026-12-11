@@ -35,7 +35,9 @@ fn decode_s3_event_key(key: &str) -> String {
 
 #[derive(Deserialize)]
 struct S3EventNotification {
-    #[serde(rename = "Records")]
+    // Amazon S3 sends one `s3:TestEvent` (no `Records`) when a notification is
+    // configured; it must parse as "nothing to do", not fail and stay queued.
+    #[serde(rename = "Records", default)]
     records: Vec<S3EventRecord>,
 }
 
@@ -60,4 +62,24 @@ struct S3Bucket {
 #[derive(Deserialize)]
 struct S3Object {
     key: String,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn amazon_s3_test_event_is_nothing_to_do() {
+        let body = r#"{"Service":"Amazon S3","Event":"s3:TestEvent","Time":"2026-12-11T00:00:00.000Z","Bucket":"quewd-v2-doc-storage","RequestId":"R","HostId":"H"}"#;
+        assert!(object_created_events_from_body(body).unwrap().is_empty());
+    }
+
+    #[test]
+    fn amazon_s3_object_created_event_is_read() {
+        let body = r#"{"Records":[{"eventName":"ObjectCreated:Put","s3":{"bucket":{"name":"quewd-v2-doc-storage"},"object":{"key":"macro%7Ca%40b.com/doc/1"}}}]}"#;
+        let events = object_created_events_from_body(body).unwrap();
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0].bucket, "quewd-v2-doc-storage");
+        assert_eq!(events[0].key, "macro|a@b.com/doc/1");
+    }
 }
