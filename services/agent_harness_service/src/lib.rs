@@ -3176,6 +3176,7 @@ pub async fn run() -> anyhow::Result<()> {
                                 | HarnessCommand::SessionStopped { .. }
                                 | HarnessCommand::RuntimeCredential { .. }
                                 | HarnessCommand::Reattach
+                                | HarnessCommand::Prestart { .. }
                                 | HarnessCommand::DrainNotifications
                                 | HarnessCommand::DispatchWaiting => "agent_trigger.unexpected",
                             };

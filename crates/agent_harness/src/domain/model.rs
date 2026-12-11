@@ -726,6 +726,14 @@ pub enum HarnessCommand {
     /// that dialed in again, so its local activity reaches Quewd without a
     /// prompt. Internal: the runtime registry asks for these on each dial.
     Reattach,
+    /// Start an idle in-memory session's runtime, and with it the session's
+    /// MCP connections, before its next prompt, so that prompt does not wait
+    /// for them. Sent when the owner opens the session; does nothing for an
+    /// attached, archived or not in-memory session.
+    Prestart {
+        /// The user opening the session; only its owner may.
+        actor: MacroUserIdStr<'static>,
+    },
 }
 
 /// What executing a command did with it, beyond succeeding.

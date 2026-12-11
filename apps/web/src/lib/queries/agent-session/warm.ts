@@ -116,3 +116,23 @@ export function replenishWarmAgentSession(
     { cancelRefetch: false }
   );
 }
+
+const PRESTART_INTERVAL_MS = 60 * 1000;
+const prestarted = new Map<string, number>();
+
+/**
+ * Best effort: ask the harness to start an existing session's runtime and MCP
+ * connections as the session opens, so its next prompt does not wait for
+ * them. At most once a minute per session; the harness ignores sessions that
+ * are already up or not the caller's.
+ */
+export function prestartAgentSession(
+  sessionId: string,
+  now: number = Date.now()
+): boolean {
+  const last = prestarted.get(sessionId);
+  if (last !== undefined && now - last < PRESTART_INTERVAL_MS) return false;
+  prestarted.set(sessionId, now);
+  void agentHarnessServiceClient.warm(sessionId);
+  return true;
+}

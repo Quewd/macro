@@ -451,7 +451,31 @@ where
         id: AgentSessionId,
     ) -> agent_session::domain::error::Result<Option<AgentSession>> {
         let span = tracing::Span::current();
-        session_owner_user(&owner)?;
+        let actor = session_owner_user(&owner)?;
+        // Warming a session that already exists starts its runtime ahead of
+        // its next prompt. In the background: the caller is opening the
+        // session and must not wait, and the session's worker serializes the
+        // start with that prompt.
+        match self.inner.sessions.get_session(id).await {
+            Ok(_) => {
+                span.record("agent.warm.outcome", "prestart");
+                let service = self.clone();
+                tokio::spawn(
+                    async move {
+                        if let Err(error) = service
+                            .execute(id, HarnessCommand::Prestart { actor })
+                            .await
+                        {
+                            tracing::warn!(error = ?error, "prestarting the session failed");
+                        }
+                    }
+                    .in_current_span(),
+                );
+                return Ok(None);
+            }
+            Err(AgentSessionError::NotFound(_)) => {}
+            Err(error) => return Err(error),
+        }
         span.record(
             "agent.session.model",
             &self.inner.defaults.for_bot(bot_id::MACRO_NEW_BOT_ID).model,
