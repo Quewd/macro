@@ -2521,6 +2521,7 @@ dependencies = [
  "hmac 0.12.1",
  "hosted_runtimes",
  "http-body-util",
+ "icloud_mail",
  "initiative",
  "jsonwebtoken 10.3.0",
  "lazy-regex",

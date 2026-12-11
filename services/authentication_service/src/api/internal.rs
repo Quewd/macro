@@ -11,6 +11,7 @@ use super::user::post_get_names;
 mod delete_inbox_grant_user;
 mod github_access_token;
 mod google_access_token;
+mod icloud;
 mod microsoft_access_token;
 mod microsoft_grant;
 mod post_get_existing_users;
@@ -27,6 +28,8 @@ pub fn router() -> Router<ApiContext> {
         .route("/github_access_token", get(github_access_token::handler))
         .route("/google_access_token", get(google_access_token::handler))
         .route("/microsoft_grant", get(microsoft_grant::handler))
+        .route("/icloud_grant", get(icloud::grant_handler))
+        .route("/icloud_login", get(icloud::login_handler))
         .route(
             "/microsoft_access_token",
             get(microsoft_access_token::handler),

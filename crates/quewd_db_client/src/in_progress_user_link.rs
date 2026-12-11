@@ -68,6 +68,10 @@ pub enum InboxLinkAttempt<'a> {
     /// Microsoft's; the caller records its `microsoft_link_attempts` row in
     /// the same transaction.
     Outlook,
+    /// iCloud Mail's, for this verified address; the caller stores the
+    /// encrypted app-specific password against the attempt in the same
+    /// transaction.
+    Icloud { email: &'a str },
 }
 
 /// Why an inbox connect attempt was not started.
@@ -148,6 +152,23 @@ pub async fn begin_inbox_link(
             .execute(&mut *tx)
             .await?
         }
+        // An iCloud attempt is complete when it starts; one still here was
+        // never turned into an inbox. Its stored password goes with the
+        // attempt's next cleanup.
+        InboxLinkAttempt::Icloud { .. } => {
+            sqlx::query!(
+                r#"
+                    DELETE FROM in_progress_user_link WHERE id IN (
+                        SELECT id FROM in_progress_user_link
+                        WHERE macro_user_id = $1 AND email_provider = 'ICLOUD'
+                        FOR UPDATE SKIP LOCKED
+                    )
+                "#,
+                owner
+            )
+            .execute(&mut *tx)
+            .await?
+        }
     }
     .rows_affected();
     if released > 0 {
@@ -201,6 +222,19 @@ pub async fn begin_inbox_link(
                 "#,
                 link_id,
                 owner
+            )
+            .execute(&mut *tx)
+            .await?;
+        }
+        InboxLinkAttempt::Icloud { email } => {
+            sqlx::query!(
+                r#"
+                    INSERT INTO in_progress_user_link (id, macro_user_id, email_provider, linked_email)
+                    VALUES ($1, $2, 'ICLOUD', $3)
+                "#,
+                link_id,
+                owner,
+                email
             )
             .execute(&mut *tx)
             .await?;

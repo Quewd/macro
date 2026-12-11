@@ -87,8 +87,17 @@ fn a_login_round_trips_through_its_secret() {
 
 #[test]
 fn malformed_logins_are_refused() {
-    assert_eq!(IcloudLogin::new("no-at-sign", RIGHT).err(), Some(InvalidLogin));
+    assert_eq!(
+        IcloudLogin::new("no-at-sign", RIGHT).err(),
+        Some(InvalidLogin)
+    );
     assert_eq!(IcloudLogin::new(ADDRESS, "  ").err(), Some(InvalidLogin));
-    assert_eq!(IcloudLogin::new("a b@example.com", RIGHT).err(), Some(InvalidLogin));
-    assert_eq!(IcloudLogin::new(ADDRESS, "abc\ndef").err(), Some(InvalidLogin));
+    assert_eq!(
+        IcloudLogin::new("a b@example.com", RIGHT).err(),
+        Some(InvalidLogin)
+    );
+    assert_eq!(
+        IcloudLogin::new(ADDRESS, "abc\ndef").err(),
+        Some(InvalidLogin)
+    );
 }

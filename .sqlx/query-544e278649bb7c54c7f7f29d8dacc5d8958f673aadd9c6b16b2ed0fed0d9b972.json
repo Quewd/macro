@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                    DELETE FROM in_progress_user_link WHERE id IN (\n                        SELECT id FROM in_progress_user_link\n                        WHERE macro_user_id = $1 AND email_provider = 'ICLOUD'\n                        FOR UPDATE SKIP LOCKED\n                    )\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "544e278649bb7c54c7f7f29d8dacc5d8958f673aadd9c6b16b2ed0fed0d9b972"
+}

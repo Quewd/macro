@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n                    INSERT INTO in_progress_user_link (id, macro_user_id, email_provider, linked_email)\n                    VALUES ($1, $2, 'ICLOUD', $3)\n                ",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fa0c6746c97047ae8157ac0ed9f0a0aa2a37cdc9d3cfa7291f0984f69dc2a95e"
+}

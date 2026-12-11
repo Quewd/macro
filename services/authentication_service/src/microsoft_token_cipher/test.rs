@@ -36,7 +36,10 @@ async fn round_trip_uses_normalized_identity_and_stable_kms_context() {
     assert_eq!(
         calls[0],
         HashMap::from([
-            ("macro:purpose".to_owned(), "microsoft-refresh-token".to_owned()),
+            (
+                "macro:purpose".to_owned(),
+                "microsoft-refresh-token".to_owned()
+            ),
             (
                 "macro:encryption-version".to_owned(),
                 ENCRYPTION_VERSION.to_string(),

@@ -2764,6 +2764,7 @@
       "crates/harnessd_protocol",
       "crates/harnesses",
       "crates/hosted_runtimes",
+      "crates/icloud_mail",
       "crates/initiative",
       "crates/invite_email",
       "crates/ip_extractor",

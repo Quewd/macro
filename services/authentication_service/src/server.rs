@@ -46,6 +46,14 @@ use github_pull_requests::{
     outbound::pg_github_pull_request_repo::PgGithubPullRequestRepo,
 };
 use loops_client::LoopsClient;
+use native_app_service::{
+    domain::{models::PlatformData, service::NativeAppServiceImpl},
+    outbound::DefaultBundleFetcher,
+};
+use notification::outbound::queue::SqsQueue;
+use notification::{
+    domain::service::SqsNotificationIngress, outbound::rate_limit::RedisRateLimitAdapter,
+};
 use quewd_auth::middleware::decode_jwt::JwtValidationArgs;
 use quewd_authorization::{
     InternalAuthConfig, MacroAuthJwtValidator, MacroAuthorizationState,
@@ -55,14 +63,6 @@ use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use quewd_service_urls::{
     AppServiceUrl, ConnectionGatewayUrl, DocumentStorageServiceUrl, EmailServiceUrl,
     GoogleOauthAuthorizationUrl, StaticFilePublicUrl, StaticFileServiceUrl,
-};
-use native_app_service::{
-    domain::{models::PlatformData, service::NativeAppServiceImpl},
-    outbound::DefaultBundleFetcher,
-};
-use notification::outbound::queue::SqsQueue;
-use notification::{
-    domain::service::SqsNotificationIngress, outbound::rate_limit::RedisRateLimitAdapter,
 };
 use rate_limit::domain::service::RateLimitServiceImpl;
 use roles_and_permissions::{
@@ -271,6 +271,30 @@ async fn run_server() -> anyhow::Result<()> {
         })
         .transpose()
         .map_err(|error| anyhow!("invalid feature flag configuration: {error}"))?;
+    // iCloud passwords are mailbox credentials like Microsoft's refresh
+    // tokens: the same KMS key, under their own encryption context. Available
+    // whenever that key is set, with or without Microsoft OAuth.
+    let icloud_auth = config
+        .microsoft_token_kms_key_id
+        .value()
+        .map(str::trim)
+        .filter(|key| !key.is_empty())
+        .map(|key| {
+            use crate::{
+                domain::icloud::{IcloudAuth, IcloudAuthService},
+                microsoft_token_cipher::ICLOUD_APP_PASSWORD,
+                outbound::icloud::{ImapLoginVerifier, PgIcloudGrants},
+            };
+            Arc::new(IcloudAuthService::new(
+                PgIcloudGrants::new(db.clone()),
+                ImapLoginVerifier(icloud_mail::ImapEndpoint::icloud()),
+                Arc::new(EnvelopeMicrosoftTokenCipher::for_purpose(
+                    KmsDataKeyProvider::new(aws_sdk_kms::Client::new(&aws_config), key.to_owned()),
+                    ICLOUD_APP_PASSWORD,
+                )) as Arc<dyn MicrosoftTokenCipher>,
+                config.icloud_connections_enabled,
+            )) as Arc<dyn IcloudAuth>
+        });
     let microsoft_auth = microsoft_token_cipher.map(|cipher| {
         use crate::{
             domain::microsoft::{MicrosoftAuth, MicrosoftAuthService},
@@ -1107,6 +1131,7 @@ async fn run_server() -> anyhow::Result<()> {
             github_link_service: Arc::new(github_link_service_impl),
             auth_client,
             microsoft_auth,
+            icloud_auth,
             cursor_api_key_cipher,
             agent_api_keys,
             bots,
