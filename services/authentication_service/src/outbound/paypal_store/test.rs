@@ -228,3 +228,34 @@ async fn waiting_on_one_accounts_lock_leaves_connections_for_the_holder(
             .unwrap();
     }
 }
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn stale_pending_lists_only_checkouts_awaiting_approval_past_the_cutoff(pool: PgPool) {
+    account(&pool).await;
+    let store = PgPayPalStore::new(pool.clone());
+    for id in ["I-1", "I-2", "I-3"] {
+        store.insert(&row(id)).await.unwrap();
+    }
+    store
+        .save(&StoredSubscription {
+            status: PayPalStatus::Active,
+            ..row("I-2")
+        })
+        .await
+        .unwrap();
+    // I-1 and I-2 were created two days ago; I-3 just now.
+    sqlx::query(
+        "UPDATE paypal_subscription SET created_at = now() - interval '2 days' WHERE id IN ('I-1', 'I-2')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let stale: Vec<String> = store
+        .stale_pending(Utc::now() - Duration::hours(24))
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|row| row.id)
+        .collect();
+    assert_eq!(stale, vec!["I-1".to_owned()]);
+}

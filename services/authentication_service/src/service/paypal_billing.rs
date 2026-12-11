@@ -29,6 +29,10 @@ mod test;
 /// At most this many awaiting-approval subscriptions are read per pending sync.
 const PENDING_SYNC_LIMIT: usize = 3;
 
+/// A checkout left awaiting approval this long is abandoned: PayPal's
+/// approval link has long expired, so the sweep expires it.
+const PENDING_APPROVAL_TTL: chrono::TimeDelta = chrono::TimeDelta::hours(24);
+
 /// A subscription to create at PayPal.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NewSubscription {
@@ -160,6 +164,12 @@ pub trait PayPalStore: Clone + Send + Sync + 'static {
     fn ended(
         &self,
         now: DateTime<Utc>,
+    ) -> impl Future<Output = Result<Vec<StoredSubscription>, Self::Error>> + Send;
+    /// Subscriptions still awaiting approval that were created before
+    /// `before`, oldest first.
+    fn stale_pending(
+        &self,
+        before: DateTime<Utc>,
     ) -> impl Future<Output = Result<Vec<StoredSubscription>, Self::Error>> + Send;
 }
 
@@ -837,6 +847,65 @@ impl<A: PayPalApi, S: PayPalStore, U: SubscriberAccess> PayPalBilling<A, S, U> {
         self.store
             .save(&StoredSubscription {
                 access_until: None,
+                ..row
+            })
+            .await
+            .map_err(internal)?;
+        Ok(true)
+    }
+
+    /// Expire every checkout left awaiting approval for over a day, so
+    /// abandoned checkouts stop counting as pending. One PayPal reports as
+    /// approved after all (a return that never synced) is applied instead.
+    /// Returns how many expired; one that fails is logged and retried next
+    /// round.
+    #[tracing::instrument(name = "billing.paypal.expire_pending", skip_all, fields(expired = tracing::field::Empty), err)]
+    pub async fn expire_pending(&self, now: DateTime<Utc>) -> Result<usize, PayPalBillingError> {
+        let rows = self
+            .store
+            .stale_pending(now - PENDING_APPROVAL_TTL)
+            .await
+            .map_err(internal)?;
+        let mut expired = 0;
+        for row in rows {
+            match self.expire_one(row.id.clone(), &row.user_id, now).await {
+                Ok(true) => expired += 1,
+                Ok(false) => {}
+                Err(error) => {
+                    tracing::warn!(subscription_id = %row.id, error = %error, "stale paypal checkout not expired; retried next round");
+                }
+            }
+        }
+        tracing::Span::current().record("expired", expired);
+        Ok(expired)
+    }
+
+    /// Expire one abandoned checkout, under its account's lock and from its
+    /// current row. Returns whether it expired.
+    async fn expire_one(
+        &self,
+        id: String,
+        user_id: &str,
+        now: DateTime<Utc>,
+    ) -> Result<bool, PayPalBillingError> {
+        let _guard = self.store.lock(user_id).await.map_err(internal)?;
+        let Some(row) = self.store.get(&id).await.map_err(internal)? else {
+            return Ok(false);
+        };
+        if row.status != PayPalStatus::ApprovalPending {
+            return Ok(false);
+        }
+        let facts = self.api.subscription(&id).await.map_err(upstream)?;
+        if facts
+            .as_ref()
+            .is_some_and(|facts| facts.status != PayPalStatus::ApprovalPending)
+        {
+            self.sync_locked(None, row, now).await?;
+            return Ok(false);
+        }
+        self.store
+            .save(&StoredSubscription {
+                status: PayPalStatus::Expired,
                 ..row
             })
             .await

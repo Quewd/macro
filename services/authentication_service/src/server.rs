@@ -980,8 +980,8 @@ async fn run_server() -> anyhow::Result<()> {
                 plans,
             ));
             // Revokes cancelled subscriptions once their kept access ends,
-            // and cancels those of deleted teams. Idempotent per round, so
-            // any replica may run it.
+            // cancels those of deleted teams and expires checkouts abandoned
+            // before approval. Idempotent per round, so any replica may run it.
             paypal_tasks.spawn({
                 let billing = billing.clone();
                 let stop = paypal_stop.clone();
@@ -997,6 +997,7 @@ async fn run_server() -> anyhow::Result<()> {
                         let _ = billing.end_orphaned().await;
                         let _ = billing.end_duplicates().await;
                         let _ = billing.end_cancelled(chrono::Utc::now()).await;
+                        let _ = billing.expire_pending(chrono::Utc::now()).await;
                     }
                 }
             });
