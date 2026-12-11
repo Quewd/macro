@@ -8,7 +8,7 @@ COPY . .
 RUN bun install --frozen-lockfile
 
 WORKDIR /app/services/lexical_service
-RUN mkdir -p node_modules/@macro-inc \
+RUN mkdir -p node_modules/@quewd \
   && ln -sfn /app/packages/lexical-core node_modules/@quewd/lexical-core
 
 # Run a bundle, not the TS entry. Executing the unbundled TS under Bun
