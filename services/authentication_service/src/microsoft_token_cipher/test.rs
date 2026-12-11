@@ -36,7 +36,7 @@ async fn round_trip_uses_normalized_identity_and_stable_kms_context() {
     assert_eq!(
         calls[0],
         HashMap::from([
-            ("macro:purpose".to_owned(), ENCRYPTION_PURPOSE.to_owned()),
+            ("macro:purpose".to_owned(), "microsoft-refresh-token".to_owned()),
             (
                 "macro:encryption-version".to_owned(),
                 ENCRYPTION_VERSION.to_string(),
@@ -143,6 +143,43 @@ async fn unsupported_encryption_version_is_rejected() {
         MicrosoftTokenCipherError::UnsupportedVersion(version)
             if version == ENCRYPTION_VERSION + 1
     ));
+}
+
+#[tokio::test]
+async fn an_icloud_password_is_bound_to_its_own_purpose() {
+    let provider = FakeDataKeyProvider::default();
+    let calls = provider.calls.clone();
+    let icloud = EnvelopeMicrosoftTokenCipher::for_purpose(provider, ICLOUD_APP_PASSWORD);
+    let envelope = encrypt(&icloud).await;
+
+    assert_eq!(
+        icloud
+            .decrypt(OWNER, MAILBOX, &envelope)
+            .await
+            .expect("the iCloud cipher reads its own envelope")
+            .as_str(),
+        REFRESH_TOKEN
+    );
+    assert_eq!(
+        calls.lock().expect("fake call lock should be available")[0],
+        HashMap::from([
+            ("macro:purpose".to_owned(), "icloud-app-password".to_owned()),
+            (
+                "macro:encryption-version".to_owned(),
+                ENCRYPTION_VERSION.to_string(),
+            ),
+            ("macro:fusionauth-user-id".to_owned(), OWNER.to_owned()),
+            ("macro:icloud-mailbox".to_owned(), MAILBOX.to_owned()),
+        ])
+    );
+    // The same data key and identity under the Microsoft purpose must not
+    // open it: the purpose is part of the authenticated data.
+    let error = test_cipher()
+        .decrypt(OWNER, MAILBOX, &envelope)
+        .await
+        .err()
+        .expect("a Microsoft cipher must not decrypt an iCloud password");
+    assert!(matches!(error, MicrosoftTokenCipherError::DecryptionFailed));
 }
 
 type TestCipher = EnvelopeMicrosoftTokenCipher<FakeDataKeyProvider>;
