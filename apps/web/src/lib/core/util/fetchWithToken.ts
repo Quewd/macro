@@ -3,7 +3,7 @@ import { Telemetry } from '@macro-inc/observability';
 
 import { fetchWithAuth } from '@service-auth/fetch';
 import { err, type Result } from 'neverthrow';
-import { fetchToken } from '../auth/session-refresh';
+import { fetchToken, isSigningOut } from '../auth/session-refresh';
 
 export {
   confirmSessionExpired,
@@ -90,6 +90,10 @@ export async function fetchWithToken<
   input: RequestInfo,
   init?: FetchWithTokenInit<CustomErrorCode>
 ): Promise<Result<T, ResultError<BaseFetchErrorCode | CustomErrorCode>[]>> {
+  // Transient, like a refresh refused while signing out: no caller treats it
+  // as an expired session.
+  if (isSigningOut())
+    return err([{ code: 'NETWORK_ERROR', message: 'Signing out' }]);
   const requestInit = {
     ...init,
     trace: {

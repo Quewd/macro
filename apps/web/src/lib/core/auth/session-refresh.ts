@@ -310,6 +310,15 @@ export async function suspendSessionRefresh(): Promise<void> {
   await Promise.allSettled(refreshesInFlight);
 }
 
+/**
+ * Whether the device is signing out. Requests are not sent meanwhile: the
+ * server is ending the session, so any could only answer 401. The page
+ * reloads once the sign-out finishes.
+ */
+export function isSigningOut(): boolean {
+  return signingOut;
+}
+
 export function resumeSessionRefresh(): void {
   signingOut = false;
 }
