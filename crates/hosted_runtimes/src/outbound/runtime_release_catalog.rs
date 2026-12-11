@@ -29,6 +29,9 @@ impl S3RuntimeReleaseCatalog {
     /// The catalog in `bucket`, in the AWS region `region`, with the
     /// process's AWS configuration (`macro_aws_config`).
     pub async fn new(bucket: impl Into<String>, region: impl Into<String>) -> Self {
+        if quewd_aws_config::ObjectStorage::from_env().is_remote() {
+            return Self::from_client(quewd_aws_config::s3_client().await, bucket);
+        }
         let config = quewd_aws_config::get_macro_aws_config().await;
         let s3 = aws_sdk_s3::config::Builder::from(&config)
             .region(Region::new(region.into()))

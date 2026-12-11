@@ -262,3 +262,16 @@ fn object_storage_switch_refuses_typos() {
     assert!(ObjectStorage::parse(Some("r2"), None).is_err());
     assert!(ObjectStorage::parse(Some("AWS"), None).is_err());
 }
+
+#[test]
+fn storage_shortcuts_apply_only_to_localstack_storage() {
+    let r2 = ObjectStorage::parse(Some("https://a.r2.cloudflarestorage.com"), None).unwrap();
+    let aws = ObjectStorage::parse(Some("aws"), None).unwrap();
+    assert!(is_local_object_storage_given(true, &ObjectStorage::Default));
+    assert!(!is_local_object_storage_given(true, &aws));
+    assert!(!is_local_object_storage_given(true, &r2));
+    assert!(!is_local_object_storage_given(
+        false,
+        &ObjectStorage::Default
+    ));
+}
