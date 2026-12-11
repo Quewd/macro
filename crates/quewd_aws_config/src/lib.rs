@@ -217,6 +217,18 @@ pub fn is_local_aws() -> bool {
     LocalAwsUrl::new().is_some()
 }
 
+/// True when S3 objects live in LocalStack: `LOCAL_AWS_URL` is set and
+/// `OBJECT_STORAGE_ENDPOINT` has not moved storage elsewhere. Use this, not
+/// [`is_local_aws`], for storage shortcuts (unsigned CloudFront links,
+/// skipped copies and deletes): with remote storage they must run for real.
+pub fn is_local_object_storage() -> bool {
+    is_local_object_storage_given(is_local_aws(), &ObjectStorage::from_env())
+}
+
+fn is_local_object_storage_given(local_aws: bool, storage: &ObjectStorage) -> bool {
+    local_aws && !storage.is_remote()
+}
+
 /// internal method to transform the local aws url
 fn transform_local_url(url: &str, public_url: Option<&str>) -> String {
     // NOTE: it is ok to use expect as this is only run locally
