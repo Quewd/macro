@@ -15,6 +15,7 @@ import { devCompression } from './scripts/dev-compression';
 import { devHttps } from './scripts/dev-https';
 import { devExternalSourcemaps } from './scripts/dev-sourcemaps';
 import { hostedDevProxy } from './scripts/hosted-dev-proxy';
+import { quewdPublicProxy } from './scripts/quewd-public-proxy';
 import { keepImportMetaDev } from './scripts/keep-import-meta-dev';
 import { localDevServer } from './scripts/local-dev-server';
 import { sandboxedFrameBundle } from './scripts/sandboxed-frame-bundle';
@@ -694,6 +695,7 @@ export const createAppViteConfig = (): UserConfigFn => {
         devCompression(),
         devExternalSourcemaps(),
         hostedDevProxy(),
+        quewdPublicProxy(),
         // solidDevtools({ autoname: true }),
         pureGeneratedZodSchemas(),
         solid(),
