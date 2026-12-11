@@ -105,7 +105,9 @@ impl<R: InboxHealthRepository, G: InboxHealthGateway> InboxHealthService<R, G> {
                 self.renew_gmail_watch(&binding.link).await?;
                 self.gateway.sync_gmail_contacts(&binding.link).await
             }
-            UserProvider::Outlook => self.repository.wake_streams(binding).await,
+            UserProvider::Outlook | UserProvider::Icloud => {
+                self.repository.wake_streams(binding).await
+            }
         }
     }
 

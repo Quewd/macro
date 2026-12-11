@@ -117,6 +117,9 @@ impl<T: MailboxTokenSource, B: MacroEventBroker, C: ContactsIngress + ContactLis
                         message: "Microsoft token health is temporarily unavailable".into(),
                     },
                 }),
+            UserProvider::Icloud => Err(EmailApiError::Permanent {
+                message: "iCloud mailboxes are not served yet".into(),
+            }),
         }
     }
     async fn renew_gmail_watch(

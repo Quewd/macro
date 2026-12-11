@@ -18,13 +18,25 @@ pub enum UserProvider {
     Gmail,
     /// Microsoft Outlook and Microsoft 365.
     Outlook,
+    /// iCloud Mail, over IMAP and SMTP with an app-specific password.
+    Icloud,
 }
 
 impl UserProvider {
+    /// Whether the mailbox runs on the folder engine (sync streams and queued
+    /// mailbox actions) rather than Gmail's labels and history.
+    pub fn is_folder_mailbox(self) -> bool {
+        match self {
+            UserProvider::Gmail => false,
+            UserProvider::Outlook | UserProvider::Icloud => true,
+        }
+    }
+
     pub fn as_str(&self) -> &'static str {
         match self {
             UserProvider::Gmail => "GMAIL",
             UserProvider::Outlook => "OUTLOOK",
+            UserProvider::Icloud => "ICLOUD",
         }
     }
 }

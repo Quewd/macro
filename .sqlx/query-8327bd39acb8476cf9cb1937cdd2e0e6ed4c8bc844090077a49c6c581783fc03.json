@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "\n        SELECT id, email_address, provider as \"provider: DbUserProvider\",\n               sync_generation, grant_generation\n        FROM email_links\n        WHERE macro_id = $1 AND is_sync_active AND NOT needs_reauth\n          AND provider IN ('GMAIL', 'OUTLOOK')\n        ORDER BY created_at DESC\n        ",
+  "query": "\n        SELECT id, email_address, provider as \"provider: DbUserProvider\",\n               sync_generation, grant_generation\n        FROM email_links\n        WHERE macro_id = $1 AND is_sync_active AND NOT needs_reauth\n          AND provider IN ('GMAIL', 'OUTLOOK', 'ICLOUD')\n        ORDER BY created_at DESC\n        ",
   "describe": {
     "columns": [
       {
@@ -22,7 +22,8 @@
             "kind": {
               "Enum": [
                 "GMAIL",
-                "OUTLOOK"
+                "OUTLOOK",
+                "ICLOUD"
               ]
             }
           }
@@ -52,5 +53,5 @@
       false
     ]
   },
-  "hash": "b4fc011fb11a0f7efe75cfd239eab03f7d2c52622b45d04506ff94e7985e31ce"
+  "hash": "8327bd39acb8476cf9cb1937cdd2e0e6ed4c8bc844090077a49c6c581783fc03"
 }

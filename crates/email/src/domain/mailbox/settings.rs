@@ -206,6 +206,9 @@ impl<R: MailboxSettingsRepository, G: MailboxSettingsGateway> MailboxSettingsSer
             return Err(MailboxError::InvalidInput("invalid label name"));
         }
         let mailbox = self.repository.accessible(actor, link).await?;
+        if mailbox.provider == UserProvider::Icloud {
+            return Err(MailboxError::InvalidInput("iCloud Mail has no labels"));
+        }
         if mailbox.provider == UserProvider::Outlook {
             return self
                 .repository
@@ -277,6 +280,8 @@ impl<R: MailboxSettingsRepository, G: MailboxSettingsGateway> MailboxSettingsSer
                 })
                 .map(|r| r.sender)
                 .collect(),
+            // iCloud Mail has no sender rules reachable over IMAP.
+            UserProvider::Icloud => Vec::new(),
         };
         result.sort();
         result.dedup();
