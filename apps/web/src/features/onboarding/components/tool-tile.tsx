@@ -53,23 +53,25 @@ export function ToolTile(props: {
           iconUrl={props.tool.iconUrl}
           class="size-7"
         />
-        <span
-          class="absolute -right-1 -bottom-1 flex size-7 items-center justify-center rounded-full border shadow-sm"
-          classList={{
-            'border-success bg-success text-ink ring-2 ring-surface':
-              connected(),
-            'border-edge bg-surface text-ink-muted': !connected(),
-          }}
-        >
-          <Show
-            when={!props.busy}
-            fallback={<SpinnerIcon class="size-3.5 animate-spin" />}
+        <Show when={!props.comingSoon || connected()}>
+          <span
+            class="absolute -right-1 -bottom-1 flex size-7 items-center justify-center rounded-full border shadow-sm"
+            classList={{
+              'border-success bg-success text-ink ring-2 ring-surface':
+                connected(),
+              'border-edge bg-surface text-ink-muted': !connected(),
+            }}
           >
-            <Show when={connected()} fallback={<PlusIcon class="size-3.5" />}>
-              <CheckIcon class="size-3.5" />
+            <Show
+              when={!props.busy}
+              fallback={<SpinnerIcon class="size-3.5 animate-spin" />}
+            >
+              <Show when={connected()} fallback={<PlusIcon class="size-3.5" />}>
+                <CheckIcon class="size-3.5" />
+              </Show>
             </Show>
-          </Show>
-        </span>
+          </span>
+        </Show>
       </span>
       <span class="flex w-full flex-col gap-1">
         <span class="w-full break-words text-xs font-medium">
