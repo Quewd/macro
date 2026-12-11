@@ -27,9 +27,9 @@ export function MobileAgentSessionHeader(props: {
   onDelete?: () => void;
   /** Drawn in place of the title text, as quewd's wordmark on its own thread. */
   titleMark?: JSX.Element;
-  /** Replaces the model icon; `false` shows none, as q.'s own thread. */
+  /** Replaces the model icon; `false` shows none, as Q.'s own thread. */
   titleIcon?: JSX.Element;
-  /** q.'s own actions, in the title menu. */
+  /** Q.'s own actions, in the title menu. */
   qActions?: { settings: BlockTool; menu: BlockTool[] };
 }) {
   const { sessionId, metadata } = useAgentSession();

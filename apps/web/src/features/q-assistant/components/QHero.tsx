@@ -23,8 +23,8 @@ function tumble(element: HTMLElement) {
 }
 
 /**
- * The top of q.'s own thread: the black wash the title bar fades into, the
- * swirl tumbling slowly in 3D, and q. close under it. Its actions live in the
+ * The top of Q.'s own thread: the black wash the title bar fades into, the
+ * swirl tumbling slowly in 3D, and Q. close under it. Its actions live in the
  * title bar.
  */
 export function QHero() {
@@ -51,7 +51,7 @@ export function QHero() {
         </div>
       </div>
       <QuewdWordmark
-        word="q"
+        word="Q"
         class="relative mt-1 text-[28px] touch:text-2xl"
       />
     </section>

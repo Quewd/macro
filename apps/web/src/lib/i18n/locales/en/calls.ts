@@ -200,7 +200,7 @@ export default {
   detailNamedGuest: '{{name}} (guest)',
   detailCallAgain: 'Call again',
   detailJoinCall: 'Join Qonnect',
-  detailAttribution: 'Written by q. after the Qonnect',
+  detailAttribution: 'Written by Q. after the Qonnect',
   detailGeneratingSummary: 'Generating summary…',
   detailLoadingChat: 'Loading messages…',
   detailEmptyChat: 'No messages were sent during this Qonnect.',

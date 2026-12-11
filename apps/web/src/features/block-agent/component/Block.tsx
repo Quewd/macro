@@ -79,7 +79,7 @@ import { AgentSidePanelSections } from './sidepanel/AgentSidePanelSections';
 import { Transcript } from './Transcript';
 
 /**
- * q.'s own actions, wired to what the block already does: Settings > Agents in
+ * Q.'s own actions, wired to what the block already does: Settings > Agents in
  * the title bar, then Open in new window and Pause in its ⋯ menu. Activity is
  * the title bar's side panel toggle, so it is not repeated.
  */
@@ -129,7 +129,7 @@ function useQThreadActions(): { settings: BlockTool; menu: BlockTool[] } {
   };
 }
 
-/** Moves q.'s thread off the old default model once; see `qModelToApply`. */
+/** Moves Q.'s thread off the old default model once; see `qModelToApply`. */
 function useQDefaultModel(qThread: Accessor<boolean>) {
   const { sessionId, metadata, selectModel } = useAgentSession();
   const hasPaidAccess = useHasPaidAccess();
@@ -156,9 +156,9 @@ function AgentBlockHeader(props: {
   });
   const mark = () =>
     props.qThread() ? (
-      <QuewdWordmark word="q" class="text-[15px]" />
+      <QuewdWordmark word="Q" class="text-[15px]" />
     ) : undefined;
-  // q.'s wordmark stands alone; the swirl is quewd's, the model icon is not shown.
+  // Q.'s wordmark stands alone; the swirl is quewd's, the model icon is not shown.
   const icon = () => (props.qThread() ? false : undefined);
   const q = useQThreadActions();
   useQDefaultModel(props.qThread);

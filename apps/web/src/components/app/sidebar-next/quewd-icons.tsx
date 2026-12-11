@@ -173,11 +173,11 @@ export const QuewdSwirlIcon = (props: IconProps) => (
 
 /**
  * A white wordmark in the face of quewd.com's `Logo` (bold, -1.5px tracking at
- * 28px), the word then its dot: "q." names the assistant, "quewd." the task
+ * 28px), the word then its dot: "Q." names the assistant, "quewd." the task
  * list. Size it with a text size on `class`.
  */
 export const QuewdWordmark = (props: {
-  word: 'q' | 'quewd';
+  word: 'Q' | 'quewd';
   class?: string;
 }) => (
   <span

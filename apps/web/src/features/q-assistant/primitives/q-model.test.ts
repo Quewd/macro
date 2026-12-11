@@ -4,11 +4,11 @@ import { Q_DEFAULT_MODEL, qModelToApply } from './q-model';
 
 beforeEach(() => localStorage.clear());
 
-it('runs q. on Claude Sonnet 5.5 by default', () => {
+it('runs Q. on Claude Sonnet 5.5 by default', () => {
   expect(Q_DEFAULT_MODEL).toBe('anthropic/claude-sonnet-5-5');
 });
 
-it('moves a paid q. thread off Gemini 4 Hydrogen to Sonnet 5.5, once', () => {
+it('moves a paid Q. thread off Gemini 4 Hydrogen to Sonnet 5.5, once', () => {
   expect(qModelToApply('s1', Model.gemini4Hydrogen, true)).toBe(Model.sonnet55);
   // Chosen again later (the person picked Gemini back): left alone.
   expect(qModelToApply('s1', Model.gemini4Hydrogen, true)).toBeUndefined();

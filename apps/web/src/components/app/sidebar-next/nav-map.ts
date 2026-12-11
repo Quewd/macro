@@ -179,7 +179,7 @@ export function navBackTarget(pageId: string): string | undefined {
 
 /**
  * Desktop folds a section into another's rail button: quewd (the task list)
- * lives under Home, as a row beside q., and Home's button lights for it. The
+ * lives under Home, as a row beside Q., and Home's button lights for it. The
  * phone keeps both as tabs.
  */
 export const DESKTOP_RAIL_MERGES: Readonly<
