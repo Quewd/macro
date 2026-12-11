@@ -53,13 +53,15 @@ export function AddCustomMcpDialog(props: {
     >
       <Panel depth={2} class="rounded-xl">
         <Panel.Header class="p-6">
-          <span class="text-ink text-sm font-semibold">
-            {ADD_PLUGIN_DESCRIPTION}
-          </span>
-          <p class="mt-1 text-xs text-ink-muted">
-            Paste the address of any MCP server, the plugins Claude and ChatGPT
-            use. If it needs an account, its sign-in page opens next.
-          </p>
+          <div class="flex flex-col gap-1">
+            <span class="text-ink text-sm font-semibold">
+              {ADD_PLUGIN_DESCRIPTION}
+            </span>
+            <p class="text-xs text-ink-muted">
+              Paste the address of any MCP server, the plugins Claude and
+              ChatGPT use. If it needs an account, its sign-in page opens next.
+            </p>
+          </div>
         </Panel.Header>
         <Panel.Body class="p-6 flex flex-col gap-5">
           <div class="flex flex-col gap-4">
