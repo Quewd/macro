@@ -205,14 +205,27 @@ pub(crate) fn classify_versioned_bulk_response(
     Ok(result)
 }
 
+/// Whether `index` names a search alias rather than a physical index. A
+/// write through an alias sets `require_alias`, so a missing alias fails the
+/// write instead of gaining a dynamically mapped index under its name.
+pub(crate) fn through_alias(index: &str) -> bool {
+    index.parse::<models_opensearch::SearchIndex>().is_ok()
+}
+
 pub(crate) async fn bulk_upsert_to_index(
     client: &opensearch::OpenSearch,
     index: &str,
     bulk_body: Vec<String>,
     operation: OpensearchOperation,
 ) -> crate::Result<BulkUpsertResult> {
+    // A write to a missing alias would create a bare index under its name by
+    // dynamic mapping, without the join field and keyword fields search
+    // needs. Through an alias it must fail instead. A reindex names a
+    // physical index, which needs no alias.
+    let through_alias = through_alias(index);
     let response = client
         .bulk(opensearch::BulkParts::Index(index))
+        .require_alias(through_alias)
         .body(bulk_body)
         .send()
         .await

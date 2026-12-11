@@ -127,7 +127,7 @@ Provision indices and aliases manually using the canonical declarations in
 `create_indices.ts`, and verify them before deploying their consumers. Deployment
 does not create or reconcile indices.
 
-Normal agent-session parent and bulk writes set `require_alias=true`. A missing
+Normal writes through an alias set `require_alias=true`: agent sessions, documents, call records, channels, chats, projects and calendar events. A missing
 alias fails the write instead of automatically creating a bare index with an
 inferred mapping. Explicit backfill `index_override` requests may still target
 a physical index. This guard does not provision a schema or recover events

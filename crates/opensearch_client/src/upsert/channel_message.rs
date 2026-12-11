@@ -55,6 +55,7 @@ pub(crate) async fn upsert_channel_message(
 
     let response = client
         .index(opensearch::IndexParts::IndexId(index, &id))
+        .require_alias(super::through_alias(index))
         .body(args)
         .send()
         .await
