@@ -73,7 +73,7 @@ function SetupCommand(props: { prompt: string; command: string }) {
 export function RuntimeSetupSteps(props: { children: JSX.Element }) {
   return (
     <ol aria-label="Machine setup steps" class="list-none">
-      <SetupStep number={1} title="Install macrod">
+      <SetupStep number={1} title="Install Quewd Desktop">
         <p>On macOS or Linux, run in a terminal:</p>
         <SetupCommand
           prompt="$"
@@ -84,17 +84,17 @@ export function RuntimeSetupSteps(props: { children: JSX.Element }) {
           prompt=">"
           command={`irm ${INSTALL_SCRIPT_BASE}/install.ps1 | iex`}
         />
-        <p>Run it again later to update macrod.</p>
+        <p>Run it again later to update Quewd Desktop.</p>
       </SetupStep>
-      <SetupStep number={2} title="Run macrod">
+      <SetupStep number={2} title="Run Quewd Desktop">
         <p>
-          Open a terminal in the folder where macrod should keep its
+          Open a terminal in the folder where Quewd Desktop should keep its
           configuration and run:
         </p>
-        <SetupCommand prompt="$" command="macrod" />
+        <SetupCommand prompt="$" command="quewd-desktop" />
         <p>
           Choose your agent, workspace, and access in Quickstart, then select{' '}
-          <span class="font-medium text-ink">Create and pair</span>. Keep macrod
+          <span class="font-medium text-ink">Create and pair</span>. Keep Quewd Desktop
           running.
         </p>
       </SetupStep>

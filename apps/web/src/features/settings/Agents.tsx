@@ -269,7 +269,7 @@ export function Agents(props: {
           // Offline runtimes stay selectable: binding an agent to a machine
           // that is turned off is normal, and the label says what to expect.
           name: [
-            harness?.name ?? 'macrod',
+            harness?.name ?? 'Quewd Desktop',
             harness?.shared_team_ids.length
               ? t('settingsAgents.teamMachine')
               : undefined,
