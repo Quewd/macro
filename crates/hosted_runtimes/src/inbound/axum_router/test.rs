@@ -42,9 +42,9 @@ use entity_access::domain::models::{
     AccessError, AccessLevel, BotAccessScope, BotId, CallChannelInfo, EntityPermission, EntityType,
     TeamRole, UserTeamInfo,
 };
+use model_user::UserContext;
 use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError, ValidatedCredential};
 use quewd_user_id::{lowercased::Lowercase, user_id::MacroUserId};
-use model_user::UserContext;
 use rootcause::Report;
 use tower::ServiceExt;
 
@@ -78,9 +78,9 @@ impl MacroAuthorizationService for Authorization {
     }
 }
 
-/// The caller's role on the team.
+/// The caller's role on their team; `None` when they have no team.
 #[derive(Clone)]
-struct TeamAccess(TeamRole);
+struct TeamAccess(Option<TeamRole>);
 impl EntityAccessService for TeamAccess {
     async fn generate_entity_access_receipt<T: RequiredPermission>(
         &self,
@@ -175,9 +175,9 @@ impl EntityAccessService for TeamAccess {
         &self,
         _user_id: &MacroUserId<Lowercase<'_>>,
     ) -> Result<Option<UserTeamInfo>, AccessError> {
-        Ok(Some(UserTeamInfo {
+        Ok(self.0.map(|role| UserTeamInfo {
             team_id: TEAM,
-            role: self.0,
+            role,
         }))
     }
 }
@@ -188,7 +188,7 @@ async fn registered_routes_reject_detached_fleet_without_side_effects() {
         let (service, id) = detached_router_service(true).await;
         let state = ComputerRouterState {
             service: service.clone(),
-            entity_access_service: Arc::new(TeamAccess(TeamRole::Admin)),
+            entity_access_service: Arc::new(TeamAccess(Some(TeamRole::Admin))),
             authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
         };
         let router: Router = team_router(state);
@@ -254,7 +254,7 @@ async fn registered_routes_preserve_rollout_denials() {
     let (service, _) = detached_router_service(false).await;
     let state = ComputerRouterState {
         service: service.clone(),
-        entity_access_service: Arc::new(TeamAccess(TeamRole::Admin)),
+        entity_access_service: Arc::new(TeamAccess(Some(TeamRole::Admin))),
         authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
     };
     let router: Router = team_router(state);
@@ -290,7 +290,7 @@ async fn rollout_reports_the_callers_rollout_even_while_the_fleet_is_detached() 
         let (service, _) = detached_router_service(rolled_out).await;
         let router: Router = team_router(ComputerRouterState {
             service: service.clone(),
-            entity_access_service: Arc::new(TeamAccess(TeamRole::Member)),
+            entity_access_service: Arc::new(TeamAccess(Some(TeamRole::Member))),
             authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
         });
         let response = router
@@ -317,6 +317,38 @@ async fn rollout_reports_the_callers_rollout_even_while_the_fleet_is_detached() 
 }
 
 #[tokio::test]
+async fn rollout_answers_a_signed_in_user_without_a_team() {
+    // Settings pages ask on every load; a user with no team is simply not
+    // rolled out, never refused.
+    let (service, _) = detached_router_service(false).await;
+    let router: Router = team_router(ComputerRouterState {
+        service: service.clone(),
+        entity_access_service: Arc::new(TeamAccess(None)),
+        authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
+    });
+    let response = router
+        .oneshot(
+            Request::builder()
+                .method(Method::GET)
+                .uri("/team/computers/rollout")
+                .header("authorization", "Bearer test-user")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::OK);
+    let body = axum::body::to_bytes(response.into_body(), 4096)
+        .await
+        .unwrap();
+    assert_eq!(
+        serde_json::from_slice::<serde_json::Value>(&body).unwrap(),
+        serde_json::json!({ "enabled": false })
+    );
+    assert_no_http_work(&service);
+}
+
+#[tokio::test]
 async fn listing_answers_with_the_teams_rows_while_the_fleet_is_detached() {
     // A team that never bought a computer, and one with a computer.
     let (with_computer, id) = detached_router_service(false).await;
@@ -331,7 +363,7 @@ async fn listing_answers_with_the_teams_rows_while_the_fleet_is_detached() {
     for (service, expected) in [(without, vec![]), (with_computer, vec![id.to_string()])] {
         let state = ComputerRouterState {
             service,
-            entity_access_service: Arc::new(TeamAccess(TeamRole::Admin)),
+            entity_access_service: Arc::new(TeamAccess(Some(TeamRole::Admin))),
             authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
         };
         let router: Router = team_router(state);
@@ -386,7 +418,7 @@ async fn the_offer_is_for_every_member() {
         );
         let router: Router = team_router(ComputerRouterState {
             service: service.clone(),
-            entity_access_service: Arc::new(TeamAccess(role)),
+            entity_access_service: Arc::new(TeamAccess(Some(role))),
             authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
         });
         let response = router
@@ -450,7 +482,7 @@ async fn finishing_setup_follows_the_team_admin_role_not_the_buyer() {
         ));
         let router: Router = team_router(ComputerRouterState {
             service: service.clone(),
-            entity_access_service: Arc::new(TeamAccess(role)),
+            entity_access_service: Arc::new(TeamAccess(Some(role))),
             authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
         });
         let response = router
@@ -505,7 +537,7 @@ async fn usage_answers_a_member_with_each_computers_latest_reading_and_day() {
     ));
     let router: Router = team_router(ComputerRouterState {
         service,
-        entity_access_service: Arc::new(TeamAccess(TeamRole::Member)),
+        entity_access_service: Arc::new(TeamAccess(Some(TeamRole::Member))),
         authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
     });
 
@@ -555,7 +587,7 @@ fn attached_router() -> Router {
     );
     team_router(ComputerRouterState {
         service,
-        entity_access_service: Arc::new(TeamAccess(TeamRole::Admin)),
+        entity_access_service: Arc::new(TeamAccess(Some(TeamRole::Admin))),
         authorization_state: MacroAuthorizationState::new(Arc::new(Authorization)),
     })
 }
