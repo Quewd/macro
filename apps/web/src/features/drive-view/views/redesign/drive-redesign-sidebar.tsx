@@ -10,6 +10,7 @@ import { FavoriteContextMenu } from '@app/features/favorites/FavoriteContextMenu
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
 import { FavoriteUnreadIndicator } from '@app/features/favorites/FavoriteUnreadIndicator';
 import { createFolderDropTargets } from '@app/features/next-soup/actions';
+import { useIsQuewdStaff } from '@app/features/onboarding/core/staff';
 import { QuewdSidebarSection } from '@app/features/quewd-data/QuewdSidebarSection';
 import {
   type AssetsSideView,
@@ -311,6 +312,16 @@ function CategoryRow(props: {
   );
 }
 
+/** The import card sits just above Trash, both at the bottom. */
+export function DriveSidebarFooter(props: { onNavigate?: () => void }) {
+  return (
+    <div class="mt-auto flex flex-col gap-(--sidebar-section-gap)">
+      <DriveImportPromotion />
+      <DriveSidebarTrash onNavigate={props.onNavigate} />
+    </div>
+  );
+}
+
 export function DriveSidebarTrash(props: { onNavigate?: () => void }) {
   const { state } = useDriveView();
   const isTrash = () => {
@@ -337,6 +348,9 @@ export function DriveRedesignSidebarContent(props: {
   const { state, sidebar, actions } = useDriveView();
   const { inlineEdit, host } = useDriveRedesign();
   const panel = useSplitPanel();
+  // The library rows (LUTs, Overlays, Transitions) and Studio are Quewd's
+  // own: only staff see them.
+  const isStaff = useIsQuewdStaff();
 
   const createDropTarget = createFolderDropTargets({
     onMove: host.moveEntitiesWithUndo,
@@ -647,6 +661,20 @@ export function DriveRedesignSidebarContent(props: {
             <RowCount count={sidebar.favorites().length} />
           </ViewSidebar.Item>
         </DriveLocationMenu>
+        {/* The one favorites spot: the person's favorites, Quewd's library
+            and the how-to videos sit under the Favorites row. */}
+        <ViewSidebar.Branch data-drive-favorites-branch="">
+          <For each={sidebar.favorites()}>
+            {(favorite) => (
+              <DriveSidebarFavorite
+                favorite={favorite}
+                onNavigate={props.onNavigate}
+              />
+            )}
+          </For>
+          <QuewdSidebarSection />
+          <DriveTutorials />
+        </ViewSidebar.Branch>
 
         <CategoryRow
           category="clients"
@@ -794,37 +822,42 @@ export function DriveRedesignSidebarContent(props: {
           <span class="truncate">{t('drive.sidebarText')}</span>
         </ViewSidebar.Item>
 
-        <SidebarDivider />
+        <Show when={isStaff()}>
+          <SidebarDivider />
 
-        <For each={LIBRARY_ROWS}>
-          {(row) => (
-            <ViewSidebar.Item
-              active={assetsSideView() === row.view}
-              onClick={() => openSideView(row.view)}
-            >
-              <RowIcon>
-                <Dynamic
-                  component={row.icon}
-                  class="size-4 shrink-0"
-                  aria-hidden="true"
-                />
-              </RowIcon>
-              <span class="truncate">{row.label()}</span>
-            </ViewSidebar.Item>
-          )}
-        </For>
+          <For each={LIBRARY_ROWS}>
+            {(row) => (
+              <ViewSidebar.Item
+                active={assetsSideView() === row.view}
+                onClick={() => openSideView(row.view)}
+              >
+                <RowIcon>
+                  <Dynamic
+                    component={row.icon}
+                    class="size-4 shrink-0"
+                    aria-hidden="true"
+                  />
+                </RowIcon>
+                <span class="truncate">{row.label()}</span>
+              </ViewSidebar.Item>
+            )}
+          </For>
 
-        <SidebarDivider />
+          <SidebarDivider />
 
-        <ViewSidebar.Item
-          active={assetsSideView() === 'studio'}
-          onClick={() => openSideView('studio')}
-        >
-          <RowIcon>
-            <SlidersHorizontalIcon class="size-4 shrink-0" aria-hidden="true" />
-          </RowIcon>
-          <span class="truncate">{t('drive.sidebarStudio')}</span>
-        </ViewSidebar.Item>
+          <ViewSidebar.Item
+            active={assetsSideView() === 'studio'}
+            onClick={() => openSideView('studio')}
+          >
+            <RowIcon>
+              <SlidersHorizontalIcon
+                class="size-4 shrink-0"
+                aria-hidden="true"
+              />
+            </RowIcon>
+            <span class="truncate">{t('drive.sidebarStudio')}</span>
+          </ViewSidebar.Item>
+        </Show>
       </ViewSidebar.Nav>
       <Show when={split().shared.length > 0}>
         <CollapsibleSection.Root
@@ -865,36 +898,6 @@ export function DriveRedesignSidebarContent(props: {
                 onCommitCreateFolder={commitSidebarCreate}
                 onCancelCreateFolder={inlineEdit.cancelCreateFolder}
               />
-            </ViewSidebar.Nav>
-          </CollapsibleSection.Content>
-        </CollapsibleSection.Root>
-      </Show>
-
-      <Show when={sidebar.favorites().length > 0}>
-        <CollapsibleSection.Root
-          sectionId="favorites"
-          sectionLabel={t('drive.favorites')}
-          open={state.value().favoritesOpen}
-          onOpenChange={state.setFavoritesOpen}
-        >
-          <CollapsibleSection.Header>
-            <CollapsibleSection.Trigger>
-              <span class="min-w-0 truncate text-[11px] font-medium uppercase tracking-wide text-ink-extra-muted">
-                {t('drive.favorites')}
-              </span>
-              <CollapsibleSection.Indicator />
-            </CollapsibleSection.Trigger>
-          </CollapsibleSection.Header>
-          <CollapsibleSection.Content>
-            <ViewSidebar.Nav aria-label={t('drive.favorites')}>
-              <For each={sidebar.favorites()}>
-                {(favorite) => (
-                  <DriveSidebarFavorite
-                    favorite={favorite}
-                    onNavigate={props.onNavigate}
-                  />
-                )}
-              </For>
             </ViewSidebar.Nav>
           </CollapsibleSection.Content>
         </CollapsibleSection.Root>
@@ -980,10 +983,7 @@ export function DriveRedesignSidebar(props: {
       <ViewSidebar.Content ref={setContent}>
         <SidebarRoutineSuggestions surface="files" />
         <DriveRedesignSidebarContent />
-        <QuewdSidebarSection />
-        <DriveTutorials />
-        <DriveImportPromotion />
-        <DriveSidebarTrash />
+        <DriveSidebarFooter />
       </ViewSidebar.Content>
     </ViewSidebar.Root>
   );

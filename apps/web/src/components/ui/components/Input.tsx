@@ -49,7 +49,7 @@ export const inputVariants = createVariants(
   {
     variant: {
       outline: cn(
-        'border-edge-frame bg-control not-touch:elevated',
+        'border-edge-frame bg-control not-touch:elevated quewd-graphite',
         inputOutlineFocusClasses
       ),
       bare: 'border-transparent bg-transparent',

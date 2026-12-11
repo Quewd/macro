@@ -20,8 +20,6 @@ export function FolderComposer(props: {
   error?: string;
   onName(value: string): void;
   onRemove(file: FolderUpload): void;
-  onFiles(): void;
-  onFolder(): void;
   onDrop(
     files: FileSystemFileEntry[],
     folders: FileSystemDirectoryEntry[]
@@ -51,7 +49,7 @@ export function FolderComposer(props: {
         }
       }}
     >
-      <EntityComposer.Root>
+      <EntityComposer.Root class="quewd-graphite rounded-[24px]">
         {/* No header: Eric wants only the name, tags, Cancel and Create
             folder. Escape and Cancel close it. */}
         <EntityComposer.Main class="gap-4 pt-6">
@@ -77,7 +75,8 @@ export function FolderComposer(props: {
           </fieldset>
           <Show when={props.showUploads !== false}>
             <div
-              class="mx-2 flex min-h-60 flex-1 flex-col overflow-auto rounded-lg border border-dashed border-edge-muted p-4"
+              class="mx-2 flex min-h-60 flex-1 flex-col overflow-auto rounded-2xl border-[0.5px] border-edge-muted p-4"
+              data-folder-drop-zone=""
               classList={{ 'bg-hover': dragging() }}
               use:fileFolderDrop={{
                 disabled: props.busy,
@@ -89,30 +88,10 @@ export function FolderComposer(props: {
               <div class="flex min-h-44 flex-1 flex-col items-center justify-center gap-3 text-center">
                 <UploadIcon class="size-8 text-ink-extra-muted" />
                 <div>
-                  <p class="text-sm text-ink">
-                    Drop files or nested folders here
-                  </p>
+                  <p class="text-sm text-ink">Upload Files Here</p>
                   <p class="mt-1 text-xs text-ink-muted">
                     Add everything you want inside this folder.
                   </p>
-                </div>
-                <div class="flex flex-wrap justify-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    disabled={props.busy}
-                    onClick={props.onFiles}
-                  >
-                    Add files
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    disabled={props.busy}
-                    onClick={props.onFolder}
-                  >
-                    Add folder
-                  </Button>
                 </div>
                 <Show when={props.preparing}>
                   <p role="status" class="text-xs text-ink-muted">

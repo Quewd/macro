@@ -869,10 +869,6 @@ test('desktop Assets sidebar lists the quewd.com rows, with Clients and Projects
     'Videos',
     'Audio',
     'Text',
-    'LUTs',
-    'Overlays',
-    'Transitions',
-    'Studio',
   ];
   const tops = await nav.getByRole('button').allInnerTexts();
   const names = tops
@@ -893,7 +889,6 @@ test('desktop Assets sidebar lists the quewd.com rows, with Clients and Projects
   await input.press('Enter');
   await expect(clients.getByText('janedoe', { exact: true })).toBeVisible();
   await expect(projects.getByText('janedoe', { exact: true })).toHaveCount(0);
-  // A row with no data yet opens an empty view.
-  await nav.getByRole('button', { name: 'LUTs' }).click();
-  await expect(page.locator('[data-assets-empty-view="luts"]')).toBeVisible();
+  // Quewd's own library rows are staff-only (assets-sidebar-scope e2e).
+  await expect(nav.getByRole('button', { name: 'LUTs' })).toHaveCount(0);
 });
