@@ -13,10 +13,12 @@ import {
   formatFreeMonths,
   formatTimeLeft,
   getPendingInviteToken,
+  inviteLinkOrigin,
   isPlausibleInviteToken,
   PENDING_INVITE_TOKEN_STORAGE_KEY,
   savePendingInviteToken,
 } from './invite-link';
+import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 
 const TOKEN = 'AbCdEfGhIjKlMnOpQrStUvWxYz012345';
 
@@ -36,15 +38,19 @@ describe('isPlausibleInviteToken', () => {
 
 describe('buildInviteLinkUrl', () => {
   it('points at the web app welcome page with the token encoded', () => {
-    expect(buildInviteLinkUrl('a b', 'https://macro.com')).toBe(
-      'https://macro.com/app/invite?token=a%20b'
+    expect(buildInviteLinkUrl('a b', 'https://quewd.com')).toBe(
+      'https://quewd.com/app/invite?token=a%20b'
     );
   });
 
-  it('uses the local dev server origin when running on localhost', () => {
-    // jsdom's default origin is http://localhost:3000.
-    expect(buildInviteLinkUrl(TOKEN)).toBe(
-      `${window.location.origin}/app/invite?token=${TOKEN}`
+  it('sends recipients to the Quewd web app outside a dev server', () => {
+    const origin = inviteLinkOrigin({
+      tauri: false,
+      location: new URL('https://app.example.test/app/internal/invite-links'),
+    });
+    expect(origin).toBe(QUEWD_WEB_ORIGIN);
+    expect(inviteLinkOrigin({ tauri: true, location: window.location })).toBe(
+      QUEWD_WEB_ORIGIN
     );
   });
 });

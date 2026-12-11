@@ -39,7 +39,7 @@ describe('MCP server setup', () => {
     );
   });
 
-  it('keeps the hosted server outside a local stack', () => {
-    expect(mcpServerUrl()).toBe('https://mcp-server.macro.com/mcp');
+  it("points outside a local stack at Quewd's hosted backend", () => {
+    expect(mcpServerUrl()).toBe('https://v2-api.quewd.com/mcp/mcp');
   });
 });

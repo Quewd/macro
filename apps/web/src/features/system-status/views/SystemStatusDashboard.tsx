@@ -1,3 +1,4 @@
+import { isQuewdStaffEmail } from '@app/features/onboarding/core/staff';
 import { SERVER_HOSTS } from '@core/constant/servers';
 import { useEmail, useIsAuthenticated } from '@core/context/user';
 import { idToDisplayName } from '@core/user/util';
@@ -20,8 +21,6 @@ import {
   type StatusLevel,
 } from '../core/status';
 
-const STAFF_EMAIL_DOMAIN = '@macro.com';
-
 /**
  * Internal dashboard for setting the status banner every user sees. Reachable
  * at `/internal/status`; the auth service only accepts staff, this gate just
@@ -30,8 +29,7 @@ const STAFF_EMAIL_DOMAIN = '@macro.com';
 export function SystemStatusDashboard() {
   const isAuthenticated = useIsAuthenticated();
   const email = useEmail();
-  const isStaff = () =>
-    email()?.toLowerCase().endsWith(STAFF_EMAIL_DOMAIN) ?? false;
+  const isStaff = () => isQuewdStaffEmail(email());
 
   return (
     <div class="size-full overflow-y-auto bg-surface font-sans text-ink">

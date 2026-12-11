@@ -42,27 +42,27 @@ use quewd_user_id::{
 };
 use model::authentication::webhooks::{FusionAuthUserWebhook, User as FusionAuthWebhookUser};
 use model_entity::EntityType;
+use roles_and_permissions::{domain::port::StaffDirectory, outbound::pgpool::MacroDB as StaffDb};
 use teams::domain::team_repo::TeamService;
 use tracing::Instrument;
 
-/// Quewd team members added to every new user's support channel.
-const MACRO_SUPPORT_EMAILS: [&str; 15] = [
-    "jacob@macro.com",
-    "julia@macro.com",
-    "teo@macro.com",
-    "valentina@macro.com",
-    "chaitanya@macro.com",
-    "austin@macro.com",
-    "eric.hayes@macro.com",
-    "gab@macro.com",
-    "hutch@macro.com",
-    "jackson@macro.com",
-    "peter@macro.com",
-    "rahul@macro.com",
-    "sean@macro.com",
-    "wolf@macro.com",
-    "zhamilya@macro.com",
-];
+/// Members of a new user's support channel: the Quewd staff accounts, minus
+/// the new user. A failed lookup leaves the channel to the user and Q.
+pub(crate) async fn support_participants(
+    staff: &impl StaffDirectory,
+    new_user: &MacroUserIdStr<'_>,
+) -> HashSet<MacroUserIdStr<'static>> {
+    match staff.staff_user_ids().await {
+        Ok(ids) => ids
+            .into_iter()
+            .filter(|id| id.as_ref() != new_user.as_ref())
+            .collect(),
+        Err(e) => {
+            tracing::error!(error=?e, "unable to look up Quewd staff for support channel");
+            HashSet::new()
+        }
+    }
+}
 
 fn support_channel_name<T: AsRef<str>>(email: &Email<T>) -> String {
     format!("Quewd Support x {}", email.local_part())
@@ -629,6 +629,7 @@ fn spawn_human_signup_content(ctx: &ApiContext, user_id: &str, email: &str) {
         let favorites_service = ctx.favorites_service.clone();
         let user_id = user_id.clone();
         let support_channel_name = support_channel_name.clone();
+        let staff_directory = StaffDb::new(ctx.db.clone());
         async move {
             initialize_starter_docs_with_retries(&document_storage_service_client, &user_id)
                 .await;
@@ -641,17 +642,7 @@ fn spawn_human_signup_content(ctx: &ApiContext, user_id: &str, email: &str) {
                 }
             };
 
-            let participants = match MACRO_SUPPORT_EMAILS
-                .into_iter()
-                .map(MacroUserIdStr::try_from_email)
-                .collect::<Result<HashSet<_>, _>>()
-            {
-                Ok(participants) => participants,
-                Err(e) => {
-                    tracing::error!(error=?e, "unable to parse support user ids for support channel");
-                    return;
-                }
-            };
+            let participants = support_participants(&staff_directory, &owner_id).await;
 
             let participants_count = participants.len();
             let channel = match channel_service

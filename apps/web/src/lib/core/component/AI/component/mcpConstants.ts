@@ -1,14 +1,16 @@
-import { SERVER_HOSTS, usesLocalStackProxy } from '@core/constant/servers';
+import {
+  QUEWD_HOSTED_BACKEND_ORIGIN,
+  SERVER_HOSTS,
+  usesLocalStackProxy,
+} from '@core/constant/servers';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { type Accessor, createMemo, createSignal } from 'solid-js';
 
 /** The name an MCP client files the server under. */
 export const MCP_SERVER_NAME = 'quewd';
 
-const HOSTED_MCP_URL = 'https://mcp-server.macro.com/mcp';
-
 /**
- * A local stack serves its MCP server on the backend origin: `/mcp` is the
+ * A stack serves its MCP server on the backend origin: `/mcp` is the
  * service (sign-in, metadata) and `/mcp/mcp` the endpoint a client connects to.
  */
 export function localStackMcpUrl(backendServiceUrl: string): string {
@@ -19,7 +21,7 @@ export function localStackMcpUrl(backendServiceUrl: string): string {
 export function mcpServerUrl(): string {
   return usesLocalStackProxy()
     ? localStackMcpUrl(SERVER_HOSTS['agent-harness'])
-    : HOSTED_MCP_URL;
+    : localStackMcpUrl(QUEWD_HOSTED_BACKEND_ORIGIN);
 }
 
 export type McpSetup = {

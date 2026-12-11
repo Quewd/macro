@@ -9,6 +9,7 @@ struct RecordingGateway {
 
 struct PostedWelcomeMessage {
     actor: Sender,
+    on_behalf_of: MacroUserIdStr<'static>,
     channel_id: Uuid,
     request: PostMessage,
 }
@@ -17,11 +18,13 @@ impl SupportChannelMessageGateway for RecordingGateway {
     async fn post_message(
         &self,
         actor: Sender,
+        on_behalf_of: MacroUserIdStr<'static>,
         channel_id: Uuid,
         request: PostMessage,
     ) -> Result<(), Report> {
         self.posted.lock().unwrap().push(PostedWelcomeMessage {
             actor,
+            on_behalf_of,
             channel_id,
             request,
         });
@@ -42,7 +45,7 @@ fn expected_welcome() -> String {
             "\n",
             "Welcome to Quewd, we're excited for you to try it out.\n",
             "\n",
-            "This is your own personal support Channel, with <m-user-mention>{{\"userId\":\"macro|jacob@macro.com\",\"email\":\"jacob@macro.com\"}}</m-user-mention> (ceo) and <m-user-mention>{{\"userId\":\"macro|teo@macro.com\",\"email\":\"teo@macro.com\"}}</m-user-mention> (cto) and me (julia).\n",
+            "This is your own personal support Channel with the Quewd team.\n",
             "\n",
             "If you have any feedback or find any bugs let us know here.",
         ),
@@ -69,7 +72,12 @@ async fn posts_the_welcome_message() {
     };
 
     assert_eq!(welcome.channel_id, channel_id);
-    assert_eq!(welcome.actor.as_user(), Some(&user_id("julia@macro.com")));
+    assert_eq!(welcome.actor, Sender::new_from_bot(bot_id::MACRO_AI_BOT_ID));
+    assert_eq!(welcome.on_behalf_of, user_id("new.user@example.com"));
+    assert!(
+        !welcome.request.content.contains("macro.com"),
+        "the welcome must not mention anyone from the old company"
+    );
     assert_eq!(welcome.request.content, expected_welcome());
     assert_eq!(
         welcome.request.mentions,

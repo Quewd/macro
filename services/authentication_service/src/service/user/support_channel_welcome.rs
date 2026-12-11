@@ -1,7 +1,10 @@
 use std::future::Future;
 
 use channels::domain::models::Sender;
-use entity_access::domain::{models::EntityType, ports::EntityAccessService};
+use entity_access::domain::{
+    models::{BotAccessScope, EntityType},
+    ports::EntityAccessService,
+};
 use quewd_user_id::user_id::MacroUserIdStr;
 use mention_utils::serialize::user_mention;
 use messages::domain::{
@@ -15,23 +18,21 @@ use uuid::Uuid;
 #[cfg(test)]
 mod test;
 
-const JACOB_EMAIL: &str = "jacob@macro.com";
-const JULIA_EMAIL: &str = "julia@macro.com";
-const TEO_EMAIL: &str = "teo@macro.com";
-
 /// The channel operation required to post a new user's welcome messages.
 pub trait SupportChannelMessageGateway: Send + Sync {
-    /// Post a welcome message.
+    /// Post a welcome message as `actor`, with the access `on_behalf_of` has
+    /// in the channel.
     fn post_message(
         &self,
         actor: Sender,
+        on_behalf_of: MacroUserIdStr<'static>,
         channel_id: Uuid,
         request: PostMessage,
     ) -> impl Future<Output = Result<(), Report>> + Send;
 }
 
-/// Posts through the shared message commands with the support sender's current
-/// channel membership.
+/// Posts through the shared message commands with the bot's write access,
+/// scoped to the channel owner's current membership.
 pub struct AuthorizedSupportChannelMessages<A> {
     messages: std::sync::Arc<dyn MessageCommands>,
     access: std::sync::Arc<A>,
@@ -48,22 +49,23 @@ impl<A: EntityAccessService> SupportChannelMessageGateway for AuthorizedSupportC
     async fn post_message(
         &self,
         actor: Sender,
+        on_behalf_of: MacroUserIdStr<'static>,
         channel_id: Uuid,
         request: PostMessage,
     ) -> Result<(), Report> {
-        let user = actor
-            .as_user()
-            .ok_or_else(|| rootcause::report!("support messages require a user sender"))?;
+        let bot = actor
+            .as_bot()
+            .ok_or_else(|| rootcause::report!("support messages are posted by Q"))?;
         let access = self
             .access
-            .generate_entity_access_receipt::<MessageWrite>(
-                user,
-                None,
+            .generate_bot_entity_access_receipt::<MessageWrite>(
+                bot.bot_id(),
+                BotAccessScope::user(on_behalf_of),
                 &channel_id.to_string(),
                 EntityType::Channel,
             )
             .await
-            .context("support sender must be a channel member")?;
+            .context("channel owner must be able to write in the support channel")?;
         self.messages
             .post(access, request)
             .await
@@ -72,12 +74,7 @@ impl<A: EntityAccessService> SupportChannelMessageGateway for AuthorizedSupportC
     }
 }
 
-fn support_user(email: &str) -> Result<MacroUserIdStr<'static>, Report> {
-    Ok(MacroUserIdStr::try_from_email(email)
-        .context_with(|| format!("invalid Quewd support user email: {email}"))?)
-}
-
-/// Post Julia's welcome message in a newly created support channel.
+/// Post Q's welcome message in a newly created support channel.
 pub async fn post_support_channel_welcome(
     gateway: &impl SupportChannelMessageGateway,
     channel_id: &str,
@@ -85,9 +82,6 @@ pub async fn post_support_channel_welcome(
 ) -> Result<(), Report> {
     let channel_id =
         Uuid::parse_str(channel_id).context("support channel returned an invalid id")?;
-    let jacob = support_user(JACOB_EMAIL)?;
-    let julia = support_user(JULIA_EMAIL)?;
-    let teo = support_user(TEO_EMAIL)?;
 
     let new_user_mention = user_mention(&new_user)?;
 
@@ -96,20 +90,16 @@ pub async fn post_support_channel_welcome(
 \n\
 Welcome to Quewd, we're excited for you to try it out.\n\
 \n\
-This is your own personal support Channel, with {} (ceo) and {} (cto) and me (julia).\n\
+This is your own personal support Channel with the Quewd team.\n\
 \n\
-If you have any feedback or find any bugs let us know here.",
-        user_mention(&jacob)?,
-        user_mention(&teo)?,
+If you have any feedback or find any bugs let us know here."
     );
-    // Keep Jacob and Teo visually mentioned without tracking them: tracked
-    // mentions would notify them on every signup. Julia is the sender, so the
-    // channel notification policy excludes her automatically.
     let mentions = [&new_user].into_iter().map(SimpleMention::user).collect();
 
     gateway
         .post_message(
-            Sender::new_from_user(julia),
+            Sender::new_from_bot(bot_id::MACRO_AI_BOT_ID),
+            new_user,
             channel_id,
             PostMessage {
                 id: None,

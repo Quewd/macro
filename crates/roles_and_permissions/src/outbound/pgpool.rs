@@ -10,7 +10,7 @@ use sqlx::PgPool;
 
 use crate::domain::{
     model::{Permission, PermissionId, RoleId, UserRolesAndPermissionsError},
-    port::UserRolesAndPermissionsRepository,
+    port::{MAX_STAFF, StaffDirectory, UserRolesAndPermissionsRepository},
 };
 
 /// The MacroDB struct is a wrapper around sqlx::PgPool connected to macrodb.
@@ -110,6 +110,37 @@ impl MacroDB {
         let user_permissions = user_permissions.into_iter().collect::<HashSet<_>>();
 
         Ok(user_permissions)
+    }
+}
+
+impl StaffDirectory for MacroDB {
+    #[tracing::instrument(skip(self), err)]
+    async fn staff_user_ids(
+        &self,
+    ) -> Result<Vec<MacroUserIdStr<'static>>, UserRolesAndPermissionsError> {
+        let rows = sqlx::query!(
+            r#"
+            SELECT DISTINCT ru."userId" AS "user_id!"
+            FROM "RolesOnPermissions" rp
+            INNER JOIN "RolesOnUsers" ru ON ru."roleId" = rp."roleId"
+            WHERE rp."permissionId" = $1
+            ORDER BY 1
+            LIMIT $2
+            "#,
+            PermissionId::WriteAdminPanel.to_string(),
+            MAX_STAFF,
+        )
+        .fetch_all(&self.pool)
+        .await?;
+
+        Ok(rows
+            .into_iter()
+            .filter_map(|row| {
+                MacroUserIdStr::try_from(row.user_id)
+                    .inspect_err(|e| tracing::warn!(error=?e, "staff user id does not parse"))
+                    .ok()
+            })
+            .collect())
     }
 }
 
