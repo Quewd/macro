@@ -36,6 +36,12 @@ fn real_pipedream_credentials_configure_pipedream() {
 }
 
 #[test]
+fn a_placeholder_connect_key_leaves_connect_off() {
+    assert!(connect_config(Some("local-connect-key")).unwrap().is_none());
+    assert!(connect_config(Some("  ")).unwrap().is_none());
+}
+
+#[test]
 fn github_link_needs_a_real_client() {
     assert!(!github_link_configured(None, None));
     assert!(!github_link_configured(Some("Iv23abc"), None));

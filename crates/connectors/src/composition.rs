@@ -119,6 +119,16 @@ pub struct Composed {
 
 pub use crate::domain::models::Availability;
 
+/// What `config` lets users connect. Catalog apps need Pipedream: its
+/// directory is the catalog, and it serves every app to users outside the
+/// Quewd Connect rollout, so Connect alone offers an empty, unconnectable list.
+pub fn availability(config: &ConnectorsConfig) -> Availability {
+    Availability {
+        apps: config.pipedream.is_some(),
+        github: config.github_link,
+    }
+}
+
 /// The connection services over every source this process is configured
 /// for.
 ///
@@ -143,10 +153,7 @@ pub fn compose(
     redis: Arc<redis::Client>,
     auth_service: AuthServiceClient,
 ) -> Result<Composed, Report> {
-    let availability = Availability {
-        apps: config.pipedream.is_some() || config.connect.is_some(),
-        github: config.github_link,
-    };
+    let availability = availability(&config);
     let http =
         McpHttp::new(AddressPolicy::for_environment(config.environment)).map_err(Report::new)?;
 

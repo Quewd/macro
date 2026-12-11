@@ -197,7 +197,7 @@ pub fn pipedream_settings(
 /// Connect sends consent back to the cognition service's callback page,
 /// whichever host builds it.
 pub fn connect_config(customer_key: Option<&str>) -> anyhow::Result<Option<ConnectConfig>> {
-    let Some(customer_key) = customer_key.filter(|key| !key.trim().is_empty()) else {
+    let Some(customer_key) = customer_key.filter(|key| !is_placeholder_credential(key)) else {
         return Ok(None);
     };
     Ok(Some(ConnectConfig {

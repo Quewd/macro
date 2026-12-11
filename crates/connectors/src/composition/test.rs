@@ -113,3 +113,67 @@ async fn the_routes_get_a_catalog_and_sign_ins_over_the_same_services(pool: PgPo
         .await
         .unwrap();
 }
+
+fn pipedream_settings() -> PipedreamSettings {
+    PipedreamSettings {
+        client: PipedreamConfig {
+            client_id: "client".to_owned(),
+            client_secret: "secret".to_owned(),
+            project_id: "proj_test".to_owned(),
+            environment: "development".to_owned(),
+            allowed_origins: Vec::new(),
+            api_url: NOWHERE.to_owned(),
+            mcp_url: NOWHERE.to_owned(),
+        },
+        webhook_uri: None,
+    }
+}
+
+fn connect_settings() -> ConnectConfig {
+    ConnectConfig {
+        api_url: NOWHERE.to_owned(),
+        customer_key: "customer".to_owned(),
+        callback_url: Url::parse(NOWHERE).unwrap(),
+    }
+}
+
+#[test]
+fn nothing_configured_offers_nothing() {
+    let (config, _, _) = setup();
+    assert_eq!(availability(&config), Availability::default());
+}
+
+#[test]
+fn pipedream_offers_catalog_apps() {
+    let (mut config, _, _) = setup();
+    config.pipedream = Some(pipedream_settings());
+    assert_eq!(
+        availability(&config),
+        Availability {
+            apps: true,
+            github: false
+        }
+    );
+}
+
+#[test]
+fn connect_alone_offers_no_catalog_apps() {
+    // Its catalog is Pipedream's directory, and users outside the rollout
+    // connect through Pipedream: Connect alone would offer tiles that fail.
+    let (mut config, _, _) = setup();
+    config.connect = Some(connect_settings());
+    assert!(!availability(&config).apps);
+}
+
+#[test]
+fn a_real_github_client_offers_github() {
+    let (mut config, _, _) = setup();
+    config.github_link = true;
+    assert_eq!(
+        availability(&config),
+        Availability {
+            apps: false,
+            github: true
+        }
+    );
+}

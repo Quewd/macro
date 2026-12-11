@@ -23,7 +23,12 @@ export function ToolsStep(props: { onContinue: () => void }) {
   const catalog = context.createToolCatalog();
   const connected = context.createConnectedTools({ poll: true });
   const availability = context.createToolAvailability();
-  const offer = (slug: string) => onboardingToolOffer(slug, availability());
+  // A tool the person holds but turned off switches back on without any
+  // provider, so it stays offered whatever the deployment has set up.
+  const offer = (slug: string) =>
+    connected.state(slug) === 'disabled'
+      ? 'offered'
+      : onboardingToolOffer(slug, availability());
   // The hosted catalog only has entries this deployment can connect.
   const appsOffered = () => {
     const read = availability();
@@ -136,8 +141,8 @@ export function ToolsStep(props: { onContinue: () => void }) {
           when={entries().some((tool) => offer(tool.slug) === 'comingSoon')}
         >
           <p class="py-4 text-center text-sm text-ink-muted">
-            Integrations marked coming soon aren't set up yet. Continue now and
-            connect them later from Settings.
+            Integrations marked coming soon aren't set up yet. You can continue
+            without them.
           </p>
         </Show>
         <Show when={appsOffered() && catalog.failed()}>

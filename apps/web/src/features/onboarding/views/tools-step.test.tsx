@@ -234,3 +234,19 @@ it('never leaves Continue or a tile waiting on a sign-in that does not report ba
     vi.useRealTimers();
   }
 });
+
+it('still switches a held, turned-off tool back on when apps are not set up', () => {
+  renderWithFakeOnboarding(() => <ToolsStep onContinue={vi.fn()} />, {
+    toolAvailability: { apps: false, github: false },
+    catalog: [{ slug: 'linear', name: 'Linear', iconUrl: null }],
+    connectors: [{ slug: 'linear', status: 'disabled' }],
+  });
+  const linear = screen.getByRole('button', {
+    name: 'Enable Linear',
+  }) as HTMLButtonElement;
+  expect(linear.disabled).toBe(false);
+  fireEvent.click(linear);
+  expect(
+    screen.getByRole('button', { name: 'Connected to Linear' })
+  ).toBeTruthy();
+});
