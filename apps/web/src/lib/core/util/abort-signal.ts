@@ -99,8 +99,12 @@ export async function untilAborted<T>(
   work: Promise<T>,
   signal: AbortSignal
 ): Promise<T> {
-  // Before the race: work that already settled would win it.
-  signal.throwIfAborted();
+  // Before the race: work that already settled would win it. The work is
+  // dropped unraced, so its own rejection must not go unhandled.
+  if (signal.aborted) {
+    work.catch(() => undefined);
+    throw signal.reason;
+  }
   const settled = new AbortController();
   const aborted = new Promise<never>((_resolve, reject) => {
     signal.addEventListener('abort', () => reject(signal.reason), {
