@@ -358,6 +358,7 @@ vi.mock('./graphql-notification-receipt', () => ({
 }));
 vi.mock('./graphql-soup-websocket', () => ({
   publishNotificationPatch: vi.fn(),
+  quietClosedWebSocket: (base: unknown) => base,
   SOUP_GRAPHQL_WEBSOCKET_RETRY_ATTEMPTS: 0,
   shouldRetryGraphqlSoupWebSocket: () => false,
   waitToRetryGraphqlSoupWebSocket: vi.fn(),

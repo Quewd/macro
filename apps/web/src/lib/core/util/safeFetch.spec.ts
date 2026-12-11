@@ -50,6 +50,23 @@ describe('safeFetch', () => {
     }
   });
 
+  // Sign-out and permission changes discard reads in flight; the read is
+  // fetched again and nothing failed, so nothing is reported as an error.
+  test('a read discarded by a cache authority change logs no error', async () => {
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    mockFetch.mockImplementationOnce(() => {
+      throw Object.assign(new Error('Cache permission changed'), {
+        name: 'StaleCacheAuthorityError',
+      });
+    });
+
+    const result = await safeFetch<{ data: string }>('https://localhost/data');
+
+    expect(result.isErr()).toBe(true);
+    expect(logged).not.toHaveBeenCalled();
+    logged.mockRestore();
+  });
+
   test('handle network errors', async () => {
     mockFetch.mockImplementationOnce(() => {
       throw new TypeError('Failed to fetch');

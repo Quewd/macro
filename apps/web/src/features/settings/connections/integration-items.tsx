@@ -14,6 +14,7 @@ import DesktopIcon from '@icon/system/regular/desktop.svg';
 import { useOutlookAvailable } from '@queries/auth/outlook-link';
 import {
   GITHUB_CONNECTOR_KEY,
+  useConnectors,
   useRemoveConnectorMutation,
 } from '@queries/connectors';
 import { useHarnessesQuery } from '@queries/harnesses/harnesses';
@@ -41,6 +42,7 @@ import {
   CURATED_AI,
   type CuratedAiProvider,
   capabilityFor,
+  mayHoldGithub,
 } from './model';
 import { providerIcon } from './provider-meta';
 import { localAgentsState } from './readiness';
@@ -179,8 +181,9 @@ export function useGithubItem(
   model: Accessor<ConnectionsModel>
 ): IntegrationItem {
   const capability = () => capabilityFor(model(), 'github');
-  const link = useGithubAccountLink(
-    () => (capability()?.status ?? 'not-connected') !== 'not-connected'
+  const connectors = useConnectors();
+  const link = useGithubAccountLink(() =>
+    mayHoldGithub(capability()?.status, connectors.error())
   );
   const view = useConnectionsView();
   const remove = useRemoveConnectorMutation();

@@ -88,6 +88,9 @@ vi.mock('@queries/email/send-queue', () => ({
 vi.mock('@queries/email/outbox-session', () => ({
   setEmailOutboxSession: vi.fn(),
 }));
+vi.mock('@service-storage/crm-access-cache', () => ({
+  stopCrmAccessProofs: vi.fn(),
+}));
 vi.mock('@service-storage/graphql-soup', () => ({
   closeGraphqlSoupWebSockets: vi.fn(),
   recordGraphqlMutationQueueCleared: vi.fn(async () => {}),

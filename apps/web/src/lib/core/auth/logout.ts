@@ -34,6 +34,7 @@ import { clearSyncDebug } from '@queries/soup/sync/sync-debug';
 import { clearDocumentQueryCache } from '@queries/storage/document-cache';
 import { clearOfflineDocumentContexts } from '@queries/storage/documentLoad/offline-context-runtime';
 import { authServiceClient } from '@service-auth/client';
+import { stopCrmAccessProofs } from '@service-storage/crm-access-cache';
 import {
   closeGraphqlSoupWebSockets,
   recordGraphqlMutationQueueCleared,
@@ -102,6 +103,9 @@ function clearLocalSession(
   span: Span,
   cause: 'logout' | 'session-expired'
 ): Promise<void> {
+  // The wipe's last reads could still ask for a CRM access proof, which
+  // would only answer 401 once the session is gone.
+  stopCrmAccessProofs();
   return clearRegisteredCaches(async (clearCaches) => {
     const diagnosticsCleared = clearNativeDiagnostics();
     clearPipedreamCallbacks();

@@ -38,6 +38,7 @@ import {
   initializeCrmCacheOwner,
   installCrmCacheHost,
   setCrmAccessSession,
+  stopCrmAccessProofs,
 } from './crm-access-cache';
 
 const TEAM = '00000000-0000-4000-8000-000000000001';
@@ -587,4 +588,37 @@ it('refreshes after a CRM 403 while keeping the last policy on a failed proof', 
   response.reject(new Error('proof unavailable'));
   await response.promise.catch(() => {});
   expect(crmAccessAuthority.state()).toBe('allowed');
+});
+
+// Logging out cleared the cache, whose last reads asked for a CRM access
+// proof with the session already gone: a 401 on every logout.
+it('asks for no access proof once sign-out stopped them, until the next sign-in', async () => {
+  await boot();
+  mocks.proof.mockClear();
+  stopCrmAccessProofs();
+  await crmAccessAuthority.refresh();
+  expect(mocks.proof).not.toHaveBeenCalled();
+
+  mocks.proof.mockResolvedValue(allowed());
+  setCrmAccessSession('viewer');
+  await crmAccessAuthority.refresh();
+  expect(mocks.proof).toHaveBeenCalled();
+});
+
+it('ends a proof already under way when sign-out stops them', async () => {
+  const host = await boot();
+  mocks.proof.mockClear();
+  const snapshot = host.authority.snapshot()!;
+  let release: () => void = () => undefined;
+  vi.spyOn(host.authority, 'current').mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        release = () => resolve(snapshot);
+      })
+  );
+  const running = crmAccessAuthority.refresh();
+  stopCrmAccessProofs();
+  release();
+  await running;
+  expect(mocks.proof).not.toHaveBeenCalled();
 });

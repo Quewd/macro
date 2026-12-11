@@ -282,6 +282,11 @@ export function initializeCrmCacheOwner() {
   return crmAccessAuthority.initialize();
 }
 
+/** Signing out: no CRM access proof is asked for until the next sign-in. */
+export function stopCrmAccessProofs() {
+  crmAccessAuthority.stopProofs();
+}
+
 export function setCrmAccessSession(account: string | undefined, epoch = 0) {
   install();
   if (crmAccessAuthority.setSession(account, epoch)) {

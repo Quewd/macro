@@ -568,24 +568,66 @@ fn a_custom_agent_with_instructions_gets_no_opening_line() {
     assert!(!macro_context.to_string().contains(opener::NOT_OPENED));
 }
 
+/// A turn timed on the cloud answered "mar" for "marigold": the fast
+/// model's stream broke off and its closed channel read as a finished line,
+/// so the turn's model was stopped. Only a line that ended cleanly counts.
+#[tokio::test]
+async fn an_opening_line_that_breaks_off_is_not_finished() {
+    let (lines, mut receiver) = mpsc::channel(8);
+    drop(lines);
+    let deadline = tokio::time::Instant::now() + opener::LINE_TIMEOUT;
+
+    let (text, finished) = opener::read_line("mar".to_owned(), &mut receiver, deadline).await;
+
+    assert_eq!(text, "mar");
+    assert!(
+        !finished,
+        "a line whose source broke off must not end the reply"
+    );
+}
+
+#[tokio::test]
+async fn an_opening_line_that_ends_cleanly_is_finished() {
+    let (lines, mut receiver) = mpsc::channel(8);
+    lines
+        .send(opener::Piece::Text("igold".to_owned()))
+        .await
+        .unwrap();
+    lines.send(opener::Piece::End).await.unwrap();
+    let deadline = tokio::time::Instant::now() + opener::LINE_TIMEOUT;
+
+    let (text, finished) = opener::read_line("mar".to_owned(), &mut receiver, deadline).await;
+
+    assert_eq!(text, "marigold");
+    assert!(finished);
+}
+
 #[tokio::test]
 async fn opening_verdict_split_across_deltas_keeps_the_head_of_the_line() {
     let (lines, mut receiver) = mpsc::channel(8);
     for delta in ["tr", "ue|Hi", " there", "!"] {
-        lines.send(delta.to_owned()).await.unwrap();
+        lines
+            .send(opener::Piece::Text(delta.to_owned()))
+            .await
+            .unwrap();
     }
 
     let verdict = opener::verdict(&mut receiver).await;
 
     assert!(matches!(verdict, Some(opener::Verdict::Complete(head)) if head == "Hi"));
-    assert_eq!(receiver.recv().await.as_deref(), Some(" there"));
+    assert_eq!(
+        receiver.recv().await,
+        Some(opener::Piece::Text(" there".to_owned()))
+    );
 }
 
 #[tokio::test]
 async fn opening_verdict_reads_false_as_an_opening_only() {
     let (lines, mut receiver) = mpsc::channel(8);
     lines
-        .send("false| Let me check your calendar.".to_owned())
+        .send(opener::Piece::Text(
+            "false| Let me check your calendar.".to_owned(),
+        ))
         .await
         .unwrap();
 
@@ -601,7 +643,10 @@ async fn opening_verdict_reads_false_as_an_opening_only() {
 async fn opening_verdict_skip_shows_nothing() {
     let (lines, mut receiver) = mpsc::channel(8);
     for delta in ["sk", "ip|"] {
-        lines.send(delta.to_owned()).await.unwrap();
+        lines
+            .send(opener::Piece::Text(delta.to_owned()))
+            .await
+            .unwrap();
     }
 
     let verdict = opener::verdict(&mut receiver).await;
@@ -613,7 +658,7 @@ async fn opening_verdict_skip_shows_nothing() {
 async fn opening_without_a_verdict_is_dropped() {
     let (lines, mut receiver) = mpsc::channel(8);
     lines
-        .send("Sure, let me look into it.".to_owned())
+        .send(opener::Piece::Text("Sure, let me look into it.".to_owned()))
         .await
         .unwrap();
     drop(lines);
@@ -624,7 +669,7 @@ async fn opening_without_a_verdict_is_dropped() {
 #[tokio::test]
 async fn a_summary_turns_closed_opener_has_no_verdict() {
     // A summary turn races nothing: its opener is closed before it speaks.
-    let mut receiver = mpsc::channel::<String>(1).1;
+    let mut receiver = mpsc::channel::<opener::Piece>(1).1;
 
     assert!(opener::verdict(&mut receiver).await.is_none());
 }

@@ -1,6 +1,6 @@
 import type { Connector, ConnectorStatus } from '@queries/connectors';
 import { describe, expect, it } from 'vitest';
-import { capabilityFor, toConnectionsModel } from './model';
+import { capabilityFor, mayHoldGithub, toConnectionsModel } from './model';
 
 function app(
   slug: string,
@@ -112,5 +112,25 @@ describe('toConnectionsModel', () => {
     expect(model.leftovers).toEqual([
       expect.objectContaining({ kind: 'server', title: 'Linear' }),
     ]);
+  });
+});
+
+// The GitHub link supplies the row's @username and App setup. It is read only
+// for someone who may hold GitHub: a known connection, or a list that could
+// not be read, where hiding the username would be a guess.
+describe('mayHoldGithub', () => {
+  it('reads the link for a held GitHub connection', () => {
+    expect(mayHoldGithub('connected', false)).toBe(true);
+    expect(mayHoldGithub('action-required', false)).toBe(true);
+    expect(mayHoldGithub('off', false)).toBe(true);
+  });
+
+  it('skips it when the loaded list holds no GitHub', () => {
+    expect(mayHoldGithub('not-connected', false)).toBe(false);
+    expect(mayHoldGithub(undefined, false)).toBe(false);
+  });
+
+  it('reads it when the connectors list failed to load', () => {
+    expect(mayHoldGithub(undefined, true)).toBe(true);
   });
 });

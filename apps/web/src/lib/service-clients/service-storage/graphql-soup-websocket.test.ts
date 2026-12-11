@@ -114,6 +114,7 @@ import {
   MAIL_CATCH_UP_RETRY_MS,
   MAIL_CATCH_UP_SPREAD_MS,
   publishNotificationPatch,
+  quietClosedWebSocket,
   SOUP_GRAPHQL_WEBSOCKET_RETRY_ATTEMPTS,
   SUBSCRIBE_REGISTRATION_MS,
   shouldRetryGraphqlSoupWebSocket,
@@ -1725,5 +1726,31 @@ describe('GraphQL Soup subscription lifecycle', () => {
 
     expect(telemetryError).toHaveBeenCalledTimes(2);
     lifecycle.dispose();
+  });
+});
+
+// Logging out closes the socket while graphql-ws may still send a subscribe
+// or ping on it; the browser warns "WebSocket is already in CLOSING or CLOSED
+// state" for every such send. A closing socket takes nothing more.
+describe('quietClosedWebSocket', () => {
+  class FakeSocket {
+    static readonly CLOSING = 2;
+    readyState = 1;
+    sent: string[] = [];
+    send(data: string) {
+      if (this.readyState >= 2) throw new Error('send on a closed socket');
+      this.sent.push(data);
+    }
+  }
+
+  it('sends while open and drops sends once closing', () => {
+    const Quiet = quietClosedWebSocket(
+      FakeSocket as unknown as typeof WebSocket
+    );
+    const socket = new Quiet('ws://x') as unknown as FakeSocket;
+    socket.send('a');
+    socket.readyState = 2;
+    expect(() => socket.send('b')).not.toThrow();
+    expect(socket.sent).toEqual(['a']);
   });
 });

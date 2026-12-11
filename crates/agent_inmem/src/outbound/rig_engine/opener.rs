@@ -52,6 +52,15 @@ pub(super) struct Speaker<'a> {
     pub model: &'a str,
 }
 
+/// What the fast model sends: its text as written, then `End` once its
+/// reply finished cleanly. A channel that closes without `End` broke off
+/// (an error, a stop): what came before it is not a whole line.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Piece {
+    Text(String),
+    End,
+}
+
 /// The fast model's verdict. A line's text so far comes with it; the rest
 /// follows on the receiver.
 pub(super) enum Verdict {
@@ -72,7 +81,7 @@ pub(super) fn spawn(
     speaker: &Speaker<'_>,
     tool_names: &str,
     messages: &[ChatMessage],
-) -> mpsc::Receiver<String> {
+) -> mpsc::Receiver<Piece> {
     let (lines, receiver) = mpsc::channel(32);
     let follow_up = messages
         .iter()
@@ -118,9 +127,12 @@ pub(super) fn spawn(
                     part = stream.next() => part,
                 };
                 match part {
-                    None => return,
+                    None => {
+                        let _ = lines.send(Piece::End).await;
+                        return;
+                    }
                     Some(Ok(StreamPart::Content(delta))) => {
-                        if lines.send(delta).await.is_err() {
+                        if lines.send(Piece::Text(delta)).await.is_err() {
                             return cancel.cancel();
                         }
                     }
@@ -139,9 +151,9 @@ pub(super) fn spawn(
 
 /// Read up to the fast model's verdict: `true|`, `false|`, or `skip|`.
 /// `None` when it wrote anything else or stopped first.
-pub(super) async fn verdict(lines: &mut mpsc::Receiver<String>) -> Option<Verdict> {
+pub(super) async fn verdict(lines: &mut mpsc::Receiver<Piece>) -> Option<Verdict> {
     let mut text = String::new();
-    while let Some(delta) = lines.recv().await {
+    while let Some(Piece::Text(delta)) = lines.recv().await {
         text.push_str(&delta);
         let written = text.trim_start();
         if let Some((flag, head)) = written.split_once('|') {
@@ -158,6 +170,24 @@ pub(super) async fn verdict(lines: &mut mpsc::Receiver<String>) -> Option<Verdic
         }
     }
     None
+}
+
+/// The rest of the line after `head`, read until it ends or `deadline`.
+/// Returns the line and whether the fast model finished it cleanly within
+/// the deadline; one that broke off or stalled is not finished.
+pub(super) async fn read_line(
+    head: String,
+    lines: &mut mpsc::Receiver<Piece>,
+    deadline: tokio::time::Instant,
+) -> (String, bool) {
+    let mut text = head;
+    loop {
+        match tokio::time::timeout_at(deadline, lines.recv()).await {
+            Ok(Some(Piece::Text(delta))) => text.push_str(&delta),
+            Ok(Some(Piece::End)) => return (text, true),
+            Ok(None) | Err(_) => return (text, false),
+        }
+    }
 }
 
 fn system_prompt(speaker: &Speaker<'_>, tool_names: &str, follow_up: bool) -> String {
