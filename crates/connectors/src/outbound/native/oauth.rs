@@ -7,8 +7,8 @@ use crate::outbound::native::ports::{
 };
 #[cfg(feature = "providers")]
 use crate::outbound::native::provider_registry::PreRegisteredProviders;
-use quewd_user_id::cowlike::CowLike;
 use mcp_toolset::MCP_CLIENT_NAME;
+use quewd_user_id::cowlike::CowLike;
 use rmcp::transport::auth::{
     AuthorizationManager, AuthorizationMetadata, CredentialStore as _, InMemoryCredentialStore,
     InMemoryStateStore, OAuthClientConfig, StateStore as _, StoredAuthorizationState,
@@ -92,7 +92,10 @@ fn is_public_host(host: url::Host<&str>) -> bool {
             domain != "localhost" && !domain.ends_with(".localhost") && !domain.ends_with(".local")
         }
         url::Host::Ipv4(address) => {
-            !(address.is_loopback() || address.is_private() || address.is_link_local() || address.is_unspecified())
+            !(address.is_loopback()
+                || address.is_private()
+                || address.is_link_local()
+                || address.is_unspecified())
         }
         url::Host::Ipv6(address) => !(address.is_loopback() || address.is_unspecified()),
     }

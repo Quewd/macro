@@ -440,9 +440,12 @@ fn client_id_of(page: &str) -> String {
 /// Whether starting a sign-in failed because the server has no
 /// authorization to sign in to: one that takes anonymous requests.
 fn offers_no_sign_in(error: &anyhow::Error) -> bool {
-    error
-        .chain()
-        .any(|cause| matches!(cause.downcast_ref::<AuthError>(), Some(AuthError::NoAuthorizationSupport)))
+    error.chain().any(|cause| {
+        matches!(
+            cause.downcast_ref::<AuthError>(),
+            Some(AuthError::NoAuthorizationSupport)
+        )
+    })
 }
 
 fn is_not_found(error: &Report) -> bool {
