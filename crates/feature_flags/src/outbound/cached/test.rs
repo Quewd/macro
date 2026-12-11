@@ -32,8 +32,9 @@ fn loader(fail: bool) -> CachedFeatureFlags<Counting> {
 async fn a_success_is_reused_per_user_until_it_goes_stale() {
     let flags = loader(false);
     let shared = flags.clone();
-    assert!(flags.load(&user("macro|alice@example.com")).await.unwrap().is_enabled("on"));
-    assert!(shared.load(&user("macro|alice@example.com")).await.unwrap().is_enabled("on"));
+    let alice = user("macro|alice@example.com");
+    assert!(flags.load(&alice).await.unwrap().is_enabled("on"));
+    assert!(shared.load(&alice).await.unwrap().is_enabled("on"));
     assert_eq!(flags.inner.calls.load(Ordering::SeqCst), 1);
     flags.load(&user("macro|bob@example.com")).await.unwrap();
     assert_eq!(flags.inner.calls.load(Ordering::SeqCst), 2);
