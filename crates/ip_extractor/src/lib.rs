@@ -1,10 +1,15 @@
 #![deny(missing_docs)]
 //! Axum middleware for extracting client IP from requests.
 //!
-//! Extraction priority:
-//! 1. `X-Forwarded-For` — uses the last (rightmost) IP in the chain,
-//!    which is the one added by the closest trusted proxy.
-//! 2. `ConnectInfo<SocketAddr>` — direct TCP peer address.
+//! Requests reach services through our own proxies (edge, then the stack
+//! proxy), each on a private address. The client is found like this:
+//! 1. A direct peer that is not one of our proxies (a public address) is the
+//!    client; any `X-Forwarded-For` it sent is ignored.
+//! 2. Otherwise `X-Forwarded-For` is read right to left, skipping our proxies
+//!    (private and loopback addresses, Caddy's `private_ranges`); the first
+//!    other address is the client. If every hop is a proxy (local
+//!    development), the first hop is used.
+//! 3. With no header, the direct peer.
 
 #[cfg(test)]
 mod test;
@@ -92,6 +97,13 @@ where
         parts: &mut axum::http::request::Parts,
         _state: &S,
     ) -> Result<Self, Self::Rejection> {
+        let peer = parts.extensions.get::<ConnectInfo<SocketAddr>>().cloned();
+        // Only our own proxy may tell us who the client is.
+        if let Some(peer) = peer
+            && !is_our_proxy(peer.ip())
+        {
+            return Ok(ClientIp::DirectIp(peer));
+        }
         match parts.headers.get(X_FORWARDED_FOR_HEADER).map(parse_header) {
             Some(Ok(ip)) => Ok(ClientIp::ForwardedFor(ip)),
             Some(Err(e)) => Err(e),
@@ -103,20 +115,28 @@ where
     }
 }
 
+/// Whether `ip` is one of our proxies: a private or loopback address, the
+/// same set as Caddy's `trusted_proxies private_ranges`.
+pub fn is_our_proxy(ip: IpAddr) -> bool {
+    match ip.to_canonical() {
+        IpAddr::V4(v4) => v4.is_private() || v4.is_loopback(),
+        IpAddr::V6(v6) => v6.is_loopback() || (v6.segments()[0] & 0xff00) == 0xfd00,
+    }
+}
+
+/// The client in an `X-Forwarded-For` chain: the rightmost address that is
+/// not one of our proxies, else the first hop.
 fn parse_header(header: &HeaderValue) -> Result<IpAddr, ClientIpError> {
-    let bytes = header.as_bytes();
-
-    let start = bytes
+    let chain = str::from_utf8(header.as_bytes())?
+        .split(',')
+        .map(|hop| IpAddr::from_str(hop.trim()))
+        .collect::<Result<Vec<_>, _>>()?;
+    let client = chain
         .iter()
-        .enumerate()
         .rev()
-        .find_map(|(idx, item)| match item {
-            b',' => Some(idx + 1),
-            _ => None,
-        })
-        .unwrap_or_default();
-
-    let s = str::from_utf8(&bytes[start..])?.trim();
-
-    Ok(IpAddr::from_str(s)?)
+        .find(|ip| !is_our_proxy(**ip))
+        .or_else(|| chain.first())
+        .copied();
+    // `split` always yields at least one hop, and an empty one fails to parse.
+    Ok(client.expect("a parsed chain has a first hop"))
 }

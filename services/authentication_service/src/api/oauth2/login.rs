@@ -22,6 +22,7 @@ pub(in crate::api::oauth2) async fn handler(
     code: &str,
     provider: &str,
     state: &OAuthState,
+    client_ip: std::net::IpAddr,
 ) -> Result<Response, Response> {
     let environment = Environment::new_or_prod();
 
@@ -33,6 +34,7 @@ pub(in crate::api::oauth2) async fn handler(
             code,
             &format_redirect_uri(provider),
             false, // no_link set to false means the user will be automatically created/linked by fusionauth depending on how we have the identity provider setup
+            client_ip,
         )
         .await
         .map_err(|e| {

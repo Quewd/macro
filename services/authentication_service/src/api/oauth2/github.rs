@@ -126,6 +126,7 @@ pub(in crate::api::oauth2) async fn handler(
     cookies: Cookies,
     code: &str,
     state: &OAuthState,
+    client_ip: std::net::IpAddr,
 ) -> Result<GithubOAuthSuccess, GithubLinkError> {
     // if the link id is provided, this user is already logged in to an account. therefore, we
     // don't need to handle completing the login through fusionauth
@@ -171,7 +172,7 @@ pub(in crate::api::oauth2) async fn handler(
     // The user does not need a link, complete the standard idp login
     tracing::trace!("no link provided handling login normally");
 
-    let response = login::handler(ctx, cookies, code, "github", state)
+    let response = login::handler(ctx, cookies, code, "github", state, client_ip)
         .await
         .map_err(|_response| {
             GithubLinkError::InternalError(anyhow::anyhow!("login handler failed"))
