@@ -3465,7 +3465,10 @@ async fn create_team_sets_slug_from_name_or_uses_default() {
 
     for (team_name, expected_slug) in [
         ("Product Engineering", "PRODUCT_ENGINEERING"),
-        ("Team 42", "MACRO"),
+        ("Team 42", "TEAM"),
+        ("Launch092228", "LAUNCH"),
+        ("Joe's Plumbing & Heating Co", "JOE_S_PLUMBING_HEATI"),
+        ("4242", "QUEWD"),
     ] {
         let team_repository =
             MockTeamRepository::new(Vec::new(), team_name, Arc::new(Mutex::new(Vec::new())));

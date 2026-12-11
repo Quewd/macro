@@ -53,8 +53,8 @@ pub enum TeamPlan {
     Growth,
 }
 
-/// Slug assigned when a team name cannot be converted to a valid team slug.
-pub const DEFAULT_TEAM_SLUG: &str = "MACRO";
+/// Slug assigned when a team name has no letters to build a slug from.
+pub const DEFAULT_TEAM_SLUG: &str = "QUEWD";
 
 const MAX_TEAM_SLUG_LEN: usize = 20;
 
@@ -104,8 +104,30 @@ pub(crate) fn normalize_team_slug(slug: &str) -> Result<String, TeamError> {
     Ok(normalized)
 }
 
+/// The name's letters and word breaks, cut to the slug limit; digits and
+/// punctuation are dropped rather than costing the team its slug.
 pub(crate) fn team_slug_from_name(team_name: &str) -> String {
-    normalize_team_slug(team_name).unwrap_or_else(|_| DEFAULT_TEAM_SLUG.to_string())
+    let usable: String = team_name
+        .chars()
+        .map(|ch| {
+            if ch.is_ascii_alphabetic() || ch == '_' || ch == '-' || ch.is_ascii_whitespace() {
+                ch
+            } else {
+                ' '
+            }
+        })
+        .collect();
+    let mut slug: String = usable
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .chars()
+        .take(MAX_TEAM_SLUG_LEN)
+        .collect();
+    while slug.ends_with(['_', '-', ' ']) {
+        slug.pop();
+    }
+    normalize_team_slug(&slug).unwrap_or_else(|_| DEFAULT_TEAM_SLUG.to_string())
 }
 
 #[derive(
