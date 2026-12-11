@@ -29,7 +29,6 @@ fn setup() -> (ConnectorsConfig, Arc<redis::Client>, AuthServiceClient) {
         #[cfg(feature = "providers")]
         mcp_pre_registered: PreRegisteredProviders::empty(),
         pipedream: None,
-        github_link: false,
         connect: None,
         feature_flags: None,
     };
@@ -138,22 +137,16 @@ fn connect_settings() -> ConnectConfig {
 }
 
 #[test]
-fn nothing_configured_offers_nothing() {
+fn nothing_configured_offers_no_catalog_apps() {
     let (config, _, _) = setup();
-    assert_eq!(availability(&config), Availability::default());
+    assert!(!catalog_apps_available(&config));
 }
 
 #[test]
 fn pipedream_offers_catalog_apps() {
     let (mut config, _, _) = setup();
     config.pipedream = Some(pipedream_settings());
-    assert_eq!(
-        availability(&config),
-        Availability {
-            apps: true,
-            github: false
-        }
-    );
+    assert!(catalog_apps_available(&config));
 }
 
 #[test]
@@ -162,18 +155,5 @@ fn connect_alone_offers_no_catalog_apps() {
     // connect through Pipedream: Connect alone would offer tiles that fail.
     let (mut config, _, _) = setup();
     config.connect = Some(connect_settings());
-    assert!(!availability(&config).apps);
-}
-
-#[test]
-fn a_real_github_client_offers_github() {
-    let (mut config, _, _) = setup();
-    config.github_link = true;
-    assert_eq!(
-        availability(&config),
-        Availability {
-            apps: false,
-            github: true
-        }
-    );
+    assert!(!catalog_apps_available(&config));
 }

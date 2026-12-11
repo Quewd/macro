@@ -40,6 +40,16 @@ pub struct GithubLinkConfig {
     pub idp_id: String,
 }
 
+/// Whether `config` holds a real GitHub OAuth app. Blank values and the
+/// local stack's `local-…` boot placeholders cannot sign anyone in.
+pub fn link_credentials_configured(config: &GithubLinkConfig) -> bool {
+    let real = |value: &str| {
+        let value = value.trim();
+        !value.is_empty() && !value.starts_with("local-")
+    };
+    real(&config.client_id) && real(&config.client_secret)
+}
+
 /// The concrete github link service implementation.
 pub struct GithubLinkServiceImpl<
     R: GithubRepo,
@@ -289,6 +299,10 @@ impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService>
 impl<R: GithubRepo, U: GithubOauth, F: Auth, E: GithubPullRequestService> GithubLinkService
     for GithubLinkServiceImpl<R, U, F, E>
 {
+    fn link_configured(&self) -> bool {
+        link_credentials_configured(&self.config)
+    }
+
     #[tracing::instrument(skip(self), err)]
     fn construct_oauth_url(&self, redirect_uri: &str, state: &str) -> Result<String, GithubError> {
         self.oauth

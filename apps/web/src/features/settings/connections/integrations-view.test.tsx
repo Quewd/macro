@@ -48,38 +48,54 @@ vi.mock('@service-connection/websocket', () => ({
   ws: { addEventListener: vi.fn(), removeEventListener: vi.fn() },
 }));
 // The server's list; everything else in the view reads it through the hook.
-vi.mock('@queries/connectors', () => ({
-  GITHUB_CONNECTOR_KEY: 'app/github',
-  appConnectorKey: (slug: string) => `app/${slug}`,
-  connectConnector: mocks.connect,
-  readConnectors: mocks.readConnectors,
-  useConnectors: () => ({
-    list: () => mocks.connectors,
-    ready: () => true,
-    error: () => false,
-    retry: vi.fn(),
-  }),
-  useConnectorCatalogIconsQuery: () => ({ isPending: true, data: undefined }),
-  createConnectorCatalogSearch: () => ({
-    search: () => '',
-    searchInput: () => '',
-    onSearchInput: vi.fn(),
-    entries: () => [],
-    query: { isFetching: false },
-  }),
-  useUpdateConnectorMutation: () => ({
-    mutate: mocks.update,
-    isPending: false,
-  }),
-  useRemoveConnectorMutation: () => ({
-    mutate: mocks.remove,
-    isPending: false,
-  }),
-  useAddConnectorServerMutation: () => ({
-    mutateAsync: mocks.addServer,
-    isPending: false,
-  }),
-}));
+vi.mock('@queries/connectors', async () => {
+  const apps = await import('@core/connectors/quewd-apps');
+  return {
+    // The server can connect everything when the build stub says `all`, and
+    // nothing otherwise, through the real gating rules.
+    useIntegrationGate: () => {
+      const server = () => {
+        const all = import.meta.env.VITE_QUEWD_INTEGRATIONS_READY === 'all';
+        return { apps: all, github: all };
+      };
+      return {
+        ready: (id: string) => apps.isIntegrationReady(id, undefined, server()),
+        canConnect: (slug: string) =>
+          apps.canConnectApp(slug, undefined, server()),
+      };
+    },
+    GITHUB_CONNECTOR_KEY: 'app/github',
+    appConnectorKey: (slug: string) => `app/${slug}`,
+    connectConnector: mocks.connect,
+    readConnectors: mocks.readConnectors,
+    useConnectors: () => ({
+      list: () => mocks.connectors,
+      ready: () => true,
+      error: () => false,
+      retry: vi.fn(),
+    }),
+    useConnectorCatalogIconsQuery: () => ({ isPending: true, data: undefined }),
+    createConnectorCatalogSearch: () => ({
+      search: () => '',
+      searchInput: () => '',
+      onSearchInput: vi.fn(),
+      entries: () => [],
+      query: { isFetching: false },
+    }),
+    useUpdateConnectorMutation: () => ({
+      mutate: mocks.update,
+      isPending: false,
+    }),
+    useRemoveConnectorMutation: () => ({
+      mutate: mocks.remove,
+      isPending: false,
+    }),
+    useAddConnectorServerMutation: () => ({
+      mutateAsync: mocks.addServer,
+      isPending: false,
+    }),
+  };
+});
 // Pairing status reads the harness list.
 vi.mock('@queries/harnesses/harnesses', () => ({
   useHarnessesQuery: () => ({ isSuccess: true, data: mocks.harnesses }),

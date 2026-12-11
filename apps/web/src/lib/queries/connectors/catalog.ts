@@ -1,4 +1,3 @@
-import { isIntegrationReady } from '@core/connectors/quewd-apps';
 import { debouncedDependent } from '@core/util/debounce';
 import { throwOnErr } from '@core/util/result';
 import { queryReadyGate } from '@queries/gate';
@@ -15,6 +14,7 @@ import {
   useQuery,
 } from '@tanstack/solid-query';
 import { type Accessor, createSignal } from 'solid-js';
+import { useIntegrationGate } from './availability';
 import { connectorKeys } from './keys';
 
 /** How long typing settles before the catalog is re-queried. */
@@ -101,17 +101,19 @@ export function useConnectorCatalogIconsQuery() {
  * split; the caller owns presentation. `exclude` drops apps the surface has
  * already accounted for, by slug. The catalog is Pipedream's directory: until
  * Quewd has its own Pipedream project every request fails, so it is not
- * asked for (`isIntegrationReady('catalog')`).
+ * asked for until the server says it can connect apps.
  */
 export function createConnectorCatalogSearch(
   exclude: Accessor<ReadonlySet<string>>,
-  enabled: Accessor<boolean> = () => isIntegrationReady('catalog')
+  enabled?: Accessor<boolean>
 ) {
+  const gate = useIntegrationGate();
+  const allowed = enabled ?? (() => gate.ready('catalog'));
   const [searchInput, setSearchInput] = createSignal('');
   const onSearchInput = (value: string) => setSearchInput(value);
   const search = debouncedDependent(searchInput, SEARCH_DEBOUNCE_MS);
 
-  const query = useConnectorCatalogQuery(search, enabled);
+  const query = useConnectorCatalogQuery(search, allowed);
 
   const entries = (): CatalogApp[] => {
     if (!queryReadyGate(query)) return [];

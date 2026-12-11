@@ -4,7 +4,6 @@ import {
   clearPendingConnectApp,
   pendingConnectApp,
 } from '@core/connectors/pendingConnect';
-import { isIntegrationReady } from '@core/connectors/quewd-apps';
 import { fireAndForget } from '@core/util/fireAndForget';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import {
@@ -13,6 +12,7 @@ import {
   createConnectorCatalogSearch,
   GITHUB_CONNECTOR_KEY,
   readConnectors,
+  useIntegrationGate,
 } from '@queries/connectors';
 import { makeEventListener } from '@solid-primitives/event-listener';
 import { Button } from '@ui';
@@ -246,7 +246,8 @@ function IntegrationsOverview(
   const view = useConnectionsView();
   // The catalog is Pipedream's app directory; without Quewd's own Pipedream
   // project every request fails, so it is neither fetched nor shown.
-  const catalogReady = isIntegrationReady('catalog');
+  const integrations = useIntegrationGate();
+  const catalogReady = () => integrations.ready('catalog');
   const catalog = createConnectorCatalogSearch(() => CATALOG_HIDDEN_SLUGS);
   const search = (value: string) => {
     setQuery(value);
@@ -263,7 +264,7 @@ function IntegrationsOverview(
   // when there is one, else "Coming soon". A plugin row the user already
   // added (or that is connected the other way) is not suggested again.
   const gate = (item: IntegrationItem) => {
-    const ready = isIntegrationReady(item.id);
+    const ready = integrations.ready(item.id);
     const plugin = suggestedPlugin(item.id);
     if (ready || !plugin || item.status !== 'available')
       return gateIntegration(item, ready);
@@ -356,7 +357,7 @@ function IntegrationsOverview(
       ])
   );
   const catalogEntries = createMemo(() =>
-    props.agentToolsAvailable && catalogReady
+    props.agentToolsAvailable && catalogReady()
       ? catalog.entries().filter(
           (entry) =>
             !alreadyHave().has(entry.slug) &&
@@ -375,7 +376,7 @@ function IntegrationsOverview(
     matching().length === 0 &&
     leftovers().length === 0 &&
     catalogEntries().length === 0 &&
-    !(catalogReady && catalog.query.isFetching);
+    !(catalogReady() && catalog.query.isFetching);
 
   return (
     <>
@@ -428,7 +429,7 @@ function IntegrationsOverview(
         <For each={available()}>
           {(item) => <IntegrationItemRow item={item} />}
         </For>
-        <Show when={props.agentToolsAvailable && catalogReady}>
+        <Show when={props.agentToolsAvailable && catalogReady()}>
           <CatalogRows catalog={catalog} entries={catalogEntries} />
         </Show>
       </IntegrationsTable>

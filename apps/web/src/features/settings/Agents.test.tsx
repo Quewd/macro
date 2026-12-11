@@ -309,7 +309,21 @@ const connectorMocks = vi.hoisted(() => ({
 
 vi.mock('@queries/connectors', async () => {
   const { createSignal } = await import('solid-js');
+  const apps = await import('@core/connectors/quewd-apps');
   return {
+    // The server can connect everything when the build stub says `all`, and
+    // nothing otherwise, through the real gating rules.
+    useIntegrationGate: () => {
+      const server = () => {
+        const all = import.meta.env.VITE_QUEWD_INTEGRATIONS_READY === 'all';
+        return { apps: all, github: all };
+      };
+      return {
+        ready: (id: string) => apps.isIntegrationReady(id, undefined, server()),
+        canConnect: (slug: string) =>
+          apps.canConnectApp(slug, undefined, server()),
+      };
+    },
     appConnectorKey: (slug: string) => `app/${slug}`,
     useConnectors: () => ({
       connectedApps: () => new Set(connectorMocks.connected),

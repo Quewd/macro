@@ -40,15 +40,3 @@ fn a_placeholder_connect_key_leaves_connect_off() {
     assert!(connect_config(Some("local-connect-key")).unwrap().is_none());
     assert!(connect_config(Some("  ")).unwrap().is_none());
 }
-
-#[test]
-fn github_link_needs_a_real_client() {
-    assert!(!github_link_configured(None, None));
-    assert!(!github_link_configured(Some("Iv23abc"), None));
-    assert!(!github_link_configured(Some(""), Some("secret")));
-    assert!(!github_link_configured(
-        Some("local-github-client"),
-        Some("local-github-client-secret")
-    ));
-    assert!(github_link_configured(Some("Iv23abc"), Some("real-secret")));
-}

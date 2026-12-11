@@ -70,12 +70,6 @@ maybe_env_vars!(
     /// Quewd's customer key for the Quewd Connect API. When unset, Connect
     /// is off and every connection goes through Pipedream.
     pub struct ConnectCustomerKey;
-    /// The GitHub OAuth client the authentication service links accounts
-    /// with. A real pair means users can link GitHub; unset or a local
-    /// placeholder means they cannot, and GitHub is not offered.
-    pub struct GithubClientId;
-    /// The GitHub OAuth client's secret; only whether it is real is read.
-    pub struct GithubClientSecret;
 );
 
 /// The configuration parameters for the application.
@@ -166,10 +160,6 @@ pub struct Config {
     /// Customer key for Quewd Connect, which serves the apps it has in its
     /// catalog to users in the Connect rollout.
     pub connect_customer_key: ConnectCustomerKey,
-    /// The GitHub OAuth client accounts are linked with.
-    pub github_client_id: GithubClientId,
-    /// Its secret.
-    pub github_client_secret: GithubClientSecret,
     /// The internal api key
     pub internal_api_key: InternalApiKey,
     /// AI editing worker URL
@@ -244,10 +234,6 @@ impl Config {
             mcp_oauth_client: ai_tools::connectors_config::mcp_oauth_client()?,
             mcp_pre_registered: connectors::composition::PreRegisteredProviders::from_env()?,
             pipedream,
-            github_link: ai_tools::connectors_config::github_link_configured(
-                self.github_client_id.value(),
-                self.github_client_secret.value(),
-            ),
             connect: ai_tools::connectors_config::connect_config(
                 self.connect_customer_key.value(),
             )?,
@@ -358,8 +344,6 @@ impl Config {
             posthog_api_key: PosthogApiKey::Unset,
             posthog_host: PosthogHost::Unset,
             connect_customer_key: ConnectCustomerKey::Unset,
-            github_client_id: GithubClientId::Unset,
-            github_client_secret: GithubClientSecret::Unset,
             internal_api_key: InternalApiKey::Comptime(""),
             ai_editing_worker_url: AiEditingWorkerUrl::unwrap_new().to_string(),
             document_permission_jwt: DocumentPermissionJwt::Comptime("DOCUMENT_PERMISSION_JWT"),

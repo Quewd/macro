@@ -10,6 +10,7 @@ use crate::domain::models::{
     AddedBy, AgentAccount, Availability, ConnectingFor, ConnectorKey, ConnectorsError, ServerUrl,
     is_agent_account,
 };
+use crate::domain::ports::AvailabilityReader;
 use crate::domain::service::ConnectionManagementService;
 use crate::inbound::dto::{
     AddServerRequest, CatalogPageResponse, CatalogParams, ConnectStepResponse,
@@ -68,7 +69,7 @@ pub struct ConnectorsRouterState<S, C, Auth> {
     on_connected: Option<ConnectorHook>,
     on_removed: Option<ConnectorHook>,
     pub(crate) managed: Option<Arc<dyn ManagedAccounts>>,
-    availability: Availability,
+    availability: Arc<dyn AvailabilityReader>,
 }
 
 impl<S, C, Auth> Clone for ConnectorsRouterState<S, C, Auth> {
@@ -82,7 +83,7 @@ impl<S, C, Auth> Clone for ConnectorsRouterState<S, C, Auth> {
             on_connected: self.on_connected.clone(),
             on_removed: self.on_removed.clone(),
             managed: self.managed.clone(),
-            availability: self.availability,
+            availability: self.availability.clone(),
         }
     }
 }
@@ -131,12 +132,12 @@ where
             on_connected: None,
             on_removed: None,
             managed: None,
-            availability: Availability::default(),
+            availability: Arc::new(Availability::default()),
         }
     }
 
     /// What users can connect here at all; nothing until this is called.
-    pub fn with_availability(mut self, availability: Availability) -> Self {
+    pub fn with_availability(mut self, availability: Arc<dyn AvailabilityReader>) -> Self {
         self.availability = availability;
         self
     }
@@ -431,7 +432,7 @@ where
     C: ConnectorCatalogService,
     Auth: MacroAuthorizationService,
 {
-    Json(state.availability.into())
+    Json(state.availability.availability().await.into())
 }
 
 #[utoipa::path(

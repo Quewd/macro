@@ -97,4 +97,40 @@ impl AuthServiceClient {
             }
         }
     }
+
+    /// Whether users of this deployment can link GitHub: a real OAuth app
+    /// and its FusionAuth identity provider.
+    #[tracing::instrument(skip(self), err)]
+    pub async fn github_link_available(&self) -> Result<bool, AuthServiceClientError> {
+        #[derive(serde::Deserialize)]
+        struct Answer {
+            available: bool,
+        }
+        let res = self
+            .client
+            .get(format!("{}/internal/github_link_available", self.url))
+            .send()
+            .await
+            .map_err(send_failure)?;
+
+        match res.status() {
+            reqwest::StatusCode::OK => res
+                .json::<Answer>()
+                .await
+                .map(|answer| answer.available)
+                .map_err(|e| {
+                    AuthServiceClientError::Generic(GenericErrorResponse {
+                        message: e.without_url().to_string(),
+                    })
+                }),
+            reqwest::StatusCode::UNAUTHORIZED => Err(AuthServiceClientError::Unauthorized),
+            reqwest::StatusCode::FORBIDDEN => Err(AuthServiceClientError::Forbidden),
+            status => {
+                let details = res.text().await.unwrap_or_default();
+                Err(AuthServiceClientError::InternalServerError {
+                    details: format!("{status}: {details}"),
+                })
+            }
+        }
+    }
 }
