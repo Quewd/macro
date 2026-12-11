@@ -14,6 +14,18 @@ const ACP_READY_POLL_INTERVAL: Duration = Duration::from_millis(10);
 const MAX_WARM_RESERVATIONS: usize = 64;
 const MAX_WARM_RESERVATIONS_PER_OWNER: usize = 2;
 
+/// The model a new conversation of an owner's starts on, given the persona's
+/// configured one: a free plan runs on the free model. Warming on any other
+/// model prepares a session the owner's first prompt can never claim.
+pub trait WarmModelPolicy: Send + Sync + 'static {
+    /// The model `owner`'s new conversation starts on instead of `configured`.
+    fn model_for<'a>(
+        &'a self,
+        owner: &'a Owner,
+        configured: &'a str,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = String> + Send + 'a>>;
+}
+
 pub(super) type WarmReservations = std::collections::HashMap<AgentSessionId, (Owner, Instant)>;
 
 impl<
@@ -433,6 +445,12 @@ where
         Ok(session)
     }
 
+    /// Prepare warm sessions on the model each owner's plan starts them on.
+    pub fn with_warm_model(mut self, policy: Arc<dyn WarmModelPolicy>) -> Self {
+        self.warm_model = Some(policy);
+        self
+    }
+
     /// Configure the owning session domain's atomic claim and expiry port.
     pub fn with_warm_sessions(
         mut self,
@@ -476,10 +494,17 @@ where
             Err(AgentSessionError::NotFound(_)) => {}
             Err(error) => return Err(error),
         }
-        span.record(
-            "agent.session.model",
-            &self.inner.defaults.for_bot(bot_id::MACRO_NEW_BOT_ID).model,
-        );
+        let configured = self
+            .inner
+            .defaults
+            .for_bot(bot_id::MACRO_NEW_BOT_ID)
+            .model
+            .clone();
+        let model = match &self.warm_model {
+            Some(policy) => policy.model_for(&owner, &configured).await,
+            None => configured.clone(),
+        };
+        span.record("agent.session.model", &model);
         if self.warm_lifecycle.is_none() {
             span.record("agent.warm.outcome", "disabled");
             return Ok(None);
@@ -528,7 +553,9 @@ where
                 profile: None,
             }),
             instructions: None,
-            model: None,
+            // Only a model other than the persona's is asked for, as a
+            // create that names one asks for it.
+            model: (model != configured).then_some(model),
             source: SessionSource::User,
             visibility: SessionVisibility::Listed,
         };

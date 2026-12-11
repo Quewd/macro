@@ -2021,7 +2021,8 @@ pub async fn run() -> anyhow::Result<()> {
             ),
         ))
         .with_repositories(open_repositories)
-        .with_warm_sessions(Arc::new(session_repo.clone()), tool_catalog),
+        .with_warm_sessions(Arc::new(session_repo.clone()), tool_catalog)
+        .with_warm_model(Arc::new(PlanWarmModel(Arc::clone(&inmem_model_access)))),
     );
     let reviews = agent_code_mode::domain::reviews::ReviewService::new(
         Arc::new(agent_code_mode::outbound::reviews::PgReviewStore(
@@ -3346,5 +3347,24 @@ pub async fn run() -> anyhow::Result<()> {
     match run_error {
         Some(error) => Err(error),
         None => Ok(()),
+    }
+}
+
+/// Warm sessions start on the model the owner's plan runs, the one their
+/// first prompt asks for; an unreadable plan leaves the persona's model.
+struct PlanWarmModel(Arc<dyn agent_inmem::domain::model_access::InMemModelAccess>);
+
+impl agent_harness::domain::service::WarmModelPolicy for PlanWarmModel {
+    fn model_for<'a>(
+        &'a self,
+        owner: &'a model_owner::Owner,
+        configured: &'a str,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = String> + Send + 'a>> {
+        Box::pin(async move {
+            match self.0.access(owner).await {
+                Ok(access) => access.default_model(configured).to_owned(),
+                Err(_) => configured.to_owned(),
+            }
+        })
     }
 }

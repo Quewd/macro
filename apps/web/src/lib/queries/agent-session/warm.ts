@@ -107,19 +107,17 @@ export function takeWarmAgentSession(
   const key = agentSessionWarmKeys.owner(options.userId).queryKey;
   const entry = client.getQueryData<WarmSession | null>(key);
   const coming = onTheWay;
-  // Only the default configuration: a reservation's model is unknown until it
-  // answers, and the block opens on its id either way.
-  if (
-    !entry &&
-    coming?.owner === options.userId &&
-    !options.modelOverride &&
-    !options.instructions?.trim()
-  ) {
+  // The block opens on its id either way; it is ready only if it answers on
+  // the configuration asked for.
+  if (!entry && coming?.owner === options.userId) {
     onTheWay = undefined;
     claimedOnTheWay.add(coming.id);
     const ready = Promise.race([
       coming.answer.then(
-        (session) => !!session && session.id === coming.id,
+        (session) =>
+          !!session &&
+          session.id === coming.id &&
+          matchesWarmSession(session, options),
         () => false
       ),
       new Promise<boolean>((resolve) =>
