@@ -1,3 +1,4 @@
+import { readFileSync, statSync } from 'node:fs';
 import type { ServerOptions } from 'vite';
 import { quewdEnv } from './quewd-env';
 
@@ -24,6 +25,10 @@ export function localDevServer(
   }
 
   const hostname = quewdEnv(env, 'QUEWD_LOCAL_HOSTNAME');
+  // A remote backend edge may admit this machine by a shared secret header
+  // instead of its IP. The file is re-read when it changes, so rotating the
+  // secret needs no restart; its value is never logged.
+  const secretFile = quewdEnv(env, 'QUEWD_LOCAL_BACKEND_SECRET_FILE');
   return {
     hmr,
     // The launcher calls hostname; localhost and IPs remain Vite defaults.
@@ -39,8 +44,43 @@ export function localDevServer(
         `^${route}(?:/|\\?|$)`,
         // Use the backend hostname for TLS SNI/certificate verification;
         // xfwd still records the browser's original host.
-        { target, ws: true, xfwd: true, changeOrigin: true },
+        {
+          target,
+          ws: true,
+          xfwd: true,
+          changeOrigin: true,
+          configure: secretFile ? addEdgeSecret(secretFile) : undefined,
+        },
       ])
     ),
+  };
+}
+
+const EDGE_SECRET_HEADER = 'x-quewd-edge';
+
+type ProxyConfigure = NonNullable<
+  Extract<NonNullable<ServerOptions['proxy']>[string], object>['configure']
+>;
+
+function addEdgeSecret(file: string): ProxyConfigure {
+  let cached: { mtimeMs: number; value: string } | undefined;
+  const secret = (): string | undefined => {
+    try {
+      const { mtimeMs } = statSync(file);
+      if (cached?.mtimeMs !== mtimeMs) {
+        cached = { mtimeMs, value: readFileSync(file, 'utf8').trim() };
+      }
+      return cached.value || undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  return (proxy) => {
+    const set = (req: { setHeader(name: string, value: string): void }) => {
+      const value = secret();
+      if (value) req.setHeader(EDGE_SECRET_HEADER, value);
+    };
+    proxy.on('proxyReq', set);
+    proxy.on('proxyReqWs', set);
   };
 }
