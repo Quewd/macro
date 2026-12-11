@@ -96,8 +96,15 @@ impl<'a, H: HttpClientExt + Clone + Default + std::fmt::Debug + 'static>
             return None;
         }
 
+        // Through OpenRouter the name is already the native `provider/model`
+        // id the capability table is keyed by.
+        let native_id = if self.model.provider() == crate::model::router::OPENROUTER_PROVIDER {
+            self.model.name().to_owned()
+        } else {
+            self.model.to_string()
+        };
         let effort = reasoning_effort
-            .and_then(|effort| effort.explicit_for(&self.model.to_string()))
+            .and_then(|effort| effort.explicit_for(&native_id))
             .map_or_else(
                 || {
                     if model.contains("mini") || model.contains("nano") || model.contains("luna") {
