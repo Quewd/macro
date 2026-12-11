@@ -1,4 +1,7 @@
 # Installed automatically by the Nix shellHook (`prek install --overwrite`).
+# The installed hook runs the Nix store prek, else `prek` on PATH. On a Mac without
+# Nix, install the same version once: `cargo install --locked prek@0.4.4`
+# (lands in ~/.cargo/bin); never commit with --no-verify instead.
 repos:
   - repo: local
     hooks:
