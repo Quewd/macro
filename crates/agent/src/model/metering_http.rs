@@ -52,6 +52,67 @@ pub struct MeteredHttpClient<H = http_client::ReqwestClient> {
     gemini_replay: Option<GeminiReplaySession>,
 }
 
+/// Logs how a request's bytes split between system prompt, tool definitions
+/// and conversation (sizes and tool names only, never content), so a large
+/// prompt can be traced to what fills it.
+fn log_request_shape(provider: &str, body: &Value) {
+    let size = |value: &Value| serde_json::to_vec(value).map_or(0, |bytes| bytes.len());
+    let messages = body
+        .get("messages")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or_default();
+    let is_system = |message: &&Value| {
+        matches!(
+            message.get("role").and_then(Value::as_str),
+            Some("system" | "developer")
+        )
+    };
+    let system_bytes = body.get("system").map_or(0, size)
+        + messages.iter().filter(is_system).map(size).sum::<usize>();
+    let conversation_bytes = messages
+        .iter()
+        .filter(|message| !is_system(message))
+        .map(size)
+        .sum::<usize>();
+    let mut tools: Vec<(String, usize)> = body
+        .get("tools")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+        .iter()
+        .map(|tool| {
+            let name = tool
+                .pointer("/function/name")
+                .or_else(|| tool.get("name"))
+                .and_then(Value::as_str)
+                .unwrap_or("?")
+                .to_owned();
+            (name, size(tool))
+        })
+        .collect();
+    let tools_bytes = tools.iter().map(|(_, bytes)| bytes).sum::<usize>();
+    let tool_count = tools.len();
+    tools.sort_by(|a, b| b.1.cmp(&a.1));
+    let largest_tools = tools
+        .iter()
+        .take(15)
+        .map(|(name, bytes)| format!("{name}={bytes}"))
+        .collect::<Vec<_>>()
+        .join(",");
+    tracing::info!(
+        provider,
+        total_bytes = size(body),
+        system_bytes,
+        tools_bytes,
+        tool_count,
+        conversation_bytes,
+        message_count = messages.len(),
+        largest_tools,
+        "provider request shape"
+    );
+}
+
 /// Puts the tier and effort the provider actually receives on the model-call
 /// span (Rig's), so a trace shows what a session's settings turned into.
 fn record_request_settings(span: &tracing::Span, protocol: WireProtocol, body: &Value) {
@@ -181,6 +242,7 @@ impl<H> MeteredHttpClient<H> {
         }
         if let Some(body) = &sent {
             record_request_settings(&tracing::Span::current(), self.protocol, body);
+            log_request_shape(&self.provider, body);
         }
         if self.protocol == WireProtocol::Anthropic
             && sent
@@ -737,10 +799,7 @@ impl Facts {
                 // repeated snapshot is never added a second time.
                 if value.get("usage").is_some_and(Value::is_object) {
                     self.usage = value.get("usage").cloned();
-                    self.terminal = value
-                        .get("choices")
-                        .and_then(Value::as_array)
-                        .is_some_and(Vec::is_empty);
+                    self.terminal = is_final_usage_event(&value);
                 }
             }
             WireProtocol::Gemini => {
@@ -834,6 +893,29 @@ fn default_retention_writes(details: &Value, cache_written: u64) -> bool {
         .iter()
         .all(|(key, value)| key == "ttl_30m_tokens" || value.as_u64() == Some(0));
     others_empty && default == Some(cache_written)
+}
+
+/// Whether a Chat Completions event carrying `usage` is the final usage
+/// snapshot: OpenAI's has no choices; OpenRouter's repeats the finish reason
+/// in one choice whose delta carries no content or tool calls.
+fn is_final_usage_event(value: &Value) -> bool {
+    let Some(choices) = value.get("choices").and_then(Value::as_array) else {
+        return false;
+    };
+    choices.iter().all(|choice| {
+        let delta = choice.get("delta");
+        let empty = |key: &str| {
+            delta.and_then(|delta| delta.get(key)).is_none_or(|part| {
+                part.is_null()
+                    || part.as_str().is_some_and(str::is_empty)
+                    || part.as_array().is_some_and(Vec::is_empty)
+            })
+        };
+        choice.get("finish_reason").is_some_and(|reason| !reason.is_null())
+            && empty("content")
+            && empty("tool_calls")
+            && empty("reasoning")
+    })
 }
 
 fn normalize(protocol: WireProtocol, usage: &Value) -> Option<TrustedTokenUsage> {

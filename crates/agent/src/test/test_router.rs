@@ -418,3 +418,28 @@ fn openrouter_gpt_effort_is_a_reasoning_object() {
         serde_json::json!({ "reasoning": { "effort": "high" } })
     );
 }
+
+#[test]
+fn claude_through_openrouter_turns_on_prompt_caching() {
+    let RoutedModel::OpenAiChatCompletions(model) = openrouter_router()
+        .route("anthropic/claude-sonnet-5-5")
+        .unwrap()
+    else {
+        panic!("expected Chat Completions");
+    };
+    let mut params = serde_json::json!({});
+    model.apply_prompt_caching(&mut params);
+    assert_eq!(params, serde_json::json!({ "cache_control": { "type": "ephemeral" } }));
+}
+
+#[test]
+fn gpt_through_openrouter_gets_no_anthropic_cache_marker() {
+    let RoutedModel::OpenAiChatCompletions(model) =
+        openrouter_router().route("openai/gpt-6.2-sol").unwrap()
+    else {
+        panic!("expected Chat Completions");
+    };
+    let mut params = serde_json::json!({ "reasoning": { "effort": "high" } });
+    model.apply_prompt_caching(&mut params);
+    assert!(params.get("cache_control").is_none());
+}

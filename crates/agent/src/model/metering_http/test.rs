@@ -1020,3 +1020,28 @@ async fn a_reshaped_anthropic_request_is_metered_with_its_cache_usage() {
 }
 
 mod speed;
+
+/// OpenRouter ends a Chat Completions stream with its usage in one choice
+/// that repeats the finish reason, then `[DONE]`.
+#[test]
+fn openrouter_final_usage_chunk_is_reported() {
+    let mut chat = Facts::new(WireProtocol::ChatCompletions, true, None);
+    chat.event(br#"{"id":"gen-1","choices":[{"delta":{"content":"hi","role":"assistant"},"finish_reason":null}]}"#);
+    chat.event(br#"{"id":"gen-1","choices":[{"delta":{"content":"","role":"assistant"},"finish_reason":"stop","native_finish_reason":"stop"}]}"#);
+    chat.event(br#"{"id":"gen-1","choices":[{"delta":{"content":"","role":"assistant"},"finish_reason":"stop","native_finish_reason":"stop"}],"usage":{"prompt_tokens":1000,"completion_tokens":20,"total_tokens":1020,"cost":0.003,"is_byok":false,"prompt_tokens_details":{"cached_tokens":800,"cache_write_tokens":150,"audio_tokens":0,"video_tokens":0},"completion_tokens_details":{"reasoning_tokens":0,"image_tokens":0,"audio_tokens":0}}}"#);
+    chat.event(b"[DONE]");
+    assert_eq!(chat.stop_reason.as_deref(), Some("stop"));
+    let UsageEvidence::Reported(tokens) = chat.evidence() else {
+        panic!("expected reported usage, got {:?}", chat.evidence());
+    };
+    assert_eq!(tokens, TrustedTokenUsage::from_disjoint(50, 20, 800, 150, 0));
+}
+
+/// Usage on a chunk that still carries text is not the final snapshot.
+#[test]
+fn usage_on_a_content_chunk_is_not_final() {
+    let mut chat = Facts::new(WireProtocol::ChatCompletions, false, None);
+    chat.event(br#"{"choices":[{"delta":{"content":"partial"},"finish_reason":null}],"usage":{"prompt_tokens":10,"completion_tokens":1}}"#);
+    chat.event(b"[DONE]");
+    assert!(matches!(chat.evidence(), UsageEvidence::Missing(_)));
+}

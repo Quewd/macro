@@ -215,6 +215,7 @@ impl<'a, H: HttpClientExt + Clone + Default + std::fmt::Debug + 'static> RoutedM
                     .thinking_params(reasoning_effort)
                     .unwrap_or_else(|| serde_json::json!({}));
                 speed.apply(&m.model().to_string(), &mut params);
+                m.apply_prompt_caching(&mut params);
                 let thinking = Some(params);
                 ProviderAgent::OpenAiChatCompletions(build_agent(
                     m.completion(),
