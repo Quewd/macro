@@ -1,7 +1,7 @@
 import { fireAndForget } from '@core/util/fireAndForget';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import { createEffect, createSignal, For, Show } from 'solid-js';
-import { ContinueButton } from '../components/controls';
+import { ContinueButton, SkipButton } from '../components/controls';
 import { ToolTile } from '../components/tool-tile';
 import { type Tool, useOnboardingContext } from '../context/onboarding-context';
 import {
@@ -18,7 +18,11 @@ import { onboardingToolOffer, orderOnboardingTools } from '../primitives/tools';
 export const CONNECT_SPINNER_MS = 20_000;
 
 /** Uses the same searchable, paginated catalog and hosted connection flow as Settings. */
-export function ToolsStep(props: { onContinue: () => void }) {
+export function ToolsStep(props: {
+  onContinue: () => void;
+  /** Leave without connecting anything; Continue stays the main action. */
+  onSkip?: () => void;
+}) {
   const context = useOnboardingContext();
   const catalog = context.createToolCatalog();
   const connected = context.createConnectedTools({ poll: true });
@@ -185,6 +189,13 @@ export function ToolsStep(props: { onContinue: () => void }) {
       <div class="sticky bottom-0 z-10 bg-surface pb-[var(--safe-bottom,0px)]">
         {/* Connecting is optional: Continue never waits on it. */}
         <ContinueButton onClick={props.onContinue} />
+        <Show when={props.onSkip}>
+          {(skip) => (
+            <div class="flex justify-center pb-3">
+              <SkipButton onClick={skip()} />
+            </div>
+          )}
+        </Show>
       </div>
     </div>
   );

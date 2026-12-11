@@ -307,7 +307,10 @@ export function OnboardingFlowView(props: {
                   advance();
                 }}
               >
-                <ToolsStep onContinue={() => advance()} />
+                <ToolsStep
+                  onContinue={() => advance()}
+                  onSkip={() => advance('skipped')}
+                />
               </StoryStageView>
             )}
           </Match>

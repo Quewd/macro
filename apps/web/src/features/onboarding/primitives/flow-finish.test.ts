@@ -5,7 +5,7 @@ import {
   createFakeOnboarding,
   type FakeOnboardingWorld,
 } from '../tests/fake-onboarding-context';
-import { createFlowFinish } from './flow-finish';
+import { COMPLETION_TIMEOUT_MS, createFlowFinish } from './flow-finish';
 import {
   readSavedNext,
   readSavedStep,
@@ -148,5 +148,22 @@ describe('leaving onboarding', () => {
     const { finish, navigate } = setup({}, '/channel/launch');
     await finish.bypass('welcome');
     expect(navigate).toHaveBeenCalledWith('/channel/launch');
+  });
+});
+
+describe('a finish that never answers', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it('gives the steps back with a reason instead of hanging', async () => {
+    const { fake, finish, navigate } = setup({ completionNeverReturns: true });
+    void finish.finishFree();
+    expect(finish.finishing()).toBe(true);
+    await vi.advanceTimersByTimeAsync(COMPLETION_TIMEOUT_MS);
+    expect(finish.finishing()).toBe(false);
+    expect(fake.notifications()).toEqual([
+      "Couldn't finish setup — please try again",
+    ]);
+    expect(navigate).not.toHaveBeenCalled();
   });
 });

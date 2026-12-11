@@ -250,3 +250,13 @@ it('still switches a held, turned-off tool back on when apps are not set up', ()
     screen.getByRole('button', { name: 'Connected to Linear' })
   ).toBeTruthy();
 });
+
+it('offers Skip for now, which leaves the step without connecting anything', () => {
+  const onSkip = vi.fn();
+  renderWithFakeOnboarding(
+    () => <ToolsStep onContinue={vi.fn()} onSkip={onSkip} />,
+    { toolAvailability: { apps: false, github: false } }
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Skip for now' }));
+  expect(onSkip).toHaveBeenCalledTimes(1);
+});

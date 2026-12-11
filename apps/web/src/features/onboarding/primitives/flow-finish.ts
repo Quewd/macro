@@ -23,6 +23,26 @@ type FinishCapabilities = Pick<
 >;
 
 /**
+ * Longest the finish may wait on the server. A request that never answers
+ * would otherwise leave every button on the step silently ignored.
+ */
+export const COMPLETION_TIMEOUT_MS = 20_000;
+
+async function completeWithin(
+  completion: Promise<CompletionResult>
+): Promise<CompletionResult> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timedOut = new Promise<CompletionResult>((resolve) => {
+    timer = setTimeout(() => resolve({ t: 'failed' }), COMPLETION_TIMEOUT_MS);
+  });
+  try {
+    return await Promise.race([completion, timedOut]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/**
  * The "leave onboarding" workflow: complete onboarding, then land in the app
  * (the preserved `?next` deep link, or the default page).
  */
@@ -73,9 +93,11 @@ export function createFlowFinish(
   }) => {
     if (finishing()) return;
     setFinishing(true);
-    const result = await context
-      .completeOnboarding({ skipped: input.skipped })
-      .catch((): CompletionResult => ({ t: 'failed' }));
+    const result = await completeWithin(
+      context
+        .completeOnboarding({ skipped: input.skipped })
+        .catch((): CompletionResult => ({ t: 'failed' }))
+    );
     if (result.t === 'failed') {
       context.notifyFailure("Couldn't finish setup — please try again");
       setFinishing(false);

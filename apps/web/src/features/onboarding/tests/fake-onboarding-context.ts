@@ -54,6 +54,8 @@ export type FakeOnboardingWorld = {
   toolAvailability: { apps: boolean; github: boolean };
   /** A connect opens its sign-in and never reports back. */
   connectNeverReturns: boolean;
+  /** Finishing onboarding never answers, like a request that hangs. */
+  completionNeverReturns: boolean;
   inviteOffer: InviteOffer | null;
   trialEligible: boolean;
   existingSubscription: boolean;
@@ -128,6 +130,7 @@ export function defaultFakeWorld(): FakeOnboardingWorld {
     connectorsFail: false,
     toolAvailability: { apps: true, github: true },
     connectNeverReturns: false,
+    completionNeverReturns: false,
     inviteOffer: null,
     trialEligible: true,
     existingSubscription: false,
@@ -415,6 +418,7 @@ export function createFakeOnboarding(
     },
     completeOnboarding: async ({ skipped }) => {
       call(skipped ? 'completeOnboarding:skipped' : 'completeOnboarding');
+      if (world.completionNeverReturns) return new Promise(() => {});
       if (world.failures.completion !== undefined) return { t: 'failed' };
       update((draft) => {
         draft.record.status = 'completed';
