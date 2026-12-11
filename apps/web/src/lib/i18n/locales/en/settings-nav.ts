@@ -34,7 +34,7 @@ export default {
   tabApiKeys: 'API Keys',
   tabAccountManagers: 'Account Managers',
   tabBots: 'Bots',
-  tabDebug: 'Debug',
+  tabDebug: 'Admin',
 
   // Sidebar and sheet chrome
   settings: 'Settings',

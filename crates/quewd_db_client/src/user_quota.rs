@@ -15,13 +15,21 @@ pub async fn get_user_quota(
 ) -> anyhow::Result<UserQuota> {
     let user_quota: UserQuota = sqlx::query!(
         r#"
+        -- Two separate counts: joining messages and documents in one FROM
+        -- multiplies them (messages x documents rows for a busy person).
         SELECT
-            COUNT(DISTINCT cm.id) AS ai_chat_messages,
-            COUNT(DISTINCT d.id) AS documents
+            (
+                SELECT COUNT(*)
+                FROM "Chat" c
+                JOIN "ChatMessage" cm ON cm."chatId" = c.id AND cm.role = 'user'
+                WHERE c."userId" = u.id AND c."deletedAt" IS NULL
+            ) AS ai_chat_messages,
+            (
+                SELECT COUNT(*)
+                FROM "Document" d
+                WHERE d."owner" = u.id AND d."deletedAt" IS NULL
+            ) AS documents
         FROM "User" u
-        LEFT JOIN "Chat" c ON c."userId" = u.id AND c."deletedAt" IS NULL
-        LEFT JOIN "ChatMessage" cm ON cm."chatId" = c.id AND cm.role = 'user'
-        LEFT JOIN "Document" d ON d."owner" = u.id AND d."deletedAt" IS NULL
         WHERE u.id = $1;
         "#,
         user_id.as_ref()

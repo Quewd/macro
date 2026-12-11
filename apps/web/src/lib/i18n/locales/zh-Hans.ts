@@ -711,7 +711,7 @@ export default {
     tabMcpServer: 'MCP 服务器',
     tabApiKeys: 'API 密钥',
     tabBots: '机器人',
-    tabDebug: '调试',
+    tabDebug: '管理',
     settings: '设置',
     settingsNavigation: '设置导航',
     searchSettings: '搜索设置',

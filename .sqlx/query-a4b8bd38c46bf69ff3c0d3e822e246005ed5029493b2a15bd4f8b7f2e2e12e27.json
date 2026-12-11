@@ -1,0 +1,83 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            WITH per_person AS (\n                -- Sum per person first; emails are read for one page only.\n                SELECT\n                    a.user_id,\n                    COUNT(*) AS completions,\n                    SUM(a.input_tokens + a.cache_read_input_tokens + a.cache_write_input_tokens)::bigint\n                        AS input_tokens,\n                    SUM(a.output_tokens)::bigint AS output_tokens,\n                    COALESCE(SUM(a.total), 0)::float8 AS cost_usd,\n                    COUNT(*) FILTER (WHERE a.total IS NULL) AS unpriced,\n                    MAX(a.created_at) AS last_used_at\n                FROM ai_usage a\n                WHERE a.created_at >= now() - make_interval(days => $1)\n                GROUP BY a.user_id\n            ),\n            page AS (\n                SELECT\n                    p.*,\n                    COUNT(*) OVER () AS people,\n                    SUM(p.cost_usd) OVER () AS total_cost_usd,\n                    (SUM(p.unpriced) OVER ())::bigint AS total_unpriced\n                FROM per_person p\n                ORDER BY p.cost_usd DESC, p.user_id\n                LIMIT $2\n            )\n            SELECT\n                page.user_id AS \"user_id!\",\n                u.email AS \"email?\",\n                page.completions AS \"completions!\",\n                page.input_tokens AS \"input_tokens!\",\n                page.output_tokens AS \"output_tokens!\",\n                page.cost_usd AS \"cost_usd!\",\n                page.unpriced AS \"unpriced!\",\n                page.last_used_at AS \"last_used_at!\",\n                page.people AS \"people!\",\n                page.total_cost_usd AS \"total_cost_usd!\",\n                page.total_unpriced AS \"total_unpriced!\"\n            FROM page\n            LEFT JOIN \"User\" u ON u.id = page.user_id\n            ORDER BY page.cost_usd DESC, page.user_id\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "user_id!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "email?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "completions!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "input_tokens!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 4,
+        "name": "output_tokens!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "cost_usd!",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 6,
+        "name": "unpriced!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 7,
+        "name": "last_used_at!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 8,
+        "name": "people!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 9,
+        "name": "total_cost_usd!",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 10,
+        "name": "total_unpriced!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "a4b8bd38c46bf69ff3c0d3e822e246005ed5029493b2a15bd4f8b7f2e2e12e27"
+}

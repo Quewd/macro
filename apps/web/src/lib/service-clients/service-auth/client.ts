@@ -14,6 +14,11 @@ import { makePersisted } from '@solid-primitives/storage';
 import { ok } from 'neverthrow';
 import { createSignal } from 'solid-js';
 import type {
+  AdminAiUsage,
+  AdminPaypalSubscriptions,
+  AdminUsers,
+} from './admin-types';
+import type {
   AiCreditPurchaseResult,
   AiPlanCatalog,
   AiUsageSnapshot,
@@ -866,6 +871,36 @@ export const authServiceClient = {
         body: JSON.stringify(status),
       })
     ).map((update) => update);
+  },
+
+  /** Admin panel only (`write:admin_panel`); the server refuses everyone else. */
+  async getAdminUsers(args: { q?: string; limit?: number } = {}) {
+    const params = new URLSearchParams();
+    if (args.q) params.set('q', args.q);
+    if (args.limit) params.set('limit', String(args.limit));
+    const query = params.toString();
+    return await fetchWithAuth<AdminUsers>(
+      `${authHost}/admin/users${query ? `?${query}` : ''}`,
+      { method: 'GET' }
+    );
+  },
+
+  /** Admin panel only. AI usage and cost per person over `days`. */
+  async getAdminAiUsage(args: { days?: number; limit?: number } = {}) {
+    const limit = args.limit ? `&limit=${args.limit}` : '';
+    return await fetchWithAuth<AdminAiUsage>(
+      `${authHost}/admin/ai-usage?days=${args.days ?? 30}${limit}`,
+      { method: 'GET' }
+    );
+  },
+
+  /** Admin panel only. */
+  async getAdminPaypalSubscriptions(args: { limit?: number } = {}) {
+    const limit = args.limit ? `?limit=${args.limit}` : '';
+    return await fetchWithAuth<AdminPaypalSubscriptions>(
+      `${authHost}/admin/paypal-subscriptions${limit}`,
+      { method: 'GET' }
+    );
   },
 
   /** Quewd staff only. */

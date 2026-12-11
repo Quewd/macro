@@ -776,7 +776,7 @@ export default {
     tabMcpServer: 'Servidor MCP',
     tabApiKeys: 'Claves de API',
     tabBots: 'Bots',
-    tabDebug: 'Depuración',
+    tabDebug: 'Administración',
     settings: 'Configuración',
     settingsNavigation: 'Navegación de configuración',
     searchSettings: 'Buscar en configuración',

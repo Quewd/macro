@@ -206,6 +206,7 @@ members = [
   "crates/soup_realtime",
   "crates/system_skills",
   "crates/system_status",
+  "crates/staff_admin",
   "crates/task_dedup",
   "crates/task_templates",
   "crates/project_templates",

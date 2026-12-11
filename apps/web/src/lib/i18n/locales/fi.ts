@@ -755,7 +755,7 @@ export default {
     tabMcpServer: 'MCP-palvelin',
     tabApiKeys: 'API-avaimet',
     tabBots: 'Botit',
-    tabDebug: 'Vianmääritys',
+    tabDebug: 'Ylläpito',
     settings: 'Asetukset',
     settingsNavigation: 'Asetusten navigointi',
     searchSettings: 'Hae asetuksista',

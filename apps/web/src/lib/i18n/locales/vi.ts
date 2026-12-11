@@ -735,7 +735,7 @@ export default {
     tabMcpServer: 'Máy chủ MCP',
     tabApiKeys: 'Khóa API',
     tabBots: 'Bot',
-    tabDebug: 'Gỡ lỗi',
+    tabDebug: 'Quản trị',
     settings: 'Cài đặt',
     settingsNavigation: 'Điều hướng cài đặt',
     searchSettings: 'Tìm trong cài đặt',

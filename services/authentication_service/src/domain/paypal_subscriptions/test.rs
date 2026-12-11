@@ -296,3 +296,15 @@ fn history_blocks_a_live_or_paid_through_subscription_and_a_second_trial() {
     assert!(!ended.has_existing_subscription);
     assert!(!ended.trial_eligible(), "no second trial");
 }
+
+#[test]
+fn staff_see_a_name_for_every_configured_plan() {
+    assert_eq!(
+        plans().names(),
+        [
+            ("P-TRIAL".to_owned(), "Premium monthly (trial)".to_owned()),
+            ("P-PREMIUM".to_owned(), "Premium monthly".to_owned()),
+            ("P-BUSINESS".to_owned(), "Business monthly".to_owned()),
+        ]
+    );
+}

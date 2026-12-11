@@ -95,6 +95,25 @@ pub struct PlanTerms {
     pub trial: bool,
 }
 
+impl PlanTerms {
+    /// Staff-facing name, e.g. "Premium monthly (trial)".
+    pub fn name(&self) -> String {
+        let plan = match self.plan {
+            SeatPlan::Premium => "Premium",
+            SeatPlan::Business => "Business",
+            SeatPlan::Max => "Max",
+        };
+        let interval = match self.interval {
+            BillingCadence::Day => "daily",
+            BillingCadence::Week => "weekly",
+            BillingCadence::Month => "monthly",
+            BillingCadence::Year => "annual",
+        };
+        let trial = if self.trial { " (trial)" } else { "" };
+        format!("{plan} {interval}{trial}")
+    }
+}
+
 impl PayPalPlans {
     fn set(id: &Option<String>) -> Option<&str> {
         id.as_deref().map(str::trim).filter(|id| !id.is_empty())
@@ -145,6 +164,15 @@ impl PayPalPlans {
         self.entries().into_iter().find_map(|(id, terms)| {
             (terms.plan == plan && terms.interval == interval && terms.trial == trial).then_some(id)
         })
+    }
+
+    /// Every configured plan id with a staff-facing name such as
+    /// "Premium monthly (trial)" or "Business annual".
+    pub fn names(&self) -> Vec<(String, String)> {
+        self.entries()
+            .into_iter()
+            .map(|(id, terms)| (id.to_owned(), terms.name()))
+            .collect()
     }
 
     /// What a PayPal plan id sells; `None` for an id we never configured.

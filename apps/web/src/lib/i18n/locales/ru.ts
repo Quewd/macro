@@ -794,7 +794,7 @@ export default {
     tabMcpServer: 'Сервер MCP',
     tabApiKeys: 'Ключи API',
     tabBots: 'Боты',
-    tabDebug: 'Отладка',
+    tabDebug: 'Администрирование',
     settings: 'Настройки',
     settingsNavigation: 'Навигация по настройкам',
     searchSettings: 'Поиск настроек',

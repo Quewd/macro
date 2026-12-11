@@ -254,6 +254,15 @@ fn api_router(state: ApiContext) -> Router<ApiContext> {
                 },
             ),
         )
+        .nest(
+            "/admin",
+            staff_admin::inbound::axum_router::staff_admin_router(
+                staff_admin::inbound::axum_router::StaffAdminRouterState {
+                    service: state.staff_admin_service.clone(),
+                    authorization_state: state.authorization_state.clone(),
+                },
+            ),
+        )
         .nest("/jwt", jwt::router())
         .nest("/session", session::router())
         .merge(ai_billing::inbound::ai_billing_router(

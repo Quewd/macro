@@ -11,6 +11,7 @@ import {
 import { enableSoupFilterPersistence } from '@core/constant/featureFlags';
 import { Button, ToggleSwitch } from '@ui';
 import { For, Show } from 'solid-js';
+import { AdminOverview } from './admin/AdminOverview';
 import { CacheSyncDebug } from './components/cache-sync-debug';
 import { SettingsCard, SettingsPage, SettingsRow } from './primitives';
 
@@ -39,8 +40,8 @@ export function Admin() {
 
   return (
     <SettingsPage
-      title="Debug"
-      description="Local toggles and diagnostics for debugging — only visible to Quewd staff."
+      title="Admin"
+      description="Users, AI cost, subscriptions and flags, plus local debug toggles — only visible to Quewd staff."
       actions={
         <Button
           variant="secondary"
@@ -52,6 +53,8 @@ export function Admin() {
         </Button>
       }
     >
+      <AdminOverview />
+
       <Show when={soupFilterPersistenceFlag().enabled}>
         <SettingsCard>
           <SettingsRow
