@@ -15,8 +15,11 @@ declare const fbq: (
   options?: { eventID?: string }
 ) => void;
 
+/** Quewd's tracking IDs, set at build time; an unset ID keeps that provider off. */
+const trackingId = (value: string | undefined) => value?.trim() || undefined;
+
 /** GA4 measurement id. */
-const GA_ID = 'G-52HPEL3FTV';
+const GA_ID = trackingId(import.meta.env.VITE_GA_ID);
 
 /**
  * Google Ads account id and Conversion Action labels, mirroring the app's
@@ -24,11 +27,11 @@ const GA_ID = 'G-52HPEL3FTV';
  * directly now that mobile email capture happens here instead of in the app —
  * keep the labels in step with that file.
  */
-const GOOGLE_ADS_ID = 'AW-11035820781';
+const GOOGLE_ADS_ID = trackingId(import.meta.env.VITE_GOOGLE_ADS_ID);
 
 const GOOGLE_CONVERSION_LABELS = {
   /** Mobile web email capture — visitor submitted their email to get a desktop link. */
-  mobile_web_lead: 'lCHSCIntvaccEO2FpY4p',
+  mobile_web_lead: '',
 } as const;
 
 type GoogleConversionAction = keyof typeof GOOGLE_CONVERSION_LABELS;
@@ -36,9 +39,10 @@ type GoogleConversionAction = keyof typeof GOOGLE_CONVERSION_LABELS;
 /** Meta Pixel standard events the site fires. Account creation is not one of them. */
 type MetaStandardEvent = 'Lead';
 
-// The old GTM container (GTM-M58X7PJ8) was removed: it is unpublished and
-// both gtm.js and ns.html returned 404 on every production page load.
+// No Tag Manager container: gtag.js loads only Quewd's own GA/Ads IDs.
 const initializeGoogleAnalytics = () => {
+  const tagId = GA_ID ?? GOOGLE_ADS_ID;
+  if (!tagId) return;
   // Install the dataLayer stub immediately (no network) so gtag()/page_view
   // calls made before the tag script arrives are queued, not lost.
   const gaInit = document.createElement('script');
@@ -49,15 +53,15 @@ const initializeGoogleAnalytics = () => {
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', '${GA_ID}');
-    gtag('config', '${GOOGLE_ADS_ID}');
+    ${GA_ID ? `gtag('config', '${GA_ID}');` : ''}
+    ${GOOGLE_ADS_ID ? `gtag('config', '${GOOGLE_ADS_ID}');` : ''}
   `;
   document.head.appendChild(gaInit);
 
   // Fetch gtag.js after first paint; queued dataLayer events drain on load.
   const loadTagScript = () => {
     const gaScript = document.createElement('script');
-    gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+    gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${tagId}`;
     gaScript.async = true;
     document.head.appendChild(gaScript);
   };
@@ -76,13 +80,9 @@ const initializeGoogleAnalytics = () => {
 // here is the same person PostHog sees after signup — ad-landing UTMs become
 // $initial_utm_* on the eventual identified user.
 const initializePosthog = () => {
-  // Public client-side key (ships in the bundle either way); env var wins so
-  // dev deploys can point elsewhere.
-  const key =
-    import.meta.env.VITE_POSTHOG_API_KEY ||
-    'phc_eSQcxAxPf0FAmnCTckz84305pNlMlOdDKciSKkuX0GO';
-
-  return createDeferredPosthog(key);
+  // Quewd's PostHog key, set at build time; unset keeps PostHog off.
+  const key = import.meta.env.VITE_POSTHOG_API_KEY?.trim();
+  return key ? createDeferredPosthog(key) : undefined;
 };
 
 const generateEventId = (): string => {
@@ -124,6 +124,8 @@ const createAnalytics = () => {
 
   initializeProviders();
 
+  const gtagEnabled = GA_ID !== undefined || GOOGLE_ADS_ID !== undefined;
+
   const metaEnabled = () =>
     !disabled && isProductionMetaHost(window.location.hostname);
 
@@ -134,7 +136,7 @@ const createAnalytics = () => {
       return;
     }
 
-    tryCatch(() => {
+    if (gtagEnabled) tryCatch(() => {
       gtag('event', 'page_view', {
         page_path: path,
         page_location: window.location.href,
@@ -160,6 +162,9 @@ const createAnalytics = () => {
       return;
     }
     if (provider === 'meta' && !metaEnabled()) {
+      return;
+    }
+    if (provider === 'ga' && !gtagEnabled) {
       return;
     }
     tryCatch(() => {
@@ -221,7 +226,8 @@ const createAnalytics = () => {
     action: GoogleConversionAction,
     data?: { value?: number; currency?: string; transaction_id?: string }
   ) => {
-    if (disabled) {
+    const label = GOOGLE_CONVERSION_LABELS[action];
+    if (disabled || !GOOGLE_ADS_ID || !label) {
       return;
     }
     tryCatch(() => {

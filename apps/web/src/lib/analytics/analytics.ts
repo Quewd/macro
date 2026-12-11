@@ -5,6 +5,11 @@ import {
 } from '@app/lib/analytics/googleConversions';
 import { isProductionMetaHost } from '@app/lib/analytics/metaHost';
 import {
+  GA_ID,
+  META_PIXEL_ID,
+  gtagConfigured,
+} from '@app/lib/analytics/trackingIds';
+import {
   initializeGoogleAnalytics,
   initializeMetaPixel,
 } from '@app/lib/analytics/providers';
@@ -131,8 +136,6 @@ interface PageViewOptions {
   /** Override the page location/URL (defaults to window.location.href) */
   location?: string;
 }
-
-const GA_ID = 'G-52HPEL3FTV';
 
 // Meta Pixel distinguishes standard events (fbq('track', ...)) from custom
 // events (fbq('trackCustom', ...)). Calling `track` with a non-standard name
@@ -261,7 +264,11 @@ const createAnalytics = () => {
   // The production pixel stays off dev, preview, and staging hosts even when
   // this bundle was built for production.
   const metaPixelEnabled =
-    !isTauri() && isProductionMetaHost(window.location.hostname);
+    META_PIXEL_ID !== undefined &&
+    !isTauri() &&
+    isProductionMetaHost(window.location.hostname);
+  // gtag exists only when Quewd's GA or Ads ID is configured.
+  const gtagEnabled = gtagConfigured();
 
   const initializeProviders = () => {
     if (disabled) return;
@@ -292,6 +299,7 @@ const createAnalytics = () => {
     try {
       match(provider)
         .with('ga', () => {
+          if (!gtagEnabled) return;
           gtag('event', event, enriched);
         })
         .with('meta-pixel', () => {
@@ -374,11 +382,12 @@ const createAnalytics = () => {
     action: GoogleConversionAction,
     data?: { value?: number; currency?: string; transaction_id?: string }
   ) => {
-    if (disabled) return;
+    const sendTo = googleConversionSendTo(action);
+    if (disabled || !gtagEnabled || !sendTo) return;
 
     try {
       gtag('event', 'conversion', {
-        send_to: googleConversionSendTo(action),
+        send_to: sendTo,
         ...data,
       });
     } catch (e) {
@@ -434,14 +443,14 @@ const createAnalytics = () => {
     };
 
     try {
-      gtag('config', GA_ID, {
+      if (GA_ID) gtag('config', GA_ID, {
         user_id: userID,
         ...(email && { email }),
         ...(rest.os && { os: rest.os }),
       });
 
-      if (metaPixelEnabled) {
-        fbq('init', '639142540393286', {
+      if (metaPixelEnabled && META_PIXEL_ID) {
+        fbq('init', META_PIXEL_ID, {
           external_id: userID,
           em: email || undefined,
         });
@@ -534,7 +543,7 @@ const createAnalytics = () => {
     if (disabled) return;
 
     try {
-      gtag('config', GA_ID, { user_id: undefined });
+      if (GA_ID) gtag('config', GA_ID, { user_id: undefined });
 
       // `posthog.reset()` clears the persisted groups.
       syncedTeamGroupKey = undefined;
@@ -561,7 +570,7 @@ const createAnalytics = () => {
     const environment = getEnvironment();
 
     try {
-      gtag('event', 'page_view', {
+      if (gtagEnabled) gtag('event', 'page_view', {
         [DEVICE_PROPERTY]: deviceType,
         [ENVIRONMENT_PROPERTY]: environment,
         page_title: pageTitle,
