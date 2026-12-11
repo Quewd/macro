@@ -1,14 +1,14 @@
 const QUICK_START = `npm install @macro-inc/sdk
 export MACRO_API_KEY="<your token>"`;
 
-const PROFILE_SNIPPET = `const macro = new Macro({});
-const image = await macro.me.uploadProfilePicture(bytes, {
+const PROFILE_SNIPPET = `const quewd = new Quewd({});
+const image = await quewd.me.uploadProfilePicture(bytes, {
   fileName: 'avatar.png',
   contentType: 'image/png',
 });
-await macro.me.update({ name: 'Your Name', profilePicture: image });`;
+await quewd.me.update({ name: 'Your Name', profilePicture: image });`;
 
-const NEW_TOKEN_SNIPPET = `const { secret } = await macro.apiKeys.create('my token');`;
+const NEW_TOKEN_SNIPPET = `const { secret } = await quewd.apiKeys.create('my token');`;
 
 const PRODUCT_DOCS_URL = 'https://quewd.com/docs';
 const SDK_DOCS_URL = 'https://sdk.macro.com';
