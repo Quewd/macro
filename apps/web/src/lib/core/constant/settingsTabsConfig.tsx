@@ -382,6 +382,8 @@ const SETTINGS_SLUG_TO_TAB = new Map<string, SettingsTab>(
 // Preserve daemon pairing links and bookmarks from before the rename.
 SETTINGS_SLUG_TO_TAB.set('harness', 'Harness');
 SETTINGS_SLUG_TO_TAB.set('connections', 'Connected');
+// The page's own name.
+SETTINGS_SLUG_TO_TAB.set('integrations', 'Connected');
 SETTINGS_SLUG_TO_TAB.set('agent-connections', 'Connected');
 // Team connections (Slack export, GitHub App) moved into Integrations.
 SETTINGS_SLUG_TO_TAB.set('team-connections', 'Connected');

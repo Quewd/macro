@@ -43,3 +43,10 @@ describe('settings nav groups', () => {
     }
   });
 });
+
+// The page is titled Integrations; a link written from its name opened
+// Account instead.
+it('opens Integrations from its own name', async () => {
+  const { settingsSlugToTab } = await import('./settingsTabsConfig');
+  expect(settingsSlugToTab('integrations')).toBe('Connected');
+});
