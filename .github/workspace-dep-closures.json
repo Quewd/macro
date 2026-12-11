@@ -8103,6 +8103,7 @@
       "crates/harness_id",
       "crates/harness_token",
       "crates/harnessd_protocol",
+      "crates/icloud_mail",
       "crates/initiative",
       "crates/invite_email",
       "crates/ip_extractor",

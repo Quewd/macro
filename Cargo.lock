@@ -8369,8 +8369,10 @@ dependencies = [
  "google_token",
  "html-escape",
  "http-body-util",
+ "icloud_mail",
  "infer 0.19.0",
  "lol_html",
+ "mailparse",
  "mime_guess",
  "model",
  "model-entity",
@@ -11560,6 +11562,7 @@ name = "icloud_mail"
 version = "0.1.0"
 dependencies = [
  "async-imap",
+ "chrono",
  "futures",
  "rustls",
  "thiserror 2.0.18",

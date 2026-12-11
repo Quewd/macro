@@ -8,15 +8,15 @@ use email_service::outbound::email_api::{
     EmailServiceTokenSource, GmailApi, RateBudget, RedisGmailRequestGate,
 };
 use email_service::util::redis::RedisClient;
+use models_email::email::service::pubsub::LinkManagerLane;
+use notification::domain::service::SqsNotificationIngress;
+use notification::outbound::queue::SqsQueue;
 use quewd_entrypoint::{MacroEntrypoint, shutdown_signal};
 use quewd_env::Environment;
 use quewd_event_broker::{KafkaEventPublisher, MacroEventBrokerService};
 use quewd_service_urls::{
     AuthServiceUrl, ConnectionGatewayUrl, DocumentStorageServiceUrl, StaticFileServiceUrl,
 };
-use models_email::email::service::pubsub::LinkManagerLane;
-use notification::domain::service::SqsNotificationIngress;
-use notification::outbound::queue::SqsQueue;
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
 use static_file_service_client::StaticFileServiceClient;
@@ -377,6 +377,24 @@ async fn main() -> anyhow::Result<()> {
         ));
         worker_tracker.spawn(email_service::mailbox_sync_worker::run(
             mailbox_sync,
+            worker_cancellation_token.clone(),
+        ));
+    }
+    // iCloud has no push: its folders are polled. With no iCloud mailbox
+    // connected the engine finds nothing to claim.
+    {
+        let icloud_repository = email::outbound::mailbox_pg::PgMailboxSync::new(db.clone())
+            .for_provider(email::domain::models::UserProvider::Icloud);
+        let icloud_gateway = email_service::outbound::icloud_mailbox::IcloudMailboxGateway::new(
+            email_service::outbound::icloud_mailbox::IcloudLoginClient(auth_service_client.clone()),
+        );
+        worker_tracker.spawn(email_service::mailbox_sync_worker::run(
+            email::domain::mailbox::MailboxSyncService::new(
+                icloud_repository.clone(),
+                icloud_gateway.clone(),
+                icloud_gateway,
+                icloud_repository,
+            ),
             worker_cancellation_token.clone(),
         ));
     }

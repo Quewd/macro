@@ -10,6 +10,7 @@ use tokio::{
 };
 use zeroize::Zeroizing;
 
+pub mod mailbox;
 #[cfg(test)]
 mod test;
 
