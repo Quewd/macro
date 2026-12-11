@@ -19,6 +19,15 @@ type WarmSession = {
   expires: number;
 };
 
+/** A reservation asked for and not yet answered, claimable by its id. */
+let onTheWay:
+  | { owner: string; id: string; answer: Promise<WarmSession | null> }
+  | undefined;
+/** Reservations claimed while on their way: their answer is not reused. */
+const claimedOnTheWay = new Set<string>();
+/** How long a prompt waits for a reservation on its way before going cold. */
+const ON_THE_WAY_WAIT_MS = 3_000;
+
 function warmAgentSessionQueryOptions(owner: string | undefined) {
   return queryOptions({
     queryKey: agentSessionWarmKeys.owner(owner).queryKey,
@@ -31,18 +40,27 @@ function warmAgentSessionQueryOptions(owner: string | undefined) {
       if (!owner) return null;
       // Keep one reservation in flight across Home -> Agents navigation.
       // Aborting on unmount would abandon its server ID and warm another.
-      const result = await throwOnErr(() =>
-        agentHarnessServiceClient.warm(uuidv7())
-      );
-      if (result.session) {
+      const id = uuidv7();
+      const answer = (async (): Promise<WarmSession | null> => {
+        const result = await throwOnErr(() =>
+          agentHarnessServiceClient.warm(id)
+        );
+        if (!result.session) return null;
         return {
           id: result.session.id,
           model: result.session.model,
           instructions: result.session.instructions,
           expires: Date.now() + CLIENT_WARM_TTL_MS,
-        } satisfies WarmSession;
+        };
+      })();
+      onTheWay = { owner, id, answer };
+      try {
+        const session = await answer;
+        // Claimed while on its way: it is being used, not kept for later.
+        return session && claimedOnTheWay.delete(session.id) ? null : session;
+      } finally {
+        if (onTheWay?.answer === answer) onTheWay = undefined;
       }
-      return null;
     },
   });
 }
@@ -62,7 +80,9 @@ export type WarmClaim =
   /** A reservation was ready with other instructions. */
   | 'miss_other'
   /** The session is not the owner's default agent, so none could match. */
-  | 'not_attempted';
+  | 'not_attempted'
+  /** A reservation is on its way; `ready` says whether it can be used. */
+  | 'pending';
 
 /**
  * Consume once, only for the owner and exact default-agent configuration.
@@ -77,7 +97,7 @@ export function takeWarmAgentSession(
     repoUrl?: string;
   },
   client: QueryClient = queryClient
-): { id?: string; claim: WarmClaim } {
+): { id?: string; claim: WarmClaim; ready?: Promise<boolean> } {
   if (
     !options.userId ||
     (options.botId && options.botId !== MACRO_NEW_BOT_ID) ||
@@ -86,6 +106,24 @@ export function takeWarmAgentSession(
     return { claim: 'not_attempted' };
   const key = agentSessionWarmKeys.owner(options.userId).queryKey;
   const entry = client.getQueryData<WarmSession | null>(key);
+  const coming = onTheWay;
+  if (!entry && coming?.owner === options.userId) {
+    onTheWay = undefined;
+    claimedOnTheWay.add(coming.id);
+    const ready = Promise.race([
+      coming.answer.then(
+        (session) =>
+          !!session &&
+          session.id === coming.id &&
+          matchesWarmSession(session, options),
+        () => false
+      ),
+      new Promise<boolean>((resolve) =>
+        setTimeout(() => resolve(false), ON_THE_WAY_WAIT_MS)
+      ),
+    ]);
+    return { id: coming.id, claim: 'pending', ready };
+  }
   if (!entry) return { claim: 'miss_none_ready' };
   if (entry.expires <= Date.now()) {
     client.setQueryData(key, null);
@@ -99,6 +137,18 @@ export function takeWarmAgentSession(
     return { claim: 'miss_other' };
   client.setQueryData(key, null);
   return { id: entry.id, claim: 'hit' };
+}
+
+function matchesWarmSession(
+  session: WarmSession,
+  options: { modelOverride?: string; instructions?: string }
+): boolean {
+  if (options.modelOverride && options.modelOverride !== session.model)
+    return false;
+  return (
+    (options.instructions?.trim() || '') ===
+    (session.instructions?.trim() || '')
+  );
 }
 
 /** Prepare one replacement after creation succeeds, joining any existing request. */

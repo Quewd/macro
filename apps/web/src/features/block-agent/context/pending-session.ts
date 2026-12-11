@@ -142,7 +142,11 @@ export type StartPendingSessionOptions = {
 export function startPendingSession(
   options: StartPendingSessionOptions = {}
 ): string {
-  const { id: warmId, claim: warmClaim } = takeWarmAgentSession(options);
+  const {
+    id: warmId,
+    claim: warmClaim,
+    ready: warmReady,
+  } = takeWarmAgentSession(options);
   const id = warmId ?? uuidv7();
   const prompt = options.prompt?.trim() ?? '';
   const sendsPrompt = Boolean(prompt || options.attachments?.length);
@@ -254,7 +258,10 @@ export function startPendingSession(
     } satisfies CreateAgentSessionRequest);
 
   // An expired or failed reservation must not prevent ordinary creation.
+  // A reservation still on its way is waited for: starting a cold session
+  // instead holds the first reply up longer.
   const createWithFallback = async () => {
+    if (warmReady && !(await warmReady)) return await create(uuidv7());
     const result = await create(id);
     return warmId && result.isErr() ? await create(uuidv7()) : result;
   };

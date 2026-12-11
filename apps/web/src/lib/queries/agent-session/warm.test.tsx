@@ -275,3 +275,55 @@ it('prestarts an opened session at most once a minute', () => {
     'session-p',
   ]);
 });
+
+// Typing straight after Home loads used to arrive before the reservation did:
+// the claim missed and the first prompt waited on a cold session. A
+// reservation still on its way is claimed and waited for instead.
+it('claims a reservation still on its way and waits for it', async () => {
+  let answer!: (value: ReturnType<typeof prepared>) => void;
+  warm.mockImplementationOnce(
+    (id) => new Promise((resolve) => (answer = () => resolve(prepared(id))))
+  );
+  const { mount, settled, claim, take } = setup();
+  mount();
+  await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(1));
+  const requested = warm.mock.calls[0][0];
+
+  const pending = claim();
+  expect(pending.claim).toBe('pending');
+  expect(pending.id).toBe(requested);
+
+  answer(prepared(requested));
+  await expect(pending.ready).resolves.toBe(true);
+  await settled();
+  // Claimed once: the answer landing in the cache is not handed out again.
+  expect(take()).toBeUndefined();
+});
+
+it('reports a reservation on its way unusable when none was prepared or its model differs', async () => {
+  let answer!: () => void;
+  warm.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => (answer = () => resolve(ok({ session: null }))))
+  );
+  const first = setup();
+  first.mount();
+  await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(1));
+  const none = first.claim();
+  answer();
+  await expect(none.ready).resolves.toBe(false);
+  await first.settled();
+
+  let answerModel!: () => void;
+  warm.mockImplementationOnce(
+    (id) =>
+      new Promise((resolve) => (answerModel = () => resolve(prepared(id))))
+  );
+  const second = setup();
+  second.mount();
+  await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(2));
+  const other = second.claim({ modelOverride: 'model-b' });
+  answerModel();
+  await expect(other.ready).resolves.toBe(false);
+  await second.settled();
+});
