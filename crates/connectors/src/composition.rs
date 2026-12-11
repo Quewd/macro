@@ -210,6 +210,9 @@ pub fn compose(
                 FLAG_READ_TIMEOUT,
                 config.environment,
             )
+            // Every connector resolution reads the rollout flag, several per
+            // turn; a failed read is cached too so it costs one round trip.
+            .map(feature_flags::outbound::cached::CachedFeatureFlags::new)
         })
         .transpose()?;
 

@@ -57,6 +57,21 @@ impl<'a, H: HttpClientExt + Clone + Default + std::fmt::Debug + 'static>
         )
     }
 
+    /// Turns on Anthropic prompt caching for a Claude model served through
+    /// OpenRouter: one top-level marker caches the tools, system prompt and
+    /// conversation up to the last block, and moves forward each request.
+    pub fn apply_prompt_caching(&self, params: &mut serde_json::Value) {
+        if self.model.provider() == crate::model::router::OPENROUTER_PROVIDER
+            && self.model.name().starts_with("anthropic/")
+            && let Some(params) = params.as_object_mut()
+        {
+            params.insert(
+                "cache_control".to_owned(),
+                serde_json::json!({ "type": "ephemeral" }),
+            );
+        }
+    }
+
     /// Best-effort reasoning config, flattened into the request by rig, or
     /// `None` if the model doesn't support it.
     ///

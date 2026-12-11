@@ -1108,13 +1108,17 @@ pub async fn run() -> anyhow::Result<()> {
     // `auto-skills` decides, per user, whether a turn loads the user's skills
     // its request needs, and whether code-mode turns load the SDK areas a
     // request needs instead of carrying every area's guidance.
+    // Both are read before every turn's model call, so they share a per-user
+    // cache: a turn costs no flag round trip, and an unreachable provider
+    // costs one per user per half minute, not one per turn.
     if let Some(flags) = &feature_flags {
+        let flags = feature_flags::outbound::cached::CachedFeatureFlags::new(flags.clone());
         inmem_engine = inmem_engine
             .with_skill_routing(Arc::new(
                 agent_inmem::domain::skill_routing::FlaggedSkillRouting::new(flags.clone()),
             ))
             .with_entity_routing(Arc::new(
-                agent_inmem::domain::entity_routing::FlaggedEntityRouting::new(flags.clone()),
+                agent_inmem::domain::entity_routing::FlaggedEntityRouting::new(flags),
             ));
     }
     let inmem_model_engine: Arc<dyn TurnEngine> = Arc::new(inmem_engine);
