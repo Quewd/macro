@@ -72,8 +72,7 @@ export function localAgentsState(
   );
   const helpers = bridgeHelpers ?? [];
   const paired = [...new Set(own.map((harness) => harness.name))];
-  const online =
-    own.some((harness) => harness.connected) || helpers.length > 0;
+  const online = own.some((harness) => harness.connected) || helpers.length > 0;
   if (online) return { status: 'connected', paired };
   if (own.length > 0)
     return { status: 'disconnected', statusLabel: 'Offline', paired };

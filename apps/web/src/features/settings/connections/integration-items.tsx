@@ -1,4 +1,6 @@
 import { SlackImport } from '@app/features/slack-import/slack-import';
+import type { ComputerHelper } from '@app/features/terminal-sessions/core/bridge';
+import { bridgeClient } from '@app/features/terminal-sessions/core/live';
 import { toast } from '@core/component/Toast/Toast';
 import { ConnectorIcon } from '@core/connectors/ConnectorIcon';
 import { createConnectAction } from '@core/connectors/connect-action';
@@ -11,14 +13,12 @@ import ClaudeIcon from '@icon/claude-color.svg';
 import GmailIcon from '@icon/gmail-color.svg';
 import OutlookIcon from '@icon/outlook-color.svg';
 import DesktopIcon from '@icon/system/regular/desktop.svg';
-import type { ComputerHelper } from '@app/features/terminal-sessions/core/bridge';
-import { bridgeClient } from '@app/features/terminal-sessions/core/live';
 import { useOutlookAvailable } from '@queries/auth/outlook-link';
-import { useHarnessesQuery } from '@queries/harnesses/harnesses';
 import {
   GITHUB_CONNECTOR_KEY,
   useRemoveConnectorMutation,
 } from '@queries/connectors';
+import { useHarnessesQuery } from '@queries/harnesses/harnesses';
 import { useUserTeamsQuery } from '@queries/team/teams';
 import type { Team as TeamSummary } from '@service-auth/generated/schemas/team';
 import type { Link as EmailLink } from '@service-email/generated/schemas/link';
@@ -507,11 +507,11 @@ export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
   const items: IntegrationItem[] = [
     {
       id: 'macro-mcp',
-      name: 'Use Quewd from Claude Code, Codex, ChatGPT',
+      name: 'Quewd MCP server',
       kind: 'mcp',
       icon: <ClaudeIcon />,
       description:
-        'Optional. Add the Quewd MCP server to those apps so they can read and change your Quewd work from there.',
+        'Optional. Lets Claude Code, Codex or ChatGPT use your Quewd work from inside those apps.',
       categories: ['AI apps'],
       status: 'available',
       statusLabel: 'Optional',
