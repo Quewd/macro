@@ -34,7 +34,8 @@ aws-smithy-types = { version = "1", default-features = false, features = ["byte-
 aws_lambda_events = { version = "0.16", default-features = false, features = ["eventbridge", "s3", "sns", "sqs"] }
 axum = { version = "0.8", features = ["macros", "multipart", "ws"] }
 axum-extra = { version = "0.10", features = ["cookie", "query", "typed-header"] }
-base64 = { version = "0.22" }
+base64-2b5c6dc72f624058 = { package = "base64", version = "0.23" }
+base64-3c51e837cfc5589a = { package = "base64", version = "0.22" }
 bitflags = { version = "2", default-features = false, features = ["std"] }
 block-buffer = { version = "0.12", default-features = false, features = ["zeroize"] }
 bstr = { version = "1" }
@@ -210,7 +211,8 @@ aws-smithy-types = { version = "1", default-features = false, features = ["byte-
 aws_lambda_events = { version = "0.16", default-features = false, features = ["eventbridge", "s3", "sns", "sqs"] }
 axum = { version = "0.8", features = ["macros", "multipart", "ws"] }
 axum-extra = { version = "0.10", features = ["cookie", "query", "typed-header"] }
-base64 = { version = "0.22" }
+base64-2b5c6dc72f624058 = { package = "base64", version = "0.23" }
+base64-3c51e837cfc5589a = { package = "base64", version = "0.22" }
 bitflags = { version = "2", default-features = false, features = ["std"] }
 block-buffer = { version = "0.12", default-features = false, features = ["zeroize"] }
 bstr = { version = "1" }

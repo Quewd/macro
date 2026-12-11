@@ -77,6 +77,7 @@ members = [
   "crates/cowlike",
   "crates/crm",
   "crates/cursor_api_key",
+  "crates/icloud_mail",
   "crates/cursor_cloud_agents",
   "crates/jev",
   "crates/universal_input",
