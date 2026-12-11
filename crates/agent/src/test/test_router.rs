@@ -371,17 +371,37 @@ fn native_clients_serve_claude_and_gpt_without_openrouter() {
 #[test]
 fn openrouter_names_match_its_catalog() {
     let cases = [
-        ("anthropic", "claude-sonnet-5-5", "anthropic/claude-sonnet-5.5"),
+        (
+            "anthropic",
+            "claude-sonnet-5-5",
+            "anthropic/claude-sonnet-5.5",
+        ),
         ("anthropic", "claude-opus-5-5", "anthropic/claude-opus-5.5"),
-        ("anthropic", "claude-haiku-5-5", "anthropic/claude-haiku-5.5"),
-        ("anthropic", "claude-fable-5-2", "anthropic/claude-fable-5.2"),
-        ("anthropic", "claude-haiku-4-5-20251001", "anthropic/claude-haiku-4-5-20251001"),
+        (
+            "anthropic",
+            "claude-haiku-5-5",
+            "anthropic/claude-haiku-5.5",
+        ),
+        (
+            "anthropic",
+            "claude-fable-5-2",
+            "anthropic/claude-fable-5.2",
+        ),
+        (
+            "anthropic",
+            "claude-haiku-4-5-20251001",
+            "anthropic/claude-haiku-4-5-20251001",
+        ),
         ("openai", "gpt-6-astra", "openai/gpt-6-astra"),
         ("openai", "gpt-6.2-sol", "openai/gpt-6.2-sol"),
         ("openai", "gpt-6-luna", "openai/gpt-6-luna"),
     ];
     for (provider, name, wire) in cases {
-        assert_eq!(openrouter_model_name(provider, name), wire, "{provider}/{name}");
+        assert_eq!(
+            openrouter_model_name(provider, name),
+            wire,
+            "{provider}/{name}"
+        );
     }
 }
 
@@ -393,5 +413,8 @@ fn openrouter_gpt_effort_is_a_reasoning_object() {
         panic!("expected Chat Completions");
     };
     let params = model.thinking_params(None).expect("GPT-6 reasons");
-    assert_eq!(params, serde_json::json!({ "reasoning": { "effort": "high" } }));
+    assert_eq!(
+        params,
+        serde_json::json!({ "reasoning": { "effort": "high" } })
+    );
 }

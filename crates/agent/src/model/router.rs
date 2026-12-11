@@ -606,7 +606,8 @@ pub(crate) fn openrouter_model_name(provider: &str, name: &str) -> String {
 fn dotted_version(name: &str) -> Option<String> {
     let (head, minor) = name.rsplit_once('-')?;
     let (family, major) = head.rsplit_once('-')?;
-    let short_number = |part: &str| (1..=2).contains(&part.len()) && part.bytes().all(|b| b.is_ascii_digit());
+    let short_number =
+        |part: &str| (1..=2).contains(&part.len()) && part.bytes().all(|b| b.is_ascii_digit());
     (short_number(major) && short_number(minor) && !family.is_empty())
         .then(|| format!("{family}-{major}.{minor}"))
 }
