@@ -19,7 +19,6 @@ import { WorkspaceIntro } from './workspace-intro';
 export function StoryStage(props: {
   step: StoryStep;
   accent: WorkspaceAccent;
-  githubStars: number | undefined;
   onSelectAccent: (name: string) => void;
   onNext: (features?: string[]) => void;
   onWorkspaceContinue: (color: string) => void;
@@ -283,10 +282,7 @@ export function StoryStage(props: {
           </div>
         </Match>
         <Match when={shown() === 'security'}>
-          <SecurityStep
-            githubStars={props.githubStars}
-            onContinue={() => advance()}
-          />
+          <SecurityStep onContinue={() => advance()} />
         </Match>
       </Switch>
     </div>

@@ -20,6 +20,8 @@
  * covered too.
  */
 
+import { createSignal } from 'solid-js';
+
 /**
  * How long after its create a session's refusal is read as "not yet".
  *
@@ -28,6 +30,34 @@
  * retried for a visibly long time.
  */
 const GRACE_MS = 30_000;
+
+/**
+ * Ids this tab minted whose create has not answered yet. The server has no
+ * row for them, so reads about the entity (its access state) can only 404;
+ * readers wait on this instead. A signal, so a waiting read starts once the
+ * create answers.
+ */
+const [minted, setMinted] = createSignal<ReadonlySet<string>>(new Set());
+
+/** This tab minted `id` and its create is in flight. */
+export function markSessionMinted(id: string): void {
+  setMinted((current) => new Set(current).add(id));
+}
+
+/** The create for `id` is over (answered or failed): stop waiting on it. */
+export function forgetSessionMinted(id: string): void {
+  if (!minted().has(id)) return;
+  setMinted((current) => {
+    const next = new Set(current);
+    next.delete(id);
+    return next;
+  });
+}
+
+/** Whether `id` is a session this tab minted whose create is still in flight. */
+export function awaitingCreate(id: string): boolean {
+  return minted().has(id);
+}
 
 const createdAt = new Map<string, number>();
 
@@ -40,6 +70,7 @@ function prune(now: number): void {
 
 /** This tab's create for `id` has answered: it is ours, even if not readable yet. */
 export function markSessionCreated(id: string): void {
+  forgetSessionMinted(id);
   const now = Date.now();
   prune(now);
   createdAt.set(id, now);

@@ -7,8 +7,12 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import ArrowCounterClockwise from '@icon/system/regular/arrow-counter-clockwise.svg?component-solid';
 import PlugIcon from '@icon/system/regular/plug.svg';
 import { useReauthenticateGithubMutation } from '@queries/auth';
+import {
+  GITHUB_CONNECTOR_KEY,
+  useConnectors,
+} from '@queries/connectors/connectors';
 import { authServiceClient } from '@service-auth/client';
-import { createSignal, onCleanup, onMount } from 'solid-js';
+import { createEffect, createSignal, on, onCleanup, onMount } from 'solid-js';
 
 async function checkGithubReauthenticationStatus(): Promise<boolean> {
   const response = await authServiceClient.checkGithubLinkStatus();
@@ -46,15 +50,28 @@ export function GithubReauthenticationPrompt() {
     setReconnecting(false);
   }
 
+  // Only a user who holds GitHub has a grant that can expire. For everyone
+  // else the link status answers 404 ("no link"), on every page.
+  const connectors = useConnectors();
+  const holdsGithub = () =>
+    connectors.ready() &&
+    (connectors.find(GITHUB_CONNECTOR_KEY)?.status ?? 'notConnected') !==
+      'notConnected';
+  createEffect(
+    on(holdsGithub, (held, wasHeld) => {
+      if (!held || wasHeld) return;
+      fireAndForget(
+        checkGithubReauthenticationStatus().then(setNeedsReauth),
+        'github-reauth'
+      );
+    })
+  );
+
   onMount(() => {
-    fireAndForget(
-      checkGithubReauthenticationStatus().then(setNeedsReauth),
-      'github-reauth'
-    );
     if (isNativeMobilePlatform()) return;
 
     async function onPageShow(event: PageTransitionEvent) {
-      if (!event.persisted) return;
+      if (!event.persisted || !holdsGithub()) return;
       try {
         setNeedsReauth(await checkGithubReauthenticationStatus());
       } catch {

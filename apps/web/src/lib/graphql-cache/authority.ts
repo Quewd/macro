@@ -1,3 +1,4 @@
+import { CombinedError } from '@urql/core';
 import type {
   AuthorityTransition,
   CacheAuthority,
@@ -25,6 +26,19 @@ export class StaleCacheAuthorityError extends Error {
     super('Cache permission changed; fetch the content again');
     this.name = 'StaleCacheAuthorityError';
   }
+}
+
+/**
+ * A read discarded because the cache's account or policy moved on (sign-in,
+ * sign-out, a permission change). The exchange refetches it; nothing failed.
+ */
+export function isAuthorityRecovery(error: unknown): boolean {
+  if (error instanceof StaleCacheAuthorityError) return true;
+  return (
+    error instanceof CombinedError &&
+    error.graphQLErrors.length === 0 &&
+    error.networkError instanceof StaleCacheAuthorityError
+  );
 }
 
 export function parseCacheAuthority(value: unknown): CacheAuthority {

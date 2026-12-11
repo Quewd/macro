@@ -13,10 +13,7 @@ export function VisionStep(props: {
   );
 }
 
-export function SecurityStep(props: {
-  githubStars?: number | undefined;
-  onContinue: () => void;
-}) {
+export function SecurityStep(props: { onContinue: () => void }) {
   return (
     <div class="mx-auto flex w-full max-w-lg flex-col items-center py-2 text-center sm:py-4">
       <section

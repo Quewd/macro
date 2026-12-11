@@ -25,7 +25,6 @@ import { queryClient } from '@queries/client';
 import { type Connector, useConnectors } from '@queries/connectors';
 import { invalidateEmailLinks, useEmailLinksQuery } from '@queries/email/link';
 import { queryReadyGate } from '@queries/gate';
-import { useGithubStarsQuery } from '@queries/github-stars';
 import { useGtmInviteOfferQuery } from '@queries/gtm-invite/links';
 import {
   useCompleteOnboardingMutation,
@@ -438,10 +437,6 @@ export function createAppOnboardingContext(): OnboardingContext {
     },
 
     applyAccent: applyWorkspaceAccent,
-    createGithubStars: () => {
-      const stars = useGithubStarsQuery();
-      return () => (queryReadyGate(stars) ? stars.data : undefined);
-    },
     track: (event, data) => analytics.track(event, data),
     notifyFailure: (message) => toast.failure(message),
   };

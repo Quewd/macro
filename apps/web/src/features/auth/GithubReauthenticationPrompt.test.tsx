@@ -15,6 +15,19 @@ const mocks = vi.hoisted(() => ({
   nativeMobile: false,
   authenticate: vi.fn(),
   invalidateGithubLinkStatus: vi.fn(),
+  githubConnector: { key: 'app/github', status: 'connected' } as
+    | { key: string; status: string }
+    | undefined,
+}));
+
+// The connector list says whether the user holds GitHub at all.
+vi.mock('@queries/connectors/connectors', () => ({
+  GITHUB_CONNECTOR_KEY: 'app/github',
+  useConnectors: () => ({
+    ready: () => true,
+    find: (key: string) =>
+      key === 'app/github' ? mocks.githubConnector : undefined,
+  }),
 }));
 
 vi.mock('@core/mobile/isNativeMobilePlatform', () => ({
@@ -111,6 +124,7 @@ beforeEach(() => {
   mocks.invalidateGithubLinkStatus.mockResolvedValue(undefined);
 
   mocks.toastCustom.mockReturnValue(101);
+  mocks.githubConnector = { key: 'app/github', status: 'connected' };
 });
 
 afterEach(() => {
@@ -119,6 +133,16 @@ afterEach(() => {
 });
 
 describe('GithubReauthenticationPrompt', () => {
+  // Without GitHub there is no grant to expire: asking answered 404 on every
+  // page for everyone else.
+  it('never asks for the GitHub link of a user without GitHub', async () => {
+    mocks.githubConnector = undefined;
+    const dispose = renderPrompt();
+    await flushPromises();
+    expect(mocks.checkGithubLinkStatus).not.toHaveBeenCalled();
+    dispose();
+  });
+
   it.each([
     { result: { success: true }, invalidates: true, failure: false },
     {

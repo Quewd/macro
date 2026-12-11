@@ -34,7 +34,10 @@ import { useContactFilterOptions } from '@core/user/use-contact-filter-options';
 import FilterIcon from '@icon/system/regular/funnel-simple.svg';
 import { PropertyValueIcon } from '@property/component/propertyValue/PropertyValueIcon';
 import { PROPERTY_OPTION_IDS, SYSTEM_PROPERTY_IDS } from '@property/constants';
-import { useGithubLinkStatusQuery } from '@queries/auth';
+import {
+  GITHUB_CONNECTOR_KEY,
+  useConnectors,
+} from '@queries/connectors/connectors';
 import {
   Button,
   ButtonGroup,
@@ -581,9 +584,10 @@ export const UnifiedFilterDropdown = (
   });
 
   const isHomeView = () => currentView() === 'home';
-  const githubLinkStatus = useGithubLinkStatusQuery({
-    enabled: () => currentView() === 'home',
-  });
+  // Whether GitHub is linked, from the connector list (the account link is
+  // GitHub's connector), read only once Home's menu opens. Asking the link
+  // status on every page answered 404 for everyone without GitHub.
+  const connectors = useConnectors({ enabled: () => isHomeView() && open() });
 
   const categories = createMemo(() => {
     const view = currentView();
@@ -598,7 +602,7 @@ export const UnifiedFilterDropdown = (
 
     return filterInboxGithubPrOption(
       viewCategories,
-      githubLinkStatus.data?.status === 'linked'
+      connectors.find(GITHUB_CONNECTOR_KEY)?.status === 'connected'
     );
   });
 

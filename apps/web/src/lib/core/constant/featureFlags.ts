@@ -1,4 +1,5 @@
 import { analytics } from '@app/lib/analytics';
+import { usesLocalStackProxy } from './servers';
 
 /**
  * This constant reflects whether the app is running locally: under the Vite
@@ -142,6 +143,13 @@ export const showDatabaseSql = defineFlag({
 export const PROD_MODE_ENV = import.meta.env.MODE === 'production';
 
 const onInDev = DEV_MODE_ENV || undefined;
+/**
+ * `onInDev` for features the server gates on the same flag. A Quewd stack's
+ * server (local or cloud) reads the real flag and refuses when it is off
+ * (403 on /team_agents, 404 on routine suggestions), so a development bundle
+ * pointed at one asks the real flag instead of assuming it on.
+ */
+const onInDevOffStack = (DEV_MODE_ENV && !usesLocalStackProxy()) || undefined;
 
 /** Controls appearance editing only; saved icons and colors remain visible. */
 export const enableEntityAppearance = defineFlag({
@@ -164,7 +172,7 @@ export const enableDesktopTabs = defineFlag({
 export const enableAgentTeammates = defineFlag({
   key: 'enable-agent-teammates',
   env: 'ENABLE_AGENT_TEAMMATES',
-  default: DEV_MODE_ENV || undefined,
+  default: onInDevOffStack,
 });
 
 /**
@@ -988,7 +996,7 @@ export const enableRoutineStarterTemplates = defineFlag({
 export const enableRoutineSuggestions = defineFlag({
   key: 'enable-routine-suggestions',
   env: 'ENABLE_ROUTINE_SUGGESTIONS',
-  default: onInDev,
+  default: onInDevOffStack,
 });
 
 // New routine drafts in the background: the dialog shows the draft's progress,

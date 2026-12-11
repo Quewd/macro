@@ -151,6 +151,28 @@ describe('safeFetch', () => {
     }
   });
 
+  // A caller that aborts (a cancelled query, an unmounted view) asked for
+  // that: it is not a failure to report in the console.
+  test('an aborted request settles quietly, without a console error', async () => {
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    const controller = new AbortController();
+    controller.abort();
+    mockFetch.mockImplementationOnce(() => {
+      throw new DOMException('signal is aborted without reason', 'AbortError');
+    });
+
+    const result = await safeFetch('https://localhost/data', {
+      signal: controller.signal,
+    });
+
+    expect(result.isErr()).toBe(true);
+    expect(consoleError).not.toHaveBeenCalled();
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+    consoleError.mockRestore();
+  });
+
   describe('HTTP error handling', () => {
     test('handle 404 Not Found', async () => {
       mockFetch.mockImplementationOnce(() =>

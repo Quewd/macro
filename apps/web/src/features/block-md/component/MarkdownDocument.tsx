@@ -276,12 +276,17 @@ function useMarkdownSnapshotIngest(
         startSnapshotIngest(span, 'local', loroManager, () =>
           ingestLocalSnapshot(loroManager, snapshotStore, walStore)
         );
-        startSnapshotIngest(span, 's3', loroManager, () =>
-          ingestS3Snapshot(
-            loroManager,
-            options.loadCachedSnapshot ?? (async () => undefined)
-          )
-        );
+        // A document this client just created (it brought the optimistic
+        // snapshot) has no cached snapshot on the server yet: asking only
+        // answered 404.
+        if (!options.optimisticSnapshot) {
+          startSnapshotIngest(span, 's3', loroManager, () =>
+            ingestS3Snapshot(
+              loroManager,
+              options.loadCachedSnapshot ?? (async () => undefined)
+            )
+          );
+        }
         startSnapshotIngest(span, 'remote', loroManager, () =>
           ingestRemoteSnapshot(loroManager, doInitialSync)
         );

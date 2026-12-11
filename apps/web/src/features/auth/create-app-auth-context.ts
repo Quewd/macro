@@ -1,5 +1,6 @@
 import { useAnalytics } from '@app/lib/analytics/analytics-context';
 import { GOOGLE_GMAIL_IDP, MICROSOFT_IDP } from '@core/auth/email';
+import { rememberEmailCodeSignIn } from '@core/auth/sign-in-method';
 import { toast } from '@core/component/Toast/Toast';
 import { deriveIsAuthenticated } from '@core/context/user';
 import { useEmailLinks } from '@core/email-link';
@@ -50,11 +51,16 @@ export function createAppAuthContext(): AuthContext {
     };
   };
 
-  const completeLogin = async () => {
+  const completeLogin = async (options?: { method?: 'email-code' }) => {
     // Reset token state only after the session cookies have changed; resetting
     // earlier lets a visibility-triggered refresh re-latch the old generation.
     unsetTokenPromise();
+    const emailCode = options?.method === 'email-code';
+    rememberEmailCodeSignIn(emailCode);
     await invalidateAllAfterLogin();
+    // An emailed code has no Gmail grant to provision an inbox from; the
+    // email service could only answer NoGmailGrant.
+    if (emailCode) return;
     await initEmailLink().match(
       () => {},
       (error) => {
@@ -67,6 +73,8 @@ export function createAppAuthContext(): AuthContext {
   return {
     session,
     startSso: (provider, intent) => {
+      // A provider sign-in may carry a Gmail grant: first-run setup inits.
+      rememberEmailCodeSignIn(false);
       const startSsoFor = match(intent)
         .with('login', () => loginSso)
         .with('signup', () => signupSso)

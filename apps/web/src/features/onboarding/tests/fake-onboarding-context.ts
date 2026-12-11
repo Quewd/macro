@@ -50,7 +50,6 @@ export type FakeOnboardingWorld = {
   connectors: HeldApp[];
   /** Reading the connector list fails. */
   connectorsFail: boolean;
-  githubStars: number | undefined;
   inviteOffer: InviteOffer | null;
   trialEligible: boolean;
   existingSubscription: boolean;
@@ -122,7 +121,6 @@ export function defaultFakeWorld(): FakeOnboardingWorld {
     ),
     connectors: [],
     connectorsFail: false,
-    githubStars: 12_345,
     inviteOffer: null,
     trialEligible: true,
     existingSubscription: false,
@@ -471,7 +469,6 @@ export function createFakeOnboarding(
         draft.accent = color;
       });
     },
-    createGithubStars: () => () => world.githubStars,
     track: (event, data) => setEvents((list) => [...list, { event, data }]),
     notifyFailure: (message) => setNotifications((list) => [...list, message]),
   };
