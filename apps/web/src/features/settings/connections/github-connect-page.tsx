@@ -12,13 +12,7 @@ import {
 import { useLocation, useNavigate } from '@solidjs/router';
 import { Button, EmptyStatePanel } from '@ui';
 import { ResultAsync } from 'neverthrow';
-import {
-  createEffect,
-  createSignal,
-  Match,
-  on,
-  Switch,
-} from 'solid-js';
+import { createEffect, createSignal, Match, on, Switch } from 'solid-js';
 
 /** Set while a web page has left for GitHub, so its return never loops. */
 const STARTED_KEY = 'github-connect-started';

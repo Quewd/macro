@@ -490,9 +490,7 @@ describe('unified Integrations page', () => {
         onOpenMacroMcp={() => {}}
       />
     ));
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Connect My issues' })
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Connect My issues' }));
     await waitFor(() =>
       expect(mocks.connect).toHaveBeenCalledWith({
         key: linear.key,
@@ -736,9 +734,7 @@ describe('plugins (MCP servers) by URL', () => {
       'q. can create, read, and update Linear issues.'
     );
     expect(linear.textContent).not.toContain('Connected');
-    expect(
-      screen.getByRole('button', { name: 'Connect Linear' })
-    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Connect Linear' })).toBeTruthy();
   });
 
   it('stays quiet when the user abandons the sign-in', async () => {

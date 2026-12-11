@@ -158,6 +158,18 @@ export function toConnectionsModel(
 }
 
 /** The held connection for a featured app, if any. */
+/**
+ * Whether the GitHub account link is worth reading for the row's username and
+ * App setup: GitHub is held, or the connectors list failed and nobody knows.
+ * For anyone else the link status answers 404 ("no link").
+ */
+export function mayHoldGithub(
+  status: CapabilityStatus | undefined,
+  listFailed: boolean
+): boolean {
+  return listFailed || (status ?? 'not-connected') !== 'not-connected';
+}
+
 export function capabilityFor(
   model: ConnectionsModel,
   provider: ProviderId
