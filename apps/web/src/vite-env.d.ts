@@ -8,6 +8,11 @@ interface ImportMetaEnv {
 
   readonly VITE_SEGMENT_WRITE_KEY: string;
   readonly VITE_POSTHOG_API_KEY: string;
+  /** Quewd's tracking IDs; each unset keeps its provider off. */
+  readonly VITE_GA_ID?: string;
+  readonly VITE_GTM_ID?: string;
+  readonly VITE_GOOGLE_ADS_ID?: string;
+  readonly VITE_META_PIXEL_ID?: string;
 
   /** `true` in bundles `just stack` builds, which count as local (`LOCAL_ONLY`). */
   readonly VITE_LOCAL_ONLY?: string;

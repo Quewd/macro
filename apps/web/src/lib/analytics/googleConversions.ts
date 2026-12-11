@@ -13,8 +13,7 @@
  * shared with `leadValues.ts` for now; rebalance there.
  */
 
-/** Google Ads account ID (the `AW-...` prefix). */
-export const GOOGLE_ADS_ID = 'AW-11035820781';
+import { GOOGLE_ADS_ID } from '@app/lib/analytics/trackingIds';
 
 /**
  * Per-action conversion labels from the Ads UI.
@@ -25,12 +24,18 @@ export const GOOGLE_ADS_ID = 'AW-11035820781';
  */
 export const GOOGLE_CONVERSION_LABELS = {
   /** Mobile web email capture — user submitted email to receive desktop link. */
-  mobile_web_lead: 'lCHSCIntvaccEO2FpY4p',
+  mobile_web_lead: '',
   /** Onboarding completed (post-Stripe for paid tiers, direct for free). */
-  signup: 'Gk2rCI7svaccEO2FpY4p',
+  signup: '',
 } as const;
 
 export type GoogleConversionAction = keyof typeof GOOGLE_CONVERSION_LABELS;
 
-export const googleConversionSendTo = (action: GoogleConversionAction) =>
-  `${GOOGLE_ADS_ID}/${GOOGLE_CONVERSION_LABELS[action]}`;
+/** The conversion's `send_to`, or undefined while Quewd's Ads account or
+ * this action's label is not set. */
+export const googleConversionSendTo = (
+  action: GoogleConversionAction
+): string | undefined => {
+  const label = GOOGLE_CONVERSION_LABELS[action];
+  return GOOGLE_ADS_ID && label ? `${GOOGLE_ADS_ID}/${label}` : undefined;
+};

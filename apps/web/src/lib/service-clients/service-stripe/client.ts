@@ -3,6 +3,7 @@ import { registerClient } from '@core/util/mockClient';
 import type { PaidPlan } from '@service-auth/ai-billing-types';
 import { authServiceClient } from '@service-auth/client';
 import type { BillingInterval } from '@service-auth/generated/schemas/billingInterval';
+import { GA_ID } from '@app/lib/analytics/trackingIds';
 
 /**
  * Gets the Google Analytics client ID using gtag.
@@ -11,14 +12,14 @@ import type { BillingInterval } from '@service-auth/generated/schemas/billingInt
  */
 function getGaClientId(): Promise<string | undefined> {
   return new Promise((resolve) => {
-    if (typeof gtag !== 'function') {
+    if (!GA_ID || typeof gtag !== 'function') {
       resolve(undefined);
       return;
     }
 
     const timeout = setTimeout(() => resolve(undefined), 500);
 
-    gtag('get', 'G-52HPEL3FTV', 'client_id', (clientId) => {
+    gtag('get', GA_ID, 'client_id', (clientId) => {
       clearTimeout(timeout);
       resolve(typeof clientId === 'string' ? clientId : undefined);
     });

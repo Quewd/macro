@@ -1,2 +1,4 @@
 /target/
 /gen/schemas
+# The bundled macrod sidecar (binaries/macrod-<target>), built per release.
+/binaries/

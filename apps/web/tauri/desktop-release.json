@@ -4,6 +4,6 @@
   "bundleBuild": 1,
   "gitSha": "",
   "enabled": false,
-  "endpoint": "https://github.com/macro-inc/macro/releases/download/desktop-stable/latest.json",
-  "publicKey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDE2NDc2RUVGRUJDMjgyOTUKUldTVmdzTHI3MjVIRmtPWVJtT0cya0djY2xEc3JqR0VOVU9yNHN3akNtZ0N6RThHbkpUVUVMd0gK"
+  "endpoint": "https://quewd-media-cdn.ericgrundhoefer30.workers.dev/quewd-desktop/latest.json",
+  "publicKey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDlGNzNCREI1NzUzOUNGRDUKUldUVnp6bDF0YjF6bnpXa0Ntck1xZ2l5ZjNSZ0tBYjVNMEQwamdiekVkMTdGUVAwdm13SDRWblkK"
 }

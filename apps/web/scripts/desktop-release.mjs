@@ -54,14 +54,30 @@ export function isNewer(candidate, current) {
   return false;
 }
 
+/** Updater packages are named `Quewd-<version><target suffix>`. */
+export const ARTIFACT_PREFIX = 'Quewd';
+
+/**
+ * The folder that holds the feed and each release's packages: the directory
+ * of the configured `latest.json` endpoint (`…/quewd-desktop/`).
+ */
+export function releaseBase(endpoint) {
+  const url = new URL(endpoint);
+  if (url.protocol !== 'https:' || !url.pathname.endsWith('/latest.json')) {
+    throw new Error(`The updater endpoint must be an https …/latest.json URL: ${endpoint}`);
+  }
+  return `${url.origin}${url.pathname.slice(0, -'latest.json'.length)}`;
+}
+
 /**
  * `macosMinimum` is the app's `LSMinimumSystemVersion`. The feed carries it so
  * installed apps on an older macOS skip a release they couldn't open
- * (`desktop_update/desktop.rs`).
+ * (`desktop_update/desktop.rs`). Packages are listed under
+ * `<base><tag>/<name>`, beside the feed (see `releaseBase`).
  */
-export function createManifest(directory, tag, repository, macosMinimum) {
+export function createManifest(directory, tag, base, macosMinimum) {
   const identity = releaseIdentity(tag);
-  if (!/^[\w.-]+\/[\w.-]+$/.test(repository)) throw new Error('Invalid release repository');
+  if (!/^https:\/\/[^/]+\/(.+\/)?$/.test(base ?? '')) throw new Error(`Invalid release base: ${base}`);
   if (!/^\d+\.\d+(\.\d+)?$/.test(macosMinimum ?? '')) throw new Error(`Invalid minimum macOS version: ${macosMinimum}`);
   const files = readdirSync(directory);
   const platforms = {};
@@ -72,13 +88,13 @@ export function createManifest(directory, tag, repository, macosMinimum) {
     if (!metadata.enabled || metadata.version !== identity.version || metadata.nativeBuild !== identity.nativeBuild) {
       throw new Error(`Packaged identity disagrees with release tag for ${target}`);
     }
-    const matches = files.filter((name) => name === `Macro-${identity.version}${suffix}`);
+    const matches = files.filter((name) => name === `${ARTIFACT_PREFIX}-${identity.version}${suffix}`);
     if (matches.length !== 1) throw new Error(`Missing updater artifact for ${target}`);
     const name = matches[0];
     const signature = readFileSync(join(directory, `${name}.sig`), 'utf8').trim();
     if (!signature) throw new Error(`Missing signature for ${target}`);
     platforms[target] = {
-      url: `https://github.com/${repository}/releases/download/${identity.tag}/${name}`,
+      url: `${base}${identity.tag}/${name}`,
       signature,
       ...(target.startsWith('darwin-') && { minimumSystemVersion: macosMinimum }),
     };
@@ -121,10 +137,27 @@ function main([command, ...args]) {
     config.gitSha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
     writeFileSync(CONFIG, `${JSON.stringify(config, null, 2)}\n`);
   } else if (command === 'manifest') {
-    const [directory, tag, repository] = args;
-    const macosMinimum = JSON.parse(readFileSync(CEF_CONFIG, 'utf8')).bundle.macOS.minimumSystemVersion;
-    const manifest = createManifest(directory, tag, repository, macosMinimum);
-    writeFileSync(join(directory, 'latest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+    const [directory, tag] = args;
+    if (!directory || !tag) throw new Error('Usage: desktop-release.mjs manifest DIR TAG');
+    writeManifest(directory, tag);
+  } else if (command === 'publish') {
+    // Upload the packages, then the feed, to the R2 folder behind the
+    // endpoint. RCLONE_S3_* in the environment carry the R2 credentials.
+    const [directory, tag, bucket] = args;
+    if (!directory || !tag || !bucket) throw new Error('Usage: desktop-release.mjs publish DIR TAG BUCKET');
+    const manifest = writeManifest(directory, tag);
+    const prefix = new URL(releaseBase(JSON.parse(readFileSync(CONFIG, 'utf8')).endpoint)).pathname.replace(/^\//, '');
+    const remote = (key) => `:s3:${bucket}/${prefix}${key}`;
+    const rclone = (...rcloneArgs) => execFileSync('rclone', rcloneArgs, { stdio: 'inherit' });
+    for (const platform of Object.values(manifest.platforms)) {
+      const name = platform.url.split('/').pop();
+      for (const file of [name, `${name}.sig`]) {
+        // Packages are immutable: --immutable refuses to replace different bytes.
+        rclone('copyto', '--immutable', join(directory, file), remote(`${manifest.tag}/${file}`));
+      }
+    }
+    // The mutable feed goes last, once everything it lists is uploaded.
+    rclone('copyto', join(directory, 'latest.json'), remote('latest.json'));
   } else if (command === 'tauri-config') {
     const [output] = args;
     if (!output) throw new Error('Missing output path');
@@ -137,8 +170,17 @@ function main([command, ...args]) {
     // Exit 2 distinguishes a superseded/equal release from validation/network errors.
     if (!isNewer(candidate.version, current.version)) process.exitCode = 2;
   } else {
-    throw new Error('Usage: desktop-release.mjs prepare REF | manifest DIR TAG REPO | tauri-config OUTPUT | newer CANDIDATE CURRENT');
+    throw new Error('Usage: desktop-release.mjs prepare REF | manifest DIR TAG | publish DIR TAG BUCKET | tauri-config OUTPUT | newer CANDIDATE CURRENT');
   }
+}
+
+/** Write `latest.json` for the configured endpoint into the release folder. */
+function writeManifest(directory, tag) {
+  const config = JSON.parse(readFileSync(CONFIG, 'utf8'));
+  const macosMinimum = JSON.parse(readFileSync(CEF_CONFIG, 'utf8')).bundle.macOS.minimumSystemVersion;
+  const manifest = createManifest(directory, tag, releaseBase(config.endpoint), macosMinimum);
+  writeFileSync(join(directory, 'latest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  return { ...manifest, tag: releaseIdentity(tag).tag };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

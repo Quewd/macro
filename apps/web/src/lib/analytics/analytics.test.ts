@@ -59,6 +59,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv('DEV', false);
   vi.stubEnv('VITE_POSTHOG_API_KEY', '');
+  vi.stubEnv('VITE_GA_ID', 'G-TEST');
+  vi.stubEnv('VITE_META_PIXEL_ID', '000000000000000');
   vi.stubGlobal('gtag', mocks.gtag);
   vi.stubGlobal('fbq', mocks.fbq);
   mocks.platform = 'web';
@@ -562,5 +564,38 @@ describe('mobile email signup attribution', () => {
     analytics.identify('user-id', {});
 
     expect(mobileEmailPersonProperties()?.set.utm_source).toBe('facebook');
+  });
+});
+
+describe('Google tags and Meta Pixel', () => {
+  it('load nothing and send nothing while Quewd has no tracking id', async () => {
+    vi.stubEnv('VITE_GA_ID', '');
+    vi.stubEnv('VITE_GTM_ID', '');
+    vi.stubEnv('VITE_GOOGLE_ADS_ID', '');
+    vi.stubEnv('VITE_META_PIXEL_ID', '');
+    // The production host, where the pixel would otherwise load.
+    mocks.metaHost = 'macro.com';
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const { analytics } = await import('./analytics');
+
+    analytics.initializeProviders();
+    analytics.track('test_event', {}, ['ga']);
+    analytics.trackGoogleConversion('signup');
+    analytics.identify('test-user', {});
+    analytics.pageView('Inbox');
+    analytics.reset();
+
+    const scripts = [...document.head.querySelectorAll('script')];
+    expect(
+      scripts.some(
+        (s) =>
+          s.src.includes('googletagmanager.com') ||
+          s.innerHTML.includes('googletagmanager.com') ||
+          s.innerHTML.includes("gtag('config'")
+      )
+    ).toBe(false);
+    expect(mocks.gtag).not.toHaveBeenCalled();
+    expect(mocks.fbq).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
   });
 });

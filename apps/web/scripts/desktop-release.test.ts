@@ -2,7 +2,9 @@ import { afterEach, describe, expect, test } from 'vitest';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createManifest, isNewer, releaseIdentity, tauriReleaseConfig } from './desktop-release.mjs';
+import { createManifest, isNewer, releaseBase, releaseIdentity, tauriReleaseConfig } from './desktop-release.mjs';
+
+const BASE = 'https://cdn.example.test/quewd-desktop/';
 
 describe('desktop releases', () => {
   test('maps calendar tags without losing revision ordering', () => {
@@ -30,21 +32,21 @@ describe('desktop releases', () => {
     const tag = 'v2026.10.6.1';
     const identity = releaseIdentity(tag);
     for (const [target, suffix] of [['darwin-aarch64', 'aarch64-darwin.app.tar.gz'], ['linux-x86_64', 'x86_64-linux.AppImage']]) {
-      const name = `Macro-${identity.version}-${suffix}`;
+      const name = `Quewd-${identity.version}-${suffix}`;
       writeFileSync(join(dir, name), 'artifact');
       writeFileSync(join(dir, `${name}.sig`), 'signature');
       writeFileSync(join(dir, `${target}.release.json`), JSON.stringify({ ...identity, enabled: true }));
     }
-    const manifest = createManifest(dir, tag, 'macro-inc/macro', '14.0');
+    const manifest = createManifest(dir, tag, BASE, '14.0');
     expect(Object.keys(manifest.platforms)).toEqual(['darwin-aarch64', 'linux-x86_64']);
-    expect(manifest.platforms['darwin-aarch64'].url).toContain('/v2026.10.6.1/Macro-2026.1006.1-');
+    expect(manifest.platforms['darwin-aarch64'].url).toBe(`${BASE}v2026.10.6.1/Quewd-2026.1006.1-aarch64-darwin.app.tar.gz`);
     expect(manifest.platforms['darwin-aarch64'].minimumSystemVersion).toBe('14.0');
     expect(manifest.platforms['linux-x86_64']).not.toHaveProperty('minimumSystemVersion');
     for (const minimum of [undefined, '', '13', '13.x']) {
-      expect(() => createManifest(dir, tag, 'macro-inc/macro', minimum)).toThrow();
+      expect(() => createManifest(dir, tag, BASE, minimum)).toThrow();
     }
-    rmSync(join(dir, 'Macro-2026.1006.1-x86_64-linux.AppImage.sig'));
-    expect(() => createManifest(dir, tag, 'macro-inc/macro', '14.0')).toThrow();
+    rmSync(join(dir, 'Quewd-2026.1006.1-x86_64-linux.AppImage.sig'));
+    expect(() => createManifest(dir, tag, BASE, '14.0')).toThrow();
   });
 
   test('publishes any platform that arrived on its own, and nothing without one', () => {
@@ -52,20 +54,20 @@ describe('desktop releases', () => {
     directories.push(dir);
     const tag = 'v2026.10.6.1';
     const identity = releaseIdentity(tag);
-    expect(() => createManifest(dir, tag, 'macro-inc/macro', '14.0')).toThrow('No desktop platform');
+    expect(() => createManifest(dir, tag, BASE, '14.0')).toThrow('No desktop platform');
     const write = (target: string, suffix: string) => {
-      const name = `Macro-${identity.version}-${suffix}`;
+      const name = `Quewd-${identity.version}-${suffix}`;
       writeFileSync(join(dir, name), 'artifact');
       writeFileSync(join(dir, `${name}.sig`), 'signature');
       writeFileSync(join(dir, `${target}.release.json`), JSON.stringify({ ...identity, enabled: true }));
     };
     // The AppImage failed: the Mac app still publishes.
     write('darwin-aarch64', 'aarch64-darwin.app.tar.gz');
-    expect(Object.keys(createManifest(dir, tag, 'macro-inc/macro', '14.0').platforms)).toEqual(['darwin-aarch64']);
+    expect(Object.keys(createManifest(dir, tag, BASE, '14.0').platforms)).toEqual(['darwin-aarch64']);
     // The Mac app failed QA: Linux still publishes.
     rmSync(join(dir, 'darwin-aarch64.release.json'));
     write('linux-x86_64', 'x86_64-linux.AppImage');
-    expect(Object.keys(createManifest(dir, tag, 'macro-inc/macro', '14.0').platforms)).toEqual(['linux-x86_64']);
+    expect(Object.keys(createManifest(dir, tag, BASE, '14.0').platforms)).toEqual(['linux-x86_64']);
   });
 
   test('adds Windows only when its build was released', () => {
@@ -74,22 +76,22 @@ describe('desktop releases', () => {
     const tag = 'v2026.10.6.1';
     const identity = releaseIdentity(tag);
     const write = (target: string, suffix: string) => {
-      const name = `Macro-${identity.version}-${suffix}`;
+      const name = `Quewd-${identity.version}-${suffix}`;
       writeFileSync(join(dir, name), 'artifact');
       writeFileSync(join(dir, `${name}.sig`), 'signature');
       writeFileSync(join(dir, `${target}.release.json`), JSON.stringify({ ...identity, enabled: true }));
     };
     write('darwin-aarch64', 'aarch64-darwin.app.tar.gz');
     write('linux-x86_64', 'x86_64-linux.AppImage');
-    expect(Object.keys(createManifest(dir, tag, 'macro-inc/macro', '14.0').platforms)).toEqual(['darwin-aarch64', 'linux-x86_64']);
+    expect(Object.keys(createManifest(dir, tag, BASE, '14.0').platforms)).toEqual(['darwin-aarch64', 'linux-x86_64']);
     write('windows-x86_64', 'x86_64-windows-setup.exe');
-    const manifest = createManifest(dir, tag, 'macro-inc/macro', '14.0');
+    const manifest = createManifest(dir, tag, BASE, '14.0');
     expect(manifest.platforms['windows-x86_64'].url).toBe(
-      'https://github.com/macro-inc/macro/releases/download/v2026.10.6.1/Macro-2026.1006.1-x86_64-windows-setup.exe',
+      `${BASE}v2026.10.6.1/Quewd-2026.1006.1-x86_64-windows-setup.exe`,
     );
     // Its metadata without the signed installer is a broken release, not an absent one.
-    rmSync(join(dir, 'Macro-2026.1006.1-x86_64-windows-setup.exe.sig'));
-    expect(() => createManifest(dir, tag, 'macro-inc/macro', '14.0')).toThrow();
+    rmSync(join(dir, 'Quewd-2026.1006.1-x86_64-windows-setup.exe.sig'));
+    expect(() => createManifest(dir, tag, BASE, '14.0')).toThrow();
   });
 
   test('builds the Tauri release config from the release identity', () => {
@@ -114,25 +116,33 @@ describe('desktop releases', () => {
     const tag = 'v2026.10.6.1';
     const identity = releaseIdentity(tag);
     const write = (target: string, suffix: string) => {
-      const name = `Macro-${identity.version}-${suffix}`;
+      const name = `Quewd-${identity.version}-${suffix}`;
       writeFileSync(join(dir, name), 'artifact');
       writeFileSync(join(dir, `${name}.sig`), 'signature');
       writeFileSync(join(dir, `${target}.release.json`), JSON.stringify({ ...identity, enabled: true }));
     };
     write('darwin-aarch64', 'aarch64-darwin.app.tar.gz');
     write('linux-x86_64', 'x86_64-linux.AppImage');
-    expect(Object.keys(createManifest(dir, tag, 'macro-inc/macro', '14.0').platforms)).toEqual(['darwin-aarch64', 'linux-x86_64']);
+    expect(Object.keys(createManifest(dir, tag, BASE, '14.0').platforms)).toEqual(['darwin-aarch64', 'linux-x86_64']);
 
     write('darwin-x86_64', 'x86_64-darwin.app.tar.gz');
-    const manifest = createManifest(dir, tag, 'macro-inc/macro', '14.0');
+    const manifest = createManifest(dir, tag, BASE, '14.0');
     expect(Object.keys(manifest.platforms)).toEqual(['darwin-aarch64', 'darwin-x86_64', 'linux-x86_64']);
     expect(manifest.platforms['darwin-x86_64'].minimumSystemVersion).toBe('14.0');
     expect(manifest.platforms['darwin-x86_64'].url).toBe(
-      'https://github.com/macro-inc/macro/releases/download/v2026.10.6.1/Macro-2026.1006.1-x86_64-darwin.app.tar.gz',
+      `${BASE}v2026.10.6.1/Quewd-2026.1006.1-x86_64-darwin.app.tar.gz`,
     );
 
     // An Intel build that reported in but lost its package is an error, not a skip.
-    rmSync(join(dir, 'Macro-2026.1006.1-x86_64-darwin.app.tar.gz.sig'));
-    expect(() => createManifest(dir, tag, 'macro-inc/macro', '14.0')).toThrow();
+    rmSync(join(dir, 'Quewd-2026.1006.1-x86_64-darwin.app.tar.gz.sig'));
+    expect(() => createManifest(dir, tag, BASE, '14.0')).toThrow();
+  });
+
+  test('keeps the feed and its packages in the endpoint folder', () => {
+    expect(releaseBase('https://cdn.example.test/quewd-desktop/latest.json')).toBe(BASE);
+    for (const endpoint of ['http://cdn.example.test/quewd-desktop/latest.json', 'https://cdn.example.test/quewd-desktop/feed.json']) {
+      expect(() => releaseBase(endpoint)).toThrow();
+    }
+    expect(() => createManifest(mkdtempSync(join(tmpdir(), 'macro-desktop-release-')), 'v2026.10.6.1', 'macro-inc/macro', '14.0')).toThrow('Invalid release base');
   });
 });

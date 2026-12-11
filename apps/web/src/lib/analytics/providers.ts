@@ -1,11 +1,20 @@
-import { GOOGLE_ADS_ID } from '@app/lib/analytics/googleConversions';
+import {
+  GA_ID,
+  GOOGLE_ADS_ID,
+  GTM_ID,
+  META_PIXEL_ID,
+} from '@app/lib/analytics/trackingIds';
 
 export const initializeGoogleAnalytics = () => {
-  const G_ID = 'G-52HPEL3FTV';
+  const tagId = GA_ID ?? GOOGLE_ADS_ID;
+  if (tagId) loadGtag(tagId);
+  if (GTM_ID) loadTagManager(GTM_ID);
+};
 
+function loadGtag(tagId: string) {
   // Google Analytics
   const gaScript = document.createElement('script');
-  gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${G_ID}`;
+  gaScript.src = `https://www.googletagmanager.com/gtag/js?id=${tagId}`;
   gaScript.async = true;
   document.head.appendChild(gaScript);
 
@@ -17,11 +26,13 @@ export const initializeGoogleAnalytics = () => {
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    gtag('config', '${G_ID}', { send_page_view: false });
-    gtag('config', '${GOOGLE_ADS_ID}');
+    ${GA_ID ? `gtag('config', '${GA_ID}', { send_page_view: false });` : ''}
+    ${GOOGLE_ADS_ID ? `gtag('config', '${GOOGLE_ADS_ID}');` : ''}
   `;
   document.head.appendChild(gaInit);
+}
 
+function loadTagManager(containerId: string) {
   // Google Tag Manager
   const gtmScript = document.createElement('script');
   gtmScript.innerHTML = `
@@ -29,13 +40,14 @@ export const initializeGoogleAnalytics = () => {
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
     j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-M58X7PJ8');
+    })(window,document,'script','dataLayer','${containerId}');
   `;
   document.head.appendChild(gtmScript);
-};
+}
 
 export const initializeMetaPixel = () => {
-  const PIXEL_ID = '639142540393286';
+  const PIXEL_ID = META_PIXEL_ID;
+  if (!PIXEL_ID) return;
 
   const fbqInit = document.createElement('script');
   fbqInit.innerHTML = `
