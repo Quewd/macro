@@ -359,7 +359,7 @@ export function SplitPanel(props: SplitPanelProps) {
                     so it reaches the top of the window. */}
                 <Show when={showsBackdrop()}>
                   <div
-                    class="pointer-events-none relative min-h-0 min-w-0 overflow-hidden"
+                    class="pointer-events-none relative isolate min-h-0 min-w-0 overflow-hidden"
                     style={{ 'grid-row': '1 / -1', 'grid-column': '1 / -1' }}
                     data-split-backdrop=""
                   >
