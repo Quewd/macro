@@ -31,7 +31,6 @@ use lexical_client::parse_markdown::{
     AgentChatReply, AgentChatReplyBody, AgentConnectionChip, AgentConnectionPrompt,
     AgentReplySegment,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::{
     api::MessageCommands,
     models::{
@@ -41,6 +40,7 @@ use messages::domain::{
     ports::{AgentTyping, AgentTypingPhase, MessageError, MessagePatch},
     service::MessageWrite,
 };
+use quewd_user_id::user_id::MacroUserIdStr;
 
 use crate::domain::error::{HarnessError, Result};
 use crate::domain::model::{

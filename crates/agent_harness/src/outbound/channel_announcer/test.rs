@@ -7,9 +7,9 @@ use entity_access::domain::models::{
     AccessError, AccessLevel, CallChannelInfo, Entity, EntityPermission, EntityType,
     RequiredPermission, TeamRole, UserTeamInfo,
 };
+use messages::domain::models::Message;
 use quewd_user_id::lowercased::Lowercase;
 use quewd_user_id::user_id::MacroUserId;
-use messages::domain::models::Message;
 
 fn announcement() -> SessionAnnouncement {
     SessionAnnouncement {

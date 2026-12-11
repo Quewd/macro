@@ -13,8 +13,8 @@ mod idle_release;
 mod notifications;
 mod owned_purge;
 mod permission_refresh;
-mod prestart;
 mod presentation;
+mod prestart;
 mod quota;
 mod runtime_access;
 mod runtime_credential;
@@ -113,7 +113,9 @@ fn staff_sender() -> MacroUserIdStr<'static> {
 
 /// The staff list every test harness is built with: only [`staff_sender`].
 pub(crate) fn test_staff() -> Arc<dyn roles_and_permissions::domain::port::StaffDirectory> {
-    Arc::new(roles_and_permissions::domain::port::StaffList(vec![staff_sender()]))
+    Arc::new(roles_and_permissions::domain::port::StaffList(vec![
+        staff_sender(),
+    ]))
 }
 
 fn open_command() -> OpenSession {

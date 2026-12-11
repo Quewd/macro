@@ -38,7 +38,7 @@ impl agent_session::domain::warm::WarmSessionLifecycle for WarmLifecycleStub {
 }
 
 #[tokio::test]
-async fn warming_rejects_bot_owners_and_bounds_speculation_per_user() {
+async fn warming_rejects_bot_owners() {
     let (service, _, containers, _, _) = harness();
     let service = service.with_warm_sessions(
         Arc::new(WarmLifecycleStub {
@@ -55,23 +55,6 @@ async fn warming_rejects_bot_owners_and_bounds_speculation_per_user() {
             .await,
         Err(AgentSessionError::OwnerNotUser(_))
     ));
-    let owner = model_owner::Owner::User(sender());
-    {
-        let mut reservations = service.warm_reservations.lock().await;
-        for _ in 0..2 {
-            reservations.insert(
-                AgentSessionId::new(),
-                (owner.clone(), std::time::Instant::now()),
-            );
-        }
-    }
-    assert!(
-        service
-            .warm_session(owner, AgentSessionId::new())
-            .await
-            .unwrap()
-            .is_none()
-    );
     assert_eq!(containers.spawned(), 0);
 }
 
@@ -369,39 +352,183 @@ async fn an_open_without_a_client_id_records_that_no_warm_id_was_sent() {
 }
 
 #[tokio::test]
-async fn warming_past_the_owner_cap_records_the_refusal() {
+async fn warming_past_the_global_cap_records_the_refusal() {
     let (exporter, provider, _guard) = span_exporter();
-    let (service, _, _, _, _) = harness();
+    let (service, _, containers, _, _) = harness();
     let service = service.with_warm_sessions(
         Arc::new(WarmLifecycleStub {
             claim: WarmClaim::Claimed,
         }),
         Arc::new(agent_session::domain::ports::NoOpToolCatalog),
     );
-    let owner = model_owner::Owner::User(sender());
     {
         let mut reservations = service.warm_reservations.lock().await;
-        for _ in 0..2 {
+        for n in 0..64 {
             reservations.insert(
                 AgentSessionId::new(),
-                (owner.clone(), std::time::Instant::now()),
+                (
+                    model_owner::Owner::User(
+                        MacroUserIdStr::try_from_email(&format!("other{n}@example.com"))
+                            .expect("a valid user id"),
+                    ),
+                    std::time::Instant::now(),
+                ),
             );
         }
     }
     assert!(
         service
-            .warm_session(owner, AgentSessionId::new())
+            .warm_session(model_owner::Owner::User(sender()), AgentSessionId::new())
             .await
             .unwrap()
             .is_none()
     );
+    assert_eq!(containers.spawned(), 0);
 
     let attributes = attributes(&exporter, &provider, "agent.session.prepare_warm");
     assert_eq!(
         attributes.get("agent.warm.outcome"),
-        Some(&opentelemetry::Value::from("refused_owner_cap"))
+        Some(&opentelemetry::Value::from("refused_global_cap"))
     );
     assert!(attributes.contains_key("agent.session.model"));
+}
+
+/// Every page load reserves a session, and one left without claiming it used
+/// to hold its place for ten minutes: two reloads left the owner with no warm
+/// session at all. Past the owner's cap, the oldest reservation gives way.
+#[tokio::test]
+async fn warming_past_the_owner_cap_replaces_the_oldest_reservation() {
+    let (service, _, containers, _, _) = harness();
+    let service = service.with_warm_sessions(
+        Arc::new(WarmLifecycleStub {
+            claim: WarmClaim::Missed(WarmMissReason::NotFound),
+        }),
+        Arc::new(agent_session::domain::ports::NoOpToolCatalog),
+    );
+    let owner = model_owner::Owner::User(sender());
+    let oldest = AgentSessionId::new();
+    let newer = AgentSessionId::new();
+    {
+        let now = std::time::Instant::now();
+        let mut reservations = service.warm_reservations.lock().await;
+        reservations.insert(
+            oldest,
+            (owner.clone(), now - std::time::Duration::from_secs(60)),
+        );
+        reservations.insert(newer, (owner.clone(), now));
+    }
+    let id = AgentSessionId::new();
+    let warm = service.warm_session(owner, id);
+    let drive = async {
+        loop {
+            if containers.spawned() == 1 {
+                break;
+            }
+            tokio::task::yield_now().await;
+        }
+        complete_session_handshake(&containers.container(id).expect("warm runtime")).await;
+    };
+    let (warmed, ()) = tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        tokio::join!(warm, drive)
+    })
+    .await
+    .expect("the owner's cap refused the new reservation");
+    assert_eq!(warmed.unwrap().expect("prepared").id, id);
+    let reservations = service.warm_reservations.lock().await;
+    assert!(!reservations.contains_key(&oldest), "oldest gives way");
+    assert!(reservations.contains_key(&newer));
+    assert!(reservations.contains_key(&id));
+    drop(reservations);
+    service
+        .execute(id, HarnessCommand::Delete)
+        .await
+        .expect("delete");
+}
+
+/// A replaced reservation is released, not left running for ten minutes, but
+/// one a claim already revealed is someone's conversation and stays.
+#[tokio::test]
+async fn a_replaced_reservation_is_released_unless_a_claim_revealed_it() {
+    let (service, repo, containers, _, _) = harness();
+    let service = service.with_warm_sessions(
+        Arc::new(WarmLifecycleStub {
+            claim: WarmClaim::Missed(WarmMissReason::NotFound),
+        }),
+        Arc::new(agent_session::domain::ports::NoOpToolCatalog),
+    );
+    let owner = model_owner::Owner::User(sender());
+    let open = |id| OpenManagedSession {
+        billing: Default::default(),
+        origin: trigger_context::TriggerOrigin::Unknown,
+        id: Some(id),
+        owner: owner.clone(),
+        prompt: None,
+        repo_url: None,
+        repo_branch: None,
+        instructions: None,
+        model: None,
+        profile: Some(agent_session::domain::ports::SelectedManagedPersona {
+            bot_id: bot_id::MACRO_NEW_BOT_ID,
+            profile: None,
+        }),
+        source: SessionSource::User,
+        visibility: SessionVisibility::Listed,
+    };
+    let warm = |id, spawned: usize| {
+        let service = &service;
+        let containers = &containers;
+        let owner = owner.clone();
+        async move {
+            let drive = async {
+                while containers.spawned() < spawned {
+                    tokio::task::yield_now().await;
+                }
+                complete_session_handshake(&containers.container(id).expect("runtime")).await;
+            };
+            let (warmed, ()) = tokio::time::timeout(std::time::Duration::from_secs(5), async {
+                tokio::join!(service.warm_session(owner, id), drive)
+            })
+            .await
+            .expect("warmed");
+            assert_eq!(warmed.unwrap().expect("prepared").id, id);
+        }
+    };
+    // A page left behind: prepared, hidden, never claimed.
+    let left = AgentSessionId::new();
+    warm(left, 1).await;
+    // A conversation already revealed, still listed as a reservation.
+    let revealed = AgentSessionId::new();
+    let drive = async {
+        while containers.spawned() < 2 {
+            tokio::task::yield_now().await;
+        }
+        complete_session_handshake(&containers.container(revealed).expect("runtime")).await;
+    };
+    let (opened, ()) = tokio::join!(service.open_managed_session(open(revealed)), drive);
+    opened.expect("revealed session");
+    service.warm_reservations.lock().await.insert(
+        revealed,
+        (
+            owner.clone(),
+            std::time::Instant::now() - std::time::Duration::from_secs(1),
+        ),
+    );
+    // Two more page loads push both out.
+    warm(AgentSessionId::new(), 3).await;
+    warm(AgentSessionId::new(), 4).await;
+
+    tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        while repo.get(left).await.is_ok() {
+            tokio::task::yield_now().await;
+        }
+    })
+    .await
+    .expect("the replaced reservation was released");
+    for _ in 0..50 {
+        tokio::task::yield_now().await;
+    }
+    assert!(repo.get(revealed).await.is_ok(), "a revealed session stays");
+    assert_eq!(service.warm_reservations.lock().await.len(), 2);
 }
 
 /// A warm row was created for a person, so claiming one would leave a routine

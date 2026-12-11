@@ -10,10 +10,10 @@ use channel_sender::ChannelSender;
 use channels::domain::broker_events::ChannelMessagePostedMetadata;
 use channels::domain::models::ChannelType;
 use chrono::Utc;
-use quewd_user_id::user_id::MacroUserIdStr;
-use quewd_uuid::Uuid;
 use messages::domain::events::MessagePostedMetadata;
 use messages::domain::models::MessageParent;
+use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_uuid::Uuid;
 use trigger_context::{
     AddressedBy, ContextAttachment, ContextMessage, ContextPerson, ContextThread,
     DiscussionContext, DiscussionSurface, FollowUpContext, ReplyTarget, TaskAssignedContext,
