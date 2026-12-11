@@ -136,9 +136,16 @@ pub fn build_cognition_tool_context() -> anyhow::Result<crate::ToolCognitionTool
         chat::domain::models::FREE_MODEL,
     )
     .map_err(rootcause::Report::into_anyhow)?;
-    Ok(crate::ToolCognitionToolContext {
-        service: Some(Arc::new(client)),
-    })
+    let fast_decisions = jev::outbound::TypesafeApiKey::new()
+        .and_then(|key| key.value().map(|value| !value.trim().is_empty()))
+        .unwrap_or(false);
+    if !fast_decisions {
+        tracing::info!("TYPESAFE_API_KEY is unset; turns skip decision routing");
+    }
+    Ok(crate::ToolCognitionToolContext::new(
+        Arc::new(client),
+        fast_decisions,
+    ))
 }
 
 /// Builds a [`ToolServiceContext`] by reading the required environment
