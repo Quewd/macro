@@ -35,7 +35,7 @@ use crate::inbound::axum_router::{GtmInviteRouterState, gtm_invite_router};
 
 const STAFF_JWT: &str = "staff";
 const OUTSIDER_JWT: &str = "outsider";
-const STAFF_USER_ID: &str = "macro|valentina@macro.com";
+const STAFF_USER_ID: &str = "macro|staff.member@example.com";
 const OUTSIDER_USER_ID: &str = "macro|ada@startup.io";
 
 #[derive(Clone)]
@@ -94,7 +94,7 @@ fn sample_link() -> InviteLink {
         recipient_email: Some("ada@startup.io".into()),
         note: None,
         promo_code: "1MF".parse().unwrap(),
-        created_by: MacroUserIdStr::try_from_email("valentina@macro.com").unwrap(),
+        created_by: MacroUserIdStr::try_from_email("staff.member@example.com").unwrap(),
         created_at: now,
         expires_at: now + Duration::hours(48),
         revoked_at: None,
@@ -143,6 +143,15 @@ impl FakeGtmInviteService {
     }
 }
 
+/// The service decides who is staff (the admin role); this fake knows one.
+fn only_staff(user: &MacroUserIdStr<'_>) -> Result<(), GtmInviteError> {
+    if user.as_ref() == STAFF_USER_ID {
+        Ok(())
+    } else {
+        Err(GtmInviteError::Forbidden)
+    }
+}
+
 impl GtmInviteService for FakeGtmInviteService {
     fn config(&self) -> &GtmInviteConfig {
         &self.config
@@ -150,9 +159,10 @@ impl GtmInviteService for FakeGtmInviteService {
 
     async fn create_link(
         &self,
-        _creator: &MacroUserIdStr<'_>,
+        creator: &MacroUserIdStr<'_>,
         request: CreateInviteLink,
     ) -> Result<InviteLink, GtmInviteError> {
+        only_staff(creator)?;
         Ok(InviteLink {
             first_name: request.first_name,
             ..sample_link()
@@ -161,17 +171,19 @@ impl GtmInviteService for FakeGtmInviteService {
 
     async fn list_links(
         &self,
-        _caller: &MacroUserIdStr<'_>,
+        caller: &MacroUserIdStr<'_>,
         _only_mine: bool,
     ) -> Result<Vec<InviteLink>, GtmInviteError> {
+        only_staff(caller)?;
         Ok(vec![sample_link(), redeemed_link()])
     }
 
     async fn revoke_link(
         &self,
-        _caller: &MacroUserIdStr<'_>,
+        caller: &MacroUserIdStr<'_>,
         _id: Uuid,
     ) -> Result<InviteLink, GtmInviteError> {
+        only_staff(caller)?;
         Ok(InviteLink {
             revoked_at: Some(Utc::now()),
             ..sample_link()

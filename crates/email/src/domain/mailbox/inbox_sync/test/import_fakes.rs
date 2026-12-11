@@ -36,6 +36,8 @@ pub(super) struct ImportState {
     pub upload_results: VecDeque<Result<String, InboxSyncUploadError>>,
     pub senders: HashMap<Uuid, service::address::ContactInfo>,
     pub primaries: Vec<String>,
+    /// Accounts holding the admin role.
+    pub staff: Vec<String>,
     pub previews: VecDeque<bool>,
     pub labels_during_fetch: Option<Vec<String>>,
     /// The stored labels once the message is inserted.
@@ -69,6 +71,7 @@ impl Default for ImportState {
             upload_results: VecDeque::new(),
             senders: HashMap::new(),
             primaries: vec![],
+            staff: vec![],
             previews: VecDeque::new(),
             labels_during_fetch: None,
             labels_after_insert: None,
@@ -221,6 +224,18 @@ impl InboxSyncNotificationFacts for Fake {
     async fn primaries(&self, _: &str, _: Uuid) -> Result<Vec<String>, Failure> {
         self.io("primaries", ())?;
         Ok(self.0.lock().unwrap().import.primaries.clone())
+    }
+    async fn staff_among(
+        &self,
+        users: &[MacroUserIdStr<'static>],
+    ) -> Result<std::collections::HashSet<MacroUserIdStr<'static>>, Failure> {
+        self.io("staff_among", ())?;
+        let staff = self.0.lock().unwrap().import.staff.clone();
+        Ok(users
+            .iter()
+            .filter(|user| staff.iter().any(|s| s == user.as_ref()))
+            .cloned()
+            .collect())
     }
     async fn previews(
         &self,

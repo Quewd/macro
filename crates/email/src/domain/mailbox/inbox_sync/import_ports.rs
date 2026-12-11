@@ -14,7 +14,7 @@ use models_email::service::attachment::{
     Attachment, AttachmentUploadArgs, AttachmentUploadMetadata,
 };
 use models_email::{db, service};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use uuid::Uuid;
 
 /// Existing recipient rows keyed by the imported message identity.
@@ -170,6 +170,11 @@ pub trait InboxSyncNotificationFacts: InboxSyncRepository {
         owner: &str,
         link: Uuid,
     ) -> impl Future<Output = Result<Vec<String>, Self::Err>> + Send;
+    /// Which of `users` are Quewd staff (the admin role).
+    fn staff_among(
+        &self,
+        users: &[MacroUserIdStr<'static>],
+    ) -> impl Future<Output = Result<HashSet<MacroUserIdStr<'static>>, Self::Err>> + Send;
     /// Run the existing EmailRepo preview query without translating its error.
     fn previews(
         &self,

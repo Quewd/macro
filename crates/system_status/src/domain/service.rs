@@ -5,6 +5,7 @@ mod test;
 
 use chrono::Utc;
 use quewd_user_id::{cowlike::CowLike, user_id::MacroUserIdStr};
+use roles_and_permissions::domain::port::{StaffDirectory, is_staff};
 
 use crate::domain::{
     models::{CurrentSystemStatus, StatusUpdate, SystemStatus, SystemStatusError},
@@ -15,20 +16,25 @@ use crate::domain::{
 const HISTORY_LIMIT: u16 = 100;
 
 /// The concrete system status service.
-pub struct SystemStatusServiceImpl<R, B> {
+pub struct SystemStatusServiceImpl<R, B, S> {
     repo: R,
     broadcaster: B,
+    staff: S,
 }
 
-impl<R, B> SystemStatusServiceImpl<R, B> {
-    /// Create a service over the given storage and broadcaster.
-    pub fn new(repo: R, broadcaster: B) -> Self {
-        Self { repo, broadcaster }
+impl<R, B, S> SystemStatusServiceImpl<R, B, S> {
+    /// Create a service over the given storage, broadcaster, and staff list.
+    pub fn new(repo: R, broadcaster: B, staff: S) -> Self {
+        Self {
+            repo,
+            broadcaster,
+            staff,
+        }
     }
 }
 
-impl<R: SystemStatusRepo, B: StatusBroadcaster> SystemStatusService
-    for SystemStatusServiceImpl<R, B>
+impl<R: SystemStatusRepo, B: StatusBroadcaster, S: StaffDirectory + 'static> SystemStatusService
+    for SystemStatusServiceImpl<R, B, S>
 {
     #[tracing::instrument(skip_all, err)]
     async fn current_status(&self) -> Result<CurrentSystemStatus, SystemStatusError> {
@@ -45,7 +51,7 @@ impl<R: SystemStatusRepo, B: StatusBroadcaster> SystemStatusService
         &self,
         caller: &MacroUserIdStr<'_>,
     ) -> Result<Vec<StatusUpdate>, SystemStatusError> {
-        require_staff(caller)?;
+        require_staff(&self.staff, caller).await?;
         Ok(self
             .repo
             .list_updates(HISTORY_LIMIT)
@@ -67,7 +73,7 @@ impl<R: SystemStatusRepo, B: StatusBroadcaster> SystemStatusService
         caller: &MacroUserIdStr<'_>,
         status: SystemStatus,
     ) -> Result<StatusUpdate, SystemStatusError> {
-        require_staff(caller)?;
+        require_staff(&self.staff, caller).await?;
 
         let update = StatusUpdate {
             id: quewd_uuid::generate_uuid_v7(),
@@ -97,8 +103,14 @@ impl<R: SystemStatusRepo, B: StatusBroadcaster> SystemStatusService
     }
 }
 
-fn require_staff(user: &MacroUserIdStr<'_>) -> Result<(), SystemStatusError> {
-    if user.is_macro_staff() {
+async fn require_staff(
+    staff: &impl StaffDirectory,
+    user: &MacroUserIdStr<'_>,
+) -> Result<(), SystemStatusError> {
+    let staff = is_staff(staff, user)
+        .await
+        .map_err(|e| rootcause::Report::new(e).into_dynamic())?;
+    if staff {
         Ok(())
     } else {
         Err(SystemStatusError::Forbidden)

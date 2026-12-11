@@ -104,24 +104,6 @@ fn debug_output_is_simple_string() {
 }
 
 #[test]
-fn macro_com_users_are_staff() {
-    let id = MacroUserIdStr::parse_from_str("macro|teo@macro.com").unwrap();
-    assert!(id.is_macro_staff());
-}
-
-#[test]
-fn macro_com_plus_aliases_are_staff() {
-    let id = MacroUserIdStr::parse_from_str("macro|teo+notify@macro.com").unwrap();
-    assert!(id.is_macro_staff());
-}
-
-#[test]
-fn non_macro_domains_are_not_staff() {
-    let id = MacroUserIdStr::parse_from_str("macro|teo@example.com").unwrap();
-    assert!(!id.is_macro_staff());
-}
-
-#[test]
 fn it_should_fail_this() {
     MacroUserIdStr::parse_from_str("macro|a'or$1=$1or'x'='x@y.com").unwrap_err();
 }

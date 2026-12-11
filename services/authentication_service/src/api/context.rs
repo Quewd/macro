@@ -174,12 +174,14 @@ pub(crate) type InviteRewardsType = crate::outbound::invite_rewards::BillingInvi
 pub(crate) type ReferralServiceType =
     ReferralServiceImpl<PgReferralRepo, InviteRewardsType, Arc<SqsNotificationIngress<SqsQueue>>>;
 
-pub(crate) type GtmInviteServiceType = GtmInviteServiceImpl<PgGtmInviteRepo>;
+use roles_and_permissions::outbound::pgpool::MacroDB as StaffDb;
+
+pub(crate) type GtmInviteServiceType = GtmInviteServiceImpl<PgGtmInviteRepo, StaffDb>;
 
 pub(crate) type UserLanguageServiceType = UserLanguageServiceImpl<PgUserLanguageRepo>;
 pub(crate) type StaffAdminServiceType = StaffAdminServiceImpl<PgStaffAdminRepo>;
 pub(crate) type SystemStatusServiceType =
-    SystemStatusServiceImpl<PgSystemStatusRepo, ConnectionGatewayStatusBroadcaster>;
+    SystemStatusServiceImpl<PgSystemStatusRepo, ConnectionGatewayStatusBroadcaster, StaffDb>;
 
 pub(crate) type GithubLinkServiceType = GithubLinkServiceImpl<
     PgGithubRepo,

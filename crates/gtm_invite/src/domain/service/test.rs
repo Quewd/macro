@@ -1,3 +1,4 @@
+use roles_and_permissions::domain::port::StaffList;
 use chrono::{Duration, Utc};
 use quewd_user_id::user_id::MacroUserIdStr;
 use uuid::Uuid;
@@ -21,15 +22,16 @@ fn config() -> GtmInviteConfig {
     }
 }
 
-fn service(repo: MockGtmInviteRepo) -> GtmInviteServiceImpl<MockGtmInviteRepo> {
+fn service(repo: MockGtmInviteRepo) -> GtmInviteServiceImpl<MockGtmInviteRepo, StaffList> {
     GtmInviteServiceImpl {
         repo,
         config: config(),
+        staff: StaffList(vec![staff()]),
     }
 }
 
 fn staff() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("valentina@macro.com").unwrap()
+    MacroUserIdStr::try_from_email("staff.member@example.com").unwrap()
 }
 
 fn outsider() -> MacroUserIdStr<'static> {
@@ -100,6 +102,17 @@ async fn create_link_rejects_non_staff_without_touching_the_repo() {
     let svc = service(MockGtmInviteRepo::new());
 
     let result = svc.create_link(&outsider(), create_request()).await;
+
+    assert!(matches!(result, Err(GtmInviteError::Forbidden)));
+}
+
+/// Staff is the admin role, never an email domain.
+#[tokio::test]
+async fn an_old_domain_account_without_the_admin_role_is_refused() {
+    let svc = service(MockGtmInviteRepo::new());
+    let old_domain = MacroUserIdStr::try_from_email("someone@macro.com").unwrap();
+
+    let result = svc.create_link(&old_domain, create_request()).await;
 
     assert!(matches!(result, Err(GtmInviteError::Forbidden)));
 }

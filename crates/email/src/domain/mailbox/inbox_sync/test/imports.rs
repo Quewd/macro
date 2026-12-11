@@ -382,10 +382,11 @@ async fn notifications_select_signal_partitions_and_filter_sent_or_missing_messa
         s.message = None;
         s.import.previews.push_back(true);
         s.import.primaries = vec![
-            "macro|staff@macro.com".into(),
+            "macro|staff@example.com".into(),
             "macro|delegate@example.com".into(),
             "invalid".into(),
         ];
+        s.import.staff = vec!["macro|staff@example.com".into()];
     }
     assert!(matches!(
         svc.process(Ok(input(operation()))).await,
@@ -772,7 +773,8 @@ async fn staff_inbox_notifications_keep_both_partitions_without_realtime_or_apns
     {
         let mut s = fake.0.lock().unwrap();
         s.link.as_mut().unwrap().macro_id =
-            MacroUserIdStr::try_from("macro|staff@macro.com".to_owned()).unwrap();
+            MacroUserIdStr::try_from("macro|staff@example.com".to_owned()).unwrap();
+        s.import.staff = vec!["macro|staff@example.com".into()];
         s.message = None;
         s.import.previews.extend([false, true]);
         s.import.primaries = vec!["macro|delegate@example.com".into()];

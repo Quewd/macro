@@ -10,7 +10,7 @@ use sqlx::PgPool;
 
 use crate::domain::{
     model::{Permission, PermissionId, RoleId, UserRolesAndPermissionsError},
-    port::{MAX_STAFF, StaffDirectory, UserRolesAndPermissionsRepository},
+    port::{MAX_STAFF, StaffDirectory, StaffFuture, UserRolesAndPermissionsRepository},
 };
 
 /// The MacroDB struct is a wrapper around sqlx::PgPool connected to macrodb.
@@ -113,11 +113,9 @@ impl MacroDB {
     }
 }
 
-impl StaffDirectory for MacroDB {
+impl MacroDB {
     #[tracing::instrument(skip(self), err)]
-    async fn staff_user_ids(
-        &self,
-    ) -> Result<Vec<MacroUserIdStr<'static>>, UserRolesAndPermissionsError> {
+    async fn list_staff(&self) -> Result<Vec<MacroUserIdStr<'static>>, UserRolesAndPermissionsError> {
         let rows = sqlx::query!(
             r#"
             SELECT DISTINCT ru."userId" AS "user_id!"
@@ -135,12 +133,55 @@ impl StaffDirectory for MacroDB {
 
         Ok(rows
             .into_iter()
-            .filter_map(|row| {
-                MacroUserIdStr::try_from(row.user_id)
-                    .inspect_err(|e| tracing::warn!(error=?e, "staff user id does not parse"))
-                    .ok()
-            })
+            .filter_map(|row| parse_staff_id(row.user_id))
             .collect())
+    }
+
+    #[tracing::instrument(skip_all, fields(users = users.len()), err)]
+    async fn staff_in(
+        &self,
+        users: &[MacroUserIdStr<'static>],
+    ) -> Result<HashSet<MacroUserIdStr<'static>>, UserRolesAndPermissionsError> {
+        if users.is_empty() {
+            return Ok(HashSet::new());
+        }
+        let ids: Vec<String> = users.iter().map(|id| id.as_ref().to_owned()).collect();
+        let rows = sqlx::query!(
+            r#"
+            SELECT DISTINCT ru."userId" AS "user_id!"
+            FROM "RolesOnUsers" ru
+            INNER JOIN "RolesOnPermissions" rp ON rp."roleId" = ru."roleId"
+            WHERE ru."userId" = ANY($1) AND rp."permissionId" = $2
+            "#,
+            &ids,
+            PermissionId::WriteAdminPanel.to_string(),
+        )
+        .fetch_all(&self.pool)
+        .await?;
+
+        Ok(rows
+            .into_iter()
+            .filter_map(|row| parse_staff_id(row.user_id))
+            .collect())
+    }
+}
+
+fn parse_staff_id(id: String) -> Option<MacroUserIdStr<'static>> {
+    MacroUserIdStr::try_from(id)
+        .inspect_err(|e| tracing::warn!(error=?e, "staff user id does not parse"))
+        .ok()
+}
+
+impl StaffDirectory for MacroDB {
+    fn staff_user_ids(&self) -> StaffFuture<'_, Vec<MacroUserIdStr<'static>>> {
+        Box::pin(self.list_staff())
+    }
+
+    fn staff_among<'a>(
+        &'a self,
+        users: &'a [MacroUserIdStr<'static>],
+    ) -> StaffFuture<'a, HashSet<MacroUserIdStr<'static>>> {
+        Box::pin(self.staff_in(users))
     }
 }
 

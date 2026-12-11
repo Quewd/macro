@@ -105,10 +105,15 @@ fn disconnected_harness_errors_keep_the_session_error_classification() {
     ));
 }
 
-/// A sender whose email domain is `is_macro_staff` - the identity the
-/// Daytona staff gate admits.
+/// A sender holding the admin role - the identity the Daytona staff gate
+/// admits. Staff is the role, never an email domain.
 fn staff_sender() -> MacroUserIdStr<'static> {
-    MacroUserIdStr::try_from_email("staff@macro.com").expect("a valid user id")
+    MacroUserIdStr::try_from_email("staff@example.com").expect("a valid user id")
+}
+
+/// The staff list every test harness is built with: only [`staff_sender`].
+pub(crate) fn test_staff() -> Arc<dyn roles_and_permissions::domain::port::StaffDirectory> {
+    Arc::new(roles_and_permissions::domain::port::StaffList(vec![staff_sender()]))
 }
 
 fn open_command() -> OpenSession {
@@ -679,6 +684,7 @@ fn harness_with_journal_and_policy(
         crate::domain::pending::PendingCommands::new(),
         notifier.clone(),
     )
+    .with_staff(crate::domain::service::test::test_staff())
     .with_session_funding(admitting_funding());
     let service = match journal {
         Some(journal) => service.with_conversation_turns(journal),
@@ -769,6 +775,7 @@ fn harness_sharing_repo_with_bindings(
         crate::domain::pending::PendingCommands::new(),
         NotifierMock::new(),
     )
+    .with_staff(crate::domain::service::test::test_staff())
     .with_session_funding(admitting_funding());
     turn_observer.bind(NoOpTurnObserver);
     service
@@ -2119,6 +2126,33 @@ async fn a_prompt_through_control_reaches_the_agent_without_announcing() {
     );
 }
 
+/// Staff is the admin role, never an email domain: an old-domain account
+/// without the role cannot drive a sandboxed coder.
+#[tokio::test]
+async fn an_old_domain_account_without_the_admin_role_cannot_drive_a_sandboxed_coder() {
+    let (service, _repo, containers, _announcer, _runtimes) = harness();
+    let id = AgentSessionId::new();
+    let container = live_sandboxed_coder_session(&service, &containers, id).await;
+
+    let error = service
+        .control_event(
+            id,
+            ControlEvent {
+                action: AgentAction::prompt("spend daytona credits"),
+                action_id: None,
+                actor: Some(MacroUserIdStr::try_from_email("someone@macro.com").unwrap()),
+                context: None,
+                client: None,
+                prompter: agent_session::domain::model::PrompterKind::User,
+            },
+        )
+        .await
+        .expect_err("an account without the admin role is not staff");
+
+    assert!(matches!(error, AgentSessionError::Forbidden));
+    assert_eq!(prompts(&container.agent()).len(), 1);
+}
+
 #[tokio::test]
 async fn a_non_staff_control_event_cannot_drive_a_sandboxed_coder_session() {
     let (service, _repo, containers, _announcer, _runtimes) = harness();
@@ -3450,6 +3484,7 @@ async fn a_managed_session_opens_as_the_managed_default_bot() {
         crate::domain::pending::PendingCommands::new(),
         crate::domain::ports::NoopAgentSessionNotifier,
     )
+    .with_staff(crate::domain::service::test::test_staff())
     .with_session_funding(admitting_funding());
 
     let session = service
@@ -4089,6 +4124,7 @@ async fn commands_for_a_peer_managed_session_forward_through_redis() {
         crate::domain::pending::PendingCommands::new(),
         crate::domain::ports::NoopAgentSessionNotifier,
     )
+    .with_staff(crate::domain::service::test::test_staff())
     .with_session_funding(admitting_funding());
 
     service
@@ -4143,6 +4179,7 @@ async fn unmanaged_external_session_forwards_to_its_remote_harness() {
         crate::domain::pending::PendingCommands::new(),
         crate::domain::ports::NoopAgentSessionNotifier,
     )
+    .with_staff(crate::domain::service::test::test_staff())
     .with_session_funding(admitting_funding());
     let session = service
         .open_external_session(open_external_request("/srv/agent"))

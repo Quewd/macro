@@ -1,4 +1,5 @@
-//! Extractor that admits only authenticated Quewd staff.
+//! Extractor for the staff endpoints: an authenticated user. Whether they are
+//! staff (the admin role) is decided by the service, the one place that rule lives.
 
 use std::marker::PhantomData;
 
@@ -13,7 +14,6 @@ use quewd_authorization::{
 };
 use quewd_user_id::user_id::MacroUserIdStr;
 
-use crate::domain::models::GtmInviteError;
 
 /// Authenticated Quewd staff principal for GTM invite staff endpoints.
 pub struct GtmMacroStaffExtractor<Auth> {
@@ -28,16 +28,12 @@ pub enum GtmMacroStaffRejection {
     /// The request could not be authorized.
     #[error("authorization failed")]
     Authorization(#[from] MacroAuthorizationRejection),
-    /// The authenticated user is not Quewd staff.
-    #[error("only Quewd staff can manage invite links")]
-    NotStaff,
 }
 
 impl IntoResponse for GtmMacroStaffRejection {
     fn into_response(self) -> Response {
         match self {
             Self::Authorization(rejection) => rejection.into_response(),
-            Self::NotStaff => GtmInviteError::Forbidden.into_response(),
         }
     }
 }
@@ -56,9 +52,6 @@ where
             MacroAuthorizationExtractor::<Auth, UserOrInternal>::from_request_parts(parts, state)
                 .await?;
         let macro_user_id = authorization.authorization.user.macro_user_id;
-        if !macro_user_id.is_macro_staff() {
-            return Err(GtmMacroStaffRejection::NotStaff);
-        }
 
         Ok(Self {
             macro_user_id,

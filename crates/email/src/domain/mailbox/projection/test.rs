@@ -38,11 +38,47 @@ fn context() -> ProjectionContext {
             is_signal: true,
             version: Some("v1".into()),
         }),
-        viewers: HashSet::from([
-            owner,
-            MacroUserIdStr::try_from("macro|staff@macro.com".to_owned()).unwrap(),
-        ]),
+        viewers: HashSet::from([owner, staff_viewer()]),
+        staff: HashSet::from([staff_viewer()]),
     }
+}
+
+/// A viewer holding the admin role. Staff is the role, never an email domain.
+fn staff_viewer() -> MacroUserIdStr<'static> {
+    MacroUserIdStr::try_from("macro|staff@example.com".to_owned()).unwrap()
+}
+
+fn lease_for(context: &ProjectionContext) -> ProjectionLease {
+    ProjectionLease {
+        id: Uuid::now_v7(),
+        lease_id: Uuid::now_v7(),
+        mailbox: MailboxKey {
+            link_id: context.link.id,
+            sync_generation: 1,
+            grant_generation: 1,
+        },
+        event: ProjectionEvent::LinkConnected {
+            actor_id: context.link.macro_id.to_string(),
+            is_new: true,
+        },
+        from_current_generation: true,
+        attempts: 1,
+        unfinished_claims: 0,
+    }
+}
+
+#[test]
+fn an_old_domain_viewer_without_the_admin_role_gets_no_staff_push() {
+    let mut context = context();
+    let old_domain = MacroUserIdStr::try_from("macro|someone@macro.com".to_owned()).unwrap();
+    context.viewers = HashSet::from([context.link.macro_id.clone(), old_domain]);
+    context.staff = HashSet::new();
+
+    let sent = notifications(&lease_for(&context), &context);
+
+    assert_eq!(sent.len(), 1);
+    assert!(!sent[0].push);
+    assert_eq!(sent[0].recipients, context.viewers);
 }
 
 #[test]

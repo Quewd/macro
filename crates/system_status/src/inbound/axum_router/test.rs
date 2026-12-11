@@ -1,3 +1,5 @@
+use quewd_user_id::user_id::MacroUserIdStr;
+use roles_and_permissions::domain::port::StaffList;
 use std::sync::Arc;
 
 use axum::{
@@ -22,7 +24,7 @@ use crate::inbound::axum_router::{SystemStatusRouterState, system_status_router}
 
 const STAFF_JWT: &str = "staff";
 const OUTSIDER_JWT: &str = "outsider";
-const STAFF_USER_ID: &str = "macro|oncall@macro.com";
+const STAFF_USER_ID: &str = "macro|oncall@example.com";
 const OUTSIDER_USER_ID: &str = "macro|ada@example.com";
 
 #[derive(Clone)]
@@ -66,6 +68,7 @@ fn router() -> axum::Router {
         service: Arc::new(SystemStatusServiceImpl::new(
             FakeRepo::default(),
             FakeBroadcaster::default(),
+            StaffList(vec![MacroUserIdStr::parse_from_str(STAFF_USER_ID).unwrap()]),
         )),
         authorization_state: MacroAuthorizationState::new(Arc::new(FakeAuthorizationService)),
     })
