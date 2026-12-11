@@ -22,6 +22,7 @@ const placed = (
 function setup(options?: {
   folders?: CategoryFolder[] | undefined;
   createSucceeds?: () => boolean;
+  existing?: string[];
 }) {
   let folders = options && 'folders' in options ? options.folders : FOLDERS;
   const tasks: Array<{ title: string; properties: unknown }> = [];
@@ -31,6 +32,9 @@ function setup(options?: {
   const rule = createClientFolderTaskRule({
     loadFolders: async () => folders,
     userId: () => ME,
+    hasTask: async (folderId) =>
+      (options?.existing ?? []).includes(folderId) ||
+      tasks.some((task) => JSON.stringify(task.properties).includes(folderId)),
     rememberedRoot: (userId) => memory.get(userId),
     rememberRoot: (userId, id) => memory.set(userId, id),
     createTask: async (title, properties) => {
@@ -156,5 +160,13 @@ describe('client folder task rule', () => {
     memory.set(ME, 'clients');
     expect(await rule(placed('s', 'cuts', 'promo'))).toBe('none');
     expect(failed).toEqual([]);
+  });
+
+  it('a folder that already has its task gets no second one (after a reload)', async () => {
+    const { rule, tasks } = setup({ existing: ['back'] });
+    expect(await rule(placed('back', 'acme', 'clients', 'moved'))).toBe(
+      'exists'
+    );
+    expect(tasks).toHaveLength(0);
   });
 });

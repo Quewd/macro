@@ -20,6 +20,8 @@ const pendingFolderUploadsSchema = z.array(
     requestId: z.string(),
     name: z.string(),
     sentAt: z.number(),
+    /** Where the folder lands; absent on records written before it was kept. */
+    parentId: z.string().nullable().optional(),
   })
 );
 

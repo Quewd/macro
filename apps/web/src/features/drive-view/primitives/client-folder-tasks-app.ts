@@ -1,20 +1,21 @@
 import { t } from '@app/lib/i18n';
 import { makePersistedState } from '@app/lib/persistence';
-import {
-  createTaskWithProperties,
-  defaultTaskPropertyValues,
-} from '@block-md/util/taskComposerProperties';
 import { toast } from '@core/component/Toast/Toast';
 import {
   enableDriveRedesign,
   isFeatureEnabled,
 } from '@core/constant/featureFlags';
+import { createTask } from '@core/util/create';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { propertyValueToApi } from '@property/api/converters';
+import { SYSTEM_PROPERTY_IDS } from '@property/identifiers';
+import type { PropertyApiValues } from '@property/types';
 import { cachedUserId } from '@queries/auth/cached-user-id';
 import { onFolderPlaced } from '@queries/storage/folder-placed';
 import { loadDriveFolders } from '@queries/storage/graphql-folders';
 import { createSignal, onCleanup } from 'solid-js';
 import { z } from 'zod';
+import { folderHasClientTask } from '../queries/client-folder-task-lookup';
 import { createClientFolderTaskRule } from './client-folder-task';
 
 const CLIENTS_ROOT_KEY = 'quewd.assets.clients-root';
@@ -61,20 +62,33 @@ const applyClientFolderRule = createClientFolderTaskRule({
   userId: cachedUserId,
   rememberedRoot: rememberedClientsRoot,
   rememberRoot: rememberClientsRoot,
+  hasTask: folderHasClientTask,
   createTask: async (title, properties) => {
     const userId = cachedUserId();
-    const task = await createTaskWithProperties(
+    const values: Array<[string, PropertyApiValues]> = [
+      ...(userId
+        ? [
+            [
+              SYSTEM_PROPERTY_IDS.ASSIGNEES,
+              {
+                valueType: 'ENTITY',
+                refs: [{ entity_id: userId, entity_type: 'USER' }],
+              },
+            ] satisfies [string, PropertyApiValues],
+          ]
+        : []),
+      ...properties,
+    ];
+    const id = await createTask({
       title,
-      '',
-      [
-        ...Object.entries(defaultTaskPropertyValues(userId ? [userId] : [])),
-        ...properties,
-      ],
-      new Map(),
-      () => undefined,
-      { showFailureToast: false }
-    );
-    return task !== null;
+      propertyValues: values.flatMap(([propertyId, value]) => {
+        // As the task composer sends them with no definitions loaded.
+        const api = propertyValueToApi(value, false);
+        return api ? [{ propertyId, value: api }] : [];
+      }),
+      source: 'assets_client_folder',
+    });
+    return id !== undefined;
   },
   onFailed: (folder, retry) => {
     toast.failure(t('drive.clientTaskFailed', { name: folder.name }), {

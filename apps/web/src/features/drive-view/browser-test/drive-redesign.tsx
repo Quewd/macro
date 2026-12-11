@@ -96,7 +96,10 @@ import {
 import type { DriveTrashItem } from '../core/drive-trash';
 import { driveLocationKey } from '../core/location-label';
 import type { DriveState } from '../core/types';
-import { DriveCreateContextMenu } from '../drive-redesign-create-menu';
+import {
+  DriveCreateContextMenu,
+  DriveRedesignCreateMenu,
+} from '../drive-redesign-create-menu';
 import { createDriveActiveSelection } from '../primitives/drive-browse-state';
 import { createDriveInlineEdit } from '../primitives/drive-inline-edit';
 import { createDriveList } from '../primitives/drive-list';
@@ -1344,6 +1347,14 @@ function DriveRedesignFixture() {
                                             when={!realSidebar}
                                             fallback={
                                               <div class="flex h-full flex-col overflow-y-auto border-r border-edge-muted bg-panel p-2">
+                                                <div class="mb-2">
+                                                  <DriveRedesignCreateMenu
+                                                    presentation="sidebar"
+                                                    onStartInlineFolder={() =>
+                                                      undefined
+                                                    }
+                                                  />
+                                                </div>
                                                 <DriveRedesignSidebarContent />
                                                 <DriveSidebarTrash />
                                               </div>

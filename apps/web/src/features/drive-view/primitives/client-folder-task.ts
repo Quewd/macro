@@ -7,7 +7,12 @@ import {
   resolveClientsRootId,
 } from '../core/asset-categories';
 
-export type ClientFolderTaskOutcome = 'task' | 'none' | 'failed' | 'skipped';
+export type ClientFolderTaskOutcome =
+  | 'task'
+  | 'exists'
+  | 'none'
+  | 'failed'
+  | 'skipped';
 
 export type ClientFolderTaskDeps = {
   /** Every folder the user can see, fresh; undefined when the read fails. */
@@ -15,6 +20,8 @@ export type ClientFolderTaskDeps = {
   userId: () => string | undefined;
   rememberedRoot: (userId: string) => string | undefined;
   rememberRoot: (userId: string, folderId: string) => void;
+  /** Whether the folder already has its task; undefined when unknown. */
+  hasTask: (folderId: string) => Promise<boolean | undefined>;
   /** Resolves true only once the task exists. */
   createTask: (
     title: string,
@@ -75,6 +82,13 @@ export function createClientFolderTaskRule(deps: ClientFolderTaskDeps) {
       const parentId = current ? (current.parentId ?? null) : folder.parentId;
       if (!rootId || parentId !== rootId) return 'none';
 
+      // One task per folder, even across reloads, tabs and devices.
+      const exists = await deps.hasTask(folder.id);
+      if (exists === undefined) return fail(folder);
+      if (exists) {
+        handled.add(folder.id);
+        return 'exists';
+      }
       const created = await deps.createTask(
         folder.name,
         clientTaskProperties(folder.id)

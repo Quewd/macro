@@ -363,7 +363,13 @@ async function uploadFolderZip(
   // Lets a tab opened or reloaded later show how the folder ends.
   const userId = cachedUserId();
   const sentAt = Date.now();
-  if (userId) rememberPendingFolderUpload(userId, { requestId, name, sentAt });
+  if (userId)
+    rememberPendingFolderUpload(userId, {
+      requestId,
+      name,
+      sentAt,
+      parentId: options.projectId ?? null,
+    });
 
   return {
     type: 'folder',
@@ -416,11 +422,19 @@ async function followResumedFolderUpload(
   const progress = trackUpload(upload.name, 0);
   progress.processing(null);
   try {
-    await settleFolderUpload(upload.requestId, upload.name, progress, {
-      userId,
-      sentAt: upload.sentAt,
-      resumed: true,
-    });
+    const settled = settleFolderUpload(
+      upload.requestId,
+      upload.name,
+      progress,
+      {
+        userId,
+        sentAt: upload.sentAt,
+        resumed: true,
+      }
+    );
+    await (upload.parentId === undefined
+      ? settled
+      : announceUploadedFolder(settled, upload.name, upload.parentId));
   } finally {
     progress.done();
   }

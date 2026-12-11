@@ -24,18 +24,17 @@ import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { toast } from '@core/component/Toast/Toast';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isEntityDragData } from '@entity';
-import AddressBookIcon from '@icon/system/regular/address-book.svg';
+import ApertureIcon from '@icon/system/regular/aperture.svg';
 import ArrowsLeftRightIcon from '@icon/system/regular/arrows-left-right.svg';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import CircleHalfIcon from '@icon/system/regular/circle-half.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import FolderIcon from '@icon/system/regular/folder.svg';
+import HeadphonesIcon from '@icon/system/regular/headphones.svg';
 import ImageIcon from '@icon/system/regular/image.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import RecordIcon from '@icon/system/regular/record.svg';
 import SlidersHorizontalIcon from '@icon/system/regular/sliders-horizontal.svg';
-import SpeakerIcon from '@icon/system/regular/speaker-high.svg';
 import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
 import StackIcon from '@icon/system/regular/stack.svg';
 import StarIcon from '@icon/system/regular/star.svg';
@@ -56,6 +55,7 @@ import {
   For,
   type JSX,
   on,
+  type ParentProps,
   Show,
 } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
@@ -111,6 +111,21 @@ function DriveSidebarFavorite(props: {
   );
 }
 
+/**
+ * An Assets row's leading glyph, as on quewd.com. Shared sidebar rows show
+ * none (ViewSidebar.Icon renders nothing), so Assets draws its own.
+ */
+function RowIcon(props: ParentProps) {
+  return (
+    <span
+      class="flex size-4 shrink-0 items-center justify-center text-ink-muted"
+      aria-hidden="true"
+    >
+      {props.children}
+    </span>
+  );
+}
+
 function TrashNavDropItem(props: { active: boolean; onClick: () => void }) {
   const { host } = useDriveRedesign();
   const dragContext = useDragDropContext();
@@ -160,9 +175,9 @@ function TrashNavDropItem(props: { active: boolean; onClick: () => void }) {
         )}
       >
         <ViewSidebar.Item active={props.active} onClick={props.onClick}>
-          <ViewSidebar.Icon>
+          <RowIcon>
             <TrashIcon class="size-4 shrink-0" aria-hidden="true" />
-          </ViewSidebar.Icon>
+          </RowIcon>
           <span class="truncate">{t('drive.trash')}</span>
         </ViewSidebar.Item>
       </div>
@@ -186,7 +201,7 @@ const KIND_ROWS = [
 
 /** Rows with no backing data yet: each opens an empty view. */
 const LIBRARY_ROWS = [
-  { view: 'luts', icon: CircleHalfIcon, label: () => t('drive.sidebarLuts') },
+  { view: 'luts', icon: ApertureIcon, label: () => t('drive.sidebarLuts') },
   {
     view: 'overlays',
     icon: StackIcon,
@@ -245,13 +260,13 @@ function CategoryRow(props: {
           onClick={props.onClick}
           class={cn('pr-16 touch:pr-22', props.search && 'pr-22 touch:pr-30')}
         >
-          <ViewSidebar.Icon>
+          <RowIcon>
             <Dynamic
               component={props.icon}
               class="size-4 shrink-0"
               aria-hidden="true"
             />
-          </ViewSidebar.Icon>
+          </RowIcon>
           <span class="min-w-0 flex-1 truncate">{props.label}</span>
           <RowCount count={props.count} />
         </ViewSidebar.Item>
@@ -600,9 +615,9 @@ export function DriveRedesignSidebarContent(props: {
               }
               onClick={() => navigateTab('owned')}
             >
-              <ViewSidebar.Icon>
+              <RowIcon>
                 <SquaresFourIcon class="size-4 shrink-0" aria-hidden="true" />
-              </ViewSidebar.Icon>
+              </RowIcon>
               <span class="truncate">{t('drive.sidebarAll')}</span>
             </ViewSidebar.Item>
           </div>
@@ -612,9 +627,9 @@ export function DriveRedesignSidebarContent(props: {
             active={isTabActive('recent')}
             onClick={() => navigateTab('recent')}
           >
-            <ViewSidebar.Icon>
+            <RowIcon>
               <ClockIcon class="size-4 shrink-0" aria-hidden="true" />
-            </ViewSidebar.Icon>
+            </RowIcon>
             <span class="truncate">{t('drive.recent')}</span>
           </ViewSidebar.Item>
         </DriveLocationMenu>
@@ -623,9 +638,9 @@ export function DriveRedesignSidebarContent(props: {
             active={isTabActive('starred')}
             onClick={() => navigateTab('starred')}
           >
-            <ViewSidebar.Icon>
+            <RowIcon>
               <StarIcon class="size-4 shrink-0" aria-hidden="true" />
-            </ViewSidebar.Icon>
+            </RowIcon>
             <span class="min-w-0 flex-1 truncate">
               {t('drive.sidebarFavorites')}
             </span>
@@ -635,7 +650,7 @@ export function DriveRedesignSidebarContent(props: {
 
         <CategoryRow
           category="clients"
-          icon={AddressBookIcon}
+          icon={UsersIcon}
           label={t('drive.sidebarClients')}
           addLabel={t('drive.newClientFolder')}
           count={categories().clients.length}
@@ -723,9 +738,9 @@ export function DriveRedesignSidebarContent(props: {
           active={assetsSideView() === 'recordings'}
           onClick={() => openSideView('recordings')}
         >
-          <ViewSidebar.Icon>
+          <RowIcon>
             <RecordIcon class="size-4 shrink-0" aria-hidden="true" />
-          </ViewSidebar.Icon>
+          </RowIcon>
           <span class="truncate">{t('drive.sidebarRecordings')}</span>
         </ViewSidebar.Item>
         <DriveLocationMenu location={{ kind: 'tab', tab: 'shared' }}>
@@ -733,9 +748,9 @@ export function DriveRedesignSidebarContent(props: {
             active={isTabActive('shared')}
             onClick={() => navigateTab('shared')}
           >
-            <ViewSidebar.Icon>
+            <RowIcon>
               <UsersIcon class="size-4 shrink-0" aria-hidden="true" />
-            </ViewSidebar.Icon>
+            </RowIcon>
             <span class="truncate">{t('drive.sidebarShared')}</span>
           </ViewSidebar.Item>
         </DriveLocationMenu>
@@ -748,13 +763,13 @@ export function DriveRedesignSidebarContent(props: {
               active={isKindActive(row.facet)}
               onClick={() => selectKind(row.facet)}
             >
-              <ViewSidebar.Icon>
+              <RowIcon>
                 <Dynamic
                   component={row.icon}
                   class="size-4 shrink-0"
                   aria-hidden="true"
                 />
-              </ViewSidebar.Icon>
+              </RowIcon>
               <span class="truncate">{row.label()}</span>
             </ViewSidebar.Item>
           )}
@@ -764,18 +779,18 @@ export function DriveRedesignSidebarContent(props: {
           onClick={() => openSideView('sounds')}
           data-quewd-sounds-nav=""
         >
-          <ViewSidebar.Icon>
-            <SpeakerIcon class="size-4 shrink-0" aria-hidden="true" />
-          </ViewSidebar.Icon>
+          <RowIcon>
+            <HeadphonesIcon class="size-4 shrink-0" aria-hidden="true" />
+          </RowIcon>
           <span class="min-w-0 flex-1 truncate">{t('drive.sidebarAudio')}</span>
         </ViewSidebar.Item>
         <ViewSidebar.Item
           active={isKindActive('doc-markdown')}
           onClick={() => selectKind('doc-markdown')}
         >
-          <ViewSidebar.Icon>
+          <RowIcon>
             <TextTIcon class="size-4 shrink-0" aria-hidden="true" />
-          </ViewSidebar.Icon>
+          </RowIcon>
           <span class="truncate">{t('drive.sidebarText')}</span>
         </ViewSidebar.Item>
 
@@ -787,13 +802,13 @@ export function DriveRedesignSidebarContent(props: {
               active={assetsSideView() === row.view}
               onClick={() => openSideView(row.view)}
             >
-              <ViewSidebar.Icon>
+              <RowIcon>
                 <Dynamic
                   component={row.icon}
                   class="size-4 shrink-0"
                   aria-hidden="true"
                 />
-              </ViewSidebar.Icon>
+              </RowIcon>
               <span class="truncate">{row.label()}</span>
             </ViewSidebar.Item>
           )}
@@ -805,9 +820,9 @@ export function DriveRedesignSidebarContent(props: {
           active={assetsSideView() === 'studio'}
           onClick={() => openSideView('studio')}
         >
-          <ViewSidebar.Icon>
+          <RowIcon>
             <SlidersHorizontalIcon class="size-4 shrink-0" aria-hidden="true" />
-          </ViewSidebar.Icon>
+          </RowIcon>
           <span class="truncate">{t('drive.sidebarStudio')}</span>
         </ViewSidebar.Item>
       </ViewSidebar.Nav>
@@ -820,7 +835,9 @@ export function DriveRedesignSidebarContent(props: {
         >
           <CollapsibleSection.Header>
             <CollapsibleSection.Trigger>
-              <span class="min-w-0 truncate">{t('drive.sharedFolders')}</span>
+              <span class="min-w-0 truncate text-[11px] font-medium uppercase tracking-wide text-ink-extra-muted">
+                {t('drive.sharedFolders')}
+              </span>
               <CollapsibleSection.Indicator />
             </CollapsibleSection.Trigger>
           </CollapsibleSection.Header>
@@ -862,7 +879,9 @@ export function DriveRedesignSidebarContent(props: {
         >
           <CollapsibleSection.Header>
             <CollapsibleSection.Trigger>
-              <span class="min-w-0 truncate">{t('drive.favorites')}</span>
+              <span class="min-w-0 truncate text-[11px] font-medium uppercase tracking-wide text-ink-extra-muted">
+                {t('drive.favorites')}
+              </span>
               <CollapsibleSection.Indicator />
             </CollapsibleSection.Trigger>
           </CollapsibleSection.Header>
