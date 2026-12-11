@@ -11,10 +11,11 @@ describe('production Meta pixel host', () => {
     expect(isProductionMetaHost('quewd.com')).toBe(true);
     expect(isProductionMetaHost('www.quewd.com')).toBe(true);
     for (const host of [
-      'dev.macro.com',
-      'staging.macro.com',
-      'branch-abc-preview.macro.com',
-      'macro-dev.zeta.health',
+      'dev.quewd.com',
+      'staging.quewd.com',
+      'app.quewd.com',
+      'macro.com',
+      'www.macro.com',
       'localhost',
       '127.0.0.1',
     ]) {
@@ -24,11 +25,12 @@ describe('production Meta pixel host', () => {
 
   it('uses the same allowlist in the pages that load the pixel before the bundle', () => {
     const allowlist =
-      "location.hostname === 'macro.com' || location.hostname === 'www.macro.com'";
+      "location.hostname === 'quewd.com' || location.hostname === 'www.quewd.com'";
     for (const file of ['index.html', 'start.html']) {
       const html = readFileSync(resolve(siteRoot, file), 'utf8');
       expect(html).toContain(allowlist);
-      expect(html).not.toContain('639142540393286&ev=PageView&noscript=1');
+      expect(html).not.toContain('639142540393286');
+      expect(html).toContain("fbq('init', '%VITE_META_PIXEL_ID%')");
     }
   });
 });
