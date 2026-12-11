@@ -198,6 +198,25 @@ function setup(preserveDuringResize: boolean, app = 'tasks') {
 }
 
 describe('ViewShell aside resize preference', () => {
+  it('every panel opens at the one default width: a drag never outlives the panel', async () => {
+    // A width saved by an older build is ignored.
+    localStorage.setItem('macro:pref:view-sidebar:width:v2:tasks', '440');
+    const first = setup(false);
+    expect(first.asideWidth()).toBeCloseTo(360);
+    first.dragAside();
+    expect(first.asideWidth()).toBeCloseTo(400);
+    // Closing and reopening returns it to the default.
+    fireEvent.click(first.getByRole('button', { name: 'Hide navigation' }));
+    fireEvent.click(first.getByRole('button', { name: 'Show navigation' }));
+    expect(first.asideWidth()).toBeCloseTo(360);
+    first.dragAside();
+    first.unmount();
+    // Leaving the page (or reloading) does too, for every app.
+    expect(setup(false).asideWidth()).toBeCloseTo(360);
+    cleanup();
+    expect(setup(false, 'email').asideWidth()).toBeCloseTo(360);
+  });
+
   it('widens touch navigation while keeping phone overlays and desktop widths unchanged', () => {
     const [touch, setTouch] = createSignal(true);
     measurement.touch = touch;
@@ -218,20 +237,19 @@ describe('ViewShell aside resize preference', () => {
     expect(view.savedWidth()).toBeNull();
   });
 
-  it('normalizes a wide touch resize so remounting does not compound its scale', async () => {
+  it('a wide touch resize does not outlive a remount, on either device', async () => {
     const [touch, setTouch] = createSignal(true);
     measurement.touch = touch;
     const view = setup(false);
     await view.growAside();
     expect(view.asideWidth()).toBeCloseTo(423);
-    expect(Number(view.savedWidth())).toBeCloseTo((423 * 360) / 403);
     view.unmount();
     setTouch(false);
-    const restored = setup(false);
-    expect(restored.asideWidth()).toBeCloseTo((423 * 360) / 403);
+    const remounted = setup(false);
+    expect(remounted.asideWidth()).toBeCloseTo(360);
     setTouch(true);
-    expect(restored.asideWidth()).toBeCloseTo(423);
-    expect(Number(restored.savedWidth())).toBeCloseTo((423 * 360) / 403);
+    expect(remounted.asideWidth()).toBeCloseTo(403);
+    expect(remounted.savedWidth()).toBeNull();
   });
 
   it('keeps a pointer resize from the sidebar minimum stable as the split grows', () => {
@@ -262,39 +280,24 @@ describe('ViewShell aside resize preference', () => {
     expect(view.asideWidth()).toBeCloseTo(269);
   });
 
-  it('preserves the chosen width through manual collapse and narrow overlays', async () => {
+  it('a manual collapse forgets the chosen width; reopening uses the default', async () => {
     const view = setup(false);
     await view.growAside();
+    expect(view.asideWidth()).toBeCloseTo(380);
     fireEvent.click(view.getByRole('button', { name: 'Hide navigation' }));
     view.setWidth(1100);
     fireEvent.click(view.getByRole('button', { name: 'Show navigation' }));
-    expect(view.asideWidth()).toBeCloseTo(380);
-
-    view.setWidth(600);
-    fireEvent.click(view.getByRole('button', { name: 'Show navigation' }));
-    expect(view.getByRole('button', { name: 'Hide navigation' })).toBeTruthy();
-    const overlay = view.container.querySelector<HTMLElement>(
-      '[data-view-shell-aside]'
-    )!;
-    expect(Number.parseFloat(overlay.style.width)).toBeCloseTo(380);
-    fireEvent.click(
-      view.getByRole('button', { name: 'Close navigation backdrop' })
-    );
-    view.setWidth(1200);
-    expect(view.getByRole('button', { name: 'Hide navigation' })).toBeTruthy();
-    expect(view.asideWidth()).toBeCloseTo(380);
-    view.setWidth(1100);
-    expect(view.asideWidth()).toBeCloseTo(380);
-    expect(Number(view.savedWidth())).toBeCloseTo(380);
+    expect(view.asideWidth()).toBeCloseTo(360);
+    expect(view.savedWidth()).toBeNull();
   });
 
-  it('remembers the width after a pointer drag', () => {
+  it('keeps a pointer drag while the panel stays open, without storing it', () => {
     const view = setup(true);
     view.dragAside();
     expect(view.asideWidth()).toBeCloseTo(400);
     view.setWidth(1100);
     expect(view.asideWidth()).toBeCloseTo(400);
-    expect(Number(view.savedWidth())).toBeCloseTo(400);
+    expect(view.savedWidth()).toBeNull();
   });
 
   it.each([true, false])(
@@ -309,25 +312,9 @@ describe('ViewShell aside resize preference', () => {
       expect(view.asideWidth()).toBeCloseTo(380);
       view.setWidth(1400);
       expect(view.asideWidth()).toBeCloseTo(380);
-      expect(Number(view.savedWidth())).toBeCloseTo(380);
+      expect(view.savedWidth()).toBeNull();
     }
   );
-
-  it('restores the dragged width per app after the view remounts', () => {
-    const first = setup(false);
-    first.dragAside();
-    first.unmount();
-
-    expect(setup(false).asideWidth()).toBeCloseTo(400);
-    cleanup();
-    expect(setup(false, 'email').asideWidth()).toBeCloseTo(360);
-  });
-
-  it('fits a saved width to the current bounds', () => {
-    localStorage.setItem('macro:pref:view-sidebar:width:v2:tasks', '900');
-    const view = setup(false);
-    expect(view.asideWidth()).toBeCloseTo(480);
-  });
 
   it('yields to the main preference, then restores the chosen width', async () => {
     const view = setup(false);

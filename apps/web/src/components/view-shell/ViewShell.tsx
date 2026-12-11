@@ -207,13 +207,9 @@ function Root(props: ViewShellRootProps) {
           default: local.asideDefaultCollapsed ?? false,
         })
       : createSignal(false);
-  // A width the user dragged to wins over the configured default.
-  const [chosenAsideWidth, setChosenAsideWidth] = local.asidePreferenceKey
-    ? usePreference<number | undefined>(
-        `macro:pref:view-sidebar:width:v2:${local.asidePreferenceKey}`,
-        { default: undefined }
-      )
-    : createSignal<number>();
+  // A width the user drags to holds only while the panel stays open: every
+  // panel opens at the one default width, every time. Never stored.
+  const [chosenAsideWidth, setChosenAsideWidth] = createSignal<number>();
   const id = createUniqueId();
   const [root, setRoot] = createSignal<HTMLDivElement>();
   const [navigationTrigger, setNavigationTrigger] =
@@ -367,6 +363,8 @@ function Root(props: ViewShellRootProps) {
     }
     if (narrowList()) return;
     if (!open && asidePinned()) return;
+    // Closing forgets a dragged width; it reopens at the default.
+    if (!open) setChosenAsideWidth(undefined);
     // Repeated requests must not cancel an exit that still owns host cleanup.
     if (open === (asideMode() === 'docked')) return;
     animateSidebar(() => {
