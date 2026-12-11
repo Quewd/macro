@@ -214,15 +214,21 @@ export function createCrmAccessAuthority(options: Options) {
   }
   subscribe();
 
+  let stopped = false;
+
   function refresh(): Promise<void> {
     if (pending) return pending;
-    if (!account) return Promise.resolve();
+    if (!account || stopped) return Promise.resolve();
     if (state() === 'error') setState('pending');
     const captured = session;
     const target = owner;
     const expectedAccount = account;
+    // A refresh already running when sign-out stops proofs ends at its next step.
     const current = () =>
-      captured === session && target === owner && expectedAccount === account;
+      !stopped &&
+      captured === session &&
+      target === owner &&
+      expectedAccount === account;
     if (
       options.earlyProof &&
       !earlyProofStarted &&
@@ -382,7 +388,12 @@ export function createCrmAccessAuthority(options: Options) {
       subscribe();
       if (account) fireAndForget(refresh(), 'crm.access.host');
     },
+    /** Signing out: the session is going, so a proof could only answer 401. */
+    stopProofs() {
+      stopped = true;
+    },
     setSession(next: string | undefined, epoch = 0) {
+      if (next !== undefined) stopped = false;
       if (next === account && epoch === loginEpoch) return false;
       const sameAccount = next === account;
       const firstAccount = account === undefined;

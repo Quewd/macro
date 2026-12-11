@@ -70,6 +70,9 @@ vi.mock('@graphql-cache/lifecycle', async (importOriginal) => {
     clearRegisteredCaches: vi.fn(original.clearRegisteredCaches),
   };
 });
+vi.mock('@service-storage/crm-access-cache', () => ({
+  stopCrmAccessProofs: vi.fn(),
+}));
 vi.mock('@service-storage/graphql-soup', () => ({
   closeGraphqlSoupWebSockets: vi.fn(),
   getGraphqlSoupClient: () => soup.client,
@@ -121,6 +124,7 @@ import {
 import { readEmailSendIntents } from '@queries/email/send-queue';
 import { clearSyncDebug } from '@queries/soup/sync/sync-debug';
 import { authServiceClient } from '@service-auth/client';
+import { stopCrmAccessProofs } from '@service-storage/crm-access-cache';
 import {
   closeGraphqlSoupWebSockets,
   setGraphqlSoupSessionActive,
@@ -162,6 +166,28 @@ describe('logout GraphQL session teardown', () => {
     await clearLocalAuthSession();
     expect(order).toEqual(['wipe', 'teardown']);
     expect(setGraphqlSoupSessionActive).toHaveBeenCalledWith(false);
+    client.current.clear();
+  });
+});
+
+// The cache wipe below lets its last reads ask for a CRM access proof, which
+// with the session gone answered 401 on every logout. Stopping new proofs first leaves nothing to ask.
+describe('logout CRM access', () => {
+  it('stops CRM access proofs before the cache wipe', async () => {
+    client.current = new QueryClient();
+    const order: string[] = [];
+    vi.mocked(stopCrmAccessProofs).mockImplementationOnce(() => {
+      order.push('stop crm proofs');
+    });
+    vi.mocked(clearRegisteredCaches).mockImplementationOnce(
+      async (clearSession) => {
+        await clearSession?.(async () => {
+          order.push('wipe');
+        });
+      }
+    );
+    await clearLocalAuthSession();
+    expect(order).toEqual(['stop crm proofs', 'wipe']);
     client.current.clear();
   });
 });

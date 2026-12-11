@@ -419,6 +419,15 @@ export async function safeFetch<
         return fetchErr([
           { code: 'UNKNOWN_ERROR', message: 'The request was cancelled.' },
         ]);
+      } else if (
+        error instanceof Error &&
+        error.name === 'StaleCacheAuthorityError'
+      ) {
+        // Sign-out or a permission change discarded the read; it is fetched
+        // again, so nothing failed.
+        return fetchErr([
+          { code: 'UNKNOWN_ERROR', message: 'The request was cancelled.' },
+        ]);
       } else {
         console.error('safeFetch failed', redactLinkTokens(String(error)));
         return fetchErr([

@@ -712,3 +712,17 @@ export function createGraphqlSoupSubscriptionsLifecycle(
   };
   return lifecycle;
 }
+
+/**
+ * The browser socket, minus sends on a socket already closing. Signing out
+ * closes the socket while graphql-ws can still send a subscribe or ping on
+ * it, and the browser warns for each one; such a send could not arrive.
+ */
+export function quietClosedWebSocket(Base: typeof WebSocket): typeof WebSocket {
+  return class extends Base {
+    override send(data: Parameters<WebSocket['send']>[0]): void {
+      if (this.readyState >= Base.CLOSING) return;
+      super.send(data);
+    }
+  };
+}

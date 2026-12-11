@@ -133,6 +133,7 @@ import {
   createGraphqlSoupWebSocketUrlResolver,
   type GraphqlNotificationPatch,
   publishNotificationPatch,
+  quietClosedWebSocket,
   SOUP_GRAPHQL_WEBSOCKET_RETRY_ATTEMPTS,
   shouldRetryGraphqlSoupWebSocket,
   waitToRetryGraphqlSoupWebSocket,
@@ -409,7 +410,7 @@ function createGraphqlSoupWebSocketClient(
     webSocketImpl:
       isTauri() && !ENABLE_BEARER_TOKEN_AUTH
         ? TauriWebSocketWrapper
-        : undefined,
+        : quietClosedWebSocket(WebSocket),
     retryAttempts: SOUP_GRAPHQL_WEBSOCKET_RETRY_ATTEMPTS,
     retryWait: waitToRetryGraphqlSoupWebSocket,
     on: {
