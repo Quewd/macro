@@ -17,8 +17,8 @@
 
 use crate::domain::discovery::CatalogApp;
 use crate::domain::models::{
-    ConnectStep, Connector, ConnectorId, ConnectorKey, InvalidConnectorId, InvalidServerUrl,
-    ServerUrl, Status,
+    Availability, ConnectStep, Connector, ConnectorId, ConnectorKey, InvalidConnectorId,
+    InvalidServerUrl, ServerUrl, Status,
 };
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -419,6 +419,28 @@ impl From<CatalogApp> for CatalogAppResponse {
             description: app.description,
             icon_url: app.icon_url,
             categories: app.categories,
+        }
+    }
+}
+
+/// What the user can connect here at all. An app or GitHub this
+/// deployment has no working client for is not offered, rather than
+/// offered and failing.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+#[schema(as = ConnectorAvailability)]
+pub struct ConnectorAvailabilityResponse {
+    /// Catalog apps can be connected.
+    pub apps: bool,
+    /// GitHub can be connected.
+    pub github: bool,
+}
+
+impl From<Availability> for ConnectorAvailabilityResponse {
+    fn from(availability: Availability) -> Self {
+        Self {
+            apps: availability.apps,
+            github: availability.github,
         }
     }
 }

@@ -573,3 +573,40 @@ async fn the_catalog_lists_apps_by_key() {
         })
     );
 }
+
+#[tokio::test]
+async fn availability_offers_only_what_this_deployment_can_connect() {
+    let fake = FakeConnectors::new();
+    let (connectors, catalog) = services(&fake);
+    let router = connectors_router(
+        ConnectorsRouterState::<_, _, NameIsToken>::new(connectors, catalog, authorization())
+            .with_availability(Availability {
+                apps: false,
+                github: true,
+            }),
+    );
+    let harness = Harness {
+        router,
+        connected: Arc::default(),
+        removed: Arc::default(),
+    };
+
+    let (status, body) = harness
+        .send("GET", "/connectors/availability", "owner", None)
+        .await;
+
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, json!({ "apps": false, "github": true }));
+}
+
+#[tokio::test]
+async fn availability_offers_nothing_until_the_host_says_so() {
+    let harness = harness(&FakeConnectors::new());
+
+    let (status, body) = harness
+        .send("GET", "/connectors/availability", "owner", None)
+        .await;
+
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, json!({ "apps": false, "github": false }));
+}

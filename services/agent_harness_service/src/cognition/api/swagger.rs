@@ -21,8 +21,9 @@ use ai_usage::inbound::axum_router::{self as ai_usage_api};
 use connectors::inbound::axum_router::{self as connectors_api};
 use connectors::inbound::callbacks::{self as connectors_callbacks};
 use connectors::inbound::dto::{
-    AddServerRequest, CatalogAppResponse, CatalogPageResponse, ConnectStepResponse, ConnectorKind,
-    ConnectorResponse, ConnectorStatus, ConnectorTarget, UpdateConnectorRequest,
+    AddServerRequest, CatalogAppResponse, CatalogPageResponse, ConnectStepResponse,
+    ConnectorAvailabilityResponse, ConnectorKind, ConnectorResponse, ConnectorStatus,
+    ConnectorTarget, UpdateConnectorRequest,
 };
 use image_generation::inbound::axum_router::{self as image_generation_api};
 use import::inbound::axum_router::{self as import_api, RunImportRequest};
@@ -125,6 +126,7 @@ use utoipa::OpenApi;
             connectors_api::list_connectors,
             connectors_api::add_server,
             connectors_api::browse_catalog,
+            connectors_api::connector_availability,
             connectors_api::start_connect,
             connectors_api::complete_connect,
             connectors_api::update_connector,
@@ -314,6 +316,7 @@ use utoipa::OpenApi;
                 AddServerRequest,
                 UpdateConnectorRequest,
                 CatalogPageResponse,
+                ConnectorAvailabilityResponse,
                 CatalogAppResponse,
                 model_error_response::ErrorResponse,
             ),

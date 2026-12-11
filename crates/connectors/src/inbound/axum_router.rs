@@ -7,13 +7,14 @@
 
 use crate::domain::discovery::ConnectorCatalogService;
 use crate::domain::models::{
-    AddedBy, AgentAccount, ConnectingFor, ConnectorKey, ConnectorsError, ServerUrl,
+    AddedBy, AgentAccount, Availability, ConnectingFor, ConnectorKey, ConnectorsError, ServerUrl,
     is_agent_account,
 };
 use crate::domain::service::ConnectionManagementService;
 use crate::inbound::dto::{
-    AddServerRequest, CatalogPageResponse, CatalogParams, ConnectStepResponse, ConnectorPath,
-    ConnectorResponse, Importable, InvalidKey, UpdateConnectorRequest,
+    AddServerRequest, CatalogPageResponse, CatalogParams, ConnectStepResponse,
+    ConnectorAvailabilityResponse, ConnectorPath, ConnectorResponse, Importable, InvalidKey,
+    UpdateConnectorRequest,
 };
 use crate::inbound::managed::ManagedAccounts;
 use crate::inbound::{ConnectorHook, fire};
@@ -24,13 +25,13 @@ use axum::{
     response::IntoResponse,
     routing::{get, post},
 };
+use model_error_response::ErrorResponse;
 use quewd_authorization::{
     InternalOnly, MacroAuthorizationExtractor, MacroAuthorizationService, MacroAuthorizationState,
     UserOrInternal,
 };
 use quewd_user_id::cowlike::CowLike as _;
 use quewd_user_id::user_id::MacroUserIdStr;
-use model_error_response::ErrorResponse;
 use std::sync::Arc;
 
 #[cfg(test)]
@@ -67,6 +68,7 @@ pub struct ConnectorsRouterState<S, C, Auth> {
     on_connected: Option<ConnectorHook>,
     on_removed: Option<ConnectorHook>,
     pub(crate) managed: Option<Arc<dyn ManagedAccounts>>,
+    availability: Availability,
 }
 
 impl<S, C, Auth> Clone for ConnectorsRouterState<S, C, Auth> {
@@ -80,6 +82,7 @@ impl<S, C, Auth> Clone for ConnectorsRouterState<S, C, Auth> {
             on_connected: self.on_connected.clone(),
             on_removed: self.on_removed.clone(),
             managed: self.managed.clone(),
+            availability: self.availability,
         }
     }
 }
@@ -128,7 +131,14 @@ where
             on_connected: None,
             on_removed: None,
             managed: None,
+            availability: Availability::default(),
         }
+    }
+
+    /// What users can connect here at all; nothing until this is called.
+    pub fn with_availability(mut self, availability: Availability) -> Self {
+        self.availability = availability;
+        self
     }
 
     /// The apps Quewd can import from, which each listed connector reports
@@ -185,6 +195,10 @@ where
             get(list_connectors::<S, C, Auth>).post(add_server::<S, C, Auth>),
         )
         .route("/connectors/catalog", get(browse_catalog::<S, C, Auth>))
+        .route(
+            "/connectors/availability",
+            get(connector_availability::<S, C, Auth>),
+        )
         .route(
             "/connectors/{kind}/{id}",
             axum::routing::patch(update_connector::<S, C, Auth>)
@@ -394,6 +408,30 @@ where
             &state.importable_for(user).await,
         )),
     ))
+}
+
+#[utoipa::path(
+    get,
+    path = "/connectors/availability",
+    tag = "connectors",
+    operation_id = "connector_availability",
+    responses(
+        (status = 200, body = ConnectorAvailabilityResponse),
+        (status = 401, body = String),
+    )
+)]
+/// What the user can connect here at all: whether this deployment has a
+/// working client for catalog apps and for GitHub.
+pub async fn connector_availability<S, C, Auth>(
+    State(state): State<ConnectorsRouterState<S, C, Auth>>,
+    _authorization: MacroAuthorizationExtractor<Auth, UserOrInternal>,
+) -> Json<ConnectorAvailabilityResponse>
+where
+    S: ConnectionManagementService,
+    C: ConnectorCatalogService,
+    Auth: MacroAuthorizationService,
+{
+    Json(state.availability.into())
 }
 
 #[utoipa::path(

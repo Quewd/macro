@@ -925,3 +925,13 @@ impl<Context: Send + Sync + 'static> ToolSet<Context> for UserMcpTools {
         ToolSet::<Context>::routing_description(&self.0, tool_name)
     }
 }
+
+/// What users can connect on this process, whatever they hold: an app or
+/// GitHub this process has no working client for is not offered.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Availability {
+    /// Catalog apps: Pipedream or Quewd Connect is configured.
+    pub apps: bool,
+    /// GitHub, through the account link.
+    pub github: bool,
+}

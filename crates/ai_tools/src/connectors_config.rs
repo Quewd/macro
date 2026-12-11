@@ -12,6 +12,9 @@ use quewd_env::Environment;
 use quewd_env_var::maybe_env_var;
 use secretsmanager_client::{SecretManager, SecretsManager};
 
+#[cfg(test)]
+mod test;
+
 maybe_env_var! {
     struct ConnectorsEnv {
         /// Secrets Manager name (or local value) of the key native MCP
@@ -31,6 +34,10 @@ maybe_env_var! {
         PipedreamMcpUrl,
         /// Quewd's customer key for the Quewd Connect API.
         ConnectCustomerKey,
+        /// The GitHub OAuth client accounts are linked with.
+        GithubClientId,
+        /// Its secret.
+        GithubClientSecret,
         /// PostHog project token.
         PosthogApiKey,
         /// Regional PostHog origin; defaults to the US origin.
@@ -96,12 +103,35 @@ pub async fn connectors_config_from_env(
         mcp_oauth_client: mcp_oauth_client()?,
         mcp_pre_registered: pre_registered_providers(),
         pipedream,
+        github_link: github_link_configured(
+            value!(github_client_id).as_deref(),
+            value!(github_client_secret).as_deref(),
+        ),
         connect: connect_config(value!(connect_customer_key).as_deref())?,
         feature_flags: feature_flags_config(
             value!(posthog_api_key).as_deref(),
             value!(posthog_host).as_deref(),
         ),
     }))
+}
+
+/// A stand-in credential: blank, or a local stack's `local-…` boot
+/// placeholder, which satisfies a config loader but signs nobody in. The
+/// FusionAuth kickstart applies the same rule to the GitHub client.
+pub fn is_placeholder_credential(value: &str) -> bool {
+    let value = value.trim();
+    value.is_empty() || value.starts_with("local-")
+}
+
+/// Whether users can link GitHub: the GitHub OAuth client the
+/// authentication service links accounts with is a real one. Without it the
+/// link's identity provider does not exist and a link can never finish.
+pub fn github_link_configured(client_id: Option<&str>, client_secret: Option<&str>) -> bool {
+    matches!(
+        (client_id, client_secret),
+        (Some(id), Some(secret))
+            if !is_placeholder_credential(id) && !is_placeholder_credential(secret)
+    )
 }
 
 /// A host's Pipedream values, as read from its configuration.
@@ -136,6 +166,12 @@ pub fn pipedream_settings(
         tracing::info!("Pipedream credentials not set; Pipedream connectors disabled");
         return None;
     };
+    // A local stack's boot placeholders satisfy the loader but sign nobody
+    // in: every connect and catalog read would fail against Pipedream.
+    if is_placeholder_credential(&client_id) || is_placeholder_credential(&client_secret) {
+        tracing::info!("Pipedream credentials are placeholders; Pipedream connectors disabled");
+        return None;
+    }
     Some(PipedreamSettings {
         client: PipedreamConfig {
             client_id,

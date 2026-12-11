@@ -69,6 +69,9 @@ pub struct ConnectorsConfig {
     pub mcp_pre_registered: PreRegisteredProviders,
     /// Pipedream, when this process has its credentials.
     pub pipedream: Option<PipedreamSettings>,
+    /// Whether users can link GitHub: the authentication service has a real
+    /// GitHub OAuth client.
+    pub github_link: bool,
     /// Quewd Connect, when this process has its key.
     pub connect: Option<ConnectConfig>,
     /// The flag provider, when this process has its key. Without one,
@@ -110,7 +113,11 @@ pub struct Composed {
     pub catalog: ConnectorCatalog,
     /// Finishing sign-ins to servers by URL, for the OAuth callback route.
     pub sign_ins: ServerSignIns,
+    /// What users can connect on this process at all.
+    pub availability: Availability,
 }
+
+pub use crate::domain::models::Availability;
 
 /// The connection services over every source this process is configured
 /// for.
@@ -136,6 +143,10 @@ pub fn compose(
     redis: Arc<redis::Client>,
     auth_service: AuthServiceClient,
 ) -> Result<Composed, Report> {
+    let availability = Availability {
+        apps: config.pipedream.is_some() || config.connect.is_some(),
+        github: config.github_link,
+    };
     let http =
         McpHttp::new(AddressPolicy::for_environment(config.environment)).map_err(Report::new)?;
 
@@ -233,6 +244,7 @@ pub fn compose(
         catalog: Catalog::new(directory, connectors.clone()),
         sign_ins: ServerSignIns::new(Arc::new(sign_in), overlays),
         connectors,
+        availability,
     })
 }
 

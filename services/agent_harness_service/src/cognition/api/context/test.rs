@@ -837,6 +837,7 @@ fn test_connectors(pool: sqlx::PgPool) -> connectors::composition::Composed {
             ),
             mcp_pre_registered: connectors::composition::PreRegisteredProviders::empty(),
             pipedream: None,
+            github_link: false,
             connect: None,
             feature_flags: None,
         },

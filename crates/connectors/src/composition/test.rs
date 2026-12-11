@@ -29,6 +29,7 @@ fn setup() -> (ConnectorsConfig, Arc<redis::Client>, AuthServiceClient) {
         #[cfg(feature = "providers")]
         mcp_pre_registered: PreRegisteredProviders::empty(),
         pipedream: None,
+        github_link: false,
         connect: None,
         feature_flags: None,
     };

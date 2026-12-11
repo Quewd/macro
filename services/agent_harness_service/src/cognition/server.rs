@@ -992,6 +992,7 @@ pub async fn build(
         composed.catalog.clone(),
         authorization_state.clone(),
     )
+    .with_availability(composed.availability)
     .with_importable(importable_apps()?);
     // Imports still being rolled out show as importable only where their
     // flag is on (`Importable::with_flagged`).
