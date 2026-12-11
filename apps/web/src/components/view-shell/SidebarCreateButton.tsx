@@ -1,8 +1,11 @@
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
-import NotePencilIcon from '@icon/system/regular/note-pencil.svg';
-import { pressHandlers } from '@ui';
+import { Button, pressHandlers } from '@ui';
 import { type JSX, Show } from 'solid-js';
-import { ViewCreateButton } from './ViewCreateButton';
+import {
+  SIDEBAR_NEW_BUTTON_CLASS,
+  SidebarNewIcon,
+  ViewCreateButton,
+} from './ViewCreateButton';
 import { ViewSidebar } from './ViewSidebar';
 
 export function SidebarCreateHeader(props: {
@@ -49,19 +52,18 @@ export function SidebarCreateButton(props: {
     <Show
       when={!isTouchDevice()}
       fallback={
-        <ViewSidebar.Action
+        <Button
           ref={props.ref}
+          variant="secondary"
+          class={SIDEBAR_NEW_BUTTON_CLASS}
           {...pressHandlers((event) => {
             event.preventDefault();
             props.onCreate();
           })}
         >
-          <NotePencilIcon
-            data-sidebar-row-icon=""
-            class="size-4 shrink-0 text-ink"
-          />
+          <SidebarNewIcon />
           <span class="truncate">{props.label}</span>
-        </ViewSidebar.Action>
+        </Button>
       }
     >
       <ViewCreateButton

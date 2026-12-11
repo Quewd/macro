@@ -1,4 +1,8 @@
 import {
+  SIDEBAR_NEW_BUTTON_CLASS,
+  SidebarNewIcon,
+} from '@app/components/view-shell/ViewCreateButton';
+import {
   openQThread,
   syncQThread,
 } from '@app/features/q-assistant/primitives/q-thread';
@@ -11,10 +15,9 @@ import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
 import DotsThreeIcon from '@icon/system/regular/dots-three.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
-import PlusIcon from '@icon/system/regular/plus.svg';
 import SidebarIcon from '@icon/system/regular/sidebar-simple.svg';
 import { isRealNamePart, useOwnUserName } from '@queries/auth/user-name-self';
-import { cn } from '@ui';
+import { Button, cn } from '@ui';
 import {
   createEffect,
   createMemo,
@@ -263,15 +266,18 @@ export function MobileWebMenu() {
                 aria-label={t('nav.sidebar')}
                 class="flex shrink-0 flex-col gap-1 px-3 pt-1.5"
               >
-                <MenuRow
-                  icon={PlusIcon}
-                  label={t('nav.newItem')}
-                  filled
+                {/* The same matte black New with a fat + as the desktop sidebar. */}
+                <Button
+                  variant="secondary"
+                  class={SIDEBAR_NEW_BUTTON_CLASS}
+                  data-mobile-web-menu-new=""
                   onClick={() =>
                     fireAndForget(openNew(), 'mobile-web-menu-new')
                   }
-                  attributes={{ 'data-mobile-web-menu-new': '' }}
-                />
+                >
+                  <SidebarNewIcon />
+                  <span class="truncate">{t('nav.newItem')}</span>
+                </Button>
                 {/* quewd: the person's one ongoing thread, apart from New chat. */}
                 <MenuRow
                   icon={QuewdSwirlIcon}

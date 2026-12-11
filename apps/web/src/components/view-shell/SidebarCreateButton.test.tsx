@@ -33,4 +33,16 @@ describe('the sidebar New', () => {
     );
     expect(onCreate).not.toHaveBeenCalled();
   });
+
+  it('is the matte black rounded New with a fat +, half the sidebar wide', () => {
+    render(() => <SidebarCreateButton label="New" onCreate={() => {}} />);
+    const button = screen.getByRole('button', { name: 'New' });
+    expect(button.getAttribute('data-variant')).toBe('secondary');
+    expect(button.className).toContain('rounded-control');
+    expect(button.className).toContain('w-1/2');
+    expect(button.classList.contains('w-full')).toBe(false);
+    const plus = button.querySelector('[data-sidebar-new-icon]');
+    expect(plus?.getAttribute('data-macro-icon')).toBe('plus');
+    expect(plus?.getAttribute('class')).toContain('stroke-[3]');
+  });
 });

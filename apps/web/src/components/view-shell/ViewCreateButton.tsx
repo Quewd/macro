@@ -1,11 +1,28 @@
 import { t } from '@app/lib/i18n';
 import { fireAndForget } from '@core/util/fireAndForget';
 import CaretDownIcon from '@icon/system/regular/caret-down.svg';
-import NotePencilIcon from '@icon/system/regular/note-pencil.svg';
 import PlusIcon from '@icon/system/regular/plus.svg';
 import { createElementSize } from '@solid-primitives/resize-observer';
 import { Button, type ButtonProps, cn } from '@ui';
 import { createSignal, Show, splitProps } from 'solid-js';
+
+/**
+ * The navigation's New (Eric 2026-12-10): a matte black rounded rectangle
+ * about half the sidebar wide, left-aligned, with a fat + (Google Drive's
+ * "+ New"). Shared by the touch sidebar's New (`SidebarCreateButton`).
+ */
+export const SIDEBAR_NEW_BUTTON_CLASS =
+  'h-10 w-1/2 min-w-28 max-w-full justify-start gap-2 self-start rounded-control px-3.5 text-left text-sm font-medium text-ink';
+
+/** The sidebar New's + : our plus icon at a heavier stroke. */
+export function SidebarNewIcon() {
+  return (
+    <PlusIcon
+      data-sidebar-new-icon=""
+      class="size-[18px] shrink-0 stroke-[3]"
+    />
+  );
+}
 
 async function openCreatePalette() {
   const { setCreateMenuOpen } = await import('@app/features/command/Launcher');
@@ -82,16 +99,14 @@ export function ViewCreateButton(
           : (rest.onClick as ButtonProps['onClick'])
       }
       aria-haspopup={sidebar() ? 'dialog' : rest['aria-haspopup']}
-      // The navigation's New is a plain row with its icon, as ChatGPT's
-      // "New chat"; views keep the primary New in their title rows.
-      variant={sidebar() ? 'ghost' : 'primary'}
+      // The navigation's New is the matte black button with a fat +, as
+      // Drive's "+ New"; views keep the primary New in their title rows.
+      variant={sidebar() ? 'secondary' : 'primary'}
       size={local.iconOnly ? 'icon-md' : 'md'}
       aria-label={label()}
       tooltip={tooltip()}
       class={cn(
-        sidebar() &&
-          // A sidebar row: light grey, raised onto the plate on hover.
-          'h-(--sidebar-row-height) w-full min-w-0 justify-start gap-2 rounded-[var(--radius-control,10px)] px-(--sidebar-item-inset) text-left text-sm font-normal text-ink-muted hover:row-plate! hover:text-ink-muted',
+        sidebar() && SIDEBAR_NEW_BUTTON_CLASS,
         !sidebar() &&
           local.iconOnly === undefined &&
           !local.menu &&
@@ -100,7 +115,7 @@ export function ViewCreateButton(
       )}
     >
       <Show when={sidebar()} fallback={<PlusIcon class="size-4" />}>
-        <NotePencilIcon data-sidebar-row-icon="" class="size-4 shrink-0" />
+        <SidebarNewIcon />
       </Show>
       <Show when={!local.iconOnly}>
         <span
