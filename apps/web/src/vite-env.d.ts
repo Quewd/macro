@@ -11,6 +11,11 @@ interface ImportMetaEnv {
 
   /** `true` in bundles `just stack` builds, which count as local (`LOCAL_ONLY`). */
   readonly VITE_LOCAL_ONLY?: string;
+  /**
+   * Integrations whose Quewd OAuth app is registered: a comma list of ids
+   * (`gmail,slack,...`) or `all`. Unset rows read "Coming soon".
+   */
+  readonly VITE_QUEWD_INTEGRATIONS_READY?: string;
   readonly VITE_QUEWD_WEB_ORIGIN?: string;
   readonly VITE_QUEWD_ASSET_ORIGIN?: string;
   /**

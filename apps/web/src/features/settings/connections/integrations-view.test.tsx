@@ -73,12 +73,19 @@ vi.mock('@queries/connectors', () => ({
     isPending: false,
   }),
 }));
+// Pairing status reads the harness list and the local session bridge.
+vi.mock('@queries/harnesses/harnesses', () => ({
+  useHarnessesQuery: () => ({ isSuccess: true, data: [] }),
+}));
+vi.mock('@app/features/terminal-sessions/core/live', () => ({
+  bridgeClient: () => ({ computer: async () => undefined }),
+}));
 vi.mock('./add-custom-mcp-dialog', () => ({ AddCustomMcpDialog: () => null }));
 // Stand-ins for rows whose real sources read account, team and email queries.
 vi.mock('./integration-items', async (importOriginal) => {
   const actual = await importOriginal<typeof import('./integration-items')>();
   const item = (name: string, Actions: () => JSX.Element) => ({
-    id: name,
+    id: name.toLowerCase(),
     name,
     icon: null,
     description: `${name} description`,
@@ -208,13 +215,18 @@ const CUSTOM_SERVER = connector(
 
 beforeEach(() => {
   vi.clearAllMocks();
+  // Every Quewd app registered, so rows behave as they will once live.
+  vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', 'all');
   clearPendingConnectApp();
   mocks.connectors = [];
   mocks.readConnectors.mockResolvedValue([]);
   mocks.granolaConnected = false;
   setState({ runs: [], entities: [] });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllEnvs();
+});
 
 function startImport() {
   requestConnectApp('slack', 'import-slack-channels');
@@ -577,5 +589,25 @@ describe('unified Integrations page', () => {
       screen.getByRole('button', { name: 'Back to integrations' })
     );
     expect(screen.getByText('Integration catalog')).toBeTruthy();
+  });
+});
+
+describe('integrations without a Quewd app', () => {
+  it('offer no connect action and say Coming soon, unless already connected', () => {
+    vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
+    mocks.granolaConnected = true;
+    render(() => (
+      <IntegrationsView
+        onOpenEmailSettings={() => {}}
+        onOpenMacroMcp={() => {}}
+        onOpenLocalAgents={() => {}}
+      />
+    ));
+    expect(screen.queryByText('Manage slack')).toBeNull();
+    expect(screen.queryByText('Integration catalog')).toBeNull();
+    expect(screen.getAllByText('Coming soon').length).toBeGreaterThan(0);
+    // Granola is connected, so it keeps its status instead.
+    const granola = screen.getByText('Granola').closest('[role=row]');
+    expect(granola?.textContent).toContain('Connected');
   });
 });

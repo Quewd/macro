@@ -11,7 +11,10 @@ import ClaudeIcon from '@icon/claude-color.svg';
 import GmailIcon from '@icon/gmail-color.svg';
 import OutlookIcon from '@icon/outlook-color.svg';
 import DesktopIcon from '@icon/system/regular/desktop.svg';
+import type { ComputerHelper } from '@app/features/terminal-sessions/core/bridge';
+import { bridgeClient } from '@app/features/terminal-sessions/core/live';
 import { useOutlookAvailable } from '@queries/auth/outlook-link';
+import { useHarnessesQuery } from '@queries/harnesses/harnesses';
 import {
   GITHUB_CONNECTOR_KEY,
   useRemoveConnectorMutation,
@@ -20,7 +23,14 @@ import { useUserTeamsQuery } from '@queries/team/teams';
 import type { Team as TeamSummary } from '@service-auth/generated/schemas/team';
 import type { Link as EmailLink } from '@service-email/generated/schemas/link';
 import { SyncStatus } from '@service-email/generated/schemas/syncStatus';
-import { type Accessor, Match, Show, Switch } from 'solid-js';
+import {
+  type Accessor,
+  createSignal,
+  Match,
+  onCleanup,
+  Show,
+  Switch,
+} from 'solid-js';
 import { match } from 'ts-pattern';
 import {
   GRANOLA_APP_SLUG,
@@ -42,6 +52,7 @@ import {
   capabilityFor,
 } from './model';
 import { providerIcon } from './provider-meta';
+import { localAgentsState } from './readiness';
 import { useConnectionsView } from './view-state';
 
 export type IntegrationItemHosts = {
@@ -449,7 +460,7 @@ export function useGranolaItem(): IntegrationItem {
       />
     ),
     description:
-      'Import Granola meetings into Qonnect to make transcripts available to agents and team-level memory.',
+      'Import Granola meetings into Quewd so agents and your team can use the transcripts.',
     categories: ['Meetings'],
     get status(): IntegrationStatus {
       const status = granola.status();
@@ -471,18 +482,39 @@ export function useGranolaItem(): IntegrationItem {
   };
 }
 
-/** Quewd MCP setup for AI apps, and local coding agents when available. */
-export function aiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
+/** The paired helpers the session bridge on this Mac reports, once. */
+function useBridgeHelpers(): Accessor<ComputerHelper[] | undefined> {
+  const [helpers, setHelpers] = createSignal<ComputerHelper[]>();
+  let disposed = false;
+  onCleanup(() => {
+    disposed = true;
+  });
+  const load = async () => {
+    const found = await bridgeClient().computer();
+    if (!disposed) setHelpers(found);
+  };
+  fireAndForget(load(), 'integrations.bridge-helpers');
+  return helpers;
+}
+
+/**
+ * Two different things: the Quewd MCP server lets outside apps (Claude Code,
+ * Codex, ChatGPT) use Quewd; pairing runs Claude Code or Codex sessions on
+ * the user's own computer inside Quewd. Pairing shows Connected when one of
+ * the user's paired computers is online or the session bridge reports one.
+ */
+export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
   const items: IntegrationItem[] = [
     {
       id: 'macro-mcp',
-      name: 'Claude Code, Codex, and ChatGPT',
+      name: 'Use Quewd from Claude Code, Codex, ChatGPT',
       kind: 'mcp',
       icon: <ClaudeIcon />,
       description:
-        'Use your Quewd workspace from Claude Code, Codex, ChatGPT, Claude.ai, and IDEs through the Quewd MCP server.',
+        'Optional. Add the Quewd MCP server to those apps so they can read and change your Quewd work from there.',
       categories: ['AI apps'],
       status: 'available',
+      statusLabel: 'Optional',
       Actions: () => (
         <ConnectAction
           label="Set up"
@@ -494,25 +526,39 @@ export function aiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
     },
   ];
   const openLocal = hosts.onOpenLocalAgents;
-  if (openLocal) {
-    items.push({
-      id: 'local-agents',
-      name: 'Coding agents on your computer',
-      kind: 'native',
-      icon: <DesktopIcon />,
-      description:
-        'Pair your computer so Quewd agents run on Claude Code, Codex, OpenCode, OpenClaw, or Hermes there, with each session streamed into Quewd.',
-      categories: ['AI apps'],
-      status: 'available',
-      Actions: () => (
-        <ConnectAction
-          label="Set up"
-          variant="neutral"
-          ariaLabel="Set up local agents"
-          onClick={openLocal}
-        />
-      ),
-    });
-  }
+  if (!openLocal) return items;
+  const harnesses = useHarnessesQuery();
+  const helpers = useBridgeHelpers();
+  const state = () =>
+    localAgentsState(
+      harnesses.isSuccess ? harnesses.data : undefined,
+      helpers()
+    );
+  items.unshift({
+    id: 'local-agents',
+    name: 'Run Claude Code and Codex in Quewd',
+    kind: 'native',
+    icon: <DesktopIcon />,
+    get description() {
+      const paired = state().paired;
+      if (paired.length > 0) return `Paired: ${paired.join(', ')}`;
+      return 'Pair your computer so Quewd chats run on Claude Code, Codex or Hermes there, each session streamed into Quewd.';
+    },
+    categories: ['AI apps'],
+    get status() {
+      return state().status;
+    },
+    get statusLabel() {
+      return state().statusLabel;
+    },
+    Actions: () => (
+      <ConnectAction
+        label={state().status === 'available' ? 'Set up' : 'Manage'}
+        variant="neutral"
+        ariaLabel="Set up local agents"
+        onClick={openLocal}
+      />
+    ),
+  });
   return items;
 }

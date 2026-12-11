@@ -5,6 +5,7 @@ import { type Component, For, type JSX, Show } from 'solid-js';
 import { match } from 'ts-pattern';
 import { settingsTarget } from '../core/settings-target';
 import { type ConnectionState, StatusDot } from '../integration-ui';
+import { COMING_SOON } from './readiness';
 
 /** Whether an integration is in use; connected rows sort to the top. */
 export type IntegrationStatus = ConnectionState | 'available';
@@ -29,6 +30,8 @@ export type IntegrationItem = {
   status: IntegrationStatus;
   /** Overrides the status word, e.g. "Reconnect required". */
   statusLabel?: string;
+  /** Cannot connect here yet: no buttons, softened, "Coming soon". */
+  comingSoon?: boolean;
   /** Rendered in the row's trailing cell; reads its own reactive state. */
   Actions: Component;
 };
@@ -272,9 +275,65 @@ export function IntegrationItemRow(props: { item: IntegrationItem }) {
       categories={props.item.categories}
       status={props.item.status}
       statusLabel={props.item.statusLabel}
-      muted={props.item.status === 'disconnected'}
+      muted={props.item.status === 'disconnected' || props.item.comingSoon}
     >
-      <props.item.Actions />
+      <Show
+        when={!props.item.comingSoon}
+        fallback={
+          <span class="px-2 text-xs text-ink-muted @[640px]/integrations:hidden">
+            {COMING_SOON}
+          </span>
+        }
+      >
+        <props.item.Actions />
+      </Show>
     </IntegrationListRow>
   );
+}
+
+/**
+ * `item` as "Coming soon" when it cannot connect here (`ready` false) and
+ * is not already in use; a row someone connected keeps its actions.
+ */
+export function gateIntegration(
+  item: IntegrationItem,
+  ready: boolean
+): IntegrationItem {
+  if (ready) return item;
+  const gated = () => item.status === 'available';
+  return {
+    get id() {
+      return item.id;
+    },
+    get name() {
+      return item.name;
+    },
+    get badge() {
+      return item.badge;
+    },
+    get kind() {
+      return item.kind;
+    },
+    get icon() {
+      return item.icon;
+    },
+    get description() {
+      return item.description;
+    },
+    get categories() {
+      return item.categories;
+    },
+    get status() {
+      return item.status;
+    },
+    get statusLabel() {
+      return gated() ? COMING_SOON : item.statusLabel;
+    },
+    get comingSoon() {
+      return gated();
+    },
+    get Actions() {
+      return item.Actions;
+    },
+  };
 }

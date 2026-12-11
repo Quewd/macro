@@ -32,14 +32,16 @@ import { AddCustomMcpDialog } from './add-custom-mcp-dialog';
 import { AiProviderPage } from './ai-provider';
 import { CatalogRows } from './catalog-rows';
 import {
-  aiAppItems,
   type IntegrationItemHosts,
   useAgentProviderItem,
+  useAiAppItems,
   useEmailItems,
   useGithubItem,
   useGranolaItem,
 } from './integration-items';
 import {
+  gateIntegration,
+  type IntegrationItem,
   IntegrationItemRow,
   IntegrationsTable,
   matchesIntegration,
@@ -52,6 +54,7 @@ import {
   type ProviderId,
 } from './model';
 import { CATALOG_HIDDEN_SLUGS, OWN_ROW_APPS } from './provider-meta';
+import { isIntegrationReady } from './readiness';
 import { SlackChannelImportFlow } from './slack-channel-import/SlackChannelImportFlow';
 import { useConnectionsModel } from './use-connections-model';
 import {
@@ -226,7 +229,13 @@ function IntegrationsOverview(
   const [query, setQuery] = createSignal('');
   const [addingCustom, setAddingCustom] = createSignal(false);
   const view = useConnectionsView();
-  const catalog = createConnectorCatalogSearch(() => CATALOG_HIDDEN_SLUGS);
+  // The catalog is Pipedream's app directory; without Quewd's own Pipedream
+  // project every request fails, so it is neither fetched nor shown.
+  const catalogReady = isIntegrationReady('catalog');
+  const catalog = createConnectorCatalogSearch(
+    () => CATALOG_HIDDEN_SLUGS,
+    () => catalogReady
+  );
   const search = (value: string) => {
     setQuery(value);
     catalog.onSearchInput(value);
@@ -237,23 +246,33 @@ function IntegrationsOverview(
     useAgentProviderItem(props.model, 'linear'),
     useAgentProviderItem(props.model, 'notion'),
   ];
+  const gate = (item: IntegrationItem) =>
+    gateIntegration(item, isIntegrationReady(item.id));
   const emailItems = useEmailItems(props);
+  const gatedEmail = createMemo(() => emailItems().map(gate));
+  const gatedAgentTools = agentTools.map(gate);
   const otherItems = [
-    useGithubItem(props.model),
-    ...agentTools,
-    useGranolaItem(),
-    ...aiAppItems(props),
+    gate(useGithubItem(props.model)),
+    ...gatedAgentTools,
+    gate(useGranolaItem()),
+    ...useAiAppItems(props),
   ];
   // Agent tool rows need connector records; without them their state is unknown.
   const matching = () =>
-    [...emailItems(), ...otherItems].filter(
+    [...gatedEmail(), ...otherItems].filter(
       (item) =>
-        (props.agentToolsAvailable || !agentTools.includes(item)) &&
+        (props.agentToolsAvailable || !gatedAgentTools.includes(item)) &&
         matchesIntegration(item, query())
     );
   const inUse = () => matching().filter((item) => item.status !== 'available');
-  const available = () =>
-    matching().filter((item) => item.status === 'available');
+  // Rows that can connect now come before the ones coming soon.
+  const available = () => {
+    const rest = matching().filter((item) => item.status === 'available');
+    return [
+      ...rest.filter((item) => !item.comingSoon),
+      ...rest.filter((item) => item.comingSoon),
+    ];
+  };
   const leftovers = () =>
     props.model().leftovers.filter((row) => leftoverMatches(row, query()));
   // Servers the user added themselves lead the list.
@@ -279,7 +298,7 @@ function IntegrationsOverview(
       ])
   );
   const catalogEntries = createMemo(() =>
-    props.agentToolsAvailable
+    props.agentToolsAvailable && catalogReady
       ? catalog.entries().filter(
           (entry) =>
             !alreadyHave().has(entry.slug) &&
@@ -298,7 +317,7 @@ function IntegrationsOverview(
     matching().length === 0 &&
     leftovers().length === 0 &&
     catalogEntries().length === 0 &&
-    !catalog.query.isFetching;
+    !(catalogReady && catalog.query.isFetching);
 
   return (
     <>
@@ -341,7 +360,7 @@ function IntegrationsOverview(
         <For each={available()}>
           {(item) => <IntegrationItemRow item={item} />}
         </For>
-        <Show when={props.agentToolsAvailable}>
+        <Show when={props.agentToolsAvailable && catalogReady}>
           <CatalogRows catalog={catalog} entries={catalogEntries} />
         </Show>
       </IntegrationsTable>

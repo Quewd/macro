@@ -43,8 +43,9 @@ function nextCatalogCursor(page: CatalogPage) {
 }
 
 // Cached callbacks only close over the trimmed search string.
-function connectorCatalogQueryOptions(search: string) {
+function connectorCatalogQueryOptions(search: string, enabled = true) {
   return infiniteQueryOptions({
+    enabled,
     queryKey: connectorKeys.catalog(search).queryKey,
     queryFn: async ({ pageParam }: { pageParam: string | undefined }) =>
       await fetchCatalogPage(search, pageParam),
@@ -56,8 +57,13 @@ function connectorCatalogQueryOptions(search: string) {
 }
 
 /** Browse or search the apps the user can connect, most popular first. */
-function useConnectorCatalogQuery(search: () => string) {
-  return useInfiniteQuery(() => connectorCatalogQueryOptions(search().trim()));
+function useConnectorCatalogQuery(
+  search: () => string,
+  enabled: Accessor<boolean>
+) {
+  return useInfiniteQuery(() =>
+    connectorCatalogQueryOptions(search().trim(), enabled())
+  );
 }
 
 async function fetchIconPage() {
@@ -92,16 +98,17 @@ export function useConnectorCatalogIconsQuery() {
  * Debounced search over the connector catalog, shared by every surface that
  * offers apps to connect. Holds the query and the input/committed search
  * split; the caller owns presentation. `exclude` drops apps the surface has
- * already accounted for, by slug.
+ * already accounted for, by slug. `enabled` false never asks the server.
  */
 export function createConnectorCatalogSearch(
-  exclude: Accessor<ReadonlySet<string>>
+  exclude: Accessor<ReadonlySet<string>>,
+  enabled: Accessor<boolean> = () => true
 ) {
   const [searchInput, setSearchInput] = createSignal('');
   const onSearchInput = (value: string) => setSearchInput(value);
   const search = debouncedDependent(searchInput, SEARCH_DEBOUNCE_MS);
 
-  const query = useConnectorCatalogQuery(search);
+  const query = useConnectorCatalogQuery(search, enabled);
 
   const entries = (): CatalogApp[] => {
     if (!queryReadyGate(query)) return [];
