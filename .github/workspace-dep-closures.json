@@ -2851,6 +2851,7 @@
       "crates/single_flight",
       "crates/sqs_client",
       "crates/sqs_worker",
+      "crates/staff_admin",
       "crates/static_file_service_client",
       "crates/stripe_inbox",
       "crates/subsequence_match",
@@ -18070,6 +18071,24 @@
     ],
     "sqs_worker": [
       "crates/sqs_worker",
+      "crates/workspace-hack"
+    ],
+    "staff_admin": [
+      "crates/bot_id",
+      "crates/bot_token",
+      "crates/cowlike",
+      "crates/harness_id",
+      "crates/harness_token",
+      "crates/model-error-response",
+      "crates/model_user",
+      "crates/quewd_auth",
+      "crates/quewd_authorization",
+      "crates/quewd_env",
+      "crates/quewd_env_var",
+      "crates/quewd_user_id",
+      "crates/remote_env_var",
+      "crates/staff_admin",
+      "crates/user_quota",
       "crates/workspace-hack"
     ],
     "static_file": [
