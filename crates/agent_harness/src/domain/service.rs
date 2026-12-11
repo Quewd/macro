@@ -30,6 +30,7 @@ mod queue;
 mod reattach;
 mod session_mcp;
 mod warm;
+pub use warm::WarmModelPolicy;
 
 pub use idle::IDLE_RELEASE_NO_RETRY_FLAG;
 
@@ -282,6 +283,7 @@ pub struct AgentHarnessService<
     repositories: Option<Arc<dyn crate::domain::ports::ReachableRepositories>>,
     warm_lifecycle: Option<Arc<dyn agent_session::domain::warm::WarmSessionLifecycle>>,
     warm_tools: Arc<dyn agent_session::domain::ports::SessionToolCatalog>,
+    warm_model: Option<Arc<dyn warm::WarmModelPolicy>>,
     warm_reservations: Arc<tokio::sync::Mutex<warm::WarmReservations>>,
 }
 
@@ -319,6 +321,7 @@ impl<
             repositories: self.repositories.clone(),
             warm_lifecycle: self.warm_lifecycle.clone(),
             warm_tools: Arc::clone(&self.warm_tools),
+            warm_model: self.warm_model.clone(),
             warm_reservations: Arc::clone(&self.warm_reservations),
         }
     }
@@ -428,6 +431,7 @@ where
             repositories: None,
             warm_lifecycle: None,
             warm_tools: Arc::new(agent_session::domain::ports::NoOpToolCatalog),
+            warm_model: None,
             warm_reservations: Arc::default(),
         }
     }

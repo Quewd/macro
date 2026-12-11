@@ -665,6 +665,21 @@ describe('session refresh while signing out', () => {
     expect(refreshCalls()).toBe(2);
   });
 
+  // A poll timed into the sign-out (Settings' harness list, every 15 s) went
+  // out after the server ended the session and logged a 401 in the console.
+  test('sends no request while signing out, and sends again once resumed', async () => {
+    mockFetch.mockResolvedValue(jsonResponse(200, {}));
+    await suspendSessionRefresh();
+    const blocked = await fetchWithToken(RESOURCE_URL);
+    expect(blocked.isErr()).toBe(true);
+    expect(blocked._unsafeUnwrapErr()[0]?.code).toBe('NETWORK_ERROR');
+    expect(mockFetch).not.toHaveBeenCalled();
+
+    resumeSessionRefresh();
+    expect((await fetchWithToken(RESOURCE_URL)).isOk()).toBe(true);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
   test('waits for a refresh a login reset detached', async () => {
     const response = deferred<Response>();
     mockFetch
