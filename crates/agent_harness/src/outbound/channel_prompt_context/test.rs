@@ -1,8 +1,8 @@
 use super::*;
 use chrono::{DateTime, Utc};
 use entity_access::domain::models::{AccessLevel, Entity, EntityPermission};
-use quewd_uuid::Uuid;
 use messages::domain::{api::MockMessageReader, models::Message};
+use quewd_uuid::Uuid;
 
 struct Authorizer {
     allowed: bool,

@@ -13,10 +13,10 @@ use entity_access::domain::{
     models::{AccessError, EntityAccessReceipt, EntityType},
     ports::EntityAccessService,
 };
-use quewd_user_id::user_id::MacroUserIdStr;
 use messages::domain::{
     api::MessageReader, models::MessageParent, ports::MessageError, service::MessageWrite,
 };
+use quewd_user_id::user_id::MacroUserIdStr;
 use std::sync::Arc;
 
 trait ContextAuthorizer: Send + Sync + 'static {

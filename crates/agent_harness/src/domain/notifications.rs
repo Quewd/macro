@@ -59,8 +59,6 @@ use agent_session::domain::events::{
     AgentSessionLifecycleEvent, SessionIdentity, SessionSettledMetadata, WaitingForInputMetadata,
 };
 use agent_session::domain::model::{SessionSource, TurnId};
-use quewd_user_id::user_id::MacroUserIdStr;
-use quewd_uuid::Uuid;
 use model_entity::{Entity, EntityType};
 use model_notifications::{
     AgentSessionNotificationRef, AgentSessionOriginParent, AgentSessionSettledMetadata,
@@ -69,6 +67,8 @@ use model_notifications::{
 use notification::domain::models::apple::PushNotificationData;
 use notification::domain::models::request::SendNotificationRequestBuilder;
 use notification::domain::models::{Notification, SendNotificationRequest};
+use quewd_user_id::user_id::MacroUserIdStr;
+use quewd_uuid::Uuid;
 
 /// The namespace agent-session notification ids are derived in. Fixed
 /// forever: changing it would orphan every retraction of a notification

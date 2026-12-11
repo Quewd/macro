@@ -495,16 +495,25 @@ where
                 span.record("agent.warm.outcome", "refused_global_cap");
                 return Ok(None);
             }
-            if reservations
-                .values()
-                .filter(|(user, _)| user == &owner)
-                .count()
-                >= MAX_WARM_RESERVATIONS_PER_OWNER
-            {
-                span.record("agent.warm.outcome", "refused_owner_cap");
-                return Ok(None);
+            // Each page load reserves one and a page left behind never claims
+            // it, so the owner's oldest gives way rather than refusing a new one
+            // for the rest of its time to live.
+            let mut owned: Vec<_> = reservations
+                .iter()
+                .filter(|(_, (user, _))| user == &owner)
+                .map(|(id, (_, started))| (*id, *started))
+                .collect();
+            owned.sort_by_key(|(_, started)| *started);
+            let surplus = (owned.len() + 1).saturating_sub(MAX_WARM_RESERVATIONS_PER_OWNER);
+            let replaced: Vec<_> = owned.into_iter().take(surplus).map(|(id, _)| id).collect();
+            for old in &replaced {
+                reservations.remove(old);
             }
             reservations.insert(id, (owner.clone(), Instant::now()));
+            drop(reservations);
+            for old in replaced {
+                self.release_replaced_warm(old);
+            }
         }
         let request = OpenManagedSession {
             billing: Default::default(),
@@ -544,6 +553,30 @@ where
                 Ok(None)
             }
         }
+    }
+
+    /// Ends a reservation that gave way, in the background, unless a claim
+    /// revealed it first: a revealed session is someone's conversation.
+    fn release_replaced_warm(&self, id: AgentSessionId) {
+        let service = self.clone();
+        tokio::spawn(
+            async move {
+                let still_hidden = match service.inner.sessions.get_session(id).await {
+                    Ok(session) => {
+                        session.visibility == SessionVisibility::Hidden
+                            && session.thread_id.is_none()
+                    }
+                    // Still preparing, or already gone: expiry ends it.
+                    Err(_) => false,
+                };
+                if still_hidden
+                    && let Err(error) = service.execute(id, HarnessCommand::Delete).await
+                {
+                    tracing::warn!(error = ?error, session_id = %id, "releasing a replaced warm session failed");
+                }
+            }
+            .in_current_span(),
+        );
     }
 
     /// Periodic bounded cleanup, including reservations left by a previous process.

@@ -2,9 +2,9 @@ use std::sync::Arc;
 
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
+use model_user::UserContext;
 use quewd_authorization::{InternalIdentityClaims, MacroAuthorizationError};
 use quewd_user_id::user_id::MacroUserIdStr;
-use model_user::UserContext;
 use rootcause::Report;
 use tower::ServiceExt as _;
 

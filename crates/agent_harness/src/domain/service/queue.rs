@@ -464,7 +464,9 @@ where
         }
         // Sandboxed coders run for staff only (the admin role).
         let open_refused = match &command {
-            HarnessCommand::Open(open) if AgentKind::of(open.bot_id) == AgentKind::SandboxedCoder => {
+            HarnessCommand::Open(open)
+                if AgentKind::of(open.bot_id) == AgentKind::SandboxedCoder =>
+            {
                 !self.is_staff(Some(open.origin.actor())).await
             }
             _ => false,
