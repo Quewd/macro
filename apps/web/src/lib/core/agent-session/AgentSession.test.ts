@@ -1028,6 +1028,30 @@ describe('AgentSession', () => {
       live.release();
     });
 
+    // Typing right after Home loads: the row read was cancelled under it (the
+    // cache's authority moved as the session refreshed), and the chat showed
+    // "Couldn't load this chat" with no reply. A cancelled read is read again.
+    it('reads the row again when the first read was cancelled', async () => {
+      vi.useFakeTimers();
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+      harness.get
+        .mockResolvedValueOnce(
+          err([
+            { code: 'UNKNOWN_ERROR', message: 'The request was cancelled.' },
+          ])
+        )
+        .mockResolvedValue(ok(session));
+
+      const live = AgentSession.acquire(SESSION);
+      const loaded = live.load();
+      await vi.advanceTimersByTimeAsync(1_000);
+
+      expect(await loaded).toEqual({ session, bot });
+      live.release();
+    });
+
     it('gives up as a retryable failure, not denied access, if it never clears', async () => {
       vi.useFakeTimers();
       onTestFinished(() => {
