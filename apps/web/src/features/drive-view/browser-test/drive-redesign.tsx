@@ -5,7 +5,16 @@ import { MutationUndoProvider } from '@queries/undo';
 import '@fontsource-variable/inter';
 import '@app/index.css';
 import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
-import { soundsOpen } from '@app/features/quewd-data/sounds-open';
+import {
+  assetsSideView,
+  soundsOpen,
+} from '@app/features/quewd-data/sounds-open';
+
+const fixtureEmptySideView = () => {
+  const view = assetsSideView();
+  return view && view !== 'sounds' ? view : undefined;
+};
+
 import { CollectionPanes, ViewShell } from '@app/components/view-shell';
 import { CreateContextProvider } from '@app/features/command/context/create-context';
 import { AnalyticsContextProvider } from '@app/lib/analytics/analytics-context';
@@ -99,7 +108,11 @@ import { DriveRedesignMobileWorkspace } from '../views/mobile/drive-redesign-mob
 import { DriveRedesignGrid } from '../views/redesign/drive-redesign-grid';
 import { DriveRedesignHeader } from '../views/redesign/drive-redesign-header';
 import { DriveRedesignList } from '../views/redesign/drive-redesign-list';
-import { DriveRedesignSidebarContent } from '../views/redesign/drive-redesign-sidebar';
+import { DriveRedesignSideEmpty } from '../views/redesign/drive-redesign-side-empty';
+import {
+  DriveRedesignSidebarContent,
+  DriveSidebarTrash,
+} from '../views/redesign/drive-redesign-sidebar';
 import { DriveRedesignStarred } from '../views/redesign/drive-redesign-starred';
 import { DriveRedesignTrash } from '../views/redesign/drive-redesign-trash';
 import { folderToProjectEntity } from '../views/shared/use-drive-display-items';
@@ -246,8 +259,23 @@ const SEEDED_FOLDERS: DriveFolderMetadata[] = [
   },
 ];
 
+/** `?clients` adds a Clients category with two client folders. */
+const CLIENT_FOLDERS: DriveFolderMetadata[] = params.has('clients')
+  ? [
+      { id: 'folder-clients', name: 'Clients', parentId: null },
+      { id: 'folder-client-a', name: 'acmeads', parentId: 'folder-clients' },
+      { id: 'folder-client-b', name: 'bobsmith', parentId: 'folder-clients' },
+    ].map((folder) => ({
+      ...folder,
+      userId: ALICE_ID,
+      createdAt: minsAgo(400),
+      updatedAt: minsAgo(60),
+    }))
+  : [];
+
 const INITIAL_FOLDERS: DriveFolderMetadata[] = [
   ...SEEDED_FOLDERS,
+  ...CLIENT_FOLDERS,
   ...manyIndexes().map((i) => ({
     id: `folder-many-${i}`,
     name: `Client Folder ${padded(i)}`,
@@ -1315,8 +1343,9 @@ function DriveRedesignFixture() {
                                           <Show
                                             when={!realSidebar}
                                             fallback={
-                                              <div class="h-full overflow-y-auto border-r border-edge-muted bg-panel p-2">
+                                              <div class="flex h-full flex-col overflow-y-auto border-r border-edge-muted bg-panel p-2">
                                                 <DriveRedesignSidebarContent />
+                                                <DriveSidebarTrash />
                                               </div>
                                             }
                                           >
@@ -1421,6 +1450,15 @@ function DriveRedesignFixture() {
                                                           when={soundsOpen()}
                                                         >
                                                           <QuewdSounds />
+                                                        </Match>
+                                                        <Match
+                                                          when={fixtureEmptySideView()}
+                                                        >
+                                                          {(view) => (
+                                                            <DriveRedesignSideEmpty
+                                                              view={view()}
+                                                            />
+                                                          )}
                                                         </Match>
                                                         <Match when={isTrash()}>
                                                           <DriveRedesignTrash />

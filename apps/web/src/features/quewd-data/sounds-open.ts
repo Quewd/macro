@@ -1,5 +1,24 @@
 import { createSignal } from 'solid-js';
 
+/**
+ * Assets rows that show their own pane instead of the folder view. Sounds has
+ * data (Audio); the others have no backing data yet and show an empty view.
+ */
+export type AssetsSideView =
+  | 'sounds'
+  | 'recordings'
+  | 'luts'
+  | 'overlays'
+  | 'transitions'
+  | 'studio';
+
+const [assetsSideView, setAssetsSideView] = createSignal<
+  AssetsSideView | undefined
+>();
+
 /** Whether the Assets pane shows Sounds instead of the folder view. */
-const [soundsOpen, setSoundsOpen] = createSignal(false);
-export { setSoundsOpen, soundsOpen };
+const soundsOpen = () => assetsSideView() === 'sounds';
+const setSoundsOpen = (open: boolean) =>
+  setAssetsSideView(open ? 'sounds' : undefined);
+
+export { assetsSideView, setAssetsSideView, setSoundsOpen, soundsOpen };

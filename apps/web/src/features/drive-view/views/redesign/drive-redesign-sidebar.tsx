@@ -12,8 +12,9 @@ import { FavoriteUnreadIndicator } from '@app/features/favorites/FavoriteUnreadI
 import { createFolderDropTargets } from '@app/features/next-soup/actions';
 import { QuewdSidebarSection } from '@app/features/quewd-data/QuewdSidebarSection';
 import {
-  setSoundsOpen,
-  soundsOpen,
+  type AssetsSideView,
+  assetsSideView,
+  setAssetsSideView,
 } from '@app/features/quewd-data/sounds-open';
 import { SidebarRoutineSuggestions } from '@app/features/routine-suggestions/routine-suggestions';
 import { TutorialSidebarItem } from '@app/features/video-tutorials';
@@ -22,13 +23,20 @@ import { useFavoriteDisplayName } from '@app/util/favorites';
 import { useSplitPanel } from '@components/app/split-layout/layoutUtils';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { isEntityDragData } from '@entity';
+import AddressBookIcon from '@icon/system/regular/address-book.svg';
+import ArrowsLeftRightIcon from '@icon/system/regular/arrows-left-right.svg';
+import CaretDownIcon from '@icon/system/regular/caret-down.svg';
+import CircleHalfIcon from '@icon/system/regular/circle-half.svg';
 import ClockIcon from '@icon/system/regular/clock.svg';
 import FolderIcon from '@icon/system/regular/folder.svg';
-import FolderPlusIcon from '@icon/system/regular/folder-plus.svg';
 import ImageIcon from '@icon/system/regular/image.svg';
 import SearchIcon from '@icon/system/regular/magnifying-glass.svg';
+import PlusIcon from '@icon/system/regular/plus.svg';
+import RecordIcon from '@icon/system/regular/record.svg';
+import SlidersHorizontalIcon from '@icon/system/regular/sliders-horizontal.svg';
 import SpeakerIcon from '@icon/system/regular/speaker-high.svg';
 import SquaresFourIcon from '@icon/system/regular/squares-four.svg';
+import StackIcon from '@icon/system/regular/stack.svg';
 import StarIcon from '@icon/system/regular/star.svg';
 import TextTIcon from '@icon/system/regular/text-t.svg';
 import TrashIcon from '@icon/system/regular/trash-simple.svg';
@@ -38,7 +46,15 @@ import VideoCameraIcon from '@icon/system/regular/video-camera.svg';
 import type { Favorite } from '@service-storage/generated/schemas/favorite';
 import { createDroppable, useDragDropContext } from '@thisbeyond/solid-dnd';
 import { Button, cn } from '@ui';
-import { createMemo, createSignal, createUniqueId, For, Show } from 'solid-js';
+import {
+  type Component,
+  createMemo,
+  createSignal,
+  createUniqueId,
+  For,
+  type JSX,
+  Show,
+} from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { InlineNameInput } from '../../components/redesign/inline-name-input';
 import { RedesignFolderTree } from '../../components/redesign/redesign-folder-tree';
@@ -46,11 +62,16 @@ import { useDriveView } from '../../context/drive-context';
 import { useDriveRedesign } from '../../context/drive-redesign-context';
 import type { DriveFolderMetadata } from '../../context/drive-source';
 import {
+  CLIENTS_FOLDER_NAME,
+  findClientsRoot,
+  splitAssetCategories,
+} from '../../core/asset-categories';
+import {
   countDirectSubfolders,
   splitOwnedAndSharedFolders,
 } from '../../core/drive-items';
 import { buildFolderTree, filterFolderTree } from '../../core/folder-tree';
-import type { DriveTab } from '../../core/types';
+import type { DriveFolderNode, DriveTab } from '../../core/types';
 import { DriveLocationMenu } from '../../drive-location-menu';
 import { DriveRedesignCreateMenu } from '../../drive-redesign-create-menu';
 import { createDriveFolderSearch } from '../../primitives/drive-folder-search';
@@ -81,25 +102,6 @@ function DriveSidebarFavorite(props: {
     </FavoriteContextMenu>
   );
 }
-
-/** Quick rows for the Type facet, in the order Assets lists them. */
-const KIND_ROWS = [
-  {
-    facet: 'file-image',
-    icon: ImageIcon,
-    label: () => t('drive.filterTypeImages'),
-  },
-  {
-    facet: 'file-video',
-    icon: VideoCameraIcon,
-    label: () => t('drive.filterTypeVideos'),
-  },
-  {
-    facet: 'doc-markdown',
-    icon: TextTIcon,
-    label: () => t('drive.sidebarText'),
-  },
-] as const;
 
 function TrashNavDropItem(props: { active: boolean; onClick: () => void }) {
   const { host } = useDriveRedesign();
@@ -160,6 +162,152 @@ function TrashNavDropItem(props: { active: boolean; onClick: () => void }) {
   );
 }
 
+/** Quick rows for the Type facet, in the order Assets lists them. */
+const KIND_ROWS = [
+  {
+    facet: 'file-image',
+    icon: ImageIcon,
+    label: () => t('drive.filterTypeImages'),
+  },
+  {
+    facet: 'file-video',
+    icon: VideoCameraIcon,
+    label: () => t('drive.filterTypeVideos'),
+  },
+] as const;
+
+/** Rows with no backing data yet: each opens an empty view. */
+const LIBRARY_ROWS = [
+  { view: 'luts', icon: CircleHalfIcon, label: () => t('drive.sidebarLuts') },
+  {
+    view: 'overlays',
+    icon: StackIcon,
+    label: () => t('drive.sidebarOverlays'),
+  },
+  {
+    view: 'transitions',
+    icon: ArrowsLeftRightIcon,
+    label: () => t('drive.sidebarTransitions'),
+  },
+] as const;
+
+function SidebarDivider() {
+  return (
+    <div
+      role="separator"
+      class="mx-(--sidebar-item-inset) my-1.5 h-px bg-edge-divider"
+    />
+  );
+}
+
+function RowCount(props: { count: number }) {
+  return (
+    <Show when={props.count > 0}>
+      <span class="shrink-0 rounded-full bg-edge-muted px-1.5 text-[11px] leading-4 tabular-nums text-ink-subtle">
+        {props.count}
+      </span>
+    </Show>
+  );
+}
+
+/**
+ * A folder category (Clients or Projects): a row with its count, a + that
+ * makes a folder in it, and a chevron that shows its folders.
+ */
+function CategoryRow(props: {
+  category: 'clients' | 'projects';
+  icon: Component<{ class?: string }>;
+  label: string;
+  addLabel: string;
+  count: number;
+  active: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onClick: () => void;
+  onAdd: () => void;
+  /** Projects carries the folder search for every folder list. */
+  search?: { label: string; onToggle: () => void };
+  children: JSX.Element;
+}) {
+  return (
+    <div class="min-w-0" data-assets-category={props.category}>
+      <div class="relative min-w-0">
+        <ViewSidebar.Item
+          active={props.active}
+          onClick={props.onClick}
+          class={cn('pr-16 touch:pr-22', props.search && 'pr-22 touch:pr-30')}
+        >
+          <ViewSidebar.Icon>
+            <Dynamic
+              component={props.icon}
+              class="size-4 shrink-0"
+              aria-hidden="true"
+            />
+          </ViewSidebar.Icon>
+          <span class="min-w-0 flex-1 truncate">{props.label}</span>
+          <RowCount count={props.count} />
+        </ViewSidebar.Item>
+        <span class="absolute right-(--sidebar-action-inset) top-1/2 flex -translate-y-1/2 items-center">
+          <Show when={props.search}>
+            {(search) => (
+              <ViewSidebar.Control
+                class="rounded-md"
+                aria-label={search().label}
+                onClick={search().onToggle}
+              >
+                <SearchIcon class="size-3 touch:size-4" />
+              </ViewSidebar.Control>
+            )}
+          </Show>
+          <ViewSidebar.Control
+            class="rounded-md"
+            aria-label={props.addLabel}
+            onClick={props.onAdd}
+          >
+            <PlusIcon class="size-3 touch:size-4" />
+          </ViewSidebar.Control>
+          <ViewSidebar.Control
+            class="rounded-md"
+            aria-label={`${props.open ? 'Collapse' : 'Expand'} ${props.label}`}
+            aria-expanded={props.open}
+            onClick={() => props.onOpenChange(!props.open)}
+          >
+            <CaretDownIcon
+              class={cn(
+                'size-3 touch:size-4 transition-transform -rotate-90',
+                props.open && 'rotate-0'
+              )}
+            />
+          </ViewSidebar.Control>
+        </span>
+      </div>
+      <ViewSidebar.Branch open={props.open}>
+        {props.children}
+      </ViewSidebar.Branch>
+    </div>
+  );
+}
+
+export function DriveSidebarTrash(props: { onNavigate?: () => void }) {
+  const { state } = useDriveView();
+  const isTrash = () => {
+    const loc = state.value().location;
+    return !assetsSideView() && loc.kind === 'tab' && loc.tab === 'trash';
+  };
+  return (
+    <ViewSidebar.Nav aria-label={t('drive.trash')} class="mt-auto">
+      <TrashNavDropItem
+        active={isTrash()}
+        onClick={() => {
+          setAssetsSideView(undefined);
+          state.selectTab('trash');
+          props.onNavigate?.();
+        }}
+      />
+    </ViewSidebar.Nav>
+  );
+}
+
 export function DriveRedesignSidebarContent(props: {
   onNavigate?: () => void;
 }) {
@@ -172,8 +320,6 @@ export function DriveRedesignSidebarContent(props: {
   });
   const rootDropTarget = createDropTarget?.(() => null);
 
-  const folderSearch = createDriveFolderSearch();
-
   const foldersById = createMemo(() => {
     const map = new Map<string, DriveFolderMetadata>();
     for (const folder of sidebar.folders()) map.set(folder.id, folder);
@@ -184,18 +330,29 @@ export function DriveRedesignSidebarContent(props: {
     countDirectSubfolders(sidebar.folders())
   );
 
+  const folderSearch = createDriveFolderSearch();
+  const searching = () => Boolean(folderSearch.query().trim());
   const split = createMemo(() =>
     splitOwnedAndSharedFolders(sidebar.folders(), actions.userId())
   );
-
-  const ownedTree = createMemo(() =>
-    filterFolderTree(buildFolderTree(split().owned), folderSearch.query())
-  );
+  const owned = createMemo(() => split().owned);
   const sharedTree = createMemo(() =>
     filterFolderTree(buildFolderTree(split().shared), folderSearch.query())
   );
-
   const [sharedFoldersOpen, setSharedFoldersOpen] = createSignal(true);
+  const clientsRoot = createMemo(() =>
+    findClientsRoot(owned(), actions.userId())
+  );
+  const categories = createMemo(() => {
+    const { clients, projects } = splitAssetCategories(
+      buildFolderTree(owned()),
+      clientsRoot()?.id
+    );
+    return {
+      clients: filterFolderTree(clients, folderSearch.query()),
+      projects: filterFolderTree(projects, folderSearch.query()),
+    };
+  });
 
   const selectedFolder = () => {
     const loc = state.value().location;
@@ -203,7 +360,7 @@ export function DriveRedesignSidebarContent(props: {
   };
 
   const isTabActive = (tab: DriveTab) => {
-    if (soundsOpen()) return false;
+    if (assetsSideView()) return false;
     const loc = state.value().location;
     if (tab === 'owned' && loc.kind === 'folder' && loc.id === null) {
       return true;
@@ -212,7 +369,7 @@ export function DriveRedesignSidebarContent(props: {
   };
 
   const navigateTab = (tab: DriveTab) => {
-    setSoundsOpen(false);
+    setAssetsSideView(undefined);
     state.selectTab(tab);
     props.onNavigate?.();
   };
@@ -221,7 +378,7 @@ export function DriveRedesignSidebarContent(props: {
     const { location, facets } = state.value();
     const kinds = facets.type ?? [];
     return (
-      !soundsOpen() &&
+      !assetsSideView() &&
       location.kind === 'tab' &&
       location.tab === 'owned' &&
       kinds.length === 1 &&
@@ -230,14 +387,19 @@ export function DriveRedesignSidebarContent(props: {
   };
 
   const selectKind = (facet: string) => {
-    setSoundsOpen(false);
+    setAssetsSideView(undefined);
     state.selectTab('owned');
     state.setFacetValues('type', [facet]);
     props.onNavigate?.();
   };
 
+  const openSideView = (view: AssetsSideView) => {
+    setAssetsSideView(view);
+    props.onNavigate?.();
+  };
+
   const selectFolder = (id: string | null) => {
-    setSoundsOpen(false);
+    setAssetsSideView(undefined);
     state.selectFolder(id);
     props.onNavigate?.();
   };
@@ -247,6 +409,9 @@ export function DriveRedesignSidebarContent(props: {
       state.toggleFolder(id);
     }
   };
+
+  const [clientsOpen, setClientsOpen] = createSignal(true);
+  const projectsOpen = () => state.value().rootOpen;
 
   const renamingSidebarId = () => {
     const target = inlineEdit.renaming();
@@ -276,249 +441,337 @@ export function DriveRedesignSidebarContent(props: {
     });
   };
 
-  return (
-    <>
-      <ViewSidebar.Section
-        id="views"
-        label={t('viewMenus.driveViews')}
-        headerless
-      >
-        <ViewSidebar.Nav aria-label={t('viewMenus.driveViews')}>
-          <DriveLocationMenu location={{ kind: 'tab', tab: 'owned' }}>
-            <div
-              ref={(el) => rootDropTarget?.ref(el)}
-              class={cn(
-                'rounded-lg transition-colors',
-                rootDropTarget?.isOver() &&
-                  'bg-accent/12 outline-2 -outline-offset-2 outline-accent'
-              )}
-            >
-              <ViewSidebar.Item
-                active={
-                  isTabActive('owned') && !state.value().facets.type?.length
-                }
-                onClick={() => navigateTab('owned')}
-              >
-                <ViewSidebar.Icon>
-                  <SquaresFourIcon class="size-4 shrink-0" aria-hidden="true" />
-                </ViewSidebar.Icon>
-                <span class="truncate">{t('drive.sidebarAll')}</span>
-              </ViewSidebar.Item>
-            </div>
-          </DriveLocationMenu>
-          <DriveLocationMenu location={{ kind: 'tab', tab: 'starred' }}>
-            <ViewSidebar.Item
-              active={isTabActive('starred')}
-              onClick={() => navigateTab('starred')}
-            >
-              <ViewSidebar.Icon>
-                <StarIcon class="size-4 shrink-0" aria-hidden="true" />
-              </ViewSidebar.Icon>
-              <span class="min-w-0 flex-1 truncate">
-                {t('drive.sidebarFavorites')}
-              </span>
-              <Show when={sidebar.favorites().length > 0}>
-                <span class="shrink-0 text-[11px] tabular-nums text-ink-subtle">
-                  {sidebar.favorites().length}
-                </span>
-              </Show>
-            </ViewSidebar.Item>
-          </DriveLocationMenu>
-          <DriveLocationMenu location={{ kind: 'tab', tab: 'shared' }}>
-            <ViewSidebar.Item
-              active={isTabActive('shared')}
-              onClick={() => navigateTab('shared')}
-            >
-              <ViewSidebar.Icon>
-                <UsersIcon class="size-4 shrink-0" aria-hidden="true" />
-              </ViewSidebar.Icon>
-              <span class="truncate">{t('drive.sidebarShared')}</span>
-            </ViewSidebar.Item>
-          </DriveLocationMenu>
-          <DriveLocationMenu location={{ kind: 'tab', tab: 'recent' }}>
-            <ViewSidebar.Item
-              active={isTabActive('recent')}
-              onClick={() => navigateTab('recent')}
-            >
-              <ViewSidebar.Icon>
-                <ClockIcon class="size-4 shrink-0" aria-hidden="true" />
-              </ViewSidebar.Icon>
-              <span class="truncate">{t('drive.recent')}</span>
-            </ViewSidebar.Item>
-          </DriveLocationMenu>
-        </ViewSidebar.Nav>
-        {/* File kinds, as the Assets filter's Type facet. */}
-        <ViewSidebar.Nav aria-label={t('drive.sidebarKinds')}>
-          <For each={KIND_ROWS}>
-            {(row) => (
-              <ViewSidebar.Item
-                active={isKindActive(row.facet)}
-                onClick={() => selectKind(row.facet)}
-              >
-                <ViewSidebar.Icon>
-                  <Dynamic
-                    component={row.icon}
-                    class="size-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                </ViewSidebar.Icon>
-                <span class="truncate">{row.label()}</span>
-              </ViewSidebar.Item>
-            )}
-          </For>
-          <ViewSidebar.Item
-            active={soundsOpen()}
-            onClick={() => {
-              setSoundsOpen(true);
-              props.onNavigate?.();
-            }}
-            data-quewd-sounds-nav=""
-          >
-            <ViewSidebar.Icon>
-              <SpeakerIcon class="size-4 shrink-0" aria-hidden="true" />
-            </ViewSidebar.Icon>
-            <span class="min-w-0 flex-1 truncate">{t('drive.sounds')}</span>
-          </ViewSidebar.Item>
-        </ViewSidebar.Nav>
-      </ViewSidebar.Section>
+  const creatingInClients = () => {
+    const root = clientsRoot();
+    return Boolean(root && creatingSidebarParentId() === root.id);
+  };
 
-      <CollapsibleSection.Root
-        sectionId="folders"
-        sectionLabel={t('drive.sidebarProjects')}
-        open={state.value().rootOpen}
-        onOpenChange={state.setRootOpen}
+  /** + on Clients: a client folder, inside Clients (made first if missing). */
+  const addClientFolder = async () => {
+    setClientsOpen(true);
+    const rootId =
+      clientsRoot()?.id ??
+      (await host.createFolderInline(CLIENTS_FOLDER_NAME, null));
+    if (!rootId) return;
+    inlineEdit.startCreateFolder({ parentId: rootId, surface: 'sidebar' });
+  };
+
+  const addProjectFolder = () => {
+    state.setRootOpen(true);
+    inlineEdit.startCreateFolder({ parentId: null, surface: 'sidebar' });
+  };
+
+  const folderTree = (nodes: () => DriveFolderNode[]) => (
+    <RedesignFolderTree
+      nodes={nodes()}
+      foldersById={foldersById()}
+      subfolderCounts={subfolderCounts()}
+      selectedId={selectedFolder()}
+      expandedIds={state.value().expandedFolderIds}
+      searching={searching()}
+      userId={actions.userId()}
+      splitId={panel?.handle.id}
+      locationMenu={DriveLocationMenu}
+      createDropTarget={createDropTarget}
+      renamingId={renamingSidebarId()}
+      creatingParentId={creatingSidebarParentId()}
+      inlinePending={inlineEdit.isPending()}
+      onToggle={state.toggleFolder}
+      onExpand={expandFolder}
+      onSelect={selectFolder}
+      onStartCreateSubfolder={(parentId) =>
+        inlineEdit.startCreateFolder({ parentId, surface: 'sidebar' })
+      }
+      onCommitRename={commitSidebarRename}
+      onCancelRename={inlineEdit.cancelRename}
+      onCommitCreateFolder={commitSidebarCreate}
+      onCancelCreateFolder={inlineEdit.cancelCreateFolder}
+    />
+  );
+
+  /** The new folder's own row stands in while its name is written. */
+  const newFolderRow = (parentId: () => string | null) => (
+    <Show when={creatingSidebarParentId() === parentId()}>
+      <div
+        class={cn(
+          'mb-0.5 flex h-(--sidebar-row-height) items-center gap-1.5 px-2',
+          inlineEdit.isPending() && 'hidden'
+        )}
       >
-        <CollapsibleSection.Header>
-          <CollapsibleSection.Trigger class="flex-1">
-            <span class="min-w-0 truncate">{t('drive.sidebarProjects')}</span>
-            <CollapsibleSection.Indicator />
-          </CollapsibleSection.Trigger>
-          <CollapsibleSection.Action
-            aria-label={t('drive.newFolderInline')}
-            onClick={() => {
-              state.setRootOpen(true);
-              inlineEdit.startCreateFolder({
-                parentId: null,
-                surface: 'sidebar',
-              });
-            }}
-          >
-            <FolderPlusIcon class="size-3.5" />
-          </CollapsibleSection.Action>
-          <CollapsibleSection.Action
-            aria-label={t('drive.searchFolders')}
-            onClick={() => {
-              folderSearch.toggle();
-              if (folderSearch.isOpen()) state.setRootOpen(true);
-            }}
-          >
-            <SearchIcon class="size-3.5" />
-          </CollapsibleSection.Action>
-        </CollapsibleSection.Header>
-        <CollapsibleSection.Content>
-          <Show when={folderSearch.isOpen()}>
-            <SearchBar
-              label={t('drive.folders')}
-              placeholder={t('drive.folders')}
-              value={folderSearch.query()}
-              onValueChange={folderSearch.setQuery}
-              class="mb-2"
-            />
-          </Show>
-          <ViewSidebar.Nav aria-label={t('drive.myFolders')}>
-            <Show when={creatingSidebarParentId() === null}>
-              {/* The new folder's own row stands in while its name is written. */}
-              <div
-                class={cn(
-                  'mb-0.5 flex h-(--sidebar-row-height) items-center gap-1.5 px-2',
-                  inlineEdit.isPending() && 'hidden'
-                )}
-              >
-                <FolderIcon class="size-4 shrink-0 text-accent" />
-                <InlineNameInput
-                  initialValue=""
-                  isFolder
-                  placeholder={t('drive.folderNamePlaceholder')}
-                  ariaLabel={t('drive.newFolderInputLabel')}
-                  disabled={inlineEdit.isPending()}
-                  onCommit={(name) => commitSidebarCreate(null, name)}
-                  onCancel={inlineEdit.cancelCreateFolder}
-                />
-              </div>
-            </Show>
-            <Show
-              when={!sidebar.foldersLoading()}
-              fallback={
-                <p role="status" class="px-3 py-2 text-xs text-ink-muted">
-                  {t('drive.loadingMore')}
-                </p>
+        <FolderIcon class="size-4 shrink-0 text-accent" />
+        <InlineNameInput
+          initialValue=""
+          isFolder
+          placeholder={t('drive.folderNamePlaceholder')}
+          ariaLabel={t('drive.newFolderInputLabel')}
+          disabled={inlineEdit.isPending()}
+          onCommit={(name) => commitSidebarCreate(parentId(), name)}
+          onCancel={inlineEdit.cancelCreateFolder}
+        />
+      </div>
+    </Show>
+  );
+
+  const foldersState = (content: JSX.Element) => (
+    <Show
+      when={!sidebar.foldersLoading()}
+      fallback={
+        <p role="status" class="px-3 py-1.5 text-xs text-ink-muted">
+          {t('drive.loadingMore')}
+        </p>
+      }
+    >
+      <Show
+        when={!sidebar.foldersError()}
+        fallback={
+          <div class="flex flex-col items-start gap-1.5 p-3 text-xs text-ink-muted">
+            <span>{t('drive.loadFailed')}</span>
+            <Button
+              variant="ghost"
+              size="xs"
+              onClick={() =>
+                fireAndForget(sidebar.retryFolders(), 'drive-redesign')
               }
             >
+              {t('drive.tryAgain')}
+            </Button>
+          </div>
+        }
+      >
+        {content}
+      </Show>
+    </Show>
+  );
+
+  return (
+    <>
+      <ViewSidebar.Nav aria-label={t('viewMenus.driveViews')}>
+        <DriveLocationMenu location={{ kind: 'tab', tab: 'owned' }}>
+          <div
+            ref={(el) => rootDropTarget?.ref(el)}
+            class={cn(
+              'rounded-lg transition-colors',
+              rootDropTarget?.isOver() &&
+                'bg-accent/12 outline-2 -outline-offset-2 outline-accent'
+            )}
+          >
+            <ViewSidebar.Item
+              active={
+                isTabActive('owned') && !state.value().facets.type?.length
+              }
+              onClick={() => navigateTab('owned')}
+            >
+              <ViewSidebar.Icon>
+                <SquaresFourIcon class="size-4 shrink-0" aria-hidden="true" />
+              </ViewSidebar.Icon>
+              <span class="truncate">{t('drive.sidebarAll')}</span>
+            </ViewSidebar.Item>
+          </div>
+        </DriveLocationMenu>
+        <DriveLocationMenu location={{ kind: 'tab', tab: 'recent' }}>
+          <ViewSidebar.Item
+            active={isTabActive('recent')}
+            onClick={() => navigateTab('recent')}
+          >
+            <ViewSidebar.Icon>
+              <ClockIcon class="size-4 shrink-0" aria-hidden="true" />
+            </ViewSidebar.Icon>
+            <span class="truncate">{t('drive.recent')}</span>
+          </ViewSidebar.Item>
+        </DriveLocationMenu>
+        <DriveLocationMenu location={{ kind: 'tab', tab: 'starred' }}>
+          <ViewSidebar.Item
+            active={isTabActive('starred')}
+            onClick={() => navigateTab('starred')}
+          >
+            <ViewSidebar.Icon>
+              <StarIcon class="size-4 shrink-0" aria-hidden="true" />
+            </ViewSidebar.Icon>
+            <span class="min-w-0 flex-1 truncate">
+              {t('drive.sidebarFavorites')}
+            </span>
+            <RowCount count={sidebar.favorites().length} />
+          </ViewSidebar.Item>
+        </DriveLocationMenu>
+
+        <CategoryRow
+          category="clients"
+          icon={AddressBookIcon}
+          label={t('drive.sidebarClients')}
+          addLabel={t('drive.newClientFolder')}
+          count={categories().clients.length}
+          active={
+            !assetsSideView() &&
+            Boolean(clientsRoot()) &&
+            selectedFolder() === clientsRoot()?.id
+          }
+          open={clientsOpen()}
+          onOpenChange={setClientsOpen}
+          onClick={() => {
+            const root = clientsRoot();
+            setClientsOpen(true);
+            if (root) selectFolder(root.id);
+          }}
+          onAdd={() =>
+            fireAndForget(addClientFolder(), 'drive-sidebar-add-client')
+          }
+        >
+          {foldersState(
+            <>
+              {newFolderRow(() => clientsRoot()?.id ?? '')}
+              {folderTree(() => categories().clients)}
               <Show
-                when={!sidebar.foldersError()}
-                fallback={
-                  <div class="flex flex-col items-start gap-1.5 p-3 text-xs text-ink-muted">
-                    <span>{t('drive.loadFailed')}</span>
-                    <Button
-                      variant="ghost"
-                      size="xs"
-                      onClick={() =>
-                        fireAndForget(sidebar.retryFolders(), 'drive-redesign')
-                      }
-                    >
-                      {t('drive.tryAgain')}
-                    </Button>
-                  </div>
+                when={categories().clients.length === 0 && !creatingInClients()}
+              >
+                <p class="px-3 py-1.5 text-xs text-ink-subtle">
+                  {t('drive.clientsEmpty')}
+                </p>
+              </Show>
+            </>
+          )}
+        </CategoryRow>
+
+        <CategoryRow
+          category="projects"
+          icon={FolderIcon}
+          label={t('drive.sidebarProjects')}
+          addLabel={t('drive.newProjectFolder')}
+          count={categories().projects.length}
+          active={false}
+          open={projectsOpen()}
+          onOpenChange={state.setRootOpen}
+          onClick={() => state.setRootOpen(!projectsOpen())}
+          onAdd={addProjectFolder}
+          search={{
+            label: t('drive.searchFolders'),
+            onToggle: () => {
+              folderSearch.toggle();
+              if (folderSearch.isOpen()) {
+                state.setRootOpen(true);
+                setClientsOpen(true);
+              }
+            },
+          }}
+        >
+          {foldersState(
+            <>
+              <Show when={folderSearch.isOpen()}>
+                <SearchBar
+                  label={t('drive.folders')}
+                  placeholder={t('drive.folders')}
+                  value={folderSearch.query()}
+                  onValueChange={folderSearch.setQuery}
+                  class="mb-2"
+                />
+              </Show>
+              {newFolderRow(() => null)}
+              {folderTree(() => categories().projects)}
+              <Show
+                when={
+                  categories().projects.length === 0 &&
+                  creatingSidebarParentId() !== null
                 }
               >
-                <RedesignFolderTree
-                  nodes={ownedTree()}
-                  foldersById={foldersById()}
-                  subfolderCounts={subfolderCounts()}
-                  selectedId={selectedFolder()}
-                  expandedIds={state.value().expandedFolderIds}
-                  searching={Boolean(folderSearch.query().trim())}
-                  userId={actions.userId()}
-                  splitId={panel?.handle.id}
-                  locationMenu={DriveLocationMenu}
-                  createDropTarget={createDropTarget}
-                  renamingId={renamingSidebarId()}
-                  creatingParentId={creatingSidebarParentId()}
-                  inlinePending={inlineEdit.isPending()}
-                  onToggle={state.toggleFolder}
-                  onExpand={expandFolder}
-                  onSelect={selectFolder}
-                  onStartCreateSubfolder={(parentId) =>
-                    inlineEdit.startCreateFolder({
-                      parentId,
-                      surface: 'sidebar',
-                    })
-                  }
-                  onCommitRename={commitSidebarRename}
-                  onCancelRename={inlineEdit.cancelRename}
-                  onCommitCreateFolder={commitSidebarCreate}
-                  onCancelCreateFolder={inlineEdit.cancelCreateFolder}
-                />
-                <Show
-                  when={
-                    ownedTree().length === 0 &&
-                    creatingSidebarParentId() !== null
-                  }
-                >
-                  <p class="px-3 py-1.5 text-xs text-ink-subtle">
-                    {folderSearch.query().trim()
-                      ? t('drive.emptySearchTitle')
-                      : t('drive.emptyFolderTitle')}
-                  </p>
-                </Show>
+                <p class="px-3 py-1.5 text-xs text-ink-subtle">
+                  {t('drive.projectsEmpty')}
+                </p>
               </Show>
-            </Show>
-          </ViewSidebar.Nav>
-        </CollapsibleSection.Content>
-      </CollapsibleSection.Root>
+            </>
+          )}
+        </CategoryRow>
 
-      <QuewdSidebarSection />
+        <ViewSidebar.Item
+          active={assetsSideView() === 'recordings'}
+          onClick={() => openSideView('recordings')}
+        >
+          <ViewSidebar.Icon>
+            <RecordIcon class="size-4 shrink-0" aria-hidden="true" />
+          </ViewSidebar.Icon>
+          <span class="truncate">{t('drive.sidebarRecordings')}</span>
+        </ViewSidebar.Item>
+        <DriveLocationMenu location={{ kind: 'tab', tab: 'shared' }}>
+          <ViewSidebar.Item
+            active={isTabActive('shared')}
+            onClick={() => navigateTab('shared')}
+          >
+            <ViewSidebar.Icon>
+              <UsersIcon class="size-4 shrink-0" aria-hidden="true" />
+            </ViewSidebar.Icon>
+            <span class="truncate">{t('drive.sidebarShared')}</span>
+          </ViewSidebar.Item>
+        </DriveLocationMenu>
 
+        <SidebarDivider />
+
+        <For each={KIND_ROWS}>
+          {(row) => (
+            <ViewSidebar.Item
+              active={isKindActive(row.facet)}
+              onClick={() => selectKind(row.facet)}
+            >
+              <ViewSidebar.Icon>
+                <Dynamic
+                  component={row.icon}
+                  class="size-4 shrink-0"
+                  aria-hidden="true"
+                />
+              </ViewSidebar.Icon>
+              <span class="truncate">{row.label()}</span>
+            </ViewSidebar.Item>
+          )}
+        </For>
+        <ViewSidebar.Item
+          active={assetsSideView() === 'sounds'}
+          onClick={() => openSideView('sounds')}
+          data-quewd-sounds-nav=""
+        >
+          <ViewSidebar.Icon>
+            <SpeakerIcon class="size-4 shrink-0" aria-hidden="true" />
+          </ViewSidebar.Icon>
+          <span class="min-w-0 flex-1 truncate">{t('drive.sidebarAudio')}</span>
+        </ViewSidebar.Item>
+        <ViewSidebar.Item
+          active={isKindActive('doc-markdown')}
+          onClick={() => selectKind('doc-markdown')}
+        >
+          <ViewSidebar.Icon>
+            <TextTIcon class="size-4 shrink-0" aria-hidden="true" />
+          </ViewSidebar.Icon>
+          <span class="truncate">{t('drive.sidebarText')}</span>
+        </ViewSidebar.Item>
+
+        <SidebarDivider />
+
+        <For each={LIBRARY_ROWS}>
+          {(row) => (
+            <ViewSidebar.Item
+              active={assetsSideView() === row.view}
+              onClick={() => openSideView(row.view)}
+            >
+              <ViewSidebar.Icon>
+                <Dynamic
+                  component={row.icon}
+                  class="size-4 shrink-0"
+                  aria-hidden="true"
+                />
+              </ViewSidebar.Icon>
+              <span class="truncate">{row.label()}</span>
+            </ViewSidebar.Item>
+          )}
+        </For>
+
+        <SidebarDivider />
+
+        <ViewSidebar.Item
+          active={assetsSideView() === 'studio'}
+          onClick={() => openSideView('studio')}
+        >
+          <ViewSidebar.Icon>
+            <SlidersHorizontalIcon class="size-4 shrink-0" aria-hidden="true" />
+          </ViewSidebar.Icon>
+          <span class="truncate">{t('drive.sidebarStudio')}</span>
+        </ViewSidebar.Item>
+      </ViewSidebar.Nav>
       <Show when={split().shared.length > 0}>
         <CollapsibleSection.Root
           sectionId="shared-folders"
@@ -588,13 +841,6 @@ export function DriveRedesignSidebarContent(props: {
           </CollapsibleSection.Content>
         </CollapsibleSection.Root>
       </Show>
-
-      <ViewSidebar.Nav aria-label={t('drive.trash')}>
-        <TrashNavDropItem
-          active={isTabActive('trash')}
-          onClick={() => navigateTab('trash')}
-        />
-      </ViewSidebar.Nav>
     </>
   );
 }
@@ -604,7 +850,6 @@ function DriveImportPromotion() {
   return (
     <ConnectorImportSidebar
       category="files"
-      class="mt-auto"
       alternatives={[
         {
           icon: UploadIcon,
@@ -677,8 +922,10 @@ export function DriveRedesignSidebar(props: {
       <ViewSidebar.Content ref={setContent}>
         <SidebarRoutineSuggestions surface="files" />
         <DriveRedesignSidebarContent />
+        <QuewdSidebarSection />
         <DriveTutorials />
         <DriveImportPromotion />
+        <DriveSidebarTrash />
       </ViewSidebar.Content>
     </ViewSidebar.Root>
   );

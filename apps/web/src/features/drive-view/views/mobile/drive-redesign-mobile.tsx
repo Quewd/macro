@@ -5,6 +5,11 @@ import {
 } from '@app/components/view-shell';
 import { MobileListLayout } from '@app/components/view-shell/MobileListLayout';
 import { FavoriteIcon } from '@app/features/favorites/FavoriteIcon';
+import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
+import {
+  assetsSideView,
+  soundsOpen,
+} from '@app/features/quewd-data/sounds-open';
 import { t } from '@app/lib/i18n';
 import { SplitRouter } from '@app/lib/split-router';
 import { useFavoriteDisplayName } from '@app/util/favorites';
@@ -84,6 +89,7 @@ import {
 import type { DriveRootBrowseMode } from '../../core/drive-view-mode';
 import { folderAncestors } from '../../core/folder-tree';
 import { useOptionalDriveDetailNavigation } from '../../drive-detail-navigation';
+import { DriveRedesignSideEmpty } from '../redesign/drive-redesign-side-empty';
 import { driveTabTitle } from '../shared/drive-tab-title';
 import {
   type DriveDisplayRow,
@@ -719,6 +725,10 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
     );
 
   const location = () => state.value().location;
+  const emptySideView = () => {
+    const view = assetsSideView();
+    return view && view !== 'sounds' ? view : undefined;
+  };
   const isTrash = () => {
     const loc = location();
     return loc.kind === 'tab' && loc.tab === 'trash';
@@ -1104,6 +1114,12 @@ export function DriveRedesignMobileWorkspace(props: { tour?: JSX.Element }) {
                 <ViewShell.Content class="flex flex-col">
                   <Suspense fallback={<MobileLoading />}>
                     <Switch>
+                      <Match when={soundsOpen()}>
+                        <QuewdSounds />
+                      </Match>
+                      <Match when={emptySideView()}>
+                        {(view) => <DriveRedesignSideEmpty view={view()} />}
+                      </Match>
                       <Match when={isTrash()}>
                         <MobileTrashView />
                       </Match>

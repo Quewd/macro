@@ -1,7 +1,10 @@
-import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
-import { soundsOpen } from '@app/features/quewd-data/sounds-open';
 import { CollectionPanes, ViewShell } from '@app/components/view-shell';
 import { FolderDropZone } from '@app/features/next-soup/actions';
+import { QuewdSounds } from '@app/features/quewd-data/QuewdSounds';
+import {
+  assetsSideView,
+  soundsOpen,
+} from '@app/features/quewd-data/sounds-open';
 import { SplitRouter } from '@app/lib/split-router';
 import { SplitPanel } from '@components/app/split-panel';
 import { createMemo, type JSX, Match, Suspense, Switch } from 'solid-js';
@@ -16,6 +19,7 @@ import { DriveLoading } from '../drive-workspace';
 import { DriveRedesignGrid } from './drive-redesign-grid';
 import { DriveRedesignHeader } from './drive-redesign-header';
 import { DriveRedesignList } from './drive-redesign-list';
+import { DriveRedesignSideEmpty } from './drive-redesign-side-empty';
 import { DriveRedesignSidebar } from './drive-redesign-sidebar';
 import { DriveRedesignStarred } from './drive-redesign-starred';
 import { DriveRedesignTrash } from './drive-redesign-trash';
@@ -37,6 +41,10 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
   );
 
   const location = () => state.value().location;
+  const emptySideView = () => {
+    const view = assetsSideView();
+    return view && view !== 'sounds' ? view : undefined;
+  };
 
   const isTrash = () => {
     const loc = location();
@@ -99,6 +107,11 @@ export function DriveRedesignWorkspace(props: { tour?: JSX.Element }) {
                                 <Switch>
                                   <Match when={soundsOpen()}>
                                     <QuewdSounds />
+                                  </Match>
+                                  <Match when={emptySideView()}>
+                                    {(view) => (
+                                      <DriveRedesignSideEmpty view={view()} />
+                                    )}
                                   </Match>
                                   <Match when={isTrash()}>
                                     <DriveRedesignTrash />

@@ -316,7 +316,7 @@ test('desktop sidebar subfolders show one row while they save, with the add butt
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${FIXTURE_URL}?sidebar`);
-  const tree = page.getByRole('navigation', { name: 'My folders' });
+  const tree = page.getByRole('navigation', { name: 'Assets views' });
   const product = tree.getByText('Product', { exact: true });
   await expect(product).toBeVisible({ timeout: 15_000 });
   const input = page.getByLabel('New folder name');
@@ -371,14 +371,8 @@ test('desktop sidebar subfolders show one row while they save, with the add butt
   await input.press('Enter');
   await expect(input).toHaveCount(0);
   await expect(tree.getByText('Interviews', { exact: true })).toHaveCount(1);
-  // With the folder search open, a new folder whose name doesn't match stays
-  // listed while it saves: its row stands in for the field it replaced.
-  await page.getByRole('button', { name: 'Search folders' }).click();
-  await page.getByRole('searchbox', { name: 'Folders' }).fill('Prod');
-  await page
-    .getByRole('button', { name: 'New folder', exact: true })
-    .first()
-    .click();
+  // Projects' + makes a top-level folder; its row stands in while it saves.
+  await page.getByRole('button', { name: 'New project folder' }).click();
   await expect(input).toBeFocused();
   await input.fill('Zeta');
   await page.evaluate(() => {
@@ -852,4 +846,54 @@ test.describe('mobile phone width (390x844 touch)', () => {
       page.getByRole('button', { name: 'Load more in Shared directly' })
     ).toHaveCount(0);
   });
+});
+
+test('desktop Assets sidebar lists the quewd.com rows, with Clients and Projects as categories', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${FIXTURE_URL}?sidebar&clients`);
+  const nav = page.getByRole('navigation', { name: 'Assets views' });
+  await expect(nav.getByText('acmeads', { exact: true })).toBeVisible({
+    timeout: 15_000,
+  });
+  const order = [
+    'All',
+    'Recent',
+    'Favorites',
+    'Clients',
+    'Projects',
+    'Recordings',
+    'Shared',
+    'Images',
+    'Videos',
+    'Audio',
+    'Text',
+    'LUTs',
+    'Overlays',
+    'Transitions',
+    'Studio',
+  ];
+  const tops = await nav.getByRole('button').allInnerTexts();
+  const names = tops
+    .map((text) => text.replace(/\d+$/, '').trim())
+    .filter((text) => order.includes(text));
+  expect(names).toEqual(order);
+  // Clients lists only client folders; the Clients folder itself is not a project.
+  const clients = page.locator('[data-assets-category="clients"]');
+  const projects = page.locator('[data-assets-category="projects"]');
+  await expect(clients.getByText('bobsmith', { exact: true })).toBeVisible();
+  await expect(projects.getByText('Clients', { exact: true })).toHaveCount(0);
+  await expect(projects.getByText('Product', { exact: true })).toBeVisible();
+  // Clients' + opens the name field inside Clients.
+  await page.getByRole('button', { name: 'New client folder' }).click();
+  const input = page.getByLabel('New folder name');
+  await expect(input).toBeFocused();
+  await input.fill('janedoe');
+  await input.press('Enter');
+  await expect(clients.getByText('janedoe', { exact: true })).toBeVisible();
+  await expect(projects.getByText('janedoe', { exact: true })).toHaveCount(0);
+  // A row with no data yet opens an empty view.
+  await nav.getByRole('button', { name: 'LUTs' }).click();
+  await expect(page.locator('[data-assets-empty-view="luts"]')).toBeVisible();
 });

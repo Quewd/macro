@@ -361,12 +361,11 @@ test('the sidebar scrolls to its last item', async ({ page, browserName }) => {
   await page.getByRole('button', { name: 'Show sidebar' }).click();
   const sidebar = sidebarOf(page);
   await expect(sidebar).toBeVisible();
-  // Thirty folders, then thirty starred files: Favorites ends the sidebar.
-  const favorites = sidebar.getByRole('region', { name: 'Favorites' });
+  // Thirty folders under Projects, then Trash ends the sidebar.
   await expectScrollsToEnd(
     page,
     browserName,
     sidebar,
-    favorites.locator('[data-view-sidebar-item]').last()
+    sidebar.locator('[data-view-sidebar-item]').last()
   );
 });
