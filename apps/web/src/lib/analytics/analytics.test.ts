@@ -22,7 +22,7 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('./metaHost', () => ({
   isProductionMetaHost: () =>
-    mocks.metaHost === 'macro.com' || mocks.metaHost === 'www.macro.com',
+    mocks.metaHost === 'quewd.com' || mocks.metaHost === 'www.quewd.com',
 }));
 
 vi.mock('@core/util/platform', () => ({
@@ -136,7 +136,7 @@ describe('Meta pixel platform support', () => {
     'keeps Meta initialization and tracking on web (touch: %s)',
     async (touch) => {
       mocks.touch = touch;
-      mocks.metaHost = 'macro.com';
+      mocks.metaHost = 'quewd.com';
       const { analytics } = await import('./analytics');
       expect(hasMetaPixel()).toBe(true);
 
@@ -173,10 +173,10 @@ describe('Meta pixel platform support', () => {
   );
 
   it.each([
-    'dev.macro.com',
-    'staging.macro.com',
-    'branch-abc-preview.macro.com',
-    'macro-dev.zeta.health',
+    'dev.quewd.com',
+    'staging.quewd.com',
+    'app.quewd.com',
+    'macro.com',
     'localhost',
   ])('does not load or call the production pixel on %s', async (hostname) => {
     mocks.metaHost = hostname;
@@ -307,7 +307,7 @@ describe('PostHog exception frames', () => {
     expect(
       await beforeSendException(
         'ResizeObserver loop completed with undelivered notifications.',
-        ['https://macro.com/app/app-gifhAVYj.js']
+        ['https://quewd.com/app/app-gifhAVYj.js']
       )
     ).toBeNull();
   });
@@ -317,7 +317,7 @@ describe('PostHog exception frames', () => {
       await beforeSendException(
         "Cannot read properties of undefined (reading 'M_ID')",
         [
-          'https://macro.com/app/app-gifhAVYj.js',
+          'https://quewd.com/app/app-gifhAVYj.js',
           'chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/content.js',
         ]
       )
@@ -328,7 +328,7 @@ describe('PostHog exception frames', () => {
     expect(
       await beforeSendException('boom', [
         'chrome-extension://eppiocemhmnlbhjplcgkofciiegomcon/content.js',
-        'https://macro.com/app/app-gifhAVYj.js',
+        'https://quewd.com/app/app-gifhAVYj.js',
       ])
     ).not.toBeNull();
   });
@@ -358,8 +358,8 @@ describe('PostHog exception frames', () => {
 
   it('leaves web frames untouched', async () => {
     expect(
-      await sendException(['https://macro.com/app/app-gifhAVYj.js'])
-    ).toEqual(['https://macro.com/app/app-gifhAVYj.js']);
+      await sendException(['https://quewd.com/app/app-gifhAVYj.js'])
+    ).toEqual(['https://quewd.com/app/app-gifhAVYj.js']);
   });
 });
 
@@ -574,7 +574,7 @@ describe('Google tags and Meta Pixel', () => {
     vi.stubEnv('VITE_GOOGLE_ADS_ID', '');
     vi.stubEnv('VITE_META_PIXEL_ID', '');
     // The production host, where the pixel would otherwise load.
-    mocks.metaHost = 'macro.com';
+    mocks.metaHost = 'quewd.com';
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { analytics } = await import('./analytics');
 

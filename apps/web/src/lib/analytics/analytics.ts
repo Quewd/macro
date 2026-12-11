@@ -26,7 +26,7 @@ import {
   redactLinkTokens,
   redactPrivatePageTokens,
 } from '@core/util/telemetryUrl';
-import { getLegacyAppOrigin } from '@core/util/webOrigin';
+import { QUEWD_WEB_ORIGIN } from '@core/util/webOrigin';
 import type { Language } from '@service-auth/generated/schemas/language';
 import type { Team } from '@service-auth/generated/schemas/team';
 import { type CaptureOptions, PostHog } from 'posthog-js';
@@ -239,7 +239,8 @@ const initializePosthog = (instance: PostHog) => {
       if (isIgnorableException(cr.properties.$exception_list)) return null;
 
       if (isTauri()) {
-        rewriteNativeFrameUrls(cr.properties.$exception_list, getLegacyAppOrigin());
+        // Native bundles map to the public Quewd web bundle, where PostHog finds the source maps.
+        rewriteNativeFrameUrls(cr.properties.$exception_list, QUEWD_WEB_ORIGIN);
       }
 
       return cr;

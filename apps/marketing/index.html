@@ -53,9 +53,10 @@
     <link id="favicon" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3C/svg%3E"/>
     <script>
       // Production pixel only. Keep in sync with isProductionMetaHost in
-      // src/app/utils/metaHost.ts. dev.macro.com, previews, and staging must
+      // src/app/utils/metaHost.ts. Dev, preview and staging hosts must
       // not send events to the production pixel.
-      if (location.hostname === 'macro.com' || location.hostname === 'www.macro.com') {
+      // The pixel ID comes from VITE_META_PIXEL_ID at build time; unset keeps the pixel off.
+      if ((location.hostname === 'quewd.com' || location.hostname === 'www.quewd.com') && /^\d+$/.test('%VITE_META_PIXEL_ID%')) {
         !function(f,b,e,v,n,t,s)
         {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
         n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -65,7 +66,7 @@
         s.parentNode.insertBefore(t,s)}(window, document,'script',
         'https://connect.facebook.net/en_US/fbevents.js');
         fbq.disablePushState = true;
-        fbq('init', '639142540393286');
+        fbq('init', '%VITE_META_PIXEL_ID%');
         fbq('track', 'PageView');
       }
     </script>
