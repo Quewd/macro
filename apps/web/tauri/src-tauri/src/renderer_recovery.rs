@@ -55,7 +55,7 @@ pub fn plugin() -> TauriPlugin<crate::AppRuntime> {
                 let probe = payload.url().clone();
                 tauri::async_runtime::spawn(async move {
                     if !reachable(&probe).await
-                        && let Some(webview) = app.get_webview(&label)
+                        && let Some(webview) = app_webview(&app, &label)
                     {
                         schedule(&webview, "page server unreachable");
                     }
@@ -87,7 +87,7 @@ pub fn main_frame_failed(label: &str, url: &url::Url) {
     let url = url.clone();
     tauri::async_runtime::spawn(async move {
         if !reachable(&url).await
-            && let Some(webview) = app.get_webview(&label)
+            && let Some(webview) = app_webview(&app, &label)
         {
             // Remember the failed address as the page to come back to.
             with_recovery(&app, &label, |recovery| {
@@ -149,7 +149,7 @@ fn schedule<R: Runtime>(webview: &Webview<R>, cause: &'static str) {
 }
 
 fn reload<R: Runtime>(app: &AppHandle<R>, label: &str) {
-    let Some(webview) = app.get_webview(label) else {
+    let Some(webview) = app_webview(app, label) else {
         // The window closed while waiting. Forget it, so a window recreated
         // under the same label starts with a clean slate instead of a reload
         // that stays pending forever.
@@ -202,6 +202,14 @@ fn lock(state: &Recoveries) -> std::sync::MutexGuard<'_, HashMap<String, policy:
         .0
         .lock()
         .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
+/// The webview of the app window `label`. App pages are webview windows, so
+/// this works without tauri's `unstable` feature (`get_webview`), which the
+/// mobile and non-CEF desktop builds do not enable.
+fn app_webview<R: Runtime>(app: &AppHandle<R>, label: &str) -> Option<Webview<R>> {
+    app.get_webview_window(label)
+        .map(|window| AsRef::<Webview<R>>::as_ref(&window).clone())
 }
 
 /// The app's pages, not the in-app browser's tabs.
