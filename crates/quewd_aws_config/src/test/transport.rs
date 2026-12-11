@@ -114,3 +114,46 @@ async fn object_storage_endpoint_presigns_links_on_the_endpoint() {
         link.uri()
     );
 }
+
+/// aws storage mode signs with the instance role from IMDS even though the
+/// stack's env carries LocalStack's dummy keys (`AWS_ACCESS_KEY_ID=test`).
+#[cfg(feature = "s3")]
+#[tokio::test]
+async fn aws_mode_takes_credentials_from_imds_not_the_env() {
+    use aws_sdk_s3::config::ProvideCredentials;
+    let imds = MockServer::start().await;
+    Mock::given(method("PUT"))
+        .and(path("/latest/api/token"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .insert_header("x-aws-ec2-metadata-token-ttl-seconds", "21600")
+                .set_body_string("mock-token"),
+        )
+        .mount(&imds)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/latest/meta-data/iam/security-credentials/"))
+        .respond_with(ResponseTemplate::new(200).set_body_string("quewd-v2-server"))
+        .mount(&imds)
+        .await;
+    Mock::given(method("GET"))
+        .and(path("/latest/meta-data/iam/security-credentials/quewd-v2-server"))
+        .respond_with(ResponseTemplate::new(200).set_body_string(
+            r#"{"Code":"Success","Type":"AWS-HMAC","AccessKeyId":"ASIAFROMIMDS","SecretAccessKey":"imds-secret","Token":"imds-session","Expiration":"2099-01-01T00:00:00Z"}"#,
+        ))
+        .mount(&imds)
+        .await;
+    let client = aws_config::imds::Client::builder()
+        .endpoint(imds.uri())
+        .unwrap()
+        .build();
+    let config = real_aws_config_with("us-east-2".into(), client).await;
+    let credentials = config
+        .credentials_provider()
+        .expect("a credentials provider")
+        .provide_credentials()
+        .await
+        .unwrap();
+    assert_eq!(credentials.access_key_id(), "ASIAFROMIMDS");
+    assert_eq!(config.region().map(|r| r.as_ref()), Some("us-east-2"));
+}
