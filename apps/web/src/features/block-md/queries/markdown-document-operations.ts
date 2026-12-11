@@ -1,3 +1,4 @@
+import { createdInThisTab } from '@core/util/created-documents';
 import { throwOnErr } from '@core/util/result';
 import { utf8Encode } from '@core/util/string';
 import { refetchHistory } from '@queries/history/history';
@@ -19,6 +20,8 @@ export function createForkMarkdownDocumentMutation() {
 export async function loadMarkdownCachedSnapshot(
   documentId: string
 ): Promise<Uint8Array | undefined> {
+  // Just created here: the server has no cached snapshot to give yet.
+  if (createdInThisTab(documentId)) return undefined;
   const result = await storageServiceClient.fetchCachedSnapshot(documentId);
   return result.isOk() ? result.value : undefined;
 }

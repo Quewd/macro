@@ -19,6 +19,7 @@ import type { PropertyInput } from '@service-storage/generated/schemas/propertyI
 import { uploadToPresignedUrl } from '@service-storage/util/uploadToPresignedUrl';
 import { err, ok } from 'neverthrow';
 import { decodeBase64Bytes } from './base64';
+import { rememberCreatedDocument } from './created-documents';
 import { contentHash } from './hash';
 import {
   getExtensionForLanguage,
@@ -61,6 +62,7 @@ export async function createMarkdownFile(
   if (result.isErr()) return;
 
   const { documentId, documentMetadata, token } = result.value;
+  rememberCreatedDocument(documentId);
 
   seedDocumentLoadBundle(
     documentId,

@@ -178,10 +178,12 @@ export function useEmailItems(
 export function useGithubItem(
   model: Accessor<ConnectionsModel>
 ): IntegrationItem {
-  const link = useGithubAccountLink();
+  const capability = () => capabilityFor(model(), 'github');
+  const link = useGithubAccountLink(
+    () => (capability()?.status ?? 'not-connected') !== 'not-connected'
+  );
   const view = useConnectionsView();
   const remove = useRemoveConnectorMutation();
-  const capability = () => capabilityFor(model(), 'github');
   const status = () => agentToolStatus(model, 'github');
   const { connect, busy } = createConnectAction({
     key: () => GITHUB_CONNECTOR_KEY,

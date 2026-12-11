@@ -1,3 +1,4 @@
+import { pageUnloading } from '@core/util/pageUnloading';
 import type { QueryRevalidation } from '@graphql-cache/exchange/optimistic';
 import { cacheSessionGeneration } from '@graphql-cache/session-generation';
 import type { TraceContext } from '@macro-inc/observability';
@@ -210,7 +211,9 @@ async function refreshForWrite(query: ActiveGraphqlSoupQuery): Promise<void> {
   try {
     await refreshReader(query, false);
   } catch (error) {
-    console.error('[graphql-soup] failed to refresh active query', error);
+    // A page that is leaving cancels its reads; nothing failed.
+    if (!pageUnloading())
+      console.error('[graphql-soup] failed to refresh active query', error);
   }
 }
 
@@ -367,7 +370,9 @@ export async function refreshActiveGraphqlSoupQueries(
         else if (dispatchedScope !== undefined)
           refreshed.set(query, dispatchedScope);
       } catch (error) {
-        console.error('[graphql-soup] failed to refresh active query', error);
+        // A page that is leaving cancels its reads; nothing failed.
+        if (!pageUnloading())
+          console.error('[graphql-soup] failed to refresh active query', error);
       }
     })
   );

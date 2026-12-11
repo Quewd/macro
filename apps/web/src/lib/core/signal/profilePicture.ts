@@ -1,5 +1,6 @@
 import { debounce } from '@core/util/debounce';
 import { fireAndForget } from '@core/util/fireAndForget';
+import { pageUnloading } from '@core/util/pageUnloading';
 
 import { authServiceClient } from '@service-auth/client';
 import { until } from '@solid-primitives/promise';
@@ -55,7 +56,8 @@ async function fetchProfilePictures(
     user_id_list: ids,
   });
   if (result.isErr()) {
-    console.error('Failed to fetch user profile pictures');
+    if (!pageUnloading())
+      console.error('Failed to fetch user profile pictures');
     // Mark as not-loading with an expired timestamp so the next access
     // retries the fetch instead of getting stuck forever (see
     // `useProfilePictureUrl`'s `cacheExpired` check).

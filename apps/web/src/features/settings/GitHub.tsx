@@ -2,20 +2,23 @@ import { SERVER_HOSTS } from '@core/constant/servers';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { useGithubLinkStatusQuery } from '@queries/auth';
 import { makeEventListener } from '@solid-primitives/event-listener';
+import type { Accessor } from 'solid-js';
 
 /**
  * The viewer's GitHub account link, for what only the link knows: the
  * username, and whether the GitHub App can be configured. Whether GitHub is
  * connected is the connectors list's answer, never the link's.
  */
-export function useGithubAccountLink() {
-  const githubLink = useGithubLinkStatusQuery();
+export function useGithubAccountLink(connected: Accessor<boolean>) {
+  // Without a GitHub connection there is no link to read: the status could
+  // only answer 404 ("not linked").
+  const githubLink = useGithubLinkStatusQuery({ enabled: connected });
 
   // GitHub consent runs in another window or the system browser; returning to
   // the app focuses the window without changing page visibility.
-  makeEventListener(window, 'focus', () =>
-    fireAndForget(githubLink.refetch(), 'github-settings')
-  );
+  makeEventListener(window, 'focus', () => {
+    if (connected()) fireAndForget(githubLink.refetch(), 'github-settings');
+  });
 
   const linked = () =>
     githubLink.isSuccess && githubLink.data.status === 'linked';
