@@ -36,6 +36,12 @@ type ConnectArgs = {
    */
   account?: string;
   /**
+   * A tab the caller already reserved inside the click, when it had to wait
+   * on something else first (adding a server by URL); one is reserved here
+   * otherwise.
+   */
+  popup?: Window | null;
+  /**
    * Where an embedded connect dialog mounts; `document.body` by default. A
    * surface inside a modal passes the modal's content so the dialog stays
    * usable under its focus trap.
@@ -86,7 +92,10 @@ export async function connectConnector(
   // the link to this tab, so `finishTab` can still retire it from another
   // origin; a server added by URL picks its own authorization page, which
   // must not be able to navigate Quewd.
-  const popup = reserveOauthPopup({ keepOpener: isAppKey(args.key) });
+  const popup =
+    args.popup !== undefined
+      ? args.popup
+      : reserveOauthPopup({ keepOpener: isAppKey(args.key) });
   return await Telemetry.span('connector.connect', async (span) => {
     // An app's slug is public catalog data; a server's key holds its URL.
     span.setAttr('connector.kind', args.key.split('/')[0] ?? '');

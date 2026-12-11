@@ -666,12 +666,36 @@ describe('plugins (MCP servers) by URL', () => {
     view();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Linear' }));
     await vi.waitFor(() =>
-      expect(mocks.connect).toHaveBeenCalledWith({ key: 'server/linear-key' })
+      expect(mocks.connect).toHaveBeenCalledWith(
+        expect.objectContaining({ key: 'server/linear-key' })
+      )
     );
     expect(mocks.addServer).toHaveBeenCalledWith({
       name: 'Linear',
       url: 'https://mcp.linear.app/mcp',
     });
+  });
+
+  it('says so when the vendor sign-in fails', async () => {
+    vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
+    mocks.addServer.mockResolvedValue({ key: 'server/notion-key' });
+    mocks.connect.mockRejectedValue(new Error('refused'));
+    view();
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Notion' }));
+    await vi.waitFor(() =>
+      expect(mocks.failure).toHaveBeenCalledWith('Couldn’t sign in to Notion')
+    );
+  });
+
+  it('says so and signs in to nothing when the server cannot be added', async () => {
+    vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
+    mocks.addServer.mockRejectedValue(new Error('bad url'));
+    view();
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Granola' }));
+    await vi.waitFor(() =>
+      expect(mocks.failure).toHaveBeenCalledWith('Couldn’t add Granola')
+    );
+    expect(mocks.connect).not.toHaveBeenCalled();
   });
 
   it('does not suggest a plugin the user already added', () => {

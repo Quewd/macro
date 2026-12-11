@@ -1,4 +1,5 @@
 import { toast } from '@core/component/Toast/Toast';
+import { reserveOauthPopup } from '@core/pipedream/oauth-popup';
 import {
   connectConnector,
   useAddConnectorServerMutation,
@@ -27,16 +28,21 @@ export function useAddPlugin() {
   const mutation = useAddConnectorServerMutation();
   const add = async (plugin: { name: string; url: string }) => {
     if (mutation.isPending) return false;
+    // Safari opens a sign-in tab only inside the click, and adding the server
+    // comes first: reserve the tab now (it must not reach this tab), and hand
+    // it on; connectConnector closes it when no sign-in is needed.
+    const popup = reserveOauthPopup({ keepOpener: false });
     let key: string;
     try {
       key = (await mutation.mutateAsync(plugin)).key;
     } catch {
+      popup?.close();
       toast.failure(`Couldn’t add ${plugin.name}`);
       return false;
     }
     // The sign-in runs on (it waits for the page to finish); the row shows
     // the result. Resolve now so the caller can close its dialog.
-    connectConnector({ key }).catch(() =>
+    connectConnector({ key, popup }).catch(() =>
       toast.failure(`Couldn’t sign in to ${plugin.name}`)
     );
     return true;
