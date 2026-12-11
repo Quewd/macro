@@ -300,7 +300,7 @@ it('claims a reservation still on its way and waits for it', async () => {
   expect(take()).toBeUndefined();
 });
 
-it('reports an empty reservation on its way, and leaves one to another model unclaimed', async () => {
+it('reports an empty reservation on its way', async () => {
   let answer!: () => void;
   warm.mockImplementationOnce(
     () =>
@@ -313,20 +313,37 @@ it('reports an empty reservation on its way, and leaves one to another model unc
   answer();
   await expect(none.ready).resolves.toBe(false);
   await first.settled();
+});
 
-  // Another model or instructions: the reservation's are unknown until it
-  // answers, so it is not claimed.
-  let answerModel!: () => void;
-  warm.mockImplementationOnce(
-    (id) =>
-      new Promise((resolve) => (answerModel = () => resolve(prepared(id))))
+// The composer names its model on every prompt, so a reservation on its way
+// was never claimed and typing right after Home loads always started cold.
+// It is claimed, and ready only if it answers on the model asked for.
+it('claims a reservation on its way for a prompt that names a model', async () => {
+  const answers: Array<() => void> = [];
+  warm.mockImplementation(
+    (id) => new Promise((resolve) => answers.push(() => resolve(prepared(id))))
   );
-  const second = setup();
-  second.mount();
-  await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(2));
-  expect(second.claim({ modelOverride: 'model-b' }).claim).toBe(
-    'miss_none_ready'
+  const same = setup();
+  same.mount();
+  await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(1));
+  const matching = same.claim({ modelOverride: 'model-a' });
+  expect(matching.claim).toBe('pending');
+  answers[0]();
+  await expect(matching.ready).resolves.toBe(true);
+  await same.settled();
+});
+
+it('claims a reservation on its way for another model, but it is not ready', async () => {
+  const answers: Array<() => void> = [];
+  warm.mockImplementation(
+    (id) => new Promise((resolve) => answers.push(() => resolve(prepared(id))))
   );
-  answerModel();
-  await second.settled();
+  const other = setup();
+  other.mount();
+  await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(1));
+  const differing = other.claim({ modelOverride: 'model-b' });
+  expect(differing.claim).toBe('pending');
+  answers[0]();
+  await expect(differing.ready).resolves.toBe(false);
+  await other.settled();
 });

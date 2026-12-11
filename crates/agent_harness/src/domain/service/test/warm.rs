@@ -1,4 +1,5 @@
 use super::*;
+use crate::domain::service::warm::WarmModelPolicy;
 use agent_session::domain::model::{SessionSource, SessionVisibility};
 use agent_session::domain::warm::{WarmClaim, WarmMissReason};
 
@@ -529,6 +530,59 @@ async fn a_replaced_reservation_is_released_unless_a_claim_revealed_it() {
     }
     assert!(repo.get(revealed).await.is_ok(), "a revealed session stays");
     assert_eq!(service.warm_reservations.lock().await.len(), 2);
+}
+
+struct FreePlan;
+impl WarmModelPolicy for FreePlan {
+    fn model_for<'a>(
+        &'a self,
+        _owner: &'a model_owner::Owner,
+        _configured: &'a str,
+    ) -> std::pin::Pin<Box<dyn std::future::Future<Output = String> + Send + 'a>> {
+        Box::pin(async { "google/gemini-4-hydrogen".to_owned() })
+    }
+}
+
+/// A free plan's first prompt asks for the free model, so a session warmed on
+/// the persona's paid default was never claimed and every reply started cold.
+#[tokio::test]
+async fn a_warm_session_starts_on_the_model_its_owners_plan_runs() {
+    let (service, repo, containers, _, _) = harness();
+    let service = service
+        .with_warm_sessions(
+            Arc::new(WarmLifecycleStub {
+                claim: WarmClaim::Missed(WarmMissReason::NotFound),
+            }),
+            Arc::new(agent_session::domain::ports::NoOpToolCatalog),
+        )
+        .with_warm_model(Arc::new(FreePlan));
+    let id = AgentSessionId::new();
+    let drive = async {
+        while containers.spawned() < 1 {
+            tokio::task::yield_now().await;
+        }
+        complete_session_handshake(&containers.container(id).expect("runtime")).await;
+    };
+    let (warmed, ()) = tokio::time::timeout(std::time::Duration::from_secs(5), async {
+        tokio::join!(
+            service.warm_session(model_owner::Owner::User(sender()), id),
+            drive
+        )
+    })
+    .await
+    .expect("warmed");
+    assert_eq!(
+        warmed.unwrap().expect("prepared").model,
+        "google/gemini-4-hydrogen"
+    );
+    assert_eq!(
+        repo.get(id).await.unwrap().model,
+        "google/gemini-4-hydrogen"
+    );
+    service
+        .execute(id, HarnessCommand::Delete)
+        .await
+        .expect("delete");
 }
 
 /// A warm row was created for a person, so claiming one would leave a routine
