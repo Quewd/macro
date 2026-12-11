@@ -67,7 +67,7 @@ export function SendButton(props: SendButtonProps) {
       >
         {resolved() ?? (
           <>
-            <ArrowUp class="size-5 shrink-0 touch:size-6" />
+            <ArrowUp class="size-5 shrink-0 stroke-[3] touch:size-6" />
             <Show when={local.actionLabel}>
               <span class="hidden whitespace-nowrap text-sm font-medium not-touch:inline">
                 {local.actionLabel}

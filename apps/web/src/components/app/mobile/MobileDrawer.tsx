@@ -136,11 +136,13 @@ function MobileDrawerContent(
         class={cn(
           'portal-scope outline-none focus-visible:ring-2 focus-visible:ring-edge-muted',
           'fixed! z-modal glass flex flex-col data-transitioning:transition-transform data-transitioning:duration-200 ease-out motion-reduce:transition-none',
-          // Sheets stay inside the horizontal safe area, like the app frame:
-          // the iPhone Duo's control column and landscape notches are there.
+          // Side sheets stay inside the horizontal safe area, like the app
+          // frame. Bottom sheets run edge to edge and flush to the bottom
+          // (Eric 12-10), top corners rounded as the dialogs; their content
+          // keeps clear of the safe areas and the home indicator.
           horizontal()
             ? 'inset-y-0 h-full w-80 max-w-[calc(100vw-var(--safe-left,0px)-var(--safe-right,0px))] border-edge-frame shadow-menu [--mobile-sheet-safe-padding:var(--safe-bottom,0px)]'
-            : 'left-[calc(var(--safe-left,0px)+8px)] right-[calc(var(--safe-right,0px)+8px)] bottom-[calc(var(--virtual-keyboard-height,0px)+8px)] mobile-sheet max-h-[min(var(--drawer-max-h),calc(100dvh-var(--safe-top,0px)-var(--virtual-keyboard-height,0px)-16px))]',
+            : 'inset-x-0 bottom-(--virtual-keyboard-height,0px) mobile-sheet [--mobile-sheet-radius:0px] [--mobile-sheet-safe-padding:var(--safe-bottom,0px)] rounded-t-[24px]! pl-(--safe-left) pr-(--safe-right) max-h-[min(var(--drawer-max-h),calc(100dvh-var(--safe-top,0px)-var(--virtual-keyboard-height,0px)-16px))]',
           horizontal() &&
             (drawer.side() === 'left'
               ? 'left-(--safe-left) border-r'
@@ -223,7 +225,7 @@ function MobileDrawerFixedContent(
         }}
         class={cn(
           'portal-scope outline-none focus-visible:ring-2 focus-visible:ring-edge-muted',
-          'fixed! inset-x-2 bottom-2 z-modal mobile-sheet glass flex flex-col h-(--drawer-h) max-h-[min(var(--drawer-max-h),calc(100dvh-var(--safe-top,0px)-16px))] min-h-0 overflow-hidden data-transitioning:duration-200 ease-out motion-reduce:transition-none',
+          'fixed! inset-x-0 bottom-0 z-modal mobile-sheet [--mobile-sheet-radius:0px] [--mobile-sheet-safe-padding:var(--safe-bottom,0px)] rounded-t-[24px]! pl-(--safe-left) pr-(--safe-right) glass flex flex-col h-(--drawer-h) max-h-[min(var(--drawer-max-h),calc(100dvh-var(--safe-top,0px)-16px))] min-h-0 overflow-hidden data-transitioning:duration-200 ease-out motion-reduce:transition-none',
           local.fitSnapPoint
             ? 'data-transitioning:transition-[transform,padding-bottom]'
             : 'data-transitioning:transition-transform',

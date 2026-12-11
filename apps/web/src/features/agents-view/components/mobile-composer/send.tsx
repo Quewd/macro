@@ -22,7 +22,7 @@ export function MobileComposerSend(props: MobileComposerSendProps) {
       disabled={props.disabled}
       onClick={props.onSend}
     >
-      <ArrowUp class="size-5 shrink-0" />
+      <ArrowUp class="size-5 shrink-0 stroke-[3]" />
     </Button>
   );
 }
