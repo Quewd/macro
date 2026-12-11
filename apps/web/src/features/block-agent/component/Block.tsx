@@ -7,16 +7,15 @@ import {
 import { useBlockEntityCommands } from '@app/features/next-soup/actions';
 import { QHero } from '@app/features/q-assistant/components/QHero';
 import { QNeedsYou } from '@app/features/q-assistant/components/QNeedsYou';
+import { qModelToApply } from '@app/features/q-assistant/primitives/q-model';
 import { isQThread } from '@app/features/q-assistant/primitives/q-thread';
 import { useFeatureFlag } from '@app/lib/analytics/posthog';
 import { t } from '@app/lib/i18n';
+import type { BlockTool } from '@components/app/block-tool';
 import { useGlobalNotificationSource } from '@components/app/GlobalAppState';
 import { FloatRegion } from '@components/app/mobile/float-regions/FloatRegion';
 import { SidePanel, useSidePanel } from '@components/app/side-panel';
-import {
-  QuewdSwirlIcon,
-  QuewdWordmark,
-} from '@components/app/sidebar-next/quewd-icons';
+import { QuewdWordmark } from '@components/app/sidebar-next/quewd-icons';
 import { SplitPanelContext } from '@components/app/split-layout/context';
 import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useCanAutofocusSplitContent } from '@components/app/split-layout/layoutUtils';
@@ -25,6 +24,7 @@ import {
   openInNewTab,
 } from '@components/app/tab-layout/open-in-new-tab';
 import { useNavigatedFromJK } from '@components/app/useNavigatedFromJK';
+import { useHasPaidAccess } from '@core/auth/license';
 import { useBlockId } from '@core/block';
 import { LoadErrorPanel } from '@core/component/EntityLoadGate';
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
@@ -38,6 +38,9 @@ import { createMethodRegistration } from '@core/orchestrator';
 import { blockHandleSignal } from '@core/signal/load';
 import { fireAndForget } from '@core/util/fireAndForget';
 import { buildSimpleEntityUrl } from '@core/util/url';
+import ArrowSquareOutIcon from '@icon/system/regular/arrow-square-out.svg';
+import GearSixIcon from '@icon/system/regular/gear-six.svg';
+import PauseIcon from '@icon/system/regular/pause.svg';
 import type { NotificationSource } from '@notifications/notification-source';
 import type { AgentSessionResponse } from '@service-agent-harness/generated/schemas';
 import { isSessionArchived } from '@service-agent-harness/session-archive';
@@ -50,6 +53,7 @@ import {
   on,
   type ParentProps,
   Show,
+  untrack,
   useContext,
 } from 'solid-js';
 import { AgentSessionProvider } from '../agent-session-provider';
@@ -75,12 +79,12 @@ import { AgentSidePanelSections } from './sidepanel/AgentSidePanelSections';
 import { Transcript } from './Transcript';
 
 /**
- * Q's hero and its actions, each wired to what the block already does: the
- * side panel, Settings > Agents, the new-tab open, and the composer's stop.
+ * q.'s own actions, wired to what the block already does: Settings > Agents in
+ * the title bar, then Open in new window and Pause in its ⋯ menu. Activity is
+ * the title bar's side panel toggle, so it is not repeated.
  */
-function QThreadTop() {
+function useQThreadActions(): { settings: BlockTool; menu: BlockTool[] } {
   const { sessionId, turn, issue } = useAgentSession();
-  const sidePanel = useSidePanel();
   const { openSettings } = useSettingsState();
   const { openWithSplit } = useSplitLayout();
   const running = () => {
@@ -103,17 +107,39 @@ function QThreadTop() {
     const result = await issue({ type: 'stop' });
     if (result?.isErr()) toast.failure(t('qAssistant.pauseFailed'));
   };
+  return {
+    settings: {
+      label: () => t('qAssistant.settings'),
+      icon: GearSixIcon,
+      action: () => openSettings('Agents'),
+    },
+    menu: [
+      {
+        label: () => t('qAssistant.openInNewWindow'),
+        icon: ArrowSquareOutIcon,
+        action: openInNewWindow,
+      },
+      {
+        label: () => t('qAssistant.pause'),
+        icon: PauseIcon,
+        action: () => fireAndForget(pause(), 'q-pause'),
+        condition: running,
+      },
+    ],
+  };
+}
 
-  return (
-    <QHero
-      activityOpen={sidePanel?.isOpen() ?? false}
-      onToggleActivity={() => sidePanel?.toggle()}
-      onOpenSettings={() => openSettings('Agents')}
-      onOpenInNewWindow={openInNewWindow}
-      canPause={running()}
-      onPause={() => fireAndForget(pause(), 'q-hero')}
-    />
-  );
+/** Moves q.'s thread off the old default model once; see `qModelToApply`. */
+function useQDefaultModel(qThread: Accessor<boolean>) {
+  const { sessionId, metadata, selectModel } = useAgentSession();
+  const hasPaidAccess = useHasPaidAccess();
+  createEffect(() => {
+    const id = sessionId();
+    const model = metadata()?.model;
+    if (!qThread() || !id || !model) return;
+    const next = untrack(() => qModelToApply(id, model, hasPaidAccess()));
+    if (next) fireAndForget(selectModel(next), 'q-default-model');
+  });
 }
 
 /** The session's header state, then the one device switch. */
@@ -129,11 +155,14 @@ function AgentBlockHeader(props: {
     fixedTitle: () => (props.qThread() ? t('nav.quewAgent') : undefined),
   });
   const mark = () =>
-    props.qThread() ? <QuewdWordmark class="text-[15px]" /> : undefined;
-  const icon = () =>
     props.qThread() ? (
-      <QuewdSwirlIcon class="size-4 shrink-0 text-accent" />
+      <QuewdWordmark word="q" class="text-[15px]" />
     ) : undefined;
+  // q.'s wordmark stands alone; the swirl is quewd's, the model icon is not shown.
+  const icon = () => (props.qThread() ? false : undefined);
+  const q = useQThreadActions();
+  useQDefaultModel(props.qThread);
+  const qTools = () => (props.qThread() ? q : undefined);
   useBlockEntityCommands({ resolveEntity: header.entity });
 
   return (
@@ -145,6 +174,7 @@ function AgentBlockHeader(props: {
           header={header}
           titleMark={mark()}
           titleIcon={icon()}
+          qActions={qTools()}
         />
       }
     >
@@ -153,6 +183,7 @@ function AgentBlockHeader(props: {
         header={header}
         titleMark={mark()}
         titleIcon={icon()}
+        qActions={qTools()}
       />
     </Show>
   );
@@ -338,7 +369,7 @@ function AgentBlockContent(props: {
             <ChangesSplit>
               {/* Q's own thread opens with what needs the person. */}
               <Show when={qThread()}>
-                <QThreadTop />
+                <QHero />
                 <QNeedsYou notificationSource={props.notificationSource} />
               </Show>
               <AgentPanelClearance

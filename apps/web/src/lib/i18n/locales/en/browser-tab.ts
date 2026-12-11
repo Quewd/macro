@@ -22,7 +22,7 @@ export default {
   newTab: 'New tab',
   closeTab: 'Close tab',
   closePanel: 'Close browser',
-  askQuewd: 'Ask quewd',
+  askQuewd: 'Ask q.',
   capture: 'Copy a screenshot of the page',
   captureCopied: 'Screenshot copied',
   captureFailed: 'Couldn’t copy a screenshot',

@@ -9,7 +9,7 @@ export default {
   email: 'Email',
   chat: 'Chat',
   channels: 'Channels',
-  tasks: 'Quew',
+  tasks: 'quewd',
   explore: 'Explore',
   calendar: 'Calendar',
   agents: 'Agents',
@@ -24,7 +24,7 @@ export default {
   settings: 'Settings',
   messages: 'Messages',
   profile: 'Profile',
-  quewAgent: 'quewd',
+  quewAgent: 'q.',
   newItem: 'New',
 
   // A view's own navigation: the sidebar toggle, and back to the list

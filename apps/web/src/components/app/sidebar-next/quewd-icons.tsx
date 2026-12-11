@@ -172,21 +172,24 @@ export const QuewdSwirlIcon = (props: IconProps) => (
 );
 
 /**
- * The Quewd wordmark, "quewd." in white, as quewd.com's `Logo` sets it (bold,
- * -1.5px tracking at 28px). It names the assistant where a label is visual;
- * size it with a text size on `class`.
+ * A white wordmark in the face of quewd.com's `Logo` (bold, -1.5px tracking at
+ * 28px), the word then its dot: "q." names the assistant, "quewd." the task
+ * list. Size it with a text size on `class`.
  */
-export const QuewdWordmark = (props: { class?: string }) => (
+export const QuewdWordmark = (props: {
+  word: 'q' | 'quewd';
+  class?: string;
+}) => (
   <span
     role="img"
-    aria-label="quewd"
-    data-quewd-wordmark=""
+    aria-label={`${props.word}.`}
+    data-quewd-wordmark={props.word}
     class={cn(
       'inline-flex shrink-0 items-baseline font-bold leading-none tracking-[-0.054em] whitespace-nowrap text-ink',
       props.class
     )}
   >
-    <span aria-hidden="true">quewd</span>
+    <span aria-hidden="true">{props.word}</span>
     <span aria-hidden="true">.</span>
   </span>
 );

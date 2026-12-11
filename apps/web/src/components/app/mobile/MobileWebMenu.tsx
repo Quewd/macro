@@ -33,7 +33,7 @@ import {
 } from '../sidebar-next/nav-items';
 import { navSectionForRailId, navSectionOf } from '../sidebar-next/nav-map';
 import { ProfileSheet } from '../sidebar-next/profile-menu';
-import { QuewdSwirlIcon, QuewdWordmark } from '../sidebar-next/quewd-icons';
+import { QuewdWordmark } from '../sidebar-next/quewd-icons';
 import { useNavItemGates } from '../sidebar-next/use-nav-item-gates';
 import { useNavigationUnread } from '../use-navigation-unread';
 import { MobileDrawer } from './MobileDrawer';
@@ -47,6 +47,11 @@ import { MobileWebMenuState } from './mobile-web-menu-state';
  * 40px tall on a 44px pitch, a 22px icon, 17px text. Pixel sizes, so a large
  * iOS text size does not blow the menu up.
  */
+/** Holds an icon's place, so a row without one lines up with the rest. */
+const BlankIcon = (props: { class?: string }) => (
+  <span aria-hidden="true" class={props.class} />
+);
+
 function MenuRow(props: {
   icon?: (props: { class?: string }) => JSX.Element;
   label: string;
@@ -272,11 +277,12 @@ export function MobileWebMenu() {
                   }
                   attributes={{ 'data-mobile-web-menu-new': '' }}
                 />
-                {/* quewd: the person's one ongoing thread, apart from New chat. */}
+                {/* q.: the person's one ongoing thread, apart from New chat. Its
+                    wordmark is its mark; the swirl belongs to quewd, the tasks. */}
                 <MenuRow
-                  icon={QuewdSwirlIcon}
+                  icon={BlankIcon}
                   label={t('nav.quewAgent')}
-                  mark={<QuewdWordmark class="text-[19px]" />}
+                  mark={<QuewdWordmark word="q" class="text-[19px]" />}
                   onClick={openQ}
                   attributes={{ 'data-mobile-web-menu-q': '' }}
                 />
@@ -285,6 +291,11 @@ export function MobileWebMenu() {
                     <MenuRow
                       icon={item.icon}
                       label={item.label}
+                      mark={
+                        item.id === 'tasks' ? (
+                          <QuewdWordmark word="quewd" class="text-[19px]" />
+                        ) : undefined
+                      }
                       current={isCurrent(item)}
                       unread={unread.has(item.id)}
                       onClick={() => open(item)}

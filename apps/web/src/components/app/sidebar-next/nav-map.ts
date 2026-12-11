@@ -177,6 +177,26 @@ export function navBackTarget(pageId: string): string | undefined {
   return navPage(pageId)?.back ?? NAV_BACK_ONLY[pageId];
 }
 
+/**
+ * Desktop folds a section into another's rail button: quewd (the task list)
+ * lives under Home, as a row beside q., and Home's button lights for it. The
+ * phone keeps both as tabs.
+ */
+export const DESKTOP_RAIL_MERGES: Readonly<
+  Partial<Record<NavSectionId, NavSectionId>>
+> = { quew: 'home' };
+
+/** The section whose desktop rail button lights for a page. */
+export function desktopRailSectionOf(pageId: string): NavSectionId | undefined {
+  const section = navSectionOf(pageId);
+  return section ? (DESKTOP_RAIL_MERGES[section] ?? section) : undefined;
+}
+
+/** Rail ids desktop leaves off its rail, their sections folded into another's. */
+export const DESKTOP_MERGED_RAIL_IDS: readonly string[] = NAV_SECTIONS.filter(
+  (section) => DESKTOP_RAIL_MERGES[section.id] !== undefined
+).map((section) => section.railId);
+
 /** The rail buttons on top, in order. Everything else is in More. */
 export const NAV_RAIL_IDS: readonly string[] = NAV_SECTIONS.filter(
   (section) => section.placement === 'top'

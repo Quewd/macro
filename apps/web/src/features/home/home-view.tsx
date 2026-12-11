@@ -12,9 +12,11 @@ import { createSearchParams, SplitRouter } from '@app/lib/split-router';
 import { TraceFlow } from '@app/observability/flow';
 import { homeCalendarRoute } from '@app/routes/routes';
 import { DebugSuspense } from '@channel/DebugSuspense';
+import { navigateToSidebarView } from '@components/app/app-sidebar/sidebar';
 import { useGlobalBlockOrchestrator } from '@components/app/GlobalAppState';
 import { PreviewFrame, PreviewPanel } from '@components/app/PreviewPanel';
 import type { PreviewSelection } from '@components/app/previewTarget';
+import { useSplitLayout } from '@components/app/split-layout/layout';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { SplitPanel } from '@components/app/split-panel';
 import { StaticMarkdownContext } from '@core/component/LexicalMarkdown/component/core/StaticMarkdown';
@@ -81,6 +83,7 @@ function HomeListPane(props: {
   /** Q's thread is the one shown. */
   qActive: boolean;
 }) {
+  const layout = useSplitLayout();
   const shell = useViewShell();
   const showContent = () => {
     if (shell.aside.isOverlay()) shell.aside.collapse();
@@ -110,6 +113,14 @@ function HomeListPane(props: {
                   props.onOpenQ();
                   showContent();
                 }}
+                onOpenTasks={() =>
+                  navigateToSidebarView({
+                    viewId: 'tasks',
+                    shiftKey: false,
+                    openWithSplit: layout.openWithSplit,
+                    referredFrom: 'sidebar',
+                  })
+                }
               />
             }
             hasPreview={props.hasPreview}

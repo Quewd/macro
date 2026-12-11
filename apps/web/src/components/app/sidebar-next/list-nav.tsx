@@ -21,7 +21,12 @@ import { Show } from 'solid-js';
 import { unreadDescription } from '../unread-description';
 import { NavGlyph } from './nav-glyph';
 import { SIDEBAR_NEXT_NAV_ITEMS, type SidebarNextNavItem } from './nav-items';
-import { isNavBell, navSectionForRailId, navSectionOf } from './nav-map';
+import {
+  DESKTOP_MERGED_RAIL_IDS,
+  desktopRailSectionOf,
+  isNavBell,
+  navSectionForRailId,
+} from './nav-map';
 import { useSidebarPrefs } from './use-sidebar-prefs';
 
 async function returnAfter(cancelled: Promise<unknown>, then: () => void) {
@@ -91,10 +96,13 @@ export const ListNav = (props: ListNavProps) => {
     // A page with its own button on the rail lights that button instead.
     const ownButton =
       (SIDEBAR_NEXT_NAV_ITEMS.some((item) => item.id === page) &&
-        !prefs().hidden.has(page)) ||
+        !prefs().hidden.has(page) &&
+        !DESKTOP_MERGED_RAIL_IDS.includes(page)) ||
       isNavBell(page);
     return (
-      !ownButton && section !== undefined && navSectionOf(page) === section.id
+      !ownButton &&
+      section !== undefined &&
+      desktopRailSectionOf(page) === section.id
     );
   };
 

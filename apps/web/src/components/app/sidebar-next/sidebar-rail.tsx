@@ -33,8 +33,9 @@ import {
   SIDEBAR_NEXT_NAV_ITEMS,
   visibleNavItems,
 } from './nav-items';
-import { navSectionForRailId } from './nav-map';
+import { DESKTOP_MERGED_RAIL_IDS, navSectionForRailId } from './nav-map';
 import { useNextMeetingBadge } from './queries/use-next-meeting-badge';
+import { QuewdSwirlIcon } from './quewd-icons';
 import { railNavFitCount } from './rail-fit';
 import { ReturnToCallButton } from './return-to-call-button';
 import { useNavItemGates } from './use-nav-item-gates';
@@ -95,7 +96,16 @@ export const SidebarRail = () => {
   );
   // Memoized so a fit change only re-slices: Home is rebuilt on every call,
   // and a new object would remount its button.
-  const navItems = createMemo(() => visibleNavItems(gates()));
+  // Desktop folds quewd (tasks) into Home, whose button wears the swirl.
+  const navItems = createMemo(() =>
+    visibleNavItems(gates())
+      .filter((item) => !DESKTOP_MERGED_RAIL_IDS.includes(item.id))
+      .map((item) =>
+        item.id === 'home'
+          ? { ...item, icon: QuewdSwirlIcon, iconActive: QuewdSwirlIcon }
+          : item
+      )
+  );
   const railItems = () => navItems().slice(0, fitCount());
   const bellItem = (railId: string) => {
     const bellId = navSectionForRailId(railId)?.bell;

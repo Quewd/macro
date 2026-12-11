@@ -9,13 +9,17 @@ import {
 } from '@app/components/view-shell/ListHeader';
 import { useProjectSavedViews } from '@app/features/projects/context/project-saved-views-context';
 import { t } from '@app/lib/i18n';
+import {
+  QuewdSwirlIcon,
+  QuewdWordmark,
+} from '@components/app/sidebar-next/quewd-icons';
 import { useSplitPanelOrThrow } from '@components/app/split-layout/layoutUtils';
 import { EntityIcon } from '@core/component/EntityIcon';
 import { isTouchDevice } from '@core/mobile/isTouchDevice';
 import { createLabelCollapse } from '@core/signal/create-label-collapse';
 import ArrowLeftIcon from '@icon/system/regular/arrow-left.svg';
 import { createSignal, Show } from 'solid-js';
-import { TASK_TABS } from '../constants';
+import { BUILT_IN_TASK_TABS, TASK_TABS } from '../constants';
 import { taskSavedViewTitle } from '../primitives/create-task-saved-view-draft';
 import { TasksCreateAction } from '../tasks-create-action';
 import { useTasksView } from '../tasks-view-context';
@@ -54,10 +58,19 @@ export function TaskViewBreadcrumbItem() {
     if (projectView?.kind === 'new') return t('viewMenus.newView');
     if (state.savedViewActive && savedViews)
       return taskSavedViewTitle(savedViews.view());
+    if (BUILT_IN_TASK_TABS.some((tab) => tab.id === state.tab))
+      return t('nav.tasks');
     return (
       TASK_TABS.find((tab) => tab.id === state.tab)?.label ?? t('nav.tasks')
     );
   };
+  // The task list itself is quewd: the swirl and its wordmark. Whose tasks
+  // (Mine, Team) is the filter beside it.
+  const isQuewd = () =>
+    !savedViewActive() &&
+    !timeView() &&
+    !projectSavedView() &&
+    BUILT_IN_TASK_TABS.some((tab) => tab.id === state.tab);
   const appearance = () => {
     const view = projectSavedView() ?? savedViews?.view();
     return view?.kind === 'saved' ? view.record.appearance : undefined;
@@ -79,7 +92,13 @@ export function TaskViewBreadcrumbItem() {
                 size="xs"
               />
             </Show>
-            <span class="truncate">{tabTitle()}</span>
+            <Show
+              when={isQuewd()}
+              fallback={<span class="truncate">{tabTitle()}</span>}
+            >
+              <QuewdSwirlIcon class="size-4 shrink-0 text-accent" />
+              <QuewdWordmark word="quewd" class="text-[15px]" />
+            </Show>
           </>
         );
         // A compact (phone) bar keeps its room for the open entity's name, so
