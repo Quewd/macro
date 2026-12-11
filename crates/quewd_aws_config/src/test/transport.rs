@@ -53,3 +53,64 @@ async fn sqs_default_transport_works_without_the_legacy_rustls_feature() {
     let result = client.list_queues().send().await.unwrap();
     assert_eq!(result.queue_urls(), ["http://localhost/fixture-queue"]);
 }
+
+/// The R2 / S3-compatible branch of the switch: requests go to the configured
+/// endpoint, path style, signed with the configured key (not LocalStack's `test`).
+#[cfg(feature = "s3")]
+#[tokio::test]
+async fn object_storage_endpoint_sends_path_style_requests_signed_with_its_key() {
+    let server = MockServer::start().await;
+    Mock::given(method("GET"))
+        .and(path("/doc-storage/some/key"))
+        .and(wiremock::matchers::header_regex(
+            "authorization",
+            "Credential=object-key-id/[0-9]{8}/auto/s3/aws4_request",
+        ))
+        .respond_with(ResponseTemplate::new(200).set_body_raw("hello", "text/plain"))
+        .expect(1)
+        .mount(&server)
+        .await;
+    let storage = ObjectStorage::parse(Some(&server.uri()), None).unwrap();
+    let client = s3_client_for(
+        storage,
+        Some(("object-key-id".into(), "object-secret".into())),
+    )
+    .await;
+    let object = client
+        .get_object()
+        .bucket("doc-storage")
+        .key("some/key")
+        .send()
+        .await
+        .unwrap();
+    let body = object.body.collect().await.unwrap().into_bytes();
+    assert_eq!(&body[..], b"hello");
+}
+
+/// Presigned links from the endpoint point at the endpoint itself, so the
+/// browser talks to R2 / S3 directly and no URL rewriting is needed.
+#[cfg(feature = "s3")]
+#[tokio::test]
+async fn object_storage_endpoint_presigns_links_on_the_endpoint() {
+    let storage =
+        ObjectStorage::parse(Some("https://acct.r2.cloudflarestorage.com"), None).unwrap();
+    let client = s3_client_for(storage, Some(("k".into(), "s".into()))).await;
+    let link = client
+        .put_object()
+        .bucket("static-file-storage")
+        .key("file/1")
+        .presigned(
+            aws_sdk_s3::presigning::PresigningConfig::expires_in(std::time::Duration::from_secs(
+                60,
+            ))
+            .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert!(
+        link.uri()
+            .starts_with("https://acct.r2.cloudflarestorage.com/static-file-storage/file/1?"),
+        "{}",
+        link.uri()
+    );
+}
