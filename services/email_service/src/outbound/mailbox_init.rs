@@ -1,7 +1,7 @@
 //! Storage and authentication adapters for the email domain's setup policy.
 
 use authentication_service_client::{AuthServiceClient, error::AuthServiceClientError};
-use email::domain::mailbox::initialization::*;
+use email::domain::{mailbox::initialization::*, models::UserProvider};
 use quewd_user_id::user_id::MacroUserIdStr;
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
@@ -9,26 +9,68 @@ use uuid::Uuid;
 #[cfg(test)]
 mod test;
 
+/// The grant a finished Outlook or iCloud connect attempt stored, from the
+/// authentication service; the attempt's own row says which provider asks.
 #[derive(Clone)]
-pub struct MicrosoftGrantSource(pub AuthServiceClient);
+pub struct ProviderGrantSource {
+    pub auth: AuthServiceClient,
+    pub db: PgPool,
+}
 
-impl CompletedMailboxGrantSource for MicrosoftGrantSource {
+fn grant_error(error: AuthServiceClientError) -> InitializationError {
+    match error {
+        AuthServiceClientError::Forbidden | AuthServiceClientError::Unauthorized => {
+            InitializationError::InvalidAttempt
+        }
+        _ => InitializationError::Unavailable,
+    }
+}
+
+/// An iCloud mailbox has no tenant; its address is its identity.
+pub const ICLOUD_TENANT: &str = "icloud";
+
+impl CompletedMailboxGrantSource for ProviderGrantSource {
     async fn completed_grant(
         &self,
         attempt: Uuid,
         owner: Uuid,
     ) -> Result<VerifiedMailboxGrant, InitializationError> {
+        let provider = sqlx::query_scalar!(
+            r#"SELECT email_provider::text AS "provider!"
+            FROM in_progress_user_link WHERE id = $1 AND macro_user_id = $2"#,
+            attempt,
+            owner
+        )
+        .fetch_optional(&self.db)
+        .await
+        .map_err(unavailable)?
+        .ok_or(InitializationError::InvalidAttempt)?;
+        if provider == UserProvider::Icloud.as_str() {
+            let grant = self
+                .auth
+                .completed_icloud_grant(attempt, owner)
+                .await
+                .map_err(grant_error)?;
+            let address = grant.email.to_lowercase();
+            return Ok(VerifiedMailboxGrant {
+                provider: UserProvider::Icloud,
+                scopes: Vec::new(),
+                calendar_requested: false,
+                id: grant.grant_id,
+                generation: grant.generation,
+                owner: grant.owner,
+                email: grant.email,
+                tenant_id: ICLOUD_TENANT.to_owned(),
+                mailbox_id: address,
+            });
+        }
         let grant = self
-            .0
+            .auth
             .completed_microsoft_grant(attempt, owner)
             .await
-            .map_err(|error| match error {
-                AuthServiceClientError::Forbidden | AuthServiceClientError::Unauthorized => {
-                    InitializationError::InvalidAttempt
-                }
-                _ => InitializationError::Unavailable,
-            })?;
+            .map_err(grant_error)?;
         Ok(VerifiedMailboxGrant {
+            provider: UserProvider::Outlook,
             scopes: grant.scopes,
             calendar_requested: grant.calendar_requested,
             id: grant.grant_id,
@@ -99,11 +141,11 @@ async fn snapshot(
             (l.disconnect_requested_at IS NOT NULL OR l.deleting_at IS NOT NULL) AS "being_removed!",
             EXISTS(SELECT 1 FROM macro_user_links e WHERE e.link_id = l.id
                 AND e.primary_macro_id = $4 AND e.child_macro_id = l.macro_id) AS "actor_has_access!"
-        FROM email_links l WHERE l.provider = 'OUTLOOK'
+        FROM email_links l WHERE l.provider = $5::text::email_user_provider_enum
             AND ((l.provider_tenant_id = $1 AND l.provider_mailbox_id = $2) OR lower(l.email_address) = lower($3))
         ORDER BY (l.provider_tenant_id = $1 AND l.provider_mailbox_id = $2) DESC NULLS LAST,l.id
         LIMIT 1 FOR UPDATE OF l
-    "#,grant.tenant_id,grant.mailbox_id,grant.email,request.actor.as_ref())
+    "#,grant.tenant_id,grant.mailbox_id,grant.email,request.actor.as_ref(),grant.provider.as_str())
         .fetch_optional(&mut *conn).await.map_err(unavailable)?;
     let existing = match row {
         None => None,
@@ -165,7 +207,7 @@ impl MailboxInitializationRepository for PgMailboxInitialization {
     async fn recognizes(&self, request: &InitializeMailbox) -> Result<bool, InitializationError> {
         sqlx::query_scalar!(r#"
             SELECT (EXISTS(SELECT 1 FROM in_progress_user_link WHERE id = $1
-                AND macro_user_id = $2 AND email_provider = 'OUTLOOK') OR
+                AND macro_user_id = $2 AND email_provider IN ('OUTLOOK', 'ICLOUD')) OR
                 EXISTS(SELECT 1 FROM email_link_initializations WHERE attempt_id = $1 AND actor_id = $3)) AS "recognized!"
         "#,request.attempt,request.actor_fusion_id,request.actor.as_ref())
             .fetch_one(&self.0).await.map_err(unavailable)
@@ -214,7 +256,12 @@ impl MailboxInitializationRepository for PgMailboxInitialization {
         .map_err(unavailable)?;
         // Serialize address collisions and identity-stable alias changes. Lock
         // identity first everywhere to keep concurrent reconnects deterministic.
-        let identity_lock = format!("outlook:{}:{}", grant.tenant_id, grant.mailbox_id);
+        let identity_lock = format!(
+            "{}:{}:{}",
+            grant.provider.as_str().to_lowercase(),
+            grant.tenant_id,
+            grant.mailbox_id
+        );
         sqlx::query!(
             "SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtextextended($1,0))",
             identity_lock
@@ -239,12 +286,13 @@ impl MailboxInitializationRepository for PgMailboxInitialization {
         let consumed = sqlx::query!(
             r#"
             DELETE FROM in_progress_user_link WHERE id = $1 AND macro_user_id = $2
-                AND email_provider = 'OUTLOOK' AND linked_email = $3
+                AND email_provider = $4::text::email_user_provider_enum AND linked_email = $3
                 AND created_at > now() - interval '24 hours'
         "#,
             request.attempt,
             request.actor_fusion_id,
-            grant.email
+            grant.email,
+            grant.provider.as_str()
         )
         .execute(&mut *tx)
         .await
@@ -259,8 +307,8 @@ impl MailboxInitializationRepository for PgMailboxInitialization {
                 sqlx::query!(r#"
                     INSERT INTO email_links (id,macro_id,fusionauth_user_id,email_address,provider,
                         grant_id,grant_generation,provider_tenant_id,provider_mailbox_id,is_sync_active)
-                    VALUES ($1,$2,$3,$4,'OUTLOOK',$5,$6,$7,$8,true)
-                "#,id,owner.as_ref(),grant.owner.to_string(),grant.email,grant.id,grant.generation,grant.tenant_id,grant.mailbox_id)
+                    VALUES ($1,$2,$3,$4,$9::text::email_user_provider_enum,$5,$6,$7,$8,true)
+                "#,id,owner.as_ref(),grant.owner.to_string(),grant.email,grant.id,grant.generation,grant.tenant_id,grant.mailbox_id,grant.provider.as_str())
                     .execute(&mut *tx).await.map_err(unavailable)?;
                 (id, owner, true)
             }
@@ -370,10 +418,13 @@ impl MailboxInitializationRepository for PgMailboxInitialization {
             VALUES ($1,$2,$3,$4,$5,$6) ON CONFLICT(link_id,actor_id) DO UPDATE SET fusionauth_user_id = EXCLUDED.fusionauth_user_id,
                 grant_id = EXCLUDED.grant_id,grant_generation = EXCLUDED.grant_generation,granted_scopes = EXCLUDED.granted_scopes,verified_at = now()"#,
             link_id,request.actor.as_ref(),grant.owner.to_string(),grant.id,grant.generation,&grant.scopes).execute(&mut *tx).await.map_err(unavailable)?;
-        sqlx::query!(r#"INSERT INTO email_link_microsoft_scopes(link_id,grant_generation,granted_scopes) VALUES ($1,$2,$3)
-            ON CONFLICT(link_id) DO UPDATE SET grant_generation = EXCLUDED.grant_generation,granted_scopes = EXCLUDED.granted_scopes,
-                calendar_disabled_at = CASE WHEN $4 THEN NULL ELSE email_link_microsoft_scopes.calendar_disabled_at END,updated_at = now()"#,
-            link_id,grant.generation,&grant.scopes,grant.calendar_requested).execute(&mut *tx).await.map_err(unavailable)?;
+        let outlook = grant.provider == UserProvider::Outlook;
+        if outlook {
+            sqlx::query!(r#"INSERT INTO email_link_microsoft_scopes(link_id,grant_generation,granted_scopes) VALUES ($1,$2,$3)
+                ON CONFLICT(link_id) DO UPDATE SET grant_generation = EXCLUDED.grant_generation,granted_scopes = EXCLUDED.granted_scopes,
+                    calendar_disabled_at = CASE WHEN $4 THEN NULL ELSE email_link_microsoft_scopes.calendar_disabled_at END,updated_at = now()"#,
+                link_id,grant.generation,&grant.scopes,grant.calendar_requested).execute(&mut *tx).await.map_err(unavailable)?;
+        }
         if owner != request.actor {
             quewd_db_client::macro_user_links::insert_edge(
                 &mut *tx,
@@ -437,15 +488,19 @@ impl MailboxInitializationRepository for PgMailboxInitialization {
             .execute(&mut *tx)
             .await
             .map_err(unavailable)?;
-            sqlx::query!("INSERT INTO email_mailbox_settings_work(id,link_id,kind,resource_key) VALUES($1,$2,'catalog','') ON CONFLICT(link_id,kind,resource_key) DO UPDATE SET next_run_at=now()", quewd_uuid::generate_uuid_v7(), link_id)
+            // iCloud has no Graph settings, push subscriptions or address
+            // book: its folders are polled, and nothing else is seeded.
+            if outlook {
+                sqlx::query!("INSERT INTO email_mailbox_settings_work(id,link_id,kind,resource_key) VALUES($1,$2,'catalog','') ON CONFLICT(link_id,kind,resource_key) DO UPDATE SET next_run_at=now()", quewd_uuid::generate_uuid_v7(), link_id)
                 .execute(&mut *tx).await.map_err(unavailable)?;
-            sqlx::query!("INSERT INTO email_mailbox_watch_work(link_id) VALUES($1) ON CONFLICT(link_id) DO UPDATE SET next_run_at=now(),revision=email_mailbox_watch_work.revision+1,failures=0",link_id)
+                sqlx::query!("INSERT INTO email_mailbox_watch_work(link_id) VALUES($1) ON CONFLICT(link_id) DO UPDATE SET next_run_at=now(),revision=email_mailbox_watch_work.revision+1,failures=0",link_id)
                 .execute(&mut *tx).await.map_err(unavailable)?;
-            for kind in ["contacts_catalog", "contacts_profile"] {
-                sqlx::query!(
+                for kind in ["contacts_catalog", "contacts_profile"] {
+                    sqlx::query!(
                     "INSERT INTO email_sync_streams(id,link_id,generation,kind,scope_id) VALUES ($1,$2,$3,$4,'address_book') ON CONFLICT DO NOTHING",
                     quewd_uuid::generate_uuid_v7(),link_id,link.sync_generation,kind
                 ).execute(&mut *tx).await.map_err(unavailable)?;
+                }
             }
             // Old leases cannot write into this generation. Organization commands
             // read provider state before every write, so the replacement grant

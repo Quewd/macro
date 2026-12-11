@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT email_provider::text AS \"provider!\"\n            FROM in_progress_user_link WHERE id = $1 AND macro_user_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "provider!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "cb0441f0fa31ca9a8611a3befde9eaf823d74bcc970cb893afc28e94f9557bde"
+}

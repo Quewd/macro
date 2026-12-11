@@ -55,6 +55,7 @@ async fn attempt(db: &PgPool, actor: (Uuid, MacroUserIdStr<'static>)) -> Initial
 
 fn grant(owner: Uuid) -> VerifiedMailboxGrant {
     VerifiedMailboxGrant {
+        provider: email::domain::models::UserProvider::Outlook,
         scopes: vec![
             "User.Read".into(),
             "Mail.ReadWrite".into(),
@@ -851,4 +852,110 @@ async fn a_reconnect_behind_a_population_is_busy_and_keeps_its_attempt(db: PgPoo
     population.rollback().await.unwrap();
 
     assert_eq!(service.initialize(again).await.unwrap(), link);
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn an_icloud_attempt_becomes_an_icloud_inbox_with_only_folder_sync(db: PgPool) {
+    let actor = actor(&db, "owner@example.com").await;
+    let id = quewd_uuid::generate_uuid_v7();
+    sqlx::query!("INSERT INTO in_progress_user_link (id,macro_user_id,email_provider,linked_email) VALUES ($1,$2,'ICLOUD','mailbox@example.com')",id,actor.0)
+        .execute(&db).await.unwrap();
+    let request = InitializeMailbox {
+        attempt: id,
+        actor: actor.1.clone(),
+        actor_fusion_id: actor.0,
+        force_share: false,
+    };
+    let grant = VerifiedMailboxGrant {
+        provider: email::domain::models::UserProvider::Icloud,
+        scopes: Vec::new(),
+        calendar_requested: false,
+        id: quewd_uuid::generate_uuid_v7(),
+        generation: 1,
+        owner: actor.0,
+        email: "mailbox@example.com".into(),
+        tenant_id: ICLOUD_TENANT.into(),
+        mailbox_id: "mailbox@example.com".into(),
+    };
+    // Outlook's switch does not hold back iCloud: the authentication
+    // service already refused the attempt if iCloud were off.
+    let service =
+        MailboxInitializationService::new(PgMailboxInitialization(db.clone()), Grants(grant))
+            .with_connections_enabled(false);
+    assert!(service.recognizes(&request).await.unwrap());
+    let link = service.initialize(request).await.unwrap();
+    let row = sqlx::query!(
+        "SELECT provider::text AS provider FROM email_links WHERE id = $1",
+        link
+    )
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(row.provider.as_deref(), Some("ICLOUD"));
+    let streams = sqlx::query_scalar!(
+        "SELECT kind FROM email_sync_streams WHERE link_id = $1",
+        link
+    )
+    .fetch_all(&db)
+    .await
+    .unwrap();
+    assert_eq!(streams, vec!["folder_catalog".to_owned()]);
+    for table in [
+        "email_link_microsoft_scopes",
+        "email_mailbox_watch_work",
+        "email_mailbox_settings_work",
+    ] {
+        let count: i64 =
+            sqlx::query_scalar(&format!("SELECT count(*) FROM {table} WHERE link_id = $1"))
+                .bind(link)
+                .fetch_one(&db)
+                .await
+                .unwrap();
+        assert_eq!(count, 0, "{table}");
+    }
+}
+
+#[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]
+async fn an_outlook_inbox_is_not_adopted_by_an_icloud_grant_for_the_same_address(db: PgPool) {
+    let actor = actor(&db, "owner@example.com").await;
+    let outlook = MailboxInitializationService::new(
+        PgMailboxInitialization(db.clone()),
+        Grants(grant(actor.0)),
+    );
+    let outlook_link = outlook
+        .initialize(attempt(&db, actor.clone()).await)
+        .await
+        .unwrap();
+
+    let id = quewd_uuid::generate_uuid_v7();
+    sqlx::query!("INSERT INTO in_progress_user_link (id,macro_user_id,email_provider,linked_email) VALUES ($1,$2,'ICLOUD','mailbox@example.com')",id,actor.0)
+        .execute(&db).await.unwrap();
+    let mut icloud_grant = grant(actor.0);
+    icloud_grant.provider = email::domain::models::UserProvider::Icloud;
+    icloud_grant.tenant_id = ICLOUD_TENANT.into();
+    icloud_grant.mailbox_id = "mailbox@example.com".into();
+    icloud_grant.id = quewd_uuid::generate_uuid_v7();
+    let icloud = MailboxInitializationService::new(
+        PgMailboxInitialization(db.clone()),
+        Grants(icloud_grant),
+    );
+    let icloud_link = icloud
+        .initialize(InitializeMailbox {
+            attempt: id,
+            actor: actor.1,
+            actor_fusion_id: actor.0,
+            force_share: false,
+        })
+        .await
+        .unwrap();
+    assert_ne!(icloud_link, outlook_link);
+    let outlook_row = sqlx::query!(
+        "SELECT provider::text AS provider, provider_tenant_id FROM email_links WHERE id = $1",
+        outlook_link
+    )
+    .fetch_one(&db)
+    .await
+    .unwrap();
+    assert_eq!(outlook_row.provider.as_deref(), Some("OUTLOOK"));
+    assert_eq!(outlook_row.provider_tenant_id.as_deref(), Some("tenant"));
 }

@@ -271,9 +271,10 @@ pub(crate) async fn api_context(deps: ApiDependencies) -> anyhow::Result<ApiCont
     let mailbox_initializer = Arc::new(
         email::domain::mailbox::initialization::MailboxInitializationService::new(
             crate::outbound::mailbox_init::PgMailboxInitialization(db.clone()),
-            crate::outbound::mailbox_init::MicrosoftGrantSource(
-                auth_service_client.as_ref().clone(),
-            ),
+            crate::outbound::mailbox_init::ProviderGrantSource {
+                auth: auth_service_client.as_ref().clone(),
+                db: db.clone(),
+            },
         )
         .with_connections_enabled(config.outlook_connections_enabled),
     );
