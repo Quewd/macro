@@ -4,6 +4,7 @@ import {
 } from '@core/connectors/pendingConnect';
 import type { Connector, ConnectorStatus } from '@queries/connectors';
 import type { ImportState } from '@queries/import';
+import type { Harness } from '@service-storage/client';
 import {
   cleanup,
   fireEvent,
@@ -26,6 +27,7 @@ const mocks = vi.hoisted(() => ({
   importChannels: vi.fn(),
   failure: vi.fn(),
   granolaConnected: false,
+  harnesses: [] as Harness[],
 }));
 const [state, setState] = createSignal<ImportState>({ runs: [], entities: [] });
 vi.mock('@core/context/user', () => ({ useUserId: () => () => 'me' }));
@@ -73,12 +75,9 @@ vi.mock('@queries/connectors', () => ({
     isPending: false,
   }),
 }));
-// Pairing status reads the harness list and the local session bridge.
+// Pairing status reads the harness list.
 vi.mock('@queries/harnesses/harnesses', () => ({
-  useHarnessesQuery: () => ({ isSuccess: true, data: [] }),
-}));
-vi.mock('@app/features/terminal-sessions/core/live', () => ({
-  bridgeClient: () => ({ computer: async () => undefined }),
+  useHarnessesQuery: () => ({ isSuccess: true, data: mocks.harnesses }),
 }));
 vi.mock('./add-custom-mcp-dialog', () => ({ AddCustomMcpDialog: () => null }));
 // Stand-ins for rows whose real sources read account, team and email queries.
@@ -221,6 +220,7 @@ beforeEach(() => {
   mocks.connectors = [];
   mocks.readConnectors.mockResolvedValue([]);
   mocks.granolaConnected = false;
+  mocks.harnesses = [];
   setState({ runs: [], entities: [] });
 });
 afterEach(() => {
@@ -609,5 +609,54 @@ describe('integrations without a Quewd app', () => {
     // Granola is connected, so it keeps its status instead.
     const granola = screen.getByText('Granola').closest('[role=row]');
     expect(granola?.textContent).toContain('Connected');
+  });
+});
+
+describe('the pairing row', () => {
+  function pairingRow() {
+    render(() => (
+      <IntegrationsView
+        onOpenEmailSettings={() => {}}
+        onOpenMacroMcp={() => {}}
+        onOpenLocalAgents={() => {}}
+      />
+    ));
+    return screen
+      .getByText('Run Claude Code and Codex in Quewd')
+      .closest('[role=row]')?.textContent;
+  }
+  const mac = (overrides: Partial<Harness>): Harness => ({
+    allow_permission_bypass: false,
+    id: 'mac',
+    kind: 'macrod',
+    name: 'My Mac (Claude Code)',
+    owner: { type: 'user', user_id: 'me' },
+    access: 'owner',
+    shared_team_ids: [],
+    created_by: 'me',
+    created_at: '',
+    updated_at: '',
+    connected: true,
+    last_connected_at: null,
+    ...overrides,
+  });
+
+  it('is Connected and names my paired computer when it is online', () => {
+    mocks.harnesses = [mac({})];
+    const row = pairingRow();
+    expect(row).toContain('Connected');
+    expect(row).toContain('My Mac (Claude Code)');
+  });
+
+  it('reads Offline when my paired computer is offline', () => {
+    mocks.harnesses = [mac({ connected: false })];
+    expect(pairingRow()).toContain('Offline');
+  });
+
+  it('offers Set up when only a teammate has a computer', () => {
+    mocks.harnesses = [mac({ access: 'user' })];
+    const row = pairingRow();
+    expect(row).toContain('Set up');
+    expect(row).not.toContain('Connected');
   });
 });

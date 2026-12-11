@@ -1,4 +1,3 @@
-import type { ComputerHelper } from '@app/features/terminal-sessions/core/bridge';
 import type { Harness } from '@service-storage/client';
 import type { IntegrationStatus } from './integrations-list';
 
@@ -55,14 +54,14 @@ export type LocalAgentsState = {
 };
 
 /**
- * Connected when one of the user's own paired computers is online, or the
- * session bridge on this Mac reports a paired helper. Paired but none online
- * reads Offline. Quewd's cloud computers and teammates' machines are not the
- * user's pairing and do not count.
+ * Connected when one of the user's own paired computers is online, by the
+ * server's heartbeat; paired but none online reads Offline. Quewd's cloud
+ * computers and teammates' machines are not the user's pairing and do not
+ * count. (Pairing files on this Mac are not evidence: one can outlive its
+ * computer or belong to another account.)
  */
 export function localAgentsState(
-  harnesses: readonly Harness[] | undefined,
-  bridgeHelpers: readonly ComputerHelper[] | undefined
+  harnesses: readonly Harness[] | undefined
 ): LocalAgentsState {
   const own = (harnesses ?? []).filter(
     (harness) =>
@@ -70,9 +69,8 @@ export function localAgentsState(
       !harness.computer_id &&
       !harness.team_agent_user_id
   );
-  const helpers = bridgeHelpers ?? [];
   const paired = [...new Set(own.map((harness) => harness.name))];
-  const online = own.some((harness) => harness.connected) || helpers.length > 0;
+  const online = own.some((harness) => harness.connected);
   if (online) return { status: 'connected', paired };
   if (own.length > 0)
     return { status: 'disconnected', statusLabel: 'Offline', paired };

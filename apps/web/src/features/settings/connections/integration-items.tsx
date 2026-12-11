@@ -1,6 +1,4 @@
 import { SlackImport } from '@app/features/slack-import/slack-import';
-import type { ComputerHelper } from '@app/features/terminal-sessions/core/bridge';
-import { bridgeClient } from '@app/features/terminal-sessions/core/live';
 import { toast } from '@core/component/Toast/Toast';
 import { ConnectorIcon } from '@core/connectors/ConnectorIcon';
 import { createConnectAction } from '@core/connectors/connect-action';
@@ -23,14 +21,7 @@ import { useUserTeamsQuery } from '@queries/team/teams';
 import type { Team as TeamSummary } from '@service-auth/generated/schemas/team';
 import type { Link as EmailLink } from '@service-email/generated/schemas/link';
 import { SyncStatus } from '@service-email/generated/schemas/syncStatus';
-import {
-  type Accessor,
-  createSignal,
-  Match,
-  onCleanup,
-  Show,
-  Switch,
-} from 'solid-js';
+import { type Accessor, Match, Show, Switch } from 'solid-js';
 import { match } from 'ts-pattern';
 import {
   GRANOLA_APP_SLUG,
@@ -482,26 +473,11 @@ export function useGranolaItem(): IntegrationItem {
   };
 }
 
-/** The paired helpers the session bridge on this Mac reports, once. */
-function useBridgeHelpers(): Accessor<ComputerHelper[] | undefined> {
-  const [helpers, setHelpers] = createSignal<ComputerHelper[]>();
-  let disposed = false;
-  onCleanup(() => {
-    disposed = true;
-  });
-  const load = async () => {
-    const found = await bridgeClient().computer();
-    if (!disposed) setHelpers(found);
-  };
-  fireAndForget(load(), 'integrations.bridge-helpers');
-  return helpers;
-}
-
 /**
  * Two different things: the Quewd MCP server lets outside apps (Claude Code,
  * Codex, ChatGPT) use Quewd; pairing runs Claude Code or Codex sessions on
  * the user's own computer inside Quewd. Pairing shows Connected when one of
- * the user's paired computers is online or the session bridge reports one.
+ * the user's paired computers is online.
  */
 export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
   const items: IntegrationItem[] = [
@@ -528,12 +504,8 @@ export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
   const openLocal = hosts.onOpenLocalAgents;
   if (!openLocal) return items;
   const harnesses = useHarnessesQuery();
-  const helpers = useBridgeHelpers();
   const state = () =>
-    localAgentsState(
-      harnesses.isSuccess ? harnesses.data : undefined,
-      helpers()
-    );
+    localAgentsState(harnesses.isSuccess ? harnesses.data : undefined);
   items.unshift({
     id: 'local-agents',
     name: 'Run Claude Code and Codex in Quewd',
@@ -542,7 +514,7 @@ export function useAiAppItems(hosts: IntegrationItemHosts): IntegrationItem[] {
     get description() {
       const paired = state().paired;
       if (paired.length > 0) return `Paired: ${paired.join(', ')}`;
-      return 'Pair your computer so Quewd chats run on Claude Code, Codex or Hermes there, each session streamed into Quewd.';
+      return 'Pair your computer so Quewd chats run on Claude Code or Codex there, each session streamed into Quewd.';
     },
     categories: ['AI apps'],
     get status() {

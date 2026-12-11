@@ -61,13 +61,10 @@ describe('isIntegrationReady', () => {
 
 describe('localAgentsState', () => {
   it('is Connected when one of my paired computers is online, and names them', () => {
-    const state = localAgentsState(
-      [
-        harness({ id: 'a', connected: true }),
-        harness({ id: 'b', name: "Eric's Mac (ChatGPT)" }),
-      ],
-      undefined
-    );
+    const state = localAgentsState([
+      harness({ id: 'a', connected: true }),
+      harness({ id: 'b', name: "Eric's Mac (ChatGPT)" }),
+    ]);
     expect(state.status).toBe('connected');
     expect(state.paired).toEqual([
       "Eric's Mac (Claude Code)",
@@ -75,32 +72,23 @@ describe('localAgentsState', () => {
     ]);
   });
 
-  it('is Connected when the session bridge reports a paired helper', () => {
-    expect(
-      localAgentsState([], [{ harnessId: 'x', runs: 'claudeCode' }]).status
-    ).toBe('connected');
-  });
-
   it('reads Offline when paired but nothing is online', () => {
-    expect(localAgentsState([harness()], undefined)).toMatchObject({
+    expect(localAgentsState([harness()])).toMatchObject({
       status: 'disconnected',
       statusLabel: 'Offline',
     });
   });
 
   it('is not connected with no pairing, and ignores machines that are not mine', () => {
-    expect(localAgentsState(undefined, undefined).status).toBe('available');
+    expect(localAgentsState(undefined).status).toBe('available');
     expect(
-      localAgentsState(
-        [
-          harness({ access: 'user', connected: true }),
-          harness({
-            connected: true,
-            computer_id: 'c',
-          }),
-        ],
-        []
-      ).status
+      localAgentsState([
+        harness({ access: 'user', connected: true }),
+        harness({
+          connected: true,
+          computer_id: 'c',
+        }),
+      ]).status
     ).toBe('available');
   });
 });
