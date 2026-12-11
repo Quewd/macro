@@ -101,6 +101,29 @@ impl ObjectStorage {
     }
 }
 
+/// Real AWS with the server's instance role. The stack's env holds
+/// LocalStack's dummy `AWS_ACCESS_KEY_ID=test` for everything else, which the
+/// default chain would pick first, so credentials come from IMDS only.
+async fn real_aws_config(region: String) -> aws_config::SdkConfig {
+    aws_config::defaults(aws_config::BehaviorVersion::latest())
+        .region(aws_config::Region::new(region))
+        .credentials_provider(
+            aws_config::imds::credentials::ImdsCredentialsProvider::builder().build(),
+        )
+        .load()
+        .await
+}
+
+/// AWS config for the queue that receives object-storage events. Real AWS in
+/// the bucket region with `OBJECT_STORAGE_ENDPOINT=aws` (S3 can only notify a
+/// real queue); otherwise the same as [`get_macro_aws_config`].
+pub async fn object_storage_events_aws_config() -> aws_config::SdkConfig {
+    match ObjectStorage::from_env() {
+        ObjectStorage::Aws { region } => real_aws_config(region).await,
+        _ => get_macro_aws_config().await,
+    }
+}
+
 /// Creates an S3 client
 #[cfg(feature = "s3")]
 pub async fn s3_client() -> aws_sdk_s3::Client {
@@ -130,13 +153,7 @@ pub async fn s3_client_for(
 ) -> aws_sdk_s3::Client {
     let (sdk_config, path_style) = match storage {
         ObjectStorage::Default => (get_macro_aws_config().await, is_local_aws()),
-        ObjectStorage::Aws { region } => (
-            aws_config::defaults(aws_config::BehaviorVersion::latest())
-                .region(aws_config::Region::new(region))
-                .load()
-                .await,
-            false,
-        ),
+        ObjectStorage::Aws { region } => (real_aws_config(region).await, false),
         ObjectStorage::Endpoint { url, region } => {
             let (key, secret) =
                 credentials.expect("an endpoint URL needs an access key and secret");
