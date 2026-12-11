@@ -5,7 +5,7 @@ import {
   savePendingConnectors,
 } from '../primitives/flow-storage';
 import { renderWithFakeOnboarding } from '../tests/render';
-import { CONNECT_SPINNER_MS, ToolsStep } from './tools-step';
+import { CONNECT_REOPEN_MS, CONNECT_SPINNER_MS, ToolsStep } from './tools-step';
 
 afterEach(() => {
   cleanup();
@@ -259,4 +259,25 @@ it('offers Skip for now, which leaves the step without connecting anything', () 
   );
   fireEvent.click(screen.getByRole('button', { name: 'Skip for now' }));
   expect(onSkip).toHaveBeenCalledTimes(1);
+});
+
+it('does not open a second sign-in while the first is still open', async () => {
+  vi.useFakeTimers();
+  try {
+    const { fake } = renderWithFakeOnboarding(
+      () => <ToolsStep onContinue={vi.fn()} />,
+      { connectNeverReturns: true }
+    );
+    const opened = () =>
+      fake.calls().filter((call) => call === 'connectTool:github').length;
+    fireEvent.click(screen.getByRole('button', { name: 'Connect GitHub' }));
+    await vi.advanceTimersByTimeAsync(CONNECT_SPINNER_MS);
+    fireEvent.click(screen.getByRole('button', { name: 'Connect GitHub' }));
+    expect(opened()).toBe(1);
+    await vi.advanceTimersByTimeAsync(CONNECT_REOPEN_MS);
+    fireEvent.click(screen.getByRole('button', { name: 'Connect GitHub' }));
+    expect(opened()).toBe(2);
+  } finally {
+    vi.useRealTimers();
+  }
 });

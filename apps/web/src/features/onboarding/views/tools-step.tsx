@@ -16,6 +16,11 @@ import { onboardingToolOffer, orderOnboardingTools } from '../primitives/tools';
  * so the step never waits on it.
  */
 export const CONNECT_SPINNER_MS = 20_000;
+/**
+ * How long a sign-in that never reported back keeps its tile from opening
+ * another one. Polling still counts a late connection.
+ */
+export const CONNECT_REOPEN_MS = 120_000;
 
 /** Uses the same searchable, paginated catalog and hosted connection flow as Settings. */
 export function ToolsStep(props: {
@@ -55,19 +60,33 @@ export function ToolsStep(props: {
     setPending((set) => new Set([...set].filter((s) => !landed.includes(s))));
   });
 
+  // Sign-ins still open, by when they started: the spinner stops after
+  // CONNECT_SPINNER_MS, but a second sign-in must not open beside the first.
+  const open = new Map<string, number>();
+  const stillOpen = (slug: string) => {
+    const started = open.get(slug);
+    return started !== undefined && Date.now() - started < CONNECT_REOPEN_MS;
+  };
+
   const connect = async (tool: Tool) => {
     if (
       busy() ||
+      stillOpen(tool.slug) ||
       offer(tool.slug) !== 'offered' ||
       !['available', 'disabled'].includes(connected.state(tool.slug))
     )
       return;
     setBusy(tool.slug);
     setPending((set) => new Set(set).add(tool.slug));
+    const started = Date.now();
+    open.set(tool.slug, started);
+    const signIn = context.connectTool(tool).finally(() => {
+      if (open.get(tool.slug) === started) open.delete(tool.slug);
+    });
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       await Promise.race([
-        context.connectTool(tool),
+        signIn,
         new Promise<void>((resolve) => {
           timer = setTimeout(resolve, CONNECT_SPINNER_MS);
         }),
