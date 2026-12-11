@@ -115,7 +115,8 @@ function resolveProxyOrigin(configured: string | undefined) {
 export const SERVER_HOSTS: Servers =
   import.meta.env.MODE === 'development'
     ? selectLocalServers()
-    : ((releaseBackendOrigin && proxyServers()) ?? serverHostRemote);
+    : ((releaseBackendOrigin !== undefined ? proxyServers() : undefined) ??
+      serverHostRemote);
 
 /**
  * The app talks to a self-contained local stack (`run_local`, `just stack`)
