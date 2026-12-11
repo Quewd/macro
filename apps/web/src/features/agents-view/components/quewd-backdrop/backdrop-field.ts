@@ -40,9 +40,9 @@ const RAMP = [
   [25, 194, 255],
 ] as const;
 export const GLOW_BANDS = 8;
-export const GLOW_MAX_ALPHA = 0.22;
-const GLOW_MIN_ALPHA = 0.05;
-export const POINTER_RADIUS = 170;
+export const GLOW_MAX_ALPHA = 0.74;
+const GLOW_MIN_ALPHA = 0.14;
+export const POINTER_RADIUS = 260;
 /** Cells that are empty at rest light up at this share inside a glow. */
 const OFF_CELL_SHARE = 0.55;
 export const RING_WIDTH = 64;
@@ -65,14 +65,14 @@ const GLOW_FILL: readonly string[] = Array.from(
 );
 
 export const BUTTON_RIPPLE = {
-  durationMs: 700,
-  maxRadius: 220,
-  amplitude: 0.45,
+  durationMs: 900,
+  maxRadius: 460,
+  amplitude: 1,
 };
 export const SPACE_RIPPLE = {
-  durationMs: 550,
-  maxRadius: 120,
-  amplitude: 0.35,
+  durationMs: 650,
+  maxRadius: 230,
+  amplitude: 0.8,
 };
 
 export function hash3(x: number, y: number, z: number): number {
