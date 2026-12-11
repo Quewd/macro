@@ -504,8 +504,8 @@ impl ModelRouter {
             )?;
         // Optional: with an OpenRouter key, Claude and GPT turns go through
         // OpenRouter; Gemini and the other providers keep their own clients.
-        match std::env::var(OPENROUTER_API_KEY) {
-            Ok(key) if !key.trim().is_empty() => Ok(router
+        match quewd_env_var::optional_read_env_var(OPENROUTER_API_KEY) {
+            Ok(Some(key)) if !key.trim().is_empty() => Ok(router
                 .with_openai_provider(OPENROUTER_PROVIDER, OPENROUTER_BASE_URL, key.trim())?
                 .with_native_models_via(OPENROUTER_PROVIDER)),
             _ => Ok(router),
