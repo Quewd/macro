@@ -73,9 +73,18 @@ impl StaffAdminRepo for PgStaffAdminRepo {
         let pattern = query.map(like_pattern);
         let rows = sqlx::query!(
             r#"
+            WITH page AS (
+                -- Count and page first, so the per-person counts below run
+                -- for one page of people, not everyone who matches.
+                SELECT u.*, COUNT(*) OVER () AS total
+                FROM "User" u
+                WHERE $1::text IS NULL OR u.email ILIKE $1 OR u.name ILIKE $1
+                ORDER BY u."createdAt" DESC NULLS LAST, u.id
+                LIMIT $2
+            )
             SELECT
-                u.id,
-                u.email,
+                u.id AS "id!",
+                u.email AS "email!",
                 u.name,
                 u."createdAt" AS created_at,
                 u."deactivatedAt" AS deactivated_at,
@@ -99,14 +108,12 @@ impl StaffAdminRepo for PgStaffAdminRepo {
                  JOIN "Chat" c ON c.id = cm."chatId"
                  WHERE c."userId" = u.id AND c."deletedAt" IS NULL AND cm.role = 'user')
                     AS "ai_chat_messages!",
-                COUNT(*) OVER () AS "total!"
-            FROM "User" u
+                u.total AS "total!"
+            FROM page u
             LEFT JOIN user_last_seen ls ON ls.user_id = u.id
             LEFT JOIN team_user tu ON tu.user_id = u.id
             LEFT JOIN team t ON t.id = tu.team_id
-            WHERE $1::text IS NULL OR u.email ILIKE $1 OR u.name ILIKE $1
             ORDER BY u."createdAt" DESC NULLS LAST, u.id
-            LIMIT $2
             "#,
             pattern,
             i64::from(limit),
