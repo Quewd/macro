@@ -300,7 +300,7 @@ it('claims a reservation still on its way and waits for it', async () => {
   expect(take()).toBeUndefined();
 });
 
-it('reports a reservation on its way unusable when none was prepared or its model differs', async () => {
+it('reports an empty reservation on its way, and leaves one to another model unclaimed', async () => {
   let answer!: () => void;
   warm.mockImplementationOnce(
     () =>
@@ -314,6 +314,8 @@ it('reports a reservation on its way unusable when none was prepared or its mode
   await expect(none.ready).resolves.toBe(false);
   await first.settled();
 
+  // Another model or instructions: the reservation's are unknown until it
+  // answers, so it is not claimed.
   let answerModel!: () => void;
   warm.mockImplementationOnce(
     (id) =>
@@ -322,8 +324,9 @@ it('reports a reservation on its way unusable when none was prepared or its mode
   const second = setup();
   second.mount();
   await vi.waitFor(() => expect(warm).toHaveBeenCalledTimes(2));
-  const other = second.claim({ modelOverride: 'model-b' });
+  expect(second.claim({ modelOverride: 'model-b' }).claim).toBe(
+    'miss_none_ready'
+  );
   answerModel();
-  await expect(other.ready).resolves.toBe(false);
   await second.settled();
 });

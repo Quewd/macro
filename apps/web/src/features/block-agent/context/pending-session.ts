@@ -258,10 +258,11 @@ export function startPendingSession(
     } satisfies CreateAgentSessionRequest);
 
   // An expired or failed reservation must not prevent ordinary creation.
-  // A reservation still on its way is waited for: starting a cold session
-  // instead holds the first reply up longer.
+  // A reservation still on its way is waited for, then created on under the
+  // same id the block opened with: a prepared one is claimed, and an empty
+  // answer leaves an ordinary create.
   const createWithFallback = async () => {
-    if (warmReady && !(await warmReady)) return await create(uuidv7());
+    if (warmReady) await warmReady;
     const result = await create(id);
     return warmId && result.isErr() ? await create(uuidv7()) : result;
   };

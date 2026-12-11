@@ -665,15 +665,17 @@ describe('a reservation on its way', () => {
     expect(harness.create.mock.calls[0][0].id).toBe('warm-on-the-way');
   });
 
-  it('creates a session of its own when the reservation cannot be used', async () => {
+  // Its chat is already open under the reservation's id: creating under
+  // another id left it showing "Couldn't load this chat".
+  it('creates under the same id when the reservation comes back empty', async () => {
     warmClaim.next = {
-      id: 'warm-unusable',
+      id: 'warm-empty',
       claim: 'pending',
       ready: Promise.resolve(false),
     };
-    startPendingSession({ prompt: 'Hello' });
+    const id = startPendingSession({ prompt: 'Hello' });
     await settle();
     expect(harness.create).toHaveBeenCalledOnce();
-    expect(harness.create.mock.calls[0][0].id).not.toBe('warm-unusable');
+    expect(harness.create.mock.calls[0][0].id).toBe(id);
   });
 });
