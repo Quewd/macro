@@ -1,4 +1,5 @@
 use anyhow::Context;
+use quewd_auth::InternalApiKey;
 
 pub use quewd_env::Environment;
 
@@ -19,6 +20,9 @@ pub struct Config {
     /// The environment we are in
     #[macro_config_default(Environment::new_or_prod())]
     pub environment: Environment,
+
+    /// Lets internal callers use the proxy; users authenticate with their session.
+    pub internal_api_key: InternalApiKey,
 }
 
 impl Config {

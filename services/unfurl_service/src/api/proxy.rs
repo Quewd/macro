@@ -4,10 +4,12 @@ use axum::extract::{Query, State};
 use axum::http::{HeaderMap, HeaderName, HeaderValue, Request, header};
 use axum::response::Response;
 use axum::routing::get;
+use quewd_authorization::{MacroAuthorizationExtractor, UserOrInternal};
 use serde::Deserialize;
 use tracing::Level;
 use utoipa::{self, ToSchema};
 
+use crate::api::context::AuthorizationService;
 use crate::http_safety::{
     FetchError, MAX_REDIRECTS, SsrfSafeHttpClient, apply_size_limit, assert_not_internal,
     build_error_chain, check_content_length, redirect_target, validate_url,
@@ -26,8 +28,10 @@ pub struct ProxyParams {
   path="/proxy",
   params(("url" = String, Query, description = "The url to proxy from")),
 )]
-#[tracing::instrument(err(Debug, level = Level::WARN), skip(http_client, request))]
+#[tracing::instrument(err(Debug, level = Level::WARN), skip(_caller, http_client, request))]
 pub async fn proxy_request_handler(
+    // First, so an anonymous request is refused before the URL is even parsed.
+    _caller: MacroAuthorizationExtractor<AuthorizationService, UserOrInternal>,
     Query(params): Query<ProxyParams>,
     State(http_client): State<SsrfSafeHttpClient>,
     request: Request<Body>,
