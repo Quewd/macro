@@ -147,6 +147,13 @@ const missing = (errors: { code: string }[]) =>
   errors.some((error) => error.code === 'NOT_FOUND');
 
 /**
+ * The read was cancelled under us (the cache's authority moved, or the
+ * request was aborted), so it says nothing about the session: read again.
+ */
+const cancelled = (errors: { code: string; message?: string }[]) =>
+  errors.some((error) => error.message === 'The request was cancelled.');
+
+/**
  * Whether this action takes the turn, rather than riding alongside one. ACP
  * runs a prompt at a time, so these are the ones the harness queues; mirrors
  * `AgentAction::occupies_turn` in `agent_runtime_protocol`.
@@ -788,11 +795,15 @@ export class AgentSession {
     if (this.closed) throw new AgentSessionReleased(this.id);
     if (session.isErr()) {
       if (accessDenied(session.error)) throw this.refused();
-      // The harness knows of no such session. For one this tab just created
+      // A cancelled read says nothing; read again. The harness knows of no
+      // such session: for one this tab just created
       // that is the create still landing, and worth another read; otherwise
       // it is gone, and the surface should offer a retry rather than claim
       // the viewer was refused.
-      if (missing(session.error) && createdRecently(this.id)) {
+      if (
+        cancelled(session.error) ||
+        (missing(session.error) && createdRecently(this.id))
+      ) {
         this.trace.failing('not_ready');
         throw new AgentSessionNotReady(this.id);
       }
