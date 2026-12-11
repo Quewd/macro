@@ -105,10 +105,20 @@ impl ObjectStorage {
 /// LocalStack's dummy `AWS_ACCESS_KEY_ID=test` for everything else, which the
 /// default chain would pick first, so credentials come from IMDS only.
 async fn real_aws_config(region: String) -> aws_config::SdkConfig {
+    real_aws_config_with(region, aws_config::imds::Client::builder().build()).await
+}
+
+/// [`real_aws_config`] with a given IMDS client (tests point it at a mock).
+async fn real_aws_config_with(
+    region: String,
+    imds: aws_config::imds::Client,
+) -> aws_config::SdkConfig {
     aws_config::defaults(aws_config::BehaviorVersion::latest())
         .region(aws_config::Region::new(region))
         .credentials_provider(
-            aws_config::imds::credentials::ImdsCredentialsProvider::builder().build(),
+            aws_config::imds::credentials::ImdsCredentialsProvider::builder()
+                .imds_client(imds)
+                .build(),
         )
         .load()
         .await
