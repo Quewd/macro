@@ -7,11 +7,8 @@ use user_quota::UserQuota;
 /// The permission that opens the admin overview.
 pub const ADMIN_PERMISSION: &str = "write:admin_panel";
 
-/// The permission that lifts the free quota.
-pub const PROFESSIONAL_PERMISSION: &str = "read:professional_features";
-
 /// Most rows any list returns.
-pub const MAX_LIMIT: u32 = 200;
+pub const MAX_LIMIT: u32 = 1000;
 
 /// Rows a list returns when the caller names no limit.
 pub const DEFAULT_LIMIT: u32 = 50;
@@ -139,6 +136,8 @@ pub struct AdminPaypalSubscription {
     pub email: Option<String>,
     /// PayPal plan id (`P-...`).
     pub plan_id: String,
+    /// The plan's name from the billing config; `None` for an unknown id.
+    pub plan_name: Option<String>,
     /// PayPal status, e.g. `ACTIVE`.
     pub status: String,
     /// Seats.

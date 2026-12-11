@@ -98,6 +98,7 @@ impl StaffAdminRepo for FakeRepo {
             user_id: OUTSIDER_ID.into(),
             email: Some("ada@example.com".into()),
             plan_id: "P-XYZ".into(),
+            plan_name: None,
             status: "ACTIVE".into(),
             quantity: 1,
             for_team: false,

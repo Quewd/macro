@@ -7,16 +7,24 @@ use crate::domain::ports::StaffAdminRepo;
 const SEED: &str = r#"
 INSERT INTO macro_user (id, username, email, stripe_customer_id) VALUES
   ('a1111111-1111-1111-1111-111111111111', 'boss@quewd.com', 'boss@quewd.com', 'cus_a'),
-  ('a2222222-2222-2222-2222-222222222222', 'ada_x@example.com', 'ada_x@example.com', 'cus_b');
+  ('a2222222-2222-2222-2222-222222222222', 'ada_x@example.com', 'ada_x@example.com', 'cus_b'),
+  ('a3333333-3333-3333-3333-333333333333', 'pro@example.com', 'pro@example.com', 'cus_c');
 INSERT INTO "User" (id, email, name, macro_user_id, "createdAt") VALUES
   ('macro|boss@quewd.com', 'boss@quewd.com', 'Boss', 'a1111111-1111-1111-1111-111111111111', now() - interval '2 days'),
-  ('macro|ada_x@example.com', 'ada_x@example.com', 'Ada', 'a2222222-2222-2222-2222-222222222222', now() - interval '1 day');
-INSERT INTO "Permission" (id, description) VALUES ('write:admin_panel', 'admin')
+  ('macro|ada_x@example.com', 'ada_x@example.com', 'Ada', 'a2222222-2222-2222-2222-222222222222', now() - interval '1 day'),
+  ('macro|pro@example.com', 'pro@example.com', NULL, 'a3333333-3333-3333-3333-333333333333', now() - interval '3 days');
+UPDATE "User" SET "deactivatedAt" = now() WHERE id = 'macro|pro@example.com';
+INSERT INTO "Permission" (id, description) VALUES
+  ('write:admin_panel', 'admin'), ('read:professional_features', 'pro')
   ON CONFLICT DO NOTHING;
-INSERT INTO "Role" (id, description) VALUES ('staff_admin_test_role', 'test') ON CONFLICT DO NOTHING;
-INSERT INTO "RolesOnPermissions" ("permissionId", "roleId") VALUES ('write:admin_panel', 'staff_admin_test_role')
+INSERT INTO "Role" (id, description) VALUES ('super_admin', 'admin'), ('professional_subscriber', 'pro')
   ON CONFLICT DO NOTHING;
-INSERT INTO "RolesOnUsers" ("userId", "roleId") VALUES ('macro|boss@quewd.com', 'staff_admin_test_role');
+INSERT INTO "RolesOnPermissions" ("permissionId", "roleId") VALUES
+  ('write:admin_panel', 'super_admin'), ('read:professional_features', 'professional_subscriber')
+  ON CONFLICT DO NOTHING;
+INSERT INTO "RolesOnUsers" ("userId", "roleId") VALUES
+  ('macro|boss@quewd.com', 'super_admin'),
+  ('macro|pro@example.com', 'professional_subscriber');
 INSERT INTO user_last_seen (user_id, seen_at) VALUES ('macro|ada_x@example.com', now());
 INSERT INTO ai_usage (id, feature, user_id, model, input_tokens, output_tokens, total, created_at) VALUES
   ('0193a000-0000-7000-8000-000000000001', 'chat', 'macro|ada_x@example.com', 'm', 100, 10, 0.5, now()),
@@ -66,13 +74,26 @@ async fn lists_and_searches_users(pool: PgPool) {
     let repo = seeded(pool).await;
 
     let page = repo.list_users(None, 10).await.unwrap();
-    assert_eq!(page.total, 2);
+    assert_eq!(page.total, 3);
     let all = page.items;
     let ids: Vec<_> = all.iter().map(|u| u.id.as_str()).collect();
-    assert_eq!(ids, ["macro|ada_x@example.com", "macro|boss@quewd.com"]);
+    assert_eq!(
+        ids,
+        [
+            "macro|ada_x@example.com",
+            "macro|boss@quewd.com",
+            "macro|pro@example.com"
+        ]
+    );
     assert!(all[0].last_seen_at.is_some());
-    assert_eq!(all[1].roles, ["staff_admin_test_role"]);
+    assert_eq!(all[1].roles, ["super_admin"]);
     assert_eq!(all[0].quota.as_ref().map(|q| q.documents), Some(0));
+
+    // A professional has no free-plan quota; a deactivated person says so.
+    assert_eq!(all[2].roles, ["professional_subscriber"]);
+    assert!(all[2].quota.is_none());
+    assert!(all[2].deactivated_at.is_some());
+    assert!(all[0].deactivated_at.is_none());
 
     // `_` is literal, not a single-character wildcard.
     let hits = repo.list_users(Some("ada_x"), 10).await.unwrap();
@@ -82,7 +103,7 @@ async fn lists_and_searches_users(pool: PgPool) {
 
     // The total counts every match, not just the page.
     let first = repo.list_users(None, 1).await.unwrap();
-    assert_eq!((first.items.len(), first.total), (1, 2));
+    assert_eq!((first.items.len(), first.total), (1, 3));
 }
 
 #[sqlx::test(migrator = "MACRO_DB_MIGRATIONS")]

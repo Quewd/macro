@@ -602,9 +602,15 @@ async fn run_server() -> anyhow::Result<()> {
         repo: PgGtmInviteRepo::new(db.clone()),
         config: gtm_invite_config,
     };
-    let staff_admin_service = Arc::new(StaffAdminServiceImpl::new(PgStaffAdminRepo::new(
-        db.clone(),
-    )));
+    // Staff see PayPal plan names, not ids, for the plans billing knows.
+    let paypal_plan_names = config
+        .paypal()?
+        .map(|(_, plans)| plans.names())
+        .unwrap_or_default();
+    let staff_admin_service = Arc::new(
+        StaffAdminServiceImpl::new(PgStaffAdminRepo::new(db.clone()))
+            .with_plan_names(paypal_plan_names),
+    );
     let system_status_service = Arc::new(SystemStatusServiceImpl::new(
         PgSystemStatusRepo::new(db.clone()),
         ConnectionGatewayStatusBroadcaster::new(connection_gateway_client.clone()),

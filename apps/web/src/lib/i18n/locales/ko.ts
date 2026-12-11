@@ -729,7 +729,7 @@ export default {
     tabMcpServer: 'MCP 서버',
     tabApiKeys: 'API 키',
     tabBots: '봇',
-    tabDebug: '디버그',
+    tabDebug: '관리',
     settings: '설정',
     settingsNavigation: '설정 탐색',
     searchSettings: '설정 검색',

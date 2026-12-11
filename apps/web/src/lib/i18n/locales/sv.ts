@@ -754,7 +754,7 @@ export default {
     tabMcpServer: 'MCP-server',
     tabApiKeys: 'API-nycklar',
     tabBots: 'Botar',
-    tabDebug: 'Felsökning',
+    tabDebug: 'Administration',
     settings: 'Inställningar',
     settingsNavigation: 'Navigering i inställningar',
     searchSettings: 'Sök i inställningar',

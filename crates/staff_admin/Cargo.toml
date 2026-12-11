@@ -12,14 +12,24 @@ inbound = [
   "dep:model-error-response",
   "dep:utoipa",
 ]
-postgres = ["dep:sqlx"]
+postgres = [
+  "dep:anyhow",
+  "dep:futures",
+  "dep:quewd_db_client",
+  "dep:roles_and_permissions",
+  "dep:sqlx",
+]
 
 [dependencies]
+anyhow = { workspace = true, optional = true }
 axum = { workspace = true, optional = true }
 chrono = { workspace = true, features = ["serde"] }
+futures = { workspace = true, optional = true }
 quewd_authorization = { path = "../quewd_authorization", optional = true, default-features = false, features = ["axum"] }
+quewd_db_client = { path = "../quewd_db_client", optional = true, default-features = false }
 quewd_user_id = { path = "../quewd_user_id" }
 model-error-response = { path = "../model-error-response", optional = true }
+roles_and_permissions = { path = "../roles_and_permissions", optional = true }
 rootcause = { workspace = true }
 serde = { workspace = true }
 sqlx = { workspace = true, optional = true }

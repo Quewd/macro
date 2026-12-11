@@ -739,7 +739,7 @@ export default {
     tabMcpServer: 'Server MCP',
     tabApiKeys: 'Kunci API',
     tabBots: 'Bot',
-    tabDebug: 'Debug',
+    tabDebug: 'Admin',
     settings: 'Setelan',
     settingsNavigation: 'Navigasi setelan',
     searchSettings: 'Cari setelan',

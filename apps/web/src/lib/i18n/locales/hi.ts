@@ -742,7 +742,7 @@ export default {
     tabMcpServer: 'MCP सर्वर',
     tabApiKeys: 'API कुंजियां',
     tabBots: 'बॉट',
-    tabDebug: 'डीबग',
+    tabDebug: 'एडमिन',
     settings: 'सेटिंग',
     settingsNavigation: 'सेटिंग नेविगेशन',
     searchSettings: 'सेटिंग खोजें',

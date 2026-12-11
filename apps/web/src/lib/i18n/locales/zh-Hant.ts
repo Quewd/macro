@@ -718,7 +718,7 @@ export default {
     tabMcpServer: 'MCP 伺服器',
     tabApiKeys: 'API 金鑰',
     tabBots: '機器人',
-    tabDebug: '偵錯',
+    tabDebug: '管理',
     settings: '設定',
     settingsNavigation: '設定導覽',
     searchSettings: '搜尋設定',

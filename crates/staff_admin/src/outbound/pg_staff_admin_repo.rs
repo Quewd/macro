@@ -1,27 +1,75 @@
 //! PostgreSQL implementation of the [`StaffAdminRepo`] port.
+//!
+//! Roles and permissions come from the `roles_and_permissions` service and
+//! free-plan quota from `quewd_db_client::user_quota`, so the admin screen
+//! follows the same rules the rest of the app enforces.
 
 #[cfg(test)]
 mod test;
 
+use futures::{StreamExt, TryStreamExt, stream};
+use quewd_user_id::user_id::MacroUserIdStr;
+use roles_and_permissions::{
+    domain::{
+        model::{PermissionId, UserRolesAndPermissionsError},
+        port::UserRolesAndPermissionsService,
+        service::UserRolesAndPermissionsServiceImpl,
+    },
+    outbound::pgpool::MacroDB,
+};
 use sqlx::PgPool;
-use user_quota::CreateUserQuotaRequest;
 
 use crate::domain::models::{
-    AdminPaypalSubscription, AdminUser, AiUsageReport, AiUsageSummary, PROFESSIONAL_PERMISSION,
-    Page,
+    AdminPaypalSubscription, AdminUser, AiUsageReport, AiUsageSummary, Page,
 };
 use crate::domain::ports::StaffAdminRepo;
+
+/// How many people's roles and quota are read at once.
+const PER_PERSON_CONCURRENCY: usize = 8;
 
 /// Postgres-backed staff admin repository.
 #[derive(Debug, Clone)]
 pub struct PgStaffAdminRepo {
     pool: PgPool,
+    roles: UserRolesAndPermissionsServiceImpl<MacroDB>,
 }
 
 impl PgStaffAdminRepo {
     /// Create a repository backed by the provided pool.
     pub fn new(pool: PgPool) -> Self {
-        Self { pool }
+        let roles = UserRolesAndPermissionsServiceImpl::new(MacroDB::new(pool.clone()));
+        Self { pool, roles }
+    }
+
+    /// Roles, then quota unless the person has professional features. An id
+    /// that is not a Quewd user id has neither.
+    async fn roles_and_quota(
+        &self,
+        user_id: &str,
+    ) -> Result<(Vec<String>, Option<user_quota::UserQuota>), PgStaffAdminRepoErr> {
+        let Ok(id) = MacroUserIdStr::parse_from_str(user_id) else {
+            tracing::warn!("admin list skipped roles for an unparseable user id");
+            return Ok((Vec::new(), None));
+        };
+        let mut roles: Vec<String> = self
+            .roles
+            .get_user_roles(&id)
+            .await?
+            .iter()
+            .map(ToString::to_string)
+            .collect();
+        roles.sort();
+        let permissions = self.roles.get_user_permissions(&id).await?;
+        let quota = if permissions.contains(&PermissionId::ReadProfessionalFeatures) {
+            None
+        } else {
+            Some(
+                quewd_db_client::user_quota::get_user_quota(&self.pool, &id)
+                    .await
+                    .map_err(PgStaffAdminRepoErr::Quota)?,
+            )
+        };
+        Ok((roles, quota))
     }
 }
 
@@ -31,6 +79,12 @@ pub enum PgStaffAdminRepoErr {
     /// Underlying database error.
     #[error(transparent)]
     Db(#[from] sqlx::Error),
+    /// Roles or permissions could not be read.
+    #[error(transparent)]
+    Roles(#[from] UserRolesAndPermissionsError),
+    /// Quota could not be read.
+    #[error("quota lookup failed: {0:#}")]
+    Quota(anyhow::Error),
 }
 
 /// Escapes `LIKE` wildcards so a search term matches literally.
@@ -47,21 +101,13 @@ impl StaffAdminRepo for PgStaffAdminRepo {
 
     #[tracing::instrument(skip_all, fields(permission = %permission), err)]
     async fn has_permission(&self, user_id: &str, permission: &str) -> Result<bool, Self::Err> {
-        let row = sqlx::query!(
-            r#"
-            SELECT EXISTS (
-                SELECT 1
-                FROM "RolesOnUsers" ru
-                JOIN "RolesOnPermissions" rp ON rp."roleId" = ru."roleId"
-                WHERE ru."userId" = $1 AND rp."permissionId" = $2
-            ) AS "allowed!"
-            "#,
-            user_id,
-            permission,
-        )
-        .fetch_one(&self.pool)
-        .await?;
-        Ok(row.allowed)
+        let (Ok(id), Ok(wanted)) = (
+            MacroUserIdStr::parse_from_str(user_id),
+            permission.parse::<PermissionId>(),
+        ) else {
+            return Ok(false);
+        };
+        Ok(self.roles.get_user_permissions(&id).await?.contains(&wanted))
     }
 
     #[tracing::instrument(skip_all, fields(limit = limit, searching = query.is_some()), err)]
@@ -74,8 +120,8 @@ impl StaffAdminRepo for PgStaffAdminRepo {
         let rows = sqlx::query!(
             r#"
             WITH page AS (
-                -- Count and page first, so the per-person counts below run
-                -- for one page of people, not everyone who matches.
+                -- Count and page first, so roles and quota are read for one
+                -- page of people, not everyone who matches.
                 SELECT u.*, COUNT(*) OVER () AS total
                 FROM "User" u
                 WHERE $1::text IS NULL OR u.email ILIKE $1 OR u.name ILIKE $1
@@ -91,23 +137,6 @@ impl StaffAdminRepo for PgStaffAdminRepo {
                 ls.seen_at AS "last_seen_at?",
                 t.name AS "team?",
                 tu.team_role::text AS "team_role?",
-                COALESCE(
-                    (SELECT array_agg(ru."roleId" ORDER BY ru."roleId")
-                     FROM "RolesOnUsers" ru WHERE ru."userId" = u.id),
-                    '{}'
-                ) AS "roles!",
-                EXISTS (
-                    SELECT 1
-                    FROM "RolesOnUsers" ru
-                    JOIN "RolesOnPermissions" rp ON rp."roleId" = ru."roleId"
-                    WHERE ru."userId" = u.id AND rp."permissionId" = $3
-                ) AS "professional!",
-                (SELECT COUNT(*) FROM "Document" d
-                 WHERE d.owner = u.id AND d."deletedAt" IS NULL) AS "documents!",
-                (SELECT COUNT(*) FROM "ChatMessage" cm
-                 JOIN "Chat" c ON c.id = cm."chatId"
-                 WHERE c."userId" = u.id AND c."deletedAt" IS NULL AND cm.role = 'user')
-                    AS "ai_chat_messages!",
                 u.total AS "total!"
             FROM page u
             LEFT JOIN user_last_seen ls ON ls.user_id = u.id
@@ -117,33 +146,30 @@ impl StaffAdminRepo for PgStaffAdminRepo {
             "#,
             pattern,
             i64::from(limit),
-            PROFESSIONAL_PERMISSION,
         )
         .fetch_all(&self.pool)
         .await?;
 
         let total = rows.first().map_or(0, |r| r.total);
-        let items = rows
-            .into_iter()
-            .map(|r| AdminUser {
-                id: r.id,
-                email: r.email,
-                name: r.name,
-                roles: r.roles,
-                team: r.team,
-                team_role: r.team_role,
-                quota: (!r.professional).then(|| {
-                    CreateUserQuotaRequest {
-                        documents: r.documents,
-                        ai_chat_messages: r.ai_chat_messages,
-                    }
-                    .into()
-                }),
-                created_at: r.created_at,
-                last_seen_at: r.last_seen_at,
-                deactivated_at: r.deactivated_at,
+        let items = stream::iter(rows)
+            .map(|r| async move {
+                let (roles, quota) = self.roles_and_quota(&r.id).await?;
+                Ok::<_, PgStaffAdminRepoErr>(AdminUser {
+                    id: r.id,
+                    email: r.email,
+                    name: r.name,
+                    roles,
+                    team: r.team,
+                    team_role: r.team_role,
+                    quota,
+                    created_at: r.created_at,
+                    last_seen_at: r.last_seen_at,
+                    deactivated_at: r.deactivated_at,
+                })
             })
-            .collect();
+            .buffered(PER_PERSON_CONCURRENCY)
+            .try_collect()
+            .await?;
         Ok(Page { items, total })
     }
 
@@ -241,6 +267,7 @@ impl StaffAdminRepo for PgStaffAdminRepo {
                 user_id: r.user_id,
                 email: r.email,
                 plan_id: r.plan_id,
+                plan_name: None,
                 status: r.status,
                 quantity: r.quantity,
                 for_team: r.for_team,

@@ -29,6 +29,10 @@ import {
 } from './format';
 
 const USAGE_WINDOWS = [7, 30, 90] as const;
+/** Rows per load; matches the server's default page. */
+const PAGE = 50;
+/** The server never returns more rows than this. */
+const MAX_ROWS = 1000;
 
 const TONE_CLASS = {
   active: 'bg-success/15 text-success',
@@ -54,15 +58,35 @@ function flagStateLabel(enabled: boolean | undefined): string {
   return enabled ? 'On' : 'Off';
 }
 
-/** Tells staff when a list stops short of everything that matches. */
-function ShownOf(props: { shown: number; total: number; noun: string }) {
+/**
+ * Count of what a list shows against everything that matches, with a button
+ * to load the next page while more remain.
+ */
+function ShownOf(props: {
+  shown: number;
+  total: number;
+  noun: string;
+  loading: boolean;
+  onMore: () => void;
+}) {
+  const canLoad = () => props.shown < props.total && props.shown < MAX_ROWS;
   return (
-    <Show when={props.total > props.shown}>
-      <p class="text-xs text-ink-muted">
+    <div class="flex items-center justify-between gap-2 text-xs text-ink-muted">
+      <span>
         Showing {formatCount(props.shown)} of {formatCount(props.total)}{' '}
-        {props.noun}. Search to narrow it down.
-      </p>
-    </Show>
+        {props.noun}
+      </span>
+      <Show when={canLoad()}>
+        <Button
+          size="sm"
+          variant="ghost"
+          disabled={props.loading}
+          onClick={() => props.onMore()}
+        >
+          {props.loading ? 'Loading…' : `Load ${PAGE} more`}
+        </Button>
+      </Show>
+    </div>
   );
 }
 
@@ -123,7 +147,8 @@ function QueryState(props: {
 function UsersSection() {
   const [search, setSearch] = createSignal('');
   const query = debouncedDependent(() => search().trim(), 300);
-  const users = useAdminUsersQuery(query);
+  const [limit, setLimit] = createSignal(PAGE);
+  const users = useAdminUsersQuery(query, limit);
   const now = Date.now();
 
   return (
@@ -135,7 +160,10 @@ function UsersSection() {
         size="sm"
         placeholder="Search email or name"
         value={search()}
-        onInput={(event) => setSearch(event.currentTarget.value)}
+        onInput={(event) => {
+          setSearch(event.currentTarget.value);
+          setLimit(PAGE);
+        }}
       />
       <QueryState
         pending={users.isPending}
@@ -147,6 +175,8 @@ function UsersSection() {
           shown={users.data?.users.length ?? 0}
           total={users.data?.total ?? 0}
           noun="people"
+          loading={users.isFetching}
+          onMore={() => setLimit((n) => n + PAGE)}
         />
         <AdminTable
           head={['Person', 'Roles', 'Team', 'Quota', 'Sign-in', 'Joined']}
@@ -210,7 +240,8 @@ function UsersSection() {
 
 function AiUsageSection() {
   const [days, setDays] = createSignal<number>(30);
-  const usage = useAdminAiUsageQuery(days);
+  const [limit, setLimit] = createSignal(PAGE);
+  const usage = useAdminAiUsageQuery(days, limit);
 
   return (
     <SettingsSection
@@ -223,7 +254,10 @@ function AiUsageSection() {
               <Button
                 size="sm"
                 variant={days() === window ? 'secondary' : 'ghost'}
-                onClick={() => setDays(window)}
+                onClick={() => {
+                  setDays(window);
+                  setLimit(PAGE);
+                }}
               >
                 {window}d
               </Button>
@@ -253,6 +287,8 @@ function AiUsageSection() {
           shown={usage.data?.usage.length ?? 0}
           total={usage.data?.people ?? 0}
           noun="people"
+          loading={usage.isFetching}
+          onMore={() => setLimit((n) => n + PAGE)}
         />
         <AdminTable
           head={[
@@ -297,7 +333,8 @@ function AiUsageSection() {
 }
 
 function PaypalSection() {
-  const subscriptions = useAdminPaypalSubscriptionsQuery();
+  const [limit, setLimit] = createSignal(PAGE);
+  const subscriptions = useAdminPaypalSubscriptionsQuery(limit);
 
   return (
     <SettingsSection
@@ -314,6 +351,8 @@ function PaypalSection() {
           shown={subscriptions.data?.subscriptions.length ?? 0}
           total={subscriptions.data?.total ?? 0}
           noun="subscriptions"
+          loading={subscriptions.isFetching}
+          onMore={() => setLimit((n) => n + PAGE)}
         />
         <AdminTable
           head={[
@@ -347,7 +386,9 @@ function PaypalSection() {
                     {sub.status}
                   </span>
                 </td>
-                <td class="px-1 py-2 text-xs text-ink-muted">{sub.planId}</td>
+                <td class="px-1 py-2 text-xs text-ink" title={sub.planId}>
+                  {sub.planName ?? sub.planId}
+                </td>
                 <td class="px-1 py-2 tabular-nums">{sub.quantity}</td>
                 <td class="px-1 py-2 text-xs whitespace-nowrap">
                   {shortDate(sub.nextBillingTime)}

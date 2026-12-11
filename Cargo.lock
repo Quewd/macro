@@ -21158,14 +21158,18 @@ checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 name = "staff_admin"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "axum",
  "chrono",
+ "futures",
  "http-body-util",
  "model-error-response",
  "model_user",
  "quewd_authorization",
+ "quewd_db_client",
  "quewd_db_migrator",
  "quewd_user_id",
+ "roles_and_permissions",
  "rootcause",
  "serde",
  "serde_json",

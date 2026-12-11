@@ -45,6 +45,8 @@ export type AdminPaypalSubscription = {
   userId: string;
   email: string | null;
   planId: string;
+  /** Plan name from the billing config; null for an id it does not know. */
+  planName: string | null;
   status: string;
   quantity: number;
   forTeam: boolean;

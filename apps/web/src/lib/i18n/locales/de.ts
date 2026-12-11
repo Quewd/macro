@@ -765,7 +765,7 @@ export default {
     tabMcpServer: 'MCP-Server',
     tabApiKeys: 'API-Schlüssel',
     tabBots: 'Bots',
-    tabDebug: 'Debug',
+    tabDebug: 'Admin',
     settings: 'Einstellungen',
     settingsNavigation: 'Einstellungsnavigation',
     searchSettings: 'Einstellungen suchen',

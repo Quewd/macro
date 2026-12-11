@@ -886,17 +886,19 @@ export const authServiceClient = {
   },
 
   /** Admin panel only. AI usage and cost per person over `days`. */
-  async getAdminAiUsage(args: { days?: number } = {}) {
+  async getAdminAiUsage(args: { days?: number; limit?: number } = {}) {
+    const limit = args.limit ? `&limit=${args.limit}` : '';
     return await fetchWithAuth<AdminAiUsage>(
-      `${authHost}/admin/ai-usage?days=${args.days ?? 30}`,
+      `${authHost}/admin/ai-usage?days=${args.days ?? 30}${limit}`,
       { method: 'GET' }
     );
   },
 
   /** Admin panel only. */
-  async getAdminPaypalSubscriptions() {
+  async getAdminPaypalSubscriptions(args: { limit?: number } = {}) {
+    const limit = args.limit ? `?limit=${args.limit}` : '';
     return await fetchWithAuth<AdminPaypalSubscriptions>(
-      `${authHost}/admin/paypal-subscriptions`,
+      `${authHost}/admin/paypal-subscriptions${limit}`,
       { method: 'GET' }
     );
   },

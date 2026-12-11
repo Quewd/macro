@@ -1,0 +1,71 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            WITH page AS (\n                -- Count and page first, so roles and quota are read for one\n                -- page of people, not everyone who matches.\n                SELECT u.*, COUNT(*) OVER () AS total\n                FROM \"User\" u\n                WHERE $1::text IS NULL OR u.email ILIKE $1 OR u.name ILIKE $1\n                ORDER BY u.\"createdAt\" DESC NULLS LAST, u.id\n                LIMIT $2\n            )\n            SELECT\n                u.id AS \"id!\",\n                u.email AS \"email!\",\n                u.name,\n                u.\"createdAt\" AS created_at,\n                u.\"deactivatedAt\" AS deactivated_at,\n                ls.seen_at AS \"last_seen_at?\",\n                t.name AS \"team?\",\n                tu.team_role::text AS \"team_role?\",\n                u.total AS \"total!\"\n            FROM page u\n            LEFT JOIN user_last_seen ls ON ls.user_id = u.id\n            LEFT JOIN team_user tu ON tu.user_id = u.id\n            LEFT JOIN team t ON t.id = tu.team_id\n            ORDER BY u.\"createdAt\" DESC NULLS LAST, u.id\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "email!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 4,
+        "name": "deactivated_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 5,
+        "name": "last_seen_at?",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "team?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "team_role?",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "total!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "72fa6122728803135d3668adca97ab94c6997c46551ff960395425d54c634be3"
+}

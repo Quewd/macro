@@ -733,7 +733,7 @@ export default {
     tabMcpServer: 'MCPサーバー',
     tabApiKeys: 'APIキー',
     tabBots: 'ボット',
-    tabDebug: 'デバッグ',
+    tabDebug: '管理',
     settings: '設定',
     settingsNavigation: '設定のナビゲーション',
     searchSettings: '設定を検索',

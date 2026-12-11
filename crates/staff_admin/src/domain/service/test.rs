@@ -51,3 +51,15 @@ async fn admins_read_with_clamped_inputs() {
     );
     assert_eq!(*repo.usage_calls.lock().unwrap(), vec![(1, 1)]);
 }
+
+#[tokio::test]
+async fn paypal_plans_are_named_from_the_billing_config() {
+    let service = StaffAdminServiceImpl::new(FakeRepo::default())
+        .with_plan_names([("P-XYZ".to_owned(), "Premium monthly".to_owned())]);
+    let page = service.paypal_subscriptions(ADMIN_ID, None).await.unwrap();
+    assert_eq!(page.items[0].plan_name.as_deref(), Some("Premium monthly"));
+
+    let unnamed = StaffAdminServiceImpl::new(FakeRepo::default());
+    let page = unnamed.paypal_subscriptions(ADMIN_ID, None).await.unwrap();
+    assert_eq!(page.items[0].plan_name, None);
+}
