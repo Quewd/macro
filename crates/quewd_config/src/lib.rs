@@ -144,9 +144,24 @@ where
     }
 }
 
+/// Reads the value under `key`, or under its other name when the variable
+/// was renamed between the `MACRO_` and `QUEWD_` prefixes: config fields
+/// still named `macro_*` keep loading once deployments set `QUEWD_*`, and
+/// `quewd_*` fields still read a deployment that sets only `MACRO_*`.
+fn read_config_value(key: &'static str) -> Option<String> {
+    read_config_value_named(key).or_else(|| {
+        let renamed = if let Some(rest) = key.strip_prefix("MACRO_") {
+            format!("QUEWD_{rest}")
+        } else {
+            format!("MACRO_{}", key.strip_prefix("QUEWD_")?)
+        };
+        read_config_value_named(&renamed)
+    })
+}
+
 /// Reads the value from app secrets json env var.
 /// If `APP_SECRETS_JSON` is not present, tries to read from standard env var.
-fn read_config_value(key: &'static str) -> Option<String> {
+fn read_config_value_named(key: &str) -> Option<String> {
     #[expect(clippy::disallowed_methods, reason = "Needs to read APP_SECRETS_JSON")]
     match std::env::var("APP_SECRETS_JSON") {
         Ok(raw) => {

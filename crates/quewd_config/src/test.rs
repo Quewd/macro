@@ -525,3 +525,55 @@ fn from_ref_all_narrows_every_field() {
     assert_eq!(&*db, "postgres://db");
     assert_eq!(&*redis, "redis://cache");
 }
+
+#[derive(Debug, Deserialize, PartialEq)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+struct RenamedPrefixConfig {
+    macro_token_key: String,
+    quewd_token_issuer: String,
+}
+
+#[test]
+fn load_reads_variables_renamed_between_macro_and_quewd_prefixes() {
+    let _lock = ENV_LOCK.lock().expect("env lock poisoned");
+    let env = EnvGuard::new(&[
+        "APP_SECRETS_JSON",
+        "MACRO_TOKEN_KEY",
+        "QUEWD_TOKEN_KEY",
+        "MACRO_TOKEN_ISSUER",
+        "QUEWD_TOKEN_ISSUER",
+    ]);
+    env.set("QUEWD_TOKEN_KEY", "new-name key");
+    env.set("MACRO_TOKEN_ISSUER", "old-name issuer");
+
+    let config = ConfigLoader::load::<RenamedPrefixConfig>().expect("config should load");
+
+    assert_eq!(
+        config,
+        RenamedPrefixConfig {
+            macro_token_key: "new-name key".to_string(),
+            quewd_token_issuer: "old-name issuer".to_string(),
+        }
+    );
+}
+
+#[test]
+fn load_prefers_the_exact_name_over_the_renamed_one() {
+    let _lock = ENV_LOCK.lock().expect("env lock poisoned");
+    let env = EnvGuard::new(&[
+        "APP_SECRETS_JSON",
+        "MACRO_TOKEN_KEY",
+        "QUEWD_TOKEN_KEY",
+        "MACRO_TOKEN_ISSUER",
+        "QUEWD_TOKEN_ISSUER",
+    ]);
+    env.set("MACRO_TOKEN_KEY", "exact key");
+    env.set("QUEWD_TOKEN_KEY", "renamed key");
+    env.set("QUEWD_TOKEN_ISSUER", "exact issuer");
+    env.set("MACRO_TOKEN_ISSUER", "renamed issuer");
+
+    let config = ConfigLoader::load::<RenamedPrefixConfig>().expect("config should load");
+
+    assert_eq!(config.macro_token_key, "exact key");
+    assert_eq!(config.quewd_token_issuer, "exact issuer");
+}
