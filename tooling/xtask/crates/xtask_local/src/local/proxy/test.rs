@@ -617,3 +617,18 @@ fn real_caddy_applies_the_generated_cookie_rules() {
     }
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// The edge records the client in X-Forwarded-For. The stack proxy must keep
+/// that from our own proxies (private addresses) instead of replacing it with
+/// the edge's address, or every request looks like it came from the edge.
+#[test]
+fn the_stack_proxy_keeps_the_client_address_our_edge_forwarded() {
+    for mode in [Mode::Local, Mode::Dev] {
+        let file = caddyfile(&test_instance(), mode, false);
+        let (global, _) = file.split_once(":{$PROXY_PORT} {").expect("site block");
+        assert!(
+            global.contains("trusted_proxies static private_ranges"),
+            "global options: {global}"
+        );
+    }
+}

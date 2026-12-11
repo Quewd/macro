@@ -473,14 +473,16 @@ fn consent_failure_response(link_state: Option<&AccountLinkState>, params: &Para
             (status = 500, body=ErrorResponse),
         )
     )]
-#[tracing::instrument(skip(ctx, cookies, params))]
+#[tracing::instrument(skip(ctx, cookies, params, ip_context))]
 pub(in crate::api) async fn handler(
     State(ctx): State<ApiContext>,
     cookies: Cookies,
     extract::Path(PathParams { provider }): extract::Path<PathParams>,
     extract::Query(params): extract::Query<Params>,
+    ip_context: quewd_middleware::tracking::ClientIp,
 ) -> Result<Response, Response> {
     tracing::info!("oauth2_callback");
+    let client_ip = ip_context.origin_ip();
 
     let state = match parse_callback_state(
         &params.state,
@@ -564,8 +566,8 @@ pub(in crate::api) async fn handler(
     }
 
     match provider.as_str() {
-        "google" => google::handler(&ctx, cookies, code, &state).await,
-        "github" => github::handler(&ctx, cookies, code, &state)
+        "google" => google::handler(&ctx, cookies, code, &state, client_ip).await,
+        "github" => github::handler(&ctx, cookies, code, &state, client_ip)
             .await
             .map(|r| r.into_response())
             .map_err(|e| e.into_response()),

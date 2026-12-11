@@ -70,10 +70,12 @@ impl FusionAuthClient {
         code: &str,
         redirect_uri: &str,
         no_link: bool,
+        client_ip: std::net::IpAddr,
     ) -> Result<(String, String)> {
         login::complete_identity_provider_login(
             &self.unauth_client,
             &self.fusion_auth_base_url,
+            client_ip,
             login::IdentityProviderLoginRequest {
                 application_id: Cow::Borrowed(&self.client_id),
                 identity_provider_id: Cow::Borrowed(idp_id),

@@ -411,6 +411,7 @@ pub(in crate::api::oauth2) async fn handler(
     cookies: Cookies,
     code: &str,
     state: &OAuthState,
+    client_ip: std::net::IpAddr,
 ) -> Result<Response, Response> {
     // if the link id is provided, this user is already logged in to an account. therefore, we
     // don't need to handle completing the login through fusionauth
@@ -441,5 +442,5 @@ pub(in crate::api::oauth2) async fn handler(
     }
 
     // The user does not need a link, complete the standard idp login
-    login::handler(ctx, cookies, code, "google", state).await
+    login::handler(ctx, cookies, code, "google", state, client_ip).await
 }

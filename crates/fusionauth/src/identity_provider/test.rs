@@ -177,3 +177,34 @@ async fn absent_link_and_empty_links_are_distinct_from_infrastructure_errors() {
             .is_empty()
     );
 }
+
+/// A Google or GitHub sign-up must reach FusionAuth with the person's address,
+/// not the auth service's: the user.create webhook rate-limits sign-ups by it.
+#[tokio::test]
+async fn identity_provider_login_forwards_the_client_address() {
+    use wiremock::matchers::header;
+    let server = MockServer::start().await;
+    Mock::given(method("POST"))
+        .and(path("/api/identity-provider/login"))
+        .and(header("x-forwarded-for", "203.0.113.50"))
+        .respond_with(
+            ResponseTemplate::new(200)
+                .set_body_json(json!({ "token": "access", "refreshToken": "refresh", "refreshTokenId": "refresh-id" })),
+        )
+        .expect(1)
+        .mount(&server)
+        .await;
+
+    let tokens = client(server.uri())
+        .complete_identity_provider_login(
+            "idp",
+            "code",
+            "http://localhost/callback",
+            false,
+            "203.0.113.50".parse().unwrap(),
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(tokens, ("access".to_owned(), "refresh".to_owned()));
+}

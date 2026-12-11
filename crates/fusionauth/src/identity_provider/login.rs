@@ -41,11 +41,15 @@ pub struct IdentityProviderLoginResponse {
 pub(crate) async fn complete_identity_provider_login(
     client: &UnauthedClient,
     base_url: &str,
+    client_ip: std::net::IpAddr,
     request: IdentityProviderLoginRequest<'_>,
 ) -> Result<(String, String)> {
+    // FusionAuth records this as the event's ipAddress; the user.create
+    // webhook rate-limits sign-ups by it.
     let res = client
         .client()
         .post(format!("{base_url}/api/identity-provider/login",))
+        .header("X-Forwarded-For", client_ip.to_string())
         .json(&request)
         .send()
         .await
