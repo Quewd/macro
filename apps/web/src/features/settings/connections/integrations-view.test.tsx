@@ -439,7 +439,7 @@ describe('unified Integrations page', () => {
     expect(screen.getByText('Integration catalog')).toBeTruthy();
   });
 
-  it('lists native Linear and Notion connections as servers, with the server status', () => {
+  it('lists native Linear and Notion connections as their vendors, with the server status', () => {
     mocks.connectors = [
       connector(
         { type: 'server', url: 'https://mcp.linear.app/mcp' },
@@ -465,10 +465,13 @@ describe('unified Integrations page', () => {
       if (!found) throw new Error(`no row for ${name}`);
       return found;
     };
-    expect(row('My issues').textContent).toContain('mcp.linear.app/mcp');
-    expect(row('My issues').textContent).toContain('Custom MCP');
+    // A vendor's server shows as that vendor: what q. can do, its category.
+    expect(row('My issues').textContent).toContain(
+      'q. can create, read, and update Linear issues.'
+    );
+    expect(row('My issues').textContent).toContain('Agent tools');
     expect(row('My issues').textContent).toContain('Sign in required');
-    expect(row('Notion').textContent).toContain('Custom MCP');
+    expect(row('Notion').textContent).toContain('Notion pages');
     // A held connection that no longer counts says so.
     expect(row('Stripe').textContent).toContain('Not connected');
   });
@@ -680,6 +683,9 @@ describe('plugins (MCP servers) by URL', () => {
     vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
     mocks.addServer.mockResolvedValue({ key: 'server/notion-key' });
     mocks.connect.mockRejectedValue(new Error('refused'));
+    mocks.readConnectors.mockResolvedValue([
+      { key: 'server/notion-key', status: 'needsReauth' },
+    ]);
     view();
     fireEvent.click(screen.getByRole('button', { name: 'Connect Notion' }));
     await vi.waitFor(() =>
@@ -712,6 +718,52 @@ describe('plugins (MCP servers) by URL', () => {
       screen.queryByRole('button', { name: 'Connect Granola' })
     ).toBeNull();
     expect(screen.getByText('My meetings')).toBeTruthy();
+  });
+
+  it('shows an added vendor plugin as its vendor, needing sign-in until it finishes', () => {
+    vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
+    mocks.connectors = [
+      connector(
+        { type: 'server', url: 'https://mcp.linear.app/mcp' },
+        'Linear',
+        'needsReauth'
+      ),
+    ];
+    view();
+    const linear = row('Linear');
+    expect(linear.textContent).toContain('Sign in required');
+    expect(linear.textContent).toContain(
+      'q. can create, read, and update Linear issues.'
+    );
+    expect(linear.textContent).not.toContain('Connected');
+    expect(
+      screen.getByRole('button', { name: 'Sign in to Linear' })
+    ).toBeTruthy();
+  });
+
+  it('stays quiet when the user abandons the sign-in', async () => {
+    vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
+    mocks.addServer.mockResolvedValue({ key: 'server/notion-key' });
+    mocks.connect.mockResolvedValue('closed');
+    view();
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Notion' }));
+    await vi.waitFor(() => expect(mocks.connect).toHaveBeenCalled());
+    await Promise.resolve();
+    expect(mocks.failure).not.toHaveBeenCalled();
+  });
+
+  it('stays quiet when a server with no sign-in refuses to start one', async () => {
+    vi.stubEnv('VITE_QUEWD_INTEGRATIONS_READY', '');
+    mocks.addServer.mockResolvedValue({ key: 'server/open-key' });
+    mocks.connect.mockRejectedValue(new Error('no authorization'));
+    mocks.readConnectors.mockResolvedValue([
+      { key: 'server/open-key', status: 'connected' },
+    ]);
+    view();
+    fireEvent.click(screen.getByRole('button', { name: 'Connect Granola' }));
+    await vi.waitFor(() => expect(mocks.readConnectors).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mocks.failure).not.toHaveBeenCalled();
   });
 });
 

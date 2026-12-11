@@ -27,13 +27,12 @@ describe('suggested plugins', () => {
 });
 
 describe('pluginNameFromUrl', () => {
-  it('names a server by its host, without an mcp. or api. prefix', () => {
-    expect(pluginNameFromUrl('https://mcp.deepwiki.com/mcp')).toBe(
-      'deepwiki.com'
-    );
-    expect(pluginNameFromUrl('https://tools.example.com/mcp')).toBe(
-      'tools.example.com'
-    );
+  it('names a server by its host’s main word, readably', () => {
+    expect(pluginNameFromUrl('https://mcp.deepwiki.com/mcp')).toBe('Deepwiki');
+    expect(pluginNameFromUrl('https://tools.example.com/mcp')).toBe('Example');
+    expect(pluginNameFromUrl('https://api.github.com/mcp')).toBe('Github');
+    expect(pluginNameFromUrl('http://localhost:3000/mcp')).toBe('Localhost');
+    expect(pluginNameFromUrl('https://10.0.0.2/mcp')).toBe('10.0.0.2');
     expect(pluginNameFromUrl('not a url')).toBe('');
   });
 });

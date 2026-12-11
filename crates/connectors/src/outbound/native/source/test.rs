@@ -16,6 +16,19 @@ const AUTHORIZE: &str = "https://auth.example.com/authorize?state=abc";
 #[derive(Default)]
 struct FakeOAuth {
     started: Mutex<Vec<(String, String)>>,
+    answer: Answer,
+}
+
+/// What [`FakeOAuth`] answers a sign-in start with.
+#[derive(Default, Clone, Copy)]
+enum Answer {
+    /// The authorization page, for client `client-1`.
+    #[default]
+    Page,
+    /// The server has no authorization: it takes anonymous requests.
+    NoSignIn,
+    /// The authorization server refused (say, registration failed).
+    Refused,
 }
 
 impl OAuthClient for FakeOAuth {
@@ -29,7 +42,11 @@ impl OAuthClient for FakeOAuth {
             .lock()
             .unwrap()
             .push((server_url.to_owned(), server_name.to_owned()));
-        Ok(AUTHORIZE.to_owned())
+        match self.answer {
+            Answer::Page => Ok(format!("{AUTHORIZE}&client_id=client-1")),
+            Answer::NoSignIn => Err(anyhow::Error::from(AuthError::NoAuthorizationSupport)),
+            Answer::Refused => Err(anyhow::anyhow!("registration refused")),
+        }
     }
 
     async fn exchange_authorization_code(
@@ -110,8 +127,15 @@ struct Fixture {
 }
 
 fn holding(rows: Vec<McpServerRecord>) -> Fixture {
+    answering(rows, Answer::Page)
+}
+
+fn answering(rows: Vec<McpServerRecord>, answer: Answer) -> Fixture {
     let store = Arc::new(MemoryStore::holding(rows));
-    let oauth = Arc::new(FakeOAuth::default());
+    let oauth = Arc::new(FakeOAuth {
+        answer,
+        ..FakeOAuth::default()
+    });
     let source = NativeSource::new(
         store.clone(),
         oauth.clone(),
@@ -465,7 +489,10 @@ async fn connecting_a_server_starts_its_oauth_sign_in() {
         .start_connect(&user(), &server(WIKI))
         .await
         .unwrap();
-    assert_eq!(step, ConnectStep::OpenUrl(Url::parse(AUTHORIZE).unwrap()));
+    assert_eq!(
+        step,
+        ConnectStep::OpenUrl(Url::parse(&format!("{AUTHORIZE}&client_id=client-1")).unwrap())
+    );
 
     fixture
         .source
@@ -482,6 +509,50 @@ async fn connecting_a_server_starts_its_oauth_sign_in() {
                 "new.example.com".to_owned()
             ),
         ]
+    );
+}
+
+async fn status_after_connecting(answer: Answer, held: McpServerRecord) -> GrantState {
+    let fixture = answering(vec![held], answer);
+    let _ = fixture.source.start_connect(&user(), &server(WIKI)).await;
+    let connections = fixture.source.connections(&user()).await.unwrap();
+    connections[0].grant
+}
+
+/// A server that asks for a sign-in needs one until it finishes: starting
+/// it, abandoning it, or failing to start it never reads as connected.
+#[tokio::test]
+async fn a_sign_in_started_and_not_finished_needs_one() {
+    assert_eq!(
+        status_after_connecting(Answer::Page, row(WIKI, true)).await,
+        GrantState::Dead
+    );
+    assert_eq!(
+        status_after_connecting(Answer::Refused, row(WIKI, true)).await,
+        GrantState::Dead
+    );
+}
+
+/// A server with no authorization takes anonymous requests: it stays usable.
+#[tokio::test]
+async fn a_server_with_no_sign_in_stays_usable() {
+    assert_eq!(
+        status_after_connecting(Answer::NoSignIn, row(WIKI, true)).await,
+        GrantState::Missing
+    );
+}
+
+/// Signing in again to a server already granted keeps its grant until the
+/// new one arrives.
+#[tokio::test]
+async fn signing_in_again_keeps_a_working_grant() {
+    let held = McpServerRecord {
+        credentials: Some(granted("kept")),
+        ..row(WIKI, true)
+    };
+    assert_eq!(
+        status_after_connecting(Answer::Page, held).await,
+        GrantState::Working
     );
 }
 

@@ -76,10 +76,26 @@ fn supports_client_id_metadata(metadata: &AuthorizationMetadata) -> bool {
         .unwrap_or(false)
 }
 
+/// Whether vendors can fetch `client_id` as Quewd's client metadata: a
+/// public HTTPS URL. A local stack's (`https://localhost:8090/...`) is not,
+/// and signs in through dynamic registration instead.
 fn is_valid_client_metadata_url(client_id: &str) -> bool {
-    reqwest::Url::parse(client_id)
-        .ok()
-        .is_some_and(|url| url.scheme() == "https" && url.host_str().is_some() && url.path() != "/")
+    reqwest::Url::parse(client_id).ok().is_some_and(|url| {
+        url.scheme() == "https" && url.path() != "/" && url.host().is_some_and(is_public_host)
+    })
+}
+
+fn is_public_host(host: url::Host<&str>) -> bool {
+    match host {
+        url::Host::Domain(domain) => {
+            let domain = domain.trim_end_matches('.').to_ascii_lowercase();
+            domain != "localhost" && !domain.ends_with(".localhost") && !domain.ends_with(".local")
+        }
+        url::Host::Ipv4(address) => {
+            !(address.is_loopback() || address.is_private() || address.is_link_local() || address.is_unspecified())
+        }
+        url::Host::Ipv6(address) => !(address.is_loopback() || address.is_unspecified()),
+    }
 }
 
 impl<S, R> OAuthService<S, R> {

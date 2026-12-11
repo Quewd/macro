@@ -33,7 +33,18 @@ export function leftoverCategories(leftover: Leftover): string[] {
 const AGENT_APP_DESCRIPTION =
   'Agents can use this app when you ask them to. Nothing is copied into Quewd.';
 
-export function LeftoverRow(props: { leftover: Leftover }) {
+/** How a server added from a suggested plugin shows: as its vendor's row. */
+export type LeftoverLook = {
+  icon: JSX.Element;
+  description: string;
+  categories: string[];
+};
+
+export function LeftoverRow(props: {
+  leftover: Leftover;
+  /** The vendor's look, for a server added from a suggested plugin. */
+  look?: LeftoverLook;
+}) {
   const [disconnect, setDisconnect] = createSignal<DisconnectConfirm | null>(
     null
   );
@@ -248,11 +259,11 @@ export function LeftoverRow(props: { leftover: Leftover }) {
     match(props.leftover)
       .with({ kind: 'server' }, (item) => (
         <IntegrationListRow
-          icon={<PlugIcon />}
+          icon={props.look?.icon ?? <PlugIcon />}
           name={item.title}
           kind="mcp"
-          description={item.subtitle}
-          categories={leftoverCategories(item)}
+          description={props.look?.description ?? item.subtitle}
+          categories={props.look?.categories ?? leftoverCategories(item)}
           status={status()}
           statusLabel={statusLabel()}
           muted={status() === 'disconnected'}

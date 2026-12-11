@@ -52,7 +52,11 @@ import {
   IntegrationsTable,
   matchesIntegration,
 } from './integrations-list';
-import { LeftoverRow, leftoverCategories } from './leftover-row';
+import {
+  type LeftoverLook,
+  LeftoverRow,
+  leftoverCategories,
+} from './leftover-row';
 import {
   type ConnectionsModel,
   capabilityFor,
@@ -62,7 +66,11 @@ import {
 import { addPluginItem, pluginItem } from './plugin-rows';
 import { CATALOG_HIDDEN_SLUGS, OWN_ROW_APPS } from './provider-meta';
 import { SlackChannelImportFlow } from './slack-channel-import/SlackChannelImportFlow';
-import { isPluginServer, suggestedPlugin } from './suggested-plugins';
+import {
+  isPluginServer,
+  SUGGESTED_PLUGINS,
+  suggestedPlugin,
+} from './suggested-plugins';
 import { useConnectionsModel } from './use-connections-model';
 import {
   ConnectionsViewProvider,
@@ -286,6 +294,27 @@ function IntegrationsOverview(
     ...useAiAppItems(props),
   ];
   // Agent tool rows need connector records; without them their state is unknown.
+  // A server added from a suggested plugin keeps its vendor's row: icon,
+  // what q. can do with it, and category.
+  const vendorItems = otherItems.filter(
+    (item) => suggestedPlugin(item.id) !== undefined
+  );
+  const lookOf = (leftover: Leftover): LeftoverLook | undefined => {
+    if (leftover.kind !== 'server') return undefined;
+    const plugin = SUGGESTED_PLUGINS.find((candidate) =>
+      isPluginServer(candidate, leftover.subtitle)
+    );
+    const item =
+      plugin && vendorItems.find((candidate) => candidate.id === plugin.id);
+    if (!plugin || !item) return undefined;
+    return {
+      get icon() {
+        return item.icon;
+      },
+      description: plugin.description,
+      categories: item.categories,
+    };
+  };
   const matching = () =>
     [...gatedEmail(), ...otherItems].filter(
       (item) =>
@@ -388,7 +417,9 @@ function IntegrationsOverview(
           <IntegrationItemRow item={addPlugin} />
         </Show>
         <For each={customLeftovers()}>
-          {(leftover) => <LeftoverRow leftover={leftover} />}
+          {(leftover) => (
+            <LeftoverRow leftover={leftover} look={lookOf(leftover)} />
+          )}
         </For>
         <For each={inUse()}>{(item) => <IntegrationItemRow item={item} />}</For>
         <For each={otherLeftovers()}>

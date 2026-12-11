@@ -120,11 +120,16 @@ export async function connectConnector(
         popup?.close();
         return 'closed';
       }
+      // Starting a server's sign-in marks it as needing one until the
+      // callback stores a grant: show that now, not after the page closes.
+      if (!isAppKey(args.key)) void invalidateConnectors(args.account);
       const outcome = await followStep(args, step, popup, span, userId);
       span.setAttr('connector.outcome', outcome);
       return outcome;
     } catch (error) {
       popup?.close();
+      // A server whose sign-in could not start reads as needing one now.
+      if (!isAppKey(args.key)) void invalidateConnectors(args.account);
       // Do not copy third-party errors or consent URLs into telemetry.
       span.error('Connector connection failed');
       throw error;

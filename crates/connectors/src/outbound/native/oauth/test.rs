@@ -237,3 +237,27 @@ async fn dcr_remains_the_fallback_when_cimd_is_not_supported() {
     assert_eq!(registrations.load(Ordering::SeqCst), 1);
     server_task.abort();
 }
+
+/// Vendors fetch Quewd's client metadata from its URL, so only a public
+/// HTTPS one counts; a local stack's signs in by dynamic registration.
+#[test]
+fn only_a_public_https_metadata_url_is_used() {
+    for public in [
+        "https://app.quewd.com/cognition/mcp/servers/auth/client-metadata",
+        "https://93.184.216.34/client-metadata",
+    ] {
+        assert!(is_valid_client_metadata_url(public), "{public}");
+    }
+    for local in [
+        "https://localhost:8090/cognition/mcp/servers/auth/client-metadata",
+        "https://app.localhost/client-metadata",
+        "https://mac.local/client-metadata",
+        "https://127.0.0.1/client-metadata",
+        "https://10.0.0.2/client-metadata",
+        "https://[::1]/client-metadata",
+        "http://app.quewd.com/client-metadata",
+        "https://app.quewd.com/",
+    ] {
+        assert!(!is_valid_client_metadata_url(local), "{local}");
+    }
+}

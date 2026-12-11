@@ -33,7 +33,7 @@ export function pluginItem(
       <ConnectAction
         label="Connect"
         ariaLabel={`Connect ${plugin.name}`}
-        loading={adder.pending()}
+        loading={adder.pending(plugin.url)}
         onClick={() => void adder.add({ name: plugin.name, url: plugin.url })}
       />
     ),

@@ -2,19 +2,45 @@ import { toast } from '@core/component/Toast/Toast';
 import { reserveOauthPopup } from '@core/pipedream/oauth-popup';
 import {
   connectConnector,
+  readConnectors,
   useAddConnectorServerMutation,
 } from '@queries/connectors';
+import { createSignal } from 'solid-js';
 
 /** Words for the entry point, shared by every surface that offers it. */
 export const ADD_PLUGIN_LABEL = 'Add plugin (MCP)';
 export const ADD_PLUGIN_DESCRIPTION = 'Add any plugin (MCP) by URL';
 
-/** A name for a server from its URL, when none is typed: its host. */
+/**
+ * A readable name for a server from its URL, when none is typed: its
+ * host's main word, capitalised (`https://mcp.deepwiki.com/mcp` → Deepwiki).
+ */
 export function pluginNameFromUrl(url: string): string {
+  let host: string;
   try {
-    return new URL(url).host.replace(/^(mcp|api)\./, '');
+    host = new URL(url).hostname;
   } catch {
     return '';
+  }
+  const labels = host.split('.').filter((label) => label !== '');
+  const main =
+    labels.length > 1
+      ? (labels.filter((label) => !/^(mcp|api|www)$/.test(label)).at(-2) ??
+        labels[0])
+      : labels[0];
+  if (!main) return '';
+  return /^\d+$/.test(main) ? host : main[0].toUpperCase() + main.slice(1);
+}
+
+/** Whether `key`'s server counts as connected without a sign-in. */
+async function usableWithoutSignIn(key: string): Promise<boolean> {
+  try {
+    const connectors = await readConnectors();
+    return connectors.some(
+      (connector) => connector.key === key && connector.status === 'connected'
+    );
+  } catch {
+    return false;
   }
 }
 
@@ -26,12 +52,15 @@ export function pluginNameFromUrl(url: string): string {
  */
 export function useAddPlugin() {
   const mutation = useAddConnectorServerMutation();
+  // The address being added, so only its own row shows it working.
+  const [adding, setAdding] = createSignal<string>();
   const add = async (plugin: { name: string; url: string }) => {
-    if (mutation.isPending) return false;
+    if (adding() !== undefined) return false;
     // Safari opens a sign-in tab only inside the click, and adding the server
     // comes first: reserve the tab now (it must not reach this tab), and hand
     // it on; connectConnector closes it when no sign-in is needed.
     const popup = reserveOauthPopup({ keepOpener: false });
+    setAdding(plugin.url);
     let key: string;
     try {
       key = (await mutation.mutateAsync(plugin)).key;
@@ -39,13 +68,21 @@ export function useAddPlugin() {
       popup?.close();
       toast.failure(`Couldn’t add ${plugin.name}`);
       return false;
+    } finally {
+      setAdding(undefined);
     }
     // The sign-in runs on (it waits for the page to finish); the row shows
-    // the result. Resolve now so the caller can close its dialog.
-    connectConnector({ key, popup }).catch(() =>
-      toast.failure(`Couldn’t sign in to ${plugin.name}`)
-    );
+    // the result. A server with no sign-in at all refuses to start one and
+    // stays connected: nothing to report then.
+    connectConnector({ key, popup }).catch(async () => {
+      if (!(await usableWithoutSignIn(key)))
+        toast.failure(`Couldn’t sign in to ${plugin.name}`);
+    });
     return true;
   };
-  return { add, pending: () => mutation.isPending };
+  return {
+    add,
+    pending: (url?: string) =>
+      url === undefined ? adding() !== undefined : adding() === url,
+  };
 }

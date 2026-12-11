@@ -239,17 +239,41 @@ where
             return Err(SourceRefusal::Unsupported(key.clone()).into());
         }
 
-        let (server_url, server_name) = match self.row(user, key).await {
-            Ok(record) => (record.url, record.server_name),
-            Err(error) if is_not_found(&error) => (url.to_string(), default_name(url)),
+        let held = match self.row(user, key).await {
+            Ok(record) => Some(record),
+            Err(error) if is_not_found(&error) => None,
             Err(error) => return Err(error),
         };
-        let authorization_url = self
+        let (server_url, server_name) = held.as_ref().map_or_else(
+            || (url.to_string(), default_name(url)),
+            |record| (record.url.clone(), record.server_name.clone()),
+        );
+        let started = self
             .oauth
             .start_authorization(user, &server_url, &server_name)
-            .await
-            .into_rootcause()?;
+            .await;
 
+        // A server that asks for a sign-in is not usable until one finishes,
+        // so a held row never signed in to records the attempt: its grant
+        // reads as dead (needs sign-in) until the callback stores a token,
+        // and stays so if the user abandons it. A server with no
+        // authorization at all takes anonymous requests and is left as is.
+        if let Some(record) = held.filter(|record| record.credentials.is_none()) {
+            let client_id = match &started {
+                Ok(page) => Some(client_id_of(page)),
+                Err(error) if offers_no_sign_in(error) => None,
+                Err(_) => Some(String::new()),
+            };
+            if let Some(client_id) = client_id {
+                self.save(&McpServerRecord {
+                    credentials: Some(StoredCredentials::new(client_id, None, Vec::new(), None)),
+                    ..record
+                })
+                .await?;
+            }
+        }
+
+        let authorization_url = started.into_rootcause()?;
         Ok(ConnectStep::OpenUrl(Url::parse(&authorization_url)?))
     }
 
@@ -399,6 +423,26 @@ fn default_name(url: &ServerUrl) -> String {
         .ok()
         .and_then(|url| url.host_str().map(str::to_owned))
         .unwrap_or_else(|| url.to_string())
+}
+
+/// The client an authorization page was made for, from its `client_id`.
+fn client_id_of(page: &str) -> String {
+    Url::parse(page)
+        .ok()
+        .and_then(|url| {
+            url.query_pairs()
+                .find(|(name, _)| name == "client_id")
+                .map(|(_, value)| value.into_owned())
+        })
+        .unwrap_or_default()
+}
+
+/// Whether starting a sign-in failed because the server has no
+/// authorization to sign in to: one that takes anonymous requests.
+fn offers_no_sign_in(error: &anyhow::Error) -> bool {
+    error
+        .chain()
+        .any(|cause| matches!(cause.downcast_ref::<AuthError>(), Some(AuthError::NoAuthorizationSupport)))
 }
 
 fn is_not_found(error: &Report) -> bool {
