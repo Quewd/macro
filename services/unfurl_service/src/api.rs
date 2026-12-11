@@ -87,11 +87,116 @@ mod tests {
     use quewd_env::Environment;
     use tower::ServiceExt;
 
+    const TEST_INTERNAL_API_KEY: &str = "test-internal-key";
+
     fn test_state() -> ApiContext {
+        let authorization_service = quewd_authorization::MacroAuthorizationServiceImpl::new(
+            quewd_authorization::MacroAuthJwtValidator::new(
+                quewd_auth::middleware::decode_jwt::JwtValidationArgs::new_testing(),
+            ),
+            quewd_authorization::InternalAuthConfig {
+                api_key: TEST_INTERNAL_API_KEY.to_string(),
+                default_user_id: None,
+            },
+            quewd_authorization::NoBotAuthorizer,
+            quewd_authorization::NoUserApiKeyAuthorizer,
+        );
         ApiContext {
             environment: Environment::Local,
             http_client: SsrfSafeHttpClient::new().expect("build safe test HTTP client"),
+            authorization_state: quewd_authorization::MacroAuthorizationState::new(
+                std::sync::Arc::new(authorization_service),
+            ),
         }
+    }
+
+    fn user_access_token() -> String {
+        let claims = quewd_auth::middleware::decode_jwt::MacroAccessToken {
+            aud: String::new(),
+            exp: (std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .expect("clock after epoch")
+                .as_secs()
+                + 3_600) as usize,
+            tid: "test-tenant".to_string(),
+            iss: String::new(),
+            email: "unfurl-test@example.com".to_string(),
+            fusion_user_id: "test-fusion-user".to_string(),
+            macro_user_id: "macro|unfurl-test@example.com".to_string(),
+            macro_organization_id: None,
+            root_macro_id: None,
+        };
+        let mut header = jsonwebtoken::Header::new(jsonwebtoken::Algorithm::HS256);
+        header.kid = Some("test-access-token".to_string());
+        jsonwebtoken::encode(
+            &header,
+            &claims,
+            &jsonwebtoken::EncodingKey::from_secret(b""),
+        )
+        .expect("test access token should encode")
+    }
+
+    async fn proxy_status(request: Request<Body>) -> StatusCode {
+        app_router(test_state(), test_unfurl_state())
+            .oneshot(request)
+            .await
+            .unwrap()
+            .status()
+    }
+
+    // An ftp:// URL is refused by URL validation (400) without any network
+    // call, so a 400 proves the caller got past authentication.
+    const NON_FETCHED_URL: &str = "/unfurl/proxy?url=ftp%3A%2F%2Fexample.com%2Fa.png";
+
+    #[tokio::test]
+    async fn proxy_refuses_anonymous_callers() {
+        let request = Request::get("/unfurl/proxy?url=https%3A%2F%2Fexample.com%2F")
+            .body(Body::empty())
+            .unwrap();
+        assert_eq!(proxy_status(request).await, StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn proxy_refuses_an_invalid_token() {
+        let request = Request::get(NON_FETCHED_URL)
+            .header(axum::http::header::AUTHORIZATION, "Bearer not-a-token")
+            .body(Body::empty())
+            .unwrap();
+        assert_eq!(proxy_status(request).await, StatusCode::UNAUTHORIZED);
+    }
+
+    #[tokio::test]
+    async fn proxy_admits_a_signed_in_user() {
+        let request = Request::get(NON_FETCHED_URL)
+            .header(
+                axum::http::header::AUTHORIZATION,
+                format!("Bearer {}", user_access_token()),
+            )
+            .body(Body::empty())
+            .unwrap();
+        assert_eq!(proxy_status(request).await, StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn proxy_admits_the_session_cookie() {
+        let request = Request::get(NON_FETCHED_URL)
+            .header(
+                axum::http::header::COOKIE,
+                format!("macro-access-token={}", user_access_token()),
+            )
+            .body(Body::empty())
+            .unwrap();
+        assert_eq!(proxy_status(request).await, StatusCode::BAD_REQUEST);
+    }
+
+    #[tokio::test]
+    async fn proxy_admits_internal_callers() {
+        let request = Request::get(NON_FETCHED_URL)
+            .header("x-internal-auth-key", TEST_INTERNAL_API_KEY)
+            .header("x-internal-macro-user-id", "macro|unfurl-test@example.com")
+            .body(Body::empty())
+            .unwrap();
+        assert_eq!(proxy_status(request).await, StatusCode::BAD_REQUEST);
     }
 
     fn test_unfurl_state() -> UnfurlRouterState<UnfurlServiceImpl<ReqwestUnfurlFetcher>> {
@@ -169,7 +274,16 @@ mod tests {
             let api = app_router(test_state(), test_unfurl_state());
 
             let response = api
-                .oneshot(Request::builder().uri(uri).body(Body::empty()).unwrap())
+                .oneshot(
+                    Request::builder()
+                        .uri(uri)
+                        .header(
+                            axum::http::header::AUTHORIZATION,
+                            format!("Bearer {}", user_access_token()),
+                        )
+                        .body(Body::empty())
+                        .unwrap(),
+                )
                 .await
                 .unwrap();
 

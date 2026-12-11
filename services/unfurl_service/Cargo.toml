@@ -21,12 +21,16 @@ mock = []
 
 [dependencies]
 anyhow = { workspace = true }
+aws-sdk-secretsmanager = { workspace = true }
 axum = { workspace = true, features = ["macros"] }
 doppler-config = { workspace = true }
 bytes = { workspace = true }
 futures = { workspace = true }
 http = { workspace = true }
 http-body-util = { workspace = true }
+quewd_auth = { path = "../../crates/quewd_auth" }
+quewd_authorization = { path = "../../crates/quewd_authorization" }
+quewd_aws_config = { path = "../../crates/quewd_aws_config" }
 quewd_config = { path = "../../crates/quewd_config" }
 quewd_cors = { path = "../../crates/quewd_cors" }
 quewd_entrypoint = { path = "../../crates/quewd_entrypoint" }
@@ -34,6 +38,7 @@ quewd_env = { path = "../../crates/quewd_env" }
 quewd_tower_layers = { path = "../../crates/quewd_tower_layers" }
 reqwest = { workspace = true, features = ["stream"] }
 scraper = { workspace = true }
+secretsmanager_client = { path = "../../crates/secretsmanager_client" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 tokio = { workspace = true }
@@ -44,3 +49,7 @@ url = { workspace = true }
 utoipa = { workspace = true, features = ["axum_extras", "chrono", "uuid"] }
 utoipa-swagger-ui = { workspace = true, features = ["axum"] }
 workspace-hack = { version = "0.1", path = "../../crates/workspace-hack" }
+
+[dev-dependencies]
+jsonwebtoken = { workspace = true }
+quewd_auth = { path = "../../crates/quewd_auth", features = ["testing"] }
