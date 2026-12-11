@@ -470,7 +470,7 @@ describe('unified Integrations page', () => {
       'q. can create, read, and update Linear issues.'
     );
     expect(row('My issues').textContent).toContain('Agent tools');
-    expect(row('My issues').textContent).toContain('Sign in required');
+    expect(row('My issues').textContent).toContain('Needs sign-in');
     expect(row('Notion').textContent).toContain('Notion pages');
     // A held connection that no longer counts says so.
     expect(row('Stripe').textContent).toContain('Not connected');
@@ -491,7 +491,7 @@ describe('unified Integrations page', () => {
       />
     ));
     fireEvent.click(
-      screen.getByRole('button', { name: 'Sign in to My issues' })
+      screen.getByRole('button', { name: 'Connect My issues' })
     );
     await waitFor(() =>
       expect(mocks.connect).toHaveBeenCalledWith({
@@ -518,7 +518,7 @@ describe('unified Integrations page', () => {
       />
     ));
     expect(
-      screen.queryByRole('button', { name: 'Sign in to Team tools' })
+      screen.queryByRole('button', { name: 'Connect Team tools' })
     ).toBeNull();
     const more = screen.getByRole('button', { name: 'More' });
     fireEvent.keyDown(more, { key: 'Enter' });
@@ -547,7 +547,7 @@ describe('unified Integrations page', () => {
       />
     ));
     expect(
-      screen.getByRole('button', { name: 'Sign in to Team tools' })
+      screen.getByRole('button', { name: 'Connect Team tools' })
     ).toBeTruthy();
   });
 
@@ -731,13 +731,13 @@ describe('plugins (MCP servers) by URL', () => {
     ];
     view();
     const linear = row('Linear');
-    expect(linear.textContent).toContain('Sign in required');
+    expect(linear.textContent).toContain('Needs sign-in');
     expect(linear.textContent).toContain(
       'q. can create, read, and update Linear issues.'
     );
     expect(linear.textContent).not.toContain('Connected');
     expect(
-      screen.getByRole('button', { name: 'Sign in to Linear' })
+      screen.getByRole('button', { name: 'Connect Linear' })
     ).toBeTruthy();
   });
 

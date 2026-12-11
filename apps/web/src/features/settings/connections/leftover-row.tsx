@@ -135,8 +135,8 @@ export function LeftoverRow(props: {
   // finished, or an expired token with no refresh. Either way, sign in.
   const signInAction = () => (
     <ConnectAction
-      label="Sign in"
-      ariaLabel={`Sign in to ${props.leftover.title}`}
+      label="Connect"
+      ariaLabel={`Connect ${props.leftover.title}`}
       onClick={startConnect}
       loading={connectBusy()}
       disabled={busy()}
@@ -250,7 +250,7 @@ export function LeftoverRow(props: {
       .with('not-connected', () => 'Not connected')
       .with('action-required', () =>
         props.leftover.kind === 'server'
-          ? 'Sign in required'
+          ? 'Needs sign-in'
           : 'Reconnect required'
       )
       .otherwise(() => undefined);
