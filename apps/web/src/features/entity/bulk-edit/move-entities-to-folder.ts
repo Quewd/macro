@@ -1,5 +1,6 @@
 import { analytics } from '@app/lib/analytics';
 import { Telemetry } from '@macro-inc/observability';
+import { notifyFolderPlaced } from '@queries/storage/folder-placed';
 import { createBulkMoveToProjectDssEntityMutation } from '../queries/dss';
 import type { EntityData } from '../types/entity';
 
@@ -28,6 +29,15 @@ export function createMoveEntitiesToFolder(source: string) {
         throw error;
       }
       span.setAttr('move.outcome', 'moved');
+      for (const entity of entities) {
+        if (entity.type !== 'project') continue;
+        notifyFolderPlaced({
+          id: entity.id,
+          name: entity.name,
+          parentId: folder.id,
+          how: 'moved',
+        });
+      }
 
       for (const entity of entities) {
         analytics.track('update_entity', {

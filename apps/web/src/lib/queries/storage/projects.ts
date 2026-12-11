@@ -5,6 +5,7 @@ import { refetchHistory } from '@queries/history/history';
 import { setPreviewOnCreate } from '@queries/preview/preview';
 import { refetchSoupEntity } from '@queries/soup/cache';
 import { storageServiceClient } from '@service-storage/client';
+import { notifyFolderPlaced } from './folder-placed';
 import { refreshActiveGraphqlFoldersQueries } from './graphql-folders';
 
 /** Creates a project and refreshes the lists that show it. */
@@ -25,6 +26,13 @@ export async function createProject(params: {
   if (result.isOk()) {
     const projectId = result.value.id;
     if (!cacheSessionGeneration.isCurrent(generation)) return projectId;
+    // First, so a failed refresh below never costs a client folder its task.
+    notifyFolderPlaced({
+      id: projectId,
+      name: params.name,
+      parentId: params.parentId ?? null,
+      how: 'created',
+    });
     analytics.track('create_entity', {
       entityType: 'project',
       entityId: projectId,

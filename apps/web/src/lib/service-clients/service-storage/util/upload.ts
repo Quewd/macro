@@ -22,6 +22,7 @@ import type { ResultError } from '@core/util/result';
 import { Telemetry } from '@macro-inc/observability';
 import { cachedUserId } from '@queries/auth/cached-user-id';
 import { waitForDocumentContentReady } from '@queries/storage/document-location';
+import { notifyFolderPlaced } from '@queries/storage/folder-placed';
 import {
   DOCUMENT_NAME_TOO_LONG_CODE,
   storageServiceClient,
@@ -368,12 +369,27 @@ async function uploadFolderZip(
     type: 'folder',
     name,
     requestId,
-    projectId: settleFolderUpload(requestId, name, progress, {
-      userId,
-      sentAt,
-      resumed: false,
-    }),
+    projectId: announceUploadedFolder(
+      settleFolderUpload(requestId, name, progress, {
+        userId,
+        sentAt,
+        resumed: false,
+      }),
+      name,
+      options.projectId ?? null
+    ),
   };
+}
+
+/** Announces the folder an upload made, once the server has made it. */
+async function announceUploadedFolder(
+  settled: Promise<string | undefined>,
+  name: string,
+  parentId: string | null
+): Promise<string | undefined> {
+  const id = await settled;
+  if (id) notifyFolderPlaced({ id, name, parentId, how: 'uploaded' });
+  return id;
 }
 
 /**
