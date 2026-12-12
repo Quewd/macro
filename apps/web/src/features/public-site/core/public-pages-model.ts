@@ -29,8 +29,13 @@ export const HIRE_HREF = '/services/reelroom/actors-offer';
 const AMZ_DATE = /[?&]X-Amz-Date=(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z/;
 const AMZ_EXPIRES = /[?&]X-Amz-Expires=(\d+)/;
 
-/** When a presigned media address stops working (Unix seconds), or null if unsigned. */
+const TOKEN = /[?&]t=(\d+)\.|\/_t\/(\d+)\./;
+
+/** When a signed media address stops working (Unix seconds), or null if unsigned. */
 export function mediaExpiry(url: string): number | null {
+  const token = TOKEN.exec(url);
+  const tokenExpiry = token?.[1] ?? token?.[2];
+  if (tokenExpiry && !url.includes('X-Amz-')) return Number(tokenExpiry);
   const date = AMZ_DATE.exec(url);
   const expires = AMZ_EXPIRES.exec(url);
   if (!date || !expires) return null;
