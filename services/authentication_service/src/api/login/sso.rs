@@ -58,6 +58,11 @@ pub(crate) fn is_allowed_original_url(url: &Url) -> bool {
 }
 
 fn is_allowed_original_url_with_local_origin(url: &Url, local_origin: Option<&Url>) -> bool {
+    // Userinfo only disguises where the browser goes; no return address needs it.
+    if !url.username().is_empty() || url.password().is_some() {
+        return false;
+    }
+
     // Local stacks can run behind a remote HTTPS proxy. Trust only the exact
     // configured frontend origin, including its scheme and port.
     if url.scheme() == "https"
@@ -74,10 +79,13 @@ fn is_allowed_original_url_with_local_origin(url: &Url, local_origin: Option<&Ur
         "quewd" | "macro" => true,
         "tauri" => url.host_str() == Some("localhost"),
         "http" => matches!(url.host_str(), Some("localhost" | "tauri.localhost")),
-        "https" => matches!(
-            url.host_str(),
-            Some("localhost" | "tauri.localhost" | "quewd.com" | "www.quewd.com" | "v2.quewd.com")
-        ),
+        "https" => match url.host_str() {
+            Some("localhost" | "tauri.localhost") => true,
+            // Quewd's hosts, whole, on the default port only (`port()` is
+            // `None` for an explicit :443 too).
+            Some("quewd.com" | "www.quewd.com" | "v2.quewd.com") => url.port().is_none(),
+            _ => false,
+        },
         _ => false,
     }
 }

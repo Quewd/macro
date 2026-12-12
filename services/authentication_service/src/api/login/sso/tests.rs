@@ -81,6 +81,60 @@ fn a_quewd_userinfo_prefix_does_not_pass_for_quewd() {
     );
 }
 
+/// Userinfo has no business in a return address on any scheme: it only
+/// disguises where the browser goes. Built at runtime so the strings do not
+/// read as email addresses.
+#[test]
+fn a_return_address_with_userinfo_is_rejected() {
+    for (scheme, userinfo, rest) in [
+        ("https", "quewd.com", "v2.quewd.com/app/login"),
+        ("https", "user", "quewd.com/app/login"),
+        ("https", "user:secret", "www.quewd.com/app/login"),
+        ("https", ":secret", "v2.quewd.com/app/login"),
+        ("http", "user", "localhost:3000/app/login"),
+        ("https", "user", "localhost/app/login"),
+        ("tauri", "user", "localhost/app/login"),
+        ("quewd", "user", "login"),
+    ] {
+        let original_url = format!("{scheme}://{userinfo}@{rest}");
+        let original_url = Url::parse(&original_url).expect("test URL should parse");
+        assert!(
+            !is_allowed_original_url(&original_url),
+            "{original_url} should be rejected"
+        );
+    }
+}
+
+/// Quewd's hosts are served on the default https port only; another port on
+/// the same host is a different service. Local stacks keep their ports.
+#[test]
+fn quewd_hosts_with_an_explicit_port_are_rejected_but_localhost_keeps_its_ports() {
+    for original_url in [
+        "https://quewd.com:8443/app/login",
+        "https://www.quewd.com:80/app/login",
+        "https://v2.quewd.com:444/app/login",
+        "https://v2.quewd.com:3000/app/login",
+    ] {
+        let original_url = Url::parse(original_url).expect("test URL should parse");
+        assert!(
+            !is_allowed_original_url(&original_url),
+            "{original_url} should be rejected"
+        );
+    }
+    for original_url in [
+        "https://v2.quewd.com:443/app/login",
+        "https://localhost:8443/app/login",
+        "http://localhost:5173/app/login",
+        "https://tauri.localhost:1430/app/login",
+    ] {
+        let original_url = Url::parse(original_url).expect("test URL should parse");
+        assert!(
+            is_allowed_original_url(&original_url),
+            "{original_url} should be allowed"
+        );
+    }
+}
+
 #[test]
 fn microsoft_sign_in_asks_for_the_account_picker() {
     assert_eq!(sign_in_prompt("microsoft"), Some("select_account"));
