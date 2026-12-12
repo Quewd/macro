@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { TerminalSession } from './bridge';
+import { agentName, resumeCommand, type TerminalSession } from './bridge';
 import {
   type CloudSession,
   createCacheWriter,
@@ -140,5 +140,22 @@ describe('sending the list', () => {
     save([mac]);
     save([{ ...mac, title: 'renamed' }]);
     expect(writes).toHaveLength(2);
+  });
+});
+
+describe('chats imported from ChatGPT, claude.ai and grok.com', () => {
+  it('are named for their assistant and stay on this Mac', () => {
+    const imported: TerminalSession = {
+      ...mac,
+      source: 'chatGpt',
+      startedIn: 'chatgpt',
+      cwd: '',
+      project: 'ChatGPT',
+    };
+    expect(agentName(imported)).toBe('ChatGPT');
+    expect(agentName({ ...imported, source: 'claudeAi' })).toBe('Claude');
+    expect(agentName({ ...imported, source: 'grokChat' })).toBe('Grok');
+    expect(resumeCommand(imported)).toBeUndefined();
+    expect(toCloud([mac, imported]).map((s) => s.source)).toEqual(['codex']);
   });
 });

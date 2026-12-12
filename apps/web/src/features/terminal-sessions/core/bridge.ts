@@ -12,12 +12,28 @@ export const BRIDGE_ORIGIN = 'http://127.0.0.1:47616';
 /** Gives the caller's Quewd token; the bridge lets in only Quewd. */
 export type TokenSource = () => Promise<string | undefined>;
 
-export type TerminalSource = 'claudeCode' | 'codex' | 'grok';
+export type TerminalSource =
+  | 'claudeCode'
+  | 'codex'
+  | 'grok'
+  | 'chatGpt'
+  | 'claudeAi'
+  | 'grokChat';
+
+/** Chats read from an assistant's data export: kept on this Mac only. */
+export const IMPORTED_SOURCES: readonly TerminalSource[] = [
+  'chatGpt',
+  'claudeAi',
+  'grokChat',
+];
 export type StartedIn =
   | 'terminal'
   | 'claude-app'
   | 'codex-app'
   | 'grok-app'
+  | 'chatgpt'
+  | 'claude-ai'
+  | 'grok-chat'
   | 'program';
 
 export type TerminalSession = {
@@ -124,6 +140,9 @@ export function sourceSegment(source: TerminalSource): string {
     .with('claudeCode', () => 'claude-code')
     .with('codex', () => 'codex')
     .with('grok', () => 'grok')
+    .with('chatGpt', () => 'chatgpt')
+    .with('claudeAi', () => 'claude-ai')
+    .with('grokChat', () => 'grok-chat')
     .exhaustive();
 }
 
@@ -274,7 +293,7 @@ export function resumeCommand(
   const resume = match(session.source)
     .with('claudeCode', () => `claude --resume ${session.id}`)
     .with('codex', () => `codex resume ${session.id}`)
-    .with('grok', () => undefined)
+    .with('grok', 'chatGpt', 'claudeAi', 'grokChat', () => undefined)
     .exhaustive();
   return resume && `cd ${folder} && ${resume}`;
 }
@@ -283,7 +302,9 @@ export function agentName(session: TerminalSession): string {
   return match(session.source)
     .with('claudeCode', () => 'Claude Code')
     .with('codex', () => 'Codex')
-    .with('grok', () => 'Grok')
+    .with('grok', 'grokChat', () => 'Grok')
+    .with('chatGpt', () => 'ChatGPT')
+    .with('claudeAi', () => 'Claude')
     .exhaustive();
 }
 
@@ -293,7 +314,7 @@ export function startedInLabel(session: TerminalSession): string {
     .with('terminal', () => t('agentWork.startedInTerminal', { agent }))
     .with('claude-app', () => t('agentWork.startedInClaudeApp'))
     .with('codex-app', () => t('agentWork.startedInCodexApp'))
-    .with('grok-app', () => agent)
+    .with('grok-app', 'chatgpt', 'claude-ai', 'grok-chat', () => agent)
     .with('program', () => agent)
     .exhaustive(() => agent);
 }
