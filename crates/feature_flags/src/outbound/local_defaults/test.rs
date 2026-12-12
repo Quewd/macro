@@ -64,3 +64,43 @@ async fn a_deployment_asks_the_provider() {
         );
     }
 }
+
+#[tokio::test]
+async fn a_deployment_falls_back_to_the_defaults_when_the_provider_fails() {
+    for environment in [Environment::Develop, Environment::Production] {
+        let flags =
+            LocalDefaults::or_when_unavailable(environment, &["auto-skills"], Some(unreachable()));
+        let snapshot = flags.load(&user()).await.expect("the defaults answer");
+        assert!(snapshot.is_enabled("auto-skills"));
+        assert!(!snapshot.is_enabled("enable-suggestions"));
+
+        let none = LocalDefaults::<FakeFeatureFlags>::or_when_unavailable(
+            environment,
+            &["auto-skills"],
+            None,
+        );
+        assert!(none.load(&user()).await.unwrap().is_enabled("auto-skills"));
+    }
+}
+
+#[tokio::test]
+async fn a_deployment_with_a_working_provider_follows_it() {
+    let mut provider = FakeFeatureFlags::default();
+    provider.set(user(), Ok(FlagSnapshot::new(std::iter::empty())));
+    let flags = LocalDefaults::or_when_unavailable(
+        Environment::Production,
+        &["auto-skills"],
+        Some(provider),
+    );
+    assert!(!flags.load(&user()).await.unwrap().is_enabled("auto-skills"));
+}
+
+#[tokio::test]
+async fn a_local_stack_with_fallback_never_asks_the_provider() {
+    let flags = LocalDefaults::or_when_unavailable(
+        Environment::Local,
+        &["auto-skills"],
+        Some(unreachable()),
+    );
+    assert!(flags.load(&user()).await.unwrap().is_enabled("auto-skills"));
+}

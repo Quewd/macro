@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n            SELECT computer, source, session_id, title, project, cwd, started_in, last_activity_at\n            FROM terminal_session_mirror\n            WHERE user_id = $1\n            ORDER BY last_activity_at DESC\n            LIMIT $2\n            ",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "computer",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "source",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "session_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "title",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "project",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "cwd",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "started_in",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 7,
+        "name": "last_activity_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "5a1c7875f20107fa3130b705e10fede91e2ba8d7aabf750b7f35bd364fce336b"
+}

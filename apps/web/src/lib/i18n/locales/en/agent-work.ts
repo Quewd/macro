@@ -125,6 +125,9 @@ export default {
   stepUploaded: 'Uploaded',
   stepChanged: 'Changed',
   onThisMac: 'On this Mac',
+  onYourMac: 'On your Mac',
+  mirrorOnOtherComputer:
+    'This session is on {{computer}}. Its messages show here while that Mac is on and Quewd is open there.',
   sessionsOnThisMac: 'Sessions on this Mac',
   showAllSessions: 'Show all {{count}}',
   showFewerSessions: 'Show fewer',

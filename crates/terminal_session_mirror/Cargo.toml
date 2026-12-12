@@ -1,0 +1,27 @@
+[package]
+edition = "2024"
+name = "terminal_session_mirror"
+publish = false
+version = "0.1.0"
+
+[dependencies]
+axum = { workspace = true }
+chrono = { workspace = true, features = ["serde"] }
+quewd_authorization = { path = "../quewd_authorization", default-features = false, features = ["axum"] }
+quewd_user_id = { path = "../quewd_user_id" }
+rootcause = { workspace = true }
+serde = { workspace = true }
+sqlx = { workspace = true }
+strum = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+utoipa = { workspace = true }
+workspace-hack = { version = "0.1", path = "../workspace-hack" }
+
+[dev-dependencies]
+model_user = { path = "../model_user" }
+quewd_db_migrator = { path = "../quewd_db_migrator" }
+serde_json = { workspace = true }
+uuid = { workspace = true, features = ["v7"] }
+tokio = { workspace = true, features = ["macros", "rt"] }
+tower = { workspace = true, features = ["util"] }

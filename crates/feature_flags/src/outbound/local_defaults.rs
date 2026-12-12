@@ -18,6 +18,9 @@ pub enum LocalDefaults<F> {
     Local(FlagSnapshot),
     /// A deployment: the provider decides.
     Remote(F),
+    /// A deployment whose provider decides when it answers; the given keys
+    /// on, the rest off, when it fails.
+    RemoteOr(F, FlagSnapshot),
 }
 
 impl<F> LocalDefaults<F> {
@@ -32,6 +35,21 @@ impl<F> LocalDefaults<F> {
             Environment::Develop | Environment::Production => remote.map(Self::Remote),
         }
     }
+
+    /// `on` locally and wherever the provider is missing or fails to answer;
+    /// elsewhere the provider decides.
+    pub fn or_when_unavailable(environment: Environment, on: &[&str], remote: Option<F>) -> Self {
+        let defaults = FlagSnapshot::new(
+            on.iter()
+                .map(|key| ((*key).to_owned(), FlagValue::Boolean(true))),
+        );
+        match (environment, remote) {
+            (Environment::Develop | Environment::Production, Some(remote)) => {
+                Self::RemoteOr(remote, defaults)
+            }
+            _ => Self::Local(defaults),
+        }
+    }
 }
 
 impl<F: FeatureFlags> FeatureFlags for LocalDefaults<F> {
@@ -39,6 +57,13 @@ impl<F: FeatureFlags> FeatureFlags for LocalDefaults<F> {
         match self {
             Self::Local(snapshot) => Ok(snapshot.clone()),
             Self::Remote(remote) => remote.load(user_id).await,
+            Self::RemoteOr(remote, defaults) => Ok(remote
+                .load(user_id)
+                .await
+                .inspect_err(|error| {
+                    tracing::warn!(?error, "feature flags unavailable; using the defaults");
+                })
+                .unwrap_or_else(|_| defaults.clone())),
         }
     }
 }

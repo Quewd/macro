@@ -31,6 +31,8 @@ export type TerminalSession = {
   working: boolean;
   /** Still open in a terminal on this Mac. */
   alive: boolean;
+  /** Set when the session is on another computer, known from the cloud copy. */
+  computer?: string;
 };
 
 /** Where a Hermes reply went. */

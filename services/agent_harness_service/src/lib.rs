@@ -1111,8 +1111,17 @@ pub async fn run() -> anyhow::Result<()> {
     // Both are read before every turn's model call, so they share a per-user
     // cache: a turn costs no flag round trip, and an unreachable provider
     // costs one per user per half minute, not one per turn.
-    if let Some(flags) = &feature_flags {
-        let flags = feature_flags::outbound::cached::CachedFeatureFlags::new(flags.clone());
+    // It is on in a local stack, and wherever PostHog is missing or fails to
+    // answer: the routed prompt is the smaller one, and a turn that needs an
+    // area or a skill loads it.
+    {
+        let flags = feature_flags::outbound::local_defaults::LocalDefaults::or_when_unavailable(
+            config.environment,
+            &[agent_inmem::domain::entity_routing::AUTO_SKILLS],
+            feature_flags
+                .clone()
+                .map(feature_flags::outbound::cached::CachedFeatureFlags::new),
+        );
         inmem_engine = inmem_engine
             .with_skill_routing(Arc::new(
                 agent_inmem::domain::skill_routing::FlaggedSkillRouting::new(flags.clone()),
@@ -2543,6 +2552,16 @@ pub async fn run() -> anyhow::Result<()> {
         agent_harness::inbound::conversations::AgentConversationRouterState::new(
             conversations_service,
             MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+        ),
+    );
+    let conversations = conversations.merge(
+        terminal_session_mirror::inbound::terminal_session_mirror_router(
+            terminal_session_mirror::inbound::MirrorRouterState::new(
+                Arc::new(terminal_session_mirror::domain::service::MirrorService::new(
+                    terminal_session_mirror::outbound::PgMirrorRepo::new(pool.clone()),
+                )),
+                MacroAuthorizationState::new(Arc::new(authorization_service.clone())),
+            ),
         ),
     );
     let tool_approval_answers = tool_approvals_router(ToolApprovalsRouterState::new(
