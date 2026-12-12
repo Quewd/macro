@@ -393,7 +393,7 @@ function Journey(props: SignupJourneySlots) {
       <button
         type="button"
         onClick={() => {
-          googleSignup = props.onGoogle();
+          googleSignup = props.onGoogle?.();
         }}
       >
         Connect work email
@@ -408,6 +408,24 @@ function Journey(props: SignupJourneySlots) {
 }
 
 describe('desktop sign-up', () => {
+  it('without Google set up, hands the slides no Google sign-up and an email form that sends a code', async () => {
+    let slots: SignupJourneySlots | undefined;
+    const { fake } = setup({
+      intent: 'signup',
+      showGoogle: false,
+      signupJourney: (given) => {
+        slots = given;
+        return <Journey {...given} />;
+      },
+    });
+    expect(slots?.onGoogle).toBeUndefined();
+    await typeEmail('ada@example.com');
+    click('Continue');
+    await waitFor(() =>
+      expect(fake.calls()).toContain('sendCode:ada@example.com')
+    );
+  });
+
   it('hands onboarding’s slides a Google sign-up and no email form until chosen', async () => {
     const { fake } = setup({
       intent: 'signup',

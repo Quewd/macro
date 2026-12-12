@@ -20,8 +20,9 @@ import { StoryStageView } from './story-stage-view';
 
 /** Public opening slides. Authentication happens only at the work-email step. */
 export function SignupJourneyView(props: {
-  /** Starts Google sign-up; on web the page navigates away. */
-  onGoogle: () => Promise<void>;
+  /** Starts Google sign-up; on web the page navigates away. Absent while
+   *  Google is not set up: the work step then offers email only. */
+  onGoogle?: () => Promise<void>;
   /** Starts Microsoft sign-up; absent while Microsoft sign-up is off. */
   onMicrosoft?: () => Promise<void>;
   onBackFromEmail: () => void;
@@ -47,6 +48,8 @@ export function SignupJourneyView(props: {
       queueMicrotask(() => focusStepHeading(content));
     });
   };
+  // Without Google, the work step is the email form: nothing else works.
+  const emailOnly = () => !props.onGoogle;
   const storyStep = () => {
     const step = journey.step();
     return step === 'work' ? undefined : step;
@@ -79,8 +82,14 @@ export function SignupJourneyView(props: {
       explainer={
         journey.step() === 'security' || journey.step() === 'work' ? (
           <OnboardingTrustDetails
-            topic={journey.step() === 'security' ? 'security' : 'google'}
-            microsoft={journey.step() === 'work' && !!props.onMicrosoft}
+            topic={
+              journey.step() === 'security' || emailOnly()
+                ? 'security'
+                : 'google'
+            }
+            microsoft={
+              journey.step() === 'work' && !emailOnly() && !!props.onMicrosoft
+            }
             legal={
               journey.step() === 'work' ? (
                 <>
@@ -116,19 +125,18 @@ export function SignupJourneyView(props: {
           }
         >
           <Show
-            when={props.showingEmail}
+            when={props.showingEmail || emailOnly()}
             fallback={
               <GoogleAccountsStep
                 mode="work"
                 connecting={journey.connecting() ? 'work' : undefined}
                 microsoftConnecting={journey.connecting() === 'microsoft'}
                 error={journey.error()}
-                onConnectWork={() =>
-                  fireAndForget(
-                    journey.connect('google', props.onGoogle),
-                    'onboarding'
-                  )
-                }
+                onConnectWork={() => {
+                  const start = props.onGoogle;
+                  if (!start) return;
+                  fireAndForget(journey.connect('google', start), 'onboarding');
+                }}
                 onConnectMicrosoft={
                   props.onMicrosoft
                     ? () => {

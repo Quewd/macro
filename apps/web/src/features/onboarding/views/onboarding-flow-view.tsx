@@ -248,9 +248,7 @@ export function OnboardingFlowView(props: {
       wide
       onBack={back()}
       overlay={
-        <Show
-          when={LOCAL_ONLY && step()}
-        >
+        <Show when={LOCAL_ONLY && step()}>
           {(current) => (
             <BypassButton
               disabled={finish.finishing()}
