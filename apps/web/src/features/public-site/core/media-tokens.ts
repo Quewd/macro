@@ -9,10 +9,14 @@ export const TOKEN_SLOT = '{{t}}';
 const SLOT_PATTERN = /\{\{t\}\}/;
 const SCOPED = /^\/_t\/\{\{t\}\}\/(cms\/m4k-v\d+\/[^/]+\/)/;
 
-/** Presigned address by subject (a file key); HLS has none. */
+/**
+ * V2's presigned address by subject (`urls`; HLS has none), or the guest
+ * tokens the bundle shipped with (`tokens`, put in the `{{t}}` slot).
+ */
 export interface MediaTokens {
   expires: number;
-  urls: Record<string, string>;
+  urls?: Record<string, string>;
+  tokens?: Record<string, string>;
 }
 
 /** The subject a slotted address is signed for, or null if it has no slot. */
@@ -28,7 +32,10 @@ export function mediaSubject(url: string): string | null {
 export function signMediaUrl(url: string, tokens: MediaTokens): string | null {
   const subject = mediaSubject(url);
   if (subject === null) return url;
-  return tokens.urls[subject] ?? null;
+  const presigned = tokens.urls?.[subject];
+  if (presigned) return presigned;
+  const token = tokens.tokens?.[subject];
+  return token ? url.replace(SLOT_PATTERN, token) : null;
 }
 
 /** Every slotted address in a value (srcsets included) signed; unknown ones become null. */

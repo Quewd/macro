@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM foreign_entity WHERE id = ANY($1) AND foreign_entity_source = $2 AND stored_for_id = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "be580eece5cd4aa071b93984ad2ee1e6298b1db9458c74f71c5d1f45b05180af"
+}

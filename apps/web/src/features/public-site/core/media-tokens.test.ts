@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { signMedia, signMediaUrl } from './media-tokens';
 
 const CDN = 'https://media.example.com';
-const SIGNED = 'https://acct.r2.cloudflarestorage.com/media/cms/a.mp4?X-Amz-Signature=s';
+const SIGNED =
+  'https://acct.r2.cloudflarestorage.com/media/cms/a.mp4?X-Amz-Signature=s';
 const TOKENS = { expires: 9, urls: { 'cms/a.mp4': SIGNED } };
 
 describe('signMedia', () => {

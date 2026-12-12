@@ -6,7 +6,7 @@
 
 use crate::models::*;
 use crate::source::{QuewdSource, ReadOnlySource, SourceError};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 use std::collections::HashSet;
 use std::time::Duration;
 
@@ -24,18 +24,30 @@ pub struct QuewdReader<S> {
 
 /// The list in an answer: a bare array, or an object holding it under `key`.
 /// Every element must parse; one that does not fails the whole read.
-fn parse_list<T>(v: &Value, key: Option<&str>, parse: fn(&Value) -> Option<T>) -> Result<Vec<T>, SourceError> {
-    let arr = match (v.as_array(), key.and_then(|k| v.get(k)).and_then(Value::as_array)) {
+fn parse_list<T>(
+    v: &Value,
+    key: Option<&str>,
+    parse: fn(&Value) -> Option<T>,
+) -> Result<Vec<T>, SourceError> {
+    let arr = match (
+        v.as_array(),
+        key.and_then(|k| v.get(k)).and_then(Value::as_array),
+    ) {
         (Some(a), _) => a,
         (None, Some(a)) => a,
         _ => return Err(SourceError::BadShape),
     };
-    arr.iter().map(|e| parse(e).ok_or(SourceError::BadShape)).collect()
+    arr.iter()
+        .map(|e| parse(e).ok_or(SourceError::BadShape))
+        .collect()
 }
 
 impl<S: QuewdSource> QuewdReader<S> {
     pub fn new(src: S) -> Self {
-        Self { src: ReadOnlySource::new(src), wait: Duration::from_secs(15) }
+        Self {
+            src: ReadOnlySource::new(src),
+            wait: Duration::from_secs(15),
+        }
     }
 
     /// The pause between rate-limited retries (tests use zero).
@@ -64,12 +76,20 @@ impl<S: QuewdSource> QuewdReader<S> {
     }
 
     pub async fn brands(&self) -> Result<Vec<Brand>, SourceError> {
-        parse_list(&self.call("list_brands", json!({})).await?, None, Brand::parse)
+        parse_list(
+            &self.call("list_brands", json!({})).await?,
+            None,
+            Brand::parse,
+        )
     }
 
     /// All projects in one call (no per-brand round trips).
     pub async fn projects(&self) -> Result<Vec<Project>, SourceError> {
-        parse_list(&self.call("list_projects", json!({})).await?, None, Project::parse)
+        parse_list(
+            &self.call("list_projects", json!({})).await?,
+            None,
+            Project::parse,
+        )
     }
 
     /// Every folder at any depth, in one call (`recursive`). Folders are told
@@ -77,8 +97,13 @@ impl<S: QuewdSource> QuewdReader<S> {
     /// `parentId` on each folder is a quewd.com that does not walk the tree: it
     /// would hand back the top level only, so it fails instead.
     pub async fn folders(&self) -> Result<Vec<Folder>, SourceError> {
-        let v = self.call("list_library_folders", json!({ "recursive": true })).await?;
-        let raw = v.get("folders").and_then(Value::as_array).ok_or(SourceError::BadShape)?;
+        let v = self
+            .call("list_library_folders", json!({ "recursive": true }))
+            .await?;
+        let raw = v
+            .get("folders")
+            .and_then(Value::as_array)
+            .ok_or(SourceError::BadShape)?;
         if raw.iter().any(|f| f.get("parentId").is_none()) {
             return Err(SourceError::Incomplete);
         }
@@ -101,9 +126,17 @@ impl<S: QuewdSource> QuewdReader<S> {
         let mut offset: u64 = 0;
         let mut total: Option<u64> = None;
         loop {
-            let v = self.call("list_library_files", json!({ "limit": FILE_PAGE, "offset": offset })).await?;
+            let v = self
+                .call(
+                    "list_library_files",
+                    json!({ "limit": FILE_PAGE, "offset": offset }),
+                )
+                .await?;
             let page = parse_list(&v, Some("items"), LibraryFile::parse)?;
-            let t = v.get("totalCount").and_then(Value::as_u64).ok_or(SourceError::BadShape)?;
+            let t = v
+                .get("totalCount")
+                .and_then(Value::as_u64)
+                .ok_or(SourceError::BadShape)?;
             if total.is_some_and(|before| before != t) {
                 return Err(SourceError::Incomplete);
             }
@@ -135,17 +168,27 @@ impl<S: QuewdSource> QuewdReader<S> {
     }
 
     pub async fn tasks(&self) -> Result<Vec<QuewdTask>, SourceError> {
-        parse_list(&self.call("list_tasks", json!({})).await?, None, QuewdTask::parse)
+        parse_list(
+            &self.call("list_tasks", json!({})).await?,
+            None,
+            QuewdTask::parse,
+        )
     }
 
     /// Fresh signed URL, fetched when a file is opened. Never stored.
     pub async fn signed_url(&self, file_id: &str) -> Result<String, SourceError> {
-        let v = self.call("get_library_file_url", json!({ "fileId": file_id })).await?;
-        v["url"].as_str().map(str::to_owned).ok_or(SourceError::BadShape)
+        let v = self
+            .call("get_library_file_url", json!({ "fileId": file_id }))
+            .await?;
+        v["url"]
+            .as_str()
+            .map(str::to_owned)
+            .ok_or(SourceError::BadShape)
     }
 
     /// Comments are read live, never copied.
     pub async fn task_comments(&self, task_id: &str) -> Result<Value, SourceError> {
-        self.call("list_task_comments", json!({ "taskId": task_id })).await
+        self.call("list_task_comments", json!({ "taskId": task_id }))
+            .await
     }
 }

@@ -73,6 +73,8 @@ def main(path, owner, org):
         rows.append(("file", f["id"], {
             "name": f["name"], "type": kind_of(f["mime"]), "mime": f["mime"], "size": f["size"],
             "folderId": where(f), "projectId": f["projectId"], "linked": True,
+            # Where the bytes are: V2 signs R2 links from these, not quewd.com.
+            "bucket": f["bucket"], "key": f["key"],
         }))
 
     buf = io.StringIO()

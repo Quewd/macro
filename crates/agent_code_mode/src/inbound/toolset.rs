@@ -20,6 +20,9 @@ use tokio_util::sync::CancellationToken;
 #[cfg(test)]
 mod test;
 
+pub mod quewd_connector;
+pub use quewd_connector::public_toolset;
+
 /// Session facts supplied by the authenticated MCP adapter.
 #[derive(Clone)]
 pub struct CodeModeToolContext {

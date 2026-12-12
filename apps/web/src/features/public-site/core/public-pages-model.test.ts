@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import subjectList from '../../../../../../services/image_proxy_service/data/explore-media-subjects.json';
 import {
+  loadFallbackTokens,
   loadListings,
   loadProfiles,
   loadPublicPortfolio,
@@ -64,6 +65,17 @@ describe('/portfolio', () => {
     expect(item).toBeTruthy();
     if (!item) return;
     expect(viewerSource(item, NOW + 2 * 86400)).toBeNull();
+  });
+
+  it('plays the bundled signatures when the service is unavailable', async () => {
+    const fallback = signMedia(
+      await loadPublicPortfolio(),
+      await loadFallbackTokens()
+    );
+    const playable = fallback.filter(
+      (item) => viewerSource(item, NOW) !== null
+    );
+    expect(playable.length).toBe(fallback.length);
   });
 
   it('plays nothing when the service signed nothing', async () => {

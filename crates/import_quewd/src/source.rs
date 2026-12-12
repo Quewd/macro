@@ -109,8 +109,12 @@ impl<S: QuewdSource> WriteBack<S> {
         if !WRITE_TOOLS.contains(&tool) {
             return Err(SourceError::NotAllowed(tool.to_owned()));
         }
-        if tool == "begin_library_upload" && args.get("new_version_of").and_then(Value::as_str).is_none() {
-            return Err(SourceError::NotAllowed("begin_library_upload without new_version_of".into()));
+        if tool == "begin_library_upload"
+            && args.get("new_version_of").and_then(Value::as_str).is_none()
+        {
+            return Err(SourceError::NotAllowed(
+                "begin_library_upload without new_version_of".into(),
+            ));
         }
         self.inner.call(tool, args).await
     }

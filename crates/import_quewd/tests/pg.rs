@@ -4,12 +4,16 @@
 use async_trait::async_trait;
 use import_quewd::pg::PgLinkStore;
 use import_quewd::*;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 #[derive(Clone)]
 struct Fx;
 fn fx(n: &str) -> Value {
-    serde_json::from_str(&std::fs::read_to_string(format!("{}/fixtures/{n}.json", env!("CARGO_MANIFEST_DIR"))).unwrap()).unwrap()
+    serde_json::from_str(
+        &std::fs::read_to_string(format!("{}/fixtures/{n}.json", env!("CARGO_MANIFEST_DIR")))
+            .unwrap(),
+    )
+    .unwrap()
 }
 #[async_trait]
 impl QuewdSource for Fx {
@@ -20,7 +24,9 @@ impl QuewdSource for Fx {
             "list_library_folders" => {
                 let mut v = fx("list_library_folders");
                 for f in v["folders"].as_array_mut().into_iter().flatten() {
-                    f.as_object_mut().unwrap().insert("parentId".into(), Value::Null);
+                    f.as_object_mut()
+                        .unwrap()
+                        .insert("parentId".into(), Value::Null);
                 }
                 v
             }
@@ -33,17 +39,26 @@ impl QuewdSource for Fx {
 
 #[tokio::test]
 async fn second_sync_adds_no_foreign_entity_rows() {
+    #[expect(
+        clippy::disallowed_methods,
+        reason = "the test runner sets the database URL"
+    )]
     let url = std::env::var("QUEWD_TEST_DATABASE_URL").expect("set QUEWD_TEST_DATABASE_URL");
     let pool = sqlx::PgPool::connect(&url).await.unwrap();
     let (a, b) = ("macro|pgtest-a@example.com", "macro|pgtest-b@example.com");
     // only this test's two users are cleared, never other rows
-    sqlx::query("DELETE FROM foreign_entity WHERE foreign_entity_source = 'quewd' AND stored_for_id = ANY($1)")
-        .bind(vec![a.to_string(), b.to_string()]).execute(&pool).await.unwrap();
+    let owners = vec![a.to_string(), b.to_string()];
+    sqlx::query!("DELETE FROM foreign_entity WHERE foreign_entity_source = 'quewd' AND stored_for_id = ANY($1)", &owners)
+        .execute(&pool).await.unwrap();
     let store = PgLinkStore::new(pool.clone());
     let r = QuewdReader::new(Fx);
-    let count = |who: &'static str| { let pool = pool.clone(); async move {
-        sqlx::query_scalar::<_, i64>("SELECT count(*) FROM foreign_entity WHERE foreign_entity_source='quewd' AND stored_for_id=$1")
-            .bind(who).fetch_one(&pool).await.unwrap() } };
+    let count = |who: &'static str| {
+        let pool = pool.clone();
+        async move {
+            sqlx::query_scalar!(r#"SELECT count(*) AS "n!" FROM foreign_entity WHERE foreign_entity_source='quewd' AND stored_for_id=$1"#, who)
+            .fetch_one(&pool).await.unwrap()
+        }
+    };
     let first = sync_once(&r, &store, a).await.unwrap();
     let n = count(a).await;
     assert_eq!(n as usize, first.created);
@@ -56,7 +71,11 @@ async fn second_sync_adds_no_foreign_entity_rows() {
     // a bad listing aborts and leaves the table alone
     struct Bad;
     #[async_trait]
-    impl QuewdSource for Bad { async fn call(&self, _: &str, _: Value) -> Result<Value, SourceError> { Ok(json!({"error":"x"})) } }
+    impl QuewdSource for Bad {
+        async fn call(&self, _: &str, _: Value) -> Result<Value, SourceError> {
+            Ok(json!({"error":"x"}))
+        }
+    }
     assert!(sync_once(&QuewdReader::new(Bad), &store, a).await.is_err());
     assert_eq!(count(a).await, n);
 }
